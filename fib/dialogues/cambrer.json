@@ -1,0 +1,60 @@
+{
+  "npc_id": "cambrer",
+  "display_name": "Cambrer",
+  "start_node": "greeting",
+  "condition_start": [
+	{"condition": {"flag": "virus_outbreak", "value": true}, "node": "outbreak"}
+  ],
+  "nodes": {
+	"greeting": {
+	  "speaker": "Cambrer",
+	  "text": "Disculpi. El banquet començarà aviat. Necessita alguna cosa? Jo només... corro amunt i avall. Sempre amunt i avall.",
+	  "choices": [
+		{"label": "Com va la festa?", "next": "party"},
+		{"label": "Heu sentit els sorolls de fora?", "next": "outside"},
+		{"label": "Porta'm un got.", "next": "drink", "condition": {"attr": "autoritat", "min": 4}},
+		{"label": "No cal, gràcies.", "next": null, "effects": [{"flag": "talked_to_servant", "value": true}]}
+	  ]
+	},
+	"party": {
+	  "speaker": "Cambrer",
+	  "text": "Caos, senyor. Els VIPs volen més champagne, més caviar... i nosaltres correm. Sempre correm. Però no ens queixem, eh? O ens fan fora. Aquesta és la llei.",
+	  "effects": [{"flag": "talked_to_servant", "value": true}],
+	  "choices": [
+		{"label": "Entenc. Adéu.", "next": null}
+	  ]
+	},
+	"outside": {
+	  "speaker": "Cambrer",
+	  "text": "Sí... els sorolls. Les cuineres diuen que és pitjor del que sembla. Però aquí dins, tot és daurat i perfecte, oi?",
+	  "effects": [{"flag": "heard_servant_tension", "value": true}],
+	  "choices": [
+		{"label": "Què diuen les cuineres?", "next": "cooks"},
+		{"label": "Entès. Adéu.", "next": null, "effects": [{"flag": "talked_to_servant", "value": true}]}
+	  ]
+	},
+	"cooks": {
+	  "speaker": "Cambrer",
+	  "text": "Que hi ha un virus. Que algú l'ha creat expressament. Un grup terrorista, diuen. Però qui escolta les cuineres? Només els plats. I els VIPs... els VIPs riuen. No saben el que ve.",
+	  "effects": [{"flag": "heard_virus_rumor", "value": true}],
+	  "choices": [
+		{"label": "Gràcies per l'avís. Adéu.", "next": null, "effects": [{"flag": "talked_to_servant", "value": true}]}
+	  ]
+	},
+	"drink": {
+	  "speaker": "Cambrer",
+	  "text": "Sí, senyor. Ara mateix. Un got de champagne, de la millor. Per a vostè... i per a mi, si em deixen. Però no ho digui a ningú. Els VIPs no volen que servim de la seva reserva.",
+	  "effects": [{"item": "champagne", "count": 1}],
+	  "choices": [
+		{"label": "Gràcies. Adéu.", "next": null, "effects": [{"flag": "talked_to_servant", "value": true}]}
+	  ]
+	},
+	"outbreak": {
+	  "speaker": "Cambrer",
+	  "text": "El convidat... ha caigut! No respira! Déu meu, tot això era veritat? Les cuineres ho deien... i nosaltres... jo... no vull morir servint champagne!",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	}
+  }
+}

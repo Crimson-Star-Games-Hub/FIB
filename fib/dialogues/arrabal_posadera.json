@@ -1,0 +1,32 @@
+{
+  "npc_id": "arrabal_posadera",
+  "drone_topic": "ignorant",
+  "display_name": "La Encarna",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "La Encarna",
+      "text": "Seu on vulguis, però no m'omplis la taula de pols. Si tens gana, aquí hi ha brou calent i alguna cosa més per emportar.",
+      "choices": [
+        {"label": "Què tens per vendre?", "next": "comerc"},
+        {"label": "Es pot dormir aquí?", "next": "dormir"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "comerc": {
+      "speaker": "La Encarna",
+      "text": "Cervesa, formatge, ous i una mica de carn quan en trobo. Res de l'altre món, però tot es pot menjar.",
+      "choices": [
+        {"label": "Obrir la botiga.", "action": "open_shop", "vendor": "posada"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "dormir": {
+      "speaker": "La Encarna",
+      "text": "Aquí només s'hi menja i es descansa una estona. Per dormir, busca una barraca que no tinguis compartida amb tres desconeguts.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

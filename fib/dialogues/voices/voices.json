@@ -1,0 +1,166 @@
+{
+  "api": "http://127.0.0.1:3900",
+  "format": "mp3",
+  "language": "catalan",
+  "speed": 1.0,
+  "voices": {
+	"alcalde": {
+	  "profile": "FIB Alcalde",
+	  "seed": 701,
+	  "speed": 0.92,
+	  "num_step": 32
+	},
+	"cambrer": {
+	  "profile": "FIB Cambrer",
+	  "seed": 724,
+	  "speed": 1.0
+	},
+	"capella": {
+	  "profile": "FIB Rector Andres",
+	  "seed": 703,
+	  "speed": 0.9
+	},
+	"carlos": {
+	  "profile": "FIB Carlos",
+	  "seed": 702,
+	  "speed": 0.94,
+	  "num_step": 32
+	},
+	"cuiner": {
+	  "profile": "FIB Cuinera",
+	  "seed": 725,
+	  "speed": 0.96
+	},
+	"doctor_garcia": {
+	  "profile": "FIB Doctor Garcia",
+	  "seed": 606,
+	  "speed": 0.8,
+	  "num_step": 32
+	},
+	"elias": {
+	  "profile": "FIB Elias",
+	  "seed": 717,
+	  "speed": 0.95
+	},
+	"feligres": {
+	  "profile": "FIB Feligres",
+	  "seed": 726,
+	  "speed": 0.96
+	},
+	"guarda": {
+	  "profile": "FIB Guardia",
+	  "seed": 705,
+	  "speed": 0.98
+	},
+	"guarda_ajuntament": {
+	  "profile": "FIB Guardia Ajuntament",
+	  "seed": 706,
+	  "speed": 0.98
+	},
+	"guarda_despatx": {
+	  "profile": "FIB Guardia Despatx",
+	  "seed": 707,
+	  "speed": 0.98
+	},
+	"guarda_vip": {
+	  "profile": "FIB Guardia VIP",
+	  "seed": 708,
+	  "speed": 0.98
+	},
+	"habitant_raso": {
+	  "profile": "FIB Habitant del Raso",
+	  "seed": 716,
+	  "speed": 0.96
+	},
+	"innkeeper": {
+	  "profile": "FIB Hostaler",
+	  "seed": 727,
+	  "speed": 0.93
+	},
+	"jonatan": {
+	  "profile": "FIB Jonatan",
+	  "seed": 718,
+	  "speed": 0.98
+	},
+	"maria_motel": {
+	  "profile": "FIB Maria del Motel",
+	  "seed": 719,
+	  "speed": 0.95
+	},
+	"mercader": {
+	  "profile": "FIB Mercader",
+	  "seed": 728,
+	  "speed": 0.98
+	},
+	"mutant": {
+	  "profile": "FIB Mutant",
+	  "seed": 729,
+	  "speed": 0.88
+	},
+	"pilar": {
+	  "profile": "FIB Pilar",
+	  "seed": 710,
+	  "speed": 0.95
+	},
+	"raso_guarda": {
+	  "profile": "FIB Guardia del Raso",
+	  "seed": 709,
+	  "speed": 0.97
+	},
+	"raso_jove": {
+	  "profile": "FIB Gabriel",
+	  "seed": 715,
+	  "speed": 1.0
+	},
+	"raso_pescador": {
+	  "profile": "FIB Joaquin",
+	  "seed": 712,
+	  "speed": 0.93
+	},
+	"raso_saunquejador": {
+	  "profile": "FIB Roque",
+	  "seed": 713,
+	  "speed": 0.97
+	},
+	"raso_treballador": {
+	  "profile": "FIB Tono",
+	  "seed": 714,
+	  "speed": 0.94
+	},
+	"raso_vei": {
+	  "profile": "FIB Vei del Raso",
+	  "seed": 711,
+	  "speed": 0.96
+	},
+	"sargento": {
+	  "profile": "FIB Sargento",
+	  "seed": 704,
+	  "speed": 0.93
+	},
+	"vandal_guarda": {
+	  "profile": "FIB Vigilant Vandal",
+	  "seed": 721,
+	  "speed": 0.96
+	},
+	"vandal_lider": {
+	  "profile": "FIB Javier",
+	  "seed": 720,
+	  "speed": 0.92
+	},
+	"viatger": {
+	  "profile": "FIB Viatger",
+	  "seed": 730,
+	  "speed": 0.97
+	},
+	"vip_directora": {
+	  "profile": "FIB Directora VIP",
+	  "seed": 723,
+	  "speed": 0.95
+	},
+	"vip_magnat": {
+	  "profile": "FIB Magnat",
+	  "seed": 722,
+	  "speed": 0.9
+	}
+  }
+}

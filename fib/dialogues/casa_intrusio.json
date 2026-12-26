@@ -1,0 +1,15 @@
+{
+  "npc_id": "casa_intrusio",
+  "display_name": "Propietari",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "text": "Et talla el pas.\n\nAquesta casa no és teva. Què hi fas, aquí dins?\n\nNo sembla que vulgui escoltar explicacions.",
+      "paragraph_speakers": ["narrador", "Propietari", "narrador"],
+      "choices": [
+        {"label": "Sortir de la casa ara mateix.", "next": null, "action": "leave_house"},
+        {"label": "No penso marxar. (ATACAR)", "next": null, "action": "combat"}
+      ]
+    }
+  }
+}

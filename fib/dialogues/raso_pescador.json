@@ -1,0 +1,71 @@
+{
+  "npc_id": "raso_pescador",
+  "drone_topic": "ha_sentit",
+  "display_name": "Pescador de El Raso",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "alcalde_marxat", "value": true}, "node": "alcalde_marxat"}
+  ],
+  "nodes": {
+    "alcalde_marxat": {
+      "speaker": "Pescador",
+      "text": "No entenc què li ha passat a l'Alcalde, ni per què ha volgut marxar. Però li estaré sempre agraït: sense ell, El Raso fa temps que hauria desaparegut.\n\nAra l'Ajuntament aviat perdrà la llum com la resta del poble.",
+      "choices": [
+        {"label": "Què tens per comprar?", "next": "comerc"},
+        {"label": "Qui hauria de manar ara?", "next": "successio_opina"},
+        {"label": "Què se sap del passat del poble?", "next": "passat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "successio_opina": {
+      "speaker": "Pescador",
+      "text": "El mar no entén de líders. Però el poble sí. El Doctor Garcia és l'únic que mai no m'ha demanat res a canvi de res.\n\nSi ha de manar algú, que sàpiga escoltar. I si cal parlar amb els del bosc, millor ell que una bala.",
+      "choices": [
+        {"label": "Què tens per comprar?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "greeting": {
+      "speaker": "Pescador",
+      "text": "Aquest mercat era una gasolinera abans. Ara hi venem el poc peix que queda... i el que no és peix. El mar se'l va menjar tot, o potser ens ho vam menjar nosaltres.",
+      "choices": [
+        {"label": "Què tens per comprar?", "next": "comerc"},
+        {"label": "Encara hi ha peix?", "next": "peix"},
+        {"label": "Què se sap del poble?", "next": "poble"},
+        {"label": "Què se sap del passat del poble?", "next": "passat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "passat": {
+      "speaker": "Pescador",
+      "text": "Abans que arribessin l'Alcalde i en Carlos, aquí no es podia ni sortir a pescar sense pagar peatge als Vàndalos. Et prenien el peix, la barca i, si protestaves, la mà.\n\nDesprés van venir ells dos i, en un mes, els Vàndalos ja no manaven. Els que van sobreviure es van amagar terra endins. Jo no els he tornat a veure, i tant de bo segueixi així.\n\nQui són l'Alcalde i en Carlos? Ni idea. I el que no sé, no ho pregunto.",
+      "choices": [
+        {"label": "Què tens per comprar?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "comerc": {
+      "speaker": "Pescador",
+      "text": "Poc, però el que tinc és bo. Bateries, menjar, beguda i alguna eina. I si tu portes coses que valguin la pena, te les compro. Mira el gènere.",
+      "choices": [
+        {"label": "Obrir la botiga.", "action": "open_shop", "vendor": "gasolinera"},
+        {"label": "Què se sap del poble?", "next": "poble"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "peix": {
+      "speaker": "Pescador",
+      "text": "A la cala encara se'n pesca una mica, però surt més car que una bala. Si vols menjar, busca llaunes: almenys no et miraran amb els ulls buits.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "poble": {
+      "speaker": "Pescador",
+      "text": "L'alcalde diu que tot està sota control. L'alcalde diu moltes coses. Jo només sé que l'Ajuntament té més llum que la resta del poble, i això no és normal.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

@@ -1,0 +1,460 @@
+{
+  "id": "successio",
+  "name": "Successió",
+  "description": "L'Alcalde ha marxat i El Raso queda orfe de líder. Carlos (Ajuntament), el Rector Andrés (església), el Doctor Garcia (hospital) i Javier (camp dels Vàndalos) volen ocupar el seu lloc. Esbrina què proposa cadascun i decideix el futur del poble abans que passin set dies.",
+  "auto_start": false,
+  "start_on_flag": ["alcalde_marxat", "alcalde_mort"],
+  "deadline_days": 7,
+  "objectives": [
+    {
+      "id": "triar_successor",
+      "description": "Ajuda a escollir el successor de l'Alcalde: investiga els candidats",
+      "type": "flag",
+      "target": "successio_resolta",
+      "value": true
+    },
+    {
+      "id": "parlar_carlos",
+      "description": "Parla amb en Carlos, a l'ajuntament",
+      "type": "flag",
+      "target": "successio_parlat_carlos",
+      "value": true,
+      "optional": true,
+      "show_if": {"flag": "successio_decidida", "value": false}
+    },
+    {
+      "id": "parlar_andres",
+      "description": "Parla amb el Rector Andrés, a l'església",
+      "type": "flag",
+      "target": "successio_parlat_andres",
+      "value": true,
+      "optional": true,
+      "show_if": {"flag": "successio_decidida", "value": false}
+    },
+    {
+      "id": "parlar_garcia",
+      "description": "Parla amb el Doctor Garcia, a l'hospital",
+      "type": "flag",
+      "target": "successio_parlat_garcia",
+      "value": true,
+      "optional": true,
+      "show_if": {"flag": "successio_decidida", "value": false}
+    },
+    {
+      "id": "parlar_lider",
+      "description": "Parla amb en Javier, al camp dels Vàndalos",
+      "type": "flag",
+      "target": "successio_parlat_lider",
+      "value": true,
+      "optional": true,
+      "show_if": {"flag": "successio_decidida", "value": false}
+    },
+    {
+      "id": "carlos_parlar_sargento",
+      "description": "Parla amb el Sargento perquè doni suport a en Carlos",
+      "type": "flag",
+      "target": "successio_carlos_sargento",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "carlos"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "carlos_mort", "value": false},
+        {"flag": "sargento_mort", "value": false}
+      ]}
+    },
+    {
+      "id": "carlos_ordenar_assalt",
+      "description": "Parla amb en Carlos per atacar el camp dels Vàndalos",
+      "type": "flag",
+      "target": "assalt_camp_en_curs",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "carlos"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "carlos_mort", "value": false},
+        {"any": [
+          {"flag": "successio_carlos_sargento", "value": true},
+          {"flag": "sargento_mort", "value": true}
+        ]}
+      ]}
+    },
+    {
+      "id": "carlos_assaltar_camp",
+      "description": "Ataca el camp dels Vàndalos amb la guàrdia del Raso",
+      "type": "flag",
+      "target": "assalt_camp_guanyat",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "carlos"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "carlos_mort", "value": false},
+        {"flag": "assalt_camp_en_curs", "value": true}
+      ]}
+    },
+    {
+      "id": "carlos_tornar",
+      "description": "Torna a parlar amb en Carlos per acabar la Successió",
+      "type": "flag",
+      "target": "successio_resolta",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "carlos"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "carlos_mort", "value": false},
+        {"flag": "assalt_camp_guanyat", "value": true}
+      ]}
+    },
+    {
+      "id": "andres_parlar_pilar",
+      "description": "Parla amb la Pilar perquè la congregació doni suport al Rector Andrés",
+      "type": "flag",
+      "target": "successio_andres_congregacio",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "andres"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "andres_mort", "value": false},
+        {"flag": "pilar_morta", "value": false}
+      ]}
+    },
+    {
+      "id": "andres_acte",
+      "description": "Torna al Rector Andrés per parlar amb la congregació",
+      "type": "flag",
+      "target": "successio_andres_acte_fet",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "andres"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "andres_mort", "value": false},
+        {"any": [
+          {"flag": "successio_andres_congregacio", "value": true},
+          {"flag": "pilar_morta", "value": true}
+        ]}
+      ]}
+    },
+    {
+      "id": "andres_parlar_sargento",
+      "description": "Aconsegueix que el Sargento juri defensar la parròquia",
+      "type": "flag",
+      "target": "successio_andres_sargento",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "andres"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "andres_mort", "value": false},
+        {"flag": "successio_andres_acte_fet", "value": true},
+        {"flag": "sargento_mort", "value": false}
+      ]}
+    },
+    {
+      "id": "andres_parlar_carlos",
+      "description": "Fes que en Carlos accepti la parròquia o marxi d'El Raso",
+      "type": "flag",
+      "target": "successio_andres_carlos",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "andres"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "andres_mort", "value": false},
+        {"flag": "successio_andres_acte_fet", "value": true},
+        {"flag": "carlos_mort", "value": false},
+        {"any": [
+          {"flag": "successio_andres_sargento", "value": true},
+          {"flag": "sargento_mort", "value": true}
+        ]}
+      ]}
+    },
+    {
+      "id": "andres_parlar_javier",
+      "description": "Fes que el camp dels Vàndalos deixi les armes",
+      "type": "flag",
+      "target": "successio_andres_javier",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "andres"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "andres_mort", "value": false},
+        {"flag": "successio_andres_acte_fet", "value": true},
+        {"flag": "javier_mort", "value": false},
+        {"flag": "assalt_camp_guanyat", "value": false}
+      ]}
+    },
+    {
+      "id": "andres_convencer_garcia",
+      "description": "Convenç el Doctor Garcia perquè avali l'amnistia",
+      "type": "flag",
+      "target": "successio_andres_garcia",
+      "value": true,
+      "optional": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "andres"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "andres_mort", "value": false},
+        {"flag": "garcia_mort", "value": false},
+        {"flag": "successio_andres_acte_fet", "value": true},
+        {"flag": "javier_mort", "value": false},
+        {"flag": "assalt_camp_guanyat", "value": false}
+      ]}
+    },
+    {
+      "id": "andres_tornar",
+      "description": "Torna a parlar amb el Rector Andrés per proclamar-lo líder",
+      "type": "flag",
+      "target": "successio_resolta",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "andres"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "andres_mort", "value": false},
+        {"flag": "successio_andres_acte_fet", "value": true},
+        {"any": [
+          {"flag": "successio_andres_carlos", "value": true},
+          {"flag": "carlos_mort", "value": true}
+        ]},
+        {"any": [
+          {"flag": "successio_andres_javier", "value": true},
+          {"flag": "javier_mort", "value": true},
+          {"flag": "assalt_camp_guanyat", "value": true}
+        ]},
+        {"any": [
+          {"flag": "successio_andres_sargento", "value": true},
+          {"flag": "sargento_mort", "value": true}
+        ]}
+      ]}
+    },
+    {
+      "id": "garcia_parlar_javier",
+      "description": "Parla amb en Javier per proposar-li la treva",
+      "type": "flag",
+      "target": "successio_garcia_negociacio",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "garcia"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "garcia_mort", "value": false},
+        {"flag": "javier_mort", "value": false},
+        {"flag": "assalt_camp_guanyat", "value": false}
+      ]}
+    },
+    {
+      "id": "garcia_parlar_sargento",
+      "description": "Aconsegueix que el Sargento avali la treva",
+      "type": "flag",
+      "target": "successio_garcia_sargento",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "garcia"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "garcia_mort", "value": false},
+        {"flag": "javier_mort", "value": false},
+        {"flag": "assalt_camp_guanyat", "value": false},
+        {"flag": "sargento_mort", "value": false},
+        {"flag": "successio_garcia_negociacio", "value": true}
+      ]}
+    },
+    {
+      "id": "garcia_parlar_carlos",
+      "description": "Parla amb en Carlos perquè la guàrdia accepti el consell",
+      "type": "flag",
+      "target": "successio_garcia_carlos",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "garcia"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "garcia_mort", "value": false},
+        {"flag": "javier_mort", "value": false},
+        {"flag": "assalt_camp_guanyat", "value": false},
+        {"flag": "carlos_mort", "value": false},
+        {"flag": "successio_garcia_negociacio", "value": true},
+        {"any": [
+          {"flag": "successio_garcia_sargento", "value": true},
+          {"flag": "sargento_mort", "value": true}
+        ]}
+      ]}
+    },
+    {
+      "id": "garcia_confirmar_javier",
+      "description": "Torna a parlar amb en Javier per tancar la treva",
+      "type": "flag",
+      "target": "successio_garcia_treva",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "garcia"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "garcia_mort", "value": false},
+        {"flag": "javier_mort", "value": false},
+        {"flag": "assalt_camp_guanyat", "value": false},
+        {"any": [
+          {"flag": "successio_garcia_carlos", "value": true},
+          {"all": [
+            {"flag": "successio_garcia_sargento", "value": true},
+            {"flag": "carlos_mort", "value": true}
+          ]},
+          {"all": [
+            {"flag": "sargento_mort", "value": true},
+            {"flag": "carlos_mort", "value": true}
+          ]}
+        ]}
+      ]}
+    },
+    {
+      "id": "garcia_tornar",
+      "description": "Torna al Doctor Garcia per signar la treva",
+      "type": "flag",
+      "target": "successio_resolta",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "garcia"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "garcia_mort", "value": false},
+        {"flag": "javier_mort", "value": false},
+        {"flag": "assalt_camp_guanyat", "value": false},
+        {"flag": "successio_garcia_treva", "value": true}
+      ]}
+    },
+    {
+      "id": "vandalo_parlar_javier",
+      "description": "Parla amb en Javier per atacar l'Ajuntament",
+      "type": "flag",
+      "target": "assalt_ajuntament_en_curs",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "vandalo"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "javier_mort", "value": false},
+        {"flag": "assalt_ajuntament_guanyat", "value": false}
+      ]}
+    },
+    {
+      "id": "vandalo_assaltar",
+      "description": "Assalta l'Ajuntament amb en Javier",
+      "type": "flag",
+      "target": "assalt_ajuntament_guanyat",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "vandalo"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "javier_mort", "value": false},
+        {"flag": "assalt_ajuntament_en_curs", "value": true},
+        {"flag": "assalt_ajuntament_guanyat", "value": false}
+      ]}
+    },
+    {
+      "id": "vandalo_tornar",
+      "description": "Torna a parlar amb en Javier per acabar la Successió",
+      "type": "flag",
+      "target": "successio_resolta",
+      "value": true,
+      "non_blocking": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "vandalo"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "javier_mort", "value": false},
+        {"flag": "assalt_ajuntament_guanyat", "value": true}
+      ]}
+    },
+    {
+      "id": "vandalo_convencer_garcia",
+      "description": "Convenç el Doctor Garcia",
+      "type": "flag",
+      "target": "successio_garcia_suport_vandals",
+      "value": true,
+      "optional": true,
+      "show_if": {"all": [
+        {"flag": "successio_decidida", "value": true},
+        {"flag": "successio_candidat", "value": "vandalo"},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "javier_mort", "value": false},
+        {"flag": "garcia_mort", "value": false}
+      ]}
+    }
+  ],
+  "rewards": {},
+  "reward_variants": [
+    {
+      "condition": {"flag": "govern_raso", "value": "carlos"},
+      "reward_giver": "carlos",
+      "reward_giver_name": "Carlos",
+      "rewards": {
+        "xp": 200,
+        "items": [
+          {"id": "escopeta_rovell", "count": 1},
+          {"id": "municio_escopeta", "count": 24}
+        ]
+      }
+    },
+    {
+      "condition": {"flag": "govern_raso", "value": "andres"},
+      "reward_giver": "capella",
+      "reward_giver_name": "Rector Andrés",
+      "rewards": {
+        "xp": 150,
+        "items": [
+          {"id": "sant_crist_del_raso", "count": 1}
+        ]
+      }
+    },
+    {
+      "condition": {"flag": "govern_raso", "value": "garcia"},
+      "reward_giver": "doctor_garcia",
+      "reward_giver_name": "Doctor Garcia",
+      "rewards": {
+        "xp": 150,
+        "items": [
+          {"id": "kit_primers_auxilis", "count": 3},
+          {"id": "banda_medicinal", "count": 5},
+          {"id": "remei_cassola", "count": 3}
+        ]
+      }
+    },
+    {
+      "condition": {"flag": "govern_raso", "value": "vandalo"},
+      "reward_giver": "vandal_lider",
+      "reward_giver_name": "Javier",
+      "rewards": {
+        "xp": 150,
+        "items": [
+          {"id": "bat_violencia", "count": 1},
+          {"id": "quitapenas", "count": 10}
+        ]
+      }
+    }
+  ]
+}

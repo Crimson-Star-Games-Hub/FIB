@@ -1,0 +1,41 @@
+{
+  "npc_id": "ensanche_cambista",
+  "drone_topic": "ignorant",
+  "display_name": "El Cambista",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "El Cambista",
+      "text": "Si véns a canviar diners o a deixar-los, has trucat a la finestra correcta. Si véns a demanar caritat, la Casa de Canvi no és això.",
+      "choices": [
+        {"label": "Què veneu?", "next": "comerc"},
+        {"label": "Vull deixar diners a la caixa dels Barons [25 Vaines]", "condition": {"vaines": 25}, "effects": [{"spend_vaines": 25}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 10}}], "next": "diposit"},
+        {"label": "Qui mana aquí?", "next": "barons"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "comerc": {
+      "speaker": "El Cambista",
+      "text": "Tabac, licors, pólvora i alguna cosa que no et puc ensenyar fins que paguis. Tot té el seu preu.",
+      "choices": [
+        {"label": "Obrir la botiga.", "action": "open_shop", "vendor": "barones"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "diposit": {
+      "speaker": "El Cambista",
+      "text": "Fet. Els Barons no obliden qui els deixa diners a la caixa. Torna quan vulguis.",
+      "choices": [
+        {"label": "Què veneu?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "barons": {
+      "speaker": "El Cambista",
+      "text": "Els Barons tenen cellers i Cases de Canvi a mitja província. Aquí no manen, però els seus diners obren més portes que una clau.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

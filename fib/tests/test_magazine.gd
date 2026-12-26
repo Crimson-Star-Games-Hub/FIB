@@ -1,0 +1,225 @@
+@tool
+extends McpTestSuite
+## Tests del carregador de les armes de foc: cada pistola/escopeta té una
+## capacitat pròpia, el combat gasta bales, la [R] recarrega amb un temps i el
+## HUD en mostra l'estat. Les variants de fabricació conserven el carregador.
+
+const WEAPON_IDS: Array[StringName] = [
+	&"pistola_plom",
+	&"escopeta_rovell",
+	&"bat_violencia",
+	&"barra_ferro",
+	&"arc_voltage",
+	&"pistola_casolana",
+	&"quitapenas",
+]
+
+
+func suite_name() -> String:
+	return "magazine"
+
+
+func setup() -> void:
+	GameState.inventory.clear(true)
+	GameState.reset_magazines()
+	GameState.unequip(GameState.SLOT_WEAPON)
+	GameState.unequip(GameState.SLOT_ARMOR)
+	ItemDB.clear_dynamic_defs()
+
+
+func _read_text(path: String) -> String:
+	var f := FileAccess.open(path, FileAccess.READ)
+	if f == null:
+		return ""
+	var text := f.get_as_text()
+	f.close()
+	return text
+
+
+# --- Dades de les armes ------------------------------------------------------
+
+func test_firearms_have_a_magazine() -> void:
+	var pistol := ItemDB.pistola_plom()
+	var homemade := ItemDB.pistola_casolana()
+	var shotgun := ItemDB.escopeta_rovell()
+	assert_eq(pistol.magazine_size, 12, "La pistola de Plom té 12 bales")
+	assert_eq(homemade.magazine_size, 5, "La pistola cassolana té 5 bales")
+	assert_eq(shotgun.magazine_size, 6, "L'escopeta té 6 cartutxos")
+	for def in [pistol, homemade, shotgun]:
+		assert_true(def.has_magazine(), "%s ha de fer servir carregador" % def.id)
+		assert_true(def.reload_time > 0.0, "%s ha de trigar a recarregar" % def.id)
+
+
+func test_non_firearms_have_no_magazine() -> void:
+	for id in WEAPON_IDS:
+		var def := ItemDB.by_id(id)
+		if def == null or def.magazine_size > 0:
+			continue
+		assert_false(def.has_magazine(), "%s no ha de fer servir carregador" % id)
+		assert_eq(def.magazine_text(0), "—", "%s no mostra bales" % id)
+	for item in ItemDB.all():
+		if item.is_weapon():
+			continue
+		assert_eq(item.magazine_size, 0, "%s no pot tenir carregador" % item.id)
+
+
+func test_reload_time_grows_with_the_caliber() -> void:
+	var pistol := ItemDB.pistola_plom()
+	var homemade := ItemDB.pistola_casolana()
+	var shotgun := ItemDB.escopeta_rovell()
+	assert_true(
+		shotgun.reload_time > pistol.reload_time,
+		"L'escopeta triga més a recarregar que la pistola"
+	)
+	assert_true(
+		homemade.reload_time > pistol.reload_time,
+		"La pistola cassolana triga més que la de Plom"
+	)
+
+
+func test_item_def_clamps_magazine_values() -> void:
+	var def := ItemDef.create(
+		&"arma_de_prova", "Arma de prova", ItemDef.Category.WEAPON,
+		1.0, 1, 1, Attribute.PLOM, 1.0, 0.0, "", null, 10.0, false,
+		0.0, 1.0, 0.0, -3, -1.0
+	)
+	assert_eq(def.magazine_size, 0, "Un carregador negatiu es limita a 0")
+	assert_eq(def.reload_time, 0.0, "Un temps de recàrrega negatiu es limita a 0")
+	assert_false(def.has_magazine(), "Sense bales no hi ha carregador")
+
+
+# --- Estat del carregador ----------------------------------------------------
+
+func test_magazine_starts_full_and_spends_rounds() -> void:
+	var pistol := ItemDB.pistola_plom()
+	assert_eq(GameState.rounds_in_magazine(pistol), 12, "L'arma comença carregada")
+	assert_true(GameState.consume_round(pistol), "Amb bales es pot disparar")
+	assert_eq(GameState.rounds_in_magazine(pistol), 11, "Cada tret gasta una bala")
+	assert_true(GameState.consume_round(pistol))
+	assert_true(GameState.consume_round(pistol))
+	assert_eq(GameState.rounds_in_magazine(pistol), 9)
+	GameState.fill_magazine(pistol)
+	assert_eq(GameState.rounds_in_magazine(pistol), 12, "Recarregar omple el carregador")
+
+
+func test_empty_magazine_blocks_shots() -> void:
+	var homemade := ItemDB.pistola_casolana()
+	for i in range(homemade.magazine_size):
+		assert_true(GameState.consume_round(homemade), "Queden bales (%d)" % i)
+	assert_eq(GameState.rounds_in_magazine(homemade), 0, "El carregador queda buit")
+	assert_false(GameState.consume_round(homemade), "Amb el carregador buit no es dispara")
+	assert_eq(GameState.rounds_in_magazine(homemade), 0)
+
+
+func test_each_weapon_has_its_own_magazine() -> void:
+	var pistol := ItemDB.pistola_plom()
+	var homemade := ItemDB.pistola_casolana()
+	GameState.consume_round(pistol)
+	assert_eq(GameState.rounds_in_magazine(pistol), 11)
+	assert_eq(
+		GameState.rounds_in_magazine(homemade), 5,
+		"Gastar bales d'una arma no afecta les altres"
+	)
+
+
+func test_reset_magazines_refills_everything() -> void:
+	var pistol := ItemDB.pistola_plom()
+	GameState.consume_round(pistol)
+	GameState.consume_round(pistol)
+	GameState.reset_magazines()
+	assert_eq(
+		GameState.rounds_in_magazine(pistol), 12,
+		"Un personatge nou torna a trobar les armes carregades"
+	)
+
+
+func test_equipping_a_firearm_notifies_the_hud() -> void:
+	var seen: Array = []
+	var capture := func(current: int, maximum: int) -> void:
+		seen.append([current, maximum])
+	GameState.ammo_changed.connect(capture)
+	GameState.inventory.add_item(ItemDB.pistola_plom(), 1)
+	assert_true(GameState.equip(&"pistola_plom"), "La pistola s'ha d'equipar")
+	GameState.ammo_changed.disconnect(capture)
+	assert_false(seen.is_empty(), "Equipar una arma de foc ha d'avisar el HUD")
+	if not seen.is_empty():
+		assert_eq(seen[-1], [12, 12], "El HUD ha de rebre bales actuals i màxim")
+
+
+# --- Fabricació i interfície -------------------------------------------------
+
+func test_crafting_keeps_the_magazine() -> void:
+	var base := ItemDB.pistola_plom()
+	var variant := Crafting.make_modified_def(base, [&"mira_pistola"])
+	assert_true(variant != null, "La millora ha de generar una variant")
+	if variant != null:
+		assert_eq(variant.magazine_size, base.magazine_size,
+			"La variant conserva la capacitat del carregador")
+		assert_true(
+			absf(variant.reload_time - base.reload_time) < 0.0001,
+			"La variant conserva el temps de recàrrega"
+		)
+		var copy := Crafting._copy_def(variant)
+		assert_eq(copy.magazine_size, base.magazine_size,
+			"Les còpies conserven el carregador")
+		assert_true(absf(copy.reload_time - base.reload_time) < 0.0001)
+
+
+func test_player_reload_takes_time() -> void:
+	var player = preload("res://scripts/player.gd").new()
+	var pistol := ItemDB.pistola_plom()
+	GameState.inventory.add_item(pistol, 1)
+	assert_true(GameState.equip(pistol.id), "La pistola s'ha d'equipar")
+	assert_true(GameState.consume_round(pistol), "Un tret abans de recarregar")
+	assert_eq(GameState.rounds_in_magazine(pistol), 11)
+	player._try_reload()
+	assert_true(player._reloading, "Amb el carregador a mitges s'ha de recarregar")
+	assert_true(player._reload_timer > 0.0, "La recàrrega ha de durar un temps")
+	# A mig camí encara no hi ha bales noves.
+	player._update_reload(player._reload_timer * 0.5)
+	assert_true(player._reloading, "A mig camí encara s'està recarregant")
+	assert_eq(GameState.rounds_in_magazine(pistol), 11, "No s'omple fins al final")
+	player._update_reload(5.0)
+	assert_false(player._reloading, "En acabar el temps la recàrrega s'atura")
+	assert_eq(GameState.rounds_in_magazine(pistol), 12, "El carregador queda ple")
+	# Amb el carregador ple no es pot tornar a recarregar.
+	player._try_reload()
+	assert_false(player._reloading, "Amb el carregador ple no cal recarregar")
+	player.free()
+
+
+func test_changing_weapon_cancels_the_reload() -> void:
+	var player = preload("res://scripts/player.gd").new()
+	var pistol := ItemDB.pistola_plom()
+	var homemade := ItemDB.pistola_casolana()
+	GameState.inventory.add_item(pistol, 1)
+	GameState.inventory.add_item(homemade, 1)
+	assert_true(GameState.equip(pistol.id))
+	GameState.consume_round(pistol)
+	player._try_reload()
+	assert_true(player._reloading)
+	# El senyal `equipment_changed` crida aquest mètode al jugador real.
+	player._on_equipment_changed(GameState.SLOT_WEAPON, homemade.id)
+	assert_false(player._reloading, "Canviar d'arma cancel·la la recàrrega")
+	player._update_reload(5.0)
+	assert_eq(
+		GameState.rounds_in_magazine(pistol), 11,
+		"Una recàrrega cancel·lada no omple el carregador"
+	)
+	player.free()
+
+
+func test_player_reloads_with_r_and_hud_shows_the_rounds() -> void:
+	var player_text := _read_text("res://scripts/player.gd")
+	assert_contains(player_text, "consume_round", "El jugador gasta bales en disparar")
+	assert_contains(player_text, "_try_reload", "El jugador ha de poder recarregar")
+	assert_contains(player_text, "fill_magazine", "Recarregar omple el carregador")
+	assert_contains(player_text, "\"reload\"", "La recàrrega ha de ser una acció d'entrada")
+	var project := _read_text("res://project.godot")
+	assert_contains(project, "reload={", "L'InputMap ha de definir l'acció reload")
+	var hud_text := _read_text("res://scripts/hud.gd")
+	assert_contains(hud_text, "BALES", "El HUD ha de mostrar les bales")
+	assert_contains(hud_text, "RECARREGANT", "El HUD ha d'avisar mentre es recarrega")
+	assert_contains(hud_text, "ammo_changed", "El HUD escolta els canvis de carregador")
+	var inventory_text := _read_text("res://scripts/inventory_screen.gd")
+	assert_contains(inventory_text, "Carregador:", "L'inventari mostra el carregador")

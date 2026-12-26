@@ -1,0 +1,30 @@
+{
+  "npc_id": "raso_guarda",
+  "display_name": "Guàrdia de El Raso",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Guàrdia",
+      "text": "Atura't. No sembla que vinguis a causar problemes, però a El Raso ningú no entra sense que jo ho sàpiga. D'on surts?",
+      "choices": [
+        {"label": "De l'Hospital General.", "next": "hospital"},
+        {"label": "Qui mana aquí?", "next": "alcalde"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "hospital": {
+      "speaker": "Guàrdia",
+      "text": "Així que el doctor Garcia encara hi és. Bon home, tot i que fa temps que no surt. Si vas cap allà, digues-li que el sergent encara vigila.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "alcalde": {
+      "speaker": "Guàrdia",
+      "text": "L'Alcalde. Té l'Ajuntament, el grup electrogen i les claus del poble. No t'hi enfrontis a la lleugera... però tampoc li ho posis massa fàcil.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "id": "financament_empresa",
+  "name": "Aconsegueix finançament per la teva empresa",
+  "description": "Puja a la planta superior, convenç el guarda de deixar-te entrar a l'habitació VIP i parla amb el President per aconseguir un contracte estatal per la teva empresa de drons de combat.",
+  "objectives": [
+    {"id": "puja_segona_planta", "description": "Puja a la segona planta", "type": "flag", "target": "reached_second_floor"},
+    {"id": "convencer_guarda", "description": "Convenç el guarda de deixar-te entrar", "type": "flag", "target": "vip_room_access_granted"},
+    {"id": "parlar_president", "description": "Parla amb el President", "type": "flag", "target": "talked_president"},
+    {"id": "tornar_planta_baixa", "description": "Torna a la planta baixa", "type": "flag", "target": "virus_outbreak"}
+  ],
+  "rewards": {"xp": 0, "vaines": 0}
+}

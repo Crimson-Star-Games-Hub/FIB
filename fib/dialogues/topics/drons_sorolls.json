@@ -1,0 +1,47 @@
+{
+  "question": "Últimament sento sorolls estranys... i una cosa que volava. Tu també ho has notat?",
+  "requires": [
+    {"flag": "ha_vist_dron", "value": true},
+    {"flag": "parlar_amb_alcalde", "value": true},
+    {"flag": "tt_inhib_dialeg", "value": false},
+    {"flag": "alcalde_drons_avisat", "value": false}
+  ],
+  "categories": {
+    "ignorant": {
+      "return_to_start": true,
+      "text": "No sé de què parles. Aquí, de nit, se senten mil coses: el vent entre les ruïnes, els gossos, les canonades... Jo no hi donaria més voltes.\n\nSi fos alguna cosa important, algú ja ens ho hauria dit, no?",
+      "choices": [
+        {"label": "Continuar."}
+      ]
+    },
+    "ha_sentit": {
+      "return_to_start": true,
+      "text": "Jo també ho he sentit. Un brunzit, com d'un insecte gros, però molt amunt. I una nit vaig veure una llum vermella que es movia massa de pressa per ser un estel.\n\nNo ho he dit a ningú. Aquí, qui pregunta massa acaba malament.",
+      "choices": [
+        {"label": "Continuar."}
+      ]
+    },
+    "evasiu": {
+      "return_to_start": false,
+      "text": "No sé de què parles. I no és un bon moment per aquestes coses.\n\nDeixa-ho estar i torna a la teva feina.",
+      "choices": [
+        {"label": "Deixa-ho estar."}
+      ]
+    }
+  },
+  "lines": {
+    "doctor_garcia": "No sé de què parles. I, francament, tinc coses més urgents de què ocupar-me.\n\nSi tens febre, seu i deixa't mirar. Si no, no em facis perdre el temps amb fantasies.",
+    "capella": "Fill meu, hi ha coses que no convé mirar massa de prop. El cel té els seus misteris i jo no sóc qui per explicar-los.\n\nSi vols resar, et faig lloc. Si vols remenar fantasies, aquí no trobaràs res.",
+    "sargento": "No sé de què parles. I si fos tu, no ho preguntaria a ningú més.\n\nEn aquest poble, les preguntes massa concretes es paguen cares. Circule.",
+    "guarda_ajuntament": "No he sentit res. I tu tampoc. Entesos?\n\nTorna a la teva feina i no facis perdre el temps a l'Alcalde.",
+    "carlos": "No sé de què parles. Deu ser el vent.\n\nI et recomanaria que no ho repetissis gaire alt. L'Alcalde no té paciència per fantasies.",
+    "raso_vei": "La Pilar diu que són àngels. Jo dic que són ocells grans. Però cap ocell brilla en vermell de nit.\n\nNo ho preguntis massa, que aquí la gent s'espanta de seguida.",
+    "raso_pescador": "Jo ho he sentit des del mercat. Com un motor petit, molt amunt. I una tarda vaig veure una cosa fosca creuar el cel cap a l'hospital.\n\nNo sé què era. Però no volava com cap ocell que hagi vist.",
+    "feligres": "El rector ens ha dit que no mirem el cel. Que són coses del dimoni. Jo no sé què són, però l'altre dia la campana va vibrar tota sola.\n\nPrefereixo resar i no pensar-hi.",
+    "habitant_raso": "Sí, alguna cosa ha creuat el cel de nit. Un brunzit llarg i una llum vermella. La gent diu que són àngels; jo dic que cap àngel fa tant de soroll.\n\nNo ho preguntis gaire, que aquí la gent s'espanta de seguida.",
+    "pilar": "Jo també ho he sentit. Passa per sobre del Carrer Major quan ja és fosc, com si busqués algú. La Pilar diu que no són àngels.\n\nJo no ho sé. Però des que vaig a resar cada dia, dormo una mica més tranquil·la.",
+    "elias": "Sí... una nit vaig sentir un brunzit que no era de cap màquina d'aquí. Va passar per sobre del motel i va desaparèixer cap al mar.\n\nNo ho diguis a la gent: ja tenen prou motius per no dormir.",
+    "jonatan": "No sé de què parles. Jo només sento la sang a les oïdes quan bec. I tu hauries de fer el mateix.",
+    "maria_motel": "No... no he sentit res. Si us plau, no em facis pensar en coses que volen a sobre del motel. Ja tinc prou mals sons."
+  }
+}

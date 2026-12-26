@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://d36nb5jly1tv6"
+path="res://.godot/imported/03 Para Vigo Me Voy.mp3-55ff23a60edcff85420da1ecf4b8b034.mp3str"
+
+[deps]
+
+source_file="res://assets/Music/Senyal Extranya/03 Para Vigo Me Voy.mp3"
+dest_files=["res://.godot/imported/03 Para Vigo Me Voy.mp3-55ff23a60edcff85420da1ecf4b8b034.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

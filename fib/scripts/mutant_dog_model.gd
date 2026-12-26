@@ -1,0 +1,300 @@
+class_name MutantDogModel
+extends Node3D
+## Model animat del gos mutant del clavegueram i del búnquer.
+##
+## Envolta el GLB `assets/models/creatures/dog_mutant.glb` (malla i esquelet
+## quadrúpede de 38 ossos amb textures PBR incrustades). L'actor `MutantDog`
+## (que hereta `Enemy`) conserva la lògica de persecució, combat, salut, botí i
+## persistència; aquest node només tria i encadena les animacions:
+##   - `Idle` (bucle): respiració, balanceig, cua i orelles.
+##   - `Walk` / `Run` (bucles): trot quadrúpede; `Run` accelera segons la velocitat.
+##   - `Attack` (one-shot): ajupida, salt cap endavant i mossegada.
+##   - `Hit` (one-shot): sotragada lateral i reculada en rebre mal.
+##   - `Death` (one-shot): caiguda de costat; el darrer fotograma queda fix
+##     per al cadàver persistent.
+
+const MODEL_PATH := "res://assets/models/creatures/dog_mutant.glb"
+## El GLB fa ~1,0 m de llarg i ~0,61 m d'alçada; s'escala a un gos gran de
+## ~1,55 m de llarg i ~0,94 m d'alçada per encaixar amb la col·lisió de `MutantDog`.
+const MODEL_SCALE := 1.55
+## El model mira cap a +X; `Enemy.look_at` apunta el davant de l'actor cap a -Z.
+const MODEL_YAW := PI * 0.5
+const ANIM_IDLE := &"Idle"
+const ANIM_WALK := &"Walk"
+const ANIM_RUN := &"Run"
+const ANIM_ATTACK := &"Attack"
+const ANIM_HIT := &"Hit"
+const ANIM_DEATH := &"Death"
+const LOOP_ANIMS: Array[StringName] = [ANIM_IDLE, ANIM_WALK, ANIM_RUN]
+const ONE_SHOT_ANIMS: Array[StringName] = [ANIM_ATTACK, ANIM_HIT, ANIM_DEATH]
+const ALL_ANIMS: Array[StringName] = [
+	ANIM_IDLE, ANIM_WALK, ANIM_RUN, ANIM_ATTACK, ANIM_HIT, ANIM_DEATH,
+]
+## Llindars de velocitat (m/s) per triar Walk/Run i referència d'escala.
+const WALK_SPEED_MIN := 1.0
+const RUN_SPEED_MIN := 2.4
+const RUN_SPEED_REF := 3.2
+const LOOP_BLEND := 0.16
+const ACTION_BLEND := 0.07
+
+var _model: Node3D
+var _animation_player: AnimationPlayer
+var _skeleton: Skeleton3D
+var _mesh_instances: Array[MeshInstance3D] = []
+var _built := false
+var _dead := false
+var _alerted := false
+var _current_loop: StringName = &""
+var _one_shot: StringName = &""
+
+
+func _ready() -> void:
+	setup()
+
+
+## Carrega el GLB i deixa l'animació `Idle` en marxa. És idempotent.
+func setup() -> void:
+	if _built:
+		return
+	_built = true
+	var packed := load(MODEL_PATH) as PackedScene
+	if packed == null:
+		push_warning("MutantDogModel: no s'ha pogut carregar %s" % MODEL_PATH)
+		return
+	_model = packed.instantiate() as Node3D
+	if _model == null:
+		return
+	_model.name = "DogVisual"
+	_model.rotation.y = MODEL_YAW
+	_model.scale = Vector3.ONE * MODEL_SCALE
+	add_child(_model)
+	_animation_player = _find_animation_player(_model)
+	_skeleton = _find_skeleton(_model)
+	_collect_meshes(_model)
+	for mi in _mesh_instances:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		_prepare_materials(mi)
+	if _animation_player != null:
+		for anim_name in LOOP_ANIMS:
+			if _animation_player.has_animation(String(anim_name)):
+				var anim := _animation_player.get_animation(String(anim_name))
+				if anim != null:
+					anim.loop_mode = Animation.LOOP_LINEAR
+		if not _animation_player.animation_finished.is_connected(_on_animation_finished):
+			_animation_player.animation_finished.connect(_on_animation_finished)
+		_play_loop(ANIM_IDLE, 1.0)
+
+
+func _prepare_materials(mi: MeshInstance3D) -> void:
+	if mi.mesh == null:
+		return
+	for i in range(mi.mesh.get_surface_count()):
+		var mat := mi.get_active_material(i)
+		if mat is BaseMaterial3D:
+			var bm := mat as BaseMaterial3D
+			bm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+			if bm is StandardMaterial3D:
+				var sm := bm as StandardMaterial3D
+				sm.metallic = 0.0
+				if sm.normal_texture != null:
+					sm.normal_enabled = true
+					sm.normal_scale = 1.0
+
+
+# --- Consultes (també per a proves) -----------------------------------------
+
+func is_built() -> bool:
+	return _built and _model != null
+
+
+func skeleton() -> Skeleton3D:
+	return _skeleton
+
+
+func animation_player() -> AnimationPlayer:
+	return _animation_player
+
+
+func current_animation() -> StringName:
+	if _animation_player == null:
+		return &""
+	var cur := _animation_player.current_animation
+	# En pausar una animació (pose final de Death) `current_animation` es buida
+	# però `assigned_animation` conserva el clip que deixa la pose aplicada.
+	if cur.is_empty():
+		cur = _animation_player.assigned_animation
+	return StringName(cur)
+
+
+func is_one_shot_active() -> bool:
+	return not _one_shot.is_empty()
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+## Cert mentre el gos està en estat d'alerta (ha sentit alguna cosa però no
+## ha detectat visualment el jugador). L'Idle es reprodueix més viu.
+func is_alerted() -> bool:
+	return _alerted
+
+
+func set_alerted(on: bool) -> void:
+	if _alerted == on:
+		return
+	_alerted = on
+	if not _dead and _one_shot.is_empty() and _current_loop == ANIM_IDLE:
+		_play_loop(ANIM_IDLE, _idle_speed())
+
+
+func has_all_animations() -> bool:
+	if _animation_player == null:
+		return false
+	for anim_name in ALL_ANIMS:
+		if not _animation_player.has_animation(String(anim_name)):
+			return false
+	return true
+
+
+func animation_names() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if _animation_player == null:
+		return out
+	for anim in _animation_player.get_animation_list():
+		out.append(StringName(anim))
+	return out
+
+
+# --- Control d'animacions ----------------------------------------------------
+
+## Actualitza l'animació de desplaçament segons la velocitat horitzontal real.
+func update_locomotion(speed: float) -> void:
+	if _dead or _animation_player == null or not _one_shot.is_empty():
+		return
+	if speed >= RUN_SPEED_MIN:
+		_play_loop(ANIM_RUN, clampf(speed / RUN_SPEED_REF, 0.75, 1.35))
+	elif speed >= WALK_SPEED_MIN:
+		_play_loop(ANIM_WALK, clampf(speed / 1.8, 0.7, 1.25))
+	else:
+		_play_loop(ANIM_IDLE, _idle_speed())
+
+
+func _idle_speed() -> float:
+	return 1.32 if _alerted else 1.0
+
+
+func play_idle() -> void:
+	if _dead:
+		return
+	_play_loop(ANIM_IDLE, _idle_speed())
+
+
+func play_attack() -> void:
+	if _dead:
+		return
+	_play_one_shot(ANIM_ATTACK)
+
+
+func play_hit() -> void:
+	if _dead:
+		return
+	_play_one_shot(ANIM_HIT)
+
+
+## Reprodueix la caiguda mortal des del principi (mort en joc).
+func play_death() -> void:
+	if _animation_player == null or not _animation_player.has_animation(String(ANIM_DEATH)):
+		_dead = true
+		return
+	_dead = true
+	_one_shot = ANIM_DEATH
+	_current_loop = &""
+	_animation_player.speed_scale = 1.0
+	_animation_player.play(String(ANIM_DEATH), ACTION_BLEND)
+	_animation_player.seek(0.0, true)
+
+
+## Deixa el cadàver directament en la pose final de `Death` (carregar escena).
+func show_death_pose() -> void:
+	_dead = true
+	_hold_death_pose()
+
+
+func _hold_death_pose() -> void:
+	if _animation_player == null or not _animation_player.has_animation(String(ANIM_DEATH)):
+		return
+	_one_shot = ANIM_DEATH
+	_current_loop = &""
+	_animation_player.speed_scale = 1.0
+	_animation_player.play(String(ANIM_DEATH))
+	var anim := _animation_player.get_animation(String(ANIM_DEATH))
+	var hold_time := maxf(0.0, anim.length - 0.04)
+	_animation_player.seek(hold_time, true)
+	_animation_player.pause()
+
+
+func _play_loop(anim_name: StringName, speed_scale: float) -> void:
+	if _animation_player == null or _dead or not _one_shot.is_empty():
+		return
+	if not _animation_player.has_animation(String(anim_name)):
+		return
+	if _current_loop == anim_name and _animation_player.is_playing() \
+			and String(_animation_player.current_animation) == String(anim_name):
+		_animation_player.speed_scale = speed_scale
+		return
+	_current_loop = anim_name
+	_animation_player.speed_scale = speed_scale
+	_animation_player.play(String(anim_name), LOOP_BLEND)
+
+
+func _play_one_shot(anim_name: StringName) -> void:
+	if _animation_player == null or _dead:
+		return
+	if not _animation_player.has_animation(String(anim_name)):
+		return
+	_one_shot = anim_name
+	_animation_player.speed_scale = 1.0
+	_animation_player.play(String(anim_name), ACTION_BLEND)
+	if anim_name == ANIM_HIT or anim_name == ANIM_ATTACK:
+		_animation_player.seek(0.0, true)
+
+
+func _on_animation_finished(anim_name: StringName) -> void:
+	if _dead:
+		if anim_name == ANIM_DEATH:
+			_hold_death_pose()
+		return
+	if anim_name == _one_shot:
+		_one_shot = &""
+		_current_loop = &""
+		_play_loop(ANIM_IDLE, _idle_speed())
+
+
+# --- Utilitats de nodes ------------------------------------------------------
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
+
+
+func _collect_meshes(node: Node) -> void:
+	if node is MeshInstance3D:
+		_mesh_instances.append(node as MeshInstance3D)
+	for child in node.get_children():
+		_collect_meshes(child)

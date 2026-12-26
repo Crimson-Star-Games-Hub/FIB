@@ -1,0 +1,31 @@
+{
+  "npc_id": "ensanche_guardia",
+  "drone_topic": "ignorant",
+  "display_name": "Guàrdia de la CdE",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Guàrdia de la CdE",
+      "text": "Alto. L'Embaixada és territori de la Confederació de l'Ebre. Si véns a treballar, entra; si véns a buscar brega, no passaràs de les escales.",
+      "choices": [
+        {"label": "Es pot entrar?", "next": "entrar"},
+        {"label": "Qui és l'Embajadora?", "next": "embaixadora"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "entrar": {
+      "speaker": "Guàrdia de la CdE",
+      "text": "Si l'Embajadora et rep, sí. Puja les escales i truca; nosaltres no obrim portes a ningú.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "embaixadora": {
+      "speaker": "Guàrdia de la CdE",
+      "text": "L'Embajadora Clara. Porta els afers de la Confederació en aquesta ciutat i no li agraden les visites sense modals.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

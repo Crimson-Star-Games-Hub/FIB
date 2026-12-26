@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Shader" path="res://shaders/vignette.gdshader" id="1_vignette"]
+[ext_resource type="Shader" path="res://shaders/film_grain.gdshader" id="2_grain"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("1_vignette")
+shader_parameter/tint = Color(0.016, 0.013, 0.01, 1)
+shader_parameter/strength = 0.62
+shader_parameter/softness = 0.55
+shader_parameter/roundness = 0.65
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grain"]
+shader = ExtResource("2_grain")
+shader_parameter/strength = 0.035
+shader_parameter/scale = 1.6
+
+[node name="PostProcess" type="CanvasLayer"]
+layer = 0
+
+[node name="Vignette" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)
+
+[node name="Grain" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_grain")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)

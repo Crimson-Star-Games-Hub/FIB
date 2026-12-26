@@ -1,0 +1,69 @@
+{
+  "npc_id": "vip_magnat",
+  "display_name": "President",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "virus_outbreak", "value": true}, "node": "outbreak"}
+  ],
+  "nodes": {
+    "greeting": {
+      "speaker": "President",
+      "text": "Qui ets? El guarda no hauria de deixar entrar ningú. Però ja que ets aquí... què vols? Tinc poc temps: el món de fora s'enfonsa, i aquesta mansió és l'últim bastió.",
+      "choices": [
+        {"label": "Parlem de l'actualitat i de l'economia.", "next": "current_affairs"},
+        {"label": "Parlem de política i del futur del país.", "next": "politics"},
+        {"label": "Vull un contracte estatal per la meva empresa de drons.", "next": "contract"},
+        {"label": "Només observava. Adéu.", "next": null, "effects": [{"flag": "talked_president", "value": true}]}
+      ]
+    },
+    "current_affairs": {
+      "speaker": "President",
+      "text": "L'actualitat? Les protestes del carrer són soroll. L'economia real és aquí dins: reserves, inversió i control. Els de fora no entenen que sense capital no hi ha futur. El virus? Un rumor creat per espantar-nos. Tot està sota control.",
+      "effects": [{"flag": "heard_president_lore", "value": true}],
+      "choices": [
+        {"label": "I si el virus és real?", "next": "virus"},
+        {"label": "Gràcies per la informació. Adéu.", "next": null, "effects": [{"flag": "talked_president", "value": true}, {"flag": "heard_president_lore", "value": true}]}
+      ]
+    },
+    "virus": {
+      "speaker": "President",
+      "text": "Real? Fins i tot si ho fos, nosaltres tenim els recursos per sobreviure. Els altres... bé, els altres són prescindibles. Això és la llei del mercat i de la supervivència. Ara, si em disculpes...",
+      "effects": [{"flag": "heard_president_lore", "value": true}],
+      "choices": [
+        {"label": "Entès. Adéu.", "next": null, "effects": [{"flag": "talked_president", "value": true}]}
+      ]
+    },
+    "politics": {
+      "speaker": "President",
+      "text": "La política és l'art de mantenir l'ordre. Nosaltres som els que paguem, i per tant som els que manem. Els sindicats i els protestants volen el poder sense responsabilitat. No ho permetrem. L'estat serveix a qui té recursos.",
+      "effects": [{"flag": "heard_president_lore", "value": true}],
+      "choices": [
+        {"label": "I la democràcia?", "next": "democracy"},
+        {"label": "Gràcies. Adéu.", "next": null, "effects": [{"flag": "talked_president", "value": true}, {"flag": "heard_president_lore", "value": true}]}
+      ]
+    },
+    "democracy": {
+      "speaker": "President",
+      "text": "Democràcia? Una eina útil quan el poble està content. Quan no, cal ordre. I ara cal ordre. Els de fora no ho entendran mai. Però el futur pertany als que tenen visió i recursos.",
+      "effects": [{"flag": "heard_president_lore", "value": true}],
+      "choices": [
+        {"label": "Entès. Adéu.", "next": null, "effects": [{"flag": "talked_president", "value": true}]}
+      ]
+    },
+    "contract": {
+      "speaker": "President",
+      "text": "Drons de combat? Interessant. L'estat sempre busca tecnologia de defensa. Si la teva empresa pot entregar resultats, potser podem negociar un contracte. Però recorda: la lleialtat es demostra amb resultats, no amb paraules.",
+      "effects": [{"flag": "talked_president", "value": true}, {"flag": "got_state_contract", "value": true}],
+      "choices": [
+        {"label": "Gràcies, President. Adéu.", "next": null, "effects": [{"flag": "talked_president", "value": true}, {"flag": "got_state_contract", "value": true}]}
+      ]
+    },
+    "outbreak": {
+      "speaker": "President",
+      "text": "Surt d'aquí. La planta baixa ja no és segura. Jo... jo tinc la solució. Sempre l'he tinguda. Els altres eren prescindibles. Tu també ho ets. Marxa, ara.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

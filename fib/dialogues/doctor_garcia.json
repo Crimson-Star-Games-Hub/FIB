@@ -1,0 +1,567 @@
+{
+  "npc_id": "doctor_garcia",
+  "drone_topic": "evasiu",
+  "display_name": "Doctor Garcia",
+  "start_node": "wake",
+  "condition_start": [
+	{"condition": {"flag": "successio_resolta", "value": true}, "node": "successio_post"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "vandalo"}, {"flag": "javier_mort", "value": true}]}, "node": "successio_garcia_sense_vandals"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "vandalo"}, {"flag": "successio_garcia_suport_vandals", "value": true}]}, "node": "garcia_suport_fet"},
+	{"condition": {"flag": "successio_candidat", "value": "vandalo"}, "node": "garcia_suport_vandals"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_treva", "value": true}, {"flag": "javier_mort", "value": false}, {"flag": "assalt_camp_guanyat", "value": false}]}, "node": "successio_garcia_final"},
+	{"condition": {"any": [
+	  {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "javier_mort", "value": true}]},
+	  {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "assalt_camp_guanyat", "value": true}]}
+	]}, "node": "successio_garcia_sense_vandals"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_negociacio", "value": true}, {"any": [
+	  {"flag": "successio_garcia_carlos", "value": true},
+	  {"all": [{"flag": "successio_garcia_sargento", "value": true}, {"flag": "carlos_mort", "value": true}]},
+	  {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}
+	]}]}, "node": "successio_garcia_pendent_javier"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_negociacio", "value": true}]}, "node": "successio_garcia_pendent_guardia"},
+	{"condition": {"flag": "successio_candidat", "value": "garcia"}, "node": "successio_garcia_encarrec"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_acte_fet", "value": true}, {"flag": "successio_andres_garcia", "value": true}]}, "node": "successio_andres_garcia_fet"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_acte_fet", "value": true}, {"any": [{"flag": "javier_mort", "value": true}, {"flag": "assalt_camp_guanyat", "value": true}]}]}, "node": "successio_andres_garcia_inutil"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_acte_fet", "value": true}, {"flag": "successio_andres_garcia_fallit", "value": true}, {"flag": "successio_andres_sargento", "value": false}]}, "node": "successio_andres_garcia_no"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_acte_fet", "value": true}]}, "node": "successio_andres_garcia_pitch"},
+	{"condition": {"all": [
+	  {"flag": "alcalde_marxat", "value": true},
+	  {"any": [
+		{"flag": "javier_mort", "value": true},
+		{"flag": "assalt_camp_guanyat", "value": true}
+	  ]}
+	]}, "node": "successio_garcia_sense_vandals"},
+	{"condition": {"any": [
+	  {"all": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_candidat", "value": "carlos"}, {"flag": "assalt_camp_guanyat", "value": false}]},
+	  {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "andres_mort", "value": true}]}
+	]}, "node": "successio_pitch"},
+	{"condition": {"all": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_candidat", "value": "carlos"}, {"flag": "assalt_camp_guanyat", "value": true}]}, "node": "successio_garcia_sense_vandals"},
+	{"condition": {"flag": "alcalde_marxat", "value": true}, "node": "successio_pitch"},
+	{"condition": {"all": [{"flag": "alcalde_marxat", "value": true}, {"flag": "tt_inhib_ja_parlat", "value": true}]}, "node": "marxat_fi"},
+	{"condition": {"flag": "alcalde_marxat", "value": true}, "node": "marxat_decebut"},
+	{"condition": {"flag": "met_doctor_garcia", "value": true}, "node": "main"}
+  ],
+  "nodes": {
+	"marxat_fi": {
+	  "speaker": "Doctor Garcia",
+	  "text": "M'han dit que l'Alcalde ha marxat del poble. Sigui quina sigui la feina que et va encarregar, sembla que la vas acabar. Me'n alegro per tu.\n\nAra el Raso haurà d'aprendre a viure sense ell.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"marxat_decebut": {
+	  "speaker": "Doctor Garcia",
+	  "text": "M'han dit que l'Alcalde ha marxat. No sé què volia de tu, però sé que va marxar molt decebut.\n\nSi encara vols entendre què passava, parla amb en Carlos. Potser ell en sap més que nosaltres.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"wake": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Hostia mira qui ha decidit despertar-se! Ei, ei, tranquil. No facis moviments bruscos. Portes una setmana en coma.",
+	  "choices": [
+		{"label": "Que... Que faig aquí?", "next": "explicacio"},
+		{"label": "Qui... Qui ets?", "next": "qui_ets"},
+		{"label": "Com em facis mal veuràs!", "next": "amenaca"}
+	  ]
+	},
+	"explicacio": {
+	  "speaker": "Doctor Garcia",
+	  "text": "El trauma sembla més sever del que em pensava. No te'n recordes de res?\n\nDoncs em sap greu, però tampoc sé molt. Pel que intuïm, formaves part d'una expedició provinent de les Illes cap aquí. Venieu en un antic vaixell d'abans de la guerra. No sé el motiu, però el vaixell va acabar naufragant.\n\nVam veure el vaixell arribar cap aquí, anant a la deriva. Això ens va sorprendre molt. Normalment, la Companyia Trans-Iberiana no passa mai per aquí.\n\nPer la nostra sorpresa, quan us vam anar a rebre, només quedaves tu al vaixell, inconscient.",
+	  "effects": [{"flag": "knows_ship", "value": true}],
+	  "choices": [
+		{"label": "Continuar.", "next": "seguir"}
+	  ]
+	},
+	"qui_ets": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Sóc el Doctor Garcia. Sóc l'única persona d'aquí amb coneixements mèdics. Per això em diuen doctor, suposo.",
+	  "choices": [
+		{"label": "Continuar.", "next": "wake"}
+	  ]
+	},
+	"amenaca": {
+	  "speaker": "Doctor Garcia",
+	  "text": "No t'aconsello posar-te violent. Almenys, encara no, tenint en compte l'estat en el que estàs.\n\nA més, no et faré res. Si et volguessim mort, t'haguéssim deixat morir a la costa com tots els altres.",
+	  "choices": [
+		{"label": "Continuar.", "next": "wake"}
+	  ]
+	},
+	"seguir": {
+	  "speaker": "Doctor Garcia",
+	  "text": "De totes formes, et vam decidir rescatar. No va ser una decisió fàcil, la majoria volia matar-te i saquejar el vaixell. Però l'alcalde va insistir en donar-te un tractament fins que milloressis. Vaig acceptar.\n\nSabia que l'Alcalde et volia viu. Per això et vaig portar aquí, a casa meva, i et vaig deixar dormir al meu llit. Era la millor manera de protegir-te.\n\nL'Alcalde vol veure't. Ves a veure'l. Dirigeix-te a l'ajuntament, l'edifici de totxos de 4 plantes situat a la plaça, a la dreta de l'església. Allà t'estarà esperant.\n\nNo el facis esperar molt. No estic segur, però em sembla que pot saber alguna cosa del teu naufragi.",
+	  "effects": [{"flag": "knows_mayor", "value": true}, {"start_quest": "despertar"}],
+	  "choices": [
+		{"label": "D'acord, me'n vaig ja", "next": "reveure"},
+		{"label": "Gràcies per curar-me", "next": "plaer"},
+		{"label": "[ Medicina 5 ] Doctor, m'aniria bé una mica més de subministres", "check": {"attr": "medicina", "min": 5}, "next": "medicina_ok", "next_fail": "medicina_fail", "effects": [{"xp": 4}, {"item": "kit_primers_auxilis", "count": 1}]},
+		{"label": "[ Plom 5 o Mecànica 5 ] Veig que tens unes bales allà que no fas servir.", "check": {"any": [{"attr": "plom", "min": 5}, {"attr": "mecanica", "min": 5}]}, "next": "balas_ok", "next_fail": "balas_fail", "effects": [{"xp": 5}, {"item": "ammo_small", "count": 7}]}
+	  ]
+	},
+	"reveure": {
+	  "speaker": "Doctor Garcia",
+	  "text": "A reveure.\n\nCuida't.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"plaer": {
+	  "speaker": "Doctor Garcia",
+	  "text": "El plaer és meu.\n\nCuida't.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"medicina_ok": {
+	  "speaker": "Doctor Garcia",
+	  "text": "[ ÈXIT ] Molt bé. Veig que puc confiar en les teves habilitats curatives. Aquí tens un Kit de Primers Auxilis extra.\n\nCuida't.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"medicina_fail": {
+	  "speaker": "Doctor Garcia",
+	  "text": "[ FRACÀS ] No. No em puc fiar de les teves habilitats. Ja tens suficient amb el que t'he donat.\n\nCuida't.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"balas_ok": {
+	  "speaker": "Doctor Garcia",
+	  "text": "[ ÈXIT ] Hm. Sí, les pots agafar. Segur que les faràs servir més que jo.\n\nCuida't.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"balas_fail": {
+	  "speaker": "Doctor Garcia",
+	  "text": "[ FRACÀS ] No, tinc por de que et disparis al peu amb aquestes bales.\n\nCuida't.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"after": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Ja estàs dempeus. Me'n alegro. L'Alcalde t'espera a la recepció de l'ala est; no li agrada esperar. Si necessites alguna cosa, sóc aquí. I vigila amb qui et creues per aquests passadissos.",
+	  "choices": [
+		{"label": "Qui és l'Alcalde?", "next": "mayor"},
+		{"label": "On és la recepció?", "next": "reception"},
+		{"label": "Com estic?", "next": "health"},
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"mayor": {
+	  "speaker": "Doctor Garcia",
+	  "text": "L'Alcalde mana a la zona. Ell controla el menjar, les medicines i els guàrdies que queden. Va pagar el teu tractament de la seva butxaca i va ordenar que et cuidéssim. Diu que ets important. Vol parlar amb tu personalment, i no li agrada esperar.",
+	  "choices": [
+		{"label": "Torna enrere.", "next": "after"}
+	  ]
+	},
+	"reception": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Travessa el passadís central cap a l'ala est. La recepció és plena de papers i monitors trencats; no té pèrdua. L'Alcalde t'espera allà amb els seus homes.",
+	  "choices": [
+		{"label": "Torna enrere.", "next": "after"}
+	  ]
+	},
+	"health": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Estàs deshidratat, ple de ferides i molt feble, però viu. El coma t'ha deixat els músculs adormits. Mou-te a poc a poc, beu aigua i menja alguna cosa quan puguis. No vull tornar a veure't estirat en aquest llit.",
+	  "choices": [
+		{"label": "Torna enrere.", "next": "after"}
+	  ]
+	},
+	"main": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Tornes a ser tu.",
+	  "choices": [
+		{"label": "Explica'm una mica més que és aquest lloc", "next": "lloc"},
+		{"label": "Explica'm una mica més de tu.", "next": "tu"},
+		{"label": "Adeu!", "condition": {"flag": "doctor_garcia_gave_things", "value": true}, "next": "comiat"},
+		{"label": "Adeu!", "condition": {"all": [{"flag": "talked_president", "value": false}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "comiat_alcalde"},
+		{"label": "Adeu!", "condition": {"all": [{"flag": "talked_president", "value": true}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "givethings_intro"}
+	  ]
+	},
+	"lloc": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Això és el Raso, noi. No és l'infern, però tampoc s'allunya massa. La ciutat està plena de gent que només li importa els diners. Tampoc els culpo, el món és cruel.\n\nNingú ho admetrà, però som una colla de desesperats que intenta sobreviure com pot.\n\nEl Raso és bastant petit. Però no gaire lluny està Ciudad Caos. Em sembla que antigament, Ciudad Caos es deia \"Múrcia\" o alguna cosa per l'estil.",
+	  "choices": [
+		{"label": "Continuar.", "next": "pregunta2"}
+	  ]
+	},
+	"pregunta2": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Què més vols saber?",
+	  "choices": [
+		{"label": "Explica'm més sobre Ciudad Caos", "next": "ciudad_caos"},
+		{"label": "Quina és la història d'aquest lloc?", "next": "historia"},
+		{"label": "Gràcies per l'explicació. Ara vull parlar d'alguna altra cosa.", "next": "main"}
+	  ]
+	},
+	"ciudad_caos": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Si això ja s'aproxima a l'infern, Ciudad Caos és literalment l'infern a la terra. L'anarquia total. Desesperació i fam. A diferència d'altres grans ciutats, Ciudad Caos mai es va refer completament.",
+	  "choices": [
+		{"label": "Torna enrere.", "next": "pregunta2"}
+	  ]
+	},
+	"historia": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Durant anys, això era el territori dels Vàndalos. Una banda de saquejadors que va dominar el Raso durant dècades. Drogues, segrests, assassinats... la llei era la seva.\n\nFa uns deu anys van arribar dos forasters: l'Alcalde i en Carlos. No venien amb exèrcit ni amb banderes. Només ells dos, o això semblava. En poques setmanes, la major part dels Vàndalos havia desaparegut. Els que van quedar van fugir a les afores. Des d'aleshores, El Raso i el camp dels Vàndalos viuen una guerra sorda que ja dura una dècada.\n\nQui eren? D'on venien? Ningú no ho sap. Tothom li diu \"Alcalde\". Aquell home va ocupar el buit de poder i en Carlos es va quedar al seu costat. I nosaltres... nosaltres vam deixar que manessin, perquè almenys amb ells es podia dormir de nit.",
+	  "choices": [
+		{"label": "Torna enrere.", "next": "pregunta2"}
+	  ]
+	},
+	"tu": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Jej, no hi ha molt a dir. Vaig neixer a Torrevieja, a prop d'aquí. La meva família són Jesuïtes, i durant uns quants anys he estat el metge de capçalera dels Jesuïtes.\n\nEntre altres coses, els Jesuïtes tenen un programa gratuït de salut. Creuen que amb actes de Caritat accediran al paradís quan morin.",
+	  "choices": [
+		{"label": "Creus que Déu existeix?", "next": "deu"},
+		{"label": "Sincerament, m'és igual.", "next": "igual"}
+	  ]
+	},
+	"deu": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Sincerament, si hi ha algun Déu allà dalt, no permetria que estiguéssim així, no creus? Però qui sap. La gent necessita esperança, i creure en Déu i una vida millor quan mors...\n\nPotser fa que aquesta vida sigui menys dura. No fan mal a ningú, i fan un servei a la comunitat. No hi veig cap problema.",
+	  "choices": [
+		{"label": "Per què te'n vas anar dels Jesuïtes?", "next": "jesuites"},
+		{"label": "Torna enrere.", "next": "tu"}
+	  ]
+	},
+	"jesuites": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Perquè la caritat té un límit que ningú vol admetre. Estàvem a un hospital de campanya prop d'aquí quan un grup de soldats de la Segona Gran Horda van venir.\n\nEls Jesuïtes volien curar els ferits de l'Horda sota la premissa que \"tots som fills de Déu\". Vaig veure com aquells \"fills de Déu\" es despertaven de l'anestèsia...\n\n...i degollaven les infermeres que els havien salvat la vida. Vaig entendre que hi ha ferides que la fe no pot curar, i que hi ha monstres que no mereixen ser salvats.\n\nI vaig anar-me'n. Van ser uns anys durs, fins que vaig topar-me amb un dels Vàndalos: en Javier, que estava molt ferit.\n\nEm va pagar 50 Vaines per salvar-li la vida. Una bona quantitat de diners per l'època. I d'ençà, vaig convertir-me en el metge del grup.\n\nQuan l'Alcalde i en Carlos van acabar amb la banda, en Javier va fugir amb els pocs que quedaven. No he tornat a saber res d'ell. Suposo que encara deu viure per les afores, si és que viu.",
+	  "choices": [
+		{"label": "Torna enrere.", "next": "tu"}
+	  ]
+	},
+	"igual": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Però si m'has preguntat tu. En fi. Alguna cosa més?",
+	  "choices": [
+		{"label": "Torna enrere.", "next": "main"}
+	  ]
+	},
+	"comiat": {
+	  "speaker": "Doctor Garcia",
+	  "text": "A reveure. Cuida't, amic.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"comiat_alcalde": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Recorda parlar amb l'alcalde.",
+	  "effects": [{"start_quest": "despertar"}],
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"givethings_intro": {
+	  "speaker": "Doctor Garcia",
+	  "text": "M'han dit que ja has parlat amb l'Alcalde. Espero que hagi anat bé. Sé que es millor no preguntar que t'ha demanat.",
+	  "choices": [
+		{"label": "He d'anar a un lloc perillós.", "next": "givethings_1"},
+		{"label": "No t'ho puc dir.", "next": "givethings_2"},
+		{"label": "He d'anar a un búnker.", "next": "givethings_3"}
+	  ]
+	},
+	"givethings_1": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Hm. Imagino que l'Alcalde t'ha demanat que no diguis gaires detalls. No et preocupis, ho respecto.\n\nDoncs per tal d'assegurar que acabis aquesta missió, tinc algunes coses que et poden anar bé.",
+	  "choices": [
+		{"label": "Continuar.", "next": "givethings_exec"}
+	  ]
+	},
+	"givethings_2": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Hm. Ho imaginava. L'Alcalde t'haurà demanat màxim secretisme.\n\nImagino que no serà alguna cosa fàcil, i que probablement tindràs alguna que altre ferida.\n\nDoncs per tal d'assegurar que acabis aquesta missió, tinc algunes coses que et poden anar bé.",
+	  "choices": [
+		{"label": "Continuar.", "next": "givethings_exec"}
+	  ]
+	},
+	"givethings_3": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Com? Has d'anar al búnker? El lloc està infestat per gossos rabiosos.\n\nNecessitaràs tota l'ajuda possible. Des d'aquí no et puc oferir massa, però sí que et puc donar alguna cosa.",
+	  "choices": [
+		{"label": "Continuar.", "next": "givethings_exec"}
+	  ]
+	},
+	"givethings_exec": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Espero que tinguis sort, sigui el que sigui que vagis a fer.",
+	  "effects": [{"heal": 150}, {"item": "kit_primers_auxilis", "count": 1}, {"flag": "doctor_garcia_gave_things", "value": true}],
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"successio_pitch": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Així que l'Alcalde ha marxat de debò...\n\nSaps què és el pitjor que pot passar ara? Que en Carlos es quedi amb les armes i decideixi que l'única manera de resoldre el problema dels Vàndalos és matar-los tots.\n\nJa n'hi ha prou de morts. Si algú ha de seure a parlar amb ells, soc jo: vaig ser el seu metge.",
+	  "text_variants": [
+		{"condition": {"flag": "carlos_mort", "value": true}, "text": "Així que l'Alcalde ha marxat de debò... No sé si alegrar-me'n o començar a fer les maletes.\n\nSaps què és el pitjor que pot passar ara? Que quedi algú amb les armes decidint que l'única manera de resoldre el problema dels Vàndalos és matar-los tots.\n\nJa n'hi ha prou de morts. Si algú ha de seure a parlar amb ells, soc jo: vaig ser el seu metge."}
+	  ],
+	  "effects": [{"flag": "successio_parlat_garcia", "value": true}],
+	  "choices": [
+		{"label": "T'ajudaré a aconseguir la pau. (Compromís)", "next": "successio_garcia_encarrec", "next_if": [
+		  {"condition": {"flag": "successio_garcia_treva", "value": true}, "next": "successio_garcia_final"},
+		  {"condition": {"all": [{"flag": "successio_garcia_negociacio", "value": true}, {"any": [
+			{"flag": "successio_garcia_carlos", "value": true},
+			{"all": [{"flag": "successio_garcia_sargento", "value": true}, {"flag": "carlos_mort", "value": true}]},
+			{"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}
+		  ]}]}, "next": "successio_garcia_pendent_javier"},
+		  {"condition": {"flag": "successio_garcia_negociacio", "value": true}, "next": "successio_garcia_pendent_guardia"}
+		], "effects": [{"flag": "successio_decidida", "value": true}, {"flag": "successio_candidat", "value": "garcia"}, {"flag": "assalt_camp_en_curs", "value": false}, {"flag": "assalt_ajuntament_en_curs", "value": false}]},
+		{"label": "Què proposes?", "next": "successio_garcia_programa"},
+		{"label": "Qui farà complir les normes del consell?", "next": "successio_garcia_regles"},
+		{"label": "Per què pactar amb els Vàndalos?", "next": "successio_garcia_vandals"},
+		{"label": "Què faràs amb en Carlos?", "next": "successio_garcia_carlos"},
+		{"label": "I amb el Rector Andrés?", "next": "successio_garcia_andres"},
+		{"label": "Per què hauria de confiar en tu?", "next": "successio_garcia_confianca"},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"successio_garcia_hub": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Què més vols saber?",
+	  "choices": [
+		{"label": "T'ajudaré a aconseguir la pau. (Compromís)", "next": "successio_garcia_encarrec", "next_if": [
+		  {"condition": {"flag": "successio_garcia_treva", "value": true}, "next": "successio_garcia_final"},
+		  {"condition": {"all": [{"flag": "successio_garcia_negociacio", "value": true}, {"any": [
+			{"flag": "successio_garcia_carlos", "value": true},
+			{"all": [{"flag": "successio_garcia_sargento", "value": true}, {"flag": "carlos_mort", "value": true}]},
+			{"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}
+		  ]}]}, "next": "successio_garcia_pendent_javier"},
+		  {"condition": {"flag": "successio_garcia_negociacio", "value": true}, "next": "successio_garcia_pendent_guardia"}
+		], "effects": [{"flag": "successio_decidida", "value": true}, {"flag": "successio_candidat", "value": "garcia"}, {"flag": "assalt_camp_en_curs", "value": false}, {"flag": "assalt_ajuntament_en_curs", "value": false}]},
+		{"label": "Què proposes?", "next": "successio_garcia_programa"},
+		{"label": "Qui farà complir les normes del consell?", "next": "successio_garcia_regles"},
+		{"label": "Per què pactar amb els Vàndalos?", "next": "successio_garcia_vandals"},
+		{"label": "Què faràs amb en Carlos?", "next": "successio_garcia_carlos"},
+		{"label": "I amb el Rector Andrés?", "next": "successio_garcia_andres"},
+		{"label": "Per què hauria de confiar en tu?", "next": "successio_garcia_confianca"},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"successio_garcia_programa": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Un consell obert al poble i al camp. Ni dictadura ni teocràcia: gent de les dues bandes asseguda a la mateixa taula, amb regles clares i algú que vetlli perquè es compleixin.\n\nUna democràcia adaptada al nostre temps. La gent podrà triar els seus representants. Una democràcia forta, l'única manera d'evitar la mort i la corrupció del poder.",
+	  "choices": [
+		{"label": "Qui farà complir les normes del consell?", "next": "successio_garcia_regles"},
+		{"label": "I si la gent no et fa cas?", "next": "successio_garcia_disidents"},
+		{"label": "Tornar a les preguntes.", "next": "successio_garcia_hub"}
+	  ]
+	},
+	"successio_garcia_regles": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Una milícia del poble, formada entre tots i que respongui davant del consell.\n\nNingú podrà manar per decret. Si la gent decideix alguna cosa que vagi en contra del que penso, ho diré i votaré en contra, però acataré el que es decideixi.\n\nI això serà la base del govern del Raso. Puc no estar a favor del que dius, però defensaré el teu dret a expressar-te lliurement.",
+	  "choices": [
+		{"label": "I si la gent no et fa cas?", "next": "successio_garcia_disidents"},
+		{"label": "Tornar a les preguntes.", "next": "successio_garcia_hub"}
+	  ]
+	},
+	"successio_garcia_disidents": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Si et refereixes a la gent del camp, aquests Vàndals, tenen una porta oberta: deixar les armes i seure a taula. Si et refereixes als qui s'han acostumat a robar, se'ls jutgarà.",
+	  "choices": [
+		{"label": "Tornar a les preguntes.", "next": "successio_garcia_hub"}
+	  ]
+	},
+	"successio_garcia_vandals": {
+	  "speaker": "Doctor Garcia",
+	  "text": "En Javier va ser el meu pacient. Li vaig salvar la vida quan li van obrir el ventre, i em va pagar amb el que tenia. Sé que no és precisament un sant, però tampoc és un monstre.\n\nSi el deixem tancat al bosc, en Carlos el matarà a ell i als que queden. I d'aquí a deu anys en vindran uns altres amb ganes de venjança.",
+	  "choices": [
+		{"label": "Què faràs amb en Carlos?", "next": "successio_garcia_carlos"},
+		{"label": "Tornar a les preguntes.", "next": "successio_garcia_hub"}
+	  ]
+	},
+	"successio_garcia_carlos": {
+	  "speaker": "Doctor Garcia",
+	  "text": "En Carlos és un home perillós perquè té raó en una cosa: sense força no hi ha ordre. El problema és que només sap fer servir la força.\n\nAl consell hi hauria de tenir un lloc, i també la guàrdia. Si accepta sotmetre's a unes normes, millor. Si no, serà el primer a posar-les a prova. Però no puc prometre't que això no acabi amb sang.",
+	  "choices": [
+		{"label": "I amb el Rector Andrés?", "next": "successio_garcia_andres"},
+		{"label": "Tornar a les preguntes.", "next": "successio_garcia_hub"}
+	  ]
+	},
+	"successio_garcia_andres": {
+	  "speaker": "Doctor Garcia",
+	  "text": "El Rector Andrés és millor persona que jo. Durant anys ha repartit consol i pa quan nosaltres no podíem donar res.\n\nPerò una parròquia no és un govern. Si li donem El Raso, els qui no comparteixin la seva fe seran apartats de la societat. Jo prefereixo un consell on tothom tingui veu, també els qui no creuen en res.",
+	  "choices": [
+		{"label": "Per què pactar amb els Vàndalos?", "next": "successio_garcia_vandals"},
+		{"label": "Tornar a les preguntes.", "next": "successio_garcia_hub"}
+	  ]
+	},
+	"successio_garcia_confianca": {
+	  "speaker": "Doctor Garcia",
+	  "text": "No tinc ni exèrcit ni promeses grandiloqüents. Sé exactament què costa una guerra.\n\nSi et preocupa que el consell sigui feble, et diré una cosa: el consell serà tan fort com les persones que hi seuen.\n\n Això en Carlos no sembla entendre-ho. No és necessari ser un tirà fort.",
+	  "choices": [
+		{"label": "Què faràs amb en Carlos?", "next": "successio_garcia_carlos"},
+		{"label": "Tornar a les preguntes.", "next": "successio_garcia_hub"}
+	  ]
+	},
+	"successio_garcia_encarrec": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Ves al camp dels Vàndalos i parla amb en Javier. Encara ha de ser viu, era dels meus pacients.\n\nPorta-li aquesta proposta: alto el foc definitiu, amnistia per als qui deixin les armes i un seient al consell del poble. Si ell accepta, la guerra s'ha acabat. Després falta el més difícil: que el Sargento i en Carlos lliguin la guàrdia a aquesta treva. Torna aquí i ho arreglarem.",
+	  "text_variants": [
+		{"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}, "text": "Ves al camp dels Vàndalos i parla amb en Javier. Encara ha de ser viu; era dels meus pacients.\n\nPorta-li aquesta proposta: alto el foc definitiu, amnistia per als qui deixin les armes i un seient al consell del poble. Si ell accepta, la guerra s'ha acabat. Després falta el més difícil: que la guàrdia accepti la treva. Sense Sargento ni Carlos, els guàrdies que queden no tenen amo. Torna aquí i ho arreglarem."},
+		{"condition": {"flag": "sargento_mort", "value": true}, "text": "Ves al camp dels Vàndalos i parla amb en Javier. Encara ha de ser viu; era dels meus pacients.\n\nPorta-li aquesta proposta: alto el foc definitiu, amnistia per als qui deixin les armes i un seient al consell del poble. Si ell accepta, la guerra s'ha acabat. Després falta el més difícil: que en Carlos lligui la guàrdia a aquesta treva. Torna aquí i ho arreglarem."},
+		{"condition": {"flag": "carlos_mort", "value": true}, "text": "Ves al camp dels Vàndalos i parla amb en Javier. Encara ha de ser viu; era dels meus pacients.\n\nPorta-li aquesta proposta: alto el foc definitiu, amnistia per als qui deixin les armes i un seient al consell del poble. Si ell accepta, la guerra s'ha acabat. Després falta el més difícil: que el Sargento lligui la guàrdia a aquesta treva. Torna aquí i ho arreglarem."}
+	  ],
+	  "effects": [
+		{"flag": "successio_garcia_proposta", "value": true}
+	  ],
+	  "choices": [
+		{"label": "Me n'encarrego.", "next": null}
+	  ]
+	},
+	"successio_garcia_final": {
+	  "speaker": "Doctor Garcia",
+	  "text": "En Javier ha acceptat? Beneït sigui. Llavors avui mateix redactem la treva amb el consell.\n\nPren això: no et farà immortal, però sí que t'ajudarà a arribar a Ciudad Caos d'una peça.",
+	  "effects": [
+		{"flag": "govern_raso", "value": "garcia"},
+		{"flag": "successio_resolta", "value": true},
+		{"complete_quest": "successio"},
+		{"claim_quest_reward": "successio"}
+	  ],
+	  "choices": [
+		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "garcia"}
+	  ]
+	},
+	"successio_garcia_sense_vandals": {
+	  "speaker": "Doctor Garcia",
+	  "no_drone_topic": true,
+	  "text": "Els Vàndalos del camp ja no hi són. Amb qui vols que firmi la treva, amb els morts?\n\nJo ja no puc ser el líder del Raso. Si encara hi ha algú que pugui manar, busca'l.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"successio_garcia_pendent_guardia": {
+	  "speaker": "Doctor Garcia",
+	  "no_drone_topic": true,
+	  "text": "En Javier ja ha acceptat negociar, però la treva encara no està lligada: falta la paraula de la guàrdia.\n\nEl Sargento i en Carlos encara han de respondre per la seva part. Quan ho tinguis, torna al camp per tancar la treva amb en Javier. Després vine aquí i la signarem.",
+	  "text_variants": [
+		{"condition": {"flag": "sargento_mort", "value": true}, "text": "En Javier ja ha acceptat negociar, però la treva encara no està lligada: falta la paraula de la guàrdia.\n\nEl Sargento ja no hi és; en Carlos i els seus són els que manen els guàrdies. Quan el tinguis, torna al camp per tancar la treva amb en Javier. Després vine aquí i la signarem."},
+		{"condition": {"flag": "successio_garcia_sargento", "value": true}, "text": "En Javier ja ha acceptat negociar, però la treva encara no està lligada: falta la paraula de la guàrdia.\n\nEl Sargento ja ha donat la seva paraula; ara falta que en Carlos accepti el consell. Quan ho tinguis, torna al camp per tancar la treva amb en Javier. Després vine aquí i la signarem."},
+		{"condition": {"flag": "carlos_mort", "value": true}, "text": "En Javier ja ha acceptat negociar, però la treva encara no està lligada: falta la paraula de la guàrdia.\n\nEn Carlos ja no hi és; només falta la paraula del Sargento. Quan la tinguis, torna al camp per tancar la treva amb en Javier. Després vine aquí i la signarem."}
+	  ],
+	  "choices": [
+		{"label": "Me n'encarrego.", "next": null}
+	  ]
+	},
+	"successio_garcia_pendent_javier": {
+	  "speaker": "Doctor Garcia",
+	  "no_drone_topic": true,
+	  "text": "En Javier ja ha acceptat negociar i la guàrdia ja té la paraula donada. Només falta el darrer pas: ves al camp i tanca la treva amb en Javier.\n\nQuan ho hagis fet, torna aquí i la signarem.",
+	  "choices": [
+		{"label": "Me n'encarrego.", "next": null}
+	  ]
+	},
+	"successio_post": {
+	  "speaker": "Doctor Garcia",
+	  "text": "El Raso ha canviat d'amo. Només espero que el nou govern duri.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"garcia_suport_vandals": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Fas amb els Vàndalos? Així que vols que els doni suport. Saps que vaig ser el seu metge, oi?\n\n...\n\nSi és per aturar una massacre, pots comptar amb mi. Però no et pensis que això em converteix en un dels seus.",
+	  "choices": [
+		{"label": "[ Autoritat 15 o Medicina 10 ] En Javier necessita algú que els curi quan caiguin.", "condition": {"flag": "successio_garcia_suport_fallit", "value": false}, "check": {"any": [{"attr": "autoritat", "min": 15}, {"attr": "medicina", "min": 10}]}, "next": "garcia_suport_si", "next_fail": "garcia_suport_no", "effects": [{"flag": "successio_garcia_suport_via", "value": "skill"}], "fail_effects": [{"flag": "successio_garcia_suport_fallit", "value": true}]},
+		{"label": "[ 50 Vaines ] Pren això per comprar medicines i ajuda els ferits quan caiguin.", "condition": {"vaines": 50}, "next": "garcia_suport_si", "effects": [{"spend_vaines": 50}, {"flag": "successio_garcia_suport_via", "value": "pagat"}, {"flag": "successio_garcia_suport_vandals", "value": true}]},
+		{"label": "I si en Javier no compleix la treva?", "next": "garcia_suport_treva"},
+		{"label": "Per què ajudaries algú com ell?", "next": "garcia_suport_perque"},
+		{"label": "M'ho pensaré.", "next": null}
+	  ]
+	},
+	"garcia_suport_treva": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Llavors li hauràs de recordar que un metge també sap on fan més mal les ferides. Però en Javier no és un ximple. Sap que si els seus tornen a saquejar el poble, no quedaran ni ferits per curar.\n\nEls dono una oportunitat de deixar de viure com bèsties. Si et demana més que això, ves amb compte.",
+	  "choices": [
+		{"label": "Entesos.", "next": "garcia_suport_vandals"}
+	  ]
+	},
+	"garcia_suport_perque": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Perquè els vaig veure néixer, caure malalts i morir. Quan vaig arribar a El Raso, ells encara no eren el que van arribar a ser, i jo els vaig cosir les ferides quan la resta del poble els hauria executat.\n\nNo els absoldré del que van fer. Però si el que vols és impedir una massacre, algú haurà de ser a prop quan caiguin. Aquest algú soc jo.",
+	  "choices": [
+		{"label": "Entesos.", "next": "garcia_suport_vandals"}
+	  ]
+	},
+	"garcia_suport_si": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Tinc medicines per a uns quants ferits. Diga-li a en Javier que quan caigui la nit jo seré a prop de l'ajuntament per atendre els qui quedin dempeus.\n\nI pren això: dos kits per si les coses es torcen abans d'hora. No penso veure'l matar ningú més del compte.",
+	  "effects": [{"flag": "successio_garcia_suport_vandals", "value": true}, {"item": "kit_primers_auxilis", "count": 2}, {"xp": 10}],
+	  "choices": [
+		{"label": "Li ho diré.", "next": null}
+	  ]
+	},
+	"garcia_suport_no": {
+	  "speaker": "Doctor Garcia",
+	  "text": "No tinc cap motiu per confiar en tu. Torna quan tinguis alguna cosa més sòlida a oferir-me que una promesa: medicines, diners per comprar-les o algú que respongui per tu.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"garcia_suport_fet": {
+	  "speaker": "Doctor Garcia",
+	  "text": "Ja vaig dir que ajudaria els ferits. Fes la teva feina i no em facis penedir.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"successio_andres_garcia_pitch": {
+	  "speaker": "Doctor Garcia",
+	  "no_drone_topic": true,
+	  "text": "Així que el Rector vol que avali una amnistia per als Vàndalos... Amb en Javier tinc certa història, però no li dec cap lleialtat al capellà.\n\nSi em dones una raó per creure que ningú els executarà quan deixin les armes, prometo respondre per ells davant del poble.",
+	  "choices": [
+		{"label": "El Sargento i la guàrdia ja han jurat defensar la parròquia. Ningú no els tocarà.", "condition": {"flag": "successio_andres_sargento", "value": true}, "next": "successio_andres_garcia_si", "effects": [{"flag": "successio_andres_garcia_via", "value": "aval_guardia"}]},
+		{"label": "[ Medicina 10 o Autoritat 12 ] Ets l'única persona en qui tant el poble com el camp confien. Si tu ho dius, es farà.", "check": {"any": [{"attr": "medicina", "min": 10}, {"attr": "autoritat", "min": 12}]}, "next": "successio_andres_garcia_si", "next_fail": "successio_andres_garcia_no", "effects": [{"flag": "successio_andres_garcia_via", "value": "skill"}], "fail_effects": [{"flag": "successio_andres_garcia_fallit", "value": true}]},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"successio_andres_garcia_inutil": {
+	  "speaker": "Doctor Garcia",
+	  "no_drone_topic": true,
+	  "text": "Ara que el camp dels Vàndalos ja no és una amenaça, no cal que avali cap amnistia. Guarda les medicines per a qui les necessiti.\n\nSi vols lligar la guàrdia i el consell, parla'n amb el Rector i amb qui mani la guàrdia.",
+	  "choices": [
+		{"label": "Ho entenc.", "next": null}
+	  ]
+	},
+	"successio_andres_garcia_no": {
+	  "speaker": "Doctor Garcia",
+	  "no_drone_topic": true,
+	  "text": "No puc posar la meva paraula en joc per una promesa buida. Porta'm la paraula del Sargento o una garantia de la parròquia, i en parlarem.",
+	  "text_variants": [
+		{"condition": {"flag": "sargento_mort", "value": true}, "text": "No puc posar la meva paraula en joc per una promesa buida. Porta'm una garantia de la parròquia, i en parlarem."}
+	  ],
+	  "choices": [
+		{"label": "Ho entenc.", "next": null}
+	  ]
+	},
+	"successio_andres_garcia_si": {
+	  "speaker": "Doctor Garcia",
+	  "no_drone_topic": true,
+	  "text": "D'acord. Jo respondré per ells davant del poble i els curaré les ferides, com vaig fer quan eren joves.\n\nDigues a en Javier que el Doctor Garcia no abandona els seus pacients. I pren això: un kit per si les coses es torcen pel camí.",
+	  "effects": [
+		{"flag": "successio_andres_garcia", "value": true},
+		{"item": "kit_primers_auxilis", "count": 1},
+		{"xp": 10}
+	  ],
+	  "choices": [
+		{"label": "Li ho diré.", "next": null}
+	  ]
+	},
+	"successio_andres_garcia_fet": {
+	  "speaker": "Doctor Garcia",
+	  "no_drone_topic": true,
+	  "text": "Ja t'he dit que respondré per ells. Fes que el Sargento no es tiri enrere i que la parròquia compleixi la seva paraula.",
+	  "text_variants": [
+		{"condition": {"flag": "sargento_mort", "value": true}, "text": "Ja t'he dit que respondré per ells. Fes que la parròquia compleixi la seva paraula i que el poble ho sàpiga."}
+	  ],
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	}
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "npc_id": "vandal_guarda",
+  "display_name": "Vàndal vigilant",
+  "start_node": "refus",
+  "condition_start": [
+    {"condition": {"flag": "camp_permis_pas", "value": true}, "node": "pas_lliure"},
+    {"condition": {"any": [{"flag": "alcalde_marxat", "value": true}, {"flag": "alcalde_mort", "value": true}]}, "node": "pitch"}
+  ],
+  "nodes": {
+    "guarda": {
+      "speaker": "Vàndal vigilant",
+      "text": "Alto. Aquí no hi tens res a fer.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "refus": {
+      "speaker": "Vàndal vigilant",
+      "text": "Alto. Aquí no hi tens res a fer. Torna per on has vingut.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "pitch": {
+      "speaker": "Vàndal vigilant",
+      "text": "Alto. I tu qui ets? ... El foraster de l'Alcalde, oi? Des que el vell se n'ha anat, el poble és un formiguer.\n\nSi vols parlar amb en Javier, passa. Però deixa les armes a la vista i no facis cap moviment estrany.",
+      "choices": [
+        {"label": "Vinc a parlar amb en Javier.", "next": "obert", "effects": [{"flag": "camp_permis_pas", "value": true}]},
+        {"label": "Qui és en Javier?", "next": "javier_info"},
+        {"label": "Per què el segueixes?", "next": "javier_perque"},
+        {"label": "Torno més tard.", "next": null}
+      ]
+    },
+    "javier_info": {
+      "speaker": "Vàndal vigilant",
+      "text": "El líder. Quan l'Alcalde i en Carlos van arrasar el camp, ell ens va treure d'allà. Des d'aleshores no ha deixat que ningú ens torni a fer fora.",
+      "choices": [
+        {"label": "Tornar.", "next": "pitch"}
+      ]
+    },
+    "javier_perque": {
+      "speaker": "Vàndal vigilant",
+      "text": "Perquè quan l'Alcalde i en Carlos van caure sobre el camp, ell es va quedar darrere perquè els altres poguéssim fugir. Va perdre la casa igual que nosaltres, i encara té espatlla per carregar els qui no poden caminar.\n\nNo és un sant. Però amb ell sabem on som. Amb l'Alcalde, mai.",
+      "choices": [
+        {"label": "Tornar.", "next": "pitch"}
+      ]
+    },
+    "obert": {
+      "speaker": "Vàndal vigilant",
+      "text": "Passa. En Javier és al fons, al tron.",
+      "choices": [
+        {"label": "Gràcies.", "next": null}
+      ]
+    },
+    "pas_lliure": {
+      "speaker": "Vàndal vigilant",
+      "text": "La porta és oberta. En Javier és al fons.",
+      "choices": [
+        {"label": "Gràcies.", "next": null}
+      ]
+    }
+  }
+}

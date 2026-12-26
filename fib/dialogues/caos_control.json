@@ -1,0 +1,41 @@
+{
+  "npc_id": "caos_control",
+  "drone_topic": "ignorant",
+  "display_name": "Vigilante de carreteres",
+  "start_node": "inici",
+  "condition_start": [
+    {"condition": {"flag": "caos_desbloquejat", "value": true}, "node": "obert"}
+  ],
+  "nodes": {
+    "inici": {
+      "speaker": "Vigilante",
+      "text": "Fins que El Raso no s'aclareixi, aquí no passa ningú. Ni cotxes, ni carros, ni gent a peu. Sóc clar, oi?",
+      "choices": [
+        {"label": "Què espereu exactament?", "next": "detall"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "detall": {
+      "speaker": "Vigilante",
+      "text": "Que algú mani de debò. Des que l'Alcalde va marxar, cadascú tira per la seva banda. No penso deixar que mitja ciutat entri aquí a aprofitar el desori.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "obert": {
+      "speaker": "Vigilante",
+      "text": "Ja t'has decidit? Doncs la carretera de Múrcia és oberta. Passa el pòrtic i no miris enrere; allà ja no respon ningú de nosaltres.",
+      "choices": [
+        {"label": "Què m'hi trobaré?", "next": "pista"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "pista": {
+      "speaker": "Vigilante",
+      "text": "El primer que trobaràs és El Arrabal. Un mercat, una posada i prou. A partir d'allà cadascú es busca la vida, i qui et digui que mana a Ciudad Caos et menteix.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

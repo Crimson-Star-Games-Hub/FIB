@@ -1,0 +1,32 @@
+{
+  "npc_id": "casco_vecina",
+  "drone_topic": "ignorant",
+  "display_name": "Doña Carmen",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Doña Carmen",
+      "text": "Aquest barri ja no és el que era, i mira que ja no ho era ni abans de néixer jo. Tu camina amb compte i no trepitgis on no toqui.",
+      "choices": [
+        {"label": "Què hi ha darrere la catedral?", "next": "catedral"},
+        {"label": "Què hi ha més enllà del carreró de l'oest?", "next": "ensanche"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "catedral": {
+      "speaker": "Doña Carmen",
+      "text": "Quan jo era petita ja no hi resava ningú. Diuen que els passadissos arribaven fins al Palacio Episcopal, però jo no m'hi fico. Aquella runa s'aguanta per pura tossuderia.",
+      "choices": [
+        {"label": "Què hi ha més enllà del carreró de l'oest?", "next": "ensanche"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "ensanche": {
+      "speaker": "Doña Carmen",
+      "text": "L'Ensanche. Encara hi ha fanals amb llum de debò i gent que et mira de dalt a baix. No et refiïs de qui et rep amb una porta oberta.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

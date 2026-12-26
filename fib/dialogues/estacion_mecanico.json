@@ -1,0 +1,32 @@
+{
+  "npc_id": "estacion_mecanico",
+  "drone_topic": "ignorant",
+  "display_name": "El Chapista",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "El Chapista",
+      "text": "Si véns a comprar un tren, t'has equivocat de segle. Si véns a arreglar alguna cosa, al taller del fons hi ha el banc.",
+      "choices": [
+        {"label": "Què hi feu aquí?", "next": "taller"},
+        {"label": "On puc fabricar?", "next": "banc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "taller": {
+      "speaker": "El Chapista",
+      "text": "Arreglo el que queda dempeus: vagonetes, eines, algun generador. El Tecnat s'emporta el bo i aquí queda la xatarra.",
+      "choices": [
+        {"label": "On puc fabricar?", "next": "banc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "banc": {
+      "speaker": "El Chapista",
+      "text": "Al banc de fabricació del fons del taller. No és el Cobertizo d'El Arrabal, però les peces aguanten.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

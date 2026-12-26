@@ -1,0 +1,32 @@
+{
+  "npc_id": "casco_predicador",
+  "drone_topic": "ignorant",
+  "display_name": "Hermano Damián",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Hermano Damián",
+      "text": "La sang renta el que les paraules no poden. Tu també véns a mirar com cau un home?",
+      "choices": [
+        {"label": "Què prediques?", "next": "purgatorio"},
+        {"label": "On és El Coso?", "next": "coso"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "purgatorio": {
+      "speaker": "Hermano Damián",
+      "text": "Que el dolor té sentit quan es mira de cara. L'arena ho sap; per això sempre és plena. Els qui no ho entenen són els qui miren enrere.",
+      "choices": [
+        {"label": "On és El Coso?", "next": "coso"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "coso": {
+      "speaker": "Hermano Damián",
+      "text": "Darrere d'aquell portal de pedra. No cal que truquis: El Mayoral rep a qui sap el que vol.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

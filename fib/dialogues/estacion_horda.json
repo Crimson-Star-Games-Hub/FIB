@@ -1,0 +1,23 @@
+{
+  "npc_id": "estacion_horda",
+  "drone_topic": "ignorant",
+  "display_name": "Matón de la Horda",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Matón de la Horda",
+      "text": "No passis dels rails sense mirar. Aquí la Horda no avisa dues vegades.",
+      "choices": [
+        {"label": "Qui mana als corrals?", "next": "corralero"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "corralero": {
+      "speaker": "Matón de la Horda",
+      "text": "El Corralero. Si has de parlar amb algú dels presos, parla amb ell, no amb mi.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

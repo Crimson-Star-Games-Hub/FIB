@@ -1,0 +1,60 @@
+{
+  "npc_id": "vip_directora",
+  "display_name": "Directora Cendra",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "virus_outbreak", "value": true}, "node": "outbreak"}
+  ],
+  "nodes": {
+    "greeting": {
+      "speaker": "Directora Cendra",
+      "text": "No et conec. Qui t'ha convidat? No importa. Gaudiu de la festa mentre duri. El món de fora pot esperar. Nosaltres tenim tot el que cal dins d'aquestes parets.",
+      "choices": [
+        {"label": "Com veu la situació exterior?", "next": "exterior"},
+        {"label": "On és el despatx privat?", "next": "office", "condition": {"attr": "autoritat", "min": 6}},
+        {"label": "No vull molestar.", "next": "leave"},
+        {"label": "Adéu.", "next": null, "effects": [{"flag": "talked_to_vip", "value": true}]}
+      ]
+    },
+    "exterior": {
+      "speaker": "Directora Cendra",
+      "text": "L'escassetat? Una fabulació dels sindicats. Nosaltres tenim reserves per a anys. Que ells aprenguin a negociar, com nosaltres. El capitalisme no és cruel, és eficient. Els ineficients pateixen, és llei natural.",
+      "effects": [{"flag": "talked_to_vip", "value": true}, {"flag": "heard_vip_cynicism", "value": true}],
+      "choices": [
+        {"label": "I si l'eficiència no és suficient?", "next": "efficiency"},
+        {"label": "Entès. Adéu.", "next": null}
+      ]
+    },
+    "efficiency": {
+      "speaker": "Directora Cendra",
+      "text": "Llavors ens adaptem. Sempre ho hem fet. Els que no s'adapten... desapareixen. És la llei del mercat. Ara, si em disculpes, tinc una reunió amb els inversors. El futur no s'espera.",
+      "effects": [{"flag": "talked_to_vip", "value": true}],
+      "choices": [
+        {"label": "Adéu.", "next": null, "effects": [{"flag": "talked_to_vip", "value": true}]}
+      ]
+    },
+    "office": {
+      "speaker": "Directora Cendra",
+      "text": "El despatx és privat. Però... si tens alguna cosa interessant, potser parlem. Els executius sempre estem oberts a oportunitats. Puja a la planta primera, ala nord-oest. Però recorda: el magnat és intocable.",
+      "effects": [{"flag": "talked_to_vip", "value": true}, {"flag": "knows_office_location", "value": true}],
+      "choices": [
+        {"label": "Gràcies. Adéu.", "next": null}
+      ]
+    },
+    "leave": {
+      "speaker": "Directora Cendra",
+      "text": "Bé. Gaudeix del banquet. El caviar és excel·lent i el champagne... diví. I no miris per les finestres. El que hi ha fora no és el nostre problema.",
+      "effects": [{"flag": "talked_to_vip", "value": true}],
+      "choices": [
+        {"label": "Adéu.", "next": null, "effects": [{"flag": "talked_to_vip", "value": true}]}
+      ]
+    },
+    "outbreak": {
+      "speaker": "Directora Cendra",
+      "text": "Això no pot ser... la festa, la meva festa... s'enfonsa tot. Els guàrdies! On són els guàrdies? Feu alguna cosa! No podem morir aquí dins. No nosaltres!",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

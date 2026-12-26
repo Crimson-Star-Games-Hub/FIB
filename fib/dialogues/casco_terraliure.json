@@ -1,0 +1,41 @@
+{
+  "npc_id": "casco_terraliure",
+  "drone_topic": "ignorant",
+  "display_name": "Rocío",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Rocío",
+      "text": "No aixecis la veu. Passa endins o queda't a la porta, però no et quedis mirant enrere.",
+      "choices": [
+        {"label": "Qui sou?", "next": "terra"},
+        {"label": "Puc fer alguna cosa per vosaltres?", "condition": {"flag": "terra_lliure_ajuda", "value": false}, "effects": [{"flag": "terra_lliure_ajuda", "value": true}, {"faction_relation": {"faction": "terra_lliure", "delta": 5}}], "next": "ajuda"},
+        {"label": "Què hi ha a la resta del Casco?", "next": "barris"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "terra": {
+      "speaker": "Rocío",
+      "text": "Gent que dona sostre a qui fuig i que no accepta amos. No et diré noms ni llocs; si ens calguessis de debò, ja ens trobaries.",
+      "choices": [
+        {"label": "Puc fer alguna cosa per vosaltres?", "condition": {"flag": "terra_lliure_ajuda", "value": false}, "effects": [{"flag": "terra_lliure_ajuda", "value": true}, {"faction_relation": {"faction": "terra_lliure", "delta": 5}}], "next": "ajuda"},
+        {"label": "Què hi ha a la resta del Casco?", "next": "barris"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "ajuda": {
+      "speaker": "Rocío",
+      "text": "Amb això ja tens el peu dins. Si algun dia necessites passar desapercebut per les Adoberies, aquí tindràs una porta oberta. No ho facis malbé.",
+      "choices": [
+        {"label": "Ho recordaré.", "next": null}
+      ]
+    },
+    "barris": {
+      "speaker": "Rocío",
+      "text": "A l'est hi ha l'Hospital de la Caridad; les germanes encara curen qui poden. Al nord-est, El Coso: la Horda hi fa les seves baralles i els seus negocis. I a l'Ensanche, millor no anar-hi sense saber què vols.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

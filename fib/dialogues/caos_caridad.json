@@ -1,0 +1,52 @@
+{
+  "npc_id": "caos_caridad",
+  "drone_topic": "ignorant",
+  "display_name": "Hermana Ángeles",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Hermana Ángeles",
+      "text": "Passa, passa. Aquí encara hi ha aigua neta i mans per curar. No preguntis com aguantem; ja ho veuràs.",
+      "choices": [
+        {"label": "Què tens per vendre?", "next": "comerc"},
+        {"label": "Em pots curar les ferides? [20 Vaines]", "condition": {"vaines": 20}, "next": "curar"},
+        {"label": "Vull deixar una almoina per als malalts [10 Vaines]", "condition": {"vaines": 10}, "effects": [{"spend_vaines": 10}, {"faction_relation": {"faction": "jesuites", "delta": 5}}], "next": "almoina"},
+        {"label": "Qui sou, els que porteu això?", "next": "jesuites"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "comerc": {
+      "speaker": "Hermana Ángeles",
+      "text": "Venem el poc que tenim: embenats, remeis i alguna cosa per aguantar el dia. El que sobra, es reparteix entre els qui no poden pagar.",
+      "choices": [
+        {"label": "Obrir la botiga.", "action": "open_shop", "vendor": "caridad"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "curar": {
+      "speaker": "Hermana Ángeles",
+      "text": "Estigues quiet. Netejo, estiro, cuso... Ja està. La pròxima vegada, no vinguis quan ja no puguis caminar.",
+      "effects": [{"spend_vaines": 20}, {"heal": 100}],
+      "choices": [
+        {"label": "Gràcies, germana.", "next": null}
+      ]
+    },
+    "almoina": {
+      "speaker": "Hermana Ángeles",
+      "text": "Deu t'ho pagui. Aquests diners es convertiran en sopa i en embenats abans que es faci fosc. Si vols, mira què tenim a mà.",
+      "choices": [
+        {"label": "Què tens per vendre?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "jesuites": {
+      "speaker": "Hermana Ángeles",
+      "text": "Som els que es van quedar quan l'hospital de veritat es va quedar sense llum ni medicines. No som sants; fem el que podem amb el que ens queda.",
+      "choices": [
+        {"label": "Què tens per vendre?", "next": "comerc"},
+        {"label": "Vull deixar una almoina per als malalts [10 Vaines]", "condition": {"vaines": 10}, "effects": [{"spend_vaines": 10}, {"faction_relation": {"faction": "jesuites", "delta": 5}}], "next": "almoina"},
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

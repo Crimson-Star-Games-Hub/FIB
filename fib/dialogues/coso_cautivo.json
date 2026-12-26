@@ -1,0 +1,31 @@
+{
+  "npc_id": "coso_cautivo",
+  "drone_topic": "ignorant",
+  "display_name": "El Cautivo",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "El Cautivo",
+      "text": "Si véns a riure't de mi, ja pots marxar. Si véns a mirar, mira i calla.",
+      "choices": [
+        {"label": "Qui ets?", "next": "pres"},
+        {"label": "Et puc ajudar?", "next": "ajuda"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "pres": {
+      "speaker": "El Cautivo",
+      "text": "Un home sense sort. Vaig deure una mica a qui no tocava i ara espero el meu torn. No hi ha res més a explicar.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "ajuda": {
+      "speaker": "El Cautivo",
+      "text": "No et metas en problemes per mi. Si vols ajudar de debò, fes-ho amb la boca tancada i els ulls oberts.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

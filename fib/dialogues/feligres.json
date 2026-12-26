@@ -1,0 +1,50 @@
+{
+  "npc_id": "feligres",
+  "drone_topic": "ha_sentit",
+  "display_name": "Feligrès",
+  "start_node": "primer",
+  "condition_start": [
+    {"condition": {"flag": "catacumbes_visitades", "value": true}, "node": "despres"}
+  ],
+  "nodes": {
+    "primer": {
+      "speaker": "Feligrès",
+      "text": "No ens miris així, foraster. Aquí no hi ha res a robar que no sigui fe.\n\nEsperem que el rector comenci la missa. És l'única hora de la setmana que no fa por.",
+      "choices": [
+        {"label": "Què hi feu, aquí?", "next": "perque"},
+        {"label": "Què se sap dels Vàndalos?", "next": "passat"},
+        {"label": "Que Déu t'acompanyi.", "next": null}
+      ]
+    },
+    "perque": {
+      "speaker": "Feligrès",
+      "text": "Resar, fill meu. I escoltar. El rector diu que els morts no necessiten que els plorem, sinó que els recordem.\n\nNosaltres recordem els nostres. És l'únic que ens queda.",
+      "choices": [
+        {"label": "Continuar.", "next": "primer"}
+      ]
+    },
+    "despres": {
+      "speaker": "Feligrès",
+      "text": "Has baixat a les catacumbes? Llavors ja deus haver vist el que hi ha sota aquest poble.\n\nEl rector diu que els morts no fan mal. Jo no n'estic tan segur. Però mentre la campana soni, aquí dalt encara som vius.",
+      "choices": [
+        {"label": "Què diu la gent de les catacumbes?", "next": "llegendes"},
+        {"label": "Què se sap dels Vàndalos?", "next": "passat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "passat": {
+      "speaker": "Feligrès",
+      "text": "Els grans encara escupen quan senten el nom dels Vàndalos. Diuen que, quan manaven, ningú no podia sortir de casa sense permís.\n\nL'Alcalde i en Carlos els van fer fora. I els pocs que van quedar es van amagar a les afores. Si això és cert, que s'hi quedin.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "llegendes": {
+      "speaker": "Feligrès",
+      "text": "Diuen que abans hi havia un passadís que arribava fins al mar. I que els primers rectors hi amagaven els nens quan els pirates atacaven El Raso.\n\nAra només hi queden ossos i espelmes. I, si em preguntes, millor que hi continuïn.",
+      "choices": [
+        {"label": "Continuar.", "next": null}
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "coneix_la_gent",
+  "name": "Coneix la gent",
+  "description": "Parla amb tots els convidats i el personal de la mansió per conèixer-los abans que el món s'ensorri.",
+  "objectives": [
+    {"id": "met_vip_magnat", "description": "Parla amb el Magnat Vael", "type": "flag", "target": "met_vip_magnat"},
+    {"id": "met_vip_directora", "description": "Parla amb la Directora Cendra", "type": "flag", "target": "met_vip_directora"},
+    {"id": "met_guarda_vip", "description": "Parla amb el Guàrdia de Seguretat", "type": "flag", "target": "met_guarda_vip"},
+    {"id": "met_guarda_despatx", "description": "Parla amb el Guàrdia del Despatx", "type": "flag", "target": "met_guarda_despatx"},
+    {"id": "met_cambrer", "description": "Parla amb el Cambrer", "type": "flag", "target": "met_cambrer"},
+    {"id": "met_cuiner", "description": "Parla amb la Cuinera", "type": "flag", "target": "met_cuiner"},
+    {"id": "met_mutant", "description": "Parla amb el Convidat Nerviós", "type": "flag", "target": "met_mutant"},
+    {"id": "met_mercader", "description": "Parla amb la Mercadera", "type": "flag", "target": "met_mercader"},
+    {"id": "met_guarda", "description": "Parla amb el Guarda", "type": "flag", "target": "met_guarda"},
+    {"id": "met_viatger", "description": "Parla amb la Viatgera", "type": "flag", "target": "met_viatger"}
+  ],
+  "rewards": {"xp": 0, "vaines": 0}
+}

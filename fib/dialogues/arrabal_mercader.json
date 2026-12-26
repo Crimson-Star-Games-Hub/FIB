@@ -1,0 +1,33 @@
+{
+  "npc_id": "arrabal_mercader",
+  "drone_topic": "ignorant",
+  "display_name": "Mateo",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Mateo",
+      "text": "Benvingut a El Arrabal. Si vens a comprar, tens sort: avui encara queda gènere. Si vens a vendre, mira primer què portes i no m'ofenguis amb ferralla.",
+      "choices": [
+        {"label": "Què tens per vendre?", "next": "comerc"},
+        {"label": "Com va el mercat?", "next": "mercat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "comerc": {
+      "speaker": "Mateo",
+      "text": "Menjar, piles, munició i alguna cosa que he tret de les ruïnes. El que val una mica de debò no és precisament barat.",
+      "choices": [
+        {"label": "Obrir la botiga.", "action": "open_shop", "vendor": "arrabal"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "mercat": {
+      "speaker": "Mateo",
+      "text": "Va com pot. Aquí no hi ha ningú que posi ordre ni que cobri impostos, i això vol dir que et poden robar a la cantonada. La meva parada és la que té la lona més remendada; no la confonguis.",
+      "choices": [
+        {"label": "Què tens per vendre?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

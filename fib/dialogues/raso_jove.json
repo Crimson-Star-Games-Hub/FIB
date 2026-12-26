@@ -1,0 +1,58 @@
+{
+  "npc_id": "raso_jove",
+  "drone_topic": "ignorant",
+  "display_name": "Jove de El Raso",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "alcalde_marxat", "value": true}, "node": "alcalde_marxat"}
+  ],
+  "nodes": {
+    "alcalde_marxat": {
+      "speaker": "Jove",
+      "text": "L'Alcalde ha marxat. Els grans diuen que no sé què serà del Raso, però jo només sé que l'Ajuntament ja no fa por com abans.\n\nNo entenc per què ha volgut deixar-nos. Ell era l'únic que semblava saber què fer.",
+      "choices": [
+        {"label": "Què saps dels Vàndalos?", "next": "passat"},
+        {"label": "Qui hauria de manar ara?", "next": "successio_opina"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "successio_opina": {
+      "speaker": "Jove",
+      "text": "Els grans diuen que abans manaven els Vàndalos i mira com acabava tot. Jo no me'n recordo, però els que queden al bosc em fan més por que en Carlos.\n\nSi el Rector obre l'església i ens deixa entrar a tots, per mi endavant. Però que no ens obligui a resar.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "greeting": {
+      "speaker": "Jove",
+      "text": "No recordo com era el món abans. Els vells me'n parlen, però jo només he vist ruïnes i contenidors. Diuen que hi havia música a la plaça. De debò?",
+      "choices": [
+        {"label": "Sí, abans hi havia música.", "next": "musica"},
+        {"label": "Per què no marxes del poble?", "next": "marxar"},
+        {"label": "Què saps dels Vàndalos?", "next": "passat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "passat": {
+      "speaker": "Jove",
+      "text": "Els grans en parlen com si fos un conte de por. Diuen que abans manaven els Vàndalos i que la gent desapareixia si els mirava malament.\n\nDesprés van venir l'Alcalde i en Carlos i els van fer fora. A mi em sembla una història massa neta. Ningú no t'explica com ho van fer.\n\nLa meva mare deia que, quan era jove, encara es trobaven ossos a les afores. Però potser s'ho inventava.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "musica": {
+      "speaker": "Jove",
+      "text": "Llavors per què no en poses? Una ràdio, un tambor, qualsevol cosa. Si ningú no fa soroll, sembla que el poble ja estigui mort del tot.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "marxar": {
+      "speaker": "Jove",
+      "text": "I anar on? Fora hi ha el mateix o pitjor. A més, algú ha de cuidar la Remedios i el Joaquín. Són els únics que em van ensenyar a llegir.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "npc_id": "coso_mayoral",
+  "drone_topic": "ignorant",
+  "display_name": "El Mayoral",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "El Mayoral",
+      "text": "Aquí no es ve a mirar. Si has vingut a oferir alguna cosa, parla clar i no em facis perdre el temps.",
+      "choices": [
+        {"label": "Qui mana a El Coso?", "next": "coso"},
+        {"label": "Busco mà d'obra per vendre.", "condition": {"flag": "troba_nova_font_esclaus", "value": false}, "effects": [{"flag": "troba_nova_font_esclaus", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 8}}, {"xp": 5}], "next": "mercat"},
+        {"label": "Busco mà d'obra per vendre.", "condition": {"flag": "troba_nova_font_esclaus", "value": true}, "next": "mercat_ja"},
+        {"label": "Qui són els presoners?", "next": "presoners"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "mercat": {
+      "speaker": "El Mayoral",
+      "text": "Els corrals del sud encara respiren. Si vols fer negoci, porta'ls aquí i ja parlarem de preus. No preguntis d'on surten; a mi no m'ho preguntis.",
+      "choices": [
+        {"label": "Qui són els presoners?", "next": "presoners"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "mercat_ja": {
+      "speaker": "El Mayoral",
+      "text": "Ja ho vam parlar. Porta gent i et pagaré el que valgui, ni més ni menys. Aquí el que no serveix per lluitar, serveix per vendre.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "coso": {
+      "speaker": "El Mayoral",
+      "text": "Aquí l'arena parla més fort que qualsevol bandera. La Horda hi té mà, però també hi ha qui mira i paga. No et refiïs de qui somriu a la grada.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "presoners": {
+      "speaker": "El Mayoral",
+      "text": "Gent del Casco que no ha pagat, o que va néixer al costat equivocat. Alguns surten a l'arena; d'altres acaben venuts més enllà. No és bonic, però és el que hi ha.",
+      "choices": [
+        {"label": "Busco mà d'obra per vendre.", "condition": {"flag": "troba_nova_font_esclaus", "value": false}, "effects": [{"flag": "troba_nova_font_esclaus", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 8}}, {"xp": 5}], "next": "mercat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bfdak6rdnuwnq"
+path="res://.godot/imported/12 - Los Bravos - Black Is Black.mp3-9bf7d202bb4945a49f8a5dd63f62945d.mp3str"
+
+[deps]
+
+source_file="res://assets/Music/Anys Daurats/12 - Los Bravos - Black Is Black.mp3"
+dest_files=["res://.godot/imported/12 - Los Bravos - Black Is Black.mp3-9bf7d202bb4945a49f8a5dd63f62945d.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

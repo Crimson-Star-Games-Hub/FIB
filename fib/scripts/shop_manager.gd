@@ -1,0 +1,473 @@
+extends Node
+## Gestor global de botigues i venedors (autoload `ShopManager`).
+##
+## Cada venedor (per exemple, el mercat de la vella gasolinera de El Raso) té:
+##   - un **catàleg base**: què ven i quant n'hi ha, coherent amb la seva
+##     realitat (una gasolinera ven menjar, beguda, bateries, ferralla...);
+##   - un **estoc actual** que comença com el catàleg, baixa quan el jugador hi
+##     compra i puja quan el jugador li ven (el que li vens s'afegeix al seu
+##     estoc de venda);
+##   - possibles **preus especials** per a objectes concrets que valora més o
+##     menys, amb una nota que la interfície mostra al jugador.
+##
+## L'estoc es conserva entre escenes i es reinicia **cada dia** del joc (el
+## rellotge de `DayNight`: 1 minut real = 1 hora del joc i un dia dura 24
+## minuts reals). En crear un personatge nou, `GameState` també ho reinicia.
+
+signal stock_changed(vendor_id: StringName)
+
+# --- Definicions dels venedors -------------------------------------------------
+#
+# Cada venedor és un diccionari amb:
+#   display_name → nom visible a la botiga.
+#   catalog      → { id_objecte: quantitat } (el que ven i quant n'hi ha).
+#   overrides    → { id_objecte: { buy_mult, sell_mult, note } } preus especials
+#                  opcionals. buy_mult/sell_mult són multiplicadors que s'apliquen
+#                  sobre el preu base (1.0 = preu normal). `note` és el text que
+#                  explica al jugador per què aquest objecte té un preu diferent.
+
+const VENDORS := {
+	"gasolinera": {
+		"display_name": "Joaquín · mercat de la gasolinera",
+		"catalog": {
+			"banda_medicinal": 2,
+			"bateria": 3,
+			"municio_plom": 20,
+			"filets": 4,
+			"cervesa": 4,
+			"ferralla": 5,
+			"cargols": 8,
+			"polvora": 4,
+			"ferro_vell": 3,
+			"kit_reparacio": 2,
+		},
+		"overrides": {
+			"bateria": {
+				"buy_mult": 1.25, "sell_mult": 1.5,
+				"note": "Sense llum no hi ha mercat: valora les bateries i te les paga més bé.",
+			},
+			"filets": {
+				"buy_mult": 1.2, "sell_mult": 1.4,
+				"note": "El menjar fresc val or: paga bé el que li portis.",
+			},
+			"ferralla": {
+				"buy_mult": 0.85, "sell_mult": 0.6,
+				"note": "Ja li'n sobra: la ferralla l'interessa poc.",
+			},
+		},
+	},
+	# Casa ranchera de Paco: només ven aliments de la seva terra i la seva vaca.
+	"paco": {
+		"display_name": "Paco — casa ranchera",
+		"catalog": {
+			"llet": 6,
+			"ous": 12,
+			"formatge": 4,
+			"verdures": 8,
+			"filets": 3,
+		},
+		"overrides": {
+			"llet": {
+				"buy_mult": 0.9, "sell_mult": 1.3,
+				"note": "La llet surt de la seva vaca: la ven fresca i en compra de bona.",
+			},
+			"verdures": {
+				"buy_mult": 0.9, "sell_mult": 1.25,
+				"note": "L'hort és de casa: verdura fresca a bon preu.",
+			},
+			"filets": {
+				"buy_mult": 1.15, "sell_mult": 1.4,
+				"note": "La carn val cara: en compra pocs i la paga bé.",
+			},
+		},
+	},
+	# El Arrabal (Ciudad Caos): la parada de Mateo i la taula de la posada.
+	"arrabal": {
+		"display_name": "Mateo · mercat de El Arrabal",
+		"catalog": {
+			"racio": 6,
+			"banda_medicinal": 2,
+			"bateria": 3,
+			"municio_plom": 14,
+			"municio_escopeta": 5,
+			"cervesa": 4,
+			"ferralla": 5,
+			"cargols": 8,
+			"polvora": 4,
+			"kit_reparacio": 2,
+		},
+		"overrides": {
+			"racio": {
+				"buy_mult": 1.2, "sell_mult": 1.25,
+				"note": "A Ciudad Caos el menjar de viatge es paga més car.",
+			},
+			"municio_plom": {
+				"buy_mult": 1.15, "sell_mult": 1.35,
+				"note": "Qui més dispara, més paga la munició.",
+			},
+		},
+	},
+	"posada": {
+		"display_name": "La Encarna · posada de El Arrabal",
+		"catalog": {
+			"cervesa": 5,
+			"filets": 3,
+			"formatge": 4,
+			"ous": 8,
+			"vi_negre": 2,
+		},
+		"overrides": {
+			"cervesa": {
+				"buy_mult": 0.9, "sell_mult": 1.2,
+				"note": "La cervesa surt de la nevera: la ven a bon preu.",
+			},
+			"formatge": {
+				"buy_mult": 0.95, "sell_mult": 1.3,
+				"note": "Li agrada el formatge curat i el paga bé.",
+			},
+		},
+	},
+	# El Casco Viejo (Ciudad Caos): farmaciola de l'Hospital de la Caridad.
+	"caridad": {
+		"display_name": "Hermana Ángeles · Hospital de la Caridad",
+		"catalog": {
+			"banda_medicinal": 2,
+			"remei_cassola": 3,
+			"kit_primers_auxilis": 1,
+			"racio": 4,
+			"llet": 4,
+		},
+		"overrides": {
+			"banda_medicinal": {
+				"buy_mult": 0.85, "sell_mult": 1.1,
+				"note": "Les germanes les fan amb draps rentats; surten més barates.",
+			},
+			"remei_cassola": {
+				"buy_mult": 0.9, "sell_mult": 1.15,
+				"note": "Remei fet a la infermeria amb herbes del claustre.",
+			},
+		},
+	},
+	# El Ensanche (Ciudad Caos): Barons de Jerez, Tecnat i Embaixada de la CdE.
+	"barones": {
+		"display_name": "El Cambista · Casa de Canvi de los Barons",
+		"catalog": {
+			"champagne": 1,
+			"cognac": 2,
+			"whiskey": 2,
+			"vi_negre": 3,
+			"municio_escopeta": 4,
+			"municio_plom": 10,
+			"polvora": 2,
+			"kit_reparacio": 1,
+			"cuir": 2,
+		},
+		"overrides": {
+			"municio_escopeta": {
+				"buy_mult": 0.9, "sell_mult": 1.25,
+				"note": "Els Barons miren les cartutxos com moneda: en compren molts i els venen bé.",
+			},
+			"whiskey": {
+				"buy_mult": 1.1, "sell_mult": 1.2,
+				"note": "Whiskey de contraban: car, però sempre en tenen.",
+			},
+		},
+	},
+	"tecnat": {
+		"display_name": "Ingeniera Salma · Delegació del Tecnat",
+		"catalog": {
+			"radio_alt_rang": 1,
+			"bateria": 4,
+			"kit_reparacio": 2,
+			"cargols": 8,
+			"plastic": 5,
+			"banda_medicinal": 1,
+		},
+		"overrides": {
+			"bateria": {
+				"buy_mult": 0.85, "sell_mult": 1.3,
+				"note": "Les bateries del Tecnat són les úniques que aguanten la humitat de la ciutat.",
+			},
+			"radio_alt_rang": {
+				"buy_mult": 1.0, "sell_mult": 1.1,
+				"note": "Una ràdio d'alt rang per a qui la sàpiga fer servir.",
+			},
+		},
+	},
+	"embajada": {
+		"display_name": "Embajadora Clara · Confederació de l'Ebre",
+		"catalog": {
+			"champagne": 2,
+			"caviar": 2,
+			"vi_blanc": 2,
+			"formatge": 3,
+			"kit_primers_auxilis": 1,
+			"banda_medicinal": 1,
+		},
+		"overrides": {
+			"champagne": {
+				"buy_mult": 0.95, "sell_mult": 1.25,
+				"note": "A l'Embaixada la champagne es ven a preu de protocol.",
+			},
+			"kit_primers_auxilis": {
+				"buy_mult": 0.9, "sell_mult": 1.15,
+				"note": "Dotació sanitària de la Confederació: cara de comprar, valuosa de vendre.",
+			},
+		},
+	},
+	# La Estación (Ciudad Caos): mercat negre de La Sombra.
+	"estacion": {
+		"display_name": "La Sombra · mercado negro de La Estación",
+		"catalog": {
+			"banda_medicinal": 2,
+			"kit_primers_auxilis": 1,
+			"municio_plom": 12,
+			"municio_escopeta": 4,
+			"bateria": 3,
+			"polvora": 2,
+			"kit_reparacio": 2,
+			"cervesa": 4,
+			"vi_negre": 2,
+			"tiza": 2,
+		},
+		"overrides": {
+			"kit_primers_auxilis": {
+				"buy_mult": 1.15, "sell_mult": 1.25,
+				"note": "Material sanitari de contraban: el ven car i el torna a comprar bé.",
+			},
+			"tiza": {
+				"buy_mult": 0.9, "sell_mult": 1.1,
+				"note": "La Tiza surt del laboratori del camp i aquí es ven sense preguntes.",
+			},
+		},
+	},
+}
+
+# Estoc actual de cada venedor: { vendor_id: { item_id: count } }.
+var stock: Dictionary = {}
+## Últim dia de joc en què s'ha fet el reset de l'estoc.
+var last_reset_day := -1
+
+
+func _ready() -> void:
+	set_process(true)
+	_reset_if_new_day()
+
+
+func _process(_delta: float) -> void:
+	_reset_if_new_day()
+
+
+# --- Reset diari ----------------------------------------------------------------
+
+## Si el rellotge ha canviat de dia, restaura l'estoc de tots els venedors al
+## seu catàleg base (es desfan les compres i vendes del dia anterior).
+func _reset_if_new_day() -> void:
+	var day := current_day()
+	if day != last_reset_day:
+		last_reset_day = day
+		reset_all_stock()
+
+
+func current_day() -> int:
+	var clock := get_node_or_null("/root/DayNight")
+	if clock == null:
+		return 1
+	return int(clock.get("day"))
+
+
+## Restaura l'estoc de tots els venedors i neteja qualsevol estoc sobrant.
+func reset_all_stock() -> void:
+	stock.clear()
+	for vendor_id in VENDORS.keys():
+		_fill_vendor_stock(String(vendor_id))
+
+
+func reset_vendor_stock(vendor_id: StringName) -> void:
+	_fill_vendor_stock(String(vendor_id))
+	stock_changed.emit(vendor_id)
+
+
+func _fill_vendor_stock(vendor_id: String) -> void:
+	var def: Dictionary = VENDORS.get(vendor_id, {})
+	var catalog: Dictionary = def.get("catalog", {})
+	var entry: Dictionary = {}
+	for item_id in catalog.keys():
+		entry[String(item_id)] = int(catalog[item_id])
+	stock[vendor_id] = entry
+
+
+# --- Consultes ------------------------------------------------------------------
+
+func vendor_def(vendor_id: StringName) -> Dictionary:
+	return VENDORS.get(String(vendor_id), {})
+
+
+func vendor_name(vendor_id: StringName) -> String:
+	return String(vendor_def(vendor_id).get("display_name", String(vendor_id)))
+
+
+## Quantitat actual d'un objecte a l'estoc del venedor.
+func stock_of(vendor_id: StringName, item_id: StringName) -> int:
+	var entry: Dictionary = stock.get(String(vendor_id), {})
+	return int(entry.get(String(item_id), 0))
+
+
+## Llistat ordenat de l'estoc actual (el que el venedor ofereix): cada entrada
+## és { item_id: StringName, count: int }. Inclou el que el jugador li ha venut.
+func stock_entries(vendor_id: StringName) -> Array:
+	var entry: Dictionary = stock.get(String(vendor_id), {})
+	var out: Array = []
+	for item_id in entry.keys():
+		var count := int(entry[item_id])
+		if count <= 0:
+			continue
+		var def := ItemDB.by_id(StringName(item_id))
+		if def == null:
+			continue
+		out.append({"item_id": StringName(item_id), "count": count})
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return String(ItemDB.by_id(a.item_id).display_name).to_lower() \
+			< String(ItemDB.by_id(b.item_id).display_name).to_lower())
+	return out
+
+
+## Cert si el venedor existeix.
+func has_vendor(vendor_id: StringName) -> bool:
+	return VENDORS.has(String(vendor_id))
+
+
+# --- Preus -----------------------------------------------------------------------
+
+## Preu especial d'un objecte ({} si no en té cap).
+func override(vendor_id: StringName, item_id: StringName) -> Dictionary:
+	var def := vendor_def(vendor_id)
+	return def.get("overrides", {}).get(String(item_id), {})
+
+
+## Nota visible del preu especial (buit si no n'hi ha).
+func override_note(vendor_id: StringName, item_id: StringName) -> String:
+	return String(override(vendor_id, item_id).get("note", ""))
+
+
+## Preu que pagues per comprar un objecte a aquest venedor (>= 1 Vaina).
+func buy_price(vendor_id: StringName, item_id: StringName) -> int:
+	var def := ItemDB.by_id(item_id)
+	if def == null:
+		return 0
+	var base := Market.buy_price(def.base_value, mercat_negre(), market_buy_multiplier())
+	var mult: float = override(vendor_id, item_id).get("buy_mult", 1.0)
+	return maxi(1, roundi(float(base) * mult))
+
+
+## Preu que et paguen per vendre un objecte a aquest venedor (>= 0 Vaines).
+## Sempre queda estrictament per sota del preu de compra.
+func sell_price(vendor_id: StringName, item_id: StringName) -> int:
+	var def := ItemDB.by_id(item_id)
+	if def == null:
+		return 0
+	var base := Market.sell_price(def.base_value, mercat_negre(), market_sell_multiplier())
+	var mult: float = override(vendor_id, item_id).get("sell_mult", 1.0)
+	var price := maxi(0, roundi(float(base) * mult))
+	return mini(price, buy_price(vendor_id, item_id) - 1)
+
+
+## Atribut Mercat negre del personatge actual.
+func mercat_negre() -> int:
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null:
+		return 0
+	return int(gs.get_attribute(Attribute.MERCAT_NEGRE))
+
+
+## Multiplicador de compra que aporta el talent Regateig (1.0 si no el té).
+func market_buy_multiplier() -> float:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("market_buy_multiplier"):
+		return float(gs.market_buy_multiplier())
+	return 1.0
+
+
+## Multiplicador de venda que aporta el talent Regateig (1.0 si no el té).
+func market_sell_multiplier() -> float:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("market_sell_multiplier"):
+		return float(gs.market_sell_multiplier())
+	return 1.0
+
+
+# --- Transaccions -----------------------------------------------------------------
+
+## Cert si el jugador pot comprar `count` unitats (estoc, Vaines i pes).
+func can_buy(vendor_id: StringName, item_id: StringName, count: int = 1) -> bool:
+	if count <= 0:
+		return false
+	var def := ItemDB.by_id(item_id)
+	if def == null:
+		return false
+	if stock_of(vendor_id, item_id) < count:
+		return false
+	var gs := _game_state()
+	if gs == null:
+		return false
+	var cost := buy_price(vendor_id, item_id) * count
+	if not gs.inventory.has_vaines(cost):
+		return false
+	if not gs.inventory.has_room(def, count):
+		return false
+	return true
+
+
+## Compra `count` unitats al venedor: treu estoc, descompta Vaines i afegeix
+## l'objecte a l'inventari del jugador. Retorna cert si s'ha fet.
+func buy_from_vendor(vendor_id: StringName, item_id: StringName, count: int = 1) -> bool:
+	if not can_buy(vendor_id, item_id, count):
+		return false
+	var def := ItemDB.by_id(item_id)
+	var gs := _game_state()
+	gs.inventory.spend_vaines(buy_price(vendor_id, item_id) * count)
+	gs.inventory.add_item(def, count)
+	_change_stock(vendor_id, item_id, -count)
+	return true
+
+
+## Ven `count` unitats al venedor: treu l'objecte de l'inventari, paga Vaines i
+## afegeix l'objecte a l'estoc del venedor (fins al reset del dia). Retorna cert
+## si s'ha fet. No accepta objectes que no donin cap Vaina.
+func sell_to_vendor(vendor_id: StringName, item_id: StringName, count: int = 1) -> bool:
+	if count <= 0:
+		return false
+	var def := ItemDB.by_id(item_id)
+	if def == null:
+		return false
+	var gs := _game_state()
+	if gs == null:
+		return false
+	if not gs.inventory.has_item(def.id, count):
+		return false
+	var income := sell_price(vendor_id, item_id) * count
+	if income <= 0:
+		return false
+	gs.inventory.remove_item(def.id, count)
+	gs.inventory.add_vaines(income)
+	_change_stock(vendor_id, item_id, count)
+	return true
+
+
+func _change_stock(vendor_id: StringName, item_id: StringName, delta: int) -> void:
+	var key := String(vendor_id)
+	var item_key := String(item_id)
+	if not stock.has(key):
+		stock[key] = {}
+	var entry: Dictionary = stock[key]
+	var current := int(entry.get(item_key, 0))
+	var next := maxi(0, current + delta)
+	if next <= 0:
+		entry.erase(item_key)
+	else:
+		entry[item_key] = next
+	stock_changed.emit(vendor_id)
+
+
+func _game_state() -> Node:
+	return get_node_or_null("/root/GameState")

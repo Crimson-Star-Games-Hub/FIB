@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cn8adgj4xpqgy"
+path="res://.godot/imported/02 Como Arrulo De Palmas.mp3-90384f870812c8bcb3b113d60b0cd5b0.mp3str"
+
+[deps]
+
+source_file="res://assets/Music/Senyal Extranya/02 Como Arrulo De Palmas.mp3"
+dest_files=["res://.godot/imported/02 Como Arrulo De Palmas.mp3-90384f870812c8bcb3b113d60b0cd5b0.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

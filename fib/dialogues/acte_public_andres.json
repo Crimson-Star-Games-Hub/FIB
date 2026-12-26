@@ -1,0 +1,87 @@
+{
+  "npc_id": "acte_public_andres",
+  "display_name": "Acte públic del Rector Andrés",
+  "start_node": "successio_andres_acte",
+  "cast": {
+	"rector": {"source": "priest", "label": "Rector Andrés"},
+	"pilar": {"source": "unique", "dialogue_id": "pilar", "persistent_id": "pilar", "label": "Pilar"},
+	"dona_gran": {"source": "habitant", "id": "habitant_oest_nord", "label": "Dona gran"},
+	"home_banc": {"source": "habitant", "id": "habitant_oest_sud", "label": "Home del banc"},
+	"veu_jove": {"source": "habitant", "id": "habitant_placa_sud", "label": "Veu jove"},
+	"congregacio": {"source": "group", "label": "Congregació"}
+  },
+  "nodes": {
+	"successio_andres_acte": {
+	  "beats": [
+		{"speaker": "rector", "text": "La Pilar ha parlat amb mi. Gran primer pas. La congregació és aquí darrere."},
+		{"speaker": "dona_gran", "text": "No volem canviar un Alcalde per un rector."},
+		{"speaker": "congregacio", "focus": "congregacio", "action": "murmur"}
+	  ],
+	  "decision": {"speaker": "rector", "prompt": "I jo també."}
+	},
+	"successio_andres_acte_fort": {
+	  "beats": [
+		{"speaker": "dona_gran", "focus": "dona_gran", "action": "hold_gaze", "duration": 1.5},
+		{"speaker": "congregacio", "focus": "congregacio", "action": "murmur", "sfx": "wood_knock", "duration": 1.7},
+		{"speaker": "rector", "text": "Quan em tornes a mirar, em trobes més vell i més alleugerit alhora. La veu em surt més baixa del que esperava."}
+	  ]
+	},
+	"successio_andres_acte_sincer": {
+	  "beats": [
+		{"speaker": "dona_gran", "focus": "dona_gran", "action": "reject", "duration": 1.4},
+		{"speaker": "rector", "text": "Ningú no et demana un sant. Només algú que no ens menteixi i que no ens prengui per nens."},
+		{"speaker": "veu_jove", "text": "Això també ho va dir l'Alcalde."},
+		{"speaker": "congregacio", "focus": "congregacio", "action": "nervous_laugh", "duration": 1.5}
+	  ]
+	},
+	"successio_andres_acte_dubte": {
+	  "beats": [
+		{"speaker": "home_banc", "focus": "home_banc", "action": "shake_head", "duration": 1.5},
+		{"speaker": "congregacio", "focus": "congregacio", "action": "murmur", "duration": 1.3},
+		{"speaker": "rector", "text": "La parròquia no necessita algú que guanyi discussions. Necessita algú que s'hi posi al davant i no tremoli."},
+		{"speaker": "rector", "text": "Tu has vingut fins aquí. Ara et queda el més difícil: quedar-t'hi."}
+	  ]
+	},
+	"successio_andres_sense_pilar": {
+	  "beats": [
+		{"speaker": "rector", "text": "La Pilar és morta... Encara no em sé acostumar a dir-ho. El poble està espantat, i no et mentiré: jo també."},
+		{"speaker": "rector", "text": "Però la congregació encara escolta la meva veu, i no puc quedar-me a plorar mentre ningú no sap qui mana."},
+		{"speaker": "congregacio", "focus": "congregacio", "action": "murmur", "duration": 1.4},
+		{"speaker": "rector", "text": "No sé si Déu vol que ens fem càrrec d'El Raso. Sé que algú ho ha de fer, i que els qui em segueixen em miren a mi."}
+	  ],
+	  "decision": {"speaker": "rector", "prompt": "Digues que sí i la parròquia et seguirà."}
+	},
+	"successio_andres_final": {
+	  "beats": [
+		{"speaker": "rector", "text": "La congregació t'ha escoltat, i sense la Pilar al davant només els queda la teva paraula i la meva. Però abans de proclamar-nos amos d'El Raso, queda el més difícil."},
+		{"speaker": "rector", "text": "En Carlos seu a l'Ajuntament amb una pistola i el nom de l'Alcalde. El Sargento i els seus homes tenen les armes i les claus. I al bosc, en Javier i els seus encara no han deixat res."},
+		{"speaker": "rector", "text": "La fe no atura bales, fill meu."}
+	  ]
+	},
+	"successio_andres_final_acte": {
+	  "beats": [
+		{"speaker": "pilar", "focus": "pilar", "action": "smile", "duration": 1.3},
+		{"speaker": "rector", "text": "La congregació t'ha escoltat, i mira la Pilar, que somriu des del seu banc. No és una ovació; és gent que ha decidit donar-te una oportunitat, i això en temps així ja és molt."},
+		{"speaker": "rector", "text": "Des d'avui la parròquia vetlla per les ànimes i per les racions d'El Raso. La guàrdia ha jurat defensar el poble sota la seva llei, el despatx de l'Alcalde ja no té cap amo, i el camp dels Vàndalos ja no és una amenaça."},
+		{"speaker": "rector", "text": "No et demanaré que resis; no serveix de res fingir davant de Déu. Però que et quedi clar: el poder que et dono no és meu. És un préstec que et fa la gent que t'ha mirat des d'aquests bancs. El dia que et retirin la mirada, jo no tindré cap exèrcit per sostenir-te."}
+	  ],
+	  "decision": {"speaker": "rector", "prompt": ""}
+	},
+	"successio_andres_final_sincer": {
+	  "beats": [
+		{"speaker": "rector", "text": "No has sortit d'aquí amb una ovació, però tampoc no has hagut de vendre fum. En aquest món, un home que diu la veritat i aguanta la mirada ja té mitja feina feta."},
+		{"speaker": "rector", "text": "Des d'avui la parròquia respon per les ànimes i per les racions d'El Raso. La guàrdia ha jurat defensar el poble sota la seva llei, el despatx de l'Alcalde ja no té cap amo, i el camp dels Vàndalos ja no és una amenaça."},
+		{"speaker": "rector", "text": "No et demanaré que resis; et demanaré que no et creguis amb dret a res del que et deixin fer. El poder que et dono és un préstec. Jo no en sóc l'amo, i tu tampoc. Si un dia et perds, que algú dels qui són aquí et recordi d'on el vas treure."}
+	  ],
+	  "decision": {"speaker": "rector", "prompt": ""}
+	},
+	"successio_andres_proclama_sense_pilar": {
+	  "beats": [
+		{"speaker": "rector", "text": "Abans de morir, la Pilar em va dir que el poble et mirava amb bons ulls. No sé si ho deia per consolar-me o perquè ho veia clar. Sigui com sigui, el seu crit em falta, i el seu aval encara pesa."},
+		{"speaker": "rector", "text": "Des d'avui la parròquia vetlla per les ànimes i per les racions d'El Raso. La guàrdia ha jurat defensar el poble sota la seva llei, el despatx de l'Alcalde ja no té cap amo, i el camp dels Vàndalos ja no és una amenaça."},
+		{"speaker": "rector", "text": "No et demanaré que resis. Només que recordis que el poder que et dono no és meu: és un préstec. I jo no tinc soldats per cobrar-lo si un dia el vols gastar malament."}
+	  ],
+	  "decision": {"speaker": "rector", "prompt": ""}
+	}
+  }
+}

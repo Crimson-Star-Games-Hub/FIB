@@ -1,0 +1,49 @@
+{
+  "npc_id": "guarda",
+  "display_name": "Guarda",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "virus_outbreak", "value": true}, "node": "outbreak"}
+  ],
+  "nodes": {
+    "greeting": {
+      "speaker": "Guarda",
+      "text": "Atura't! Aquesta mansió està vigilada. Què hi fas, aquí? Els VIPs no volen veure cares desconegudes. I aquests dies... la tensió és alta.",
+      "choices": [
+        {"label": "Només estic mirant.", "next": "calm"},
+        {"label": "Busco objectes de valor.", "next": "loot"},
+        {"label": "No és de la teva incumbència.", "next": "hostile", "condition": {"attr": "autoritat", "min": 8}},
+        {"label": "Adéu.", "next": null, "effects": [{"flag": "talked_to_guard", "value": true}]}
+      ]
+    },
+    "calm": {
+      "speaker": "Guarda",
+      "text": "D'acord. Però no toquis res. Els guàrdies de la mansió no distingeixen amics d'enemics si hi ha problemes. I els de fora... els de fora es posen nerviosos.",
+      "choices": [
+        {"label": "Entès. Adéu.", "next": null, "effects": [{"flag": "talked_to_guard", "value": true}]}
+      ]
+    },
+    "loot": {
+      "speaker": "Guarda",
+      "text": "Cerca al sud, més enllà de les columnes. Hi ha objectes de luxe a les taules, però també guàrdies vigilants. No vull problemes a la festa.",
+      "effects": [{"xp": 15}, {"flag": "knows_loot_area", "value": true}],
+      "choices": [
+        {"label": "Gràcies. Adéu.", "next": null, "effects": [{"flag": "talked_to_guard", "value": true}]}
+      ]
+    },
+    "hostile": {
+      "speaker": "Guarda",
+      "text": "Hm... veig que tens caràcter. Respecto això. Però no em provoquis. Tinc ordres de mantenir l'ordre. No vull problemes, i tu tampoc.",
+      "choices": [
+        {"label": "No era la meva intenció. Adéu.", "next": null, "effects": [{"flag": "talked_to_guard", "value": true}]}
+      ]
+    },
+    "outbreak": {
+      "speaker": "Guarda",
+      "text": "Alto! Ningú es mou! El convidat... s'està convulsionant. Això no és normal. Armes a punt! Si algú s'hi acosta, disparo!",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

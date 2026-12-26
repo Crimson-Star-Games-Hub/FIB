@@ -1,0 +1,31 @@
+{
+  "npc_id": "estacion_terraliure",
+  "drone_topic": "ignorant",
+  "display_name": "Nadia",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Nadia",
+      "text": "No cridis. Si et veuen xerrant amb mi, els dos ho pagarem.",
+      "choices": [
+        {"label": "Què hi fas aquí?", "next": "qui"},
+        {"label": "Ja he tret algú del magatzem.", "condition": {"all": [{"flag": "estacion_preso_alliberat", "value": true}, {"flag": "estacion_nadia_agraida", "value": false}]}, "effects": [{"flag": "estacion_nadia_agraida", "value": true}, {"faction_relation": {"faction": "terra_lliure", "delta": 3}}, {"xp": 3}], "next": "agrair"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "qui": {
+      "speaker": "Nadia",
+      "text": "Traiem gent dels corrals i del magatzem quan podem. La Horda no ho sap, i els Barons fan veure que no ho veuen.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "agrair": {
+      "speaker": "Nadia",
+      "text": "Ja ho sé. El noi va arribar ahir a la nit. Aquí tens una mica per les molèstes... i no ho expliquis.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

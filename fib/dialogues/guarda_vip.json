@@ -1,0 +1,49 @@
+{
+  "npc_id": "guarda_vip",
+  "display_name": "Guàrdia de Seguretat",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "virus_outbreak", "value": true}, "node": "outbreak"}
+  ],
+  "nodes": {
+    "greeting": {
+      "speaker": "Guàrdia de Seguretat",
+      "text": "Alto. Zona restringida. Tens invitació? Els VIPs no volen veure cares desconegudes. I aquests dies... la tensió és alta. Els de fora es posen nerviosos.",
+      "choices": [
+        {"label": "Sóc convidat.", "next": "guest"},
+        {"label": "Només passava.", "next": "pass"},
+        {"label": "Aparta't.", "next": "threaten", "condition": {"attr": "violencia", "min": 8}},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "guest": {
+      "speaker": "Guàrdia de Seguretat",
+      "text": "D'acord. Però no et desviïs. Els VIPs no volen veure cares desconegudes. I si sents sorolls... no és res. Només els de fora fent el seu teatre. Nosaltres mantenim l'ordre. Sempre.",
+      "effects": [{"flag": "talked_to_guard", "value": true}],
+      "choices": [
+        {"label": "Entès. Adéu.", "next": null}
+      ]
+    },
+    "pass": {
+      "speaker": "Guàrdia de Seguretat",
+      "text": "Passa, però ràpid. Tinc ordres de mantenir l'ordre. Els guàrdies de fora ja s'encarreguen dels problemes. Si els veus... no et preocupis. Són professionals.",
+      "choices": [
+        {"label": "Gràcies. Adéu.", "next": null}
+      ]
+    },
+    "threaten": {
+      "speaker": "Guàrdia de Seguretat",
+      "text": "Hm. Tens caràcter. Però no em provoquis. Tinc ordres de disparar si cal. No vull problemes, i tu tampoc. Aquesta mansió és una fortalesa. I jo sóc la porta.",
+      "choices": [
+        {"label": "No era la meva intenció. Adéu.", "next": null}
+      ]
+    },
+    "outbreak": {
+      "speaker": "Guàrdia de Seguretat",
+      "text": "No t'hi acostis! Està... està malalt. Tothom enrere! Això és el que deien els de fora. El virus... és aquí dins! Hem de tancar les portes!",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

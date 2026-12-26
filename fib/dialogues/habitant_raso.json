@@ -1,0 +1,31 @@
+{
+  "npc_id": "habitant_raso",
+  "drone_topic": "ha_sentit",
+  "display_name": "Habitant del Raso",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Habitant del Raso",
+      "text": "Un altre foraster? Aquí encara quedem quatre gats que no ens vam voler anar. Si busques resar, l'església és a prop; si busques menjar, arribes tard.",
+      "choices": [
+        {"label": "Com us ho feu per sobreviure?", "next": "sobreviure"},
+        {"label": "Què se sap de la història del Raso?", "next": "passat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "sobreviure": {
+      "speaker": "Habitant del Raso",
+      "text": "Amb el que queda. Repassem les runes, canviem el poc que tenim i no fem preguntes. Al matí vaig a l'església a resar i la resta del dia el passo voltant pel Raso. A la nit, a casa.",
+      "choices": [
+        {"label": "Continuar.", "next": "inici"}
+      ]
+    },
+    "passat": {
+      "speaker": "Habitant del Raso",
+      "text": "Abans dels Vàndalos no queda ningú que ho recordi. Ells et prenien fins i tot el nom. Després van arribar l'Alcalde i en Carlos i se'ls van treure de sobre en poques setmanes.\n\nEls pocs Vàndalos que van quedar es van amagar a les afores. Qui són l'Alcalde i en Carlos? Ningú no ho sap. I els que ho pregunten massa, normalment no ho expliquen gaire temps.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

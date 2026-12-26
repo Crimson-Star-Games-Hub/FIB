@@ -1,0 +1,58 @@
+{
+  "npc_id": "raso_saunquejador",
+  "drone_topic": "ignorant",
+  "display_name": "Saquejador de El Raso",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "alcalde_marxat", "value": true}, "node": "alcalde_marxat"}
+  ],
+  "nodes": {
+    "alcalde_marxat": {
+      "speaker": "Saquejador",
+      "text": "Ara que l'Alcalde ha marxat, no sé què serà del Raso. Ell mantenia els saquejadors lluny i les cases en ordre.\n\nPotser tindrem sort i no tornarà el caos. O potser sí.",
+      "choices": [
+        {"label": "Qui hauria de manar ara?", "next": "successio_opina"},
+        {"label": "Què se sap dels Vàndalos?", "next": "passat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "successio_opina": {
+      "speaker": "Saquejador",
+      "text": "Els Vàndalos ja saben què és passar gana. Jo no tornaria a donar-los les claus del poble, però el Rector diu que cal perdonar... ja li ho explicarà a la seva congregació quan li demanin menjar.\n\nJo votaria per saber qui paga. I ara mateix paga el que té les armes: Carlos.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "greeting": {
+      "speaker": "Saquejador",
+      "text": "Si vas buscant menjar, has arribat tard. Jo ja he buidat els maleters de la plaça. No hi havia res: papers, llaunes i una tassa trencada. Sempre el mateix.",
+      "choices": [
+        {"label": "On queda alguna cosa de valor?", "next": "valor"},
+        {"label": "No tens por de sortir sol?", "next": "por"},
+        {"label": "Què se sap dels Vàndalos?", "next": "passat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "passat": {
+      "speaker": "Saquejador",
+      "text": "Jo saquejo el que puc, però ells saquejaven persones. Hi ha una diferència.\n\nQuan l'Alcalde i en Carlos els van fotre fora, vaig pensar que el poble es tornaria boig. No va passar. Només va canviar de mans.\n\nEls pocs Vàndalos que van quedar es van amagar a les afores. Si en veus algun, no li donis l'esquena. I no li preguntis pel passat.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "valor": {
+      "speaker": "Saquejador",
+      "text": "Potser a les fàbriques del sud, si no t'importa caminar entre xemeneies mortes. Diuen que hi ha portes que encara no ha obert ningú. Jo no hi tornaria.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "por": {
+      "speaker": "Saquejador",
+      "text": "Por? La por se't passa quan portes tres dies sense menjar. El pitjor no són els infectats: és la gent que encara somriu.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

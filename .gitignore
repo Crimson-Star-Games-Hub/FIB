@@ -1,0 +1,39 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+export/
+
+# Fitxers de sortida i temporals dels agents
+*.log
+*.tmp
+temp/
+/*_out*.txt
+/*_err*.txt
+*.import.tmp
+
+# Captures d'inspecció (no són assets del joc)
+fib/captura_*.png
+fib/captura_*.png.import
+
+# Sistema operatiu
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Cach� de Python dels scripts generadors d'assets
+__pycache__/
+*.pyc
+
+# Runners temporals de proves
+fib/tests/tmp_*.gd
+fib/tests/tmp_*.gd.uid
+fib/tools/tmp_*.gd.uid
+
+# Assets de prova i fitxers intermedis exclosos del repositori public
+fib/assets/Testing/
+fib/demo/
+fib/tmp_*
+fib/assets/Sounds/Ambiance/*.mp4
+fib/assets/Sounds/Ambiance/*.mp4.import
+fib/assets/Voice/*.wav
+fib/assets/Voice/*.wav.import

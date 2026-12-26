@@ -1,0 +1,43 @@
+{
+  "npc_id": "maria_motel",
+  "drone_topic": "ignorant",
+  "display_name": "María",
+  "start_node": "por",
+  "condition_start": [
+    {"condition": {"flag": "motel_maria_alliberada", "value": true}, "node": "alliberada"}
+  ],
+  "nodes": {
+    "alliberada": {
+      "speaker": "María",
+      "text": "Gràcies... Ja puc tornar a la barra. L'Elías diu que et pagarà, però no hi confiïs gaire.\n\nI no tornis a l'habitació 3: fa pudor de whisky i de decisions dolentes.",
+      "choices": [
+        {"label": "Me n'alegro que estiguis bé.", "next": null},
+        {"label": "Cuida't.", "next": null}
+      ]
+    },
+    "por": {
+      "speaker": "María",
+      "text": "No cridis... si us plau. En Jonatan diu que si crido, dispara. No sé si és veritat. Abans era un client normal. Ara... ara parla amb les parets.",
+      "choices": [
+        {"label": "Aguanta. Et trauré d'aquí.", "next": "gracies"},
+        {"label": "Què vols que faci?", "next": "consell"},
+        {"label": "Callada.", "next": null}
+      ]
+    },
+    "consell": {
+      "speaker": "María",
+      "text": "No li diguis que no. Li agrada que li diguin que sí.\n\nI no li tombis l'esquena: porta un ganivet a la bota. Sempre l'ha portat. Fins i tot quan somreia.",
+      "choices": [
+        {"label": "Ho recordaré.", "next": "gracies"},
+        {"label": "Ja m'ho pensaré.", "next": null}
+      ]
+    },
+    "gracies": {
+      "speaker": "María",
+      "text": "Gràcies... però vés amb compte. De vegades sembla que es calma, i després... res. Com si li canviessin el cap.\n\nI no et fiïs de l'Elías. Et donarà les gràcies i després et cobrarà l'habitació.",
+      "choices": [
+        {"label": "Ho tindré en compte.", "next": null}
+      ]
+    }
+  }
+}

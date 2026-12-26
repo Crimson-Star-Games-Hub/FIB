@@ -1,0 +1,15 @@
+{
+  "npc_id": "casa_intrusio_reincident",
+  "display_name": "Propietari",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "text": "Un altre cop tu? Ja et vaig enxampar rondant per casa meva.\n\nAquesta vegada no hi ha cap oferta ni cap excusa que valgui.",
+      "paragraph_speakers": ["Propietari", "narrador"],
+      "choices": [
+        {"label": "Sortir de la casa.", "next": null, "action": "leave_house"},
+        {"label": "No penso marxar. (ATACAR)", "next": null, "action": "combat"}
+      ]
+    }
+  }
+}

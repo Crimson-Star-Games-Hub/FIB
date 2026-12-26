@@ -1,0 +1,50 @@
+{
+  "npc_id": "ensanche_tecnico",
+  "drone_topic": "ignorant",
+  "display_name": "Ingeniera Salma",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Ingeniera Salma",
+      "text": "Si busques una ràdio que funcioni de debò, has vingut al lloc adequat. La torre encara és a mitges, però els aparells ja xarxen.",
+      "choices": [
+        {"label": "Busco una ràdio d'alt rang per al meu poble.", "condition": {"flag": "radio_alt_rang_lliurat", "value": false}, "effects": [{"item": "radio_alt_rang", "count": 1}, {"flag": "radio_alt_rang_lliurat", "value": true}, {"faction_relation": {"faction": "tecnat_al_andalus", "delta": 5}}, {"xp": 4}], "next": "radio"},
+        {"label": "Ja tinc la ràdio.", "condition": {"flag": "radio_alt_rang_lliurat", "value": true}, "next": "radio_ja"},
+        {"label": "Què veneu?", "next": "comerc"},
+        {"label": "Què hi feu aquí?", "next": "tecnat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "radio": {
+      "speaker": "Ingeniera Salma",
+      "text": "Té-la. Banda alta, xassis blindat i antena plegable. No preguntaré per a qui és; si et paren amb ella, no em mencionis.",
+      "choices": [
+        {"label": "Què veneu?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "radio_ja": {
+      "speaker": "Ingeniera Salma",
+      "text": "Cuida-la. Si es trenca, aquí et podem vendre recanvis... o una altra.",
+      "choices": [
+        {"label": "Què veneu?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "comerc": {
+      "speaker": "Ingeniera Salma",
+      "text": "Bateries, eines i aparells. El Tecnat cobra el que val, però el que ven dura.",
+      "choices": [
+        {"label": "Obrir la botiga.", "action": "open_shop", "vendor": "tecnat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "tecnat": {
+      "speaker": "Ingeniera Salma",
+      "text": "Muntem una torre per tornar a connectar la ciutat. Encara falta gent i material; el que veus és el que hem pogut aixecar.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

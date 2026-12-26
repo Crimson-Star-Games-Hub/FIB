@@ -1,0 +1,58 @@
+{
+  "npc_id": "pilar",
+  "drone_topic": "ha_sentit",
+  "display_name": "Pilar",
+  "start_node": "inici",
+  "condition_start": [
+    {"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_congregacio", "value": false}]}, "node": "successio_andres"}
+  ],
+  "nodes": {
+    "successio_andres": {
+      "speaker": "Pilar",
+      "text": "Així que vols que sigui el Rector qui prengui les regnes... Jo hi estic d'acord. És l'única persona que encara ens parla com a persones i no com a escombraries.\n\nDigues-li que la congregació hi serà.",
+      "effects": [{"flag": "successio_andres_congregacio", "value": true}],
+      "choices": [
+        {"label": "Per què el Rector i no un altre?", "next": "successio_andres_perque"},
+        {"label": "Li ho diré.", "next": null}
+      ]
+    },
+    "successio_andres_perque": {
+      "speaker": "Pilar",
+      "text": "Perquè el Rector Andrés no ens mira com a números. Quan la gent no tenia res per menjar, ell va buidar la dispensa de l'església sense preguntar qui resava i qui no.\n\nEn Carlos ens faria dormir amb por, i el Doctor Garcia és bona gent, però no sap com es governa un poble. El Rector, almenys, escolta abans de condemnar. Digues-li que la congregació hi serà.",
+      "choices": [
+        {"label": "Li ho diré.", "next": null}
+      ]
+    },
+    "inici": {
+      "speaker": "Pilar",
+      "text": "Si véns a esperar l'autobús, seu. Fa anys que no passa, però jo segueixo aquí cada dia. Algú ha de mantenir la parada viva.",
+      "choices": [
+        {"label": "Per què hi continues esperant?", "next": "bus"},
+        {"label": "Et vaig veure a l'església.", "next": "esglesia"},
+        {"label": "Què se sap de la història del Raso?", "next": "passat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "bus": {
+      "speaker": "Pilar",
+      "text": "Perquè si deixo d'esperar, vol dir que accepto que no queda cap lloc on anar. A més, mentre espero vigilo el carrer. La gent del Raso no ho diu, però agraeix que algú miri per tots nosaltres.",
+      "choices": [
+        {"label": "Continuar.", "next": "inici"}
+      ]
+    },
+    "esglesia": {
+      "speaker": "Pilar",
+      "text": "Sí. A mig matí i al capvespre vaig a l'església a resar una estona. El rector Andrés és l'única persona que encara ens parla com si no fóssim escombraries.\n\nLa resta del dia sóc aquí. Els morts ja tenen prou companyia allà baix.",
+      "choices": [
+        {"label": "Continuar.", "next": "inici"}
+      ]
+    },
+    "passat": {
+      "speaker": "Pilar",
+      "text": "Quan manaven els Vàndalos, no podies ni pujar a un autobús sense el seu permís. Després van arribar l'Alcalde i en Carlos i els van fer fora. La gent diu que ens van salvar, i potser és veritat.\n\nPerò ningú no sap d'on surten ni què volen de debò. Jo els dono les gràcies i no els giro l'esquena. No és el mateix que fiar-se'n.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

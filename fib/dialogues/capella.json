@@ -1,0 +1,504 @@
+{
+  "npc_id": "capella",
+  "drone_topic": "evasiu",
+  "display_name": "Rector Andrés",
+  "start_node": "primer",
+  "condition_start": [
+	{"condition": {"flag": "successio_resolta", "value": true}, "node": "successio_post"},
+	{"condition": {"all": [
+	  {"flag": "successio_candidat", "value": "andres"},
+	  {"flag": "successio_andres_acte_fet", "value": true},
+	  {"flag": "pilar_morta", "value": true},
+	  {"any": [{"flag": "successio_andres_carlos", "value": true}, {"flag": "carlos_mort", "value": true}]},
+	  {"any": [{"flag": "successio_andres_javier", "value": true}, {"flag": "javier_mort", "value": true}, {"flag": "assalt_camp_guanyat", "value": true}]},
+	  {"any": [{"flag": "successio_andres_sargento", "value": true}, {"flag": "sargento_mort", "value": true}]}
+	]}, "node": "successio_andres_proclama_sense_pilar"},
+	{"condition": {"all": [
+	  {"flag": "successio_candidat", "value": "andres"},
+	  {"flag": "successio_andres_acte_fet", "value": true},
+	  {"flag": "pilar_morta", "value": false},
+	  {"any": [{"flag": "successio_andres_carlos", "value": true}, {"flag": "carlos_mort", "value": true}]},
+	  {"any": [{"flag": "successio_andres_javier", "value": true}, {"flag": "javier_mort", "value": true}, {"flag": "assalt_camp_guanyat", "value": true}]},
+	  {"any": [{"flag": "successio_andres_sargento", "value": true}, {"flag": "sargento_mort", "value": true}]},
+	  {"any": [{"flag": "successio_andres_acte", "value": "autoritat"}, {"flag": "successio_andres_acte", "value": "pilar"}]}
+	]}, "node": "successio_andres_final_acte"},
+	{"condition": {"all": [
+	  {"flag": "successio_candidat", "value": "andres"},
+	  {"flag": "successio_andres_acte_fet", "value": true},
+	  {"flag": "pilar_morta", "value": false},
+	  {"any": [{"flag": "successio_andres_carlos", "value": true}, {"flag": "carlos_mort", "value": true}]},
+	  {"any": [{"flag": "successio_andres_javier", "value": true}, {"flag": "javier_mort", "value": true}, {"flag": "assalt_camp_guanyat", "value": true}]},
+	  {"any": [{"flag": "successio_andres_sargento", "value": true}, {"flag": "sargento_mort", "value": true}]}
+	]}, "node": "successio_andres_final_sincer"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_acte_fet", "value": true}]}, "node": "successio_andres_repte"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_congregacio", "value": true}, {"flag": "pilar_morta", "value": false}]}, "node": "successio_andres_acte"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "pilar_morta", "value": true}]}, "node": "successio_andres_sense_pilar"},
+	{"condition": {"flag": "successio_candidat", "value": "andres"}, "node": "successio_andres_encarrec"},
+	{"condition": {"any": [
+	  {"all": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_candidat", "value": "carlos"}]},
+	  {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "garcia_mort", "value": true}]},
+	  {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "javier_mort", "value": true}]},
+	  {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "assalt_camp_guanyat", "value": true}]},
+	  {"all": [{"flag": "successio_candidat", "value": "vandalo"}, {"flag": "javier_mort", "value": true}]}
+	]}, "node": "successio_pitch"},
+	{"condition": {"flag": "alcalde_marxat", "value": true}, "node": "successio_pitch"},
+	{"condition": {"flag": "catacumbes_visitades", "value": true}, "node": "despres_catacumbes"},
+	{"condition": {"flag": "capella_primer_contacte", "value": true}, "node": "tornada"}
+  ],
+  "nodes": {
+	"primer": {
+	  "speaker": "Rector Andrés",
+	  "text": "La pau sigui amb tu, fill meu. No gaires forasters s'aturen a la casa del Senyor en aquests temps.\n\nSóc l'Andrés, rector d'aquesta parròquia catòlica. Encara queda gent a El Raso que ve a missa, que resa i que demana perdó. Seu, si vols.",
+	  "effects": [{"flag": "capella_primer_contacte", "value": true}],
+	  "choices": [
+		{"label": "Qui sou exactament?", "next": "qui"},
+		{"label": "Què és aquesta església?", "next": "esglesia"},
+		{"label": "Què hi ha darrere de l'altar?", "next": "catacumbes"},
+		{"label": "Vinc a confessar-me.", "next": "confessio"},
+		{"label": "Què saps dels Vàndalos?", "next": "passat"},
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"qui": {
+	  "speaker": "Rector Andrés",
+	  "text": "Sóc un capellà catòlic. Em vaig criar a Ciudad Caos, quan encara hi quedava una diòcesi, i vaig arribar a El Raso fa més de quaranta anys amb un grup de germans.\n\nNomés tinc la fe i aquesta congregació.",
+	  "choices": [
+		{"label": "I ningú no us ha fet fora?", "next": "qui_2"},
+		{"label": "Continuar.", "next": "primer"}
+	  ]
+	},
+	"qui_2": {
+	  "speaker": "Rector Andrés",
+	  "text": "Alguns ho han intentat. Però fins i tot els saquejadors tenen por de Déu quan veuen un home vestit de negre darrere d'un altar.\n\nA més, l'Alcalde no vol problemes amb la gent del poble. La fe no li importa, però sap que una església plena és una església tranquil·la.\n\nJa li convé que estiguem aquí. Som els distribuïdors d'esperança, ens centrem en el més enllà perquè la gent deixi de mirar la terra. I en un sentit, això aporta estabilitat.",
+	  "choices": [
+		{"label": "Continuar.", "next": "primer"}
+	  ]
+	},
+	"esglesia": {
+	  "speaker": "Rector Andrés",
+	  "text": "És l'última església catòlica que queda al Raso. La va construir el poble abans de l'apocalipsi.\n\nGràcies a Déu, ha sobreviscut prou bé aquests anys.",
+	  "choices": [
+		{"label": "Continuar.", "next": "primer"}
+	  ]
+	},
+	"catacumbes": {
+	  "speaker": "Rector Andrés",
+	  "text": "Darrere de l'altar hi ha una porta de fusta. Baixa cap a les catacumbes, allà descansen els primers rectors del Raso i les famílies que van aixecar aquesta església.\n\nDes de fa generacions, alguns hi han baixat a buscar objectes de valor. No ho facis. Els morts no s'han de remenar.",
+	  "choices": [
+		{"label": "Puc baixar-hi?", "next": "catacumbes_2"},
+		{"label": "Continuar.", "next": "primer"}
+	  ]
+	},
+	"catacumbes_2": {
+	  "speaker": "Rector Andrés",
+	  "text": "Pots. No sóc qui per tallar-te el pas.",
+	  "effects": [{"flag": "capella_permis_catacumbes", "value": true}],
+	  "choices": [
+		{"label": "Continuar.", "next": "primer"}
+	  ]
+	},
+	"confessio": {
+	  "speaker": "Rector Andrés",
+	  "text": "Déu et rep amb els braços oberts, fill meu. La confessió és un ritu important, però aquí no tenim un confessionari com Déu mana.\n\nDigues el que et pesa. Escoltaré. La resta ho hauràs de parlar amb Aquell que ho sap tot.",
+	  "choices": [
+		{"label": "He matat gent per sobreviure.", "next": "confessio_mort"},
+		{"label": "He robat per menjar.", "next": "confessio_robar"},
+		{"label": "No sé si encara crec en res.", "next": "confessio_final"}
+	  ]
+	},
+	"confessio_mort": {
+	  "speaker": "Rector Andrés",
+	  "text": "El món ens ha posat les mans plenes de sang. No et diré que no passa res. Sí que passa.\n\nPerò Déu no tanca la porta a qui reconeix el mal que ha fet. Comença per no fer-ne més, quan puguis triar. I quan no puguis triar, que almenys et quedi la consciència de saber que has triat malament.",
+	  "choices": [
+		{"label": "Continuar.", "next": "confessio_final"}
+	  ]
+	},
+	"confessio_robar": {
+	  "speaker": "Rector Andrés",
+	  "text": "Qui no ha robat en aquest món? El pecat no és tenir gana; és aprofitar-se dels qui no poden defensar-se.\n\nSi algun dia tens més del que necessites, dona-ho. I si no, no t'aprofitis dels més dèbils.",
+	  "choices": [
+		{"label": "Continuar.", "next": "confessio_final"}
+	  ]
+	},
+	"confessio_final": {
+	  "speaker": "Rector Andrés",
+	  "text": "Déu et doni la pau. Digues tres vegades «Senyor, tingues pietat de mi» i vés-te'n en pau.\n\nI si no et surt cap paraula, seu aquí un moment. A vegades el silenci també és una pregària.",
+	  "effects": [{"xp": 5}],
+	  "choices": [
+		{"label": "Gràcies, pare.", "next": null}
+	  ]
+	},
+	"tornada": {
+	  "speaker": "Rector Andrés",
+	  "text": "La pau sigui amb tu, fill meu. La missa encara no ha començat, però la porta de l'església sempre és oberta.",
+	  "choices": [
+		{"label": "Què hi ha darrere de l'altar?", "next": "catacumbes"},
+		{"label": "Vinc a confessar-me.", "next": "confessio"},
+		{"label": "Què saps dels Vàndalos?", "next": "passat"},
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"passat": {
+	  "speaker": "Rector Andrés",
+	  "text": "Quan ells manaven, ningú no podia resar tranquil. Entraven a l'església a buscar objectes de valor i s'emportaven tot el que les seves pecaminoses mans podien tocar.\n\nUn dia van arribar l'Alcalde i en Carlos. No sé què van fer, ni vull saber-ho. El cas és que els Vàndalos van deixar de manar.\n\nNo sé si aquell home és un sant o una cosa pitjor. Però li devem tota la mica de pau que tenim.",
+	  "choices": [
+		{"label": "Creus que l'Alcalde és bo?", "next": "passat_opinio"},
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"passat_opinio": {
+	  "speaker": "Rector Andrés",
+	  "text": "A la vida, l'Autoritat es presenta sempre amb dues formes: la Ploma i l'Espasa.\n\nLa Ploma és la primera opció: Diàleg, perdó i acord. L'Espasa és el que queda quan la Ploma s'esfuma, es trepitja i s'ignora.\n\nL'Alcalde és una mescla perfecta de les dues. Perfectament pragmàtic sempre que sigui possible, però dur quan cal.\n\nEvidentment, l'Espasa es presenta com una entitat opresiva pels que han trepitjat la Ploma. Però pel ciutadà comú? Aquesta mescla de diàleg i força és el que ens manté vius.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"despres_catacumbes": {
+	  "speaker": "Rector Andrés",
+	  "text": "Ja has estat a les catacumbes, oi? T'ho veig a la cara.\n\nNo t'ho retrec. Baixeu a buscar respostes, però no hi són allà.",
+	  "choices": [
+		{"label": "He vist els nínxols i els altars.", "next": "despres_2"},
+		{"label": "Hi havia ossos per tot arreu.", "next": "despres_3"},
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"despres_2": {
+	  "speaker": "Rector Andrés",
+	  "text": "Els nínxols són vells, i no estan buits. Cada crani va ser una persona que va resar aquí mateix, amb por i esperança, com nosaltres.",
+	  "choices": [
+		{"label": "Continuar.", "next": null}
+	  ]
+	},
+	"despres_3": {
+	  "speaker": "Rector Andrés",
+	  "text": "Sí. La mort no és bonica. Per això et dic que no cal que hi tornis si no hi vas a resar.\n\nAra seu, si vols.",
+	  "choices": [
+		{"label": "Continuar.", "next": null}
+	  ]
+	},
+	"successio_pitch": {
+	  "speaker": "Rector Andrés",
+	  "text": "L'Alcalde ha marxat. Ens ha deixat un buit molt gran, i ens força, de nou, a adaptar-nos per sobreviure.\n\nMés val que, en aquest nou món que s'alçarà, el lideri algú que la gent escolti.",
+	  "effects": [{"flag": "successio_parlat_andres", "value": true}],
+	  "choices": [
+		{"label": "Penso que el que cal al Raso és més fe. Algú com tu. (Compromís)", "next": "successio_andres_encarrec", "next_if": [
+		  {"condition": {"all": [
+			{"flag": "successio_andres_acte_fet", "value": true},
+			{"flag": "pilar_morta", "value": true},
+			{"any": [{"flag": "successio_andres_carlos", "value": true}, {"flag": "carlos_mort", "value": true}]},
+			{"any": [{"flag": "successio_andres_javier", "value": true}, {"flag": "javier_mort", "value": true}, {"flag": "assalt_camp_guanyat", "value": true}]},
+			{"any": [{"flag": "successio_andres_sargento", "value": true}, {"flag": "sargento_mort", "value": true}]}
+		  ]}, "next": "successio_andres_proclama_sense_pilar"},
+		  {"condition": {"all": [
+			{"flag": "successio_andres_acte_fet", "value": true},
+			{"flag": "pilar_morta", "value": false},
+			{"any": [{"flag": "successio_andres_carlos", "value": true}, {"flag": "carlos_mort", "value": true}]},
+			{"any": [{"flag": "successio_andres_javier", "value": true}, {"flag": "javier_mort", "value": true}, {"flag": "assalt_camp_guanyat", "value": true}]},
+			{"any": [{"flag": "successio_andres_sargento", "value": true}, {"flag": "sargento_mort", "value": true}]},
+			{"any": [{"flag": "successio_andres_acte", "value": "autoritat"}, {"flag": "successio_andres_acte", "value": "pilar"}]}
+		  ]}, "next": "successio_andres_final_acte"},
+		  {"condition": {"all": [
+			{"flag": "successio_andres_acte_fet", "value": true},
+			{"flag": "pilar_morta", "value": false},
+			{"any": [{"flag": "successio_andres_carlos", "value": true}, {"flag": "carlos_mort", "value": true}]},
+			{"any": [{"flag": "successio_andres_javier", "value": true}, {"flag": "javier_mort", "value": true}, {"flag": "assalt_camp_guanyat", "value": true}]},
+			{"any": [{"flag": "successio_andres_sargento", "value": true}, {"flag": "sargento_mort", "value": true}]}
+		  ]}, "next": "successio_andres_final_sincer"},
+		  {"condition": {"flag": "successio_andres_acte_fet", "value": true}, "next": "successio_andres_repte"},
+		  {"condition": {"all": [{"flag": "successio_andres_congregacio", "value": true}, {"flag": "pilar_morta", "value": false}]}, "next": "successio_andres_acte"},
+		  {"condition": {"flag": "pilar_morta", "value": true}, "next": "successio_andres_sense_pilar"}
+		], "effects": [{"flag": "successio_decidida", "value": true}, {"flag": "successio_candidat", "value": "andres"}, {"flag": "assalt_camp_en_curs", "value": false}, {"flag": "assalt_ajuntament_en_curs", "value": false}]},
+		{"label": "I què penses fer, exactament?", "next": "successio_andres_programa"},
+		{"label": "Qui decidirà les normes?", "next": "successio_andres_normes"},
+		{"label": "Què faràs amb els Vàndalos?", "next": "successio_andres_vandals"},
+		{"label": "I amb en Carlos o el Doctor?", "next": "successio_andres_altres"},
+		{"label": "Qui t'ajudarà a manar?", "next": "successio_andres_ajuda"},
+		{"label": "Per què m'hauria de refiar de tu?", "next": "successio_andres_confianca"},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"successio_andres_hub": {
+	  "speaker": "Rector Andrés",
+	  "text": "Fill, jo sóc el cap d'una església. He portat tota la comunitat durant vàries dècades. Conec tothom, i em respecten. Però sóc gran. Potser no sóc el més adequat. Abans de donar-me suport, què més vols preguntar?",
+	  "choices": [
+		{"label": "Penso que el que cal al Raso és més fe. Algú com tu. (Compromís)", "next": "successio_andres_encarrec", "next_if": [
+		  {"condition": {"all": [
+			{"flag": "successio_andres_acte_fet", "value": true},
+			{"flag": "pilar_morta", "value": true},
+			{"any": [{"flag": "successio_andres_carlos", "value": true}, {"flag": "carlos_mort", "value": true}]},
+			{"any": [{"flag": "successio_andres_javier", "value": true}, {"flag": "javier_mort", "value": true}, {"flag": "assalt_camp_guanyat", "value": true}]},
+			{"any": [{"flag": "successio_andres_sargento", "value": true}, {"flag": "sargento_mort", "value": true}]}
+		  ]}, "next": "successio_andres_proclama_sense_pilar"},
+		  {"condition": {"all": [
+			{"flag": "successio_andres_acte_fet", "value": true},
+			{"flag": "pilar_morta", "value": false},
+			{"any": [{"flag": "successio_andres_carlos", "value": true}, {"flag": "carlos_mort", "value": true}]},
+			{"any": [{"flag": "successio_andres_javier", "value": true}, {"flag": "javier_mort", "value": true}, {"flag": "assalt_camp_guanyat", "value": true}]},
+			{"any": [{"flag": "successio_andres_sargento", "value": true}, {"flag": "sargento_mort", "value": true}]},
+			{"any": [{"flag": "successio_andres_acte", "value": "autoritat"}, {"flag": "successio_andres_acte", "value": "pilar"}]}
+		  ]}, "next": "successio_andres_final_acte"},
+		  {"condition": {"all": [
+			{"flag": "successio_andres_acte_fet", "value": true},
+			{"flag": "pilar_morta", "value": false},
+			{"any": [{"flag": "successio_andres_carlos", "value": true}, {"flag": "carlos_mort", "value": true}]},
+			{"any": [{"flag": "successio_andres_javier", "value": true}, {"flag": "javier_mort", "value": true}, {"flag": "assalt_camp_guanyat", "value": true}]},
+			{"any": [{"flag": "successio_andres_sargento", "value": true}, {"flag": "sargento_mort", "value": true}]}
+		  ]}, "next": "successio_andres_final_sincer"},
+		  {"condition": {"flag": "successio_andres_acte_fet", "value": true}, "next": "successio_andres_repte"},
+		  {"condition": {"all": [{"flag": "successio_andres_congregacio", "value": true}, {"flag": "pilar_morta", "value": false}]}, "next": "successio_andres_acte"},
+		  {"condition": {"flag": "pilar_morta", "value": true}, "next": "successio_andres_sense_pilar"}
+		], "effects": [{"flag": "successio_decidida", "value": true}, {"flag": "successio_candidat", "value": "andres"}, {"flag": "assalt_camp_en_curs", "value": false}, {"flag": "assalt_ajuntament_en_curs", "value": false}]},
+		{"label": "I què penses fer, exactament?", "next": "successio_andres_programa"},
+		{"label": "Qui decidirà les normes?", "next": "successio_andres_normes"},
+		{"label": "Què faràs amb els Vàndalos?", "next": "successio_andres_vandals"},
+		{"label": "I amb en Carlos o el Doctor?", "next": "successio_andres_altres"},
+		{"label": "Qui t'ajudarà a manar?", "next": "successio_andres_ajuda"},
+		{"label": "Per què m'hauria de refiar de tu?", "next": "successio_andres_confianca"},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"successio_andres_programa": {
+	  "speaker": "Rector Andrés",
+	  "text": "No serà el regne dels cels a la terra. Però la nostra missió serà aproximar-nos. \n\nVull que la parròquia torni a repartir el pa i que els qui jutgin siguin gent que la resta conegui, no un sèquit de militars com el Carlos, que no coneixen la fe, només el poder.\n\nQui vulgui viure a El Raso haurà d'acceptar unes normes. Qui no, tindrà el camí obert. \n\nUna societat cohesionada és una societat estable. Això ho puc garantitzar.",
+	  "choices": [
+		{"label": "Qui decidirà les normes?", "next": "successio_andres_normes"},
+		{"label": "I si algú no vol seguir les normes?", "next": "successio_andres_disidents"},
+		{"label": "Tinc una altra pregunta.", "next": "successio_andres_hub"}
+	  ]
+	},
+	"successio_andres_normes": {
+	  "speaker": "Rector Andrés",
+	  "text": "La paraula de Déu és inequívoca, però jo sóc humà, i això vol dir que em puc equivocar. \n\nPer això no crec convenient ser el jutge sol: nomenaré un consell de fidels que la gent respecti, gent com la Pilar, per decidir el millor pel poble, seguint l'inspiració de Déu.\n\nJo seré un guia espiritual, res més. Si algun dia cometo una afronta a Déu o al nostre poble, baixaré de l'altar jo mateix.",
+	  "choices": [
+		{"label": "I si algú no vol seguir les normes?", "next": "successio_andres_disidents"},
+		{"label": "Qui t'ajudarà a manar?", "next": "successio_andres_ajuda"},
+		{"label": "Encara vull saber una cosa més.", "next": "successio_andres_hub"}
+	  ]
+	},
+	"successio_andres_disidents": {
+	  "speaker": "Rector Andrés",
+	  "text": "Ningú no estarà obligat a resar. Però qui no accepti les normes de la comunitat se n'haurà d'anar.\n\n No li farem cap mal. De fet, si cal li donarem menjar per a un parell de dies.\n\nPerò vivim en un món complicat. I per tal de sobreviure, cal que estiguem tots junts, remant cap a la mateixa direcció. \n\nNo hi ha millor manera de crear una comunitat vibrant que la igualtat d'home davant de Déu.\n\nAixí, tindrem un poble unit, inquebrantable. Un poble que, per desgràcia, no admet dissidència.",
+	  "choices": [
+		{"label": "Tinc una altra pregunta.", "next": "successio_andres_hub"}
+	  ]
+	},
+	"successio_andres_vandals": {
+	  "speaker": "Rector Andrés",
+	  "text": "No els odio. El que em fa por és el que són capaços de fer quan tenen una arma.\n\nSi deixen les armes i accepten viure com la resta, tindran un lloc, i ben segur els hi buscarem una feina.\n\n A molts dels nostres els costarà acceptar-ho, però no penso correr el risc d'enfrentar-me a un grup de salvatges en una guerra que no puc guanyar.\n\nPerò, de nou, si la Ploma de la diplomàcia es trepitja, traurem l'Espasa. Déu perdona. Però jo també responc per la gent que dorm dins d'aquestes cases.",
+	  "choices": [
+		{"label": "I amb en Carlos o el Doctor?", "next": "successio_andres_altres"},
+		{"label": "Deixa'm preguntar una altra cosa.", "next": "successio_andres_hub"}
+	  ]
+	},
+	"successio_andres_altres": {
+	  "speaker": "Rector Andrés",
+	  "text": "En Carlos creu que només la força manté viu un poble. No li falta part de raó: cert, la por fa callar molt de pressa. \n\nPerò qui defensa la violència com a única via endavant, està condemnat a sucumbir sota la mateixa inèrcia destructiva que l'empeny.\n\nEl Doctor Garcia és un home bo, i això ja és molt. Però confia massa en les persones. Sembla que no aprèn. No pots confiar en tothom. \n\nVol ajuntar aigua i foc, amb l'esperança que la seva ingenuïtat pugui evitar el vapor resultant.",
+	  "choices": [
+		{"label": "Què faràs amb els Vàndalos?", "next": "successio_andres_vandals"},
+		{"label": "Encara vull preguntar-te una cosa.", "next": "successio_andres_hub"}
+	  ]
+	},
+	"successio_andres_ajuda": {
+	  "speaker": "Rector Andrés",
+	  "text": "La Pilar no em té per sant, i fa bé. És la dona que més escolta la gent del Raso: coneix les cases, les misèries i els favors de tothom. \n\nI igualment important, tothom l'escolta, la respecta.\n\nSi ella creu que la parròquia pot portar la pau, la congregació ens seguirà. Si la Pilar dubta, la congregació també.",
+	  "text_variants": [
+		{"condition": {"flag": "pilar_morta", "value": true}, "text": "La Pilar ja no hi és, i no et mentiré: sense ella la congregació escolta amb més por. Però la parròquia continua dempeus, i si el poble veu que la seva església no l'abandona, molts encara ens seguiran."}
+	  ],
+	  "choices": [
+		{"label": "I amb en Carlos o el Doctor?", "next": "successio_andres_altres"},
+		{"label": "Vull preguntar-te una altra cosa.", "next": "successio_andres_hub"}
+	  ]
+	},
+	"successio_andres_confianca": {
+	  "speaker": "Rector Andrés",
+	  "text": "Mira qui s'asseu a missa cada dia.\n\nHe viscut aquí més de quaranta anys. Vaig veure manar els Vàndalos i vaig veure marxar l'Alcalde. \n\nLa gent em coneix prou per saber quan menteixo, i han dipositat la poca confiança que deuen tenir en el futur en nosaltres. \n\nNo tinc armes. Si la pau es trenca, el que salvarà la parròquia serà la seva fe.",
+	  "choices": [
+		{"label": "I dels que no estiguin d'acord amb tu?", "next": "successio_andres_disidents"},
+		{"label": "Tinc una última pregunta.", "next": "successio_andres_hub"}
+	  ]
+	},
+	"successio_andres_sense_pilar": {
+	  "speaker": "Rector Andrés",
+	  "text": "Digues que sí i la parròquia et seguirà.",
+	  "ambient": true,
+	  "effects": [{"flag": "successio_andres_congregacio", "value": true}],
+	  "choices": [
+		{"label": "Doncs endavant. La parròquia et seguirà.", "next": "successio_andres_final"}
+	  ]
+	},
+	"successio_andres_encarrec": {
+	  "speaker": "Rector Andrés",
+	  "text": "La meva veu sola no n'hi ha prou. Cal que algú respectat pel poble ens doni suport, i no hi ha ningú millor que la Pilar. Coneix les cases una per una, sap escoltar, i sap parlar.\n\nParla amb ella. Si la Pilar creu que la parròquia pot portar la pau, la congregació ens seguirà.",
+	  "choices": [
+		{"label": "Parlaré amb la Pilar.", "next": null}
+	  ]
+	},
+
+	"successio_andres_acte": {
+	  "speaker": "Rector Andrés",
+	  "text": "I jo també.",
+	  "ambient": true,
+	  "choices": [
+		{"label": "[ Autoritat 12 ] Recorda'ls qui ha repartit el pa quan no en quedava.", "check": {"attr": "autoritat", "min": 12}, "next": "successio_andres_acte_fort", "next_fail": "successio_andres_acte_dubte", "effects": [{"flag": "successio_andres_acte", "value": "autoritat"}]},
+		{"label": "[ Astúcia 12 ] Deixa parlar la Pilar per tu i acompanya-la amb un gest.", "check": {"attr": "astucia", "min": 12}, "next": "successio_andres_acte_fort", "next_fail": "successio_andres_acte_dubte", "effects": [{"flag": "successio_andres_acte", "value": "pilar"}]},
+		{"label": "Parla clar: no ets un sant, però no ets cap tirà.", "next": "successio_andres_acte_sincer", "effects": [{"flag": "successio_andres_acte", "value": "sinceritat"}]}
+	  ]
+	},
+	"successio_andres_acte_fort": {
+	  "speaker": "Rector Andrés",
+	  "text": "",
+	  "ambient": true,
+	  "effects": [
+		{"flag": "successio_andres_acte_fet", "value": true},
+		{"flag": "successio_andres_mandat", "value": true},
+		{"xp": 10}
+	  ],
+	  "choices": [
+		{"label": "Que comenci el que hagi de venir.", "next": "successio_andres_repte"}
+	  ]
+	},
+	"successio_andres_acte_sincer": {
+	  "speaker": "Rector Andrés",
+	  "text": "",
+	  "ambient": true,
+	  "effects": [
+		{"flag": "successio_andres_acte_fet", "value": true},
+		{"xp": 10}
+	  ],
+	  "choices": [
+		{"label": "Que comenci la feina.", "next": "successio_andres_repte"}
+	  ]
+	},
+	"successio_andres_acte_dubte": {
+	  "speaker": "Rector Andrés",
+	  "text": "",
+	  "ambient": true,
+	  "effects": [
+		{"flag": "successio_andres_acte_fet", "value": true},
+		{"flag": "successio_andres_acte", "value": "dubte"}
+	  ],
+	  "choices": [
+		{"label": "Assumeixo el càrrec, i el que costi.", "next": "successio_andres_repte"}
+	  ]
+	},
+	"successio_andres_final_acte": {
+	  "speaker": "Rector Andrés",
+	  "text": "",
+	  "ambient": true,
+	  "effects": [
+		{"flag": "govern_raso", "value": "andres"},
+		{"flag": "successio_resolta", "value": true},
+		{"complete_quest": "successio"},
+		{"claim_quest_reward": "successio"}
+	  ],
+	  "choices": [
+		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "andres"}
+	  ]
+	},
+	"successio_andres_final_sincer": {
+	  "speaker": "Rector Andrés",
+	  "text": "",
+	  "ambient": true,
+	  "effects": [
+		{"flag": "govern_raso", "value": "andres"},
+		{"flag": "successio_resolta", "value": true},
+		{"complete_quest": "successio"},
+		{"claim_quest_reward": "successio"}
+	  ],
+	  "choices": [
+		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "andres"}
+	  ]
+	},
+	"successio_andres_final": {
+	  "speaker": "Rector Andrés",
+	  "text": "",
+	  "ambient": true,
+	  "effects": [
+		{"flag": "successio_andres_acte_fet", "value": true}
+	  ],
+	  "choices": [
+		{"label": "Què cal fer?", "next": "successio_andres_repte"}
+	  ]
+	},
+	"successio_post": {
+	  "speaker": "Rector Andrés",
+	  "text": "El poble ja ha triat.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"successio_andres_repte": {
+	  "speaker": "Rector Andrés",
+	  "no_drone_topic": true,
+	  "text": "Has parlat bé, i la congregació sembla prou convençuda.\n\nPerò la feina no està feta del tot, fill meu. Queden coses per lligar. Hem de convencer les peces clau perquè ens donguin suport.",
+	  "choices": [
+		{"label": "Com em guanyo el Sargento i la guàrdia?", "condition": {"all": [{"flag": "sargento_mort", "value": false}, {"flag": "successio_andres_sargento", "value": false}]}, "next": "successio_andres_repte_guardia"},
+		{"label": "I la guàrdia, sense el Sargento?", "condition": {"flag": "sargento_mort", "value": true}, "next": "successio_andres_repte_guardia_mort"},
+		{"label": "Què faig amb en Carlos?", "condition": {"all": [{"flag": "carlos_mort", "value": false}, {"flag": "successio_andres_carlos", "value": false}]}, "next": "successio_andres_repte_carlos"},
+		{"label": "Com faig que en Javier deixi les armes?", "condition": {"all": [{"flag": "javier_mort", "value": false}, {"flag": "successio_andres_javier", "value": false}, {"flag": "assalt_camp_guanyat", "value": false}]}, "next": "successio_andres_repte_javier"},
+		{"label": "I el Doctor Garcia?", "condition": {"all": [{"flag": "garcia_mort", "value": false}, {"flag": "successio_andres_garcia", "value": false}, {"flag": "javier_mort", "value": false}, {"flag": "assalt_camp_guanyat", "value": false}]}, "next": "successio_andres_repte_garcia"},
+		{"label": "Me n'encarrego.", "next": null}
+	  ]
+	},
+	"successio_andres_repte_guardia": {
+	  "speaker": "Rector Andrés",
+	  "no_drone_topic": true,
+	  "text": "El Sargento no et demanarà que li juris res. Ell respon pels seus homes, i els seus homes són fills d'aquest poble: tenen mares, dones i germans asseguts als nostres bancs. Si li assegures que la parròquia defensarà la guàrdia i que ningú no passarà gana, no crec que giri les armes contra el poble.",
+	  "choices": [
+		{"label": "Entesos.", "next": "successio_andres_repte"}
+	  ]
+	},
+	"successio_andres_repte_guardia_mort": {
+	  "speaker": "Rector Andrés",
+	  "no_drone_topic": true,
+	  "text": "El Sargento ja no hi és, i els guàrdies que queden no tenen cap amo que els ordeni disparar contra el poble. Si la parròquia i el poble estan darrere teu, no gosaran enfrontar-s'hi sols; qui vulgui manar-los haurà de respondre davant del poble.",
+	  "choices": [
+		{"label": "Entesos.", "next": "successio_andres_repte"}
+	  ]
+	},
+	"successio_andres_repte_carlos": {
+	  "speaker": "Rector Andrés",
+	  "no_drone_topic": true,
+	  "text": "En Carlos no és un home de fe, però no és un ximple. No es quedarà sol a l'Ajuntament si tota la guàrdia i el poble estan darrere nostre.\n\nOferir-li liderar la guàrdia de la parròquia és donar-li una sortida honrosa. Si prefereix marxar, que marxi amb la seva pistola. El que no podem permetre és que mani El Raso com si l'Alcalde encara hi fos.",
+	  "choices": [
+		{"label": "Entesos.", "next": "successio_andres_repte"}
+	  ]
+	},
+	"successio_andres_repte_javier": {
+	  "speaker": "Rector Andrés",
+	  "no_drone_topic": true,
+	  "text": "En Javier no baixarà les armes per por d'un capellà. Necessita saber que el deixarem viure quan es rendeixi.\n\nLa paraula del Sargento val tant com la meva; la del Doctor Garcia, encara més, perquè en Javier li deu la vida. Sense cap de les dues, haurem de parlar-li amb la veritat: el poble ja ha triat.",
+	  "text_variants": [
+		{"condition": {"flag": "successio_andres_garcia", "value": true}, "text": "En Javier no baixarà les armes per por d'un capellà. Necessita saber que ningú no el penjarà quan les deixi.\n\nEl Doctor Garcia ja ha avalat l'amnistia; ara només cal que li recordis que el poble ja ha triat."},
+		{"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "garcia_mort", "value": true}]}, "text": "En Javier no baixarà les armes per por d'un capellà. Necessita saber que ningú no el penjarà quan les deixi.\n\nNo tens la paraula del Sargento ni el suport del Doctor Garcia. Només et queda parlar-li amb la veritat: el poble ja ha triat."},
+		{"condition": {"flag": "sargento_mort", "value": true}, "text": "En Javier no baixarà les armes per por d'un capellà. Necessita saber que ningú no el penjarà quan les deixi.\n\nEl Sargento ja no hi és, però el Doctor Garcia encara el pot ajudar: si aconsegueixes que avali l'amnistia, tindrem una porta oberta al camp. Si no, haurem de parlar-li amb la veritat: el poble ja ha triat."},
+		{"condition": {"flag": "garcia_mort", "value": true}, "text": "En Javier no baixarà les armes per por d'un capellà. Necessita saber que ningú no el penjarà quan les deixi.\n\nEl Doctor Garcia ja no hi és, però la paraula del Sargento val tant com la meva. Sense l'una ni l'altra, haurem de parlar-li amb la veritat: el poble ja ha triat."}
+	  ],
+	  "choices": [
+		{"label": "Entesos.", "next": "successio_andres_repte"}
+	  ]
+	},
+	"successio_andres_repte_garcia": {
+	  "speaker": "Rector Andrés",
+	  "no_drone_topic": true,
+	  "text": "El Doctor Garcia va ser el metge dels Vàndalos. Coneix en Javier, i en Javier es refia d'ell.\n\nSi aconsegueixes que avali l'amnistia, tindrem una porta oberta al camp. No li demanis que menteixi ni que es posi de part nostra: només que respongui que els seus pacients seran tractats com la resta de veïns.",
+	  "choices": [
+		{"label": "Entesos.", "next": "successio_andres_repte"}
+	  ]
+	},
+	"successio_andres_proclama_sense_pilar": {
+	  "speaker": "Rector Andrés",
+	  "text": "",
+	  "ambient": true,
+	  "effects": [
+		{"flag": "govern_raso", "value": "andres"},
+		{"flag": "successio_resolta", "value": true},
+		{"complete_quest": "successio"},
+		{"claim_quest_reward": "successio"}
+	  ],
+	  "choices": [
+		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "andres"}
+	  ]
+	}
+  }
+}

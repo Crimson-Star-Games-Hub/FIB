@@ -1,0 +1,74 @@
+{
+  "npc_id": "raso_vei",
+  "drone_topic": "ha_sentit",
+  "display_name": "Veïnat de El Raso",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "alcalde_marxat", "value": true}, "node": "alcalde_marxat"}
+  ],
+  "nodes": {
+    "alcalde_marxat": {
+      "speaker": "Veïnat de El Raso",
+      "text": "Ara que l'Alcalde ha marxat, no sé què serà del Raso. Sempre ens havia mantingut units, o almenys espantats.\n\nSuposo que haurem d'aprendre a sobreviure sense ell.",
+      "choices": [
+        {"label": "Què en saps, de la marxa?", "next": "alcalde_marxat_2"},
+        {"label": "Qui hauria de manar ara?", "next": "successio_opina"},
+        {"label": "Què se sap de la història del Raso?", "next": "passat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "successio_opina": {
+      "speaker": "Veïnat de El Raso",
+      "text": "Jo no vull amo. Però si n'he de triar un, que no ens torni a posar la por al cos.\n\nEl Doctor em va curar el braç fa dos hiverns; el Rector ens dona de menjar; i en Carlos, almenys, fa callar els que criden. Javier seria tornar a començar una cosa que ja ens va fer mal.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "alcalde_marxat_2": {
+      "speaker": "Veïnat de El Raso",
+      "text": "Res. Va desaparèixer un dia i ningú no ens va dir on anava. Diuen que en Carlos ho sap, però no en vol parlar.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "greeting": {
+      "speaker": "Veïnat de El Raso",
+      "text": "Encara ets viu... Per aquí ja no passa gairebé ningú des que va marxar l'últim vaixell. Nosaltres ens vam quedar perquè no teníem enlloc on anar.",
+      "choices": [
+        {"label": "Com us ho feu per sobreviure?", "next": "sobreviure"},
+        {"label": "Què ha passat amb l'hospital?", "next": "hospital"},
+        {"label": "Què se sap de la història del Raso?", "next": "passat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "passat": {
+      "speaker": "Veïnat de El Raso",
+      "text": "Abans manaven els Vàndalos. Una colla de saquejadors que et prenien fins i tot el nom si te'l podien vendre.\n\nPerò un dia van arribar l'Alcalde i en Carlos. No sé com ho van fer, i la veritat és que no ho vull saber. La majoria dels Vàndalos van desaparèixer en poques setmanes. Els pocs que van quedar es van amagar a les afores i, des d'aleshores, no s'han atrevit a tornar.\n\nNingú no sap qui són, l'Alcalde i en Carlos. D'on venen, què volen... res.",
+      "choices": [
+        {"label": "I tu què creus que volen?", "next": "passat_opinio"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "passat_opinio": {
+      "speaker": "Veïnat de El Raso",
+      "text": "Menjar calent i que ningú els discuteixi. Com tots. L'única diferència és que ells ho aconsegueixen.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "sobreviure": {
+      "speaker": "Veïnat de El Raso",
+      "text": "Amb el que deixen els saquejadors. Mira els contenidors de la plaça, però no esperis trobar res de bo. Tot el que valia alguna cosa fa anys que va desaparèixer.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "hospital": {
+      "speaker": "Veïnat de El Raso",
+      "text": "Els metges se'n van anar quan van veure que no podien fer-hi res. Ara l'Hospital General és un refugi buit. Si hi entres, no et quedis a les sales del fons.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

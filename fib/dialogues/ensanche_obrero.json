@@ -1,0 +1,32 @@
+{
+  "npc_id": "ensanche_obrero",
+  "drone_topic": "ignorant",
+  "display_name": "El Capataz",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "El Capataz",
+      "text": "Compte amb les bastides, si us plau. Encara que l'obra estigui aturada, les bigues no perdonen.",
+      "choices": [
+        {"label": "Què passa amb l'obra?", "next": "obra"},
+        {"label": "Qui paga?", "next": "paga"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "obra": {
+      "speaker": "El Capataz",
+      "text": "Que es van quedar sense diners a mig monument. Ara el formigó es cova sol i nosaltres mirem com creix l'herba.",
+      "choices": [
+        {"label": "Qui paga?", "next": "paga"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "paga": {
+      "speaker": "El Capataz",
+      "text": "Pagaven els de la ciutat, després els de l'Ensanche i ara ningú. Si vols deixar una caixa de material a la caseta, ja saps on és.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

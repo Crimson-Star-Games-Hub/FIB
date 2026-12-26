@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dxp3wvo28rsul"
+path="res://.godot/imported/1928 Ojazos Que Alumbrais Mi Amor Ben Selvin Orch. Spanish export HD 78rpm.mp3-ad23e016202d470bdf800d86da1edc03.mp3str"
+
+[deps]
+
+source_file="res://assets/Music/Senyal Extranya/1928 Ojazos Que Alumbrais Mi Amor Ben Selvin Orch. Spanish export HD 78rpm.mp3"
+dest_files=["res://.godot/imported/1928 Ojazos Que Alumbrais Mi Amor Ben Selvin Orch. Spanish export HD 78rpm.mp3-ad23e016202d470bdf800d86da1edc03.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

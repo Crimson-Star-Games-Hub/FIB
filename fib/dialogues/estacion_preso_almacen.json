@@ -1,0 +1,42 @@
+{
+  "npc_id": "estacion_preso_almacen",
+  "drone_topic": "ignorant",
+  "display_name": "Preso del Almacén",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "estacion_preso_alliberat", "value": true}, "node": "fora"}
+  ],
+  "nodes": {
+    "greeting": {
+      "speaker": "Preso del Almacén",
+      "text": "M'han tancat aquí fins que decideixin a qui em venen. Si has vingut a comptar-me, ja pots marxar.",
+      "choices": [
+        {"label": "Qui ets?", "next": "qui"},
+        {"label": "T'obre la gàbia.", "condition": {"flag": "estacion_preso_alliberat", "value": false}, "effects": [{"flag": "estacion_preso_alliberat", "value": true}, {"faction_relation": {"faction": "terra_lliure", "delta": 5}}, {"faction_relation": {"faction": "segona_gran_horda", "delta": -5}}, {"xp": 10}], "next": "lliure"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "qui": {
+      "speaker": "Preso del Almacén",
+      "text": "Un dels presos que baixen dels corrals. Aquí esperen els que valen més sencers que no pas a l'arena.",
+      "choices": [
+        {"label": "T'obre la gàbia.", "condition": {"flag": "estacion_preso_alliberat", "value": false}, "effects": [{"flag": "estacion_preso_alliberat", "value": true}, {"faction_relation": {"faction": "terra_lliure", "delta": 5}}, {"faction_relation": {"faction": "segona_gran_horda", "delta": -5}}, {"xp": 10}], "next": "lliure"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "lliure": {
+      "speaker": "Preso del Almacén",
+      "text": "No miris enrere ni esperis que t'ho agraeixi dues vegades. Si veus la Nadia, digue-li que el magatzem ja té una porta oberta.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "fora": {
+      "speaker": "Preso del Almacén",
+      "text": "Ja sóc fora. Me'n vaig cap a les Adoberies; allà tinc qui m'esperi. Gràcies, de debò.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

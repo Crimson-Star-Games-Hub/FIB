@@ -1,0 +1,136 @@
+{
+  "npc_id": "jonatan",
+  "drone_topic": "ignorant",
+  "display_name": "Jonatan",
+  "start_node": "benvinguda",
+  "nodes": {
+    "benvinguda": {
+      "speaker": "Jonatan",
+      "text": "AH! AH! AH! Un altre! Un altre que ve a veure el monstre!\n\nNo, no, espera. No t'espantis. El monstre soc jo. Però només quan bec. I ara... ara he begut una mica. O molt. No sé. El got era molt gran.\n\nLa María diu que no la toqui. Però jo no la toco! Jo la cuido! Li explico coses! Li explico que el món s'acaba i que ella és l'única que no s'acaba! Això és cuidar, no?",
+      "choices": [
+        {"label": "Deixa-la anar.", "next": "deixar"},
+        {"label": "Quant vols pel rescat?", "next": "preu"},
+        {"label": "Et proposo un tracte.", "next": "tracte"},
+        {"label": "Dona'm l'arma.", "next": "arma"},
+        {"label": "N'hi ha prou. Et mataré.", "next": "atac_anunci"},
+        {"label": "No vull problemes.", "next": "sortida"}
+      ]
+    },
+    "opcions": {
+      "speaker": "Jonatan",
+      "text": "Escolta... ets el meu amic? No? No passa res. Jo tampoc tinc amics. Tinc una pistola i una dona. Bé, la dona no és meva. Però la pistola sí. La pistola és meva. Què vols?",
+      "choices": [
+        {"label": "Deixa-la anar.", "next": "deixar"},
+        {"label": "Quant vols pel rescat?", "next": "preu"},
+        {"label": "Et proposo un tracte.", "next": "tracte"},
+        {"label": "Dona'm l'arma.", "next": "arma"},
+        {"label": "N'hi ha prou. Et mataré.", "next": "atac_anunci"},
+        {"label": "No vull problemes.", "next": "sortida"}
+      ]
+    },
+    "deixar": {
+      "speaker": "Jonatan",
+      "text": "Deixar-la anar? I qui em protegeix a mi? Tu? Tu no tens cara de protegir ningú. Tens cara de... de... de persona que paga el lloguer.\n\nJo no pago el lloguer! Jo pago amb la pistola!",
+      "choices": [
+        {"label": "Torna a escoltar-me.", "next": "opcions"},
+        {"label": "No vull sentir-te més.", "next": "sortida"}
+      ]
+    },
+    "preu": {
+      "speaker": "Jonatan",
+      "text": "Cent vint vaines! Cent vint! Ni una menys!\n\nAmb cent vint me'n vaig a... a... no sé on aniré. Però aniré amb cent vint! I la María vindrà amb mi! O no. No ho sé. Mare meva, no sé res.",
+      "choices": [
+        {"label": "Té, aquí tens les cent vint vaines.", "next": "paga_acceptada", "check": {"vaines": 120}, "next_fail": "paga_fallida", "effects": [
+          {"spend_vaines": 120},
+          {"flag": "motel_pagat", "value": true},
+          {"flag": "motel_resolt", "value": true},
+          {"flag": "motel_maria_alliberada", "value": true}
+        ]},
+        {"label": "Torna a dir quant.", "next": "preu_dos"},
+        {"label": "No en tinc.", "next": "paga_fallida"},
+        {"label": "Deixa-ho córrer.", "next": "opcions"}
+      ]
+    },
+    "preu_dos": {
+      "speaker": "Jonatan",
+      "text": "Cent vint! Cent vint! T'ho he dit cent vint vegades! Bé, no t'ho he dit tantes vegades. Però és cent vint.\n\nI si em portes una pistola, un rellotge o un ronyó, també pot valer. Però un ronyó teu, no un de la María. La María ja té prou feina amb els seus ronyons.",
+      "choices": [
+        {"label": "D'acord. Cent vint.", "next": "preu"},
+        {"label": "Deixa-ho córrer.", "next": "opcions"}
+      ]
+    },
+    "paga_acceptada": {
+      "speaker": "Jonatan",
+      "text": "Les tens! Les tens de veritat! No m'ho puc creure!\n\nMaría, sent això? Ja no has de cridar més! Ja no has de plorar més! I els diners... els diners són de l'Elías. Ves a la recepció i que te'ls doni ell, que per això li has fet la feina. Jo me'n vaig. Som amics! No em matis!",
+      "choices": [
+        {"label": "Marxa de la meva vista.", "next": null},
+        {"label": "Allibera-la primer.", "next": "paga_allibera"}
+      ]
+    },
+    "paga_allibera": {
+      "speaker": "Jonatan",
+      "text": "Sí, sí, és clar! Ja la deixo anar! Ja no la necessito! Ara tinc diners! Els diners no criden ni em miren malament!\n\nAdéu, María. Adéu, motel. Adéu, home estrany amb cara de problemes.",
+      "choices": [
+        {"label": "Que no et torni a veure.", "next": null}
+      ]
+    },
+    "paga_fallida": {
+      "speaker": "Jonatan",
+      "text": "No tens diners? No tens diners?! I com has entrat aquí? Amb la cara?\n\nDoncs torna quan en tinguis, o porta'm una cosa que valgui cent vint vaines. Una pistola, un rellotge, un ronyó... el que sigui.",
+      "choices": [
+        {"label": "Tornaré.", "next": null},
+        {"label": "Deixa'm pensar.", "next": "opcions"}
+      ]
+    },
+    "tracte": {
+      "speaker": "Jonatan",
+      "text": "Un tracte? M'agraden els tractes! Què vols? No em diguis que vols la María. Tothom vol la María. La María no es toca.\n\nPerò la pistola... la pistola es pot tocar. La pistola és meva, però es pot tocar.",
+      "choices": [
+        {"label": "Dona'm l'arma i jo li porto els diners a l'Elías.", "next": "entrega_trampa"},
+        {"label": "Res, res. Deixa-ho.", "next": "opcions"}
+      ]
+    },
+    "entrega_trampa": {
+      "speaker": "Jonatan",
+      "text": "Ah! Els diners de l'Elías! Això sí que és un pla! Té la pistola. Agafa-la. Agafa-la bé.\n\nNo em miris així. Jo tinc... altres coses.",
+      "choices": [
+        {"label": "Agafar l'arma.", "effects": [{"flag": "motel_traicio_fallida", "value": true}], "action": "combat"},
+        {"label": "Canviar de idea.", "next": "opcions"}
+      ]
+    },
+    "arma": {
+      "speaker": "Jonatan",
+      "text": "La meva arma? Per què vols la meva arma? La meva arma és la meva... la meva... la meva cosa!\n\nPerò si te la dono, em quedo amb el ganivet. I el ganivet també és una arma. Una arma petita. Una arma íntima. D'acord. Té.",
+      "choices": [
+        {"label": "Agafar-la i disparar-li.", "next": "execucio", "effects": [
+          {"flag": "motel_executat", "value": true},
+          {"flag": "motel_resolt", "value": true},
+          {"flag": "motel_maria_alliberada", "value": true}
+        ]},
+        {"label": "Pensar-m'ho.", "next": "opcions"}
+      ]
+    },
+    "execucio": {
+      "speaker": "Jonatan",
+      "text": "Espera... què fas? No, no, no... això no era part del tracte... jo només volia... la María... digues-li que jo...",
+      "choices": [
+        {"label": "Que descansi.", "next": null}
+      ]
+    },
+    "atac_anunci": {
+      "speaker": "Jonatan",
+      "text": "Matar-me? A mi? Amb aquestes mans?\n\nAquestes mans no han matat ni una mosca! Jo sí! Jo he matat mosques! I un gos! I... no, el gos no. El gos em va mossegar. Tu no ets un gos, oi? O sí? No ho sembles. Però tampoc sembles un home.",
+      "choices": [
+        {"label": "Això s'ha acabat.", "effects": [{"flag": "motel_atac_directe", "value": true}], "action": "combat"},
+        {"label": "Espera, no.", "next": "opcions"}
+      ]
+    },
+    "sortida": {
+      "speaker": "Jonatan",
+      "text": "Sí, sí, marxa. Tanca la porta. No, no la tanquis! Deixa-la oberta! No, tanca-la! No, deixa-la...\n\nTorna quan vulguis. O no tornis. Tant me fa. No em fa res. No em fa res de res.",
+      "choices": [
+        {"label": "Marxar.", "next": null}
+      ]
+    }
+  }
+}

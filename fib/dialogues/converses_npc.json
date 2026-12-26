@@ -1,0 +1,622 @@
+{
+  "conversations": [
+    {
+      "id": "cambrer_cuiner_champagne",
+      "a": "cambrer",
+      "b": "cuiner",
+      "lines": [
+        {"speaker": "a", "text": "Has vist la taula del fons? Han buidat tres ampolles en deu minuts."},
+        {"speaker": "b", "text": "Tres? Jo n'he comptat cinc. I encara no ha arribat el segon plat."},
+        {"speaker": "a", "text": "Si el President pregunta, jo no he dit res."},
+        {"speaker": "b", "text": "Tranquil. Jo tampoc sé fer res més que callar i cuinar."},
+        {"speaker": "a", "text": "I somriure. No t'oblidis de somriure."},
+        {"speaker": "b", "text": "Somric. Per dins, crido."}
+      ]
+    },
+    {
+      "id": "cambrer_cuiner_sorolls",
+      "a": "cambrer",
+      "b": "cuiner",
+      "lines": [
+        {"speaker": "a", "text": "Has sentit això? Ha vingut de la paret nord."},
+        {"speaker": "b", "text": "És la canonada. Sempre fa aquest soroll quan hi ha tanta gent."},
+        {"speaker": "a", "text": "No sonava com una canonada."},
+        {"speaker": "b", "text": "Llavors no ho vull saber. Tin, porta aquests canapès i no miris enrere."},
+        {"speaker": "a", "text": "Si em passa alguna cosa, digues que vaig morir servint."},
+        {"speaker": "b", "text": "Ho diré. Però serveix bé, si us plau."}
+      ]
+    },
+    {
+      "id": "cambrer_cuiner_plats",
+      "a": "cambrer",
+      "b": "cuiner",
+      "lines": [
+        {"speaker": "a", "text": "Els plats tornen plens. Només beuen."},
+        {"speaker": "b", "text": "Millor. Així no han de tastar la meva salsa."},
+        {"speaker": "a", "text": "És bona, la salsa."},
+        {"speaker": "b", "text": "Ho és. Però si un VIP em digués que és bona, em preocuparia."},
+        {"speaker": "a", "text": "Per què?"},
+        {"speaker": "b", "text": "Perquè voldria dir que l'he feta per a ells. I jo cuino per a la gent."}
+      ]
+    },
+    {
+      "id": "cambrer_cuiner_mans",
+      "a": "cambrer",
+      "b": "cuiner",
+      "lines": [
+        {"speaker": "a", "text": "Cuinera, tens les mans blanques."},
+        {"speaker": "b", "text": "És farina. O això espero."},
+        {"speaker": "a", "text": "No sembla farina."},
+        {"speaker": "b", "text": "Llavors no m'ho miris. I no ho diguis a ningú."},
+        {"speaker": "a", "text": "I si és el que penso?"},
+        {"speaker": "b", "text": "Llavors ja és tard per a tots dos."}
+      ]
+    },
+    {
+      "id": "cambrer_mercader_vens",
+      "a": "cambrer",
+      "b": "mercader",
+      "lines": [
+        {"speaker": "a", "text": "Mercadera, què hi fas, aquí? Aquesta festa no és per a nosaltres."},
+        {"speaker": "b", "text": "Tothom necessita algú que li vengui coses. Fins i tot els rics."},
+        {"speaker": "a", "text": "I tu què els vens?"},
+        {"speaker": "b", "text": "Esperança. I alguna cosa per dormir després."},
+        {"speaker": "a", "text": "A mi em vendries una porta de sortida?"},
+        {"speaker": "b", "text": "No la tinc. Però et puc vendre un mapa cap a una."}
+      ]
+    },
+    {
+      "id": "cambrer_mercader_cares",
+      "a": "cambrer",
+      "b": "mercader",
+      "lines": [
+        {"speaker": "a", "text": "Cada nit veig cares noves en aquesta casa."},
+        {"speaker": "b", "text": "I cada nit veig diners nous. És el mateix, però més net."},
+        {"speaker": "a", "text": "No em sembla net. Els guàrdies estan nerviosos."},
+        {"speaker": "b", "text": "Els guàrdies sempre estan nerviosos. És la seva feina."},
+        {"speaker": "a", "text": "Abans no ho estaven tant."},
+        {"speaker": "b", "text": "Abans no hi havia tantes coses a perdre."}
+      ]
+    },
+    {
+      "id": "guarda_torn",
+      "a": "guarda_vip",
+      "b": "guarda",
+      "lines": [
+        {"speaker": "a", "text": "Ja ets aquí? Pensava que no arribaries mai."},
+        {"speaker": "b", "text": "Hi ha embussos a la ciutat. La gent no deixa passar els cotxes."},
+        {"speaker": "a", "text": "La gent, o els que cremen els cotxes?"},
+        {"speaker": "b", "text": "És el mateix. Al final, tot és fum."},
+        {"speaker": "a", "text": "Vés a descansar. Jo em quedo amb la porta."},
+        {"speaker": "b", "text": "No deixis que ningú entri sense invitació. Ni tan sols els que en tenen."}
+      ]
+    },
+    {
+      "id": "guarda_porta_sud",
+      "a": "guarda_vip",
+      "b": "guarda",
+      "lines": [
+        {"speaker": "a", "text": "Torna a mirar la porta sud. M'ha semblat veure una ombra."},
+        {"speaker": "b", "text": "He mirat tres vegades. Només hi ha vent i fullaraca."},
+        {"speaker": "a", "text": "La fullaraca no camina."},
+        {"speaker": "b", "text": "Aquesta sí. La ciutat s'està posant rara."},
+        {"speaker": "a", "text": "La ciutat sempre ha estat rara. La diferència és que abans ho amagava."}
+      ]
+    },
+    {
+      "id": "guarda_president",
+      "a": "guarda_vip",
+      "b": "guarda",
+      "lines": [
+        {"speaker": "a", "text": "El President encara no ha baixat."},
+        {"speaker": "b", "text": "Tampoc no puja ningú a veure'l. Això vol dir alguna cosa."},
+        {"speaker": "a", "text": "Vol dir que té por. O que nosaltres hauríem de tenir-ne."},
+        {"speaker": "b", "text": "Jo tinc por des del primer dia. Per això cobro cada setmana."},
+        {"speaker": "a", "text": "I si aquesta setmana no la cobrem?"},
+        {"speaker": "b", "text": "Llavors ja no serà por. Serà un problema."}
+      ]
+    },
+    {
+      "id": "guarda_vip_mutant_llista",
+      "a": "guarda_vip",
+      "b": "mutant",
+      "lines": [
+        {"speaker": "a", "text": "Tu ets el convidat nou, oi? No et recordo de la llista."},
+        {"speaker": "b", "text": "No surto gaire. Però m'han dit que havia de venir."},
+        {"speaker": "a", "text": "Qui t'ho ha dit?"},
+        {"speaker": "b", "text": "Una veu. No sé de qui era."},
+        {"speaker": "a", "text": "Això no m'agrada gens."},
+        {"speaker": "b", "text": "A mi tampoc. Però la música és bonica."}
+      ]
+    },
+    {
+      "id": "guarda_vip_mutant_fred",
+      "a": "guarda_vip",
+      "b": "mutant",
+      "lines": [
+        {"speaker": "a", "text": "Estàs bé? Tens les mans... fredes."},
+        {"speaker": "b", "text": "Sempre tinc fred. Des que vaig arribar a aquesta ciutat."},
+        {"speaker": "a", "text": "Aquí dins fa calor."},
+        {"speaker": "b", "text": "Ho sé. Per això vinc. Però no em passa."},
+        {"speaker": "a", "text": "Vols que cridi un metge?"},
+        {"speaker": "b", "text": "No. Els metges no poden fer res amb el que tinc."}
+      ]
+    },
+    {
+      "id": "guarda_mutant_invitacio",
+      "a": "guarda",
+      "b": "mutant",
+      "lines": [
+        {"speaker": "a", "text": "Senyor, vostè no pot estar aquí sense invitació."},
+        {"speaker": "b", "text": "Tinc invitació. La porto a la sang."},
+        {"speaker": "a", "text": "Això no és una invitació."},
+        {"speaker": "b", "text": "No? Llavors per què em deixen entrar?"},
+        {"speaker": "a", "text": "Perquè no t'he vist fins ara. Vés-te'n."},
+        {"speaker": "b", "text": "Ja me'n vaig. Però tu també hauries."}
+      ]
+    },
+    {
+      "id": "guarda_directora_soroll",
+      "a": "guarda",
+      "b": "vip_directora",
+      "lines": [
+        {"speaker": "a", "text": "Directora, els convidats es queixen del soroll."},
+        {"speaker": "b", "text": "Quin soroll? La música és perfecta."},
+        {"speaker": "a", "text": "No és la música. És... alguna cosa sota el terra."},
+        {"speaker": "b", "text": "Aquesta casa té cent anys. Fa sorolls com qualsevol vell."},
+        {"speaker": "a", "text": "Els vells no criden."},
+        {"speaker": "b", "text": "Aquesta casa potser sí. Torna a la teva ronda."}
+      ]
+    },
+    {
+      "id": "guarda_directora_invitats",
+      "a": "guarda",
+      "b": "vip_directora",
+      "lines": [
+        {"speaker": "a", "text": "Hi ha massa gent a la porta. No puc controlar-los tots."},
+        {"speaker": "b", "text": "No cal controlar-los. Només has de fer veure que ho fas."},
+        {"speaker": "a", "text": "I si un d'ells no és convidat?"},
+        {"speaker": "b", "text": "Llavors serà un convidat més. Aquesta nit ningú no fa preguntes."},
+        {"speaker": "a", "text": "I si porta una arma?"},
+        {"speaker": "b", "text": "Llavors espero que la sàpiga fer servir millor que nosaltres."}
+      ]
+    },
+    {
+      "id": "guarda_vip_directora_president",
+      "a": "guarda_vip",
+      "b": "vip_directora",
+      "lines": [
+        {"speaker": "a", "text": "Directora, heu vist el President?"},
+        {"speaker": "b", "text": "És al despatx. No vol que el molestin."},
+        {"speaker": "a", "text": "Fa hores que no en surt. Voleu que hi pugi?"},
+        {"speaker": "b", "text": "No. Si volgués companyia, hauria obert la porta."},
+        {"speaker": "a", "text": "I si no pot obrir-la?"},
+        {"speaker": "b", "text": "Llavors serà millor que no siguis tu qui ho descobreixi."}
+      ]
+    },
+    {
+      "id": "directora_viatger_tren",
+      "a": "vip_directora",
+      "b": "viatger",
+      "lines": [
+        {"speaker": "a", "text": "Viatgera, encara ets aquí? Pensava que marxaries amb el tren de la nit."},
+        {"speaker": "b", "text": "El tren no ha arribat. Diuen que hi ha un bloqueig a la frontera."},
+        {"speaker": "a", "text": "Un bloqueig? Aquesta ciutat no té fronteres."},
+        {"speaker": "b", "text": "Abans no. Ara tot és una frontera."},
+        {"speaker": "a", "text": "I tu què faràs?"},
+        {"speaker": "b", "text": "Esperar. És l'única cosa que sé fer bé."}
+      ]
+    },
+    {
+      "id": "directora_viatger_pitjor",
+      "a": "vip_directora",
+      "b": "viatger",
+      "lines": [
+        {"speaker": "a", "text": "Has viatjat molt. Què és el pitjor que has vist?"},
+        {"speaker": "b", "text": "Una ciutat que va decidir que els seus morts eren un problema de neteja."},
+        {"speaker": "a", "text": "I què va passar?"},
+        {"speaker": "b", "text": "Van netejar. Després van decidir que els vius també ho eren."},
+        {"speaker": "a", "text": "Aquesta festa no et deu agradar gaire."},
+        {"speaker": "b", "text": "M'agrada la música. Però vigilo les portes."}
+      ]
+    },
+    {
+      "id": "directora_innkeeper_famos",
+      "a": "vip_directora",
+      "b": "innkeeper",
+      "lines": [
+        {"speaker": "a", "text": "Taverner, el teu establiment és famós fins i tot aquí."},
+        {"speaker": "b", "text": "A Greyhollow tothom beu. Aquí tothom fingeix beure."},
+        {"speaker": "a", "text": "Fingir és més car."},
+        {"speaker": "b", "text": "Ho sé. Per això els cobro igual."},
+        {"speaker": "a", "text": "I no et sap greu?"},
+        {"speaker": "b", "text": "Em sabria més greu no cobrar."}
+      ]
+    },
+    {
+      "id": "directora_innkeeper_dormir",
+      "a": "vip_directora",
+      "b": "innkeeper",
+      "lines": [
+        {"speaker": "a", "text": "He sentit que a Greyhollow hi ha gent que no dorm."},
+        {"speaker": "b", "text": "Ningú no dorm. La nit és quan arriben els que no haurien d'arribar."},
+        {"speaker": "a", "text": "I tu els dones habitació?"},
+        {"speaker": "b", "text": "Els dono un llit. El que facin després no és cosa meva."},
+        {"speaker": "a", "text": "Aquesta casa és igual. Ningú no dorm."},
+        {"speaker": "b", "text": "Llavors ja som a casa."}
+      ]
+    },
+    {
+      "id": "viatger_innkeeper_beguda",
+      "a": "viatger",
+      "b": "innkeeper",
+      "lines": [
+        {"speaker": "a", "text": "Taverner, quina és la teva beguda més forta?"},
+        {"speaker": "b", "text": "La veritat. Però ningú no la demana."},
+        {"speaker": "a", "text": "Tinc set."},
+        {"speaker": "b", "text": "Llavors et serviré una mentida. Fa menys mal."},
+        {"speaker": "a", "text": "I si vull la veritat?"},
+        {"speaker": "b", "text": "Seu. Serà llarga."}
+      ]
+    },
+    {
+      "id": "viatger_innkeeper_festa",
+      "a": "viatger",
+      "b": "innkeeper",
+      "lines": [
+        {"speaker": "a", "text": "Has vingut a la festa o a treballar?"},
+        {"speaker": "b", "text": "Treballar. Serveixo begudes a gent que ja no sap distingir el whisky del verí."},
+        {"speaker": "a", "text": "I tu els avises?"},
+        {"speaker": "b", "text": "No. Però els cobro més car."},
+        {"speaker": "a", "text": "Bona política."},
+        {"speaker": "b", "text": "L'única que funciona."}
+      ]
+    },
+    {
+      "id": "directora_mutant_nom",
+      "a": "vip_directora",
+      "b": "mutant",
+      "lines": [
+        {"speaker": "a", "text": "Senyor... perdoni, no recordo el seu nom."},
+        {"speaker": "b", "text": "No en tinc. Però tinc fred."},
+        {"speaker": "a", "text": "Vol una manta? Puc demanar-ne una."},
+        {"speaker": "b", "text": "No. El fred està per dins."},
+        {"speaker": "a", "text": "Fa hores que et miren. Saps per què?"},
+        {"speaker": "b", "text": "Perquè noten que alguna cosa no va bé. Tu també ho notes."}
+      ]
+    },
+    {
+      "id": "innkeeper_mutant_gana",
+      "a": "innkeeper",
+      "b": "mutant",
+      "lines": [
+        {"speaker": "a", "text": "Tu no has demanat res des que ets aquí."},
+        {"speaker": "b", "text": "No tinc gana."},
+        {"speaker": "a", "text": "Tothom té gana. Fins i tot els morts, diuen."},
+        {"speaker": "b", "text": "Qui ho diu?"},
+        {"speaker": "a", "text": "Els qui enterren. Jo només serveixo begudes."},
+        {"speaker": "b", "text": "Llavors serveix-me alguna cosa que em faci oblidar."},
+        {"speaker": "a", "text": "Ja t'he servit la millor que tinc: la porta."}
+      ]
+    },
+    {
+      "id": "guarda_vip_innkeeper_convidat",
+      "a": "guarda_vip",
+      "b": "innkeeper",
+      "lines": [
+        {"speaker": "a", "text": "Taverner, què hi fas aquí? Aquesta no és la teva casa."},
+        {"speaker": "b", "text": "M'han convidat. O potser m'han confós amb algú. Tant se val."},
+        {"speaker": "a", "text": "Et quedaràs fins al final?"},
+        {"speaker": "b", "text": "Sempre em quedo fins al final. És quan la gent paga les factures."},
+        {"speaker": "a", "text": "I si no hi ha final?"},
+        {"speaker": "b", "text": "Llavors hauré trobat feina per sempre."}
+      ]
+    },
+    {
+      "id": "guarda_mercader_cistell",
+      "a": "guarda",
+      "b": "mercader",
+      "lines": [
+        {"speaker": "a", "text": "Mercadera, què portes al cistell?"},
+        {"speaker": "b", "text": "Res que t'interessi, guarda. Són coses de treball."},
+        {"speaker": "a", "text": "Treball dins de la casa?"},
+        {"speaker": "b", "text": "Treball fora. La casa no em necessita."},
+        {"speaker": "a", "text": "Tothom et necessita. Això és el que m'espanta."}
+      ]
+    },
+    {
+      "id": "guarda_mercader_jardi",
+      "a": "guarda",
+      "b": "mercader",
+      "lines": [
+        {"speaker": "a", "text": "Has vist algú entrar pel jardí?"},
+        {"speaker": "b", "text": "He vist molta gent sortir-ne. Aquesta nit les portes només funcionen en una direcció."},
+        {"speaker": "a", "text": "Això no és cert. Jo sóc a la porta."},
+        {"speaker": "b", "text": "I què hi fas, exactament? Mirar?"},
+        {"speaker": "a", "text": "Complir el meu sou."},
+        {"speaker": "b", "text": "Jo també. Per això sé quan és millor no mirar."}
+      ]
+    },
+    {
+      "id": "generic_musica",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Aquesta música no s'atura mai. Ni tan sols quan la gent deixa de ballar."},
+        {"speaker": "b", "text": "És la casa. Té por del silenci."},
+        {"speaker": "a", "text": "Les cases no tenen por."},
+        {"speaker": "b", "text": "Aquesta sí. Escolta."}
+      ]
+    },
+    {
+      "id": "generic_champagne",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Ja no queda champagne, oi?"},
+        {"speaker": "b", "text": "En queda, però està reservat per als que no en beuen."},
+        {"speaker": "a", "text": "I nosaltres?"},
+        {"speaker": "b", "text": "Nosaltres bevem el que ells deixen. És una tradició."}
+      ]
+    },
+    {
+      "id": "generic_portes",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Has mirat les portes últimament?"},
+        {"speaker": "b", "text": "Només quan puc. Les portes tenen tendència a desaparèixer."},
+        {"speaker": "a", "text": "No poden desaparèixer. Són portes."},
+        {"speaker": "b", "text": "Llavors algú les tanca. I l'algú no és de la casa."}
+      ]
+    },
+    {
+      "id": "generic_president",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "El President no ha dit res en tota la nit."},
+        {"speaker": "b", "text": "Els presidents només parlen quan hi ha càmeres. Aquí no n'hi ha."},
+        {"speaker": "a", "text": "Hi ha espills."},
+        {"speaker": "b", "text": "Llavors potser sí que parla. Però no amb nosaltres."}
+      ]
+    },
+    {
+      "id": "generic_ciutat",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Sents què passa fora?"},
+        {"speaker": "b", "text": "Cada nit sembla més a prop."},
+        {"speaker": "a", "text": "Potser hauríem de sortir a mirar."},
+        {"speaker": "b", "text": "Sortir és una cosa que fa la gent que no ha après res."}
+      ]
+    },
+    {
+      "id": "generic_calor",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Fa massa calor aquí dins."},
+        {"speaker": "b", "text": "És la calefacció. La casa sempre té fred, encara que fa segles que crema."},
+        {"speaker": "a", "text": "No té sentit."},
+        {"speaker": "b", "text": "Poques coses en tenen. Per això bevem."}
+      ]
+    },
+    {
+      "id": "generic_menjar",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Els plats són bonics. Gairebé massa."},
+        {"speaker": "b", "text": "El menjar bonic no alimenta."},
+        {"speaker": "a", "text": "I tu què menges?"},
+        {"speaker": "b", "text": "El que em queda quan ells s'han cansat de mirar."}
+      ]
+    },
+    {
+      "id": "generic_rumors",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Has sentit els rumors?"},
+        {"speaker": "b", "text": "Quin? Hi ha tants rumors que ja són mobiliari."},
+        {"speaker": "a", "text": "Diuen que la ciutat està malalta."},
+        {"speaker": "b", "text": "La ciutat sempre ha estat malalta. La diferència és que ara ens ho diu a la cara."}
+      ]
+    },
+    {
+      "id": "generic_por",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "La Directora Cendra té por."},
+        {"speaker": "b", "text": "Tothom té por. Ella només sap dissimular millor."},
+        {"speaker": "a", "text": "Dissimular no és el mateix que no tenir por."},
+        {"speaker": "b", "text": "No. Però en aquesta casa és el mateix que sobreviure."}
+      ]
+    },
+    {
+      "id": "generic_rellotges",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Quina hora és?"},
+        {"speaker": "b", "text": "No ho sé. Tots els rellotges d'aquesta casa van cap enrere."},
+        {"speaker": "a", "text": "Això és impossible."},
+        {"speaker": "b", "text": "Ho és. Per això no m'hi miro."}
+      ]
+    },
+    {
+      "id": "generic_treball",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Fa quant que treballes aquí?"},
+        {"speaker": "b", "text": "Des que la casa era més petita. O potser era jo."},
+        {"speaker": "a", "text": "Si poguessis, marxaries?"},
+        {"speaker": "b", "text": "Sí. Però no sé cap a on."}
+      ]
+    },
+    {
+      "id": "generic_brindis",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Per la festa."},
+        {"speaker": "b", "text": "Per la festa. I pels que no hi seran demà."},
+        {"speaker": "a", "text": "Tu sempre tan alegre."},
+        {"speaker": "b", "text": "L'optimisme és una forma de resistència."}
+      ]
+    },
+    {
+      "id": "generic_vestits",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Has vist els vestits? Costen més que la meva casa."},
+        {"speaker": "b", "text": "Porten la meva casa a sobre. Per això no els importa perdre-la."},
+        {"speaker": "a", "text": "I nosaltres què portem?"},
+        {"speaker": "b", "text": "La roba de treball. I la sort de no haver de somriure tant."}
+      ]
+    },
+    {
+      "id": "generic_finestres",
+      "a": "*",
+      "b": "*",
+      "lines": [
+        {"speaker": "a", "text": "Les finestres estan tapades."},
+        {"speaker": "b", "text": "Sempre ho estan quan hi ha convidats. Els rics no miren l'exterior."},
+        {"speaker": "a", "text": "I si l'exterior mira cap aquí?"},
+        {"speaker": "b", "text": "Llavors tindríem un problema que no es resol amb cortines."}
+      ]
+    },
+    {
+      "id": "successio_rumor_carlos",
+      "a": "*",
+      "b": "*",
+      "condition": {"all": [
+        {"flag": "alcalde_marxat", "value": true},
+        {"flag": "successio_resolta", "value": false}
+      ]},
+      "lines": [
+        {"speaker": "a", "text": "Has sentit en Carlos? Diu que si ell mana, netejarà el bosc en una nit."},
+        {"speaker": "b", "text": "Ja li agradaria. Els Vàndalos fa deu anys que són allà dalt."},
+        {"speaker": "a", "text": "Però almenys amb ell no haurem de discutir cada ordre."},
+        {"speaker": "b", "text": "No, només haurem d'obeir-la."}
+      ]
+    },
+    {
+      "id": "successio_rumor_rector",
+      "a": "*",
+      "b": "*",
+      "condition": {"all": [
+        {"flag": "alcalde_marxat", "value": true},
+        {"flag": "successio_resolta", "value": false}
+      ]},
+      "lines": [
+        {"speaker": "a", "text": "El Rector diu que no vol un tron, que només vol que la parròquia reparteixi el pa."},
+        {"speaker": "b", "text": "El pa no és gratis. Sempre algú ha de decidir qui se'l menja i qui no."},
+        {"speaker": "a", "text": "Almenys ell escolta abans de condemnar."},
+        {"speaker": "b", "text": "Sí, però Déu no baixarà a explicar-nos què vol dir escoltar."}
+      ]
+    },
+    {
+      "id": "successio_rumor_doctor",
+      "a": "*",
+      "b": "*",
+      "condition": {"all": [
+        {"flag": "alcalde_marxat", "value": true},
+        {"flag": "successio_resolta", "value": false}
+      ]},
+      "lines": [
+        {"speaker": "a", "text": "El Doctor Garcia vol seure els Vàndalos i els guàrdies a la mateixa taula."},
+        {"speaker": "b", "text": "La mateixa taula? Els que ens cremaven les cases fa deu anys?"},
+        {"speaker": "a", "text": "Ell diu que si no parlen, en Carlos els matarà a tots i després en vindran més."},
+        {"speaker": "b", "text": "Potser té raó. Però no m'agrada gens haver de donar-li la raó."}
+      ]
+    },
+    {
+      "id": "successio_rumor_javier",
+      "a": "*",
+      "b": "*",
+      "condition": {"all": [
+        {"flag": "alcalde_marxat", "value": true},
+        {"flag": "successio_resolta", "value": false}
+      ]},
+      "lines": [
+        {"speaker": "a", "text": "I si els del bosc tornen a manar? Diuen que en Javier vol tornar a ser d'aquí."},
+        {"speaker": "b", "text": "D'aquí o amos? Ja sabem com es van portar quan tenien el poble."},
+        {"speaker": "a", "text": "Ell diu que no vol ser l'Alcalde."},
+        {"speaker": "b", "text": "Tots els que han manat aquí deien el mateix abans de manar."}
+      ]
+    },
+    {
+      "id": "successio_pressa",
+      "a": "*",
+      "b": "*",
+      "condition": {"all": [
+        {"flag": "alcalde_marxat", "value": true},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "successio_alerta_3", "value": true}
+      ]},
+      "lines": [
+        {"speaker": "a", "text": "Queden pocs dies i encara no hi ha cap successor."},
+        {"speaker": "b", "text": "Els guàrdies ja parlen de qui rebrà ordres la setmana que ve."},
+        {"speaker": "a", "text": "Si no triem nosaltres, algú ho farà per nosaltres."},
+        {"speaker": "b", "text": "I el pitjor és que segurament no ens ho preguntarà."}
+      ]
+    },
+    {
+      "id": "successio_ultim_dia",
+      "a": "*",
+      "b": "*",
+      "condition": {"all": [
+        {"flag": "alcalde_marxat", "value": true},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "successio_alerta_1", "value": true}
+      ]},
+      "lines": [
+        {"speaker": "a", "text": "Avui venç el termini. Ho saps, oi?"},
+        {"speaker": "b", "text": "Tothom ho sap. I tothom mira cap a l'Ajuntament."},
+        {"speaker": "a", "text": "Sigui qui sigui qui obri aquella porta demà, no serà el mateix poble."},
+        {"speaker": "b", "text": "Ja no ho és des que el vell se'n va anar."}
+      ]
+    },
+    {
+      "id": "successio_andres_guarda",
+      "a": "*",
+      "b": "*",
+      "condition": {"all": [
+        {"flag": "alcalde_marxat", "value": true},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "successio_candidat", "value": "andres"},
+        {"flag": "successio_andres_acte_fet", "value": true}
+      ]},
+      "lines": [
+        {"speaker": "a", "text": "Has vist el Sargento? Diuen que els guàrdies han anat a l'església a parlar amb el Rector."},
+        {"speaker": "b", "text": "Els guàrdies tenen mare i germans en aquells bancs. No és estrany."},
+        {"speaker": "a", "text": "I si en Carlos no ho accepta?"},
+        {"speaker": "b", "text": "Llavors haurà de triar entre el seu despatx i el poble sencer."}
+      ]
+    },
+    {
+      "id": "successio_garcia_carlos",
+      "a": "*",
+      "b": "*",
+      "condition": {"all": [
+        {"flag": "alcalde_marxat", "value": true},
+        {"flag": "successio_resolta", "value": false},
+        {"flag": "successio_candidat", "value": "garcia"},
+        {"flag": "successio_garcia_negociacio", "value": true},
+        {"flag": "successio_garcia_carlos", "value": true}
+      ]},
+      "lines": [
+        {"speaker": "a", "text": "Diuen que en Carlos ha acceptat seure amb el metge i els Vàndalos."},
+        {"speaker": "b", "text": "En Carlos? Aquell home no seu amb ningú que no li apunti amb una pistola."},
+        {"speaker": "a", "text": "Potser el Sargento li ha recordat qui té les armes de debò."},
+        {"speaker": "b", "text": "O potser el metge és l'únic que encara cura les ferides d'El Raso."}
+      ]
+    }
+  ]
+}

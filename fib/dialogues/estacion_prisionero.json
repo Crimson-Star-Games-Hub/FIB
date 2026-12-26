@@ -1,0 +1,31 @@
+{
+  "npc_id": "estacion_prisionero",
+  "drone_topic": "ignorant",
+  "display_name": "Prisionero",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Prisionero",
+      "text": "Si véns a riure't, estalvia't la saliva. Si véns a mirar, mira i ves-te'n.",
+      "choices": [
+        {"label": "Qui ets?", "next": "qui"},
+        {"label": "Et puc ajudar?", "next": "ajuda"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "qui": {
+      "speaker": "Prisionero",
+      "text": "Un home que va deure diners a qui no havia de deure. Ara espero que algú pagui per mi... o que em tornin a vendre.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "ajuda": {
+      "speaker": "Prisionero",
+      "text": "Des d'aquí, poc. Vigila que no et vegin ficant les mans a la reixa.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

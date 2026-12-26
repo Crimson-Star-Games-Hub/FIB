@@ -1,0 +1,10 @@
+{
+  "id": "origen_esclavista",
+  "name": "Una nova font d'esclaus",
+  "description": "El naufragi ha dispersat la teva mercaderia. Troba una nova font d'esclaus per a la Segona Gran Horda.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "troba_font_esclaus", "description": "Troba una nova font d'esclaus", "type": "flag", "target": "troba_nova_font_esclaus"}
+  ],
+  "rewards": {"xp": 0, "vaines": 0}
+}

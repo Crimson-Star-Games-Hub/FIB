@@ -1,0 +1,143 @@
+class_name RasoAssets
+extends RefCounted
+## Carregador únic del kit Brutalista/Racionalista d'El Raso, la gasolinera i
+## el Motel (`assets/models/raso_brutalist/`, models fets a Blender).
+## Instancia el GLB, aplica `RasoMaterialLibrary` per nom de superfície i, si
+## cal, hi afegeix col·lisió automàtica a partir de l'AABB.
+
+const ROOT := "res://assets/models/raso_brutalist/"
+
+## Àlies curt -> nom del fitxer GLB (sense extensió).
+const MODELS := {
+	&"church": "RB_Church",
+	&"town_hall": "RB_TownHall",
+	&"town_hall_flag": "RB_TownHallFlag",
+	&"house_2f": "RB_HouseBlock2F",
+	&"house_1f": "RB_HouseBlock1F",
+	&"factory": "RB_FactoryHall",
+	&"factory_ruined": "RB_FactoryHallRuined",
+	&"chimney": "RB_Chimney",
+	&"gas_canopy": "RB_GasCanopy",
+	&"fuel_pump": "RB_FuelPump",
+	&"gas_shop": "RB_GasShop",
+	&"gas_totem": "RB_GasTotem",
+	&"motel_block": "RB_MotelBlock",
+	&"motel_sign": "RB_MotelSign",
+	&"empty_pool": "RB_EmptyPool",
+	&"fountain": "RB_PlazaFountain",
+	&"welcome_sign": "RB_WelcomeSign",
+	&"street_lamp": "RB_StreetLamp",
+	&"power_pole": "RB_PowerPole",
+	&"bench": "RB_Bench",
+	&"bus_stop": "RB_BusStop",
+	&"dumpster": "RB_Dumpster",
+	&"car": "RB_CarSedan",
+	&"car_wreck": "RB_CarWreck",
+	&"dead_tree": "RB_DeadTree",
+	&"barrel": "RB_Barrel",
+	&"crate": "RB_Crate",
+	&"container": "RB_Container",
+	&"rubble": "RB_RubblePile",
+	&"market_stall": "RB_MarketStall",
+	&"motel_desk": "RB_MotelReceptionDesk",
+	&"key_board": "RB_MotelKeyBoard",
+	&"sofa": "RB_MotelSofa",
+	&"armchair": "RB_MotelArmchair",
+	&"coffee_table": "RB_MotelCoffeeTable",
+	&"luggage_cart": "RB_MotelLuggageCart",
+	&"ice_machine": "RB_MotelIceMachine",
+	&"plant": "RB_MotelPlant",
+	&"bed": "RB_MotelBed",
+	&"nightstand": "RB_MotelNightstand",
+	&"desk": "RB_MotelDesk",
+	&"window": "RB_MotelWindow",
+	&"painting": "RB_MotelPainting",
+	&"ceiling_lamp": "RB_MotelCeilingLamp",
+	&"sconce": "RB_MotelWallSconce",
+	# Segona passada: desgast, reparacions, mercat i extras del Motel
+	&"damp_patch": "RB_DampPatch",
+	&"peel_paint_teal": "RB_PeelPaintTeal",
+	&"peel_paint_ochre": "RB_PeelPaintOchre",
+	&"repair_plate": "RB_RepairPlate",
+	&"repair_mortar": "RB_RepairMortar",
+	&"market_shelf": "RB_MarketShelf",
+	&"produce_crate": "RB_ProduceCrate",
+	&"motel_luggage_rack": "RB_MotelLuggageRack",
+	&"motel_radiator": "RB_MotelRadiator",
+	&"motel_tv": "RB_MotelTV",
+	&"motel_notice_board": "RB_MotelNoticeBoard",
+	&"motel_wardrobe": "RB_MotelWardrobe",
+	&"trash_bin": "RB_TrashBin",
+	&"trash_bag": "RB_TrashBag",
+}
+
+static var _scene_cache: Dictionary = {}
+
+
+static func path_for(asset: String) -> String:
+	var key := StringName(asset)
+	var file: String = MODELS.get(key, str(key))
+	return ROOT + file + ".glb"
+
+
+static func _load_scene(path: String) -> PackedScene:
+	if _scene_cache.has(path):
+		return _scene_cache[path]
+	if not ResourceLoader.exists(path):
+		push_warning("RasoAssets: falta el model %s" % path)
+		return null
+	var ps := load(path) as PackedScene
+	_scene_cache[path] = ps
+	return ps
+
+
+## Instancia un asset del kit d'El Raso. `pos` és l'origen autoritzat (base o
+## punt de muntatge). `collide`: true afegeix col·lisió automàtica des de l'AABB.
+static func spawn(parent: Node, asset: String, pos: Vector3, yaw_deg: float = 0.0,
+		scale_f: float = 1.0, collide: bool = false, node_name: String = "") -> Node3D:
+	var path := path_for(asset)
+	var ps := _load_scene(path)
+	if ps == null:
+		return null
+	var inst := ps.instantiate() as Node3D
+	if inst == null:
+		return null
+	var display_name := String(MODELS.get(StringName(asset), StringName(asset)))
+	inst.name = node_name if node_name != "" else "Hero_" + display_name
+	_apply_materials(inst)
+	var wrapper := Node3D.new()
+	wrapper.name = inst.name
+	parent.add_child(wrapper)
+	wrapper.position = pos
+	wrapper.rotation_degrees.y = yaw_deg
+	wrapper.scale = Vector3.ONE * scale_f
+	inst.position = Vector3.ZERO
+	inst.rotation_degrees = Vector3.ZERO
+	inst.scale = Vector3.ONE
+	wrapper.add_child(inst)
+	wrapper.set_meta(&"fib_asset", true)
+	if collide:
+		var aabb := MansionAssets.local_aabb(inst)
+		if aabb.size.length_squared() > 0.0001:
+			PropCollision.add_for_prop(wrapper, aabb, display_name)
+	LootPropCatalog.attach(wrapper, &"raso", asset)
+	return wrapper
+
+
+## Recorre l'arbre i substitueix cada material MAT_* pel material del kit.
+static func _apply_materials(node: Node) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh != null:
+			for i in range(mi.mesh.get_surface_count()):
+				var src := mi.mesh.surface_get_material(i)
+				if src == null:
+					continue
+				var mat_name := String(src.resource_name)
+				if mat_name == "":
+					continue
+				var mat := RasoMaterialLibrary.get_material(mat_name)
+				if mat != null:
+					mi.set_surface_override_material(i, mat)
+	for child in node.get_children():
+		_apply_materials(child)

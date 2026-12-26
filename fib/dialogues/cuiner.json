@@ -1,0 +1,50 @@
+{
+  "npc_id": "cuiner",
+  "display_name": "Cuinera",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "virus_outbreak", "value": true}, "node": "outbreak"}
+  ],
+  "nodes": {
+    "greeting": {
+      "speaker": "Cuinera",
+      "text": "No tens res a fer aquí, a la cuina. Això és zona de servei. Els VIPs no volen veure cares desconegudes entre els fogons. I nosaltres... tenim feina. Molta feina.",
+      "choices": [
+        {"label": "Què cuines?", "next": "food"},
+        {"label": "Saps alguna cosa dels rumors?", "next": "rumors"},
+        {"label": "Tens raó, me'n vaig.", "next": null, "effects": [{"flag": "talked_to_servant", "value": true}]}
+      ]
+    },
+    "food": {
+      "speaker": "Cuinera",
+      "text": "Filets, caviar, xocolates... Per a ells. Nosaltres mengem les sobres. El que sobra del banquet dels déus. La carn és bona, però... la sang. La sang em fa por. Sempre m'ha fet por.",
+      "effects": [{"flag": "talked_to_servant", "value": true}],
+      "choices": [
+        {"label": "Per què la sang?", "next": "blood"},
+        {"label": "Entès. Adéu.", "next": null, "effects": [{"flag": "talked_to_servant", "value": true}]}
+      ]
+    },
+    "blood": {
+      "speaker": "Cuinera",
+      "text": "No ho sé. És una sensació. Com si alguna cosa... canviés. Els animals que comprem... no són normals. I la carn... té un gust estrany. Però no ho diguis a ningú. Els VIPs no volen sentir paraules de por.",
+      "choices": [
+        {"label": "Entès. Adéu.", "next": null, "effects": [{"flag": "talked_to_servant", "value": true}]}
+      ]
+    },
+    "rumors": {
+      "speaker": "Cuinera",
+      "text": "Els de fora... diuen que hi ha un virus. Que algú l'ha creat expressament. Un grup terrorista, diuen. Però qui escolta les cuineres? Només els plats. I els VIPs... els VIPs riuen. No saben el que ve. Jo... jo tinc por.",
+      "effects": [{"flag": "heard_virus_rumor", "value": true}],
+      "choices": [
+        {"label": "Gràcies per l'avís. Adéu.", "next": null, "effects": [{"flag": "talked_to_servant", "value": true}]}
+      ]
+    },
+    "outbreak": {
+      "speaker": "Cuinera",
+      "text": "La sang... jo ho sabia! Els animals, la carn... és el virus! És real! Fugiu tots! Deixeu les olles i fugiu!",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

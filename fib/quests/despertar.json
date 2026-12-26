@@ -1,0 +1,19 @@
+{
+  "id": "despertar",
+  "name": "Despertar",
+  "description": "L'Alcalde de El Raso vol parlar amb tu. Presenta't a l'ajuntament i esbrina què necessita.",
+  "auto_start": false,
+  "deadline_day": 4,
+  "deadline_hour": 8.0,
+  "on_fail_effects": [
+    {"flag": "alcalde_guardia_enviat", "value": true},
+    {"flag": "tt_inhib_dialeg", "value": true},
+    {"flag": "alcalde_sortida_pendent", "value": true}
+  ],
+  "objectives": [
+    {"id": "parlar_amb_alcalde", "description": "Parla amb l'Alcalde a l'ajuntament", "type": "flag", "target": "parlar_amb_alcalde", "value": true},
+    {"id": "activar_inhibidor", "description": "Activa l'Inhibidor al búnker", "type": "flag", "target": "tt_inhib_dialeg", "value": true, "show_if": {"flag": "parlar_amb_alcalde", "value": true}},
+    {"id": "tornar_alcalde", "description": "Torna a parlar amb l'Alcalde", "type": "flag", "target": "tt_inhib_ja_parlat", "value": true, "show_if": {"flag": "tt_inhib_dialeg", "value": true}}
+  ],
+  "rewards": {"xp": 0, "vaines": 0}
+}

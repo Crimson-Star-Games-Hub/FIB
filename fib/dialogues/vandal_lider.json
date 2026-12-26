@@ -1,0 +1,300 @@
+{
+  "npc_id": "vandal_lider",
+  "display_name": "Javier",
+  "start_node": "javier_pitch",
+  "condition_start": [
+	{"condition": {"all": [{"flag": "alcalde_marxat", "value": false}, {"flag": "alcalde_mort", "value": false}]}, "node": "javier_refus"},
+	{"condition": {"flag": "successio_resolta", "value": true}, "node": "javier_post"},
+	{"condition": {"flag": "assalt_ajuntament_guanyat", "value": true}, "node": "javier_victoria"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "vandalo"}, {"night": true}]}, "node": "javier_assalt_preparat"},
+	{"condition": {"flag": "successio_candidat", "value": "vandalo"}, "node": "javier_esperar_nit"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_treva", "value": true}]}, "node": "javier_treva_feta"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}, "node": "javier_confirmar_treva_sols"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "sargento_mort", "value": true}, {"flag": "successio_garcia_carlos", "value": true}]}, "node": "javier_confirmar_treva_sense_sargento"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"any": [{"flag": "successio_garcia_carlos", "value": true}, {"all": [{"flag": "successio_garcia_sargento", "value": true}, {"flag": "carlos_mort", "value": true}]}]}]}, "node": "javier_confirmar_treva"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "successio_garcia_carlos", "value": false}, {"any": [{"flag": "sargento_mort", "value": true}, {"flag": "successio_garcia_sargento", "value": true}]}]}, "node": "javier_espera_carlos"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "sargento_mort", "value": false}, {"flag": "successio_garcia_sargento", "value": false}]}, "node": "javier_espera_sargento"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}]}, "node": "javier_proposta_garcia"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_javier", "value": true}]}, "node": "javier_andres_fet"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_acte_fet", "value": true}, {"flag": "successio_andres_javier_fallit", "value": true}, {"flag": "successio_andres_sargento", "value": false}, {"flag": "successio_andres_garcia", "value": false}, {"flag": "sargento_mort", "value": false}]}, "node": "javier_andres_no"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_acte_fet", "value": true}]}, "node": "javier_andres_pitch"},
+	{"condition": {"any": [
+	  {"all": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_candidat", "value": "carlos"}, {"flag": "assalt_camp_guanyat", "value": false}]},
+	  {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "andres_mort", "value": true}]},
+	  {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "garcia_mort", "value": true}]}
+	]}, "node": "javier_pitch"}
+  ],
+  "nodes": {
+	"javier_refus": {
+	  "speaker": "Javier",
+	  "text": "Qui ets tu? No tinc res a parlar amb un desconegut. Torna per on has vingut.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"javier_pitch": {
+	  "speaker": "Javier",
+	  "text": "Qui ets tu? Espera... Sé qui ets: el foraster de l'Alcalde. Ara que el vell se n'ha anat, s'obre una oportunitat magnífica.\n\nVull que els meus tornin a tenir el lloc que ens correspon, sense estar malvivint amagats aquí, perduts al mig del no-res.\n\nÉs l'hora de la venjança, de fer justícia.\n\nSi vols ajudar-nos, et diré com.",
+	  "effects": [{"flag": "successio_parlat_lider", "value": true}],
+	  "choices": [
+		{"label": "T'ajudaré a prendre El Raso. (Compromís)", "next": "javier_encarrec", "next_if": [
+		  {"condition": {"flag": "assalt_ajuntament_guanyat", "value": true}, "next": "javier_victoria"},
+		  {"condition": {"all": [{"flag": "successio_garcia_suport_vandals", "value": true}, {"night": true}]}, "next": "javier_assalt_preparat"},
+		  {"condition": {"flag": "successio_garcia_suport_vandals", "value": true}, "next": "javier_esperar_nit"}
+		], "effects": [{"flag": "successio_decidida", "value": true}, {"flag": "successio_candidat", "value": "vandalo"}, {"flag": "assalt_camp_en_curs", "value": false}, {"flag": "assalt_ajuntament_en_curs", "value": false}]},
+		{"label": "Què proposes per a El Raso?", "next": "javier_sistema"},
+		{"label": "Què faràs amb la gent del poble?", "next": "javier_poble"},
+		{"label": "No repetireu el que vau fer abans?", "next": "javier_vandals"},
+		{"label": "Què en penses, del Doctor Garcia?", "next": "javier_doctor"},
+		{"label": "Per què hauria de confiar en tu?", "next": "javier_confianca"},
+		{"label": "Qui ets, de veritat?", "next": "javier_passat"},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"javier_hub": {
+	  "speaker": "Javier",
+	  "text": "Què més vols saber? Parla clar, que aquí no tenim costum de gastar paraules.",
+	  "choices": [
+		{"label": "T'ajudaré a prendre El Raso. (Compromís)", "next": "javier_encarrec", "next_if": [
+		  {"condition": {"flag": "assalt_ajuntament_guanyat", "value": true}, "next": "javier_victoria"},
+		  {"condition": {"all": [{"flag": "successio_garcia_suport_vandals", "value": true}, {"night": true}]}, "next": "javier_assalt_preparat"},
+		  {"condition": {"flag": "successio_garcia_suport_vandals", "value": true}, "next": "javier_esperar_nit"}
+		], "effects": [{"flag": "successio_decidida", "value": true}, {"flag": "successio_candidat", "value": "vandalo"}, {"flag": "assalt_camp_en_curs", "value": false}, {"flag": "assalt_ajuntament_en_curs", "value": false}]},
+		{"label": "Què proposes per a El Raso?", "next": "javier_sistema"},
+		{"label": "Què faràs amb la gent del poble?", "next": "javier_poble"},
+		{"label": "No repetireu el que vau fer abans?", "next": "javier_vandals"},
+		{"label": "Què en penses, del Doctor Garcia?", "next": "javier_doctor"},
+		{"label": "Per què hauria de confiar en tu?", "next": "javier_confianca"},
+		{"label": "Qui ets, de veritat?", "next": "javier_passat"},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"javier_sistema": {
+	  "speaker": "Javier",
+	  "text": "El Raso era nostre abans que arribessin l'Alcalde i en Carlos.\n\nManarem nosaltres, i la meva gent tornarà a viure com cal!\n\nI si algú aixeca la mà contra nosaltres, li tallarem els dits.",
+	  "choices": [
+		{"label": "No repetireu el que vau fer abans?", "next": "javier_vandals"},
+		{"label": "I els que no us van donar suport?", "next": "javier_poble"},
+		{"label": "Tornar a les preguntes.", "next": "javier_hub"}
+	  ]
+	},
+	"javier_poble": {
+	  "speaker": "Javier",
+	  "text": "La gent del poble que vulgui viure i treballar, es quedarà. No els farem esclaus. Però aquest grup de creguts que estaven sota l'empara de l'Alcalde, els que ens van massacrar, hauran de donar la cara.\n\nI en Carlos... en Carlos... Ens va fer fora una vegada. Va matar la meva família, els meus amics. Serà el primer que degollaré.",
+	  "choices": [
+		{"label": "Què en penses, del Doctor Garcia?", "next": "javier_doctor"},
+		{"label": "Tornar a les preguntes.", "next": "javier_hub"}
+	  ]
+	},
+	"javier_vandals": {
+	  "speaker": "Javier",
+	  "text": "No tot el que vam fer abans de l'Alcalde estava bé. Ho sé. Però quan et prenen la casa i et tracten com un gos, aprens a mosseguir abans que et mosseguin.\n\nNo som sants, ho sé. Però jo els tindré a ratlla.",
+	  "choices": [
+		{"label": "Què proposes per a El Raso?", "next": "javier_sistema"},
+		{"label": "Tornar a les preguntes.", "next": "javier_hub"}
+	  ]
+	},
+	"javier_doctor": {
+	  "speaker": "Javier",
+	  "text": "El Doctor Garcia em va salvar la vida quan em van obrir en canal. Li dec alguna cosa, i no ho oblido.\n\nSi ell em demana una treva, l'escoltaré. Però no penso acceptar que torni a manar ningú que ens hagi tractat com animals. Si vols el seu suport, ves a parlar amb ell. A mi em va bé tenir algú que curi ferits.",
+	  "text_variants": [
+		{"condition": {"flag": "garcia_mort", "value": true}, "text": "El Doctor Garcia em va salvar la vida quan em van obrir en canal. Li dec alguna cosa, i no ho oblido.\n\nSi encara fos viu, el seu suport ens ajudaria. Però ja no hi és; ens arreglarem amb el que tenim."}
+	  ],
+	  "choices": [
+		{"label": "Qui ets, de veritat?", "next": "javier_passat"},
+		{"label": "Tornar a les preguntes.", "next": "javier_hub"}
+	  ]
+	},
+	"javier_confianca": {
+	  "speaker": "Javier",
+	  "text": "No et demano que confiïs cegament en mi. Mira qui et parla: un home que va perdre el poble i que ha passat deu anys al bosc sense deixar que el seu grup es desfés.\n\nSi vols un líder que et prometi amistat amb tothom, en tens tres al poble. Si vols que els Vàndalos tinguin un lloc al poble, i justícia per fi, em tens a mi.",
+	  "choices": [
+		{"label": "Què proposes per a El Raso?", "next": "javier_sistema"},
+		{"label": "Tornar a les preguntes.", "next": "javier_hub"}
+	  ]
+	},
+	"javier_passat": {
+	  "speaker": "Javier",
+	  "text": "Em dic Javier. Abans que l'Alcalde i en Carlos ens fotessin fora, els meus manaven al poble... El Doctor Garcia em va salvar la vida quan em van obrir en canal. Suposo que per això encara li dec alguna cosa.\n\nLa resta no és assumpte teu.",
+	  "choices": [
+		{"label": "Tornar.", "next": "javier_hub"}
+	  ]
+	},
+	"javier_encarrec": {
+	  "speaker": "Javier",
+	  "text": "Els meus homes estan cansats, però encara tenen orgull. No vull entrar a El Raso amb una colla de morts de gana.\n\nEl Doctor Garcia i jo tenim una relació de fa molt. Em va salvar la vida, i li vaig tornar el favor.\n\nSi aconsegueixes que ens doni suport, es vessarà menys sang. \n\nSi no, també ho farem. Torna quan sigui fosc i et diré com entrem.",
+	  "text_variants": [
+		{"condition": {"flag": "garcia_mort", "value": true}, "text": "Els meus homes estan cansats, però encara tenen orgull.\n\nEl Doctor Garcia ja no hi és, així que ens les haurem d'arreglar sense el seu suport. Torna quan sigui fosc i et diré com entrem."}
+	  ],
+	  "choices": [
+		{"label": "Tornaré de nit.", "next": null}
+	  ]
+	},
+	"javier_esperar_nit": {
+	  "speaker": "Javier",
+	  "text": "Encara és de dia. Els carrers estan plens de gent i els guàrdies no són cecs.\n\nTorna quan sigui fosc. Llavors entrarem a l'ajuntament.",
+	  "choices": [
+		{"label": "[ Esperar fins que es faci fosc ]", "next": "javier_assalt_preparat", "effects": [{"set_time": 21.0}]},
+		{"label": "Encara he de fer una cosa.", "next": null}
+	  ]
+	},
+	"javier_assalt_preparat": {
+	  "speaker": "Javier",
+	  "text": "La nit és nostra. Els meus homes ja estan ansiosos! Ens hem polit tot el guix que quedava! I el millor, els fotuts guàrdies de l'ajuntament no s'esperen res!\n\nEl Sargento estarà a la façana; ens ocuparem d'ell abans que pugi a donar l'alerta. Quan entris a l'ajuntament, hi serem amb tu. Nosaltres tres farem la feina bruta. Però tu no et quedis enrere.",
+	  "choices": [
+		{"label": "Atacar l'ajuntament.", "next": "javier_ordre_assalt", "effects": [{"flag": "assalt_ajuntament_en_curs", "value": true}]},
+		{"label": "Encara no.", "next": null}
+	  ]
+	},
+	"javier_ordre_assalt": {
+	  "speaker": "Javier",
+	  "text": "Bé. Et seguirem. No dispararem fins que siguem dins.\n\nVes a l'ajuntament i obre'ns pas.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"javier_proposta_garcia": {
+	  "speaker": "Javier",
+	  "text": "Així que el metge vol una treva... Em va salvar la vida i ara em demana que deixi les armes. Fotut.\n\nPerò no em refio d'en Carlos ni dels seus guàrdies. Si he de seure a una taula, vull que el Sargento hi vingui amb la paraula que ningú no ens atacarà mentre parlem, i que qui mani la guàrdia també ho signi. Aconsegueix això i parlem de la resta.",
+	  "text_variants": [
+		{"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}, "text": "Així que el metge vol una treva... Em va salvar la vida i ara em demana que deixi les armes. Fotut.\n\nEl Sargento i en Carlos ja han caigut, i els guàrdies que queden no tenen cap amo. Si el metge vol seure amb nosaltres, que ho digui clar i ens doni la seva paraula; amb tu o amb ell, parlem de la resta."},
+		{"condition": {"flag": "sargento_mort", "value": true}, "text": "Així que el metge vol una treva... Em va salvar la vida i ara em demana que deixi les armes. Fotut.\n\nPerò no em refio d'en Carlos ni dels seus guàrdies. Si he de seure a una taula, vull que qui mani la guàrdia ho signi i garanteixi que ningú no ens atacarà mentre parlem. Aconsegueix això i parlem de la resta."},
+		{"condition": {"flag": "carlos_mort", "value": true}, "text": "Així que el metge vol una treva... Em va salvar la vida i ara em demana que deixi les armes. Fotut.\n\nPerò no em refio dels guàrdies que queden. Si he de seure a una taula, vull que el Sargento hi vingui amb la seva paraula que ningú no ens atacarà mentre parlem. Aconsegueix això i parlem de la resta."}
+	  ],
+	  "choices": [
+		{"label": "Li diré.", "next": "javier_espera_sargento", "next_if": [
+		  {"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}, "next": "javier_espera_doctor"},
+		  {"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": false}]}, "next": "javier_espera_carlos"}
+		], "effects": [{"flag": "successio_garcia_negociacio", "value": true}, {"xp": 10}]},
+		{"label": "Deixa'm pensar-ho.", "next": null}
+	  ]
+	},
+	"javier_espera_doctor": {
+	  "speaker": "Javier",
+	  "no_drone_topic": true,
+	  "text": "Digues al Doctor que estem disposats a parlar. Sense Sargento ni Carlos, els guàrdies que queden no tindran ningú que els ordeni disparar. Torna quan ho hagis parlat amb ell.",
+	  "choices": [
+		{"label": "Me n'encarrego.", "next": null}
+	  ]
+	},
+	"javier_espera_sargento": {
+	  "speaker": "Javier",
+	  "text": "Porta'm la paraula del Sargento i llavors parlarem de treves. Sense això, el metge pot predicar a l'hospital tant com vulgui.",
+	  "choices": [
+		{"label": "Me n'encarrego.", "next": null}
+	  ]
+	},
+	"javier_confirmar_treva": {
+	  "speaker": "Javier",
+	  "text": "Així que la guàrdia seurà a la taula i no ens dispararà a l'esquena... No em refio de la seva paraula, però n'hi ha prou per començar.\n\nAccepto la treva. Digues al metge que ens asseurem a parlar. No ens deixarem trepitjar.",
+	  "choices": [
+		{"label": "Tancar la treva.", "next": "javier_treva_acceptada", "effects": [{"flag": "successio_garcia_treva", "value": true}, {"xp": 15}]}
+	  ]
+	},
+	"javier_confirmar_treva_sense_sargento": {
+	  "speaker": "Javier",
+	  "text": "El Sargento ha mort... Però en Carlos ha acceptat el consell, i els guàrdies li seguiran. No serà una pau neta, però el metge tindrà la seva taula.\n\nAccepto la treva. Digues al metge que ens asseurem a parlar. No ens deixarem trepitjar.",
+	  "choices": [
+		{"label": "Tancar la treva.", "next": "javier_treva_acceptada", "effects": [{"flag": "successio_garcia_treva", "value": true}, {"xp": 15}]}
+	  ]
+	},
+	"javier_treva_acceptada": {
+	  "speaker": "Javier",
+	  "text": "Ves amb el metge. I que no trigui gaire a convocar aquest consell; la paciència dels meus no és infinita.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"javier_treva_feta": {
+	  "speaker": "Javier",
+	  "text": "La treva està pactada. Digues al Doctor Garcia que ens esperin a la taula.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"javier_victoria": {
+	  "speaker": "Javier",
+	  "no_drone_topic": true,
+	  "text": "Ja és nostre. En Carlos ha caigut, el Sargento ha caigut mort i l'ajuntament torna a ser dels Vàndalos, com abans.\n\nTu t'has guanyat el teu lloc, però sé que no et quedaràs. Pren això i que sàpigues que has corregit una gran injustícia que portava ferint-nos més d'una dècada.",
+	  "effects": [
+		{"flag": "govern_raso", "value": "vandalo"},
+		{"flag": "successio_resolta", "value": true},
+		{"complete_quest": "successio"},
+		{"claim_quest_reward": "successio"}
+	  ],
+	  "choices": [
+		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "vandalo"}
+	  ]
+	},
+	"javier_post": {
+	  "no_drone_topic": true,
+	  "speaker": "Javier",
+	  "text": "El Raso ja sap qui mana. I tu ja no tens res a fer aquí.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"javier_espera_carlos": {
+	  "speaker": "Javier",
+	  "no_drone_topic": true,
+	  "text": "La paraula del Sargento no n'hi ha prou si en Carlos i els seus no la respecten. Aconsegueix que qui mana la guàrdia accepti la treva, i llavors parlem de la resta.",
+	  "text_variants": [
+		{"condition": {"flag": "sargento_mort", "value": true}, "text": "El Sargento ja no hi és; el que importa és que en Carlos i els seus respectin la treva. Aconsegueix que qui mana la guàrdia l'accepti, i llavors parlem de la resta."}
+	  ],
+	  "choices": [
+		{"label": "Me n'encarrego.", "next": null}
+	  ]
+	},
+	"javier_confirmar_treva_sols": {
+	  "speaker": "Javier",
+	  "no_drone_topic": true,
+	  "text": "El Sargento ha mort i en Carlos també. Els dos guàrdies que queden a l'Ajuntament no tenen cap amo que els digui que ens disparin.\n\nAccepto la treva. Digues al metge que ens asseurem a parlar, però que ningú no ens demani que tornem a ser els gossos de l'Alcalde.",
+	  "choices": [
+		{"label": "Tancar la treva.", "next": "javier_treva_acceptada", "effects": [{"flag": "successio_garcia_treva", "value": true}, {"xp": 15}]}
+	  ]
+	},
+	"javier_andres_pitch": {
+	  "speaker": "Javier",
+	  "no_drone_topic": true,
+	  "text": "Ja m'han dit el que va passar a l'església: el capellà s'ha quedat el poble. I ara vols que els Vàndalos deixem les armes perquè ell ens beneeixi? Si no fossis tan estúpid pensaria que t'has tornat boig!",
+	  "choices": [
+		{"label": "El Sargento i la guàrdia ja responen a la parròquia. Ningú no et tocarà si deixeu les armes.", "condition": {"flag": "successio_andres_sargento", "value": true}, "next": "javier_andres_si", "effects": [{"flag": "successio_andres_javier_via", "value": "sargento"}]},
+		{"label": "El Doctor Garcia respon per tu. Us curarà i la parròquia us dona menjar i feina.", "condition": {"flag": "successio_andres_garcia", "value": true}, "next": "javier_andres_si", "effects": [{"flag": "successio_andres_javier_via", "value": "garcia"}]},
+		{"label": "[ Autoritat 13 ] El poble sencer t'ha vist perdre. Si no abandones les armes, la guàrdia i el poble us enterraran.", "condition": {"all": [{"flag": "successio_andres_sargento", "value": false}, {"flag": "successio_andres_garcia", "value": false}, {"flag": "sargento_mort", "value": false}]}, "check": {"attr": "autoritat", "min": 13}, "next": "javier_andres_si", "next_fail": "javier_andres_no", "effects": [{"flag": "successio_andres_javier_via", "value": "amenaca"}], "fail_effects": [{"flag": "successio_andres_javier_fallit", "value": true}]},
+		{"label": "El Sargento és mort i els seus guàrdies no tenen amo. Deixa les armes i tindràs menjar i terra. Queda't al bosc i et moriràs malvivint.", "condition": {"flag": "sargento_mort", "value": true}, "next": "javier_andres_si", "effects": [{"flag": "successio_andres_javier_via", "value": "sargento_mort"}]},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"javier_andres_no": {
+	  "speaker": "Javier",
+	  "no_drone_topic": true,
+	  "text": "Això no és cap garantia, són paraules d'un capellà. Porta'm la paraula del Sargento o el vistiplau del Doctor, i parlarem. Sense això, aquí no baixem les armes.",
+	  "text_variants": [
+		{"condition": {"flag": "garcia_mort", "value": true}, "text": "Això no és cap garantia, són paraules d'un capellà. Porta'm la paraula del Sargento, i parlarem. Sense això, aquí no baixem les armes."}
+	  ],
+	  "choices": [
+		{"label": "Ho entenc.", "next": null}
+	  ]
+	},
+	"javier_andres_si": {
+	  "speaker": "Javier",
+	  "no_drone_topic": true,
+	  "text": "Està bé. Els meus estan cansats de viure com rates al bosc. Parlarem amb la parròquia: deixarem els fusells a l'església i treballarem la terra i les fàbriques com la resta, però ningú no ens tornarà a dir gossos.\n\nI si un dels teus ens toca, la parròquia i el poble se'n penediran.",
+	  "effects": [
+		{"flag": "successio_andres_javier", "value": true},
+		{"xp": 20}
+	  ],
+	  "choices": [
+		{"label": "Així es farà.", "next": null}
+	  ]
+	},
+	"javier_andres_fet": {
+	  "speaker": "Javier",
+	  "no_drone_topic": true,
+	  "text": "Ja vaig donar la meva paraula a la parròquia. Els meus ja estan desant les armes.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	}
+  }
+}

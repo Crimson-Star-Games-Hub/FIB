@@ -1,0 +1,49 @@
+{
+  "npc_id": "viatger",
+  "display_name": "Viatgera",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "virus_outbreak", "value": true}, "node": "outbreak"}
+  ],
+  "nodes": {
+    "greeting": {
+      "speaker": "Viatgera",
+      "text": "Oh, un altre convidat! No n'he vist gaires per aquí. Quina festa, oi? Tot tan brillant... i tan nerviós. Com et trobes?",
+      "choices": [
+        {"label": "Bé, gràcies. I tu?", "next": "chat"},
+        {"label": "Tens alguna cosa per vendre?", "next": "trade"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "chat": {
+      "speaker": "Viatgera",
+      "text": "Sobrevivint. Aquesta mansió era un centre de negocis abans de la crisi. Ara és una fortalesa de l'alta burgesia. Els VIPs riuen mentre el carrer crema.",
+      "choices": [
+        {"label": "Sabies que els guàrdies són nerviosos?", "next": "tip", "condition": {"flag": "knows_loot_area", "value": true}},
+        {"label": "Interesting. Adéu.", "next": null}
+      ]
+    },
+    "tip": {
+      "speaker": "Viatgera",
+      "text": "Sí! Els guàrdies de la mansió són tensos. Les protestes del carrer els posen nerviosos. Si sents sorolls... no és res. Però tingues cura: el pànic és contagiós.",
+      "effects": [{"xp": 20}],
+      "choices": [
+        {"label": "Gràcies pel consell. Adéu.", "next": null}
+      ]
+    },
+    "trade": {
+      "speaker": "Viatgera",
+      "text": "No tinc res per vendre, però si trobes objectes de luxe a les taules, la mercadera els compra a bon preu. Ella és aquí, al banquet.",
+      "choices": [
+        {"label": "Entès. Adéu.", "next": null}
+      ]
+    },
+    "outbreak": {
+      "speaker": "Viatgera",
+      "text": "Oh no... ho sabia. Ho vaig veure a les carreteres. La gent queia així, convulsionant, i després... no s'aixecaven. És aquí. Hem de sortir d'aquesta mansió!",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

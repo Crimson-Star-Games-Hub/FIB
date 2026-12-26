@@ -1,0 +1,33 @@
+{
+  "npc_id": "arrabal_curandera",
+  "drone_topic": "ignorant",
+  "display_name": "La Tomasa",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "La Tomasa",
+      "text": "Això que et regalima pel braç no s'ha de deixar així. Dóna'm un moment i t'ho rento i t'ho embeno.",
+      "choices": [
+        {"label": "T'ho agraeixo.", "next": "curar"},
+        {"label": "Què hi fas aquí?", "next": "ofici"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "curar": {
+      "speaker": "La Tomasa",
+      "text": "Ja està. No és màgia, és aigua neta i no posar el dit a la nafra. Si tornes a anar embolicat, passa per aquí abans de sagnar per tot arreu.",
+      "effects": [{"heal": 25}],
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "ofici": {
+      "speaker": "La Tomasa",
+      "text": "Curo el que puc amb el que tinc. Aquí no hi ha metges de veritat; els que saben prou per embenar ja fa temps que se'n van anar a d'altres barris.",
+      "choices": [
+        {"label": "T'ho agraeixo.", "next": "curar"},
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

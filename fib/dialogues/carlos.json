@@ -1,0 +1,438 @@
+{
+  "npc_id": "carlos",
+  "drone_topic": "evasiu",
+  "display_name": "Carlos",
+  "start_node": "esperant",
+  "condition_start": [
+	{"condition": {"flag": "successio_resolta", "value": true}, "node": "successio_post"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "carlos"}, {"flag": "assalt_camp_guanyat", "value": true}]}, "node": "successio_carlos_victoria"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "carlos"}, {"flag": "successio_carlos_sargento", "value": true}]}, "node": "successio_carlos_ordre"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "carlos"}, {"flag": "sargento_mort", "value": true}]}, "node": "successio_carlos_sense_sargento"},
+	{"condition": {"flag": "successio_candidat", "value": "carlos"}, "node": "successio_carlos_encarrec"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_carlos", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}, "node": "successio_andres_carlos_exiliat_fet"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_carlos", "value": true}]}, "node": "successio_andres_carlos_fet"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_acte_fet", "value": true}, {"flag": "successio_andres_carlos_fallit", "value": true}, {"any": [{"flag": "successio_andres_sargento", "value": true}, {"flag": "sargento_mort", "value": true}]}]}, "node": "successio_andres_carlos_no"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_acte_fet", "value": true}, {"flag": "successio_andres_sargento", "value": true}]}, "node": "successio_andres_carlos_pitch"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_acte_fet", "value": true}, {"flag": "sargento_mort", "value": true}]}, "node": "successio_andres_carlos_sense_sargento"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "successio_andres_acte_fet", "value": true}]}, "node": "successio_andres_carlos_falta"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_carlos", "value": true}]}, "node": "successio_garcia_carlos_fet"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "successio_garcia_carlos_fallit", "value": true}, {"any": [{"flag": "successio_garcia_sargento", "value": true}, {"flag": "sargento_mort", "value": true}]}]}, "node": "successio_garcia_carlos_no"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "sargento_mort", "value": true}]}, "node": "successio_garcia_carlos_sense_sargento"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "successio_garcia_sargento", "value": true}]}, "node": "successio_garcia_carlos_pitch"},
+	{"condition": {"any": [
+	  {"all": [{"flag": "successio_candidat", "value": "andres"}, {"flag": "andres_mort", "value": true}]},
+	  {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "garcia_mort", "value": true}]},
+	  {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "javier_mort", "value": true}]},
+	  {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "assalt_camp_guanyat", "value": true}]},
+	  {"all": [{"flag": "successio_candidat", "value": "vandalo"}, {"flag": "javier_mort", "value": true}]}
+	]}, "node": "successio_pitch"},
+	{"condition": {"flag": "alcalde_marxat", "value": true}, "node": "successio_pitch"},
+	{"condition": {"all": [{"flag": "alcalde_marxat", "value": true}, {"flag": "tt_inhib_ja_parlat", "value": true}]}, "node": "marxat_fi"},
+	{"condition": {"flag": "alcalde_marxat", "value": true}, "node": "marxat_decebut"},
+	{"condition": {"all": [{"flag": "alcalde_sortida_pendent", "value": true}, {"flag": "alcalde_guardia_enviat", "value": true}]}, "node": "marxant_decebut"},
+	{"condition": {"flag": "alcalde_sortida_pendent", "value": true}, "node": "marxant"},
+	{"condition": {"flag": "sargento_enfrontat", "value": true}, "node": "amenaça"},
+	{"condition": {"flag": "alcalde_atacat", "value": true}, "node": "ressentiment"}
+  ],
+  "nodes": {
+	"esperant": {
+	  "speaker": "Carlos",
+	  "text": "L'Alcalde t'està esperant.\n\nPassa, però no el facis esperar. I no toquis res.",
+	  "choices": [
+		{"label": "Vaig a veure'l.", "next": null},
+		{"label": "Abans vull donar una volta.", "next": null},
+		{"label": "Qui ets, de veritat?", "next": "passat"}
+	  ]
+	},
+	"marxat_fi": {
+	  "speaker": "Carlos",
+	  "text": "L'Alcalde ha marxat. Abans de sortir em va dir que et donés les gràcies i que el teu deute quedava saldat.\n\nJo em quedo aquí. Algú ha de mantenir el poble dempeus.",
+	  "choices": [
+		{"label": "Ho entenc.", "next": null},
+		{"label": "Qui ets, de veritat?", "next": "passat"}
+	  ]
+	},
+	"marxat_decebut": {
+	  "speaker": "Carlos",
+	  "text": "L'Alcalde ha marxat. Estava molt decebut amb tu.\n\nNo sé què volia de tu ni per què hi comptava, però sé que esperava que l'ajudessis. Quan va veure que l'ajuda no arribava, va decidir que no podia esperar més.",
+	  "choices": [
+		{"label": "Ho entenc.", "next": null},
+		{"label": "Qui ets, de veritat?", "next": "passat"},
+		{"label": "[ Autoritat 10 ] Digue'm què sabies de l'Alcalde.", "check": {"attr": "autoritat", "min": 10}, "next": "revelacio", "next_fail": "no_revela"}
+	  ]
+	},
+	"marxant_decebut": {
+	  "speaker": "Carlos",
+	  "text": "L'Alcalde està recollint les seves coses. Està molt decebut amb tu i no vol tornar a veure't.\n\nNo sé què volia de tu, però sé que hi comptava. Marxarà aviat.",
+	  "choices": [
+		{"label": "Ho entenc.", "next": null},
+		{"label": "Qui ets, de veritat?", "next": "passat"},
+		{"label": "[ Autoritat 10 ] Digue'm què sabies de l'Alcalde.", "check": {"attr": "autoritat", "min": 10}, "next": "revelacio", "next_fail": "no_revela"}
+	  ]
+	},
+	"marxant": {
+	  "speaker": "Carlos",
+	  "text": "L'Alcalde està preparant el viatge. Marxarà aviat.\n\nSi tens assumptes pendents amb ell, resol-los ara.",
+	  "choices": [
+		{"label": "Ho entenc.", "next": null},
+		{"label": "Qui ets, de veritat?", "next": "passat"}
+	  ]
+	},
+	"passat": {
+	  "speaker": "Carlos",
+	  "text": "Carlos. Res més.\n\nVaig arribar amb l'Alcalde quan el Raso encara pertanyia als Vàndalos. Vam fer el que calia fer. Des d'aleshores li guardo l'esquena.\n\n I no penso explicar-te'n més.",
+	  "choices": [
+		{"label": "Per què li ets tan lleial?", "next": "passat_lleial"},
+		{"label": "Ho entenc.", "next": null}
+	  ]
+	},
+	"passat_lleial": {
+	  "speaker": "Carlos",
+	  "text": "A dia d'avui, és l'única persona que m'atreveria a considerar família. I la família no es traiciona mai. Es protegeix amb la vida.",
+	  "choices": [
+		{"label": "Ho entenc.", "next": null}
+	  ]
+	},
+	"revelacio": {
+	  "speaker": "Carlos",
+	  "text": "Està bé... però que quedi clar que no has sentit res de mi.\n\nL'Alcalde necessitava l'ajuda d'un foraster. No sé per a què. No em va explicar res de la missió, només que era de summa importància per al seu futur. I per al del Raso.\n\nSegur que la seva marxa hi té molt a veure. I ara deixa'ns sols.",
+	  "effects": [{"flag": "carlos_revelacio_alcalde", "value": true}],
+	  "choices": [
+		{"label": "Ho entenc.", "next": null}
+	  ]
+	},
+	"no_revela": {
+	  "speaker": "Carlos",
+	  "text": "L'Alcalde no em va dir res. I si no m'ho va explicar a mi, tampoc t'ho explicaré jo.\n\nL'únic que sé és que estava molt decebut. Deixa-ho estar.",
+	  "choices": [
+		{"label": "Ho entenc.", "next": null}
+	  ]
+	},
+	"ressentiment": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "L'Alcalde t'està esperant.\n\nI jo encara recordo el que vas fer. Deixa les armes i no provoquis més problemes, o aquí dalt no en sortiràs.",
+	  "choices": [
+		{"label": "Ho entenc.", "next": null},
+		{"label": "Qui ets, de veritat?", "next": "passat"},
+		{"label": "No em cal el teu permís.", "next": "amenaça"}
+	  ]
+	},
+	"amenaça": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Un pas més i et juro que no arribes ni a la porta del despatx.",
+	  "choices": [
+		{"label": "Tranquil. Vinc a parlar amb l'Alcalde.", "next": null}
+	  ]
+	},
+	"successio_pitch": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "L'Alcalde ha marxat. El Raso no pot quedar-se sense algú que mani, i jo no penso deixar que el poble torni a ser el niu de rates que era abans de la nostra arribada.\n\nSi et quedes al meu costat, posarem ordre. Els Vàndalos del bosc són una ferida oberta: els traurem d'arrel i ningú no tornarà a tenir por de caminar de nit.",
+	  "effects": [{"flag": "successio_parlat_carlos", "value": true}],
+	  "choices": [
+		{"label": "T'ajudaré a manar. (Compromís)", "next": "successio_carlos_encarrec", "next_if": [
+		  {"condition": {"flag": "assalt_camp_guanyat", "value": true}, "next": "successio_carlos_victoria"},
+		  {"condition": {"flag": "successio_carlos_sargento", "value": true}, "next": "successio_carlos_ordre"},
+		  {"condition": {"flag": "sargento_mort", "value": true}, "next": "successio_carlos_sense_sargento"}
+		], "effects": [{"flag": "successio_decidida", "value": true}, {"flag": "successio_candidat", "value": "carlos"}, {"flag": "assalt_camp_en_curs", "value": false}, {"flag": "assalt_ajuntament_en_curs", "value": false}]},
+		{"label": "Com vols governar El Raso?", "next": "successio_carlos_sistema"},
+		{"label": "Què en penses, dels Vàndalos?", "next": "successio_carlos_vandals"},
+		{"label": "I dels que no estiguin d'acord amb tu?", "next": "successio_carlos_disidents"},
+		{"label": "Què faràs amb el Doctor i el Rector?", "next": "successio_carlos_altres"},
+		{"label": "Per què hauria de confiar en tu?", "next": "successio_carlos_confianca"},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"successio_carlos_hub": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Què més vols saber? Decideix aviat; cada dia que passa, els Vàndalos s'estan fent més forts. Aquests insectes s'estan preparant per tornar a ocupar El Raso.",
+	  "choices": [
+		{"label": "T'ajudaré a manar. (Compromís)", "next": "successio_carlos_encarrec", "next_if": [
+		  {"condition": {"flag": "assalt_camp_guanyat", "value": true}, "next": "successio_carlos_victoria"},
+		  {"condition": {"flag": "successio_carlos_sargento", "value": true}, "next": "successio_carlos_ordre"},
+		  {"condition": {"flag": "sargento_mort", "value": true}, "next": "successio_carlos_sense_sargento"}
+		], "effects": [{"flag": "successio_decidida", "value": true}, {"flag": "successio_candidat", "value": "carlos"}, {"flag": "assalt_camp_en_curs", "value": false}, {"flag": "assalt_ajuntament_en_curs", "value": false}]},
+		{"label": "Com vols governar El Raso?", "next": "successio_carlos_sistema"},
+		{"label": "Què en penses, dels Vàndalos?", "next": "successio_carlos_vandals"},
+		{"label": "I dels que no estiguin d'acord amb tu?", "next": "successio_carlos_disidents"},
+		{"label": "Què faràs amb el Doctor i el Rector?", "next": "successio_carlos_altres"},
+		{"label": "Per què hauria de confiar en tu?", "next": "successio_carlos_confianca"},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"successio_carlos_sistema": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Ordre. Una sola veu que decideixi i homes armats que la facin complir. Amb l'Alcalde això funcionava: ningú no passava gana, robatoris mínims, i als carrers es podia caminar de nit.\n\nQuan van venir els Vàndalos, el que es van trobar va ser un consell de veïns i capellans discutint si executar els saquejadors era antidemocràtic.\n\nTemps per a barallar-se però cap per a la defensa.",
+	  "choices": [
+		{"label": "Això és una dictadura.", "next": "successio_carlos_dictadura"},
+		{"label": "Què faràs amb els que no estiguin d'acord?", "next": "successio_carlos_disidents"},
+		{"label": "Tornar a les preguntes.", "next": "successio_carlos_hub"}
+	  ]
+	},
+	"successio_carlos_dictadura": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Mira al teu voltant! On està la civilització?! Tot s'ha anat a la merda més absoluta!\n\n Una democràcia no funciona si no pots garantitzar menjar i seguretat.\n\nL'Alcalde va manar deu anys sense eleccions i no ens va anar tan malament.",
+	  "choices": [
+		{"label": "I quan tu no hi siguis?", "next": "successio_carlos_hereu"},
+		{"label": "Tornar a les preguntes.", "next": "successio_carlos_hub"}
+	  ]
+	},
+	"successio_carlos_hereu": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Llavors n'hi haurà un altre que agafi el lloc. Millor que sigui algú format aquí.\n\nPer això vull netejar primer el bosc. Un poble amb por no pot triar res.",
+	  "choices": [
+		{"label": "Tornar a les preguntes.", "next": "successio_carlos_hub"}
+	  ]
+	},
+	"successio_carlos_vandals": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Que van tenir el poble sota la seva bruta bota durant massa temps i que l'Alcalde es va conformar amb fer-los fora del centre.\n\nMentre hi hagi un sol Vàndalo respirant al bosc, El Raso no estarà segur. No vull negociar amb ells. Vull que desapareguin.",
+	  "choices": [
+		{"label": "No es podrien rendir?", "next": "successio_carlos_rendicio"},
+		{"label": "Tornar a les preguntes.", "next": "successio_carlos_hub"}
+	  ]
+	},
+	"successio_carlos_rendicio": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Els que vulguin rendir-se podran deixar les armes i sortir del bosc amb vida.\n\nPerò no et confonguis: si en Javier aixeca una sola arma contra un home meu, no quedarà ningú per negociar. Una rendició que no es compleix només és una manera de retrassar l'inevitable.",
+	  "choices": [
+		{"label": "Tornar a les preguntes.", "next": "successio_carlos_hub"}
+	  ]
+	},
+	"successio_carlos_disidents": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Qui compleixi les normes, viurà tranquil. El que robi, amenaci o obri la porta a un Vàndalo, respondrà davant meu.\n\nNo et dic que m'agradi. Però un govern incapaç d'imposar-se davant de la maldat no està manant. És una bomba a contrarellotge que explotarà en qualsevol moment.",
+	  "choices": [
+		{"label": "Això és una dictadura.", "next": "successio_carlos_dictadura"},
+		{"label": "Tornar a les preguntes.", "next": "successio_carlos_hub"}
+	  ]
+	},
+	"successio_carlos_altres": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "El Doctor Garcia és útil mentre hi hagi ferits. Si es dedica a curar i no a fer política, tindrà la seva consulta i el respecte de la guàrdia.\n\nEl Rector Andrés té una congregació que escolta. Si accepta que a El Raso mana l'Ajuntament, també tindrà el seu lloc. \n\nDurant molt temps aquest ha estat l'entendiment entre l'Alcalde i el Rector. Ell es dedica als seus rituals, i ens deixa a nosaltres tot això de manar.\n\nQue no li entrin ara idees perilloses.",
+	  "choices": [
+		{"label": "I si no t'accepten?", "next": "successio_carlos_disidents"},
+		{"label": "Tornar a les preguntes.", "next": "successio_carlos_hub"}
+	  ]
+	},
+	"successio_carlos_confianca": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Mira al teu voltant, el món és una merda. La gent és covard. \n\nQualsevol persona que negui aquesta realitat és un il·lús.\n\nCal una mà dura que posi rectes a la gent. És la conclusió lògica. Només cal mirar al nostre voltant. \n\nAbans de la nostra arribada, governaven els Vàndalos, l'esclavitud, i el poble era dèbil.\n\nPorto gran part de la meva vida seguint l'Alcalde. He après tot el que he pogut. Sóc l'única persona capaç de continuar el llegat.",
+	  "choices": [
+		{"label": "Què faràs amb el Doctor i el Rector?", "next": "successio_carlos_altres"},
+		{"label": "Tornar a les preguntes.", "next": "successio_carlos_hub"}
+	  ]
+	},
+	"successio_carlos_encarrec": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "El primer pas és el Sargento. Ell i els seus homes tenen les armes. Si el Sargento em dona la seva paraula, la resta dels guardes m'obeirà.\n\nParla amb ell, a la porta de l'ajuntament. Després torna aquí.",
+	  "choices": [
+		{"label": "Me n'encarrego.", "next": null}
+	  ]
+	},
+	"successio_carlos_sense_sargento": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "El Sargento ha mort... No importa. Millor. Ara els guàrdies reben ordres directament de mi.\n\nEl camp dels Vàndalos és a ponent, creuant el bosc. Agafa el camí del portal de ponent i entra-hi amb la guàrdia. No deixis ni un viu.",
+	  "effects": [{"flag": "successio_carlos_sargento", "value": true}],
+	  "choices": [
+		{"label": "Anem a netejar el camp.", "next": null, "effects": [{"flag": "assalt_camp_en_curs", "value": true}]}
+	  ]
+	},
+	"successio_carlos_ordre": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Bé. El Sargento acaba de jurar-me lleialtat. Els seus homes ja tenen les ordres.\n\nEl camp dels Vàndalos és a ponent, creuant el bosc. Agafa el camí del portal de ponent i entra-hi amb la guàrdia. No deixis ni un viu.",
+	  "choices": [
+		{"label": "Anem a netejar el camp.", "next": null, "effects": [{"flag": "assalt_camp_en_curs", "value": true}]}
+	  ]
+	},
+	"successio_carlos_victoria": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Bé. Els Vàndalos no tornaran a aixecar el cap.\n\nEl llegat de l'Alcalde està assegurat. \n\nAgafa això: la guàrdia no et deixarà anar mal armat.",
+	  "effects": [
+		{"flag": "govern_raso", "value": "carlos"},
+		{"flag": "successio_resolta", "value": true},
+		{"complete_quest": "successio"},
+		{"claim_quest_reward": "successio"}
+	  ],
+	  "choices": [
+		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "carlos"}
+	  ]
+	},
+	"successio_post": {
+	  "no_drone_topic": true,
+	  "speaker": "Carlos",
+	  "text": "Ja està decidit. Faré tot el possible perquè la marxa de l'Alcalde no es noti.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"successio_andres_carlos_falta": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "Així que la parròquia vol el meu despatx... Però el Sargento i els seus homes encara responen a l'Alcalde, no a la teva església.\n\nSi aquest capellà vol quedar-se amb El Raso, haurà de convèncer a aquests desgraciats. No comptis amb mi per fer-li la feina.",
+	  "choices": [
+		{"label": "Ho entenc.", "next": null}
+	  ]
+	},
+	"successio_andres_carlos_pitch": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "Així que la guàrdia ara respon a la parròquia. El Sargento t'ha donat la seva paraula, i mig poble resa darrere teu. Increïble. \n\nPerò jo segueixo sent l'home que va aixecar aquest poble amb l'Alcalde, i no penso entregar-lo a un feble capellà que no sap què és defensar-lo.",
+	  "choices": [
+		{"label": "[ Autoritat 14 ] La guàrdia no et pertany. Si acceptes el consell, la manaràs tu; si no, la manarà un altre.", "check": {"attr": "autoritat", "min": 14}, "next": "successio_andres_carlos_cedit", "next_fail": "successio_andres_carlos_no", "effects": [{"flag": "successio_andres_carlos_via", "value": "cedit"}], "fail_effects": [{"flag": "successio_andres_carlos_fallit", "value": true}]},
+		{"label": "Queda't com a cap de la guàrdia de la parròquia. Defensaràs el poble i tindràs un lloc a la taula.", "next": "successio_andres_carlos_si", "effects": [{"flag": "successio_andres_carlos_via", "value": "pacte"}]},
+		{"label": "El poble ja no et vol aquí. Agafa el que sigui teu i marxa d'El Raso.", "next": "successio_andres_carlos_exili"},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"successio_andres_carlos_sense_sargento": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "El Sargento ha mort, i els guàrdies miren a mi perquè jo era l'home de l'Alcalde. El capellà pot omplir l'església tant com vulgui, però les armes són aquí dins.\n\nPer què hauria de permetre que un capellà governi El Raso?",
+	  "choices": [
+		{"label": "[ Autoritat 14 ] Els guàrdies no moriran per tu contra tot un poble. Deixa el despatx i marxa.", "check": {"attr": "autoritat", "min": 14}, "next": "successio_andres_carlos_exili", "next_fail": "successio_andres_carlos_no", "fail_effects": [{"flag": "successio_andres_carlos_fallit", "value": true}]},
+		{"label": "Queda't com a cap de la guàrdia del poble. Però ara respon davant la parròquia.", "next": "successio_andres_carlos_si", "effects": [{"flag": "successio_andres_carlos_via", "value": "pacte"}]},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"successio_andres_carlos_no": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "No em donis lliçons de lleialtat, nàufrag. Jo vaig netejar aquest poble de Vàndalos quan tu encara no sabies que existia.\n\nPerò no soc un suïcida. Si el poble i la guàrdia estan amb el capellà, jo no penso morir per un poble que no vol ser salvat.",
+	  "choices": [
+		{"label": "Llavors queda't com a cap de la guàrdia de la parròquia. Defensaràs el poble.", "next": "successio_andres_carlos_si", "effects": [{"flag": "successio_andres_carlos_via", "value": "pacte_fallit"}, {"flag": "successio_andres_carlos_condicio", "value": true}]},
+		{"label": "M'ho pensaré.", "next": null}
+	  ]
+	},
+	"successio_andres_carlos_si": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "Està bé... Però que quedi clar: jo no penso resar. Mano la guàrdia, i la guàrdia defensarà el poble.\n\nI recorda-ho, foraster: el dia que aquest poble es cansi de vosaltres, jo no us salvaré.",
+	  "effects": [
+		{"flag": "successio_andres_carlos", "value": true},
+		{"xp": 10}
+	  ],
+	  "choices": [
+		{"label": "Que així sigui.", "next": null}
+	  ]
+	},
+	"successio_andres_carlos_cedit": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "Està bé... Però que no se t'escapi: no em quedo pel capellà ni per tu. Aquests homes, aquests guardes, necessiten algú que els lideri.\n\nMano la guàrdia, i la guàrdia defensarà el poble.",
+	  "effects": [
+		{"flag": "successio_andres_carlos", "value": true},
+		{"xp": 10}
+	  ],
+	  "choices": [
+		{"label": "Que així sigui.", "next": null}
+	  ]
+	},
+	"successio_andres_carlos_exili": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "Està bé. Tot anirà com volgueu... per ara. Però El Raso no es governa amb parenostres, però a tu t'és igual perquè no et quedaràs aquí per veure-ho.\n\nMe'n vaig. Si el capellà vol el despatx, que se'l quedi. Ja tornaré a passar comptes.",
+	  "effects": [
+		{"flag": "successio_andres_carlos", "value": true},
+		{"flag": "successio_andres_carlos_exiliat", "value": true},
+		{"flag": "successio_andres_carlos_via", "value": "exili"},
+		{"xp": 10}
+	  ],
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"successio_andres_carlos_fet": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "Ja t'he donat la meva paraula. Defensaré el poble sota la llei de la parròquia... però no em demanis que resi ni que em cregui els seus miracles.\n\nDigues al Rector que la guàrdia complirà la seva part. Ell que compleixi la seva.",
+	  "choices": [
+		{"label": "Li ho diré.", "next": null}
+	  ]
+	},
+	"successio_andres_carlos_exiliat_fet": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "Ja t'he dit el que pensava. Agafa el despatx, el poble i els teus parenostres; jo me'n vaig.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"successio_garcia_carlos_pitch": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "El Sargento ha donat la seva paraula per seure a la mateixa taula que els Vàndalos. Increïble que tant patètics i dèbils poden ser aquesta gent de vegades.\n\nTant me fa qui t'hagi posat la idea al cap. Jo no penso entregar l'Ajuntament a aquesta colla de veïns i capellans mentre en Javier conserva les armes.\n\nNo tornarem a repetir errors del passat. No us ho permetré.",
+	  "choices": [
+		{"label": "[ Autoritat 14 ] La guàrdia no et pertany. Si acceptes el consell, la manaràs tu; si no, la manarà un altre.", "check": {"attr": "autoritat", "min": 14}, "next": "successio_garcia_carlos_cedit", "next_fail": "successio_garcia_carlos_no", "effects": [{"flag": "successio_garcia_carlos_via", "value": "cedit"}], "fail_effects": [{"flag": "successio_garcia_carlos_fallit", "value": true}]},
+		{"label": "El consell et necessita al capdavant de la guàrdia. Defensa el poble, no un despatx.", "next": "successio_garcia_carlos_si", "effects": [{"flag": "successio_garcia_carlos_via", "value": "pacte"}]},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"successio_garcia_carlos_sense_sargento": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "El Sargento ha mort. Ara els guàrdies miren a mi perquè jo era l'home de l'Alcalde. El metge vol seure amb els Vàndalos, i tu vols que jo els doni la mà?\n\nDigues-me una cosa que valgui la pena, o torna amb el tirites aquest.",
+	  "choices": [
+		{"label": "[ Autoritat 14 ] No ets l'Alcalde; ets l'últim home que queda dempeus. Seu al consell i la guàrdia tindrà futur.", "check": {"attr": "autoritat", "min": 14}, "next": "successio_garcia_carlos_cedit", "next_fail": "successio_garcia_carlos_no", "effects": [{"flag": "successio_garcia_carlos_via", "value": "cedit"}], "fail_effects": [{"flag": "successio_garcia_carlos_fallit", "value": true}]},
+		{"label": "La guàrdia conservarà les armes i tu la manaràs. Però respondràs davant del consell, i el camp deixarà les armes.", "next": "successio_garcia_carlos_si", "effects": [{"flag": "successio_garcia_carlos_via", "value": "pacte"}]},
+		{"label": "Encara ho he de pensar.", "next": null}
+	  ]
+	},
+	"successio_garcia_carlos_no": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "No em vinguis amb discursos del tirites aquest. Però mira: sóc un home raonable.\n\n I en aquest cas raono que estic jo sol contra tots. Una batalla impossible de guanyar. Si ho hem de fer, ho farem amb uns mínims.\n\nSi el camp deixa les armes i la guàrdia conserva el seu lloc, m'asseuré a la taula. Ni un pas més enllà.",
+	  "choices": [
+		{"label": "Tracte fet. La guàrdia conservarà el seu lloc, i el camp deixarà les armes.", "next": "successio_garcia_carlos_si", "effects": [{"flag": "successio_garcia_carlos_via", "value": "pacte_fallit"}, {"flag": "successio_garcia_carlos_condicio", "value": true}]},
+		{"label": "M'ho pensaré.", "next": null}
+	  ]
+	},
+	"successio_garcia_carlos_si": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "Està bé... Però que consti: si aquest consell deixa entrar un Vàndalo armat al poble, el primer que anirà a buscar-lo seré jo.\n\nJo mano la guàrdia, i la guàrdia no dispararà contra el poble. Però no em demanis que baixi la guàrdia ni que em posi a resar.",
+	  "effects": [
+		{"flag": "successio_garcia_carlos", "value": true},
+		{"xp": 10}
+	  ],
+	  "choices": [
+		{"label": "Que així sigui.", "next": null}
+	  ]
+	},
+	"successio_garcia_carlos_cedit": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "Està bé... Però que consti: m'asseuré a la taula perquè la guàrdia necessita algú al seu capdevant, no perquè em refiï del metge ni del capellà.\n\nJo mano la guàrdia, i la guàrdia no dispararà contra el poble. Però si el consell deixa entrar un Vàndalo armat, el primer que aniré a buscar-lo seré jo.",
+	  "effects": [
+		{"flag": "successio_garcia_carlos", "value": true},
+		{"xp": 10}
+	  ],
+	  "choices": [
+		{"label": "Que així sigui.", "next": null}
+	  ]
+	},
+	"successio_garcia_carlos_fet": {
+	  "speaker": "Carlos",
+	  "no_drone_topic": true,
+	  "text": "Ja t'he dit el que penso. Que el metge convoqui la taula i que el camp compleixi la seva part. Jo compliré la meva.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	}
+  }
+}

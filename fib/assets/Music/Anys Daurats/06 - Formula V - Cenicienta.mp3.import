@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://kpwpd5shm55n"
+path="res://.godot/imported/06 - Formula V - Cenicienta.mp3-0b6bfa7f090fa350cbf57b72e6c76ebf.mp3str"
+
+[deps]
+
+source_file="res://assets/Music/Anys Daurats/06 - Formula V - Cenicienta.mp3"
+dest_files=["res://.godot/imported/06 - Formula V - Cenicienta.mp3-0b6bfa7f090fa350cbf57b72e6c76ebf.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

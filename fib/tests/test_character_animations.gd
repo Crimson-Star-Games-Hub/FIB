@@ -1,0 +1,359 @@
+@tool
+extends McpTestSuite
+## Animacions i combat armat dels personatges humans modulars:
+##   - armes d'NPC (punys, cos a cos, a distància) i arma per defecte del rol;
+##   - capa procedural: parlar, apuntar, guarda, puny, brandament, tret, rebre
+##     mal i caure mort;
+##   - reaccions de l'NPC en rebre mal, en morir i en atacar segons l'arma;
+##   - la roba modular segueix les poses procedurals.
+
+const WEAPON_LIB := "res://scripts/npc_weapon_library.gd"
+const ANIMATOR_SCRIPT := "res://scripts/character_animator.gd"
+
+
+func suite_name() -> String:
+	return "character_animations"
+
+
+func _spawn_npc(model_id: StringName, dialogue_id: StringName, weapon_id: StringName = &"",
+		use_default: bool = true) -> NPC:
+	var tree := Engine.get_main_loop() as SceneTree
+	var npc := NPC.new()
+	track(npc)
+	npc.display_name = "Prova"
+	npc.model_id = model_id
+	npc.dialogue_id = dialogue_id
+	npc.combat_weapon = weapon_id
+	npc.use_default_weapon = use_default
+	npc.sleeps_at_night = false
+	npc.patrol_route = []
+	npc.patrol_speed = 0.0
+	tree.root.add_child(npc)
+	return npc
+
+
+func _free_npc(npc: NPC) -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if npc.get_parent() == tree.root:
+		tree.root.remove_child(npc)
+	npc.queue_free()
+
+
+func _bone(skel: Skeleton3D, bone_name: String) -> int:
+	if skel == null:
+		return -1
+	for i in range(skel.get_bone_count()):
+		if skel.get_bone_name(i) == bone_name:
+			return i
+	return -1
+
+
+func _step(animator, seconds: float, skel: Skeleton3D) -> void:
+	var steps := maxi(1, int(ceil(seconds * 60.0)))
+	for i in range(steps):
+		animator.advance(1.0 / 60.0)
+	animator.apply_to(skel)
+
+
+func test_weapon_library_classifies_and_assigns_defaults() -> void:
+	var lib = load(WEAPON_LIB)
+	assert_true(lib != null, "npc_weapon_library.gd ha de compilar")
+	if lib == null:
+		return
+	assert_eq(lib.mode_for(&""), &"fists", "Sense arma l'NPC ataca amb els punys")
+	assert_eq(lib.mode_for(&"bat_violencia"), &"melee", "El bat és una arma cos a cos")
+	assert_eq(lib.mode_for(&"barra_ferro"), &"melee", "La barra de ferro és cos a cos")
+	assert_eq(lib.mode_for(&"ganivet"), &"melee", "El ganivet és cos a cos")
+	assert_eq(lib.mode_for(&"pistola_plom"), &"ranged", "La pistola és a distància")
+	assert_eq(lib.mode_for(&"escopeta_rovell"), &"ranged", "L'escopeta és a distància")
+	assert_eq(lib.damage_type_for(&"pistola_plom"), Attribute.PLOM, "La pistola fa mal de Plom")
+	assert_eq(lib.damage_type_for(&"bat_violencia"), Attribute.VIOLENCIA, "El bat fa Violència")
+	assert_eq(lib.default_for(&"guarda", &"guarda_ajuntament"), &"barra_ferro",
+		"Els guàrdies porten la barra de ferro per defecte")
+	assert_eq(lib.default_for(&"alcalde", &"alcalde"), &"pistola_casolana",
+		"L'Alcalde porta una pistola")
+	assert_eq(lib.default_for(&"carlos", &"carlos"), &"pistola_casolana",
+		"En Carlos porta la pistola cassolana")
+	assert_eq(lib.default_for(&"vandalo_lider", &"vandal_lider"), &"pistola_casolana",
+		"En Javier porta la pistola cassolana")
+	assert_eq(lib.default_for(&"raso_vei", &"raso_vei"), &"",
+		"Els veïns sense arma assignada ataquen amb els punys")
+	var bat = lib.build_model(&"bat_violencia")
+	assert_true(bat != null, "El model del bat s'ha de poder construir")
+	if bat != null:
+		bat.free()
+	var knife = lib.build_model(&"ganivet")
+	assert_true(knife != null, "El model del ganivet d'NPC s'ha de poder construir")
+	if knife != null:
+		knife.free()
+
+
+func test_animator_aims_with_ranged_weapon_and_garment_follows() -> void:
+	var npc := _spawn_npc(&"guarda", &"guarda_ajuntament", &"pistola_plom")
+	var animator = npc.animator()
+	assert_true(animator != null, "El personatge modular ha de tenir animador procedural")
+	if animator == null:
+		_free_npc(npc)
+		return
+	assert_true(npc.combat_helper() != null, "L'NPC ha de tenir l'auxiliar de combat armat")
+	var skel := npc.modular_character().skeleton()
+	var hand_r := _bone(skel, "hand_r")
+	assert_true(hand_r >= 0, "Cal l'os hand_r")
+	var idle_z: float = skel.get_bone_global_pose(hand_r).origin.z
+	npc.make_hostile()
+	assert_true(animator.is_combat_ready(), "En tornar-se hostil ha de posar-se en guarda")
+	assert_true(animator.is_aiming(), "Amb pistola ha d'apuntar")
+	assert_eq(animator.weapon_mode(), &"ranged", "L'arma equipada ha de ser a distància")
+	assert_eq(animator.equipped_weapon_id(), &"pistola_plom", "Ha d'equipar la pistola")
+	assert_true(animator.weapon_node() != null, "El model de la pistola ha de penjar de l'esquelet")
+	_step(animator, 0.5, skel)
+	var aim_z: float = skel.get_bone_global_pose(hand_r).origin.z
+	assert_true(aim_z > idle_z + 0.25,
+		"Apuntant, la mà dreta ha d'estar estesa endavant (idle z=%.2f, aim z=%.2f)" % [idle_z, aim_z])
+	assert_true(animator.muzzle_world_position().distance_to(animator.hand_world_position(true)) > 0.15,
+		"La boca del canó ha de quedar separada de la mà")
+	# La roba modular ha de rebre la mateixa pose procedural.
+	npc.modular_character().refresh_pose_now()
+	var garment := npc.modular_character().garment_node(ModularCharacter.SLOT_TOP)
+	assert_true(garment != null, "L'NPC ha de portar roba de dalt")
+	if garment != null:
+		var g_skel: Skeleton3D = null
+		for n in garment.find_children("*", "Skeleton3D", true, false):
+			g_skel = n as Skeleton3D
+			break
+		assert_true(g_skel != null, "La roba ha de tenir el seu esquelet")
+		if g_skel != null:
+			var gh := _bone(g_skel, "hand_r")
+			var base_pos: Vector3 = skel.global_transform * skel.get_bone_global_pose(hand_r).origin
+			var garment_pos: Vector3 = g_skel.global_transform * g_skel.get_bone_global_pose(gh).origin
+			assert_true(base_pos.distance_to(garment_pos) < 0.03,
+				"La roba ha de seguir la mà apuntant (diferència %.3f m)" % base_pos.distance_to(garment_pos))
+	# Deixar de ser hostil ha de guardar l'arma.
+	npc._hostile_by_faction = true
+	npc.calm_from_faction()
+	assert_false(animator.is_aiming(), "En calmar-se deixa d'apuntar")
+	assert_eq(animator.equipped_weapon_id(), &"", "En calmar-se guarda l'arma")
+	_free_npc(npc)
+
+
+## La roba ha de nèixer amb la mateixa pose Idle que el cos: si copia la pose
+## de repòs abans que s'apliqui el clip, el personatge es veu un instant en
+## T-pose (braços oberts) en entrar a l'escena.
+func test_garment_starts_in_idle_pose_not_t_pose() -> void:
+	var npc := _spawn_npc(&"doctor_garcia", &"doctor_garcia", &"", false)
+	var mc := npc.modular_character()
+	assert_true(mc != null, "El Doctor Garcia ha de tenir personatge modular")
+	if mc == null:
+		_free_npc(npc)
+		return
+	var base_skel := mc.skeleton()
+	var garment := mc.garment_node(ModularCharacter.SLOT_TOP)
+	assert_true(base_skel != null and garment != null, "Cal esquelet base i peça de roba de dalt")
+	if base_skel == null or garment == null:
+		_free_npc(npc)
+		return
+	var g_skel: Skeleton3D = null
+	for n in garment.find_children("*", "Skeleton3D", true, false):
+		g_skel = n as Skeleton3D
+		break
+	assert_true(g_skel != null, "La peça de dalt ha de tenir el seu esquelet")
+	if g_skel == null:
+		_free_npc(npc)
+		return
+	for bone_name in ["hand_r", "hand_l"]:
+		var b := _bone(base_skel, bone_name)
+		var gb := _bone(g_skel, bone_name)
+		assert_true(b >= 0 and gb >= 0, "Cal l'os %s al cos i a la roba" % bone_name)
+		if b < 0 or gb < 0:
+			continue
+		var bp := base_skel.get_bone_global_pose(b).origin
+		var gp := g_skel.get_bone_global_pose(gb).origin
+		assert_true(bp.distance_to(gp) < 0.02,
+			"La roba ha de nèixer en la pose Idle del cos (%s: diferència %.3f m)" % [
+				bone_name, bp.distance_to(gp)])
+	_free_npc(npc)
+
+
+func test_animator_talk_attack_hit_and_death_poses() -> void:
+	var npc := _spawn_npc(&"guarda", &"guarda_ajuntament", &"")
+	var animator = npc.animator()
+	if animator == null:
+		_free_npc(npc)
+		return
+	var skel := npc.modular_character().skeleton()
+	var head := _bone(skel, "head")
+	var hand_r := _bone(skel, "hand_r")
+	# Parlar: el cap i el braç dret es mouen respecte del repòs.
+	var idle_head: Quaternion = skel.get_bone_global_pose(head).basis.get_rotation_quaternion()
+	animator.set_talking(true)
+	_step(animator, 0.4, skel)
+	var talk_head: Quaternion = skel.get_bone_global_pose(head).basis.get_rotation_quaternion()
+	assert_true(idle_head.angle_to(talk_head) > 0.03, "Parlant, el cap ha d'animar-se")
+	assert_true(animator.is_talking(), "L'animador ha d'estar en estat de parlar")
+	animator.set_talking(false)
+	# Cops de puny alternats.
+	npc.set_combat_weapon(&"")
+	animator.set_combat_ready(true)
+	animator.play_attack(&"punch")
+	assert_eq(animator.current_attack(), &"punch_left", "El primer puny és l'esquerre")
+	_step(animator, 0.14, skel)
+	animator.play_attack(&"punch")
+	assert_eq(animator.current_attack(), &"punch_right", "El segon puny és el dret")
+	_step(animator, 0.5, skel)
+	assert_eq(animator.current_attack(), &"", "El cop de puny acaba sol")
+	# Arma cos a cos.
+	animator.equip_weapon(&"bat_violencia", &"melee")
+	animator.set_combat_ready(true)
+	animator.play_attack(&"melee")
+	assert_eq(animator.current_attack(), &"melee", "L'atac amb bat ha de ser cos a cos")
+	_step(animator, 0.5, skel)
+	assert_true(animator.weapon_node() != null, "El bat ha d'estar a la mà")
+	# Tret a distància.
+	animator.equip_weapon(&"pistola_plom", &"ranged")
+	animator.set_aiming(true)
+	_step(animator, 0.3, skel)
+	var before_shoot: Quaternion = skel.get_bone_global_pose(hand_r).basis.get_rotation_quaternion()
+	animator.play_attack(&"shoot")
+	assert_eq(animator.current_attack(), &"shoot", "El tret ha de reproduir l'animació de disparar")
+	_step(animator, 0.05, skel)
+	var after_shoot: Quaternion = skel.get_bone_global_pose(hand_r).basis.get_rotation_quaternion()
+	assert_true(before_shoot.angle_to(after_shoot) > 0.02, "El tret ha de fer retrocedir l'arma")
+	# Rebre mal segons el tipus.
+	animator.play_hit(Attribute.VIOLENCIA, Vector3(0.0, 0.0, 1.0), 1.0)
+	assert_true(animator.is_reacting_to_hit(), "El cop ha d'activar la reacció de mal")
+	assert_eq(animator.current_hit(), &"blunt", "Un cop cos a cos fa la reacció contundent")
+	_step(animator, 0.5, skel)
+	assert_false(animator.is_reacting_to_hit(), "La reacció de mal s'ha d'acabar")
+	animator.play_hit(Attribute.VOLTAGE, Vector3(0.0, 0.0, 1.0), 1.0)
+	assert_eq(animator.current_hit(), &"voltage", "El Voltage fa la reacció elèctrica")
+	_step(animator, 0.6, skel)
+	# Mort progressiva i pose final.
+	var hand_before: Vector3 = skel.get_bone_global_pose(hand_r).origin
+	animator.play_death(false, 0)
+	assert_true(animator.is_dead(), "L'animador ha de quedar mort")
+	_step(animator, 0.3, skel)
+	var mid_progress: float = animator.death_progress()
+	assert_true(mid_progress > 0.1 and mid_progress < 1.0, "La mort ha de ser progressiva")
+	_step(animator, 1.0, skel)
+	assert_true(animator.death_progress() >= 1.0, "La mort ha d'arribar a la pose final")
+	var hand_after: Vector3 = skel.get_bone_global_pose(hand_r).origin
+	assert_true(hand_before.distance_to(hand_after) > 0.08, "Els braços han de canviar de posició en caure")
+	_free_npc(npc)
+
+
+func test_npc_hostile_equips_melee_and_fists() -> void:
+	var npc := _spawn_npc(&"guarda", &"guarda_ajuntament")
+	assert_eq(npc.combat_weapon, &"barra_ferro", "El guàrdia ha de rebre l'arma per defecte del rol")
+	npc.make_hostile()
+	var animator = npc.animator()
+	if animator == null:
+		_free_npc(npc)
+		return
+	assert_eq(animator.equipped_weapon_id(), &"barra_ferro", "En combat ha d'equipar la barra de ferro")
+	assert_eq(animator.weapon_mode(), &"melee", "La barra és una arma cos a cos")
+	assert_false(animator.is_aiming(), "Una arma cos a cos no apunta")
+	npc._npc_attack_timer = 0.0
+	npc._perform_combat_attack()
+	assert_eq(animator.current_attack(), &"melee", "L'atac del guàrdia ha de ser un brandament")
+	# Canviar a punys: sense arma però amb la guarda de boxa i cops de puny.
+	npc.set_combat_weapon(&"")
+	assert_eq(animator.equipped_weapon_id(), &"", "Sense arma no ha de quedar cap model a la mà")
+	animator.set_combat_ready(true)
+	animator.set_aiming(false)
+	npc._perform_combat_attack()
+	assert_eq(animator.current_attack(), &"punch_left", "Amb els punys ha de fer un cop de puny")
+	_free_npc(npc)
+
+
+func test_npc_ranged_attack_shoots_and_applies_weapon_damage_type() -> void:
+	var npc := _spawn_npc(&"guarda", &"guarda_ajuntament", &"pistola_plom")
+	npc.make_hostile()
+	var animator = npc.animator()
+	if animator == null:
+		_free_npc(npc)
+		return
+	assert_true(animator.is_aiming(), "Amb pistola ha d'apuntar")
+	assert_eq(animator.weapon_mode(), &"ranged", "La pistola és a distància")
+	assert_eq(npc.combat_helper().attack_reach(1.7, 12.0, &"pistola_plom"), 12.0,
+		"L'abast d'un tret ha de ser el d'arma a distància")
+	npc.ranged_hit_chance = 1.0
+	npc.attack_damage = 10.0
+	GameState.blocking = false
+	GameState.health.revive(1.0)
+	var before: float = GameState.health.current_hp()
+	npc._perform_combat_attack()
+	assert_eq(animator.current_attack(), &"shoot", "El tret ha de reproduir l'animació de disparar")
+	var after: float = GameState.health.current_hp()
+	assert_true(after < before, "Un tret encertat ha de fer mal al jugador (%.1f -> %.1f)" % [before, after])
+	assert_eq(npc.combat_helper().damage_type_for(&"pistola_plom"), Attribute.PLOM,
+		"El tret de pistola ha de fer mal de Plom")
+	GameState.health.revive(1.0)
+	# Un tret fallat no fa mal però igualment sona i s'anima.
+	npc.ranged_hit_chance = 0.0
+	var hp_before_miss: float = GameState.health.current_hp()
+	npc._npc_attack_timer = 0.0
+	npc._perform_combat_attack()
+	assert_eq(GameState.health.current_hp(), hp_before_miss, "Un tret fallat no ha de fer mal")
+	_free_npc(npc)
+
+
+func test_npc_take_damage_reacts_and_death_animates() -> void:
+	var npc := _spawn_npc(&"raso_vei", &"raso_vei")
+	var animator = npc.animator()
+	if animator == null:
+		_free_npc(npc)
+		return
+	var applied := npc.take_damage(Attribute.VIOLENCIA, 5.0)
+	assert_true(applied > 0.0, "L'NPC ha de rebre el cop")
+	assert_true(animator.is_reacting_to_hit(), "En rebre mal ha de reaccionar")
+	assert_eq(animator.current_hit(), &"blunt", "El cop de Violència ha de ser contundent")
+	assert_true(npc.is_hostile(), "En ser atacat s'ha de tornar hostil")
+	var skel := npc.modular_character().skeleton()
+	_step(animator, 0.5, skel)
+	assert_false(animator.is_reacting_to_hit(), "La reacció de mal ha d'acabar")
+	# Un cop letal dispara l'animació de mort.
+	var lethal := npc.take_damage(Attribute.VIOLENCIA, 999.0)
+	assert_true(lethal > 0.0, "El cop letal ha de fer mal")
+	assert_true(npc.is_dead(), "L'NPC ha de morir")
+	assert_true(animator.is_dead(), "La mort ha de començar l'animació de caiguda")
+	for i in range(80):
+		npc.modular_character()._process(1.0 / 60.0)
+	assert_true(animator.death_progress() >= 1.0, "L'animació de mort ha d'acabar")
+	var hand_dead: Vector3 = npc.modular_character().skeleton().get_bone_global_pose(
+		_bone(npc.modular_character().skeleton(), "hand_r")).origin
+	assert_true(hand_dead.y < 1.2, "La pose final ha de tenir els braços caiguts")
+	_free_npc(npc)
+
+
+func test_npc_dialogue_and_proximity_trigger_talking() -> void:
+	var npc := _spawn_npc(&"guarda", &"guarda_ajuntament")
+	var animator = npc.animator()
+	if animator == null:
+		_free_npc(npc)
+		return
+	assert_false(npc.is_speaking(), "D'entrada no parla")
+	npc._on_dialogue_started(&"guarda_ajuntament", "Prova")
+	assert_true(npc.is_speaking(), "Quan s'obre el seu diàleg ha de parlar")
+	assert_true(animator.is_talking(), "L'animador ha de rebre l'estat de parlar")
+	npc._on_dialogue_ended()
+	assert_false(npc.is_speaking(), "En tancar el diàleg deixa de parlar")
+	assert_false(animator.is_talking(), "L'animador ha de deixar de parlar")
+	# Un diàleg d'un altre NPC no l'activa.
+	npc._on_dialogue_started(&"alcalde", "Alcalde")
+	assert_false(npc.is_speaking(), "El diàleg d'un altre NPC no l'ha de fer parlar")
+	# La línia de proximitat també fa el gest uns segons.
+	npc._proximity_line_spoken = false
+	npc.proximity_line = "Què vols?"
+	npc._maybe_say_proximity_line()
+	assert_true(animator.is_talking(), "La frase de proximitat ha d'animar la parla")
+	animator.advance(4.5)
+	assert_false(animator.is_talking(), "El gest de proximitat s'ha d'acabar sol")
+	_free_npc(npc)
+
+
+func test_director_alternates_speakers_in_ambient_conversation() -> void:
+	var text := FileAccess.get_file_as_string("res://scripts/npc_conversation_director.gd")
+	assert_contains(text, "set_speaking(who == \"a\")",
+		"El director de converses ha de fer parlar l'NPC que té el torn")
+	assert_contains(text, "set_speaking(who == \"b\")",
+		"El director de converses ha de fer parlar l'altre NPC quan li toca")

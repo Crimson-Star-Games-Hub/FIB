@@ -1,0 +1,13 @@
+{
+  "id": "rescat_motel",
+  "name": "El rescat del Motel",
+  "description": "En Jonatan, un client borratxo, s'ha tancat a l'habitació 3 del Motel amb la María i demana 120 vaines. L'Elías vol que la treguis d'allà com sigui.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "parlar_elias", "description": "Parla amb l'Elías a la recepció", "type": "flag", "target": "motel_encarrec_acceptat", "value": true},
+    {"id": "resoldre", "description": "Resol el segrest de l'habitació 3", "type": "flag", "target": "motel_resolt", "value": true, "show_if": {"flag": "motel_encarrec_acceptat", "value": true}}
+  ],
+  "rewards": {"xp": 0, "vaines": 30, "items": [{"id": "tiza", "count": 1}]},
+  "reward_giver": "elias",
+  "reward_giver_name": "Elías"
+}

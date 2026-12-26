@@ -1,0 +1,50 @@
+{
+  "npc_id": "innkeeper",
+  "display_name": "Taverner",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "virus_outbreak", "value": true}, "node": "outbreak"}
+  ],
+  "nodes": {
+    "greeting": {
+      "speaker": "Taverner",
+      "text": "Benvingut a la taverna, convidat. Aquí dins la festa no s'atura, però les cares canvien. Què et porta a aquesta mansió?",
+      "choices": [
+        {"label": "Qui ets?", "next": "about"},
+        {"label": "Què saps del virus?", "next": "virus", "condition": {"attr": "astucia", "min": 4}},
+        {"label": "Vull menjar i beure.", "next": "service"},
+        {"label": "Adéu.", "next": null, "effects": [{"flag": "met_innkeeper", "value": true}]}
+      ]
+    },
+    "about": {
+      "speaker": "Taverner",
+      "text": "Sóc el taverner de Greyhollow. Servesc begudes i escolto rumors. En temps de pesta, un bon hostaler és qui manté la calma... i la porta tancada.",
+      "choices": [
+        {"label": "Què saps del virus?", "next": "virus"},
+        {"label": "Tornar.", "next": "greeting"}
+      ]
+    },
+    "virus": {
+      "speaker": "Taverner",
+      "text": "La gent comença a tossir i després... canvia. Els guàrdies diuen que és només una grip, però jo he vist coses que no són grip. Tingues cura amb qui parles.",
+      "effects": [{"xp": 15}],
+      "choices": [
+        {"label": "Gràcies. Tornaré.", "next": "greeting"}
+      ]
+    },
+    "service": {
+      "speaker": "Taverner",
+      "text": "Puc oferir-te pa i vi, però aquí tot té un preu. Si necessites alguna cosa més... parla amb la Mercadera, ella té de tot.",
+      "choices": [
+        {"label": "Tornar.", "next": "greeting"}
+      ]
+    },
+    "outbreak": {
+      "speaker": "Taverner",
+      "text": "Tanqueu les portes! Que no entri ningú més! Jo ho deia... ho he vist a Greyhollow. Quan comença així, ja no s'atura. Ningú no sortirà d'aquí.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

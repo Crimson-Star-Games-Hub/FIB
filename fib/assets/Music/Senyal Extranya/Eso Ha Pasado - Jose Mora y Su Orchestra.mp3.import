@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bjbtaj5o8tvyg"
+path="res://.godot/imported/Eso Ha Pasado - Jose Mora y Su Orchestra.mp3-6fa4350350965429f29f0dcf4f9ced47.mp3str"
+
+[deps]
+
+source_file="res://assets/Music/Senyal Extranya/Eso Ha Pasado - Jose Mora y Su Orchestra.mp3"
+dest_files=["res://.godot/imported/Eso Ha Pasado - Jose Mora y Su Orchestra.mp3-6fa4350350965429f29f0dcf4f9ced47.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

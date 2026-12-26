@@ -1,0 +1,23 @@
+{
+  "npc_id": "arrabal_vecino",
+  "drone_topic": "ignorant",
+  "display_name": "Veí de El Arrabal",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Veí",
+      "text": "Si busques algú que posi ordre aquí, perds el temps. El mercat aguanta perquè a tothom li convé que hi hagi on comprar.",
+      "choices": [
+        {"label": "I més enllà d'El Arrabal?", "next": "barris"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "barris": {
+      "speaker": "Veí",
+      "text": "Al Casco Viejo hi queden ruïnes i gent que resa o que pega. A l'Ensanche hi ha els que encara tenen diners, i a l'Estació, els que no tenen res de bo a fer. Jo no hi aniria de nit.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

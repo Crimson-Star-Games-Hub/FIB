@@ -1,0 +1,162 @@
+{
+  "npc_id": "elias",
+  "drone_topic": "ha_sentit",
+  "display_name": "Elías",
+  "start_node": "arribada",
+  "condition_start": [
+    {"condition": {"flag": "motel_recompensa_rebuda", "value": true}, "node": "recompensa_rebuda"},
+    {"condition": {"flag": "motel_pagat", "value": true}, "node": "critica_pagat"},
+    {"condition": {"flag": "motel_executat", "value": true}, "node": "lloanca_traicio"},
+    {"condition": {"flag": "motel_resolt", "value": true}, "node": "agraiment"},
+    {"condition": {"flag": "motel_encarrec_acceptat", "value": true}, "node": "espera"}
+  ],
+  "nodes": {
+    "arribada": {
+      "speaker": "Elías",
+      "text": "Aaaah! Un client! Un client de veritat!\n\nNo, no, perdona. No venies a llogar res, oi? Tens la cara dels que no paguen i les mans dels que disparen. I aquest motel no està per a gent que no paga.",
+      "choices": [
+        {"label": "Qui ets tu?", "next": "presentacio"},
+        {"label": "Què et passa?", "next": "problema"},
+        {"label": "No tinc temps per a això.", "next": "comiat"}
+      ]
+    },
+    "presentacio": {
+      "speaker": "Elías",
+      "text": "Soc l'Elías. El propietari, el recepcionista, el cuiner i, quan cal, el metge d'aquest palace de dues estrelles.\n\nI la meva noia estrella, la María, està tancada a l'habitació 3 amb un borratxo que es diu Jonatan. Un client. Un client amb una pistola i molt males idees.",
+      "choices": [
+        {"label": "Què vols que faci?", "next": "problema"},
+        {"label": "No és el meu problema.", "next": "comiat"}
+      ]
+    },
+    "problema": {
+      "speaker": "Elías",
+      "text": "Vol cent vint vaines. Cent vint! Per una dona que em deu... no, no, que m'estimo. Escolta'm bé: entra-hi, treu-la i et donaré trenta vaines i una dosi de Tiza. No és gaire, però és el que hi ha.\n\nCom vulguis: pots matar-lo, pagar-li, enredar-lo... però no em destrossis l'habitació, que la catifa és original.",
+      "choices": [
+        {"label": "Me n'encarrego.", "next": "tracte", "effects": [
+          {"start_quest": "rescat_motel"},
+          {"flag": "motel_encarrec_acceptat", "value": true}
+        ]},
+        {"label": "Quant pagues exactament?", "next": "paga"},
+        {"label": "Per què no hi vas tu?", "next": "por"},
+        {"label": "No és el meu problema.", "next": "comiat"}
+      ]
+    },
+    "paga": {
+      "speaker": "Elías",
+      "text": "Trenta vaines i una dosi de Tiza. La Tiza et mantindrà despert, eufòric i una mica paranoic. O sigui, exactament com estic jo ara.\n\nNo miris així la cartera. És de cocodril. Fals, però de cocodril.",
+      "choices": [
+        {"label": "Torna al que m'has demanat.", "next": "problema"},
+        {"label": "No m'hi jugo la vida per trenta vaines.", "next": "comiat"}
+      ]
+    },
+    "por": {
+      "speaker": "Elías",
+      "text": "Perquè jo soc un home de negocis, no un home de bales. I perquè aquella porta té pany. Jo tinc por dels pansys. I de les portes. I de les portes amb pany.\n\nPer això tinc gent com tu. Bé, gent... persones amb cara de no tenir res a perdre.",
+      "choices": [
+        {"label": "Torna al que m'has demanat.", "next": "problema"},
+        {"label": "Me'n vaig.", "next": "comiat"}
+      ]
+    },
+    "tracte": {
+      "speaker": "Elías",
+      "text": "Aquí tens la clau de l'habitació 3. És al fons del passadís, a la dreta. Si surts viu, tornes aquí i cobres. Si surts mort, no cal que tornis.\n\nI no em toquis el minibar.",
+      "choices": [
+        {"label": "Fet.", "next": null},
+        {"label": "Recorda'm què hi guanyo.", "next": "recordar"}
+      ]
+    },
+    "recordar": {
+      "speaker": "Elías",
+      "text": "Trenta vaines i una dosi de Tiza. I la satisfacció d'haver ajudat un home extravagant que, en el fons, és un bon home. Molt en el fons. Més avall del fons.",
+      "choices": [
+        {"label": "Ja ho tinc clar.", "next": null}
+      ]
+    },
+    "espera": {
+      "speaker": "Elías",
+      "text": "L'habitació 3 és al fons del passadís, a la dreta. Encara no hi has entrat? La María no es rescatarà sola, i en Jonatan no es matarà sol.\n\nBé, potser sí. Però no comptis amb això.",
+      "choices": [
+        {"label": "Hi vaig.", "next": null},
+        {"label": "Recorda'm el tracte.", "next": "recordar"}
+      ]
+    },
+    "agraiment": {
+      "speaker": "Elías",
+      "text": "No sé què ha passat allà dins, però la María ha tornat a la barra i en Jonatan ja no crida.\n\nPren les trenta vaines i la Tiza. No és gaire, però és el que hi ha. I no em facis preguntes sobre el que hi ha sota el taulell.",
+      "effects": [
+        {"claim_quest_reward": "rescat_motel"},
+        {"flag": "motel_recompensa_rebuda", "value": true}
+      ],
+      "choices": [
+        {"label": "Gràcies.", "next": null},
+        {"label": "Què faràs amb la María?", "next": "maria_futur"}
+      ]
+    },
+    "maria_futur": {
+      "speaker": "Elías",
+      "text": "La María? La meva estrella. Demà torna a la barra. Avui dorm. Demà... ja veurem.\n\nAquest negoci no és per a gent sensible. I tu no sembles sensible. Per això et vaig triar.",
+      "choices": [
+        {"label": "No em deus res més.", "next": null}
+      ]
+    },
+    "lloanca_traicio": {
+      "speaker": "Elías",
+      "text": "Això! Això és el que m'agrada! Li has pres l'arma, li has somrigut... i després li has buidat el cap!\n\nEts un artista. Un covard no: un artista. La María t'ho agrairà, o et tindrà por. Les dues coses són bones per al negoci.",
+      "effects": [
+        {"claim_quest_reward": "rescat_motel"},
+        {"flag": "motel_recompensa_rebuda", "value": true}
+      ],
+      "choices": [
+        {"label": "Sóc un professional.", "next": null},
+        {"label": "No ho tornaré a fer.", "next": "riure"}
+      ]
+    },
+    "riure": {
+      "speaker": "Elías",
+      "text": "No, no ho faràs. Però m'agrada que ho diguis.\n\nVa, agafa les trenta vaines i la Tiza abans que canviï d'opinió.",
+      "choices": [
+        {"label": "Fins la propera.", "next": null}
+      ]
+    },
+    "critica_pagat": {
+      "speaker": "Elías",
+      "text": "Has pagat? Amb els TEUS diners?\n\nA mi em sembla... no, no, esborra això. És una tonteria. Et podries haver estalviat pagar res. Ara en Jonatan se'n riurà de tu, i jo també una mica.\n\nPerò la María està bé. Ets un covard generós, suposo.",
+      "effects": [
+        {"claim_quest_reward": "rescat_motel"},
+        {"flag": "motel_recompensa_rebuda", "value": true}
+      ],
+      "choices": [
+        {"label": "Almenys ella està viva.", "next": "accepta"},
+        {"label": "No em diguis covard.", "next": "covard"}
+      ]
+    },
+    "accepta": {
+      "speaker": "Elías",
+      "text": "Sí. Això és el que compta. O això em dic.\n\nPren les trenta vaines i la Tiza. I la propera vegada, deixa que el problema el pagui un altre.",
+      "choices": [
+        {"label": "Ho tindré en compte.", "next": null}
+      ]
+    },
+    "covard": {
+      "speaker": "Elías",
+      "text": "Ho dic amb carinyo. Un covard amb diners és el millor tipus de covard: paga i no em trenca els mobles.\n\nPren les trenta vaines i la Tiza. No et queixis.",
+      "choices": [
+        {"label": "Fins aviat.", "next": null}
+      ]
+    },
+    "recompensa_rebuda": {
+      "speaker": "Elías",
+      "text": "Ja t'he pagat el que et devia: trenta vaines i la dosi de Tiza. No tornem a parlar del tema.\n\nLa María està bé i el motel segueix dret. Per a mi, ja n'hi prou.",
+      "choices": [
+        {"label": "Fins aviat.", "next": null}
+      ]
+    },
+    "comiat": {
+      "speaker": "Elías",
+      "text": "Ves amb compte amb la catifa. I amb en Jonatan. Sobretot amb en Jonatan.\n\nJo seré aquí. No em mouré. Tinc por de les portes, ja t'ho he dit.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

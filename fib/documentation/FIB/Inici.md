@@ -1,0 +1,55 @@
+﻿---
+tags: [index, documentacio]
+---
+
+# FIB — Documentació
+
+Vault de documentació del joc **FIB** (Godot 4.6, estètica art decó negre i daurat, post-apocalíptic).
+
+## Pàgines
+
+- [[Changelog]] — registre cronològic de tots els canvis fets per la IA.
+- [[Mecàniques del joc]] — resum de tots els sistemes i apartats del joc.
+- [[TO DO]] — llista permanent de coses pendents demanades per a més endavant.
+- [[Pla de qualitat i polit]] — roadmap de millores, QoL, rendiment i polit per fases.
+- [[Assets Brutalistes de l'Hospital]] — catàleg, materials i arquitectura Brutalista/Racionalista de l'Hospital Central (interior i exterior).
+- [[Assets Brutalistes de les cases]] — catàleg, materials i interior Brutalista de les cases dels veïns d'El Raso.
+- [[Assets Brutalistes de l'Església]] — catàleg, materials i interior Brutalista/Racionalista de l'església de El Raso.
+- [[Assets Brutalistes de l'Ajuntament]] — catàleg, materials i interior Brutalista/Racionalista de l'Ajuntament de El Raso (30 models de Blender).
+- [[Assets Brutalistes del Clavegueram i el Búnker]] — catàleg, materials i arquitectura Brutalista/Racionalista del clavegueram i del búnker de l'Inhibidor (22 + 27 models de Blender).
+- [[Assets Brutalistes d'El Raso, la gasolinera i el Motel]] — catàleg, materials i arquitectura Brutalista/Racionalista de l'exterior d'El Raso, la gasolinera/mercat i el Motel (57 models de Blender).
+- [[Bosc perimetral d'El Raso]] — bosc realista no transitable, textures CC0 de Poly Haven, instanciació MultiMesh, LODs, lots espacials i carretera del bosc.
+- [[Camp dels Vàndalos]] — clariana improvisada al bosc d'El Raso: camí de terra des del portal de ponent, palissada i filferro punxós, torre de guaita, tugurio de la droga, clos de baralles, tron del líder i els quatre vàndalos (Javier i el vigilant amb diàleg; porta amb permís de pas).
+- [[Missió Successió]] — disseny i implementació de la missió Successió: quatre candidats a substituir l'Alcalde, objectius opcionals, recompenses variables, assalts amb acompanyants i epílegs.
+- [[Casa ranchera de Paco]] — casa de camp als afores de llevant d'El Raso: xavola post-apocalíptica de xapa, taulons i teules reaprofitades, cobert, parada amb 28 fruites i verdures GLB de Blender (amb meló), 10 parcel·les de cultiu, clos amb molí de vent i la vaca orgànica rigada de Blender amb Remesh Voxel (28.260 tris, 22 ossos i animacions `Idle`/`Walk`/`Graze`/`Death`), espantaocells refet, casa rural bonica i cinc mòduls de casa reutilitzables al kit, Paco (NPC únic encara sense diàleg, però venedor directe de 5 aliments) i la seva botiga `paco`.
+- [[Rendiment i LODs]] — pla i resultats de la passada de rendiment del 2026-12-19: LODs del bosc, `ChunkedMultiMesh`, `StaticBatcher` per cel·les, presets i mesures abans/després.
+- [[Il·luminació avançada (Fase F)]] — VoxelGI cuit amb GPU als 16 interiors, `FogVolume` per als feixos de llum, `light_projector` procedural per als focus, SSR actiu a Alt i calibratge de bloom/HDR emissiu per preset.
+- [[Assets Brutalistes de la Platja del Naufragi]] — catàleg, materials i estructura Brutalista/Racionalista de la Platja del Naufragi: far, caseta de la Confraria, embarcador, escullera, vaixell CSCL Europa i natura costanera (34 models de Blender).
+- [[Assets Brutalistes de les Catacumbes]] — catàleg, materials i arquitectura Brutalista/Racionalista de les catacumbes de l'Església de El Raso (15 models de Blender).
+- [[Assets Brutalistes de les Fàbriques Bessones]] — catàleg, materials i arquitectura Brutalista/Racionalista dels interiors de Conserves del Mar, Hierros del Mar i Textiles Ruiz (38 models de Blender).
+- [[Disseny de la mansió]] — plànol espacial de la mansió de dues plantes (primera missió).
+- [[Disseny de NPCs i missió El Banquet]] — NPCs, diàlegs i estructura de la missió del banquet.
+- [[Disseny del Motel]] — plànol de l'interior del Motel, NPCs i les quatre resolucions del rescat.
+- [[Pla de Ciudad Caos]] — pla complet de Ciudad Caos: desbloqueig i viatge després de la Successió, quatre districtes en escenes separades, interiors, faccions, missions d'origen, estil arquitectònic i fases d'implementació.
+- [[El Arrabal (Ciudad Caos)]] — Fase 1 de Ciudad Caos: accés desbloquejat per l'epíleg de la Successió, carretera d'El Raso, escena d'El Arrabal (mercat, taller, barraques, posada), NPCs, botigues, mapa local i auditories.
+- [[El Casco Viejo (Ciudad Caos)]] — Fase 2 de Ciudad Caos: El Casco Viejo (catedral en ruïnes, Palau Episcopal, Hospital de la Caritat, El Coso, Adoberies i Terra Lliure), interiors dels Jesuïtes i de la Horda, diàlegs, botiga `caridad`, efecte de relació de facció i auditories.
+- [[El Ensanche i l'Embaixada (Ciudad Caos)]] — Fase 3 de Ciudad Caos: El Ensanche (plaça de la Reconstrucció, grua aturada, bloques inacabats), Embaixada Art Deco de la Confederació de l'Ebre, Casa de Canvi dels Barons, Delegació del Tecnat, objectius d'origen diplomàtic i científic, botigues `barones`/`tecnat`/`embajada` i auditories.
+- [[La Estación (Ciudad Caos)]] — Fase 4 de Ciudad Caos: l'estació de Múrcia amb andana, marquesina i vagons; Mercado Negro de La Sombra, Talleres amb banc de fabricació, Corrales de la Horda i Almacén interior amb botí, registre i alliberament del pres; portal obert des de l'Ensanche i tancament narratiu de l'origen de l'esclavista.
+- [[Disseny de l'Església i les Catacumbes]] — plànol de l'església catòlica, la congregació i les catacumbes del darrere.
+- [[Disseny de les fàbriques bessones]] — plànol dels tres interiors del polígon industrial i la producció de cada nau.
+- [[Disseny de la Platja del Naufragi]] — la cala del CSCL Europa, el camí costaner, el buc encallat i el far.
+- [[Guia de diàlegs i lore]] — cronologia, regla contra el lore dump, canon d'El Raso i checklist per escriure diàlegs.
+- [[Lore del Joc]] — els tres grans poders d'Ibèria i el rerefons polític del món.
+- [[Assets hero de la mansió]] — catàleg, pipeline Blender, materials i convencions dels 30 assets Art Deco de la mansió.
+- [[Assets hero de la Fase C]] — catàleg, convencions i integració del tier hero de la Fase C: 7 armes, terminal de l'Inhibidor, llar, teles amb plecs, variants de trons i caixes, HeroDressing, portes HERO i banc de fabricació.
+- [[Personatges modulars (Fase E)]] - personatges modulars realistes amb MakeHuman/MPFB2 + Blender (53 ossos, 12 tons de pell amb rostre masculí/femení, variants envellides amb arrugues, cicatrius, 6 formes de cara, 17 pentinats, 2 barbes, roba interior i 23 malles de roba intercanviables amb cobertura `Hide_*`, 35 objectes amb tints, trama de teixit i protecció d'armadura), perfils de rol i gènere (`CharacterStyleLibrary`), roba al cadàver, `ClothingLibrary`, `ModularCharacter`, animacions procedurals (`CharacterAnimator`: parlar, apuntar, cops, rebre mal i morir), combat armat dels NPCs (`NpcWeaponLibrary`/`NpcCombat`), `CharacterPreview`, `ZonePalette` i unificació d'armes/NPCs.
+- [[Gossos mutants del clavegueram]] — model realista i animat dels gossos mutants (Tripo Studio + Blender: 38 ossos, 6 animacions Idle/Walk/Run/Attack/Hit/Death, textures PBR incrustades), integració amb `MutantDog`/`Enemy` i cadàvers persistents.
+- [[Pickups d'objectes (Blender)]] — catàleg dels 17 GLB de Blender dels pickups d'objectes (ampolles, menjar, brossa, papers, monedes, drap, pila, tassa trencada), materials per rol/paletes i crowbar HERO de la barra de ferro.
+- [[Doblament (veu dels NPCs)]] — com es generen i reprodueixen les veus dels NPCs (OmniVoice, manifest i proves).
+
+## Per a la IA
+
+Abans de començar a treballar: llegeix el [[Changelog]] per saber l'estat actual.
+En acabar qualsevol sessió amb canvis: afegeix una entrada al [[Changelog]] i, si s'han tocat mecàniques, actualitza [[Mecàniques del joc]].
+El format exacte d'entrada està descrit a dalt del [[Changelog]].
+Tot el que l'usuari digui que queda **per a més endavant** s'apunta a [[TO DO]] a la mateixa sessió.

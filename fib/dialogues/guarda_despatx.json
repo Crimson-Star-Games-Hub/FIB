@@ -1,0 +1,50 @@
+{
+  "npc_id": "guarda_despatx",
+  "display_name": "Guàrdia del Despatx",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "virus_outbreak", "value": true}, "node": "outbreak"}
+  ],
+  "nodes": {
+    "greeting": {
+      "speaker": "Guàrdia del Despatx",
+      "text": "Aquesta és la zona privada. El President no vol ser molestat. La caixa forta conté secrets que no t'interessen. I els VIPs de la planta primera paguen per la seva privacitat.",
+      "choices": [
+        {"label": "Només mirava.", "next": "look"},
+        {"label": "Tinc un missatge urgent per al President.", "next": "message"},
+        {"label": "Deixa'm entrar, és molt important.", "next": "convince"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "look": {
+      "speaker": "Guàrdia del Despatx",
+      "text": "Doncs mira des de lluny. Hi ha coses aquí que no t'interessen. I si el President et veu... serà el teu últim error. Aquesta zona està vigilada les 24 hores.",
+      "choices": [
+        {"label": "Entès. Adéu.", "next": null}
+      ]
+    },
+    "message": {
+      "speaker": "Guàrdia del Despatx",
+      "text": "Hm... d'acord. Però recorda: el President és intocable. Si el molesta, serà el teu últim error. Deixa el missatge i vés-te'n. Ràpid. Els de fora poden esperar.",
+      "effects": [{"flag": "knows_office_location", "value": true}],
+      "choices": [
+        {"label": "Gràcies. Adéu.", "next": null}
+      ]
+    },
+    "convince": {
+      "speaker": "Guàrdia del Despatx",
+      "text": "Important? Tots diuen que és important. Però... tu no semblies dels de fora. I el President ha demanat que no el molestessin. Si tens un motiu real, entra. Però si és una ximpleria, no tornis. Entesos?",
+      "effects": [{"flag": "vip_room_access_granted", "value": true}],
+      "choices": [
+        {"label": "Gràcies. Entraré.", "next": null, "effects": [{"flag": "vip_room_access_granted", "value": true}]}
+      ]
+    },
+    "outbreak": {
+      "speaker": "Guàrdia del Despatx",
+      "text": "No... el President em va dir que tot estava sota control! Que els de fora exageraven! I ara... ara és aquí dins! Jo no puc deixar el lloc. Ordres són ordres.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

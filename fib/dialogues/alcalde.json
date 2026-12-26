@@ -1,0 +1,406 @@
+{
+  "npc_id": "alcalde",
+  "display_name": "Alcalde",
+  "start_node": "primer",
+  "condition_start": [
+	{"condition": {"flag": "alcalde_guardia_enviat", "value": true}, "node": "massa_tard"},
+	{"condition": {"all": [{"flag": "alcalde_drons_pendent", "value": true}, {"flag": "tt_inhib_dialeg", "value": false}]}, "node": "drons_preguntes_no_actiu"},
+	{"condition": {"all": [{"flag": "alcalde_drons_pendent", "value": true}, {"flag": "tt_inhib_dialeg", "value": true}]}, "node": "drons_preguntes_actiu"},
+	{"condition": {"flag": "tt_inhib_ja_parlat", "value": true}, "node": "post"},
+	{"condition": {"all": [{"flag": "alcalde_primer_contacte", "value": true}, {"flag": "tt_inhib_dialeg", "value": true}]}, "node": "tornada_si"},
+	{"condition": {"flag": "alcalde_primer_contacte", "value": true}, "node": "tornada_no"},
+	{"condition": {"flag": "tt_fugida_completed", "value": true}, "node": "primer_lliure"}
+  ],
+  "nodes": {
+	"primer": {
+	  "speaker": "Alcalde",
+	  "text": "Vaja, el nàufrag ha decidit tornar al món dels vius. Qualsevol diria que va ser un miracle.\n\nEm deus la vida per no haver-te llençat al riu quan vas aparèixer a la platja. Si estàs viu és gràcies a mi. Del poble ningú et volia viu, ni el Doctor.",
+	  "effects": [{"flag": "alcalde_primer_contacte", "value": true}],
+	  "choices": [
+		{"label": "Anem al gra, què vols?", "next": "impaciencia"},
+		{"label": "Faré el que sigui necessari per saldar el meu deute amb tu.", "next": "al_seu_servei"},
+		{"label": "No et dec absolutament res.", "next": "no_deute"},
+		{"label": "M'han dit que pots saber alguna cosa del meu naufragi.", "next": "naufragi"}
+	  ]
+	},
+	"primer_lliure": {
+	  "speaker": "Alcalde",
+	  "text": "Vaja, el nàufrag ha decidit tornar al món dels vius. Qualsevol diria que va ser un miracle.",
+	  "effects": [{"flag": "alcalde_primer_contacte", "value": true}],
+	  "choices": [
+		{"label": "Anem al gra, què vols?", "next": "impaciencia"},
+		{"label": "Faré el que sigui necessari per saldar el meu deute amb tu.", "next": "al_seu_servei"},
+		{"label": "No et dec absolutament res.", "next": "no_deute"},
+		{"label": "M'han dit que pots saber alguna cosa del meu naufragi.", "next": "naufragi"}
+	  ]
+	},
+	"impaciencia": {
+	  "speaker": "Alcalde",
+	  "text": "Bueno, quina impaciència tot d'una. Calmat. Estàs en el meu territori. Faràs el que et digui quan jo et digui.",
+	  "choices": [
+		{"label": "Pagaré el meu deute, i llavors m'aniré d'aquí.", "next": "deute_marxar"},
+		{"label": "Faré el que sigui necessari per saldar el meu deute amb tu.", "next": "al_seu_servei"}
+	  ]
+	},
+	"deute_marxar": {
+	  "speaker": "Alcalde",
+	  "text": "Mmmh. Si és el que creus que és millor per tu, no t'ho impediré. Però sé que ets una persona raonable.",
+	  "choices": [
+		{"label": "Continuar.", "next": "proposta"}
+	  ]
+	},
+	"al_seu_servei": {
+	  "speaker": "Alcalde",
+	  "text": "Així m'agrada. Algú que coneix el seu rol. Algú que no causa problemes i fa el que se li ordena.",
+	  "choices": [
+		{"label": "Continuar.", "next": "proposta"}
+	  ]
+	},
+	"no_deute": {
+	  "speaker": "Alcalde",
+	  "text": "He vist com han mort desenes d'idiotes que van crescuts i es creuen més del que són. Vas pel mateix camí.\n\nEstàs en el meu territori. Faràs el que et digui quan jo et digui. Creu-me, sóc diferent a tots els patètics saquejadors i rodamons que has conegut fins ara. I sé que vols conservar la teva vida.",
+	  "choices": [
+		{"label": "Continuar.", "next": "proposta"}
+	  ]
+	},
+	"naufragi": {
+	  "speaker": "Alcalde",
+	  "text": "Hm. Potser sí. Però no t'adelantis. Com ja t'hauràs adonat, res és gratis.",
+	  "choices": [
+		{"label": "Continuar.", "next": "proposta"}
+	  ]
+	},
+	"proposta": {
+	  "speaker": "Alcalde",
+	  "text": "Aquí som uns ferms creients en el Quid Pro Quo: tu m'ajudes, jo t'ajudo. És l'única manera de mantenir-nos amb vida en un món com aquest.\n\nPer això tinc una proposta. Això que et diré és secret. Com m'enteri de que ho has explicat a algú, m'encarregaré personalment de que tinguis un final agònic i lent.\n\nEscolta'm bé, collons, perquè no ho repetiré. Al sud del poble, a prop de les 3 fàbriques bessones, hi ha una tapa de claveguera. Obra-la i baixa. Un cop allà, entra a un petit túnel de ventilació.\n\nAquest túnel et portarà al búnker. Segueix recte pel vestíbul fins que arribis a la sala de Control. Allà, trobaràs un vell ordinador. Posa la contrasenya d'aquest paper per entrar a l'ordinador.",
+	  "choices": [
+		{"label": "I què vols que hi faci allà dintre?", "next": "inhibidor"},
+		{"label": "Que m'estàs dient? Estàs boig?", "next": "boig"}
+	  ]
+	},
+	"inhibidor": {
+	  "speaker": "Alcalde",
+	  "text": "Llavors, vull que encenguis l'Inhibidor. Només així tant jo com el Raso podran estar segur del tot.\n\nDe normal, aquesta és una tasca en què només confiaria en mi mateix per portar a terme. Però no la puc realitzar ara mateix.",
+	  "choices": [
+		{"label": "Continuar.", "next": "precheck"}
+	  ]
+	},
+	"boig": {
+	  "speaker": "Alcalde",
+	  "text": "No em toquis els ous. Tot es revelarà quan toqui.\n\nCreu-me, en condicions normals no t'enviaria allà.\n\nL'únic que has de saber és que vull que encenguis l'Inhibidor. Només així tant jo com el Raso podran estar segur del tot.\n\nHauràs de confiar en mi.\n\nReconeixeràs l'Inhibidor fàcilment, espero.",
+	  "choices": [
+		{"label": "Continuar.", "next": "precheck"}
+	  ]
+	},
+	"precheck": {
+	  "speaker": "Alcalde",
+	  "text": "",
+	  "choices": [
+		{"label": "Per què necessites que ho faci jo?", "next": "per_que_jo"},
+		{"label": "D'acord, em poso mans a l'obra.", "next": "accepta"},
+		{"label": "Busca't una altra persona per fer-te la feina bruta", "next": "insolent"},
+		{"label": "[ Electrònica 15 ] Un inhibidor? Vols desactivar alguna màquina?", "condition": {"flag": "tt_alcalde1_codecheck", "value": true}, "next": "no_repte"},
+		{"label": "[ Electrònica 15 ] Un inhibidor? Vols desactivar alguna màquina?", "condition": {"flag": "tt_alcalde1_codecheck", "value": false}, "check": {"attr": "electronica", "min": 15}, "next": "code_ok", "next_fail": "code_fail", "effects": [{"xp": 4}, {"flag": "tt_alcalde1_codecheck", "value": true}]}
+	  ]
+	},
+	"per_que_jo": {
+	  "speaker": "Alcalde",
+	  "text": "Primer, no et necessito. Que això quedi clar. Si fracasses, contractaré un mercenari qualsevol. Però confio en tu. Crec que, d'alguna forma, els dos estem destinats a grans coses.\n\nPer motius que no has de saber, no és segur per mi sortir d'aquest edifici. No fins que activis l'Inhibidor.\n\nNo em facis esperar massa. Si el tracte no avança, ja trobaré algú altre.\n\nSi ho aconsegueixes, el teu deute de sang amb mi quedarà saldat. I et recompensaré generosament.\n\nVes amb compte. Al búnker no hi ha humans, però no et puc assegurar el mateix sobre animals. I segur que tenen gana.\n\nAixò és tot el que has de saber. Aquí t'espero.\n\nAquí tens el paper amb la contrasenya. No el perdis.",
+	  "effects": [
+		{"start_quest": "despertar"},
+		{"item": "paper_contrasenya", "count": 1},
+		{"flag": "parlar_amb_alcalde", "value": true},
+		{"flag": "alcalde_acabat", "value": true}
+	  ],
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"accepta": {
+	  "speaker": "Alcalde",
+	  "text": "Ideal.\n\nNo em facis esperar massa. Si el tracte no avança, ja trobaré algú altre.\n\nSi ho aconsegueixes, el teu deute de sang amb mi quedarà saldat. I et recompensaré generosament.\n\nVes amb compte. El búnker està abandonat d'humans, però no puc dir el mateix sobre animals. I segur que tenen gana.\n\nAixò és tot el que has de saber. Aquí t'espero.\n\nAquí tens el paper amb la contrasenya. No el perdis.",
+	  "effects": [
+		{"start_quest": "despertar"},
+		{"item": "paper_contrasenya", "count": 1},
+		{"flag": "parlar_amb_alcalde", "value": true},
+		{"flag": "alcalde_acabat", "value": true}
+	  ],
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"insolent": {
+	  "speaker": "Alcalde",
+	  "text": "Insolent malcriat. Mutant malagraït!!! T'he salvat la vida. RECAPACITA. FES EL QUE ET DIC O T'ARREPENTIRÀS!",
+	  "choices": [
+		{"label": "Vale, vale, t'ajudaré.", "next": "accepta_insolent"},
+		{"label": "Que et follin! (ATACAR)", "next": "atacar"}
+	  ]
+	},
+	"accepta_insolent": {
+	  "speaker": "Alcalde",
+	  "text": "Més et val.\n\nNo em facis esperar massa. Si el tracte no avança, ja trobaré algú altre.\n\nAquí tens el paper amb la contrasenya. No el perdis.",
+	  "effects": [
+		{"start_quest": "despertar"},
+		{"item": "paper_contrasenya", "count": 1},
+		{"flag": "parlar_amb_alcalde", "value": true},
+		{"flag": "alcalde_acabat", "value": true}
+	  ],
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"atacar": {
+	  "speaker": "Alcalde",
+	  "text": "Jaja, ho gaudiré.",
+	  "effects": [{"flag": "alcalde_combat", "value": true}],
+	  "action": "combat"
+	},
+	"no_repte": {
+	  "speaker": "Alcalde",
+	  "text": "He dit que no em repeteixo.",
+	  "choices": [
+		{"label": "Continuar.", "next": "precheck"}
+	  ]
+	},
+	"code_ok": {
+	  "speaker": "Alcalde",
+	  "text": "Efectivament. Diguem-ne que hi ha màquines perilloses que em volen caçar i he de desactivar.\n\n[ ÈXIT ] Hm. Em sorprens. La majoria de gent no sap el que és això. Però em queda clar que no ets com la majoria.",
+	  "choices": [
+		{"label": "[ Electrònica 25 ] Màquines perilloses com robots o drons?", "check": {"attr": "electronica", "min": 25}, "next": "code2_ok", "next_fail": "code2_fail", "effects": [{"xp": 6}]},
+		{"label": "[ Autoritat 25 ] Tens por per la teva vida?", "check": {"attr": "autoritat", "min": 25}, "next": "auth_ok", "next_fail": "auth_fail", "effects": [{"xp": 8}]}
+	  ]
+	},
+	"code2_ok": {
+	  "speaker": "Alcalde",
+	  "text": "[ ÈXIT ] Sí. Drons de merda. Potser n'has vist algun. Són assassins en sèrie i s'han de desactivar.",
+	  "choices": [
+		{"label": "Continuar.", "next": "precheck"}
+	  ]
+	},
+	"code2_fail": {
+	  "speaker": "Alcalde",
+	  "text": "[ FRACÀS ] Tu què cony saps. Màquines i ja. L'únic que has de saber és que s'han de desactivar.",
+	  "choices": [
+		{"label": "Continuar.", "next": "precheck"}
+	  ]
+	},
+	"auth_ok": {
+	  "speaker": "Alcalde",
+	  "text": "[ ÈXIT ] No tinc por. Però també és cert que no puc sortir de la ruïna d'aquest edifici sense arriscar-me a no tornar.",
+	  "choices": [
+		{"label": "Continuar.", "next": "precheck"}
+	  ]
+	},
+	"auth_fail": {
+	  "speaker": "Alcalde",
+	  "text": "[ FRACÀS ] Tothom està en perill en aquest món decrèpit. I no soc l'excepció.",
+	  "choices": [
+		{"label": "Continuar.", "next": "precheck"}
+	  ]
+	},
+	"code_fail": {
+	  "speaker": "Alcalde",
+	  "text": "[ FRACÀS ] Queda clar que no tens ni idea del que estàs dient.",
+	  "choices": [
+		{"label": "Continuar.", "next": "precheck"}
+	  ]
+	},
+	"tornada_no": {
+	  "speaker": "Alcalde",
+	  "text": "Has tornat. Has completat la teva missió?",
+	  "choices": [
+		{"label": "No", "next": "tornada_no_2"}
+	  ]
+	},
+	"tornada_no_2": {
+	  "speaker": "Alcalde",
+	  "text": "Estàs posant a prova la meva paciència.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"tornada_si": {
+	  "speaker": "Alcalde",
+	  "text": "Has tornat. Has completat la teva missió?",
+	  "choices": [
+		{"label": "Sí", "next": "recompensa"}
+	  ]
+	},
+	"recompensa": {
+	  "speaker": "Alcalde",
+	  "text": "Bé. Sabia que ho podries fer. Sóc un home de paraula.\n\nEl teu deute amb mi ha estat saldat. I, com vaig prometre, ara et recompensaré generosament.",
+	  "effects": [
+		{"item": "pistol1", "count": 1},
+		{"item": "ammo_small", "count": 40},
+		{"vaines": 100},
+		{"xp": 50},
+		{"flag": "tt_inhib_ja_parlat", "value": true},
+		{"complete_quest": "despertar"}
+	  ],
+	  "choices": [
+		{"label": "Continuar.", "next": "pregunta_personal"}
+	  ]
+	},
+	"pregunta_personal": {
+	  "speaker": "Alcalde",
+	  "text": "A més, l'ésser humà és curiós per naturalesa. Sé que tens moltes preguntes.\n\nPer això, et respondré a una pregunta sobre mi. Pensa-la bé.\n\nI després, com que has estat lleial a les meves ordres, et diré tot el que sé sobre el teu naufragi.",
+	  "choices": [
+		{"label": "Com et dius de veritat?", "next": "nom"},
+		{"label": "Per què et perseguien els drons?", "next": "drons"},
+		{"label": "D'on ets?", "next": "origen"},
+		{"label": "Quins són els teus plans de futur, ara?", "next": "plans"}
+	  ]
+	},
+	"nom": {
+	  "speaker": "Alcalde",
+	  "text": "Hm. Hi ha un motiu pel qual ningú el sap. Prefereixo l'anonimat.\n\nPerò t'ho has guanyat. Em dic João Alvares, fill de Rui i Doroteia.",
+	  "choices": [
+		{"label": "João? Això és portuguès!", "next": "nom_1"},
+		{"label": "Quin nom més estrany", "next": "nom_2"},
+		{"label": "Quin nom més bonic", "next": "nom_3"}
+	  ]
+	},
+	"nom_1": {
+	  "speaker": "Alcalde",
+	  "text": "He dit que només responia a una pregunta.",
+	  "choices": [
+		{"label": "Continuar.", "next": "naufragi_explicacio"}
+	  ]
+	},
+	"nom_2": {
+	  "speaker": "Alcalde",
+	  "text": "Pff. Un nom com qualsevol altre.",
+	  "choices": [
+		{"label": "Continuar.", "next": "naufragi_explicacio"}
+	  ]
+	},
+	"nom_3": {
+	  "speaker": "Alcalde",
+	  "text": "Si tu ho dius. Un nom com qualsevol altre.",
+	  "choices": [
+		{"label": "Continuar.", "next": "naufragi_explicacio"}
+	  ]
+	},
+	"drons": {
+	  "speaker": "Alcalde",
+	  "text": "He fet enfadar a gent poderosa. Gent amb un poder que no et pots ni imaginar. I una de les seves armes són aquests drons.\n\nEra una peça clau en el seu engranatge. Un alt càrrec. Però vaig desertar. Me'n vaig anar.\n\nNo ho podien permetre. Per una banda, demostrava debilitat, i estan obsessionats amb la perfecció.\n\nPer l'altra, sé secrets que els poden fer molt mal.",
+	  "choices": [
+		{"label": "De quina organització estàs parlant?", "next": "drons_1"},
+		{"label": "Collons, vaja putada.", "next": "drons_2"}
+	  ]
+	},
+	"drons_1": {
+	  "speaker": "Alcalde",
+	  "text": "He dit que només responia una pregunta.",
+	  "choices": [
+		{"label": "Continuar.", "next": "naufragi_explicacio"}
+	  ]
+	},
+	"drons_2": {
+	  "speaker": "Alcalde",
+	  "text": "I que ho diguis.",
+	  "choices": [
+		{"label": "Continuar.", "next": "naufragi_explicacio"}
+	  ]
+	},
+	"origen": {
+	  "speaker": "Alcalde",
+	  "text": "De l'oest, de l'únic lloc on encara queda una mica d'humanitat, teòricament.\n\nD'unes illes molt llunyanes. Suficientment lluny com per ser impenetrables. Açores es deien fa molt temps. Però les necessitats militars eren imperioses.\n\nVan convertir les illes en la ZEM-005, Zones d'Ús Exclusiu Militar. Allà van establir-se els millors generals d'Europa. Fins que van caure les bombes, però no tots els generals van morir.\n\nMolts van sobreviure, principalment gràcies a les extensives fortificacions de l'illa. Van seguir, observant-vos des de lluny, esperant que caigueu i poder retornar. Però mai era el moment, sempre podíeu tirar endavant.\n\nAllà vaig néixer, i allà volia morir. Però vaig haver d'anar-me'n i he acabat aquí. La vida és més dura, però em sento més lliure que mai.",
+	  "choices": [
+		{"label": "Per què te'n vas haver d'anar d'allà?", "next": "origen_tancat"},
+		{"label": "Observant-nos? Esperant que caiguem? Què vol dir això?", "next": "origen_tancat"}
+	  ]
+	},
+	"origen_tancat": {
+	  "speaker": "Alcalde",
+	  "text": "Només responc a una pregunta. Ja ho he fet.",
+	  "choices": [
+		{"label": "Continuar.", "next": "naufragi_explicacio"}
+	  ]
+	},
+	"plans": {
+	  "speaker": "Alcalde",
+	  "text": "Hauré de completar la meva missió i arribar a Granada. No puc quedar-me aquí per sempre.\n\nEls drons són només l'inici. Tenen un arsenal molt més gros. Ara vindran els androides moderns, immunes als inhibidors. I hauré de posar-me en marxa un altre cop.\n\nHauré de buscar la forma d'anar cap al sud. Potser una caravana, potser vaig sol i intento no cridar l'atenció.\n\nTot hauria estat més fàcil amb un Vertibird. Però fa massa anys que no en queda cap en vol.\n\nJa ho pensaré. Necessito uns dies per avaluar la situació.",
+	  "choices": [
+		{"label": "Però si te'n vas, què li passarà al Raso?", "next": "plans_1"}
+	  ]
+	},
+	"plans_1": {
+	  "speaker": "Alcalde",
+	  "text": "He dit que només una pregunta, però...\n\nMai vaig voler ser l'Alcalde. Aquest títol me'l van atorgar ells. Estaven desesperats i els vaig aportar una llum.\n\nAixò no em lliga a ells. Espero que es puguin cuidar. I espero que el deixelebrat del Carlos no sigui qui em substitueixi.",
+	  "choices": [
+		{"label": "Continuar.", "next": "naufragi_explicacio"}
+	  ]
+	},
+	"naufragi_explicacio": {
+	  "speaker": "Alcalde",
+	  "text": "Ja prou de parlar de mi. Ara toca explicar-te el que sé sobre la teva expedició.\n\nCom ja sabràs, la Companyia Trans-Iberiana fa expedicions anuals cap a la península. El vaixell que fan servir és el CSCL Europa, un antic vaixell mercantil d'abans de la guerra que van reparar.\n\nVas ser un dany col·lateral. L'objectiu no era necessàriament el vaixell, era un dels carregaments que hi havia.",
+	  "choices": [
+		{"label": "Ens va atacar la mateixa gent que a tu?", "next": "atac"}
+	  ]
+	},
+	"atac": {
+	  "speaker": "Alcalde",
+	  "text": "Sí. Els mateixos, per motius diferents. A mi per desertor, i al vaixell, per la tecnologia que s'hi trobava. És una tecnologia clau que ajudarà al Tecnat a contratacar contra els responsables dels atacs en drons.\n\nAquesta valuosa tecnologia estava al vaixell. Una mercaderia més. Dubto que ningú al vaixell, ni el mateix capità, fos conscient del que estaven transportant.\n\nL'objectiu era transportar-lo amb el màxim de secretisme possible. Però d'alguna forma es van enterar que estava al vaixell. I, altre cop, no podien permetre que arribés al destí.",
+	  "choices": [
+		{"label": "Per què volia el Tecnat aquesta tecnologia?", "next": "tecnat"}
+	  ]
+	},
+	"tecnat": {
+	  "speaker": "Alcalde",
+	  "text": "El Tecnat té tecnologies molt poderoses, però estan limitades per un sistema antiquat. Aquesta tecnologia permet el control sobre armes pre-apocalíptiques inimaginables.\n\nEl problema és que aquesta tecnologia es creia inexistent, que s'havia perdut tota quan van caure les bombes.\n\nA més, requereixen molts passos, molt complicats: contrasenyes, senyals i materials molt específics. Impossibles de fabricar en el món d'avui.\n\nPer això van haver de recórrer a la tecnologia del passat. Resulta que a la ZEM-056 hi havia un model intacte.\n\nZEM-056 va caure en un saqueig per part de mercenaris sicilians. Aquests salvatges no sabien el que tenien entre mans, però van trobar un comprador que els va pagar molts diners per aquesta peça.\n\nPer descomptat, era el Tecnat qui la volia. I per aconseguir transportar la peça, van optar per la discreció, transportant-la en vaixells de la Companyia Trans-Iberiana.\n\nCom ja és obvi, no eren tan discrets com pensaven.",
+	  "choices": [
+		{"label": "Continuar.", "next": "comiat"}
+	  ]
+	},
+	"comiat": {
+	  "speaker": "Alcalde",
+	  "text": "Això és tot el que sé. Jo he de preparar el meu viatge cap a Granada.\n\nA reveure. Els nostres camins es separaran un altre cop, però alguna cosa em diu que no serà l'últim cop que ens veurem.",
+	  "effects": [{"flag": "alcalde_sortida_pendent", "value": true}],
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"drons_preguntes_no_actiu": {
+	  "speaker": "Alcalde",
+	  "text": "Sé que has anat preguntant pel poble sobre sorolls i sobre una cosa que ens sobrevola. No m'agrada que escampis aquestes històries.\n\nPer al bé del Raso, oblida el tema. La gent farà preguntes que no em convé respondre. I tu no vols que hagi de respondre-les.\n\nNo en parlis més.",
+	  "effects": [
+		{"flag": "alcalde_drons_pendent", "value": false},
+		{"flag": "alcalde_drons_avisat", "value": true}
+	  ],
+	  "choices": [
+		{"label": "Entesos.", "condition": {"flag": "tt_inhib_ja_parlat", "value": true}, "next": "post"},
+		{"label": "Entesos.", "condition": {"all": [{"flag": "tt_inhib_ja_parlat", "value": false}, {"flag": "alcalde_primer_contacte", "value": true}]}, "next": "tornada_no"},
+		{"label": "Entesos.", "condition": {"all": [{"flag": "tt_inhib_ja_parlat", "value": false}, {"flag": "alcalde_primer_contacte", "value": false}]}, "next": "primer"}
+	  ]
+	},
+	"drons_preguntes_actiu": {
+	  "speaker": "Alcalde",
+	  "text": "Sé que has anat parlant amb la gent del poble sobre els drons. Una mica inconscient per la teva part: podries neguitejar la gent, i en un poble espantat les coses es descontrolen de pressa.\n\nPer sort, ja està resolt. L'Inhibidor funciona i el tema s'ha acabat. Tingues seny.",
+	  "effects": [
+		{"flag": "alcalde_drons_pendent", "value": false},
+		{"flag": "alcalde_drons_avisat", "value": true}
+	  ],
+	  "choices": [
+		{"label": "Entesos.", "condition": {"flag": "tt_inhib_ja_parlat", "value": true}, "next": "post"},
+		{"label": "Entesos.", "condition": {"all": [{"flag": "tt_inhib_ja_parlat", "value": false}, {"flag": "alcalde_primer_contacte", "value": true}]}, "next": "tornada_si"},
+		{"label": "Entesos.", "condition": {"all": [{"flag": "tt_inhib_ja_parlat", "value": false}, {"flag": "alcalde_primer_contacte", "value": false}]}, "next": "primer"}
+	  ]
+	},
+	"massa_tard": {
+	  "speaker": "Alcalde",
+	  "text": "Ja és massa tard. He hagut d'enviar un dels meus homes a fer la feina. Tu no has complert la teva part i jo no tinc cap motiu per complir la meva.\n\nNo tinc res més a dir-te. Això s'ha acabat.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"post": {
+	  "speaker": "Alcalde",
+	  "text": "Ja t'he dit tot el que sé. No tinc res més a dir-te.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	}
+  }
+}

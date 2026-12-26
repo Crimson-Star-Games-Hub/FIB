@@ -1,0 +1,33 @@
+{
+  "npc_id": "estacion_mercado",
+  "drone_topic": "ignorant",
+  "display_name": "La Sombra",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "La Sombra",
+      "text": "Si busques el que no es ven a la superfície, ja m'has trobat. Aquí no pregunto d'on ve ni on va res.",
+      "choices": [
+        {"label": "Què tens per vendre?", "next": "comerc"},
+        {"label": "Com funciona el mercat?", "next": "mercat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "comerc": {
+      "speaker": "La Sombra",
+      "text": "Medicines, munició, piles i alguna cosa per passar-ho bé. Tot té el seu preu i ningú no et demanarà factura.",
+      "choices": [
+        {"label": "Obrir la botiga.", "action": "open_shop", "vendor": "estacion"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "mercat": {
+      "speaker": "La Sombra",
+      "text": "Els Barons porten el que poden i jo ho col·loco. La Horda mira cap a un altre costat mentre paguem. Ningú no pregunta massa.",
+      "choices": [
+        {"label": "Què tens per vendre?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

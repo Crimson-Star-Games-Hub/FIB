@@ -1,0 +1,59 @@
+{
+  "npc_id": "mercader",
+  "display_name": "Mercadera",
+  "start_node": "greeting",
+  "condition_start": [
+    {"condition": {"flag": "virus_outbreak", "value": true}, "node": "outbreak"}
+  ],
+  "nodes": {
+    "greeting": {
+      "speaker": "Mercadera",
+      "text": "Benvingut, convidat. Què et porta a aquesta festa? Jo sóc una proveïdora: armes, medecines i materials. Tot té un preu, però amb el Mercat negre adequat podem negociar.",
+      "choices": [
+        {"label": "Què vens?", "next": "shop"},
+        {"label": "Qui ets?", "next": "about"},
+        {"label": "Tens alguna informació útil?", "next": "info", "condition": {"attr": "autoritat", "min": 5}},
+        {"label": "Adéu.", "next": null, "effects": [{"flag": "met_mercader", "value": true}]}
+      ]
+    },
+    "shop": {
+      "speaker": "Mercadera",
+      "text": "Tinc armes, medecines i materials. Tot té un preu, però amb el Mercat negre adequat podem negociar. Els VIPs paguen bé, i jo aprovisiono qui paga.",
+      "choices": [
+        {"label": "Vull comprar alguna cosa.", "action": "open_shop"},
+        {"label": "Tornar.", "next": "greeting"}
+      ]
+    },
+    "about": {
+      "speaker": "Mercadera",
+      "text": "Sóc una simple proveïdora que recorre aquestes mansions. Abans era una enginyera, però els temps han canviat. Ara la demanda és d'armes i medecines, no d'enginyeria.",
+      "choices": [
+        {"label": "Què va passar?", "next": "history"},
+        {"label": "Tornar.", "next": "greeting"}
+      ]
+    },
+    "history": {
+      "speaker": "Mercadera",
+      "text": "L'escassetat de recursos... tot s'ha encarit. Les protestes del carrer no ajuden. Però aquí dins, la festa continua. Els VIPs no noten la crisi. O no volen notar-la.",
+      "effects": [{"xp": 10}],
+      "choices": [
+        {"label": "Gràcies per la informació.", "next": "greeting"}
+      ]
+    },
+    "info": {
+      "speaker": "Mercadera",
+      "text": "Els guàrdies de la mansió són nerviosos aquests dies. Les protestes del carrer els posen tensos. Si sents sorolls... no és res. Només els de fora fent el seu teatre. Però tingues cura.",
+      "effects": [{"xp": 25}, {"flag": "knows_loot_area", "value": true}],
+      "choices": [
+        {"label": "Gràcies. Tornaré.", "next": "greeting"}
+      ]
+    },
+    "outbreak": {
+      "speaker": "Mercadera",
+      "text": "No... no pot ser. Jo tinc mercaderia per a tot això. Però si és el virus... no hi ha medecina que ho aturi. Haurem de fugir. Ara. Abans que sigui massa tard.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

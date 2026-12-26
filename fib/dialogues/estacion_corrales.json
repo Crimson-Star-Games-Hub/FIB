@@ -1,0 +1,40 @@
+{
+  "npc_id": "estacion_corrales",
+  "drone_topic": "ignorant",
+  "display_name": "El Corralero",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "El Corralero",
+      "text": "Els corrals són de la Horda. Si no véns a comprar, vendre o callar, torna cap a l'andana.",
+      "choices": [
+        {"label": "Qui hi teniu tancat?", "next": "presoners"},
+        {"label": "Sóc l'enllaç d'El Mayoral.", "condition": {"all": [{"flag": "troba_nova_font_esclaus", "value": true}, {"flag": "estacion_esclavista_tancat", "value": false}]}, "effects": [{"flag": "estacion_esclavista_tancat", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 5}}, {"xp": 5}], "next": "enllac"},
+        {"label": "Ja he parlat amb El Mayoral.", "condition": {"flag": "estacion_esclavista_tancat", "value": true}, "next": "enllac_ja"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "presoners": {
+      "speaker": "El Corralero",
+      "text": "Gent que deu diners, que va néixer al costat equivocat o que va caure a les vies. Alguns surten a l'arena; altres marxen cap al magatzem.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "enllac": {
+      "speaker": "El Corralero",
+      "text": "Ah, l'enllaç d'El Mayoral. Els corrals són plens i el magatzem del sud-est guarda els llibres de comptes. No toquis res que no et toqui i no tindrem problemes.",
+      "choices": [
+        {"label": "Qui hi teniu tancat?", "next": "presoners"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "enllac_ja": {
+      "speaker": "El Corralero",
+      "text": "Ja ho sé. Aquí cadascú fa la seva feina i calla.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

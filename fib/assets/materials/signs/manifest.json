@@ -1,0 +1,330 @@
+{
+ "bunker|ALMACEN": {
+  "file": "bunker__almacen.png",
+  "aspect": 6.222
+ },
+ "bunker|GENERADORES": {
+  "file": "bunker__generadores.png",
+  "aspect": 6.976
+ },
+ "bunker|SALA_DE_CONTROL": {
+  "file": "bunker__sala_de_control.png",
+  "aspect": 7.703
+ },
+ "bunker|ZONA_DE_SEGURIDAD": {
+  "file": "bunker__zona_de_seguridad.png",
+  "aspect": 6.471
+ },
+ "church|CAPILLA_DEL_SANTISIMO": {
+  "file": "church__capilla_del_santisimo.png",
+  "aspect": 5.41
+ },
+ "church|CATACUMBAS": {
+  "file": "church__catacumbas.png",
+  "aspect": 3.158
+ },
+ "church|SACRISTIA": {
+  "file": "church__sacristia.png",
+  "aspect": 2.904
+ },
+ "civic_way|SALIDA": {
+  "file": "civic_way__salida.png",
+  "aspect": 5.8
+ },
+ "civic|DESPACHO_DEL_ALCALDE": {
+  "file": "civic__despacho_del_alcalde.png",
+  "aspect": 6.632
+ },
+ "civic|OFICINA_DE_REGISTRO": {
+  "file": "civic__oficina_de_registro.png",
+  "aspect": 6.094
+ },
+ "civic|PLANTA_BAJA": {
+  "file": "civic__planta_baja.png",
+  "aspect": 3.723
+ },
+ "civic|PLANTA_PRIMERA": {
+  "file": "civic__planta_primera.png",
+  "aspect": 4.5
+ },
+ "civic|PLANTA_SEGUNDA": {
+  "file": "civic__planta_segunda.png",
+  "aspect": 4.5
+ },
+ "civic|PLANTA_TERCERA": {
+  "file": "civic__planta_tercera.png",
+  "aspect": 4.5
+ },
+ "civic|SALON_DE_PLENOS": {
+  "file": "civic__salon_de_plenos.png",
+  "aspect": 5.068
+ },
+ "factory|CAMARA_FRIA": {
+  "file": "factory__camara_fria.png",
+  "aspect": 3.643
+ },
+ "factory|CONSERVAS_DEL_MAR": {
+  "file": "factory__conservas_del_mar.png",
+  "aspect": 6.114
+ },
+ "factory|ENLATADO": {
+  "file": "factory__enlatado.png",
+  "aspect": 3.051
+ },
+ "factory|FORJA": {
+  "file": "factory__forja.png",
+  "aspect": 2.186
+ },
+ "factory|HIERROS_DEL_MAR": {
+  "file": "factory__hierros_del_mar.png",
+  "aspect": 5.464
+ },
+ "factory|MUELLE_DE_CARGA": {
+  "file": "factory__muelle_de_carga.png",
+  "aspect": 4.873
+ },
+ "factory|OFICINA": {
+  "file": "factory__oficina.png",
+  "aspect": 2.686
+ },
+ "factory|SALIDA": {
+  "file": "factory__salida.png",
+  "aspect": 2.444
+ },
+ "factory|TALLER_DE_HIERRO": {
+  "file": "factory__taller_de_hierro.png",
+  "aspect": 4.879
+ },
+ "factory|TELARES": {
+  "file": "factory__telares.png",
+  "aspect": 2.762
+ },
+ "factory|TEXTILES_RUIZ": {
+  "file": "factory__textiles_ruiz.png",
+  "aspect": 4.813
+ },
+ "factory|TINTORERIA": {
+  "file": "factory__tintoreria.png",
+  "aspect": 3.396
+ },
+ "factory|VESTUARIO": {
+  "file": "factory__vestuario.png",
+  "aspect": 3.204
+ },
+ "gas|ANTIGUA_GASOLINERA": {
+  "file": "gas__antigua_gasolinera.png",
+  "aspect": 5.717
+ },
+ "hospital_ceiling|URGENCIAS": {
+  "file": "hospital_ceiling__urgencias.png",
+  "aspect": 5.75
+ },
+ "hospital_dir|DIRECTORIO": {
+  "file": "hospital_dir__directorio.png",
+  "aspect": 2.965
+ },
+ "hospital_ext|HOSPITAL_GENERAL": {
+  "file": "hospital_ext__hospital_general.png",
+  "aspect": 6.322
+ },
+ "hospital_ext|SERVICIOS_GENERALES": {
+  "file": "hospital_ext__servicios_generales.png",
+  "aspect": 6.56
+ },
+ "hospital_red|URGENCIAS": {
+  "file": "hospital_red__urgencias.png",
+  "aspect": 3.511
+ },
+ "hospital_way|QUIROFANO": {
+  "file": "hospital_way__quirofano.png",
+  "aspect": 5.8
+ },
+ "hospital_way|SALIDA": {
+  "file": "hospital_way__salida.png",
+  "aspect": 5.8
+ },
+ "hospital_way|URGENCIAS": {
+  "file": "hospital_way__urgencias.png",
+  "aspect": 5.8
+ },
+ "hospital|ASCENSOR_1": {
+  "file": "hospital__ascensor_1.png",
+  "aspect": 2.786
+ },
+ "hospital|ASCENSOR_2": {
+  "file": "hospital__ascensor_2.png",
+  "aspect": 2.786
+ },
+ "hospital|CONSULTA_EXTERNA": {
+  "file": "hospital__consulta_externa.png",
+  "aspect": 5.532
+ },
+ "hospital|ESCALERA_PLANTA_1": {
+  "file": "hospital__escalera_planta_1.png",
+  "aspect": 4.956
+ },
+ "hospital|FARMACIA": {
+  "file": "hospital__farmacia.png",
+  "aspect": 3.105
+ },
+ "hospital|HOSPITAL_CENTRAL": {
+  "file": "hospital__hospital_central.png",
+  "aspect": 6.254
+ },
+ "hospital|LAVESE_LAS_MANOS": {
+  "file": "hospital__lavese_las_manos.png",
+  "aspect": 5.532
+ },
+ "hospital|PLANTA_0": {
+  "file": "hospital__planta_0.png",
+  "aspect": 3.151
+ },
+ "hospital|PLANTA_1": {
+  "file": "hospital__planta_1.png",
+  "aspect": 3.051
+ },
+ "hospital|PROHIBIDO_FUMAR": {
+  "file": "hospital__prohibido_fumar.png",
+  "aspect": 5.152
+ },
+ "hospital|QUIROFANO": {
+  "file": "hospital__quirofano.png",
+  "aspect": 3.659
+ },
+ "hospital|RECEPCION": {
+  "file": "hospital__recepcion.png",
+  "aspect": 3.56
+ },
+ "hospital|SALA_DE_RECUPERACION": {
+  "file": "hospital__sala_de_recuperacion.png",
+  "aspect": 7.491
+ },
+ "hospital|ZONA_RESTRINGIDA": {
+  "file": "hospital__zona_restringida.png",
+  "aspect": 5.532
+ },
+ "market|APARCAMIENTO": {
+  "file": "market__aparcamiento.png",
+  "aspect": 4.083
+ },
+ "market|MERCADO": {
+  "file": "market__mercado.png",
+  "aspect": 2.861
+ },
+ "motel_ext|RECEPCION": {
+  "file": "motel_ext__recepcion.png",
+  "aspect": 3.446
+ },
+ "motel_room|HABITACION_1": {
+  "file": "motel_room__habitacion_1.png",
+  "aspect": 4.337
+ },
+ "motel_room|HABITACION_10": {
+  "file": "motel_room__habitacion_10.png",
+  "aspect": 4.632
+ },
+ "motel_room|HABITACION_11": {
+  "file": "motel_room__habitacion_11.png",
+  "aspect": 4.632
+ },
+ "motel_room|HABITACION_12": {
+  "file": "motel_room__habitacion_12.png",
+  "aspect": 4.632
+ },
+ "motel_room|HABITACION_2": {
+  "file": "motel_room__habitacion_2.png",
+  "aspect": 4.337
+ },
+ "motel_room|HABITACION_3": {
+  "file": "motel_room__habitacion_3.png",
+  "aspect": 4.337
+ },
+ "motel_room|HABITACION_4": {
+  "file": "motel_room__habitacion_4.png",
+  "aspect": 4.337
+ },
+ "motel_room|HABITACION_5": {
+  "file": "motel_room__habitacion_5.png",
+  "aspect": 4.337
+ },
+ "motel_room|HABITACION_6": {
+  "file": "motel_room__habitacion_6.png",
+  "aspect": 4.337
+ },
+ "motel_room|HABITACION_7": {
+  "file": "motel_room__habitacion_7.png",
+  "aspect": 4.337
+ },
+ "motel_room|HABITACION_8": {
+  "file": "motel_room__habitacion_8.png",
+  "aspect": 4.337
+ },
+ "motel_room|HABITACION_9": {
+  "file": "motel_room__habitacion_9.png",
+  "aspect": 4.337
+ },
+ "motel|NO_MOLESTAR": {
+  "file": "motel__no_molestar.png",
+  "aspect": 3.848
+ },
+ "motel|PLANTA_ALTA": {
+  "file": "motel__planta_alta.png",
+  "aspect": 4.102
+ },
+ "motel|RECEPCION": {
+  "file": "motel__recepcion.png",
+  "aspect": 3.663
+ },
+ "painted_dark|FARO_DE_EL_RASO": {
+  "file": "painted_dark__faro_de_el_raso.png",
+  "aspect": 7.0
+ },
+ "painted|COFRADIA_DE_PESCADORES": {
+  "file": "painted__cofradia_de_pescadores.png",
+  "aspect": 9.5
+ },
+ "painted|CSCL_EUROPA": {
+  "file": "painted__cscl_europa.png",
+  "aspect": 5.8
+ },
+ "painted|EL_RASO": {
+  "file": "painted__el_raso.png",
+  "aspect": 4.2
+ },
+ "painted|TRANS_IBERIANA": {
+  "file": "painted__trans_iberiana.png",
+  "aspect": 6.6
+ },
+ "plaza|PLAZA_MAYOR": {
+  "file": "plaza__plaza_mayor.png",
+  "aspect": 4.162
+ },
+ "ranch|FRUTAS_Y_VERDURAS": {
+  "file": "ranch__frutas_y_verduras.png",
+  "aspect": 3.545
+ },
+ "sewer|DECANTACION": {
+  "file": "sewer__decantacion.png",
+  "aspect": 5.882
+ },
+ "sewer|LIMPIEZA": {
+  "file": "sewer__limpieza.png",
+  "aspect": 4.706
+ },
+ "sewer|MANTENIMIENTO": {
+  "file": "sewer__mantenimiento.png",
+  "aspect": 5.588
+ },
+ "welcome|EL_RASO": {
+  "file": "welcome__el_raso.png",
+  "aspect": 2.989
+ },
+ "wood_overlay|PLAYA_DEL_CAMPO": {
+  "file": "wood_overlay__playa_del_campo.png",
+  "aspect": 4.081
+ },
+ "workshop|TALLER_DE_FABRICACION": {
+  "file": "workshop__taller_de_fabricacion.png",
+  "aspect": 3.929
+ }
+}
