@@ -2,6 +2,8 @@
 .godot/
 /android/
 export/
+# Excepció: codi de l'addon Godot AI (plugin.gd el necessita), no és un export del joc
+!fib/addons/godot_ai/export/
 
 # Fitxers de sortida i temporals dels agents
 *.log
