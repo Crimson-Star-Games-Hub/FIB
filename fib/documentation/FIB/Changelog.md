@@ -29,6 +29,15 @@ Regles:
 
 ---
 
+## [2026-12-28] Correcció del .gitignore: carpeta `export/` de l'addon Godot AI
+
+- **Què:** la regla `export/` del `.gitignore` també excloïa `fib/addons/godot_ai/export/`, que és codi de l'addon. S'hi ha afegit una excepció i s'ha recuperat la carpeta reinstal·lant la mateixa versió de l'addon (3.2.5).
+- **Per què:** en un clon net faltava `mcp_export_plugin.gd`, que `plugin.gd` precarrega, i l'addon Godot AI no carregava a l'editor (el joc i els tests no en depenen).
+- **Fitxers afectats:**
+	- `.gitignore` — excepció `!fib/addons/godot_ai/export/`.
+	- `fib/addons/godot_ai/export/mcp_export_plugin.gd` i `.uid` — fitxers que faltaven al repositori.
+- **Mecàniques tocades:** no ([[Mecàniques del joc]] no s'ha actualitzat: cap canvi de joc).
+
 ## [2026-12-26] Publicació neta a GitHub i exclusió d'assets de prova
 
 - **Què:** s'ha preparat la branca `main` com a instantània neta per al repositori públic `Crimson-Star-Games-Hub/FIB` (`origin`), amb un sol commit inicial. S'ha ampliat `.gitignore` per excloure `fib/assets/Testing/` (zip de prova de 220 MB), `fib/demo/` (escenes demo de Terrain3D no referenciades pel joc), `fib/tmp_*`, el vídeo de prova `fib/assets/Sounds/Ambiance/*.mp4` i les gravacions WAV intermitges de veu. La branca local `master` i `D:\FIB.git` es conserven com a arxiu de l'historial antic (~4,8 GB). També s'han actualitzat tres prefixes de test de Successió que encara deien «Son pocs» en lloc de «Són pocs».
