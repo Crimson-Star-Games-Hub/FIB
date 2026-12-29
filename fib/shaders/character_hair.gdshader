@@ -1,55 +1,89 @@
 shader_type spatial;
-render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
-// Cabells, barbes i celles amb tint real: la textura original (targetes amb
-// alfa) aporta el patró dels filaments; el color de destí és `hair_tone`. La
-// lluminositat original es normalitza (`source_luma`) perquè el tint funcioni
-// tant sobre textures fosques (afro, militar) com platejades (bob02). Per evitar
-// l'aspecte de plastilina es combinen: alt contrast de metxa, filtre passa-alt
-// de brins a LOD 0 (manté el detall als retrats), mapa de normals derivat del
-// relleu dels brins, rugositat variable i un toc de llum de contra.
+render_mode cull_disabled;
+// Cabells, barbes i celles amb tint real: la textura (targetes amb alfa) aporta
+// el dibuix dels brins i `hair_tone` el color. La brillantor és anisòtropa: una
+// banda travessada als brins, blanca i estreta, i una altra de tenyida i ampla.
 
 uniform sampler2D source_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec4 hair_tone : source_color = vec4(1.0);
+// Lluminositat mitjana de la textura: permet tenyir igual les fosques i les clares.
 uniform float source_luma = 0.20;
 uniform float alpha_threshold = 0.10;
 uniform float roughness = 0.60;
 uniform float specular_amount = 0.28;
-uniform float normal_strength = 1.6;
+uniform float normal_strength = 1.0;
 uniform bool use_normal = false;
+// Els brins segueixen V (0) o U (1) de la textura.
+uniform float strand_along_u = 0.0;
+// 0 = rínxols sense direcció clara, 1 = cabell pentinat.
+uniform float anisotropy = 1.0;
+// Contrast entre brins; a les celles el fons transparent el falsejaria.
+uniform float strand_contrast = 1.0;
+// Desfà la vora en pèls solts (barbes): 0 = tall net.
+uniform float frayed_edge = 0.0;
 
-float lum_at(vec2 uv) {
-	vec4 c = textureLod(source_tex, uv, 0.0);
-	return dot(c.rgb, vec3(0.299, 0.587, 0.114));
-}
+varying vec3 strand_dir;
+varying float strand_shift;
+varying float fine_mask;
 
 void fragment() {
 	vec4 src = texture(source_tex, UV);
-	if (src.a < alpha_threshold) {
+	// Els mipmaps aprimen l'alfa: es compensa perquè no surtin calbes de lluny.
+	float mip = max(textureQueryLod(source_tex, UV).x, 0.0);
+	if (src.a * (1.0 + mip * 0.25) < alpha_threshold) {
 		discard;
 	}
-	float lum = dot(src.rgb, vec3(0.299, 0.587, 0.114));
-	float ratio = clamp(lum / max(source_luma, 0.015), 0.25, 1.90);
-	// Filtratge passa-alt sobre els brins (mostreig a resolució completa).
-	vec2 px = vec2(1.6 / 512.0, 1.6 / 512.0);
-	float l0 = lum_at(UV);
-	float avg = 0.25 * (lum_at(UV + vec2(px.x, 0.0)) + lum_at(UV - vec2(px.x, 0.0))
-		+ lum_at(UV + vec2(0.0, px.y)) + lum_at(UV - vec2(0.0, px.y)));
-	float highpass = clamp((l0 - avg) / max(source_luma * 0.115, 0.012), -1.0, 1.0);
-	float strand = clamp(pow(ratio, 1.45) * 0.58 + highpass * 0.26, 0.08, 0.95);
-	vec3 col = hair_tone.rgb * strand;
-	// Petita variació cromàtica heretada de la textura original (càlid/fred).
-	vec3 chroma = src.rgb / max(lum, 0.01);
-	col *= mix(vec3(1.0), clamp(chroma, vec3(0.78), vec3(1.32)), 0.10);
-	ALBEDO = col;
-	ROUGHNESS = clamp(roughness + (0.52 - strand) * 0.38, 0.30, 0.95);
-	SPECULAR = specular_amount * (0.45 + strand * 0.95);
-	BACKLIGHT = hair_tone.rgb * 0.12;
-	RIM = 0.32;
-	RIM_TINT = 0.45;
-	AO = clamp(0.38 + 0.62 * smoothstep(0.30, 1.10, ratio), 0.0, 1.0);
+	if (frayed_edge > 0.0) {
+		float inner = textureLod(source_tex, UV, mip + 4.5).a;
+		vec2 cell = floor(UV * vec2(900.0, 160.0));
+		float hair = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+		if (inner < 0.35 + hair * 0.6 * frayed_edge) {
+			discard;
+		}
+	}
+	vec3 luma = vec3(0.299, 0.587, 0.114);
+	float lum = dot(src.rgb, luma);
+	float local = dot(textureLod(source_tex, UV, mip + 4.0).rgb, luma);
+	float fine = clamp(pow(lum / max(local, 0.012), 1.4), 0.25, 2.0);
+	fine = mix(1.0, fine, strand_contrast);
+	float broad = clamp(local / max(source_luma, 0.015), 0.65, 1.4);
+	float strand = 0.55 * fine * mix(1.0, broad, 0.4);
+	vec3 chroma = clamp(src.rgb / max(lum, 0.01), vec3(0.78), vec3(1.32));
+	ALBEDO = clamp(hair_tone.rgb * strand * mix(vec3(1.0), chroma, 0.10), vec3(0.0), vec3(0.85));
+	ROUGHNESS = roughness;
+	SPECULAR = specular_amount * 0.5;
+	// Els brins del fons es tapen entre ells.
+	AO = clamp(0.5 + 0.5 * smoothstep(0.25, 1.0, fine * broad), 0.0, 1.0);
+	AO_LIGHT_AFFECT = 0.5;
+	strand_dir = mix(BINORMAL, TANGENT, strand_along_u);
+	fine_mask = fine;
+	strand_shift = clamp(fine - 1.0, -1.0, 1.0) * 0.22;
 	if (use_normal) {
-		NORMAL_MAP = textureLod(normal_tex, UV, 0.0).rgb;
+		NORMAL_MAP = texture(normal_tex, UV).rgb;
 		NORMAL_MAP_DEPTH = normal_strength;
 	}
+}
+
+float band(vec3 t, vec3 h, float power) {
+	float th = dot(t, h);
+	return pow(max(1.0 - th * th, 0.0), power * 0.5);
+}
+
+void light() {
+	vec3 lit = LIGHT_COLOR * ATTENUATION;
+	float nl = dot(NORMAL, LIGHT);
+	DIFFUSE_LIGHT += vec3(clamp((nl + 0.25) / 1.5625, 0.0, 1.0)) * lit / PI;
+	vec3 h = normalize(LIGHT + VIEW);
+	vec3 t = normalize(strand_dir);
+	float shine = 1.0 - ROUGHNESS;
+	float primary = band(normalize(t + NORMAL * (strand_shift - 0.08)), h, mix(18.0, 140.0, shine));
+	float secondary = band(normalize(t + NORMAL * (strand_shift + 0.14)), h, mix(6.0, 34.0, shine));
+	float round_lobe = pow(clamp(dot(NORMAL, h), 0.0, 1.0), 12.0);
+	primary = mix(round_lobe * 0.5, primary, anisotropy);
+	secondary = mix(round_lobe, secondary, anisotropy);
+	vec3 tinted = ALBEDO * 0.8 + 0.02;
+	float facing = smoothstep(-0.1, 0.5, nl);
+	SPECULAR_LIGHT += (vec3(primary * 0.014) * clamp(fine_mask, 0.2, 1.6) + tinted * secondary * 0.09 * clamp(fine_mask, 0.3, 1.5))
+		* facing * specular_amount * lit * SPECULAR_AMOUNT;
 }

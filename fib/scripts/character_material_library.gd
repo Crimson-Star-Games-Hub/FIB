@@ -19,10 +19,22 @@ const SKIN_TONES: Array[Color] = [
 	Color(1.00, 0.93, 0.86), Color(1.00, 0.88, 0.80), Color(1.00, 0.84, 0.72),
 	Color(1.00, 0.78, 0.64), Color(0.92, 0.76, 0.62), Color(0.84, 0.66, 0.52),
 ]
+## Colors de cabell reals: la mitjana visible és `to × 0,58` (vegeu el shader).
 const HAIR_TONES: Array[Color] = [
-	Color(1.00, 0.95, 0.88), Color(0.62, 0.56, 0.50), Color(0.42, 0.40, 0.38),
-	Color(1.18, 1.06, 0.86), Color(0.95, 0.72, 0.52), Color(0.74, 0.73, 0.72),
+	Color(0.95, 0.92, 0.87), Color(0.47, 0.37, 0.29), Color(0.31, 0.285, 0.265),
+	Color(0.87, 0.735, 0.55), Color(0.72, 0.45, 0.29), Color(0.67, 0.665, 0.65),
 ]
+## Iris: marró fosc, marró, avellana, verd, blau gris i gris.
+const EYE_TONES: Array[Color] = [
+	Color(0.30, 0.18, 0.11), Color(0.42, 0.26, 0.15), Color(0.48, 0.37, 0.20),
+	Color(0.38, 0.45, 0.31), Color(0.38, 0.49, 0.58), Color(0.46, 0.50, 0.52),
+]
+## Quant s'ha de multiplicar cada textura de pell perquè reflecteixi com la pell
+## real, i la seva relació vermell/verd mitjana (serveix per trobar els llavis).
+const SKIN_LEVEL: Array[float] = [0.62, 0.75, 0.88, 0.97, 1.08, 1.30]
+const SKIN_RED_RATIO: Array[float] = [1.48, 1.66, 1.60, 2.0, 2.1, 1.8]
+const SKIN_ROUGHNESS := 0.52
+const SKIN_ROUGHNESS_OLD := 0.60
 const SKIN_DIR := "res://assets/models/characters/skins"
 ## Edat a partir de la qual la pell fa servir les variants envellides (`_old`).
 const AGED_FROM := 2
@@ -30,6 +42,12 @@ const AGED_FROM := 2
 const SCAR_TEXTURE_KEYS: Array[String] = ["", "cheek", "brow", "chin"]
 const SKIN_SHADER := "res://shaders/character_skin.gdshader"
 const HAIR_SHADER := "res://shaders/character_hair.gdshader"
+const EYE_SHADER := "res://shaders/character_eye.gdshader"
+const CLOTH_SHADER := "res://shaders/character_cloth.gdshader"
+const FABRIC_DIR := "res://assets/materials/ambientcg"
+## Mida real que ocupa una repetició del teixit fi.
+const WEAVE_METERS := {&"cloth": 0.10, &"leather": 0.16}
+const WEAVE_TEXTURES := {&"cloth": "fabric030", &"leather": "leather037"}
 const HAIR_NORMAL_DIR := "res://assets/models/characters/skins/hair"
 ## Fitxer de textura original (a opt_textures) de cada rol de cabell/barba/celles.
 const HAIR_TEXTURE_FILES := {
@@ -55,6 +73,11 @@ const HAIR_SOURCE_LUMA := {
 	"HairBraidBun": 0.73, "HairHazel": 0.45,
 	"BeardScruffy": 0.37, "BeardFull": 0.49, "Eyebrows": 0.035,
 }
+## Pentinats amb els brins al llarg de U, i pentinats sense direcció clara (o,
+## com `HairLong`, amb targetes que la canvien de cop).
+const HAIR_ALONG_U: Array[String] = ["HairBangsBob", "HairWavyBob", "HairBraid"]
+const HAIR_CURLY: Array[String] = ["HairLong", "HairAfro", "HairMilitary", "HairShortAlt",
+	"HairBraidBun", "BeardFull", "BeardScruffy", "Eyebrows"]
 const UNDERWEAR_TOP_COLOR := Color(0.78, 0.78, 0.74)
 const UNDERWEAR_BOTTOM_COLOR := Color(0.16, 0.19, 0.25)
 
@@ -74,10 +97,7 @@ static func _load_tex(path: String) -> Texture2D:
 ## Material de pell realista a partir de les textures externes de MakeHuman.
 ## `gender`: &"home"/&"male" (masculí) o &"dona"/&"female" (femení).
 ## `age`: 0 jove, 1 adult, 2 gran (a partir de 2 usa les textures `_old` amb
-## arrugues i taques d'edat). `scar`: 0 cap, 1 galta, 2 cella, 3 barbeta: les
-## cicatrius es pinten amb un shader que barreja la textura de la pell amb la
-## capa transparent de la cicatriu (la pell sense cicatriu continua sent
-## `StandardMaterial3D`).
+## arrugues i taques d'edat). `scar`: 0 cap, 1 galta, 2 cella, 3 barbeta.
 static func skin(tone: int, gender: StringName = &"home", age: int = 0, scar: int = 0) -> Material:
 	var idx := _wrap(tone, SKIN_TONES.size())
 	var female := gender == &"dona" or gender == &"female"
@@ -97,57 +117,52 @@ static func skin(tone: int, gender: StringName = &"home", age: int = 0, scar: in
 	var nrm := _load_tex("%s/%s/%s_%d%s_n.jpg" % [SKIN_DIR, folder, prefix, idx, suffix])
 	if nrm == null and aged:
 		nrm = _load_tex("%s/%s/%s_%d_n.jpg" % [SKIN_DIR, folder, prefix, idx])
-	if scar_idx > 0:
-		var scar_mat := _scarred_skin_material(key, albedo, nrm, folder, scar_idx)
-		if scar_mat != null:
-			_cache[key] = scar_mat
-			return scar_mat
-	var mat := StandardMaterial3D.new()
+	var mat := ShaderMaterial.new()
 	mat.resource_name = "CH_Skin_%s_%d%s" % [prefix, idx, suffix]
-	mat.albedo_texture = albedo
-	mat.albedo_color = Color.WHITE
-	mat.roughness = 0.56
-	mat.metallic = 0.0
-	mat.metallic_specular = 0.42
-	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	if nrm != null:
-		mat.normal_enabled = true
-		mat.normal_texture = nrm
-		mat.normal_scale = 0.55
-	# La pell fa servir el mapa de normals real; no activem SSS perquè els
-	# SubViewport amb fons transparent (CharacterPreview) no el suporten.
-	if mat.get("subsurf_scatter_enabled") != null:
-		mat.set("subsurf_scatter_enabled", false)
+	mat.shader = load(SKIN_SHADER) as Shader
+	mat.set_shader_parameter("albedo_tex", albedo)
+	mat.set_shader_parameter("normal_tex", nrm)
+	mat.set_shader_parameter("pore_tex", MaterialFactory.pore_normal())
+	mat.set_shader_parameter("level", SKIN_LEVEL[idx])
+	mat.set_shader_parameter("red_ratio", SKIN_RED_RATIO[idx])
+	mat.set_shader_parameter("roughness", SKIN_ROUGHNESS_OLD if aged else SKIN_ROUGHNESS)
+	# La melanina absorbeix la llum que es dispersa per sota.
+	mat.set_shader_parameter("scatter", lerpf(1.0, 0.45, idx / float(SKIN_TONES.size() - 1)))
+	mat.set_shader_parameter("use_scar", false)
+	if scar_idx > 0:
+		var scar_key := SCAR_TEXTURE_KEYS[scar_idx]
+		var scar_tex := _load_tex("%s/%s/scar_%s.png" % [SKIN_DIR, folder, scar_key])
+		if scar_tex != null:
+			mat.set_shader_parameter("use_scar", true)
+			mat.set_shader_parameter("scar_tex", scar_tex)
+			mat.set_shader_parameter("scar_normal_tex",
+				_load_tex("%s/%s/scar_%s_n.png" % [SKIN_DIR, folder, scar_key]))
 	_cache[key] = mat
 	return mat
 
 
-static func _scarred_skin_material(key: String, albedo: Texture2D, nrm: Texture2D,
-		folder: String, scar_idx: int) -> ShaderMaterial:
-	if not ResourceLoader.exists(SKIN_SHADER):
-		return null
-	var scar_key := SCAR_TEXTURE_KEYS[scar_idx]
-	var scar_tex := _load_tex("%s/%s/scar_%s.png" % [SKIN_DIR, folder, scar_key])
-	if scar_tex == null:
-		return null
-	var shader := load(SKIN_SHADER) as Shader
-	if shader == null:
+## Color d'ulls creïble per a un aspecte: fosc a les pells fosques i variat a les
+## clares, lligat al cabell. No és una opció nova: surt sempre igual.
+static func eye_tone_for(skin_tone: int, hair_tone: int, face_shape: int) -> int:
+	if _wrap(skin_tone, SKIN_TONES.size()) >= 3:
+		return 0
+	match _wrap(hair_tone, HAIR_TONES.size()):
+		3:
+			return 4
+		4:
+			return 3
+	return [1, 2, 0, 5, 1, 3, 0][posmod(face_shape, 7)]
+
+
+static func eyes(source: Material, eye_tone: int) -> ShaderMaterial:
+	var tex := (source as BaseMaterial3D).albedo_texture if source is BaseMaterial3D else null
+	if tex == null:
 		return null
 	var mat := ShaderMaterial.new()
-	mat.resource_name = "CH_SkinScar_%s_%s" % [folder, scar_key]
-	mat.shader = shader
-	mat.set_shader_parameter("albedo_tex", albedo)
-	if nrm != null:
-		mat.set_shader_parameter("normal_tex", nrm)
-		mat.set_shader_parameter("normal_strength", 0.55)
-	mat.set_shader_parameter("scar_tex", scar_tex)
-	var scar_nrm := _load_tex("%s/%s/scar_%s_n.png" % [SKIN_DIR, folder, scar_key])
-	if scar_nrm != null:
-		mat.set_shader_parameter("scar_normal_tex", scar_nrm)
-	mat.set_shader_parameter("roughness", 0.56)
-	mat.set_shader_parameter("metallic_specular", 0.42)
-	mat.set_shader_parameter("scar_tint", Color.WHITE)
-	_cache[key] = mat
+	mat.resource_name = "CH_Eyes"
+	mat.shader = load(EYE_SHADER) as Shader
+	mat.set_shader_parameter("source_tex", tex)
+	mat.set_shader_parameter("iris_color", EYE_TONES[_wrap(eye_tone, EYE_TONES.size())])
 	return mat
 
 
@@ -164,7 +179,8 @@ static func _load_source_tex(source: Material) -> Material:
 ## `age` i `scar` només afecten la pell; `beard_tone` permet pintar la barba
 ## d'un color diferent del cabell (per defecte, el mateix to).
 static func base_material_for_role(role: String, source: Material, skin_tone: int, hair_tone: int,
-		gender: StringName = &"home", age: int = 0, beard_tone: int = -1, scar: int = 0) -> Material:
+		gender: StringName = &"home", age: int = 0, beard_tone: int = -1, scar: int = 0,
+		eye_tone: int = 0) -> Material:
 	match role:
 		"Body":
 			var sk := skin(skin_tone, gender, age, scar)
@@ -179,7 +195,7 @@ static func base_material_for_role(role: String, source: Material, skin_tone: in
 	var female := gender == &"dona" or gender == &"female"
 	var is_beard := role.begins_with("Beard")
 	var tone_idx := _wrap(beard_tone if is_beard and beard_tone >= 0 else hair_tone, HAIR_TONES.size())
-	var key := "base|%s|%s|%d|%s" % [role, "f" if female else "m", tone_idx, str(source.get_instance_id())]
+	var key := "base|%s|%s|%d|%d|%s" % [role, "f" if female else "m", tone_idx, eye_tone, str(source.get_instance_id())]
 	if _cache.has(key):
 		return _cache[key] as Material
 	if source is StandardMaterial3D:
@@ -188,14 +204,10 @@ static func base_material_for_role(role: String, source: Material, skin_tone: in
 		bm.resource_name = "CH_" + role
 		bm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 		if role == "Eyes":
-			bm.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
-			bm.cull_mode = BaseMaterial3D.CULL_BACK
-			bm.roughness = 0.06
-			bm.metallic = 0.0
-			bm.metallic_specular = 0.65
-			bm.clearcoat_enabled = true
-			bm.clearcoat = 0.65
-			bm.clearcoat_roughness = 0.04
+			var eye_mat := eyes(source, eye_tone)
+			if eye_mat != null:
+				_cache[key] = eye_mat
+				return eye_mat
 		elif role == "Shoes":
 			bm.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 			bm.cull_mode = BaseMaterial3D.CULL_BACK
@@ -212,11 +224,11 @@ static func base_material_for_role(role: String, source: Material, skin_tone: in
 					_cache[key] = hair_mat
 					return hair_mat
 			bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-			bm.alpha_scissor_threshold = 0.30 if is_eyebrow else 0.22
+			bm.alpha_scissor_threshold = 0.30 if is_eyebrow else (0.35 if female else 0.55)
 			bm.cull_mode = BaseMaterial3D.CULL_DISABLED
 			bm.roughness = 0.82
 			bm.metallic = 0.0
-			bm.albedo_color = hair_tint(tone_idx) if is_eyebrow else Color(0.72, 0.72, 0.72)
+			bm.albedo_color = hair_tint(tone_idx) if is_eyebrow else Color(0.42, 0.34, 0.30)
 		else:
 			bm.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
 			bm.cull_mode = BaseMaterial3D.CULL_BACK
@@ -248,11 +260,17 @@ static func _hair_material(role: String, source: Material, tone_idx: int,
 	var tone := hair_tint(tone_idx)
 	if is_beard:
 		tone = tone.darkened(0.10)
+	if is_eyebrow:
+		tone = tone.lightened(0.12)
 	mat.set_shader_parameter("hair_tone", tone)
 	mat.set_shader_parameter("source_luma", float(HAIR_SOURCE_LUMA.get(role, 0.20)))
 	mat.set_shader_parameter("alpha_threshold", 0.30 if is_eyebrow else (0.16 if is_beard else 0.06))
-	mat.set_shader_parameter("roughness", 0.82 if (is_beard or is_eyebrow) else 0.54)
-	mat.set_shader_parameter("specular_amount", 0.18 if is_beard else (0.20 if is_eyebrow else 0.32))
+	mat.set_shader_parameter("roughness", 0.78 if (is_beard or is_eyebrow) else 0.50)
+	mat.set_shader_parameter("specular_amount", 0.5 if (is_beard or is_eyebrow) else 1.0)
+	mat.set_shader_parameter("strand_along_u", 1.0 if HAIR_ALONG_U.has(role) else 0.0)
+	mat.set_shader_parameter("anisotropy", 0.25 if HAIR_CURLY.has(role) else 1.0)
+	mat.set_shader_parameter("strand_contrast", 0.25 if is_eyebrow else 1.0)
+	mat.set_shader_parameter("frayed_edge", 1.0 if role == "BeardFull" else 0.0)
 	var texture_file := String(HAIR_TEXTURE_FILES.get(role, ""))
 	if not texture_file.is_empty():
 		var normal_path := "%s/%s_n.png" % [HAIR_NORMAL_DIR, texture_file]
@@ -260,41 +278,59 @@ static func _hair_material(role: String, source: Material, tone_idx: int,
 		if normal_tex != null:
 			mat.set_shader_parameter("normal_tex", normal_tex)
 			mat.set_shader_parameter("use_normal", true)
-			mat.set_shader_parameter("normal_strength", 1.25 if (is_beard or is_eyebrow) else 1.75)
+			mat.set_shader_parameter("normal_strength", 1.0 if (is_beard or is_eyebrow) else 1.25)
 	return mat
 
 
-## Clona el material de roba del GLB i hi multiplica el tint de l'objecte.
-## `finish`: &"cloth" (teixit mat) o &"leather" (cuir més brillant).
-static func tint_garment(source: Material, color: Color, finish: StringName = &"cloth") -> Material:
-	if source is StandardMaterial3D:
-		var bm := (source as StandardMaterial3D).duplicate() as StandardMaterial3D
-		bm.albedo_color = color
-		bm.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
-		bm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		bm.metallic = 0.0
-		bm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		if finish == &"leather":
-			bm.roughness = 0.56
-			bm.metallic_specular = 0.42
-			bm.clearcoat_enabled = true
-			bm.clearcoat = 0.18
-			bm.clearcoat_roughness = 0.35
-			bm.rim_enabled = true
-			bm.rim = 0.24
-			bm.rim_tint = 0.55
-		else:
-			bm.roughness = 0.84
-			bm.metallic_specular = 0.22
-			bm.clearcoat_enabled = false
-			bm.rim_enabled = true
-			bm.rim = 0.12
-			bm.rim_tint = 0.45
-		if bm.normal_texture != null:
-			bm.normal_enabled = true
-			bm.normal_scale = 1.00 if finish == &"leather" else 1.06
-		return bm
-	return garment(color)
+## Material d'una peça de roba: textura i plecs del GLB, tint de l'objecte i un
+## teixit fi a sobre. `finish`: &"cloth" (mat) o &"leather" (cuir amb capa).
+## `uv_density`: UV per metre de la malla (`uv_density_of`), per a la mida del fil.
+static func tint_garment(source: Material, color: Color, finish: StringName = &"cloth",
+		uv_density: float = 1.0) -> Material:
+	if not (source is BaseMaterial3D) or (source as BaseMaterial3D).albedo_texture == null:
+		return garment(color)
+	var src := source as BaseMaterial3D
+	var leather := finish == &"leather"
+	var kind: StringName = &"leather" if leather else &"cloth"
+	var key := "cloth|%s|%s|%s|%.2f" % [src.get_instance_id(), color.to_html(), kind, uv_density]
+	if _cache.has(key):
+		return _cache[key] as Material
+	var mat := ShaderMaterial.new()
+	mat.resource_name = "CH_Garment_" + kind
+	mat.shader = load(CLOTH_SHADER) as Shader
+	mat.set_shader_parameter("albedo_tex", src.albedo_texture)
+	mat.set_shader_parameter("normal_tex", src.normal_texture)
+	var folder: String = WEAVE_TEXTURES[kind]
+	mat.set_shader_parameter("weave_tex", _load_tex("%s/%s/%s_normal.jpg" % [FABRIC_DIR, folder, folder]))
+	mat.set_shader_parameter("weave_scale", 1.0 / maxf(uv_density * float(WEAVE_METERS[kind]), 0.01))
+	mat.set_shader_parameter("tint", color)
+	mat.set_shader_parameter("roughness", 0.52 if leather else 0.86)
+	mat.set_shader_parameter("specular", 0.45 if leather else 0.25)
+	mat.set_shader_parameter("sheen", 0.0 if leather else 0.12)
+	mat.set_shader_parameter("coat", 0.2 if leather else 0.0)
+	_cache[key] = mat
+	return mat
+
+
+## UV per metre d'una malla (mitjana per àrea); es desa a la mateixa malla.
+static func uv_density_of(mesh: Mesh) -> float:
+	if mesh.has_meta(&"uv_density"):
+		return mesh.get_meta(&"uv_density")
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var area := 0.0
+	var uv_area := 0.0
+	for t in range(0, index.size() - 2, 3):
+		var a := index[t]
+		var b := index[t + 1]
+		var c := index[t + 2]
+		area += (points[b] - points[a]).cross(points[c] - points[a]).length()
+		uv_area += absf((uvs[b] - uvs[a]).cross(uvs[c] - uvs[a]))
+	var density := sqrt(uv_area / area) if area > 0.0 and uv_area > 0.0 else 1.0
+	mesh.set_meta(&"uv_density", density)
+	return density
 
 
 # ---------------------------------------------------------------------------

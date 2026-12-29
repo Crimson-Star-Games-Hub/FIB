@@ -754,18 +754,20 @@ func test_realistic_skin_variants_and_material_overrides() -> void:
 			var normal_path := "res://assets/models/characters/skins/%s/%s_%d_n.jpg" % [folder, prefix, i]
 			assert_true(ResourceLoader.exists(diffuse_path), "Falta la textura de pell %s" % diffuse_path)
 			assert_true(ResourceLoader.exists(normal_path), "Falta el mapa de normals %s" % normal_path)
-			var mat := CharacterMaterialLibrary.skin(i, gender) as StandardMaterial3D
+			var mat := CharacterMaterialLibrary.skin(i, gender) as ShaderMaterial
 			assert_true(mat != null, "CharacterMaterialLibrary.skin(%d, %s) ha de retornar material" % [i, gender])
 			if mat != null:
-				assert_true(mat.albedo_texture != null, "La pell %d (%s) ha de tenir textura difusa" % [i, gender])
-				assert_contains(mat.albedo_texture.resource_path, diffuse_path,
+				var skin_tex := mat.get_shader_parameter("albedo_tex") as Texture2D
+				assert_true(skin_tex != null, "La pell %d (%s) ha de tenir textura difusa" % [i, gender])
+				assert_contains(skin_tex.resource_path, diffuse_path,
 					"La pell %d (%s) ha de fer servir el rostre del seu gènere" % [i, gender])
-				assert_true(mat.normal_enabled and mat.normal_texture != null,
+				assert_true(mat.get_shader_parameter("normal_tex") != null,
 					"La pell %d (%s) ha de tenir mapa de normals actiu" % [i, gender])
-				assert_true(is_equal_approx(mat.roughness, 0.56), "La pell ha de ser rugosa de manera natural")
+				var rough := float(mat.get_shader_parameter("roughness"))
+				assert_true(rough > 0.4 and rough < 0.7, "La pell ha de ser rugosa de manera natural")
 	assert_ne(
-		(CharacterMaterialLibrary.skin(0, &"home") as StandardMaterial3D).albedo_texture.resource_path,
-		(CharacterMaterialLibrary.skin(0, &"dona") as StandardMaterial3D).albedo_texture.resource_path,
+		((CharacterMaterialLibrary.skin(0, &"home") as ShaderMaterial).get_shader_parameter("albedo_tex") as Texture2D).resource_path,
+		((CharacterMaterialLibrary.skin(0, &"dona") as ShaderMaterial).get_shader_parameter("albedo_tex") as Texture2D).resource_path,
 		"Homes i dones han de tenir textures de pell (rostres) diferents"
 	)
 	var tree := Engine.get_main_loop() as SceneTree
@@ -781,12 +783,12 @@ func test_realistic_skin_variants_and_material_overrides() -> void:
 	var body := _find_mesh(ch, "Body")
 	assert_true(body != null, "El personatge ha de tenir el node Body")
 	if body != null:
-		var bmat := body.get_surface_override_material(0) as StandardMaterial3D
+		var bmat := body.get_surface_override_material(0) as ShaderMaterial
 		assert_true(bmat != null, "El cos ha de portar material de pell realista")
 		if bmat != null:
-			assert_contains(bmat.albedo_texture.resource_path, "skins/male/m_2.jpg",
+			assert_contains((bmat.get_shader_parameter("albedo_tex") as Texture2D).resource_path, "skins/male/m_2.jpg",
 				"El cos masculí ha d'usar la textura de pell masculina del to triat")
-			assert_true(bmat.normal_texture != null, "El cos ha de portar el mapa de normals de pell")
+			assert_true(bmat.get_shader_parameter("normal_tex") != null, "El cos ha de portar el mapa de normals de pell")
 	var hair := _find_mesh(ch, "HairShort")
 	assert_true(hair != null, "El pentinat curt ha de ser present")
 	if hair != null:
@@ -813,12 +815,12 @@ func test_realistic_skin_variants_and_material_overrides() -> void:
 		var gmi := _find_mesh(top_node, "Garment")
 		assert_true(gmi != null, "La peça de dalt ha de tenir la malla Garment")
 		if gmi != null:
-			var gmat := gmi.get_surface_override_material(0) as StandardMaterial3D
+			var gmat := gmi.get_surface_override_material(0) as ShaderMaterial
 			assert_true(gmat != null, "La peça de dalt ha de portar el material tintat")
 			if gmat != null:
-				assert_true(gmat.albedo_texture != null, "La roba ha de conservar la textura del teixit")
-				assert_true(gmat.normal_texture != null, "La roba ha de conservar el mapa de normals")
-				assert_true(gmat.albedo_color.is_equal_approx(ItemDB.by_id(&"camiseta_blanca").outfit_tint),
+				assert_true(gmat.get_shader_parameter("albedo_tex") != null, "La roba ha de conservar la textura del teixit")
+				assert_true(gmat.get_shader_parameter("normal_tex") != null, "La roba ha de conservar el mapa de normals")
+				assert_true((gmat.get_shader_parameter("tint") as Color).is_equal_approx(ItemDB.by_id(&"camiseta_blanca").outfit_tint),
 					"El material de la roba ha de portar el tint de l'objecte")
 
 
@@ -1086,13 +1088,13 @@ func test_new_clothing_items_materials_and_inner_shirts() -> void:
 		assert_true(gmi != null)
 		if gmi != null:
 			var src := gmi.mesh.surface_get_material(0)
-			var cloth_mat := CharacterMaterialLibrary.tint_garment(src, Color.WHITE, &"cloth") as StandardMaterial3D
-			var leather_mat := CharacterMaterialLibrary.tint_garment(src, Color.WHITE, &"leather") as StandardMaterial3D
+			var cloth_mat := CharacterMaterialLibrary.tint_garment(src, Color.WHITE, &"cloth") as ShaderMaterial
+			var leather_mat := CharacterMaterialLibrary.tint_garment(src, Color.WHITE, &"leather") as ShaderMaterial
 			assert_true(cloth_mat != null and leather_mat != null)
 			if cloth_mat != null and leather_mat != null:
-				assert_true(leather_mat.roughness < cloth_mat.roughness,
+				assert_true(float(leather_mat.get_shader_parameter("roughness")) < float(cloth_mat.get_shader_parameter("roughness")),
 					"El cuir ha de tindre menys rugositat que el teixit")
-				assert_true(leather_mat.roughness < 0.7, "El cuir no pot quedar mat com el teixit")
+				assert_true(float(leather_mat.get_shader_parameter("roughness")) < 0.7, "El cuir no pot quedar mat com el teixit")
 		inst.free()
 	# Els abrics oberts porten una samarreta interior incrustada per no ensenyar la pell.
 	for key in ["top_doctor_coat", "top_coat_worn"]:
@@ -1127,8 +1129,8 @@ func test_new_clothing_items_materials_and_inner_shirts() -> void:
 		var cmesh := _find_mesh(coat, "Garment")
 		assert_true(cmesh != null)
 		if cmesh != null:
-			var cmat := cmesh.get_surface_override_material(0) as StandardMaterial3D
-			assert_true(cmat != null and cmat.albedo_color.is_equal_approx(Color.WHITE),
+			var cmat := cmesh.get_surface_override_material(0) as ShaderMaterial
+			assert_true(cmat != null and (cmat.get_shader_parameter("tint") as Color).is_equal_approx(Color.WHITE),
 				"La bata blanca a tot color no ha de rebre el tint de la zona")
 
 
@@ -1170,7 +1172,7 @@ func test_beards_and_military_hair_visibility() -> void:
 	assert_true(bob != null and bob.visible, "El pentinat bob triat s'ha de veure")
 	var body := _find_mesh(ch2, "Body")
 	if body != null:
-		var bmat := body.get_surface_override_material(0) as StandardMaterial3D
-		if bmat != null and bmat.albedo_texture != null:
-			assert_contains(bmat.albedo_texture.resource_path, "skins/female/f_0.jpg",
+		var bmat := body.get_surface_override_material(0) as ShaderMaterial
+		if bmat != null:
+			assert_contains((bmat.get_shader_parameter("albedo_tex") as Texture2D).resource_path, "skins/female/f_0.jpg",
 				"La dona ha de fer servir la pell femenina")

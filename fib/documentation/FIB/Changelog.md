@@ -29,6 +29,25 @@ Regles:
 
 ---
 
+## [2026-12-29] Fase 2 gràfica, quarta part: pell, ulls, cabell i roba
+
+- **Què:**
+	- **Pell:** dispersió subsuperficial aproximada dins de la funció de llum, porus, llavis més humits i cada to amb la reflectància d'una pell real.
+	- **Ulls:** l'iris ja no és vermell. Hi ha sis colors, triats segons la pell, el cabell i la forma de la cara (no és una opció nova).
+	- **Cabell, barba i celles:** colors reals, brins marcats, brillantor travessada al pentinat i barbes amb la vora desfeta.
+	- **Roba:** un teixit fi a mida real sobre la textura del GLB; el cuir té el seu.
+	- **Boca:** la cavitat interior travessava la galta de les dones i hi feia una marca fosca; ara s'encongeix i només en queda una ratlla molt tènue.
+- **Per què:** les pells clares reflectien fins a un 56 % de la llum i semblaven cera; la textura `brown_eye` és vermella; el cabell feia cinc lectures sense mipmaps per píxel; la trama de la roba era massa gruixuda.
+- **Rendiment:** cinc personatges en primer pla, 1080p, Mitjà, GPU integrada, tres passades intercalades: 5,18–5,61 ms abans, 5,15–5,20 ms ara. La dispersió de pantalla de Godot no s'activa: no funciona a `CharacterPreview`.
+- **Reutilització:** textures de MakeHuman, `fabric030` i `leather037` d'ambientCG i el soroll de `MaterialFactory`. Cap asset nou.
+- **Fitxers afectats:**
+	- `fib/shaders/character_skin.gdshader`, `character_hair.gdshader` — reescrits. `character_eye.gdshader`, `character_cloth.gdshader` — nous.
+	- `fib/scripts/character_material_library.gd` — materials nous, `EYE_TONES`, `eye_tone_for`, `uv_density_of`.
+	- `fib/scripts/modular_character.gd`, `material_factory.gd` — color d'ulls, densitat de la roba i relleu de porus.
+	- `fib/tools/character_showroom.gd` — aparador de personatges per comparar captures.
+	- `fib/tests/test_character_appearance.gd`, `test_character_clothing.gd`, `test_asset_phase_e.gd` — adaptats i dues proves noves.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: sí, materials dels personatges)
+
 ## [2026-12-29] Fase 2 gràfica, tercera part: fusta, metall, vidre, arbres i fulles
 
 - **Què:**

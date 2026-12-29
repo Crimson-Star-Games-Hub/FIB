@@ -12,6 +12,9 @@ const TEX_SIZE := 256
 ## Les textures de soroll són cares de generar (256×256, seamless). Molts
 ## materials repeteixen exactament els mateixos paràmetres (per exemple, cada
 ## objecte recollible del mateix tipus), així que es comparteixen.
+const PORE_SEED := 4177
+const PORE_FREQUENCY := 0.09
+
 static var _noise_cache: Dictionary = {}
 
 
@@ -50,6 +53,16 @@ static func _noise_tex(seed: int, freq: float, octaves: int, as_normal := false,
 		t.bump_strength = 2.0
 	_noise_cache[key] = weakref(t)
 	return t
+
+
+## Relleu fi de porus (cel·les) per a la pell; compartit per tots els personatges.
+static func pore_normal() -> NoiseTexture2D:
+	var tex := _noise_tex(PORE_SEED, PORE_FREQUENCY, 1, true)
+	var noise := tex.noise as FastNoiseLite
+	if noise.noise_type != FastNoiseLite.TYPE_CELLULAR:
+		noise.noise_type = FastNoiseLite.TYPE_CELLULAR
+		tex.generate_mipmaps = true
+	return tex
 
 
 ## Material PBR bàsic amb textures procedurals (albedo noise, normal, roughness).

@@ -350,7 +350,8 @@ func _apply_base_materials(node: Node) -> void:
 				if src == null:
 					src = mi.mesh.surface_get_material(i)
 				var mat := CharacterMaterialLibrary.base_material_for_role(
-					role, src, skin_tone, hair_tone, gender, age, beard_tone, scar)
+					role, src, skin_tone, hair_tone, gender, age, beard_tone, scar,
+					CharacterMaterialLibrary.eye_tone_for(skin_tone, hair_tone, face_shape))
 				if mat != null:
 					mi.set_surface_override_material(i, mat)
 	for child in node.get_children():
@@ -414,7 +415,8 @@ func _apply_garment_materials(node: Node, color: Color, mesh_key: StringName, fi
 				var src: Material = mi.get_surface_override_material(i)
 				if src == null:
 					src = mi.mesh.surface_get_material(i)
-				var mat := CharacterMaterialLibrary.tint_garment(src, color, finish)
+				var mat := CharacterMaterialLibrary.tint_garment(src, color, finish,
+					CharacterMaterialLibrary.uv_density_of(mi.mesh))
 				if mat != null:
 					mi.set_surface_override_material(i, mat)
 	for child in node.get_children():

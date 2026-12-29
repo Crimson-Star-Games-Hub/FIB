@@ -135,13 +135,14 @@ func test_modular_character_applies_age_scar_face_shape_and_colors() -> void:
 		"age": CharacterStyleLibrary.AGE_OLD, "scar": CharacterStyleLibrary.SCAR_NONE})
 	var body2 := _find_mesh(ch2, "Body")
 	if body2 != null:
-		var old_mat := body2.get_surface_override_material(0) as StandardMaterial3D
-		assert_true(old_mat != null, "Sense cicatriu la pell continua sent StandardMaterial3D")
-		if old_mat != null and old_mat.albedo_texture != null:
-			assert_true(old_mat.albedo_texture.resource_path.contains("m_0_old.jpg"),
+		var old_mat := body2.get_surface_override_material(0) as ShaderMaterial
+		assert_true(old_mat != null and not bool(old_mat.get_shader_parameter("use_scar")),
+			"Sense cicatriu no s'activa la capa de cicatriu")
+		if old_mat != null:
+			assert_true((old_mat.get_shader_parameter("albedo_tex") as Texture2D).resource_path.contains("m_0_old.jpg"),
 				"Un personatge gran ha de fer servir la textura de pell envellida")
-			assert_true(old_mat.normal_texture != null and
-				old_mat.normal_texture.resource_path.contains("m_0_old_n.jpg"),
+			assert_true(old_mat.get_shader_parameter("normal_tex") != null and
+				(old_mat.get_shader_parameter("normal_tex") as Texture2D).resource_path.contains("m_0_old_n.jpg"),
 				"La textura envellida ha de portar el seu mapa de normals")
 
 	var ch3 := ModularCharacter.new()
@@ -151,9 +152,9 @@ func test_modular_character_applies_age_scar_face_shape_and_colors() -> void:
 		"age": CharacterStyleLibrary.AGE_OLD, "scar": CharacterStyleLibrary.SCAR_NONE})
 	var body3 := _find_mesh(ch3, "Body")
 	if body3 != null:
-		var old_f := body3.get_surface_override_material(0) as StandardMaterial3D
-		if old_f != null and old_f.albedo_texture != null:
-			assert_true(old_f.albedo_texture.resource_path.contains("f_0_old.jpg"),
+		var old_f := body3.get_surface_override_material(0) as ShaderMaterial
+		if old_f != null:
+			assert_true((old_f.get_shader_parameter("albedo_tex") as Texture2D).resource_path.contains("f_0_old.jpg"),
 				"La dona gran ha de fer servir la textura envellida femenina")
 
 	var ch4 := ModularCharacter.new()
@@ -163,9 +164,9 @@ func test_modular_character_applies_age_scar_face_shape_and_colors() -> void:
 		"age": CharacterStyleLibrary.AGE_ADULT, "scar": CharacterStyleLibrary.SCAR_NONE})
 	var body4 := _find_mesh(ch4, "Body")
 	if body4 != null:
-		var young_mat := body4.get_surface_override_material(0) as StandardMaterial3D
-		if young_mat != null and young_mat.albedo_texture != null:
-			assert_true(young_mat.albedo_texture.resource_path.ends_with("m_0.jpg"),
+		var young_mat := body4.get_surface_override_material(0) as ShaderMaterial
+		if young_mat != null:
+			assert_true((young_mat.get_shader_parameter("albedo_tex") as Texture2D).resource_path.ends_with("m_0.jpg"),
 				"Un personatge adult sense edat gran ha de fer servir la pell normal")
 
 
@@ -592,3 +593,42 @@ func test_new_hair_styles_are_available_for_creation_and_npcs() -> void:
 	if label != null:
 		assert_eq(label.text, "Monyo trenat",
 			"El panell ha de mostrar el nom del pentinat femení nou")
+
+
+func test_eyes_are_not_red_and_match_the_look() -> void:
+	for tone in CharacterMaterialLibrary.EYE_TONES:
+		assert_true(tone.srgb_to_linear().r < tone.srgb_to_linear().g * 3.0, "Cap iris no pot ser vermell")
+	for skin_tone in [3, 4, 5]:
+		for hair_tone in 6:
+			assert_eq(CharacterMaterialLibrary.eye_tone_for(skin_tone, hair_tone, 2), 0,
+				"Les pells fosques porten ulls foscos")
+	assert_eq(CharacterMaterialLibrary.eye_tone_for(0, 3, 1), CharacterMaterialLibrary.eye_tone_for(0, 3, 5),
+		"El ros clar porta sempre el mateix color d'ulls")
+	var ch := ModularCharacter.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(ch)
+	track(ch)
+	ch.setup({"gender": &"dona", "skin_tone": 0, "hair_tone": 4})
+	var mat := _find_mesh(ch, "Eyes").get_surface_override_material(0) as ShaderMaterial
+	assert_true(mat != null, "Els ulls han de fer servir el shader d'ulls")
+	if mat != null:
+		assert_eq(mat.get_shader_parameter("iris_color"), CharacterMaterialLibrary.EYE_TONES[3])
+
+
+func test_skin_reflectance_is_physical_and_ordered() -> void:
+	var last := 1.0
+	for i in CharacterMaterialLibrary.SKIN_TONES.size():
+		var mat := CharacterMaterialLibrary.skin(i) as ShaderMaterial
+		var img := (mat.get_shader_parameter("albedo_tex") as Texture2D).get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.clear_mipmaps()
+		img.convert(Image.FORMAT_RGB8)
+		img.resize(32, 32, Image.INTERPOLATE_LANCZOS)
+		var sum := 0.0
+		for y in 32:
+			for x in 32:
+				sum += img.get_pixel(x, y).srgb_to_linear().get_luminance()
+		var seen := sum / 1024.0 * float(mat.get_shader_parameter("level"))
+		assert_true(seen > 0.03 and seen < 0.45, "La pell %d ha de reflectir com la real (%.2f)" % [i, seen])
+		assert_true(seen < last, "Cada to ha de ser més fosc que l'anterior")
+		last = seen
