@@ -176,12 +176,12 @@ static func pistola_plom() -> ItemDef:
 	)
 
 ## Fetona post-apocalíptica. Mal de tipus Rovell a curta distància. És l'arma
-## que fa més mal per impacte, però també la que té menys cadència de tir.
+## que fa més mal per tret (si hi entren tots els perdigons: vegeu `ShotModel`), però també la que té menys cadència de tir.
 static func escopeta_rovell() -> ItemDef:
 	return ItemDef.create(
 		&"escopeta_rovell", "Escopeta Retallada", ItemDef.Category.WEAPON,
-		4.5, 140, 1, Attribute.ROVELL, 20.0, 0.0,
-		"Escopeta post-apocalíptica. Mal de tipus Rovell a curta distància.",
+		4.5, 140, 1, Attribute.ROVELL, 30.0, 0.0,
+		"Escopeta post-apocalíptica. Dispara perdigons: de prop és terrible, de lluny no fa res.",
 		ICON_ESCOPETA,
 		330.0,
 		false, 0.06, 2.5, 0.9, 6, 2.4

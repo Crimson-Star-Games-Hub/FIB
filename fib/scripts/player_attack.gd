@@ -6,9 +6,16 @@ extends RefCounted
 ## Capa 1 (món i NPCs neutrals) i capa 2 (enemics): atacar un NPC pacífic també
 ## li fa mal, i ell s'hi torna.
 const HIT_MASK := 1 | 2
+## Retrocés: fracció que torna sola al lloc, rapidesa i límit de la vista amunt.
+const RECOIL_RETURN := 0.6
+const RECOIL_RECOVERY := 7.0
+const RECOIL_MIN_SPEED := 0.03
+const MAX_PITCH := 1.4
 
 var _player: CharacterBody3D
 var _camera: Camera3D
+## Retrocés pendent de tornar (radians).
+var _recoil := 0.0
 
 
 func _init(player: CharacterBody3D, camera: Camera3D) -> void:
@@ -18,18 +25,57 @@ func _init(player: CharacterBody3D, camera: Camera3D) -> void:
 
 ## Resol l'atac amb `weapon` (null = punys). Retorna cert si ha tocat algú.
 func perform(weapon: ItemDef) -> bool:
+	var space := _player.get_world_3d().direct_space_state
 	var from := _camera.global_position
-	var dir := -_camera.global_transform.basis.z
-	var query := PhysicsRayQueryParameters3D.create(
-		from, from + dir * Combat.attack_range(weapon), HIT_MASK, _excluded())
-	var hit := _player.get_world_3d().direct_space_state.intersect_ray(query)
-	# Només fa mal el primer cos que implementa `take_damage` (enemics, gossos
-	# mutants o NPCs); parets, portes i mobles aturen el raig sense rebre'n.
-	var target = hit.get("collider")
-	if target == null or not target.has_method("take_damage"):
-		return false
-	_damage(target, weapon, hit["position"])
-	return true
+	var exclude := _excluded()
+	var count := ShotModel.pellets(weapon)
+	var spread := _spread(weapon)
+	# Els perdigons que toquen el mateix cos se sumen en un sol cop: un sol
+	# número al HUD, un sol crític i una sola resistència.
+	var shares := {}
+	var places := {}
+	for i in range(count):
+		var dir := ShotModel.deviate(_camera.global_transform.basis, spread, randf(), randf())
+		var query := PhysicsRayQueryParameters3D.create(
+			from, from + dir * Combat.attack_range(weapon), HIT_MASK, exclude)
+		var hit := space.intersect_ray(query)
+		# Només fa mal el primer cos que implementa `take_damage` (enemics,
+		# gossos mutants o NPCs); parets, portes i mobles aturen el raig.
+		var target = hit.get("collider")
+		if target == null or not target.has_method("take_damage"):
+			continue
+		var share := ShotModel.falloff(weapon, from.distance_to(hit["position"])) / float(count)
+		shares[target] = float(shares.get(target, 0.0)) + share
+		places[target] = hit["position"]
+	for target in shares:
+		_damage(target, weapon, places[target], shares[target])
+	_kick(ShotModel.recoil(weapon))
+	return not shares.is_empty()
+
+
+## Torna a poc a poc la vista on era després del retrocés.
+func update(delta: float) -> void:
+	if _recoil <= 0.0:
+		return
+	var back := minf(_recoil, maxf(_recoil * RECOIL_RECOVERY, RECOIL_MIN_SPEED) * delta)
+	_recoil -= back
+	_player.head.rotation.x -= back
+
+
+func reset() -> void:
+	_recoil = 0.0
+
+
+func _kick(angle: float) -> void:
+	var head: Node3D = _player.head
+	var before := head.rotation.x
+	head.rotation.x = minf(before + angle, MAX_PITCH)
+	_recoil += (head.rotation.x - before) * RECOIL_RETURN
+
+
+func _spread(weapon: ItemDef) -> float:
+	var flat := Vector2(_player.velocity.x, _player.velocity.z).length()
+	return ShotModel.spread(weapon, flat, _player.is_aiming(), _player.is_crouching())
 
 
 ## Els acompanyants no reben foc amic ni tapen el raig del jugador.
@@ -41,12 +87,12 @@ func _excluded() -> Array[RID]:
 	return exclude
 
 
-func _damage(target: Object, weapon: ItemDef, where: Vector3) -> void:
+func _damage(target: Object, weapon: ItemDef, where: Vector3, share: float) -> void:
 	var dtype := Combat.damage_type(weapon)
 	var critical := Combat.is_critical(weapon, randf())
 	var sneak := is_sneak_attack(_player, target)
 	var power := Combat.attack_power(
-		weapon, GameState.stats, GameState.attack_talent_multiplier(dtype), critical)
+		weapon, GameState.stats, GameState.attack_talent_multiplier(dtype), critical) * share
 	if sneak:
 		power *= Combat.sneak_multiplier(weapon, GameState.stats)
 	var applied: float = target.take_damage(dtype, power)

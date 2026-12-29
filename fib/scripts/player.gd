@@ -258,6 +258,7 @@ func _physics_process(delta: float) -> void:
 	_update_gamepad_look(delta)
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 	_update_reload(delta)
+	_attack.update(delta)
 	# Amb una pantalla oberta no ens movem (el personatge s'atura).
 	if GameState.modal_open:
 		_look_stick = Vector2.ZERO
@@ -820,7 +821,7 @@ func _try_attack() -> void:
 	_perform_attack(weapon)
 
 
-## Llança un raycast des de la càmera i aplica mal al primer enemic impactat.
+## Resol el cop o el tret (vegeu `PlayerAttack`) i en desgasta l'arma.
 func _perform_attack(weapon: ItemDef) -> void:
 	# Cada impacte desgasta l'arma equipada. Quan s'esgota, el proper atac
 	# avisarà que cal reparar-la. El talent Manteniment en redueix el desgast.
@@ -1152,6 +1153,7 @@ func revive() -> void:
 		_death_tween.kill()
 		_death_tween = null
 	head.rotation.x = 0.0
+	_attack.reset()
 	head.position.y = _head_base_y
 	camera.position.y = _cam_base_y
 	velocity = Vector3.ZERO
