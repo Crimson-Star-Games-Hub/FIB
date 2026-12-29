@@ -72,6 +72,36 @@ func test_dialogue_effects_emit_items_vaines_and_xp() -> void:
 	assert_true(gs.has_item(ItemDB.banda_medicinal(), 3), "Els objectes s'han d'aplicar de debò")
 
 
+## Amb la motxilla plena, un objecte de diàleg cau a terra; no es perd.
+func test_dialogue_item_is_not_lost_when_overloaded() -> void:
+	var ctx := _make_context()
+	var gs: GameState = ctx["gs"]
+	var dm: DialogueManager = ctx["dm"]
+	gs.inventory.max_weight = 0.0
+	# Sense cap jugador al món no pot caure enlloc: entra igualment.
+	dm._apply_effects([{"item": "pistol1"}])
+	assert_true(gs.has_item(&"pistola_plom"), "L'objecte no es pot perdre")
+	var tree := Engine.get_main_loop() as SceneTree
+	var player := Node3D.new()
+	player.add_to_group("player")
+	tree.root.add_child(player)
+	var captured := _capture_rewards(dm)
+	dm._apply_effects([{"item": "banda_medicinal", "count": 2}])
+	assert_false(gs.has_item(&"banda_medicinal"), "No hi cap")
+	var dropped := 0
+	var parent: Node = tree.current_scene if tree.current_scene != null else tree.root
+	for child in parent.get_children():
+		if child is ItemPickup and child.item_id == &"banda_medicinal":
+			dropped += child.count
+			child.queue_free()
+	assert_eq(dropped, 2, "Ha de ser a terra")
+	assert_eq(captured.size(), 1)
+	if not captured.is_empty():
+		assert_contains(String(captured[0][0].get("name", "")), "a terra")
+	tree.root.remove_child(player)
+	player.queue_free()
+
+
 func test_spend_vaines_and_flags_do_not_emit_reward_notice() -> void:
 	var ctx := _make_context()
 	var gs: GameState = ctx["gs"]

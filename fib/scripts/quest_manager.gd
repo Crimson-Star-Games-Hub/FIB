@@ -1381,34 +1381,8 @@ func _grant_rewards(quest_id: StringName) -> Array:
 			if def == null:
 				continue
 			var count := int(entry.get("count", 1))
-			if gs.add_item(def, count):
-				granted.append({
-					"kind": "item",
-					"id": String(def.id),
-					"name": def.display_name,
-					"count": count,
-				})
-			else:
-				# Si el jugador va massa carregat, la recompensa no es perd:
-				# cau a terra davant seu perquè la pugui recollir.
-				_drop_reward_near_player(def.id, count)
+			granted.append(ItemPickupScript.give_or_drop(gs, def, count))
 	return granted
-
-
-## Deixa a terra una recompensa que no ha cabut a l'inventari.
-func _drop_reward_near_player(item_id: StringName, count: int) -> void:
-	if item_id == &"" or count <= 0:
-		return
-	var tree := get_tree() if is_inside_tree() else null
-	if tree == null:
-		return
-	var player := tree.get_first_node_in_group("player") as Node3D
-	if player == null:
-		return
-	var parent: Node = tree.current_scene if tree.current_scene != null else tree.root
-	var forward := -player.global_transform.basis.z
-	var drop_pos := player.global_position + forward * 1.2 + Vector3.UP * 0.2
-	ItemPickupScript.spawn_drop(parent, drop_pos, item_id, count)
 
 
 func _game_state() -> GameState:

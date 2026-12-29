@@ -613,13 +613,8 @@ func _apply_effects(effects: Variant) -> void:
 			var item_id: StringName = StringName(eff["item"])
 			var cnt: int = int(eff.get("count", 1))
 			var def := ItemDB.by_id(item_id)
-			if def != null and gs.add_item(def, cnt):
-				_append_reward(rewards, {
-					"kind": "item",
-					"id": String(item_id),
-					"name": def.display_name,
-					"count": cnt,
-				})
+			if def != null:
+				_append_reward(rewards, ItemPickup.give_or_drop(gs, def, cnt))
 		if eff.has("flag"):
 			set_flag(String(eff["flag"]), eff.get("value", true))
 		if eff.has("start_quest"):

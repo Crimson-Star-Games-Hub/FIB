@@ -147,6 +147,31 @@ static func spawn_drop(
 	return pickup
 
 
+## Dona un objecte al jugador sense que es pugui perdre: si va massa carregat,
+## cau a terra davant seu; si tampoc no hi pot caure (no hi ha jugador al món),
+## entra igualment a l'inventari. Retorna l'entrada per a l'avís de recepció del
+## HUD. La fan servir les recompenses de missió i els efectes de diàleg.
+static func give_or_drop(gs: GameState, def: ItemDef, count: int) -> Dictionary:
+	var visible_name := def.display_name
+	if not gs.add_item(def, count):
+		if _drop_near_player(def.id, count):
+			visible_name += " (a terra: vas massa carregat)"
+		else:
+			gs.force_add_item(def, count)
+	return {"kind": "item", "id": String(def.id), "name": visible_name, "count": count}
+
+
+static func _drop_near_player(drop_id: StringName, count: int) -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var player := tree.get_first_node_in_group("player") as Node3D if tree != null else null
+	if player == null:
+		return false
+	var parent: Node = tree.current_scene if tree.current_scene != null else tree.root
+	var forward := -player.global_transform.basis.z
+	var drop_pos := player.global_position + forward * 1.2 + Vector3.UP * 0.2
+	return spawn_drop(parent, drop_pos, drop_id, count) != null
+
+
 ## Alçada del sòl sota un punt. Retorna NAN si no n'hi ha (fora del món).
 static func _ground_y(parent: Node, at: Vector3) -> float:
 	if not (parent is Node3D) or not parent.is_inside_tree():
