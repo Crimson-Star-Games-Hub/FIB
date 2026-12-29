@@ -42,6 +42,8 @@ const SUCCESSION_QUEST := &"successio"
 const SUCCESSION_DEATH_FLAGS: Array[String] = [
 	"carlos_mort", "andres_mort", "garcia_mort", "javier_mort",
 ]
+## En Carlos ha acceptat marxar del poble (camí del Rector Andrés).
+const CARLOS_EXILED_FLAG := "successio_andres_carlos_exiliat"
 const ANARCHY_FLAG := "anarquia_raso"
 ## Relació mínima per defecte dels objectius `faction_allies`.
 const DEFAULT_FACTION_RELATION := 50
@@ -247,6 +249,8 @@ func start_quest(quest_id: StringName) -> bool:
 	quest_started.emit(quest_id)
 	quest_log_changed.emit()
 	_check_completion(quest_id)
+	if quest_id == SUCCESSION_QUEST:
+		_close_succession_without_candidates()
 	return true
 
 
@@ -838,9 +842,11 @@ func _on_flag_changed(flag: String, value: Variant) -> void:
 		_start_flag_quests(flag)
 	if flag in SUCCESSION_DEATH_FLAGS and _flag_is_truthy(value):
 		_handle_succession_death_flag(flag)
-	elif flag == "assalt_camp_guanyat" and _flag_is_truthy(value):
-		# Destruir el camp invalida també el camí del Doctor Garcia.
-		_check_succession_candidate_lost()
+	elif flag in ["assalt_camp_guanyat", CARLOS_EXILED_FLAG] and _flag_is_truthy(value):
+		# Destruir el camp invalida també el camí del Doctor Garcia, i en Carlos
+		# a l'exili ja no pot ser candidat.
+		if not _close_succession_without_candidates():
+			_check_succession_candidate_lost()
 	# Els canvis de flag també poden alterar els `show_if` dels objectius (per
 	# exemple, el camí triat a Successió): refresquem el HUD i el diari.
 	if not _quests.is_empty():
@@ -1000,8 +1006,8 @@ func _expire_quest(quest_id: StringName) -> void:
 
 
 ## Gestiona la mort d'un dels quatre candidats de Successió: si el candidat
-## triat era ell, es netegen els assalts en curs; si ja són tots quatre morts,
-## la missió fracassa i El Raso cau en anarquia.
+## triat era ell, es netegen els assalts en curs; si ja no en queda cap que
+## pugui governar, la missió fracassa i El Raso cau en anarquia.
 func _handle_succession_death_flag(flag: String) -> void:
 	var dm := _dialogue_manager()
 	if dm == null:
@@ -1017,7 +1023,8 @@ func _handle_succession_death_flag(flag: String) -> void:
 	if _all_succession_candidates_dead(dm):
 		_trigger_succession_anarchy()
 		return
-	_check_succession_candidate_lost()
+	if not _close_succession_without_candidates():
+		_check_succession_candidate_lost()
 
 
 ## Si el camí triat queda invalidat (mort del candidat o d'un ajudant
@@ -1049,7 +1056,7 @@ func _check_succession_candidate_lost() -> void:
 			if _flag_is_truthy(dm.get_flag("garcia_mort", false)) \
 					or _flag_is_truthy(dm.get_flag("javier_mort", false)) \
 					or _flag_is_truthy(dm.get_flag("assalt_camp_guanyat", false)):
-				reason = "EL CAMÍ DEL DOCTOR GARCIA S'HA TREN CAT · Tria un altre successor"
+				reason = "EL CAMÍ DEL DOCTOR GARCIA S'HA TRENCAT · Tria un altre successor"
 		"vandalo":
 			if _flag_is_truthy(dm.get_flag("javier_mort", false)):
 				reason = "JAVIER HA CAIGUT · Tria un altre successor"
@@ -1097,6 +1104,38 @@ func _maybe_emit_deadline_warning(quest_id: StringName) -> void:
 		quest_notice.emit(quest_id, message, kind)
 
 
+## Cert si un candidat encara pot acabar governant: viu, al poble i amb els
+## ajudants sense els quals el seu camí no es pot tancar.
+func _succession_candidate_available(dm: Node, candidate: StringName) -> bool:
+	var javier_alive := not _flag_is_truthy(dm.get_flag("javier_mort", false))
+	match candidate:
+		&"carlos":
+			return not _carlos_is_gone(dm)
+		&"andres":
+			return not _flag_is_truthy(dm.get_flag("andres_mort", false))
+		&"garcia":
+			# La treva es firma amb en Javier i el seu camp dempeus.
+			return javier_alive \
+				and not _flag_is_truthy(dm.get_flag("garcia_mort", false)) \
+				and not _flag_is_truthy(dm.get_flag("assalt_camp_guanyat", false))
+		&"vandalo":
+			return javier_alive
+	return false
+
+
+## Tanca la Successió en curs quan ja no la pot guanyar ningú, en lloc de
+## deixar-la oberta fins al termini. Retorna cert si l'ha tancada.
+func _close_succession_without_candidates() -> bool:
+	var dm := _dialogue_manager()
+	if dm == null or not is_active(SUCCESSION_QUEST):
+		return false
+	for candidate in SuccessionRegistry.ALL:
+		if _succession_candidate_available(dm, candidate):
+			return false
+	_trigger_succession_anarchy()
+	return true
+
+
 func _all_succession_candidates_dead(dm: Node) -> bool:
 	if dm == null:
 		return false
@@ -1127,16 +1166,16 @@ func _trigger_succession_anarchy() -> void:
 		dm.call("request_epilogue", &"anarquia")
 
 
-## Termini de set dies esgotat: la missió ja és FAILED. Si en Carlos és viu,
+## Termini de set dies esgotat: la missió ja és FAILED. Si en Carlos hi és,
 ## pren el poder pel seu compte, elimina els Vàndalos i tanca la Successió
-## sense recompensa per al jugador. Si és mort, El Raso cau en anarquia.
+## sense recompensa per al jugador. Si és mort o a l'exili, hi ha anarquia.
 func _on_succession_timeout() -> void:
 	var dm := _dialogue_manager()
 	if dm == null:
 		return
 	if _flag_is_truthy(dm.get_flag(ANARCHY_FLAG, false)):
 		return
-	if _carlos_is_dead(dm):
+	if _carlos_is_gone(dm):
 		_trigger_succession_anarchy()
 		return
 	dm.set_flag("assalt_camp_en_curs", false)
@@ -1154,8 +1193,10 @@ func _on_succession_timeout() -> void:
 		dm.call("request_epilogue", &"carlos_auto")
 
 
-func _carlos_is_dead(dm: Node) -> bool:
-	if dm != null and _flag_is_truthy(dm.get_flag("carlos_mort", false)):
+## Mort o exiliat: en cap dels dos casos no pot governar.
+func _carlos_is_gone(dm: Node) -> bool:
+	if dm != null and (_flag_is_truthy(dm.get_flag("carlos_mort", false)) \
+			or _flag_is_truthy(dm.get_flag(CARLOS_EXILED_FLAG, false))):
 		return true
 	var gs := _game_state()
 	if gs != null and gs.has_method("is_enemy_dead"):

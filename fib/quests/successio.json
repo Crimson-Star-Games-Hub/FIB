@@ -231,7 +231,7 @@
         {"flag": "successio_andres_acte_fet", "value": true},
         {"any": [
           {"flag": "successio_andres_carlos", "value": true},
-          {"flag": "carlos_mort", "value": true}
+          {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}
         ]},
         {"any": [
           {"flag": "successio_andres_javier", "value": true},
@@ -293,6 +293,7 @@
         {"flag": "javier_mort", "value": false},
         {"flag": "assalt_camp_guanyat", "value": false},
         {"flag": "carlos_mort", "value": false},
+        {"flag": "successio_andres_carlos_exiliat", "value": false},
         {"flag": "successio_garcia_negociacio", "value": true},
         {"any": [
           {"flag": "successio_garcia_sargento", "value": true},
@@ -318,11 +319,11 @@
           {"flag": "successio_garcia_carlos", "value": true},
           {"all": [
             {"flag": "successio_garcia_sargento", "value": true},
-            {"flag": "carlos_mort", "value": true}
+            {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}
           ]},
           {"all": [
             {"flag": "sargento_mort", "value": true},
-            {"flag": "carlos_mort", "value": true}
+            {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}
           ]}
         ]}
       ]}

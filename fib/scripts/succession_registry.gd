@@ -55,7 +55,7 @@ const EPILOGUES := {
 	},
 	&"anarquia": {
 		"title": "Crònica d'El Raso — El Buit",
-		"body": "El Raso es va quedar sense cap home fort a qui seguir.\n\nAmb la mort dels quatre candidats, les poques lleialtats que quedaven es van trencar. Els guàrdies van deixar de respondre a ningú, les cases es van tancar i les armes van començar a parlar per elles soles. Els Vàndalos del bosc van aprofitar el caos per fer-se forts a les afores, i ningú no va gosar anar-hi a plantar-los cara.\n\nEn tornar al poble, totes les mirades et van reconèixer. Eres el foraster que havia deixat El Raso sense líder. Ara cada veí, cada guàrdia i cada home del poble et mira com el que ets: un enemic.\n\nVas marxar cap a Ciudad Caos amb la certesa que El Raso ja no tornarà a ser mai el mateix."
+		"body": "El Raso es va quedar sense cap home fort a qui seguir.\n\nSense cap dels quatre candidats, les poques lleialtats que quedaven es van trencar. Els guàrdies van deixar de respondre a ningú, les cases es van tancar i les armes van començar a parlar per elles soles. Els Vàndalos del bosc van aprofitar el caos per fer-se forts a les afores, i ningú no va gosar anar-hi a plantar-los cara.\n\nEn tornar al poble, totes les mirades et van reconèixer. Eres el foraster que havia deixat El Raso sense líder. Ara cada veí, cada guàrdia i cada home del poble et mira com el que ets: un enemic.\n\nVas marxar cap a Ciudad Caos amb la certesa que El Raso ja no tornarà a ser mai el mateix."
 	},
 }
 

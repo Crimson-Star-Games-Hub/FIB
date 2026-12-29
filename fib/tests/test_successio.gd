@@ -495,7 +495,7 @@ func test_succession_candidate_death_clears_commitment_and_warns() -> void:
 	dm3.set_flag("javier_mort", true)
 	assert_false(bool(dm3.get_flag("successio_decidida", true)),
 		"La mort de Javier ha de trencar el camí del Doctor Garcia")
-	assert_true(notices3.has("EL CAMÍ DEL DOCTOR GARCIA S'HA TREN CAT · Tria un altre successor"),
+	assert_true(notices3.has("EL CAMÍ DEL DOCTOR GARCIA S'HA TRENCAT · Tria un altre successor"),
 		"El camí trencat del Doctor Garcia ha de mostrar el seu avís")
 
 
@@ -1469,6 +1469,63 @@ func test_all_four_candidates_dead_fails_mission_and_starts_anarchy() -> void:
 	assert_true(epilogues.has("anarquia"), "S'ha de mostrar l'epíleg d'anarquia")
 	assert_eq(qm.game_state.inventory.count_of(&"sant_crist_del_raso"), 0,
 		"L'anarquia no dona recompenses")
+
+
+## La Successió no pot quedar oberta si ja no la pot guanyar ningú.
+func test_succession_closes_when_nobody_can_win() -> void:
+	var cases := [
+		# En Garcia és viu, però la treva necessita en Javier.
+		["carlos_mort", "andres_mort", "javier_mort"],
+		["successio_andres_carlos_exiliat", "andres_mort", "javier_mort"],
+		["successio_andres_carlos_exiliat", "andres_mort", "garcia_mort", "javier_mort"],
+	]
+	for flags in cases:
+		var qm := _new_successio_manager()
+		var epilogues: Array = []
+		qm.dialogue_manager.epilogue_requested.connect(func(id): epilogues.append(String(id)))
+		qm.start_quest(&"successio")
+		for i in range(flags.size()):
+			assert_true(qm.is_active(&"successio"), "Encara queda algun candidat")
+			qm.dialogue_manager.set_flag(flags[i], true)
+		assert_true(qm.is_failed(&"successio"), "Sense candidats s'ha de tancar: %s" % [flags])
+		assert_true(epilogues.has("anarquia"))
+		# Si ja no hi eren quan comença, tampoc no es pot obrir.
+		var late := _new_successio_manager()
+		for flag in flags:
+			late.dialogue_manager.set_flag(flag, true)
+		late.start_quest(&"successio")
+		assert_true(late.is_failed(&"successio"))
+
+
+func test_exiled_carlos_cannot_take_power_on_timeout() -> void:
+	var qm := _new_successio_manager()
+	qm.start_quest(&"successio")
+	qm.dialogue_manager.set_flag("successio_andres_carlos_exiliat", true)
+	qm._expire_quest(&"successio")
+	assert_eq(String(qm.dialogue_manager.get_flag("govern_raso", "")), "")
+	assert_true(bool(qm.dialogue_manager.get_flag("anarquia_raso", false)))
+
+
+## Amb en Carlos a l'exili i el Rector mort, la treva del Doctor s'ha de poder
+## tancar sense la paraula d'en Carlos.
+func test_garcia_path_works_with_carlos_exiled() -> void:
+	for sargento_dead in [false, true]:
+		var qm := _new_successio_manager()
+		var dm := qm.dialogue_manager
+		qm.start_quest(&"successio")
+		for flag in ["alcalde_marxat", "successio_andres_carlos_exiliat", "andres_mort",
+				"successio_decidida", "successio_garcia_proposta", "successio_garcia_negociacio"]:
+			dm.set_flag(flag, true)
+		dm.set_flag("successio_decidida", true)
+		dm.set_flag("successio_candidat", "garcia")
+		dm.set_flag("sargento_mort" if sargento_dead else "successio_garcia_sargento", true)
+		var pending := _visible_pending_ids(qm)
+		assert_false(pending.has("garcia_parlar_carlos"), "En Carlos ja no hi és")
+		assert_true(pending.has("garcia_confirmar_javier"))
+		assert_true(dm.start_dialogue(&"vandal_lider", ""))
+		assert_true(_select_choice_with_prefix(dm, "Tancar la treva."),
+			"En Javier ha de poder tancar la treva (node %s)" % dm.current_node_id)
+		dm.end_dialogue()
 
 
 func test_garcia_path_handles_sargento_death_without_blocking() -> void:
