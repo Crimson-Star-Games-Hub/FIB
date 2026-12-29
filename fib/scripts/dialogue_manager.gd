@@ -574,6 +574,12 @@ func _apply_effects(effects: Variant) -> void:
 		if not (e is Dictionary):
 			continue
 		var eff: Dictionary = e as Dictionary
+		# `once`: nom d'un flag que fa que l'efecte només s'apliqui el primer cop,
+		# perquè repetir la conversa no doni la recompensa sense límit.
+		if eff.has("once"):
+			if bool(get_flag(String(eff["once"]), false)):
+				continue
+			set_flag(String(eff["once"]), true)
 		if eff.has("xp") and gs != null:
 			var xp_gain := int(eff["xp"])
 			gs.gain_xp(xp_gain)
@@ -613,13 +619,8 @@ func _apply_effects(effects: Variant) -> void:
 			var item_id: StringName = StringName(eff["item"])
 			var cnt: int = int(eff.get("count", 1))
 			var def := ItemDB.by_id(item_id)
-			if def != null and gs.add_item(def, cnt):
-				_append_reward(rewards, {
-					"kind": "item",
-					"id": String(item_id),
-					"name": def.display_name,
-					"count": cnt,
-				})
+			if def != null:
+				_append_reward(rewards, ItemPickup.give_or_drop(gs, def, cnt))
 		if eff.has("flag"):
 			set_flag(String(eff["flag"]), eff.get("value", true))
 		if eff.has("start_quest"):

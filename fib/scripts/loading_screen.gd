@@ -34,7 +34,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"CIUDAD CAOS · Des del nord d'El Arrabal s'arriba al Casco Viejo: allí hi ha l'Hospital de la Caritat i, al nord-est, El Coso de la Horda.",
 	"CIUDAD CAOS · A ponent del Casco Viejo s'obre El Ensanche: a l'Embaixada de la CdE hi ha l'Embajadora, i a la Casa de Canvi i al Tecnat, botigues i relacions de facció.",
 	"CIUDAD CAOS · Al sud de l'Ensanche hi ha La Estación: al Mercado Negro pots comprar contraban, als Talleres hi ha un banc de fabricació i a l'Almacén s'hi amaguen presos i registres.",
-	"MISSIONS · Prem [J] per obrir el diari i activar la missió que vols seguir.",
+	"MISSIONS · Prem [J] per obrir el diari i triar quina missió segueixes. Totes les que tens en curs avancen igualment.",
 	"RECOMPENSES · Quan resolguis una missió, torna a parlar amb qui te l'ha encarregada per cobrar-la.",
 	"ATRIBUTS · Prem [C] per obrir el personatge i repartir els punts que guanyes en pujar de nivell.",
 	"TALENTS · A la creació pots triar un talent bàsic; els nivells primers (1, 2, 3, 5, 7, 11...) donen punts per gastar a la pestanya TALENTS de [C].",
@@ -91,7 +91,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"ORIGEN · L'origen triat a la creació decideix les Vaines, les relacions inicials i la primera missió.",
 	"RÀDIO · A Opcions o a la pantalla del personatge [C] pots triar l'emissora (Senyal Extranya, Anys Daurats...); a Opcions també triar quines cançons sonen.",
 	"GUARDAT · A la pausa [Esc] pots guardar en tres ranures; CONTINUAR al menú obre les partides.",
-	"AUTOGUARDAT · El joc desa sol en canviar d'escena, pujar de nivell o completar una missió.",
+	"AUTOGUARDAT · El joc desa sol en canviar d'escena, pujar de nivell o completar una missió. Cada personatge té el seu autoguardat.",
 	"CURACIÓ RÀPIDA · Prem [H] per usar el millor objecte de curació sense obrir l'inventari.",
 	"ARMES RÀPIDES · Prem [1] o [2] per canviar d'arma a l'instant.",
 	"RETRO · El filtre retro PS1 (píxels grossos i colors esglaonats) és opcional: el pots activar o desactivar a Opcions > Vídeo.",
@@ -144,9 +144,15 @@ func _ready() -> void:
 	set_process(false)
 
 
-## Inicia una transició amb pantalla de càrrega cap a `path`.
+## Cert mentre hi ha una transició en curs.
+func is_loading() -> bool:
+	return _loading
+
+
+## Inicia una transició amb pantalla de càrrega cap a `path`. Un personatge
+## mort no canvia de zona: abans ha de carregar partida o començar de nou.
 func change_scene_to(path: String, title: String = "") -> void:
-	if _loading or path.is_empty():
+	if _loading or path.is_empty() or GameState.is_dead():
 		return
 	_loading = true
 	_finishing = false

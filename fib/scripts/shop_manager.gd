@@ -243,8 +243,16 @@ const VENDORS := {
 	},
 }
 
+## Fracció del preu que conserva una arma trencada del tot; una de sencera val el
+## 100 % i entremig puja en proporció a la durabilitat.
+const MIN_CONDITION_PRICE := 0.2
+
 # Estoc actual de cada venedor: { vendor_id: { item_id: count } }.
 var stock: Dictionary = {}
+## Durabilitat de les armes que el jugador ha venut i que el venedor encara té,
+## de la més gastada a la més sencera: { vendor_id: { item_id: [float] } }. Són
+## part de `stock`; les unitats que no hi surten són noves.
+var worn_stock: Dictionary = {}
 ## Últim dia de joc en què s'ha fet el reset de l'estoc.
 var last_reset_day := -1
 
@@ -279,6 +287,7 @@ func current_day() -> int:
 ## Restaura l'estoc de tots els venedors i neteja qualsevol estoc sobrant.
 func reset_all_stock() -> void:
 	stock.clear()
+	worn_stock.clear()
 	for vendor_id in VENDORS.keys():
 		_fill_vendor_stock(String(vendor_id))
 
@@ -345,26 +354,63 @@ func override_note(vendor_id: StringName, item_id: StringName) -> String:
 	return String(override(vendor_id, item_id).get("note", ""))
 
 
+## Part del preu que es conserva segons l'estat (1.0 si no es gasta o és nova).
+static func condition_factor(def: ItemDef, durability: float) -> float:
+	if def == null or not def.is_durable() or durability < 0.0:
+		return 1.0
+	return lerpf(MIN_CONDITION_PRICE, 1.0, clampf(durability / def.max_durability, 0.0, 1.0))
+
+
 ## Preu que pagues per comprar un objecte a aquest venedor (>= 1 Vaina).
-func buy_price(vendor_id: StringName, item_id: StringName) -> int:
+## `durability` és l'estat de l'exemplar (-1 = nou).
+func buy_price(vendor_id: StringName, item_id: StringName, durability: float = -1.0) -> int:
 	var def := ItemDB.by_id(item_id)
 	if def == null:
 		return 0
 	var base := Market.buy_price(def.base_value, mercat_negre(), market_buy_multiplier())
 	var mult: float = override(vendor_id, item_id).get("buy_mult", 1.0)
-	return maxi(1, roundi(float(base) * mult))
+	return maxi(1, roundi(float(base) * mult * condition_factor(def, durability)))
 
 
-## Preu que et paguen per vendre un objecte a aquest venedor (>= 0 Vaines).
-## Sempre queda estrictament per sota del preu de compra.
-func sell_price(vendor_id: StringName, item_id: StringName) -> int:
+## Preu que et paguen per vendre un objecte a aquest venedor (0 si no val res).
+## El límit respecte del preu de compra és a `Market.cap_sell_price`.
+func sell_price(vendor_id: StringName, item_id: StringName, durability: float = -1.0) -> int:
 	var def := ItemDB.by_id(item_id)
 	if def == null:
 		return 0
 	var base := Market.sell_price(def.base_value, mercat_negre(), market_sell_multiplier())
 	var mult: float = override(vendor_id, item_id).get("sell_mult", 1.0)
-	var price := maxi(0, roundi(float(base) * mult))
-	return mini(price, buy_price(vendor_id, item_id) - 1)
+	var price := maxi(0, roundi(float(base) * mult * condition_factor(def, durability)))
+	return Market.cap_sell_price(
+		price, buy_price(vendor_id, item_id, durability), def.base_value)
+
+
+## Durabilitat de les unitats usades que té el venedor (la més gastada primer).
+func worn_units(vendor_id: StringName, item_id: StringName) -> Array:
+	return (worn_stock.get(String(vendor_id), {}) as Dictionary).get(String(item_id), [])
+
+
+## Cost de comprar `count` unitats: primer surten les usades, després les noves.
+func buy_total(vendor_id: StringName, item_id: StringName, count: int) -> int:
+	var worn := worn_units(vendor_id, item_id)
+	var used := mini(count, worn.size())
+	var total := buy_price(vendor_id, item_id) * (count - used)
+	for i in range(used):
+		total += buy_price(vendor_id, item_id, float(worn[i]))
+	return total
+
+
+## Ingrés de vendre `count` unitats en l'ordre de `Inventory.sale_order`.
+func sell_total(vendor_id: StringName, item_id: StringName, count: int) -> int:
+	var def := ItemDB.by_id(item_id)
+	var gs := _game_state()
+	if def == null or gs == null or not def.is_durable():
+		return sell_price(vendor_id, item_id) * count
+	var total := 0
+	var units: Array = gs.inventory.sale_order(def.id, gs.equipped_weapon_uid())
+	for i in range(mini(count, units.size())):
+		total += sell_price(vendor_id, item_id, float(units[i].durability))
+	return total
 
 
 ## Atribut Mercat negre del personatge actual.
@@ -405,7 +451,7 @@ func can_buy(vendor_id: StringName, item_id: StringName, count: int = 1) -> bool
 	var gs := _game_state()
 	if gs == null:
 		return false
-	var cost := buy_price(vendor_id, item_id) * count
+	var cost := buy_total(vendor_id, item_id, count)
 	if not gs.inventory.has_vaines(cost):
 		return false
 	if not gs.inventory.has_room(def, count):
@@ -420,8 +466,14 @@ func buy_from_vendor(vendor_id: StringName, item_id: StringName, count: int = 1)
 		return false
 	var def := ItemDB.by_id(item_id)
 	var gs := _game_state()
-	gs.inventory.spend_vaines(buy_price(vendor_id, item_id) * count)
-	gs.inventory.add_item(def, count)
+	gs.inventory.spend_vaines(buy_total(vendor_id, item_id, count))
+	# Les armes usades es lliuren amb el desgast que tenien quan les va comprar.
+	var worn := worn_units(vendor_id, item_id)
+	var used := mini(count, worn.size())
+	for i in range(used):
+		gs.inventory.add_item(def, 1, float(worn.pop_front()))
+	if count > used:
+		gs.inventory.add_item(def, count - used)
 	_change_stock(vendor_id, item_id, -count)
 	return true
 
@@ -440,13 +492,26 @@ func sell_to_vendor(vendor_id: StringName, item_id: StringName, count: int = 1) 
 		return false
 	if not gs.inventory.has_item(def.id, count):
 		return false
-	var income := sell_price(vendor_id, item_id) * count
+	var income := sell_total(vendor_id, item_id, count)
 	if income <= 0:
 		return false
-	gs.inventory.remove_item(def.id, count)
+	if def.is_durable():
+		var units: Array = gs.inventory.sale_order(def.id, gs.equipped_weapon_uid())
+		for unit in units.slice(0, count):
+			gs.inventory.remove_at(gs.inventory.index_of_uid(int(unit.uid)))
+			_add_worn_unit(vendor_id, item_id, float(unit.durability))
+	else:
+		gs.inventory.remove_item(def.id, count)
 	gs.inventory.add_vaines(income)
 	_change_stock(vendor_id, item_id, count)
 	return true
+
+
+func _add_worn_unit(vendor_id: StringName, item_id: StringName, durability: float) -> void:
+	var vendor: Dictionary = worn_stock.get_or_add(String(vendor_id), {})
+	var units: Array = vendor.get_or_add(String(item_id), [])
+	units.append(durability)
+	units.sort()
 
 
 func _change_stock(vendor_id: StringName, item_id: StringName, delta: int) -> void:

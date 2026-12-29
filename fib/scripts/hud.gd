@@ -29,6 +29,7 @@ const NoteReaderScript := preload("res://scripts/note_reader.gd")
 const SuccessionRegistryScript := preload("res://scripts/succession_registry.gd")
 const QuickLootScript := preload("res://scripts/quick_loot.gd")
 const TizaEffectsScript := preload("res://scripts/tiza_effects.gd")
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
 const RewardNoticeScript := preload("res://scripts/reward_notice.gd")
 const ProvincialMapDataScript := preload("res://scripts/provincial_map_data.gd")
 const ZoneTitleScript := preload("res://scripts/zone_title_overlay.gd")
@@ -40,6 +41,12 @@ const HINT_GAMEPAD := "Start: pausa · Back: inventari · RB: missions · LB: ma
 ## s'ajusta en diverses línies dins d'aquesta amplària per no tapar els
 ## panells laterals (equip a l'esquerra, Vaines i pistes a la dreta).
 const QUEST_TRACKER_WIDTH := 500.0
+## Segons entre la mort i les opcions de mort: deixa acabar la caiguda.
+const DEATH_FALL_TIME := 2.2
+## Espera curta quan una escena s'obre amb el jugador ja mort.
+const DEATH_REOPEN_TIME := 0.6
+## Acció del botó PERSONATGE NOU de les opcions de mort.
+const DEATH_ACTION_NEW := "personatge_nou"
 const QUEST_TRACKER_TOP := 46.0
 
 var _level_label: Label
@@ -130,6 +137,8 @@ var _stealth_label: Label
 var _hint_label: Label
 ## Diàleg de mort: carregar l'última partida o crear un personatge nou.
 var _death_dialog: ConfirmationDialog
+## Segons que falten per obrir les opcions de mort (negatiu = no en marxa).
+var _death_delay := -1.0
 ## Indicador de direcció del mal i vinyeta de salut baixa.
 var _damage_indicator: Control
 var _damage_layer: CanvasLayer
@@ -192,6 +201,7 @@ func _ready() -> void:
 	add_child(_cheats)
 	_creation = CharacterCreationScreen.new()
 	_creation.character_created.connect(_on_character_created)
+	_creation.cancelled.connect(_on_creation_cancelled)
 	add_child(_creation)
 	_reward_notice = RewardNoticeScript.new()
 	_reward_notice.name = "AvisRecepcio"
@@ -209,9 +219,19 @@ func _ready() -> void:
 		ControlBindings.device_changed.connect(_on_device_changed)
 	_refresh_all()
 	_refresh_hint_label()
+	_warn_recovered_save()
+
+
+## Avisa que la partida carregada surt de la còpia de seguretat.
+func _warn_recovered_save() -> void:
+	if not SaveGame.recovered_from_backup:
+		return
+	SaveGame.recovered_from_backup = false
+	_feedback_text("PARTIDA MALMESA · S'ha recuperat la còpia anterior", "warning")
 
 
 func _process(delta: float) -> void:
+	_tick_death(delta)
 	_try_open_pending_epilogue()
 	_tick_zone_title(delta)
 	_refresh_tiza_visuals()
@@ -276,6 +296,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Amb la creació de personatge oberta, tota l'entrada va a la pantalla
 	# (nom, botons): no es poden obrir inventari, missions, mapa ni pausa.
 	if _creation != null and _creation.visible:
+		return
+	# Mort, l'únic que es pot obrir són les opcions de mort.
+	if GameState.is_dead():
 		return
 	if event is InputEventKey and event.pressed and event.echo:
 		return
@@ -742,13 +765,29 @@ func _on_player_died() -> void:
 	if _creation == null or _creation.visible:
 		return
 	_play_ui("death")
-	var tw := create_tween()
-	tw.tween_interval(2.2)
-	tw.tween_callback(_open_death_flow)
+	_death_delay = DEATH_FALL_TIME
+
+
+## Obre les opcions de mort quan toca. Es comprova a cada fotograma i no amb un
+## temporitzador lligat a l'escena: si el jugador mor just quan en canvia, el
+## HUD de l'escena nova també el troba mort i l'hi mostra.
+func _tick_death(delta: float) -> void:
+	if not GameState.is_dead():
+		_death_delay = -1.0
+		return
+	if _creation.visible or _death_dialog.visible or LoadingScreen.is_loading():
+		return
+	if _death_delay < 0.0:
+		_death_delay = DEATH_REOPEN_TIME
+	_death_delay -= delta
+	if _death_delay <= 0.0:
+		_death_delay = -1.0
+		_open_death_flow()
 
 
 func _open_death_flow() -> void:
-	if GameState.first_mission or not SaveGame.has_any_save():
+	# Morir forma part de la introducció: després sempre ve el personatge nou.
+	if GameState.first_mission:
 		_open_character_creation()
 	else:
 		_open_death_options()
@@ -760,9 +799,13 @@ func _build_death_dialog() -> void:
 	_death_dialog.title = "HAS MORT"
 	_death_dialog.dialog_text = "Pots carregar l'última partida o crear un personatge nou."
 	_death_dialog.ok_button_text = "CARREGAR ÚLTIMA PARTIDA"
-	_death_dialog.cancel_button_text = "PERSONATGE NOU"
+	# Esc i la creu de la finestra compten com a cancel·lar: porten al menú
+	# principal, mai a començar de zero.
+	_death_dialog.cancel_button_text = "MENÚ PRINCIPAL"
+	_death_dialog.add_button("PERSONATGE NOU", false, DEATH_ACTION_NEW)
 	_death_dialog.confirmed.connect(_on_death_load)
-	_death_dialog.canceled.connect(_on_death_new_character)
+	_death_dialog.canceled.connect(_on_death_main_menu)
+	_death_dialog.custom_action.connect(_on_death_custom_action)
 	add_child(_death_dialog)
 
 
@@ -771,29 +814,50 @@ func _open_death_options() -> void:
 		return
 	GameState.push_modal(&"death")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_death_dialog.get_ok_button().disabled = not SaveGame.has_any_save()
 	_death_dialog.popup_centered()
 
 
 func _on_death_load() -> void:
 	GameState.pop_modal(&"death")
-	if not SaveGame.load_latest_game():
-		_open_character_creation()
+	# Si la càrrega falla, `_tick_death` torna a mostrar les opcions.
+	SaveGame.load_latest_game()
 
 
-func _on_death_new_character() -> void:
+func _on_death_custom_action(action: StringName) -> void:
+	if action != StringName(DEATH_ACTION_NEW):
+		return
+	_death_dialog.hide()
 	GameState.pop_modal(&"death")
-	_open_character_creation()
+	_open_character_creation(true)
 
 
-func _open_character_creation() -> void:
+## Surt al menú principal. No es desa res: un mort no té partida per guardar.
+func _on_death_main_menu() -> void:
+	GameState.clear_modals()
+	_clear_death_vision()
+	var radio := get_node_or_null("/root/Radio")
+	if radio != null and radio.has_method("stop"):
+		radio.stop()
+	get_tree().change_scene_to_file(LocationRegistryScript.MAIN_MENU_SCENE)
+
+
+## Torna de la creació de personatge a les opcions de mort.
+func _on_creation_cancelled() -> void:
+	_creation.visible = false
+	GameState.clear_modals()
+	_open_death_options()
+
+
+func _open_character_creation(cancellable := false) -> void:
 	if _creation.visible:
 		return
 	_clear_death_vision()
 	GameState.clear_modals()
 	GameState.push_modal(&"creation")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	# En morir no es pot cancel·lar: cal crear el personatge per continuar.
-	_creation.cancellable = false
+	# A la introducció no es pot cancel·lar: cal crear el personatge per continuar.
+	_creation.cancellable = cancellable
 	_creation.open()
 
 
@@ -854,22 +918,15 @@ func _refresh_quest_tracker() -> void:
 	_refresh_deadline_hint()
 	var qid: StringName = QuestManager.get_active_quest()
 	if qid.is_empty():
-		var active := QuestManager.get_active_quests()
-		if active.is_empty():
-			# Si una missió ja està resolta però la recompensa no s'ha cobrat,
-			# el HUD recorda amb qui cal parlar per rebre-la.
-			var pending: Array = QuestManager.get_pending_rewards()
-			if not pending.is_empty():
-				var pid: StringName = pending[0]
-				var giver: String = QuestManager.reward_giver_name(pid)
-				if giver.is_empty():
-					_quest_label.text = "RECOMPENSA PENDENT"
-				else:
-					_quest_label.text = "RECOMPENSA PENDENT: parla amb %s" % giver
-				return
-			_quest_label.text = ""
-			return
-		qid = active[0]
+		# Si una missió ja està resolta però la recompensa no s'ha cobrat,
+		# el HUD recorda amb qui cal parlar per rebre-la.
+		var unclaimed: Array = QuestManager.get_pending_rewards()
+		_quest_label.text = ""
+		if not unclaimed.is_empty():
+			var giver: String = QuestManager.reward_giver_name(unclaimed[0])
+			_quest_label.text = "RECOMPENSA PENDENT" if giver.is_empty() \
+				else "RECOMPENSA PENDENT: parla amb %s" % giver
+		return
 	var line := "MISSIÓ: " + QuestManager.quest_name(qid)
 	var objs := QuestManager.get_objectives(qid)
 	var visible: Array = []

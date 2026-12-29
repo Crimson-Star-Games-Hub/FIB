@@ -80,6 +80,9 @@ var learned_talents: Array[StringName] = []
 var _last_stand_day := -1
 ## Nom del personatge actual (es tria a la creació de personatge).
 var character_name := ""
+## Identificador únic del personatge: separa els autoguardats de cadascun
+## encara que dos personatges es diguin igual.
+var character_uid := ""
 ## Gènere del personatge actual (`GENDER_MALE` o `GENDER_FEMALE`).
 var character_gender: StringName = GENDER_MALE
 ## Origen triat a la creació (`Origin.ALL`). Buit si no se n'ha triat cap.
@@ -747,6 +750,7 @@ func start_new_character(
 ) -> void:
 	var clean := new_name.strip_edges()
 	character_name = clean if not clean.is_empty() else DEFAULT_CHARACTER_NAME
+	character_uid = "%d-%d" % [int(Time.get_unix_time_from_system()), randi()]
 	character_gender = gender if gender in GENDERS else GENDER_MALE
 	character_origin = Origin.sanitize(origin_id)
 	woke_up = false
@@ -817,6 +821,7 @@ func _apply_origin_bonuses() -> void:
 ## El nom i el gènere es triaran a la creació de personatge quan el jugador mori.
 func start_intro_character() -> void:
 	character_name = ""
+	character_uid = ""
 	character_gender = GENDER_MALE
 	character_origin = &""
 	first_mission = true
@@ -872,6 +877,7 @@ func to_save_data() -> Dictionary:
 	return {
 		"character": {
 			"name": character_name,
+			"uid": character_uid,
 			"gender": String(character_gender),
 			"origin": String(character_origin),
 			"skin_tone": character_skin_tone,
@@ -917,6 +923,13 @@ func to_save_data() -> Dictionary:
 	}
 
 
+## Identificador del personatge d'una partida desada. Les partides anteriors a
+## `uid` fan servir el nom, l'única dada que els distingia.
+static func saved_character_uid(character: Dictionary) -> String:
+	var uid := String(character.get("uid", ""))
+	return uid if not uid.is_empty() else "nom:" + String(character.get("name", ""))
+
+
 ## Restaura l'estat desat. Les variants d'objecte s'han de reconstruir a
 ## `ItemDB` abans de cridar-ho (ho fa `SaveGame`).
 func restore_from_save_data(data: Dictionary) -> bool:
@@ -925,6 +938,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	_reset_character_state(false)
 	var character: Dictionary = data.get("character", {})
 	character_name = String(character.get("name", DEFAULT_CHARACTER_NAME))
+	character_uid = saved_character_uid(character)
 	var gender := StringName(String(character.get("gender", GENDER_MALE)))
 	character_gender = gender if gender in GENDERS else GENDER_MALE
 	character_origin = Origin.sanitize(StringName(String(character.get("origin", ""))))

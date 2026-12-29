@@ -527,7 +527,7 @@ func _describe_effects(effects: Variant) -> String:
 			continue
 		var e: Dictionary = raw as Dictionary
 		if e.has("xp"):
-			parts.append("%+d XP" % int(e["xp"]))
+			parts.append("%+d XP%s" % [int(e["xp"]), " (un sol cop)" if e.has("once") else ""])
 		if e.has("vaines"):
 			parts.append("%+d Vaines" % int(e["vaines"]))
 		if e.has("spend_vaines"):

@@ -113,6 +113,7 @@ func test_quests_flags_clock_and_shop_roundtrip() -> void:
 	DayNight.day = 3
 	DayNight.set_time(21.5)
 	ShopManager.stock = {"gasolinera": {"banda_medicinal": 1}}
+	ShopManager.worn_stock = {"gasolinera": {"pistola_plom": [5.0]}}
 	ShopManager.last_reset_day = 3
 	var data := SaveGame.build_save_data()
 
@@ -121,12 +122,15 @@ func test_quests_flags_clock_and_shop_roundtrip() -> void:
 	DayNight.day = 1
 	DayNight.set_time(8.0)
 	ShopManager.stock.clear()
+	ShopManager.worn_stock.clear()
 	assert_true(SaveGame._restore_data(data))
 	assert_true(QuestManager.is_active(&"test_save"))
 	assert_true(bool(DialogueManager.flags.get("flag_test", false)))
 	assert_eq(DayNight.day, 3)
 	assert_true(absf(DayNight.time_of_day - 21.5) < 0.01)
 	assert_eq(ShopManager.stock_of(&"gasolinera", &"banda_medicinal"), 1)
+	assert_eq(ShopManager.worn_units(&"gasolinera", &"pistola_plom"), [5.0],
+		"L'estat de les armes venudes s'ha de desar")
 
 
 ## El compte enrere d'un dia per a la sortida de l'Alcalde es conserva en
@@ -198,6 +202,95 @@ func test_corrupt_slot_is_rejected() -> void:
 	file.close()
 	assert_true(SaveGame.read_slot(&"slot_1").is_empty())
 	assert_false(SaveGame.load_slot(&"slot_1"))
+
+
+func _damage_slot(slot_id: StringName) -> void:
+	var file := FileAccess.open(SaveGame.slot_path(slot_id), FileAccess.WRITE)
+	file.store_string("{ \"game\": tallat")
+	file.close()
+
+
+## Una partida malmesa es recupera des de la còpia que es desa cada vegada.
+func test_damaged_slot_falls_back_to_backup() -> void:
+	GameState.stats.xp = 11
+	assert_true(SaveGame.save_to_slot(&"slot_1"))
+	GameState.stats.xp = 22
+	assert_true(SaveGame.save_to_slot(&"slot_1"))
+	assert_false(bool(SaveGame.slot_info(&"slot_1").get("recovered", true)))
+	_damage_slot(&"slot_1")
+	var data := SaveGame.read_slot(&"slot_1")
+	assert_false(data.is_empty(), "S'ha de llegir la còpia de seguretat")
+	assert_eq(int(data.game.stats.xp), 11, "La còpia és la partida anterior")
+	assert_true(bool(SaveGame.slot_info(&"slot_1").get("recovered", false)),
+		"La pantalla de partides ha de poder avisar")
+
+
+## Desar damunt d'una partida malmesa no pot trepitjar l'última còpia bona.
+func test_saving_over_a_damaged_slot_keeps_the_good_backup() -> void:
+	GameState.stats.xp = 11
+	SaveGame.save_to_slot(&"slot_1")
+	GameState.stats.xp = 22
+	SaveGame.save_to_slot(&"slot_1")
+	_damage_slot(&"slot_1")
+	GameState.stats.xp = 33
+	assert_true(SaveGame.save_to_slot(&"slot_1"))
+	assert_eq(int(SaveGame.read_slot(&"slot_1").game.stats.xp), 33)
+	_damage_slot(&"slot_1")
+	assert_eq(int(SaveGame.read_slot(&"slot_1").game.stats.xp), 11)
+
+
+## Si el joc s'atura entre esborrar l'antiga i posar la nova, queda la còpia.
+func test_missing_slot_with_backup_still_exists() -> void:
+	SaveGame.save_to_slot(&"slot_1")
+	SaveGame.save_to_slot(&"slot_1")
+	DirAccess.remove_absolute(SaveGame.slot_path(&"slot_1"))
+	assert_true(SaveGame.slot_exists(&"slot_1"))
+	assert_false(SaveGame.read_slot(&"slot_1").is_empty())
+
+
+func _new_character(nom: String) -> String:
+	GameState.start_new_character(nom, GameState.GENDER_MALE)
+	GameState.first_mission = false
+	GameState.woke_up = true
+	return GameState.character_uid
+
+
+func _autosave_names() -> Array:
+	return SaveGame.AUTO_SLOTS.map(func(id): return SaveGame.slot_info(id).get("name", ""))
+
+
+## Començar un personatge nou no esborra l'autoguardat de l'anterior.
+func test_each_character_keeps_its_own_autosave() -> void:
+	_new_character("Anna")
+	assert_true(SaveGame.autosave_now(true))
+	var anna := SaveGame.read_slot(&"autosave")
+	_new_character("Biel")
+	assert_true(SaveGame.autosave_now(true))
+	assert_eq(_autosave_names(), ["Biel", "Anna", ""])
+	assert_true(SaveGame.autosave_now(true))
+	assert_eq(_autosave_names(), ["Biel", "Anna", ""], "El mateix personatge no ocupa dues ranures")
+	assert_true(GameState.restore_from_save_data(anna.game))
+	assert_true(SaveGame.autosave_now(true))
+	assert_eq(_autosave_names(), ["Anna", "Biel", ""], "Tornar a l'Anna no ha de duplicar-la")
+
+
+func test_oldest_character_autosave_is_the_one_replaced() -> void:
+	for nom in ["Anna", "Biel", "Carla", "Dídac"]:
+		_new_character(nom)
+		assert_true(SaveGame.autosave_now(true))
+	assert_eq(_autosave_names(), ["Dídac", "Carla", "Biel"])
+
+
+## Dos personatges amb el mateix nom són personatges diferents.
+func test_same_name_does_not_mix_autosaves() -> void:
+	var first := _new_character("Tester")
+	SaveGame.autosave_now(true)
+	var second := _new_character("Tester")
+	SaveGame.autosave_now(true)
+	assert_ne(first, second)
+	assert_eq(_autosave_names(), ["Tester", "Tester", ""])
+	assert_eq(SaveGame.latest_slot(first), &"autosave_2",
+		"Després de morir s'ha de carregar la partida del personatge propi")
 
 
 func test_pending_spawn_applies_position_and_pitch() -> void:

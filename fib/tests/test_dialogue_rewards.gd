@@ -72,6 +72,72 @@ func test_dialogue_effects_emit_items_vaines_and_xp() -> void:
 	assert_true(gs.has_item(ItemDB.banda_medicinal(), 3), "Els objectes s'han d'aplicar de debò")
 
 
+## Amb la motxilla plena, un objecte de diàleg cau a terra; no es perd.
+func test_dialogue_item_is_not_lost_when_overloaded() -> void:
+	var ctx := _make_context()
+	var gs: GameState = ctx["gs"]
+	var dm: DialogueManager = ctx["dm"]
+	gs.inventory.max_weight = 0.0
+	# Sense cap jugador al món no pot caure enlloc: entra igualment.
+	dm._apply_effects([{"item": "pistol1"}])
+	assert_true(gs.has_item(&"pistola_plom"), "L'objecte no es pot perdre")
+	var tree := Engine.get_main_loop() as SceneTree
+	var player := Node3D.new()
+	player.add_to_group("player")
+	tree.root.add_child(player)
+	var captured := _capture_rewards(dm)
+	dm._apply_effects([{"item": "banda_medicinal", "count": 2}])
+	assert_false(gs.has_item(&"banda_medicinal"), "No hi cap")
+	var dropped := 0
+	var parent: Node = tree.current_scene if tree.current_scene != null else tree.root
+	for child in parent.get_children():
+		if child is ItemPickup and child.item_id == &"banda_medicinal":
+			dropped += child.count
+			child.queue_free()
+	assert_eq(dropped, 2, "Ha de ser a terra")
+	assert_eq(captured.size(), 1)
+	if not captured.is_empty():
+		assert_contains(String(captured[0][0].get("name", "")), "a terra")
+	tree.root.remove_child(player)
+	player.queue_free()
+
+
+func _captured_xp(captured: Array) -> int:
+	var total := 0
+	for entries in captured:
+		for entry in entries:
+			if String(entry.get("kind", "")) == "xp":
+				total += int(entry.get("amount", 0))
+	return total
+
+
+## Repetir una conversa no pot donar experiència sense límit.
+func test_repeatable_conversations_give_xp_once() -> void:
+	var routes := {
+		&"capella": ["confessio", "confessio"],
+		&"mercader": ["history", "info"],
+		&"innkeeper": ["virus"], &"guarda": ["loot"], &"viatger": ["tip"],
+	}
+	for npc_id in routes:
+		var ctx := _make_context()
+		var dm: DialogueManager = ctx["dm"]
+		var captured := _capture_rewards(dm)
+		var after_first := 0
+		for pass_index in range(3):
+			assert_true(dm.start_dialogue(npc_id, ""))
+			for node_id in routes[npc_id]:
+				dm._load_node(node_id)
+				if node_id == "confessio":
+					# Passa pàgines i tria sempre la primera resposta fins al final.
+					for step in range(12):
+						dm.select_choice(0)
+			dm.end_dialogue()
+			if pass_index == 0:
+				after_first = _captured_xp(captured)
+		assert_gt(after_first, 0, "%s ha de donar XP el primer cop" % npc_id)
+		assert_eq(_captured_xp(captured), after_first, "%s no n'ha de donar més" % npc_id)
+
+
 func test_spend_vaines_and_flags_do_not_emit_reward_notice() -> void:
 	var ctx := _make_context()
 	var gs: GameState = ctx["gs"]

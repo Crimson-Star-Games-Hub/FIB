@@ -27,7 +27,7 @@
     "virus": {
       "speaker": "Taverner",
       "text": "La gent comença a tossir i després... canvia. Els guàrdies diuen que és només una grip, però jo he vist coses que no són grip. Tingues cura amb qui parles.",
-      "effects": [{"xp": 15}],
+      "effects": [{"xp": 15, "once": "xp_innkeeper_virus"}],
       "choices": [
         {"label": "Gràcies. Tornaré.", "next": "greeting"}
       ]

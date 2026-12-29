@@ -2,7 +2,8 @@ extends Node
 ## Gestor global de partides (autoload `SaveGame`).
 ##
 ## Desa i carrega l'estat persistent del joc en fitxers JSON a
-## `user://partides/`: l'autoguardat i tres ranures manuals. El guardat és
+## `user://partides/`: tres ranures manuals i l'autoguardat dels tres últims
+## personatges (`autosave` és sempre el del més recent). El guardat és
 ## atòmic (temporal + còpia de seguretat) i versionat per poder migrar-lo.
 ##
 ## També reconstrueix les variants d'arma modificades abans de restaurar
@@ -16,9 +17,14 @@ signal save_failed(message: String)
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const SAVE_VERSION := 1
 const SAVE_DIR := "user://partides"
+const BACKUP_SUFFIX := ".bak"
 const AUTO_SLOT := &"autosave"
 const MANUAL_SLOTS: Array[StringName] = [&"slot_1", &"slot_2", &"slot_3"]
-const ALL_SLOTS: Array[StringName] = [&"autosave", &"slot_1", &"slot_2", &"slot_3"]
+## Autoguardats, del personatge jugat més recentment al més antic.
+const AUTO_SLOTS: Array[StringName] = [&"autosave", &"autosave_2", &"autosave_3"]
+const ALL_SLOTS: Array[StringName] = [
+	&"autosave", &"autosave_2", &"autosave_3", &"slot_1", &"slot_2", &"slot_3",
+]
 const AUTOSAVE_DELAY := 1.0
 const AUTOSAVE_MIN_INTERVAL_MSEC := 3000
 
@@ -30,6 +36,10 @@ static var SCENE_TITLES: Dictionary = ZoneRegistryScript.CARD_TITLES
 
 ## Directori de partides. Els tests el canvien per un directori temporal.
 var save_dir := SAVE_DIR
+
+## Cert si l'última càrrega ha sortit de la còpia de seguretat perquè la
+## partida estava malmesa. El HUD n'avisa el jugador i ho torna a posar a fals.
+var recovered_from_backup := false
 
 var _pending_spawn: Dictionary = {}
 var _loading := false
@@ -90,7 +100,8 @@ func slot_path(slot_id: StringName) -> String:
 
 
 func slot_exists(slot_id: StringName) -> bool:
-	return FileAccess.file_exists(slot_path(slot_id))
+	var path := slot_path(slot_id)
+	return FileAccess.file_exists(path) or FileAccess.file_exists(path + BACKUP_SUFFIX)
 
 
 func has_any_save() -> bool:
@@ -113,6 +124,8 @@ func slot_info(slot_id: StringName) -> Dictionary:
 	return {
 		"slot": slot_id,
 		"exists": true,
+		"recovered": is_slot_damaged(slot_id),
+		"uid": GameState.saved_character_uid(character),
 		"name": String(character.get("name", "Sense nom")),
 		"level": int(stats.get("level", 1)),
 		"day": int(clock.get("day", 1)),
@@ -122,13 +135,16 @@ func slot_info(slot_id: StringName) -> Dictionary:
 	}
 
 
-## Ranura desada més recentment (buit si no n'hi ha cap).
-func latest_slot() -> StringName:
+## Ranura desada més recentment (buit si no n'hi ha cap). Amb `character_uid`
+## només mira les partides d'aquell personatge.
+func latest_slot(character_uid := "") -> StringName:
 	var best: StringName = &""
 	var best_time := -1
 	for slot_id in ALL_SLOTS:
 		var info := slot_info(slot_id)
 		if not bool(info.get("exists", false)):
+			continue
+		if not character_uid.is_empty() and String(info.get("uid", "")) != character_uid:
 			continue
 		var t := int(info.get("saved_at", 0))
 		if t >= best_time:
@@ -171,11 +187,15 @@ func save_to_slot(slot_id: StringName, show_message := true) -> bool:
 		return false
 	file.store_string(JSON.stringify(_sanitize_for_json(data), "\t"))
 	file.close()
-	# Còpia de seguretat de l'anterior i substitució atòmica.
+	if slot_id == AUTO_SLOT:
+		_bring_autosave_to_front()
+	# Còpia de seguretat de l'anterior i substitució atòmica. Si l'anterior està
+	# malmesa no es copia: es perdria l'última còpia bona.
 	if FileAccess.file_exists(path):
-		if FileAccess.file_exists(path + ".bak"):
-			DirAccess.remove_absolute(path + ".bak")
-		DirAccess.copy_absolute(path, path + ".bak")
+		if not _parse_save_file(path).is_empty():
+			if FileAccess.file_exists(path + BACKUP_SUFFIX):
+				DirAccess.remove_absolute(path + BACKUP_SUFFIX)
+			DirAccess.copy_absolute(path, path + BACKUP_SUFFIX)
 		DirAccess.remove_absolute(path)
 	var err := DirAccess.rename_absolute(tmp, path)
 	if err != OK:
@@ -185,6 +205,37 @@ func save_to_slot(slot_id: StringName, show_message := true) -> bool:
 	_last_autosave_msec = Time.get_ticks_msec() if slot_id == AUTO_SLOT else _last_autosave_msec
 	saved.emit(slot_id)
 	return true
+
+
+## Prepara `autosave` per al personatge actual: si hi ha el d'un altre, el corre
+## cap a les ranures següents en lloc de trepitjar-lo. Amb totes plenes es perd
+## el del personatge que fa més temps que no es juga.
+func _bring_autosave_to_front() -> void:
+	# El seu propi autoguardat, si no la primera ranura lliure, si no l'última.
+	var from := AUTO_SLOTS.size() - 1
+	for i in range(AUTO_SLOTS.size() - 1, -1, -1):
+		if not slot_exists(AUTO_SLOTS[i]):
+			from = i
+	for i in range(AUTO_SLOTS.size()):
+		if String(slot_info(AUTO_SLOTS[i]).get("uid", "")) == GameState.character_uid:
+			from = i
+			break
+	if from == 0:
+		return
+	var parked := slot_path(AUTO_SLOT) + ".rotacio"
+	for suffix in ["", BACKUP_SUFFIX]:
+		_move_file(slot_path(AUTO_SLOTS[from]) + suffix, parked + suffix)
+		for i in range(from, 0, -1):
+			_move_file(slot_path(AUTO_SLOTS[i - 1]) + suffix, slot_path(AUTO_SLOTS[i]) + suffix)
+		_move_file(parked + suffix, slot_path(AUTO_SLOT) + suffix)
+	# Si el que ha tornat al davant és d'un altre personatge, era el més antic.
+	if String(slot_info(AUTO_SLOT).get("uid", GameState.character_uid)) != GameState.character_uid:
+		delete_slot(AUTO_SLOT)
+
+
+func _move_file(from: String, to: String) -> void:
+	if FileAccess.file_exists(from):
+		DirAccess.rename_absolute(from, to)
 
 
 ## Conveniència per a l'autoguardat. `force` ignora l'interval mínim (en sortir
@@ -248,8 +299,8 @@ func delete_slot(slot_id: StringName) -> void:
 	var path := slot_path(slot_id)
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
-	if FileAccess.file_exists(path + ".bak"):
-		DirAccess.remove_absolute(path + ".bak")
+	if FileAccess.file_exists(path + BACKUP_SUFFIX):
+		DirAccess.remove_absolute(path + BACKUP_SUFFIX)
 
 
 ## Construeix el diccionari complet que es desa.
@@ -262,6 +313,7 @@ func build_save_data() -> Dictionary:
 		"quests": QuestManager.to_save_data(),
 		"shop": {
 			"stock": ShopManager.stock.duplicate(true),
+			"worn_stock": ShopManager.worn_stock.duplicate(true),
 			"last_reset_day": ShopManager.last_reset_day,
 		},
 		"clock": {
@@ -300,8 +352,28 @@ func _capture_location() -> Dictionary:
 
 # --- Carregar ------------------------------------------------------------------
 
+## Dades d'una ranura. Si el fitxer falta o està malmès, prova la còpia de
+## seguretat. Una partida d'una versió més nova del joc no es dona per malmesa:
+## es rebutja sense recórrer a la còpia.
 func read_slot(slot_id: StringName) -> Dictionary:
 	var path := slot_path(slot_id)
+	var data := _parse_save_file(path)
+	if data.is_empty():
+		data = _parse_save_file(path + BACKUP_SUFFIX)
+	if int(data.get("version", 0)) > SAVE_VERSION:
+		return {}
+	return data
+
+
+## Cert si la partida només es pot recuperar des de la còpia de seguretat.
+func is_slot_damaged(slot_id: StringName) -> bool:
+	var path := slot_path(slot_id)
+	return _parse_save_file(path).is_empty() \
+		and not _parse_save_file(path + BACKUP_SUFFIX).is_empty()
+
+
+## Llegeix un fitxer de partida ({} si falta o no té el format esperat).
+func _parse_save_file(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -309,15 +381,13 @@ func read_slot(slot_id: StringName) -> Dictionary:
 		return {}
 	var text := file.get_as_text()
 	file.close()
-	var parsed: Variant = JSON.parse_string(text)
-	if not (parsed is Dictionary):
+	# `JSON.parse` no escriu cap error al registre: aquí un fitxer malmès és un
+	# cas previst.
+	var json := JSON.new()
+	if json.parse(text) != OK or not (json.data is Dictionary):
 		return {}
-	var data: Dictionary = parsed
-	if int(data.get("version", 0)) > SAVE_VERSION:
-		return {}
-	if not data.has("game"):
-		return {}
-	return data
+	var data: Dictionary = json.data
+	return data if data.has("game") else {}
 
 
 func load_slot(slot_id: StringName) -> bool:
@@ -327,9 +397,11 @@ func load_slot(slot_id: StringName) -> bool:
 	if data.is_empty():
 		save_failed.emit("La partida no existeix o està malmesa.")
 		return false
+	var damaged := is_slot_damaged(slot_id)
 	if not _restore_data(data):
 		save_failed.emit("No s'ha pogut restaurar la partida.")
 		return false
+	recovered_from_backup = damaged
 	var location: Dictionary = data.get("location", {})
 	var scene_path := String(location.get("scene", SceneTransitionsScript.scene_path("hospital")))
 	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):
@@ -348,7 +420,11 @@ func load_slot(slot_id: StringName) -> bool:
 
 
 func load_latest_game() -> bool:
-	var slot_id := latest_slot()
+	# Primer, la del personatge que es jugava: carregar la d'un altre després de
+	# morir seria una sorpresa.
+	var slot_id := latest_slot(GameState.character_uid)
+	if slot_id == &"":
+		slot_id = latest_slot()
 	if slot_id == &"":
 		return false
 	return load_slot(slot_id)
@@ -378,6 +454,7 @@ func _restore_data(data: Dictionary) -> bool:
 
 	var shop: Dictionary = data.get("shop", {})
 	ShopManager.stock = shop.get("stock", {}).duplicate(true)
+	ShopManager.worn_stock = shop.get("worn_stock", {}).duplicate(true)
 	ShopManager.last_reset_day = int(shop.get("last_reset_day", -1))
 
 	var alert := get_node_or_null("/root/FactionAlert")

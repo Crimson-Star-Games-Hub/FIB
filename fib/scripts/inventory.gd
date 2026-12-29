@@ -378,6 +378,23 @@ func remove_item(id_or_def, count: int = 1) -> bool:
 	return true
 
 
+## Exemplars d'un objecte en l'ordre en què es venen: primer la brossa, després
+## els més gastats i, al final, el que es porta equipat (`equipped_uid`).
+func sale_order(id: StringName, equipped_uid: int = 0) -> Array:
+	var units: Array = []
+	for stack in stacks():
+		if (stack.def as ItemDef).id == id:
+			units.append(stack)
+	units.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var a_equipped := int(a.uid) == equipped_uid
+		if a_equipped != (int(b.uid) == equipped_uid):
+			return not a_equipped
+		if bool(a.junk) != bool(b.junk):
+			return bool(a.junk)
+		return float(a.durability) < float(b.durability))
+	return units
+
+
 ## Elimina `count` unitats de la pila situada exactament a `index`. És el camí
 ## per transformar un exemplar concret (una arma amb la seva durabilitat) sense
 ## confondre'l amb altres piles del mateix objecte.

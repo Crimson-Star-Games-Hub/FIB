@@ -514,7 +514,7 @@ func interact() -> void:
 
 
 func _toggle() -> void:
-	if _transitioning:
+	if _transitioning or GameState.is_dead():
 		return
 	# Bloqueig propi de la porta (per exemple, una casa barrada pel seu
 	# propietari). Les subclasses el sobreescriuen; per defecte no bloqueja mai.

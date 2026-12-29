@@ -36,11 +36,14 @@ signal quest_notice(quest_id: StringName, message: String, kind: String)
 signal quest_log_changed
 
 const QUEST_DIR := "res://quests/"
+const ORIGIN_QUEST_PREFIX := "origen_"
 const ItemPickupScript := preload("res://scripts/item_pickup.gd")
 const SUCCESSION_QUEST := &"successio"
 const SUCCESSION_DEATH_FLAGS: Array[String] = [
 	"carlos_mort", "andres_mort", "garcia_mort", "javier_mort",
 ]
+## En Carlos ha acceptat marxar del poble (camí del Rector Andrés).
+const CARLOS_EXILED_FLAG := "successio_andres_carlos_exiliat"
 const ANARCHY_FLAG := "anarquia_raso"
 ## Relació mínima per defecte dels objectius `faction_allies`.
 const DEFAULT_FACTION_RELATION := 50
@@ -60,6 +63,9 @@ var clock: Node = null
 var _quests: Dictionary = {}      # id (StringName) -> definició (Dictionary)
 var _status: Dictionary = {}      # id -> Status (int)
 var _progress: Dictionary = {}    # id -> { objective_id (String): int }
+## Missió que el jugador segueix: només decideix què ensenyen el HUD i el mapa.
+## Les altres missions ACTIVE continuen comptant progrés igualment.
+var _tracked: StringName = &""
 ## Data límit de les missions amb `deadline_days`: id -> hora total del joc
 ## (dies transcorreguts × 24 + hora). Es buida en completar o fallar.
 var _deadlines: Dictionary = {}
@@ -91,6 +97,7 @@ func load_quests(dir_path: String = QUEST_DIR) -> int:
 	# En crear un personatge nou, GameState substitueix inventari i relacions:
 	# cal tornar a enllaçar els senyals amb els objectes actuals.
 	_connect_events()
+	_tracked = &""
 	_quests.clear()
 	_status.clear()
 	_progress.clear()
@@ -113,9 +120,8 @@ func load_quests(dir_path: String = QUEST_DIR) -> int:
 				count += 1
 		fname = dir.get_next()
 	dir.list_dir_end()
-	# Només s'auto-inicia la primera missió (ordre alfabètic) que ho permeti:
-	# només hi pot haver una missió activa a la vegada. La resta queden
-	# disponibles perquè el jugador les seleccioni des del diari de missions.
+	# Només s'auto-inicia la primera missió (ordre alfabètic) que ho permeti. La
+	# resta queden disponibles perquè el jugador les triï al diari de missions.
 	# Una missió amb `"auto_start": false` es queda disponible fins que el
 	# contingut (per exemple, un diàleg) la iniciï explícitament.
 	var sorted_ids: Array = _quests.keys()
@@ -216,19 +222,19 @@ func register_quest(def: Dictionary) -> bool:
 
 # --- Flux de missió -----------------------------------------------------------
 
-## Inicia una missió (estat ACTIVE). Si ja ho era, no fa res. Retorna cert si
-## s'ha iniciat (o ja estava activa).
+## Inicia una missió (estat ACTIVE) i passa a ser la que se segueix. Si ja era
+## activa, només la segueix. Retorna cert si queda activa.
 ##
-## Només hi pot haver una missió activa a la vegada: en activar-ne una, les
-## altres que estiguessin actives passen a AVAILABLE (el seu progrés es
-## conserva). Així el jugador "selecciona" la missió que segueix al HUD.
+## Una missió completada o fallida no es torna a obrir: retorna fals.
+##
+## Hi pot haver diverses missions actives alhora i totes compten progrés;
+## seguir-ne una (`_tracked`) només canvia el que ensenyen el HUD i el mapa.
 func start_quest(quest_id: StringName) -> bool:
 	if not _quests.has(quest_id):
 		return false
-	# Desactiva les altres missions actives (preservant el seu progrés).
-	for other in _quests:
-		if other != quest_id and _status.get(other, Status.AVAILABLE) == Status.ACTIVE:
-			_status[other] = Status.AVAILABLE
+	if is_completed(quest_id) or is_failed(quest_id):
+		return false
+	_tracked = quest_id
 	if _status[quest_id] == Status.ACTIVE:
 		quest_log_changed.emit()
 		return true
@@ -243,6 +249,8 @@ func start_quest(quest_id: StringName) -> bool:
 	quest_started.emit(quest_id)
 	quest_log_changed.emit()
 	_check_completion(quest_id)
+	if quest_id == SUCCESSION_QUEST:
+		_close_succession_without_candidates()
 	return true
 
 
@@ -262,6 +270,7 @@ func complete_quest(quest_id: StringName) -> bool:
 	if _has_reward_payload(quest_id) and not bool(_claimed_rewards.get(quest_id, false)):
 		_pending_rewards[quest_id] = true
 		quest_reward_ready.emit(quest_id)
+	_follow_next_quest()
 	quest_completed.emit(quest_id)
 	quest_log_changed.emit()
 	return true
@@ -285,6 +294,7 @@ func claim_reward_with_report(quest_id: StringName) -> Dictionary:
 	_pending_rewards.erase(quest_id)
 	_claimed_rewards[quest_id] = true
 	var granted := _grant_rewards(quest_id)
+	_follow_next_quest()
 	quest_reward_claimed.emit(quest_id)
 	quest_log_changed.emit()
 	return {"claimed": true, "rewards": granted}
@@ -344,10 +354,16 @@ func _resolve_reward_variant(quest_id: StringName) -> Dictionary:
 	return {}
 
 
-## Marca una missió com a fallida.
-func fail_quest(quest_id: StringName) -> bool:
-	if not _quests.has(quest_id) or _status[quest_id] == Status.COMPLETED:
+## Marca una missió com a fallida i, si estava en curs, avisa el jugador.
+## `reason` és el motiu que surt a l'avís, per exemple què ha fet per perdre-la.
+func fail_quest(quest_id: StringName, reason: String = "") -> bool:
+	if not _quests.has(quest_id) or is_completed(quest_id) or is_failed(quest_id):
 		return false
+	if is_active(quest_id):
+		var notice := "MISSIÓ FALLIDA: %s" % quest_name(quest_id)
+		if not reason.is_empty():
+			notice += " · " + reason
+		quest_notice.emit(quest_id, notice, "warning")
 	_status[quest_id] = Status.FAILED
 	_deadlines.erase(quest_id)
 	_deadline_pending.erase(quest_id)
@@ -360,9 +376,24 @@ func fail_quest(quest_id: StringName) -> bool:
 			while bool(gs.call("has_item", &"nota_contracte", 1)):
 				if not bool(gs.call("remove_item", &"nota_contracte", 1)):
 					break
+	_follow_next_quest()
 	quest_failed.emit(quest_id)
 	quest_log_changed.emit()
 	return true
+
+
+## Quan la missió seguida s'acaba, en segueix una altra que estigui en curs.
+## Si hi ha una recompensa per cobrar no ho fa encara: el HUD ha de recordar
+## primer amb qui s'ha de parlar.
+func _follow_next_quest() -> void:
+	if is_active(_tracked):
+		return
+	_tracked = &""
+	if not _pending_rewards.is_empty():
+		return
+	var active := get_active_quests()
+	if not active.is_empty():
+		_tracked = active[0]
 
 
 ## Comprova si alguna missió activa ha superat el seu termini. Es crida quan
@@ -438,6 +469,7 @@ func deadline_hint(quest_id: StringName) -> String:
 
 ## Esborra totes les missions i el seu progrés.
 func reset_quests() -> void:
+	_tracked = &""
 	_quests.clear()
 	_status.clear()
 	_progress.clear()
@@ -489,6 +521,7 @@ func to_save_data() -> Dictionary:
 		"deadline_pending": deadline_pending,
 		"pending_rewards": pending_rewards,
 		"claimed_rewards": claimed_rewards,
+		"tracked": String(_tracked),
 	}
 
 
@@ -534,10 +567,35 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	var claimed_rewards: Dictionary = data.get("claimed_rewards", {})
 	for key in claimed_rewards.keys():
 		_claimed_rewards[StringName(String(key))] = true
+	# La seguida: la desada o, en partides antigues, l'única que hi havia activa.
+	var tracked := StringName(String(data.get("tracked", "")))
+	if not data.has("tracked"):
+		var active := get_active_quests()
+		tracked = active[0] if not active.is_empty() else &""
+		_resume_paused_quests()
 	_connect_events()
+	# Pot engegar missions per flag, i iniciar-ne una la fa seguir: per això la
+	# seguida es restaura al final.
 	_start_flag_quests()
+	_tracked = tracked
+	_follow_next_quest()
 	quest_log_changed.emit()
 	return true
+
+
+## Partides desades quan seguir una missió aturava les altres: les que ja tenien
+## progrés tornen a estar en curs i recuperen els objectius complerts mentre
+## estaven aturades. La missió de l'origen també, encara que no en tingués.
+func _resume_paused_quests() -> void:
+	for qid in _quests.keys():
+		if _status.get(qid, Status.AVAILABLE) != Status.AVAILABLE:
+			continue
+		if (_progress.get(qid, {}) as Dictionary).is_empty() \
+				and not String(qid).begins_with(ORIGIN_QUEST_PREFIX):
+			continue
+		_status[qid] = Status.ACTIVE
+		_sync_state_objectives(qid)
+		_check_completion(qid)
 
 
 # --- Esdeveniments d'objectiu -------------------------------------------------
@@ -691,20 +749,15 @@ func is_quest_available_in_log(quest_id: StringName) -> bool:
 	return get_status(quest_id) == Status.AVAILABLE and not is_start_gated(quest_id)
 
 
-## Id de la missió activa (la que es segueix al HUD). Cadena buida si no n'hi
-## ha cap. Només n'hi ha una a la vegada.
+## Id de la missió que se segueix al HUD i al mapa. Cadena buida si no se'n
+## segueix cap, encara que n'hi hagi en curs (vegeu `get_active_quests`).
 func get_active_quest() -> StringName:
-	for qid in _quests:
-		if _status.get(qid, Status.AVAILABLE) == Status.ACTIVE:
-			return qid
-	return &""
+	return _tracked if is_active(_tracked) else &""
 
 
-## Desactiva la missió activa (o una de concreta). El seu progrés es conserva.
+## Deixa de seguir la missió. Continua en curs i comptant progrés.
 func clear_active_quest() -> void:
-	for qid in _quests:
-		if _status.get(qid, Status.AVAILABLE) == Status.ACTIVE:
-			_status[qid] = Status.AVAILABLE
+	_tracked = &""
 	quest_log_changed.emit()
 
 
@@ -789,9 +842,11 @@ func _on_flag_changed(flag: String, value: Variant) -> void:
 		_start_flag_quests(flag)
 	if flag in SUCCESSION_DEATH_FLAGS and _flag_is_truthy(value):
 		_handle_succession_death_flag(flag)
-	elif flag == "assalt_camp_guanyat" and _flag_is_truthy(value):
-		# Destruir el camp invalida també el camí del Doctor Garcia.
-		_check_succession_candidate_lost()
+	elif flag in ["assalt_camp_guanyat", CARLOS_EXILED_FLAG] and _flag_is_truthy(value):
+		# Destruir el camp invalida també el camí del Doctor Garcia, i en Carlos
+		# a l'exili ja no pot ser candidat.
+		if not _close_succession_without_candidates():
+			_check_succession_candidate_lost()
 	# Els canvis de flag també poden alterar els `show_if` dels objectius (per
 	# exemple, el camí triat a Successió): refresquem el HUD i el diari.
 	if not _quests.is_empty():
@@ -951,8 +1006,8 @@ func _expire_quest(quest_id: StringName) -> void:
 
 
 ## Gestiona la mort d'un dels quatre candidats de Successió: si el candidat
-## triat era ell, es netegen els assalts en curs; si ja són tots quatre morts,
-## la missió fracassa i El Raso cau en anarquia.
+## triat era ell, es netegen els assalts en curs; si ja no en queda cap que
+## pugui governar, la missió fracassa i El Raso cau en anarquia.
 func _handle_succession_death_flag(flag: String) -> void:
 	var dm := _dialogue_manager()
 	if dm == null:
@@ -968,7 +1023,8 @@ func _handle_succession_death_flag(flag: String) -> void:
 	if _all_succession_candidates_dead(dm):
 		_trigger_succession_anarchy()
 		return
-	_check_succession_candidate_lost()
+	if not _close_succession_without_candidates():
+		_check_succession_candidate_lost()
 
 
 ## Si el camí triat queda invalidat (mort del candidat o d'un ajudant
@@ -1000,7 +1056,7 @@ func _check_succession_candidate_lost() -> void:
 			if _flag_is_truthy(dm.get_flag("garcia_mort", false)) \
 					or _flag_is_truthy(dm.get_flag("javier_mort", false)) \
 					or _flag_is_truthy(dm.get_flag("assalt_camp_guanyat", false)):
-				reason = "EL CAMÍ DEL DOCTOR GARCIA S'HA TREN CAT · Tria un altre successor"
+				reason = "EL CAMÍ DEL DOCTOR GARCIA S'HA TRENCAT · Tria un altre successor"
 		"vandalo":
 			if _flag_is_truthy(dm.get_flag("javier_mort", false)):
 				reason = "JAVIER HA CAIGUT · Tria un altre successor"
@@ -1048,6 +1104,38 @@ func _maybe_emit_deadline_warning(quest_id: StringName) -> void:
 		quest_notice.emit(quest_id, message, kind)
 
 
+## Cert si un candidat encara pot acabar governant: viu, al poble i amb els
+## ajudants sense els quals el seu camí no es pot tancar.
+func _succession_candidate_available(dm: Node, candidate: StringName) -> bool:
+	var javier_alive := not _flag_is_truthy(dm.get_flag("javier_mort", false))
+	match candidate:
+		&"carlos":
+			return not _carlos_is_gone(dm)
+		&"andres":
+			return not _flag_is_truthy(dm.get_flag("andres_mort", false))
+		&"garcia":
+			# La treva es firma amb en Javier i el seu camp dempeus.
+			return javier_alive \
+				and not _flag_is_truthy(dm.get_flag("garcia_mort", false)) \
+				and not _flag_is_truthy(dm.get_flag("assalt_camp_guanyat", false))
+		&"vandalo":
+			return javier_alive
+	return false
+
+
+## Tanca la Successió en curs quan ja no la pot guanyar ningú, en lloc de
+## deixar-la oberta fins al termini. Retorna cert si l'ha tancada.
+func _close_succession_without_candidates() -> bool:
+	var dm := _dialogue_manager()
+	if dm == null or not is_active(SUCCESSION_QUEST):
+		return false
+	for candidate in SuccessionRegistry.ALL:
+		if _succession_candidate_available(dm, candidate):
+			return false
+	_trigger_succession_anarchy()
+	return true
+
+
 func _all_succession_candidates_dead(dm: Node) -> bool:
 	if dm == null:
 		return false
@@ -1078,16 +1166,16 @@ func _trigger_succession_anarchy() -> void:
 		dm.call("request_epilogue", &"anarquia")
 
 
-## Termini de set dies esgotat: la missió ja és FAILED. Si en Carlos és viu,
+## Termini de set dies esgotat: la missió ja és FAILED. Si en Carlos hi és,
 ## pren el poder pel seu compte, elimina els Vàndalos i tanca la Successió
-## sense recompensa per al jugador. Si és mort, El Raso cau en anarquia.
+## sense recompensa per al jugador. Si és mort o a l'exili, hi ha anarquia.
 func _on_succession_timeout() -> void:
 	var dm := _dialogue_manager()
 	if dm == null:
 		return
 	if _flag_is_truthy(dm.get_flag(ANARCHY_FLAG, false)):
 		return
-	if _carlos_is_dead(dm):
+	if _carlos_is_gone(dm):
 		_trigger_succession_anarchy()
 		return
 	dm.set_flag("assalt_camp_en_curs", false)
@@ -1105,8 +1193,10 @@ func _on_succession_timeout() -> void:
 		dm.call("request_epilogue", &"carlos_auto")
 
 
-func _carlos_is_dead(dm: Node) -> bool:
-	if dm != null and _flag_is_truthy(dm.get_flag("carlos_mort", false)):
+## Mort o exiliat: en cap dels dos casos no pot governar.
+func _carlos_is_gone(dm: Node) -> bool:
+	if dm != null and (_flag_is_truthy(dm.get_flag("carlos_mort", false)) \
+			or _flag_is_truthy(dm.get_flag(CARLOS_EXILED_FLAG, false))):
 		return true
 	var gs := _game_state()
 	if gs != null and gs.has_method("is_enemy_dead"):
@@ -1334,34 +1424,8 @@ func _grant_rewards(quest_id: StringName) -> Array:
 			if def == null:
 				continue
 			var count := int(entry.get("count", 1))
-			if gs.add_item(def, count):
-				granted.append({
-					"kind": "item",
-					"id": String(def.id),
-					"name": def.display_name,
-					"count": count,
-				})
-			else:
-				# Si el jugador va massa carregat, la recompensa no es perd:
-				# cau a terra davant seu perquè la pugui recollir.
-				_drop_reward_near_player(def.id, count)
+			granted.append(ItemPickupScript.give_or_drop(gs, def, count))
 	return granted
-
-
-## Deixa a terra una recompensa que no ha cabut a l'inventari.
-func _drop_reward_near_player(item_id: StringName, count: int) -> void:
-	if item_id == &"" or count <= 0:
-		return
-	var tree := get_tree() if is_inside_tree() else null
-	if tree == null:
-		return
-	var player := tree.get_first_node_in_group("player") as Node3D
-	if player == null:
-		return
-	var parent: Node = tree.current_scene if tree.current_scene != null else tree.root
-	var forward := -player.global_transform.basis.z
-	var drop_pos := player.global_position + forward * 1.2 + Vector3.UP * 0.2
-	ItemPickupScript.spawn_drop(parent, drop_pos, item_id, count)
 
 
 func _game_state() -> GameState:
