@@ -60,6 +60,9 @@ const MENU_SCENE := LocationRegistryScript.MAIN_MENU_SCENE
 
 signal hour_changed(hour: int, day: int)
 signal phase_changed(is_night: bool)
+## El jugador ha esperat o dormit: les hores han passat de cop i cadascú ha de
+## ser ja on li toca, en lloc de començar a caminar-hi ara.
+signal time_skipped(hours: float)
 
 ## Hora actual del joc dins del dia [0, 24).
 var time_of_day := START_HOUR
@@ -138,6 +141,21 @@ func advance_hours(hours: float) -> void:
 	if hours <= 0.0:
 		return
 	advance_seconds(hours * REAL_SECONDS_PER_HOUR)
+
+
+## Espera `hours` hores del joc de cop (dormir, esperar que es faci fosc).
+func skip_hours(hours: float) -> void:
+	if hours <= 0.0:
+		return
+	advance_hours(hours)
+	_applied_night = -1.0
+	_apply_lighting()
+	time_skipped.emit(hours)
+
+
+## Hores que falten fins a la pròxima vegada que siguin les `hour`.
+func hours_until(hour: float) -> float:
+	return fposmod(hour - time_of_day, HOURS_PER_DAY)
 
 
 ## Fixa l'hora del dia (útil per provar el cicle o per a esdeveniments).

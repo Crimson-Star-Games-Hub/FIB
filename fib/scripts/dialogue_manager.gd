@@ -634,11 +634,11 @@ func _apply_effects(effects: Variant) -> void:
 			if healed > 0.0:
 				healed_total += healed
 		if eff.has("set_time"):
-			# Fixa l'hora del dia (per exemple, esperar fins a la nit per a un
-			# assalt). El rellotge viu a l'autoload DayNight.
+			# Espera fins a aquella hora (per exemple, la nit d'un assalt). El
+			# temps sempre va endavant: si ja ha passat, és la de l'endemà.
 			var clock := _day_night()
-			if clock != null and clock.has_method("set_time"):
-				clock.call("set_time", float(eff["set_time"]))
+			if clock != null:
+				clock.skip_hours(clock.hours_until(float(eff["set_time"])))
 		if eff.has("unequip_weapon") and gs != null:
 			# El guàrdia obliga a deixar l'arma abans d'entrar: la desem
 			# (l'objecte continua a l'inventari, però no es pot fer servir).

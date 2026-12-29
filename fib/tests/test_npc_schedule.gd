@@ -68,3 +68,27 @@ func test_an_absent_npc_is_never_solid() -> void:
 	DayNight.advance_hours(3.0)
 	assert_true(npc.visible and npc.is_hostile(), "En tornar, sí que t'ataca")
 	assert_eq(npc.collision_layer, 3, "I se'l pot tocar")
+
+
+func test_waiting_until_night_never_turns_the_clock_back() -> void:
+	DayNight.day = 3
+	DayNight.set_time(23.0)
+	DialogueManager.apply_effects([{"set_time": 21.0}])
+	assert_true(is_equal_approx(DayNight.time_of_day, 21.0), "Ha d'arribar a les 21 h")
+	assert_eq(DayNight.day, 4, "Si ja havien passat, són les de l'endemà")
+	DayNight.set_time(10.0)
+	var before: float = DayNight.total_hours()
+	DialogueManager.apply_effects([{"set_time": 21.0}])
+	assert_true(is_equal_approx(DayNight.total_hours() - before, 11.0),
+		"Esperar compta com a temps que passa (terminis de missió)")
+
+
+func test_after_waiting_everyone_is_already_in_place() -> void:
+	var npc := _spawn({"schedule": [{
+		"hours": [[17.0, 21.0]], "position": Vector3(6.0, 0.0, 0.0), "yaw": 1.0,
+		"route": [Vector3(6.0, 0.0, 0.0)], "speed": 0.0, "wait": 999.0,
+	}]})
+	DayNight.skip_hours(6.0)
+	assert_true(npc.global_position.distance_to(Vector3(6.0, 0.0, 0.0)) < 0.1,
+		"Després d'esperar ja hi és, no hi comença a caminar")
+	assert_false(npc.is_returning_to_post(), "Ni ha quedat a mig camí")

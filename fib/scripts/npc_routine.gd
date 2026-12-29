@@ -36,6 +36,7 @@ func capture_base() -> void:
 	_base_wait = npc.patrol_wait
 	_base_day_position = npc.day_position
 	_base_rotation_y = npc.rotation.y
+	_band_yaw = npc.rotation.y
 	_base_pose = npc.daily_pose
 
 
@@ -49,6 +50,32 @@ func connect_day_night() -> void:
 	if clock.has_signal("hour_changed") \
 			and not clock.hour_changed.is_connected(_on_day_night_hour_changed):
 		clock.hour_changed.connect(_on_day_night_hour_changed)
+	if clock.has_signal("time_skipped") \
+			and not clock.time_skipped.is_connected(_on_time_skipped):
+		clock.time_skipped.connect(_on_time_skipped)
+
+
+## Ha passat una estona de cop: ja és a casa o al lloc que li toca.
+func _on_time_skipped(_hours: float) -> void:
+	if npc._dead or npc._hostile or npc.is_companion or npc._away or npc._gather_active \
+			or npc._chaos_active or npc.is_talking():
+		return
+	if npc._fleeing:
+		npc.calm_from_fear()
+	if npc._sleeping or should_sleep_now():
+		if not npc._sleeping:
+			sleep_at_home()
+		return
+	npc._going_home = false
+	npc._returning_to_post = false
+	if npc.day_position is Vector3:
+		npc._seat.release(false)
+		npc.global_position = npc.day_position
+		npc.rotation.y = _band_yaw
+		npc._patrol_i = 0
+		npc._wait_t = 0.0
+		if npc._seat.wanted:
+			npc._seat.start_seated(npc.day_position, _band_yaw)
 
 
 func _day_night() -> Node:
