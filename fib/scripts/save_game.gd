@@ -305,6 +305,7 @@ func delete_slot(slot_id: StringName) -> void:
 
 ## Construeix el diccionari complet que es desa.
 func build_save_data() -> Dictionary:
+	ActorMemory.remember_all(get_tree())
 	var data := {
 		"version": SAVE_VERSION,
 		"saved_at": int(Time.get_unix_time_from_system()),

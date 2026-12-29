@@ -396,6 +396,7 @@ func _ready() -> void:
 	_interaction.connect_dialogue_signals()
 	_connect_anarchy_signal()
 	_connect_day_night()
+	ActorMemory.track(self)
 	var anarchy_dm := _dialogue_manager()
 	if anarchy_dm != null and bool(anarchy_dm.get_flag("anarquia_raso", false)):
 		_apply_anarchy_hostility()
@@ -505,6 +506,12 @@ func _on_combat_requested(npc_id: StringName) -> void:
 		_hostility.set_attack_flag()
 		make_hostile()
 		_hostility.provoke_faction_alert()
+
+
+## De la gent només es recorden les ferides (`ActorMemory`): el lloc el diu la
+## seva rutina.
+func memory_place() -> Variant:
+	return null
 
 
 ## Cert si l'NPC és un acompanyant viu.
