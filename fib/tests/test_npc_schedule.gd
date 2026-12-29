@@ -143,3 +143,43 @@ func test_after_a_fight_the_guard_follows_the_schedule_of_the_hour() -> void:
 		"Ha d'arribar al lloc de les 18 h")
 	assert_true(npc.global_position.distance_to(Vector3(6.0, 0.0, 0.0)) < 0.7,
 		"Torna a la rutina de l'hora que és, no a la d'abans del combat")
+
+
+func _wall(pos: Vector3, size: Vector3) -> void:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	body.position = pos
+	track(body)
+	(Engine.get_main_loop() as SceneTree).root.add_child(body)
+
+
+func test_routines_walk_around_obstacles() -> void:
+	_floor()
+	_wall(Vector3(4.0, 1.0, 0.0), Vector3(0.4, 2.0, 3.0))
+	var walker := _spawn({"sleep_walk_speed": 2.0})
+	walker.day_position = Vector3(8.0, 0.0, 0.0)
+	walker._routine.start_return_to_post()
+	assert_true(_run_until(walker, func() -> bool: return not walker.is_returning_to_post(), 30.0),
+		"Ha d'arribar-hi encara que hi hagi una paret al mig")
+	assert_true(walker.global_position.distance_to(Vector3(8.0, 0.0, 0.0)) < 0.6,
+		"Ha de rodejar la paret, no quedar-s'hi encallat")
+	walker.free()
+	var patrol := _spawn({"patrol_route": [Vector3.ZERO, Vector3(8.0, 0.0, 0.0)],
+		"patrol_speed": 2.0, "patrol_wait": 0.0})
+	assert_true(_run_until(patrol, func() -> bool: return patrol.global_position.x > 7.5, 30.0),
+		"La patrulla també")
+
+
+func test_a_wall_behind_the_goal_is_not_an_obstacle() -> void:
+	_floor()
+	_wall(Vector3(4.6, 1.0, 0.0), Vector3(0.2, 2.0, 6.0))
+	var npc := _spawn({"sleep_walk_speed": 2.0})
+	npc.day_position = Vector3(4.0, 0.0, 0.0)
+	npc._routine.start_return_to_post()
+	assert_true(_run_until(npc, func() -> bool: return not npc.is_returning_to_post(), 6.0),
+		"Un lloc de feina arran de paret s'hi va de dret")
+	assert_true(absf(npc.global_position.z) < 0.3, "Sense fer cap volta")

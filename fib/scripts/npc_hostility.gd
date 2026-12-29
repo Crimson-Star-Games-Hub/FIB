@@ -439,3 +439,4 @@ func _has_clear_shot_to_player() -> bool:
 func sync_nav(target: Node3D = null) -> void:
 	npc._nav.sync(npc, NAV_BODY_HEIGHT, NAV_BODY_RADIUS, npc.collision_mask)
 	npc._nav.target = target if target != null else npc._player_node()
+	npc._nav.goal_distance = INF

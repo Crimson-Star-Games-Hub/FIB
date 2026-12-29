@@ -634,7 +634,7 @@ func _physics_process(delta: float) -> void:
 	var wanted := velocity
 	var before := global_position
 	_move(delta / tick)
-	if _hostile or _fleeing or is_companion or _awareness.investigating:
+	if not _gather_active and not _chaos_active:
 		_nav.update_stuck(delta, before, wanted)
 	# Decaïment suau de l'emputxó.
 	_push_velocity = _push_velocity.lerp(Vector3.ZERO, minf(1.0, delta * 4.0))
@@ -742,11 +742,7 @@ func _patrol_tick(delta: float) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		return
-	var dir: Vector3 = to / dist
-	velocity.x = dir.x * patrol_speed
-	velocity.z = dir.z * patrol_speed
-	var target_yaw := atan2(-dir.x, -dir.z)
-	rotation.y = lerp_angle(rotation.y, target_yaw, minf(1.0, delta * 6.0))
+	_routine.walk_towards(target, patrol_speed, delta)
 
 
 func _advance_intimidation(delta: float, engaged: bool) -> void:

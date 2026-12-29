@@ -76,11 +76,7 @@ func convo_walk(delta: float) -> void:
 		npc.velocity.z = 0.0
 		npc._face_towards(convo_face, delta, 6.0)
 		return
-	var dir: Vector3 = to / dist
-	var speed := maxf(npc.patrol_speed, 1.2)
-	npc.velocity.x = dir.x * speed
-	npc.velocity.z = dir.z * speed
-	npc._face_towards(target, delta, 8.0)
+	npc._routine.walk_towards(target, maxf(npc.patrol_speed, 1.2), delta)
 
 
 ## Cert quan l'NPC ja és al punt de trobada (o ha esgotat el temps).

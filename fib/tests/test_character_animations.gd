@@ -70,8 +70,8 @@ func test_weapon_library_classifies_and_assigns_defaults() -> void:
 	assert_eq(lib.damage_type_for(&"bat_violencia"), Attribute.VIOLENCIA, "El bat fa Violència")
 	assert_eq(lib.default_for(&"guarda", &"guarda_ajuntament"), &"barra_ferro",
 		"Els guàrdies porten la barra de ferro per defecte")
-	assert_eq(lib.default_for(&"alcalde", &"alcalde"), &"pistola_casolana",
-		"L'Alcalde porta una pistola")
+	assert_eq(lib.default_for(&"alcalde", &"alcalde"), &"arc_voltage",
+		"L'Alcalde lluita amb l'Arc Voltage")
 	assert_eq(lib.default_for(&"carlos", &"carlos"), &"pistola_casolana",
 		"En Carlos porta la pistola cassolana")
 	assert_eq(lib.default_for(&"vandalo_lider", &"vandal_lider"), &"pistola_casolana",
