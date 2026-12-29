@@ -9,7 +9,7 @@
       "text": "Benvingut a l'Embaixada de la Confederació de l'Ebre. Aquí encara es pot parlar sense cridar; aprofita-ho.",
       "choices": [
         {"label": "Vinc a buscar suport per al meu poble.", "condition": {"flag": "embajada_alianca_parlada", "value": false}, "effects": [{"flag": "embajada_alianca_parlada", "value": true}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 15}}, {"xp": 8}], "next": "alianca"},
-        {"label": "Vull aportar recursos a la Confederació [25 Vaines]", "condition": {"vaines": 25}, "effects": [{"spend_vaines": 25}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 8}}], "next": "aportacio"},
+        {"label": "Vull aportar recursos a la Confederació [25 Vaines]", "condition": {"all": [{"vaines": 25}, {"daily": "donatiu_cde"}, {"relation": {"faction": "confederacio_ebre", "max": 49}}]}, "effects": [{"spend_vaines": 25}, {"daily": "donatiu_cde"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 8, "cap": 50}}], "next": "aportacio"},
         {"label": "Què ofereix l'Embaixada?", "next": "comerc"},
         {"label": "Qui és la Confederació?", "next": "cde"},
         {"label": "Adéu.", "next": null}

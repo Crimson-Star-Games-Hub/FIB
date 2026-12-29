@@ -538,6 +538,18 @@ func _eval_condition(cond: Variant, ignore_attr := false) -> bool:
 			current = false
 		if current != expected:
 			return false
+	# Relació amb una facció (`{"faction": id, "min": x, "max": y}`).
+	if c.has("relation"):
+		var rel: Dictionary = c["relation"]
+		var gs_rel := _game_state()
+		var value := int(gs_rel.get_faction_relation(StringName(String(rel.get("faction", ""))))) \
+			if gs_rel != null else 0
+		if value < int(rel.get("min", Faction.MIN_RELATION)) \
+				or value > int(rel.get("max", Faction.MAX_RELATION)):
+			return false
+	# Coses que només es poden fer un cop al dia (l'efecte `daily` ho apunta).
+	if c.has("daily") and int(flags.get(_daily_flag(String(c["daily"])), -1)) == _current_day():
+		return false
 	# Fase del dia (per a esdeveniments que només passen de nit).
 	if c.has("night"):
 		var want_night := bool(c.get("night", true))
@@ -559,6 +571,15 @@ func apply_effects(effects: Variant) -> void:
 ## fora d'un diàleg modal, per a les converses ambientals.
 func handle_external_action(action: String, choice: Dictionary = {}) -> void:
 	_handle_action(action, choice)
+
+
+func _daily_flag(key: String) -> String:
+	return "dia_" + key
+
+
+func _current_day() -> int:
+	var clock := _day_night()
+	return int(clock.get("day")) if clock != null else 1
 
 
 ## Aplica una llista d'efectes.
@@ -599,8 +620,15 @@ func _apply_effects(effects: Variant) -> void:
 			if rel is Dictionary:
 				var fac := StringName(String((rel as Dictionary).get("faction", "")))
 				var delta := int((rel as Dictionary).get("delta", 0))
+				# `cap`: sostre del que es pot guanyar per aquesta via (un donatiu
+				# no compra una aliança; més amunt, només amb fets).
+				if (rel as Dictionary).has("cap") and delta > 0:
+					delta = clampi(int((rel as Dictionary)["cap"]) \
+						- gs.get_faction_relation(fac), 0, delta)
 				if not fac.is_empty() and delta != 0:
 					gs.change_faction_relation(fac, delta)
+		if eff.has("daily"):
+			set_flag(_daily_flag(String(eff["daily"])), _current_day())
 		if eff.has("heal") and gs != null:
 			var healed := float(gs.heal(float(eff["heal"])))
 			if healed > 0.0:
