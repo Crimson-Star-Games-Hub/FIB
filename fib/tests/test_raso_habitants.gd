@@ -26,6 +26,8 @@ class ScheduleNPC:
 
 var _old_time := 12.0
 var _old_day := 1
+## Distància mínima entre els punts d'aturada de dos veïns, en metres.
+const MIN_SPOT_DISTANCE := 1.0
 
 
 func suite_name() -> String:
@@ -281,6 +283,27 @@ func test_generic_houses_exist_and_extra_house_is_built() -> void:
 		assert_true(float(south_room.get("x0", 0.0)) <= center.x
 			and float(south_room.get("x1", 0.0)) >= center.x,
 			"El mapa ha de cobrir la casa nova del barri sud")
+
+
+## Dos veïns no poden tenir assignat el mateix punt a la mateixa hora: es
+## quedarien l'un dins de l'altre. Compta tots els punts d'aturada de la ruta.
+func test_neighbours_never_share_a_spot_at_the_same_hour() -> void:
+	var sheets := _sheets(RASO_SPAWNER)
+	var people: Array = []
+	for npc_name in ["Joaquín", "Toño", "Sargento"]:
+		people.append({"id": npc_name, "schedule": (sheets[npc_name] as Dictionary)["schedule"]})
+	people.append_array(CommunityScript.HABITANTS)
+	for half_hour in range(48):
+		var hour := half_hour * 0.5
+		var taken: Array = []
+		for person in people:
+			var band := CommunityScript.band_at_hour(person["schedule"], hour)
+			for spot in band.get("route", []):
+				for other in taken:
+					if String(other[0]) != String(person["id"]):
+						assert_gt((other[1] as Vector3).distance_to(spot), MIN_SPOT_DISTANCE,
+							"%s i %s comparteixen lloc a les %.1f" % [other[0], person["id"], hour])
+				taken.append([person["id"], spot])
 
 
 func test_npc_presence_schedule_hides_and_shows() -> void:

@@ -29,6 +29,22 @@ Regles:
 
 ---
 
+## [2026-12-29] Cada veí d'El Raso té el seu lloc al mercat i a la plaça
+
+- **Què:** els onze Habitants del Raso i en Toño ja no comparteixen cap punt d'aturada a la mateixa hora.
+	- **Mercat (8-12 h):** deu veïns tenen un recorregut nou i curt sobre terra lliure. Tres sortien d'un punt que queia dins d'un obstacle.
+	- **Plaça (17-21 h):** sis veïns canvien de lloc, triat perquè hi puguin arribar caminant sense topar amb la font. El banc nord queda buit i s'ocupa l'oest.
+	- Esborrades `MARKET_SPOTS`, `PLAZA_DUSK_SPOTS` i `PLAZA_BENCH_SPOTS`: ningú no les llegia.
+- **Per què:** fins a tres veïns s'apilaven al mateix punt.
+- **Fitxers afectats:**
+	- `fib/scripts/raso_community.gd` — posicions i rutes.
+	- `fib/tests/test_raso_habitants.gd` — prova nova: cap parell de veïns a menys d'1 m a la mateixa hora.
+- **Mecàniques tocades:** rutina dels veïns ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1260 de 1260. Vist també amb captures de la plaça i simulant els canvis d'hora a l'escena real.
+- **Detectat i no tocat:** els quatre bancs de la plaça estan construïts d'esquena a la font, i qui hi seu queda darrere el respatller.
+
+---
+
 ## [2026-12-29] NPCs preparats per escalar: menys cost i una fitxa per personatge
 
 - **Què:** sense canvis visibles al joc.
