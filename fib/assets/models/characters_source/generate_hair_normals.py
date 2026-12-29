@@ -1,11 +1,13 @@
-"""Genera mapes de normals per a cabells, barbes i celles a partir de les textures.
+"""Genera el mapa de normals de les celles a partir de la seva textura.
+
+Els pentinats i les barbes no en necessiten: `hair/hair_atlas.py` dibuixa el seu.
 
 Les textures de cabell/barba/celles de `opt_textures/` són mapes 2D amb el
 detall dels filaments pintat en lluminositat. Aquest script en deriva un mapa
 de normals tangent-space (relleu dels brins) que `shaders/character_hair.gdshader`
 fa servir perquè la llum trenqui al llarg dels cabells en lloc d'un color pla.
 
-Sortides a `../characters/skins/hair/<nom>_n.png` (20 fitxers, 512×512).
+Sortides a `../characters/skins/hair/<nom>_n.png` (512×512).
 
 Ús:
   python generate_hair_normals.py
@@ -18,14 +20,7 @@ from PIL import Image, ImageFilter
 SOURCE_DIR = os.path.dirname(os.path.abspath(__file__))
 TEX_DIR = os.path.join(SOURCE_DIR, "opt_textures")
 OUT_DIR = os.path.normpath(os.path.join(SOURCE_DIR, "..", "characters", "skins", "hair"))
-TEXTURES = [
-    "hair_short", "hair_short_alt", "hair_military", "hair_afro", "hair_long",
-    "hair_bob", "hair_bob_silver", "hair_ponytail", "hair_braid",
-    "hair_swept", "hair_crest", "hair_undercut",
-    "hair_updo", "hair_wavy_bob", "hair_bangs_bob",
-    "hair_braid_bun", "hair_hazel",
-    "beard_scruffy", "beard_full", "eyebrows",
-]
+TEXTURES = ["eyebrows"]
 
 
 def normal_map_from_texture(path, strength):

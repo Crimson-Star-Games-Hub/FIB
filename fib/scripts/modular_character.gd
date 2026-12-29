@@ -13,6 +13,8 @@ extends Node3D
 
 ## Els blens són targetes soltes: el LOD normal els esborraria massa aviat.
 const HAIR_LOD_BIAS := 2.5
+## Pes de la forma de cara: a 1,0 els trets semblen una caricatura.
+const FACE_SHAPE_STRENGTH := 0.5
 const BASE_MALE := "res://assets/models/characters/base_male.glb"
 const BASE_FEMALE := "res://assets/models/characters/base_female.glb"
 ## Desplaçament vertical de les malles del cos i la roba perquè les soles dels
@@ -243,6 +245,9 @@ func _update_body_coverage() -> void:
 			var count: int = mesh.get_blend_shape_count()
 			for i in range(count):
 				var shape_name: String = String(mesh.get_blend_shape_name(i))
+				# Les formes de cara també són shape keys del cos: no es toquen.
+				if not shape_name.begins_with("Hide_"):
+					continue
 				var key := shape_name.trim_prefix("Hide_")
 				mi.set_blend_shape_value(i, 1.0 if active.has(key) else 0.0)
 
@@ -386,7 +391,7 @@ func _apply_face_shape() -> void:
 		for i in range(mesh.get_blend_shape_count()):
 			var idx := CharacterStyleLibrary.FACE_NODE_NAMES.find(String(mesh.get_blend_shape_name(i)))
 			if idx >= 0:
-				mi.set_blend_shape_value(i, 1.0 if idx == face_shape else 0.0)
+				mi.set_blend_shape_value(i, FACE_SHAPE_STRENGTH if idx == face_shape else 0.0)
 
 
 func _apply_hair_visibility() -> void:
@@ -402,6 +407,7 @@ func _apply_beard_visibility() -> void:
 	for ch in _find_all(_base_root):
 		if ch is MeshInstance3D and CharacterStyleLibrary.BEARD_NODE_NAMES.has(String((ch as Node).name)):
 			var mi := ch as MeshInstance3D
+			mi.lod_bias = HAIR_LOD_BIAS
 			var visible := gender != &"dona" and beard_style != CharacterStyleLibrary.BEARD_NONE
 			if String((ch as Node).name) == "BeardScruffy":
 				visible = visible and beard_style == CharacterStyleLibrary.BEARD_SCRUFFY

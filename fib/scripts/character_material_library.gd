@@ -59,13 +59,13 @@ const HAIR_TEXTURE_FILES := {
 	"HairSwept": HAIR_CARDS, "HairCrest": HAIR_CARDS, "HairUndercut": HAIR_CARDS,
 	"HairUpdo": HAIR_CARDS, "HairWavyBob": HAIR_CARDS, "HairBangsBob": HAIR_CARDS,
 	"HairBraidBun": HAIR_CARDS, "HairHazel": HAIR_CARDS,
-	"BeardScruffy": "beard_scruffy", "BeardFull": "beard_full", "Eyebrows": "eyebrows",
+	"BeardScruffy": HAIR_CARDS, "BeardFull": HAIR_CARDS, "Eyebrows": "eyebrows",
 }
 ## Lluminositat mitjana de cada textura de cabell/barba/celles (per normalitzar
 ## el tint i poder fer cabells blancs fins i tot sobre textures fosques).
 const HAIR_CARDS_LUMA := 0.32
 const HAIR_SOURCE_LUMA := {
-	"BeardScruffy": 0.37, "BeardFull": 0.49, "Eyebrows": 0.035,
+	"Eyebrows": 0.035,
 }
 ## Cabells sense una direcció clara: brillen com un volum i no com una cinta.
 const HAIR_CURLY: Array[String] = ["HairAfro", "HairMilitary", "BeardFull", "BeardScruffy", "Eyebrows"]
@@ -260,12 +260,11 @@ static func _hair_material(role: String, source: Material, tone_idx: int,
 	mat.set_shader_parameter("hair_tone", tone)
 	mat.set_shader_parameter("source_luma", HAIR_CARDS_LUMA if is_cards else float(HAIR_SOURCE_LUMA.get(role, 0.20)))
 	mat.set_shader_parameter("card_data", is_cards)
-	mat.set_shader_parameter("alpha_threshold", 0.30 if is_eyebrow else (0.16 if is_beard else 0.06))
+	mat.set_shader_parameter("alpha_threshold", 0.30 if is_eyebrow else 0.06)
 	mat.set_shader_parameter("roughness", 0.78 if (is_beard or is_eyebrow) else 0.50)
 	mat.set_shader_parameter("specular_amount", 0.5 if (is_beard or is_eyebrow) else 1.0)
 	mat.set_shader_parameter("anisotropy", 0.25 if HAIR_CURLY.has(role) else 1.0)
 	mat.set_shader_parameter("strand_contrast", 0.25 if is_eyebrow else (0.7 if is_cards else 1.0))
-	mat.set_shader_parameter("frayed_edge", 1.0 if role == "BeardFull" else 0.0)
 	if not texture_file.is_empty():
 		var normal_path := "%s/%s_n.png" % [HAIR_NORMAL_DIR, texture_file]
 		var normal_tex := _load_tex(normal_path)

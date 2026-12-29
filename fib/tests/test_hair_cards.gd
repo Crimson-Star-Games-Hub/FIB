@@ -54,6 +54,28 @@ func test_all_styles_share_one_atlas() -> void:
 		assert_true(tex.get_image().has_mipmaps(), "Sense mipmaps el cabell espurneja de lluny")
 
 
+func test_beards_are_cards_that_follow_every_face() -> void:
+	var root: Node = (load(BASES[1]) as PackedScene).instantiate()
+	track(root)
+	for beard_name in CharacterStyleLibrary.BEARD_NODE_NAMES:
+		assert_eq(CharacterMaterialLibrary.HAIR_TEXTURE_FILES[beard_name], CharacterMaterialLibrary.HAIR_CARDS)
+		var beard := root.find_child(beard_name, true, false) as MeshInstance3D
+		var mesh := beard.mesh as ArrayMesh
+		var tris: int = mesh.surface_get_array_index_len(0) / 3
+		assert_true(tris > 1500 and tris < 6000, "%s té %d triangles" % [beard_name, tris])
+		assert_eq(mesh.get_blend_shape_count(), CharacterStyleLibrary.FACE_NODE_NAMES.size())
+		assert_true(mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] != null, "%s: sense to per ble" % beard_name)
+		assert_true(mesh.get_aabb().size.x < 0.20, "%s: hi ha pèls escapats" % beard_name)
+
+
+func test_no_leftover_hair_textures() -> void:
+	var files := DirAccess.get_files_at(CharacterMaterialLibrary.HAIR_NORMAL_DIR)
+	for file in files:
+		if file.ends_with(".png"):
+			assert_true(file.begins_with(CharacterMaterialLibrary.HAIR_CARDS) or file.begins_with("eyebrows"),
+				"%s no el fa servir ningú" % file)
+
+
 func test_hair_keeps_its_shape_at_distance() -> void:
 	var who := ModularCharacter.new()
 	track(who)

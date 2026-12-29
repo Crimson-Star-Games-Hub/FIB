@@ -80,6 +80,8 @@ func test_modular_character_applies_age_scar_face_shape_and_colors() -> void:
 		"beard_style": CharacterStyleLibrary.BEARD_FULL, "beard_tone": 5,
 		"face_shape": 3, "age": CharacterStyleLibrary.AGE_OLD,
 		"scar": CharacterStyleLibrary.SCAR_CHEEK,
+		# Vestit: la roba no pot posar a zero la forma de cara.
+		"top": &"camisa_blava", "bottom": &"texans_blaus",
 	})
 	assert_eq(ch.age, CharacterStyleLibrary.AGE_OLD)
 	assert_eq(ch.face_shape, 3)
@@ -92,7 +94,7 @@ func test_modular_character_applies_age_scar_face_shape_and_colors() -> void:
 		var oval := _blend_index(body.mesh, CharacterStyleLibrary.FACE_NODE_NAMES[0])
 		assert_true(sharp >= 0 and oval >= 0, "El cos ha de tenir les shape keys de cara")
 		if sharp >= 0 and oval >= 0:
-			assert_true(body.get_blend_shape_value(sharp) > 0.99,
+			assert_true(is_equal_approx(body.get_blend_shape_value(sharp), ModularCharacter.FACE_SHAPE_STRENGTH),
 				"La forma de cara triada (punxaguda) s'ha d'activar")
 			assert_true(body.get_blend_shape_value(oval) < 0.01,
 				"Només s'ha d'activar una forma de cara")
@@ -107,7 +109,7 @@ func test_modular_character_applies_age_scar_face_shape_and_colors() -> void:
 	if beard != null and beard.mesh != null:
 		var bsharp := _blend_index(beard.mesh, CharacterStyleLibrary.FACE_NODE_NAMES[3])
 		if bsharp >= 0:
-			assert_true(beard.get_blend_shape_value(bsharp) > 0.99,
+			assert_true(is_equal_approx(beard.get_blend_shape_value(bsharp), ModularCharacter.FACE_SHAPE_STRENGTH),
 				"La barba ha de seguir la forma de la cara")
 		var beard_mat := beard.get_surface_override_material(0) as ShaderMaterial
 		assert_true(beard_mat != null, "La barba ha de portar el material de tint real")

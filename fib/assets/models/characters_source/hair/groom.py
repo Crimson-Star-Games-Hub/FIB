@@ -65,6 +65,7 @@ class Head:
         c = verts[self.tris].mean(axis=1)
         ear = (np.abs(c[:, 0]) > 0.0745) & (c[:, 1] > self.top - 0.165) & (c[:, 1] < self.top - 0.080)
         self.bvh = BVHTree.FromPolygons([Vector(v) for v in verts], [tuple(t) for t in self.tris[~ear]])
+        self.skin = BVHTree.FromPolygons([Vector(v) for v in verts], [tuple(t) for t in self.tris])
         self.cover_ears = False
         table = HAIRLINE[gender]
         self._az = [a for a, _ in table]
@@ -125,6 +126,8 @@ class Groom:
         self.head = head
         self.rng = np.random.default_rng(seed)
         self.pos, self.nrm, self.uv, self.col, self.idx = [], [], [], [], []
+        # Punt de la pell d'on surt cada vèrtex: les formes de cara el mouen.
+        self.org = []
 
     # --- Arrels -----------------------------------------------------------
     def roots(self, count, keep=None, margin=0.5):
@@ -145,7 +148,7 @@ class Groom:
 
     # --- Corbes -----------------------------------------------------------
     def grow(self, root, normal, length, segs, flow, gap, stiffness=0.55, lift=0.35, hug=0.0,
-             stop=None, face_open=0.0):
+             stop=None, face_open=0.0, shoulders=True):
         """Fa créixer una corba. `flow(p, t)` és la direcció de la pinta;
         `gap(t)`, l'altura sobre la pell; `hug`, quant s'hi enganxa."""
         head = self.head
@@ -166,7 +169,7 @@ class Groom:
             if d.length < 1e-5:
                 break
             d.normalize()
-            if p.y < head.top - 0.20:
+            if shoulders and p.y < head.top - 0.20:
                 # A les espatlles es reparteix cap al pit o cap a l'esquena.
                 want = Vector((-p.x * 4.0 * smooth(0.085, 0.135, abs(p.x)), -1.0,
                                (0.9 if p.z > 0.045 else -0.9) * smooth(0.05, 0.10, abs(p.x))
@@ -174,7 +177,8 @@ class Groom:
                 d = (d * 0.6 + want.normalized() * 0.4).normalized()
             p = p + d * step
             h = gap(t)
-            h = max(h, CLOTH_GAP * smooth(0.185, 0.235, head.top - p.y))
+            if shoulders:
+                h = max(h, CLOTH_GAP * smooth(0.185, 0.235, head.top - p.y))
             p, away, dist = head.push(p, h)
             if hug > 0.0 and dist > h and p.y > head.top - 0.19:
                 p = p - away * (dist - h) * hug
@@ -229,6 +233,7 @@ class Groom:
             v = (v_range[0] + (v_range[1] - v_range[0]) * t) * STRAND_ROWS
             for s, u in ((-1.0, u0), (1.0, u1)):
                 self.pos.append(tuple(pts[i] + side * (s * w)))
+                self.org.append(tuple(pts[0]))
                 self.nrm.append(tuple((face * soft + outs[i] * (1.0 - soft) + side * (s * curve)).normalized()))
                 self.uv.append((u, min(max(v, 0.002), STRAND_ROWS - 0.004)))
                 self.col.append((dark, tone, t, 1.0))
@@ -272,6 +277,7 @@ class Groom:
                     # Radial i no per cara: els triangles veïns no se separen.
                     n = (c - head.center).normalized()
                     self.pos.append(tuple(c + n * offset))
+                    self.org.append(tuple(c))
                     self.nrm.append(tuple((n * 2.0 + face.normalized()).normalized()))
                     self.uv.append((az / 360.0 * 9.0, CAP_START + 0.225 * (1.0 - math.exp(-max(o, 0.0) / 14.0))))
                     self.col.append((dark, 0.5, 0.0, 1.0))
@@ -296,6 +302,7 @@ class Groom:
                 a = 2.0 * math.pi * k / sides
                 o = ref * math.cos(a) + bi * math.sin(a)
                 self.pos.append(tuple(path[i] + o * r))
+                self.org.append(tuple(path[i]))
                 self.nrm.append(tuple(o))
                 saw = abs((k / sides * 2.0) % 2.0 - 1.0)
                 v = 0.10 + 0.45 * abs((total * turns) % 2.0 - 1.0)
@@ -309,4 +316,4 @@ class Groom:
 
     def arrays(self):
         return (np.array(self.pos, np.float32), np.array(self.nrm, np.float32), np.array(self.uv, np.float32),
-                np.array(self.col, np.float32), np.array(self.idx, np.uint32))
+                np.array(self.col, np.float32), np.array(self.idx, np.uint32), np.array(self.org, np.float64))

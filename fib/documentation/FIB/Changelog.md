@@ -29,6 +29,25 @@ Regles:
 
 ---
 
+## [2026-12-29] Barbes noves, formes de cara arreglades i neteja de textures
+
+- **Què:**
+	- **Barbes:** la curta i la plena, refetes amb el generador i l'atles dels pentinats: una base pintada sobre la pell i blens curts a sobre. Deixen lliures els llavis i l'orella, i segueixen les sis formes de cara.
+	- **Arreglat:** les formes de cara no es veien mai en un personatge vestit, perquè `_update_body_coverage()` posava a zero totes les shape keys del cos i no només les `Hide_*`. Canvia l'aspecte de tots els personatges que en tenen una d'assignada.
+	- **Canviat:** les formes de cara s'apliquen a mitja força (`FACE_SHAPE_STRENGTH = 0.5`); senceres semblaven caricatures.
+	- **Esborrat:** 19 mapes de normals sense ús (els 17 dels pentinats antics i els 2 de les barbes antigues) i el paràmetre `frayed_edge` del shader.
+- **Per què:** les barbes de MakeHuman semblaven fulles al costat dels pentinats nous.
+- **Rendiment (1080p, Mitjà, GPU integrada):** cinc homes de prop, 4,58 ms sense barba i 4,70 amb barba plena.
+- **Mida:** 48 GLB, 99,6 MB (límit 100). Barba curta, 3.188 triangles; plena, 3.782.
+- **Reutilització:** `groom.py`, `build_hair.py`, l'atles `hair_cards` i les shape keys `Face*` del cos. Cap asset nou.
+- **Fitxers afectats:**
+	- `fib/assets/models/characters_source/hair/beard_styles.py` — nou. `build_hair.py`, `groom.py`, `generate_hair_normals.py` — adaptats.
+	- `fib/assets/models/characters/base_male.glb`, `skins/hair/` — barbes noves i mapes esborrats.
+	- `fib/scripts/modular_character.gd`, `character_material_library.gd`, `fib/shaders/character_hair.gdshader`.
+	- `fib/tests/test_hair_cards.gd` — dues proves més. `test_character_appearance.gd` — comprova la forma de cara amb el personatge vestit.
+- **Proves:** 1275 correctes de 1275. Una de les sis parts cau en tancar Godot, amb tots els resultats ja donats; ja passava abans.
+- **Mecàniques tocades:** aspecte dels personatges ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-29] Fase 2 gràfica, cinquena part: pentinats nous, guix i maó, material lleuger
 
 - **Què:**

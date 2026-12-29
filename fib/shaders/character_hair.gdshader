@@ -18,10 +18,8 @@ uniform bool use_normal = false;
 uniform float anisotropy = 1.0;
 // Contrast entre brins; a les celles el fons transparent el falsejaria.
 uniform float strand_contrast = 1.0;
-// Desfà la vora en pèls solts (barbes): 0 = tall net.
-uniform float frayed_edge = 0.0;
 
-// Pentinats de `hair/build_hair.py`: COLOR.r = ombra de capa i d'arrel,
+// Pentinats i barbes de `hair/build_hair.py`: COLOR.r = ombra de capa i d'arrel,
 // COLOR.g = to propi de cada ble, COLOR.b = arrel (0) a punta (1).
 uniform bool card_data = false;
 
@@ -47,14 +45,6 @@ void fragment() {
 	}
 	if (cover < limit) {
 		discard;
-	}
-	if (frayed_edge > 0.0) {
-		float inner = textureLod(source_tex, UV, mip + 4.5).a;
-		vec2 cell = floor(UV * vec2(900.0, 160.0));
-		float hair = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
-		if (inner < 0.35 + hair * 0.6 * frayed_edge) {
-			discard;
-		}
 	}
 	vec3 luma = vec3(0.299, 0.587, 0.114);
 	float lum = dot(src.rgb, luma);
