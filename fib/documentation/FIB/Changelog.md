@@ -29,6 +29,16 @@ Regles:
 
 ---
 
+## [2026-12-30] Peces bisellades que desapareixien
+
+- **Què:** `StaticBatcher` indexa les malles sense índexs abans de fusionar-les. Fins ara es perdien quan compartien lot amb malles que sí que en tenien.
+- **Per què:** a la mansió no es dibuixaven 246 peces de 1.816: la segona fulla ornamentada de les portes, els cassetons del sostre, marcs de quadres i les línies daurades del terra.
+- **Abast:** revisades les 23 escenes; només hi perdia peces la mansió. Comparades sis vistes abans i després, i les peces que tornen són al seu lloc.
+- **Fitxers afectats:**
+	- `fib/scripts/static_batcher.gd` — `_indexed_source()`.
+	- `fib/tests/test_performance.gd` — un lot mixt ha de conservar tots els triangles.
+- **Mecàniques tocades:** cap
+
 ## [2026-12-29] Fase 4 gràfica: zona pilot de la plaça i el Carrer Major
 
 - **Què:**

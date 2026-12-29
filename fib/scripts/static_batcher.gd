@@ -94,6 +94,7 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 	_consolidate_small_materials(buckets, small_material_tris)
 	StaticOccluderScript.build(root, _occluder_pieces(buckets))
 	var made := 0
+	var indexed: Dictionary = {}
 	for key in buckets:
 		var bucket: Dictionary = buckets[key]
 		var center: Vector3 = bucket["center"]
@@ -101,8 +102,8 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for item in bucket["items"]:
-			st.append_from(item["mesh"], int(item["surface"]),
-				recenter * root_xform * item["xform"])
+			var source := _indexed_source(item["mesh"], int(item["surface"]), indexed)
+			st.append_from(source[0], source[1], recenter * root_xform * item["xform"])
 		var merged := _commit_with_lods(st, int(bucket["tris"]))
 		if merged == null:
 			continue
@@ -125,6 +126,23 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 	apply_shadow_policy(root)
 	apply_small_prop_range(root)
 	return made
+
+
+## Malla i superfície a fusionar, sempre amb índexs. `SurfaceTool.append_from`
+## no n'afegeix per a les malles que no en tenen (com les de `MeshFactory`), i
+## si el lot també en porta d'indexades, els seus triangles no es dibuixen mai.
+static func _indexed_source(mesh: Mesh, surface: int, cache: Dictionary) -> Array:
+	var key := "%d|%d" % [mesh.get_instance_id(), surface]
+	if not cache.has(key):
+		var indices = mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX]
+		if indices != null and not (indices as PackedInt32Array).is_empty():
+			cache[key] = [mesh, surface]
+		else:
+			var st := SurfaceTool.new()
+			st.create_from(mesh, surface)
+			st.index()
+			cache[key] = [st.commit(), 0]
+	return cache[key]
 
 
 ## Parets i forjats dels lots que poden tapar el que hi ha al darrere. Tots
