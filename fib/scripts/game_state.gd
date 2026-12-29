@@ -104,7 +104,7 @@ var _equipped_uid: Dictionary = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLO
 ## Bales que queden al carregador de cada arma, per id. Una arma que no s'ha
 ## disparat mai comença plena; les variants modificades tenen el seu propi
 ## carregador perquè tenen un id únic.
-var _magazines: Dictionary = {}
+var _magazines := MagazineStore.new()
 ## Fases, temporitzadors i multiplicadors de la Dosi de Tiza.
 var _tiza_effects = TizaEffectsScript.new()
 ## Propietaris dels modals oberts (pantalles, diàlegs i transicions). L'últim
@@ -407,13 +407,19 @@ func _connect_signals() -> void:
 	inventory.contents_changed.connect(func() -> void: inventory_changed.emit())
 	inventory.vaines_changed.connect(func(n: int) -> void: vaines_changed.emit(n))
 	inventory.item_removed.connect(_on_item_removed)
+	inventory.item_added.connect(_on_item_added)
 	relations.relation_changed.connect(
 		func(faction: StringName, value: int) -> void:
 			faction_relation_changed.emit(faction, value)
 	)
 
 
+func _on_item_added(def: ItemDef, _count: int) -> void:
+	_magazines.on_added(def, inventory.last_added_uid)
+
+
 func _on_item_removed(def: ItemDef, _count: int) -> void:
+	_magazines.on_removed(inventory)
 	# Si desapareix l'exemplar exacte que estava equipat, passem la ranura a un
 	# altre exemplar del mateix objecte si en queda cap; si no, la buidem.
 	if def == null:
@@ -865,9 +871,6 @@ func to_save_data() -> Dictionary:
 	for slot in EQUIP_SLOTS:
 		equipment[String(slot)] = String(_equipped.get(slot, &""))
 		equipment_uids[String(slot)] = int(_equipped_uid.get(slot, 0))
-	var magazines := {}
-	for key in _magazines.keys():
-		magazines[String(key)] = int(_magazines[key])
 	var relation_values := {}
 	for key in relations.values.keys():
 		relation_values[String(key)] = int(relations.values[key])
@@ -906,7 +909,7 @@ func to_save_data() -> Dictionary:
 		"talents": talents,
 		"equipment": equipment,
 		"equipment_uids": equipment_uids,
-		"magazines": magazines,
+		"magazines": _magazines.to_save_data(),
 		"drugs": _tiza_effects.to_save_data(),
 		"relations": relation_values,
 		"variants": _collect_item_variants(),
@@ -1008,10 +1011,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 		_equipped[slot] = item_id
 		_equipped_uid[slot] = inventory.uid_at(index)
 
-	_magazines.clear()
-	var magazines: Dictionary = data.get("magazines", {})
-	for key in magazines.keys():
-		_magazines[StringName(String(key))] = int(magazines[key])
+	_magazines.restore(data.get("magazines", {}), inventory)
 	var drugs: Dictionary = data.get("drugs", {})
 	_tiza_effects.restore_from_save_data(drugs)
 
@@ -1716,11 +1716,19 @@ func _unequip_slot(slot: StringName) -> StringName:
 
 ## Bales que queden al carregador d'una arma. Les armes sense carregador (cos a
 ## cos, llançables i energia) retornen 0. Una arma que encara no ha disparat
-## comença amb el carregador ple.
-func rounds_in_magazine(def: ItemDef) -> int:
-	if def == null or not def.has_magazine():
+## comença amb el carregador ple. Cada exemplar té el seu (`uid`); sense dir
+## quin, és el que es porta a la mà.
+func rounds_in_magazine(def: ItemDef, uid: int = 0) -> int:
+	return _magazines.rounds(def, uid if uid > 0 else _magazine_uid(def))
+
+
+## Exemplar de què es parla quan no es diu: l'equipat o, si no, el primer.
+func _magazine_uid(def: ItemDef) -> int:
+	if def == null:
 		return 0
-	return clampi(int(_magazines.get(def.id, def.magazine_size)), 0, def.magazine_size)
+	if equipped_id(SLOT_WEAPON) == def.id:
+		return equipped_weapon_uid()
+	return inventory.uid_at(inventory.stack_index_of(def.id))
 
 
 ## Gasta una bala del carregador. Retorna fals si no en queda cap. Les armes
@@ -1731,7 +1739,7 @@ func consume_round(def: ItemDef) -> bool:
 	var current := rounds_in_magazine(def)
 	if current <= 0:
 		return false
-	_magazines[def.id] = current - 1
+	_magazines.set_rounds(def, _magazine_uid(def), current - 1)
 	emit_ammo_state(def)
 	return true
 
@@ -1740,7 +1748,7 @@ func consume_round(def: ItemDef) -> bool:
 func fill_magazine(def: ItemDef) -> void:
 	if def == null or not def.has_magazine():
 		return
-	_magazines[def.id] = def.magazine_size
+	_magazines.set_rounds(def, _magazine_uid(def), def.magazine_size)
 	emit_ammo_state(def)
 
 

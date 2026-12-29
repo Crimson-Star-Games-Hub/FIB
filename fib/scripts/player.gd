@@ -930,6 +930,11 @@ func _start_reload(weapon: ItemDef) -> void:
 func _update_reload(delta: float) -> void:
 	if not _reloading:
 		return
+	# Amb un menú obert no es recarrega: la recàrrega s'atura on era.
+	if _viewmodel != null:
+		_viewmodel.set_reload_paused(GameState.modal_open)
+	if GameState.modal_open:
+		return
 	_reload_timer = maxf(0.0, _reload_timer - delta)
 	if _reload_timer > 0.0:
 		return

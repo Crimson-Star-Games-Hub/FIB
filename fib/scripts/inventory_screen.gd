@@ -920,7 +920,8 @@ func _update_details() -> void:
 		lines.append("Cadència: %s" % def.cadence_text())
 		if def.has_magazine():
 			lines.append("Carregador: %s bales  ·  recàrrega %.1f s" % [
-				def.magazine_text(GameState.rounds_in_magazine(def)), def.reload_time,
+				def.magazine_text(GameState.rounds_in_magazine(
+					def, int(_stacks[_selected].get("uid", 0)))), def.reload_time,
 			])
 		lines.append("Crític: %d%%  ·  ×%.2f" % [def.crit_percent(), def.crit_multiplier])
 		lines.append("Mal crític amb %s %d: %.1f" % [

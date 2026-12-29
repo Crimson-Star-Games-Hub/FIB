@@ -122,6 +122,68 @@ func test_each_weapon_has_its_own_magazine() -> void:
 	)
 
 
+func test_two_pistols_do_not_share_the_magazine() -> void:
+	var pistol := ItemDB.pistola_plom()
+	GameState.inventory.add_item(pistol, 1)
+	GameState.inventory.add_item(pistol, 1)
+	var first := GameState.inventory.uid_at(0)
+	var second := GameState.inventory.uid_at(1)
+	assert_true(GameState.equip(pistol, first))
+	for i in range(5):
+		GameState.consume_round(pistol)
+	assert_eq(GameState.rounds_in_magazine(pistol), 7)
+	assert_true(GameState.equip(pistol, second))
+	assert_eq(GameState.rounds_in_magazine(pistol), 12, "L'altra pistola segueix carregada")
+	assert_eq(GameState.rounds_in_magazine(pistol, first), 7, "La primera recorda les seves bales")
+	# Es desa i es recupera per exemplar.
+	var data := JSON.parse_string(JSON.stringify(GameState.to_save_data())) as Dictionary
+	GameState.reset_magazines()
+	GameState.restore_from_save_data(data)
+	assert_eq(GameState.rounds_in_magazine(pistol, first), 7, "El carregador es desa amb l'arma")
+	assert_eq(GameState.rounds_in_magazine(pistol, second), 12)
+
+
+## Deixar una arma buida i tornar-la a agafar no la pot recarregar gratis.
+func test_dropping_a_weapon_does_not_refill_it() -> void:
+	var pistol := ItemDB.pistola_plom()
+	GameState.inventory.add_item(pistol, 1)
+	assert_true(GameState.equip(pistol))
+	for i in range(12):
+		GameState.consume_round(pistol)
+	GameState.inventory.remove_item(pistol, 1)
+	GameState.inventory.add_item(pistol, 1)
+	assert_true(GameState.equip(pistol))
+	assert_eq(GameState.rounds_in_magazine(pistol), 0, "L'arma torna tan buida com va marxar")
+	GameState.inventory.add_item(pistol, 1)
+	assert_eq(GameState.rounds_in_magazine(pistol, GameState.inventory.uid_at(1)), 12,
+		"Una pistola diferent arriba carregada")
+
+
+func test_old_saves_keep_the_magazine() -> void:
+	var pistol := ItemDB.pistola_plom()
+	GameState.inventory.add_item(pistol, 1)
+	var store := MagazineStore.new()
+	store.restore({"pistola_plom": 4}, GameState.inventory)
+	assert_eq(store.rounds(pistol, GameState.inventory.uid_at(0)), 4)
+
+
+func test_reload_waits_while_a_menu_is_open() -> void:
+	var player = preload("res://scripts/player.gd").new()
+	var pistol := ItemDB.pistola_plom()
+	GameState.inventory.add_item(pistol, 1)
+	assert_true(GameState.equip(pistol.id))
+	GameState.consume_round(pistol)
+	player._try_reload()
+	GameState.push_modal(&"prova")
+	player._update_reload(10.0)
+	assert_true(player._reloading, "Amb l'inventari obert no s'acaba de recarregar")
+	assert_eq(GameState.rounds_in_magazine(pistol), 11)
+	GameState.clear_modals()
+	player._update_reload(10.0)
+	assert_eq(GameState.rounds_in_magazine(pistol), 12, "En tancar-lo, continua")
+	player.free()
+
+
 func test_reset_magazines_refills_everything() -> void:
 	var pistol := ItemDB.pistola_plom()
 	GameState.consume_round(pistol)
