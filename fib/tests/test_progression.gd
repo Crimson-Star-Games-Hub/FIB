@@ -153,3 +153,14 @@ func test_a_passed_check_gives_xp_once() -> void:
 	dm.resolve_choice({"label": "Fallar", "check": {"attr": "autoritat", "min": 10}})
 	assert_eq(GameState.stats.xp, XpRewards.CHECK_BASE + 10 * XpRewards.CHECK_PER_POINT,
 		"Un control fallat no ensenya res")
+
+
+## Tot el que es pot fer al banc ha de ser a l'abast de qui s'hi especialitza.
+func test_every_recipe_is_within_reach() -> void:
+	var stats := CharacterStats.new(TARGET_MIN)
+	var best := CharacterStats.CREATION_MAX \
+		+ (TARGET_MIN - 1) * stats.points_for_level_up()
+	for id in Crafting.recipe_ids():
+		assert_true(int(Crafting.recipe(id)["skill_required"]) <= best, "Recepta %s" % id)
+	for id in Crafting.mod_ids():
+		assert_true(int(Crafting.mod(id)["skill_required"]) <= best, "Millora %s" % id)

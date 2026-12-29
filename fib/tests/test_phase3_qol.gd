@@ -273,7 +273,7 @@ func _give_recipe_materials(recipe_id: StringName, times: int) -> void:
 
 
 func test_crafting_quantity_crafts_multiple_times() -> void:
-	GameState.stats.set_attribute(Attribute.MECANICA, 10)
+	GameState.stats.set_attribute(Attribute.MEDICINA, 10)
 	_give_recipe_materials(RECIPE, 2)
 	GameState.inventory.force_add_item(ItemDB.ampolla_buida(), 2)
 	var tree := Engine.get_main_loop() as SceneTree
@@ -484,20 +484,20 @@ func test_shop_manual_junk_preview_and_remembers_list_position() -> void:
 
 
 func test_crafting_max_skill_filter_and_next_tier() -> void:
-	GameState.stats.set_attribute(Attribute.MECANICA, 25)
+	GameState.stats.set_attribute(Attribute.MEDICINA, 20)
 	GameState.stats.set_attribute(Attribute.ELECTRONICA, 0)
 	_give_recipe_materials(RECIPE, 3)
 	_give(&"ampolla_buida", 3)
 	var max_count := Crafting.max_craftable(RECIPE)
 	assert_eq(max_count, 3, "El màxim ha de comptar els materials disponibles")
-	assert_eq(Crafting.next_skill_tier(25), 50,
-		"El següent tram de Mecànica 25 ha de ser 50")
+	assert_eq(Crafting.next_skill_tier(20), 30,
+		"El següent tram de Mecànica 20 ha de ser 30")
 	var tree := Engine.get_main_loop() as SceneTree
 	var screen := CraftingScreen.new()
 	tree.root.add_child(screen)
 	track(screen)
 	screen.open()
-	assert_contains(screen._skill_label.text, "seg. 50",
+	assert_contains(screen._skill_label.text, "seg. 30",
 		"La capçalera ha de mostrar el següent tram d'habilitat")
 	var idx := -1
 	for i in range(screen._entries.size()):
