@@ -107,3 +107,35 @@ func test_hud_opened_while_dead_shows_death_options() -> void:
 	assert_true(hud._death_dialog.visible,
 		"Si l'escena s'obre amb el jugador mort, també han de sortir")
 	hud._death_dialog.hide()
+
+
+## Esc equival a cancel·lar el diàleg: no pot portar a crear un personatge.
+func test_cancelling_death_options_never_starts_a_new_character() -> void:
+	var hud = _spawn(load(HUD_SCRIPT).new())
+	assert_false(hud._death_dialog.canceled.is_connected(hud._open_character_creation))
+	assert_true(hud._death_dialog.canceled.is_connected(hud._on_death_main_menu),
+		"Esc ha de portar al menú principal")
+
+
+func test_new_character_after_death_can_be_cancelled() -> void:
+	var hud = _spawn(load(HUD_SCRIPT).new())
+	_kill()
+	hud._open_death_options()
+	assert_true(hud._death_dialog.get_ok_button().disabled,
+		"Sense cap partida desada no se'n pot carregar cap")
+	hud._death_dialog.custom_action.emit(&"personatge_nou")
+	assert_true(hud._creation.visible)
+	assert_true(hud._creation.cancellable, "S'ha de poder tornar enrere")
+	hud._creation.cancel()
+	assert_false(hud._creation.visible)
+	assert_true(hud._death_dialog.visible, "Tornar enrere porta a les opcions de mort")
+	hud._death_dialog.hide()
+
+
+func test_intro_death_still_forces_character_creation() -> void:
+	var hud = _spawn(load(HUD_SCRIPT).new())
+	GameState.first_mission = true
+	_kill()
+	hud._open_death_flow()
+	assert_true(hud._creation.visible)
+	assert_false(hud._creation.cancellable)
