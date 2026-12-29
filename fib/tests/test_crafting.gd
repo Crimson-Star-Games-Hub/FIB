@@ -539,3 +539,16 @@ func test_bench_sign_is_static_and_leaning_on_the_ground() -> void:
 		assert_true(box.position.z >= CraftingBench.SIGN_REST_Z - 0.002
 				and box.position.z <= CraftingBench.SIGN_REST_Z + 0.005,
 			"La vora superior ha de tocar la cara frontal del banc (z=%.3f)" % box.position.z)
+
+
+## El cuir ha de servir per al que diu la seva descripció.
+func test_leather_makes_protective_clothing() -> void:
+	GameState.stats.set_attribute(Attribute.SUPERVIVENCIA, 20)
+	for id in [&"pantalons_militars", &"jaqueta_militar"]:
+		var materials: Dictionary = Crafting.recipe(id)["materials"]
+		assert_true(materials.has(&"cuir"), "%s ha de demanar cuir" % id)
+		_give_materials(materials)
+		assert_true(Crafting.craft(id), "S'ha de poder cosir %s" % id)
+		assert_true(GameState.is_equipable(ItemDB.by_id(id)))
+		assert_true(GameState.has_item(id))
+	assert_eq(GameState.inventory.count_of(&"cuir"), 0)

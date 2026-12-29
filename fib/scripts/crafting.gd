@@ -11,7 +11,7 @@ class_name Crafting
 ##
 ## Regla d'habilitats: les armes de Plom, Violència i Rovell (cassolanes) i la
 ## resta d'objectes es fan amb **Mecànica**; les benes amb **Medicina**, els
-## remeis cassolans amb **Supervivència**, i els objectes electrònics i les
+## remeis cassolans i la roba amb **Supervivència**, i els objectes electrònics i les
 ## armes de **Voltage** necessiten **Electrònica**.
 ##
 ## Les armes modificades no comparteixen el `ItemDef` de l'arma base: es crea
@@ -35,6 +35,8 @@ const RECIPE_ORDER: Array[StringName] = [
 	&"barra_ferro",
 	&"quitapenas",
 	&"pistola_casolana",
+	&"pantalons_militars",
+	&"jaqueta_militar",
 ]
 
 const MOD_ORDER: Array[StringName] = [
@@ -122,6 +124,21 @@ const RECIPES := {
 		"materials": {&"ferralla": 3, &"ferro_vell": 2, &"cargols": 3},
 		"skill": Attribute.MECANICA,
 		"skill_required": 30,
+	},
+	# Roba de protecció: el cuir surt sobretot dels gossos mutants.
+	&"pantalons_militars": {
+		"output": &"pantalons_militars",
+		"count": 1,
+		"materials": {&"cuir": 3, &"drap_brut": 2},
+		"skill": Attribute.SUPERVIVENCIA,
+		"skill_required": 10,
+	},
+	&"jaqueta_militar": {
+		"output": &"jaqueta_militar",
+		"count": 1,
+		"materials": {&"cuir": 5, &"drap_brut": 3, &"plastic": 2},
+		"skill": Attribute.SUPERVIVENCIA,
+		"skill_required": 20,
 	},
 }
 
