@@ -47,6 +47,10 @@ const DETOURS_BEFORE_BACKOFF := 3
 ## es torna a anar de dret i es reinicia el comptador de rodeigs.
 const STRAIGHT_RESET_ANGLE := 30.0
 
+## Alçada màxima d'una vorada que es passa per sobre, i quant s'avança.
+const CURB_HEIGHT := 0.3
+const CURB_STRIDE := 0.2
+
 ## Cos que navega (enemic o NPC hostil): se'n fan els raycasts, la posició i
 ## la màscara de col·lisió. El fixa `sync()`; sense cos, la navegació no fa res.
 var body: CharacterBody3D = null
@@ -232,8 +236,10 @@ func start_detour(desired: Vector3) -> void:
 	stuck_timer = 0.0
 	if desired.length_squared() < 0.0001:
 		return
-	detour_attempts += 1
 	var target_dir := Vector3(desired.x, 0.0, desired.z).normalized()
+	if _step_over(target_dir):
+		return
+	detour_attempts += 1
 	if detour_attempts >= DETOURS_BEFORE_BACKOFF:
 		# Rodeigs insuficients: el camí d'entrada era lliure, així que recular
 		# (amb una mica de biaix lateral altern) sempre acaba desencallant.
@@ -253,6 +259,21 @@ func start_detour(desired: Vector3) -> void:
 		# Un 15% cap a l'objectiu per no allunyar-nos més del compte.
 		detour_dir = (side + target_dir * 0.15).normalized()
 	detour_timer = DETOUR_TIME
+
+
+## Passa per sobre d'una vorada o d'un illot baix que frena el cos i que els
+## bigotis no veuen. Només per a qui camina amb gravetat: després cau tot sol.
+func _step_over(dir: Vector3) -> bool:
+	if body == null or body.motion_mode != CharacterBody3D.MOTION_MODE_GROUNDED:
+		return false
+	var up := Vector3.UP * CURB_HEIGHT
+	var forward := dir * CURB_STRIDE
+	if not body.test_move(body.global_transform, forward) \
+			or body.test_move(body.global_transform, up) \
+			or body.test_move(body.global_transform.translated(up), forward):
+		return false
+	body.global_position += up + forward
+	return true
 
 
 ## Oblida l'estat de navegació (quan el cos s'atura o perd l'objectiu).

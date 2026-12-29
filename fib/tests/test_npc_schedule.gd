@@ -183,3 +183,30 @@ func test_a_wall_behind_the_goal_is_not_an_obstacle() -> void:
 	assert_true(_run_until(npc, func() -> bool: return not npc.is_returning_to_post(), 6.0),
 		"Un lloc de feina arran de paret s'hi va de dret")
 	assert_true(absf(npc.global_position.z) < 0.3, "Sense fer cap volta")
+
+
+## Una vorada baixa que els bigotis no veuen no el pot deixar clavat.
+func test_a_curb_does_not_stop_a_walker() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := StaticBody3D.new()
+	track(world)
+	for box in [[Vector3(40, 0.2, 40), Vector3(0, -0.1, 0)], [Vector3(4, 0.2, 2), Vector3(0, 0.1, 3)]]:
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		(shape.shape as BoxShape3D).size = box[0]
+		shape.position = box[1]
+		world.add_child(shape)
+	tree.root.add_child(world)
+	var npc := NPC.new()
+	track(npc)
+	npc.display_name = "Vianant"
+	npc.position = Vector3(0, 0.02, 0)
+	npc.patrol_speed = 1.2
+	tree.root.add_child(npc)
+	npc.move_post(Vector3(0, 0, 8), 0.0, [] as Array[Vector3])
+	for i in 60 * 20:
+		npc._physics_process(1.0 / 60.0)
+		if not npc.is_returning_to_post():
+			break
+	assert_true(npc.global_position.distance_to(Vector3(0, 0, 8)) < 0.8,
+		"Ha de passar per sobre de la vorada")
