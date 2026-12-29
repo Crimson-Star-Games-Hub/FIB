@@ -244,6 +244,51 @@ func test_missing_slot_with_backup_still_exists() -> void:
 	assert_false(SaveGame.read_slot(&"slot_1").is_empty())
 
 
+func _new_character(nom: String) -> String:
+	GameState.start_new_character(nom, GameState.GENDER_MALE)
+	GameState.first_mission = false
+	GameState.woke_up = true
+	return GameState.character_uid
+
+
+func _autosave_names() -> Array:
+	return SaveGame.AUTO_SLOTS.map(func(id): return SaveGame.slot_info(id).get("name", ""))
+
+
+## Començar un personatge nou no esborra l'autoguardat de l'anterior.
+func test_each_character_keeps_its_own_autosave() -> void:
+	_new_character("Anna")
+	assert_true(SaveGame.autosave_now(true))
+	var anna := SaveGame.read_slot(&"autosave")
+	_new_character("Biel")
+	assert_true(SaveGame.autosave_now(true))
+	assert_eq(_autosave_names(), ["Biel", "Anna", ""])
+	assert_true(SaveGame.autosave_now(true))
+	assert_eq(_autosave_names(), ["Biel", "Anna", ""], "El mateix personatge no ocupa dues ranures")
+	assert_true(GameState.restore_from_save_data(anna.game))
+	assert_true(SaveGame.autosave_now(true))
+	assert_eq(_autosave_names(), ["Anna", "Biel", ""], "Tornar a l'Anna no ha de duplicar-la")
+
+
+func test_oldest_character_autosave_is_the_one_replaced() -> void:
+	for nom in ["Anna", "Biel", "Carla", "Dídac"]:
+		_new_character(nom)
+		assert_true(SaveGame.autosave_now(true))
+	assert_eq(_autosave_names(), ["Dídac", "Carla", "Biel"])
+
+
+## Dos personatges amb el mateix nom són personatges diferents.
+func test_same_name_does_not_mix_autosaves() -> void:
+	var first := _new_character("Tester")
+	SaveGame.autosave_now(true)
+	var second := _new_character("Tester")
+	SaveGame.autosave_now(true)
+	assert_ne(first, second)
+	assert_eq(_autosave_names(), ["Tester", "Tester", ""])
+	assert_eq(SaveGame.latest_slot(first), &"autosave_2",
+		"Després de morir s'ha de carregar la partida del personatge propi")
+
+
 func test_pending_spawn_applies_position_and_pitch() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:

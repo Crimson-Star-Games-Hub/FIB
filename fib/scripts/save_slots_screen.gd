@@ -23,6 +23,8 @@ const TEXT_SOFT := Color(0.9, 0.85, 0.75)
 const ERROR_COLOR := Color(0.95, 0.45, 0.4)
 const SLOT_TITLES := {
 	&"autosave": "AUTOGUARDAT",
+	&"autosave_2": "AUTOGUARDAT · PERSONATGE ANTERIOR",
+	&"autosave_3": "AUTOGUARDAT · PERSONATGE MÉS ANTIC",
 	&"slot_1": "PARTIDA 1",
 	&"slot_2": "PARTIDA 2",
 	&"slot_3": "PARTIDA 3",
@@ -151,8 +153,15 @@ func _refresh() -> void:
 		_list.remove_child(child)
 		child.queue_free()
 	for slot_id in SaveGame.ALL_SLOTS:
+		# Els autoguardats d'altres personatges només surten si n'hi ha.
+		if _is_other_character_autosave(slot_id) and not SaveGame.slot_exists(slot_id):
+			continue
 		_list.add_child(_build_slot_row(slot_id))
 	_list.add_child(MenuStyle.spacer(2))
+
+
+func _is_other_character_autosave(slot_id: StringName) -> bool:
+	return slot_id != SaveGame.AUTO_SLOT and slot_id in SaveGame.AUTO_SLOTS
 
 
 func _build_slot_row(slot_id: StringName) -> Control:
@@ -213,7 +222,8 @@ func _build_slot_row(slot_id: StringName) -> Control:
 		primary.disabled = not exists
 	else:
 		primary.text = "GUARDAR"
-		primary.disabled = not SaveGame.can_save()
+		# No s'hi pot desar: hi ha la partida d'un altre personatge.
+		primary.disabled = not SaveGame.can_save() or _is_other_character_autosave(slot_id)
 	primary.pressed.connect(_on_primary_pressed.bind(slot_id))
 	MenuStyle.style_button(primary, 14)
 	actions.add_child(primary)

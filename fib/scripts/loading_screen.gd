@@ -91,7 +91,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"ORIGEN · L'origen triat a la creació decideix les Vaines, les relacions inicials i la primera missió.",
 	"RÀDIO · A Opcions o a la pantalla del personatge [C] pots triar l'emissora (Senyal Extranya, Anys Daurats...); a Opcions també triar quines cançons sonen.",
 	"GUARDAT · A la pausa [Esc] pots guardar en tres ranures; CONTINUAR al menú obre les partides.",
-	"AUTOGUARDAT · El joc desa sol en canviar d'escena, pujar de nivell o completar una missió.",
+	"AUTOGUARDAT · El joc desa sol en canviar d'escena, pujar de nivell o completar una missió. Cada personatge té el seu autoguardat.",
 	"CURACIÓ RÀPIDA · Prem [H] per usar el millor objecte de curació sense obrir l'inventari.",
 	"ARMES RÀPIDES · Prem [1] o [2] per canviar d'arma a l'instant.",
 	"RETRO · El filtre retro PS1 (píxels grossos i colors esglaonats) és opcional: el pots activar o desactivar a Opcions > Vídeo.",
