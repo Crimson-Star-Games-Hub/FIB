@@ -29,6 +29,29 @@ Regles:
 
 ---
 
+## [2026-12-29] Projecte GOTY, fase 1: res no pot trencar una partida
+
+- **Què:** corregits els 15 errors de la fase 1 de [[Projecte GOTY]], un commit per punt.
+	- **Mort i guardat:** qualsevol mort congela el jugador i ja no es pot canviar de zona mort; una partida malmesa es recupera des de la còpia `.bak`; Esc a la pantalla de mort torna al menú; cada personatge té el seu autoguardat (els tres últims).
+	- **Missions:** seguir-ne una ja no atura les altres; les acabades o fallides no es reobren; `despertar` només fracassa si agredeixes l'Alcalde o els seus homes, amb avís; els objectes de diàleg que no caben cauen a terra; carregar partida conserva la missió seguida; la Successió es tanca amb anarquia quan ja no la pot guanyar ningú, en Carlos exiliat no pot prendre el poder i el camí del Doctor Garcia es pot acabar sense ell.
+	- **Trampes:** la caiguda fa mal encara que obris un menú; els gossos mosseguen fins a 1,3 m d'alçada; la confessió dona experiència una vegada per pecat; les armes gastades valen menys i no es reparen en recomprar-les; la munició barata ja no es ven per 0.
+- **També corregit de passada:** la mateixa experiència sense límit a les converses de la introducció (mercadera, taverner, guarda i viatgera); un gos que es quedava mig enfonsat en una vorera de 0,22 m (el test ja fallava abans en aquest ordinador); l'errata «S'HA TREN CAT».
+- **Per què:** eren errors que feien perdre progrés, deixaven la partida inservible o es podien explotar. No s'ha tocat el balanç, però hi ha tres valors nous: una arma trencada val el 20 % (`MIN_CONDITION_PRICE`), un cop abasta 1,3 m d'alçada (`MELEE_REACH_HEIGHT`) i un enemic intenta pujar un graó durant 1 s abans d'atacar des d'on és (`STEP_GIVE_UP_TIME`).
+- **Partides antigues:** es carreguen igual. Les missions amb progrés que havien quedat aturades tornen a estar en curs.
+- **Fitxers afectats:**
+	- `fib/scripts/player.gd, outbreak_director.gd, door.gd, scene_exit_trigger.gd, loading_screen.gd` — mort, canvis de zona i caiguda
+	- `fib/scripts/hud.gd` — pantalla de mort, avís de partida recuperada i missió seguida
+	- `fib/scripts/save_game.gd, save_slots_screen.gd, game_state.gd` — còpia de seguretat, autoguardat per personatge i estat de les armes venudes
+	- `fib/scripts/quest_manager.gd, quest_screen.gd, npc_hostility.gd, succession_registry.gd` — missions i Successió; a l'epíleg d'anarquia, «Amb la mort dels» passa a «Sense cap dels»
+	- `fib/scripts/dialogue_manager.gd, dialogue_debug_screen.gd, item_pickup.gd` — efectes `once` i `ItemPickup.give_or_drop`
+	- `fib/scripts/enemy.gd` — alçada de l'atac i recolzament als graons
+	- `fib/scripts/market.gd, shop_manager.gd, shop_screen.gd, inventory.gd` — preus i armes gastades
+	- `fib/dialogues/*.json i fib/quests/successio.json` — condicions i efectes; cap text nou
+	- `fib/tests/test_player_death.gd` — suite nova; ampliades save_game, quests, successio, ajuntament, dialogue_rewards, fall_damage, bunker, shop, shop_screen i inventory
+- **Reutilització:** `give_or_drop` surt del codi que ja tenien les recompenses de missió i ara el comparteixen els diàlegs; el límit de preus és una sola funció per a `Market` i `ShopManager`.
+- **Mecàniques tocades:** salut i combat, guardat, missions, diàleg, botiga i caiguda ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1297 tests, 1295 correctes. Fallen `test_far_walker_covers_same_distance` i `test_flee_moves_away_and_hides`; en aquest ordinador també fallen amb el codi d'abans de la fase 1 (consten com a inestables per a la fase 0). No s'ha jugat la partida sencera a mà.
+
 ## [2026-12-29] Pla del Projecte GOTY
 
 - **Què:** revisió general del joc i pla de consolidació en set fases (de la 0 a la 6). Només documentació: no s'ha canviat cap fitxer del joc.

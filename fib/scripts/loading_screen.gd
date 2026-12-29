@@ -34,7 +34,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"CIUDAD CAOS · Des del nord d'El Arrabal s'arriba al Casco Viejo: allí hi ha l'Hospital de la Caritat i, al nord-est, El Coso de la Horda.",
 	"CIUDAD CAOS · A ponent del Casco Viejo s'obre El Ensanche: a l'Embaixada de la CdE hi ha l'Embajadora, i a la Casa de Canvi i al Tecnat, botigues i relacions de facció.",
 	"CIUDAD CAOS · Al sud de l'Ensanche hi ha La Estación: al Mercado Negro pots comprar contraban, als Talleres hi ha un banc de fabricació i a l'Almacén s'hi amaguen presos i registres.",
-	"MISSIONS · Prem [J] per obrir el diari i activar la missió que vols seguir.",
+	"MISSIONS · Prem [J] per obrir el diari i triar quina missió segueixes. Totes les que tens en curs avancen igualment.",
 	"RECOMPENSES · Quan resolguis una missió, torna a parlar amb qui te l'ha encarregada per cobrar-la.",
 	"ATRIBUTS · Prem [C] per obrir el personatge i repartir els punts que guanyes en pujar de nivell.",
 	"TALENTS · A la creació pots triar un talent bàsic; els nivells primers (1, 2, 3, 5, 7, 11...) donen punts per gastar a la pestanya TALENTS de [C].",

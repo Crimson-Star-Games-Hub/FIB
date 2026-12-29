@@ -4,7 +4,7 @@ tags: [plan, consolidacio, roadmap]
 
 # Projecte GOTY
 
-> **Estat:** proposta del 2026-12-29. Cap punt d'aquest document no està implementat. Surt d'una revisió del codi, dels diàlegs, de les missions i dels tests feta sobre el commit `251645f`.
+> **Estat (2026-12-29):** la **fase 1 té els 15 punts corregits**, cadascun amb el seu test. Falta la partida sencera a mà que demana el «Fet quan». La resta de fases són una proposta. El document surt d'una revisió del codi, dels diàlegs, de les missions i dels tests feta sobre el commit `251645f`.
 
 ## 1. La idea
 
@@ -54,7 +54,7 @@ Perquè la resta es pugui fer sense por de trencar res.
 | # | Feina | Mida |
 |---|---|---|
 | 0.1 | **Fusionar la branca gràfica** (`claude/game-graphics-upgrade-447728`) abans de tocar res més. Encara hi ha 13 fitxers sense commit i, amb el que hi ha desat, ja surten 2 conflictes. Com més s'esperi, més n'hi haurà | M |
-| 0.2 | Estabilitzar `test_far_walker_covers_same_distance`: no pot dependre de la velocitat de l'ordinador | S |
+| 0.2 | Estabilitzar `test_far_walker_covers_same_distance` i `test_flee_moves_away_and_hides`: no poden dependre de la velocitat de l'ordinador | S |
 | 0.3 | `run_tests.bat` i `run_godot.bat` apunten a `F:\` i només funcionen en un dels dos ordinadors. Que llegeixin una variable d'entorn o busquin Godot | S |
 | 0.4 | Executar els tests a cada pull request amb GitHub Actions. En cinc blocs paral·lels triguen uns 30 s | M |
 | 0.5 | Netejar els avisos que surten passant els tests (126 `!is_inside_tree()`, 74 `Lambda capture freed`, 41 `Parameter material is null`): amaguen errors reals. Mirar també el tancament amb *segfault* que ha sortit en un dels blocs | M |
@@ -63,37 +63,37 @@ Perquè la resta es pugui fer sense por de trencar res.
 
 ### Fase 1 — Res no pot trencar una partida
 
-La més urgent. Són errors que fan perdre progrés o deixen la partida inservible.
+La més urgent. Són errors que fan perdre progrés o deixen la partida inservible. Els punts amb ✅ ja estan corregits.
 
 #### Mort i guardat
 
 | # | Problema | Solució | Mida |
 |---|---|---|---|
-| 1.1 | **[P]** Quan mors en combat encara pots caminar durant 2,2 s. Si en aquell moment canvies de zona, no surt la pantalla de mort: quedes mort, invulnerable i **sense poder guardar mai més** | Congelar el jugador amb qualsevol mort. Portes i sortides comproven `is_dead`. Si una escena s'obre amb el jugador mort, mostra la pantalla | S |
-| 1.2 | **[P]** Es desa una còpia `.bak` de cada partida, però no es llegeix mai. Una partida corrupta es perd tot i tenir la còpia bona al costat | `read_slot` prova la còpia i avisa el jugador | S |
-| 1.3 | **[C]** A la pantalla de mort, Esc porta a «Personatge nou» sense poder tornar enrere | Esc no fa res o torna al menú. Crear personatge es pot cancel·lar | S |
-| 1.4 | **[C]** Hi ha un sol autoguardat per a tots els personatges: començar-ne un de nou esborra el de l'anterior | Un autoguardat per personatge, amb els dos o tres últims | M |
+| ✅ 1.1 | **[P]** Quan mors en combat encara pots caminar durant 2,2 s. Si en aquell moment canvies de zona, no surt la pantalla de mort: quedes mort, invulnerable i **sense poder guardar mai més** | Congelar el jugador amb qualsevol mort. Portes i sortides comproven `is_dead`. Si una escena s'obre amb el jugador mort, mostra la pantalla | S |
+| ✅ 1.2 | **[P]** Es desa una còpia `.bak` de cada partida, però no es llegeix mai. Una partida corrupta es perd tot i tenir la còpia bona al costat | `read_slot` prova la còpia i avisa el jugador | S |
+| ✅ 1.3 | **[C]** A la pantalla de mort, Esc porta a «Personatge nou» sense poder tornar enrere | Esc no fa res o torna al menú. Crear personatge es pot cancel·lar | S |
+| ✅ 1.4 | **[C]** Hi ha un sol autoguardat per a tots els personatges: començar-ne un de nou esborra el de l'anterior | Un autoguardat per personatge, amb els dos o tres últims | M |
 
 #### Missions
 
 | # | Problema | Solució | Mida |
 |---|---|---|---|
-| 1.5 | **[C]** Seguir una missió atura les altres. L'exemple greu: la recompensa d'Elías al Motel es perd si en aquell moment en segueixes una altra | Separar «seguida» (només el marcador) de «en curs» (compta progrés). És la base de 1.6 i 1.9 | M |
-| 1.6 | **[C]** `start_quest` torna a obrir missions fallades o completades | Només arrenca les que no han començat | S |
-| 1.7 | **[C]** Pegar a qualsevol veí d'El Raso fa fallar `despertar`, i esborra el termini i la nota del contracte sense avisar | Només falla si l'agredit és una persona clau, i amb un avís clar | S |
-| 1.8 | **[C]** Els objectes que et donen en un diàleg desapareixen si vas massa carregat | Deixar-los a terra amb `_drop_reward_near_player`, que ja existeix | S |
-| 1.9 | **[C]** Carregar partida pot canviar la missió seguida | Desar-la i restaurar-la | S |
-| 1.10 | **[C]** La Successió pot quedar impossible de guanyar si han mort o marxat els candidats, i no ho diu. En Carlos pot prendre el poder tot i estar exiliat | Tancar-la amb el final d'anarquia i un epíleg. Comprovar que el candidat és viu i present | M |
+| ✅ 1.5 | **[C]** Seguir una missió atura les altres. L'exemple greu: la recompensa d'Elías al Motel es perd si en aquell moment en segueixes una altra | Separar «seguida» (només el marcador) de «en curs» (compta progrés). És la base de 1.6 i 1.9 | M |
+| ✅ 1.6 | **[C]** `start_quest` torna a obrir missions fallades o completades | Només arrenca les que no han començat | S |
+| ✅ 1.7 | **[C]** Pegar a qualsevol veí d'El Raso fa fallar `despertar`, i esborra el termini i la nota del contracte sense avisar | Només falla si l'agredit és una persona clau, i amb un avís clar | S |
+| ✅ 1.8 | **[C]** Els objectes que et donen en un diàleg desapareixen si vas massa carregat | Deixar-los a terra amb `_drop_reward_near_player`, que ja existeix | S |
+| ✅ 1.9 | **[C]** Carregar partida pot canviar la missió seguida | Desar-la i restaurar-la | S |
+| ✅ 1.10 | **[C]** La Successió pot quedar impossible de guanyar si han mort o marxat els candidats, i no ho diu. En Carlos pot prendre el poder tot i estar exiliat | Tancar-la amb el final d'anarquia i un epíleg. Comprovar que el candidat és viu i present | M |
 
 #### Trampes involuntàries
 
 | # | Problema | Solució | Mida |
 |---|---|---|---|
-| 1.11 | **[P]** Obrir l'inventari mentre caus anul·la el dany: una caiguda de 20 m que matava no treu res | La caiguda es calcula igual amb un menú obert | S |
-| 1.12 | **[P]** Un gos no et pot mossegar si puges a qualsevol cosa de 0,8 m: 0 PV perduts en 15 s, contra 97 a terra | El gos salta o t'espera fora de l'abast. Tolerància vertical més realista | M |
-| 1.13 | **[C]** La confessió dona 5 d'experiència cada vegada, sense límit | Una sola vegada per pecat o per dia | S |
-| 1.14 | **[P]** Una arma gairebé trencada es ven pel mateix preu que una de nova, i si la recompres te la tornen com nova | El preu depèn de la durabilitat i l'estoc la conserva | M |
-| 1.15 | **[P]** Amb 1 punt o més de Mercat negre, la munició de Plom es ven per **0** vaines: millorar l'habilitat empitjora el preu | Permetre un mínim d'1 per als objectes amb valor | S |
+| ✅ 1.11 | **[P]** Obrir l'inventari mentre caus anul·la el dany: una caiguda de 20 m que matava no treu res | La caiguda es calcula igual amb un menú obert | S |
+| ✅ 1.12 | **[P]** Un gos no et pot mossegar si puges a qualsevol cosa de 0,8 m: 0 PV perduts en 15 s, contra 97 a terra | El gos salta o t'espera fora de l'abast. Tolerància vertical més realista | M |
+| ✅ 1.13 | **[C]** La confessió dona 5 d'experiència cada vegada, sense límit | Una sola vegada per pecat o per dia | S |
+| ✅ 1.14 | **[P]** Una arma gairebé trencada es ven pel mateix preu que una de nova, i si la recompres te la tornen com nova | El preu depèn de la durabilitat i l'estoc la conserva | M |
+| ✅ 1.15 | **[P]** Amb 1 punt o més de Mercat negre, la munició de Plom es ven per **0** vaines: millorar l'habilitat empitjora el preu | Permetre un mínim d'1 per als objectes amb valor | S |
 
 **Fet quan:** cada fila té un test que fallava abans i passa ara, i es pot jugar de la introducció a la Successió, amb una mort i un canvi de missió enmig, sense perdre res.
 
@@ -149,7 +149,7 @@ Els textos els ha d'escriure o revisar una persona, com diu el [[TO DO]]. La IA 
 - Contradiccions a `raso_vei.json` (línies 22 i 68), `doctor_garcia.json:486` i `vandal_guarda.json:36`.
 - Els candidats de la Successió perden les converses normals.
 - `npc_panic.gd` diu «Aquest home» encara que el personatge sigui una dona.
-- Errates del HUD: «S'HA TREN CAT» i «DEIXA LES ARMIES».
+- Errata del HUD: «DEIXA LES ARMIES». (La de «S'HA TREN CAT» ja està corregida.)
 
 **Fet quan:** si mates algú a la plaça, el poble ho recorda l'endemà; i cap personatge no parla d'un fet que no ha passat o que ja s'ha acabat.
 
