@@ -4,12 +4,16 @@
   "display_name": "Pescador de El Raso",
   "start_node": "greeting",
   "condition_start": [
+    {"condition": {"flag": "successio_resolta", "value": true}, "node": "greeting"},
     {"condition": {"flag": "alcalde_marxat", "value": true}, "node": "alcalde_marxat"}
   ],
   "nodes": {
     "alcalde_marxat": {
       "speaker": "Pescador",
       "text": "No entenc què li ha passat a l'Alcalde, ni per què ha volgut marxar. Però li estaré sempre agraït: sense ell, El Raso fa temps que hauria desaparegut.\n\nAra l'Ajuntament aviat perdrà la llum com la resta del poble.",
+      "text_variants": [
+        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "Li estaré sempre agraït, a l'Alcalde: sense ell, El Raso fa temps que hauria desaparegut.\n\nAra l'Ajuntament aviat perdrà la llum com la resta del poble."}
+      ],
       "choices": [
         {"label": "Què tens per comprar?", "next": "comerc"},
         {"label": "Qui hauria de manar ara?", "next": "successio_opina"},

@@ -4,14 +4,18 @@
   "display_name": "Veïnat de El Raso",
   "start_node": "greeting",
   "condition_start": [
+    {"condition": {"flag": "successio_resolta", "value": true}, "node": "greeting"},
     {"condition": {"flag": "alcalde_marxat", "value": true}, "node": "alcalde_marxat"}
   ],
   "nodes": {
     "alcalde_marxat": {
       "speaker": "Veïnat de El Raso",
       "text": "Ara que l'Alcalde ha marxat, no sé què serà del Raso. Sempre ens havia mantingut units, o almenys espantats.\n\nSuposo que haurem d'aprendre a sobreviure sense ell.",
+      "text_variants": [
+        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "Ara que l'Alcalde és mort, no sé què serà del Raso. Sempre ens havia mantingut units, o almenys espantats.\n\nSuposo que haurem d'aprendre a sobreviure sense ell."}
+      ],
       "choices": [
-        {"label": "Què en saps, de la marxa?", "next": "alcalde_marxat_2"},
+        {"label": "Què en saps, de la marxa?", "condition": {"flag": "alcalde_mort", "value": false}, "next": "alcalde_marxat_2"},
         {"label": "Qui hauria de manar ara?", "next": "successio_opina"},
         {"label": "Què se sap de la història del Raso?", "next": "passat"},
         {"label": "Adéu.", "next": null}
@@ -65,7 +69,7 @@
     },
     "hospital": {
       "speaker": "Veïnat de El Raso",
-      "text": "Els metges se'n van anar quan van veure que no podien fer-hi res. Ara l'Hospital General és un refugi buit. Si hi entres, no et quedis a les sales del fons.",
+      "text": "Gairebé tots els metges se'n van anar quan van veure que no podien fer-hi res. Ara l'Hospital General és gairebé buit. Si hi entres, no et quedis a les sales del fons.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

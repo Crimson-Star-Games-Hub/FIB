@@ -35,6 +35,9 @@
 	"javier_pitch": {
 	  "speaker": "Javier",
 	  "text": "Qui ets tu? Espera... Sé qui ets: el foraster de l'Alcalde. Ara que el vell se n'ha anat, s'obre una oportunitat magnífica.\n\nVull que els meus tornin a tenir el lloc que ens correspon, sense estar malvivint amagats aquí, perduts al mig del no-res.\n\nÉs l'hora de la venjança, de fer justícia.\n\nSi vols ajudar-nos, et diré com.",
+	  "text_variants": [
+		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "Qui ets tu? Espera... Sé qui ets: el foraster de l'Alcalde. Ara que el vell és mort, s'obre una oportunitat magnífica.\n\nVull que els meus tornin a tenir el lloc que ens correspon, sense estar malvivint amagats aquí, perduts al mig del no-res.\n\nÉs l'hora de la venjança, de fer justícia.\n\nSi vols ajudar-nos, et diré com."}
+	  ],
 	  "effects": [{"flag": "successio_parlat_lider", "value": true}],
 	  "choices": [
 		{"label": "T'ajudaré a prendre El Raso. (Compromís)", "next": "javier_encarrec", "next_if": [

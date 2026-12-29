@@ -4,12 +4,16 @@
   "display_name": "Jove de El Raso",
   "start_node": "greeting",
   "condition_start": [
+    {"condition": {"flag": "successio_resolta", "value": true}, "node": "greeting"},
     {"condition": {"flag": "alcalde_marxat", "value": true}, "node": "alcalde_marxat"}
   ],
   "nodes": {
     "alcalde_marxat": {
       "speaker": "Jove",
       "text": "L'Alcalde ha marxat. Els grans diuen que no sé què serà del Raso, però jo només sé que l'Ajuntament ja no fa por com abans.\n\nNo entenc per què ha volgut deixar-nos. Ell era l'únic que semblava saber què fer.",
+      "text_variants": [
+        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "L'Alcalde és mort. Els grans diuen que no sé què serà del Raso, però jo només sé que l'Ajuntament ja no fa por com abans.\n\nEll era l'únic que semblava saber què fer."}
+      ],
       "choices": [
         {"label": "Què saps dels Vàndalos?", "next": "passat"},
         {"label": "Qui hauria de manar ara?", "next": "successio_opina"},
