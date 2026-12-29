@@ -35,7 +35,7 @@ func build(parent: Node3D) -> void:
 		"half_x": HALF_X, "z0": Z0, "z1": Z1, "grid_step": GRID_STEP,
 		"node_name": "TerrenyEnsanche", "collision_name": "ColisioTerrenyEnsanche",
 		"rects": CONCRETE_RECTS,
-		"surface_a": {"id": "concrete", "tint": Color(0.39, 0.41, 0.43), "roughness": 0.88},
-		"surface_b": {"id": "camp_clearing", "tint": Color(0.3, 0.28, 0.26), "roughness": 0.95},
-		"uv_a": Vector3.ONE * 0.24, "uv_b": Vector3.ONE * 0.18,
+		"layer_a": {"folder": "concrete036", "tint": Color(0.40, 0.41, 0.42), "scale": 0.4, "roughness": 0.9},
+		"layer_b": {"folder": "ground080", "tint": Color(0.375, 0.375, 0.36), "scale": 0.42, "normal": 0.75},
+		"options": {"joint_size": 4.0},
 	})

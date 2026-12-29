@@ -546,16 +546,26 @@ func test_terrain_and_road_materials_and_ribbons() -> void:
 	var terr_mi := inst.get_node_or_null("World/Terra/Terreny") as MeshInstance3D
 	assert_true(terr_mi != null, "La malla de terreny ha d'existir abans del fusionat")
 	if terr_mi != null:
-		assert_eq(terr_mi.mesh.get_surface_count(), 2,
-			"El terreny ha de tenir sorra interior i terra de bosc exterior")
-		var sand := terr_mi.mesh.surface_get_material(0) as StandardMaterial3D
-		var forest_mat := terr_mi.mesh.surface_get_material(1) as StandardMaterial3D
-		assert_true(forest_mat != null and forest_mat.albedo_texture != null
-			and forest_mat.albedo_texture.resource_path.contains("ground054"),
-			"La corona exterior del terreny ha de portar el material PBR de terra de bosc")
-		assert_true(sand != null and (sand.albedo_texture == null
-			or not sand.albedo_texture.resource_path.contains("ground054")),
-			"El centre del poble ha de conservar la sorra")
+		var ground := terr_mi.mesh.surface_get_material(0) as ShaderMaterial
+		assert_true(ground != null and ground.shader == GroundMaterial.SHADER,
+			"El terreny ha de barrejar les capes amb ground_blend")
+		if ground != null:
+			assert_contains((ground.get_shader_parameter("albedo_a") as Texture2D).resource_path,
+				"ground080", "El centre del poble ha de ser terra seca")
+			assert_contains((ground.get_shader_parameter("albedo_b") as Texture2D).resource_path,
+				"ground054", "La corona exterior ha de ser terra de bosc")
+		# El color de vèrtex decideix la capa: dins el poble A, a la vora B.
+		var arrays := terr_mi.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		assert_eq(colors.size(), points.size(), "Tots els vèrtexs han de tenir màscara")
+		var wrong := 0
+		for i in points.size():
+			var centre := absf(points[i].x) < 60.0 and absf(points[i].z) < 80.0
+			var rim := absf(points[i].x) > 86.0
+			if (centre and colors[i].r < 0.5) or (rim and colors[i].r > 0.5):
+				wrong += 1
+		assert_eq(wrong, 0, "La màscara ha de seguir el límit del poble")
 	var asphalt := inst.get_node_or_null("World/Perimetre/AsfaltDelBosc") as MeshInstance3D
 	var south_asphalt := inst.get_node_or_null("World/Perimetre/AsfaltDelSud") as MeshInstance3D
 	var sh_l := inst.get_node_or_null("World/Perimetre/VoralOest") as MeshInstance3D

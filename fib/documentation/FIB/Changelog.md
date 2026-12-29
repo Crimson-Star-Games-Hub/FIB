@@ -29,6 +29,22 @@ Regles:
 
 ---
 
+## [2026-12-29] Fase 2 gràfica, segona part: terrenys d'El Raso i Ciudad Caos
+
+- **Què:** shader de terreny compartit amb dues capes PBR en espai món. El Raso passa de sorra taronja llisa a terra seca amb relleu, que es barreja amb la terra del bosc. A Ciudad Caos: formigó amb juntes a El Ensanche i La Estación, enllosat a El Casco Viejo, asfalt a El Arrabal i sorra a El Coso. Tots es mullen i fan bassals quan plou.
+- **Per què:** la terra d'El Raso era soroll procedural d'un sol to i el formigó de Ciudad Caos semblava neu. Cada capa era una superfície a part i la vora seguia la quadrícula de la malla.
+- **Rendiment:** 1080p, Mitjà, GPU integrada: El Ensanche 19,7 ms (abans 20,5) i carrer d'El Raso 22,3 ms (abans 22,9). Són passades separades: la diferència és dins del soroll de mesura.
+- **Arreglat:** `test_zfight_guard.gd` no compilava des de l'import inicial i no s'executava mai. En reparar-lo, el test del detector fallava perquè només separava les caixes en alçada i els costats seguien coplanars.
+- **Reutilització:** `PbrShaderMaterial.load_tex`, `TextureCalibration`, `weather_wetness` de `SkyWeather` i textures ambientCG que ja hi eren. Cap asset nou.
+- **Fitxers afectats:**
+	- `fib/shaders/ground_blend.gdshader`, `fib/scripts/ground_material.gd` — shader i constructor nous.
+	- `fib/scripts/caos_district_terrain.gd` i els terrenys d'Arrabal, Casco, Ensanche, Estación i Coso — una superfície amb màscara de vèrtex; `layer_a`/`layer_b` substitueixen `surface_a`/`surface_b`.
+	- `fib/scripts/raso_terrain.gd`, `fib/scripts/raso_world.gd` — terra seca, també a les taques de sorra.
+	- `fib/scripts/sky_weather.gd` — el terreny entra a `WET_SHADERS`.
+	- `fib/tools/benchmark_gpu.gd` — vistes d'Arrabal, Casco, Estación i Coso.
+	- `fib/tests/test_material_calibration.gd`, `test_raso_forest.gd`, `test_zfight_guard.gd` — proves noves, adaptades i reparades.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: sí, secció del terreny)
+
 ## [2026-12-29] Fase 2 gràfica, primera part: guix, asfalt i rajoles
 
 - **Què:** parets i formigons mats en lloc de semblar paper d'alumini; asfalt nou amb gra a mida real, clivelles i bassals que surten quan plou; rajoles de l'hospital amb textura de rajola; pintura verda llisa; `hero_pbr` amb menys lectures de textura.

@@ -250,7 +250,6 @@ const MOTEL_POOL_GATE_HALF := 0.8
 const MOTEL_POOL_GATE_Z := -1.0
 
 # Paleta mediterrània pobra i desgastada.
-const SAND := Color(0.42, 0.36, 0.25)
 const ASPHALT := Color(0.13, 0.13, 0.14)
 const SIDEWALK := Color(0.38, 0.34, 0.27)
 const PLAZA_A := Color(0.46, 0.42, 0.33)
@@ -331,7 +330,7 @@ func register_market_stall(open_node: Node3D, closed_node: Node3D) -> void:
 # ============================================================================
 
 func _create_materials() -> void:
-	_mats["sand"] = MaterialFactory.make_material(SAND, 0.96, 0.0, 0.8, 7.0, 201)
+	_mats["sand"] = GroundMaterial.make(TERRAIN_SCRIPT.TOWN_LAYER, TERRAIN_SCRIPT.FOREST_LAYER)
 	# Tot l'asfalt d'El Raso (carrers, pàrquing, fàbriques i bosc) comparteix
 	# el mateix material PBR amb triplanar de món: una sola textura i cap costura.
 	_mats["asphalt"] = ROAD_BUILDER.asphalt_material()

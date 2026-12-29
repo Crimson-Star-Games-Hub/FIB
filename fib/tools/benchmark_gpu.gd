@@ -19,6 +19,10 @@ const VIEWS := {
 	"esglesia": ["res://scenes/esglesia.tscn", Vector3(0, 1.9, 13), Vector3(0, 2.4, -10), 74.0, 9.0],
 	"platja": ["res://scenes/platja_naufragi.tscn", Vector3(-2, 2.2, 10), Vector3(16, 4.5, -14), 76.0, 17.5],
 	"ensanche": ["res://scenes/caos_ensanche.tscn", Vector3(-37.5, 1.9, 0), Vector3(10, 4.0, 0), 72.0, 11.0],
+	"coso": ["res://scenes/caos_coso.tscn", Vector3(0, 3.0, 9), Vector3(0, 0.5, -4), 72.0, 11.0],
+	"arrabal": ["res://scenes/caos_arrabal.tscn", Vector3(0, 2.0, 48), Vector3(-6, 1.5, 0), 72.0, 11.0],
+	"casco": ["res://scenes/caos_casco.tscn", Vector3(0, 2.0, 44), Vector3(0, 2.0, 0), 72.0, 11.0],
+	"estacion": ["res://scenes/caos_estacion.tscn", Vector3(0, 2.0, 40), Vector3(0, 2.0, 0), 72.0, 11.0],
 	"clavegueram": ["res://scenes/clavegueram.tscn", Vector3(0, 1.8, 27), Vector3(0, 1.6, 4), 72.0, 9.0],
 }
 const LOAD_FRAMES := 10

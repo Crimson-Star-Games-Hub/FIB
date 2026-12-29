@@ -50,3 +50,31 @@ func test_hero_shader_handles_missing_wear_mask() -> void:
 	assert_true(code.contains("wear_col = vec3(0.0, 0.25, 0.5)"),
 		"Una malla sense COLOR no pot sortir tota desgastada")
 	assert_true(code.contains("_tri(albedo_tex"), "El triplanar es salta les projeccions sense pes")
+
+
+func test_district_ground_blends_two_layers_by_vertex_colour() -> void:
+	var parent := Node3D.new()
+	track(parent)
+	load("res://scripts/caos_district_terrain.gd").build(parent, {
+		"half_x": 8.0, "z0": -8.0, "z1": 8.0, "grid_step": 2.0,
+		"rects": [[-4.0, -4.0, 4.0, 4.0]],
+		"layer_a": {"folder": "concrete036"}, "layer_b": {"folder": "ground080"},
+		"options": {"joint_size": 4.0},
+	})
+	var mesh := (parent.get_node("Terreny") as MeshInstance3D).mesh
+	assert_eq(mesh.get_surface_count(), 1, "Una sola superfície per a les dues capes")
+	var mat := mesh.surface_get_material(0) as ShaderMaterial
+	assert_eq(mat.get_shader_parameter("joint_size"), 4.0)
+	for slot in ["albedo_a", "normal_a", "orm_a", "albedo_b", "normal_b", "orm_b"]:
+		assert_true(mat.get_shader_parameter(slot) is Texture2D, "Falta %s" % slot)
+	var arrays := mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	for i in points.size():
+		var inside := absf(points[i].x) <= 4.0 and absf(points[i].z) <= 4.0
+		assert_eq(colors[i].r > 0.5, inside, "La màscara ha de seguir els rectangles")
+
+
+func test_rain_wets_the_ground() -> void:
+	assert_true(load("res://scripts/sky_weather.gd").WET_SHADERS.has(
+		GroundMaterial.SHADER.resource_path))
