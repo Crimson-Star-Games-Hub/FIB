@@ -187,6 +187,7 @@ func _start_loaded_dialogue(dlg: Dictionary, npc_id: StringName, npc_name: Strin
 	# una categoria assignada i el món ho permet (vegeu `drons_sorolls.json`).
 	DroneDialogueTopicScript.merge(
 		current_dialogue, current_node_id, String(current_npc_id), current_npc_name)
+	_merge_other_topic()
 	FineDialogueTopic.merge(current_dialogue, current_node_id, String(current_npc_id),
 		current_npc_name)
 	# Marca que s'ha parlat amb aquest NPC (per a missions de "coneix la gent").
@@ -216,7 +217,8 @@ func get_current_node() -> Dictionary:
 	result["speaker"] = "" if speaker == NARRATOR_SPEAKER else speaker
 	result["narration"] = speaker == NARRATOR_SPEAKER
 	# Només els paràgrafs del propi NPC tenen la seva veu al doblatge.
-	result["npc_voice"] = speaker != NARRATOR_SPEAKER and speaker == base_speaker
+	result["npc_voice"] = speaker != NARRATOR_SPEAKER and speaker == base_speaker \
+		and _is_base_paragraph(node)
 	# Clau de la veu: quin node i quin paràgraf s'està mostrant (VoiceLines).
 	result["npc_id"] = String(current_npc_id)
 	result["node_id"] = current_node_id
@@ -335,6 +337,13 @@ func _resolve_node_text(node: Dictionary) -> String:
 			if _eval_condition(variant.get("condition", null)):
 				return String(variant.get("text", ""))
 	return String(node.get("text", ""))
+
+
+## Cert si el paràgraf que es mostra és el del text original del node: el
+## doblatge només està gravat per a aquest, no per a les `text_variants`.
+func _is_base_paragraph(node: Dictionary) -> bool:
+	var base := _split_paragraphs(String(node.get("text", "")))
+	return _paragraph_index < base.size() and base[_paragraph_index] == _current_text()
 
 
 func _current_text() -> String:
@@ -550,6 +559,8 @@ func _eval_condition(cond: Variant, ignore_attr := false) -> bool:
 		if value < int(rel.get("min", Faction.MIN_RELATION)) \
 				or value > int(rel.get("max", Faction.MAX_RELATION)):
 			return false
+	if c.has("can_rest") and Rest.is_safe(get_tree()) != bool(c["can_rest"]):
+		return false
 	# Ubicació on es parla (id de la fitxa de `LocationRegistry`).
 	if c.has("scene") and _current_location() != StringName(String(c["scene"])):
 		return false
@@ -585,6 +596,18 @@ func _current_location() -> StringName:
 		return &""
 	var location := LocationRegistryScript.by_scene(tree.current_scene.scene_file_path)
 	return location.id if location != null else &""
+
+
+## Afegeix al node inicial l'opció `other_topic` del diàleg: qui està ficat en
+## una missió no perd les converses de sempre.
+func _merge_other_topic() -> void:
+	var topic: Dictionary = current_dialogue.get("other_topic", {})
+	var start: Dictionary = (current_dialogue.get("nodes", {}) as Dictionary) \
+		.get(current_node_id, {})
+	if topic.is_empty() or start.is_empty() or current_node_id == String(topic.get("next", "")):
+		return
+	var choices: Array = start.get_or_add("choices", [])
+	choices.insert(maxi(0, choices.size() - 1), topic.duplicate(true))
 
 
 ## Facció de la persona amb qui s'està parlant (buit si no en té).
@@ -665,6 +688,8 @@ func _apply_effects(effects: Variant) -> void:
 			var clock := _day_night()
 			if clock != null:
 				clock.skip_hours(clock.hours_until(float(eff["set_time"])))
+		if eff.has("rest"):
+			Rest.sleep_until(get_tree(), float(eff["rest"]))
 		if eff.has("unequip_weapon") and gs != null:
 			# El guàrdia obliga a deixar l'arma abans d'entrar: la desem
 			# (l'objecte continua a l'inventari, però no es pot fer servir).
