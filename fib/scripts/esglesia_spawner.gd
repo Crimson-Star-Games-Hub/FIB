@@ -78,7 +78,8 @@ func _ready() -> void:
 func _seat_congregant(sheet: Dictionary, seat: Vector3, yaw: float) -> void:
 	sheet.merge({
 		"faction": &"raso", "position": seat, "yaw": yaw,
-		"daily_pose": &"sit", "sleeps_at_night": false,
+		"daily_pose": &"sit", "sits_on_bench": true, "tuck_legs": true,
+		"sleeps_at_night": false,
 		"presence_hours": [] if assembly_active else CommunityScript.PRAYER_PERIODS,
 	})
 	var npc := NpcFactoryScript.spawn(self, sheet)

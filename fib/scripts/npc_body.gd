@@ -413,3 +413,12 @@ func _should_show_name() -> bool:
 	if cam.global_position.distance_to(chest) > NAME_LABEL_RANGE:
 		return false
 	return npc._interaction.is_player_looking(NAME_LOOK_DOT)
+
+
+## Alçada d'un os amb l'NPC dret, encara que ara mateix segui (0 si no hi és).
+func standing_bone_height(bone: String) -> float:
+	var index := skeleton.find_bone(bone) if skeleton != null else -1
+	if index < 0 or _model_root == null or not npc.is_inside_tree():
+		return 0.0
+	var rest := skeleton.global_transform * skeleton.get_bone_global_rest(index).origin
+	return npc.to_local(rest).y - _model_root.position.y

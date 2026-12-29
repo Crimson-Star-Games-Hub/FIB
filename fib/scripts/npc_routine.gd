@@ -156,7 +156,7 @@ func active_schedule_band(hour: float) -> Dictionary:
 ## col·loca l'NPC directament al lloc de la franja; si no, el fa caminar cap
 ## al nou destí com fa amb la tornada al lloc de dia.
 func apply_schedule_band(immediate: bool, hour_override: float = -1.0) -> void:
-	if npc.schedule.is_empty() and npc.daily_pose == _base_pose:
+	if npc.schedule.is_empty() and npc.daily_pose == _base_pose and not npc.sits_on_bench:
 		return
 	var hour := hour_override
 	if hour < 0.0:
@@ -173,7 +173,7 @@ func apply_schedule_band(immediate: bool, hour_override: float = -1.0) -> void:
 	var new_pose := _base_pose
 	var new_yaw := _base_rotation_y
 	var new_activity := &""
-	var on_bench := bool(band.get("bench", false))
+	var on_bench := bool(band.get("bench", false)) if not band.is_empty() else npc.sits_on_bench
 	if not band.is_empty():
 		if band.has("position") and band["position"] is Vector3:
 			new_pos = band["position"] as Vector3
@@ -235,6 +235,7 @@ func sync_daily_pose(moving: bool) -> void:
 			and not npc.is_companion \
 			and (not npc._seat.wanted or npc._seat.is_in_control()):
 		want = npc.daily_pose
+	npc._animator.tuck_legs = npc.tuck_legs
 	npc._animator.set_pose(want)
 
 
@@ -255,6 +256,8 @@ func _update_schedule_presence() -> void:
 			to_post.y = 0.0
 			if to_post.length() > POST_ARRIVE_DISTANCE:
 				start_return_to_post()
+			elif npc._seat.wanted:
+				npc._seat.start_seated(npc.day_position, _band_yaw)
 
 
 ## Marca l'NPC com a absent (fora de l'escena) o el torna a mostrar.
@@ -426,7 +429,7 @@ func ensure_present_at(pos: Vector3, yaw: float, pose: StringName = &"") -> void
 	if npc._dead:
 		return
 	npc._seat.release(false)
-	npc._seat.wanted = false
+	npc._seat.wanted = npc.sits_on_bench
 	npc._sleeping = false
 	npc._going_home = false
 	_home_walk_t = 0.0
@@ -441,6 +444,8 @@ func ensure_present_at(pos: Vector3, yaw: float, pose: StringName = &"") -> void
 		_show_actor()
 	npc.global_position = pos
 	npc.rotation.y = yaw
+	if npc.sits_on_bench:
+		npc._seat.start_seated(pos, yaw)
 	npc.daily_pose = pose
 	sync_daily_pose(false)
 	npc.velocity = Vector3.ZERO

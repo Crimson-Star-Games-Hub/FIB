@@ -51,6 +51,12 @@ const DAILY_POSES: Array[StringName] = [POSE_WORK, POSE_SIT, POSE_LEAN]
 const SIT_MODEL_DROP := 0.42
 ## Inclinació de les cames assegut, amb els peus una mica endavant (radians).
 const SIT_CALF_ANGLE := -0.06
+## Cames recollides enrere amb els talons aixecats (bancs amb reclinatori).
+const TUCKED_CALF_ANGLE := 0.44
+const TUCKED_FOOT_ANGLE := 0.40
+
+## Cert si, assegut, ha de recollir les cames per no topar amb res al davant.
+var tuck_legs := false
 
 var _skeleton: Skeleton3D
 var _bone_idx: Dictionary = {}
@@ -228,6 +234,12 @@ func set_pose(pose: StringName) -> void:
 		_daily_pose = POSE_NONE
 		return
 	_daily_pose = pose if DAILY_POSES.has(pose) else POSE_NONE
+
+
+## Posa la postura de cop, sense transició (qui ja apareix assegut a l'escena).
+func snap_pose(pose: StringName) -> void:
+	set_pose(pose)
+	_daily_blend = 1.0 if _daily_pose != POSE_NONE else 0.0
 
 
 ## Àlies de `set_pose` per als sistemes de rutines diàries.
@@ -821,8 +833,12 @@ func _build_sit_pose(d: Dictionary) -> void:
 	_add_rot(d, "thigh_r", Z_AXIS, -0.06)
 	# Cada gir és respecte de la postura de repòs, no de l'os pare: per deixar
 	# caure les cames verticals n'hi ha prou amb un angle petit.
-	_add_rot(d, "calf_l", X_AXIS, SIT_CALF_ANGLE)
-	_add_rot(d, "calf_r", X_AXIS, SIT_CALF_ANGLE)
+	var calf := TUCKED_CALF_ANGLE if tuck_legs else SIT_CALF_ANGLE
+	var foot := TUCKED_FOOT_ANGLE if tuck_legs else 0.0
+	_add_rot(d, "calf_l", X_AXIS, calf)
+	_add_rot(d, "calf_r", X_AXIS, calf)
+	_add_rot(d, "foot_l", X_AXIS, foot)
+	_add_rot(d, "foot_r", X_AXIS, foot)
 	_add_rot(d, "spine_01", X_AXIS, -0.08 + sin(tm * 1.2) * 0.015)
 	_add_rot(d, "spine_02", X_AXIS, -0.04 + sin(tm * 1.4 + 0.5) * 0.015)
 	_add_rot(d, "neck_01", X_AXIS, 0.06)

@@ -495,15 +495,22 @@ func test_neighbour_sits_facing_out_and_stands_up_in_front() -> void:
 	tree.root.add_child(npc)
 	assert_true(npc._seat.is_seated(), "Si l'escena s'obre en aquesta franja, ja seu")
 	assert_true(absf(npc.rotation.y - PI * 0.5) < 0.01)
+	assert_true(npc._animator.pose_vertical_offset() < -0.4,
+		"Hi apareix ja assegut, sense fer la transició")
 	for i in range(120):
 		npc._physics_process(TICK)
 	assert_true(npc._seat.is_seated(), "Res no l'ha de fer aixecar")
 	assert_true(Vector2(npc.global_position.x - 200.0, npc.global_position.z - 200.0).length() < 0.01,
 		"Assegut no es mou del banc")
 	var skeleton := npc.modular_character().skeleton()
+	assert_true(absf(_bone_height(skeleton, "pelvis") - SeatScript.HIP_HEIGHT) < 0.05,
+		"El maluc ha de reposar sobre el llistó del banc")
 	var knee := _bone_height(skeleton, "calf_l")
 	assert_gt(knee - _bone_height(skeleton, "foot_l"), 0.3,
 		"Les cames han de penjar, no quedar plegades sota les cuixes")
+	var height := npc.global_position.y
+	npc._seat.start_seated(Vector3(200.0, 0.0, 200.0), PI * 0.5)
+	assert_true(absf(npc.global_position.y - height) < 0.03, "Tornar a seure no l'ha d'enfonsar")
 	npc.make_hostile()
 	for i in range(60):
 		npc._physics_process(TICK)

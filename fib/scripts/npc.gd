@@ -209,6 +209,10 @@ var _away := false
 ## activa, es torna a la patrulla base (`patrol_route` original).
 var schedule: Array = []
 var daily_pose: StringName = &""
+## Cert si el lloc habitual (fora de cap franja) és un banc: hi seu amb `NpcSeat`.
+var sits_on_bench := false
+## Cert si seu amb les cames recollides (bancs amb reclinatori al davant).
+var tuck_legs := false
 var current_activity: StringName = &""
 
 var _player_nearby := false

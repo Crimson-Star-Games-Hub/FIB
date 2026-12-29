@@ -84,6 +84,9 @@ func start_seated(seat: Vector3, yaw: float) -> void:
 	npc.global_position = _seat
 	npc.rotation.y = _yaw
 	_state = State.SEATED
+	if npc._animator != null:
+		npc._animator.tuck_legs = npc.tuck_legs
+		npc._animator.snap_pose(&"sit")
 
 
 ## Prepara el camí fins al banc de la franja actual, entrant-hi pel davant.
@@ -192,13 +195,9 @@ func _set_seat(seat: Vector3, yaw: float) -> void:
 	_floor = seat
 	_yaw = yaw
 	_seat = seat
-	var skeleton: Skeleton3D = npc._body.skeleton
-	var hip := skeleton.find_bone("pelvis") if skeleton != null else -1
-	if hip >= 0 and npc.is_inside_tree():
-		var rest := skeleton.global_transform * skeleton.get_bone_global_rest(hip).origin
-		var standing := (npc.global_transform.affine_inverse() * rest).y
-		standing -= npc._animator.pose_vertical_offset() if npc._animator != null else 0.0
-		_seat.y += maxf(0.0, HIP_HEIGHT - standing + CharacterAnimatorScript.SIT_MODEL_DROP)
+	var hip := npc._body.standing_bone_height("pelvis")
+	if hip > 0.0:
+		_seat.y += maxf(0.0, HIP_HEIGHT - hip + CharacterAnimatorScript.SIT_MODEL_DROP)
 
 
 func _begin(state: State) -> void:

@@ -278,3 +278,25 @@ func test_loading_screen_teaches_the_new_zone() -> void:
 		joined += String(tip) + "\n"
 	assert_contains(joined, "ESGLÉSIA", "Falta un consell de l'església")
 	assert_contains(joined, "CATACUMBES", "Falta un consell de les catacumbes")
+
+
+## Cada fidel seu dins d'un banc real de la nau, no a l'aire ni al passadís.
+func test_congregation_sits_on_real_pews() -> void:
+	var root := Node3D.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(root)
+	track(root)
+	var world: Node3D = load(ESGLESIA_WORLD).new()
+	root.add_child(world)
+	var pews: Array[Vector3] = []
+	for node in world.find_children("*", "Node3D", true, false):
+		if node.has_meta("fib_asset") and not node.find_children("CH_Pew*", "", true, false).is_empty():
+			pews.append((node as Node3D).global_position)
+	assert_true(pews.size() >= 8, "La nau ha de tenir els seus bancs")
+	var seats: Array = CommunityScript.unique_church_visitors() + CommunityScript.church_habitants()
+	for person in seats:
+		var seat: Vector3 = person["seat"]
+		var on_pew := false
+		for pew in pews:
+			on_pew = on_pew or (absf(seat.x - pew.x) < 1.25 and absf(seat.z - pew.z) < 0.1)
+		assert_true(on_pew, "%s ha de seure en un banc" % person["id"])
+	root.queue_free()

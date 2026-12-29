@@ -29,6 +29,21 @@ Regles:
 
 ---
 
+## [2026-12-29] La congregació seu als bancs de l'església
+
+- **Què:** la Pilar i els nou fidels seuen als vuit bancs de la nau, encarats a l'altar. Abans seien a l'aire, davant de la primera fila.
+	- Eviten els trossos de fusta trencada dels bancs i recullen les cames per no travessar el reclinatori.
+	- Qui ja és assegut quan apareix (en obrir l'escena o quan comença la pregària) ho fa sense la transició de dret a assegut. També val per als bancs de la plaça.
+- **Per què:** els llocs assignats no coincidien amb cap banc.
+- **Fitxers afectats:**
+	- `fib/scripts/raso_community.gd` — deu seients nous.
+	- `fib/scripts/esglesia_spawner.gd`, `npc.gd`, `npc_routine.gd`, `npc_seat.gd`, `npc_body.gd` — `sits_on_bench` i `tuck_legs` per a qui té un banc com a lloc habitual.
+	- `fib/scripts/character_animator.gd` — cames recollides i `snap_pose`.
+	- `fib/tests/test_esglesia.gd`, `test_raso_habitants.gd` — cada seient cau en un banc real i el maluc hi reposa a sobre.
+- **Reutilització:** `NpcSeat`, el mateix dels bancs de la plaça.
+- **Mecàniques tocades:** rutina dels NPCs ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1264 de 1264. Vist també amb captures de l'església a l'hora de pregària.
+
 ## [2026-12-29] Els veïns s'asseuen bé als bancs de la plaça
 
 - **Què:**
