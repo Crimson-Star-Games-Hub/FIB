@@ -223,10 +223,14 @@ func register_quest(def: Dictionary) -> bool:
 ## Inicia una missió (estat ACTIVE) i passa a ser la que se segueix. Si ja era
 ## activa, només la segueix. Retorna cert si queda activa.
 ##
+## Una missió completada o fallida no es torna a obrir: retorna fals.
+##
 ## Hi pot haver diverses missions actives alhora i totes compten progrés;
 ## seguir-ne una (`_tracked`) només canvia el que ensenyen el HUD i el mapa.
 func start_quest(quest_id: StringName) -> bool:
 	if not _quests.has(quest_id):
+		return false
+	if is_completed(quest_id) or is_failed(quest_id):
 		return false
 	_tracked = quest_id
 	if _status[quest_id] == Status.ACTIVE:
@@ -348,7 +352,7 @@ func _resolve_reward_variant(quest_id: StringName) -> Dictionary:
 
 ## Marca una missió com a fallida.
 func fail_quest(quest_id: StringName) -> bool:
-	if not _quests.has(quest_id) or _status[quest_id] == Status.COMPLETED:
+	if not _quests.has(quest_id) or is_completed(quest_id) or is_failed(quest_id):
 		return false
 	_status[quest_id] = Status.FAILED
 	_deadlines.erase(quest_id)

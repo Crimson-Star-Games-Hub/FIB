@@ -313,6 +313,22 @@ func test_failed_quest_cannot_be_completed() -> void:
 	assert_false(qm.has_pending_reward(&"prova"))
 
 
+## Un diàleg amb `start_quest` es pot repetir: no ha de reobrir res tancat.
+func test_finished_quests_cannot_be_restarted() -> void:
+	var qm := _make_manager()
+	for id in ["feta", "fallida"]:
+		qm.register_quest({"id": id, "name": id, "description": "", "rewards": {"vaines": 5},
+			"objectives": [{"id": "o", "description": "", "type": "area", "target": id}]})
+		qm.start_quest(StringName(id))
+	qm.notify_area(&"feta")
+	qm.fail_quest(&"fallida")
+	assert_false(qm.start_quest(&"feta"))
+	assert_true(qm.is_completed(&"feta"))
+	assert_false(qm.start_quest(&"fallida"))
+	assert_true(qm.is_failed(&"fallida"))
+	assert_false(qm.fail_quest(&"fallida"), "Només pot fracassar un cop")
+
+
 func test_completed_quest_not_recompleted() -> void:
 	var qm := _make_manager()
 	qm.register_quest(_quest([{"id": "o", "description": "X", "type": "area", "target": "z"}], {"vaines": 100}))
