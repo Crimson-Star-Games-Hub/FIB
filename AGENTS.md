@@ -96,6 +96,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `Combat`, `Health`, `CharacterStats`, `Attribute` → balanç, mal, salut i atributs.
    - `Perception` (estats, con de visió), `NoiseEvents` (sorolls), `Stamina` (resistència), `ShotModel` (dispersió i perdigons) i `PlayerAttack` → sigil i combat del jugador; la percepció dels NPCs és a `npc_awareness.gd`.
    - `Faction`, `FactionRelations` (`GameState.relations`) i `CharacterScreen` → faccions, relacions -100..+100 i pantalla del personatge (C).
+   - `CrimeWatch` (testimonis) i `CrimeLog` (`GameState.crimes`) → recerca, multa i perdó de cada facció; `ActorMemory` → ferides i lloc dels vius persistents; `Rest`/`RestBed` → dormir.
    - `Origin` → origens de personatge, avantatges inicials i missió de l'origen.
    - `Inventory`, `ItemDB`, `ItemDef`, `ItemPickup`, `LootContainer` → objectes, inventari i botí.
    - `NPC`, `Enemy`, `Door`, `QuestTrigger` → base per a personatges i interactius nous (hereta'n en lloc de reescriure'ls).

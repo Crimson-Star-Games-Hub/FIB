@@ -14,10 +14,11 @@ signal changed(faction: StringName, points: int)
 const ASSAULT_POINTS := 20.0
 ## Agredir un guàrdia o una autoritat ja és prou perquè et busquin.
 const GUARD_ASSAULT_POINTS := 55.0
-const MURDER_POINTS := 60.0
+const MURDER_POINTS := 80.0
 const WANTED_POINTS := 50.0
 const MAX_POINTS := 150.0
-## Punts que prescriuen cada hora del joc: un mort costa unes 53 hores.
+## Punts que prescriuen cada hora del joc: un mort et persegueix un dia i mig i
+## s'oblida al cap de tres.
 const DECAY_PER_HOUR := 1.5
 const FINE_PER_POINT := 2
 const FAVOUR_POINTS := 30.0

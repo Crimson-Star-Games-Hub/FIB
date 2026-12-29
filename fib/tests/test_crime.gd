@@ -76,7 +76,7 @@ func test_a_murder_in_the_square_is_remembered_the_next_day() -> void:
 	FactionAlert.reset()
 	DayNight.advance_hours(16.0)
 	assert_true(GameState.crimes.is_wanted(&"raso"), "L'endemà encara se'n recorden")
-	DayNight.advance_hours(48.0)
+	DayNight.advance_hours(56.0)
 	assert_eq(GameState.crimes.points(&"raso"), 0.0, "Amb els dies, prescriu")
 
 

@@ -124,23 +124,23 @@ Avui es guanya caminant enrere: cap enemic no t'atrapa, bloquejar és gratis i l
 
 | # | Problema | Proposta | Mida |
 |---|---|---|---|
-| 3.1 | **[C]** Matar un veí no té conseqüències i un crim s'oblida després de 10 s fora de vista | Testimonis que ho recorden, i recerca per zona que baixa amb el temps, una multa o un favor | L |
-| 3.2 | **[C]** La violència no canvia les relacions de facció, i gairebé res no les llegeix. El Raso, els Vàndalos i El Arrabal ni tan sols hi són | Afegir-los a `Faction.ALL`. Atacar un membre baixa la relació. La relació canvia preus, salutacions i accés | M |
-| 3.3 | **[C]** La reputació es compra sense límit: 10 vaines per +5 amb els Jesuïtes, 25 per +10 amb els Barons | Un donatiu per dia i un sostre. Més amunt, només amb fets | S |
-| 3.4 | **[C]** Els guàrdies de l'Ambaixada i el Vigilante fugen quan hi ha perill: no tenen ni paper de guàrdia ni arma | Donar-los `faction_guard` i arma a la fitxa | S |
-| 3.5 | **[C]** El Sargento torna a ser amable després de barallar-t'hi; l'Ajuntament, en canvi, queda hostil per sempre | Una sola regla d'hostilitat i de perdó per a tothom (3.1) | M |
+| ✅ 3.1 | **[C]** Matar un veí no té conseqüències i un crim s'oblida després de 10 s fora de vista | Testimonis que ho recorden, i recerca per zona que baixa amb el temps, una multa o un favor | L |
+| ✅ 3.2 | **[C]** La violència no canvia les relacions de facció, i gairebé res no les llegeix. El Raso, els Vàndalos i El Arrabal ni tan sols hi són | Afegir-los a `Faction.ALL`. Atacar un membre baixa la relació. La relació canvia preus, salutacions i accés | M |
+| ✅ 3.3 | **[C]** La reputació es compra sense límit: 10 vaines per +5 amb els Jesuïtes, 25 per +10 amb els Barons | Un donatiu per dia i un sostre. Més amunt, només amb fets | S |
+| ✅ 3.4 | **[C]** Els guàrdies de l'Ambaixada i el Vigilante fugen quan hi ha perill: no tenen ni paper de guàrdia ni arma | Donar-los `faction_guard` i arma a la fitxa | S |
+| ✅ 3.5 | **[C]** El Sargento torna a ser amable després de barallar-t'hi; l'Ajuntament, en canvi, queda hostil per sempre | Una sola regla d'hostilitat i de perdó per a tothom (3.1) | M |
 
 #### Persones i lloc
 
 | # | Problema | Proposta | Mida |
 |---|---|---|---|
-| 3.6 | **[C]** Després de fugir o de calmar-se, un NPC no torna al seu lloc | Tornar a la rutina de l'hora que sigui | S |
-| 3.7 | **[C]** Les rutines van en línia recta i no esquiven res | Fer servir `ChaseNavigation`, que ja existeix | M |
-| 3.8 | **[C]** El presoner alliberat continua dins la gàbia | Que en surti i tingui un lloc on anar | S |
-| 3.9 | **[C]** Els companys morts a l'assalt del camp ressusciten quan hi tornes, i els gossos vius recuperen vida i posició | Desar qui ha mort i la vida dels vius | M |
-| 3.10 | **[C]** «Esperar fins que es faci fosc» pot fer anar el rellotge enrere, i no avança el dia | Avançar sempre endavant amb `advance_hours` | S |
-| 3.11 | **[C]** No es pot dormir ni esperar, tot i que un consell de càrrega diu que es pot descansar a la posada | Dormir a la posada d'El Arrabal i al Motel: passa el temps, cura i guarda | M |
-| 3.12 | **[C]** La franja de 12 a 14 h del Sargento no s'executa mai, i un NPC hostil absent queda invisible però sòlid | Corregir-ho | S |
+| ✅ 3.6 | **[C]** Després de fugir o de calmar-se, un NPC no torna al seu lloc | Tornar a la rutina de l'hora que sigui | S |
+| ✅ 3.7 | **[C]** Les rutines van en línia recta i no esquiven res | Fer servir `ChaseNavigation`, que ja existeix | M |
+| ✅ 3.8 | **[C]** El presoner alliberat continua dins la gàbia | Que en surti i tingui un lloc on anar | S |
+| ✅ 3.9 | **[C]** Els companys morts a l'assalt del camp ressusciten quan hi tornes, i els gossos vius recuperen vida i posició | Desar qui ha mort i la vida dels vius | M |
+| ✅ 3.10 | **[C]** «Esperar fins que es faci fosc» pot fer anar el rellotge enrere, i no avança el dia | Avançar sempre endavant amb `advance_hours` | S |
+| ✅ 3.11 | **[C]** No es pot dormir ni esperar, tot i que un consell de càrrega diu que es pot descansar a la posada | Dormir a la posada d'El Arrabal i al Motel: passa el temps, cura i guarda | M |
+| ✅ 3.12 | **[C]** La franja de 12 a 14 h del Sargento no s'executa mai, i un NPC hostil absent queda invisible però sòlid | Corregir-ho | S |
 
 #### Diàlegs que es contradiuen
 
@@ -152,6 +152,8 @@ Els textos els ha d'escriure o revisar una persona, com diu el [[TO DO]]. La IA 
 - Els candidats de la Successió perden les converses normals.
 - `npc_panic.gd` diu «Aquest home» encara que el personatge sigui una dona.
 - Errata del HUD: «DEIXA LES ARMIES». (La de «S'HA TREN CAT» ja està corregida.)
+
+**Fet el 2026-12-30.** Els textos tocats i els nous són al [[TO DO]] perquè els revisi una persona.
 
 **Fet quan:** si mates algú a la plaça, el poble ho recorda l'endemà; i cap personatge no parla d'un fet que no ha passat o que ja s'ha acabat.
 
@@ -248,7 +250,7 @@ Contingut, però **només en llocs que ja existeixen**.
 - [ ] Fase 0 — Terreny ferm
 - [ ] Fase 1 — Res no pot trencar una partida
 - [ ] Fase 2 — Combat i sigil amb decisions
-- [ ] Fase 3 — Un món que se n'adona
+- [x] Fase 3 — Un món que se n'adona
 - [ ] Fase 4 — Que cada punt valgui la pena
 - [ ] Fase 5 — Omplir el que ja està construït
 - [ ] Fase 6 — Poliment final
