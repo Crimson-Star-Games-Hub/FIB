@@ -29,6 +29,17 @@ Regles:
 
 ---
 
+## [2026-12-29] Pla del Projecte GOTY
+
+- **Què:** revisió general del joc i pla de consolidació en set fases (de la 0 a la 6). Només documentació: no s'ha canviat cap fitxer del joc.
+- **Per què:** l'usuari vol consolidar el que ja existeix abans de seguir afegint contingut.
+- **Fitxers afectats:**
+	- `fib/documentation/FIB/Projecte GOTY.md` — pàgina nova amb el diagnòstic, les fases, els tests que falten i les decisions pendents.
+	- `fib/documentation/FIB/Inici.md` — enllaç a la pàgina.
+	- `fib/documentation/FIB/TO DO.md` — entrada que apunta al pla.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no).
+- **Proves:** la suite té 1264 tests. En una primera passada ha fallat `test_far_walker_covers_same_distance`; en repetir-la han passat tots. És una prova inestable i consta a la fase 0 del pla.
+
 ## [2026-12-29] La congregació seu als bancs de l'església
 
 - **Què:** la Pilar i els nou fidels seuen als vuit bancs de la nau, encarats a l'altar. Abans seien a l'aire, davant de la primera fila.

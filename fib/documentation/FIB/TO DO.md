@@ -14,6 +14,7 @@ Regles:
 
 ## Pendents
 
+- [ ] **Projecte GOTY** — Consolidar el joc abans de crear coses noves: arreglar errors, corregir el que no té sentit i ampliar les mecàniques que ja hi ha. El detall i l'ordre són a [[Projecte GOTY]]; falta decidir-ne els punts oberts i començar per la fase 0 o la 1.
 - [x] **Revisió humana dels diàlegs de Successió adaptats a personatges morts (2026-12-25)** — Tots els textos següents són variants o nodes nous/modificats escrits per IA perquè els diàlegs no demanin convèncer ni parlar amb NPCs morts. Cal revisar-los o reescriure'ls per un humà. També s'ha afegit a `DialogueManager` el suport de `text_variants` (`[{condition, text}]`, primera condició que es compleix o `text` base).
 	
 - [ ] **Reescriure a mà els diàlegs escrits per IA el 2026-12-25 (Successió · checks amb conseqüència)** — TOTS els textos següents són prosa nova escrita per IA i han de ser reescrits per un humà abans de donar-los per bons. No esborrar-los sense substituir-los; provenen dels nodes nous o de les opcions noves que acompanyen els checks amb conseqüència.
