@@ -464,11 +464,6 @@ func _hero(asset: String, pos: Vector3, yaw_deg := 0.0, scale_f := 1.0,
 		yaw_deg, scale_f, collide)
 
 
-func _half_extent_y(size: Vector3, rot: Vector3) -> float:
-	var b := Basis.from_euler(rot)
-	return b.x.y * size.x * 0.5 + b.y.y * size.y * 0.5 + b.z.y * size.z * 0.5
-
-
 # ============================================================================
 #  Terra, carrers i places
 # ============================================================================
@@ -1585,44 +1580,6 @@ func _build_factory_door(factory: Node3D, index: int, front_z: float) -> void:
 	factory.add_child(door)
 
 
-func _window_facing(parent: Node3D, pos: Vector3, yaw: float, size: Vector2,
-		balcony: bool) -> void:
-	var root := Node3D.new()
-	root.position = pos
-	root.rotation.y = yaw
-	parent.add_child(root)
-	_window(root, Vector3.ZERO, size, balcony)
-
-
-func _sawtooth_roof(parent: Node3D, w: float, d: float, base_y: float,
-		ruined: bool) -> void:
-	var bays := 5
-	var bay_w := w / float(bays)
-	var angle := deg_to_rad(18.0)
-	var panel_len := bay_w / cos(angle)
-	var rise := bay_w * tan(angle)
-	for i in range(bays):
-		var x := -w * 0.5 + bay_w * (float(i) + 0.5)
-		if ruined and i == 3:
-			# Forat a la teulada: només queden les bigues.
-			for z in [-d * 0.3, 0.0, d * 0.3]:
-				_mesh_box(Vector3(bay_w, 0.16, 0.2), Vector3(x, base_y + 0.2, z),
-					_mat("wood"), Vector3.ZERO, parent)
-			continue
-		_mesh_box(Vector3(panel_len + 0.06, 0.18, d + 0.8),
-			Vector3(x, base_y + rise * 0.5, 0.0),
-			_mat("roof_dark") if i % 2 == 0 else _mat("roof"),
-			Vector3(0.0, 0.0, angle), parent)
-		# Claraboia vertical al costat alt del dent de serra.
-		var high_x := x + bay_w * 0.5 - 0.06
-		_mesh_box(Vector3(0.1, rise * 0.72, d + 0.5),
-			Vector3(high_x, base_y + rise * 0.55, 0.0), _mat("glass"),
-			Vector3.ZERO, parent)
-		_mesh_box(Vector3(0.16, rise * 0.82, 0.14),
-			Vector3(high_x, base_y + rise * 0.55, -d * 0.5), _mat("metal"),
-			Vector3.ZERO, parent)
-
-
 func _build_barrel(pos: Vector3, parent: Node3D) -> void:
 	# Barril metàl·lic amb nervis i rovell (peça hero RB_Barrel).
 	var yaw := float(int(absf(pos.x * 17.0 + pos.z * 29.0)) % 360)
@@ -2065,11 +2022,6 @@ func _build_bus_stop(pos: Vector3, parent: Node3D) -> void:
 	# Marquesina d'autobús racionalista amb banc integrat (RB_BusStop).
 	_hero("bus_stop", pos, 0.0, 1.0, false, parent)
 	_collision_box(Vector3(3.9, 1.95, 0.32), pos + Vector3(0.0, 1.15, 0.78), parent)
-
-
-func _build_market_stall(pos: Vector3, yaw: float, parent: Node3D) -> void:
-	# Parada de mercat amb estructura d'acer i lona (peça hero RB_MarketStall).
-	_hero("market_stall", pos, rad_to_deg(yaw), 1.0, true, parent)
 
 
 func _build_crate(pos: Vector3, parent: Node3D) -> void:

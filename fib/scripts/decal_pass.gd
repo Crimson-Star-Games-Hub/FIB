@@ -568,13 +568,3 @@ func _cast(from: Vector3, to: Vector3) -> Dictionary:
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
 	return _space.intersect_ray(query)
-
-
-## Nombre de decals col·locats (útil per a proves i diagnòstic).
-func placed_count() -> int:
-	return _placed
-
-
-## Nombre d'intents descartats pels raigs (sense paret/terra).
-func failed_count() -> int:
-	return _failed

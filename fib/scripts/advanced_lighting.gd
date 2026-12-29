@@ -326,10 +326,6 @@ static func shaft_count_for(zone_name: String) -> int:
 	return (SHAFTS.get(zone_name, []) as Array).size()
 
 
-static func focal_count_for(zone_name: String) -> int:
-	return (FOCAL_LIGHTS.get(zone_name, []) as Array).size()
-
-
 func _build() -> void:
 	_build_voxel_gi()
 	_build_shafts()

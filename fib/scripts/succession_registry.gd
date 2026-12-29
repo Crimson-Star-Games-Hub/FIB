@@ -186,11 +186,3 @@ static func epilogue_full_body(id: StringName, flags: Dictionary) -> String:
 	for extra in extras:
 		body += "\n\n" + extra
 	return body
-
-
-static func candidate_name(id: StringName) -> String:
-	return String(NAMES.get(id, String(id)))
-
-
-static func all_candidates() -> Array[StringName]:
-	return ALL.duplicate()

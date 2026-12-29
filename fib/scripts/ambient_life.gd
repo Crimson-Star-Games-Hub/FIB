@@ -938,25 +938,5 @@ func _tick_sway() -> void:
 #  Consultes per a proves i diagnòstic
 # ============================================================================
 
-func particles_count() -> int:
-	return _particles_count
-
-
-func audio_count() -> int:
-	return _audio_count
-
-
-func lamp_count() -> int:
-	return _lamp_count
-
-
-func cable_count() -> int:
-	return _cable_count
-
-
-func drawer_count() -> int:
-	return _drawer_count
-
-
 func is_built() -> bool:
 	return _built

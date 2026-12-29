@@ -221,35 +221,35 @@ func _build_ui() -> void:
 	_panel.add_child(root)
 
 	# Capçalera: nom de l'NPC.
-	_name_label = _make_label("—", 24, GOLD)
+	_name_label = MenuStyle.label("—", 24, GOLD)
 	root.add_child(_name_label)
-	_name_separator = _separator()
+	_name_separator = MenuStyle.separator()
 	_name_separator.resized.connect(_on_name_separator_resized)
 	root.add_child(_name_separator)
 
 	# Text del diàleg.
-	_text_label = _make_label("", 18, TEXT_SOFT)
+	_text_label = MenuStyle.label("", 18, TEXT_SOFT)
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text_label.custom_minimum_size = Vector2(672, 0)
 	root.add_child(_text_label)
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	# Respostes.
 	_choices_box = VBoxContainer.new()
 	_choices_box.add_theme_constant_override("separation", 6)
 	root.add_child(_choices_box)
 
-	root.add_child(_spacer(4))
+	root.add_child(MenuStyle.spacer(4))
 
 	# Indicador clar de continuació o final del diàleg.
-	_continue_indicator = _make_label("", 15, GOLD)
+	_continue_indicator = MenuStyle.label("", 15, GOLD)
 	_continue_indicator.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_continue_indicator.visible = false
 	root.add_child(_continue_indicator)
 
 	# Pista de controls.
-	_hint_label = _make_label("[1-9] triar", 13, GOLD_DIM)
+	_hint_label = MenuStyle.label("[1-9] triar", 13, GOLD_DIM)
 	root.add_child(_hint_label)
 
 
@@ -275,7 +275,7 @@ func _build_history() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
-	box.add_child(_make_label("HISTORIAL DE LA CONVERSA", 22, GOLD))
+	box.add_child(MenuStyle.label("HISTORIAL DE LA CONVERSA", 22, GOLD))
 	box.add_child(HSeparator.new())
 	_history_text = RichTextLabel.new()
 	_history_text.bbcode_enabled = false
@@ -592,12 +592,6 @@ func _pause_after(ch: String) -> float:
 	return 0.0
 
 
-func _end_dialogue() -> void:
-	var dm := _dialogue_manager()
-	if dm != null:
-		dm.end_dialogue()
-
-
 func _select_choice(index: int) -> void:
 	_auto_advance_timer = 0.0
 	if _external_callback.is_valid():
@@ -764,25 +758,3 @@ func _radio() -> Node:
 	if tree == null:
 		return null
 	return tree.root.get_node_or_null("Radio")
-
-
-func _make_label(text: String, size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", INK)
-	l.add_theme_constant_override("outline_size", 3)
-	return l
-
-
-func _separator() -> HSeparator:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
-
-
-func _spacer(h: int) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(0, h)
-	return c

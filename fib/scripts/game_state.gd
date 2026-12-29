@@ -255,18 +255,6 @@ var dead_enemies: Dictionary = {}
 ## `rolled` per als contenidors. Es conserva entre escenes perquè no tornin a
 ## spawnejar ni a donar el mateix botí en sortir i tornar a entrar.
 var looted_items: Dictionary = {}
-# Àlies per compatibilitat (mateix diccionari, mateixes dades).
-var taken_pickups: Dictionary = looted_items
-var looted_pickups: Dictionary = looted_items
-var picked_up_items: Dictionary = looted_items
-var picked_items: Dictionary = looted_items
-var taken_loot: Dictionary = looted_items
-var looted_loot: Dictionary = looted_items
-var world_loot_state: Dictionary = looted_items
-var loot_state: Dictionary = looted_items
-var opened_containers: Dictionary = looted_items
-var looted_containers: Dictionary = looted_items
-var opened_loot_containers: Dictionary = looted_items
 
 func _ready() -> void:
 	_reset_character_state()
@@ -1536,54 +1524,6 @@ func mark_pickup_taken(pickup_id) -> void:
 	looted_items[key] = true
 
 
-func mark_pickup_looted(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func mark_item_taken(item_id) -> void:
-	mark_pickup_taken(item_id)
-
-
-func mark_item_picked_up(item_id) -> void:
-	mark_pickup_taken(item_id)
-
-
-func mark_item_picked(item_id) -> void:
-	mark_pickup_taken(item_id)
-
-
-func mark_loot_taken(loot_id, _state = null) -> void:
-	mark_pickup_taken(loot_id)
-
-
-func mark_loot_picked_up(loot_id) -> void:
-	mark_pickup_taken(loot_id)
-
-
-func mark_taken(id) -> void:
-	mark_pickup_taken(id)
-
-
-func mark_picked_up(id) -> void:
-	mark_pickup_taken(id)
-
-
-func register_pickup_taken(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func set_pickup_taken(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func add_taken_pickup(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func add_looted_pickup(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
 func is_pickup_taken(pickup_id) -> bool:
 	if pickup_id == null:
 		return false
@@ -1596,44 +1536,6 @@ func is_pickup_taken(pickup_id) -> bool:
 	if v is Dictionary:
 		return bool((v as Dictionary).get("taken", false)) or bool((v as Dictionary).get("opened", false))
 	return true
-
-
-func is_pickup_looted(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func is_item_taken(item_id) -> bool:
-	return is_pickup_taken(item_id)
-
-
-func is_item_picked_up(item_id) -> bool:
-	return is_pickup_taken(item_id)
-
-
-func is_loot_taken(loot_id) -> bool:
-	if loot_id == null:
-		return false
-	return looted_items.has(_loot_key(loot_id))
-
-
-func has_pickup_taken(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func has_taken_pickup(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func has_looted_pickup(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func pickup_taken(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func pickup_looted(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
 
 
 func mark_container_opened(container_id, state: Dictionary = {}) -> void:
@@ -1650,71 +1552,6 @@ func mark_container_opened(container_id, state: Dictionary = {}) -> void:
 	looted_items[key] = merged
 
 
-func mark_container_looted(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func mark_loot_container_opened(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func set_container_opened(container_id) -> void:
-	mark_container_opened(container_id, {})
-
-
-func register_container_opened(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func add_opened_container(container_id) -> void:
-	mark_container_opened(container_id, {})
-
-
-func mark_opened(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func mark_container(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func is_container_opened(container_id) -> bool:
-	if container_id == null:
-		return false
-	var key := _loot_key(container_id)
-	var v = looted_items.get(key, null)
-	if v == null:
-		return false
-	if v is bool:
-		return bool(v)
-	if v is Dictionary:
-		var d := v as Dictionary
-		if d.has("opened"):
-			return bool(d.get("opened", false))
-		# Si no queda botí pendent, es considera obert.
-		if d.has("rolled"):
-			var r = d.get("rolled", [])
-			return (r is Array and (r as Array).is_empty()) and bool(d.get("loot_rolled", false))
-		return bool(d.get("loot_rolled", false))
-	return true
-
-
-func is_container_looted(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
-func is_loot_container_opened(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
-func has_container_opened(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
-func container_opened(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
 func get_container_state(container_id) -> Dictionary:
 	if container_id == null:
 		return {}
@@ -1728,45 +1565,6 @@ func get_container_state(container_id) -> Dictionary:
 		return {"opened": true, "loot_rolled": true, "rolled": []}
 	return {}
 
-
-func get_loot_container_state(container_id) -> Dictionary:
-	return get_container_state(container_id)
-
-
-func get_container_loot(container_id) -> Dictionary:
-	return get_container_state(container_id)
-
-
-func get_opened_container(container_id) -> Dictionary:
-	return get_container_state(container_id)
-
-
-func clear_looted_items() -> void:
-	looted_items.clear()
-
-
-func clear_taken_pickups() -> void:
-	looted_items.clear()
-
-
-func clear_looted_pickups() -> void:
-	looted_items.clear()
-
-
-func clear_opened_containers() -> void:
-	looted_items.clear()
-
-
-func clear_looted_containers() -> void:
-	looted_items.clear()
-
-
-func clear_loot_state() -> void:
-	looted_items.clear()
-
-
-func clear_looted_loot() -> void:
-	looted_items.clear()
 
 ## Resol un ItemDef o id a una definició. Si és id, busca a la base de dades.
 func _resolve_def(id_or_def) -> ItemDef:

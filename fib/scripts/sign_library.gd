@@ -67,11 +67,6 @@ static func key_for(text: String, style: String) -> String:
 	return style + "|" + slug(text)
 
 
-static func has_text(text: String, style: String) -> bool:
-	_ensure_loaded()
-	return _entries.has(key_for(text, style))
-
-
 static func aspect_for(text: String, style: String) -> float:
 	_ensure_loaded()
 	var entry = _entries.get(key_for(text, style))
@@ -193,19 +188,6 @@ static func make_face(parent: Node, text: String, size_m: Vector2, local_pos: Ve
 	return mi
 
 
-## Cara de mida fixada per l'amplada, conservant la proporció de la textura.
-static func make_face_width(parent: Node, text: String, width_m: float, local_pos: Vector3,
-		style: String, opts: Dictionary = {}) -> MeshInstance3D:
-	var asp := aspect_for(text, style)
-	var h := maxf(0.05, width_m / maxf(0.2, asp))
-	return make_face(parent, text, Vector2(width_m, h), local_pos, style, opts)
-
-
 static func manifest_count() -> int:
 	_ensure_loaded()
 	return _entries.size()
-
-
-static func entry_names() -> Array:
-	_ensure_loaded()
-	return _entries.keys()

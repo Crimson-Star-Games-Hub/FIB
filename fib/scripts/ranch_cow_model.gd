@@ -138,15 +138,6 @@ func has_all_animations() -> bool:
 	return true
 
 
-func animation_names() -> Array[StringName]:
-	var out: Array[StringName] = []
-	if _animation_player == null:
-		return out
-	for anim in _animation_player.get_animation_list():
-		out.append(StringName(anim))
-	return out
-
-
 # --- Control d'animacions ----------------------------------------------------
 
 func play_idle() -> void:

@@ -176,10 +176,6 @@ func animation_player() -> AnimationPlayer:
 	return _animation_player
 
 
-func base_root() -> Node3D:
-	return _base_root
-
-
 ## Penja-hi la capa d'animació procedural (parlar, apuntar, cops, mort...).
 func set_animator(animator) -> void:
 	_animator = animator

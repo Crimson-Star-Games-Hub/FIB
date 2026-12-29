@@ -60,11 +60,6 @@ const DROP_RADIUS_STEP := 0.07
 enum Outcome { INTACT, BROKEN, SHATTERED }
 
 
-## Cert si l'objecte és una Quitapenas (o una variant que la conservi).
-static func is_quitapenas(def: ItemDef) -> bool:
-	return def != null and def.throwable and def.id == ITEM_ID
-
-
 ## Cert si el resultat d'impacte deixa l'arma sencera (no trencada).
 static func is_intact(result: Dictionary) -> bool:
 	return int(result.get("outcome", Outcome.SHATTERED)) == Outcome.INTACT

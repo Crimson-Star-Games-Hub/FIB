@@ -179,7 +179,7 @@ func _build_ui() -> void:
 	var title := MenuStyle.label("PAUSA", 28, MenuStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(title)
-	vbox.add_child(_spacer(2))
+	vbox.add_child(MenuStyle.spacer(2))
 
 	_buttons = VBoxContainer.new()
 	_buttons.add_theme_constant_override("separation", 8)
@@ -205,9 +205,3 @@ func _add_button(nm: String, text: String, callback: Callable, disabled := false
 		b.pressed.connect(callback)
 	_buttons.add_child(b)
 	return b
-
-
-func _spacer(h: int) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(0, h)
-	return c

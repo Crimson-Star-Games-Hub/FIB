@@ -96,11 +96,6 @@ static func description(faction: StringName) -> String:
 	return String(DESCRIPTIONS.get(faction, ""))
 
 
-## Cert si la facció és principal (no secundària).
-static func is_main(faction: StringName) -> bool:
-	return faction in MAIN
-
-
 ## Relació amb què comença una facció.
 static func default_relation(faction: StringName) -> int:
 	return int(DEFAULT_RELATIONS.get(faction, 0))

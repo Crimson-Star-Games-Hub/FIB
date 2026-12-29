@@ -46,11 +46,6 @@ static func weapon_id(weapon: ItemDef) -> StringName:
 	return weapon.model_id()
 
 
-## Cert si l'arma té un so d'atac registrat.
-static func has_attack(weapon: ItemDef) -> bool:
-	return ATTACK_PATHS.has(weapon_id(weapon))
-
-
 ## Ruta del so d'atac de l'arma (buida si no en té).
 static func attack_path(weapon: ItemDef) -> String:
 	return String(ATTACK_PATHS.get(weapon_id(weapon), ""))
@@ -70,16 +65,6 @@ static func attack_stream(weapon: ItemDef) -> AudioStream:
 ## Flux del so de recàrrega, o `null` si l'arma no en té.
 static func reload_stream(weapon: ItemDef) -> AudioStream:
 	return stream_for_path(reload_path(weapon))
-
-
-## Llistat d'identificadors d'arma que tenen so d'atac.
-static func attack_ids() -> Array:
-	return ATTACK_PATHS.keys()
-
-
-## Llistat d'identificadors d'arma que tenen so de recàrrega.
-static func reload_ids() -> Array:
-	return RELOAD_PATHS.keys()
 
 
 ## Carrega (i recorda) un flux d'àudio. Retorna `null` si la ruta és buida o

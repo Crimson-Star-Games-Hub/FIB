@@ -38,6 +38,27 @@ static func label(text: String, size: int, color: Color) -> Label:
 	return l
 
 
+## Línia horitzontal daurada que separa blocs d'un menú.
+static func separator() -> HSeparator:
+	var sep := HSeparator.new()
+	sep.modulate = GOLD_DIM
+	return sep
+
+
+## Línia vertical daurada que separa columnes d'un menú.
+static func vseparator() -> VSeparator:
+	var sep := VSeparator.new()
+	sep.modulate = GOLD_DIM
+	return sep
+
+
+## Espai buit d'alçada fixa entre elements d'un menú.
+static func spacer(height: int) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, height)
+	return c
+
+
 ## StyleBox d'un panell art decó (fons fosc, vora daurada).
 static func panel_style(border: Color = GOLD) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()

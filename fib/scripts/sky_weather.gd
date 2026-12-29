@@ -846,10 +846,6 @@ func is_puddle_wet() -> bool:
 	return _wetness > PUDDLE_WET_THRESHOLD
 
 
-func wet_material_count() -> int:
-	return _wet_materials.size()
-
-
 static func _find_environment(node: Node) -> Environment:
 	if node == null:
 		return null

@@ -220,10 +220,6 @@ func _place_scatter(b, root: Node3D, x: float, z: float, yaw_deg: float,
 		node_name, root)
 
 
-func scatter_count() -> int:
-	return LAB_SCATTERS.size() + CAMP_SCATTERS.size() + 1
-
-
 # ============================================================================
 #  Decals de brutícia
 # ============================================================================

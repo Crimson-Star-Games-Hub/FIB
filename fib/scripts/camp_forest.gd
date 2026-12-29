@@ -258,11 +258,3 @@ func _too_close(x: float, z: float, min_dist: float) -> bool:
 		if q.distance_squared_to(p) < min_sq:
 			return true
 	return false
-
-
-func tree_count() -> int:
-	return _tree_count
-
-
-func bush_count() -> int:
-	return _bush_count

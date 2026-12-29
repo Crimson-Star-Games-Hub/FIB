@@ -93,13 +93,13 @@ func _build_ui() -> void:
 	# Capçalera: títol + indicador de tancament.
 	var header := HBoxContainer.new()
 	root.add_child(header)
-	var title := _make_label("MISSIONS", 26, GOLD)
+	var title := MenuStyle.label("MISSIONS", 26, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	var close_hint := _make_label("[J] tancar", 13, GOLD_DIM)
+	var close_hint := MenuStyle.label("[J] tancar", 13, GOLD_DIM)
 	header.add_child(close_hint)
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	# Contingut desplaçable.
 	var scroll := ScrollContainer.new()
@@ -114,8 +114,8 @@ func _build_ui() -> void:
 	_content.add_theme_constant_override("separation", 4)
 	scroll.add_child(_content)
 
-	root.add_child(_spacer(4))
-	root.add_child(_make_label("[Esc] sortir", 13, GOLD_DIM))
+	root.add_child(MenuStyle.spacer(4))
+	root.add_child(MenuStyle.label("[Esc] sortir", 13, GOLD_DIM))
 
 
 # --- Actualització -----------------------------------------------------------
@@ -135,29 +135,29 @@ func _refresh() -> void:
 			available.append(qid)
 
 	if active.is_empty() and completed.is_empty() and failed.is_empty() and available.is_empty():
-		_content.add_child(_make_label("No tens cap missió.", 16, GOLD_DIM))
+		_content.add_child(MenuStyle.label("No tens cap missió.", 16, GOLD_DIM))
 		return
 
 	if not active.is_empty():
-		_content.add_child(_make_label("ACTIVES", 18, GOLD))
+		_content.add_child(MenuStyle.label("ACTIVES", 18, GOLD))
 		for qid in active:
 			_add_quest_block(qid, false, true)
 
 	if not available.is_empty():
-		_content.add_child(_spacer(8))
-		_content.add_child(_make_label("DISPONIBLES", 18, GOLD_DIM))
+		_content.add_child(MenuStyle.spacer(8))
+		_content.add_child(MenuStyle.label("DISPONIBLES", 18, GOLD_DIM))
 		for qid in available:
 			_add_quest_block(qid, false, false)
 
 	if not completed.is_empty():
-		_content.add_child(_spacer(8))
-		_content.add_child(_make_label("COMPLETADES", 18, DONE))
+		_content.add_child(MenuStyle.spacer(8))
+		_content.add_child(MenuStyle.label("COMPLETADES", 18, DONE))
 		for qid in completed:
 			_add_quest_block(qid, true, false)
 
 	if not failed.is_empty():
-		_content.add_child(_spacer(8))
-		_content.add_child(_make_label("FALLIDES", 18, FAILED))
+		_content.add_child(MenuStyle.spacer(8))
+		_content.add_child(MenuStyle.label("FALLIDES", 18, FAILED))
 		for qid in failed:
 			_add_quest_block(qid, true, false)
 
@@ -167,17 +167,17 @@ func _add_quest_block(quest_id: StringName, finished: bool, is_active_block: boo
 	if qm == null:
 		return
 	var title_color := GOLD if not finished else DONE
-	var name_label := _make_label(qm.quest_name(quest_id), 20, title_color)
+	var name_label := MenuStyle.label(qm.quest_name(quest_id), 20, title_color)
 	_content.add_child(name_label)
 
 	if is_active_block:
-		_content.add_child(_make_label("[SEGUINT]", 13, GOLD_DIM))
+		_content.add_child(MenuStyle.label("[SEGUINT]", 13, GOLD_DIM))
 	elif qm.is_quest_available_in_log(quest_id):
 		_content.add_child(_make_activate_button(quest_id))
 
 	var desc: String = qm.quest_description(quest_id)
 	if desc != "":
-		var desc_label := _make_label(desc, 15, TEXT_SOFT)
+		var desc_label := MenuStyle.label(desc, 15, TEXT_SOFT)
 		desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_content.add_child(desc_label)
 
@@ -186,7 +186,7 @@ func _add_quest_block(quest_id: StringName, finished: bool, is_active_block: boo
 		var pending_text := "Recompensa pendent"
 		if not giver.is_empty():
 			pending_text += ": torna a parlar amb %s" % giver
-		_content.add_child(_make_label(pending_text, 15, GOLD))
+		_content.add_child(MenuStyle.label(pending_text, 15, GOLD))
 
 	if not finished:
 		var days_left := int(qm.deadline_remaining_days(quest_id))
@@ -197,14 +197,14 @@ func _add_quest_block(quest_id: StringName, finished: bool, is_active_block: boo
 			elif days_left == 0:
 				days_text = "El poble no esperarà més: queda menys d'un dia"
 			var days_color := Color(0.92, 0.58, 0.32) if days_left <= 1 else GOLD_DIM
-			_content.add_child(_make_label(days_text, 14, days_color))
+			_content.add_child(MenuStyle.label(days_text, 14, days_color))
 		else:
 			# La pista contextual només és útil quan el termini encara no té
 			# dies comptables (p. ex. pendent del flag d'inici). Si ja hi ha
 			# dies restants, la línia anterior ja ho diu i no es duplica.
 			var hint: String = String(qm.call("deadline_hint", quest_id))
 			if not hint.is_empty():
-				_content.add_child(_make_label(hint, 14, GOLD_DIM))
+				_content.add_child(MenuStyle.label(hint, 14, GOLD_DIM))
 		for obj in qm.get_objectives(quest_id):
 			var oid := String(obj.get("id", ""))
 			if not qm.objective_visible(quest_id, oid):
@@ -217,9 +217,9 @@ func _add_quest_block(quest_id: StringName, finished: bool, is_active_block: boo
 				text += "  [OPCIONAL]"
 			if req > 1:
 				text += "  (%d/%d)" % [prog, req]
-			_content.add_child(_make_label(text, 15, DONE if done else TEXT_SOFT))
+			_content.add_child(MenuStyle.label(text, 15, DONE if done else TEXT_SOFT))
 
-	_content.add_child(_spacer(6))
+	_content.add_child(MenuStyle.spacer(6))
 
 
 func _make_activate_button(quest_id: StringName) -> Button:
@@ -242,25 +242,3 @@ func _quest_manager() -> Node:
 	if tree == null:
 		return null
 	return tree.root.get_node_or_null("QuestManager")
-
-
-func _make_label(text: String, size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", INK)
-	l.add_theme_constant_override("outline_size", 3)
-	return l
-
-
-func _separator() -> Control:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
-
-
-func _spacer(h: int) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(0, h)
-	return c

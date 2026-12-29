@@ -62,17 +62,6 @@ func _create_materials() -> void:
 	mats["glass_gold"] = emissive(GLASS_GOLD, 0.9, 1222)
 
 
-## Espelma amb flama i, opcionalment, una llum càlida que parpelleja.
-func candle(pos: Vector3, parent: Node3D, with_light := true, energy := 0.75) -> void:
-	mesh_cylinder(0.055, 0.36, pos + Vector3(0.0, 0.18, 0.0), mat("wax"),
-		Vector3.ZERO, parent)
-	mesh_cylinder(0.018, 0.14, pos + Vector3(0.0, 0.43, 0.0), mat("flame"),
-		Vector3.ZERO, parent)
-	if with_light:
-		add_light(pos + Vector3(0.0, 0.55, 0.0), Color(1.0, 0.70, 0.34),
-			energy, 5.0, parent, true)
-
-
 ## Banc de fusta de l'església, amb respatller i col·lisió.
 func pew(pos: Vector3, yaw: float, parent: Node3D) -> void:
 	var root := Node3D.new()
@@ -99,19 +88,6 @@ func pew(pos: Vector3, yaw: float, parent: Node3D) -> void:
 	body.position = Vector3(0.0, 0.55, 0.0)
 	root.add_child(body)
 	add_collision(body, Vector3(3.05, 1.15, 0.8))
-
-
-## Pila d'ossos i calaveres per als nínxols de les catacumbes.
-func bone_pile(pos: Vector3, parent: Node3D, count := 7) -> void:
-	for i in range(count):
-		var offset := Vector3(rng.randf_range(-0.3, 0.3), 0.0,
-			rng.randf_range(-0.12, 0.12))
-		var rot := Vector3(rng.randf_range(-0.4, 0.4),
-			rng.randf_range(0.0, TAU), rng.randf_range(-0.4, 0.4))
-		mesh_cylinder(0.035, rng.randf_range(0.25, 0.45),
-			pos + offset + Vector3(0.0, rng.randf_range(0.06, 0.16), 0.0),
-			mat("bone"), rot, parent)
-	skull(pos + Vector3(rng.randf_range(-0.15, 0.15), 0.28, 0.0), parent)
 
 
 ## Calavera simplificada: crani esfèric i mandíbula.

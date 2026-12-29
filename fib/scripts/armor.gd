@@ -45,11 +45,6 @@ static func combined_percent(defs: Array, damage_type: StringName) -> int:
 	return mini(total, MAX_TOTAL_PROTECTION_PERCENT)
 
 
-## Fracció [0..0,40] de mal bloquejada per unes peces contra un tipus.
-static func combined_fraction(defs: Array, damage_type: StringName) -> float:
-	return float(combined_percent(defs, damage_type)) / 100.0
-
-
 ## Converteix una llista d'ids (o ItemDef) en les definicions existents.
 static func defs_for_ids(ids: Array) -> Array[ItemDef]:
 	var defs: Array[ItemDef] = []

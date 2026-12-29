@@ -443,11 +443,3 @@ func _cast(from: Vector3, to: Vector3) -> Dictionary:
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
 	return _space.intersect_ray(query)
-
-
-func placed_count() -> int:
-	return _placed
-
-
-func failed_count() -> int:
-	return _failed

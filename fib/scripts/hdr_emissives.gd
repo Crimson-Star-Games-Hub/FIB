@@ -21,10 +21,6 @@ const MIN_HDR_ENERGY := 0.02
 static var scale := 1.0
 
 
-static func current_scale() -> float:
-	return scale
-
-
 static func base_energy(material: BaseMaterial3D) -> float:
 	if material == null:
 		return 0.0

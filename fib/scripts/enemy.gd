@@ -243,11 +243,6 @@ func has_stuck_quitapenas() -> bool:
 	return not _thrown_quitapenas.is_empty()
 
 
-## Còpia dels resultats pendents (per a proves i depuració).
-func pending_quitapenas() -> Array:
-	return _thrown_quitapenas.duplicate(true)
-
-
 ## Model visible de l'arma clavada al pit; cada una es desplaça una mica perquè
 ## es vegin totes si el jugador n'hi llança més d'una.
 func _build_stuck_quitapenas(index: int) -> void:
@@ -776,11 +771,6 @@ func is_patrolling() -> bool:
 		and not patrol_points.is_empty()
 
 
-## Índex del punt de patrulla actiu (per a proves i diagnòstic).
-func patrol_index() -> int:
-	return _patrol_index
-
-
 ## Cert si hi ha un raig lliure (capa del món) entre el cap de l'enemic i el
 ## cos del jugador. Els mobles, les parets i les portes tanquen el contacte.
 func has_line_of_sight_to_player() -> bool:
@@ -983,17 +973,6 @@ func _on_died() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	call_deferred("become_corpse")
-
-
-func _death_effect() -> void:
-	if not is_inside_tree():
-		queue_free()
-		return
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(self, "scale", Vector3(0.01, 0.01, 0.01), 0.5)
-	tw.tween_property(self, "global_position:y", global_position.y - 0.6, 0.5)
-	tw.chain().tween_callback(queue_free)
 
 
 # --- Construcció visual -------------------------------------------------------

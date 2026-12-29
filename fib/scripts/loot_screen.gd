@@ -610,7 +610,7 @@ func _build_ui() -> void:
 	var close_hint := MenuStyle.label("[Esc] tancar", 13, GOLD_DIM)
 	header.add_child(close_hint)
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -630,7 +630,7 @@ func _build_ui() -> void:
 	source_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	source_col.add_child(source_scroll)
 
-	body.add_child(_vseparator())
+	body.add_child(MenuStyle.vseparator())
 
 	var inv_col := VBoxContainer.new()
 	inv_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -648,7 +648,7 @@ func _build_ui() -> void:
 	inv_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	inv_col.add_child(inv_scroll)
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	_detail_name = MenuStyle.label("—", 21, GOLD)
 	root.add_child(_detail_name)
@@ -798,15 +798,3 @@ func _flash_status(text: String) -> void:
 func _on_inventory_changed() -> void:
 	if visible:
 		_refresh()
-
-
-func _separator() -> Control:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
-
-
-func _vseparator() -> Control:
-	var sep := VSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep

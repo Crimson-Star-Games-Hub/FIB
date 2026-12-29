@@ -226,10 +226,6 @@ static func normalize_zone(zone: String) -> String:
 	return "raso"
 
 
-static func has_zone(zone: String) -> bool:
-	return ZONES.has(normalize_zone(zone))
-
-
 static func zone_names() -> Array[String]:
 	var out: Array[String] = []
 	for k in ZONES.keys():

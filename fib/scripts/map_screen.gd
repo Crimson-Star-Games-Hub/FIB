@@ -450,18 +450,18 @@ func _build_ui() -> void:
 	# Capçalera.
 	var header := HBoxContainer.new()
 	root.add_child(header)
-	var title := _make_label("MAPA", 30, GOLD)
+	var title := MenuStyle.label("MAPA", 30, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	_where_label = _make_label("", 15, TEXT_SOFT)
+	_where_label = MenuStyle.label("", 15, TEXT_SOFT)
 	_where_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	header.add_child(_where_label)
-	_map_label = _make_label("", 16, GOLD_DIM)
+	_map_label = MenuStyle.label("", 16, GOLD_DIM)
 	_map_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	header.add_child(_map_label)
-	header.add_child(_make_label("  [M] tancar", 13, GOLD_DIM))
+	header.add_child(MenuStyle.label("  [M] tancar", 13, GOLD_DIM))
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	# Nivells de mapa (només el global queda pendent).
 	var levels := HBoxContainer.new()
@@ -483,7 +483,7 @@ func _build_ui() -> void:
 	floor_row.add_theme_constant_override("separation", 8)
 	root.add_child(floor_row)
 	_floor_row = floor_row
-	floor_row.add_child(_make_label("Planta:", 15, TEXT_SOFT))
+	floor_row.add_child(MenuStyle.label("Planta:", 15, TEXT_SOFT))
 	# Fins a quatre plantes (l'ajuntament en té quatre); els mapes amb menys
 	# plantes amaguen els botons sobrants.
 	for i in range(4):
@@ -495,10 +495,10 @@ func _build_ui() -> void:
 			_btn_floor0 = b
 		elif i == 1:
 			_btn_floor1 = b
-	_floor_single = _make_label("", 15, GOLD)
+	_floor_single = MenuStyle.label("", 15, GOLD)
 	_floor_single.visible = false
 	floor_row.add_child(_floor_single)
-	var cycle_hint := _make_label("[Tab] canvia de planta", 13, GOLD_DIM)
+	var cycle_hint := MenuStyle.label("[Tab] canvia de planta", 13, GOLD_DIM)
 	cycle_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cycle_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	floor_row.add_child(cycle_hint)
@@ -523,10 +523,10 @@ func _build_ui() -> void:
 	_btn_recenter.tooltip_text = "Tornar a centrar el plànol en el jugador"
 	_btn_recenter.pressed.connect(_on_recenter_pressed)
 	_canvas_toolbar.add_child(_btn_recenter)
-	_objective_label = _make_label("", 13, GOLD)
+	_objective_label = MenuStyle.label("", 13, GOLD)
 	_objective_label.tooltip_text = "Objectiu seguit a la mateixa planta"
 	_canvas_toolbar.add_child(_objective_label)
-	var toolbar_hint := _make_label(
+	var toolbar_hint := MenuStyle.label(
 		"Arrossega: mou   ·   Clic: centra   ·   Escala: canvia de planta   ·   Y: recentra",
 		12, GOLD_DIM)
 	toolbar_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -567,8 +567,8 @@ func _build_ui() -> void:
 	var sidebar_box := VBoxContainer.new()
 	sidebar_box.add_theme_constant_override("separation", 6)
 	_sidebar.add_child(sidebar_box)
-	sidebar_box.add_child(_make_label("PUNTS D'INTERÈS", 13, GOLD))
-	_exploration_label = _make_label("Explorat: 0 / 0 zones", 11, TEXT_SOFT.darkened(0.28))
+	sidebar_box.add_child(MenuStyle.label("PUNTS D'INTERÈS", 13, GOLD))
+	_exploration_label = MenuStyle.label("Explorat: 0 / 0 zones", 11, TEXT_SOFT.darkened(0.28))
 	sidebar_box.add_child(_exploration_label)
 	var side_rule := HSeparator.new()
 	side_rule.modulate = GOLD_DIM
@@ -594,19 +594,19 @@ func _build_ui() -> void:
 	_local_hints = VBoxContainer.new()
 	_local_hints.add_theme_constant_override("separation", 4)
 	root.add_child(_local_hints)
-	_local_hints.add_child(_make_label(
+	_local_hints.add_child(MenuStyle.label(
 		"● Tu   ·   ▲ Mirada   ·   Roda: zoom   ·   [Tab] planta",
 		13, GOLD_DIM
 	))
 
 	var legend := HBoxContainer.new()
 	_local_hints.add_child(legend)
-	var legend_pos := _make_label(
+	var legend_pos := MenuStyle.label(
 		"● = la teva posició   ·   ◆ = objectiu   ·   Posa el ratolí sobre una zona per veure'n la descripció",
 		12, GOLD_DIM)
 	legend_pos.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	legend.add_child(legend_pos)
-	legend.add_child(_make_label("[Roda del ratolí] allunyar el plànol", 12, GOLD_DIM))
+	legend.add_child(MenuStyle.label("[Roda del ratolí] allunyar el plànol", 12, GOLD_DIM))
 
 	# Informació i acció del mapa provincial.
 	var prov_panel := VBoxContainer.new()
@@ -616,12 +616,12 @@ func _build_ui() -> void:
 	_provincial_panel = prov_panel
 	var prov_header := HBoxContainer.new()
 	prov_panel.add_child(prov_header)
-	_prov_title = _make_label("", 18, GOLD)
+	_prov_title = MenuStyle.label("", 18, GOLD)
 	_prov_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	prov_header.add_child(_prov_title)
-	_prov_rations_label = _make_label("", 13, GOLD_DIM)
+	_prov_rations_label = MenuStyle.label("", 13, GOLD_DIM)
 	prov_header.add_child(_prov_rations_label)
-	_prov_status = _make_label("", 13, TEXT_SOFT)
+	_prov_status = MenuStyle.label("", 13, TEXT_SOFT)
 	_prov_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_prov_status.custom_minimum_size = Vector2(0, 42)
 	_prov_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -633,7 +633,7 @@ func _build_ui() -> void:
 	_prov_travel_button.custom_minimum_size = Vector2(240, 0)
 	_prov_travel_button.pressed.connect(_on_travel_pressed)
 	prov_actions.add_child(_prov_travel_button)
-	var prov_hint := _make_label(
+	var prov_hint := MenuStyle.label(
 		"Clic a un lloc per seleccionar-lo   ·   [Tab] canvia de lloc   ·   [Enter] viatjar",
 		12, GOLD_DIM)
 	prov_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -783,8 +783,8 @@ func _refresh() -> void:
 	# Marcadors dels objectius descoberts de la missió que se segueix.
 	var markers: Array = []
 	var qm := get_node_or_null("/root/QuestManager")
-	if qm != null and qm.has_method("get_tracked_quest_id"):
-		var qid: StringName = qm.call("get_tracked_quest_id")
+	if qm != null and qm.has_method("get_active_quest"):
+		var qid: StringName = qm.call("get_active_quest")
 		if not qid.is_empty():
 			markers = QuestWaypoints.markers_for_map(qid, _active_map, _floor, qm)
 	_canvas.markers = markers  # El plànol els dibuixa amb MapCanvas._draw_markers().
@@ -867,7 +867,7 @@ func _populate_sidebar(rooms: Array, exits: Array, discovered: Dictionary = {},
 		_poi_buttons.append(b)
 	if exits.is_empty():
 		return
-	var exit_header := _make_label("SORTIDES", 12, GOLD_DIM)
+	var exit_header := MenuStyle.label("SORTIDES", 12, GOLD_DIM)
 	_poi_list.add_child(exit_header)
 	for raw in exits:
 		if not (raw is Dictionary):
@@ -1064,18 +1064,3 @@ func _player() -> Node3D:
 
 
 # --- Utilitats ----------------------------------------------------------------
-
-func _make_label(text: String, size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", INK)
-	l.add_theme_constant_override("outline_size", 3)
-	return l
-
-
-func _separator() -> Control:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep

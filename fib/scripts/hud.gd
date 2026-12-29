@@ -939,7 +939,7 @@ func _refresh_deadline_hint() -> void:
 func _refresh_waypoint() -> void:
 	if _waypoint_label == null or not is_inside_tree():
 		return
-	var qid: StringName = QuestManager.get_tracked_quest_id()
+	var qid: StringName = QuestManager.get_active_quest()
 	var wp := QuestWaypoints.primary_for(qid, QuestManager)
 	if wp.is_empty():
 		_waypoint_label.text = ""
@@ -1028,7 +1028,7 @@ func _build_hud() -> void:
 	hp_box.anchor_bottom = 1.0
 	add_child(hp_box)
 
-	_hp_label = _make_label("PV 100 / 100", 20, GOLD)
+	_hp_label = MenuStyle.label("PV 100 / 100", 20, GOLD)
 	hp_box.add_child(_hp_label)
 	_hp_bar = _make_bar(320, 22)
 	hp_box.add_child(_hp_bar)
@@ -1044,10 +1044,10 @@ func _build_hud() -> void:
 	add_child(xp_box)
 	xp_box.visible = not GameState.first_mission
 	_xp_box = xp_box
-	_level_label = _make_label("NIVELL 1", 18, GOLD)
+	_level_label = MenuStyle.label("NIVELL 1", 18, GOLD)
 	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	xp_box.add_child(_level_label)
-	_name_label = _make_label("", 13, GOLD_DIM)
+	_name_label = MenuStyle.label("", 13, GOLD_DIM)
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_label.visible = not GameState.first_mission
 	xp_box.add_child(_name_label)
@@ -1055,7 +1055,7 @@ func _build_hud() -> void:
 	xp_box.add_child(_xp_bar)
 
 	# Panell superior central: punts disponibles.
-	_points_label = _make_label("", 20, GOLD)
+	_points_label = MenuStyle.label("", 20, GOLD)
 	_points_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_points_label.anchor_left = 0.5
 	_points_label.anchor_top = 0.0
@@ -1080,17 +1080,17 @@ func _build_hud() -> void:
 	_quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_quest_box.add_theme_constant_override("separation", 2)
 	add_child(_quest_box)
-	_quest_label = _make_label("", 15, GOLD_DIM)
+	_quest_label = MenuStyle.label("", 15, GOLD_DIM)
 	_quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quest_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_quest_box.add_child(_quest_label)
-	_waypoint_label = _make_label("", 14, GOLD)
+	_waypoint_label = MenuStyle.label("", 14, GOLD)
 	_waypoint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_waypoint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_waypoint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_quest_box.add_child(_waypoint_label)
-	_deadline_label = _make_label("", 13, GOLD_DIM)
+	_deadline_label = MenuStyle.label("", 13, GOLD_DIM)
 	_deadline_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_deadline_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_deadline_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1107,10 +1107,10 @@ func _build_hud() -> void:
 	add_child(money_box)
 	money_box.visible = not GameState.first_mission
 	_money_box = money_box
-	_vaines_label = _make_label("⟡ 0 VAINES", 20, GOLD)
+	_vaines_label = MenuStyle.label("⟡ 0 VAINES", 20, GOLD)
 	_vaines_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	money_box.add_child(_vaines_label)
-	_weight_label = _make_label("PES 0 / 0", 13, GOLD_DIM)
+	_weight_label = MenuStyle.label("PES 0 / 0", 13, GOLD_DIM)
 	_weight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	money_box.add_child(_weight_label)
 
@@ -1125,22 +1125,22 @@ func _build_hud() -> void:
 	add_child(equip_box)
 	equip_box.visible = not GameState.first_mission
 	_equip_box = equip_box
-	var equip_title := _make_label("EQUIPAT", 13, GOLD_DIM)
+	var equip_title := MenuStyle.label("EQUIPAT", 13, GOLD_DIM)
 	equip_box.add_child(equip_title)
-	_equip_label = _make_label("— cap arma —", 17, GOLD)
+	_equip_label = MenuStyle.label("— cap arma —", 17, GOLD)
 	equip_box.add_child(_equip_label)
-	_ammo_label = _make_label("", 16, GOLD_DIM)
+	_ammo_label = MenuStyle.label("", 16, GOLD_DIM)
 	_ammo_label.visible = false
 	equip_box.add_child(_ammo_label)
-	_protection_label = _make_label("", 12, GOLD_DIM)
+	_protection_label = MenuStyle.label("", 12, GOLD_DIM)
 	_protection_label.visible = false
 	equip_box.add_child(_protection_label)
-	_pinned_label = _make_label("", 13, GOLD_DIM)
+	_pinned_label = MenuStyle.label("", 13, GOLD_DIM)
 	_pinned_label.visible = false
 	equip_box.add_child(_pinned_label)
 
 	# Missatge de retroacció (centre) amb la seva icona de tipus a l'esquerra.
-	_feedback_icon = _make_label("", 22, GOLD)
+	_feedback_icon = MenuStyle.label("", 22, GOLD)
 	_feedback_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_feedback_icon.anchor_left = 0.5
 	_feedback_icon.anchor_top = 0.5
@@ -1150,7 +1150,7 @@ func _build_hud() -> void:
 	_feedback_icon.custom_minimum_size = Vector2(44, 0)
 	_feedback_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_feedback_icon)
-	_feedback = _make_label("", 22, GOLD)
+	_feedback = MenuStyle.label("", 22, GOLD)
 	_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_feedback.anchor_left = 0.5
 	_feedback.anchor_top = 0.5
@@ -1202,7 +1202,7 @@ func _build_hud() -> void:
 	# Ajuda discreta dins del joc. Les tecles de prova només surten en builds de
 	# desenvolupament: en release el jugador no ha de veure F1/F7/F9/F10/F11.
 	# El text canvia entre teclat i comandament segons el dispositiu actiu.
-	_hint_label = _make_label("", 13, GOLD_DIM)
+	_hint_label = MenuStyle.label("", 13, GOLD_DIM)
 	_hint_label.name = "AjudaControls"
 	_hint_label.anchor_left = 0.0
 	_hint_label.anchor_top = 1.0
@@ -1214,7 +1214,7 @@ func _build_hud() -> void:
 	_refresh_hint_label()
 
 	# Rellotge del món: dia i hora del cicle de dia i nit.
-	_clock_label = _make_label("DIA 1 · 08:00", 15, GOLD_DIM)
+	_clock_label = MenuStyle.label("DIA 1 · 08:00", 15, GOLD_DIM)
 	_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_clock_label.anchor_left = 1.0
 	_clock_label.anchor_top = 1.0
@@ -1227,7 +1227,7 @@ func _build_hud() -> void:
 
 	# Indicador discret de la llanterna encesa (sobre el rellotge). Substitueix
 	# el missatge invasiu que sortia al centre en encendre-la o apagar-la.
-	_flashlight_label = _make_label("◉ LLANTERNA", 13, GOLD)
+	_flashlight_label = MenuStyle.label("◉ LLANTERNA", 13, GOLD)
 	_flashlight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_flashlight_label.anchor_left = 1.0
 	_flashlight_label.anchor_top = 1.0
@@ -1241,7 +1241,7 @@ func _build_hud() -> void:
 
 	# Estat de la Tiza (eufòria o baixada) amb el temps que queda, a sobre de
 	# l'indicador de la llanterna. Només es veu mentre l'efecte és actiu.
-	_tiza_label = _make_label("", 13, GOLD)
+	_tiza_label = MenuStyle.label("", 13, GOLD)
 	_tiza_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_tiza_label.anchor_left = 1.0
 	_tiza_label.anchor_top = 1.0
@@ -1255,7 +1255,7 @@ func _build_hud() -> void:
 
 	# Subtítols de diàleg ambiental (brot del virus): comentaris dels NPC que
 	# apareixen com a text a la part baixa de la pantalla.
-	_subtitle = _make_label("", 16, Color(0.95, 0.9, 0.8))
+	_subtitle = MenuStyle.label("", 16, Color(0.95, 0.9, 0.8))
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_subtitle.anchor_left = 0.5
@@ -1821,16 +1821,6 @@ func _play_ui(kind: StringName, volume_offset_db := 0.0) -> void:
 	var audio := tree.root.get_node_or_null("AudioDirector")
 	if audio != null:
 		audio.call("play_ui", kind, volume_offset_db)
-
-
-func _make_label(text: String, size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", INK)
-	l.add_theme_constant_override("outline_size", 3)
-	return l
 
 
 func _make_bar(width: int, height: int) -> ProgressBar:

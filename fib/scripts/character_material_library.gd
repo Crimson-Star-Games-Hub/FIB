@@ -156,10 +156,6 @@ static func hair_tint(tone: int) -> Color:
 	return HAIR_TONES[_wrap(tone, HAIR_TONES.size())]
 
 
-static func _load_source_tex(source: Material) -> Material:
-	return source
-
-
 ## Deriva un material del GLB (textures incrustades) i l'adapta al seu paper.
 ## `age` i `scar` només afecten la pell; `beard_tone` permet pintar la barba
 ## d'un color diferent del cabell (per defecte, el mateix to).

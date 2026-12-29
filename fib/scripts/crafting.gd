@@ -714,15 +714,6 @@ static func _first_mod_candidate_index(mod_id: StringName) -> int:
 	return -1
 
 
-## Primera arma compatible que encara no té aplicada aquesta millora.
-static func find_mod_candidate(mod_id: StringName) -> ItemDef:
-	var index := _first_mod_candidate_index(mod_id)
-	if index < 0:
-		return null
-	var stack := GameState.inventory.stack_at(index)
-	return stack.get("def", null) as ItemDef
-
-
 ## Comprova una millora sobre una arma concreta de l'inventari (per índex).
 static func check_mod_at(index: int, mod_id: StringName) -> Dictionary:
 	var stack := GameState.inventory.stack_at(index)

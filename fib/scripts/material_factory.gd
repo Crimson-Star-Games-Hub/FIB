@@ -142,32 +142,6 @@ static func make_marble(base: Color, vein: Color, seed: int = 10) -> StandardMat
 	return m
 
 
-## Material de pedra rugosa.
-static func make_stone(base: Color, seed: int = 20) -> StandardMaterial3D:
-	var m := make_material(base, 0.85, 0.0, 1.6, 2.5, seed)
-	# Variació de to subtil per evitar monocromia (pedra viva).
-	var n := FastNoiseLite.new()
-	n.seed = seed + 7
-	n.frequency = 0.012
-	n.fractal_octaves = 3
-	var tex := NoiseTexture2D.new()
-	tex.width = TEX_SIZE
-	tex.height = TEX_SIZE
-	tex.seamless = true
-	tex.noise = n
-	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.0, 1.0])
-	var warm := base.lerp(Color(0.45, 0.38, 0.3), 0.35)
-	var cool := base.lerp(Color(0.25, 0.3, 0.4), 0.35)
-	grad.colors = PackedColorArray([cool, warm])
-	tex.color_ramp = grad
-	# Combinem: usem aquesta textura com a detall d'albedo sobre la base.
-	# StandardMaterial només permet una albedo_texture; substituïm la genèrica.
-	m.albedo_texture = tex
-	m.albedo_color = Color.WHITE
-	return m
-
-
 ## Material de fusta.
 static func make_wood(base: Color, seed: int = 30) -> StandardMaterial3D:
 	return make_material(base, 0.55, 0.0, 0.8, 1.0, seed)
@@ -222,8 +196,3 @@ static func make_glass(base: Color, seed: int = 50) -> StandardMaterial3D:
 ## Material de tela/tapís.
 static func make_fabric(base: Color, seed: int = 60) -> StandardMaterial3D:
 	return make_material(base, 0.95, 0.0, 0.5, 4.0, seed)
-
-
-## Material de cuir.
-static func make_leather(base: Color, seed: int = 70) -> StandardMaterial3D:
-	return make_material(base, 0.6, 0.0, 0.7, 3.0, seed)
