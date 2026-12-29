@@ -563,13 +563,18 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	var claimed_rewards: Dictionary = data.get("claimed_rewards", {})
 	for key in claimed_rewards.keys():
 		_claimed_rewards[StringName(String(key))] = true
-	if data.has("tracked"):
-		_tracked = StringName(String(data["tracked"]))
-	else:
+	# La seguida: la desada o, en partides antigues, l'única que hi havia activa.
+	var tracked := StringName(String(data.get("tracked", "")))
+	if not data.has("tracked"):
+		var active := get_active_quests()
+		tracked = active[0] if not active.is_empty() else &""
 		_resume_paused_quests()
-	_follow_next_quest()
 	_connect_events()
+	# Pot engegar missions per flag, i iniciar-ne una la fa seguir: per això la
+	# seguida es restaura al final.
 	_start_flag_quests()
+	_tracked = tracked
+	_follow_next_quest()
 	quest_log_changed.emit()
 	return true
 
@@ -578,9 +583,6 @@ func restore_from_save_data(data: Dictionary) -> bool:
 ## progrés tornen a estar en curs i recuperen els objectius complerts mentre
 ## estaven aturades. La missió de l'origen també, encara que no en tingués.
 func _resume_paused_quests() -> void:
-	for qid in _quests:
-		if _status.get(qid, Status.AVAILABLE) == Status.ACTIVE:
-			_tracked = qid
 	for qid in _quests.keys():
 		if _status.get(qid, Status.AVAILABLE) != Status.AVAILABLE:
 			continue

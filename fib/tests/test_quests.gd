@@ -300,6 +300,30 @@ func test_old_save_resumes_paused_quests() -> void:
 	assert_true(qm.is_completed(&"prova"), "El que es va fer mentre estava aturada ha de comptar")
 
 
+## Carregar una partida ha de deixar seguida la mateixa missió, encara que una
+## altra s'hagi d'engegar per un flag (com la Successió en partides antigues).
+func test_loading_keeps_the_followed_quest() -> void:
+	for old_save in [false, true]:
+		var qm := _make_manager()
+		var objective := [{"id": "o", "description": "", "type": "area", "target": "z"}]
+		qm.register_quest({"id": "a", "name": "A", "description": "", "objectives": objective})
+		qm.register_quest({"id": "b", "name": "B", "description": "", "objectives": objective})
+		qm.register_quest({"id": "per_flag", "name": "F", "description": "",
+			"start_on_flag": ["marxat"], "objectives": objective})
+		qm.dialogue_manager.set_flag("marxat", true)
+		qm.start_quest(&"b")
+		if not old_save:
+			qm.start_quest(&"a")
+			qm.start_quest(&"b")
+		var data: Dictionary = JSON.parse_string(JSON.stringify(qm.to_save_data()))
+		if old_save:
+			data.erase("tracked")
+			data["status"]["per_flag"] = QuestManager.Status.AVAILABLE
+		assert_true(qm.restore_from_save_data(data))
+		assert_eq(qm.get_active_quest(), &"b")
+		assert_true(qm.is_active(&"per_flag"))
+
+
 func test_failed_quest_cannot_be_completed() -> void:
 	var qm := _make_manager()
 	qm.register_quest(_quest(
