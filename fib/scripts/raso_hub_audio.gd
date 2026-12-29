@@ -133,13 +133,5 @@ func layer_player(key: StringName) -> LoopedAudio3D:
 	return _players.get(key) as LoopedAudio3D
 
 
-func active_layer_keys() -> Array:
-	var out: Array = []
-	for key in _active:
-		if bool(_active[key]):
-			out.append(key)
-	return out
-
-
 func current_hour() -> float:
 	return _hour

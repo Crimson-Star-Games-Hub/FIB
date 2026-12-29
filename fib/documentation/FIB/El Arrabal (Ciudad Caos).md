@@ -6,7 +6,7 @@ tags: [disseny, ciudad_caos, arrabal, scene, assets, fase1]
 
 Primer districte de [[Pla de Ciudad Caos]] i única zona jugable de la **Fase 1** (2026-12-24). És l'entrada a Ciudad Caos (l'antiga Múrcia) i fa de hub neutral: mercat, taller i posada abans d'endinsar-se a la resta de districtes.
 
-- **Escena:** `scenes/caos_arrabal.tscn` (`scripts/caos_arrabal_scene.gd` + `scripts/caos_arrabal_world.gd`).
+- **Escena:** `scenes/caos_arrabal.tscn` (`scripts/location_scene.gd` + `scripts/caos_arrabal_world.gd`).
 - **Mapa local:** `caos_arrabal` a `MapScreen` (X −44..44, Z −38..46; el terreny visible arriba a X ±56 i Z −68..60 per encabir-hi l'skyline).
 - **Títol emergent:** `CIUDAD CAOS` (targeta de partida: «Ciudad Caos · El Arrabal»).
 - **Paleta:** `caos_arrabal` a `ZonePalette` (6 colors; àlies `ciudad_caos`).

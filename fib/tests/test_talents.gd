@@ -248,7 +248,7 @@ func test_pas_silencios_reduces_crouched_detection() -> void:
 	var expected := 10.0 * Enemy.CROUCH_AGGRO_MULT * Talent.CROUCH_DETECTION_MULT
 	assert_true(absf(enemy.effective_aggro_range() - expected) < 0.001,
 		"Pas silenciós ha de reduir un 15% més la detecció ajupit")
-	assert_contains(_read_text(NPC_SCRIPT), "Talent.PAS_SILENCIOS",
+	assert_contains(_read_text("res://scripts/npc_hostility.gd"), "Talent.PAS_SILENCIOS",
 		"Els NPC també han d'aplicar Pas silenciós")
 
 

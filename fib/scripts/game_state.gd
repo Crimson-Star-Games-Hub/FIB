@@ -190,33 +190,6 @@ var cheat_pass_speech_checks := false
 ## Cert quan el jugador ja ha passat pel despertar de l'Hospital Central. Evita
 ## repetir el diàleg del Doctor Garcia i reiniciar missions en tornar de El Raso.
 var woke_up := false
-## Cert quan el jugador entra a l'hospital des de la porta de El Raso; el
-## `game_scene.gd` el col·loca davant de la porta en lloc del llit.
-var hospital_entry_from_raso := false
-## Cert quan el jugador entra a l'ajuntament des de la porta de El Raso. El
-## `ajuntament_scene.gd` el col·loca a l'entrada del vestíbul.
-var ajuntament_entry_from_raso := false
-## Cert quan el jugador torna a El Raso des de la porta de l'ajuntament; el
-## `raso_scene.gd` el col·loca davant de la façana de l'ajuntament.
-var raso_entry_from_ajuntament := false
-## Cert quan el jugador baixa al clavegueram des de la tapa del Carrer Major;
-## el `clavegueram_scene.gd` el col·loca a l'entrada de la galeria.
-var clavegueram_entry_from_raso := false
-## Cert quan el jugador torna a El Raso des del clavegueram; el
-## `raso_scene.gd` el col·loca just al costat de la tapa.
-var raso_entry_from_clavegueram := false
-## Cert quan el jugador entra al búnker des del túnel de ventilació del
-## clavegueram; `bunker_scene.gd` el col·loca a l'entrada.
-var bunker_entry_from_clavegueram := false
-## Cert quan el jugador torna al clavegueram des del búnker;
-## `clavegueram_scene.gd` el col·loca davant de la porta del túnel.
-var clavegueram_entry_from_bunker := false
-## Cert quan el jugador entra al Motel de El Raso des de la porta del carrer;
-## `motel_scene.gd` el col·loca a l'entrada de la recepció.
-var motel_entry_from_raso := false
-## Cert quan el jugador torna a El Raso des del Motel; `raso_scene.gd` el
-## col·loca davant de la façana del motel.
-var raso_entry_from_motel := false
 ## Arribada pendent declarada a `scripts/scene_transitions.gd`. Les portes noves
 ## hi desen un identificador (per exemple `esglesia_from_raso`) en lloc de
 ## crear un booleà nou per cada aresta del mapa. L'escena de destinació la
@@ -255,18 +228,6 @@ var dead_enemies: Dictionary = {}
 ## `rolled` per als contenidors. Es conserva entre escenes perquè no tornin a
 ## spawnejar ni a donar el mateix botí en sortir i tornar a entrar.
 var looted_items: Dictionary = {}
-# Àlies per compatibilitat (mateix diccionari, mateixes dades).
-var taken_pickups: Dictionary = looted_items
-var looted_pickups: Dictionary = looted_items
-var picked_up_items: Dictionary = looted_items
-var picked_items: Dictionary = looted_items
-var taken_loot: Dictionary = looted_items
-var looted_loot: Dictionary = looted_items
-var world_loot_state: Dictionary = looted_items
-var loot_state: Dictionary = looted_items
-var opened_containers: Dictionary = looted_items
-var looted_containers: Dictionary = looted_items
-var opened_loot_containers: Dictionary = looted_items
 
 func _ready() -> void:
 	_reset_character_state()
@@ -789,15 +750,7 @@ func start_new_character(
 	character_gender = gender if gender in GENDERS else GENDER_MALE
 	character_origin = Origin.sanitize(origin_id)
 	woke_up = false
-	hospital_entry_from_raso = false
-	ajuntament_entry_from_raso = false
-	raso_entry_from_ajuntament = false
-	clavegueram_entry_from_raso = false
-	raso_entry_from_clavegueram = false
-	bunker_entry_from_clavegueram = false
-	clavegueram_entry_from_bunker = false
-	motel_entry_from_raso = false
-	raso_entry_from_motel = false
+	pending_arrival = &""
 	dead_enemies.clear()
 	looted_items.clear()
 	_reset_faction_alerts()
@@ -869,15 +822,7 @@ func start_intro_character() -> void:
 	first_mission = true
 	modal_open = false
 	woke_up = false
-	hospital_entry_from_raso = false
-	ajuntament_entry_from_raso = false
-	raso_entry_from_ajuntament = false
-	clavegueram_entry_from_raso = false
-	raso_entry_from_clavegueram = false
-	bunker_entry_from_clavegueram = false
-	clavegueram_entry_from_bunker = false
-	motel_entry_from_raso = false
-	raso_entry_from_motel = false
+	pending_arrival = &""
 	dead_enemies.clear()
 	looted_items.clear()
 	_reset_faction_alerts()
@@ -1127,7 +1072,6 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	pending_arrival = &""
 	blocking = false
 	clear_modals()
-	_clear_entry_flags()
 	_connect_signals()
 
 	health_changed.emit(health.current_hp(), health.max_hp())
@@ -1184,18 +1128,6 @@ func _serialize_dead_enemies() -> Dictionary:
 			"scene": String(entry.get("scene", "")),
 		}
 	return out
-
-
-func _clear_entry_flags() -> void:
-	hospital_entry_from_raso = false
-	ajuntament_entry_from_raso = false
-	raso_entry_from_ajuntament = false
-	clavegueram_entry_from_raso = false
-	raso_entry_from_clavegueram = false
-	bunker_entry_from_clavegueram = false
-	clavegueram_entry_from_bunker = false
-	motel_entry_from_raso = false
-	raso_entry_from_motel = false
 
 
 # --- API curta ---------------------------------------------------------------
@@ -1536,54 +1468,6 @@ func mark_pickup_taken(pickup_id) -> void:
 	looted_items[key] = true
 
 
-func mark_pickup_looted(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func mark_item_taken(item_id) -> void:
-	mark_pickup_taken(item_id)
-
-
-func mark_item_picked_up(item_id) -> void:
-	mark_pickup_taken(item_id)
-
-
-func mark_item_picked(item_id) -> void:
-	mark_pickup_taken(item_id)
-
-
-func mark_loot_taken(loot_id, _state = null) -> void:
-	mark_pickup_taken(loot_id)
-
-
-func mark_loot_picked_up(loot_id) -> void:
-	mark_pickup_taken(loot_id)
-
-
-func mark_taken(id) -> void:
-	mark_pickup_taken(id)
-
-
-func mark_picked_up(id) -> void:
-	mark_pickup_taken(id)
-
-
-func register_pickup_taken(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func set_pickup_taken(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func add_taken_pickup(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func add_looted_pickup(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
 func is_pickup_taken(pickup_id) -> bool:
 	if pickup_id == null:
 		return false
@@ -1596,44 +1480,6 @@ func is_pickup_taken(pickup_id) -> bool:
 	if v is Dictionary:
 		return bool((v as Dictionary).get("taken", false)) or bool((v as Dictionary).get("opened", false))
 	return true
-
-
-func is_pickup_looted(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func is_item_taken(item_id) -> bool:
-	return is_pickup_taken(item_id)
-
-
-func is_item_picked_up(item_id) -> bool:
-	return is_pickup_taken(item_id)
-
-
-func is_loot_taken(loot_id) -> bool:
-	if loot_id == null:
-		return false
-	return looted_items.has(_loot_key(loot_id))
-
-
-func has_pickup_taken(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func has_taken_pickup(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func has_looted_pickup(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func pickup_taken(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func pickup_looted(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
 
 
 func mark_container_opened(container_id, state: Dictionary = {}) -> void:
@@ -1650,71 +1496,6 @@ func mark_container_opened(container_id, state: Dictionary = {}) -> void:
 	looted_items[key] = merged
 
 
-func mark_container_looted(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func mark_loot_container_opened(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func set_container_opened(container_id) -> void:
-	mark_container_opened(container_id, {})
-
-
-func register_container_opened(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func add_opened_container(container_id) -> void:
-	mark_container_opened(container_id, {})
-
-
-func mark_opened(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func mark_container(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func is_container_opened(container_id) -> bool:
-	if container_id == null:
-		return false
-	var key := _loot_key(container_id)
-	var v = looted_items.get(key, null)
-	if v == null:
-		return false
-	if v is bool:
-		return bool(v)
-	if v is Dictionary:
-		var d := v as Dictionary
-		if d.has("opened"):
-			return bool(d.get("opened", false))
-		# Si no queda botí pendent, es considera obert.
-		if d.has("rolled"):
-			var r = d.get("rolled", [])
-			return (r is Array and (r as Array).is_empty()) and bool(d.get("loot_rolled", false))
-		return bool(d.get("loot_rolled", false))
-	return true
-
-
-func is_container_looted(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
-func is_loot_container_opened(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
-func has_container_opened(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
-func container_opened(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
 func get_container_state(container_id) -> Dictionary:
 	if container_id == null:
 		return {}
@@ -1728,45 +1509,6 @@ func get_container_state(container_id) -> Dictionary:
 		return {"opened": true, "loot_rolled": true, "rolled": []}
 	return {}
 
-
-func get_loot_container_state(container_id) -> Dictionary:
-	return get_container_state(container_id)
-
-
-func get_container_loot(container_id) -> Dictionary:
-	return get_container_state(container_id)
-
-
-func get_opened_container(container_id) -> Dictionary:
-	return get_container_state(container_id)
-
-
-func clear_looted_items() -> void:
-	looted_items.clear()
-
-
-func clear_taken_pickups() -> void:
-	looted_items.clear()
-
-
-func clear_looted_pickups() -> void:
-	looted_items.clear()
-
-
-func clear_opened_containers() -> void:
-	looted_items.clear()
-
-
-func clear_looted_containers() -> void:
-	looted_items.clear()
-
-
-func clear_loot_state() -> void:
-	looted_items.clear()
-
-
-func clear_looted_loot() -> void:
-	looted_items.clear()
 
 ## Resol un ItemDef o id a una definició. Si és id, busca a la base de dades.
 func _resolve_def(id_or_def) -> ItemDef:

@@ -152,7 +152,7 @@ func _refresh() -> void:
 		child.queue_free()
 	for slot_id in SaveGame.ALL_SLOTS:
 		_list.add_child(_build_slot_row(slot_id))
-	_list.add_child(_spacer(2))
+	_list.add_child(MenuStyle.spacer(2))
 
 
 func _build_slot_row(slot_id: StringName) -> Control:
@@ -305,9 +305,3 @@ func _gold_line() -> ColorRect:
 	line.color = GOLD_DIM
 	line.custom_minimum_size = Vector2(0, 2)
 	return line
-
-
-func _spacer(h: int) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(0, h)
-	return c

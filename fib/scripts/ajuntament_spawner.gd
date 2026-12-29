@@ -16,9 +16,10 @@ extends Node3D
 ## (vegeu `scripts/door.gd` i `dialogues/sargento.json`).
 
 ## Posició de la planta tercera: 3 * FLOOR_H.
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const TOP_FLOOR_Y := 11.4
 const AssaultEncounterScript := preload("res://scripts/assault_encounter.gd")
-const NpcPersistenceScript := preload("res://scripts/npc_persistence.gd")
+const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
 ## Flags de l'assalt de Successió (camí d'en Javier).
 const ASSAULT_IN_PROGRESS_FLAG := &"assalt_ajuntament_en_curs"
 const ASSAULT_VICTORY_FLAG := &"assalt_ajuntament_guanyat"
@@ -31,7 +32,7 @@ const DOCTOR_SUPPORT_HEAL := 40.0
 ## d'El Raso (on és el seu lloc) perquè el seu cadàver hi sigui saquejable.
 const SARGENTO_PERSISTENT_ID := &"sargento"
 const SARGENTO_DEATH_FLAG := &"sargento_mort"
-const RASO_SCENE_PATH := "res://scenes/raso.tscn"
+static var RASO_SCENE_PATH: String = SceneTransitionsScript.scene_path("raso")
 const SARGENTO_POST_POSITION := Vector3(16.5, 0.1, -29.5)
 const SARGENTO_POST_YAW := PI
 ## Posicions d'arribada dels acompanyants vàndalos a la planta baixa.
@@ -144,22 +145,22 @@ func _ready() -> void:
 		if npc_name == "Carlos" and dead_record.is_empty() and dm != null \
 				and bool(dm.get_flag(String(CARLOS_EXILED_FLAG), false)):
 			continue
-		var npc := NPC.new()
-		npc.display_name = npc_name
-		npc.model_id = StringName(cfg[1])
-		npc.dialogue_id = DIALOGUE_IDS.get(npc_name, &"")
-		npc.position = cfg[2]
-		npc.rotation.y = float(cfg[3])
-		npc.persistent_id = persistent_id
+		# Es queden quiets al seu lloc (l'Alcalde al despatx, Carlos a l'escala
+		# i els guàrdies a les seves posicions).
+		var npc := NpcFactoryScript.build({
+			"display_name": npc_name, "model_id": cfg[1],
+			"dialogue_id": DIALOGUE_IDS.get(npc_name, &""),
+			"position": cfg[2], "yaw": cfg[3],
+			"persistent_id": persistent_id, "faction": FACTION,
+			"faction_guard": FACTION_GUARDS.has(npc_name),
+			"sleeps_at_night": not NON_SLEEPERS.has(npc_name),
+			# Atacar qualsevol d'ells queda registrat entre escenes.
+			"attack_flag": ATTACK_FLAG,
+		})
 		if not dead_record.is_empty():
 			npc.spawn_as_corpse = true
 			npc.position = dead_record.get("position", cfg[2]) as Vector3
 			npc.rotation.y = float(dead_record.get("yaw", cfg[3]))
-		npc.faction = FACTION
-		npc.faction_guard = FACTION_GUARDS.has(npc_name)
-		npc.sleeps_at_night = not NON_SLEEPERS.has(npc_name)
-		# Atacar qualsevol d'ells queda registrat entre escenes.
-		npc.attack_flag = ATTACK_FLAG
 		if npc_name == "Alcalde":
 			npc.death_flag = &"alcalde_mort"
 		elif npc_name == "Carlos":
@@ -182,11 +183,6 @@ func _ready() -> void:
 			npc.attack_cooldown = 1.25
 			npc.chase_speed = 2.4
 			npc.vaines_drop = MAYOR_VAINES_DROP
-		# Es queden quiets al seu lloc (l'Alcalde al despatx, Carlos a l'escala
-		# i els guàrdies a les seves posicions).
-		npc.patrol_route = [cfg[2]]
-		npc.patrol_speed = 0.0
-		npc.patrol_wait = 999.0
 		add_child(npc)
 		# Si el jugador ha decidit enfrontar-se al sergent, en entrar a
 		# l'Ajuntament tots els ocupants ja el reben atacant (els morts no).
@@ -263,33 +259,18 @@ func _spawn_assault_companions(encounter) -> void:
 			"persistent_id": &"camp_quimic", "death_flag": &"vandal_quimic_mort",
 		},
 	]
-	var gs := get_node_or_null("/root/GameState")
-	var scene_path := NpcPersistenceScript.scene_path_for(self)
 	for i in range(specs.size()):
 		var spec: Dictionary = specs[i] as Dictionary
-		var npc := NPC.new()
-		npc.name = String(spec["id"])
-		npc.display_name = String(spec["name"])
-		npc.model_id = StringName(String(spec["role"]))
-		npc.dialogue_id = StringName(String(spec["dialogue"]))
-		npc.faction = &"vandalo"
-		npc.persistent_id = StringName(String(spec["persistent_id"]))
-		npc.death_flag = StringName(String(spec["death_flag"]))
-		npc.max_hp = float(spec["hp"])
-		npc.attack_damage = float(spec["dmg"])
-		npc.attack_cooldown = float(spec["cooldown"])
-		npc.chase_speed = float(spec["speed"])
-		npc.sleeps_at_night = false
-		npc.patrol_route = []
-		npc.patrol_speed = 0.0
-		npc.position = ASSAULT_COMPANION_SPAWNS[i % ASSAULT_COMPANION_SPAWNS.size()]
-		npc.rotation.y = 0.0
-		var state := NpcPersistenceScript.apply(npc, gs, scene_path)
-		if state == "absent":
-			npc.free()
-			continue
-		add_child(npc)
-		if state == "corpse":
+		var npc := NpcFactoryScript.spawn(self, {
+			"id": spec["id"], "display_name": spec["name"], "model_id": spec["role"],
+			"dialogue_id": spec["dialogue"], "faction": &"vandalo",
+			"persistent_id": spec["persistent_id"], "death_flag": spec["death_flag"],
+			"max_hp": spec["hp"], "attack_damage": spec["dmg"],
+			"attack_cooldown": spec["cooldown"], "chase_speed": spec["speed"],
+			"sleeps_at_night": false, "patrol_route": [], "patrol_speed": 0.0,
+			"position": ASSAULT_COMPANION_SPAWNS[i % ASSAULT_COMPANION_SPAWNS.size()],
+		})
+		if npc == null or npc.spawn_as_corpse:
 			continue
 		encounter.track_companion(npc, false)
 		if String(spec["id"]) == "Javier":
@@ -299,26 +280,14 @@ func _spawn_assault_companions(encounter) -> void:
 ## Quan l'assalt ja s'ha guanyat, en Javier és a l'Ajuntament com a nou home
 ## fort del poble i hi espera el diàleg final de Successió.
 func _spawn_vandal_leader() -> void:
-	var javier := NPC.new()
-	javier.name = "Javier"
-	javier.display_name = "Javier"
-	javier.model_id = &"vandalo_lider"
-	javier.dialogue_id = &"vandal_lider"
-	javier.faction = &"vandalo"
-	javier.persistent_id = &"javier"
-	javier.death_flag = &"javier_mort"
-	javier.max_hp = 200.0
-	javier.sleeps_at_night = false
-	javier.patrol_route = []
-	javier.patrol_speed = 0.0
-	javier.position = Vector3(2.0, TOP_FLOOR_Y, -8.0)
-	javier.rotation.y = PI
-	var gs := get_node_or_null("/root/GameState")
-	var scene_path := NpcPersistenceScript.scene_path_for(self)
-	if NpcPersistenceScript.apply(javier, gs, scene_path) == "absent":
-		javier.free()
-		return
-	add_child(javier)
+	NpcFactoryScript.spawn(self, {
+		"id": "Javier", "display_name": "Javier",
+		"model_id": &"vandalo_lider", "dialogue_id": &"vandal_lider",
+		"faction": &"vandalo", "max_hp": 200.0, "sleeps_at_night": false,
+		"patrol_route": [], "patrol_speed": 0.0,
+		"position": Vector3(2.0, TOP_FLOOR_Y, -8.0), "yaw": PI,
+		"persistent_id": &"javier", "death_flag": &"javier_mort",
+	})
 
 
 ## Decideix si l'Alcalde ja ha de ser fora abans de crear els NPCs. El termini

@@ -204,20 +204,3 @@ static func isolate_named_material(root: Node, mat_name: String) -> StandardMate
 		var mi2: MeshInstance3D = item[0]
 		mi2.set_surface_override_material(int(item[1]), dup)
 	return dup
-
-
-## Aplica `replacement` a totes les superfícies que originalment portaven
-## `mat_name` sota `root`.
-static func replace_named_material(root: Node, mat_name: String, replacement: Material) -> int:
-	if replacement == null:
-		return 0
-	var count := 0
-	var meshes: Array[MeshInstance3D] = []
-	_collect_meshes(root, meshes)
-	for mi in meshes:
-		for i in range(mi.mesh.get_surface_count()):
-			var current := mi.get_surface_override_material(i)
-			if current != null and String(current.resource_name) == mat_name:
-				mi.set_surface_override_material(i, replacement)
-				count += 1
-	return count

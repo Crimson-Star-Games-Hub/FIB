@@ -471,16 +471,16 @@ func _build_ui() -> void:
 	# Capçalera: títol + saldo de Vaines + tancament.
 	var header := HBoxContainer.new()
 	root.add_child(header)
-	var title := _make_label("COMPRA I VENDA", 26, GOLD)
+	var title := MenuStyle.label("COMPRA I VENDA", 26, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	_vaines_label = _make_label("⟡ 0 VAINES", 18, GOLD)
+	_vaines_label = MenuStyle.label("⟡ 0 VAINES", 18, GOLD)
 	_vaines_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	header.add_child(_vaines_label)
-	var close_hint := _make_label("   [Esc] tancar", 13, GOLD_DIM)
+	var close_hint := MenuStyle.label("   [Esc] tancar", 13, GOLD_DIM)
 	header.add_child(close_hint)
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 	root.add_child(_build_filter_bar())
 
 	# Tres columnes: comprar, cistella (al mig) i vendre.
@@ -492,7 +492,7 @@ func _build_ui() -> void:
 	var buy_col := VBoxContainer.new()
 	buy_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(buy_col)
-	_buy_header = _make_label("COMPRAR", 18, GOLD)
+	_buy_header = MenuStyle.label("COMPRAR", 18, GOLD)
 	buy_col.add_child(_buy_header)
 	_buy_list = VBoxContainer.new()
 	_buy_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -501,16 +501,16 @@ func _build_ui() -> void:
 	_buy_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	buy_col.add_child(_buy_scroll)
 
-	body.add_child(_vseparator())
+	body.add_child(MenuStyle.vseparator())
 
 	body.add_child(_build_cart_column())
 
-	body.add_child(_vseparator())
+	body.add_child(MenuStyle.vseparator())
 
 	var sell_col := VBoxContainer.new()
 	sell_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(sell_col)
-	_sell_header = _make_label("VENDRE", 18, GOLD)
+	_sell_header = MenuStyle.label("VENDRE", 18, GOLD)
 	sell_col.add_child(_sell_header)
 	_sell_list = VBoxContainer.new()
 	_sell_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -519,17 +519,17 @@ func _build_ui() -> void:
 	_sell_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sell_col.add_child(_sell_scroll)
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	# Detall de l'objecte seleccionat (o del que té el ratolí a sobre).
-	_detail_name = _make_label("—", 22, GOLD)
+	_detail_name = MenuStyle.label("—", 22, GOLD)
 	root.add_child(_detail_name)
-	_detail_desc = _make_label("", 14, TEXT_SOFT)
+	_detail_desc = MenuStyle.label("", 14, TEXT_SOFT)
 	_detail_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(_detail_desc)
-	_detail_info = _make_label("", 16, TEXT_SOFT)
+	_detail_info = MenuStyle.label("", 16, TEXT_SOFT)
 	root.add_child(_detail_info)
-	_detail_note = _make_label("", 14, SPECIAL_COLOR)
+	_detail_note = MenuStyle.label("", 14, SPECIAL_COLOR)
 	_detail_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_note.visible = false
 	root.add_child(_detail_note)
@@ -541,10 +541,10 @@ func _build_ui() -> void:
 	_action_btn.pressed.connect(confirm_cart)
 	root.add_child(_action_btn)
 
-	_status_label = _make_label("", 14, GOOD_COLOR)
+	_status_label = MenuStyle.label("", 14, GOOD_COLOR)
 	root.add_child(_status_label)
 
-	_hint_label = _make_label(
+	_hint_label = MenuStyle.label(
 		"[Clic] afegir a la cistella   [Espai] afegir selecció   [↑↓] triar   [←→] quantitat   [E] confirmar   [Tab] canviar   [Esc] tancar",
 		13, GOLD_DIM
 	)
@@ -567,7 +567,7 @@ func _build_ui() -> void:
 func _build_filter_bar() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	row.add_child(_make_label("FILTRE", 13, GOLD_DIM))
+	row.add_child(MenuStyle.label("FILTRE", 13, GOLD_DIM))
 	_filter_option = OptionButton.new()
 	_filter_option.custom_minimum_size = Vector2(150, 0)
 	MenuStyle.style_button(_filter_option, 13)
@@ -621,7 +621,7 @@ func _build_cart_column() -> VBoxContainer:
 
 	var cart_head := HBoxContainer.new()
 	cart_col.add_child(cart_head)
-	_cart_header = _make_label("CISTELLA", 18, GOLD)
+	_cart_header = MenuStyle.label("CISTELLA", 18, GOLD)
 	_cart_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cart_head.add_child(_cart_header)
 	_clear_btn = Button.new()
@@ -638,11 +638,11 @@ func _build_cart_column() -> VBoxContainer:
 	cart_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cart_col.add_child(cart_scroll)
 
-	_cart_total = _make_label("", 14, TEXT_SOFT)
+	_cart_total = MenuStyle.label("", 14, TEXT_SOFT)
 	_cart_total.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cart_col.add_child(_cart_total)
 
-	_cart_warning = _make_label("", 13, ERROR_COLOR)
+	_cart_warning = MenuStyle.label("", 13, ERROR_COLOR)
 	_cart_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_cart_warning.visible = false
 	cart_col.add_child(_cart_warning)
@@ -847,7 +847,7 @@ func _clamp_selections() -> void:
 func _rebuild_buy_list() -> void:
 	_clear_list(_buy_list)
 	if _buy_entries.is_empty():
-		_buy_list.add_child(_make_label("El venedor no té res per vendre.", 15, GOLD_DIM))
+		_buy_list.add_child(MenuStyle.label("El venedor no té res per vendre.", 15, GOLD_DIM))
 		return
 	for i in range(_buy_entries.size()):
 		var entry: Dictionary = _buy_entries[i]
@@ -874,7 +874,7 @@ func _rebuild_buy_list() -> void:
 func _rebuild_sell_list() -> void:
 	_clear_list(_sell_list)
 	if _sell_stacks.is_empty():
-		_sell_list.add_child(_make_label("No tens res que li interessi.", 15, GOLD_DIM))
+		_sell_list.add_child(MenuStyle.label("No tens res que li interessi.", 15, GOLD_DIM))
 		return
 	for i in range(_sell_stacks.size()):
 		var stack: Dictionary = _sell_stacks[i]
@@ -914,18 +914,18 @@ func _rebuild_cart_list() -> void:
 			"E o el botó Confirmar per tancar",
 			"la transacció.",
 		]:
-			_cart_list.add_child(_make_label(line, 12, GOLD_DIM))
+			_cart_list.add_child(MenuStyle.label(line, 12, GOLD_DIM))
 		return
 	# Les compres i les vendes van en grups separats i amb colors diferents perquè
 	# el jugador vegi d'un cop d'ull què paga i què cobra.
 	if not buys.is_empty():
-		_cart_list.add_child(_make_label(
+		_cart_list.add_child(MenuStyle.label(
 			"COMPRES · %d" % _units_in(buys), 13, CART_BUY_COLOR
 		))
 		for entry in buys:
 			_add_cart_row(entry, sm)
 	if not sells.is_empty():
-		_cart_list.add_child(_make_label(
+		_cart_list.add_child(MenuStyle.label(
 			"VENDES · %d" % _units_in(sells), 13, CART_SELL_COLOR
 		))
 		for entry in sells:
@@ -1042,18 +1042,18 @@ func _row_button(
 	text_col.add_theme_constant_override("separation", 0)
 	row.add_child(text_col)
 
-	var name_label := _make_label(title, 16, TEXT_SOFT)
+	var name_label := MenuStyle.label(title, 16, TEXT_SOFT)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text_col.add_child(name_label)
 
-	var sub_label := _make_label(subtitle, 12, accent if has_accent else GOLD_DIM)
+	var sub_label := MenuStyle.label(subtitle, 12, accent if has_accent else GOLD_DIM)
 	sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text_col.add_child(sub_label)
 
 	var price_color := SPECIAL_COLOR if special else GOOD_COLOR
 	if has_accent:
 		price_color = accent
-	var price_label := _make_label(price, 16, price_color)
+	var price_label := MenuStyle.label(price, 16, price_color)
 	price_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	price_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(price_label)
@@ -1246,22 +1246,6 @@ func _shop_manager() -> Node:
 	if tree == null:
 		return null
 	return tree.root.get_node_or_null("ShopManager")
-
-
-func _make_label(text: String, size: int, color: Color) -> Label:
-	return MenuStyle.label(text, size, color)
-
-
-func _separator() -> Control:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
-
-
-func _vseparator() -> Control:
-	var sep := VSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
 
 
 func _panel_style() -> StyleBoxFlat:

@@ -278,16 +278,6 @@ func play_next(exclude: String = "") -> void:
 	_play_song(next)
 
 
-## Ruta de la cançó actual (buida si no en sona cap).
-func current_song_path() -> String:
-	return _current_path
-
-
-## Títol de la cançó actual (buit si no en sona cap).
-func current_song_title() -> String:
-	return song_title(_current_path) if not _current_path.is_empty() else ""
-
-
 ## Cert mentre la ràdio reprodueix música.
 func is_playing() -> bool:
 	return _player != null and _player.playing
@@ -337,41 +327,7 @@ func set_dialogue_active(active: bool) -> void:
 	_set_dialogue_active(active)
 
 
-## Àlies de `set_dialogue_active` (nom alternatiu).
-func set_in_dialogue(active: bool) -> void:
-	_set_dialogue_active(active)
-
-
-## Àlies de `set_dialogue_active` (nom alternatiu).
-func set_dialogue_mode(active: bool) -> void:
-	_set_dialogue_active(active)
-
-
-## Marca que hi ha un diàleg obert (baixa la música).
-func duck_for_dialogue() -> void:
-	_set_dialogue_active(true)
-
-
-## Marca que el diàleg s'ha tancat (restaura la música).
-func unduck_dialogue() -> void:
-	_set_dialogue_active(false)
-
-
-## Àlies breu.
-func duck() -> void:
-	_set_dialogue_active(true)
-
-
-## Àlies breu.
-func unduck() -> void:
-	_set_dialogue_active(false)
-
-
 func is_dialogue_active() -> bool:
-	return _dialogue_active
-
-
-func is_ducked() -> bool:
 	return _dialogue_active
 
 
@@ -381,16 +337,6 @@ func is_ducked() -> bool:
 ## esdeveniment ambiental que ha de destacar. Idempotent.
 func set_ambient_active(active: bool) -> void:
 	_set_ambient_active(active)
-
-
-## Àlies de `set_ambient_active`.
-func duck_for_ambient() -> void:
-	_set_ambient_active(true)
-
-
-## Àlies de `set_ambient_active`.
-func unduck_ambient() -> void:
-	_set_ambient_active(false)
 
 
 func is_ambient_active() -> bool:

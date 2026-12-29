@@ -5,7 +5,7 @@ extends McpTestSuite
 
 const BUNKER_SCENE := "res://scenes/bunker.tscn"
 const BUNKER_WORLD := "res://scripts/bunker_world.gd"
-const BUNKER_SCENE_SCRIPT := "res://scripts/bunker_scene.gd"
+const BUNKER_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const BUNKER_TERMINAL := "res://scripts/inhibitor_terminal.gd"
 const DOG_SCRIPT := "res://scripts/mutant_dog.gd"
 const DOG_SPAWNER := "res://scripts/mutant_dog_spawner.gd"
@@ -33,14 +33,14 @@ func test_bunker_scene_exists_and_has_world() -> void:
 	assert_true(ResourceLoader.exists(BUNKER_SCENE), "bunker.tscn ha d'existir")
 	var text := _read_text(BUNKER_SCENE)
 	assert_contains(text, "res://scripts/bunker_world.gd", "El búnker ha de generar-se per codi")
-	assert_contains(text, "res://scripts/bunker_scene.gd", "El búnker ha de tenir script d'escena")
+	assert_contains(text, "res://scripts/location_scene.gd", "El búnker ha de tenir script d'escena")
 	assert_contains(text, "res://scripts/hud.gd", "El jugador ha de tenir el HUD")
 	assert_contains(text, "res://scenes/post_process.tscn", "El búnker ha de complir l'estàndard visual")
 	assert_contains(text, "[node name=\"Player\"", "Hi ha d'haver un jugador al búnker")
 	assert_contains(text, "res://scripts/mutant_dog_spawner.gd", "Hi ha d'haver el spawner de gossos")
 	assert_contains(text, "zone = &\"bunker\"", "Els gossos del búnker han de tenir la seva zona")
 	assert_true(ResourceLoader.exists(BUNKER_WORLD), "bunker_world.gd ha d'existir")
-	assert_true(ResourceLoader.exists(BUNKER_SCENE_SCRIPT), "bunker_scene.gd ha d'existir")
+	assert_true(ResourceLoader.exists(BUNKER_SCENE_SCRIPT), "location_scene.gd ha d'existir")
 
 
 func test_bunker_world_has_control_room_and_inhibitor() -> void:
@@ -53,15 +53,15 @@ func test_bunker_world_has_control_room_and_inhibitor() -> void:
 	assert_contains(text, "Magatzem", "Hi ha d'haver el magatzem")
 	assert_contains(text, "SalaGeneradors", "Hi ha d'haver la sala de generadors")
 	assert_contains(text, "TERMINAL_SCRIPT", "La sala de control ha de crear l'ordinador")
-	assert_contains(text, "res://scenes/clavegueram.tscn", "La porta ha de tornar al clavegueram")
-	assert_contains(text, "clavegueram_entry_from_bunker", "En tornar ha d'activar el flag d'entrada al clavegueram")
+	assert_contains(text, "scene_path(\"clavegueram\")", "La porta ha de tornar al clavegueram")
+	assert_contains(text, "clavegueram_from_bunker", "En tornar ha de declarar l'arribada d'entrada al clavegueram")
 
 
 func test_sewer_connects_to_bunker_through_ventilation_tunnel() -> void:
 	var text := _read_text(CLAVEGUERAM_WORLD)
 	assert_contains(text, "PortaBunker", "Falta la porta del túnel de ventilació")
-	assert_contains(text, "res://scenes/bunker.tscn", "El túnel ha de carregar el búnker")
-	assert_contains(text, "bunker_entry_from_clavegueram", "En entrar ha d'activar el flag del búnker")
+	assert_contains(text, "scene_path(\"bunker\")", "El túnel ha de carregar el búnker")
+	assert_contains(text, "bunker_from_clavegueram", "En entrar ha de declarar l'arribada del búnker")
 	assert_contains(text, "Entrar al túnel de ventilació [E]", "Falta el prompt del túnel")
 	var scene := _read_text(CLAVEGUERAM_SCENE)
 	assert_contains(scene, "mutant_dog_spawner.gd", "El clavegueram ha de tenir gossos mutants")
@@ -732,7 +732,7 @@ func test_alcalde_npc_combat_is_wired() -> void:
 	assert_contains(npc, "combat_requested", "L'NPC ha d'escoltar l'ordre de combat del diàleg")
 	assert_contains(npc, "func make_hostile", "L'NPC ha de poder tornar-se hostil")
 	assert_contains(npc, "func take_damage", "L'NPC ha de rebre mal")
-	assert_contains(npc, "_hostile_tick", "L'NPC ha de perseguir i atacar el jugador")
+	assert_contains(npc, "_hostility.hostile_tick", "L'NPC ha de perseguir i atacar el jugador")
 	assert_contains(npc, "ChaseNavigation", "Un NPC hostil ha de rodejar obstacles com els enemics")
 	var player := _read_text(PLAYER_SCRIPT)
 	assert_contains(player, "has_method(\"take_damage\")", "El jugador ha de poder fer mal a NPCs hostils")
@@ -752,10 +752,11 @@ func test_bunker_map_matches_scene() -> void:
 		assert_true(names.has(expected), "Falta la zona '%s' al mapa del búnker" % expected)
 
 
-func test_game_state_has_bunker_flags() -> void:
-	var text := _read_text("res://scripts/game_state.gd")
-	assert_contains(text, "bunker_entry_from_clavegueram", "Falta el flag d'entrada al búnker")
-	assert_contains(text, "clavegueram_entry_from_bunker", "Falta el flag de tornada al clavegueram")
+func test_bunker_arrivals_are_declared() -> void:
+	assert_eq(SceneTransitions.arrival(&"bunker_from_clavegueram").get("scene"), "bunker",
+		"Falta l'arribada al búnker")
+	assert_eq(SceneTransitions.arrival(&"clavegueram_from_bunker").get("scene"), "clavegueram",
+		"Falta la tornada al clavegueram")
 
 
 func test_dead_dogs_persist_between_scene_visits() -> void:

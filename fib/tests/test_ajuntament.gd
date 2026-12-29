@@ -5,11 +5,10 @@ extends McpTestSuite
 
 const AJUNTAMENT_SCENE := "res://scenes/ajuntament.tscn"
 const AJUNTAMENT_WORLD := "res://scripts/ajuntament_world.gd"
-const AJUNTAMENT_SCENE_SCRIPT := "res://scripts/ajuntament_scene.gd"
+const AJUNTAMENT_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const AJUNTAMENT_SPAWNER := "res://scripts/ajuntament_spawner.gd"
 const ALCALDE_DIALOGUE := "res://dialogues/alcalde.json"
 const RASO_WORLD := "res://scripts/raso_world.gd"
-const RASO_SCENE_SCRIPT := "res://scripts/raso_scene.gd"
 
 
 ## NPC lleuger per provar l'activació de flags persistents sense carregar
@@ -69,12 +68,12 @@ func test_scene_exists_and_has_world() -> void:
 	assert_true(ResourceLoader.exists(AJUNTAMENT_SCENE), "ajuntament.tscn ha d'existir")
 	var text := _read_text(AJUNTAMENT_SCENE)
 	assert_contains(text, "res://scripts/ajuntament_world.gd", "El món ha de generar-se per codi")
-	assert_contains(text, "res://scripts/ajuntament_scene.gd", "L'escena ha de tenir script de preparació")
+	assert_contains(text, "res://scripts/location_scene.gd", "L'escena ha de tenir script de preparació")
 	assert_contains(text, "res://scripts/ajuntament_spawner.gd", "Hi ha d'haver el spawner dels NPCs")
 	assert_contains(text, "res://scripts/hud.gd", "El jugador ha de tenir el HUD")
 	assert_contains(text, "[node name=\"Player\"", "Hi ha d'haver un jugador")
 	assert_contains(text, "PostProcess", "Ha de tenir el post-processat de la vinyeta")
-	assert_true(ResourceLoader.exists(AJUNTAMENT_SCENE_SCRIPT), "ajuntament_scene.gd ha d'existir")
+	assert_true(ResourceLoader.exists(AJUNTAMENT_SCENE_SCRIPT), "location_scene.gd ha d'existir")
 	assert_true(ResourceLoader.exists(AJUNTAMENT_SPAWNER), "ajuntament_spawner.gd ha d'existir")
 
 
@@ -254,7 +253,7 @@ func test_npcs_are_created_with_dialogue() -> void:
 	# Amb dialogue_id buit, l'NPC no ha de mostrar el prompt de parlar.
 	var npc_text := _read_text("res://scripts/npc.gd")
 	assert_contains(npc_text, "not dialogue_id.is_empty()", "Sense diàleg no s'ha de mostrar «Parlar»")
-	assert_contains(npc_text, "func _set_attack_flag", "Atacar un NPC ha de poder activar un flag persistent")
+	assert_contains(_read_text("res://scripts/npc_hostility.gd"), "func set_attack_flag", "Atacar un NPC ha de poder activar un flag persistent")
 
 
 func test_carlos_dialogue_and_stair_warning() -> void:
@@ -277,8 +276,8 @@ func test_carlos_warning_only_while_climbing() -> void:
 	assert_contains(text, "CARLOS_PROXIMITY_MAX_HEIGHT", "L'avís d'en Carlos ha de tenir un límit vertical")
 	assert_contains(text, "proximity_max_height_diff", "El spawner ha de configurar el límit vertical de l'NPC")
 	var npc_text := _read_text("res://scripts/npc.gd")
-	assert_contains(npc_text, "func _proximity_height_ok", "L'NPC ha de comprovar l'alçada del jugador")
-	assert_contains(npc_text, "_maybe_say_proximity_line()", "La frase s'ha de comprovar mentre el jugador és a prop")
+	assert_contains(_read_text("res://scripts/npc_interaction.gd"), "func _proximity_height_ok", "L'NPC ha de comprovar l'alçada del jugador")
+	assert_contains(npc_text, "_interaction.maybe_say_proximity_line()", "La frase s'ha de comprovar mentre el jugador és a prop")
 
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or not tree.root.is_inside_tree():
@@ -303,17 +302,17 @@ func test_carlos_warning_only_while_climbing() -> void:
 
 	# El jugador és al replà de la planta de sota: encara no ha de dir res.
 	player.global_position = Vector3(-7.9, 7.6, -4.7)
-	npc._maybe_say_proximity_line()
+	npc._interaction.maybe_say_proximity_line()
 	assert_eq(hud.last_text, "", "No ha de parlar des d'una planta inferior")
-	assert_false(npc._proximity_line_spoken, "L'avís no s'ha de gastar abans d'hora")
+	assert_false(npc._interaction._proximity_line_spoken, "L'avís no s'ha de gastar abans d'hora")
 
 	# Pujant el darrer tram, ja és prou a prop en vertical.
 	player.global_position = Vector3(-7.9, 9.5, -2.0)
-	npc._maybe_say_proximity_line()
+	npc._interaction.maybe_say_proximity_line()
 	assert_eq(hud.last_text, "L'Alcalde t'està esperant.",
 		"En pujar el darrer tram ha de dir que l'Alcalde espera")
 	assert_eq(hud.last_speaker, "Carlos", "El subtítol l'ha de signar en Carlos")
-	assert_true(npc._proximity_line_spoken, "L'avís ja s'ha d'haver gastat")
+	assert_true(npc._interaction._proximity_line_spoken, "L'avís ja s'ha d'haver gastat")
 
 
 func test_sargento_weapon_gate() -> void:
@@ -648,21 +647,19 @@ func test_npc_models_exist() -> void:
 
 func test_town_hall_door_leads_inside_and_back() -> void:
 	var raso := _read_text(RASO_WORLD)
-	assert_contains(raso, "res://scenes/ajuntament.tscn", "La porta de la façana ha de carregar l'interior")
-	assert_contains(raso, "ajuntament_entry_from_raso", "Ha d'activar el flag d'arribada a l'ajuntament")
+	assert_contains(raso, "scene_path(\"ajuntament\")", "La porta de la façana ha de carregar l'interior")
+	assert_contains(raso, "arrival_id = &\"ajuntament_from_raso\"", "Ha de declarar d'arribada a l'ajuntament")
 	assert_contains(raso, "Entrar a l'Ajuntament [E]", "La porta ha de mostrar el prompt d'entrada")
 
 	var hall := _read_text(AJUNTAMENT_WORLD)
-	assert_contains(hall, "res://scenes/raso.tscn", "La porta de sortida ha de tornar a El Raso")
-	assert_contains(hall, "raso_entry_from_ajuntament", "Ha d'activar el flag de tornada a El Raso")
+	assert_contains(hall, "scene_path(\"raso\")", "La porta de sortida ha de tornar a El Raso")
+	assert_contains(hall, "arrival_id = &\"raso_from_ajuntament\"", "Ha de declarar la tornada a El Raso")
 	assert_contains(hall, "Sortir a El Raso [E]", "La porta ha de mostrar el prompt de sortida")
 
-	var raso_scene := _read_text(RASO_SCENE_SCRIPT)
-	assert_contains(raso_scene, "raso_entry_from_ajuntament", "En tornar, ha de col·locar el jugador a fora")
-	assert_contains(raso_scene, "TOWN_HALL_EXIT_POSITION", "Ha de tenir una posició davant de l'ajuntament")
-
-	var hall_scene := _read_text(AJUNTAMENT_SCENE_SCRIPT)
-	assert_contains(hall_scene, "ENTRANCE_POSITION", "En entrar, ha de col·locar el jugador al vestíbul")
+	assert_eq(SceneTransitions.arrival(&"raso_from_ajuntament").get("position"), Vector3(19.0, 0.2, -30.0),
+		"En tornar, ha de col·locar el jugador davant de l'ajuntament")
+	assert_eq(SceneTransitions.arrival(&"ajuntament_from_raso").get("position"), Vector3(0.0, 0.2, 7.2),
+		"En entrar, ha de col·locar el jugador al vestíbul")
 
 
 func test_visual_fixes_for_flags_signs_tiles_and_galleries() -> void:
@@ -955,18 +952,18 @@ func test_upper_floor_npc_cannot_attack_through_floor() -> void:
 	npc.make_hostile()
 	var hp_before := gs.health.current_hp()
 	for i in range(5):
-		npc._hostile_tick(0.1)
-	assert_false(npc._same_floor(player),
+		npc._hostility.hostile_tick(0.1)
+	assert_false(npc._hostility._same_floor(player),
 		"El jugador de la planta baixa no és a la mateixa planta que el guàrdia")
 	assert_true(gs.health.current_hp() >= hp_before - 0.001,
 		"El guàrdia de dalt no pot fer mal al jugador de baix a través del forjat")
 
 	player.global_position = Vector3(6.0, 11.4, -3.5)
-	npc._combat_target = null
-	npc._combat_target_timer = 0.0
-	npc._npc_attack_timer = 0.0
+	npc._hostility.combat_target = null
+	npc._hostility._combat_target_timer = 0.0
+	npc._hostility.npc_attack_timer = 0.0
 	var hp_before_hit := gs.health.current_hp()
-	npc._hostile_tick(0.016)
+	npc._hostility.hostile_tick(0.016)
 	assert_true(gs.health.current_hp() < hp_before_hit,
 		"A la mateixa planta i a l'abast, l'atac del guàrdia ha de fer mal")
 

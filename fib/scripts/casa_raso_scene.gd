@@ -24,7 +24,7 @@ extends Node3D
 
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const CommunityScript := preload("res://scripts/raso_community.gd")
-const NpcPersistenceScript := preload("res://scripts/npc_persistence.gd")
+const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
 
 ## Temps que el propietari triga a reaccionar quan et veu entrar de nit.
 const OWNER_REACT_DELAY := 1.1
@@ -227,25 +227,15 @@ func _spawn_witness(data: Dictionary) -> NPC:
 ## aparegui el prompt "Parlar [E]": la conversa la gestiona aquest director.
 func _spawn_npc(display: String, model: String, dialogue: String, spot: Vector3,
 		yaw: float) -> NPC:
-	var npc := NPC.new()
-	npc.display_name = display
-	npc.model_id = StringName(model) if not model.is_empty() else StringName(dialogue)
-	npc.dialogue_id = &""
-	npc.faction = &"raso"
-	npc.sleeps_at_night = false
-	npc.home_position = null
-	npc.day_position = spot
-	npc.position = spot
-	npc.rotation.y = yaw
-	npc.persistent_id = CommunityScript.unique_persistent_id(display)
-	npc.death_flag = CommunityScript.unique_death_flag(display)
-	var gs := get_node_or_null("/root/GameState")
-	var scene_path := NpcPersistenceScript.scene_path_for(self)
-	var state := NpcPersistenceScript.apply(npc, gs, scene_path)
-	if state == "absent":
-		npc.free()
+	var npc := NpcFactoryScript.spawn(self, {
+		"display_name": display, "model_id": model if not model.is_empty() else dialogue,
+		"dialogue_id": &"", "faction": &"raso", "sleeps_at_night": false,
+		"position": spot, "yaw": yaw, "day_position": spot,
+		"persistent_id": CommunityScript.unique_persistent_id(display),
+		"death_flag": CommunityScript.unique_death_flag(display),
+	})
+	if npc == null:
 		return null
-	add_child(npc)
 	_spawned.append(npc)
 	return npc
 
@@ -325,7 +315,7 @@ func _on_combat_requested(npc_id: StringName) -> void:
 func _leave_to_raso() -> void:
 	GameState.set_pending_arrival(
 		StringName("raso_from_casa_" + String(_house_id)))
-	LoadingScreen.change_scene_to("res://scenes/raso.tscn", "EL RASO")
+	LoadingScreen.change_scene_to(SceneTransitionsScript.scene_path("raso"), "EL RASO")
 
 
 # --- Consultes de flags -------------------------------------------------------

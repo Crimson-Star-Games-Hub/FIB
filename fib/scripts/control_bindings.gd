@@ -177,10 +177,6 @@ func _input(event: InputEvent) -> void:
 
 # --- Consultes del registre ----------------------------------------------------
 
-static func action_entries() -> Array[Dictionary]:
-	return ACTIONS.duplicate(true)
-
-
 static func action_info(action: StringName) -> Dictionary:
 	for entry in ACTIONS:
 		if StringName(entry.get("action", &"")) == action:
@@ -193,11 +189,6 @@ static func action_names() -> Array[StringName]:
 	for entry in ACTIONS:
 		out.append(StringName(entry.get("action", &"")))
 	return out
-
-
-static func action_label(action: StringName) -> String:
-	var info := action_info(action)
-	return String(info.get("label", String(action)))
 
 
 # --- Bindings actuals ----------------------------------------------------------
@@ -331,11 +322,6 @@ func set_binding(action: StringName, kind: String, spec: Dictionary) -> bool:
 		save_overrides()
 	bindings_changed.emit()
 	return true
-
-
-func reset_action(action: StringName) -> void:
-	reset_binding(action, "kb")
-	reset_binding(action, "pad")
 
 
 ## Restableix només un dels dos tipus de binding (`kb` o `pad`) d'una acció.

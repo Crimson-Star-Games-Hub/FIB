@@ -367,7 +367,7 @@ func _build_ui() -> void:
 	header.add_child(title)
 	header.add_child(MenuStyle.label("[F1] tancar", 13, GOLD_DIM))
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -375,10 +375,10 @@ func _build_ui() -> void:
 	root.add_child(body)
 
 	body.add_child(_build_state_column())
-	body.add_child(_vseparator())
+	body.add_child(MenuStyle.vseparator())
 	body.add_child(_build_items_column())
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 12)
 	root.add_child(footer)
@@ -414,7 +414,7 @@ func _build_state_column() -> VBoxContainer:
 		col, "Superar tots els speech checks", _on_toggle_speech_checks
 	)
 
-	col.add_child(_spacer(4))
+	col.add_child(MenuStyle.spacer(4))
 	col.add_child(MenuStyle.label("PROGRÉS", 17, GOLD))
 	_add_action(col, "AGAFAR TOT EL BOTÍ DE LA ZONA", _on_take_zone_loot)
 	_add_action(col, "CURAR AL MÀXIM", _on_full_heal)
@@ -438,10 +438,10 @@ func _build_items_column() -> VBoxContainer:
 	col.add_theme_constant_override("separation", 8)
 
 	col.add_child(_build_time_section())
-	col.add_child(_separator())
+	col.add_child(MenuStyle.separator())
 
 	_add_action(col, "DIÀLEGS (DEBUG) · VEURE TOTS ELS NODES D'UN NPC", _on_open_dialogue_debug)
-	col.add_child(_separator())
+	col.add_child(MenuStyle.separator())
 
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 10)
@@ -627,21 +627,3 @@ func _category_name(category: ItemDef.Category) -> String:
 		ItemDef.Category.AMMO: return "munició"
 		ItemDef.Category.JUNK: return "ferralla"
 		_: return "varis"
-
-
-func _separator() -> HSeparator:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
-
-
-func _vseparator() -> VSeparator:
-	var sep := VSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
-
-
-func _spacer(height: int) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(0, height)
-	return c

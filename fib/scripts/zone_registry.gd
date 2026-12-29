@@ -2,66 +2,19 @@ class_name ZoneRegistry
 extends RefCounted
 ## Registre central dels títols de les escenes 3D.
 ##
-## És l'única font de veritat per al títol emergent que surt en entrar per
-## primera vegada a una zona (`ZoneTitleOverlay`) i per als títols de les
-## targetes de la pantalla de partides (`SaveGame`). Les rutes d'escena són
-## aquí i no s'escampen literals pels scripts.
+## D'aquí surten el títol emergent d'entrar per primer cop a una zona
+## (`ZoneTitleOverlay`) i els títols de les targetes de partida (`SaveGame`).
+## Els textos són a la fitxa de cada ubicació (`scripts/locations/<id>.gd`).
+
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
 
 ## Títols grans del títol emergent (majúscules, estil cinema).
-const TITLES := {
-	"res://scenes/main.tscn": "EL BANQUET",
-	"res://scenes/game.tscn": "HOSPITAL CENTRAL",
-	"res://scenes/raso.tscn": "EL RASO",
-	"res://scenes/ajuntament.tscn": "AJUNTAMENT DE EL RASO",
-	"res://scenes/clavegueram.tscn": "CLAVEGUERAM DE EL RASO",
-	"res://scenes/bunker.tscn": "BÚNKER DE L'INHIBIDOR",
-	"res://scenes/motel.tscn": "MOTEL",
-	"res://scenes/esglesia.tscn": "ESGLÉSIA DE EL RASO",
-	"res://scenes/catacumbes.tscn": "CATACUMBES",
-	"res://scenes/casa_raso.tscn": "CASA DE EL RASO",
-	"res://scenes/fabrica_conserves.tscn": "CONSERVES DEL MAR",
-	"res://scenes/fabrica_hierros.tscn": "HIERROS DEL MAR",
-	"res://scenes/fabrica_textiles.tscn": "TEXTILES RUIZ",
-	"res://scenes/platja_naufragi.tscn": "PLATJA DEL NAUFRAGI",
-	"res://scenes/camp_vandals.tscn": "CAMP DELS VÀNDALOS",
-	"res://scenes/caos_arrabal.tscn": "CIUDAD CAOS",
-	"res://scenes/caos_casco.tscn": "CASCO VIEJO",
-	"res://scenes/caos_caridad.tscn": "HOSPITAL DE LA CARIDAD",
-	"res://scenes/caos_coso.tscn": "EL COSO",
-	"res://scenes/caos_ensanche.tscn": "EL ENSANCHE",
-	"res://scenes/caos_embajada.tscn": "EMBAJADA DE LA CONFEDERACIÓN DEL EBRO",
-	"res://scenes/caos_estacion.tscn": "LA ESTACIÓN",
-	"res://scenes/caos_almacen.tscn": "ALMACÉN DE LA ESTACIÓN",
-}
+static var TITLES: Dictionary = LocationRegistryScript.table("scene", "title")
 
 ## Títols descriptius per a les ranures de partida (estil frase).
-const CARD_TITLES := {
-	"res://scenes/main.tscn": "Mansió · El Banquet",
-	"res://scenes/game.tscn": "Hospital Central",
-	"res://scenes/raso.tscn": "El Raso",
-	"res://scenes/ajuntament.tscn": "Ajuntament de El Raso",
-	"res://scenes/clavegueram.tscn": "Clavegueram de El Raso",
-	"res://scenes/bunker.tscn": "Búnker de l'Inhibidor",
-	"res://scenes/motel.tscn": "Motel de El Raso",
-	"res://scenes/esglesia.tscn": "Església de El Raso",
-	"res://scenes/catacumbes.tscn": "Catacumbes",
-	"res://scenes/casa_raso.tscn": "Casa de El Raso",
-	"res://scenes/fabrica_conserves.tscn": "Conserves del Mar",
-	"res://scenes/fabrica_hierros.tscn": "Hierros del Mar",
-	"res://scenes/fabrica_textiles.tscn": "Textiles Ruiz",
-	"res://scenes/platja_naufragi.tscn": "Platja del Naufragi",
-	"res://scenes/camp_vandals.tscn": "Camp dels Vàndalos",
-	"res://scenes/caos_arrabal.tscn": "Ciudad Caos · El Arrabal",
-	"res://scenes/caos_casco.tscn": "Ciudad Caos · El Casco Viejo",
-	"res://scenes/caos_caridad.tscn": "Ciudad Caos · Hospital de la Caridad",
-	"res://scenes/caos_coso.tscn": "Ciudad Caos · El Coso",
-	"res://scenes/caos_ensanche.tscn": "Ciudad Caos · El Ensanche",
-	"res://scenes/caos_embajada.tscn": "Ciudad Caos · Embaixada de la CdE",
-	"res://scenes/caos_estacion.tscn": "Ciudad Caos · La Estación",
-	"res://scenes/caos_almacen.tscn": "Ciudad Caos · Almacén de la Estación",
-}
+static var CARD_TITLES: Dictionary = LocationRegistryScript.table("scene", "card_title")
 
-const HOUSE_SCENE := "res://scenes/casa_raso.tscn"
+static var HOUSE_SCENE: String = LocationRegistryScript.by_id("casa_raso").scene
 
 
 ## Títol gran per a l'escena. Les cases comparteixen escena i reben el títol

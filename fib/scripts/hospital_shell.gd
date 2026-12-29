@@ -1047,27 +1047,6 @@ func add_ceiling_sign(pos: Vector3, text: String) -> void:
 	_world.add_child(label)
 
 
-func build_exit_door() -> void:
-	mesh_box(Vector3(1.5, 0.16, 0.18), Vector3(EXIT_DOOR_X, DOOR_HEIGHT + 0.28, 27.68), _emergency_mat)
-	var lamp := OmniLight3D.new()
-	lamp.position = Vector3(EXIT_DOOR_X, DOOR_HEIGHT + 0.35, 27.0)
-	lamp.light_color = Color(1.0, 0.30, 0.18)
-	lamp.light_energy = 2.2
-	lamp.omni_range = 8.0
-	_world.add_child(lamp)
-	_flicker_lights.append(lamp)
-	_flicker_base.append(2.2)
-	var door = DOOR_SCRIPT.new()
-	door.name = "PortaSortidaElRaso"
-	door.width = 2.2
-	door.height = DOOR_HEIGHT
-	door.position = Vector3(EXIT_DOOR_X, DOOR_HEIGHT * 0.5, 28.0)
-	door.scene_path = "res://scenes/raso.tscn"
-	door.transition_title = "EL RASO"
-	door.prompt_text = "Sortir a El Raso [E]"
-	_world.add_child(door)
-
-
 # ============================================================================
 #  Il·luminació industrial: fluorescents freds i emergències vermelles
 # ============================================================================

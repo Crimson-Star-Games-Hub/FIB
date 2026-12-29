@@ -650,17 +650,17 @@ func _build_ui() -> void:
 	header.add_child(title)
 	header.add_child(MenuStyle.label("[←/→] node  ·  [Esc] tornar a les trampes  ·  [F1] tancar", 13, GOLD_DIM))
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 16)
 	root.add_child(body)
 	body.add_child(_build_npc_column())
-	body.add_child(_vseparator())
+	body.add_child(MenuStyle.vseparator())
 	body.add_child(_build_viewer_column())
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 12)
 	root.add_child(footer)
@@ -773,7 +773,7 @@ func _build_viewer_column() -> VBoxContainer:
 	nav.add_child(_details_check)
 	_viewer.add_child(nav)
 
-	_viewer.add_child(_separator())
+	_viewer.add_child(MenuStyle.separator())
 
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -831,15 +831,3 @@ func _make_npc_button(entry: Dictionary) -> Button:
 	btn.pressed.connect(_on_npc_selected.bind(id))
 	_npc_buttons.append(btn)
 	return btn
-
-
-func _separator() -> HSeparator:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
-
-
-func _vseparator() -> VSeparator:
-	var sep := VSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep

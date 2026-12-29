@@ -1610,13 +1610,12 @@ func test_key_succession_npcs_have_persistent_death_flags() -> void:
 		var text := _read_text(String(entry[0]))
 		assert_contains(text, String(entry[1]),
 			"%s ha de registrar el flag de mort %s" % [entry[0], entry[1]])
-		if String(entry[0]) != "res://scripts/raso_community.gd":
-			assert_contains(text, "NpcPersistenceScript",
-				"%s ha de fer servir la persistència d'NPCs" % entry[0])
-	assert_contains(_read_text("res://scripts/raso_npc_spawner.gd"), "NpcPersistenceScript",
-		"El spawner d'El Raso ha de fer servir la persistència d'NPCs")
-	assert_contains(_read_text("res://scripts/casa_raso_scene.gd"), "NpcPersistenceScript",
-		"Els propietaris i testimonis de les cases també han de persistir la mort")
+	# Tothom crea els NPCs amb la fàbrica, que és qui consulta si ja han mort.
+	for path in ["ajuntament_spawner", "esglesia_spawner", "camp_spawner", "motel_spawner", "casa_raso_scene"]:
+		assert_contains(_read_text("res://scripts/%s.gd" % path), "NpcFactoryScript",
+			"%s ha de crear els NPCs amb la fàbrica" % path)
+	assert_contains(_read_text("res://scripts/npc_factory.gd"), "NpcPersistenceScript.apply(",
+		"La fàbrica ha de fer servir la persistència d'NPCs")
 
 
 func test_camp_gate_is_a_door_that_opens_with_permission_flag() -> void:

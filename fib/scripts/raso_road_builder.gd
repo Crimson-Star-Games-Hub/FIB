@@ -109,20 +109,6 @@ static func path_sample(pts: Array[Vector2], cum: PackedFloat32Array, s: float) 
 	return {"pos": p, "dir": tangent}
 
 
-static func path_prefix_x(pts: Array[Vector2], max_x: float) -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	for p in pts:
-		if p.x <= max_x:
-			out.append(p)
-		else:
-			if not out.is_empty():
-				var prev := out[out.size() - 1]
-				var t := clampf((max_x - prev.x) / maxf(p.x - prev.x, 0.0001), 0.0, 1.0)
-				out.append(prev.lerp(p, t))
-			break
-	return out
-
-
 ## Prefix d'una polilínia fins a una coordenada Z (el recorregut ha de tenir la
 ## Z creixent). Serveix per aturar els vorals de grava abans d'entrar al poble.
 static func path_prefix_z(pts: Array[Vector2], max_z: float) -> Array[Vector2]:

@@ -171,8 +171,8 @@ func test_ajuntament_npcs_persist_death_and_corpse_loot() -> void:
 			"El spawner de l'Ajuntament ha de persistir les morts: " + token)
 	var npc_src := _read_text(NPC_SCRIPT)
 	for token in ["persistent_id", "spawn_as_corpse", "func _persist_death",
-			"func _become_corpse", "corpse_%s"]:
-		assert_contains(npc_src, token, "NPC ha de suportar cadàvers persistents: " + token)
+			"func become_corpse", "corpse_%s"]:
+		assert_contains(npc_src + _read_text("res://scripts/npc_corpse.gd"), token, "NPC ha de suportar cadàvers persistents: " + token)
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or not tree.root.is_inside_tree():
 		skip("No hi ha SceneTree disponible")

@@ -319,7 +319,7 @@ func _build_ui() -> void:
 	header.add_child(_skill_label)
 	header.add_child(MenuStyle.label("   [Esc] tancar", 13, GOLD_DIM))
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	# Pestanyes.
 	var tabs := HBoxContainer.new()
@@ -340,7 +340,7 @@ func _build_ui() -> void:
 		tabs.add_child(btn)
 		_tab_buttons.append(btn)
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	# Filtre d'habilitat (només a CREAR).
 	_skill_filter_row = HBoxContainer.new()
@@ -366,7 +366,7 @@ func _build_ui() -> void:
 	)
 	_skill_filter_row.add_child(_skill_filter_option)
 	root.add_child(_skill_filter_row)
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	# Cos: llista a l'esquerra, detall a la dreta.
 	var body := HBoxContainer.new()
@@ -407,7 +407,7 @@ func _build_ui() -> void:
 	scroll.add_child(_list)
 	left.add_child(scroll)
 
-	body.add_child(_vseparator())
+	body.add_child(MenuStyle.vseparator())
 
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -437,7 +437,7 @@ func _build_ui() -> void:
 	_detail_compare = MenuStyle.label("", 14, TEXT_SOFT)
 	_detail_compare.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	right.add_child(_detail_compare)
-	right.add_child(_separator())
+	right.add_child(MenuStyle.separator())
 	_detail_skill = MenuStyle.label("", 16, TEXT_SOFT)
 	right.add_child(_detail_skill)
 	_detail_materials = MenuStyle.label("", 15, TEXT_SOFT)
@@ -519,7 +519,7 @@ func _build_ui() -> void:
 	_action_btn.pressed.connect(_perform_action)
 	right.add_child(_action_btn)
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 	_feedback = MenuStyle.label("", 15, GOOD)
 	root.add_child(_feedback)
 	root.add_child(MenuStyle.label(
@@ -541,18 +541,6 @@ func _scroll_text(lines: Array) -> String:
 	for line in lines:
 		out.append(String(line))
 	return "\n".join(out)
-
-
-func _separator() -> Control:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
-
-
-func _vseparator() -> Control:
-	var sep := VSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
 
 
 # --- Refresc -----------------------------------------------------------------

@@ -39,6 +39,21 @@ Harness temporal no headless (Godot 4.6, Forward+, D3D12), **GTX 1660 Ti**, fine
 
 La vista pitjor (bosc est, dens de targetes a 12 m) continua sent la més carregada; la resta de vistes superen els 60 FPS de mitjana. Queda pendent validar 1080p i GPU integrades/altes ([[TO DO]]).
 
+## NPCs (2026-12-29)
+
+Temps de CPU per fotograma, Godot headless, NPCs repartits en 120×120 m amb una càmera al mig (mediana; no inclou el dibuix):
+
+| NPCs | Abans (ms) | Després (ms) |
+| ---: | ---: | ---: |
+| 50 | 4,2 | 1,5 |
+| 100 | 9,2 | 3,2 |
+| 200 | 19,2 | 7,6 |
+
+- **La roba comparteix l'esquelet del cos.** Abans cada peça tenia el seu i se li copiaven 53 ossos cada fotograma.
+- **`npc_lod.gd`:** els NPCs llunyans actualitzen la postura i el moviment menys sovint; els que lluiten, fugen o acompanyen el jugador, mai.
+- **Els NPCs quiets** no repeteixen el càlcul de col·lisions a cada tic, i els amagats no animen el cos.
+- **Crear un NPC** continua costant uns 6-10 ms: un lloc amb molta gent ho notarà a la càrrega.
+
 ## Fitxers i peces reutilitzables
 
 - `fib/scripts/chunked_multimesh.gd` (`ChunkedMultiMesh`): constructor genèric de lots espacials `MultiMeshInstance3D` amb LODs, `visibility_range` i modes d'ombra; reutilitzable per a qualsevol altra col·lecció densa d'instàncies.

@@ -29,6 +29,107 @@ Regles:
 
 ---
 
+## [2026-12-29] La congregació seu als bancs de l'església
+
+- **Què:** la Pilar i els nou fidels seuen als vuit bancs de la nau, encarats a l'altar. Abans seien a l'aire, davant de la primera fila.
+	- Eviten els trossos de fusta trencada dels bancs i recullen les cames per no travessar el reclinatori.
+	- Qui ja és assegut quan apareix (en obrir l'escena o quan comença la pregària) ho fa sense la transició de dret a assegut. També val per als bancs de la plaça.
+- **Per què:** els llocs assignats no coincidien amb cap banc.
+- **Fitxers afectats:**
+	- `fib/scripts/raso_community.gd` — deu seients nous.
+	- `fib/scripts/esglesia_spawner.gd`, `npc.gd`, `npc_routine.gd`, `npc_seat.gd`, `npc_body.gd` — `sits_on_bench` i `tuck_legs` per a qui té un banc com a lloc habitual.
+	- `fib/scripts/character_animator.gd` — cames recollides i `snap_pose`.
+	- `fib/tests/test_esglesia.gd`, `test_raso_habitants.gd` — cada seient cau en un banc real i el maluc hi reposa a sobre.
+- **Reutilització:** `NpcSeat`, el mateix dels bancs de la plaça.
+- **Mecàniques tocades:** rutina dels NPCs ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1264 de 1264. Vist també amb captures de l'església a l'hora de pregària.
+
+## [2026-12-29] Els veïns s'asseuen bé als bancs de la plaça
+
+- **Què:**
+	- Els quatre bancs de la plaça miren cap a la font. El respatller de `RB_Bench` és a +Z i estaven girats del revés.
+	- Els tres veïns que hi seuen queden sobre el llistó i encarats a la font. Hi entren i en surten pel davant, vorejant el banc si cal, i hi tornen si una conversa els ha fet aixecar.
+	- Arreglada la postura `sit`: les cames quedaven plegades sota les cuixes. Afecta tothom que seu, també a l'església.
+- **Per què:** els veïns seien d'esquena a la plaça o es quedaven drets a més d'un metre del banc.
+- **Fitxers afectats:**
+	- `fib/scripts/npc_seat.gd` — nou: arribar a un banc, seure-hi i aixecar-se'n.
+	- `fib/scripts/npc_routine.gd`, `npc.gd`, `npc_corpse.gd` — fan servir el seient quan la franja porta `"bench": true`.
+	- `fib/scripts/character_animator.gd` — `SIT_CALF_ANGLE`.
+	- `fib/scripts/raso_world.gd`, `raso_community.gd` — orientació dels bancs i lloc dels tres veïns.
+	- `fib/tests/test_raso_habitants.gd` — tres proves noves.
+- **Mecàniques tocades:** rutina dels NPCs ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1263 de 1263. Vist també amb captures i simulant l'arribada de les 17 h i la marxa de les 20 h a l'escena real.
+
+## [2026-12-29] `npc.gd` partit en mòduls
+
+- **Què:** `npc.gd` passa de 3.270 a unes 1.070 línies. El comportament viu en set mòduls i `npc.gd` conserva l'estat compartit, el bucle principal i les funcions públiques. Cap canvi visible al joc.
+- **Per què:** qualsevol canvi en un NPC obligava a treballar en un sol fitxer enorme.
+- **Fitxers afectats:**
+	- `fib/scripts/npc_routine.gd`, `npc_hostility.gd`, `npc_companion.gd`, `npc_fear.gd`, `npc_body.gd`, `npc_corpse.gd`, `npc_interaction.gd` — nous.
+	- `fib/scripts/npc.gd` — delega als mòduls.
+	- `fib/tests/` — deu suites apunten als mòduls quan miren l'interior d'un NPC.
+- **Reutilització:** el codi s'ha mogut, no reescrit. `npc_combat.gd` (armes a la mà) no canvia.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]]: només on és el codi).
+- **Proves:** 1260 de 1260. Els 538 NPCs de totes les escenes neixen iguals, i una simulació de 1.500 tics en sis escenes (combat, fugida, converses, acompanyants, nit i morts) dona el mateix resultat amb el codi vell i el nou. El cost per fotograma no canvia.
+
+## [2026-12-29] Cada veí d'El Raso té el seu lloc al mercat i a la plaça
+
+- **Què:** els onze Habitants del Raso i en Toño ja no comparteixen cap punt d'aturada a la mateixa hora.
+	- **Mercat (8-12 h):** deu veïns tenen un recorregut nou i curt sobre terra lliure. Tres sortien d'un punt que queia dins d'un obstacle.
+	- **Plaça (17-21 h):** sis veïns canvien de lloc, triat perquè hi puguin arribar caminant sense topar amb la font. El banc nord queda buit i s'ocupa l'oest.
+	- Esborrades `MARKET_SPOTS`, `PLAZA_DUSK_SPOTS` i `PLAZA_BENCH_SPOTS`: ningú no les llegia.
+- **Per què:** fins a tres veïns s'apilaven al mateix punt.
+- **Fitxers afectats:**
+	- `fib/scripts/raso_community.gd` — posicions i rutes.
+	- `fib/tests/test_raso_habitants.gd` — prova nova: cap parell de veïns a menys d'1 m a la mateixa hora.
+- **Mecàniques tocades:** rutina dels veïns ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1260 de 1260. Vist també amb captures de la plaça i simulant els canvis d'hora a l'escena real.
+- **Detectat i no tocat:** els quatre bancs de la plaça estan construïts d'esquena a la font, i qui hi seu queda darrere el respatller.
+
+---
+
+## [2026-12-29] NPCs preparats per escalar: menys cost i una fitxa per personatge
+
+- **Què:** sense canvis visibles al joc.
+	- **Cost:** la roba segueix directament l'esquelet del cos, els NPCs llunyans s'actualitzen menys sovint, els quiets no repeteixen el càlcul de col·lisions i els amagats no animen el cos. Amb 100 NPCs, de 9,2 a 3,2 ms de CPU per fotograma (vegeu [[Rendiment i LODs]]).
+	- **Dades:** tots els NPCs es creen amb `npc_factory.gd` a partir d'una fitxa. Els spawners de Ciudad Caos, El Raso, l'hospital i la mansió hereten de `npc_roster_spawner.gd` i només contenen dades.
+	- **Aspecte:** un rol nou ja no s'ha d'afegir a `NPC.MODELS`; n'hi ha prou amb el seu perfil a `CharacterStyleLibrary`.
+	- **Arreglat:** quan un NPC mort ho estava en una altra escena, alguns spawners deixaven el node sense alliberar.
+- **Per què:** l'usuari vol molts més NPCs. Cada un costava massa i afegir-ne un volia dir copiar codi.
+- **Fitxers afectats:**
+	- `fib/scripts/{npc_factory,npc_roster_spawner,npc_lod}.gd` — nous.
+	- `fib/scripts/npc.gd`, `fib/scripts/modular_character.gd` — freqüència segons la distància, repòs i esquelet compartit.
+	- `fib/scripts/{caos_*,hospital,npc,raso_npc,motel,esglesia,camp,ajuntament}_spawner.gd`, `casa_raso_scene.gd`, `raso_community.gd`, `clavegueram_corpses.gd` — fitxes i fàbrica.
+	- `fib/tests/test_npc_factory.gd`, `fib/tests/test_npc_lod.gd` — noves; 16 suites més adaptades.
+	- `Afegir un NPC nou.md` — guia nova; `Inici.md`, `Afegir una ubicació nova.md`, `Personatges modulars (Fase E).md`, `Rendiment i LODs.md` i `AGENTS.md` — actualitzats.
+- **Reutilització:** `NpcPersistence`, `HouseRegistry`, `RasoCommunity` i `CharacterStyleLibrary`.
+- **Mecàniques tocades:** NPCs ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1259 de 1259. Les propietats dels 538 NPCs que surten en 101 combinacions d'escena, hora i estat són idèntiques abans i després. Dos tests fallaven de tant en tant ja abans: el de cares coplanars d'El Raso (comptava les sabates de veïns que coincideixen al mateix punt; ara només mira geometria fixa) i el del pànic (l'NPC podia acabar on havia començat; ara es mira l'allunyament màxim). Pendent d'abans: en executar la suite per blocs, Godot de vegades es tanca amb error després d'imprimir els resultats.
+
+---
+
+## [2026-12-29] Neteja de codi i una fitxa per ubicació
+
+- **Què:** fases 1 i 2 del pla per escalar el joc, sense canvis visibles.
+	- **Neteja:** eliminades més de 200 funcions, entre sinònims de `QuestManager` i `GameState` i codi que ningú no cridava. Els separadors, espais i etiquetes repetits a 15 pantalles passen a `MenuStyle`, i els llums de nit i límits dels quatre districtes de Ciudad Caos, a `district_world.gd`.
+	- **Ubicacions:** cada una de les 23 ubicacions té tota la seva informació a `scripts/locations/<id>.gd`. Les taules de mapa, transicions, títols, passos, ambient, llum, decals, decoració, paletes i bassals surten de `location_registry.gd`.
+	- **Escena base:** `location_scene.gd` substitueix 13 scripts d'escena gairebé iguals; els que tenen lògica pròpia n'hereten (tret de `casa_raso_scene.gd`, que manté la seva).
+	- **Transicions:** els nou booleans `*_entry_from_*` de `GameState` i `Door.arrival_flag` desapareixen; totes les portes fan servir `arrival_id`. Cap script de `scripts/` no té ja escrita la ruta d'una ubicació.
+	- **Tests:** `test_zfight_guard.gd` no es carregava per un error de tipus i els seus tests no s'executaven; ara sí. Una de les seves comprovacions era impossible de complir (movia un cub només en alçada i les cares laterals seguien coplanars) i s'ha corregit.
+- **Per què:** l'usuari vol afegir moltes més ubicacions i NPCs. Fins ara un lloc nou obligava a tocar una desena de taules repartides.
+- **Fitxers afectats:**
+	- `fib/scripts/locations/` — `location_def.gd`, `location_registry.gd` i 23 fitxes (nous).
+	- `fib/scripts/location_scene.gd`, `fib/scripts/district_world.gd` — nous.
+	- `fib/scripts/{ajuntament,bunker,clavegueram,platja_naufragi,factory,caos_*}_scene.gd` — esborrats; les seves escenes apunten a `location_scene.gd`.
+	- `fib/scripts/{raso,esglesia,catacumbes,camp_vandals,motel,game}_scene.gd` — hereten de l'escena base.
+	- `fib/scripts/{map_data,map_screen,scene_transitions,zone_registry,footstep_audio,ambient_director,provincial_map_data,advanced_lighting,ambient_life,decal_pass,hero_dressing,zone_palette,sky_weather}.gd` — llegeixen el registre.
+	- `fib/scripts/{door,ladder_hatch_door,game_state,quest_manager,item_pickup,loot_container,menu_style}.gd`, pantalles i mons — neteja i arribades.
+	- `fib/tests/test_locations.gd` — nova; 20 suites més adaptades.
+	- `AGENTS.md`, [[Afegir una ubicació nova]], [[Inici]] i pàgines que citaven els scripts esborrats.
+- **Reutilització:** `SceneTransitions`, `ZoneRegistry`, `MapScreen` i `ZonePalette` conserven les mateixes funcions; només canvia d'on llegeixen.
+- **Mecàniques tocades:** cap canvi de joc ([[Mecàniques del joc]] s'ha actualitzat: sí, transicions i mapa).
+- **Proves:** suite completa → 1247 proves, 1247 correctes, 0 fallades. A més, s'han comparat els més de 6.500 valors de les taules abans i després, i s'han carregat 39 entrades a les 23 escenes amb el codi antic i el nou: mateixa posició i gir del jugador i mateix nombre de malles, llums i col·lisions.
+
 ## [2026-12-28] Correcció del .gitignore: carpeta `export/` de l'addon Godot AI
 
 - **Què:** la regla `export/` del `.gitignore` també excloïa `fib/addons/godot_ai/export/`, que és codi de l'addon. S'hi ha afegit una excepció i s'ha recuperat la carpeta reinstal·lant la mateixa versió de l'addon (3.2.5).

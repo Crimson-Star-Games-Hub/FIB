@@ -4,8 +4,9 @@ extends Control
 ## mansió, continuar (encara no disponible: cal un sistema de guardat), obrir
 ## les opcions o sortir del joc.
 
-const GAME_SCENE := "res://scenes/game.tscn"
-const INTRO_SCENE := "res://scenes/main.tscn"
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
+static var GAME_SCENE: String = SceneTransitionsScript.scene_path("hospital")
+static var INTRO_SCENE: String = SceneTransitionsScript.scene_path("mansion")
 const SaveSlotsScreenScript := preload("res://scripts/save_slots_screen.gd")
 
 const CREDITS_TEXT := "FIB — Prototip jugable en desenvolupament\n\nMotor: Godot Engine 4.6\nModels hero Art Deco fets a Blender, materials PBR amb textures CC0 d'AmbientCG, post-processat propi i àudio dels packs del projecte.\n\nGràcies per jugar."

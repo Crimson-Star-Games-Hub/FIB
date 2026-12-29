@@ -283,11 +283,6 @@ func reset_all_stock() -> void:
 		_fill_vendor_stock(String(vendor_id))
 
 
-func reset_vendor_stock(vendor_id: StringName) -> void:
-	_fill_vendor_stock(String(vendor_id))
-	stock_changed.emit(vendor_id)
-
-
 func _fill_vendor_stock(vendor_id: String) -> void:
 	var def: Dictionary = VENDORS.get(vendor_id, {})
 	var catalog: Dictionary = def.get("catalog", {})

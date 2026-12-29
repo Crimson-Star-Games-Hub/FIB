@@ -188,35 +188,14 @@ func _game_state() -> Node:
 func _is_taken(gs: Node, id: StringName) -> bool:
 	if gs == null or id == &"":
 		return false
-	for m in ["is_pickup_taken", "is_pickup_looted", "is_item_taken", "is_item_picked_up",
-			"is_loot_taken", "has_pickup_taken", "has_taken_pickup", "has_looted_pickup"]:
-		if gs.has_method(m):
-			return bool(gs.call(m, id))
-	for d in ["looted_items", "taken_pickups", "looted_pickups", "picked_up_items",
-			"picked_items", "taken_loot", "looted_loot", "world_loot_state", "loot_state",
-			"opened_containers", "looted_containers", "opened_loot_containers"]:
-		var val = gs.get(d)
-		if val is Dictionary and (val as Dictionary).has(String(id)):
-			return true
-	return false
+	return bool(gs.call("is_pickup_taken", id))
 
 
 func _mark_taken() -> void:
 	var gs := _game_state()
 	if gs == null or persistent_id == &"":
 		return
-	for m in ["mark_pickup_taken", "mark_pickup_looted", "mark_item_taken", "mark_item_picked_up",
-			"mark_item_picked", "mark_loot_taken", "mark_loot_picked_up", "mark_taken",
-			"mark_picked_up", "register_pickup_taken", "set_pickup_taken", "add_taken_pickup",
-			"add_looted_pickup"]:
-		if gs.has_method(m):
-			gs.call(m, persistent_id)
-	for d in ["looted_items", "taken_pickups", "looted_pickups", "picked_up_items",
-			"picked_items", "taken_loot", "looted_loot", "world_loot_state", "loot_state",
-			"opened_containers", "looted_containers", "opened_loot_containers"]:
-		var val = gs.get(d)
-		if val is Dictionary:
-			(val as Dictionary)[String(persistent_id)] = true
+	gs.call("mark_pickup_taken", persistent_id)
 
 
 # ---------------------------------------------------------------------------

@@ -203,55 +203,6 @@ func randomize_attributes() -> void:
 func randomize() -> void:
 	randomize_attributes()
 
-func random_assign() -> void:
-	randomize_attributes()
-
-func assign_random() -> void:
-	randomize_attributes()
-
-func assign_random_points() -> void:
-	randomize_attributes()
-
-func random_points() -> void:
-	randomize_attributes()
-
-func randomize_points() -> void:
-	randomize_attributes()
-
-func randomize_attribute_points() -> void:
-	randomize_attributes()
-
-func repartir_aleatoriament() -> void:
-	randomize_attributes()
-
-func assignar_aleatoriament() -> void:
-	randomize_attributes()
-
-func randomize_all() -> void:
-	randomize_attributes()
-
-func randomize_all_attributes() -> void:
-	randomize_attributes()
-
-func auto_assign() -> void:
-	randomize_attributes()
-
-func auto_distribute() -> void:
-	randomize_attributes()
-
-func distribute_randomly() -> void:
-	randomize_attributes()
-
-func random_distribution() -> void:
-	randomize_attributes()
-
-func randomize_creation() -> void:
-	randomize_attributes()
-
-func assign_random_attributes() -> void:
-	randomize_attributes()
-
-
 ## Tanca la pantalla sense crear el personatge (només si `cancellable`).
 func cancel() -> void:
 	if not cancellable:

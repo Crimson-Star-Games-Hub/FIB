@@ -8,7 +8,9 @@ extends Node
 ## El diàleg és un `ConfirmationDialog` fill d'aquest autoload, de manera que
 ## funciona també amb el joc en pausa (`process_mode = ALWAYS`).
 
-const MAIN_MENU_SCENE := "res://scenes/main_menu.tscn"
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
+
+const MAIN_MENU_SCENE := LocationRegistryScript.MAIN_MENU_SCENE
 const DIALOG_TITLE := "SORTIR DEL JOC"
 const DIALOG_TEXT := "Vols sortir del joc?\nEls canvis que no hagis guardat es perdran."
 

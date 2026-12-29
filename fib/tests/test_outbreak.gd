@@ -44,9 +44,11 @@ func test_panic_wander_moves() -> void:
 	assert_true(npc.is_panicking(), "L'NPC ha d'estar en mode pànic")
 	assert_false(npc.is_available_for_chatter(), "Amb pànic no pot començar una conversa")
 	var p0 := npc.global_position
+	# Es mira l'allunyament màxim: sense rumb, pot acabar tornant on era.
+	var moved := 0.0
 	for i in range(90):
 		npc._physics_process(1.0 / 60.0)
-	var moved: float = Vector2(npc.global_position.x - p0.x, npc.global_position.z - p0.z).length()
+		moved = maxf(moved, Vector2(npc.global_position.x - p0.x, npc.global_position.z - p0.z).length())
 	assert_true(moved > 0.3, "L'NPC ha de córrer sense rumb")
 	assert_true(npc.is_panicking(), "Després de moure's segueix en pànic")
 	tree.root.remove_child(npc)

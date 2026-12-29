@@ -234,14 +234,6 @@ func set_junk_at(index: int, marked: bool) -> bool:
 	return true
 
 
-## Commuta la marca manual de brossa d'una pila. Retorna l'estat resultant.
-func toggle_junk_at(index: int) -> bool:
-	if index < 0 or index >= _stacks.size():
-		return false
-	set_junk_at(index, not bool(_stacks[index].get("junk", false)))
-	return bool(_stacks[index].get("junk", false))
-
-
 ## Piles que es tracten com a brossa (categoria JUNK o marcades manualment).
 func junk_stacks() -> Array:
 	var out: Array = []
@@ -335,14 +327,6 @@ func set_durability_at(index: int, value: float) -> float:
 	durability_changed.emit(index, current, def.max_durability)
 	contents_changed.emit()
 	return current
-
-
-## Desa la durabilitat de la pila amb aquest uid (-1 si no és durable o no hi és).
-func set_durability_by_uid(uid: int, value: float) -> float:
-	var index := index_of_uid(uid)
-	if index < 0:
-		return -1.0
-	return set_durability_at(index, value)
 
 
 ## Desgasta la primera pila d'un objecte. Retorna la durabilitat resultant

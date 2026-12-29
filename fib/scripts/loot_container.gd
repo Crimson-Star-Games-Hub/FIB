@@ -677,21 +677,7 @@ func _persist_state() -> void:
 	if gs == null or persistent_id == &"":
 		return
 	var state := {"opened": _opened, "loot_rolled": _loot_rolled, "rolled": _rolled.duplicate(true)}
-	for m in ["mark_container_opened", "mark_container_looted", "mark_loot_container_opened",
-			"set_container_opened", "register_container_opened", "add_opened_container",
-			"mark_opened", "mark_container", "mark_loot_taken", "mark_taken"]:
-		if gs.has_method(m):
-			var c := Callable(gs, m)
-			if c.get_argument_count() >= 2:
-				c.call(persistent_id, state)
-			else:
-				c.call(persistent_id)
-	for d in ["looted_items", "taken_pickups", "looted_pickups", "picked_up_items",
-			"picked_items", "taken_loot", "looted_loot", "world_loot_state", "loot_state",
-			"opened_containers", "looted_containers", "opened_loot_containers"]:
-		var val = gs.get(d)
-		if val is Dictionary:
-			(val as Dictionary)[String(persistent_id)] = state.duplicate(true)
+	gs.call("mark_container_opened", persistent_id, state)
 
 
 func _restore_from_game_state() -> bool:
@@ -700,25 +686,7 @@ func _restore_from_game_state() -> bool:
 	var gs := _game_state()
 	if gs == null or persistent_id == &"":
 		return false
-	var record: Dictionary = {}
-	for m in ["get_container_state", "get_loot_container_state", "get_container_loot", "get_opened_container"]:
-		if gs.has_method(m):
-			var r = gs.call(m, persistent_id)
-			if r is Dictionary:
-				record = r
-				break
-	if record.is_empty():
-		for d in ["looted_items", "taken_pickups", "looted_pickups", "picked_up_items",
-				"picked_items", "taken_loot", "looted_loot", "world_loot_state", "loot_state",
-				"opened_containers", "looted_containers", "opened_loot_containers"]:
-			var val = gs.get(d)
-			if val is Dictionary and (val as Dictionary).has(String(persistent_id)):
-				var v = (val as Dictionary)[String(persistent_id)]
-				if v is Dictionary:
-					record = v
-				elif v == true:
-					record = {"opened": true, "loot_rolled": true, "rolled": []}
-				break
+	var record: Dictionary = gs.call("get_container_state", persistent_id)
 	if record.is_empty():
 		return false
 	_opened = bool(record.get("opened", false))

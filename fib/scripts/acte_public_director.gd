@@ -104,11 +104,6 @@ func has_scripted_node(node_id: String) -> bool:
 	return _nodes.has(node_id)
 
 
-func scripted_node_ids() -> Array:
-	load_events()
-	return _nodes.keys()
-
-
 ## Cert si el node està esperant una decisió del jugador (caixa oberta o
 ## pendent de resoldre's en una prova sense HUD).
 func is_waiting_choice() -> bool:

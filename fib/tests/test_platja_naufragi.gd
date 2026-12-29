@@ -5,7 +5,7 @@ extends McpTestSuite
 
 const SCENE := "res://scenes/platja_naufragi.tscn"
 const WORLD := "res://scripts/platja_naufragi_world.gd"
-const SCENE_SCRIPT := "res://scripts/platja_naufragi_scene.gd"
+const SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const BUILDER := "res://scripts/platja_builder.gd"
 const WRECK := "res://scripts/naufragi_builder.gd"
 const DRESSER := "res://scripts/platja_dresser.gd"
@@ -39,7 +39,7 @@ func test_scene_exists_and_follows_visual_standard() -> void:
 	for path in [SCENE, WORLD, SCENE_SCRIPT, BUILDER, WRECK, DRESSER, FOREST, CLIFFS]:
 		assert_true(ResourceLoader.exists(path), "Ha d'existir %s" % path)
 	var text := _read_text(SCENE)
-	assert_contains(text, "res://scripts/platja_naufragi_scene.gd", "Falta el director de l'escena")
+	assert_contains(text, "res://scripts/location_scene.gd", "Falta el director de l'escena")
 	assert_contains(text, "res://scripts/platja_naufragi_world.gd", "Falta el generador del món")
 	assert_contains(text, "res://scripts/hud.gd", "Falta el HUD")
 	assert_contains(text, "res://scenes/post_process.tscn", "Falta la vinyeta")

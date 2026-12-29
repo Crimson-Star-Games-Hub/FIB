@@ -15,6 +15,7 @@ extends Node3D
 ## mostra amb formigó despellofat, pintura caiguda, esquerdes, runa i llums
 ## d'emergència vermelles que parpellegen, sense forats ni objectes flotants.
 
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const FLOOR_SIZE := Vector2(64.0, 56.0)
 const WALL_HEIGHT := 7.0
 const DOOR_HEIGHT := 2.8
@@ -206,7 +207,7 @@ func _build_exit_door() -> void:
 	door.width = 2.2
 	door.height = DOOR_HEIGHT
 	door.position = Vector3(EXIT_DOOR_X, DOOR_HEIGHT * 0.5, 28.0)
-	door.scene_path = "res://scenes/raso.tscn"
+	door.scene_path = SceneTransitionsScript.scene_path("raso")
 	door.transition_title = "EL RASO"
 	door.prompt_text = "Sortir a El Raso [E]"
 	add_child(door)

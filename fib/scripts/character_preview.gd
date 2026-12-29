@@ -123,14 +123,6 @@ func show_profile(profile: Dictionary, top: StringName = &"", bottom: StringName
 	refresh_from_state()
 
 
-## Torna a mostrar l'aspecte del personatge de `GameState`.
-func clear_manual_profile() -> void:
-	_manual_profile = {}
-	_manual_top = &""
-	_manual_bottom = &""
-	refresh_from_state()
-
-
 func _update_camera(gender: StringName = &"home") -> void:
 	if _camera == null:
 		return

@@ -8,6 +8,8 @@ extends RefCounted
 ## `ProvincialMap`), per a l'estat persistent de `GameState` i per al viatge
 ## ràpid. Els noms visibles són els que es mostren al plànol provincial.
 
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
+
 const LOCATION_RASO := &"raso"
 const LOCATION_NAUFRAGI := &"naufragi"
 const LOCATION_CAMP := &"camp_vandals"
@@ -196,31 +198,12 @@ static func travel_arrival(from_id: StringName, to_id: StringName) -> StringName
 
 ## Ubicació provincial corresponent a un mapa local de `MapScreen.MAPS`.
 static func location_for_map_id(map_id: String) -> StringName:
-	match map_id:
-		"raso":
-			return LOCATION_RASO
-		"platja_naufragi":
-			return LOCATION_NAUFRAGI
-		"camp_vandals":
-			return LOCATION_CAMP
-		"caos_arrabal":
-			return LOCATION_CAOS
-		"caos_casco", "caos_caridad", "caos_coso", "caos_ensanche", "caos_embajada", "caos_estacion", "caos_almacen":
-			return LOCATION_CAOS
-		_:
-			return &""
+	var def := LocationRegistryScript.by_id(map_id)
+	return def.provincial if def != null else &""
 
 
 ## Ubicació provincial corresponent a una ruta d'escena.
 static func location_for_scene_path(scene_path: String) -> StringName:
-	if scene_path.ends_with("raso.tscn"):
-		return LOCATION_RASO
-	if scene_path.ends_with("platja_naufragi.tscn"):
-		return LOCATION_NAUFRAGI
-	if scene_path.ends_with("camp_vandals.tscn"):
-		return LOCATION_CAMP
-	for suffix in ["caos_arrabal", "caos_casco", "caos_caridad", "caos_coso",
-			"caos_ensanche", "caos_embajada", "caos_estacion", "caos_almacen"]:
-		if scene_path.ends_with(suffix + ".tscn"):
-			return LOCATION_CAOS
-	return &""
+	var def := LocationRegistryScript.by_scene(scene_path)
+	return def.provincial if def != null else &""
+

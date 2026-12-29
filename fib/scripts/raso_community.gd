@@ -24,6 +24,19 @@ const GENERIC_MODEL := &"habitant_raso"
 const GENERIC_DIALOGUE := &"habitant_raso"
 
 
+## Part de la fitxa d'un habitant genèric que és igual al carrer i a l'església
+## (vegeu `npc_factory.gd`): el mateix individu té el mateix aspecte als dos llocs.
+static func habitant_sheet(habitant: Dictionary) -> Dictionary:
+	return {
+		"id": String(habitant["id"]),
+		"display_name": GENERIC_NAME,
+		"model_id": GENERIC_MODEL,
+		"dialogue_id": GENERIC_DIALOGUE,
+		"style_profile": CharacterStyleLibrary.habitant_profile(int(habitant["seed"])),
+		"persistent_id": habitant_persistent_id(StringName(habitant["id"])),
+	}
+
+
 ## Id persistent estable per a un habitant genèric (el mateix al carrer i a
 ## l'església), perquè la seva mort es recordi entre escenes.
 static func habitant_persistent_id(id: StringName) -> StringName:
@@ -69,27 +82,6 @@ const MARKET_HOURS: Array = [[8.0, 20.0]]
 ## Franges de vida quotidiana del poble: mercat al matí i plaça al capvespre.
 const MARKET_MORNING_HOURS: Array = [[8.0, 12.0]]
 const PLAZA_DUSK_HOURS: Array = [[17.0, 21.0]]
-
-## Punts de reunió genèrics (fora dels passadissos i de les parades).
-const MARKET_SPOTS: Array = [
-	Vector3(39.6, 0.1, 36.3),
-	Vector3(45.2, 0.1, 41.4),
-	Vector3(41.2, 0.1, 43.4),
-	Vector3(38.2, 0.1, 31.0),
-]
-const PLAZA_DUSK_SPOTS: Array = [
-	Vector3(-7.2, 0.1, -4.0),
-	Vector3(7.2, 0.1, -4.0),
-	Vector3(0.0, 0.1, 1.2),
-	Vector3(0.0, 0.1, -10.8),
-	Vector3(5.4, 0.1, -8.2),
-]
-const PLAZA_BENCH_SPOTS: Array = [
-	Vector3(-9.35, 0.11, -4.0),
-	Vector3(9.35, 0.11, -4.0),
-	Vector3(0.0, 0.11, 5.32),
-	Vector3(0.0, 0.11, -13.32),
-]
 
 ## Rutines de feina dels personatges únics d'El Raso. Cada entrada és una
 ## llista de franges amb posició/ruta i postura (`CharacterAnimator.POSE_*`).
@@ -248,7 +240,7 @@ const UNIQUE_CHURCH_VISITORS: Array = [
 		"name": "Pilar",
 		"model_id": &"raso_veina",
 		"dialogue_id": &"pilar",
-		"seat": Vector3(-1.6, 0.2, -5.4),
+		"seat": Vector3(-1.85, 0.0, 0.5),
 		"yaw": 0.0,
 	},
 ]
@@ -270,7 +262,7 @@ const HABITANTS: Array = [
 		"route": [Vector3(-18.0, 0.1, 12.0), Vector3(-18.0, 0.1, -10.0)],
 		"speed": 0.75,
 		"wait": 2.4,
-		"seat": Vector3(-4.8, 0.2, -6.2),
+		"seat": Vector3(-4.05, 0.0, 0.5),
 		"seat_yaw": 0.0,
 		"schedule": [
 			{"hours": MARKET_MORNING_HOURS, "position": Vector3(39.6, 0.1, 36.3), "yaw": PI * 0.5,
@@ -291,14 +283,14 @@ const HABITANTS: Array = [
 		"route": [Vector3(14.0, 0.1, -14.0), Vector3(14.0, 0.1, 10.0)],
 		"speed": 0.8,
 		"wait": 2.0,
-		"seat": Vector3(4.8, 0.2, -6.2),
+		"seat": Vector3(3.6, 0.0, 0.5),
 		"seat_yaw": 0.0,
 		"schedule": [
-			{"hours": MARKET_MORNING_HOURS, "position": Vector3(45.2, 0.1, 41.4), "yaw": PI,
-				"route": [Vector3(45.2, 0.1, 41.4), Vector3(41.2, 0.1, 43.4)], "speed": 0.7,
+			{"hours": MARKET_MORNING_HOURS, "position": Vector3(42.6, 0.1, 41.8), "yaw": PI,
+				"route": [Vector3(42.6, 0.1, 41.8), Vector3(40.9, 0.1, 43.6)], "speed": 0.7,
 				"wait": 2.2, "pose": &"", "activity": &"mercat"},
-			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(9.35, 0.11, -4.0), "yaw": -PI * 0.5,
-				"route": [Vector3(9.35, 0.11, -4.0)], "speed": 0.0, "wait": 999.0,
+			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(10.0, 0.11, -4.0), "yaw": PI * 0.5,
+				"bench": true, "route": [Vector3(10.0, 0.11, -4.0)], "speed": 0.0, "wait": 999.0,
 				"pose": &"sit", "activity": &"placa"},
 		],
 	},
@@ -312,15 +304,15 @@ const HABITANTS: Array = [
 		"route": [Vector3(8.5, 0.1, 26.0), Vector3(8.5, 0.1, 38.0)],
 		"speed": 0.8,
 		"wait": 1.8,
-		"seat": Vector3(-4.6, 0.2, -2.0),
+		"seat": Vector3(-4.05, 0.0, 3.9),
 		"seat_yaw": 0.0,
 		"schedule": [
-			{"hours": MARKET_MORNING_HOURS, "position": Vector3(41.2, 0.1, 43.4), "yaw": -PI * 0.5,
-				"route": [Vector3(41.2, 0.1, 43.4), Vector3(38.2, 0.1, 31.0)], "speed": 0.75,
+			{"hours": MARKET_MORNING_HOURS, "position": Vector3(37.6, 0.1, 44.8), "yaw": -PI * 0.5,
+				"route": [Vector3(37.6, 0.1, 44.8), Vector3(37.4, 0.1, 41.4)], "speed": 0.75,
 				"wait": 2.0, "pose": &"", "activity": &"mercat"},
-			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(0.0, 0.11, 5.32), "yaw": PI,
-				"route": [Vector3(0.0, 0.11, 5.32)], "speed": 0.0, "wait": 999.0,
-				"pose": &"sit", "activity": &"placa"},
+			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(2.4, 0.1, 1.7), "yaw": PI,
+				"route": [Vector3(2.4, 0.1, 1.7)], "speed": 0.0, "wait": 999.0,
+				"pose": &"lean", "activity": &"placa"},
 		],
 	},
 	{
@@ -333,14 +325,14 @@ const HABITANTS: Array = [
 		"route": [Vector3(-26.0, 0.1, 48.0), Vector3(-14.0, 0.1, 48.0)],
 		"speed": 0.7,
 		"wait": 2.2,
-		"seat": Vector3(4.6, 0.2, -2.0),
+		"seat": Vector3(3.6, 0.0, 3.9),
 		"seat_yaw": 0.0,
 		"schedule": [
-			{"hours": MARKET_MORNING_HOURS, "position": Vector3(38.2, 0.1, 31.0), "yaw": PI * 0.5,
-				"route": [Vector3(38.2, 0.1, 31.0), Vector3(39.6, 0.1, 36.3)], "speed": 0.7,
+			{"hours": MARKET_MORNING_HOURS, "position": Vector3(38.4, 0.1, 30.6), "yaw": PI * 0.5,
+				"route": [Vector3(38.4, 0.1, 30.6), Vector3(40.4, 0.1, 34.6)], "speed": 0.7,
 				"wait": 2.4, "pose": &"", "activity": &"mercat"},
-			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(0.0, 0.11, -13.32), "yaw": 0.0,
-				"route": [Vector3(0.0, 0.11, -13.32)], "speed": 0.0, "wait": 999.0,
+			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(-10.0, 0.11, -4.0), "yaw": -PI * 0.5,
+				"bench": true, "route": [Vector3(-10.0, 0.11, -4.0)], "speed": 0.0, "wait": 999.0,
 				"pose": &"sit", "activity": &"placa"},
 		],
 	},
@@ -354,14 +346,14 @@ const HABITANTS: Array = [
 		"route": [Vector3(9.0, 0.1, -34.0), Vector3(9.0, 0.1, -44.0)],
 		"speed": 0.85,
 		"wait": 1.6,
-		"seat": Vector3(-1.4, 0.2, -2.4),
+		"seat": Vector3(-1.85, 0.0, 3.9),
 		"seat_yaw": 0.0,
 		"schedule": [
-			{"hours": MARKET_MORNING_HOURS, "position": Vector3(45.2, 0.1, 41.4), "yaw": PI,
-				"route": [Vector3(45.2, 0.1, 41.4), Vector3(39.6, 0.1, 36.3)], "speed": 0.75,
+			{"hours": MARKET_MORNING_HOURS, "position": Vector3(44.0, 0.1, 38.0), "yaw": PI,
+				"route": [Vector3(44.0, 0.1, 38.0), Vector3(41.2, 0.1, 36.4)], "speed": 0.75,
 				"wait": 2.0, "pose": &"", "activity": &"mercat"},
-			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(5.4, 0.1, -8.2), "yaw": PI * 0.75,
-				"route": [Vector3(5.4, 0.1, -8.2)], "speed": 0.0, "wait": 999.0,
+			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(3.4, 0.1, -9.7), "yaw": -0.53,
+				"route": [Vector3(3.4, 0.1, -9.7)], "speed": 0.0, "wait": 999.0,
 				"pose": &"lean", "activity": &"placa"},
 		],
 	},
@@ -381,8 +373,8 @@ const HABITANTS: Array = [
 		"speed": 0.9,
 		"wait": 1.2,
 		"schedule": [
-			{"hours": MARKET_MORNING_HOURS, "position": Vector3(38.2, 0.1, 31.0), "yaw": PI * 0.5,
-				"route": [Vector3(38.2, 0.1, 31.0), Vector3(41.2, 0.1, 43.4)], "speed": 0.8,
+			{"hours": MARKET_MORNING_HOURS, "position": Vector3(40.6, 0.1, 29.4), "yaw": PI * 0.5,
+				"route": [Vector3(40.6, 0.1, 29.4), Vector3(40.4, 0.1, 42.0)], "speed": 0.8,
 				"wait": 1.8, "pose": &"", "activity": &"mercat"},
 			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(0.0, 0.1, -10.8), "yaw": 0.0,
 				"route": [Vector3(0.0, 0.1, -10.8)], "speed": 0.0, "wait": 999.0,
@@ -405,8 +397,8 @@ const HABITANTS: Array = [
 		"speed": 0.72,
 		"wait": 2.0,
 		"schedule": [
-			{"hours": MARKET_MORNING_HOURS, "position": Vector3(39.8, 0.1, 36.8), "yaw": PI * 0.5,
-				"route": [Vector3(39.8, 0.1, 36.8), Vector3(41.2, 0.1, 43.4)], "speed": 0.65,
+			{"hours": MARKET_MORNING_HOURS, "position": Vector3(39.2, 0.1, 38.2), "yaw": PI * 0.5,
+				"route": [Vector3(39.2, 0.1, 38.2), Vector3(38.8, 0.1, 41.4)], "speed": 0.65,
 				"wait": 2.8, "pose": &"work", "activity": &"mercat"},
 			{"hours": [[12.0, 17.0]], "position": Vector3(41.2, 0.1, 43.4), "yaw": -PI * 0.5,
 				"route": [Vector3(41.2, 0.1, 43.4), Vector3(38.2, 0.1, 31.0)], "speed": 0.75,
@@ -426,14 +418,14 @@ const HABITANTS: Array = [
 		"route": [Vector3(31.0, 0.1, 48.0), Vector3(20.0, 0.1, 44.0)],
 		"speed": 0.8,
 		"wait": 2.0,
-		"seat": Vector3(1.4, 0.2, -4.6),
+		"seat": Vector3(3.6, 0.0, 7.3),
 		"seat_yaw": 0.0,
 		"schedule": [
-			{"hours": MARKET_MORNING_HOURS, "position": Vector3(41.2, 0.1, 43.4), "yaw": -PI * 0.5,
-				"route": [Vector3(41.2, 0.1, 43.4), Vector3(45.2, 0.1, 41.4)], "speed": 0.7,
+			{"hours": MARKET_MORNING_HOURS, "position": Vector3(44.2, 0.1, 42.8), "yaw": -PI * 0.5,
+				"route": [Vector3(44.2, 0.1, 42.8), Vector3(44.2, 0.1, 40.2)], "speed": 0.7,
 				"wait": 2.2, "pose": &"", "activity": &"mercat"},
-			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(-4.6, 0.1, -8.4), "yaw": PI * 0.25,
-				"route": [Vector3(-4.6, 0.1, -8.4)], "speed": 0.0, "wait": 999.0,
+			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(5.7, 0.1, -1.8), "yaw": -PI * 0.5,
+				"route": [Vector3(5.7, 0.1, -1.8)], "speed": 0.0, "wait": 999.0,
 				"pose": &"lean", "activity": &"placa"},
 		],
 	},
@@ -449,14 +441,14 @@ const HABITANTS: Array = [
 		"route": [Vector3(36.0, 0.1, 62.0), Vector3(40.0, 0.1, 54.0)],
 		"speed": 0.76,
 		"wait": 1.9,
-		"seat": Vector3(-3.3, 0.2, -4.2),
+		"seat": Vector3(-1.85, 0.0, 7.3),
 		"seat_yaw": 0.0,
 		"schedule": [
-			{"hours": MARKET_MORNING_HOURS, "position": Vector3(41.2, 0.1, 43.4), "yaw": -PI * 0.5,
-				"route": [Vector3(41.2, 0.1, 43.4), Vector3(38.2, 0.1, 31.0)], "speed": 0.72,
+			{"hours": MARKET_MORNING_HOURS, "position": Vector3(39.2, 0.1, 45.2), "yaw": -PI * 0.5,
+				"route": [Vector3(39.2, 0.1, 45.2), Vector3(36.0, 0.1, 46.6)], "speed": 0.72,
 				"wait": 2.2, "pose": &"", "activity": &"mercat"},
-			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(-4.6, 0.1, -8.4), "yaw": PI * 0.25,
-				"route": [Vector3(-4.6, 0.1, -8.4)], "speed": 0.0, "wait": 999.0,
+			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(3.6, 0.1, 3.4), "yaw": 0.61,
+				"route": [Vector3(3.6, 0.1, 3.4)], "speed": 0.0, "wait": 999.0,
 				"pose": &"lean", "activity": &"placa"},
 		],
 	},
@@ -470,14 +462,14 @@ const HABITANTS: Array = [
 		"route": [Vector3(33.0, 0.1, 44.0), Vector3(40.0, 0.1, 46.0)],
 		"speed": 0.8,
 		"wait": 2.1,
-		"seat": Vector3(3.3, 0.2, -4.2),
+		"seat": Vector3(3.6, 0.0, 10.7),
 		"seat_yaw": 0.0,
 		"schedule": [
-			{"hours": MARKET_MORNING_HOURS, "position": Vector3(38.2, 0.1, 31.0), "yaw": PI * 0.5,
-				"route": [Vector3(38.2, 0.1, 31.0), Vector3(41.2, 0.1, 43.4)], "speed": 0.72,
+			{"hours": MARKET_MORNING_HOURS, "position": Vector3(46.0, 0.1, 30.0), "yaw": PI * 0.5,
+				"route": [Vector3(46.0, 0.1, 30.0), Vector3(42.4, 0.1, 29.4)], "speed": 0.72,
 				"wait": 2.4, "pose": &"", "activity": &"mercat"},
-			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(5.4, 0.1, -8.2), "yaw": -PI * 0.75,
-				"route": [Vector3(5.4, 0.1, -8.2)], "speed": 0.0, "wait": 999.0,
+			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(5.4, 0.1, 0.2), "yaw": -2.23,
+				"route": [Vector3(5.4, 0.1, 0.2)], "speed": 0.0, "wait": 999.0,
 				"pose": &"lean", "activity": &"placa"},
 		],
 	},
@@ -491,14 +483,14 @@ const HABITANTS: Array = [
 		"route": [Vector3(-10.0, 0.1, 44.0), Vector3(-2.0, 0.1, 48.0)],
 		"speed": 0.74,
 		"wait": 2.0,
-		"seat": Vector3(0.0, 0.2, -7.2),
+		"seat": Vector3(-1.85, 0.0, 10.7),
 		"seat_yaw": 0.0,
 		"schedule": [
-			{"hours": MARKET_MORNING_HOURS, "position": Vector3(45.2, 0.1, 41.4), "yaw": PI,
-				"route": [Vector3(45.2, 0.1, 41.4), Vector3(41.2, 0.1, 43.4)], "speed": 0.7,
+			{"hours": MARKET_MORNING_HOURS, "position": Vector3(41.6, 0.1, 31.6), "yaw": PI,
+				"route": [Vector3(41.6, 0.1, 31.6), Vector3(42.0, 0.1, 34.4)], "speed": 0.7,
 				"wait": 2.2, "pose": &"", "activity": &"mercat"},
-			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(0.0, 0.11, 5.32), "yaw": PI,
-				"route": [Vector3(0.0, 0.11, 5.32)], "speed": 0.0, "wait": 999.0,
+			{"hours": PLAZA_DUSK_HOURS, "position": Vector3(0.0, 0.11, 6.0), "yaw": 0.0,
+				"bench": true, "route": [Vector3(0.0, 0.11, 6.0)], "speed": 0.0, "wait": 999.0,
 				"pose": &"sit", "activity": &"placa"},
 		],
 	},
