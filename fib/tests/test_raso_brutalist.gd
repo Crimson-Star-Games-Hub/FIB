@@ -571,6 +571,7 @@ func test_raso_assets_performance_budget() -> void:
 	# superfícies per asset i del conjunt (cada superfície és un draw call).
 	var total_tris := 0
 	var pilot_tris := 0
+	var pilot_surfaces := 0
 	var total_surfaces := 0
 	var total_meshes := 0
 	var heaviest := ""
@@ -597,9 +598,10 @@ func test_raso_assets_performance_budget() -> void:
 		# pressupost propi i no se sumen al del kit.
 		if RasoPilotZone.REPLACEMENTS.values().has(String(alias)):
 			pilot_tris += asset_tris
+			pilot_surfaces += asset_surfaces
 		else:
 			total_tris += asset_tris
-		total_surfaces += asset_surfaces
+			total_surfaces += asset_surfaces
 		total_meshes += meshes.size()
 		if asset_tris > heaviest_tris:
 			heaviest_tris = asset_tris
@@ -607,6 +609,7 @@ func test_raso_assets_performance_budget() -> void:
 		inst.free()
 	assert_true(total_tris <= 160000, "El kit sencer té massa triangles (%d)" % total_tris)
 	assert_true(pilot_tris <= 50000, "Els recanvis de la zona pilot tenen massa triangles (%d)" % pilot_tris)
+	assert_true(pilot_surfaces <= 60, "Els recanvis de la zona pilot tenen massa superfícies (%d)" % pilot_surfaces)
 	assert_true(total_surfaces <= 420, "El kit sencer té massa superfícies/draw calls (%d)" % total_surfaces)
 	assert_eq(total_meshes, RasoAssets.MODELS.size(), "Cada GLB ha de ser una sola MeshInstance3D")
 	assert_true(heaviest != "", "Hi ha d'haver un asset més pesat identificat (%s, %d tris)" % [heaviest, heaviest_tris])
