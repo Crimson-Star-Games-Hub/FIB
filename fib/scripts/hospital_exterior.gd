@@ -10,9 +10,9 @@ const MANSION_ASSETS := preload("res://scripts/mansion_assets.gd")
 
 static func build_north_east(host: Node, hospital: Node3D, cx: float, cz: float,
 		w: float, d: float, h: float, gy: float) -> void:
-	var conc: Material = host._mat("brut_concrete")
-	var conc_dark: Material = host._mat("brut_concrete_dark")
-	var conc_light: Material = host._mat("brut_concrete_light")
+	var conc: Material = RasoMaterialLibrary.get_material(HospitalFacade.WALL)
+	var conc_dark: Material = RasoMaterialLibrary.get_material(HospitalFacade.TRIM)
+	var conc_light: Material = RasoMaterialLibrary.get_material(HospitalFacade.TRIM)
 	var steel: Material = host._mat("brut_steel")
 	var rust: Material = host._mat("brut_rust")
 	var dark: Material = host._mat("dark")
@@ -30,8 +30,7 @@ static func build_north_east(host: Node, hospital: Node3D, cx: float, cz: float,
 				continue  # moll de càrrega i rètol de serveis
 			if floor == 0 and off == 9.9:
 				continue  # porta de servei de la façana nord
-			MANSION_ASSETS.spawn_hospital(hospital, "strip_window",
-				Vector3(cx + float(off), y, z_n - 0.02), 180.0)
+			HospitalFacade._window(hospital, Vector3(cx + float(off), y, z_n), 180.0, floor > 1)
 	for band_y in [4.70, 8.30, 11.90]:
 		host._mesh_box(Vector3(w + 0.55, 0.34, 0.55),
 			Vector3(cx, band_y, z_n - 0.24), conc_dark, Vector3.ZERO, hospital)
@@ -96,13 +95,6 @@ static func build_north_east(host: Node, hospital: Node3D, cx: float, cz: float,
 		host._mesh_cylinder(0.11, 15.6, Vector3(dx, 7.78, z_n - 0.06), steel, Vector3.ZERO, hospital)
 		for by in [2.2, 5.6, 9.0, 12.4]:
 			host._mesh_box(Vector3(0.34, 0.08, 0.08), Vector3(dx, by, z_n - 0.05), conc_dark, Vector3.ZERO, hospital)
-	# Taques de formigó despellofat i humitat a la base de la façana nord
-	for wx in [cx - 26.0, cx - 1.0, cx + 16.0]:
-		host._mesh_box(Vector3(2.1, 1.5, 0.04), Vector3(wx, 1.55, z_n - 0.03), conc_dark, Vector3.ZERO, hospital)
-		host._mesh_box(Vector3(1.2, 0.85, 0.045), Vector3(wx + 0.3, 1.1, z_n - 0.04), conc_light, Vector3.ZERO, hospital)
-		for k in range(2):
-			host._mesh_box(Vector3(0.07, 1.5, 0.035), Vector3(wx - 0.5 + float(k) * 0.9, 0.85, z_n - 0.05),
-				rust, Vector3.ZERO, hospital)
 
 	# --- FAÇANA EST: finestres, brise-soleil, franges, conductes i porta ---
 	var ez := [-91.0, -84.9]
@@ -135,15 +127,11 @@ static func build_north_east(host: Node, hospital: Node3D, cx: float, cz: float,
 	host._mesh_box(Vector3(0.20, 0.08, 1.65), Vector3(x_e + 0.08, 2.56, edz), conc_dark, Vector3.ZERO, hospital)
 	host._mesh_box(Vector3(1.5, 0.24, 2.4), Vector3(x_e + 0.75, 2.92, edz), conc, Vector3.ZERO, hospital)
 	host._mesh_box(Vector3(0.10, 0.18, 1.2), Vector3(x_e + 0.08, 3.30, edz), host._mat("emissive"), Vector3.ZERO, hospital)
-	# Reixa de ventilació alta i taques de formigó despellofat
+	# Reixa de ventilació alta
 	host._mesh_box(Vector3(0.06, 1.35, 3.2), Vector3(x_e + 0.05, 15.15, -88.0), dark, Vector3.ZERO, hospital)
 	for i in range(6):
 		host._mesh_box(Vector3(0.05, 0.09, 3.0), Vector3(x_e + 0.10, 14.62 + float(i) * 0.2, -88.0),
 			steel, Vector3.ZERO, hospital)
-	for wz in [-93.5, -82.5]:
-		host._mesh_box(Vector3(0.04, 1.5, 2.1), Vector3(x_e + 0.02, 1.55, wz), conc_dark, Vector3.ZERO, hospital)
-		host._mesh_box(Vector3(0.045, 0.85, 1.2), Vector3(x_e + 0.03, 1.1, wz), conc_light, Vector3.ZERO, hospital)
-		host._mesh_box(Vector3(0.035, 1.5, 0.07), Vector3(x_e + 0.04, 0.85, wz + 0.4), rust, Vector3.ZERO, hospital)
 	# Muntacàrregues/escales d'acer exterior a l'angle nord-est (silueta)
 	for by in range(1, 16, 2):
 		host._mesh_box(Vector3(0.75, 0.05, 0.05), Vector3(x_e + 0.35, float(by), -95.0), steel, Vector3.ZERO, hospital)

@@ -67,9 +67,10 @@ func test_hospital_scene_uses_brutalist_builder_without_packs() -> void:
 	assert_false(shell_text.contains("make_gold"), "HospitalShell no ha de crear or Art Deco")
 	assert_contains(shell_text, "formigó", "L'arquitectura ha de ser de formigó vist")
 	var raso_text := FileAccess.get_file_as_string("res://scripts/raso_world.gd")
-	assert_contains(raso_text, "HOSPITAL GENERAL", "La façana ha de mantenir el rètol de l'hospital")
-	assert_contains(raso_text, "strip_window", "La façana ha d'usar les finestres de cinta Brutalistes")
-	assert_contains(raso_text, "brut_concrete", "L'exterior de l'hospital ha de ser de formigó")
+	assert_contains(raso_text, "HOSPITAL_FACADE.build", "El món ha de delegar la façana a HospitalFacade")
+	var facade_text := FileAccess.get_file_as_string("res://scripts/hospital_facade.gd")
+	for expected in ["hospital_sign", "hospital_tower", "hospital_porch", "strip_window", "URGENCIAS"]:
+		assert_contains(facade_text, expected, "HospitalFacade ha de contenir '%s'" % expected)
 
 
 func test_all_hospital_assets_exist_with_materials_and_vertex_masks() -> void:

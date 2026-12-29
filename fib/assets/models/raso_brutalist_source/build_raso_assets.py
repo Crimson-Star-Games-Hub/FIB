@@ -146,61 +146,7 @@ def _steps(parts, x, y_front, z_top, width, count=3, rise=0.16, depth=0.42):
 # ===========================================================================
 #  1. ESGLÉSIA BRUTALISTA
 # ===========================================================================
-def rb_church():
-    p = []
-    # Nau principal de formigó vist amb coberta plana i llanterna central.
-    p.append(box((15.2, 19.0, 10.0), (0, 0.4, 5.0), mat_name="MAT_ConcreteRaw", bevel=0.03, segs=1))
-    p.append(box((16.0, 20.4, 0.55), (0, 0.0, 10.25), mat_name="MAT_BoardConcrete", bevel=0.03, segs=1))
-    p.append(box((3.4, 15.8, 1.5), (0, 0.6, 11.25), mat_name="MAT_BoardConcrete", bevel=0.025, segs=1))
-    p.append(box((4.2, 16.6, 0.26), (0, 0.6, 12.12), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    # Claraboia de cinta a la llanterna
-    for sx in (-1.72, 1.72):
-        p.append(box((0.10, 13.6, 0.52), (sx, 0.6, 11.25), mat_name="MAT_GlassWindow", bevel=0.006, segs=1))
-        for y in _grid_x(-5.6, 6.6, 2.44):
-            p.append(box((0.16, 0.12, 0.62), (sx + (0.04 if sx > 0 else -0.04), y, 11.25), mat_name="MAT_Steel", bevel=0.008, segs=1))
-    # Contraforts / brise-soleil laterals
-    for sx in (-1, 1):
-        for y in (-7.2, -3.6, 0.0, 3.6, 7.2):
-            p.append(box((1.05, 0.85, 8.8), (sx * 7.9, y, 4.4), mat_name="MAT_BoardConcrete", bevel=0.02, segs=1))
-        for y in (-5.4, -1.8, 1.8, 5.4):
-            p.append(box((0.14, 0.42, 5.2), (sx * 7.64, y, 5.6), mat_name="MAT_GlassWindow", bevel=0.006, segs=1))
-            p.append(box((0.24, 0.62, 0.20), (sx * 7.74, y, 3.0), mat_name="MAT_ConcreteDark", bevel=0.012, segs=1))
-    # Façana frontal massissa i portal en degradació
-    p.append(box((16.0, 0.85, 10.8), (0, -9.62, 5.4), mat_name="MAT_BoardConcrete", bevel=0.03, segs=1))
-    p.append(box((3.8, 0.32, 4.5), (0, -10.08, 2.25), mat_name="MAT_Charcoal", bevel=0.01, segs=1))
-    p.append(box((7.4, 2.9, 0.48), (0, -10.95, 5.05), mat_name="MAT_ConcreteRaw", bevel=0.02, segs=1))
-    for sx in (-2.75, 2.75):
-        p.append(box((0.9, 1.9, 5.4), (sx, -10.45, 2.7), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    _steps(p, 0, -10.05, 0.0, 5.4, 3, 0.16, 0.42)
-    # Finestres altes en fenedura a la façana (banda dreta)
-    for x in (1.85, 3.55, 5.25):
-        p.append(box((0.42, 0.2, 4.3), (x, -10.10, 7.6), mat_name="MAT_Charcoal", bevel=0.008, segs=1))
-        p.append(box((0.28, 0.12, 4.0), (x, -10.20, 7.6), mat_name="MAT_GlassWindow", bevel=0.005, segs=1))
-    # Creu monumental en relleu a la façana
-    p.append(box((0.42, 0.34, 2.9), (4.1, -10.18, 7.9), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    p.append(box((1.75, 0.34, 0.42), (4.1, -10.18, 8.55), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    # Campanar asimètric a l'angle oest
-    tx, ty = -6.0, -7.4
-    p.append(box((5.0, 5.0, 19.2), (tx, ty, 9.6), mat_name="MAT_ConcreteRaw", bevel=0.03, segs=1))
-    for z in (3.9, 7.7, 11.5, 15.3):
-        p.append(box((5.4, 5.4, 0.34), (tx, ty, z), mat_name="MAT_BoardConcrete", bevel=0.02, segs=1))
-    p.append(box((5.9, 5.9, 0.55), (tx, ty, 19.45), mat_name="MAT_ConcreteDark", bevel=0.025, segs=1))
-    # Campana oberta amb làmpades de formigó
-    for face_y in (-9.92, -4.88):
-        p.append(box((2.5, 0.22, 3.0), (tx, face_y, 17.4), mat_name="MAT_Charcoal", bevel=0.01, segs=1))
-        for i in range(4):
-            p.append(box((0.24, 0.34, 3.1), (tx - 0.9 + i * 0.6, face_y + (0.08 if face_y < ty else -0.08), 17.4),
-                         mat_name="MAT_ConcreteDark", bevel=0.012, segs=1))
-    for face_x in (-8.52, -3.48):
-        p.append(box((0.22, 2.5, 3.0), (face_x, ty, 17.4), mat_name="MAT_Charcoal", bevel=0.01, segs=1))
-    # Creu del campanar
-    p.append(box((0.42, 0.42, 3.1), (tx, ty, 21.25), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    p.append(box((1.9, 0.42, 0.42), (tx, ty, 21.85), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    # Taques d'humitat i esquerdes
-    for spec in [((2.6, 0.06, 2.2), (2.9, -10.07, 2.1)), ((2.0, 0.06, 1.6), (-2.4, -10.07, 8.9)),
-                 ((2.4, 0.06, 3.4), (-6.0, -9.95, 5.6)), ((1.2, 0.06, 2.0), (5.8, -10.07, 1.5))]:
-        p.append(box(spec[0], spec[1], mat_name="MAT_ConcreteDark", bevel=0.005, segs=1))
-    return finish_asset(p, "RB_Church")
+# `RB_Church` es genera a `pilot_buildings.py` (amb `build_raso_pilot.py`).
 
 
 # ===========================================================================
@@ -717,105 +663,7 @@ def rb_gas_totem():
 # ===========================================================================
 #  8. MOTEL EXTERIOR I PISCINA
 # ===========================================================================
-def rb_motel_block():
-    p = []
-    # Cos principal: planta baixa i primera, amb passadís exterior a l'oest.
-    # Blender: X = llarg de façana (24 m), Y = fondària (20 m), front a -Y.
-    p.append(box((24.4, 20.4, 0.36), (0, 0, 0.18), mat_name="MAT_ConcreteDark", bevel=0.03, segs=1))
-    p.append(box((23.6, 19.6, 7.45), (0, 0, 4.02), mat_name="MAT_ConcreteRaw", bevel=0.03, segs=1))
-    p.append(box((24.3, 20.3, 0.36), (0, 0, 7.92), mat_name="MAT_AsphaltRoof", bevel=0.03, segs=1))
-    # Murets de coberta
-    for spec in [((24.4, 0.32, 0.72), (0, 10.0, 8.4)), ((24.4, 0.32, 0.72), (0, -10.0, 8.4)),
-                 ((0.32, 20.3, 0.72), (-12.05, 0, 8.4)), ((0.32, 20.3, 0.72), (12.05, 0, 8.4))]:
-        p.append(box(spec[0], spec[1], mat_name="MAT_BoardConcrete", bevel=0.02, segs=1))
-    # Franges de forjat profundes i ràfec
-    p.append(box((24.7, 0.72, 0.34), (0, -9.95, 4.02), mat_name="MAT_ConcreteDark", bevel=0.025, segs=1))
-    p.append(box((24.8, 0.85, 0.42), (0, -9.95, 8.05), mat_name="MAT_BoardConcrete", bevel=0.025, segs=1))
-    p.append(box((0.45, 20.1, 0.34), (-11.98, 0, 4.02), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    p.append(box((0.45, 20.1, 0.34), (11.98, 0, 4.02), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    # Passadís exterior volat a la façana oest (front -Y): llosa, barana i pilars
-    p.append(box((25.0, 2.5, 0.22), (0, -11.25, 4.20), mat_name="MAT_ConcreteRaw", bevel=0.025, segs=1))
-    p.append(box((25.0, 2.5, 0.20), (0, -11.25, 0.20), mat_name="MAT_ConcreteDark", bevel=0.025, segs=1))
-    p.append(box((24.8, 0.18, 0.92), (0, -12.42, 4.78), mat_name="MAT_BoardConcrete", bevel=0.02, segs=1))
-    p.append(box((24.9, 0.07, 0.07), (0, -12.42, 5.33), mat_name="MAT_Steel", bevel=0.012, segs=1))
-    for x in _grid_x(-12.0, 12.0, 2.0):
-        p.append(box((0.09, 0.09, 1.25), (x, -12.42, 4.78), mat_name="MAT_Steel", bevel=0.012, segs=1))
-    # Tancament de les dues testeres del balcó fins a la façana. El tester
-    # nord va de punta a punta; el sud deixa el buit de l'escala exterior
-    # (y = -11.7..-10.3), amb els dos brancals corresponents.
-    end_x = 12.42
-    p.append(box((0.18, 2.55, 0.92), (-end_x, -11.20, 4.78), mat_name="MAT_BoardConcrete", bevel=0.02, segs=1))
-    p.append(box((0.07, 2.58, 0.07), (-end_x, -11.20, 5.33), mat_name="MAT_Steel", bevel=0.012, segs=1))
-    for y in (-12.42, -11.20, -9.98):
-        p.append(box((0.09, 0.09, 1.25), (-end_x, y, 4.78), mat_name="MAT_Steel", bevel=0.012, segs=1))
-    for y0, y1 in [(-12.5, -11.7), (-10.3, -9.95)]:
-        ymid = (y0 + y1) * 0.5
-        ylen = y1 - y0
-        p.append(box((0.18, ylen, 0.92), (end_x, ymid, 4.78), mat_name="MAT_BoardConcrete", bevel=0.02, segs=1))
-        p.append(box((0.07, ylen + 0.04, 0.07), (end_x, ymid, 5.33), mat_name="MAT_Steel", bevel=0.012, segs=1))
-    for y in (-12.42, -11.72, -10.28, -9.98):
-        p.append(box((0.09, 0.09, 1.25), (end_x, y, 4.78), mat_name="MAT_Steel", bevel=0.012, segs=1))
-    for x in (-12.0, -6.0, 0.0, 6.0, 12.0):
-        p.append(box((0.42, 0.42, 4.15), (x, -12.15, 2.1), mat_name="MAT_ConcreteRaw", bevel=0.03, segs=1))
-        p.append(box((0.62, 0.62, 0.22), (x, -12.15, 0.11), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-        p.append(box((0.58, 0.58, 0.26), (x, -12.15, 4.02), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    # Placa de formigó del passadís de la planta baixa (vorera)
-    p.append(box((25.0, 2.5, 0.10), (0, -11.25, 0.05), mat_name="MAT_ConcreteLight" if "MAT_ConcreteLight" in L.MATERIALS else "MAT_ConcreteRaw", bevel=0.01, segs=1))
-    # Finestres a les dues plantes. A la planta baixa l'unica porta es el
-    # portal de recepció (mes avall); les antigues portes d'habitacio s'han
-    # eliminat. A la planta alta es conserva una sola porta (x = 9.0, extrem
-    # sud del balco), que enllaça amb l'escala exterior i l'interior de la
-    # segona planta. Així l'exterior coincideix amb l'interior: a baix una
-    # entrada i a dalt una porta de balcó, i la resta són finestres.
-    fy = -9.84
-    upper_door_x = 9.0
-    for floor in range(2):
-        z0 = 1.5 + float(floor) * 3.95
-        if floor == 1:
-            _door_slab(p, upper_door_x, fy - 0.06, z0, 1.1, 2.3, "MAT_PaintOchre")
-            p.append(box((0.42, 0.10, 0.12), (upper_door_x - 0.7, fy - 0.18,
-                        z0 + 1.15), mat_name="MAT_LampWarm", bevel=0.015, segs=1))
-        for x in (-7.5, -4.5, -1.5, 4.5, 7.5, 10.4):
-            _win(p, x, fy, z0 + 0.45, 1.35, 1.35, 0.0, "MAT_Steel")
-    # Portal d'entrada cobert (x = +2.0, que correspon al world z = center + 2)
-    p.append(box((2.5, 0.40, 3.05), (2.0, fy - 0.10, 1.62), mat_name="MAT_Charcoal", bevel=0.02, segs=1))
-    p.append(box((4.4, 2.9, 0.30), (2.0, -11.1, 3.72), mat_name="MAT_ConcreteRaw", bevel=0.025, segs=1))
-    for sx in (0.3, 3.7):
-        p.append(box((0.26, 0.26, 3.55), (sx, -12.25, 1.78), mat_name="MAT_Steel", bevel=0.02, segs=1))
-    p.append(box((2.0, 0.10, 0.45), (2.0, -12.62, 3.5), mat_name="MAT_PaintRedFaded", bevel=0.015, segs=1))
-    # Brise-soleil i pilastres verticals de formigó a la façana
-    for x in (-11.2, -4.6, 4.6, 11.2):
-        p.append(box((0.40, 0.95, 7.9), (x, -10.10, 4.0), mat_name="MAT_BoardConcrete", bevel=0.025, segs=1))
-    # Finestres laterals (est i nord)
-    for sx in (-11.82, 11.82):
-        for floor in range(2):
-            for y in (-5.5, 0.0, 5.5):
-                p.append(box((0.14, 1.25, 1.25), (sx, y, 1.95 + float(floor) * 3.95), mat_name="MAT_GlassWindow", bevel=0.008, segs=1))
-                p.append(box((0.24, 1.55, 0.14), (sx, y, 1.22 + float(floor) * 3.95), mat_name="MAT_ConcreteDark", bevel=0.01, segs=1))
-    for x in (-7.0, 0.0, 7.0):
-        for floor in range(2):
-            p.append(box((1.35, 0.14, 1.25), (x, 9.82, 1.95 + float(floor) * 3.95), mat_name="MAT_GlassWindow", bevel=0.008, segs=1))
-            p.append(box((1.65, 0.24, 0.14), (x, 9.85, 1.22 + float(floor) * 3.95), mat_name="MAT_ConcreteDark", bevel=0.01, segs=1))
-    # Coberta: caseta d'escales, climatitzadors, dipòsit i antena
-    p.append(box((4.4, 3.6, 2.1), (-7.0, 2.2, 9.15), mat_name="MAT_BoardConcrete", bevel=0.03, segs=1))
-    p.append(box((4.9, 4.1, 0.24), (-7.0, 2.2, 10.3), mat_name="MAT_ConcreteDark", bevel=0.025, segs=1))
-    p.append(box((1.9, 1.4, 0.9), (5.5, 3.0, 8.55), mat_name="MAT_PaintedMetal", bevel=0.025, segs=1))
-    p.append(box((1.9, 1.4, 0.9), (8.2, -1.8, 8.55), mat_name="MAT_PaintedMetal", bevel=0.025, segs=1))
-    for lx in (-0.95, 0.95):
-        for lz in (-0.95, 0.95):
-            p.append(box((0.14, 0.14, 1.9), (4.0 + lx, 5.2 + lz, 8.95), mat_name="MAT_Steel", bevel=0.015, segs=1))
-    p.append(cylinder(1.45, 2.3, (4.0, 5.2, 10.9), mat_name="MAT_ConcreteDark", segments=24, bevel=0.03))
-    p.append(cylinder(1.55, 0.14, (4.0, 5.2, 12.08), mat_name="MAT_Steel", segments=24))
-    p.append(cylinder(0.05, 4.4, (9.8, -5.0, 10.5), mat_name="MAT_Steel", segments=10))
-    for z in (9.8, 11.0, 12.2):
-        p.append(box((1.3, 0.05, 0.05), (9.8, -5.0, z), mat_name="MAT_Steel", bevel=0.01, segs=1))
-    # Taques d'humitat i baixants
-    for spec in [((2.6, 0.07, 2.2), (-6.2, fy - 0.12, 1.5)), ((2.2, 0.07, 1.6), (7.8, fy - 0.12, 5.9)),
-                 ((1.8, 0.07, 2.4), (10.0, fy - 0.12, 1.7))]:
-        p.append(box(spec[0], spec[1], mat_name="MAT_ConcreteDark", bevel=0.005, segs=1))
-    for x in (-11.8, 11.8):
-        p.append(box((0.14, 0.14, 7.6), (x, fy - 0.10, 4.0), mat_name="MAT_Rust", bevel=0.01, segs=1))
-    return finish_asset(p, "RB_MotelBlock")
+# `RB_MotelBlock` es genera a `pilot_buildings.py` (amb `build_raso_pilot.py`).
 
 
 def rb_empty_pool():
@@ -2575,7 +2423,6 @@ def rb_trash_bag():
 
 
 BUILDERS = [
-    ("RB_Church", rb_church),
     ("RB_TownHall", rb_town_hall),
     ("RB_TownHallFlag", rb_town_hall_flag),
     ("RB_HouseBlock2F", rb_house_2f),
@@ -2587,7 +2434,6 @@ BUILDERS = [
     ("RB_FuelPump", rb_fuel_pump),
     ("RB_GasShop", rb_gas_shop),
     ("RB_GasTotem", rb_gas_totem),
-    ("RB_MotelBlock", rb_motel_block),
     ("RB_MotelSign", rb_motel_sign),
     ("RB_EmptyPool", rb_empty_pool),
     ("RB_PlazaFountain", rb_plaza_fountain),

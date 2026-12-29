@@ -575,8 +575,8 @@ func test_raso_motel_door_enters_the_interior() -> void:
 		"raso_scene ha de no baixar al terra la tornada del balcó")
 	assert_contains(_read_text("res://scripts/motel_scene.gd"), "SceneTransitions",
 		"motel_scene ha d'aplicar l'arribada a la planta alta")
-	assert_contains(_read_text("res://assets/models/raso_brutalist_source/build_raso_assets.py"),
-		"upper_door_x = 9.0",
+	assert_contains(_read_text("res://assets/models/raso_brutalist_source/pilot_buildings.py"),
+		"door_x, up_x = 2.0, 9.0",
 		"El bloc exterior ha de conservar una sola porta a la planta alta")
 
 

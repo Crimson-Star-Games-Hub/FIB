@@ -226,6 +226,80 @@ const DEFS := {
 		"grime_color": Color(0.10, 0.075, 0.05), "grime_amount": 0.7,
 		"variation": 0.22, "clearcoat": 0.0,
 	},
+	"MAT_ChurchWall": {
+		"layer": "plaster001", "streak_noise": true, "layer_amount": 0.86, "layer_tint": Color(0.80, 0.76, 0.67), "layer_scale": 0.4,
+		"folder": "bricks023", "tint": Color(0.60, 0.38, 0.29), "roughness": 0.92,
+		"metallic": 0.0, "uv_scale": 0.70, "normal": 1.2, "rough_tex_mix": 0.8,
+		"edge_color": Color(0.62, 0.54, 0.44), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.10, 0.085, 0.065), "grime_amount": 0.7,
+		"variation": 0.18, "clearcoat": 0.0,
+	},
+	"MAT_TowerBrick": {
+		"layer": "plaster001", "streak_noise": true, "layer_amount": 0.16, "layer_tint": Color(0.74, 0.69, 0.59), "layer_scale": 0.40,
+		"folder": "bricks023", "tint": Color(0.60, 0.44, 0.35), "roughness": 0.92,
+		"metallic": 0.0, "uv_scale": 0.62, "normal": 0.9, "rough_tex_mix": 0.8,
+		"edge_color": Color(0.62, 0.50, 0.40), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.10, 0.08, 0.06), "grime_amount": 0.7,
+		"variation": 0.2, "clearcoat": 0.0,
+	},
+	"MAT_MotelWall": {
+		"layer": "plaster001", "streak_noise": true, "layer_amount": 0.82, "layer_tint": Color(0.80, 0.74, 0.62), "layer_scale": 0.4,
+		"folder": "bricks023", "tint": Color(0.60, 0.38, 0.29), "roughness": 0.92,
+		"metallic": 0.0, "uv_scale": 0.70, "normal": 1.2, "rough_tex_mix": 0.8,
+		"edge_color": Color(0.62, 0.54, 0.44), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.10, 0.085, 0.065), "grime_amount": 0.7,
+		"variation": 0.18, "clearcoat": 0.0,
+	},
+	"MAT_HospitalRender": {
+		"layer": "plaster001", "streak_noise": true, "layer_amount": 0.90, "layer_tint": Color(0.70, 0.70, 0.65), "layer_scale": 0.4,
+		"folder": "bricks023", "tint": Color(0.60, 0.38, 0.29), "roughness": 0.92,
+		"metallic": 0.0, "uv_scale": 0.70, "normal": 1.2, "rough_tex_mix": 0.8,
+		"edge_color": Color(0.62, 0.54, 0.44), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.10, 0.085, 0.065), "grime_amount": 0.7,
+		"variation": 0.18, "clearcoat": 0.0,
+	},
+	"MAT_MotelAccent": {
+		"streak_noise": true, "folder": "plaster001", "tint": Color(0.20, 0.40, 0.40), "roughness": 0.8,
+		"metallic": 0.0, "uv_scale": 0.45, "normal": 0.9, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.62, 0.58, 0.48), "edge_roughness": 0.88, "edge_metallic": 0.0,
+		"grime_color": Color(0.09, 0.08, 0.06), "grime_amount": 0.8,
+		"variation": 0.22, "clearcoat": 0.0,
+	},
+	"MAT_HospitalTile": {
+		"streak_noise": true, "folder": "tiles043", "tint": Color(0.46, 0.56, 0.52), "roughness": 0.45,
+		"metallic": 0.0, "uv_scale": 0.8, "normal": 0.7, "rough_tex_mix": 0.6,
+		"edge_color": Color(0.55, 0.54, 0.48), "edge_roughness": 0.7, "edge_metallic": 0.0,
+		"grime_color": Color(0.08, 0.075, 0.06), "grime_amount": 0.75,
+		"variation": 0.2, "clearcoat": 0.0,
+	},
+	"MAT_TrimConcrete": {
+		"streak_noise": true, "folder": "concrete034", "tint": Color(0.50, 0.49, 0.45), "roughness": 0.88,
+		"metallic": 0.0, "uv_scale": 0.42, "normal": 1.0, "rough_tex_mix": 0.8,
+		"edge_color": Color(0.64, 0.62, 0.56), "edge_roughness": 0.8, "edge_metallic": 0.0,
+		"grime_color": Color(0.08, 0.07, 0.055), "grime_amount": 0.8,
+		"variation": 0.2, "clearcoat": 0.0,
+	},
+	"MAT_FrameWhite": {
+		"streak_noise": true, "folder": "paintedplaster017", "tint": Color(0.72, 0.70, 0.62), "roughness": 0.6,
+		"metallic": 0.0, "uv_scale": 0.9, "normal": 0.4, "rough_tex_mix": 0.4,
+		"edge_color": Color(0.60, 0.57, 0.49), "edge_roughness": 0.8, "edge_metallic": 0.0,
+		"grime_color": Color(0.12, 0.09, 0.06), "grime_amount": 0.7,
+		"variation": 0.18, "clearcoat": 0.0,
+	},
+	"MAT_PaintRed": {
+		"streak_noise": true, "folder": "paintedplaster017", "tint": Color(0.46, 0.045, 0.035), "roughness": 0.5,
+		"metallic": 0.0, "uv_scale": 0.8, "normal": 0.4, "rough_tex_mix": 0.4,
+		"edge_color": Color(0.50, 0.32, 0.26), "edge_roughness": 0.8, "edge_metallic": 0.0,
+		"grime_color": Color(0.10, 0.05, 0.04), "grime_amount": 0.6,
+		"variation": 0.18, "clearcoat": 0.0,
+	},
+	"MAT_RoofTile": {
+		"streak_noise": true, "folder": "plaster003", "tint": Color(0.50, 0.25, 0.15), "roughness": 0.9,
+		"metallic": 0.0, "uv_scale": 0.8, "normal": 1.2, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.58, 0.38, 0.26), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.09, 0.075, 0.05), "grime_amount": 0.8,
+		"variation": 0.35, "clearcoat": 0.0,
+	},
 	"MAT_RuinBrick": {
 		"folder": "bricks023", "tint": Color(0.62, 0.42, 0.33), "roughness": 0.94,
 		"metallic": 0.0, "uv_scale": 0.7, "normal": 1.2, "rough_tex_mix": 0.7,
@@ -389,6 +463,12 @@ const CAR_PAINTS := {
 	"MAT_CarPaintRed": [Color(0.36, 0.08, 0.06), 0.50],
 }
 
+## Vidrieres vistes de fora: fosques, brutes i sense llum pròpia.
+const STAINED := {
+	"MAT_StainedBlue": Color(0.05, 0.12, 0.28),
+	"MAT_StainedAmber": Color(0.36, 0.20, 0.05),
+}
+
 const SPECIALS := ["MAT_NeonRed", "MAT_NeonCyan", "MAT_LampWarm"]
 
 static var _shader: Shader
@@ -403,6 +483,9 @@ static func get_material(mat_name: String) -> Material:
 		made = _make_special(mat_name)
 	elif CAR_PAINTS.has(mat_name):
 		made = _make_car_paint(mat_name)
+	elif STAINED.has(mat_name):
+		made = GlassMaterial.window(STAINED[mat_name] as Color, 0.55)
+		made.resource_name = mat_name
 	elif mat_name == "MAT_CarGlass":
 		made = GlassMaterial.make(Color(0.30, 0.31, 0.27, 0.62), 0.85)
 		made.resource_name = mat_name

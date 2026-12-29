@@ -38,17 +38,6 @@ func _no_shadow(node: Node) -> void:
 #  Edificis d'El Raso
 # ============================================================================
 
-func dress_church(church: Node, cx: float, cz: float, gy: float) -> void:
-	# Façana sud (portal i fenedures) i campanar oest.
-	_overlay(church, "damp_patch", Vector3(cx + 4.9, gy + 3.3, cz + 10.09), 0.0, 0.72)
-	_overlay(church, "repair_mortar", Vector3(cx + 3.5, gy + 1.55, cz + 10.10), 0.0, 0.62)
-	_overlay(church, "repair_plate", Vector3(cx - 6.0, gy + 5.4, cz + 9.96), 0.0, 0.62)
-	_overlay(church, "peel_paint_ochre", Vector3(cx - 6.1, gy + 13.1, cz + 9.94), 0.0, 0.50)
-	# Lateral est: humitat i pegat de formigó fresc entre contraforts.
-	_overlay(church, "damp_patch", Vector3(cx + 7.42, gy + 3.0, cz - 1.8), 90.0, 0.75)
-	_overlay(church, "repair_mortar", Vector3(cx + 7.40, gy + 5.6, cz + 1.8), 90.0, 0.58)
-
-
 func dress_town_hall(hall: Node, cx: float, cz: float, gy: float) -> void:
 	# Façana sud: pintura escrostonada entre finestres, humitat baixa i
 	# reparacions de formigó i xapa d'acer a les plantes altes.
@@ -108,14 +97,6 @@ func dress_factory(factory: Node, index: int, front_z: float, ruined: bool) -> v
 		_overlay(factory, "damp_patch", Vector3(7.8, 4.6, z), 180.0, 0.55)
 
 
-func dress_motel(motel: Node, cx: float, cz: float) -> void:
-	# Laterals sud i nord del bloc i faixa alta de la façana oest.
-	_overlay(motel, "damp_patch", Vector3(cx - 4.2, 2.2, cz + 11.87), 0.0, 0.80)
-	_overlay(motel, "repair_mortar", Vector3(cx + 3.2, 2.6, cz + 11.88), 0.0, 0.68)
-	_overlay(motel, "peel_paint_teal", Vector3(cx + 2.4, 2.5, cz - 11.87), 180.0, 0.72)
-	_overlay(motel, "repair_plate", Vector3(cx - 5.6, 2.1, cz - 11.88), 180.0, 0.58)
-	_overlay(motel, "peel_paint_ochre", Vector3(cx - 9.88, 7.12, cz - 5.2), -90.0, 0.32)
-	_overlay(motel, "damp_patch", Vector3(cx - 9.88, 2.0, cz - 10.9), -90.0, 0.55)
 
 
 # ============================================================================

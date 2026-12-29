@@ -41,7 +41,7 @@ func test_raso_scene_exists_and_has_world() -> void:
 
 func test_raso_has_all_important_exteriors() -> void:
 	var text := _read_text(RASO_WORLD)
-	assert_contains(text, "HOSPITAL GENERAL", "Falta l'exterior de l'Hospital General")
+	assert_contains(text, "HospitalGeneral", "Falta l'exterior de l'Hospital General")
 	assert_contains(text, "Ajuntament", "Falta l'exterior de l'Ajuntament")
 	assert_contains(text, "Esglesia", "Falta l'exterior de l'església")
 	assert_contains(text, "MOTEL", "Falta el motel")

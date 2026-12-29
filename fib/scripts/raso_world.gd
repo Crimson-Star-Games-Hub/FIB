@@ -43,6 +43,7 @@ const VANDAL_GATE_SCRIPT := preload("res://scripts/raso_vandal_gate.gd")
 const CAOS_GATE_SCRIPT := preload("res://scripts/raso_caos_gate.gd")
 const PERIMETER_SCRIPT := preload("res://scripts/raso_perimeter.gd")
 const TERRAIN_SCRIPT := preload("res://scripts/raso_terrain.gd")
+const HOSPITAL_FACADE := preload("res://scripts/hospital_facade.gd")
 const HOSPITAL_EXTERIOR := preload("res://scripts/hospital_exterior.gd")
 const MANSION_ASSETS := preload("res://scripts/mansion_assets.gd")
 const RASO_ASSETS := preload("res://scripts/raso_assets.gd")
@@ -748,9 +749,9 @@ func _build_plaza_loot(parent: Node3D) -> void:
 # ============================================================================
 
 func _build_hospital_general() -> void:
-	# Hospital General Brutalista/Racionalista: volum principal de formigó vist
-	# amb finestres de cinta, brise-soleil verticals, torre de comunicacions
-	# asimètrica, porxo massís d'entrada i equip de coberta exposat.
+	# Hospital General Brutalista/Racionalista: `HospitalFacade` n'aixeca el volum,
+	# la façana sud, la torre, el porxo i la coberta; `HospitalExterior`, les
+	# façanes nord i est.
 	var hospital := Node3D.new()
 	hospital.name = "HospitalGeneral"
 	add_child(hospital)
@@ -762,135 +763,14 @@ func _build_hospital_general() -> void:
 	hospital.position.y = TERRAIN_SCRIPT.height(cx, cz)
 	var gy := hospital.position.y
 	var front_z := cz + d * 0.5
-	var conc := _mat("brut_concrete")
-	var conc_dark := _mat("brut_concrete_dark")
-	var conc_light := _mat("brut_concrete_light")
-	var steel := _mat("brut_steel")
-	var rust := _mat("brut_rust")
-	var dark := _mat("dark")
-
-	# Volum principal (col·lisió sòlida)
-	_solid_box(Vector3(w, h, d), Vector3(cx, h * 0.5, cz), conc, Vector3.ZERO, hospital)
-
-	# Façana sud: franges de cinta BH_StripWindow entre brise-soleil de formigó
-	var offsets := [-23.1, -16.5, -9.9, -3.3, 3.3, 9.9, 16.5, 23.1]
-	var rows := [2.75, 6.35, 9.95, 13.55]
-	for floor in range(4):
-		var y: float = rows[floor]
-		for off in offsets:
-			if off == 23.1:
-				continue  # la torre ocupa l'extrem est
-			if floor == 0 and (off == -3.3 or off == 3.3):
-				continue  # portal d'entrada
-			if floor == 1 and absf(float(off)) <= 10.0:
-				continue  # banda de rètol sobre l'entrada
-			MANSION_ASSETS.spawn_hospital(hospital, "strip_window",
-				Vector3(cx + float(off), y, front_z + 0.02), 0.0)
-	# Franges de forjat que sobresurten (marquen els pisos)
-	for band_y in [4.70, 8.30, 11.90]:
-		_mesh_box(Vector3(w + 0.55, 0.34, 0.55), Vector3(cx, band_y, front_z + 0.24), conc_dark, Vector3.ZERO, hospital)
-	# Brise-soleil verticals de formigó
-	for off in [-26.4, -19.8, -13.2, 13.2, 19.8, 26.4]:
-		_mesh_box(Vector3(0.55, h + 0.5, 0.90), Vector3(cx + float(off), (h + 0.5) * 0.5 + 0.02, front_z + 0.25),
-			conc_dark, Vector3.ZERO, hospital)
-	# Banda de rètol de formigó sobre l'entrada
-	_mesh_box(Vector3(26.0, 2.70, 0.90), Vector3(cx, 6.80, front_z + 0.30), conc_light, Vector3.ZERO, hospital)
-	for i in range(7):
-		for j in range(2):
-			_mesh_cylinder(0.05, 0.04, Vector3(cx - 10.5 + float(i) * 3.5, 5.85 + float(j) * 1.9, front_z + 0.76),
-				conc_dark, Vector3(PI * 0.5, 0, 0), hospital)
-	# Rètol i creu vermella sobre la banda
-	_add_sign("HOSPITAL GENERAL", Vector3(cx, gy + 6.80, front_z + 0.79), 0.0, 52, Color(0.90, 0.88, 0.80))
-	_mesh_box(Vector3(1.65, 0.52, 0.10), Vector3(cx + 9.4, gy + 6.80, front_z + 0.82), _mat("red"), Vector3.ZERO, hospital)
-	_mesh_box(Vector3(0.52, 1.65, 0.10), Vector3(cx + 9.4, gy + 6.80, front_z + 0.82), _mat("red"), Vector3.ZERO, hospital)
-
-	# Torre de comunicacions asimètrica a l'extrem est (21 m)
-	var tx := cx + 25.2
-	var tz := cz + 8.5
-	_solid_box(Vector3(8.4, 21.0, 10.0), Vector3(tx, 10.52, tz), conc_dark, Vector3.ZERO, hospital)
-	# Finestres estretes verticals de la torre
-	for col_x in [tx - 1.8, tx + 1.8]:
-		for sy in [4.0, 7.4, 10.8, 14.2, 17.6]:
-			_mesh_box(Vector3(0.55, 1.70, 0.08), Vector3(col_x, sy, tz + 5.03), _mat("brut_glass"), Vector3.ZERO, hospital)
-			_mesh_box(Vector3(0.70, 0.12, 0.14), Vector3(col_x, sy - 0.92, tz + 5.03), conc, Vector3.ZERO, hospital)
-			_mesh_box(Vector3(0.70, 0.12, 0.14), Vector3(col_x, sy + 0.92, tz + 5.03), conc, Vector3.ZERO, hospital)
-	# Creu sanitària vermella a la torre
-	_mesh_box(Vector3(3.5, 3.5, 0.14), Vector3(tx, 18.2, tz + 5.04), conc_light, Vector3.ZERO, hospital)
-	_mesh_box(Vector3(0.90, 2.70, 0.12), Vector3(tx, 18.2, tz + 5.14), _mat("red"), Vector3.ZERO, hospital)
-	_mesh_box(Vector3(2.70, 0.90, 0.12), Vector3(tx, 18.2, tz + 5.14), _mat("red"), Vector3.ZERO, hospital)
-	_mesh_box(Vector3(0.90, 0.90, 1.4), Vector3(tx + 2.3, 20.7, tz - 1.5), conc_dark, Vector3.ZERO, hospital)
-	_mesh_box(Vector3(0.10, 4.2, 0.10), Vector3(tx + 2.3, 23.0, tz - 1.5), steel, Vector3.ZERO, hospital)
-	_mesh_box(Vector3(0.90, 0.08, 0.08), Vector3(tx + 2.3, 23.8, tz - 1.5), steel, Vector3.ZERO, hospital)
-
-	# Porxo d'entrada massís amb pòrtics de formigó i escales
-	_mesh_box(Vector3(16.0, 0.50, 5.20), Vector3(cx, 4.65, front_z + 2.55), conc, Vector3.ZERO, hospital)
-	for px in [cx - 5.2, cx + 5.2]:
-		_mesh_box(Vector3(0.85, 4.50, 0.85), Vector3(px, 2.23, front_z + 4.0), conc_dark, Vector3.ZERO, hospital)
-		_mesh_box(Vector3(1.0, 0.10, 1.0), Vector3(px, 0.04, front_z + 4.0), conc_light, Vector3.ZERO, hospital)
-	# Obertura fosca i porta (el fons baixa 1 cm per sota el pla inferior del
-	# volum principal perquè no comparteixin cares).
-	_mesh_box(Vector3(4.4, 3.6, 0.22), Vector3(cx, 1.79, front_z + 0.06), dark, Vector3.ZERO, hospital)
-	for i in range(3):
-		var step_h := 0.16 * float(i + 1)
-		_mesh_box(Vector3(10.0, step_h, 1.10), Vector3(cx, step_h * 0.5 - 0.01, front_z + 2.9 - float(i) * 1.0),
-			conc_light, Vector3.ZERO, hospital)
-	_add_sign("URGENCIAS", Vector3(cx, gy + 4.65, front_z + 5.18), 0.0, 30, Color(0.92, 0.30, 0.20))
-
-	# Finestres de cinta a la façana oest. La primera columna va al tram de
-	# paret lliure al nord del cos baix (cz - 8). La segona comparteix el pla
-	# amb el cos baix (centrat a cz + 2): el vidre arrenca de la coberta del
-	# cos baix i el marc inferior queda encaixat dins la llosa. Abans era a
-	# cz - 18, sis metres fora de l'edifici, i flotava al buit.
-	for win_z in [cz - 8.0, cz + 2.0]:
-		for floor in [1, 2, 3]:
-			MANSION_ASSETS.spawn_hospital(hospital, "strip_window",
-				Vector3(cx - w * 0.5 - 0.02, rows[floor], win_z), -90.0)
-
-	# Coberta: petita sala de màquines, dipòsit d'aigua, xemeneies i antena
-	for edge in [[Vector3(w + 0.4, 0.75, 0.45), Vector3(cx, h + 0.375, front_z - 0.1)],
-			[Vector3(w + 0.4, 0.75, 0.45), Vector3(cx, h + 0.375, cz - d * 0.5 + 0.1)],
-			[Vector3(0.45, 0.75, d), Vector3(cx - w * 0.5 + 0.1, h + 0.375, cz)],
-			[Vector3(0.45, 0.75, d), Vector3(cx + w * 0.5 - 0.1, h + 0.375, cz)]]:
-		_mesh_box(edge[0], edge[1], conc_dark, Vector3.ZERO, hospital)
-	_solid_box(Vector3(11.0, 2.8, 7.0), Vector3(cx - 9.0, h + 1.41, cz + 0.5), conc, Vector3.ZERO, hospital)
-	_mesh_box(Vector3(11.6, 0.22, 7.6), Vector3(cx - 9.0, h + 2.89, cz + 0.5), conc_dark, Vector3.ZERO, hospital)
-	for lx in [-3.5, 0.0, 3.5]:
-		_mesh_box(Vector3(1.2, 0.8, 0.08), Vector3(cx - 9.0 + lx, h + 1.9, cz + 4.05), steel, Vector3.ZERO, hospital)
-	for i in range(2):
-		var sx := cx - 2.0 + float(i) * 5.6
-		_mesh_cylinder(0.65, 2.2, Vector3(sx, h + 1.1, cz - 5.0), rust, Vector3.ZERO, hospital)
-		_mesh_cylinder(0.72, 0.14, Vector3(sx, h + 2.25, cz - 5.0), steel, Vector3.ZERO, hospital)
-	# Dipòsit d'aigua sobre potes d'acer
-	var tank_x := cx + 4.0
-	var tank_z := cz - 4.5
-	for lx in [-1.15, 1.15]:
-		for lz in [-1.15, 1.15]:
-			_mesh_cylinder(0.12, 2.6, Vector3(tank_x + lx, h + 1.3, tank_z + lz), steel, Vector3.ZERO, hospital)
-	_mesh_box(Vector3(2.9, 0.16, 0.16), Vector3(tank_x, h + 2.45, tank_z - 1.15), steel, Vector3.ZERO, hospital)
-	_mesh_box(Vector3(2.9, 0.16, 0.16), Vector3(tank_x, h + 2.45, tank_z + 1.15), steel, Vector3.ZERO, hospital)
-	_mesh_cylinder(1.85, 3.3, Vector3(tank_x, h + 4.25, tank_z), conc_light, Vector3.ZERO, hospital)
-	_mesh_cylinder(1.95, 0.18, Vector3(tank_x, h + 5.95, tank_z), steel, Vector3.ZERO, hospital)
-	# Antena i parallamps
-	_mesh_box(Vector3(0.9, 0.5, 0.9), Vector3(cx - 20.0, h + 0.25, cz - 7.5), conc_dark, Vector3.ZERO, hospital)
-	_mesh_cylinder(0.06, 6.4, Vector3(cx - 20.0, h + 3.7, cz - 7.5), steel, Vector3.ZERO, hospital)
-	for ay in [3.2, 4.4, 5.6]:
-		_mesh_box(Vector3(1.6, 0.06, 0.06), Vector3(cx - 20.0, h + ay, cz - 7.5), steel, Vector3.ZERO, hospital)
-		_mesh_box(Vector3(0.06, 0.06, 1.2), Vector3(cx - 20.0, h + ay + 0.25, cz - 7.5), steel, Vector3.ZERO, hospital)
-
-	# Cos baix adossat a l'oest (bugaderia/morgue) amb porta de servei
-	_solid_box(Vector3(8.0, 5.2, 13.0), Vector3(cx - w * 0.5 - 3.8, 2.61, cz + 2.0), conc_dark, Vector3.ZERO, hospital)
-	_mesh_box(Vector3(8.5, 0.24, 13.5), Vector3(cx - w * 0.5 - 3.8, 5.32, cz + 2.0), conc, Vector3.ZERO, hospital)
-	_mesh_box(Vector3(3.8, 3.0, 0.14), Vector3(cx - w * 0.5 - 3.8, 1.5, cz + 8.56), steel, Vector3.ZERO, hospital)
-	for i in range(6):
-		_mesh_box(Vector3(3.6, 0.06, 0.06), Vector3(cx - w * 0.5 - 3.8, 0.35 + float(i) * 0.5, cz + 8.64), conc_dark, Vector3.ZERO, hospital)
+	HOSPITAL_FACADE.build(self, hospital, cx, cz, w, d, h, gy)
 
 	# Porta d'entrada a l'interior (game.tscn)
 	var door = DOOR_SCRIPT.new()
 	door.name = "PortaHospitalGeneral"
 	door.width = 3.0
 	door.height = 3.2
-	# El fons fosc de l'obertura és a front_z + 0.17; la porta hi queda al
-	# davant, dins del porxo, i no encastada dins del pla fosc.
+	# El fons fosc de l'obertura és a front_z + 0.14: la porta hi va al davant.
 	door.position = Vector3(cx, 1.6, front_z + 0.24)
 	door.scene_path = "res://scenes/game.tscn"
 	door.transition_title = "HOSPITAL CENTRAL"
@@ -993,8 +873,8 @@ func _parking_side_wall(wall: Node3D, x: float, z0: float, z1: float) -> void:
 # ============================================================================
 
 func _build_church() -> void:
-	# Església Brutalista: nau de formigó vist amb llanterna, campanar asimètric
-	# amb creu monumental i portal en degradació (peça hero RB_Church).
+	# Església de postguerra: nau arrebossada a dues aigües amb contraforts,
+	# gelosia en creu, porxo i campanar de totxo (peça hero RB_Church).
 	var church := Node3D.new()
 	church.name = "Esglesia"
 	add_child(church)
@@ -1006,7 +886,6 @@ func _build_church() -> void:
 	var gy := TERRAIN_SCRIPT.height(cx, cz)
 	_hero("church", Vector3(cx, gy, cz), 0.0, 1.0, false, church)
 	_collision_box(Vector3(w, h, d), Vector3(cx, h * 0.5, cz), church)
-	RASO_WEAR.new(self).dress_church(church, cx, cz, gy)
 	var front_z := cz + d * 0.5
 	var church_door = DOOR_SCRIPT.new()
 	church_door.name = "PortaEsglesia"
@@ -1091,8 +970,8 @@ func _build_town_hall() -> void:
 # ============================================================================
 
 func _build_motel() -> void:
-	# Motel exterior Brutalista/Racionalista: bloc de dues plantes de formigó
-	# vist amb passadís volat a l'oest, brise-soleil, portal cobert i rètol
+	# Motel racionalista de carretera: bloc arrebossat de dues plantes amb
+	# galeria i ràfec a l'oest, portal cobert i rètol
 	# (peça hero RB_MotelBlock girada perquè la façana miri a l'oest).
 	var motel := Node3D.new()
 	motel.name = "Motel"
@@ -1123,7 +1002,6 @@ func _build_motel() -> void:
 		Vector3((balcony_left + stair_left) * 0.5, 4.98, south_rail_z), motel)
 	_collision_box(Vector3(balcony_right - stair_right, 1.35, 0.10),
 		Vector3((stair_right + balcony_right) * 0.5, 4.98, south_rail_z), motel)
-	RASO_WEAR.new(self).dress_motel(motel, cx, cz)
 	# Escala exterior al costat sud. Puja de fora cap al nord i toca la segona
 	# planta **fora del voladís del balcó** (que arriba a Z = centre + 12,5):
 	# així el sostre del passadís no tapa el cap del jugador mentre hi puja.

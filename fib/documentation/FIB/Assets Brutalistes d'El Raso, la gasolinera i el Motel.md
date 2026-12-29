@@ -30,7 +30,7 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 
 | Àlies | GLB | Mides aprox. (Godot X × Y × Z, m) | Ús |
 | --- | --- | --- | --- |
-| `church` | `RB_Church.glb` | 17,4 × 22,8 × 22,6 | Església Brutalista: nau de formigó amb llanterna, campanar asimètric, creu monumental, portal en degradació i fenedures de vidre |
+| `church` | `RB_Church.glb` | 17,4 × 22,8 × 22,3 | Església de postguerra: nau arrebossada a dues aigües, contraforts, gelosia en creu amb vidre de colors, porxo i campanar de totxo amb campana |
 | `town_hall` | `RB_TownHall.glb` | 22,5 × 21,4 × 23,1 | Ajuntament de 4 plantes: cos baix de totxo, cos alt de formigó amb brise-soleil, rellotge de formigó, porxo i nucli d'escales |
 | `town_hall_flag` | `RB_TownHallFlag.glb` | 3,9 × 2,3 × 0,02 | Bandera gran de l'Ajuntament (franges vermella-groga-vermella) amb vol esquinçat, forat i esquerda, tela subdividida i materials `MAT_TownFlagRed`/`MAT_TownFlagYellow`; oneja amb `sway_mode = 4` del shader `hero_pbr` |
 | `house_2f` | `RB_HouseBlock2F.glb` | 10,2 × 10,0 × 11,7 | Habitatge racionalista de 2 plantes: marc de formigó, totxo, terrassa plana, balcó corregut amb porta practicable i barana d'acer que tanca el davant i les dues testeres, i brise-soleil |
@@ -42,7 +42,11 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 | `fuel_pump` | `RB_FuelPump.glb` | 1,35 × 2,1 × 0,95 | Sortidor racionalista amb illot, finestreta, comandaments, mànega i broquet |
 | `gas_shop` | `RB_GasShop.glb` | 12,9 × 5,3 × 10,3 | Botiga/taller de totxo i formigó amb aparador, persiana de servei, rètol pintat i climatitzadors |
 | `gas_totem` | `RB_GasTotem.glb` | 2,0 × 6,3 × 1,1 | Tòtem de preus de formigó i acer amb plafons pintats |
-| `motel_block` | `RB_MotelBlock.glb` | 25,0 × 12,7 × 22,9 | Motel exterior de dues plantes: formigó vist, passadís volat, barana d'acer que tanca el balcó per l'oest i per les dues testeres (obertura a l'escala sud), portal cobert, portes i finestres, coberta amb dipòsit i antena |
+| `motel_block` | `RB_MotelBlock.glb` | 25,0 × 12,4 × 22,9 | Motel de dues plantes arrebossat: arrambador verd, finestres fondes amb persiana, galeria amb ràfec i pilars prims, barana de barrots (obertura a l'escala sud), portal de recepció, coberta amb dipòsit i antena |
+| `hospital_tower` | `RB_HospitalTower.glb` | 8,8 × 21,0 × 10,4 | Torre d'escales de l'hospital: gresite verd, pilars de formigó, lluernari i creu |
+| `hospital_porch` | `RB_HospitalPorch.glb` | 16,0 × 4,9 × 5,2 | Marquesina arrodonida, quatre pilars i vidriera d'entrada |
+| `hospital_sign` | `RB_HospitalSign.glb` | 26,1 × 2,8 × 0,8 | Faixa amb lletres corpòries HOSPITAL GENERAL i creu |
+| `hospital_hood` | `RB_HospitalHood.glb` | 6,1 × 2,8 × 0,9 | Visera, galtes i ampit per a una finestra de cinta |
 | `motel_sign` | `RB_MotelSign.glb` | 10,3 × 7,9 × 1,6 | Rètol Googie retro del Motel: marquesina marró amb lletres crema MOTEL a les dues cares, doble fletxa groga (boomerang superior i fletxa inferior), marc amb neó vermell, bombetes càlides i torre d'acer de quatre potes amb creus |
 | `empty_pool` | `RB_EmptyPool.glb` | 12,6 × 1,3 × 10,4 | Piscina buida de formigó amb rajola blava, escala de gat i trampolí |
 | `fountain` | `RB_PlazaFountain.glb` | 9,2 × 4,5 × 9,2 | Font seca brutalista amb brocal, tassa, monòlit, canonades i bancs |
@@ -92,7 +96,7 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 
 ## Exterior d'El Raso (`raso_world.gd`)
 
-- **Església:** `RB_Church` amb nau de formigó, llanterna i fenedures laterals, campanar oest de 19 m amb campana oberta de formigó i creu, façana amb portal en degradació, graons, finestres altes en fenedura i creu en relleu. Es mantenen `PortaEsglesia`, l'arribada `esglesia_from_raso` i el mapa.
+- **Església:** `RB_Church` amb nau arrebossada a dues aigües, teulada de teula, contraforts, vidrieres laterals, gelosia de formigó en creu, porxo en voladís i campanar oest de 19 m amb la cambra de la campana oberta. Es mantenen `PortaEsglesia`, l'arribada `esglesia_from_raso` i el mapa.
 - **Ajuntament:** `RB_TownHall` de quatre plantes amb cos baix de totxo, cos alt de formigó i brise-soleil, rellotge de formigó, porxo amb columnes, màstil i nucli d'escales. El brise-soleil central s'atura sota el rellotge perquè la pilastra no li passi pel mig. La bandera és `RB_TownHallFlag`, un hero a part (3,94 × 2,27 m, origen al pal) amb tela subdividida esquinçada (vol inferior irregular, forat i esquerda), franges vermella-groga-vermella i materials `MAT_TownFlagRed`/`MAT_TownFlagYellow` amb brutícia i escorrenties; `raso_world.gd` la instancia dalt del pal amb `TOWN_HALL_FLAG_SCRIPT` (`town_hall_flag.gd`) perquè no quedi fusionada per `StaticBatcher`, i `hero_pbr.gdshader` l'oneja amb `sway_mode = 4` ancorat al pal. Es mantenen la porta, el control d'armes del sergent (`alcalde_atacat`), `ajuntament_entry_from_raso` i el mapa. Les dues columnes del porxo (`sx = ±2,55`, z local +12,40) tenen col·lisió pròpia a `RasoTownHallPorch` (`scripts/raso_town_hall_porch.gd`): fust de 0,62 × 4,60 × 0,62 m i basament de 0,86 × 0,28 × 0,86 m, perquè sobresurten de la caixa de col·lisió de l'edifici.
 - **Cases:** `RB_HouseBlock2F` / `RB_HouseBlock1F` amb marc de formigó, totxo, terrassa plana i balcó; les de dues plantes tenen porta practicable al balcó i barana d'acer que envolta el davant i les dues testeres fins a la façana; les trencades reben blocs de coronació recolzats dins el muret de la terrassa (no penjant ni sortint de l'amplada) i runa, i el mapa no canvia.
 - **Fàbriques:** `RB_FactoryHall` / `RB_FactoryHallRuined` girades 180° (façana nord amb oficines, moll i rètol), `RB_Chimney` i moll de càrrega de formigó; es mantenen `_build_factory_door`, `FACTORY_*`, les portes a les tres fàbriques i el mapa.
@@ -119,7 +123,7 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 ## Rendiment (revisió dels 54 GLB)
 
 - **Mesures** (54 assets instanciats una vegada): **104.544 triangles**, **353 superfícies** (cada superfície és un draw call d'una mateixa `MeshInstance3D` multi-superfície) i **42 materials únics**.
-- **Assets més pesats:** `RB_TownHall` (11.212 tris, 10 superfícies), `RB_MotelBlock` (10.852 tris, 14 superfícies), `RB_FactoryHall` / `RB_FactoryHallRuined` (5.940 tris, 10 superfícies), `RB_Church` (3.696 tris, 6 superfícies) i `RB_MarketShelf` (3.424 tris, 9 superfícies).
+- **Assets més pesats:** `RB_TownHall` (11.212 tris, 10 superfícies), `RB_MotelBlock` (14.992 tris, 16 superfícies), `RB_FactoryHall` / `RB_FactoryHallRuined` (5.940 tris, 10 superfícies), `RB_Church` (14.328 tris, 15 superfícies), `RB_HospitalTower` (5.148 tris, 8 superfícies) i `RB_MarketShelf` (3.424 tris, 9 superfícies).
 - **Batching i ombres:** cada GLB és una `MeshInstance3D` amb diverses superfícies, de manera que `StaticBatcher` no la fusiona (igual que la resta de kits hero); la política d'ombres de `StaticBatcher` s'aplica als hero i les superposicions de `RasoWear` porten `cast_shadow = OFF` explícitament.
 - **Pressupost automatitzat:** `test_raso_assets_performance_budget` comprova ≤ 15.000 tris i ≤ 18 superfícies per asset, ≤ 160.000 tris i ≤ 420 superfícies per al conjunt i que cada GLB sigui una sola `MeshInstance3D`.
 
@@ -152,3 +156,11 @@ Peces pròpies, fetes per codi amb `raso_brutalist_source/build_raso_pilot.py` (
 | `RB_ManholeFrame` | `manhole_frame` | 672 |
 
 `RasoPilotZone.REPLACEMENTS` diu quin model vell substitueix cada un. Els arbres els tria `dead_tree_for()` segons el lloc i les tàpies les munta `build_ruin_wall()`. El color de cada paret surt de `HOUSE_WALLS` i `FACTORY_WALL`. Els models vells es conserven perquè els fan servir Ciudad Caos i el Camp dels Vàndals.
+
+## Edificis grans: com es generen
+
+L'església, el motel i les peces de l'hospital surten de `pilot_buildings.py` i `pilot_hospital.py`, amb els ajudants de `pilot_facade.py` (murs amb forats reals, finestres, persianes i baranes). Tot és fet per codi, sense fitxers externs:
+
+```powershell
+blender --background --python assets/models/raso_brutalist_source/build_raso_pilot.py -- RB_Church RB_MotelBlock
+```

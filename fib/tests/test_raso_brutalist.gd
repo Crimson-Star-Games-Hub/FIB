@@ -43,7 +43,8 @@ const RASO_MATERIALS := [
 	"MAT_MotelSignMaroon", "MAT_MotelSignYellow", "MAT_MotelSignCream",
 	"MAT_TrashBagBlack", "MAT_TrashBagDusty", "MAT_TrashBagGreen",
 ]
-const PILOT_EXTRAS: Array[StringName] = [&"dead_tree_oak", &"dead_tree_olive", &"ruin_wall"]
+const PILOT_EXTRAS: Array[StringName] = [&"dead_tree_oak", &"dead_tree_olive", &"ruin_wall",
+	&"hospital_tower", &"hospital_porch", &"hospital_sign", &"hospital_hood"]
 const SPECIAL_MATERIALS := ["MAT_NeonRed", "MAT_NeonCyan", "MAT_LampWarm"]
 
 
@@ -92,8 +93,8 @@ func test_scenes_use_brutalist_kit_without_packs() -> void:
 	assert_contains(world_text, "raso_wear.gd", "El mòdul de desgast ha d'existir")
 	var wear_text := FileAccess.get_file_as_string("res://scripts/raso_wear.gd")
 	for expected in ["damp_patch", "peel_paint_teal", "peel_paint_ochre", "repair_plate",
-			"repair_mortar", "dress_church", "dress_town_hall", "dress_house",
-			"dress_factory", "dress_motel", "dress_gasolinera"]:
+			"repair_mortar", "dress_town_hall", "dress_house",
+			"dress_factory", "dress_gasolinera"]:
 		assert_contains(wear_text, expected, "RasoWear ha de contenir '%s'" % expected)
 	var gas_text := FileAccess.get_file_as_string("res://scripts/raso_gasolinera.gd")
 	for expected in ["gas_canopy", "fuel_pump", "gas_shop", "gas_totem", "market_stall",
@@ -609,8 +610,8 @@ func test_raso_assets_performance_budget() -> void:
 			heaviest = String(alias)
 		inst.free()
 	assert_true(total_tris <= 160000, "El kit sencer té massa triangles (%d)" % total_tris)
-	assert_true(pilot_tris <= 90000, "Els recanvis de la zona pilot tenen massa triangles (%d)" % pilot_tris)
-	assert_true(pilot_surfaces <= 90, "Els recanvis de la zona pilot tenen massa superfícies (%d)" % pilot_surfaces)
+	assert_true(pilot_tris <= 100000, "Els recanvis de la zona pilot tenen massa triangles (%d)" % pilot_tris)
+	assert_true(pilot_surfaces <= 115, "Els recanvis de la zona pilot tenen massa superfícies (%d)" % pilot_surfaces)
 	assert_true(total_surfaces <= 420, "El kit sencer té massa superfícies/draw calls (%d)" % total_surfaces)
 	assert_eq(total_meshes, RasoAssets.MODELS.size(), "Cada GLB ha de ser una sola MeshInstance3D")
 	assert_true(heaviest != "", "Hi ha d'haver un asset més pesat identificat (%s, %d tris)" % [heaviest, heaviest_tris])

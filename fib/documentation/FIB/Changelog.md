@@ -29,6 +29,29 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: hospital, església i motel d'El Raso
+
+- **Què:**
+	- **Església** (`RB_Church`, model refet): nau arrebossada a dues aigües amb teules, contraforts, gelosia de formigó en creu amb vidres de colors, porxo i campanar de totxo amb la campana a la vista.
+	- **Motel** (`RB_MotelBlock`, model refet): finestres enfonsades amb persianes, arrambador verd, galeria amb ràfec i pilars prims, barana de barrots, portal de fusta, baixants i aparells d'aire.
+	- **Hospital:** torre de gresite, porxo arrodonit amb vidriera, faixa amb lletres corpòries i viseres a les finestres (quatre models `RB_Hospital*`). El formigó fosc i bonyegut passa a ser arrebossat clar amb faixes de formigó.
+	- La construcció de la façana de l'hospital surt de `raso_world.gd` cap a `hospital_facade.gd` (nou).
+- **Arreglat:**
+	- Les parets i els pilars llargs del motel sortien gairebé negres: l'oclusió dels extrems encastats s'escampava per tota la peça.
+	- Les escorrenties enfosquien del tot alguns materials; els nous fan servir `streak_noise`, que ara val també per a materials sense segona capa.
+- **Esborrat:** les taques d'humitat i els pegats plans que `RasoWear` enganxava a l'església i al motel (`dress_church`, `dress_motel`), els graons del porxo de l'hospital, que quedaven per damunt del peu de la porta, i els generadors antics dels dos models.
+- **Es manté:** les portes, el balcó i l'escala del motel, el so de la campana, l'aparcament i les col·lisions grans. Els pilars del porxo de l'hospital tenen col·lisió pròpia.
+- **Per què:** eren els edificis grans que quedaven per sota del nivell de les cases noves. Segueix el [[Pla gràfic realista i optimitzat]].
+- **Abast:** només els exteriors d'El Raso; cap altra escena ni interior.
+- **Reutilitzat:** `BH_StripWindow`, `RasoMaterialLibrary`, `GlassMaterial.window`, `PropCollision` i els ajudants de `pilot_car.py` i `pilot_props.py`.
+- **Rendiment (Mitjà, 1080p, gràfica integrada):** respecte de la vista de referència, hospital ×0,87, motel ×0,83 i plaça ×0,98. No s'ha provat en una gràfica dedicada.
+- **Fitxers afectats:**
+	- `fib/assets/models/raso_brutalist_source/pilot_facade.py`, `pilot_buildings.py`, `pilot_hospital.py` (nous), `build_raso_pilot.py`, `build_raso_assets.py`
+	- `fib/assets/models/raso_brutalist/RB_Church.glb`, `RB_MotelBlock.glb`, `RB_HospitalTower.glb`, `RB_HospitalPorch.glb`, `RB_HospitalSign.glb`, `RB_HospitalHood.glb`
+	- `fib/scripts/hospital_facade.gd` (nou), `hospital_exterior.gd`, `raso_world.gd`, `raso_wear.gd`, `raso_assets.gd`, `raso_material_library.gd`, `pbr_shader_material.gd`
+	- `fib/tests/test_raso_big_buildings.gd` (nou), `test_raso_brutalist.gd`, `test_raso.gd`, `test_hospital_brutalist.gd`, `test_motel.gd`, `test_signs_spanish.gd`
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: sí, la descripció dels tres edificis)
+
 ## [2026-12-30] Fase 4 gràfica: tot El Raso
 
 - **Què:**

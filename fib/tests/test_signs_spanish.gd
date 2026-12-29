@@ -76,8 +76,12 @@ func test_other_raso_signs_are_spanish() -> void:
 	var crafting := _read_text("res://scripts/crafting_bench.gd")
 	assert_contains(crafting, "TALLER DE FABRICACIÓN", "Falta el rètol TALLER DE FABRICACIÓN")
 	var raso := _read_text("res://scripts/raso_world.gd")
-	for expected in ["PLAZA MAYOR", "HOSPITAL GENERAL", "URGENCIAS", "APARCAMIENTO", "MOTEL", "EL RASO"]:
+	for expected in ["PLAZA MAYOR", "APARCAMIENTO", "MOTEL", "EL RASO"]:
 		assert_contains(raso, "\"%s\"" % expected, "Falta el rètol %s a El Raso" % expected)
+	assert_contains(_read_text("res://scripts/hospital_facade.gd"), "\"URGENCIAS\"", "Falta el rètol URGENCIAS a El Raso")
+	# Les lletres de la façana de l'hospital són geometria del model.
+	assert_contains(_read_text("res://assets/models/raso_brutalist_source/pilot_hospital.py"),
+		"\"HOSPITAL GENERAL\"", "Falta el rètol HOSPITAL GENERAL a El Raso")
 	var church := _read_text("res://scripts/church_shell.gd")
 	for expected in ["CAPILLA DEL SANTÍSIMO", "SACRISTÍA", "CATACUMBAS"]:
 		assert_contains(church, expected, "Falta el rètol %s a l'església" % expected)

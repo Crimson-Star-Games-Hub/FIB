@@ -32,11 +32,20 @@ for _name, _color, _rough, _metal in (
         ("MAT_ShelterPoster", (0.4, 0.37, 0.3, 1), 0.85, 0.0), ("MAT_ShutterWood", (0.2, 0.16, 0.1, 1), 0.8, 0.0),
         ("MAT_DownpipeZinc", (0.2, 0.2, 0.2, 1), 0.6, 0.5), ("MAT_BarkDead", (0.2, 0.18, 0.15, 1), 0.95, 0.0),
         ("MAT_FountainStone", (0.4, 0.36, 0.28, 1), 0.85, 0.0), ("MAT_PoleWood", (0.09, 0.07, 0.05, 1), 0.9, 0.0),
-        ("MAT_RuinBrick", (0.25, 0.12, 0.08, 1), 0.94, 0.0), ("MAT_RuinPlaster", (0.45, 0.4, 0.31, 1), 0.92, 0.0), ("MAT_HospitalWhite", (0.6, 0.6, 0.56, 1), 0.4, 0.0)):
+        ("MAT_RuinBrick", (0.25, 0.12, 0.08, 1), 0.94, 0.0), ("MAT_RuinPlaster", (0.45, 0.4, 0.31, 1), 0.92, 0.0), ("MAT_HospitalWhite", (0.6, 0.6, 0.56, 1), 0.4, 0.0),
+        ("MAT_ChurchWall", (0.6, 0.56, 0.47, 1), 0.92, 0.0), ("MAT_MotelWall", (0.6, 0.53, 0.41, 1), 0.92, 0.0),
+        ("MAT_MotelAccent", (0.05, 0.13, 0.13, 1), 0.8, 0.0), ("MAT_HospitalTile", (0.2, 0.28, 0.24, 1), 0.45, 0.0),
+        ("MAT_FrameWhite", (0.6, 0.57, 0.48, 1), 0.6, 0.0), ("MAT_TrimConcrete", (0.25, 0.24, 0.2, 1), 0.88, 0.0), ("MAT_RoofTile", (0.25, 0.07, 0.03, 1), 0.9, 0.0),
+        ("MAT_StainedBlue", (0.01, 0.02, 0.07, 1), 0.2, 0.0), ("MAT_StainedAmber", (0.12, 0.04, 0.005, 1), 0.2, 0.0),
+        ("MAT_PaintRed", (0.4, 0.02, 0.015, 1), 0.5, 0.0), ("MAT_TowerBrick", (0.25, 0.12, 0.08, 1), 0.92, 0.0), ("MAT_ChurchBronze", (0.35, 0.15, 0.03, 1), 0.4, 0.94),
+        ("MAT_BoardConcrete", (0.28, 0.25, 0.19, 1), 0.88, 0.0), ("MAT_AsphaltRoof", (0.02, 0.02, 0.02, 1), 0.92, 0.0),
+        ("MAT_PaintRedFaded", (0.22, 0.02, 0.012, 1), 0.56, 0.0)):
     L.MATERIALS[_name] = (_color, _rough, _metal)
 
 import pilot_car  # noqa: E402
 import pilot_props  # noqa: E402
+import pilot_buildings  # noqa: E402
+import pilot_hospital  # noqa: E402
 import pilot_street  # noqa: E402
 
 ASSETS = {
@@ -45,9 +54,13 @@ ASSETS = {
 }
 ASSETS.update(pilot_props.ASSETS)
 ASSETS.update(pilot_street.ASSETS)
+ASSETS.update(pilot_buildings.ASSETS)
+ASSETS.update(pilot_hospital.ASSETS)
 
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
+_defaults = (L.AO_MIN_VALUE, L.RESOLVE_COPLANAR_DEFAULT)
 for asset in wanted:
+    L.AO_MIN_VALUE, L.RESOLVE_COPLANAR_DEFAULT = _defaults
     L.new_scene()
     obj = ASSETS[asset]()
     print("PILOT", asset, len(obj.data.loop_triangles) or sum(len(p.vertices) - 2 for p in obj.data.polygons),
