@@ -29,6 +29,18 @@ Regles:
 
 ---
 
+## [2026-12-29] Interiors més clars: Embaixada, motel i Almacén
+
+- **Què:**
+	- **Embaixada:** les llanternes de les quatre columnes ara fan llum (abans només brillaven). Aranyes i aplics més forts, i el focus de l'escriptori il·lumina l'Embajadora de cara. Les aranyes ja no fan ombra sobre la seva pròpia llum. Marbre i sostre menys negres, només en aquest interior.
+	- **Motel:** més força als aplics, al segon llum del vestíbul i als de les habitacions. L'ambient torna al valor d'abans de la fase 3 (0,96).
+	- **Almacén:** els quatre llums fan el doble de força i el maó és més clar que el de l'exterior.
+- **Per què:** després de la fase 3 costava veure el terra, els mobles i les parets.
+- **Rendiment:** quatre llums nous sense ombra a l'Embaixada; els altres dos no en guanyen cap.
+- **Fitxers afectats:** `fib/scripts/caos_embajada_world.gd`, `caos_almacen_world.gd`, `motel_props.gd`; `fib/scenes/motel.tscn`; `fib/tests/test_outdoor_light.gd` (una prova més).
+- **Proves:** 1283 correctes de 1283.
+- **Mecàniques tocades:** cap
+
 ## [2026-12-29] Fase 3 gràfica: sol i cel segons l'hora, interiors amb forma
 
 - **Què:**

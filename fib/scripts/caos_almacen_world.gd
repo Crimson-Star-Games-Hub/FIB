@@ -25,6 +25,10 @@ const CAGE_X0 := 7.2
 const CAGE_X1 := 10.8
 const CAGE_Z0 := 4.2
 const CAGE_Z1 := 7.4
+const LAMP_ENERGY := 5.0
+const LAMP_RANGE := 12.5
+## Maó més clar que el de l'exterior: aquí no li toca el sol.
+const BRICK_TINT := Color(0.42, 0.33, 0.285)
 
 var _b
 var _flicker_lights: Array = []
@@ -44,7 +48,8 @@ func _ready() -> void:
 
 
 func _build_shell() -> void:
-	var brick: Material = _b.mat("brick_soot")
+	var brick: StandardMaterial3D = _b.mat("brick_soot").duplicate()
+	brick.albedo_color = BRICK_TINT
 	var concrete: Material = _b.mat("concrete_soot")
 	var dark: Material = _b.mat("charcoal")
 	var glass: Material = _b.mat("glass")
@@ -235,11 +240,11 @@ func _build_lights() -> void:
 		light.name = "LlumAlmacen%d" % i
 		light.position = p + Vector3(0.0, -0.2, 0.0)
 		light.light_color = Color(0.78, 0.86, 1.0) if i % 2 == 0 else Color(1.0, 0.78, 0.5)
-		light.light_energy = 2.4
-		light.omni_range = 12.5
+		light.light_energy = LAMP_ENERGY
+		light.omni_range = LAMP_RANGE
 		light.shadow_enabled = i == 1
 		light.shadow_blur = 1.7
-		light.base_energy = 2.4
+		light.base_energy = LAMP_ENERGY
 		light.flicker_speed = 0.8
 		light.min_factor = 0.86
 		light.seed_offset = float(i) * 1.41

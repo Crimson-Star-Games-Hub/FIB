@@ -21,6 +21,24 @@ const DOOR_Z := 9.92
 const DOOR_W := 2.4
 const DOOR_H := 3.6
 const DAIS_TOP := 0.18
+## Llums de la sala. El marbre i la laca són quasi negres: calen fonts fortes a
+## prop de cada mur perquè se'n llegeixi la forma.
+const CHANDELIER_ENERGY: Array[float] = [9.0, 5.0]
+## Part de l'aranya que il·lumina la boira: sencera, tapava l'emblema del fons.
+const CHANDELIER_FOG := 0.35
+const SCONCE_ENERGY := 9.0
+const SCONCE_RANGE := 9.0
+const DESK_ENERGY := 16.0
+const COLUMN_ENERGY := 6.0
+const COLUMN_RANGE := 8.0
+## Alçada de la llanterna de les columnes a l'escala amb què s'hi posen.
+const COLUMN_LANTERN_Y := 6.1
+const COLUMNS: Array[Vector2] = [Vector2(-5.2, 4.8), Vector2(5.2, 4.8),
+	Vector2(-5.2, -3.8), Vector2(5.2, -3.8)]
+## To del marbre, el terra i la laca en aquest interior (l'exterior no canvia).
+const MARBLE_TINT := Color(0.29, 0.285, 0.3)
+const FLOOR_TINT := Color(0.2, 0.2, 0.21)
+const CEILING_TINT := Color(0.16, 0.15, 0.145)
 
 var _b
 var _flicker: Array = []
@@ -40,11 +58,11 @@ func _ready() -> void:
 
 
 func _build_shell() -> void:
-	var marble: Material = _b.mat("deco_marble")
+	var marble := _tinted("deco_marble", MARBLE_TINT)
 	var gold: Material = _b.mat("deco_gold")
 	var dark: Material = _b.mat("charcoal")
 	var floor_mat := PBR_LIBRARY.make(&"marble")
-	floor_mat.albedo_color = Color(0.075, 0.075, 0.095)
+	floor_mat.albedo_color = FLOOR_TINT
 	floor_mat.roughness = 0.28
 	floor_mat.uv1_scale = Vector3.ONE * 0.24
 	# Terra de marbre negre (cara superior a Y = 0) i col·lisió.
@@ -104,8 +122,15 @@ func _build_shell() -> void:
 			Vector3(side * (HALF_X - 0.11), WALL_H - 0.3, 0.0), gold, Vector3.ZERO, self)
 
 
+## Còpia d'un material del kit amb un altre to, només per a aquesta escena.
+func _tinted(material_name: String, tint: Color) -> StandardMaterial3D:
+	var material: StandardMaterial3D = _b.mat(material_name).duplicate()
+	material.albedo_color = tint
+	return material
+
+
 func _build_ceiling() -> void:
-	var dark: Material = _b.mat("deco_lacquer")
+	var dark := _tinted("deco_lacquer", CEILING_TINT)
 	var gold: Material = _b.mat("deco_gold")
 	_b.add_mesh_box(Vector3(HALF_X * 2.0 + WALL_T * 2.0, 0.2, HALF_Z * 2.0 + WALL_T * 2.0),
 		Vector3(0.0, WALL_H + 0.1, 0.0), dark, Vector3.ZERO, self)
@@ -146,7 +171,7 @@ func _build_decor() -> void:
 		Vector3(0.0, DOOR_H + 0.16, HALF_Z - 0.12), gold, Vector3.ZERO, self)
 	# Tarima del fons (llotja de l'Embajadora) amb graons baixos.
 	_b.add_mesh_box(Vector3(8.4, DAIS_TOP, 4.4), Vector3(0.0, DAIS_TOP * 0.5, -7.5),
-		_b.mat("deco_marble"), Vector3.ZERO, self)
+		_tinted("deco_marble", MARBLE_TINT), Vector3.ZERO, self)
 	for i in range(2):
 		_b.add_mesh_box(Vector3(4.4 - float(i) * 0.5, 0.09, 0.55),
 			Vector3(0.0, 0.045, -5.0 - float(i) * 0.55), gold, Vector3.ZERO, self)
@@ -189,13 +214,15 @@ func _build_props() -> void:
 	props.name = "MobiliariArtDeco"
 	add_child(props)
 	# Aranyes de sostre.
-	_b.mansion("chandelier", Vector3(0.0, 6.86, 4.2), 0.0, 1.0, false,
-		"AranyaEmbajadaA", props)
-	_b.mansion("chandelier", Vector3(0.0, 6.86, -2.2), 0.0, 1.0, false,
-		"AranyaEmbajadaB", props)
+	for spec in [["AranyaEmbajadaA", 4.2], ["AranyaEmbajadaB", -2.2]]:
+		var chandelier: Node3D = _b.mansion("chandelier",
+			Vector3(0.0, 6.86, float(spec[1])), 0.0, 1.0, false, spec[0], props)
+		# La llum surt de dins: si fes ombra, es taparia ella mateixa.
+		for mesh in chandelier.find_children("*", "GeometryInstance3D", true, false):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Columnes daurades/negres.
-	for spec in [[-5.2, 4.8], [5.2, 4.8], [-5.2, -3.8], [5.2, -3.8]]:
-		_b.mansion("column", Vector3(float(spec[0]), 0.0, float(spec[1])), 0.0,
+	for spot in COLUMNS:
+		_b.mansion("column", Vector3(spot.x, 0.0, spot.y), 0.0,
 			0.62, true, "ColumnaEmbajada", props)
 	# Escriptori de l'Embajadora i cadira a la tarima.
 	_b.mansion("desk", Vector3(0.0, DAIS_TOP, -7.15), 0.0, 1.0, true,
@@ -234,7 +261,8 @@ func _build_lights() -> void:
 		light.name = "LlumAranyaEmbajada%d" % i
 		light.position = pos
 		light.light_color = Color(1.0, 0.76, 0.42)
-		light.light_energy = 3.5 if i == 0 else 2.8
+		light.light_energy = CHANDELIER_ENERGY[i]
+		light.light_volumetric_fog_energy = CHANDELIER_FOG
 		light.omni_range = 18.0 if i == 0 else 15.0
 		light.shadow_enabled = i == 0
 		light.shadow_blur = 1.8
@@ -250,17 +278,28 @@ func _build_lights() -> void:
 			light.name = "LlumParetEmbajada"
 			light.position = Vector3(side * (HALF_X - 0.95), 3.5, pz)
 			light.light_color = Color(1.0, 0.72, 0.38)
-			light.light_energy = 1.5
-			light.omni_range = 8.0
+			light.light_energy = SCONCE_ENERGY
+			light.omni_range = SCONCE_RANGE
 			light.shadow_enabled = false
 			add_child(light)
+	# Llanternes de les columnes: el vidre ja brillava, però no feia llum.
+	for spot in COLUMNS:
+		var lantern := OmniLight3D.new()
+		lantern.name = "LlumColumnaEmbajada"
+		lantern.position = Vector3(spot.x, COLUMN_LANTERN_Y, spot.y)
+		lantern.light_color = Color(1.0, 0.74, 0.42)
+		lantern.light_energy = COLUMN_ENERGY
+		lantern.omni_range = COLUMN_RANGE
+		lantern.shadow_enabled = false
+		add_child(lantern)
 	# Llum càlida de l'escriptori.
 	var desk_light := SpotLight3D.new()
 	desk_light.name = "FocEscriptoriEmbajada"
-	desk_light.position = Vector3(0.0, 6.4, -6.9)
-	desk_light.rotation = Vector3(-PI * 0.5, 0.0, 0.0)
+	# Des de davant i de dalt, perquè li toqui la cara a l'Embajadora.
+	desk_light.position = Vector3(0.0, 6.4, -4.2)
+	desk_light.rotation = Vector3(-atan2(5.0, 4.4), 0.0, 0.0)
 	desk_light.light_color = Color(1.0, 0.8, 0.48)
-	desk_light.light_energy = 2.2
+	desk_light.light_energy = DESK_ENERGY
 	desk_light.spot_range = 9.0
 	desk_light.spot_angle = 42.0
 	desk_light.shadow_enabled = false
