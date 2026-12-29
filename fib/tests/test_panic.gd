@@ -24,6 +24,9 @@ class FakeNpc:
 	func has_line_of_sight_to_player() -> bool:
 		return sees
 
+	func sees_player() -> bool:
+		return sees
+
 
 func suite_name() -> String:
 	return "panic"

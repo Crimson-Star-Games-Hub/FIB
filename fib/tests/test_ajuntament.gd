@@ -29,6 +29,7 @@ class FakeGuard:
 	# combat; només ens interessa el flag persistent d'agressió.
 	func make_hostile() -> void:
 		_hostile = true
+		_awareness.begin_combat()
 
 
 ## HUD fals per comprovar si un NPC ha disparat el subtítol d'aproximació.

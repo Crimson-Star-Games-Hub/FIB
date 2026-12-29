@@ -99,7 +99,7 @@ func _scan_faction(key: String) -> void:
 		var guard := npc.is_faction_guard()
 		if not guard and not npc.is_hostile():
 			continue
-		if not npc.has_line_of_sight_to_player():
+		if not npc.sees_player():
 			continue
 		seen = true
 		if guard and not npc.is_hostile():

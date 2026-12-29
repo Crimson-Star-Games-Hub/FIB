@@ -257,7 +257,7 @@ func test_bunker_dogs_are_staggered_by_room_and_stealth_is_possible() -> void:
 	assert_contains(enemy, "has_line_of_sight_to_player", "Els enemics han de poder detectar només amb línia de visió")
 	assert_contains(enemy, "separation_from_others", "Els perseguidors s'han de separar per no apilar-se")
 	assert_contains(enemy, "SEPARATION_RADIUS", "La separació ha de tenir un radi definit")
-	assert_contains(enemy, "_update_alert_or_patrol", "Els gossos han de patrullar i quedar en alerta en sentir el jugador")
+	assert_contains(enemy, "Perception", "Els gossos han de patrullar i quedar en alerta en sentir el jugador")
 	assert_contains(spawner, "dog.patrol_points.append", "El spawner ha de carregar els punts de patrulla")
 	assert_contains(spawner, "dog.hearing_range", "El spawner ha de configurar l'oïda dels gossos")
 
@@ -289,11 +289,12 @@ func test_dog_line_of_sight_pursuit_and_separation() -> void:
 	dog.aggro_range = 10.0
 	dog.attack_range = 1.8
 	dog.position = Vector3(0.0, 0.0, -4.0)
+	dog.rotation.y = PI  # de cara al jugador
 	tree.root.add_child(dog)
 	for i in range(40):
 		dog._physics_process(1.0 / 60.0)
 	assert_false(dog.has_line_of_sight_to_player(), "Una paret ha de tallar la línia de visió del gos")
-	assert_false(dog._aggro_active, "El gos no ha de detectar el jugador a través d'una paret")
+	assert_false(dog.is_in_combat(), "El gos no ha de detectar el jugador a través d'una paret")
 	assert_true(dog.global_position.distance_to(Vector3(0.0, 0.0, -4.0)) < 0.2,
 		"El gos no s'ha de moure si no ha detectat el jugador")
 
@@ -301,7 +302,7 @@ func test_dog_line_of_sight_pursuit_and_separation() -> void:
 	wall.queue_free()
 	for i in range(30):
 		dog._physics_process(1.0 / 60.0)
-	assert_true(dog._aggro_active, "Sense obstacle al mig, el gos ha de detectar el jugador")
+	assert_true(dog.is_in_combat(), "Sense obstacle al mig, el gos ha de detectar el jugador")
 	assert_true(dog.global_position.distance_to(Vector3(0.0, 0.0, -4.0)) > 0.2,
 		"Un cop detectat, el gos ha d'avançar cap al jugador")
 
@@ -309,13 +310,13 @@ func test_dog_line_of_sight_pursuit_and_separation() -> void:
 	# continuar perseguint: no ha de plegar ni tornar al seu punt d'origen.
 	player.global_position = Vector3(0.0, 0.0, 15.0)
 	dog._physics_process(1.0 / 60.0)
-	assert_true(dog._aggro_active,
+	assert_true(dog.is_in_combat(),
 		"El gos ha de seguir atacant encara que el jugador reculi fins a la porta del búnker")
 	var dist_before := dog.global_position.distance_to(player.global_position)
 	for i in range(60):
 		dog._physics_process(1.0 / 60.0)
 	var dist_after := dog.global_position.distance_to(player.global_position)
-	assert_true(dog._aggro_active, "El gos no ha de perdre l'objectiu per distància un cop detectat")
+	assert_true(dog.is_in_combat(), "El gos no ha de perdre l'objectiu per distància un cop detectat")
 	assert_true(dist_after < dist_before - 2.0,
 		"El gos ha de continuar avançant cap al jugador que recula (%.2f -> %.2f)" % [dist_before, dist_after])
 
@@ -369,7 +370,7 @@ func test_mutant_dog_cannot_bite_through_closed_glass_door() -> void:
 	dog.attack_range = 2.0
 	dog.attack_cooldown = 1.0
 	dog.aggro_needs_sight = false
-	dog._aggro_active = true
+	dog._perception.enter_combat(player.global_position)
 	dog.position = Vector3(0.0, 0.0, -0.8)
 	tree.root.add_child(dog)
 	track(dog)
@@ -509,6 +510,7 @@ func test_mutant_dog_climbs_pump_gallery_platform_step() -> void:
 	dog.attack_range = 1.8
 	tree.root.add_child(dog)
 	dog.global_position = Vector3(0, 0, -2)
+	dog.rotation.y = PI  # de cara al jugador
 
 	for i in range(600):  # 10 s de simulació
 		dog._physics_process(1.0 / 60.0)
@@ -574,6 +576,7 @@ func test_mutant_dogs_climb_platform_when_player_waits_at_edge() -> void:
 		dog.aggro_needs_sight = false
 		tree.root.add_child(dog)
 		dog.global_position = Vector3(-0.7 + 1.4 * float(i), 0.0, 0.2 + 0.4 * float(i))
+		dog.rotation.y = PI  # de cara al jugador
 		dogs.append(dog)
 
 	for i in range(420):  # 7 s de simulació

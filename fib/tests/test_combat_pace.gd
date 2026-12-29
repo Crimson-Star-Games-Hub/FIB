@@ -62,6 +62,7 @@ func test_walking_backwards_does_not_keep_two_dogs_away() -> void:
 		dog.aggro_range = 20.0
 		dog.attack_range = 1.8
 		dog.position = Vector3(x, 0, -7)
+		dog.rotation.y = PI  # de cara al jugador
 		track(dog)
 		tree.root.add_child(dog)
 		dogs.append(dog)

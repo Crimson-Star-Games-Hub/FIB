@@ -98,7 +98,7 @@ func _update_eye_glow() -> void:
 		return
 	if _dead:
 		return
-	if _aggro_active:
+	if is_in_combat():
 		_eye_glow.light_color = Color(1.0, 0.22, 0.08)
 		_eye_glow.light_energy = EYE_GLOW_ENERGY * 1.8
 	elif is_alerted():

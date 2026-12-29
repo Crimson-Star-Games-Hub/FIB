@@ -46,6 +46,7 @@ func make_hostile() -> void:
 	npc._flee_hidden = false
 	npc._nav.reset()
 	npc._hostile = true
+	npc._awareness.begin_combat()
 	npc_attack_timer = 0.0
 	npc.reset_intimidation()
 	sync_combat_equipment()
@@ -171,7 +172,7 @@ func has_line_of_sight_to_player() -> bool:
 func effective_sight_range() -> float:
 	if _player_is_invisible():
 		return 0.0
-	if _player_is_crouching():
+	if player_is_crouching():
 		var range := NPC.FACTION_SIGHT_RANGE * NPC.CROUCH_SIGHT_MULT
 		var gs := npc._game_state()
 		if gs != null and gs.has_method("has_talent") \
@@ -191,7 +192,7 @@ func _player_is_invisible() -> bool:
 
 ## Cert si el jugador actual està ajupit. Consulta el mètode `is_crouching()`
 ## del controlador del jugador, sense acoblar l'NPC a la classe Player.
-func _player_is_crouching() -> bool:
+func player_is_crouching() -> bool:
 	var player := npc._player_node()
 	return player != null and player.has_method("is_crouching") and bool(player.call("is_crouching"))
 
@@ -243,6 +244,9 @@ func hostile_tick(delta: float) -> void:
 	var target_is_player := target.is_in_group("player")
 	if target_is_player:
 		npc._player = target
+		if not npc._awareness.pursue_tick(delta, target):
+			npc._advance_intimidation(delta, false)
+			return
 	npc._advance_intimidation(delta, target_is_player)
 	var to: Vector3 = target.global_position - npc.global_position
 	to.y = 0.0
