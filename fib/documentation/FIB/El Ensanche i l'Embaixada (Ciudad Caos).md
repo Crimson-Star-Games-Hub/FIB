@@ -49,7 +49,7 @@ El jugador apareix al portal de ponent a `(−37,5, 0,2, 0,0)` mirant a l'est.
 - `scripts/caos_ensanche_embajada_ext.gd` — Embaixada Art Deco: cos de marbre negre, torre escalonada, banda de marbre clar, pilastres i cornises daurades, vitralls daurats, portal amb columnes i dosser, sol ixent daurat, rètol `EMBAJADA DE LA CONFEDERACIÓN DEL EBRO`, graons amples, catifa, fanals daurats i porta `PortaEmbajada`.
 - `scripts/caos_ensanche_barrios.gd` — Casa de Canvi (façana de pedra, finestra amb reixa, taulell de fusta i llautó, caixa forta i prestatgeries a dins) i Delegació del Tecnat (torre de formigó amb estructura oberta, antena de 10 m amb plats, balisa vermella, porta metàl·lica cegada, generador, taula amb `BK_RadioUnit` i llums fredes) més fanals, vehicles, marquesina de bus, bancs, brossa, tendes i barreres.
 - `scripts/caos_ensanche_blocks.gd` — set blocs/torres de formigó inacabats amb nuclis, forjats, pilars, coronacions obertes amb ferros, finestres fosques, xapa i una passarel·la; skyline de fons amb `RB_HouseBlock2F` i `RB_FactoryHallRuined`.
-- `scripts/caos_ensanche_scene.gd`, `caos_ensanche_world.gd` i `caos_ensanche_spawner.gd` — directora, orquestrador (terreny, portal, plaça, embaixada, barris, blocs, límits, trigger `AreaEmbaixada` i llums nocturns) i població.
+- `scripts/location_scene.gd`, `caos_ensanche_world.gd` i `caos_ensanche_spawner.gd` — directora, orquestrador (terreny, portal, plaça, embaixada, barris, blocs, límits, trigger `AreaEmbaixada` i llums nocturns) i població.
 
 ## Embaixada de la Confederació de l'Ebre (`caos_embajada.tscn`)
 
@@ -57,7 +57,7 @@ Antic Casino de Murcia convertit en delegació de la CdE: saló Art Deco de 24 �
 
 - `scripts/caos_embajada_world.gd` — construeix el món amb `caos_ensanche_builder.gd` (PBR) i props `MansionAssets` (aranyes, columnes, escriptori, butaques, sofà, tauleta, vitrina, consola, testos i llibres); porta `PortaSortidaEmbajada` cap a l'Ensanche i trigger `AreaEmbajadaInterior` (`embaixada_cde_ciudad_caos`).
 - `scripts/caos_embajada_spawner.gd` — **Embajadora Clara** (`embajada_cde`), facció `confederacio_ebre`, diàleg `embajada_cde`.
-- `scripts/caos_embajada_scene.gd` — directora de l'escena; arribada interior a `(0, 0,2, 8,2)` mirant al nord.
+- `scripts/location_scene.gd` — directora de l'escena; arribada interior a `(0, 0,2, 8,2)` mirant al nord.
 
 ## NPCs, diàlegs, botigues i objectius d'origen
 

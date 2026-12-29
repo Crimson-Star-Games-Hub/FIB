@@ -10,6 +10,7 @@ Vault de documentació del joc **FIB** (Godot 4.6, estètica art decó negre i d
 
 - [[Changelog]] — registre cronològic de tots els canvis fets per la IA.
 - [[Mecàniques del joc]] — resum de tots els sistemes i apartats del joc.
+- [[Afegir una ubicació nova]] — guia pas a pas: la fitxa única de cada lloc (`scripts/locations/`), l'escena base i el registre.
 - [[TO DO]] — llista permanent de coses pendents demanades per a més endavant.
 - [[Pla de qualitat i polit]] — roadmap de millores, QoL, rendiment i polit per fases.
 - [[Assets Brutalistes de l'Hospital]] — catàleg, materials i arquitectura Brutalista/Racionalista de l'Hospital Central (interior i exterior).

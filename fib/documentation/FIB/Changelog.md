@@ -29,6 +29,28 @@ Regles:
 
 ---
 
+## [2026-12-29] Neteja de codi i una fitxa per ubicació
+
+- **Què:** fases 1 i 2 del pla per escalar el joc, sense canvis visibles.
+	- **Neteja:** eliminades més de 200 funcions, entre sinònims de `QuestManager` i `GameState` i codi que ningú no cridava. Els separadors, espais i etiquetes repetits a 15 pantalles passen a `MenuStyle`, i els llums de nit i límits dels quatre districtes de Ciudad Caos, a `district_world.gd`.
+	- **Ubicacions:** cada una de les 23 ubicacions té tota la seva informació a `scripts/locations/<id>.gd`. Les taules de mapa, transicions, títols, passos, ambient, llum, decals, decoració, paletes i bassals surten de `location_registry.gd`.
+	- **Escena base:** `location_scene.gd` substitueix 13 scripts d'escena gairebé iguals; els que tenen lògica pròpia n'hereten (tret de `casa_raso_scene.gd`, que manté la seva).
+	- **Transicions:** els nou booleans `*_entry_from_*` de `GameState` i `Door.arrival_flag` desapareixen; totes les portes fan servir `arrival_id`. Cap script de `scripts/` no té ja escrita la ruta d'una ubicació.
+	- **Tests:** `test_zfight_guard.gd` no es carregava per un error de tipus i els seus tests no s'executaven; ara sí. Una de les seves comprovacions era impossible de complir (movia un cub només en alçada i les cares laterals seguien coplanars) i s'ha corregit.
+- **Per què:** l'usuari vol afegir moltes més ubicacions i NPCs. Fins ara un lloc nou obligava a tocar una desena de taules repartides.
+- **Fitxers afectats:**
+	- `fib/scripts/locations/` — `location_def.gd`, `location_registry.gd` i 23 fitxes (nous).
+	- `fib/scripts/location_scene.gd`, `fib/scripts/district_world.gd` — nous.
+	- `fib/scripts/{ajuntament,bunker,clavegueram,platja_naufragi,factory,caos_*}_scene.gd` — esborrats; les seves escenes apunten a `location_scene.gd`.
+	- `fib/scripts/{raso,esglesia,catacumbes,camp_vandals,motel,game}_scene.gd` — hereten de l'escena base.
+	- `fib/scripts/{map_data,map_screen,scene_transitions,zone_registry,footstep_audio,ambient_director,provincial_map_data,advanced_lighting,ambient_life,decal_pass,hero_dressing,zone_palette,sky_weather}.gd` — llegeixen el registre.
+	- `fib/scripts/{door,ladder_hatch_door,game_state,quest_manager,item_pickup,loot_container,menu_style}.gd`, pantalles i mons — neteja i arribades.
+	- `fib/tests/test_locations.gd` — nova; 20 suites més adaptades.
+	- `AGENTS.md`, [[Afegir una ubicació nova]], [[Inici]] i pàgines que citaven els scripts esborrats.
+- **Reutilització:** `SceneTransitions`, `ZoneRegistry`, `MapScreen` i `ZonePalette` conserven les mateixes funcions; només canvia d'on llegeixen.
+- **Mecàniques tocades:** cap canvi de joc ([[Mecàniques del joc]] s'ha actualitzat: sí, transicions i mapa).
+- **Proves:** suite completa → 1247 proves, 1247 correctes, 0 fallades. A més, s'han comparat els més de 6.500 valors de les taules abans i després, i s'han carregat 39 entrades a les 23 escenes amb el codi antic i el nou: mateixa posició i gir del jugador i mateix nombre de malles, llums i col·lisions.
+
 ## [2026-12-28] Correcció del .gitignore: carpeta `export/` de l'addon Godot AI
 
 - **Què:** la regla `export/` del `.gitignore` també excloïa `fib/addons/godot_ai/export/`, que és codi de l'addon. S'hi ha afegit una excepció i s'ha recuperat la carpeta reinstal·lant la mateixa versió de l'addon (3.2.5).

@@ -14,7 +14,7 @@ Plànol i decisions dels interiors de les **tres naus del polígon industrial de
 | Hierros del Mar | `scenes/fabrica_hierros.tscn` | `hierros` |
 | Textiles Ruiz | `scenes/fabrica_textiles.tscn` | `textiles` |
 
-- `scripts/factory_scene.gd` — director comú: estat de joc i arribada de `SceneTransitions`.
+- `scripts/location_scene.gd` — director comú: estat de joc i arribada de `SceneTransitions`.
 - `scripts/factory_world.gd` — orquestrador prim: portes, llum ambient i parpelleig.
 - `scripts/factory_layout.gd` — mides, particions i dades dels tres temes.
 - `scripts/factory_builder.gd` — paleta PBR, rètols de placa d'acer (`sign_plate`), franges de perill, runa i tolls.
