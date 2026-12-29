@@ -40,6 +40,10 @@ const HINT_GAMEPAD := "Start: pausa · Back: inventari · RB: missions · LB: ma
 ## s'ajusta en diverses línies dins d'aquesta amplària per no tapar els
 ## panells laterals (equip a l'esquerra, Vaines i pistes a la dreta).
 const QUEST_TRACKER_WIDTH := 500.0
+## Segons entre la mort i les opcions de mort: deixa acabar la caiguda.
+const DEATH_FALL_TIME := 2.2
+## Espera curta quan una escena s'obre amb el jugador ja mort.
+const DEATH_REOPEN_TIME := 0.6
 const QUEST_TRACKER_TOP := 46.0
 
 var _level_label: Label
@@ -130,6 +134,8 @@ var _stealth_label: Label
 var _hint_label: Label
 ## Diàleg de mort: carregar l'última partida o crear un personatge nou.
 var _death_dialog: ConfirmationDialog
+## Segons que falten per obrir les opcions de mort (negatiu = no en marxa).
+var _death_delay := -1.0
 ## Indicador de direcció del mal i vinyeta de salut baixa.
 var _damage_indicator: Control
 var _damage_layer: CanvasLayer
@@ -212,6 +218,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_tick_death(delta)
 	_try_open_pending_epilogue()
 	_tick_zone_title(delta)
 	_refresh_tiza_visuals()
@@ -276,6 +283,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Amb la creació de personatge oberta, tota l'entrada va a la pantalla
 	# (nom, botons): no es poden obrir inventari, missions, mapa ni pausa.
 	if _creation != null and _creation.visible:
+		return
+	# Mort, l'únic que es pot obrir són les opcions de mort.
+	if GameState.is_dead():
 		return
 	if event is InputEventKey and event.pressed and event.echo:
 		return
@@ -742,9 +752,24 @@ func _on_player_died() -> void:
 	if _creation == null or _creation.visible:
 		return
 	_play_ui("death")
-	var tw := create_tween()
-	tw.tween_interval(2.2)
-	tw.tween_callback(_open_death_flow)
+	_death_delay = DEATH_FALL_TIME
+
+
+## Obre les opcions de mort quan toca. Es comprova a cada fotograma i no amb un
+## temporitzador lligat a l'escena: si el jugador mor just quan en canvia, el
+## HUD de l'escena nova també el troba mort i l'hi mostra.
+func _tick_death(delta: float) -> void:
+	if not GameState.is_dead():
+		_death_delay = -1.0
+		return
+	if _creation.visible or _death_dialog.visible or LoadingScreen.is_loading():
+		return
+	if _death_delay < 0.0:
+		_death_delay = DEATH_REOPEN_TIME
+	_death_delay -= delta
+	if _death_delay <= 0.0:
+		_death_delay = -1.0
+		_open_death_flow()
 
 
 func _open_death_flow() -> void:

@@ -99,7 +99,7 @@ var _default_floor_snap := 0.1
 # Màscara de col·lisions normal, per restaurar-la en desactivar el no clip.
 var _default_collision_mask := 1
 var _noclip_active := false
-# Cert quan el jugador ha mort (final del brot del virus).
+# Cert quan el jugador ha mort (en combat, per una caiguda o pel brot).
 var _dead := false
 # Seguiment de la caiguda en curs: alçada màxima assolida des que el jugador
 # ha deixat el terra, per aplicar el dany de caiguda en aterrar.
@@ -187,6 +187,12 @@ func _ready() -> void:
 	_apply_settings()
 	GameSettings.settings_changed.connect(_apply_settings)
 	_sync_noclip_state()
+	if not GameState.died.is_connected(die):
+		GameState.died.connect(die)
+	# Si l'escena s'obre amb el personatge mort, no se'n recupera el control: el
+	# HUD hi mostra les opcions de mort.
+	if GameState.is_dead():
+		die()
 
 func _process(_delta: float) -> void:
 	_update_mission_triggers()
@@ -872,6 +878,10 @@ func _on_player_damaged(_amount: float, _damage_type: StringName) -> void:
 
 
 func _on_health_changed(current: float, maximum: float) -> void:
+	# Partida carregada o personatge nou sense canviar d'escena.
+	if _dead and current > 0.0:
+		revive()
+		return
 	if _heartbeat != null and maximum > 0.0:
 		_heartbeat.set_health_ratio(current / maximum)
 
@@ -1102,8 +1112,9 @@ func _trigger_virus_outbreak(tree: SceneTree) -> void:	# Delega la seqüència d
 			n.die()
 
 
-## Mort del jugador pel brot: congela el control i fa caure la vista a terra.
-func die_outbreak() -> void:
+## Mort del jugador, sigui quina sigui la causa: congela el control i fa caure
+## la vista a terra. Es crida sola quan la salut arriba a zero.
+func die() -> void:
 	if _dead:
 		return
 	_dead = true

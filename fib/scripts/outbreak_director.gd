@@ -601,8 +601,8 @@ func _finish_player_death() -> void:
 	if tree == null:
 		return
 	var p := tree.get_first_node_in_group("player")
-	if p != null and p.has_method("die_outbreak"):
-		p.die_outbreak()
+	if p != null and p.has_method("die"):
+		p.die()
 	_emit_subtitle("", "Has mort.")
 
 

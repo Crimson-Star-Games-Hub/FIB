@@ -144,9 +144,15 @@ func _ready() -> void:
 	set_process(false)
 
 
-## Inicia una transició amb pantalla de càrrega cap a `path`.
+## Cert mentre hi ha una transició en curs.
+func is_loading() -> bool:
+	return _loading
+
+
+## Inicia una transició amb pantalla de càrrega cap a `path`. Un personatge
+## mort no canvia de zona: abans ha de carregar partida o començar de nou.
 func change_scene_to(path: String, title: String = "") -> void:
-	if _loading or path.is_empty():
+	if _loading or path.is_empty() or GameState.is_dead():
 		return
 	_loading = true
 	_finishing = false
