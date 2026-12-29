@@ -50,7 +50,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"CRÍTIC · Cada arma té una probabilitat baixa de fer un crític; a l'inventari [I] en veus la probabilitat i el multiplicador.",
 	"CADÈNCIA · Cada arma té el seu ritme; l'escopeta fa més mal però dispara més lent. A l'inventari [I] en veus la cadència.",
 	"RECÀRREGA · Prem [R] per recarregar amb les bales que portis a la motxilla. El HUD mostra les del carregador i les que et queden.",
-	"MUNICIÓ · La pistola gasta Munició de Plom i l'escopeta, cartutxos: se'n troben a caixes, a sobre de gent armada, a les botigues i al banc de fabricació.",
+	"MUNICIÓ · La pistola gasta Munició de Plom; l'escopeta, cartutxos, i l'Arc Voltage, bateries. Se'n troben a caixes, a sobre de gent armada, a les botigues i al banc de fabricació.",
 	"PUNTERIA · Amb una arma de foc, mantén el botó dret per apuntar: la vista s'acosta i l'arma es centra.",
 	"PERSECUCIÓ · Si et perden de vista, et busquen a l'últim lloc on t'han vist i, al cap d'una estona, es rendeixen.",
 	"RESISTÈNCIA · Córrer, bloquejar i els cops forts gasten la mateixa barra. Si l'esgotes, et quedes venut uns segons.",

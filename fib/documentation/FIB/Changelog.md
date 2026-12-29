@@ -29,6 +29,17 @@ Regles:
 
 ---
 
+## [2026-12-30] L'Arc Voltage gasta bateries
+
+- **Què:** l'Arc Voltage té una càrrega de 8 trets i es recarrega en 2 s amb bateries de la motxilla; cada una dona 4 trets i no es gasta si no hi cap sencera. El HUD diu «CÀRREGA» en lloc de «BALES».
+- **Per què:** disparava sense gastar res (petició de l'usuari).
+- **Fitxers afectats:**
+	- `fib/scripts/combat.gd, game_state.gd, player.gd, item_db.gd` — munició, trets per bateria i recàrrega
+	- `fib/scripts/hud.gd, inventory_screen.gd, weapon_sound_library.gd, loading_screen.gd, npc_corpse.gd` — textos, so de recàrrega i bateries als cadàvers de qui porta un arc
+	- `fib/tests/test_magazine.gd` — prova nova
+- **Reutilització:** el mateix carregador i recàrrega de les armes de foc, i `revolver_reload.mp3`, que ja era al projecte i no es feia servir.
+- **Mecàniques tocades:** munició i recàrrega ([[Mecàniques del joc]] s'ha actualitzat: sí).
+
 ## [2026-12-30] Projecte GOTY, fase 2: combat i sigil amb decisions
 
 - **Què:** els 10 punts de la fase 2 de [[Projecte GOTY]], un commit per punt.

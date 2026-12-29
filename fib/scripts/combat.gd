@@ -47,11 +47,15 @@ const HEAVY_DAMAGE_MULT := 2.2
 const HEAVY_COOLDOWN_MULT := 1.6
 
 
-## Munició que gasta cada tipus d'arma de foc. L'Arc Voltage no té carregador.
+## Munició que gasta cada tipus d'arma amb carregador.
 const AMMO_BY_DAMAGE := {
 	Attribute.PLOM: &"municio_plom",
 	Attribute.ROVELL: &"municio_escopeta",
+	Attribute.VOLTAGE: &"bateria",
 }
+## Trets que dona cada unitat de munició (1 si no hi surt): una bateria en dona
+## uns quants.
+const ROUNDS_PER_AMMO := {&"bateria": 4}
 
 
 ## Objecte que cal portar per recarregar aquesta arma (&"" si no en gasta).
@@ -62,6 +66,11 @@ static func ammo_id(weapon: ItemDef) -> StringName:
 	var model := ItemDB.by_id(MagazineStore.model_of(weapon))
 	var dtype := model.damage_type if model != null else weapon.damage_type
 	return AMMO_BY_DAMAGE.get(dtype, &"")
+
+
+## Trets que dona una unitat de la munició d'aquesta arma.
+static func rounds_per_ammo(weapon: ItemDef) -> int:
+	return int(ROUNDS_PER_AMMO.get(ammo_id(weapon), 1))
 
 
 ## Cert si l'arma es juga cos a cos (tipus de mal Violència).

@@ -1741,7 +1741,7 @@ func _on_quitapenas_impact(outcome: int, _material_id: StringName, on_enemy: boo
 
 ## Mostra les bales de l'arma de foc equipada i les que queden a la motxilla
 ## (`BALES 12 / 12  ·  40`), o amaga el
-## marc si l'arma no fa servir carregador (cos a cos, llançables, energia).
+## marc si l'arma no fa servir carregador (cos a cos, llançables).
 func _refresh_ammo() -> void:
 	if _ammo_label == null:
 		return
@@ -1755,7 +1755,8 @@ func _refresh_ammo() -> void:
 		_ammo_label.text = "RECARREGANT…  %s" % weapon.magazine_text(current)
 		_ammo_label.modulate = Color(1.0, 1.0, 1.0, 0.6)
 	else:
-		_ammo_label.text = "BALES  %s  ·  %d" % [
+		_ammo_label.text = "%s  %s  ·  %d" % [
+			"CÀRREGA" if weapon.damage_type == Attribute.VOLTAGE else "BALES",
 			weapon.magazine_text(current), GameState.spare_rounds(weapon)]
 		_ammo_label.modulate = Color(1, 1, 1) if current > 0 else Color(1.0, 0.45, 0.4)
 

@@ -171,9 +171,12 @@ func spawn_corpse_loot() -> void:
 	var carried := vaines_carried()
 	if carried > 0:
 		entries.append({"id": ItemDB.VAINES_ITEM_ID, "count": carried})
-	var ammo := Combat.ammo_id(ItemDB.by_id(npc.combat_weapon))
+	var weapon := ItemDB.by_id(npc.combat_weapon)
+	var ammo := Combat.ammo_id(weapon)
 	if ammo != &"":
-		entries.append({"id": ammo, "count": randi_range(WEAPON_AMMO_MIN, WEAPON_AMMO_MAX)})
+		var rounds := randi_range(WEAPON_AMMO_MIN, WEAPON_AMMO_MAX)
+		entries.append({"id": ammo,
+			"count": ceili(float(rounds) / Combat.rounds_per_ammo(weapon))})
 	# La roba que porta l'NPC també és botí: en agafar-la del cadàver, la peça
 	# desapareix del cos fins a deixar-lo en roba interior (estil Fallout).
 	# Els ids de la peça original es conserven per poder sincronitzar el model

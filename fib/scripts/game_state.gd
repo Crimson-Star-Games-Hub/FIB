@@ -1736,7 +1736,7 @@ func _unequip_slot(slot: StringName) -> StringName:
 # --- Carregador de les armes de foc ------------------------------------------
 
 ## Bales que queden al carregador d'una arma. Les armes sense carregador (cos a
-## cos, llançables i energia) retornen 0. Una arma que encara no ha disparat
+## cos i llançables) retornen 0. Una arma que encara no ha disparat
 ## comença amb el carregador ple. Cada exemplar té el seu (`uid`); sense dir
 ## quin, és el que es porta a la mà.
 func rounds_in_magazine(def: ItemDef, uid: int = 0) -> int:
@@ -1773,10 +1773,19 @@ func fill_magazine(def: ItemDef) -> void:
 	emit_ammo_state(def)
 
 
-## Bales de la motxilla que serveixen per a aquesta arma.
+## Trets que es poden treure de la munició de la motxilla per a aquesta arma.
 func spare_rounds(def: ItemDef) -> int:
 	var ammo := Combat.ammo_id(def)
-	return inventory.count_of(ammo) if ammo != &"" else 0
+	return inventory.count_of(ammo) * Combat.rounds_per_ammo(def) if ammo != &"" else 0
+
+
+## Trets que falten al carregador i es poden omplir amb munició sencera: una
+## bateria no es gasta si no hi cap tota.
+func missing_rounds(def: ItemDef) -> int:
+	if def == null or not def.has_magazine():
+		return 0
+	var per_unit := Combat.rounds_per_ammo(def)
+	return (def.magazine_size - rounds_in_magazine(def)) / per_unit * per_unit
 
 
 ## Recarrega amb la munició que es porta a sobre: omple el que falta fins on
@@ -1785,10 +1794,10 @@ func reload_from_inventory(def: ItemDef) -> int:
 	if def == null or not def.has_magazine():
 		return 0
 	var current := rounds_in_magazine(def)
-	var loaded := mini(def.magazine_size - current, spare_rounds(def))
+	var loaded := mini(missing_rounds(def), spare_rounds(def))
 	if loaded <= 0:
 		return 0
-	inventory.remove_item(Combat.ammo_id(def), loaded)
+	inventory.remove_item(Combat.ammo_id(def), loaded / Combat.rounds_per_ammo(def))
 	_magazines.set_rounds(def, _magazine_uid(def), current + loaded)
 	emit_ammo_state(def)
 	return loaded

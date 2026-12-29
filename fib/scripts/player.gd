@@ -929,7 +929,7 @@ func _try_reload() -> void:
 	var weapon := GameState.equipped_weapon()
 	if weapon == null or not weapon.has_magazine():
 		return
-	if GameState.rounds_in_magazine(weapon) >= weapon.magazine_size:
+	if GameState.missing_rounds(weapon) <= 0:
 		return
 	# Sense bales a la motxilla no hi ha recàrrega: el HUD ho avisa.
 	if GameState.spare_rounds(weapon) <= 0:
