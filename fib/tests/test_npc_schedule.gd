@@ -92,3 +92,54 @@ func test_after_waiting_everyone_is_already_in_place() -> void:
 	assert_true(npc.global_position.distance_to(Vector3(6.0, 0.0, 0.0)) < 0.1,
 		"Després d'esperar ja hi és, no hi comença a caminar")
 	assert_false(npc.is_returning_to_post(), "Ni ha quedat a mig camí")
+
+
+## Avança fins que \`done\` és cert o s'acaba el temps.
+func _run_until(npc: NPC, done: Callable, seconds := 20.0) -> bool:
+	for i in int(seconds / TICK):
+		npc._physics_process(TICK)
+		if done.call():
+			return true
+	return false
+
+
+func _floor() -> void:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(60.0, 1.0, 60.0)
+	shape.shape = box
+	body.add_child(shape)
+	body.position = Vector3(0.0, -0.5, 0.0)
+	track(body)
+	(Engine.get_main_loop() as SceneTree).root.add_child(body)
+
+
+func test_after_a_scare_everyone_goes_back_to_their_place() -> void:
+	_floor()
+	var npc := _spawn({"sleeps_at_night": false})
+	npc.flee_from_threat(Vector3(0.0, 0.0, 1.0))
+	npc.global_position = Vector3(5.0, 0.0, 4.0)
+	npc.rotation.y = 2.0
+	npc.calm_from_fear()
+	assert_true(_run_until(npc, func() -> bool: return not npc.is_returning_to_post()),
+		"Ha d'acabar arribant al seu lloc")
+	assert_true(Vector2(npc.global_position.x, npc.global_position.z).length() < 0.6,
+		"Després de fugir torna on era")
+	assert_true(absf(angle_difference(npc.rotation.y, 0.0)) < 0.1, "I mira cap on mirava")
+
+
+func test_after_a_fight_the_guard_follows_the_schedule_of_the_hour() -> void:
+	_floor()
+	var npc := _spawn({"faction": &"raso", "schedule": [{
+		"hours": [[17.0, 21.0]], "position": Vector3(6.0, 0.0, 0.0),
+		"route": [Vector3(6.0, 0.0, 0.0)], "speed": 0.0, "wait": 999.0,
+	}]})
+	npc.make_hostile_from_faction()
+	DayNight.set_time(18.0)
+	npc.global_position = Vector3(-5.0, 0.0, 3.0)
+	npc.calm_from_faction()
+	assert_true(_run_until(npc, func() -> bool: return not npc.is_returning_to_post()),
+		"Ha d'arribar al lloc de les 18 h")
+	assert_true(npc.global_position.distance_to(Vector3(6.0, 0.0, 0.0)) < 0.7,
+		"Torna a la rutina de l'hora que és, no a la d'abans del combat")

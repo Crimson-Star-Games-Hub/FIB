@@ -226,8 +226,9 @@ func calm_from_faction() -> void:
 	npc.patrol_route = patrol_route_saved.duplicate()
 	npc._patrol_i = 0
 	npc._wait_t = 0.0
+	npc._routine.resume()
 	if npc._prompt != null:
-		npc._prompt.visible = (npc._player_nearby
+		npc._prompt.visible = (npc._player_nearby and not npc._away and not npc._going_home
 			and npc.has_interaction()
 			and not npc.is_talking()
 			and not npc._gather_active

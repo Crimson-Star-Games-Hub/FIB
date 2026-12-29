@@ -9,6 +9,7 @@ const HOME_ARRIVE_DISTANCE := 1.0
 const HOME_WALK_TIMEOUT := 60.0
 ## Distància al lloc de feina o de vida diürna per donar-lo per assolit.
 const POST_ARRIVE_DISTANCE := 0.4
+const POST_YAW_TOLERANCE := 0.05
 ## Temps màxim per tornar al lloc de dia abans de reprendre la rutina igualment.
 const POST_WALK_TIMEOUT := 60.0
 
@@ -339,6 +340,25 @@ func _show_actor() -> void:
 		npc.make_hostile()
 
 
+## Reprèn la vida normal després d'un ensurt o d'un combat: el que toqui a
+## aquesta hora, no el que feia quan va començar.
+func resume() -> void:
+	if npc._dead or npc._hostile or not npc.is_inside_tree():
+		return
+	if is_absent_by_schedule():
+		_set_away(true)
+		return
+	if should_sleep_now():
+		_begin_going_home()
+		return
+	apply_schedule_band(false)
+	if npc.day_position is Vector3 and not npc.is_companion:
+		var to: Vector3 = (npc.day_position as Vector3) - npc.global_position
+		to.y = 0.0
+		if to.length() > POST_ARRIVE_DISTANCE:
+			start_return_to_post()
+
+
 ## Comença a caminar cap al lloc de la franja actual.
 func start_return_to_post() -> void:
 	npc._returning_to_post = true
@@ -404,6 +424,14 @@ func return_to_post_tick(delta: float) -> void:
 	to.y = 0.0
 	var dist: float = to.length()
 	var at_bench := npc._seat.wanted and not npc._seat.has_detour()
+	if dist <= POST_ARRIVE_DISTANCE and not at_bench and not npc._player_nearby \
+			and npc.patrol_route.size() < 2 and _return_post_t < POST_WALK_TIMEOUT \
+			and absf(angle_difference(npc.rotation.y, _band_yaw)) > POST_YAW_TOLERANCE:
+		# Ja hi és: només li falta girar-se cap on mirava.
+		npc.velocity.x = 0.0
+		npc.velocity.z = 0.0
+		npc.rotation.y = lerp_angle(npc.rotation.y, _band_yaw, minf(1.0, delta * 6.0))
+		return
 	if at_bench or dist <= POST_ARRIVE_DISTANCE or _return_post_t >= POST_WALK_TIMEOUT:
 		npc._returning_to_post = false
 		npc._patrol_i = 0
