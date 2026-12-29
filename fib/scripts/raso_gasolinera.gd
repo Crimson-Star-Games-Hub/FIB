@@ -24,7 +24,7 @@ var _w: Node3D
 func build(market: Node3D) -> void:
 	# Esplanada de formigó de l'antic pati de servei, amb juntes i drenatges.
 	_w._mesh_box(Vector3(27.0, 0.08, 21.0), Vector3(44.5, 0.065, 37.0),
-		_w._mat("brut_concrete_dark"), Vector3.ZERO, market)
+		RasoPilotZone.paving(&"pads"), Vector3.ZERO, market)
 	for x in [35.5, 44.0, 52.5]:
 		_w._mesh_box(Vector3(0.16, 0.025, 15.0), Vector3(x, 0.12, 35.0),
 			_w._mat("brut_steel"), Vector3.ZERO, market)
@@ -49,7 +49,7 @@ func build(market: Node3D) -> void:
 	_w._hero("gas_totem", Vector3(33.0, 0.0, 26.9), 0.0, 1.0, false, market)
 	_w._collision_box(Vector3(2.0, 6.2, 1.15), Vector3(33.0, 3.1, 26.9), market)
 	# Botiga/taller: cos baix de totxo i formigó amb aparador i persiana.
-	_w._hero("gas_shop", Vector3(SHOP_CX, 0.0, SHOP_CZ), 180.0, 1.0, false, market)
+	RasoPilotZone.paint_walls(_w._hero("gas_shop", Vector3(SHOP_CX, 0.0, SHOP_CZ), 180.0, 1.0, false, market), RasoPilotZone.HOUSE_WALLS[0])
 	_w._collision_box(Vector3(11.6, 4.3, 8.8), Vector3(SHOP_CX, 2.15, SHOP_CZ), market)
 	RASO_WEAR.new(_w).dress_gasolinera(market, SHOP_CX, SHOP_CZ)
 	_w._add_sign("MERCADO", Vector3(52.6, 3.32, 37.22), PI, 30, Color(0.92, 0.88, 0.76))

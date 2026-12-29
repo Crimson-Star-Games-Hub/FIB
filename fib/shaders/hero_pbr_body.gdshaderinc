@@ -63,6 +63,9 @@ uniform float sway_anchor_y = 0.0;
 
 // Desgast físic: escorrenties verticals, humitat baixa i rovell.
 uniform float streak_strength = 0.5;
+// Escorrenties de soroll i no de la textura: sobre un arrebossat, la rugositat
+// del totxo de sota hi dibuixaria els junts com si fossin taulons.
+uniform bool streak_noise = false;
 uniform vec3 streak_color : source_color = vec3(0.055, 0.05, 0.04);
 uniform float low_damp_height = 0.85;
 uniform float low_damp = 0.3;
@@ -383,6 +386,10 @@ void fragment() {
 		float sn_b = use_orm ? textureGrad(orm_tex, suv_b, sdx * S2, sdy * S2).g
 			: textureGrad(rough_tex, suv_b, sdx * S2, sdy * S2).r;
 #endif
+		if (streak_noise) {
+			sn_a = _vnoise(vec3(horiz * 4.3, world_pos.y * 0.31, 3.0));
+			sn_b = _vnoise(vec3(horiz * 15.0 + world_pos.y * 0.4, world_pos.y * 0.55, 8.0));
+		}
 		float sn_c = _vnoise(vec3(horiz * 2.1, world_pos.y * 0.16, inst_seed * 7.0));
 		streak = smoothstep(0.50, 0.80, sn_a * 0.55 + sn_b * 0.30 + sn_c * 0.15 + grime * 0.16 + edge * 0.10);
 		streak *= wall * streak_strength * (0.45 + 0.55 * max(grime, wear_col.g));

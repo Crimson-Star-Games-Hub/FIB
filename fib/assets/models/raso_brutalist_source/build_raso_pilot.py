@@ -30,17 +30,21 @@ for _name, _color, _rough, _metal in (
         ("MAT_PaintTeal", (0.03, 0.095, 0.105, 1), 0.52, 0.05), ("MAT_Dust", (0.25, 0.22, 0.17, 1), 0.95, 0.0),
         ("MAT_LampPaint", (0.1, 0.12, 0.1, 1), 0.6, 0.3), ("MAT_ShelterRoof", (0.3, 0.25, 0.12, 1), 0.6, 0.0),
         ("MAT_ShelterPoster", (0.4, 0.37, 0.3, 1), 0.85, 0.0), ("MAT_ShutterWood", (0.2, 0.16, 0.1, 1), 0.8, 0.0),
-        ("MAT_DownpipeZinc", (0.2, 0.2, 0.2, 1), 0.6, 0.5)):
+        ("MAT_DownpipeZinc", (0.2, 0.2, 0.2, 1), 0.6, 0.5), ("MAT_BarkDead", (0.2, 0.18, 0.15, 1), 0.95, 0.0),
+        ("MAT_FountainStone", (0.4, 0.36, 0.28, 1), 0.85, 0.0), ("MAT_PoleWood", (0.09, 0.07, 0.05, 1), 0.9, 0.0),
+        ("MAT_RuinBrick", (0.25, 0.12, 0.08, 1), 0.94, 0.0), ("MAT_RuinPlaster", (0.45, 0.4, 0.31, 1), 0.92, 0.0), ("MAT_HospitalWhite", (0.6, 0.6, 0.56, 1), 0.4, 0.0)):
     L.MATERIALS[_name] = (_color, _rough, _metal)
 
 import pilot_car  # noqa: E402
 import pilot_props  # noqa: E402
+import pilot_street  # noqa: E402
 
 ASSETS = {
     "RB_CarSaloon": lambda: pilot_car.build("RB_CarSaloon"),
     "RB_CarSaloonWreck": lambda: pilot_car.build("RB_CarSaloonWreck", wrecked=True),
 }
 ASSETS.update(pilot_props.ASSETS)
+ASSETS.update(pilot_street.ASSETS)
 
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
 for asset in wanted:

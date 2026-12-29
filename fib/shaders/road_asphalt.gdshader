@@ -21,8 +21,10 @@ uniform float roughness_dry = 0.9;
 // Humitat del clima (0..1); l'escriu `SkyWeather`, igual que a `hero_pbr`.
 uniform float weather_wetness : hint_range(0.0, 1.0) = 0.0;
 
-// Carrer cuidat al detall (zona pilot d'El Raso); a la resta de vies, apagat.
+// Pedaços, esquerdes segellades i taques d'oli dels carrers d'El Raso.
 uniform float street_detail : hint_range(0.0, 1.0) = 0.0;
+// Pintura vial i cuneta d'un carrer recte centrat a X = 0 (Carrer Major).
+uniform float street_marks : hint_range(0.0, 1.0) = 0.0;
 // Pas de vianants: Z inicial i final al món (iguals, cap).
 uniform vec2 crossing_z = vec2(0.0);
 
@@ -90,8 +92,8 @@ void fragment() {
 			float inside = 1.0 - smoothstep(0.0, max(pixel, 0.01), d);
 			float seal = 1.0 - smoothstep(0.025, 0.025 + max(pixel, 0.012), abs(d));
 			base = mix(base, base * mix(0.55, 0.82, pick * 2.0 - 1.0) + 0.004, inside);
-			base = mix(base, vec3(0.010), seal * 0.8 * smoothstep(0.2, 0.5, fine));
-			rough = mix(rough, 0.62, seal * 0.8);
+			base = mix(base, vec3(0.010), seal * mix(0.35, 0.75, smoothstep(0.2, 0.6, fine)));
+			rough = mix(rough, 0.62, seal * 0.6);
 		}
 		// Esquerdes llargues tapades amb quitrà.
 		float path = abs(_noise(m * vec2(0.42, 0.16) + 31.0) * 0.75 + _noise(m * 1.3) * 0.18 + fine * 0.02 - 0.47);
@@ -110,11 +112,11 @@ void fragment() {
 			paint = step(0.3, m.x) * step(m.x, 6.8);
 		}
 		float worn = smoothstep(0.42, 0.62, fine * 0.35 + _noise(m * 1.7 + 6.0) * 0.45 + (1.0 - orm.g) * 0.35);
-		base = mix(base, vec3(0.42, 0.41, 0.37), paint * worn * (1.0 - tar) * 0.85);
+		base = mix(base, vec3(0.42, 0.41, 0.37), paint * worn * (1.0 - tar) * 0.85 * street_marks);
 		// Oli i sorra acumulada a les vores.
 		base *= 1.0 - 0.45 * smoothstep(0.66, 0.80, _noise(m * 0.8 + 60.0));
 		float gutter = smoothstep(6.0, 7.4, abs(m.x)) * smoothstep(0.25, 0.7, _noise(m * 1.1 + 14.0) * 0.7 + fine * 0.3);
-		base = mix(base, dust_color * 0.72, gutter * 0.75);
+		base = mix(base, dust_color * 0.72, gutter * 0.75 * street_marks);
 	}
 
 	// Bassals: només a les zones baixes del soroll. En sec no n'hi ha.

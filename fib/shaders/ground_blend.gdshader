@@ -25,6 +25,15 @@ uniform float rough_gain_b = 1.0;
 uniform float normal_gain_a = 1.0;
 uniform float normal_gain_b = 1.0;
 
+// Terra de solar a la capa A (`yard_detail` > 0): grava, herba seca trepitjada i
+// roderes, en lloc d'una sorra uniforme.
+uniform float yard_detail : hint_range(0.0, 1.0) = 0.0;
+uniform sampler2D albedo_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D normal_c : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform vec3 tint_c = vec3(1.0);
+uniform float scale_c = 0.7;
+uniform vec3 dry_grass : source_color = vec3(0.36, 0.33, 0.20);
+
 uniform float macro_variation : hint_range(0.0, 0.6) = 0.24;
 uniform float edge_noise : hint_range(0.0, 1.0) = 0.55;
 uniform float joint_size = 0.0;
@@ -86,6 +95,23 @@ void fragment() {
 		vec3 o = textureGrad(orm_a, uv, dx, dy).rgb;
 		o.g *= rough_gain_a;
 		vec2 n = (textureGrad(normal_a, uv, dx, dy).xy * 2.0 - 1.0) * normal_gain_a;
+		if (yard_detail > 0.0) {
+			// La textura fa ones de duna: se'n baixa el contrast i el relleu.
+			c = mix(vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.10, 1.0, 0.86), c, 0.45);
+			n *= 0.45;
+			float wide = _noise(m * 0.115 + 31.0) * 0.62 + _noise(m * 0.46 + 3.3) * 0.26 + small * 0.12;
+			float gravel = smoothstep(0.50, 0.62, wide) * yard_detail;
+			vec2 guv = m * scale_c;
+			vec3 stones = textureGrad(albedo_c, guv, mdx * scale_c, mdy * scale_c).rgb * tint_c;
+			vec2 stone_n = textureGrad(normal_c, guv, mdx * scale_c, mdy * scale_c).xy * 2.0 - 1.0;
+			c = mix(c, stones, gravel * 0.85);
+			n = mix(n, stone_n * 1.2, gravel);
+			float straw = _noise(vec2(m.x * 23.0 + m.y * 9.0, m.y * 5.0 - m.x * 3.0));
+			float grass = smoothstep(0.52, 0.70, _noise(m * 0.19 + 71.0) * 0.7 + _noise(m * 1.3 + 13.0) * 0.3)
+				* smoothstep(0.30, 0.65, straw) * (1.0 - gravel * 0.7) * yard_detail;
+			c = mix(c, dry_grass * (0.55 + 0.6 * straw), grass * 0.62);
+			c *= 1.0 - 0.34 * smoothstep(0.58, 0.78, _noise(m * 0.37 + 90.0)) * yard_detail;
+		}
 		if (joint_size > 0.0) {
 			vec2 slab = m / joint_size;
 			vec2 cell = floor(slab);

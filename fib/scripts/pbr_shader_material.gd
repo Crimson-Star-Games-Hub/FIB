@@ -80,6 +80,7 @@ static func _apply_layer(mat: ShaderMaterial, layer: String, def: Dictionary) ->
 	mat.set_shader_parameter("layer_normal", load_tex(layer, "normal"))
 	mat.set_shader_parameter("layer_tint", def.get("layer_tint", Color.WHITE))
 	mat.set_shader_parameter("layer_scale", float(def.get("layer_scale", 0.5)))
+	mat.set_shader_parameter("streak_noise", bool(def.get("streak_noise", false)))
 	mat.set_shader_parameter("layer_amount", float(def.get("layer_amount", 0.25)))
 	mat.set_shader_parameter("layer_raise", -1.0 if layer.begins_with("bricks") else 1.0)
 

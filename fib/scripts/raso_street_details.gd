@@ -154,7 +154,7 @@ func _build_west_link_edges(roads: Node3D, west_path: Array[Vector2]) -> void:
 	if pts_south.size() < 2 or pts_north.size() < 2:
 		return
 	var curb_mat: Material = _no_cull(_w._mat("brut_concrete_light"))
-	var walk_mat: Material = _no_cull(_w._mat("sidewalk"))
+	var walk_mat: Material = RasoPilotZone.paving(&"panot")
 	var half := WEST_LINK_HALF_WIDTH
 	var cw := WEST_LINK_CURB_WIDTH
 	var sw := WEST_LINK_SIDEWALK_WIDTH

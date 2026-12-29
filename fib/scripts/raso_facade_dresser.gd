@@ -1,6 +1,6 @@
 class_name RasoFacadeDresser
 extends RefCounted
-## Gruix i serveis de les cases que donen a la zona pilot (`RasoPilotZone`):
+## Gruix i serveis de les cases d'El Raso:
 ## marcs de finestra amb fondària, persianes encallades, baixants, aparells
 ## d'aire i els cables que van dels pals a les façanes.
 ##
@@ -30,7 +30,9 @@ const CABLE_RADIUS := 0.014
 const CABLE_SAG := 0.022
 const CABLE_STEPS := 14
 const POLE_X := 10.5
-const POLE_WIRE_Y := 6.55
+const POLE_WIRE_Y := 6.58
+## Els aïlladors van muntats davant del pal.
+const WIRE_Z := 0.17
 const POLE_ZS: Array = [-20.0, 12.0, 46.0, 65.0]
 const WIRE_OFFSETS: Array = [-0.9, 0.0, 0.9]
 ## Escomeses: [pal (Z), punt de la façana].
@@ -45,13 +47,6 @@ var _w
 
 func _init(world) -> void:
 	_w = world
-
-
-## Cases que es veuen des de la plaça o el carrer.
-static func covers(center: Vector3) -> bool:
-	var street := absf(center.z - 57.0) < 0.5 and absf(center.x) < 31.0
-	var plaza := absf(center.x + 44.0) < 0.5 and center.z > -30.0 and center.z < 22.0
-	return street or plaza
 
 
 func dress_house(house: Node3D, floors: int, ruined: bool) -> void:
@@ -107,8 +102,6 @@ func _downpipe(parent: Node3D, side: float, floors: int) -> void:
 	parent.add_child(mi)
 
 
-## Caixa sense bisell: `MeshFactory.beveled_box` no porta índexs i `StaticBatcher`
-## la perd quan la fusiona amb malles que sí que en porten.
 func _box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = MeshFactory.box(size)
@@ -123,11 +116,11 @@ func build_cables(parent: Node3D) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in range(POLE_ZS.size() - 1):
 		for off in WIRE_OFFSETS:
-			_cable(st, Vector3(POLE_X + float(off), _pole_y(float(POLE_ZS[i])), float(POLE_ZS[i])),
-				Vector3(POLE_X + float(off), _pole_y(float(POLE_ZS[i + 1])), float(POLE_ZS[i + 1])))
+			_cable(st, Vector3(POLE_X + float(off), _pole_y(float(POLE_ZS[i])), float(POLE_ZS[i]) + WIRE_Z),
+				Vector3(POLE_X + float(off), _pole_y(float(POLE_ZS[i + 1])), float(POLE_ZS[i + 1]) + WIRE_Z))
 	for drop in SERVICE_DROPS:
 		var z := float(drop[0])
-		_cable(st, Vector3(POLE_X, _pole_y(z), z), drop[1])
+		_cable(st, Vector3(POLE_X, _pole_y(z), z + WIRE_Z), drop[1])
 	var mi := MeshInstance3D.new()
 	mi.name = "CablesElectrics"
 	st.index()

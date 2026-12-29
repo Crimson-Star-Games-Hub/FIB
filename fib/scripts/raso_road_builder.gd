@@ -34,6 +34,7 @@ static func asphalt_material() -> Material:
 		mat.set_shader_parameter("albedo_tex", PbrShaderMaterial.load_tex(ASPHALT_SET, "color"))
 		mat.set_shader_parameter("normal_tex", PbrShaderMaterial.load_tex(ASPHALT_SET, "normal"))
 		mat.set_shader_parameter("orm_tex", PbrShaderMaterial.load_tex(ASPHALT_SET, "orm"))
+		mat.set_shader_parameter("street_detail", 1.0)
 		_asphalt_material = mat
 	return _asphalt_material
 

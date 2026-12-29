@@ -29,6 +29,28 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: tot El Raso
+
+- **Què:**
+	- **Models nous** (Blender, fets per codi): alzina i olivera mortes, font de pedra amb dues tasses, pal elèctric de fusta i tàpia de totxo en ruïnes. Substitueixen els arbres, la font, els pals i els murs caiguts d'abans.
+	- **Cases, Ajuntament i botiga del mercat:** arrebossat crema, ocre o rosat que deixa veure el totxo on ha caigut. Les fàbriques queden de totxo amb restes d'arrebossat. Totes les cases tenen marcs, persianes, baixants i aparells d'aire.
+	- **Terra:** els solars barregen terra, grava i herba seca trepitjada, en lloc d'una sorra groga uniforme. El passeig del nord, les voreres de l'enllaç oest, el polígon i el mercat fan servir els paviments nous, i tots els carrers tenen pedaços i esquerdes segellades.
+	- **Herba** als junts, a tocar dels murs i pels solars (`RasoYards`), en lloc dels blocs verds.
+	- Cotxes, runa, fanals, bancs i marquesines nous a tot el poble.
+- **Arreglat:**
+	- A la calçada de la porta de Ciudad Caos hi faltava la meitat dels triangles.
+	- La grava del camí del Camp dels Vàndals sortia estirada, com si fossin taulons.
+	- Un arbre mort era dins d'una xemeneia i dues tàpies es creuaven a la cantonada.
+- **Per què:** ampliar a tot el poble el mètode de la zona pilot del [[Pla gràfic realista i optimitzat]].
+- **Abast:** només l'escena d'El Raso. Ciudad Caos i el Camp dels Vàndals segueixen amb els models d'abans.
+- **Rendiment (Mitjà, 1080p, gràfica integrada):** uns 10,4 ms de GPU a la plaça i 10,2 al carrer. Comparat amb una vista que no ha canviat, igual que amb la zona pilot (plaça ×1,05 → ×1,02, carrer ×1,04 → ×1,01; dins el marge). No s'ha provat amb una GPU dedicada.
+- **Reutilitzat:** `RasoPilotZone`, `RasoFacadeDresser`, `ChunkedMultiMesh`, `HE_Weeds` i textures d'ambientCG que ja hi eren. Cap asset extern nou.
+- **Fitxers afectats:**
+	- Nous: `fib/scripts/raso_yards.gd`; `RB_DeadTreeOak`, `RB_DeadTreeOlive`, `RB_FountainStone`, `RB_PowerPoleWood` i `RB_RuinWall` a `fib/assets/models/raso_brutalist/`; `raso_brutalist_source/pilot_street.py`.
+	- Canviats: `fib/scripts/raso_world.gd`, `raso_pilot_zone.gd`, `raso_promenade.gd`, `raso_street_details.gd`, `raso_facade_dresser.gd`, `raso_road_builder.gd`, `raso_terrain.gd`, `raso_gasolinera.gd`, `raso_caos_gate.gd`, `raso_vandal_gate.gd`, `raso_assets.gd`, `raso_material_library.gd`, `pbr_shader_material.gd`; shaders `paving`, `road_asphalt`, `ground_blend` i `hero_pbr_body`; `build_raso_pilot.py`; cinc suites de tests.
+- **Proves:** 1.292, totes correctes. `test_panic_wander_moves` fallava a vegades per atzar (mirava on acabava l'NPC, que pot tornar al punt de sortida); ara mira fins on s'ha allunyat. Auditoria de llums i rètols: 0 conflictes.
+- **Mecàniques tocades:** cap; les tàpies noves tenen col·lisió ([[Mecàniques del joc]] actualitzat: sí, la descripció del poble)
+
 ## [2026-12-30] Peces bisellades que desapareixien
 
 - **Què:** `StaticBatcher` indexa les malles sense índexs abans de fusionar-les. Fins ara es perdien quan compartien lot amb malles que sí que en tenien.

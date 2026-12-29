@@ -21,6 +21,10 @@ extends RefCounted
 ## Els límits del mapa els amaga el mòdul `raso_perimeter.gd` (boira, faldó i
 ## vegetació), no pas aquest terreny.
 
+## Grava dels solars, a sobre de la terra del poble.
+const YARD_GRAVEL := "gravel043"
+const YARD_GRAVEL_TINT := Vector3(0.62, 0.57, 0.48)
+
 ## Terra seca i polsosa del poble (capa A) i terra de bosc de fora (capa B, a
 ## joc amb `forest_floor`, el del faldó llunyà).
 const TOWN_LAYER := {
@@ -124,7 +128,11 @@ func build(parent: Node3D) -> void:
 			_add_tri(st, faces, v00, v11, v01)
 	st.generate_normals()
 	var mesh := st.commit()
-	mesh.surface_set_material(0, GroundMaterial.make(TOWN_LAYER, FOREST_LAYER))
+	mesh.surface_set_material(0, GroundMaterial.make(TOWN_LAYER, FOREST_LAYER, {
+		"yard_detail": 1.0, "tint_c": YARD_GRAVEL_TINT,
+		"albedo_c": PbrShaderMaterial.load_tex(YARD_GRAVEL, "color"),
+		"normal_c": PbrShaderMaterial.load_tex(YARD_GRAVEL, "normal"),
+	}))
 
 	var mi := MeshInstance3D.new()
 	mi.name = "Terreny"

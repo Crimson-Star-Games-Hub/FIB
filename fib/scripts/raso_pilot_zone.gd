@@ -1,27 +1,20 @@
 class_name RasoPilotZone
 extends RefCounted
-## **Zona pilot** de la fase 4 gràfica: la Plaça Major i el Carrer Major sud.
+## Models i terres nous d'**El Raso** (fase 4 gràfica). Va començar com a zona
+## pilot a la Plaça Major i el Carrer Major; ara val per a tot el poble.
 ##
-## Diu quins punts hi pertanyen, quins models substitueixen els antics i quins
-## materials de terra s'hi fan servir. La resta d'El Raso i les altres escenes
-## que comparteixen el kit `RB_*` segueixen amb els models i materials d'abans:
-## el dia que s'ampliï, n'hi ha prou d'estendre `ZONES`.
+## Diu quins models substitueixen els antics i quins materials de terra s'hi fan
+## servir. Les altres escenes que comparteixen el kit `RB_*` (Camp dels Vàndals,
+## Ciudad Caos) segueixen amb els models d'abans perquè no passen per aquí.
 
 const RASO_ASSETS := preload("res://scripts/raso_assets.gd")
 const ROAD_BUILDER := preload("res://scripts/raso_road_builder.gd")
 const PAVING_SHADER := preload("res://shaders/paving.gdshader")
 
-## Rectangles [x0, x1, z0, z1]: la plaça i el carrer amb les cases que hi donen.
-const ZONES: Array = [
-	[-34.0, 34.0, -30.0, 22.0],
-	[-26.0, 26.0, 22.0, 76.0],
-]
-## Passeig del Sud: les llosanes passen a ser lloses petites, sense junta oberta.
-const BOULEVARD_Z0 := 22.0
 ## Les peces de la vora es fan 4 mm més petites perquè no comparteixin pla amb la base.
 const BORDER_GAP := 0.004
 
-## Model antic -> model nou dins de la zona.
+## Model antic -> model nou.
 const REPLACEMENTS := {
 	"car": "car_saloon",
 	"car_wreck": "car_saloon_wreck",
@@ -29,16 +22,17 @@ const REPLACEMENTS := {
 	"street_lamp": "lamp_column",
 	"bench": "bench_iron",
 	"bus_stop": "bus_shelter",
+	"fountain": "fountain_stone",
+	"power_pole": "power_pole_wood",
 }
-## Herbes que surten de les vores: [x0, z0, x1, z1, quantes].
-const WEED_RUNS: Array = [
-	[-33.6, -28.0, -33.6, 21.0, 11], [33.6, -28.0, 33.6, -10.0, 5],
-	[-33.0, 21.7, -10.6, 21.7, 6], [10.6, 21.7, 33.0, 21.7, 6],
-	[-10.4, 52.6, -10.4, 75.0, 8], [10.4, 43.5, 10.4, 67.0, 8],
-	[-12.3, 53.0, -12.3, 61.5, 4], [12.3, 53.0, 12.3, 61.5, 4],
-]
-const WEED_JITTER := 0.2
-const WEED_SCALE := Vector2(0.55, 1.15)
+## Arbres morts: dues espècies que s'alternen, cadascuna amb la seva escala.
+const DEAD_TREES: Array = [["dead_tree_oak", 1.18], ["dead_tree_olive", 1.30]]
+## Color de l'arrebossat de cada casa (el material `MAT_BrickRaw` del model).
+const HOUSE_WALLS: Array[String] = ["MAT_TownWallCream", "MAT_TownWallOchre", "MAT_TownWallRose"]
+const FACTORY_WALL := "MAT_TownWallBrick"
+## Tàpies en ruïnes: llargada del tram modelat i mida de la col·lisió.
+const RUIN_WALL_LENGTH := 4.6
+const RUIN_WALL_COLLIDER := Vector3(4.6, 1.5, 0.35)
 ## La runa nova escampa trossos més lluny que la vella: s'encongeix perquè
 ## ocupi el mateix lloc.
 const RUBBLE_SCALE := 0.8
@@ -58,31 +52,51 @@ const PAVINGS := {
 	&"slabs": ["concrete034", Vector2(0.60, 0.40), 0.5, 0.007, 0.0, Color(0.365, 0.348, 0.312), 4.0, 0.5],
 	&"setts": ["concrete031", Vector2(0.20, 0.10), 0.5, 0.009, 0.0, Color(0.215, 0.210, 0.200), 0.0, 0.9],
 	&"panot": ["concrete034", Vector2(0.20, 0.20), 0.0, 0.004, 2.0, Color(0.335, 0.325, 0.298), 0.0, 0.8],
+	&"pads": ["concrete031", Vector2(4.0, 3.0), 0.0, 0.016, 0.0, Color(0.300, 0.292, 0.272), 0.0, 0.35],
 }
 
 static var _pavings: Dictionary = {}
 static var _asphalt: ShaderMaterial
 
 
-static func contains(x: float, z: float) -> bool:
-	for raw in ZONES:
-		var r: Array = raw
-		if x >= float(r[0]) and x <= float(r[1]) and z >= float(r[2]) and z <= float(r[3]):
-			return true
-	return false
+## Nom del model que toca posar.
+static func asset_for(asset: String) -> String:
+	return String(REPLACEMENTS.get(asset, asset))
 
 
-## Cert si hi pot créixer una mata: dins la zona i fora de les cases del carrer.
-static func grows_weeds(x: float, z: float) -> bool:
-	return contains(x, z) and not (absf(x) > 12.0 and absf(z - 57.0) < 5.6)
+## Arbre mort que toca en aquest punt: [model, escala].
+static func dead_tree_for(pos: Vector3) -> Array:
+	var index := absi(int(floor(pos.x * 1.7)) * 3 + int(floor(pos.z * 1.3)))
+	var kind: Array = DEAD_TREES[index % DEAD_TREES.size()]
+	return [kind[0], float(kind[1]) * (0.88 + 0.08 * float(index % 4))]
 
 
-## Nom del model que toca en aquest punt del món.
-static func asset_for(asset: String, x: float, z: float) -> String:
-	return String(REPLACEMENTS.get(asset, asset)) if contains(x, z) else asset
+## Canvia el totxo d'un edifici pel mur `wall`.
+static func paint_walls(building: Node3D, wall: String) -> void:
+	_swap_material(building, "MAT_BrickRaw", RasoMaterialLibrary.get_material(wall))
 
 
-## Material de paviment (`slabs`, `setts` o `panot`), compartit.
+static func _swap_material(model: Node3D, from: String, to: Material) -> void:
+	if model == null:
+		return
+	for raw in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := raw as MeshInstance3D
+		for i in range(mi.mesh.get_surface_count()):
+			var src := mi.mesh.surface_get_material(i)
+			if src != null and src.resource_name == from:
+				mi.set_surface_override_material(i, to)
+
+
+## Tàpia en ruïnes de `length` metres: trams repetits, un de cada dos girat.
+static func build_ruin_wall(world, root: Node3D, length: float) -> void:
+	var count := maxi(1, int(round(length / RUIN_WALL_LENGTH)))
+	for i in range(count):
+		var x := (float(i) - float(count - 1) * 0.5) * (RUIN_WALL_LENGTH - 0.02)
+		RASO_ASSETS.spawn(root, "ruin_wall", Vector3(x, 0.0, 0.0), 180.0 * float(i % 2))
+		world._collision_box(RUIN_WALL_COLLIDER, Vector3(x, RUIN_WALL_COLLIDER.y * 0.5, 0.0), root)
+
+
+## Material de paviment (`slabs`, `setts`, `panot` o `pads`), compartit.
 static func paving(kind: StringName) -> ShaderMaterial:
 	if _pavings.has(kind):
 		return _pavings[kind]
@@ -104,13 +118,13 @@ static func paving(kind: StringName) -> ShaderMaterial:
 	return mat
 
 
-## Asfalt del Carrer Major: el de sempre, amb pedaços, esquerdes segellades i
-## pintura vial gastada.
+## Asfalt del Carrer Major: el de tot el poble, amb la pintura vial i el pas de
+## vianants dibuixats al shader.
 static func street_asphalt() -> ShaderMaterial:
 	if _asphalt == null:
 		_asphalt = ROAD_BUILDER.asphalt_material().duplicate() as ShaderMaterial
 		_asphalt.resource_name = "MAT_RasoMainStreet"
-		_asphalt.set_shader_parameter("street_detail", 1.0)
+		_asphalt.set_shader_parameter("street_marks", 1.0)
 		_asphalt.set_shader_parameter("crossing_z", CROSSING_Z)
 	return _asphalt
 
@@ -118,13 +132,7 @@ static func street_asphalt() -> ShaderMaterial:
 ## Pinta un cotxe segons on és: cada cotxe té color propi i sempre el mateix.
 static func paint_car(car: Node3D, pos: Vector3) -> void:
 	var index := absi(int(floor(pos.x * 3.0)) * 7 + int(floor(pos.z * 3.0)) * 5) % PAINTS.size()
-	var paint := RasoMaterialLibrary.get_material(PAINTS[index])
-	for raw in car.find_children("*", "MeshInstance3D", true, false):
-		var mi := raw as MeshInstance3D
-		for i in range(mi.mesh.get_surface_count()):
-			var src := mi.mesh.surface_get_material(i)
-			if src != null and src.resource_name == "MAT_CarPaint":
-				mi.set_surface_override_material(i, paint)
+	_swap_material(car, "MAT_CarPaint", RasoMaterialLibrary.get_material(PAINTS[index]))
 
 
 ## Terra de la plaça: una sola llosa plana (les peces les dibuixa el shader) i
@@ -139,20 +147,6 @@ static func build_plaza_floor(world, plaza: Node3D) -> void:
 		mi.material_override = paving(ring[2])
 		mi.position = Vector3(0.0, float(ring[1]) - 0.03, -4.0)
 		plaza.add_child(mi)
-
-
-## Herbes a les vores del paviment i al peu de les cases del carrer.
-static func build_weeds(world, parent: Node3D) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 4407
-	for run in WEED_RUNS:
-		var count := int(run[4])
-		for i in range(count):
-			var t := (float(i) + rng.randf()) / float(count)
-			var pos := Vector3(lerpf(run[0], run[2], t) + rng.randf_range(-WEED_JITTER, WEED_JITTER), 0.0,
-				lerpf(run[1], run[3], t) + rng.randf_range(-WEED_JITTER, WEED_JITTER))
-			HeroExtraAssets.spawn(parent, "weeds", world._g(pos), rng.randf() * 360.0,
-				rng.randf_range(WEED_SCALE.x, WEED_SCALE.y))
 
 
 ## Marc de fosa de la tapa del clavegueram, a ran de la calçada.

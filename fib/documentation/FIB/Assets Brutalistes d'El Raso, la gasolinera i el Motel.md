@@ -96,7 +96,7 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 - **Ajuntament:** `RB_TownHall` de quatre plantes amb cos baix de totxo, cos alt de formigó i brise-soleil, rellotge de formigó, porxo amb columnes, màstil i nucli d'escales. El brise-soleil central s'atura sota el rellotge perquè la pilastra no li passi pel mig. La bandera és `RB_TownHallFlag`, un hero a part (3,94 × 2,27 m, origen al pal) amb tela subdividida esquinçada (vol inferior irregular, forat i esquerda), franges vermella-groga-vermella i materials `MAT_TownFlagRed`/`MAT_TownFlagYellow` amb brutícia i escorrenties; `raso_world.gd` la instancia dalt del pal amb `TOWN_HALL_FLAG_SCRIPT` (`town_hall_flag.gd`) perquè no quedi fusionada per `StaticBatcher`, i `hero_pbr.gdshader` l'oneja amb `sway_mode = 4` ancorat al pal. Es mantenen la porta, el control d'armes del sergent (`alcalde_atacat`), `ajuntament_entry_from_raso` i el mapa. Les dues columnes del porxo (`sx = ±2,55`, z local +12,40) tenen col·lisió pròpia a `RasoTownHallPorch` (`scripts/raso_town_hall_porch.gd`): fust de 0,62 × 4,60 × 0,62 m i basament de 0,86 × 0,28 × 0,86 m, perquè sobresurten de la caixa de col·lisió de l'edifici.
 - **Cases:** `RB_HouseBlock2F` / `RB_HouseBlock1F` amb marc de formigó, totxo, terrassa plana i balcó; les de dues plantes tenen porta practicable al balcó i barana d'acer que envolta el davant i les dues testeres fins a la façana; les trencades reben blocs de coronació recolzats dins el muret de la terrassa (no penjant ni sortint de l'amplada) i runa, i el mapa no canvia.
 - **Fàbriques:** `RB_FactoryHall` / `RB_FactoryHallRuined` girades 180° (façana nord amb oficines, moll i rètol), `RB_Chimney` i moll de càrrega de formigó; es mantenen `_build_factory_door`, `FACTORY_*`, les portes a les tres fàbriques i el mapa.
-- **Plaça Major:** esplanada de lloses de formigó (amb peces desnivellades), rotonda de llambordins, `RB_PlazaFountain`, bancs `RB_Bench`, arbres morts `RB_DeadTree`, rètol de formigó i la brossa/botí de `PlazaLootDresser` (que continua fent servir `_build_car`; les papereres, contenidors i bosses són `RB_TrashBin`, `RB_Dumpster` i `RB_TrashBag` saquejables via `LootPropCatalog`, i els maleters són invisibles dins dels cotxes de Blender).
+- **Plaça Major:** esplanada de lloses, rotonda de llambordins, `RB_FountainStone`, bancs `RB_BenchIron`, arbres morts `RB_DeadTreeOak`/`RB_DeadTreeOlive`, rètol de formigó i la brossa/botí de `PlazaLootDresser` (que continua fent servir `_build_car`; les papereres, contenidors i bosses són `RB_TrashBin`, `RB_Dumpster` i `RB_TrashBag` saquejables via `LootPropCatalog`, i els maleters són invisibles dins dels cotxes de Blender).
 - **Mobiliari i runes:** fanals, pals elèctrics, cotxes, contenidors, parada d'autobús, barrils, caixes, contenidors marítims, runa i arbres morts surten de `RasoAssets`; el rètol de benvinguda és `RB_WelcomeSign` (es conserven `WELCOME_SIGN_*` i el text `-WELCOME_SIGN_SIZE.z * 0.5 - 0.06`). Els cotxes i les peces de terra s'inclinen amb la normal del terreny o s'hi enfonsen, i la brossa de la plaça no coincideix amb cap cotxe.
 - **Fora els packs:** `raso.tscn` ja no porta `PackPropDresser` i `PackPropTables.for_zone(&"raso")` retorna buit.
 - **Segona passada — desgast i reparacions per edifici (`raso_wear.gd`):** `RasoWear` col·loca superposicions primes sense ombra ni col·lisió amb una combinació determinista diferent per a cada edifici. Església: humitat i formigó fresc a la façana sud, placa al campanar, pintura ocra vella i humitat/reparació al lateral est. Ajuntament: pintura ocra i humitat entre finestres, reparació de formigó i placa a les plantes altes, humitat i pintura teal al lateral oest. Cases: tres variants segons la paleta (humitat+formigó, pintura teal+placa, placa+humitat+pintura ocra) i humitat/reparació extra a les trencades. Fàbriques: tres variants segons la nau a la façana nord i desgast extra a la ruïnosa. Motel: humitat i reparació als laterals sud/nord i pintura/humitat a la faixa alta de la façana oest.
@@ -127,7 +127,9 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 
 - Segona passada de detall fi: variants addicionals de decoració per habitació del Motel, marxandatge i cartells propis del mercat, i valorar LODs o versions reduïdes per als edificis més pesats (`RB_TownHall`, `RB_MotelBlock`) si el rendiment en GPU ho demana. Els assets orgànics complexos només es faran amb Tripo3D si l'usuari ho autoritza explícitament.
 
-## Zona pilot (plaça i Carrer Major)
+## Peces noves de la fase 4
+
+Van començar a la zona pilot (plaça i Carrer Major) i des del 2026-12-30 són a tot El Raso.
 
 Peces pròpies, fetes per codi amb `raso_brutalist_source/build_raso_pilot.py` (`blender --background --python build_raso_pilot.py -- NOM`). Sense assets externs.
 
@@ -136,6 +138,11 @@ Peces pròpies, fetes per codi amb `raso_brutalist_source/build_raso_pilot.py` (
 | `RB_CarSaloon` | `car_saloon` | 14.940 |
 | `RB_CarSaloonWreck` | `car_saloon_wreck` | 12.680 |
 | `RB_RubbleChunks` | `rubble_chunks` | 7.782 |
+| `RB_FountainStone` | `fountain_stone` | 11.394 |
+| `RB_RuinWall` | `ruin_wall` | 10.764 |
+| `RB_DeadTreeOak` | `dead_tree_oak` | 6.342 |
+| `RB_DeadTreeOlive` | `dead_tree_olive` | 5.696 |
+| `RB_PowerPoleWood` | `power_pole_wood` | 3.752 |
 | `RB_BusShelter` | `bus_shelter` | 5.128 |
 | `RB_BenchIron` | `bench_iron` | 5.124 |
 | `RB_FacadeAircon` | `facade_aircon` | 3.948 |
@@ -144,4 +151,4 @@ Peces pròpies, fetes per codi amb `raso_brutalist_source/build_raso_pilot.py` (
 | `RB_FacadeShutter` | `facade_shutter` | 724 |
 | `RB_ManholeFrame` | `manhole_frame` | 672 |
 
-`RasoPilotZone.REPLACEMENTS` diu quin model vell substitueix cada un. Per ampliar la zona, s'afegeix un rectangle a `ZONES`.
+`RasoPilotZone.REPLACEMENTS` diu quin model vell substitueix cada un. Els arbres els tria `dead_tree_for()` segons el lloc i les tàpies les munta `build_ruin_wall()`. El color de cada paret surt de `HOUSE_WALLS` i `FACTORY_WALL`. Els models vells es conserven perquè els fan servir Ciudad Caos i el Camp dels Vàndals.

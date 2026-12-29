@@ -129,8 +129,7 @@ func _add_ribbon(parent: Node3D, node_name: String, width: float, top_offset: fl
 		var d := top_n[i + 1]
 		_quad(st, a, b, c, d, Vector3.UP)
 		_quad(st, top_n[i], bot_n[i], top_n[i + 1], bot_n[i + 1], Vector3(0, 0, -1))
-		_quad(st, top_s[i], bot_s[i], top_s[i + 1], bot_s[i + 1], Vector3(0, 0, 1))
-	st.generate_normals()
+		_quad(st, bot_s[i], top_s[i], bot_s[i + 1], top_s[i + 1], Vector3(0, 0, 1))
 	st.generate_tangents()
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
@@ -142,7 +141,7 @@ func _add_ribbon(parent: Node3D, node_name: String, width: float, top_offset: fl
 
 func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
 		normal: Vector3) -> void:
-	for p in [a, b, c, a, c, d]:
+	for p in [a, b, c, b, d, c]:
 		st.set_normal(normal)
 		st.set_uv(Vector2(p.x, p.z) * 0.25)
 		st.add_vertex(p)

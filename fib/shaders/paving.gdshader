@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
+render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_burley, specular_schlick_ggx;
 
 // Paviment de peces petites sobre una sola malla: lloses, panots o llambordins.
 // Les peces, les juntes, els trencaments i la brutícia surten de la posició al
@@ -50,7 +50,9 @@ void vertex() {
 }
 
 void fragment() {
+	// Les cintes de vorera tenen cares girades: la normal mira sempre a la càmera.
 	vec3 n = normalize(world_normal);
+	n = dot(n, CAMERA_POSITION_WORLD - world_pos) < 0.0 ? -n : n;
 	vec3 a = abs(n);
 	bool top = a.y > 0.6;
 	vec2 m = top ? world_pos.xz : (a.x > a.z ? world_pos.zy : world_pos.xy);
