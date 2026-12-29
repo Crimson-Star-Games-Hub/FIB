@@ -49,15 +49,15 @@ L'ordre importa: cada fase deixa el joc jugable i no depèn de la següent.
 
 ### Fase 0 — Terreny ferm
 
-Perquè la resta es pugui fer sense por de trencar res.
+Perquè la resta es pugui fer sense por de trencar res. Els punts amb ✅ ja estan fets.
 
 | # | Feina | Mida |
 |---|---|---|
-| 0.1 | **Fusionar la branca gràfica** (`claude/game-graphics-upgrade-447728`) abans de tocar res més. Encara hi ha 13 fitxers sense commit i, amb el que hi ha desat, ja surten 2 conflictes. Com més s'esperi, més n'hi haurà | M |
-| 0.2 | Estabilitzar `test_far_walker_covers_same_distance` i `test_flee_moves_away_and_hides`: no poden dependre de la velocitat de l'ordinador | S |
-| 0.3 | `run_tests.bat` i `run_godot.bat` apunten a `F:\` i només funcionen en un dels dos ordinadors. Que llegeixin una variable d'entorn o busquin Godot | S |
-| 0.4 | Executar els tests a cada pull request amb GitHub Actions. En cinc blocs paral·lels triguen uns 30 s | M |
-| 0.5 | Netejar els avisos que surten passant els tests (126 `!is_inside_tree()`, 74 `Lambda capture freed`, 41 `Parameter material is null`): amaguen errors reals. Mirar també el tancament amb *segfault* que ha sortit en un dels blocs | M |
+| 0.1 | (pendent: hi ha feina sense commit en aquella branca) **Fusionar la branca gràfica** (`claude/game-graphics-upgrade-447728`) abans de tocar res més. Encara hi ha 13 fitxers sense commit i, amb el que hi ha desat, ja surten 4 conflictes (`material_factory.gd`, `raso_community.gd`, `sky_weather.gd` i `test_zfight_guard.gd`). Com més s'esperi, més n'hi haurà | M |
+| ✅ 0.2 | Estabilitzar `test_far_walker_covers_same_distance` i `test_flee_moves_away_and_hides`: no poden dependre de la velocitat de l'ordinador | S |
+| ✅ 0.3 | `run_tests.bat` i `run_godot.bat` apunten a `F:\` i només funcionen en un dels dos ordinadors. Que llegeixin una variable d'entorn o busquin Godot | S |
+| 0.4 | (escrit, falta veure'l passar a GitHub) Executar els tests a cada pull request amb GitHub Actions. En cinc blocs paral·lels triguen uns 30 s | M |
+| ✅ 0.5 | Netejar els avisos que surten passant els tests (126 `!is_inside_tree()`, 74 `Lambda capture freed`, 41 `Parameter material is null`): amaguen errors reals. Mirar també el tancament amb *segfault* que ha sortit en un dels blocs | M |
 
 **Fet quan:** els tests passen deu vegades seguides, als dos ordinadors i a GitHub.
 

@@ -29,6 +29,24 @@ Regles:
 
 ---
 
+## [2026-12-29] Projecte GOTY, fase 0: proves fiables
+
+- **Què:** les proves ja no fallen segons l'ordinador ni peten en tancar-se, i es poden passar a qualsevol PC i a GitHub. Punts 0.2, 0.3 i 0.5 de [[Projecte GOTY]]; el 0.4 està escrit però encara no s'ha executat a GitHub.
+	- **Proves inestables:** `move_and_slide` cridat fora de la física avançava el temps real del fotograma (0,12–0,15 s en lloc de 0,0167). L'executor ara corre dins d'un tic de física, i cada suite en té un de propi: abans compartien fotograma i un NPC podia topar amb l'església que una altra suite encara no havia alliberat (`test_panic_wander_moves`).
+	- **Tancament amb *segfault*:** `test_loot_screen.gd` deixava nou contenidors sense alliberar. Corregit, i també a tres suites més. Ara l'executor falla si queda cap node orfe.
+	- **Suites que no compilen:** abans s'ignoraven en silenci; ara compten com a fallada.
+	- **Avisos:** desapareixen els de `!is_inside_tree()`, `Lambda capture freed`, `data.tree` i `Playback`. Els de `Parameter "material" is null` es queden: són del renderitzador buit de Godot en mode headless.
+- **Per què:** una prova que falla a l'atzar no serveix per saber si un canvi trenca res.
+- **Fitxers afectats:**
+	- `fib/tests/run_tests.gd` — física, blocs, suites concretes i guardes.
+	- `run_tests.bat`, `run_godot.bat`, `find_godot.bat` (nou) — busquen Godot en lloc de tenir la ruta `F:\` fixa.
+	- `.github/workflows/tests.yml` (nou) — proves a cada pull request.
+	- `fib/scripts/static_batcher.gd`, `quitapenas_break.gd` — les accions ajornades guarden l'identificador del node i no el node.
+	- `fib/scripts/heartbeat_audio.gd`, `npc.gd` — comproven que són a l'arbre abans d'actuar.
+	- `fib/tests/test_*.gd` de loot_screen, game_settings, talents, weapon_models, chase_navigation, npc i performance — alliberen el que creen i el posen a l'arbre.
+- **Mecàniques tocades:** cap; el joc es comporta igual ([[Mecàniques del joc]] s'ha actualitzat: sí, l'apartat de proves).
+- **Pendent:** el punt 0.1 (fusionar la branca gràfica) espera que es desi la feina que hi ha a mitges.
+
 ## [2026-12-29] Projecte GOTY, fase 1: res no pot trencar una partida
 
 - **Què:** corregits els 15 errors de la fase 1 de [[Projecte GOTY]], un commit per punt.
