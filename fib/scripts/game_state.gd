@@ -1776,8 +1776,11 @@ func quick_use_healing() -> Dictionary:
 		if def == null or not def.is_consumable() or def.heal_amount <= 0.0:
 			continue
 		var amount := def.heal_amount * medicine
-		if best == null or (amount >= missing and best_heal < missing) \
-				or (best_heal < missing and amount > best_heal):
+		# El que s'ajusti més a la ferida: un kit de 80 PV no es gasta en una
+		# esgarrapada. En empat, el més petit.
+		var gap := absf(amount - missing)
+		var best_gap := absf(best_heal - missing)
+		if best == null or gap < best_gap or (gap == best_gap and amount < best_heal):
 			best = def
 			best_heal = amount
 	if best == null:
