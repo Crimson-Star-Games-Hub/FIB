@@ -8,9 +8,8 @@ extends RefCounted
 ## Substitueix cada material `MAT_*` del GLB pel de `BrutalistMaterialLibrary`
 ## (que alhora delega en `HeroMaterialLibrary` pels noms compartits i té els
 ## especials emissors del terminal). Els props de món fan servir el triplanar
-## en espai món del shader; les armes en primera persona es resolen amb
-## `HeroWeaponLibrary`, que duplica els materials amb `triplanar_world_space`
-## desactivat perquè la textura no nedí amb la càmera.
+## en espai món del shader; les armes tenen textures cuites pròpies i les
+## resol `HeroWeaponLibrary.weapon_material()`.
 
 const ROOT := "res://assets/models/hero_extra/"
 
@@ -82,7 +81,9 @@ static func apply_materials(node: Node) -> void:
 				var mat_name := String(src.resource_name)
 				if mat_name.is_empty():
 					continue
-				var mat := BrutalistMaterialLibrary.get_material(mat_name)
+				var mat := HeroWeaponLibrary.weapon_material(mat_name)
+				if mat == null:
+					mat = BrutalistMaterialLibrary.get_material(mat_name)
 				if mat == null:
 					mat = HeroMaterialLibrary.get_material(mat_name)
 				if mat != null:

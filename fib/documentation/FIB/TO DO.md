@@ -105,6 +105,8 @@ Regles:
 - [ ] **El Raso · rendiment i poliment** — LODs/versions reduïdes per a `RB_TownHall`, `RB_MotelBlock` i props pesants d'El Raso, oclusió on calgui i validació de 60 FPS a 1080p en preset Alt en GPU reals (enllaça amb *Fase 4 · oclusió i LOD* i *Fase 4 · validació de rendiment*).
 
 - [x] **Gràfics · peces bisellades que desapareixen** — **Fet el 2026-12-30:** només afectava la mansió (246 peces). `StaticBatcher` barreja malles amb índexs i sense, i les caixes de `MeshFactory.beveled_box` (sense índexs) es perden. Cal indexar-les i després repassar totes les escenes, perquè hi poden aparèixer peces que ara no es veuen. Trobat a la zona pilot el 2026-12-29.
+- [ ] **Armes · mans en primera persona** — les set armes noves (2026-12-30) encara suren sense mans. Falta modelar mans i avantbraços, amb una postura per arma i la recàrrega; és el que queda de les armes a la fase 5 del [[Pla gràfic realista i optimitzat]].
+- [ ] **Proves · `test_loot_screen` peta en tancar Godot** — les proves passen, però el procés acaba amb una violació de segment (codi 139) en sortir. Ja passava abans de les armes noves; cal trobar quin recurs s'allibera malament.
 - [ ] **Gràfics · fotogrametria CC0** — roca, runa i troncs de la fase 4 del [[Pla gràfic realista i optimitzat]]; cal triar-ne els models i donar permís per descarregar-los.
 
 ## Ciudad Caos (pla 2026-12-24)

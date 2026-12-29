@@ -88,11 +88,8 @@ func test_hero_weapon_library_has_all_weapons() -> void:
 				"L'arma '%s' no ha de projectar ombra" % id)
 			for s in range(mi.mesh.get_surface_count()):
 				var mat := mi.get_surface_override_material(s)
-				if mat is ShaderMaterial:
-					mat_ok = true
-					assert_false(bool((mat as ShaderMaterial).get_shader_parameter("triplanar_world_space")),
-						"El material de '%s' ha de ser triplanar en espai objecte" % id)
-		assert_true(mat_ok, "L'arma '%s' ha de portar ShaderMaterial hero" % id)
+				mat_ok = mat_ok or mat is ORMMaterial3D
+		assert_true(mat_ok, "L'arma '%s' ha de portar el material amb textures cuites" % id)
 		model.free()
 
 
@@ -271,8 +268,6 @@ func test_shader_has_object_space_triplanar_mode() -> void:
 	assert_contains(shader, "world_pos = VERTEX;", "En espai objecte el triplanar ha de fer servir VERTEX")
 	assert_contains(shader, "VIEW_MATRIX * MODEL_MATRIX * vec4(wn_pert, 0.0)",
 		"La normal en espai objecte s'ha de transformar amb MODEL_MATRIX")
-	assert_contains(_text("res://scripts/hero_weapon_library.gd"), '"triplanar_world_space", false',
-		"HeroWeaponLibrary ha de desactivar el triplanar de món en les armes")
 
 
 func test_hero_dressing_nodes_in_all_scenes() -> void:

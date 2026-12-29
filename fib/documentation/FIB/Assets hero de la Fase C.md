@@ -13,7 +13,7 @@ Tots són **obra pròpia** generats amb el guió procedimental de Blender
 carpeta font); els materials PBR són els CC0 d'AmbientCG que ja carreguen
 `HeroMaterialLibrary` / `BrutalistMaterialLibrary` (vegeu
 [[Assets hero de la mansió]] i `assets/materials/ambientcg/README.md`). Mida
-total dels 21 GLB de `hero_extra/`: **6,66 MB**.
+total dels 21 GLB de `hero_extra/`: **6,66 MB** abans de refer les armes (2026-12-30).
 
 ## Convencions
 
@@ -32,13 +32,13 @@ total dels 21 GLB de `hero_extra/`: **6,66 MB**.
 
 | GLB | Tris | Mida | Ús i detall |
 |---|---|---|---|
-| `HE_PistolaPlom.glb` | 3.592 | 141 KB | Pistola de servei: corredora amb serrats, armadura, guarda, punys de fusta amb cuir i cargols de llautó, mires i anella |
-| `HE_PistolaCasolana.glb` | 3.604 | 146 KB | Pistola casolana: canonada amb accessoris hexagonals, caixa amb soldadures, puny amb cinta de cuir i filferro lligat |
-| `HE_EscopetaRovell.glb` | 4.428 | 184 KB | Escopeta de dos canons rovellats: abraçadora, frontissa, gravats de llautó, corredora ranurada, culata de fusta amb reforç i anella |
-| `HE_BarraFerro.glb` | 3.324 | 119 KB | **Crowbar tradicional**: barra hexagonal pintada de vermell desgastat, cisell pla de palanqueta, coll de cigne corbat amb urpa forcada (dues pues amb osca en V) i cantells d'acer i rovell; és el model del viewmodel i també del pickup de la barra de ferro de l'hospital |
-| `HE_BatViolencia.glb` | 3.368 | 124 KB | Porra policial tornejada: pom i anells de llautó, mànec estriat, cordó, esquerda longitudinal i punta reforçada |
-| `HE_ArcVoltage.glb` | 7.388 | 289 KB | Arc de voltatge: xassís, canó amb 4 bobines de coure i aïllants ceràmics, bateries, pues i elèctrodes emissius `MAT_ColdLight`, pantalla i culata |
-| `HE_Quitapenas.glb` | 3.064 | 135 KB | Barra rovellada amb punta doblegada, cargol gruixut travessat, corda i mànec de cuir |
+| `HE_PistolaPlom.glb` | 18.252 | 961 KB | Pistola de servei pavonada: corredora amb serrats i finestra d'expulsió, guarda, martell, segur, galtes de fusta quadriculades amb medalló i marcatge «PLOMO 9 mm» |
+| `HE_PistolaCasolana.glb` | 32.874 | 1,8 MB | Pistola de lampisteria: caixa soldada, canó de peces roscades, abraçadores, percussor amb molla, gallet de filferro, empunyadura de fusta encintada i placa «NO TOCAR» |
+| `HE_EscopetaRovell.glb` | 25.840 | 1,2 MB | Escopeta de dos canons retallada (0,59 m): bàscula gravada, dos gallets, clau d'obertura, guardamà de fusta i empunyadura amb cuir |
+| `HE_BarraFerro.glb` | 9.870 | 417 KB | **Crowbar tradicional**: barra hexagonal vermella escrostonada, cisell pla amb forat, coll de cigne amb urpa en V i cinta a l'empunyadura; és el model del viewmodel i del pickup de l'hospital |
+| `HE_BatViolencia.glb` | 17.146 | 806 KB | Bat de fusta tacat, esquerdat i reparat amb dues brides i filferro; empunyadura encintada |
+| `HE_ArcVoltage.glb` | 42.128 | 2,0 MB | Arc de voltatge: caixa verda amb reixetes, tub de descàrrega amb bobina i aïllants, elèctrodes, bateries, manòmetre emissor i culata de tubs |
+| `HE_Quitapenas.glb` | 30.660 | 1,8 MB | Rodó corrugat rovellat amb la punta doblegada i afilada, cargol gruixut travessat, corda i mànec de cuir |
 | `HE_ControlTerminal.glb` | 15.052 | ~600 KB | Terminal hero de l'Inhibidor: armari amb reixes, tauler inclinat, monitor CRT amb pantalla `MAT_TerminalScreen`, teclat individual (una tecla falta), panell d'interruptors, pilot `MAT_TerminalLamp`, cables i tassa |
 | `HE_Llar.glb` | 7.040 | 324 KB | Llar Art Deco: marbre fosc i crema, llautó, sol radiant, boca de foc amb graella, troncs, brases `MAT_Glow`, rellotge i fotografies a la repisa, atiador |
 | `HE_ClothDrape.glb` | 3.344 | 83 KB | Cortina penjada amb plecs tous (origen a dalt, baixa 1,65 m) |
@@ -53,6 +53,24 @@ total dels 21 GLB de `hero_extra/`: **6,66 MB**.
 | `HE_DoorHeavy.glb` | 32.308 | 934 KB | Porta pesant de vaixell/fàbrica (3,20 × 3,00 m nominals): barrots creuats, ull de bou amb vidre i cargols, tanca horitzontal amb maneta, franges grogues de perill, rovell i frontisses molt pesades |
 | `HE_ManholeHatch.glb` | 11.928 | 368 KB | Tapa de clavegueram de ferro colat amb anella exterior, relleu radial, cargols, nansa en U i taques de rovell a totes dues cares |
 | `HE_CraftingBench.glb` | 15.768 | 598 KB | Banc de fabricació del mercat: taula de posts, potes i prestatgeria amb caixa d'eines i pot de greix, tauler d'eines amb martell, clau anglesa, serra, tornavís i plànol, taula amb premsa de banc, cargols, peça a mig desmuntar i caixa d'eines, llum penjant amb bombeta `MAT_AmberLight` i caixa elèctrica amb cable |
+
+### Armes: generador i textures pròpies
+
+Des del 2026-12-30 les set armes ja no surten de `build_hero_extras.py`, sinó de
+`hero_extra_source/build_weapons.py` (geometria), amb `weapon_lib.py` (modelatge,
+UV, cuita i exportació) i `weapon_materials.py` (materials de Cycles). Són obra
+pròpia, sense textures externes.
+
+- Cada arma és **una sola malla amb un sol material** (`MAT_Weapon_HE_*`): una
+  crida de dibuix.
+- Textures cuites a 2048 px a `hero_extra/weapon_textures/`: `_albedo`, `_orm`,
+  `_normal` i, només l'arc, `_emission` (15 MB en total; uns 16,8 MB de memòria
+  de vídeo per arma, 22,4 l'arc). El desgast segueix les arestes i la brutícia
+  els racons de cada peça.
+- Regenerar: `blender -b --factory-startup --python build_weapons.py -- <arma>`;
+  amb `--preview=CARPETA` només en fa una vista prèvia.
+- Captures al motor: `tools/weapon_showroom.gd` (soles o, amb `--escena=hospital`,
+  en primera persona dins del joc).
 
 ## Variants de props repetits
 
@@ -90,10 +108,9 @@ amb un hash determinista de la posició quantitzada a 5 cm: `spawn_church()` i
   com a valors de reserva PBR; els models de porta els sobreescriuen per
   instància.
 - **`scripts/hero_weapon_library.gd` (`HeroWeaponLibrary`):** armes hero per al
-  viewmodel; duplica els materials amb `triplanar_world_space = false` perquè el
-  shader passi a triplanar en espai objecte i la textura no nedí amb la càmera.
-  `weapon_viewmodel.gd` les prova abans del model PSX i dels constructors
-  procedurals de reserva.
+  viewmodel (`make()`, sense ombra ni LOD) i per al món (`make_world()`, amb
+  ombra: NPC, terra, projectil i clavades). `weapon_material()` munta un
+  `ORMMaterial3D` amb les textures cuites de cada arma.
 - **`scripts/hero_dressing.gd` (`HeroDressing`):** node a les 14 escenes 3D que
   escampa papers, cables, herbes, lones, cortines, planxes i la llar amb RNG
   determinista i validació per raig físic contra `StaticBody3D`, prenent les

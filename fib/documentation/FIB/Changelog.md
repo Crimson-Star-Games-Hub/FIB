@@ -29,6 +29,30 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 5 gràfica: les set armes refetes a Blender
+
+- **Què:**
+	- **Models nous** per a la pistola de plom, la pistola casolana, l'escopeta rovellada, la barra de ferro, el bat de violència, l'arc de voltatge i la Quitapenas (de 9.870 a 42.128 triangles).
+	- **Textures pròpies** per arma, cuites a 2048 px: el desgast segueix les arestes i la brutícia els racons. Abans totes compartien els materials de l'escenari.
+	- Una sola malla i un sol material per arma.
+	- El bat ara és un bat de fusta reparat (abans, una porra) i l'escopeta és retallada.
+	- La Quitapenas llançada, clavada i a terra fa servir el mateix model que a la mà.
+- **Arreglat:**
+	- Empunyadures, culates i guardes que suraven separades de l'arma.
+	- La Quitapenas en repòs quedava dreta al mig de la vista; ara es porta al costat.
+	- La llum de farciment cremava les fustes clares (de 2,0 a 0,6).
+	- Les armes recollibles no feien ombra a terra.
+- **Per què:** les armes ocupen la pantalla tota l'estona i eren a la fase 5 del [[Pla gràfic realista i optimitzat]]. Les mans queden per a més endavant ([[TO DO]]).
+- **Reutilització:** es conserven `HeroWeaponLibrary` i `WeaponModelLibrary`, amb la mateixa orientació i origen; s'esborren la Quitapenas procedural i els set constructors antics.
+- **Fitxers afectats:**
+	- `assets/models/hero_extra/HE_*.glb` (7) i `assets/models/hero_extra/weapon_textures/` — models i textures
+	- `assets/models/hero_extra_source/build_weapons.py`, `weapon_lib.py`, `weapon_materials.py` — generador nou; `build_hero_extras.py` ja no fa armes
+	- `scripts/hero_weapon_library.gd`, `weapon_model_library.gd`, `hero_extra_assets.gd`, `npc_weapon_library.gd`, `item_pickup.gd`, `quitapenas.gd`, `weapon_viewmodel.gd` — material cuit, versió amb ombra i postura
+	- `tools/weapon_showroom.gd` — captures de les armes, soles o dins d'una escena
+	- `tests/test_weapon_models.gd`, `tests/test_asset_phase_c.gd` — textures, triangles i ombres
+- **Proves:** 1.294 correctes, 0 fallades. `test_loot_screen` peta en tancar Godot, després de passar; ja passava amb els scripts anteriors.
+- **Mecàniques tocades:** cap canvi de dany ni de balanç; només aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Fase 4 gràfica: tot El Raso
 
 - **Què:**

@@ -243,11 +243,11 @@ func _build_visual() -> void:
 
 # --- Armes -----------------------------------------------------------------
 
-## Arma amb model del PSX Mega Pack (porra i pistola de plom). Les armes cos a
+## Arma amb el model HERO de Blender. Les armes cos a
 ## cos queden dretes i recolzades contra la paret; les de foc, estirades de
 ## costat sobre la superfície. La barra de ferro fa servir `_iron_bar_model`.
 func _weapon_model(parent: Node, id: StringName) -> void:
-	var model := WeaponModelLibraryScript.make(id)
+	var model := WeaponModelLibraryScript.make_world(id)
 	if model == null:
 		ItemPickupVisualsScript.build(parent, &"generic_parcel")
 		return

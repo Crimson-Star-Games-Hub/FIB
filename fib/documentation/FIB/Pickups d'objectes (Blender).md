@@ -62,7 +62,7 @@ blanc i el negre, i la de licor per a cognac, whiskey i vodka.
 - **`scripts/item_pickup.gd`:** ja no té cap constructor de malles; delega els
   objectes a `ItemPickupVisuals.build()` i només conserva les branques d'armes:
   porra i pistola de plom amb `WeaponModelLibrary`, Quitapenas amb
-  `Quitapenas.build_model()` i **barra de ferro** amb el crowbar HERO
+  `Quitapenas.build_model()` (des del 2026-12-30, el model `HE_Quitapenas`) i **barra de ferro** amb el crowbar HERO
   `HE_BarraFerro` (`HeroExtraAssets.make("iron_bar")`, model `BarraFerroModel`).
 - **Barra de ferro (`HE_BarraFerro.glb`):** és el mateix model HERO que el
   viewmodel, regenerat com a crowbar tradicional (barra hexagonal vermella

@@ -58,9 +58,9 @@ const RELOAD_DOWN_ROT := Vector3(-0.62, 0.18, 0.30)
 ## neix a tocar de la càmera; la resta de llums del món la continuen il·luminant.
 const VIEWMODEL_LAYER_BIT := 1 << 19
 ## Llum de farciment pròpia del viewmodel: només il·lumina la capa de l'arma
-## (màscara de llums) perquè les textures fosques del PSX Mega Pack es vegin
-## fins i tot en les zones més fosques del món, sense afectar l'escena.
-const FILL_ENERGY := 2.0
+## (màscara de llums) perquè el pavonat i el cuir es vegin fins i tot en les
+## zones més fosques del món, sense afectar l'escena ni cremar la fusta clara.
+const FILL_ENERGY := 0.6
 const FILL_RANGE := 2.5
 const FILL_COLOR := Color(1.0, 0.93, 0.82)
 const FILL_POS := Vector3(0.15, 0.02, -0.10)
@@ -97,8 +97,8 @@ func _ready() -> void:
 	refresh()
 
 
-## Llum suau que només il·lumina la capa del viewmodel. Així les armes del pack,
-## amb textures molt fosques, no desapareixen a les zones sense llum.
+## Llum suau que només il·lumina la capa del viewmodel. Així les armes fosques no
+## desapareixen a les zones sense llum.
 func _build_fill_light() -> void:
 	var light := OmniLight3D.new()
 	light.name = "ViewmodelFill"
@@ -176,16 +176,17 @@ func refresh() -> void:
 		_blocking = false
 	else:
 		_aiming = false
-	# Les armes amb equivalent al PSX Mega Pack fan servir el model real. Les
-	# variants modificades conserven el model de l'arma original.
+	# Les variants modificades conserven el model de l'arma original.
 	var model_id := weapon.model_id()
-	_rest_pos = MELEE_REST_POS if melee else RANGED_REST_POS
-	_rest_rot = MELEE_REST_ROT if melee else RANGED_REST_ROT
+	# La Quitapenas també creix amunt: dreta al mig de la vista la taparia.
+	var upright := melee or _throwable
+	_rest_pos = MELEE_REST_POS if upright else RANGED_REST_POS
+	_rest_rot = MELEE_REST_ROT if upright else RANGED_REST_ROT
 	if melee and MELEE_REST_OVERRIDES.has(model_id):
 		_rest_pos = MELEE_REST_OVERRIDES[model_id]
 	_model.position = _rest_pos
 	_model.rotation = _rest_rot
-	_model.scale = Vector3.ONE * (MELEE_SCALE if melee else 1.0)
+	_model.scale = Vector3.ONE * (THROW_MODEL_SCALE if _throwable else MELEE_SCALE if melee else 1.0)
 	# Fase C: les armes amb model hero propi (totes les equipables) el fan
 	# servir; si en faltés, es manté el model del PSX Mega Pack i, finalment,
 	# els constructors procedurals.
@@ -203,8 +204,6 @@ func refresh() -> void:
 				_build_shotgun(_model)
 			"arc_voltage":
 				_build_arc(_model)
-			"quitapenas":
-				_build_quitapenas(_model)
 			_:
 				if melee:
 					_build_generic_melee(_model)
@@ -465,16 +464,6 @@ func _build_arc(parent: Node) -> void:
 	# Dues pues a la punta.
 	for x in [-0.026, 0.026]:
 		_add_mesh(parent, _cyl(0.006, 0.004, 0.10), Vector3(x, 0.02, -0.60), glow, Vector3(PI * 0.5, 0, 0))
-
-
-## Quitapenas: model compartit amb el pickup i l'arma clavada a l'enemic. Aquí
-## se centra l'origen (el model original neix a la base) i es redueix perquè la
-## barra no tapi la vista ni sembli que suri per sobre de la càmera.
-func _build_quitapenas(parent: Node) -> void:
-	var model := Quitapenas.build_model()
-	model.scale = Vector3.ONE * THROW_MODEL_SCALE
-	model.position = Vector3(0.0, -0.45 * THROW_MODEL_SCALE, 0.0)
-	parent.add_child(model)
 
 
 func _build_generic_melee(parent: Node) -> void:

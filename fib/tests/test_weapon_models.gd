@@ -9,7 +9,12 @@ const HeroLib := preload("res://scripts/hero_extra_assets.gd")
 const ViewmodelScript := preload("res://scripts/weapon_viewmodel.gd")
 const VIEWMODEL_PATH := "res://scripts/weapon_viewmodel.gd"
 const PICKUP_PATH := "res://scripts/item_pickup.gd"
-const HERO_SRC_PATH := "res://assets/models/hero_extra_source/build_hero_extras.py"
+const HERO_SRC_PATH := "res://assets/models/hero_extra_source/build_weapons.py"
+
+
+## Pressupost d'un prop principal del pla gràfic, amb marge per a l'arc.
+const MIN_TRIS := 5000
+const MAX_TRIS := 45000
 
 
 func suite_name() -> String:
@@ -113,9 +118,9 @@ func test_iron_bar_pickup_uses_hero_crowbar_model() -> void:
 ## no una canonada amb brides i volant.
 func test_iron_bar_hero_model_is_a_traditional_crowbar() -> void:
 	var src := _read_text(HERO_SRC_PATH)
-	assert_contains(src, "prong_pts", "El crowbar ha de tenir l'urpa forcada (dues pues)")
-	assert_contains(src, "MAT_ShipRed", "El crowbar ha de portar pintura vermella desgastada")
-	assert_contains(src, "cisell pla", "El crowbar ha de tenir el cisell pla inferior")
+	assert_contains(src, "Osca en V de l'urpa", "El crowbar ha de tenir l'urpa forcada (dues pues)")
+	assert_contains(src, "paint_crowbar", "El crowbar ha de portar pintura vermella desgastada")
+	assert_contains(src, "Forat de treure claus al cisell", "El crowbar ha de tenir el cisell pla inferior")
 	var model := HeroLib.make("iron_bar")
 	assert_true(model != null, "El crowbar HERO ha de carregar-se")
 	if model == null:
@@ -124,15 +129,6 @@ func test_iron_bar_hero_model_is_a_traditional_crowbar() -> void:
 	assert_gt(aabb.size.y, 0.70, "El crowbar ha de fer uns 0,8 m de llarg")
 	assert_gt(aabb.size.x, 0.15, "El coll de cigne ha de doblegar-se cap a un costat")
 	assert_true(aabb.size.z < 0.09, "El crowbar ha de ser pla i no una canonada gruixuda")
-	var mats := {}
-	for m in _collect_meshes_list(model):
-		var mi := m as MeshInstance3D
-		for s in range(mi.mesh.get_surface_count()):
-			var mat := mi.get_surface_override_material(s)
-			if mat != null:
-				mats[String(mat.resource_name)] = true
-	assert_true(mats.has("MAT_ShipRed") and mats.has("MAT_Steel"),
-		"El crowbar ha de combinar pintura vermella i acer nu")
 	model.free()
 
 
@@ -222,3 +218,41 @@ func _collect_aabb(node: Node, parent_xf: Transform3D) -> AABB:
 			acc = child_box
 			has_box = true
 	return acc
+
+
+## Cada arma té UV i textures pròpies en un sol material: una crida de dibuix i
+## el desgast on toca. També val per al pickup (`HeroExtraAssets`).
+func test_weapons_use_their_own_baked_textures() -> void:
+	for id in Lib.model_ids():
+		for model: Node3D in [Lib.make(id), HeroLib.make(Lib.model_path(id).get_file().get_basename())]:
+			assert_true(model != null, "'%s' ha de carregar" % id)
+			if model == null:
+				continue
+			var meshes := _collect_meshes_list(model)
+			assert_eq(meshes.size(), 1, "'%s' ha de ser una sola malla" % id)
+			var mi: MeshInstance3D = meshes[0]
+			assert_eq(mi.mesh.get_surface_count(), 1, "'%s' ha de tenir una sola superfície" % id)
+			var arrays := mi.mesh.surface_get_arrays(0)
+			assert_true(arrays[Mesh.ARRAY_TEX_UV] != null, "'%s' ha de tenir UV" % id)
+			assert_true(arrays[Mesh.ARRAY_TANGENT] != null, "'%s' ha de tenir tangents" % id)
+			var tris: int = (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+			assert_true(tris >= MIN_TRIS and tris <= MAX_TRIS,
+				"'%s' ha de respectar el pressupost de triangles (%d)" % [id, tris])
+			var mat := mi.get_surface_override_material(0) as ORMMaterial3D
+			assert_true(mat != null, "'%s' ha de portar el material cuit" % id)
+			if mat != null:
+				assert_true(mat.albedo_texture != null and mat.orm_texture != null
+					and mat.normal_texture != null, "'%s' ha de tenir albedo, ORM i normal" % id)
+				assert_eq(mat.emission_enabled, id == &"arc_voltage", "Només l'arc emet llum: '%s'" % id)
+			model.free()
+
+
+## A la mà no fa ombra; al món (NPCs, terra, clavada a l'enemic) sí.
+func test_world_weapons_cast_shadows() -> void:
+	for spec in [[Lib.make(&"pistola_plom"), GeometryInstance3D.SHADOW_CASTING_SETTING_OFF],
+			[Lib.make_world(&"pistola_plom"), GeometryInstance3D.SHADOW_CASTING_SETTING_ON],
+			[Quitapenas.build_model(), GeometryInstance3D.SHADOW_CASTING_SETTING_ON]]:
+		var model: Node3D = spec[0]
+		for mi in _collect_meshes_list(model):
+			assert_eq((mi as MeshInstance3D).cast_shadow, spec[1], "Ombra incorrecta a '%s'" % model.name)
+		model.free()

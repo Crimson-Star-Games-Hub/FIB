@@ -104,17 +104,7 @@ static func build_model(weapon_id: StringName) -> Node3D:
 		return null
 	if weapon_id == &"ganivet":
 		return _build_knife()
-	var model := HeroWeaponLibrary.make(weapon_id)
-	if model != null:
-		_enable_world_shadows(model)
-	return model
-
-
-static func _enable_world_shadows(node: Node) -> void:
-	if node is GeometryInstance3D:
-		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	for child in node.get_children():
-		_enable_world_shadows(child)
+	return HeroWeaponLibrary.make_world(weapon_id)
 
 
 ## Ganivet senzill d'acer amb mànec de fusta (arma d'NPC, no equipable).
