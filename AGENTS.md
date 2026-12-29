@@ -99,6 +99,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `Inventory`, `ItemDB`, `ItemDef`, `ItemPickup`, `LootContainer` → objectes, inventari i botí.
    - `NPC`, `Enemy`, `Door`, `QuestTrigger` → base per a personatges i interactius nous (hereta'n en lloc de reescriure'ls).
    - `npc_factory.gd` i `npc_roster_spawner.gd` → tots els NPCs es creen amb una fitxa; cap altre script no fa `NPC.new()`. Guia: `fib/documentation/FIB/Afegir un NPC nou.md`. `npc_lod.gd` → freqüència segons la distància.
+   - `npc_routine.gd`, `npc_seat.gd`, `npc_hostility.gd`, `npc_companion.gd`, `npc_fear.gd`, `npc_body.gd`, `npc_corpse.gd` i `npc_interaction.gd` → comportament dels NPCs per mòduls; `npc.gd` només té l'estat compartit, el bucle principal i l'API pública. No s'hi torna a afegir comportament.
    - Autoloads `GameState`, `GameSettings`, `QuestManager`, `DialogueManager`, `LoadingScreen` → estat global, configuració, missions, diàlegs i càrrega.
    - `LocationRegistry`/`LocationDef` (`fib/scripts/locations/`), `location_scene.gd` i `district_world.gd` → fitxa única de cada lloc, escena base i base dels districtes exteriors.
    - `MapScreen` (`MAPS`, que surt de les fitxes), `SceneTransitions` (`scene_transitions.gd`), `WorldBuilder`/`SacredBuilder` (`world_builder.gd`/`sacred_builder.gd`), `art_deco_builder.gd`, `prop_dresser.gd` i `scenes/post_process.tscn` → mapa, transicions, construcció del món, decoració i post-processat.

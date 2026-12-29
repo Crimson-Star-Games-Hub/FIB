@@ -21,6 +21,8 @@ var _base_wait := 0.0
 var _base_day_position: Variant = null
 var _base_rotation_y := 0.0
 var _base_pose: StringName = &""
+## Orientació de la franja actual (la d'un banc, si s'hi ha d'asseure).
+var _band_yaw := 0.0
 
 
 func _init(owner_npc: NPC) -> void:
@@ -171,6 +173,7 @@ func apply_schedule_band(immediate: bool, hour_override: float = -1.0) -> void:
 	var new_pose := _base_pose
 	var new_yaw := _base_rotation_y
 	var new_activity := &""
+	var on_bench := bool(band.get("bench", false))
 	if not band.is_empty():
 		if band.has("position") and band["position"] is Vector3:
 			new_pos = band["position"] as Vector3
@@ -195,14 +198,16 @@ func apply_schedule_band(immediate: bool, hour_override: float = -1.0) -> void:
 	npc.patrol_wait = new_wait
 	npc.daily_pose = new_pose
 	npc.current_activity = new_activity
+	_band_yaw = new_yaw
 	if immediate and npc.day_position is Vector3 and not npc._away:
 		npc.global_position = npc.day_position as Vector3
 		npc.rotation.y = new_yaw
+		if on_bench:
+			npc._seat.start_seated(npc.global_position, new_yaw)
 	elif target_changed and npc.is_inside_tree() and not npc._dead and not npc._away \
 			and not npc._sleeping and not npc._going_home and not npc._hostile and not npc._fleeing \
 			and not npc.is_companion:
-		npc._returning_to_post = true
-		_return_post_t = 0.0
+		start_return_to_post()
 		npc._interaction.convo_hold = false
 		npc._interaction.convo_walk_target = null
 		npc._wait_t = 0.0
@@ -211,6 +216,7 @@ func apply_schedule_band(immediate: bool, hour_override: float = -1.0) -> void:
 	elif not immediate and not target_changed and not npc._away and not npc._sleeping \
 			and npc._patrol_i >= npc.patrol_route.size():
 		npc._patrol_i = 0
+	npc._seat.wanted = on_bench
 	if pose_changed:
 		sync_daily_pose(false)
 
@@ -226,7 +232,8 @@ func sync_daily_pose(moving: bool) -> void:
 		return
 	var want: StringName = &""
 	if not moving and npc.daily_pose != &"" and not npc._dead and not npc._hostile and not npc._fleeing \
-			and not npc.is_companion:
+			and not npc.is_companion \
+			and (not npc._seat.wanted or npc._seat.is_in_control()):
 		want = npc.daily_pose
 	npc._animator.set_pose(want)
 
@@ -247,8 +254,7 @@ func _update_schedule_presence() -> void:
 			var to_post: Vector3 = (npc.day_position as Vector3) - npc.global_position
 			to_post.y = 0.0
 			if to_post.length() > POST_ARRIVE_DISTANCE:
-				npc._returning_to_post = true
-				_return_post_t = 0.0
+				start_return_to_post()
 
 
 ## Marca l'NPC com a absent (fora de l'escena) o el torna a mostrar.
@@ -267,6 +273,7 @@ func _set_away(away: bool) -> void:
 
 ## Amaga el cos i li treu la col·lisió, la IA i la interacció.
 func hide_actor() -> void:
+	npc._seat.release(false)
 	npc.velocity = Vector3.ZERO
 	npc._push_velocity = Vector3.ZERO
 	npc._player_nearby = false
@@ -296,6 +303,12 @@ func _show_actor() -> void:
 	npc.set_physics_process(true)
 	if npc._character != null:
 		npc._character.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+## Comença a caminar cap al lloc de la franja actual.
+func start_return_to_post() -> void:
+	npc._returning_to_post = true
+	_return_post_t = 0.0
 
 
 ## Deixa el que estigui fent i comença a caminar cap a la porta de casa.
@@ -330,10 +343,11 @@ func go_home_tick(delta: float) -> void:
 	if dist <= HOME_ARRIVE_DISTANCE or _home_walk_t >= HOME_WALK_TIMEOUT:
 		sleep_at_home()
 		return
-	var dir: Vector3 = to / dist
+	var step := npc._seat.next_point(home)
+	var dir := npc.global_position.direction_to(Vector3(step.x, npc.global_position.y, step.z))
 	npc.velocity.x = dir.x * npc.sleep_walk_speed
 	npc.velocity.z = dir.z * npc.sleep_walk_speed
-	npc._face_towards(home, delta, 6.0)
+	npc._face_towards(step, delta, 6.0)
 
 
 ## De matí, l'NPC torna caminant des de casa seva fins al seu lloc de dia
@@ -347,23 +361,29 @@ func return_to_post_tick(delta: float) -> void:
 	if not (npc.day_position is Vector3):
 		npc._returning_to_post = false
 		return
-	_return_post_t += delta
 	var post: Vector3 = npc.day_position
+	if _return_post_t == 0.0 and npc._seat.wanted:
+		npc._seat.plan_arrival(post, _band_yaw)
+	_return_post_t += delta
+	var step := npc._seat.next_point(post)
 	var to: Vector3 = post - npc.global_position
 	to.y = 0.0
 	var dist: float = to.length()
-	if dist <= POST_ARRIVE_DISTANCE or _return_post_t >= POST_WALK_TIMEOUT:
+	var at_bench := npc._seat.wanted and not npc._seat.has_detour()
+	if at_bench or dist <= POST_ARRIVE_DISTANCE or _return_post_t >= POST_WALK_TIMEOUT:
 		npc._returning_to_post = false
 		npc._patrol_i = 0
 		npc._wait_t = 0.0
 		npc.velocity.x = 0.0
 		npc.velocity.z = 0.0
+		if npc._seat.wanted:
+			npc._seat.arrive()
 		return
-	var dir: Vector3 = to / dist
+	var dir := npc.global_position.direction_to(Vector3(step.x, npc.global_position.y, step.z))
 	var speed := maxf(npc.patrol_speed, npc.sleep_walk_speed)
 	npc.velocity.x = dir.x * speed
 	npc.velocity.z = dir.z * speed
-	npc._face_towards(post, delta, 6.0)
+	npc._face_towards(step, delta, 6.0)
 
 
 ## Desapareix a casa seva fins que es faci de dia. No es desactiva del tot:
@@ -396,8 +416,7 @@ func _wake_up() -> void:
 	_show_actor()
 	npc.velocity = Vector3.ZERO
 	# De matí no n'hi ha prou a aparèixer a casa: cal tornar al lloc de dia.
-	npc._returning_to_post = true
-	_return_post_t = 0.0
+	start_return_to_post()
 
 
 ## Força l'NPC a ser present en una posició concreta (esdeveniments d'escena,
@@ -406,6 +425,8 @@ func _wake_up() -> void:
 func ensure_present_at(pos: Vector3, yaw: float, pose: StringName = &"") -> void:
 	if npc._dead:
 		return
+	npc._seat.release(false)
+	npc._seat.wanted = false
 	npc._sleeping = false
 	npc._going_home = false
 	_home_walk_t = 0.0

@@ -33,6 +33,7 @@ const NpcLodScript := preload("res://scripts/npc_lod.gd")
 const NpcRoutineScript := preload("res://scripts/npc_routine.gd")
 const NpcHostilityScript := preload("res://scripts/npc_hostility.gd")
 const NpcCompanionScript := preload("res://scripts/npc_companion.gd")
+const NpcSeatScript := preload("res://scripts/npc_seat.gd")
 const NpcFearScript := preload("res://scripts/npc_fear.gd")
 const NpcBodyScript := preload("res://scripts/npc_body.gd")
 const NpcCorpseScript := preload("res://scripts/npc_corpse.gd")
@@ -203,6 +204,7 @@ var _away := false
 # --- Rutina diària per franges i postura --------------------------------------
 ## Franges de vida quotidiana: diccionaris amb `hours`, `position`/`route`,
 ## `speed`, `wait`, `yaw`, `pose` (`work`, `sit`, `lean` o buit) i `activity`.
+## Amb `"bench": true`, `position` i `yaw` són els d'un banc (`NpcSeat`).
 ## S'apliquen al crear l'NPC i quan canvia l'hora; si no hi ha cap franja
 ## activa, es torna a la patrulla base (`patrol_route` original).
 var schedule: Array = []
@@ -321,6 +323,7 @@ var _character: ModularCharacter = null
 # Cada un porta una part del comportament i el seu estat intern. L'estat que
 # comparteixen (`_hostile`, `_dead`, `_prompt`...) és aquí.
 var _routine := NpcRoutineScript.new(self)
+var _seat := NpcSeatScript.new(self)
 var _hostility := NpcHostilityScript.new(self)
 var _companion := NpcCompanionScript.new(self)
 var _fear := NpcFearScript.new(self)
@@ -603,6 +606,9 @@ func _physics_process(delta: float) -> void:
 	# en entrar-hi (quan encara pot ser a la planta de sota).
 	if _player_nearby:
 		_interaction.maybe_say_proximity_line()
+	if _seat.tick(delta):
+		_body.animate(delta)
+		return
 	_patrol_tick(delta)
 	# Emputxó lleu del jugador: permet apartar l'NPC per passar.
 	velocity.x += _push_velocity.x

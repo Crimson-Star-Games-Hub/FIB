@@ -444,3 +444,74 @@ func _sheets(path: String) -> Dictionary:
 		out[String(sheet["display_name"])] = sheet
 	spawner.free()
 	return out
+
+
+# --- Bancs de la plaça ----------------------------------------------------------
+
+const SeatScript := preload("res://scripts/npc_seat.gd")
+const FOUNTAIN := Vector3(0.0, 0.11, -4.0)
+const TICK := 1.0 / 60.0
+
+
+## Els veïns que seuen a la plaça han de mirar cap a la font.
+func test_plaza_benches_face_the_fountain() -> void:
+	var found := 0
+	for person in CommunityScript.HABITANTS:
+		for band in person["schedule"]:
+			if not bool(band.get("bench", false)):
+				continue
+			found += 1
+			var to := (FOUNTAIN - (band["position"] as Vector3)).normalized()
+			assert_gt(SeatScript.forward(float(band["yaw"])).dot(to), 0.95,
+				"%s ha de seure encarat a la font" % person["id"])
+	assert_eq(found, 3, "Hi ha tres veïns amb banc a la plaça")
+
+
+## Venint del darrere, el camí voreja el banc i hi entra pel davant.
+func test_bench_is_reached_from_the_front() -> void:
+	var points := SeatScript.points_around(Vector3.ZERO, 0.0, Vector3(1.0, 0.0, 8.0))
+	assert_eq(points.size(), 3)
+	assert_true(points[0].z < 0.0, "L'últim punt és davant del banc (-Z)")
+	assert_true(points[1].x > 1.3 and points[2].x > 1.3, "Ha de vorejar-lo per fora")
+	assert_true(points[2].z > 0.0)
+	assert_eq(SeatScript.points_around(Vector3.ZERO, 0.0, Vector3(0.0, 0.0, -8.0)).size(), 1,
+		"Venint del davant no cal vorejar res")
+
+
+func test_neighbour_sits_facing_out_and_stands_up_in_front() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var clock := _clock()
+	if tree == null or clock == null:
+		skip("No hi ha SceneTree o DayNight")
+		return
+	clock.set_time(18.0)
+	var npc := NPC.new()
+	track(npc)
+	npc.model_id = &"raso_veina"
+	npc.sleeps_at_night = false
+	npc.schedule = [{"hours": [[17.0, 20.0]], "position": Vector3(200.0, 0.0, 200.0),
+		"yaw": PI * 0.5, "route": [Vector3(200.0, 0.0, 200.0)], "pose": &"sit", "bench": true}]
+	npc.position = Vector3(200.0, 0.0, 190.0)
+	tree.root.add_child(npc)
+	assert_true(npc._seat.is_seated(), "Si l'escena s'obre en aquesta franja, ja seu")
+	assert_true(absf(npc.rotation.y - PI * 0.5) < 0.01)
+	for i in range(120):
+		npc._physics_process(TICK)
+	assert_true(npc._seat.is_seated(), "Res no l'ha de fer aixecar")
+	assert_true(Vector2(npc.global_position.x - 200.0, npc.global_position.z - 200.0).length() < 0.01,
+		"Assegut no es mou del banc")
+	var skeleton := npc.modular_character().skeleton()
+	var knee := _bone_height(skeleton, "calf_l")
+	assert_gt(knee - _bone_height(skeleton, "foot_l"), 0.3,
+		"Les cames han de penjar, no quedar plegades sota les cuixes")
+	npc.make_hostile()
+	for i in range(60):
+		npc._physics_process(TICK)
+	assert_false(npc._seat.is_in_control(), "Un ensurt l'ha de fer aixecar")
+	assert_true(npc.global_position.x < 199.5, "S'aixeca pel davant del banc")
+	npc.queue_free()
+
+
+func _bone_height(skeleton: Skeleton3D, bone: String) -> float:
+	return (skeleton.global_transform
+		* skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin).y

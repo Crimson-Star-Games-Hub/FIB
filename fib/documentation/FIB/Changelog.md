@@ -29,6 +29,34 @@ Regles:
 
 ---
 
+## [2026-12-29] Els veïns s'asseuen bé als bancs de la plaça
+
+- **Què:**
+	- Els quatre bancs de la plaça miren cap a la font. El respatller de `RB_Bench` és a +Z i estaven girats del revés.
+	- Els tres veïns que hi seuen queden sobre el llistó i encarats a la font. Hi entren i en surten pel davant, vorejant el banc si cal, i hi tornen si una conversa els ha fet aixecar.
+	- Arreglada la postura `sit`: les cames quedaven plegades sota les cuixes. Afecta tothom que seu, també a l'església.
+- **Per què:** els veïns seien d'esquena a la plaça o es quedaven drets a més d'un metre del banc.
+- **Fitxers afectats:**
+	- `fib/scripts/npc_seat.gd` — nou: arribar a un banc, seure-hi i aixecar-se'n.
+	- `fib/scripts/npc_routine.gd`, `npc.gd`, `npc_corpse.gd` — fan servir el seient quan la franja porta `"bench": true`.
+	- `fib/scripts/character_animator.gd` — `SIT_CALF_ANGLE`.
+	- `fib/scripts/raso_world.gd`, `raso_community.gd` — orientació dels bancs i lloc dels tres veïns.
+	- `fib/tests/test_raso_habitants.gd` — tres proves noves.
+- **Mecàniques tocades:** rutina dels NPCs ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1263 de 1263. Vist també amb captures i simulant l'arribada de les 17 h i la marxa de les 20 h a l'escena real.
+
+## [2026-12-29] `npc.gd` partit en mòduls
+
+- **Què:** `npc.gd` passa de 3.270 a unes 1.070 línies. El comportament viu en set mòduls i `npc.gd` conserva l'estat compartit, el bucle principal i les funcions públiques. Cap canvi visible al joc.
+- **Per què:** qualsevol canvi en un NPC obligava a treballar en un sol fitxer enorme.
+- **Fitxers afectats:**
+	- `fib/scripts/npc_routine.gd`, `npc_hostility.gd`, `npc_companion.gd`, `npc_fear.gd`, `npc_body.gd`, `npc_corpse.gd`, `npc_interaction.gd` — nous.
+	- `fib/scripts/npc.gd` — delega als mòduls.
+	- `fib/tests/` — deu suites apunten als mòduls quan miren l'interior d'un NPC.
+- **Reutilització:** el codi s'ha mogut, no reescrit. `npc_combat.gd` (armes a la mà) no canvia.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]]: només on és el codi).
+- **Proves:** 1260 de 1260. Els 538 NPCs de totes les escenes neixen iguals, i una simulació de 1.500 tics en sis escenes (combat, fugida, converses, acompanyants, nit i morts) dona el mateix resultat amb el codi vell i el nou. El cost per fotograma no canvia.
+
 ## [2026-12-29] Cada veí d'El Raso té el seu lloc al mercat i a la plaça
 
 - **Què:** els onze Habitants del Raso i en Toño ja no comparteixen cap punt d'aturada a la mateixa hora.

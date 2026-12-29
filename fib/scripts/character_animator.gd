@@ -49,6 +49,8 @@ const DAILY_POSES: Array[StringName] = [POSE_WORK, POSE_SIT, POSE_LEAN]
 ## Desplaçament vertical del model quan seu (el personatge baixa del maluc
 ## a l'alçada del seient d'un banc o un banc de l'església).
 const SIT_MODEL_DROP := 0.42
+## Inclinació de les cames assegut, amb els peus una mica endavant (radians).
+const SIT_CALF_ANGLE := -0.06
 
 var _skeleton: Skeleton3D
 var _bone_idx: Dictionary = {}
@@ -817,10 +819,10 @@ func _build_sit_pose(d: Dictionary) -> void:
 	_add_rot(d, "thigh_r", X_AXIS, -1.42)
 	_add_rot(d, "thigh_l", Z_AXIS, 0.06)
 	_add_rot(d, "thigh_r", Z_AXIS, -0.06)
-	_add_rot(d, "calf_l", X_AXIS, 1.38)
-	_add_rot(d, "calf_r", X_AXIS, 1.38)
-	_add_rot(d, "foot_l", X_AXIS, -0.10)
-	_add_rot(d, "foot_r", X_AXIS, -0.10)
+	# Cada gir és respecte de la postura de repòs, no de l'os pare: per deixar
+	# caure les cames verticals n'hi ha prou amb un angle petit.
+	_add_rot(d, "calf_l", X_AXIS, SIT_CALF_ANGLE)
+	_add_rot(d, "calf_r", X_AXIS, SIT_CALF_ANGLE)
 	_add_rot(d, "spine_01", X_AXIS, -0.08 + sin(tm * 1.2) * 0.015)
 	_add_rot(d, "spine_02", X_AXIS, -0.04 + sin(tm * 1.4 + 0.5) * 0.015)
 	_add_rot(d, "neck_01", X_AXIS, 0.06)

@@ -768,12 +768,12 @@ func _build_plaza() -> void:
 	# Rètol de la plaça sobre un pal de formigó.
 	_mesh_box(Vector3(0.22, 3.2, 0.22), Vector3(-13.0, 1.6, -24.0), _mat("brut_concrete_dark"), Vector3.ZERO, plaza)
 	_add_sign("PLAZA MAYOR", Vector3(-13.0, 3.3, -24.0), 0.0, 30, Color(0.88, 0.84, 0.72))
-	# Bancs orientats cap a la font.
+	# Bancs orientats cap a la font (el respatller de RB_Bench és a +Z).
 	for spec in [
-		[Vector3(-10.0, 0.11, -4.0), PI * 0.5],
-		[Vector3(10.0, 0.11, -4.0), -PI * 0.5],
-		[Vector3(0.0, 0.11, -14.0), 0.0],
-		[Vector3(0.0, 0.11, 6.0), PI],
+		[Vector3(-10.0, 0.11, -4.0), -PI * 0.5],
+		[Vector3(10.0, 0.11, -4.0), PI * 0.5],
+		[Vector3(0.0, 0.11, -14.0), PI],
+		[Vector3(0.0, 0.11, 6.0), 0.0],
 	]:
 		_build_bench(spec[0], float(spec[1]), plaza)
 	# Arbres morts als racons.

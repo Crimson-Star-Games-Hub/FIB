@@ -36,6 +36,7 @@ func die(convulse: bool = false) -> void:
 		return
 	# Un cadàver ha de quedar visible encara que l'NPC estigués dormint.
 	npc._routine.wake_for_event()
+	npc._seat.release(true)
 	npc._dead = true
 	npc._hostile = false
 	if npc.is_companion:

@@ -44,4 +44,8 @@ Els llocs on qui apareix depèn de la història (`motel`, `esglesia`, `camp`, `a
 
 ## Cost
 
+Perquè segui en un banc, la franja de `schedule` porta `"pose": &"sit"` i `"bench": true`, amb la `position` i el `yaw` del banc.
+
+El codi de cada comportament és en un mòdul `scripts/npc_*.gd`; `npc.gd` només hi delega. Un comportament nou va al mòdul que toqui o en un de nou, no a `npc.gd`.
+
 Els NPCs llunyans s'actualitzen menys sovint (`scripts/npc_lod.gd`); no cal fer res per aprofitar-ho. Si un NPC ha d'actuar sempre a ple ritme encara que sigui lluny, ho decideix `NPC.needs_full_rate()`. Més detall a [[Rendiment i LODs]].
