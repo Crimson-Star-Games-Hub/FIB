@@ -226,6 +226,9 @@ func _refresh() -> void:
 		var color := _relation_color(relation)
 		var state_label: Label = _faction_labels[faction]
 		state_label.text = Faction.relation_label(relation)
+		if GameState.crimes.is_wanted(faction):
+			state_label.text = "ET BUSQUEN"
+			color = _relation_color(Faction.MIN_RELATION)
 		state_label.add_theme_color_override("font_color", color)
 		var value_label: Label = _faction_values[faction]
 		value_label.text = _signed(relation)
@@ -595,20 +598,25 @@ func _build_factions_column() -> VBoxContainer:
 	var col := VBoxContainer.new()
 	col.custom_minimum_size = Vector2(350, 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 2)
+	col.add_theme_constant_override("separation", 0)
 	col.add_child(MenuStyle.label("FACCIONS", 20, MenuStyle.GOLD))
 
-	col.add_child(MenuStyle.spacer(4))
+	col.add_child(MenuStyle.spacer(0))
 	col.add_child(MenuStyle.label("PRINCIPALS", 12, MenuStyle.GOLD_DIM))
 	for faction in Faction.MAIN:
 		col.add_child(_faction_row(faction))
 
-	col.add_child(MenuStyle.spacer(8))
+	col.add_child(MenuStyle.spacer(2))
 	col.add_child(MenuStyle.label("SECUNDÀRIES", 12, MenuStyle.GOLD_DIM))
 	for faction in Faction.SECONDARY:
 		col.add_child(_faction_row(faction))
 
-	col.add_child(MenuStyle.spacer(8))
+	col.add_child(MenuStyle.spacer(2))
+	col.add_child(MenuStyle.label("GENT DEL LLOC", 12, MenuStyle.GOLD_DIM))
+	for faction in Faction.LOCAL:
+		col.add_child(_faction_row(faction))
+
+	col.add_child(MenuStyle.spacer(2))
 	var legend := MenuStyle.label("−100 · ENEMIC      0 · NEUTRAL      +100 · ALIAT", 11, MenuStyle.GOLD_DIM)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(legend)

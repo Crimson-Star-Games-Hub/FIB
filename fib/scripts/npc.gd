@@ -297,6 +297,11 @@ var panic_immune := false
 var _hostile_by_faction := false
 ## Ha de tornar hostil quan aparegui: el combat ha començat mentre era fora.
 var _hostile_when_back := false
+## El jugador l'ha atacat sense que ell hagués començat (`CrimeWatch`).
+var crime_victim := false
+## Punts de recerca que només ell pot explicar: si mor, no se'n sabrà res.
+var crime_untold := 0.0
+var _last_hit_by_player := false
 ## Cert si no perd mai el rastre del jugador (batalles de missió, on tothom ha
 ## d'entrar al combat). La resta es rendeix si et perd de vista una estona.
 var relentless := false
@@ -504,6 +509,7 @@ func is_returning_to_post() -> bool:
 func _on_combat_requested(npc_id: StringName) -> void:
 	if npc_id == dialogue_id:
 		_hostility.set_attack_flag()
+		CrimeWatch.report_assault(self)
 		make_hostile()
 		_hostility.provoke_faction_alert()
 
@@ -545,6 +551,8 @@ func take_damage_from(damage_type: StringName, base_amount: float,
 	else:
 		if attacker_team == &"player":
 			_hostility.set_attack_flag()
+			if not _hostile:
+				CrimeWatch.report_assault(self)
 		if not _hostile:
 			_hostile_by_faction = faction != &""
 			make_hostile()
@@ -552,6 +560,7 @@ func take_damage_from(damage_type: StringName, base_amount: float,
 			_hostility.provoke_faction_alert()
 	var reduction := float(armor_protection_percent(damage_type)) / 100.0
 	var amount := maxf(0.0, base_amount) * (1.0 - reduction)
+	_last_hit_by_player = attacker_team == &"player"
 	var min_hp := 1.0 if is_companion and essential_companion else 0.0
 	var applied := health.take_damage(damage_type, amount, min_hp)
 	if applied > 0.0:
@@ -597,6 +606,8 @@ func _panic_director() -> Node:
 func _on_health_died() -> void:
 	if _dead:
 		return
+	if _last_hit_by_player:
+		CrimeWatch.report_death(self)
 	die(false)
 
 

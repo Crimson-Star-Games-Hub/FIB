@@ -187,6 +187,8 @@ func _start_loaded_dialogue(dlg: Dictionary, npc_id: StringName, npc_name: Strin
 	# una categoria assignada i el món ho permet (vegeu `drons_sorolls.json`).
 	DroneDialogueTopicScript.merge(
 		current_dialogue, current_node_id, String(current_npc_id), current_npc_name)
+	FineDialogueTopic.merge(current_dialogue, current_node_id, String(current_npc_id),
+		current_npc_name)
 	# Marca que s'ha parlat amb aquest NPC (per a missions de "coneix la gent").
 	set_flag("met_" + String(current_npc_id), true)
 	# El President, en ser parlat, marca la missió de finançament.
@@ -585,6 +587,16 @@ func _current_location() -> StringName:
 	return location.id if location != null else &""
 
 
+## Facció de la persona amb qui s'està parlant (buit si no en té).
+func _speaker_faction() -> StringName:
+	if current_npc_id == &"" or not is_inside_tree():
+		return &""
+	for node in get_tree().get_nodes_in_group("npcs"):
+		if node is NPC and (node as NPC).dialogue_id == current_npc_id:
+			return (node as NPC).faction
+	return &""
+
+
 func _daily_flag(key: String) -> String:
 	return "dia_" + key
 
@@ -639,6 +651,8 @@ func _apply_effects(effects: Variant) -> void:
 						- gs.get_faction_relation(fac), 0, delta)
 				if not fac.is_empty() and delta != 0:
 					gs.change_faction_relation(fac, delta)
+		if eff.has("forgive_crimes") and gs != null:
+			gs.crimes.forgive(StringName(String(eff["forgive_crimes"])))
 		if eff.has("daily"):
 			set_flag(_daily_flag(String(eff["daily"])), _current_day())
 		if eff.has("heal") and gs != null:
@@ -682,6 +696,8 @@ func _apply_effects(effects: Variant) -> void:
 					report = qm_claim.call("claim_reward_with_report", quest_id)
 				elif qm_claim.has_method("claim_reward"):
 					qm_claim.claim_reward(quest_id)
+				if not (report.get("rewards", []) as Array).is_empty():
+					CrimeWatch.report_favour(_speaker_faction())
 				for reward in report.get("rewards", []):
 					if reward is Dictionary:
 						_append_reward(rewards, (reward as Dictionary).duplicate())

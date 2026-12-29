@@ -82,6 +82,8 @@ const DOOR_SOUND_PITCH_JITTER := 0.04
 @export var gate_speaker: String = "Guàrdia"
 ## Missatge de reserva si no hi ha diàleg de control d'armes.
 @export var gate_message: String = "No pots entrar amb armes."
+## Facció de la casa: no deixa entrar qui té per enemic o busca (buit = tothom).
+@export var faction: StringName = &""
 ## Text del prompt quan el jugador és a prop (si és buit, s'usa el genèric).
 @export var prompt_text: String = ""
 ## Material opcional del panell. Si és buit, s'usa la fusta per defecte. Serveix
@@ -409,9 +411,9 @@ func _refresh_prompt() -> void:
 
 
 ## Ganxo perquè una porta especial (per exemple `HouseDoor`) decideixi que no
-## es pot usar ara mateix. Per defecte, cap porta queda bloquejada.
+## es pot usar ara mateix. Per defecte, només la bloqueja la facció de la casa.
 func _entry_blocked() -> bool:
-	return false
+	return Faction.rejects_player(faction)
 
 
 ## Text del prompt mentre `_entry_blocked()` és cert.
@@ -421,7 +423,7 @@ func _entry_blocked_prompt() -> String:
 
 ## Missatge que es mostra en intentar usar una porta bloquejada (buit = res).
 func _entry_blocked_message() -> String:
-	return ""
+	return "No et volen a dins."
 
 
 func _build_detection_area() -> void:

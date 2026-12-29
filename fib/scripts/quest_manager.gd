@@ -949,7 +949,7 @@ func _count_faction_allies(obj: Dictionary) -> int:
 		"secondary":
 			group = Faction.SECONDARY
 		_:
-			group = Faction.ALL
+			group = Faction.MAIN + Faction.SECONDARY
 	var min_relation := int(obj.get("min_relation", DEFAULT_FACTION_RELATION))
 	var count := 0
 	for faction in group:

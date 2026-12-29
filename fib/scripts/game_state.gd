@@ -75,6 +75,8 @@ var health: Health
 var inventory: Inventory
 ## Relació del jugador amb les faccions del món (rang -100..+100).
 var relations: FactionRelations
+## Què recorda cada facció dels teus crims.
+var crimes := CrimeLog.new()
 ## Talents apresos en aquest personatge. Els punts per gastar són a
 ## `stats.talent_points` i els efectes es consulten amb `has_talent()`.
 var learned_talents: Array[StringName] = []
@@ -255,6 +257,7 @@ func _process(delta: float) -> void:
 func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	state_epoch += 1
 	actor_states.clear()
+	crimes.restore({})
 	stats = CharacterStats.new()
 	health = Health.new()
 	health.setup(stats)
@@ -928,6 +931,7 @@ func to_save_data() -> Dictionary:
 		"world": {
 			"dead_enemies": _serialize_dead_enemies(),
 			"actor_states": actor_states.duplicate(true),
+			"crimes": crimes.to_save_data(),
 			"looted_items": looted_items.duplicate(true),
 			"barred_houses": barred_houses.duplicate(true),
 			"current_house": String(current_house),
@@ -1045,6 +1049,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 			"scene": String(entry.get("scene", "")),
 		}
 	actor_states = (world.get("actor_states", {}) as Dictionary).duplicate(true)
+	crimes.restore(world.get("crimes", {}))
 	looted_items.clear()
 	var loot: Dictionary = world.get("looted_items", {})
 	for key in loot.keys():

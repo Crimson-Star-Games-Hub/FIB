@@ -307,8 +307,12 @@ func _on_combat_requested(npc_id: StringName) -> void:
 		return
 	if _dm != null:
 		_dm.set_flag("casa_intrusio_" + String(_house_id), true)
+	var reported := false
 	for node in _spawned:
 		if node is NPC and is_instance_valid(node) and not (node as NPC).is_dead():
+			if not reported:
+				reported = true
+				CrimeWatch.report_assault(node)
 			(node as NPC).make_hostile()
 
 

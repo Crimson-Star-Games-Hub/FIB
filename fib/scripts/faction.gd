@@ -22,6 +22,11 @@ const TERRA_LLIURE := &"terra_lliure"
 const BARONS_DE_JEREZ := &"barons_de_jerez"
 const GUARDIA_ATLANTICA := &"guardia_atlantica"
 
+# --- Gent del lloc ------------------------------------------------------------
+const RASO := &"raso"
+const VANDALO := &"vandalo"
+const ARRABAL := &"arrabal"
+
 ## Faccions que decideixen el rumb del món.
 const MAIN: Array[StringName] = [
 	CONFEDERACIO_EBRE,
@@ -37,15 +42,29 @@ const SECONDARY: Array[StringName] = [
 	GUARDIA_ATLANTICA,
 ]
 
+## Els pobles i bandes amb qui es conviu. No compten com a aliances de missió.
+const LOCAL: Array[StringName] = [RASO, VANDALO, ARRABAL]
+
 ## Totes les faccions, en ordre de visualització.
 const ALL: Array[StringName] = [
 	CONFEDERACIO_EBRE, SEGONA_GRAN_HORDA, TECNAT_AL_ANDALUS,
 	JESUITES, TERRA_LLIURE, BARONS_DE_JEREZ, GUARDIA_ATLANTICA,
+	RASO, VANDALO, ARRABAL,
 ]
 
 # --- Rang de la relació -------------------------------------------------------
 const MIN_RELATION := -100
 const MAX_RELATION := 100
+## Per sota d'aquesta relació no et venen res ni et deixen entrar.
+const REFUSAL_RELATION := -40
+## A partir d'aquesta relació et tracten com un amic.
+const FRIEND_RELATION := 40
+## Descompte o recàrrec amb la relació al límit (±20 %).
+const MAX_PRICE_SHIFT := 0.2
+
+## Frases en acostar-t'hi. Pendents de revisió humana (vegeu `TO DO.md`).
+const GREETING_WARM := "M'alegro de veure't."
+const GREETING_COLD := "No vull tractes amb tu."
 
 ## Nom visible de cada facció.
 const DISPLAY_NAMES := {
@@ -56,6 +75,9 @@ const DISPLAY_NAMES := {
 	TERRA_LLIURE: "Terra Lliure",
 	BARONS_DE_JEREZ: "Barons de Jerez",
 	GUARDIA_ATLANTICA: "Guàrdia Atlàntica",
+	RASO: "El Raso",
+	VANDALO: "Vàndalos",
+	ARRABAL: "El Arrabal",
 }
 
 ## Descripció curta de cada facció (per a la interfície).
@@ -67,6 +89,9 @@ const DESCRIPTIONS := {
 	TERRA_LLIURE: "Cèl·lules independistes que no accepten cap amo. Sabotatge, guerrilla i refugi per als fugitius.",
 	BARONS_DE_JEREZ: "Senyors del vi i del contraban. Els seus cellers són bancs i els seus favors, deutes.",
 	GUARDIA_ATLANTICA: "La força expedicionària que vigilava la costa abans del virus. Et considera un enemic.",
+	RASO: "La gent del poble i els guàrdies de l'Alcalde.",
+	VANDALO: "La banda que manava a El Raso i que ara viu amagada a les afores.",
+	ARRABAL: "Els veïns que viuen a les portes de Ciudad Caos.",
 }
 
 ## Relació inicial amb el jugador. Les que no hi són comencen a 0.
@@ -104,6 +129,28 @@ static func default_relation(faction: StringName) -> int:
 ## Normalitza un identificador desconegut a &"" per seguretat.
 static func sanitize(faction: StringName) -> StringName:
 	return faction if faction in ALL else &""
+
+
+## Cert si la facció no vol tractes amb el jugador: hi està enemistada o el busca.
+static func rejects_player(faction: StringName) -> bool:
+	return faction != &"" and (GameState.get_faction_relation(faction) <= REFUSAL_RELATION \
+		or GameState.crimes.is_wanted(faction))
+
+
+## Part del preu que canvia segons la relació: positiva per als amics.
+static func price_shift(faction: StringName) -> float:
+	if faction == &"":
+		return 0.0
+	return MAX_PRICE_SHIFT * float(GameState.get_faction_relation(faction)) / float(MAX_RELATION)
+
+
+## El que et diu algú de la facció quan t'hi acostes (buit si ni fu ni fa).
+static func greeting(faction: StringName) -> String:
+	if rejects_player(faction):
+		return GREETING_COLD
+	if faction != &"" and GameState.get_faction_relation(faction) >= FRIEND_RELATION:
+		return GREETING_WARM
+	return ""
 
 
 ## Etiqueta de l'estat de relació (NEUTRAL, CORDIAL, HOSTIL...).

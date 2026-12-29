@@ -20,6 +20,8 @@ signal stock_changed(vendor_id: StringName)
 #
 # Cada venedor és un diccionari amb:
 #   display_name → nom visible a la botiga.
+#   faction      → facció del venedor: la relació mou els preus i, si és dolenta,
+#                  no ven res. Opcional: el mercat negre no fa preguntes.
 #   catalog      → { id_objecte: quantitat } (el que ven i quant n'hi ha).
 #   overrides    → { id_objecte: { buy_mult, sell_mult, note } } preus especials
 #                  opcionals. buy_mult/sell_mult són multiplicadors que s'apliquen
@@ -28,6 +30,7 @@ signal stock_changed(vendor_id: StringName)
 
 const VENDORS := {
 	"gasolinera": {
+		"faction": &"raso",
 		"display_name": "Joaquín · mercat de la gasolinera",
 		"catalog": {
 			"banda_medicinal": 2,
@@ -58,6 +61,7 @@ const VENDORS := {
 	},
 	# Casa ranchera de Paco: només ven aliments de la seva terra i la seva vaca.
 	"paco": {
+		"faction": &"raso",
 		"display_name": "Paco — casa ranchera",
 		"catalog": {
 			"llet": 6,
@@ -83,6 +87,7 @@ const VENDORS := {
 	},
 	# El Arrabal (Ciudad Caos): la parada de Mateo i la taula de la posada.
 	"arrabal": {
+		"faction": &"arrabal",
 		"display_name": "Mateo · mercat de El Arrabal",
 		"catalog": {
 			"racio": 6,
@@ -108,6 +113,7 @@ const VENDORS := {
 		},
 	},
 	"posada": {
+		"faction": &"arrabal",
 		"display_name": "La Encarna · posada de El Arrabal",
 		"catalog": {
 			"cervesa": 5,
@@ -129,6 +135,7 @@ const VENDORS := {
 	},
 	# El Casco Viejo (Ciudad Caos): farmaciola de l'Hospital de la Caridad.
 	"caridad": {
+		"faction": &"jesuites",
 		"display_name": "Hermana Ángeles · Hospital de la Caridad",
 		"catalog": {
 			"banda_medicinal": 2,
@@ -150,6 +157,7 @@ const VENDORS := {
 	},
 	# El Ensanche (Ciudad Caos): Barons de Jerez, Tecnat i Embaixada de la CdE.
 	"barones": {
+		"faction": &"barons_de_jerez",
 		"display_name": "El Cambista · Casa de Canvi de los Barons",
 		"catalog": {
 			"champagne": 1,
@@ -174,6 +182,7 @@ const VENDORS := {
 		},
 	},
 	"tecnat": {
+		"faction": &"tecnat_al_andalus",
 		"display_name": "Ingeniera Salma · Delegació del Tecnat",
 		"catalog": {
 			"radio_alt_rang": 1,
@@ -195,6 +204,7 @@ const VENDORS := {
 		},
 	},
 	"embajada": {
+		"faction": &"confederacio_ebre",
 		"display_name": "Embajadora Clara · Confederació de l'Ebre",
 		"catalog": {
 			"champagne": 2,
@@ -341,6 +351,16 @@ func has_vendor(vendor_id: StringName) -> bool:
 	return VENDORS.has(String(vendor_id))
 
 
+## Facció del venedor (buit si no respon davant de ningú).
+func vendor_faction(vendor_id: StringName) -> StringName:
+	return vendor_def(vendor_id).get("faction", &"")
+
+
+## Cert si el venedor no vol tractes amb el jugador.
+func refuses(vendor_id: StringName) -> bool:
+	return Faction.rejects_player(vendor_faction(vendor_id))
+
+
 # --- Preus -----------------------------------------------------------------------
 
 ## Preu especial d'un objecte ({} si no en té cap).
@@ -368,7 +388,8 @@ func buy_price(vendor_id: StringName, item_id: StringName, durability: float = -
 	if def == null:
 		return 0
 	var base := Market.buy_price(def.base_value, mercat_negre(), market_buy_multiplier())
-	var mult: float = override(vendor_id, item_id).get("buy_mult", 1.0)
+	var mult: float = override(vendor_id, item_id).get("buy_mult", 1.0) \
+		* (1.0 - Faction.price_shift(vendor_faction(vendor_id)))
 	return maxi(1, roundi(float(base) * mult * condition_factor(def, durability)))
 
 
@@ -379,7 +400,8 @@ func sell_price(vendor_id: StringName, item_id: StringName, durability: float = 
 	if def == null:
 		return 0
 	var base := Market.sell_price(def.base_value, mercat_negre(), market_sell_multiplier())
-	var mult: float = override(vendor_id, item_id).get("sell_mult", 1.0)
+	var mult: float = override(vendor_id, item_id).get("sell_mult", 1.0) \
+		* (1.0 + Faction.price_shift(vendor_faction(vendor_id)))
 	var price := maxi(0, roundi(float(base) * mult * condition_factor(def, durability)))
 	return Market.cap_sell_price(
 		price, buy_price(vendor_id, item_id, durability), def.base_value)
