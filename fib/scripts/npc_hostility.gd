@@ -54,13 +54,6 @@ func make_hostile() -> void:
 	npc.collision_layer = 3  # capa 1 (món/jugador) + capa 2 (enemics)
 	if npc._prompt != null:
 		npc._prompt.visible = false
-	# Només els membres de la facció de El Raso fan fracassar la missió del
-	# despertar (atacar l'Alcalde o els seus homes). Els NPC d'altres zones,
-	# com en Jonatan del Motel, no hi tenen res a veure.
-	if npc.faction == &"raso":
-		var qm := npc._quest_manager()
-		if qm != null:
-			qm.fail_quest(&"despertar")
 
 
 ## Torna l'NPC hostil perquè la seva facció està en alerta i t'ha vist. Queda
@@ -124,12 +117,19 @@ func alert_neutral_bystanders() -> void:
 ## Marca de manera persistent que el jugador ha atacat aquest NPC. Així el món
 ## pot recordar-ho en tornar a l'escena (per exemple, el sergent de l'Ajuntament
 ## exigeix deixar les armes si has agredit l'Alcalde o els seus guàrdies).
+##
+## Només porten aquest flag l'Alcalde, en Carlos, els guàrdies de l'Ajuntament i
+## el Sargento: agredir-los fa fracassar l'encàrrec de l'Alcalde. Pegar a un
+## veí alerta la guàrdia, però no tanca la missió principal.
 func set_attack_flag() -> void:
 	if npc.attack_flag == &"":
 		return
 	var dm := npc._dialogue_manager()
 	if dm != null and dm.has_method("set_flag"):
 		dm.set_flag(String(npc.attack_flag), true)
+	var qm := npc._quest_manager()
+	if qm != null and npc.faction == &"raso":
+		qm.fail_quest(&"despertar", "HAS ATACAT ELS HOMES DE L'ALCALDE")
 
 
 ## Avisa la facció que l'NPC ha estat atacat (o que ha començat un combat per

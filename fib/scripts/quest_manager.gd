@@ -350,10 +350,16 @@ func _resolve_reward_variant(quest_id: StringName) -> Dictionary:
 	return {}
 
 
-## Marca una missió com a fallida.
-func fail_quest(quest_id: StringName) -> bool:
+## Marca una missió com a fallida i, si estava en curs, avisa el jugador.
+## `reason` és el motiu que surt a l'avís, per exemple què ha fet per perdre-la.
+func fail_quest(quest_id: StringName, reason: String = "") -> bool:
 	if not _quests.has(quest_id) or is_completed(quest_id) or is_failed(quest_id):
 		return false
+	if is_active(quest_id):
+		var notice := "MISSIÓ FALLIDA: %s" % quest_name(quest_id)
+		if not reason.is_empty():
+			notice += " · " + reason
+		quest_notice.emit(quest_id, notice, "warning")
 	_status[quest_id] = Status.FAILED
 	_deadlines.erase(quest_id)
 	_deadline_pending.erase(quest_id)

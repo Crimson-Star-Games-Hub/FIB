@@ -386,6 +386,45 @@ func test_attacking_mayor_guard_sets_persistent_flag() -> void:
 	guard.queue_free()
 
 
+## Pegar a un veí del poble no tanca la missió principal; fer-ho a un home de
+## l'Alcalde sí, i el jugador n'ha de saber el motiu.
+func test_only_the_mayors_people_fail_the_main_quest() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var saved: Dictionary = QuestManager.to_save_data()
+	var flag_before: Variant = DialogueManager.get_flag("alcalde_atacat", false)
+	QuestManager.reset_quests()
+	QuestManager.load_quest_file("res://quests/despertar.json")
+	QuestManager.start_quest(&"despertar")
+	var notices: Array = []
+	var listener := func(_qid, message, _kind): notices.append(String(message))
+	QuestManager.quest_notice.connect(listener)
+	var npcs: Array = []
+	for flag in [&"", &"alcalde_atacat"]:
+		var npc := FakeGuard.new()
+		track(npc)
+		npc.faction = &"raso"
+		npc.attack_flag = flag
+		npc.max_hp = 100.0
+		tree.root.add_child(npc)
+		npcs.append(npc)
+	npcs[0].take_damage(Attribute.VIOLENCIA, 1.0)
+	npcs[0]._hostile = false
+	npcs[0]._hostility.make_hostile()
+	assert_true(QuestManager.is_active(&"despertar"), "Un veí qualsevol no és clau")
+	npcs[1].take_damage(Attribute.VIOLENCIA, 1.0)
+	npcs[1].take_damage(Attribute.VIOLENCIA, 1.0)
+	assert_true(QuestManager.is_failed(&"despertar"))
+	assert_eq(notices.size(), 1, "Un sol avís, encara que hi hagi més cops")
+	if not notices.is_empty():
+		assert_contains(notices[0], "ALCALDE")
+	QuestManager.quest_notice.disconnect(listener)
+	for npc in npcs:
+		tree.root.remove_child(npc)
+		npc.queue_free()
+	DialogueManager.set_flag("alcalde_atacat", flag_before)
+	QuestManager.restore_from_save_data(saved)
+
+
 ## L'opció «ATACAR» de l'Alcalde navega al node `atacar`, que té l'acció
 ## `combat` a nivell de node. Ha de començar el combat i comptar com a agressió.
 func test_alcalde_attack_node_starts_combat() -> void:
