@@ -98,6 +98,7 @@ const RESIDENTS: Array[Dictionary] = [
 	{
 		"display_name": "Vigilante de Carreteres", "model_id": &"guarda",
 		"dialogue_id": &"caos_control", "sleeps_at_night": false,
+		"faction_guard": true, "combat_weapon": &"pistola_plom",
 		"position": Vector3(75.0, 0.1, 80.3), "yaw": 0.0,
 	},
 ]

@@ -39,12 +39,14 @@ func roster() -> Array:
 			"id": "GuardiaEmbajadaA", "display_name": "Guàrdia de la CdE",
 			"model_id": &"ensanche_guardia", "dialogue_id": &"ensanche_guardia",
 			"faction": &"confederacio_ebre",
+			"faction_guard": true, "combat_weapon": &"pistola_plom",
 			"position": Vector3(-4.6, 0.05, -23.2), "yaw": PI,
 		},
 		{
 			"id": "GuardiaEmbajadaB", "display_name": "Guàrdia de la CdE",
 			"model_id": &"ensanche_guardia", "dialogue_id": &"ensanche_guardia",
 			"faction": &"confederacio_ebre",
+			"faction_guard": true, "combat_weapon": &"pistola_plom",
 			"position": Vector3(4.6, 0.05, -23.2), "yaw": PI,
 		},
 	]
