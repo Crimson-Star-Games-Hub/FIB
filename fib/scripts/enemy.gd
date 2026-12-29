@@ -117,6 +117,12 @@ const STEP_DOWN_SPEED := 8.0
 ## Evita que els gossos mosseguin des de sota el cantell d'una plataforma de
 ## 0,30 m sense pujar-hi: si el jugador és més amunt, continuen la persecució.
 const MELEE_HEIGHT_TOLERANCE := 0.18
+## Fins on arriba un cop o un salt amb mossegada quan el jugador és més amunt (o
+## més avall) i no s'hi pot pujar: una taula, un cotxe o una caixa no són refugi.
+const MELEE_REACH_HEIGHT := 1.3
+## Temps que intenta pujar un esglaó baix abans de mossegar des d'on és. Evita
+## que un cantell difícil el deixi sense atacar.
+const STEP_GIVE_UP_TIME := 1.0
 ## Marge més enllà de la cara tocada pels bigotis on es prova el sostre del graó.
 const STEP_LANDING_MARGIN := 0.10
 ## Temps que el cos manté l'alçada del graó mentre el centre acaba de passar-hi
@@ -136,6 +142,8 @@ var _excluded_player: Node3D
 var _attack_timer := 0.0
 var _dead := false
 var _step_support_timer := 0.0
+## Temps que fa que té el jugador a tocar però a una alçada que no abasta.
+var _step_blocked_time := 0.0
 var _aggro_active := false
 var _patrol_index := 0
 var _patrol_wait := -1.0
@@ -528,7 +536,7 @@ func _find_and_attack_player(delta: float) -> void:
 	_step_support_timer = maxf(0.0, _step_support_timer - delta)
 	var to_player: Vector3 = _player.global_position - global_position
 	var dist := Vector2(to_player.x, to_player.z).length()
-	var close_height := absf(to_player.y) <= MELEE_HEIGHT_TOLERANCE
+	var close_height := _height_in_reach(absf(to_player.y), dist, delta)
 	var flat := Vector3(to_player.x, 0.0, to_player.z)
 	var desired := flat.normalized() if flat.length_squared() > 0.0001 else Vector3.FORWARD
 	var aggro := effective_aggro_range() if chase_speed > 0.0 else 0.0
@@ -629,6 +637,17 @@ func _find_and_attack_player(delta: float) -> void:
 			and has_line_of_sight_to_player():
 		_attack_timer = attack_cooldown
 		_deal_damage_to_player()
+
+
+## Cert si la diferència d'alçada amb el jugador deixa connectar el cop. Un
+## esglaó que es pot pujar es puja primer; un de massa alt es resol saltant.
+func _height_in_reach(rise: float, dist: float, delta: float) -> bool:
+	if rise <= MELEE_HEIGHT_TOLERANCE:
+		_step_blocked_time = 0.0
+		return true
+	_step_blocked_time = _step_blocked_time + delta if dist <= attack_range else 0.0
+	return rise <= MELEE_REACH_HEIGHT \
+		and (rise > STEP_UP_HEIGHT or _step_blocked_time >= STEP_GIVE_UP_TIME)
 
 
 ## Actualitza l'estat d'alerta (so sentit sense veure el jugador) i la
@@ -909,7 +928,11 @@ func _settle_on_ground(delta: float) -> void:
 			_step_support_timer = 0.0
 		else:
 			return
-	if ground_y < global_position.y - 0.02:
+	if ground_y > global_position.y + 0.02:
+		# El centre ja és damunt de l'esglaó però el cos havia començat a baixar
+		# abans d'acabar de passar el cantell: s'hi torna a recolzar.
+		global_position.y = ground_y
+	elif ground_y < global_position.y - 0.02:
 		global_position.y = move_toward(global_position.y, ground_y,
 			STEP_DOWN_SPEED * delta)
 

@@ -16,6 +16,15 @@ const NPC_SCRIPT := "res://scripts/npc.gd"
 const PLAYER_SCRIPT := "res://scripts/player.gd"
 
 
+## Gos que compta les mossegades en lloc de treure salut.
+class CountingDog:
+	extends MutantDog
+	var bites := 0
+
+	func _deal_damage_to_player() -> void:
+		bites += 1
+
+
 func suite_name() -> String:
 	return "bunker"
 
@@ -663,6 +672,52 @@ func test_mutant_dog_climbs_gallery_walkway_with_player_capsule() -> void:
 	walkway.queue_free()
 	tree.root.remove_child(floor_body)
 	floor_body.queue_free()
+	GameState.modal_open = previous_modal
+
+
+## Pujar a una taula o a un cotxe no ha de fer intocable el jugador; una planta
+## per sobre, sí.
+func test_mutant_dog_bites_player_standing_on_furniture() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var previous_modal := GameState.modal_open
+	GameState.modal_open = false
+	for height in [0.8, 1.2, 3.0]:
+		var floor_body := StaticBody3D.new()
+		var floor_shape := CollisionShape3D.new()
+		floor_shape.shape = BoxShape3D.new()
+		(floor_shape.shape as BoxShape3D).size = Vector3(20.0, 0.4, 20.0)
+		floor_body.add_child(floor_shape)
+		floor_body.position = Vector3(0.0, -0.2, 0.0)
+		tree.root.add_child(floor_body)
+		var table := StaticBody3D.new()
+		var table_shape := CollisionShape3D.new()
+		table_shape.shape = BoxShape3D.new()
+		(table_shape.shape as BoxShape3D).size = Vector3(1.0, height, 1.0)
+		table.add_child(table_shape)
+		table.position = Vector3(0.0, height * 0.5, 0.0)
+		tree.root.add_child(table)
+		var player := Node3D.new()
+		player.add_to_group("player")
+		tree.root.add_child(player)
+		player.global_position = Vector3(0.0, height, 0.0)
+		var dog := CountingDog.new()
+		track(dog)
+		dog.setup("Gos de prova", 50.0, 9.0, Attribute.VIOLENCIA, 0, 0)
+		dog.chase_speed = 3.2
+		dog.aggro_range = 20.0
+		dog.attack_range = 1.8
+		dog.aggro_needs_sight = false
+		tree.root.add_child(dog)
+		dog.global_position = Vector3(0.0, 0.0, 4.0)
+		for i in range(600):
+			dog._physics_process(1.0 / 60.0)
+		if height < 2.0:
+			assert_gt(dog.bites, 2, "A %.1f m d'alçada el gos ha de mossegar" % height)
+		else:
+			assert_eq(dog.bites, 0, "A %.1f m el gos no hi arriba" % height)
+		for node in [dog, player, table, floor_body]:
+			tree.root.remove_child(node)
+			node.queue_free()
 	GameState.modal_open = previous_modal
 
 
