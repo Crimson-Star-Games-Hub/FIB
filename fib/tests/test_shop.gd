@@ -85,6 +85,39 @@ func test_shop_buy_always_above_sell() -> void:
 			"compra > venda (Mercat negre 100) per a %s" % item_id)
 
 
+## Una arma gastada val menys, i recomprar-la no la repara.
+func test_worn_weapon_keeps_its_condition_in_the_shop() -> void:
+	var gun := ItemDB.by_id(&"pistola_plom")
+	GameState.add_vaines(100000)
+	GameState.inventory.add_item(gun, 1, 5.0)
+	var new_price: int = ShopManager.sell_price(VENDOR, gun.id)
+	var before := GameState.inventory.vaines
+	assert_true(ShopManager.sell_to_vendor(VENDOR, gun.id))
+	var income := GameState.inventory.vaines - before
+	assert_true(income > 0 and income < new_price / 2, "Gastada %d, nova %d" % [income, new_price])
+	before = GameState.inventory.vaines
+	assert_true(ShopManager.buy_from_vendor(VENDOR, gun.id))
+	assert_gt(before - GameState.inventory.vaines, income, "No s'hi guanya res revenent")
+	assert_eq(GameState.inventory.durability_of(gun.id), 5.0, "Ha de tornar igual de gastada")
+	assert_eq(ShopManager.worn_units(VENDOR, gun.id).size(), 0)
+
+
+## Amb dues armes iguals es ven primer la gastada, i el total és el que es paga.
+func test_selling_one_of_two_weapons_takes_the_worn_one() -> void:
+	var gun := ItemDB.by_id(&"pistola_plom")
+	GameState.inventory.add_item(gun, 1, 5.0)
+	GameState.inventory.add_item(gun, 1)
+	var quote: int = ShopManager.sell_total(VENDOR, gun.id, 1)
+	assert_true(ShopManager.sell_to_vendor(VENDOR, gun.id))
+	assert_eq(GameState.inventory.vaines, quote)
+	assert_eq(GameState.inventory.durability_of(gun.id), gun.max_durability, "Es queda la bona")
+	quote = ShopManager.sell_total(VENDOR, gun.id, 1)
+	assert_true(ShopManager.sell_to_vendor(VENDOR, gun.id))
+	assert_eq(ShopManager.worn_units(VENDOR, gun.id), [5.0, gun.max_durability])
+	assert_eq(ShopManager.buy_total(VENDOR, gun.id, 2),
+		ShopManager.buy_price(VENDOR, gun.id, 5.0) + ShopManager.buy_price(VENDOR, gun.id))
+
+
 ## Millorar el Mercat negre no pot deixar sense preu un objecte barat.
 func test_cheap_items_never_sell_for_zero() -> void:
 	for vendor_id in ShopManager.VENDORS:

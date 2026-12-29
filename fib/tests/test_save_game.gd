@@ -113,6 +113,7 @@ func test_quests_flags_clock_and_shop_roundtrip() -> void:
 	DayNight.day = 3
 	DayNight.set_time(21.5)
 	ShopManager.stock = {"gasolinera": {"banda_medicinal": 1}}
+	ShopManager.worn_stock = {"gasolinera": {"pistola_plom": [5.0]}}
 	ShopManager.last_reset_day = 3
 	var data := SaveGame.build_save_data()
 
@@ -121,12 +122,15 @@ func test_quests_flags_clock_and_shop_roundtrip() -> void:
 	DayNight.day = 1
 	DayNight.set_time(8.0)
 	ShopManager.stock.clear()
+	ShopManager.worn_stock.clear()
 	assert_true(SaveGame._restore_data(data))
 	assert_true(QuestManager.is_active(&"test_save"))
 	assert_true(bool(DialogueManager.flags.get("flag_test", false)))
 	assert_eq(DayNight.day, 3)
 	assert_true(absf(DayNight.time_of_day - 21.5) < 0.01)
 	assert_eq(ShopManager.stock_of(&"gasolinera", &"banda_medicinal"), 1)
+	assert_eq(ShopManager.worn_units(&"gasolinera", &"pistola_plom"), [5.0],
+		"L'estat de les armes venudes s'ha de desar")
 
 
 ## El compte enrere d'un dia per a la sortida de l'Alcalde es conserva en

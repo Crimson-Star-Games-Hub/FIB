@@ -244,8 +244,7 @@ func _open_quantity_dialog(mode: int, item_id: StringName, max_count: int, initi
 		return
 	_dialog_kind = ShopCart.KIND_BUY if mode == Mode.BUY else ShopCart.KIND_SELL
 	_dialog_item_id = item_id
-	var unit_price: int = sm.buy_price(_vendor_id, item_id) if mode == Mode.BUY \
-		else sm.sell_price(_vendor_id, item_id)
+	var unit_price := _extra_total(_dialog_kind, item_id, 1)
 	_dialog.open_for(def.display_name, _dialog_kind, max_count, unit_price, initial)
 
 
@@ -308,18 +307,18 @@ func confirm_cart() -> void:
 	var earned := 0
 	for entry in _cart.entries_of(ShopCart.KIND_SELL):
 		var count := int(entry.count)
-		var unit: int = sm.sell_price(_vendor_id, entry.item_id)
+		var total: int = sm.sell_total(_vendor_id, entry.item_id, count)
 		if sm.sell_to_vendor(_vendor_id, entry.item_id, count):
 			sold += count
-			earned += unit * count
+			earned += total
 		else:
 			failed.add(ShopCart.KIND_SELL, entry.item_id, count)
 	for entry in _cart.entries_of(ShopCart.KIND_BUY):
 		var count := int(entry.count)
-		var unit: int = sm.buy_price(_vendor_id, entry.item_id)
+		var total: int = sm.buy_total(_vendor_id, entry.item_id, count)
 		if sm.buy_from_vendor(_vendor_id, entry.item_id, count):
 			bought += count
-			paid += unit * count
+			paid += total
 		else:
 			failed.add(ShopCart.KIND_BUY, entry.item_id, count)
 	_cart = failed
@@ -342,7 +341,7 @@ func _max_cartable(mode: int, item_id: StringName) -> int:
 	if def == null:
 		return 0
 	if mode == Mode.BUY:
-		var price: int = sm.buy_price(_vendor_id, item_id)
+		var price := _extra_total(ShopCart.KIND_BUY, item_id, 1)
 		if price <= 0:
 			return 0
 		var stock: int = sm.stock_of(_vendor_id, item_id)
@@ -351,6 +350,11 @@ func _max_cartable(mode: int, item_id: StringName) -> int:
 		var by_weight := stock
 		if def.weight > 0.0:
 			by_weight = int(floor((_free_weight_for_cart() + 0.0001) / def.weight))
+		# Les armes usades surten primer i les noves costen més: es retalla fins
+		# que el total real hi càpiga.
+		while by_funds > 0 and def.is_durable() \
+				and _extra_total(ShopCart.KIND_BUY, item_id, mini(by_funds, stock)) > funds:
+			by_funds = mini(by_funds, stock) - 1
 		var limit := mini(stock, mini(by_funds, by_weight))
 		return maxi(0, limit - _cart.count_of(ShopCart.KIND_BUY, item_id))
 	var owned := GameState.inventory.count_of(item_id)
@@ -378,7 +382,7 @@ func _cart_buy_cost(sm: Node) -> int:
 		return 0
 	var total := 0
 	for entry in _cart.entries_of(ShopCart.KIND_BUY):
-		total += sm.buy_price(_vendor_id, entry.item_id) * int(entry.count)
+		total += sm.buy_total(_vendor_id, entry.item_id, int(entry.count))
 	return total
 
 
@@ -387,8 +391,30 @@ func _cart_sell_income(sm: Node) -> int:
 		return 0
 	var total := 0
 	for entry in _cart.entries_of(ShopCart.KIND_SELL):
-		total += sm.sell_price(_vendor_id, entry.item_id) * int(entry.count)
+		total += sm.sell_total(_vendor_id, entry.item_id, int(entry.count))
 	return total
+
+
+## Vaines que sumarien `count` unitats més sobre les que ja són a la cistella.
+## Les armes usades tenen un preu per exemplar: no n'hi ha prou de multiplicar.
+func _extra_total(kind: String, item_id: StringName, count: int) -> int:
+	var sm := _shop_manager()
+	if sm == null:
+		return 0
+	var in_cart := _cart.count_of(kind, item_id)
+	if kind == ShopCart.KIND_BUY:
+		return sm.buy_total(_vendor_id, item_id, in_cart + count) \
+			- sm.buy_total(_vendor_id, item_id, in_cart)
+	return sm.sell_total(_vendor_id, item_id, in_cart + count) \
+		- sm.sell_total(_vendor_id, item_id, in_cart)
+
+
+## Text de l'estat d'una arma usada (buit si és nova o no es gasta).
+static func _condition_text(def: ItemDef, durability: float) -> String:
+	if def == null or not def.is_durable() or durability < 0.0 \
+			or durability >= def.max_durability:
+		return ""
+	return " · estat %d %%" % roundi(durability / def.max_durability * 100.0)
 
 
 # --- Selecció i mode ------------------------------------------------------------
@@ -772,8 +798,8 @@ func _junk_sale_preview() -> Dictionary:
 		var max_count := mini(available, _max_cartable(Mode.SELL, id))
 		if max_count <= 0:
 			continue
-		var unit: int = sm.sell_price(_vendor_id, id)
-		var subtotal := unit * max_count
+		var unit := _extra_total(ShopCart.KIND_SELL, id, 1)
+		var subtotal := _extra_total(ShopCart.KIND_SELL, id, max_count)
 		items.append({
 			"id": id,
 			"name": def.display_name,
@@ -854,12 +880,14 @@ func _rebuild_buy_list() -> void:
 		var item_id: StringName = entry.item_id
 		var def := ItemDB.by_id(item_id)
 		var sm := _shop_manager()
-		var price: int = sm.buy_price(_vendor_id, item_id)
+		var price: int = sm.buy_total(_vendor_id, item_id, 1)
+		var worn: Array = sm.worn_units(_vendor_id, item_id)
 		var special: bool = not sm.override_note(_vendor_id, item_id).is_empty()
 		var btn := _row_button(
 			def.icon,
 			def.display_name,
-			"estoc: %d" % int(entry.count),
+			"estoc: %d" % int(entry.count) \
+				+ _condition_text(def, float(worn[0]) if not worn.is_empty() else -1.0),
 			"⟡ %d" % price,
 			special,
 			i == _buy_selected,
@@ -880,9 +908,10 @@ func _rebuild_sell_list() -> void:
 		var stack: Dictionary = _sell_stacks[i]
 		var def: ItemDef = stack.def
 		var sm := _shop_manager()
-		var price: int = sm.sell_price(_vendor_id, def.id)
+		var durability := float(stack.get("durability", -1.0))
+		var price: int = sm.sell_price(_vendor_id, def.id, durability)
 		var special: bool = not sm.override_note(_vendor_id, def.id).is_empty()
-		var subtitle := "tens: %d" % int(stack.count)
+		var subtitle := "tens: %d" % int(stack.count) + _condition_text(def, durability)
 		if GameState.is_equipped(def):
 			subtitle += " · EQUIPADA"
 		var btn := _row_button(
@@ -939,8 +968,8 @@ func _add_cart_row(entry: Dictionary, sm: Node) -> void:
 	var kind := String(entry.kind)
 	var count := int(entry.count)
 	var is_buy := kind == ShopCart.KIND_BUY
-	var unit: int = sm.buy_price(_vendor_id, entry.item_id) if is_buy \
-		else sm.sell_price(_vendor_id, entry.item_id)
+	var total: int = sm.buy_total(_vendor_id, entry.item_id, count) if is_buy \
+		else sm.sell_total(_vendor_id, entry.item_id, count)
 	var accent: Color = CART_BUY_COLOR if is_buy else CART_SELL_COLOR
 	var tag := "COMPRA" if is_buy else "VENDA"
 	var sign := "−" if is_buy else "+"
@@ -948,7 +977,7 @@ func _add_cart_row(entry: Dictionary, sm: Node) -> void:
 		def.icon,
 		def.display_name,
 		"%s · ×%d" % [tag, count],
-		"%s⟡ %d" % [sign, unit * count],
+		"%s⟡ %d" % [sign, total],
 		false,
 		false,
 		-1,
@@ -1164,14 +1193,15 @@ func _update_detail() -> void:
 		var def := ItemDB.by_id(item_id)
 		if def == null:
 			return
-		var price: int = sm.buy_price(_vendor_id, item_id)
+		var price := _extra_total(ShopCart.KIND_BUY, item_id, 1)
 		_detail_name.text = def.display_name
 		_detail_desc.text = def.description
 		var in_cart := _cart.count_of(ShopCart.KIND_BUY, item_id)
 		var cart_text := "" if in_cart <= 0 else "   ·   A la cistella: %d" % in_cart
 		var add_qty := mini(_quantity, maxi(1, _max_cartable(Mode.BUY, item_id)))
 		_detail_info.text = "Estoc: %d   ·   Preu: ⟡ %d   ·   Afegir: ×%d (⟡ %d)%s" % [
-			int(entry.count), price, add_qty, price * add_qty, cart_text,
+			int(entry.count), price, add_qty,
+			_extra_total(ShopCart.KIND_BUY, item_id, add_qty), cart_text,
 		]
 		var note: String = sm.override_note(_vendor_id, item_id)
 		if not note.is_empty():
@@ -1180,14 +1210,16 @@ func _update_detail() -> void:
 	else:
 		var stack: Dictionary = ref.stack
 		var def: ItemDef = stack.def
-		var price: int = sm.sell_price(_vendor_id, def.id)
+		var price: int = sm.sell_price(
+			_vendor_id, def.id, float(stack.get("durability", -1.0)))
 		_detail_name.text = def.display_name
 		_detail_desc.text = def.description
 		var in_cart := _cart.count_of(ShopCart.KIND_SELL, def.id)
 		var cart_text := "" if in_cart <= 0 else "   ·   A la cistella: %d" % in_cart
 		var add_qty := mini(_quantity, maxi(1, _max_cartable(Mode.SELL, def.id)))
 		_detail_info.text = "Tens: %d   ·   Preu: +⟡ %d   ·   Afegir: ×%d (+⟡ %d)%s" % [
-			int(stack.count), price, add_qty, price * add_qty, cart_text,
+			int(stack.count), price, add_qty,
+			_extra_total(ShopCart.KIND_SELL, def.id, add_qty), cart_text,
 		]
 		var note: String = sm.override_note(_vendor_id, def.id)
 		if not note.is_empty():
