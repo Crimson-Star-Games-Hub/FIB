@@ -11,7 +11,7 @@ const COMPANION_ENGAGE_RANGE := 38.0
 
 var npc: NPC
 ## Estat intern del seguiment d'acompanyant.
-var _companion_follow_speed := 4.6
+var _companion_follow_speed := 5.0
 var _companion_catchup_timer := 0.0
 var _companion_nav_target: Node3D = null
 

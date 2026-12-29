@@ -251,7 +251,9 @@ var health: Health
 var max_hp: float = 120.0
 var attack_damage: float = 9.0
 var attack_cooldown: float = 1.2
-var chase_speed: float = 2.6
+## Velocitat perseguint: gairebé la del jugador caminant (5,0). Fugir demana
+## córrer; caminar enrere només guanya temps.
+var chase_speed: float = 4.6
 var attack_range: float = 1.7
 ## Arma que equipa l'NPC en combat: buit = punys, un id d'ItemDB d'arma cos a
 ## cos (`bat_violencia`, `barra_ferro`, `ganivet`) o a distància (`pistola_plom`,

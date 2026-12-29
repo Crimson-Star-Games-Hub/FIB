@@ -178,8 +178,8 @@ func test_dogs_interleave_exploration_and_combat_and_bunker_has_rabid_dogs() -> 
 	assert_eq(bunker_rabid, 1, "Només hi ha d'haver un gos rabiós al búnker")
 	var spawner_src := _read_text(SPAWNER)
 	assert_contains(spawner_src, "Gos rabiós", "Els gossos del búnker han de tenir nom propi")
-	assert_contains(spawner_src, "dog.chase_speed = 3.8", "Els gossos rabiosos han de ser més ràpids")
-	assert_contains(spawner_src, "dog.chase_speed = 3.2", "Els gossos normals mantenen la velocitat")
+	assert_contains(spawner_src, "dog.chase_speed = RABID_CHASE_SPEED", "Els gossos rabiosos han de ser més ràpids")
+	assert_contains(spawner_src, "dog.chase_speed = DOG_CHASE_SPEED", "Els gossos normals tenen velocitat pròpia")
 
 
 func test_bunker_adds_exploration_loot_containers() -> void:

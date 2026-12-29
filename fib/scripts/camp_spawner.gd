@@ -50,25 +50,25 @@ const ROSTER := [
 	{
 		"id": "GuardaTorre", "role": GUARD_ROLE, "name": "Vàndal vigilant",
 		"max_hp": 150.0, "kind": &"guarda", "dialogue": &"vandal_guarda",
-		"damage": 10.0, "cooldown": 1.2, "speed": 3.0,
+		"damage": 10.0, "cooldown": 1.2, "speed": 4.5,
 		"persistent_id": &"camp_vigilant", "death_flag": &"vandal_vigilant_mort",
 	},
 	{
 		"id": "Lider", "role": LEADER_ROLE, "name": "Javier",
 		"max_hp": 200.0, "kind": &"lider", "dialogue": &"vandal_lider",
-		"damage": 14.0, "cooldown": 1.0, "speed": 3.4,
+		"damage": 14.0, "cooldown": 1.0, "speed": 4.9,
 		"persistent_id": &"javier", "death_flag": &"javier_mort",
 	},
 	{
 		"id": "Bruto", "role": BRUTE_ROLE, "name": "Vàndal brètol",
 		"max_hp": 170.0, "kind": &"bruto", "dialogue": &"",
-		"damage": 16.0, "cooldown": 1.1, "speed": 3.3,
+		"damage": 16.0, "cooldown": 1.1, "speed": 4.7,
 		"persistent_id": &"camp_bruto", "death_flag": &"vandal_bruto_mort",
 	},
 	{
 		"id": "Quimic", "role": CHEMIST_ROLE, "name": "Vàndal químic",
 		"max_hp": 115.0, "kind": &"quimic", "dialogue": &"",
-		"damage": 9.0, "cooldown": 1.2, "speed": 3.1,
+		"damage": 9.0, "cooldown": 1.2, "speed": 4.6,
 		"persistent_id": &"camp_quimic", "death_flag": &"vandal_quimic_mort",
 	},
 ]
@@ -181,17 +181,17 @@ func _spawn_assault_companions(encounter) -> void:
 	var specs := [
 		{
 			"id": "GuardaRasoA", "role": &"guarda_vip", "name": "Guàrdia del Raso",
-			"hp": 145.0, "dmg": 12.0, "cooldown": 1.1, "speed": 3.6,
+			"hp": 145.0, "dmg": 12.0, "cooldown": 1.1, "speed": 4.9,
 			"weapon": &"pistola_plom",
 		},
 		{
 			"id": "GuardaRasoB", "role": &"guarda", "name": "Guàrdia del Raso",
-			"hp": 140.0, "dmg": 13.0, "cooldown": 1.05, "speed": 3.6,
+			"hp": 140.0, "dmg": 13.0, "cooldown": 1.05, "speed": 4.9,
 			"weapon": &"bat_violencia",
 		},
 		{
 			"id": "GuardaRasoC", "role": &"guarda_despatx", "name": "Guàrdia del Raso",
-			"hp": 135.0, "dmg": 10.0, "cooldown": 1.2, "speed": 3.5,
+			"hp": 135.0, "dmg": 10.0, "cooldown": 1.2, "speed": 4.8,
 			"weapon": &"pistola_casolana",
 		},
 	]

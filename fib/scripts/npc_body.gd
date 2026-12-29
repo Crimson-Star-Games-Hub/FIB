@@ -24,6 +24,10 @@ const ELB_SWING := 0.13
 # AnimationPlayer no en té cap, no és un model amb animacions útils i s'usa la
 # marxa procedural.
 const WALK_CLIPS: Array[String] = ["Walk", "Walk_Formal", "Jog_Fwd", "Sprint"]
+## Velocitat a què el clip de caminar va al seu ritme, i límit d'acceleració
+## perquè les cames acompanyin una persecució sense relliscar gaire.
+const WALK_CLIP_SPEED := 1.2
+const WALK_RHYTHM_MAX := 2.8
 const IDLE_CLIPS: Array[String] = ["Idle", "Idle_Talking", "Idle_Torch"]
 
 var npc: NPC
@@ -67,7 +71,8 @@ func animate(delta: float) -> void:
 	if animation_player != null:
 		if want > 0.5:
 			_play_embedded(_walk_clip)
-			animation_player.speed_scale = clampf(h_speed / 1.2, 0.6, 1.8)
+			animation_player.speed_scale = clampf(
+				h_speed / WALK_CLIP_SPEED, 0.6, WALK_RHYTHM_MAX)
 		else:
 			_play_embedded(_idle_clip)
 			animation_player.speed_scale = 1.0

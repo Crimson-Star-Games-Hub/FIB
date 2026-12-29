@@ -62,7 +62,7 @@ func _ready() -> void:
 			"model_id": &"jonatan", "dialogue_id": &"jonatan",
 			"position": JONATAN_POSITION, "yaw": 0.0, "sleeps_at_night": false,
 			"max_hp": JONATAN_MAX_HP, "attack_damage": JONATAN_GUN_DAMAGE,
-			"attack_cooldown": 1.1, "chase_speed": 2.9, "detection_radius": 4.5,
+			"attack_cooldown": 1.1, "chase_speed": 4.5, "detection_radius": 4.5,
 			# Pistola a distància: apunta i dispara amb poca punteria (borratxo).
 			"combat_weapon": &"pistola_plom",
 			"ranged_attack_range": 12.0, "ranged_hit_chance": 0.72,
@@ -102,5 +102,5 @@ func prepare_knife() -> void:
 		return
 	jonatan.attack_damage = JONATAN_KNIFE_DAMAGE
 	jonatan.attack_cooldown = 0.78
-	jonatan.chase_speed = 3.3
+	jonatan.chase_speed = 4.9
 	jonatan.set_combat_weapon(&"ganivet")

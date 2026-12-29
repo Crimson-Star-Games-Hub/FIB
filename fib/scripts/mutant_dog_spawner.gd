@@ -19,6 +19,11 @@ extends Node3D
 
 const MUTANT_DOG_SCRIPT := preload("res://scripts/mutant_dog.gd")
 
+## Velocitat de persecució: més ràpids que tu caminant (5,0), més lents que tu
+## corrent (8,5). Així no n'hi ha prou de recular i fugir té sentit.
+const DOG_CHASE_SPEED := 6.2
+const RABID_CHASE_SPEED := 7.0
+
 const ZONES := {
 	"clavegueram": [
 		# Exploració: un gos a la galeria principal i un a la galeria oest.
@@ -86,13 +91,13 @@ func _spawn_dog(entry: Dictionary, index: int, id: StringName) -> void:
 	dog.enemy_id = &"gos_mutant"
 	if rabid:
 		dog.setup("Gos rabiós", 68.0, 12.0, Attribute.VIOLENCIA, 35, 0)
-		dog.chase_speed = 3.8
+		dog.chase_speed = RABID_CHASE_SPEED
 		dog.aggro_range = 20.0
 		dog.attack_range = 1.8
 		dog.attack_cooldown = 0.85
 	else:
 		dog.setup("Gos mutant", 55.0, 9.0, Attribute.VIOLENCIA, 25, 0)
-		dog.chase_speed = 3.2
+		dog.chase_speed = DOG_CHASE_SPEED
 		dog.aggro_range = 17.0
 		dog.attack_range = 1.8
 		dog.attack_cooldown = 1.1

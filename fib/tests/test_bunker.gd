@@ -285,7 +285,7 @@ func test_dog_line_of_sight_pursuit_and_separation() -> void:
 
 	var dog := MutantDog.new()
 	dog.setup("Gos de prova", 50.0, 1.0, Attribute.VIOLENCIA, 0, 0)
-	dog.chase_speed = 3.2
+	dog.chase_speed = 6.2
 	dog.aggro_range = 10.0
 	dog.attack_range = 1.8
 	dog.position = Vector3(0.0, 0.0, -4.0)
@@ -365,7 +365,7 @@ func test_mutant_dog_cannot_bite_through_closed_glass_door() -> void:
 
 	var dog := MutantDog.new()
 	dog.setup("Gos de prova", 50.0, 0.0, Attribute.VIOLENCIA, 0, 0)
-	dog.chase_speed = 3.2
+	dog.chase_speed = 6.2
 	dog.attack_range = 2.0
 	dog.attack_cooldown = 1.0
 	dog.aggro_needs_sight = false
@@ -403,7 +403,7 @@ func test_mutant_dogs_are_hostile_and_chase() -> void:
 	assert_contains(enemy, "aggro_range", "Els gossos han de tenir radi de percepció")
 	var spawner := _read_text(DOG_SPAWNER)
 	assert_contains(spawner, "gos_mutant", "Els gossos han de tenir un enemy_id propi")
-	assert_contains(spawner, "chase_speed = 3.2", "Els gossos han de perseguir el jugador")
+	assert_contains(spawner, "chase_speed = DOG_CHASE_SPEED", "Els gossos han de perseguir el jugador")
 	assert_contains(spawner, "\"clavegueram\"", "Hi ha d'haver gossos al clavegueram")
 	assert_contains(spawner, "\"bunker\"", "Hi ha d'haver gossos al búnker")
 	assert_contains(enemy, "ChaseNavigation", "Els enemics que persegueixen han de reutilitzar la navegació compartida")
@@ -436,7 +436,7 @@ func test_mutant_dog_rounds_obstacles_without_getting_stuck() -> void:
 	var dog := MutantDog.new()
 	track(dog)
 	dog.setup("Gos de prova", 50.0, 1.0, Attribute.VIOLENCIA, 0, 0)
-	dog.chase_speed = 3.2
+	dog.chase_speed = 6.2
 	dog.aggro_range = 20.0
 	dog.attack_range = 1.8
 	tree.root.add_child(dog)
@@ -504,7 +504,7 @@ func test_mutant_dog_climbs_pump_gallery_platform_step() -> void:
 	var dog := MutantDog.new()
 	track(dog)
 	dog.setup("Gos de prova", 50.0, 1.0, Attribute.VIOLENCIA, 0, 0)
-	dog.chase_speed = 3.2
+	dog.chase_speed = 6.2
 	dog.aggro_range = 20.0
 	dog.attack_range = 1.8
 	tree.root.add_child(dog)
@@ -568,7 +568,7 @@ func test_mutant_dogs_climb_platform_when_player_waits_at_edge() -> void:
 		var dog := MutantDog.new()
 		track(dog)
 		dog.setup("Gos de prova", 50.0, 0.0, Attribute.VIOLENCIA, 0, 0)
-		dog.chase_speed = 3.2
+		dog.chase_speed = 6.2
 		dog.aggro_range = 20.0
 		dog.attack_range = 1.8
 		dog.aggro_needs_sight = false
@@ -646,7 +646,7 @@ func test_mutant_dog_climbs_gallery_walkway_with_player_capsule() -> void:
 	var dog := MutantDog.new()
 	track(dog)
 	dog.setup("Gos de prova", 50.0, 0.0, Attribute.VIOLENCIA, 0, 0)
-	dog.chase_speed = 3.2
+	dog.chase_speed = 6.2
 	dog.aggro_range = 20.0
 	dog.attack_range = 1.8
 	dog.aggro_needs_sight = false
@@ -703,7 +703,7 @@ func test_mutant_dog_bites_player_standing_on_furniture() -> void:
 		var dog := CountingDog.new()
 		track(dog)
 		dog.setup("Gos de prova", 50.0, 9.0, Attribute.VIOLENCIA, 0, 0)
-		dog.chase_speed = 3.2
+		dog.chase_speed = 6.2
 		dog.aggro_range = 20.0
 		dog.attack_range = 1.8
 		dog.aggro_needs_sight = false
