@@ -102,6 +102,42 @@ func test_dialogue_item_is_not_lost_when_overloaded() -> void:
 	player.queue_free()
 
 
+func _captured_xp(captured: Array) -> int:
+	var total := 0
+	for entries in captured:
+		for entry in entries:
+			if String(entry.get("kind", "")) == "xp":
+				total += int(entry.get("amount", 0))
+	return total
+
+
+## Repetir una conversa no pot donar experiència sense límit.
+func test_repeatable_conversations_give_xp_once() -> void:
+	var routes := {
+		&"capella": ["confessio", "confessio"],
+		&"mercader": ["history", "info"],
+		&"innkeeper": ["virus"], &"guarda": ["loot"], &"viatger": ["tip"],
+	}
+	for npc_id in routes:
+		var ctx := _make_context()
+		var dm: DialogueManager = ctx["dm"]
+		var captured := _capture_rewards(dm)
+		var after_first := 0
+		for pass_index in range(3):
+			assert_true(dm.start_dialogue(npc_id, ""))
+			for node_id in routes[npc_id]:
+				dm._load_node(node_id)
+				if node_id == "confessio":
+					# Passa pàgines i tria sempre la primera resposta fins al final.
+					for step in range(12):
+						dm.select_choice(0)
+			dm.end_dialogue()
+			if pass_index == 0:
+				after_first = _captured_xp(captured)
+		assert_gt(after_first, 0, "%s ha de donar XP el primer cop" % npc_id)
+		assert_eq(_captured_xp(captured), after_first, "%s no n'ha de donar més" % npc_id)
+
+
 func test_spend_vaines_and_flags_do_not_emit_reward_notice() -> void:
 	var ctx := _make_context()
 	var gs: GameState = ctx["gs"]

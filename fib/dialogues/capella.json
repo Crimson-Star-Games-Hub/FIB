@@ -101,9 +101,9 @@
 	  "speaker": "Rector Andrés",
 	  "text": "Déu et rep amb els braços oberts, fill meu. La confessió és un ritu important, però aquí no tenim un confessionari com Déu mana.\n\nDigues el que et pesa. Escoltaré. La resta ho hauràs de parlar amb Aquell que ho sap tot.",
 	  "choices": [
-		{"label": "He matat gent per sobreviure.", "next": "confessio_mort"},
-		{"label": "He robat per menjar.", "next": "confessio_robar"},
-		{"label": "No sé si encara crec en res.", "next": "confessio_final"}
+		{"label": "He matat gent per sobreviure.", "next": "confessio_mort", "effects": [{"xp": 5, "once": "confessio_xp_mort"}]},
+		{"label": "He robat per menjar.", "next": "confessio_robar", "effects": [{"xp": 5, "once": "confessio_xp_robar"}]},
+		{"label": "No sé si encara crec en res.", "next": "confessio_final", "effects": [{"xp": 5, "once": "confessio_xp_dubte"}]}
 	  ]
 	},
 	"confessio_mort": {
@@ -123,7 +123,6 @@
 	"confessio_final": {
 	  "speaker": "Rector Andrés",
 	  "text": "Déu et doni la pau. Digues tres vegades «Senyor, tingues pietat de mi» i vés-te'n en pau.\n\nI si no et surt cap paraula, seu aquí un moment. A vegades el silenci també és una pregària.",
-	  "effects": [{"xp": 5}],
 	  "choices": [
 		{"label": "Gràcies, pare.", "next": null}
 	  ]

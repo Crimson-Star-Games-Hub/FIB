@@ -574,6 +574,12 @@ func _apply_effects(effects: Variant) -> void:
 		if not (e is Dictionary):
 			continue
 		var eff: Dictionary = e as Dictionary
+		# `once`: nom d'un flag que fa que l'efecte només s'apliqui el primer cop,
+		# perquè repetir la conversa no doni la recompensa sense límit.
+		if eff.has("once"):
+			if bool(get_flag(String(eff["once"]), false)):
+				continue
+			set_flag(String(eff["once"]), true)
 		if eff.has("xp") and gs != null:
 			var xp_gain := int(eff["xp"])
 			gs.gain_xp(xp_gain)

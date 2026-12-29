@@ -26,7 +26,7 @@
     "tip": {
       "speaker": "Viatgera",
       "text": "Sí! Els guàrdies de la mansió són tensos. Les protestes del carrer els posen nerviosos. Si sents sorolls... no és res. Però tingues cura: el pànic és contagiós.",
-      "effects": [{"xp": 20}],
+      "effects": [{"xp": 20, "once": "xp_viatger_tip"}],
       "choices": [
         {"label": "Gràcies pel consell. Adéu.", "next": null}
       ]

@@ -26,7 +26,7 @@
     "loot": {
       "speaker": "Guarda",
       "text": "Cerca al sud, més enllà de les columnes. Hi ha objectes de luxe a les taules, però també guàrdies vigilants. No vull problemes a la festa.",
-      "effects": [{"xp": 15}, {"flag": "knows_loot_area", "value": true}],
+      "effects": [{"xp": 15, "once": "xp_guarda_loot"}, {"flag": "knows_loot_area", "value": true}],
       "choices": [
         {"label": "Gràcies. Adéu.", "next": null, "effects": [{"flag": "talked_to_guard", "value": true}]}
       ]
