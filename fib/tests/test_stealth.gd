@@ -32,8 +32,21 @@ class SightDummy:
 	func is_dead() -> bool:
 		return dead
 
-	func has_line_of_sight_to_player() -> bool:
+	func sees_player() -> bool:
 		return sees
+
+
+## Gos fals: persegueix o busca.
+class HunterDummy:
+	extends Node
+	var chasing := false
+	var searching := false
+
+	func is_in_combat() -> bool:
+		return chasing
+
+	func is_alerted() -> bool:
+		return searching
 
 
 func suite_name() -> String:
@@ -105,6 +118,7 @@ func test_blocking_absorbs_only_melee_damage() -> void:
 	var previous_blocking := gs.blocking
 	var previous_ratio := gs.health.current_hp() / maxf(gs.health.max_hp(), 1.0)
 	gs.blocking = true
+	gs.stamina.reset()
 	gs.health.revive(1.0)
 	var hp_before := gs.health.current_hp()
 
@@ -212,6 +226,18 @@ func test_stealth_indicator_reports_visibility() -> void:
 	indicator._refresh()
 	assert_eq(indicator.text, "◌ OCULT", "Un NPC mort no ha de comptar com a testimoni")
 
+	# Un gos que et persegueix no pot deixar l'indicador en OCULT.
+	var dog := HunterDummy.new()
+	dog.add_to_group("enemies")
+	tree.root.add_child(dog)
+	dog.searching = true
+	indicator._refresh()
+	assert_eq(indicator.text, "◎ ET BUSQUEN", "Si et busquen, s'ha de saber")
+	dog.chasing = true
+	indicator._refresh()
+	assert_eq(indicator.text, "◉ DESCOBERT", "Perseguit no vas ocult")
+	dog.free()
+
 	indicator.free()
 	npc.free()
 	player.free()
@@ -219,5 +245,8 @@ func test_stealth_indicator_reports_visibility() -> void:
 	var hud := _read_text(HUD_SCRIPT)
 	assert_contains(hud, "stealth_indicator.gd", "El HUD ha de crear l'indicador furtiu")
 	assert_contains(hud, "_stealth_label", "El HUD ha de desar l'indicador furtiu")
-	assert_contains(_read_text(STEALTH_SCRIPT), "has_line_of_sight_to_player",
-		"L'indicador ha de reutilitzar el raig de visió dels NPCs")
+	# I els mètodes que consulta han d'existir de debò a gossos i NPCs.
+	for method in ["is_in_combat", "is_alerted"]:
+		assert_contains(_read_text(ENEMY_SCRIPT), "func %s" % method)
+		assert_contains(_read_text(NPC_SCRIPT), "func %s" % method)
+	assert_contains(_read_text(NPC_SCRIPT), "func sees_player")

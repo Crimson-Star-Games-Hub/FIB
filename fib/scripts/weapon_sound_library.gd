@@ -32,6 +32,7 @@ const RELOAD_PATHS := {
 	&"pistola_plom": GUNS_DIR + "reload_rifle.mp3",
 	&"pistola_casolana": GUNS_DIR + "gun_cocking.mp3",
 	&"escopeta_rovell": GUNS_DIR + "shotgun_rack.mp3",
+	&"arc_voltage": GUNS_DIR + "revolver_reload.mp3",
 }
 
 ## Caché de fluxos carregats per no llegir el disc a cada tret.

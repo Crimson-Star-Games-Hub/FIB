@@ -89,6 +89,12 @@ var _reload_weapon_id: StringName = &""
 # Postura actual: ajupit (Ctrl) i bloquejant amb una arma cos a cos (botó dret).
 var _crouching := false
 var _blocking := false
+var _crouch_body: PlayerCrouch
+## Resol a qui toquen els cops i els trets.
+var _attack: PlayerAttack
+## Segons amb el botó d'atacar premut des de l'últim cop (-1 = cap cop fort en
+## preparació).
+var _heavy_hold := -1.0
 # Cert mentre el jugador apunta amb una arma de foc (botó dret, ADS).
 var _aiming := false
 # Estat de la pujada suau d'esglaons.
@@ -139,6 +145,8 @@ func _ready() -> void:
 	_cam_base_y = camera.position.y
 	_head_base_y = head.position.y
 	_default_floor_snap = floor_snap_length
+	_crouch_body = PlayerCrouch.new(self)
+	_attack = PlayerAttack.new(self, camera)
 	_default_collision_mask = collision_mask
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	add_to_group("player")
@@ -253,6 +261,9 @@ func _physics_process(delta: float) -> void:
 	_update_gamepad_look(delta)
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 	_update_reload(delta)
+	_attack.update(delta)
+	GameState.stamina.tick(delta, _blocking)
+	_update_heavy_attack(delta)
 	# Amb una pantalla oberta no ens movem (el personatge s'atura).
 	if GameState.modal_open:
 		_look_stick = Vector2.ZERO
@@ -291,8 +302,10 @@ func _physics_process(delta: float) -> void:
 	var sprinting := not _crouching and Input.is_action_pressed("sprint")
 	if GameSettings.sprint_toggle:
 		sprinting = not _crouching and _sprint_toggled
-	var speed := _move_speed_value(sprinting)
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if sprinting and input_dir != Vector2.ZERO:
+		sprinting = _pay_sprint(delta)
+	var speed := _move_speed_value(sprinting)
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	if direction:
@@ -397,6 +410,16 @@ func _process_noclip(delta: float) -> void:
 			speed = CHEAT_SUPER_SPEED
 		velocity = direction.normalized() * speed
 	global_position += velocity * delta
+
+
+## Gasta resistència corrent. Fals si no en queda: toca caminar.
+func _pay_sprint(delta: float) -> bool:
+	if GameState.cheat_super_speed or GameState.cheat_invincible:
+		return true
+	if GameState.stamina.spend(Stamina.SPRINT_COST * delta) > 0.0:
+		return true
+	_sprint_toggled = false
+	return false
 
 
 ## Velocitat horitzontal efectiva segons la postura, la trampa de super
@@ -608,9 +631,9 @@ static func _apply_stick_deadzone(value: float) -> float:
 func _update_stance(delta: float) -> void:
 	var can_act := not _dead and not GameState.modal_open
 	var crouch_held := Input.is_action_pressed("crouch")
-	_crouching = can_act and _resolve_hold_toggle(
+	_crouching = _crouch_body.apply(can_act and _resolve_hold_toggle(
 		crouch_held, GameSettings.crouch_toggle, _crouch_toggled
-	)
+	))
 	if _crouching:
 		_sprint_toggled = false
 
@@ -621,8 +644,11 @@ func _update_stance(delta: float) -> void:
 	else:
 		_block_toggled = false
 	var block_held := Input.is_action_pressed("block")
+	if GameState.stamina.exhausted:
+		_block_toggled = false
 	var wants_block := (
 		can_act
+		and not GameState.stamina.exhausted
 		and weapon != null
 		and melee
 		and _resolve_hold_toggle(block_held, GameSettings.block_toggle, _block_toggled)
@@ -798,69 +824,63 @@ func _try_attack() -> void:
 	# carregador buit no surt res: el HUD recorda que es recarrega amb [R].
 	if weapon != null and weapon.has_magazine():
 		if not GameState.consume_round(weapon):
-			GameState.weapon_empty.emit()
+			if GameState.spare_rounds(weapon) > 0:
+				GameState.weapon_empty.emit()
+			else:
+				GameState.out_of_ammo.emit()
 			return
 	_attack_timer = _attack_cooldown_for(weapon)
 	if _viewmodel != null:
 		_viewmodel.play_attack(weapon)
 	if _weapon_audio != null:
 		_weapon_audio.play_attack(weapon)
+	NoiseEvents.emit_from(self, NoiseEvents.radius_for(weapon))
 	if weapon != null and not Combat.is_melee(weapon) and not weapon.throwable:
 		_flash_muzzle()
 		add_trauma(0.05)
 	_perform_attack(weapon)
+	# Mantenint el botó després del cop, se'n prepara un de fort.
+	_heavy_hold = 0.0 if Combat.is_melee(weapon) else -1.0
 
 
-## Llança un raycast des de la càmera i aplica mal al primer enemic impactat.
-func _perform_attack(weapon: ItemDef) -> void:
-	var space := get_world_3d().direct_space_state
-	var from := camera.global_position
-	var dir := -camera.global_transform.basis.z
-	var to := from + dir * Combat.attack_range(weapon)
-	# La màscara inclou la capa 1 (món i NPCs neutrals) i la capa 2 (enemics).
-	# Així un NPC pacífic com en Jonatan també rep el cop: en rebre mal es torna
-	# hostil i respon a l'atac. Abans només s'encertava la capa 2, de manera que
-	# atacar un NPC neutral no feia res i es quedava quiet.
-	var query := PhysicsRayQueryParameters3D.create(from, to, 1 | 2)
-	# Els acompanyants no reben foc amic ni tapen el raig del jugador.
-	var exclude: Array[RID] = [get_rid()]
-	if is_inside_tree():
-		for node in get_tree().get_nodes_in_group("companions"):
-			if node is CollisionObject3D:
-				exclude.append((node as CollisionObject3D).get_rid())
-	query.exclude = exclude
-	var hit := space.intersect_ray(query)
-	if hit.is_empty():
+## Cop fort: es carrega mantenint el botó d'atacar i surt sol quan és a punt.
+func _update_heavy_attack(delta: float) -> void:
+	if _heavy_hold < 0.0:
 		return
-	var collider = hit.get("collider")
-	# Només fa mal el primer cos que implementa `take_damage` (enemics, gossos
-	# mutants o NPCs); parets, portes i mobles aturen el raig sense rebre'n.
-	if collider != null and collider.has_method("take_damage"):
-		var dtype := Combat.damage_type(weapon)
-		var critical := Combat.is_critical(weapon, randf())
-		var power := Combat.attack_power(
-			weapon, GameState.stats, GameState.attack_talent_multiplier(dtype), critical
-		)
-		var applied: float = collider.take_damage(dtype, power)
-		GameState.combat_hit.emit(collider, applied, critical)
-		if applied > 0.0:
-			add_trauma(0.12 if Combat.is_melee(weapon) else 0.06)
-			var material: StringName = &"flesh"
-			if collider is Enemy and not collider is MutantDog:
-				material = &"metal"
-			elif collider is MutantDog:
-				material = &"flesh"
-			elif collider is NPC:
-				material = &"flesh"
-			var audio := _audio_director()
-			if audio != null:
-				audio.call("play_impact", material, hit.get("position", collider.global_position))
-		# Cada impacte desgasta l'arma equipada. Quan s'esgota, el proper atac
-		# avisarà que cal reparar-la. El talent Manteniment en redueix el desgast.
-		if weapon != null and WeaponDurability.wear_on_hit(
-			weapon, GameState.wear_talent_multiplier()
-		) <= 0.0:
-			_notify_broken_weapon()
+	var weapon := GameState.equipped_weapon()
+	if not Input.is_action_pressed("attack") or GameState.modal_open or _blocking \
+			or not Combat.is_melee(weapon) or WeaponDurability.is_broken(weapon):
+		_heavy_hold = -1.0
+		return
+	_heavy_hold += delta
+	if _heavy_hold < Combat.HEAVY_HOLD_TIME or _attack_timer > 0.0:
+		return
+	_heavy_hold = -1.0
+	_heavy_attack(weapon)
+
+
+func _heavy_attack(weapon: ItemDef) -> void:
+	if GameState.stamina.current < Stamina.HEAVY_COST \
+			or GameState.stamina.spend(Stamina.HEAVY_COST) <= 0.0:
+		return
+	_attack_timer = _attack_cooldown_for(weapon) * Combat.HEAVY_COOLDOWN_MULT
+	if _viewmodel != null:
+		_viewmodel.play_attack(weapon)
+	if _weapon_audio != null:
+		_weapon_audio.play_attack(weapon)
+	NoiseEvents.emit_from(self, NoiseEvents.radius_for(weapon))
+	add_trauma(0.1)
+	_perform_attack(weapon, Combat.HEAVY_DAMAGE_MULT)
+
+
+## Resol el cop o el tret (vegeu `PlayerAttack`) i en desgasta l'arma.
+func _perform_attack(weapon: ItemDef, power_mult: float = 1.0) -> void:
+	# Cada impacte desgasta l'arma equipada. Quan s'esgota, el proper atac
+	# avisarà que cal reparar-la. El talent Manteniment en redueix el desgast.
+	if _attack.perform(weapon, power_mult) and weapon != null and WeaponDurability.wear_on_hit(
+		weapon, GameState.wear_talent_multiplier()
+	) <= 0.0:
+		_notify_broken_weapon()
 
 
 ## Flaix curt de la boca de foc. S'apaga sol perquè no quedi una llum fixa.
@@ -909,7 +929,11 @@ func _try_reload() -> void:
 	var weapon := GameState.equipped_weapon()
 	if weapon == null or not weapon.has_magazine():
 		return
-	if GameState.rounds_in_magazine(weapon) >= weapon.magazine_size:
+	if GameState.missing_rounds(weapon) <= 0:
+		return
+	# Sense bales a la motxilla no hi ha recàrrega: el HUD ho avisa.
+	if GameState.spare_rounds(weapon) <= 0:
+		GameState.out_of_ammo.emit()
 		return
 	_start_reload(weapon)
 
@@ -926,9 +950,15 @@ func _start_reload(weapon: ItemDef) -> void:
 	GameState.reload_changed.emit(true)
 
 
-## Avança el temporitzador de recàrrega. En arribar a zero, omple el carregador.
+## Avança el temporitzador de recàrrega. En arribar a zero, hi passa les
+## bales de la motxilla.
 func _update_reload(delta: float) -> void:
 	if not _reloading:
+		return
+	# Amb un menú obert no es recarrega: la recàrrega s'atura on era.
+	if _viewmodel != null:
+		_viewmodel.set_reload_paused(GameState.modal_open)
+	if GameState.modal_open:
 		return
 	_reload_timer = maxf(0.0, _reload_timer - delta)
 	if _reload_timer > 0.0:
@@ -942,7 +972,7 @@ func _finish_reload() -> void:
 	var weapon := ItemDB.by_id(_reload_weapon_id)
 	_reload_weapon_id = &""
 	if weapon != null:
-		GameState.fill_magazine(weapon)
+		GameState.reload_from_inventory(weapon)
 		if _weapon_audio != null:
 			_weapon_audio.stop_reload(weapon)
 	GameState.reload_changed.emit(false)
@@ -1175,6 +1205,9 @@ func revive() -> void:
 		_death_tween.kill()
 		_death_tween = null
 	head.rotation.x = 0.0
+	_attack.reset()
+	GameState.stamina.reset()
+	_heavy_hold = -1.0
 	head.position.y = _head_base_y
 	camera.position.y = _cam_base_y
 	velocity = Vector3.ZERO

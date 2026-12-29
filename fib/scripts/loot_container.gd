@@ -628,7 +628,7 @@ static func generate_entries(
 		else:
 			counts[id] = c
 	for key in counts.keys():
-		out.append({"id": key, "count": counts[key]})
+		out.append({"id": key, "count": int(counts[key]) * ItemDB.loot_handful(key)})
 	return out
 
 

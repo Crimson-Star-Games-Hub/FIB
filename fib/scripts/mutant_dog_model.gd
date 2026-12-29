@@ -34,6 +34,8 @@ const ALL_ANIMS: Array[StringName] = [
 const WALK_SPEED_MIN := 1.0
 const RUN_SPEED_MIN := 2.4
 const RUN_SPEED_REF := 3.2
+## Límit del ritme de la cursa: per sobre, les potes es veuen accelerades.
+const RUN_RHYTHM_MAX := 1.9
 const LOOP_BLEND := 0.16
 const ACTION_BLEND := 0.07
 
@@ -164,7 +166,7 @@ func update_locomotion(speed: float) -> void:
 	if _dead or _animation_player == null or not _one_shot.is_empty():
 		return
 	if speed >= RUN_SPEED_MIN:
-		_play_loop(ANIM_RUN, clampf(speed / RUN_SPEED_REF, 0.75, 1.35))
+		_play_loop(ANIM_RUN, clampf(speed / RUN_SPEED_REF, 0.75, RUN_RHYTHM_MAX))
 	elif speed >= WALK_SPEED_MIN:
 		_play_loop(ANIM_WALK, clampf(speed / 1.8, 0.7, 1.25))
 	else:

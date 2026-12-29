@@ -546,3 +546,23 @@ func test_dialogue_auto_advance_setting_and_continue_indicator() -> void:
 		"Amb l'opció desactivada no s'ha d'auto-avançar")
 	screen.visible = false
 	GameSettings.reset_defaults()
+
+
+## Una ferida petita no ha de gastar el kit gran, i una de gran no s'ha de
+## tapar amb una bena.
+func test_quick_heal_uses_the_item_that_fits_best() -> void:
+	GameState.inventory.clear(true)
+	GameState.inventory.force_add_item(ItemDB.kit_primers_auxilis(), 1)
+	GameState.inventory.force_add_item(ItemDB.banda_medicinal(), 1)
+	GameState.health.revive(1.0)
+	var full := GameState.health.max_hp()
+	GameState.health.revive((full - 30.0) / full)
+	GameState.quick_use_healing()
+	assert_eq(GameState.inventory.count_of(&"kit_primers_auxilis"), 1, "Per 30 PV no es gasta el kit")
+	assert_eq(GameState.inventory.count_of(&"banda_medicinal"), 0, "Per 30 PV toca la bena")
+	GameState.inventory.force_add_item(ItemDB.banda_medicinal(), 1)
+	GameState.health.revive((full - 75.0) / full)
+	GameState.quick_use_healing()
+	assert_eq(GameState.inventory.count_of(&"kit_primers_auxilis"), 0, "Per 75 PV toca el kit")
+	GameState.inventory.clear(true)
+	GameState.health.revive(1.0)

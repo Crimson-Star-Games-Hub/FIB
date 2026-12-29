@@ -30,6 +30,48 @@ const MELEE_COOLDOWN := 0.35
 ## Cadència dels cops de puny (atacs per segon).
 const UNARMED_FIRE_RATE := 2.6
 
+## Atac per sorpresa (ajupit i sense que t'hagin vist): multiplicador base cos a
+## cos i a distància, i el que hi suma cada punt d'Astúcia.
+const SNEAK_MELEE_MULT := 2.0
+const SNEAK_RANGED_MULT := 1.5
+const SNEAK_PER_ASTUCIA := 0.01
+
+## Meitat de l'angle (graus) que cobreix la guàrdia: pels costats i l'esquena no
+## s'hi atura res.
+const BLOCK_HALF_ANGLE := 70.0
+
+## Cop fort (mantenint el botó d'atacar amb una arma cos a cos o els punys):
+## segons que cal mantenir-lo, mal i temps fins a l'atac següent.
+const HEAVY_HOLD_TIME := 0.55
+const HEAVY_DAMAGE_MULT := 2.2
+const HEAVY_COOLDOWN_MULT := 1.6
+
+
+## Munició que gasta cada tipus d'arma amb carregador.
+const AMMO_BY_DAMAGE := {
+	Attribute.PLOM: &"municio_plom",
+	Attribute.ROVELL: &"municio_escopeta",
+	Attribute.VOLTAGE: &"bateria",
+}
+## Trets que dona cada unitat de munició (1 si no hi surt): una bateria en dona
+## uns quants.
+const ROUNDS_PER_AMMO := {&"bateria": 4}
+
+
+## Objecte que cal portar per recarregar aquesta arma (&"" si no en gasta).
+## Mana el model original: una millora del banc no canvia el calibre.
+static func ammo_id(weapon: ItemDef) -> StringName:
+	if weapon == null or not weapon.has_magazine():
+		return &""
+	var model := ItemDB.by_id(MagazineStore.model_of(weapon))
+	var dtype := model.damage_type if model != null else weapon.damage_type
+	return AMMO_BY_DAMAGE.get(dtype, &"")
+
+
+## Trets que dona una unitat de la munició d'aquesta arma.
+static func rounds_per_ammo(weapon: ItemDef) -> int:
+	return int(ROUNDS_PER_AMMO.get(ammo_id(weapon), 1))
+
 
 ## Cert si l'arma es juga cos a cos (tipus de mal Violència).
 static func is_melee(weapon: ItemDef) -> bool:
@@ -101,6 +143,21 @@ static func attack_power(
 	if critical:
 		power *= crit_multiplier(weapon)
 	return power
+
+
+## Multiplicador d'un atac per sorpresa segons l'arma i l'Astúcia.
+static func sneak_multiplier(weapon: ItemDef, attacker_stats: CharacterStats) -> float:
+	var astucia := attacker_stats.get_attribute(Attribute.ASTUCIA) if attacker_stats != null else 0
+	return (SNEAK_MELEE_MULT if is_melee(weapon) else SNEAK_RANGED_MULT) \
+		+ float(astucia) * SNEAK_PER_ASTUCIA
+
+
+## Cert si `source` queda davant de `body`, dins del que cobreix la guàrdia.
+static func is_frontal(body: Node3D, source: Vector3) -> bool:
+	var to := source - body.global_position
+	var forward := -body.global_transform.basis.z
+	var angle := Vector2(forward.x, forward.z).angle_to(Vector2(to.x, to.z))
+	return absf(angle) <= deg_to_rad(BLOCK_HALF_ANGLE)
 
 
 ## El tipus de mal d'un atac (per passar-lo a la víctima).

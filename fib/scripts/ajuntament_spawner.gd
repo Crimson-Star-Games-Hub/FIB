@@ -181,7 +181,7 @@ func _ready() -> void:
 			npc.max_hp = 160.0
 			npc.attack_damage = 13.0
 			npc.attack_cooldown = 1.25
-			npc.chase_speed = 2.4
+			npc.chase_speed = 4.5
 			npc.vaines_drop = MAYOR_VAINES_DROP
 		add_child(npc)
 		# Si el jugador ha decidit enfrontar-se al sergent, en entrar a
@@ -243,19 +243,19 @@ func _spawn_assault_companions(encounter) -> void:
 		{
 			"id": "Javier", "role": &"vandalo_lider", "name": "Javier",
 			"dialogue": &"vandal_lider", "hp": 200.0, "dmg": 14.0,
-			"cooldown": 1.0, "speed": 3.6, "essential": false,
+			"cooldown": 1.0, "speed": 4.9, "essential": false,
 			"persistent_id": &"javier", "death_flag": &"javier_mort",
 		},
 		{
 			"id": "Bruto", "role": &"vandalo_bruto", "name": "Vàndal brètol",
 			"dialogue": &"", "hp": 170.0, "dmg": 16.0,
-			"cooldown": 1.15, "speed": 3.4, "essential": false,
+			"cooldown": 1.15, "speed": 4.7, "essential": false,
 			"persistent_id": &"camp_bruto", "death_flag": &"vandal_bruto_mort",
 		},
 		{
 			"id": "Quimic", "role": &"vandalo_quimic", "name": "Vàndal químic",
 			"dialogue": &"", "hp": 115.0, "dmg": 10.0,
-			"cooldown": 1.2, "speed": 3.3, "essential": false,
+			"cooldown": 1.2, "speed": 4.6, "essential": false,
 			"persistent_id": &"camp_quimic", "death_flag": &"vandal_quimic_mort",
 		},
 	]

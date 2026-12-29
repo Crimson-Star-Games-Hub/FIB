@@ -180,13 +180,12 @@ func test_gather_stops_and_faces_target() -> void:
 	var npc := NPC.new()
 	track(npc)
 	npc.dialogue_id = &"guarda"
-	npc.global_position = Vector3(0, 0, 0)
+	(Engine.get_main_loop() as SceneTree).root.add_child(npc)
 	npc.gather_at(Vector3(0, 0, 1.0), [], 3.0, 2.0)
 	npc._fear.gather_tick(0.1)
 	assert_true(npc.is_gathering(), "En arribar-se segueix en mode concentració (mirant el cos)")
 	assert_eq(npc.velocity.x, 0.0)
 	assert_eq(npc.velocity.z, 0.0)
-	npc.queue_free()
 
 
 ## Els models modulars porten clips incrustats Idle/Walk: en caminar han de

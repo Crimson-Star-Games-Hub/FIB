@@ -177,7 +177,7 @@ func test_inventory_screen_shows_critical_damage() -> void:
 
 
 func test_combat_rolls_criticals_and_hud_reports_them() -> void:
-	var player_text := _read_text("res://scripts/player.gd")
+	var player_text := _read_text("res://scripts/player_attack.gd")
 	assert_contains(
 		player_text, "Combat.is_critical", "El jugador ha de tirar el crític en atacar"
 	)

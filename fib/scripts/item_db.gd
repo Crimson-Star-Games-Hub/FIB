@@ -176,12 +176,12 @@ static func pistola_plom() -> ItemDef:
 	)
 
 ## Fetona post-apocalíptica. Mal de tipus Rovell a curta distància. És l'arma
-## que fa més mal per impacte, però també la que té menys cadència de tir.
+## que fa més mal per tret (si hi entren tots els perdigons: vegeu `ShotModel`), però també la que té menys cadència de tir.
 static func escopeta_rovell() -> ItemDef:
 	return ItemDef.create(
 		&"escopeta_rovell", "Escopeta Retallada", ItemDef.Category.WEAPON,
-		4.5, 140, 1, Attribute.ROVELL, 20.0, 0.0,
-		"Escopeta post-apocalíptica. Mal de tipus Rovell a curta distància.",
+		4.5, 140, 1, Attribute.ROVELL, 26.0, 0.0,
+		"Escopeta post-apocalíptica. Dispara perdigons: de prop és terrible, de lluny no fa res.",
 		ICON_ESCOPETA,
 		330.0,
 		false, 0.06, 2.5, 0.9, 6, 2.4
@@ -214,10 +214,10 @@ static func arc_voltage() -> ItemDef:
 	return ItemDef.create(
 		&"arc_voltage", "Arc Voltage", ItemDef.Category.WEAPON,
 		3.0, 260, 1, Attribute.VOLTAGE, 18.0, 0.0,
-		"Arma d'alta tecnologia. Mal de tipus Voltage.",
+		"Arma d'alta tecnologia. Mal de tipus Voltage. Gasta bateries.",
 		ICON_ARC,
 		420.0,
-		false, 0.12, 2.2, 1.5
+		false, 0.12, 2.2, 1.5, 8, 2.0
 	)
 
 ## Pistola improvisada amb ferralla. És la primera arma de foc que es pot
@@ -298,6 +298,15 @@ static func remei_cassola() -> ItemDef:
 		ICON_REMEI
 	)
 
+## Bales que surten per cada unitat de botí: la munició es troba a grapats, no
+## d'una en una.
+const AMMO_HANDFUL := {&"municio_plom": 4, &"municio_escopeta": 2}
+
+
+static func loot_handful(id: StringName) -> int:
+	return int(AMMO_HANDFUL.get(id, 1))
+
+
 static func municio_plom() -> ItemDef:
 	return ItemDef.create(
 		&"municio_plom", "Munició de Plom", ItemDef.Category.AMMO,
@@ -318,7 +327,7 @@ static func bateria() -> ItemDef:
 	return ItemDef.create(
 		&"bateria", "Bateria", ItemDef.Category.AMMO,
 		0.15, 14, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
-		"Munició de les armes de voltatge. També serveix per a electrònica.",
+		"Munició de les armes de voltatge: cada una dona quatre trets. També serveix per a electrònica.",
 		ICON_BATERIA
 	)
 

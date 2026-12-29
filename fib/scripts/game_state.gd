@@ -20,7 +20,7 @@ signal died
 signal inventory_changed
 signal vaines_changed(new_amount: int)
 signal equipment_changed(slot: StringName, equipped_id: StringName)
-signal combat_hit(target: Node, damage_applied: float, critical: bool)
+signal combat_hit(target: Node, damage_applied: float, critical: bool, sneak: bool)
 ## L'arma equipada s'ha trencat (durabilitat 0): cal reparar-la al banc.
 signal weapon_broken
 ## El carregador de l'arma equipada ha canviat (bales actuals / màxim).
@@ -29,6 +29,8 @@ signal ammo_changed(current: int, maximum: int)
 signal reload_changed(reloading: bool)
 ## S'ha intentat disparar amb el carregador buit.
 signal weapon_empty
+## No queda munició a la motxilla per a l'arma equipada.
+signal out_of_ammo
 ## Una Quitapenas ha impactat. `outcome` és un valor de `Quitapenas.Outcome`,
 ## `material_id` indica quin material es recuperarà si s'ha trencat i
 ## `on_enemy` diu si ha quedat clavada en un enemic (es recupera al cadàver).
@@ -104,7 +106,7 @@ var _equipped_uid: Dictionary = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLO
 ## Bales que queden al carregador de cada arma, per id. Una arma que no s'ha
 ## disparat mai comença plena; les variants modificades tenen el seu propi
 ## carregador perquè tenen un id únic.
-var _magazines: Dictionary = {}
+var _magazines := MagazineStore.new()
 ## Fases, temporitzadors i multiplicadors de la Dosi de Tiza.
 var _tiza_effects = TizaEffectsScript.new()
 ## Propietaris dels modals oberts (pantalles, diàlegs i transicions). L'últim
@@ -176,6 +178,8 @@ var pinned_recipe: StringName = &""
 ## És un estat transitori: el controla `player.gd` i serveix perquè
 ## `take_damage()` descarti els atacs cos a cos mentre dura.
 var blocking := false
+## Resistència: córrer, bloquejar i cops forts (vegeu `Stamina`).
+var stamina := Stamina.new()
 
 # --- Trampes del menú de desenvolupament -------------------------------------
 ## Cert mentre el jugador és invencible: `take_damage()` descarta tot el mal.
@@ -259,6 +263,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	flashlight_on = false
 	pinned_recipe = &""
 	blocking = false
+	stamina.reset()
 	last_damage_source = Vector3.ZERO
 	pending_arrival = &""
 	current_house = &""
@@ -407,13 +412,19 @@ func _connect_signals() -> void:
 	inventory.contents_changed.connect(func() -> void: inventory_changed.emit())
 	inventory.vaines_changed.connect(func(n: int) -> void: vaines_changed.emit(n))
 	inventory.item_removed.connect(_on_item_removed)
+	inventory.item_added.connect(_on_item_added)
 	relations.relation_changed.connect(
 		func(faction: StringName, value: int) -> void:
 			faction_relation_changed.emit(faction, value)
 	)
 
 
+func _on_item_added(def: ItemDef, _count: int) -> void:
+	_magazines.on_added(def, inventory.last_added_uid)
+
+
 func _on_item_removed(def: ItemDef, _count: int) -> void:
+	_magazines.on_removed(inventory)
 	# Si desapareix l'exemplar exacte que estava equipat, passem la ranura a un
 	# altre exemplar del mateix objecte si en queda cap; si no, la buidem.
 	if def == null:
@@ -865,9 +876,6 @@ func to_save_data() -> Dictionary:
 	for slot in EQUIP_SLOTS:
 		equipment[String(slot)] = String(_equipped.get(slot, &""))
 		equipment_uids[String(slot)] = int(_equipped_uid.get(slot, 0))
-	var magazines := {}
-	for key in _magazines.keys():
-		magazines[String(key)] = int(_magazines[key])
 	var relation_values := {}
 	for key in relations.values.keys():
 		relation_values[String(key)] = int(relations.values[key])
@@ -906,7 +914,7 @@ func to_save_data() -> Dictionary:
 		"talents": talents,
 		"equipment": equipment,
 		"equipment_uids": equipment_uids,
-		"magazines": magazines,
+		"magazines": _magazines.to_save_data(),
 		"drugs": _tiza_effects.to_save_data(),
 		"relations": relation_values,
 		"variants": _collect_item_variants(),
@@ -1008,10 +1016,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 		_equipped[slot] = item_id
 		_equipped_uid[slot] = inventory.uid_at(index)
 
-	_magazines.clear()
-	var magazines: Dictionary = data.get("magazines", {})
-	for key in magazines.keys():
-		_magazines[StringName(String(key))] = int(magazines[key])
+	_magazines.restore(data.get("magazines", {}), inventory)
 	var drugs: Dictionary = data.get("drugs", {})
 	_tiza_effects.restore_from_save_data(drugs)
 
@@ -1085,6 +1090,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	house_witnesses = []
 	pending_arrival = &""
 	blocking = false
+	stamina.reset()
 	clear_modals()
 	_connect_signals()
 
@@ -1267,11 +1273,26 @@ func take_damage(damage_type: StringName, base_amount: float, source_position: V
 		return 0.0
 	# El bloqueig només atura els cops cos a cos (mal de Violència). Els trets
 	# i les armes de Plom, Rovell o Voltage el travessen, però Guàrdia ferma
-	# en redueix una part.
-	if blocking and dtype == Attribute.VIOLENCIA and base_amount > 0.0:
-		damage_blocked.emit(dtype)
-		return 0.0
+	# en redueix una part. Només protegeix de cara i mentre quedi resistència:
+	# si la guàrdia es trenca, passa la part que no s'ha pogut pagar.
+	if blocking and dtype == Attribute.VIOLENCIA and base_amount > 0.0 \
+			and _faces_attack(source_position):
+		var stopped := stamina.block(base_amount)
+		if stopped > 0.0:
+			damage_blocked.emit(dtype)
+		if stopped >= 1.0:
+			return 0.0
+		base_amount *= 1.0 - stopped
 	return _apply_health_damage(dtype, base_amount, source_position)
+
+
+## Cert si el jugador mira cap al cop. Un cop sense origen conegut compta com a
+## frontal.
+func _faces_attack(source_position: Vector3) -> bool:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if source_position == Vector3.ZERO or player == null or not player.is_inside_tree():
+		return true
+	return Combat.is_frontal(player, source_position)
 
 
 ## Mal de caiguda: no es pot bloquejar amb l'arma, però la resistència de
@@ -1715,12 +1736,20 @@ func _unequip_slot(slot: StringName) -> StringName:
 # --- Carregador de les armes de foc ------------------------------------------
 
 ## Bales que queden al carregador d'una arma. Les armes sense carregador (cos a
-## cos, llançables i energia) retornen 0. Una arma que encara no ha disparat
-## comença amb el carregador ple.
-func rounds_in_magazine(def: ItemDef) -> int:
-	if def == null or not def.has_magazine():
+## cos i llançables) retornen 0. Una arma que encara no ha disparat
+## comença amb el carregador ple. Cada exemplar té el seu (`uid`); sense dir
+## quin, és el que es porta a la mà.
+func rounds_in_magazine(def: ItemDef, uid: int = 0) -> int:
+	return _magazines.rounds(def, uid if uid > 0 else _magazine_uid(def))
+
+
+## Exemplar de què es parla quan no es diu: l'equipat o, si no, el primer.
+func _magazine_uid(def: ItemDef) -> int:
+	if def == null:
 		return 0
-	return clampi(int(_magazines.get(def.id, def.magazine_size)), 0, def.magazine_size)
+	if equipped_id(SLOT_WEAPON) == def.id:
+		return equipped_weapon_uid()
+	return inventory.uid_at(inventory.stack_index_of(def.id))
 
 
 ## Gasta una bala del carregador. Retorna fals si no en queda cap. Les armes
@@ -1731,17 +1760,47 @@ func consume_round(def: ItemDef) -> bool:
 	var current := rounds_in_magazine(def)
 	if current <= 0:
 		return false
-	_magazines[def.id] = current - 1
+	_magazines.set_rounds(def, _magazine_uid(def), current - 1)
 	emit_ammo_state(def)
 	return true
 
 
-## Omple el carregador d'una arma (en acabar de recarregar).
+## Omple el carregador d'una arma sense gastar munició (trampes i proves).
 func fill_magazine(def: ItemDef) -> void:
 	if def == null or not def.has_magazine():
 		return
-	_magazines[def.id] = def.magazine_size
+	_magazines.set_rounds(def, _magazine_uid(def), def.magazine_size)
 	emit_ammo_state(def)
+
+
+## Trets que es poden treure de la munició de la motxilla per a aquesta arma.
+func spare_rounds(def: ItemDef) -> int:
+	var ammo := Combat.ammo_id(def)
+	return inventory.count_of(ammo) * Combat.rounds_per_ammo(def) if ammo != &"" else 0
+
+
+## Trets que falten al carregador i es poden omplir amb munició sencera: una
+## bateria no es gasta si no hi cap tota.
+func missing_rounds(def: ItemDef) -> int:
+	if def == null or not def.has_magazine():
+		return 0
+	var per_unit := Combat.rounds_per_ammo(def)
+	return (def.magazine_size - rounds_in_magazine(def)) / per_unit * per_unit
+
+
+## Recarrega amb la munició que es porta a sobre: omple el que falta fins on
+## arribin les bales. Retorna quantes n'ha posat.
+func reload_from_inventory(def: ItemDef) -> int:
+	if def == null or not def.has_magazine():
+		return 0
+	var current := rounds_in_magazine(def)
+	var loaded := mini(missing_rounds(def), spare_rounds(def))
+	if loaded <= 0:
+		return 0
+	inventory.remove_item(Combat.ammo_id(def), loaded / Combat.rounds_per_ammo(def))
+	_magazines.set_rounds(def, _magazine_uid(def), current + loaded)
+	emit_ammo_state(def)
+	return loaded
 
 
 ## Buidà tots els carregadors. Les armes tornaran a començar plenes, com una
@@ -1776,8 +1835,11 @@ func quick_use_healing() -> Dictionary:
 		if def == null or not def.is_consumable() or def.heal_amount <= 0.0:
 			continue
 		var amount := def.heal_amount * medicine
-		if best == null or (amount >= missing and best_heal < missing) \
-				or (best_heal < missing and amount > best_heal):
+		# El que s'ajusti més a la ferida: un kit de 80 PV no es gasta en una
+		# esgarrapada. En empat, el més petit.
+		var gap := absf(amount - missing)
+		var best_gap := absf(best_heal - missing)
+		if best == null or gap < best_gap or (gap == best_gap and amount < best_heal):
 			best = def
 			best_heal = amount
 	if best == null:

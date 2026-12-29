@@ -29,6 +29,62 @@ Regles:
 
 ---
 
+## [2026-12-30] L'Arc Voltage gasta bateries
+
+- **Què:** l'Arc Voltage té una càrrega de 8 trets i es recarrega en 2 s amb bateries de la motxilla; cada una dona 4 trets i no es gasta si no hi cap sencera. El HUD diu «CÀRREGA» en lloc de «BALES».
+- **Per què:** disparava sense gastar res (petició de l'usuari).
+- **Fitxers afectats:**
+	- `fib/scripts/combat.gd, game_state.gd, player.gd, item_db.gd` — munició, trets per bateria i recàrrega
+	- `fib/scripts/hud.gd, inventory_screen.gd, weapon_sound_library.gd, loading_screen.gd, npc_corpse.gd` — textos, so de recàrrega i bateries als cadàvers de qui porta un arc
+	- `fib/tests/test_magazine.gd` — prova nova
+- **Reutilització:** el mateix carregador i recàrrega de les armes de foc, i `revolver_reload.mp3`, que ja era al projecte i no es feia servir.
+- **Mecàniques tocades:** munició i recàrrega ([[Mecàniques del joc]] s'ha actualitzat: sí).
+
+## [2026-12-30] Projecte GOTY, fase 2: combat i sigil amb decisions
+
+- **Què:** els 10 punts de la fase 2 de [[Projecte GOTY]], un commit per punt.
+	- **2.1 Velocitats:** gossos a 6,2 i 7,0 m/s (abans 3,2 i 3,8) i persones a 4,5-4,9: ja no es guanya només caminant enrere.
+	- **2.2 Munició real:** recarregar gasta les bales de la motxilla. Més munició a caixes, cadàvers i botigues, i avís «SENSE MUNICIÓ».
+	- **2.3 Resistència:** barra nova per córrer, bloquejar i cops forts. Cop fort nou mantenint el clic. La guàrdia només protegeix de cara i es trenca.
+	- **2.4 Trets:** dispersió segons moviment i punteria, mal que baixa amb la distància, retrocés i 8 perdigons a l'escopeta (mal base de 20 a 26).
+	- **2.5 Soroll:** els trets fan venir gossos i guàrdies; les parets l'apaguen.
+	- **2.6 Percepció:** calma, sospita, cerca i combat, amb con de visió de 120°, compartida per gossos i NPCs. Si et perden, es rendeixen.
+	- **2.7 Indicador de sigil:** també compta els gossos i diu si et busquen o t'han descobert.
+	- **2.8 Ajupit i sorpresa:** el cos baixa a 1,15 m i atacar qui no t'ha descobert fa ×2,0 o ×1,5, més l'Astúcia.
+	- **2.9 Cura ràpida:** tria l'objecte que més s'ajusta a la ferida.
+	- **2.10 Carregador:** cada arma guarda les seves bales i els menús aturen la recàrrega.
+- **Per què:** el combat es guanyava reculant, la munició era decorativa i el sigil no existia de debò.
+- **Decisions preses seguint la recomanació del pla:** munició real (2.2) i barra de resistència (2.3), cadascuna en un commit propi.
+- **Fitxers afectats:**
+	- `fib/scripts/perception.gd, npc_awareness.gd, noise_events.gd` — nous: estats, cerca dels NPCs i soroll
+	- `fib/scripts/stamina.gd, stamina_bar.gd, player_crouch.gd, player_attack.gd, shot_model.gd, magazine_store.gd` — nous
+	- `fib/scripts/enemy.gd, mutant_dog.gd, mutant_dog_model.gd, mutant_dog_spawner.gd, npc.gd, npc_hostility.gd, npc_body.gd, npc_corpse.gd, npc_companion.gd, assault_encounter.gd, faction_alert.gd, house_door.gd` — percepció, velocitats i munició dels cadàvers
+	- `fib/scripts/ajuntament_spawner.gd, camp_spawner.gd, motel_spawner.gd, clavegueram_encounters.gd, bunker_props.gd, shop_manager.gd` — velocitats de les persones i munició al món i a les botigues
+	- `fib/scripts/player.gd, combat.gd, game_state.gd, quitapenas_projectile.gd, weapon_viewmodel.gd, hud.gd, inventory_screen.gd, stealth_indicator.gd, item_db.gd, loot_container.gd` — atac, bloqueig, recàrrega i interfície
+	- `fib/scripts/loading_screen.gd` — consells nous i corregits
+	- `fib/tests/test_combat_pace.gd, test_perception.gd, test_sneak_attack.gd, test_shot_model.gd, test_stamina.gd` — suites noves; adaptades bunker, clavegueram_exploracio, dog_patrol, stealth, faction, panic, ajuntament, companions, critical, talents, magazine i phase3_qol
+- **Reutilització:** la cerca fa servir `ChaseNavigation`, la mateixa patrulla dels gossos i el retorn al lloc de `npc_routine.gd`; `_perform_attack` surt de `player.gd` cap a `PlayerAttack`.
+- **Mecàniques tocades:** combat, sigil, controls, HUD i botí ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1.336 de 1.336. Vuit escenes arrenquen sense errors i les auditories de llums, cortines i encavalcaments donen 0. El balanç **no s'ha jugat a mà**.
+
+## [2026-12-29] Projecte GOTY, fase 0: proves fiables
+
+- **Què:** les proves ja no fallen segons l'ordinador ni peten en tancar-se, i es poden passar a qualsevol PC i a GitHub. Punts 0.2, 0.3 i 0.5 de [[Projecte GOTY]]; el 0.4 està escrit però encara no s'ha executat a GitHub.
+	- **Proves inestables:** `move_and_slide` cridat fora de la física avançava el temps real del fotograma (0,12–0,15 s en lloc de 0,0167). L'executor ara corre dins d'un tic de física, i cada suite en té un de propi: abans compartien fotograma i un NPC podia topar amb l'església que una altra suite encara no havia alliberat (`test_panic_wander_moves`).
+	- **Tancament amb *segfault*:** `test_loot_screen.gd` deixava nou contenidors sense alliberar. Corregit, i també a tres suites més. Ara l'executor falla si queda cap node orfe.
+	- **Suites que no compilen:** abans s'ignoraven en silenci; ara compten com a fallada.
+	- **Avisos:** desapareixen els de `!is_inside_tree()`, `Lambda capture freed`, `data.tree` i `Playback`. Els de `Parameter "material" is null` es queden: són del renderitzador buit de Godot en mode headless.
+- **Per què:** una prova que falla a l'atzar no serveix per saber si un canvi trenca res.
+- **Fitxers afectats:**
+	- `fib/tests/run_tests.gd` — física, blocs, suites concretes i guardes.
+	- `run_tests.bat`, `run_godot.bat`, `find_godot.bat` (nou) — busquen Godot en lloc de tenir la ruta `F:\` fixa.
+	- `.github/workflows/tests.yml` (nou) — proves a cada pull request.
+	- `fib/scripts/static_batcher.gd`, `quitapenas_break.gd` — les accions ajornades guarden l'identificador del node i no el node.
+	- `fib/scripts/heartbeat_audio.gd`, `npc.gd` — comproven que són a l'arbre abans d'actuar.
+	- `fib/tests/test_*.gd` de loot_screen, game_settings, talents, weapon_models, chase_navigation, npc i performance — alliberen el que creen i el posen a l'arbre.
+- **Mecàniques tocades:** cap; el joc es comporta igual ([[Mecàniques del joc]] s'ha actualitzat: sí, l'apartat de proves).
+- **Pendent:** el punt 0.1 (fusionar la branca gràfica) espera que es desi la feina que hi ha a mitges.
+
 ## [2026-12-29] Projecte GOTY, fase 1: res no pot trencar una partida
 
 - **Què:** corregits els 15 errors de la fase 1 de [[Projecte GOTY]], un commit per punt.

@@ -34,6 +34,7 @@ const NpcRoutineScript := preload("res://scripts/npc_routine.gd")
 const NpcHostilityScript := preload("res://scripts/npc_hostility.gd")
 const NpcCompanionScript := preload("res://scripts/npc_companion.gd")
 const NpcSeatScript := preload("res://scripts/npc_seat.gd")
+const NpcAwarenessScript := preload("res://scripts/npc_awareness.gd")
 const NpcFearScript := preload("res://scripts/npc_fear.gd")
 const NpcBodyScript := preload("res://scripts/npc_body.gd")
 const NpcCorpseScript := preload("res://scripts/npc_corpse.gd")
@@ -251,7 +252,9 @@ var health: Health
 var max_hp: float = 120.0
 var attack_damage: float = 9.0
 var attack_cooldown: float = 1.2
-var chase_speed: float = 2.6
+## Velocitat perseguint: gairebé la del jugador caminant (5,0). Fugir demana
+## córrer; caminar enrere només guanya temps.
+var chase_speed: float = 4.6
 var attack_range: float = 1.7
 ## Arma que equipa l'NPC en combat: buit = punys, un id d'ItemDB d'arma cos a
 ## cos (`bat_violencia`, `barra_ferro`, `ganivet`) o a distància (`pistola_plom`,
@@ -292,6 +295,9 @@ var panic_immune := false
 ## Cert si la hostilitat actual ve de l'alerta de facció (i per tant s'ha de
 ## desfer quan la facció es calmi).
 var _hostile_by_faction := false
+## Cert si no perd mai el rastre del jugador (batalles de missió, on tothom ha
+## d'entrar al combat). La resta es rendeix si et perd de vista una estona.
+var relentless := false
 ## Si no és buit, atacar aquest NPC activa aquest flag persistent de
 ## `DialogueManager`. Serveix perquè el món recordi agressions entre escenes
 ## (per exemple, haver atacat l'Alcalde o els seus guàrdies).
@@ -330,6 +336,7 @@ var _routine := NpcRoutineScript.new(self)
 var _seat := NpcSeatScript.new(self)
 var _hostility := NpcHostilityScript.new(self)
 var _companion := NpcCompanionScript.new(self)
+var _awareness := NpcAwarenessScript.new(self)
 var _fear := NpcFearScript.new(self)
 var _body := NpcBodyScript.new(self)
 var _corpse := NpcCorpseScript.new(self)
@@ -590,7 +597,7 @@ func is_hostile() -> bool:
 ## combat, fugida, acompanyants, converses, concentracions i brot.
 func needs_full_rate() -> bool:
 	return _dead or _hostile or _fleeing or is_companion or _gather_active \
-		or _chaos_active or _speaking or _player_nearby or is_talking()
+		or _chaos_active or _awareness.investigating or _speaking or _player_nearby or is_talking()
 
 
 func _physics_process(delta: float) -> void:
@@ -623,7 +630,7 @@ func _physics_process(delta: float) -> void:
 	var wanted := velocity
 	var before := global_position
 	_move(delta / tick)
-	if _hostile or _fleeing or is_companion:
+	if _hostile or _fleeing or is_companion or _awareness.investigating:
 		_nav.update_stuck(delta, before, wanted)
 	# Decaïment suau de l'emputxó.
 	_push_velocity = _push_velocity.lerp(Vector3.ZERO, minf(1.0, delta * 4.0))
@@ -673,6 +680,10 @@ func _patrol_tick(delta: float) -> void:
 	# Pànic per una agressió: fugir del jugador i amagar-se fins que marxi.
 	if _fleeing:
 		_fear.flee_tick(delta)
+		return
+	# Guàrdia que va a mirar d'on ve un tret.
+	if _awareness.investigating:
+		_awareness.investigate_tick(delta)
 		return
 	# Rutina de nit: caminar fins a la porta de casa i desaparèixer-hi.
 	if _sleeping:
@@ -885,17 +896,15 @@ func _on_intimidation_changed() -> void:
 
 
 func _dialogue_manager() -> Node:
-	var tree := get_tree()
-	if tree == null:
+	if not is_inside_tree():
 		return null
-	return tree.root.get_node_or_null("DialogueManager")
+	return get_tree().root.get_node_or_null("DialogueManager")
 
 
 func _quest_manager() -> Node:
-	var tree := get_tree()
-	if tree == null:
+	if not is_inside_tree():
 		return null
-	return tree.root.get_node_or_null("QuestManager")
+	return get_tree().root.get_node_or_null("QuestManager")
 
 
 func _game_state() -> Node:
@@ -988,6 +997,31 @@ func _alert_neutral_bystanders() -> void:
 
 func has_line_of_sight_to_player() -> bool:
 	return _hostility.has_line_of_sight_to_player()
+
+
+## Cert si et veu de debò: raig lliure i dins del seu con de visió.
+func sees_player() -> bool:
+	return _awareness.sees_player()
+
+
+## Cert si no t'espera: ni et persegueix ni et veu.
+func is_unaware() -> bool:
+	return not _dead and not is_in_combat() and not sees_player()
+
+
+## Sent un soroll fort (un tret): hostils i guàrdies van a mirar què passa.
+func hear_noise(where: Vector3) -> void:
+	_awareness.hear(where)
+
+
+## Cert mentre et busca (hostil) o va a mirar un soroll (guàrdia).
+func is_alerted() -> bool:
+	return (_hostile or _awareness.investigating) and _awareness.senses.is_alerted()
+
+
+## Cert mentre et persegueix.
+func is_in_combat() -> bool:
+	return _hostile and (relentless or _awareness.senses.in_combat())
 
 
 func effective_sight_range() -> float:

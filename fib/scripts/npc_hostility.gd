@@ -7,6 +7,8 @@ const NpcWeaponLibraryScript := preload("res://scripts/npc_weapon_library.gd")
 ## Alçada dels ulls de l'NPC i del pit del jugador per al raig de visió.
 const SIGHT_EYE_HEIGHT := 1.55
 const SIGHT_TARGET_HEIGHT := 1.2
+## Ajupit, el jugador només els ensenya el que sobresurt d'aquesta alçada.
+const SIGHT_CROUCHED_HEIGHT := 0.75
 ## Diferència vertical màxima entre l'NPC i el jugador perquè es considerin
 ## a la mateixa planta i pugui targetar-lo/perseguir-lo. Evita que un NPC de
 ## la planta de dalt ataqui el jugador de sota a través del forjat.
@@ -46,6 +48,7 @@ func make_hostile() -> void:
 	npc._flee_hidden = false
 	npc._nav.reset()
 	npc._hostile = true
+	npc._awareness.begin_combat()
 	npc_attack_timer = 0.0
 	npc.reset_intimidation()
 	sync_combat_equipment()
@@ -151,7 +154,7 @@ func has_line_of_sight_to_player() -> bool:
 	if player == null:
 		return false
 	var origin := npc.global_position + Vector3(0.0, SIGHT_EYE_HEIGHT, 0.0)
-	var target := player.global_position + Vector3(0.0, SIGHT_TARGET_HEIGHT, 0.0)
+	var target := player.global_position + Vector3(0.0, _target_height(player), 0.0)
 	if origin.distance_to(target) > effective_sight_range():
 		return false
 	var space := npc.get_world_3d().direct_space_state
@@ -171,7 +174,7 @@ func has_line_of_sight_to_player() -> bool:
 func effective_sight_range() -> float:
 	if _player_is_invisible():
 		return 0.0
-	if _player_is_crouching():
+	if player_is_crouching():
 		var range := NPC.FACTION_SIGHT_RANGE * NPC.CROUCH_SIGHT_MULT
 		var gs := npc._game_state()
 		if gs != null and gs.has_method("has_talent") \
@@ -189,9 +192,14 @@ func _player_is_invisible() -> bool:
 	return gs != null and bool(gs.get("cheat_invisible"))
 
 
+func _target_height(target: Node3D) -> float:
+	return SIGHT_CROUCHED_HEIGHT if target.is_in_group("player") and player_is_crouching() \
+		else SIGHT_TARGET_HEIGHT
+
+
 ## Cert si el jugador actual està ajupit. Consulta el mètode `is_crouching()`
 ## del controlador del jugador, sense acoblar l'NPC a la classe Player.
-func _player_is_crouching() -> bool:
+func player_is_crouching() -> bool:
 	var player := npc._player_node()
 	return player != null and player.has_method("is_crouching") and bool(player.call("is_crouching"))
 
@@ -243,6 +251,9 @@ func hostile_tick(delta: float) -> void:
 	var target_is_player := target.is_in_group("player")
 	if target_is_player:
 		npc._player = target
+		if not npc._awareness.pursue_tick(delta, target):
+			npc._advance_intimidation(delta, false)
+			return
 	npc._advance_intimidation(delta, target_is_player)
 	var to: Vector3 = target.global_position - npc.global_position
 	to.y = 0.0
@@ -398,7 +409,7 @@ func has_clear_shot_to(target: Node3D) -> bool:
 	if space == null:
 		return true
 	var from := npc.global_position + Vector3(0.0, SIGHT_EYE_HEIGHT, 0.0)
-	var to := target.global_position + Vector3(0.0, SIGHT_TARGET_HEIGHT, 0.0)
+	var to := target.global_position + Vector3(0.0, _target_height(target), 0.0)
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
 	query.exclude = [npc.get_rid()]
 	var hit := space.intersect_ray(query)

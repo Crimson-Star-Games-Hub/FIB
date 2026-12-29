@@ -1089,6 +1089,7 @@ func _build_hud() -> void:
 	hp_box.add_child(_hp_label)
 	_hp_bar = _make_bar(320, 22)
 	hp_box.add_child(_hp_bar)
+	hp_box.add_child(StaminaBar.new())
 
 	# Marc inferior central: nivell i XP.
 	var xp_box := _vbox()
@@ -1416,6 +1417,7 @@ func _connect_state() -> void:
 	GameState.ammo_changed.connect(_on_ammo_changed)
 	GameState.reload_changed.connect(_on_reload_changed)
 	GameState.weapon_empty.connect(_on_weapon_empty)
+	GameState.out_of_ammo.connect(_on_out_of_ammo)
 	GameState.quitapenas_impact.connect(_on_quitapenas_impact)
 	GameState.damage_blocked.connect(_on_damage_blocked)
 	GameState.alcohol_consumed.connect(_on_alcohol_consumed)
@@ -1678,7 +1680,8 @@ func _on_equipment(_slot: StringName, _id: StringName) -> void:
 	_refresh_ammo()
 
 
-func _on_combat_hit(_target: Node, damage_applied: float, critical: bool = false) -> void:
+func _on_combat_hit(_target: Node, damage_applied: float, critical: bool = false,
+		sneak: bool = false) -> void:
 	# Marcador d'impacte: flaix al punt de mira + quantitat de mal. Els crítics
 	# surten amb un flaix més gran i daurat, i el text ho diu explícitament.
 	_play_ui("crit" if critical else "hit")
@@ -1686,7 +1689,9 @@ func _on_combat_hit(_target: Node, damage_applied: float, critical: bool = false
 	_hit_marker.size = Vector2(18, 18) if critical else Vector2(10, 10)
 	var tw := create_tween()
 	tw.tween_property(_hit_marker, "modulate:a", 0.0, 0.35)
-	if critical:
+	if sneak:
+		_feedback_text("PER SORPRESA −%d" % roundi(damage_applied), "damage")
+	elif critical:
 		_feedback_text("CRÍTIC −%d" % roundi(damage_applied), "damage")
 	else:
 		_feedback_text("−%d" % roundi(damage_applied), "damage")
@@ -1715,6 +1720,12 @@ func _on_weapon_empty() -> void:
 	_play_ui("empty")
 
 
+## No queda cap bala a la motxilla per a l'arma de la mà.
+func _on_out_of_ammo() -> void:
+	_feedback_text("SENSE MUNICIÓ", "damage")
+	_play_ui("empty")
+
+
 ## Impacte de la Quitapenas: so sec al lloc del jugador, sense text al HUD.
 func _on_quitapenas_impact(outcome: int, _material_id: StringName, on_enemy: bool) -> void:
 	if not is_inside_tree():
@@ -1728,8 +1739,9 @@ func _on_quitapenas_impact(outcome: int, _material_id: StringName, on_enemy: boo
 		audio.call("play_impact", material, player.global_position)
 
 
-## Mostra les bales de l'arma de foc equipada (`BALES 12 / 12`), o amaga el
-## marc si l'arma no fa servir carregador (cos a cos, llançables, energia).
+## Mostra les bales de l'arma de foc equipada i les que queden a la motxilla
+## (`BALES 12 / 12  ·  40`), o amaga el
+## marc si l'arma no fa servir carregador (cos a cos, llançables).
 func _refresh_ammo() -> void:
 	if _ammo_label == null:
 		return
@@ -1743,7 +1755,9 @@ func _refresh_ammo() -> void:
 		_ammo_label.text = "RECARREGANT…  %s" % weapon.magazine_text(current)
 		_ammo_label.modulate = Color(1.0, 1.0, 1.0, 0.6)
 	else:
-		_ammo_label.text = "BALES  %s" % weapon.magazine_text(current)
+		_ammo_label.text = "%s  %s  ·  %d" % [
+			"CÀRREGA" if weapon.damage_type == Attribute.VOLTAGE else "BALES",
+			weapon.magazine_text(current), GameState.spare_rounds(weapon)]
 		_ammo_label.modulate = Color(1, 1, 1) if current > 0 else Color(1.0, 0.45, 0.4)
 
 

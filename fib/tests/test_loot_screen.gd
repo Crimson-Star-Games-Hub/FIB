@@ -40,6 +40,7 @@ func teardown() -> void:
 
 func _make_container(entries: Array = [], persist := false, id: StringName = &"") -> LootContainer:
 	var c := LootContainer.new()
+	track(c)
 	c.kind = LootContainer.Kind.PAPERERA
 	c.persist_state = persist
 	c.persistent_id = id

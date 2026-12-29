@@ -266,6 +266,16 @@ func play_reload(duration: float) -> void:
 	)
 
 
+## Atura o reprèn el gest de recarregar (mentre hi ha un menú obert).
+func set_reload_paused(on: bool) -> void:
+	if _reload_tween == null or not _reload_tween.is_valid():
+		return
+	if on:
+		_reload_tween.pause()
+	else:
+		_reload_tween.play()
+
+
 ## Cancel·la la recàrrega i torna de cop a la postura activa (canvi d'arma).
 func cancel_reload() -> void:
 	if _reload_tween != null and _reload_tween.is_valid():
