@@ -7,7 +7,7 @@ class_name Market
 ##
 ## El Mercat negre (habilitat de negociació) millora tots dos preus: redueix el
 ## que pagues en comprar i augmenta el que cobres en vendre, però **mai** no es
-## creuen: el preu de compra sempre és estrictament superior al de venda.
+## creuen: el preu de compra és superior al de venda (o igual quan tots dos són 1 Vaina).
 
 ## Corba de rendiments decreixents del Mercat negre.
 const MARKET_SCALE := 50.0
@@ -44,9 +44,15 @@ static func buy_price(base_value: int, mercat: int, extra_mult: float = 1.0) -> 
 	return maxi(1, roundi(float(base_value) * buy_multiplier(mercat) * extra_mult))
 
 
-## Preu que el venedor et paga per vendre un objecte (>= 0 Vaines). Sempre
-## queda per sota del preu de compra perquè el mercader no perdi el marge.
+## Límit del preu de venda: per sota del de compra perquè el mercader no perdi el
+## marge, però mai 0 si l'objecte val alguna cosa. Amb un preu de compra d'1
+## Vaina, compra i venda s'igualen: no s'hi guanya res revenent.
+static func cap_sell_price(price: int, buy: int, base_value: int) -> int:
+	return maxi(1 if base_value > 0 else 0, mini(price, buy - 1))
+
+
+## Preu que el venedor et paga per vendre un objecte (0 només si no val res).
 ## `extra_mult` permet aplicar-hi talents (Regateig) sense canviar la corba.
 static func sell_price(base_value: int, mercat: int, extra_mult: float = 1.0) -> int:
 	var raw := maxi(0, roundi(float(base_value) * sell_multiplier(mercat) * extra_mult))
-	return mini(raw, buy_price(base_value, mercat) - 1)
+	return cap_sell_price(raw, buy_price(base_value, mercat), base_value)

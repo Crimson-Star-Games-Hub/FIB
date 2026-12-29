@@ -79,9 +79,21 @@ func test_shop_buy_always_above_sell() -> void:
 			"compra > venda per a %s" % item_id)
 	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 100)
 	for item_id in sm.vendor_def(VENDOR).get("catalog", {}).keys():
-		assert_gt(sm.buy_price(VENDOR, StringName(item_id)),
-			sm.sell_price(VENDOR, StringName(item_id)),
+		var buy: int = sm.buy_price(VENDOR, StringName(item_id))
+		var sell: int = sm.sell_price(VENDOR, StringName(item_id))
+		assert_true(buy > sell or (buy == 1 and sell == 1),
 			"compra > venda (Mercat negre 100) per a %s" % item_id)
+
+
+## Millorar el Mercat negre no pot deixar sense preu un objecte barat.
+func test_cheap_items_never_sell_for_zero() -> void:
+	for vendor_id in ShopManager.VENDORS:
+		for mercat in [0, 1, 3, 25, 100]:
+			GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, mercat)
+			assert_gt(ShopManager.sell_price(StringName(vendor_id), &"municio_plom"), 0,
+				"%s amb Mercat negre %d" % [vendor_id, mercat])
+			assert_gt(GameState.sell_price(ItemDB.by_id(&"municio_plom")), 0)
+	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 0)
 
 
 func test_black_market_improves_shop_prices() -> void:

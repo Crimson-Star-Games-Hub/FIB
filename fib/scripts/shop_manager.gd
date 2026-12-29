@@ -355,8 +355,8 @@ func buy_price(vendor_id: StringName, item_id: StringName) -> int:
 	return maxi(1, roundi(float(base) * mult))
 
 
-## Preu que et paguen per vendre un objecte a aquest venedor (>= 0 Vaines).
-## Sempre queda estrictament per sota del preu de compra.
+## Preu que et paguen per vendre un objecte a aquest venedor (0 si no val res).
+## El límit respecte del preu de compra és a `Market.cap_sell_price`.
 func sell_price(vendor_id: StringName, item_id: StringName) -> int:
 	var def := ItemDB.by_id(item_id)
 	if def == null:
@@ -364,7 +364,7 @@ func sell_price(vendor_id: StringName, item_id: StringName) -> int:
 	var base := Market.sell_price(def.base_value, mercat_negre(), market_sell_multiplier())
 	var mult: float = override(vendor_id, item_id).get("sell_mult", 1.0)
 	var price := maxi(0, roundi(float(base) * mult))
-	return mini(price, buy_price(vendor_id, item_id) - 1)
+	return Market.cap_sell_price(price, buy_price(vendor_id, item_id), def.base_value)
 
 
 ## Atribut Mercat negre del personatge actual.
