@@ -88,8 +88,7 @@ func _build_road(root: Node3D) -> void:
 	var road := Node3D.new()
 	road.name = "CalzadaCiutat"
 	root.add_child(road)
-	var asphalt := PBR_LIBRARY.make(&"forest_asphalt")
-	asphalt.albedo_color = Color(0.1, 0.105, 0.115)
+	var asphalt := RasoRoadBuilder.asphalt_material()
 	var shoulder := PBR_LIBRARY.make(&"forest_gravel")
 	_add_ribbon(road, "VoralsCiutat", SHOULDER_WIDTH, SHOULDER_TOP_OFFSET, shoulder)
 	_add_ribbon(road, "AsfaltCiutat", ROAD_WIDTH, ROAD_TOP_OFFSET, asphalt)

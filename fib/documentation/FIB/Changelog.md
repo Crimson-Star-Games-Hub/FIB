@@ -29,6 +29,23 @@ Regles:
 
 ---
 
+## [2026-12-29] Fase 2 gràfica, primera part: guix, asfalt i rajoles
+
+- **Què:** parets i formigons mats en lloc de semblar paper d'alumini; asfalt nou amb gra a mida real, clivelles i bassals que surten quan plou; rajoles de l'hospital amb textura de rajola; pintura verda llisa; `hero_pbr` amb menys lectures de textura.
+- **Per què:** `PbrMaterialLibrary` ignorava la `roughness` declarada i es quedava amb la de la textura (0,51 en lloc de 0,9), amb el relleu del `concrete034` massa fort. L'asfalt s'estirava a 7 m per rajola. La pintura verda feia servir guix escrostonat amb maó, que tenyit semblava camuflatge. Les peces fetes per codi, sense màscara de desgast, sortien tan brutes i gastades com és possible.
+- **Rendiment:** `hero_pbr` alternant versió antiga i nova (1080p, Mitjà): El Raso −0,6 ms (3 %), església −0,7 ms (7 %), motel −0,7 ms (8 %).
+- **Reutilització:** `PbrShaderMaterial.load_tex`, `RasoRoadBuilder.asphalt_material` (ara també a la calçada cap a Ciudad Caos) i `weather_wetness` de `SkyWeather`.
+- **Fitxers afectats:**
+	- `fib/scripts/texture_calibration.gd` — mòdul nou: rugositat mitjana i guany de relleu per textura.
+	- `fib/shaders/road_asphalt.gdshader` — shader nou.
+	- `fib/shaders/hero_pbr.gdshader` — triplanar que se salta les projeccions sense pes i màscara neutra si falta `COLOR`.
+	- `fib/scripts/pbr_material_library.gd`, `fib/scripts/pbr_shader_material.gd` — calibratge, `paint_green` i `vinyl_tile`.
+	- `fib/scripts/raso_road_builder.gd`, `fib/scripts/raso_caos_gate.gd`, `fib/scripts/sky_weather.gd`, `fib/scripts/hospital_shell.gd` — ús dels materials nous.
+	- `fib/tools/material_showroom.gd` — sala de mostra de materials.
+	- `fib/tests/test_material_calibration.gd` — suite nova; `test_raso_forest.gd`, `test_raso_roads.gd` i `test_raso_promenade.gd` reconeixen l'asfalt nou.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no)
+- **Proves:** 1255 proves, 1255 correctes, 0 fallades (un dels sis grups continua fent *segfault* en tancar Godot).
+
 ## [2026-12-29] Final de la fase 1 gràfica: llums, props llunyans, escalat i exportació
 
 - **Què:** pressupost de llums per preset (distància d'esvaïment i màxim de llums amb ombra; la llanterna no compta), props de menys d'1 m i detalls de la cara amagats de lluny, opció **Escalat (FSR2)** a VÍDEO i exportació provada.

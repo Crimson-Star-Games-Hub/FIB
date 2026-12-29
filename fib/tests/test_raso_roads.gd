@@ -59,9 +59,7 @@ func _building_rects() -> Array:
 
 
 func _is_asphalt(mi: MeshInstance3D) -> bool:
-	var mat := mi.material_override as StandardMaterial3D
-	return mat != null and mat.albedo_texture != null \
-		and mat.albedo_texture.resource_path.contains("asphalt026c")
+	return mi.material_override == RasoRoadBuilder.asphalt_material()
 
 
 func _collect_asphalt(node: Node, out: Array[MeshInstance3D]) -> void:

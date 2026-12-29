@@ -112,6 +112,23 @@ float _vnoise(vec3 p) {
 		f.z);
 }
 
+// Triplanar que només llegeix les projeccions que hi pesen. Les parets i els
+// terres estan alineats amb els eixos: passen de tres mostres a una. Els
+// gradients són explícits perquè les lectures queden dins de condicionals.
+vec3 _tri(sampler2D tex, vec3 p, vec3 dx, vec3 dy, vec3 w) {
+	vec3 c = vec3(0.0);
+	if (w.x > 0.0) {
+		c += textureGrad(tex, p.zy, dx.zy, dy.zy).rgb * w.x;
+	}
+	if (w.y > 0.0) {
+		c += textureGrad(tex, p.xz, dx.xz, dy.xz).rgb * w.y;
+	}
+	if (w.z > 0.0) {
+		c += textureGrad(tex, p.xy, dx.xy, dy.xy).rgb * w.z;
+	}
+	return c;
+}
+
 void vertex() {
 	if (sway_strength > 0.0001) {
 		vec3 sway_origin = MODEL_MATRIX[3].xyz;
@@ -190,6 +207,11 @@ void vertex() {
 		}
 	}
 	wear_col = COLOR.rgb;
+	// Malla sense màscara de desgast (peces fetes per codi): Godot hi posa blanc,
+	// que voldria dir "tot aresta i tot brutícia". Es fa servir un valor neutre.
+	if (min(COLOR.r, min(COLOR.g, COLOR.b)) > 0.995) {
+		wear_col = vec3(0.0, 0.25, 0.5);
+	}
 	ao_baked = COLOR.a;
 	if (triplanar_world_space) {
 		world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -213,43 +235,47 @@ void vertex() {
 void fragment() {
 	vec3 wn = normalize(world_normal);
 	vec3 bw = pow(abs(wn), vec3(4.0));
+	bw = max(bw - 0.04 * (bw.x + bw.y + bw.z), vec3(0.0));
 	bw /= max(bw.x + bw.y + bw.z, 0.0001);
 	vec3 p = (world_pos + inst_offset) * uv_scale;
+	vec3 pdx = dFdx(p);
+	vec3 pdy = dFdy(p);
 
 	// Albedo triplanar.
-	vec3 albedo_tex_rgb = texture(albedo_tex, p.zy).rgb * bw.x
-		+ texture(albedo_tex, p.xz).rgb * bw.y
-		+ texture(albedo_tex, p.xy).rgb * bw.z;
+	vec3 albedo_tex_rgb = _tri(albedo_tex, p, pdx, pdy, bw);
 
 	// ORM empaquetat (R=AO, G=rugositat, B=metall) o camí llegat.
 	float tex_ao = 1.0;
 	float rgh;
 	float mtl_raw = 1.0;
 	if (use_orm) {
-		vec3 orm = texture(orm_tex, p.zy).rgb * bw.x
-			+ texture(orm_tex, p.xz).rgb * bw.y
-			+ texture(orm_tex, p.xy).rgb * bw.z;
+		vec3 orm = _tri(orm_tex, p, pdx, pdy, bw);
 		tex_ao = orm.r;
 		rgh = orm.g;
 		mtl_raw = orm.b;
 	} else {
-		rgh = texture(rough_tex, p.zy).r * bw.x
-			+ texture(rough_tex, p.xz).r * bw.y
-			+ texture(rough_tex, p.xy).r * bw.z;
+		rgh = _tri(rough_tex, p, pdx, pdy, bw).r;
 		if (use_metal_tex) {
-			mtl_raw = texture(metal_tex, p.zy).r * bw.x
-				+ texture(metal_tex, p.xz).r * bw.y
-				+ texture(metal_tex, p.xy).r * bw.z;
+			mtl_raw = _tri(metal_tex, p, pdx, pdy, bw).r;
 		}
 	}
 
 	// Normal triplanar amb Whiteout blend.
-	vec3 nx = texture(normal_tex, p.zy).xyz * 2.0 - 1.0;
-	nx = vec3(nx.xy + wn.zy, abs(nx.z) * wn.x);
-	vec3 ny = texture(normal_tex, p.xz).xyz * 2.0 - 1.0;
-	ny = vec3(ny.xy + wn.xz, abs(ny.z) * wn.y);
-	vec3 nz = texture(normal_tex, p.xy).xyz * 2.0 - 1.0;
-	nz = vec3(nz.xy + wn.xy, abs(nz.z) * wn.z);
+	vec3 nx = vec3(0.0);
+	vec3 ny = vec3(0.0);
+	vec3 nz = vec3(0.0);
+	if (bw.x > 0.0) {
+		nx = textureGrad(normal_tex, p.zy, pdx.zy, pdy.zy).xyz * 2.0 - 1.0;
+		nx = vec3(nx.xy + wn.zy, abs(nx.z) * wn.x);
+	}
+	if (bw.y > 0.0) {
+		ny = textureGrad(normal_tex, p.xz, pdx.xz, pdy.xz).xyz * 2.0 - 1.0;
+		ny = vec3(ny.xy + wn.xz, abs(ny.z) * wn.y);
+	}
+	if (bw.z > 0.0) {
+		nz = textureGrad(normal_tex, p.xy, pdx.xy, pdy.xy).xyz * 2.0 - 1.0;
+		nz = vec3(nz.xy + wn.xy, abs(nz.z) * wn.z);
+	}
 	vec3 base_n = normalize(nx.zyx * bw.x + ny.xzy * bw.y + nz.xyz * bw.z);
 	vec3 wn_pert = normalize(mix(wn, base_n, clamp(normal_strength * normal_mix, 0.0, 1.5)));
 
@@ -290,12 +316,21 @@ void fragment() {
 	float wall = 1.0 - smoothstep(0.35, 0.80, abs(wn.y));
 	float horiz = ad.x > ad.z ? p.z : p.x;
 	vec2 suv = vec2(horiz * 0.75 + inst_offset.x * 0.13, (world_pos.y + inst_offset.y * 0.03) * 0.055);
-	float sn_a = use_orm ? texture(orm_tex, suv).g : texture(rough_tex, suv).r;
-	float sn_b = use_orm ? texture(orm_tex, suv * vec2(2.1, 0.65) + vec2(0.37, 0.61)).g
-		: texture(rough_tex, suv * vec2(2.1, 0.65) + vec2(0.37, 0.61)).r;
-	float sn_c = _vnoise(vec3(horiz * 2.1, world_pos.y * 0.16, inst_seed * 7.0));
-	float streak = smoothstep(0.50, 0.80, sn_a * 0.55 + sn_b * 0.30 + sn_c * 0.15 + grime * 0.16 + edge * 0.10);
-	streak *= wall * streak_strength * (0.45 + 0.55 * max(grime, wear_col.g));
+	vec2 sdx = dFdx(suv);
+	vec2 sdy = dFdy(suv);
+	float streak = 0.0;
+	// Els terres i sostres no tenen escorrenties: s'estalvien les dues mostres.
+	if (wall * streak_strength > 0.001) {
+		const vec2 S2 = vec2(2.1, 0.65);
+		vec2 suv_b = suv * S2 + vec2(0.37, 0.61);
+		float sn_a = use_orm ? textureGrad(orm_tex, suv, sdx, sdy).g
+			: textureGrad(rough_tex, suv, sdx, sdy).r;
+		float sn_b = use_orm ? textureGrad(orm_tex, suv_b, sdx * S2, sdy * S2).g
+			: textureGrad(rough_tex, suv_b, sdx * S2, sdy * S2).r;
+		float sn_c = _vnoise(vec3(horiz * 2.1, world_pos.y * 0.16, inst_seed * 7.0));
+		streak = smoothstep(0.50, 0.80, sn_a * 0.55 + sn_b * 0.30 + sn_c * 0.15 + grime * 0.16 + edge * 0.10);
+		streak *= wall * streak_strength * (0.45 + 0.55 * max(grime, wear_col.g));
+	}
 
 	// Humitat baixa: taques a prop del nivell del terra (y del món) amb un
 	// llindar de soroll perquè no sigui una banda uniforme.

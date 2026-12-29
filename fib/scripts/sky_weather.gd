@@ -14,6 +14,8 @@ extends Node3D
 ## boira; aquest mòdul li comunica la foscor de tempesta amb
 ## `set_weather_darkness()` perquè no lluitin pel mateix `Environment`.
 
+## Shaders amb el paràmetre `weather_wetness`.
+const WET_SHADERS: Array[String] = ["res://shaders/hero_pbr.gdshader", "res://shaders/road_asphalt.gdshader"]
 const SKY_SHADER := preload("res://shaders/sky_weather.gdshader")
 const DayNightScript := preload("res://scripts/day_night.gd")
 
@@ -464,7 +466,7 @@ func _collect_wet_materials_in(node: Node, found: Dictionary) -> void:
 				for raw in mats:
 					if raw is ShaderMaterial:
 						var sm := raw as ShaderMaterial
-						if sm.shader != null and sm.shader.resource_path.ends_with("hero_pbr.gdshader"):
+						if sm.shader != null and WET_SHADERS.has(sm.shader.resource_path):
 							found[sm.get_instance_id()] = sm
 	for child in node.get_children():
 		if child != self:

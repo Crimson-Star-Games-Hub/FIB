@@ -42,9 +42,7 @@ func _mesh_world_aabb(mi: MeshInstance3D) -> AABB:
 
 
 func _is_asphalt(mi: MeshInstance3D) -> bool:
-	var mat := mi.material_override as StandardMaterial3D
-	return mat != null and mat.albedo_texture != null \
-		and mat.albedo_texture.resource_path.contains("asphalt026c")
+	return mi.material_override == RasoRoadBuilder.asphalt_material()
 
 
 func _asphalt_hits_rect(mi: MeshInstance3D, rect: Rect2) -> bool:

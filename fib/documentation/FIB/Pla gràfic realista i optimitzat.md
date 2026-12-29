@@ -93,9 +93,9 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 
 ### Fase 2 — Materials i shaders
 
-- [ ] Calibrar tots els materials en una escena de mostra: mida real en metres, força de normals, rugositat i albedo físicament plausibles.
-- [ ] Dividir `hero_pbr.gdshader` en variants: completa a prop, simple lluny i a Baix. Avui fa unes 12 lectures de textura per píxel.
-- [ ] Barreja de capes per màscara (guix–maó, asfalt–terra), bassals localitzats i vidre decent.
+- [ ] *(Parcial: sala de mostra `tools/material_showroom.gd`, rugositat i relleu de guixos i formigons, asfalt i rajoles. Falten els terrenys d'El Raso i Ciudad Caos, fustes i metalls.)* Calibrar tots els materials en una escena de mostra: mida real en metres, força de normals, rugositat i albedo físicament plausibles.
+- [ ] *(Parcial: ja només llegeix les projeccions que pesen, −3 a −8 % de GPU.)* Dividir `hero_pbr.gdshader` en variants: completa a prop, simple lluny i a Baix. Avui fa unes 12 lectures de textura per píxel.
+- [ ] *(Parcial: bassals localitzats a les calçades d'El Raso.)* Barreja de capes per màscara (guix–maó, asfalt–terra), bassals localitzats i vidre decent.
 - [ ] Pell amb dispersió subsuperficial; fulles amb translucidesa i normals esfèriques.
 
 ### Fase 3 — Il·luminació i imatge

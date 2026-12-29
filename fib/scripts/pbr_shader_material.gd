@@ -12,6 +12,7 @@ extends RefCounted
 ## ORM, cau al camí llegat roughness/metalness.
 
 const SHADER_PATH := "res://shaders/hero_pbr.gdshader"
+const CALIBRATION := preload("res://scripts/texture_calibration.gd")
 const TEX_ROOT := "res://assets/materials/ambientcg/"
 
 ## Materials tous (tela, cuir, paper...) on les escorrenties i el rovell no
@@ -80,7 +81,7 @@ static func make(mat_name: String, def: Dictionary) -> ShaderMaterial:
 	mat.set_shader_parameter("rough_base", float(def.get("roughness", 0.6)))
 	mat.set_shader_parameter("rough_tex_mix", float(def.get("rough_tex_mix", 0.75)))
 	mat.set_shader_parameter("metallic_base", float(def.get("metallic", 0.0)))
-	mat.set_shader_parameter("normal_strength", float(def.get("normal", 1.0)))
+	mat.set_shader_parameter("normal_strength", float(def.get("normal", 1.0)) * CALIBRATION.normal_gain(folder))
 	mat.set_shader_parameter("edge_strength", float(def.get("edge_strength", 0.85)))
 	mat.set_shader_parameter("edge_color", def.get("edge_color", Color(0.8, 0.65, 0.35)))
 	mat.set_shader_parameter("edge_metallic", float(def.get("edge_metallic", 0.0)))
