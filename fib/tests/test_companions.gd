@@ -311,7 +311,7 @@ func test_anarchy_flag_makes_raso_residents_hostile() -> void:
 
 
 func test_player_attack_and_spawners_use_the_companion_system() -> void:
-	var player_text := FileAccess.get_file_as_string("res://scripts/player.gd")
+	var player_text := FileAccess.get_file_as_string("res://scripts/player_attack.gd")
 	assert_contains(player_text, "get_nodes_in_group(\"companions\")",
 		"El jugador ha de poder ignorar els acompanyants en els seus atacs")
 	var ajuntament := FileAccess.get_file_as_string("res://scripts/ajuntament_spawner.gd")

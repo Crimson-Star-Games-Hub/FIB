@@ -7,6 +7,8 @@ const NpcWeaponLibraryScript := preload("res://scripts/npc_weapon_library.gd")
 ## Alçada dels ulls de l'NPC i del pit del jugador per al raig de visió.
 const SIGHT_EYE_HEIGHT := 1.55
 const SIGHT_TARGET_HEIGHT := 1.2
+## Ajupit, el jugador només els ensenya el que sobresurt d'aquesta alçada.
+const SIGHT_CROUCHED_HEIGHT := 0.75
 ## Diferència vertical màxima entre l'NPC i el jugador perquè es considerin
 ## a la mateixa planta i pugui targetar-lo/perseguir-lo. Evita que un NPC de
 ## la planta de dalt ataqui el jugador de sota a través del forjat.
@@ -152,7 +154,7 @@ func has_line_of_sight_to_player() -> bool:
 	if player == null:
 		return false
 	var origin := npc.global_position + Vector3(0.0, SIGHT_EYE_HEIGHT, 0.0)
-	var target := player.global_position + Vector3(0.0, SIGHT_TARGET_HEIGHT, 0.0)
+	var target := player.global_position + Vector3(0.0, _target_height(player), 0.0)
 	if origin.distance_to(target) > effective_sight_range():
 		return false
 	var space := npc.get_world_3d().direct_space_state
@@ -188,6 +190,11 @@ func _player_is_invisible() -> bool:
 		return false
 	var gs := npc.get_tree().root.get_node_or_null("GameState")
 	return gs != null and bool(gs.get("cheat_invisible"))
+
+
+func _target_height(target: Node3D) -> float:
+	return SIGHT_CROUCHED_HEIGHT if target.is_in_group("player") and player_is_crouching() \
+		else SIGHT_TARGET_HEIGHT
 
 
 ## Cert si el jugador actual està ajupit. Consulta el mètode `is_crouching()`
@@ -402,7 +409,7 @@ func has_clear_shot_to(target: Node3D) -> bool:
 	if space == null:
 		return true
 	var from := npc.global_position + Vector3(0.0, SIGHT_EYE_HEIGHT, 0.0)
-	var to := target.global_position + Vector3(0.0, SIGHT_TARGET_HEIGHT, 0.0)
+	var to := target.global_position + Vector3(0.0, _target_height(target), 0.0)
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
 	query.exclude = [npc.get_rid()]
 	var hit := space.intersect_ray(query)

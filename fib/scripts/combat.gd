@@ -30,6 +30,12 @@ const MELEE_COOLDOWN := 0.35
 ## Cadència dels cops de puny (atacs per segon).
 const UNARMED_FIRE_RATE := 2.6
 
+## Atac per sorpresa (ajupit i sense que t'hagin vist): multiplicador base cos a
+## cos i a distància, i el que hi suma cada punt d'Astúcia.
+const SNEAK_MELEE_MULT := 2.0
+const SNEAK_RANGED_MULT := 1.5
+const SNEAK_PER_ASTUCIA := 0.01
+
 
 ## Munició que gasta cada tipus d'arma de foc. L'Arc Voltage no té carregador.
 const AMMO_BY_DAMAGE := {
@@ -118,6 +124,13 @@ static func attack_power(
 	if critical:
 		power *= crit_multiplier(weapon)
 	return power
+
+
+## Multiplicador d'un atac per sorpresa segons l'arma i l'Astúcia.
+static func sneak_multiplier(weapon: ItemDef, attacker_stats: CharacterStats) -> float:
+	var astucia := attacker_stats.get_attribute(Attribute.ASTUCIA) if attacker_stats != null else 0
+	return (SNEAK_MELEE_MULT if is_melee(weapon) else SNEAK_RANGED_MULT) \
+		+ float(astucia) * SNEAK_PER_ASTUCIA
 
 
 ## El tipus de mal d'un atac (per passar-lo a la víctima).

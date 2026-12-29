@@ -20,7 +20,7 @@ signal died
 signal inventory_changed
 signal vaines_changed(new_amount: int)
 signal equipment_changed(slot: StringName, equipped_id: StringName)
-signal combat_hit(target: Node, damage_applied: float, critical: bool)
+signal combat_hit(target: Node, damage_applied: float, critical: bool, sneak: bool)
 ## L'arma equipada s'ha trencat (durabilitat 0): cal reparar-la al banc.
 signal weapon_broken
 ## El carregador de l'arma equipada ha canviat (bales actuals / màxim).

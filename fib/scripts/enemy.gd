@@ -811,6 +811,12 @@ func is_in_combat() -> bool:
 	return _perception.in_combat()
 
 
+## Cert si encara no t'ha trobat: un atac el pot agafar per sorpresa. Els
+## sentinelles que no es mouen no abaixen mai la guàrdia.
+func is_unaware() -> bool:
+	return not _dead and chase_speed > 0.0 and not _perception.in_combat()
+
+
 ## Cert mentre l'enemic està patrullant entre punts (sense alerta ni combat).
 func is_patrolling() -> bool:
 	return chase_speed > 0.0 and _perception.state == Perception.State.CALM \

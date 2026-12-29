@@ -1004,6 +1004,11 @@ func sees_player() -> bool:
 	return _awareness.sees_player()
 
 
+## Cert si no t'espera: ni et persegueix ni et veu.
+func is_unaware() -> bool:
+	return not _dead and not is_in_combat() and not sees_player()
+
+
 ## Sent un soroll fort (un tret): hostils i guàrdies van a mirar què passa.
 func hear_noise(where: Vector3) -> void:
 	_awareness.hear(where)

@@ -1679,7 +1679,8 @@ func _on_equipment(_slot: StringName, _id: StringName) -> void:
 	_refresh_ammo()
 
 
-func _on_combat_hit(_target: Node, damage_applied: float, critical: bool = false) -> void:
+func _on_combat_hit(_target: Node, damage_applied: float, critical: bool = false,
+		sneak: bool = false) -> void:
 	# Marcador d'impacte: flaix al punt de mira + quantitat de mal. Els crítics
 	# surten amb un flaix més gran i daurat, i el text ho diu explícitament.
 	_play_ui("crit" if critical else "hit")
@@ -1687,7 +1688,9 @@ func _on_combat_hit(_target: Node, damage_applied: float, critical: bool = false
 	_hit_marker.size = Vector2(18, 18) if critical else Vector2(10, 10)
 	var tw := create_tween()
 	tw.tween_property(_hit_marker, "modulate:a", 0.0, 0.35)
-	if critical:
+	if sneak:
+		_feedback_text("PER SORPRESA −%d" % roundi(damage_applied), "damage")
+	elif critical:
 		_feedback_text("CRÍTIC −%d" % roundi(damage_applied), "damage")
 	else:
 		_feedback_text("−%d" % roundi(damage_applied), "damage")

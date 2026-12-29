@@ -89,6 +89,9 @@ var _reload_weapon_id: StringName = &""
 # Postura actual: ajupit (Ctrl) i bloquejant amb una arma cos a cos (botó dret).
 var _crouching := false
 var _blocking := false
+var _crouch_body: PlayerCrouch
+## Resol a qui toquen els cops i els trets.
+var _attack: PlayerAttack
 # Cert mentre el jugador apunta amb una arma de foc (botó dret, ADS).
 var _aiming := false
 # Estat de la pujada suau d'esglaons.
@@ -139,6 +142,8 @@ func _ready() -> void:
 	_cam_base_y = camera.position.y
 	_head_base_y = head.position.y
 	_default_floor_snap = floor_snap_length
+	_crouch_body = PlayerCrouch.new(self)
+	_attack = PlayerAttack.new(self, camera)
 	_default_collision_mask = collision_mask
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	add_to_group("player")
@@ -608,9 +613,9 @@ static func _apply_stick_deadzone(value: float) -> float:
 func _update_stance(delta: float) -> void:
 	var can_act := not _dead and not GameState.modal_open
 	var crouch_held := Input.is_action_pressed("crouch")
-	_crouching = can_act and _resolve_hold_toggle(
+	_crouching = _crouch_body.apply(can_act and _resolve_hold_toggle(
 		crouch_held, GameSettings.crouch_toggle, _crouch_toggled
-	)
+	))
 	if _crouching:
 		_sprint_toggled = false
 
@@ -817,54 +822,12 @@ func _try_attack() -> void:
 
 ## Llança un raycast des de la càmera i aplica mal al primer enemic impactat.
 func _perform_attack(weapon: ItemDef) -> void:
-	var space := get_world_3d().direct_space_state
-	var from := camera.global_position
-	var dir := -camera.global_transform.basis.z
-	var to := from + dir * Combat.attack_range(weapon)
-	# La màscara inclou la capa 1 (món i NPCs neutrals) i la capa 2 (enemics).
-	# Així un NPC pacífic com en Jonatan també rep el cop: en rebre mal es torna
-	# hostil i respon a l'atac. Abans només s'encertava la capa 2, de manera que
-	# atacar un NPC neutral no feia res i es quedava quiet.
-	var query := PhysicsRayQueryParameters3D.create(from, to, 1 | 2)
-	# Els acompanyants no reben foc amic ni tapen el raig del jugador.
-	var exclude: Array[RID] = [get_rid()]
-	if is_inside_tree():
-		for node in get_tree().get_nodes_in_group("companions"):
-			if node is CollisionObject3D:
-				exclude.append((node as CollisionObject3D).get_rid())
-	query.exclude = exclude
-	var hit := space.intersect_ray(query)
-	if hit.is_empty():
-		return
-	var collider = hit.get("collider")
-	# Només fa mal el primer cos que implementa `take_damage` (enemics, gossos
-	# mutants o NPCs); parets, portes i mobles aturen el raig sense rebre'n.
-	if collider != null and collider.has_method("take_damage"):
-		var dtype := Combat.damage_type(weapon)
-		var critical := Combat.is_critical(weapon, randf())
-		var power := Combat.attack_power(
-			weapon, GameState.stats, GameState.attack_talent_multiplier(dtype), critical
-		)
-		var applied: float = collider.take_damage(dtype, power)
-		GameState.combat_hit.emit(collider, applied, critical)
-		if applied > 0.0:
-			add_trauma(0.12 if Combat.is_melee(weapon) else 0.06)
-			var material: StringName = &"flesh"
-			if collider is Enemy and not collider is MutantDog:
-				material = &"metal"
-			elif collider is MutantDog:
-				material = &"flesh"
-			elif collider is NPC:
-				material = &"flesh"
-			var audio := _audio_director()
-			if audio != null:
-				audio.call("play_impact", material, hit.get("position", collider.global_position))
-		# Cada impacte desgasta l'arma equipada. Quan s'esgota, el proper atac
-		# avisarà que cal reparar-la. El talent Manteniment en redueix el desgast.
-		if weapon != null and WeaponDurability.wear_on_hit(
-			weapon, GameState.wear_talent_multiplier()
-		) <= 0.0:
-			_notify_broken_weapon()
+	# Cada impacte desgasta l'arma equipada. Quan s'esgota, el proper atac
+	# avisarà que cal reparar-la. El talent Manteniment en redueix el desgast.
+	if _attack.perform(weapon) and weapon != null and WeaponDurability.wear_on_hit(
+		weapon, GameState.wear_talent_multiplier()
+	) <= 0.0:
+		_notify_broken_weapon()
 
 
 ## Flaix curt de la boca de foc. S'apaga sol perquè no quedi una llum fixa.
