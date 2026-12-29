@@ -171,6 +171,7 @@ func test_reload_waits_while_a_menu_is_open() -> void:
 	var player = preload("res://scripts/player.gd").new()
 	var pistol := ItemDB.pistola_plom()
 	GameState.inventory.add_item(pistol, 1)
+	GameState.inventory.add_item(ItemDB.municio_plom(), 20)
 	assert_true(GameState.equip(pistol.id))
 	GameState.consume_round(pistol)
 	player._try_reload()
@@ -231,6 +232,7 @@ func test_player_reload_takes_time() -> void:
 	var player = preload("res://scripts/player.gd").new()
 	var pistol := ItemDB.pistola_plom()
 	GameState.inventory.add_item(pistol, 1)
+	GameState.inventory.add_item(ItemDB.municio_plom(), 20)
 	assert_true(GameState.equip(pistol.id), "La pistola s'ha d'equipar")
 	assert_true(GameState.consume_round(pistol), "Un tret abans de recarregar")
 	assert_eq(GameState.rounds_in_magazine(pistol), 11)
@@ -256,6 +258,7 @@ func test_changing_weapon_cancels_the_reload() -> void:
 	var homemade := ItemDB.pistola_casolana()
 	GameState.inventory.add_item(pistol, 1)
 	GameState.inventory.add_item(homemade, 1)
+	GameState.inventory.add_item(ItemDB.municio_plom(), 20)
 	assert_true(GameState.equip(pistol.id))
 	GameState.consume_round(pistol)
 	player._try_reload()
@@ -275,7 +278,7 @@ func test_player_reloads_with_r_and_hud_shows_the_rounds() -> void:
 	var player_text := _read_text("res://scripts/player.gd")
 	assert_contains(player_text, "consume_round", "El jugador gasta bales en disparar")
 	assert_contains(player_text, "_try_reload", "El jugador ha de poder recarregar")
-	assert_contains(player_text, "fill_magazine", "Recarregar omple el carregador")
+	assert_contains(player_text, "reload_from_inventory", "Recarregar omple el carregador")
 	assert_contains(player_text, "\"reload\"", "La recàrrega ha de ser una acció d'entrada")
 	var project := _read_text("res://project.godot")
 	assert_contains(project, "reload={", "L'InputMap ha de definir l'acció reload")
@@ -285,3 +288,49 @@ func test_player_reloads_with_r_and_hud_shows_the_rounds() -> void:
 	assert_contains(hud_text, "ammo_changed", "El HUD escolta els canvis de carregador")
 	var inventory_text := _read_text("res://scripts/inventory_screen.gd")
 	assert_contains(inventory_text, "Carregador:", "L'inventari mostra el carregador")
+
+
+# --- Munició real ------------------------------------------------------------
+
+func test_reload_spends_the_ammo_you_carry() -> void:
+	var player = preload("res://scripts/player.gd").new()
+	var pistol := ItemDB.pistola_plom()
+	GameState.inventory.add_item(pistol, 1)
+	GameState.inventory.add_item(ItemDB.municio_plom(), 5)
+	assert_true(GameState.equip(pistol))
+	for i in range(8):
+		GameState.consume_round(pistol)
+	player._try_reload()
+	player._update_reload(10.0)
+	assert_eq(GameState.rounds_in_magazine(pistol), 9, "4 que quedaven + 5 de la motxilla")
+	assert_eq(GameState.spare_rounds(pistol), 0, "Les bales surten de la motxilla")
+	var warned := [false]
+	var on_out := func() -> void: warned[0] = true
+	GameState.out_of_ammo.connect(on_out)
+	player._try_reload()
+	GameState.out_of_ammo.disconnect(on_out)
+	assert_false(player._reloading, "Sense bales no es pot recarregar")
+	assert_true(warned[0], "S'ha d'avisar que no queda munició")
+	player.free()
+
+
+func test_each_firearm_uses_its_own_ammo() -> void:
+	assert_eq(Combat.ammo_id(ItemDB.pistola_plom()), &"municio_plom")
+	assert_eq(Combat.ammo_id(ItemDB.pistola_casolana()), &"municio_plom")
+	assert_eq(Combat.ammo_id(ItemDB.escopeta_rovell()), &"municio_escopeta")
+	assert_eq(Combat.ammo_id(ItemDB.bat_violencia()), &"")
+	var variant := Crafting.make_modified_def(ItemDB.pistola_plom(), [&"mira_pistola"])
+	assert_eq(Combat.ammo_id(variant), &"municio_plom", "Una millora no canvia el calibre")
+
+
+## Amb munició real n'hi ha d'haver prou: qui ven bales n'ha de tenir com a
+## mínim per a un parell de carregadors, i el botí les dona a grapats.
+func test_there_is_enough_ammo_in_the_world() -> void:
+	for vendor in ShopManager.VENDORS.keys():
+		var catalog: Dictionary = ShopManager.VENDORS[vendor]["catalog"]
+		if catalog.has("municio_plom"):
+			assert_true(int(catalog["municio_plom"]) >= 24, "%s ven poques bales" % vendor)
+		if catalog.has("municio_escopeta"):
+			assert_true(int(catalog["municio_escopeta"]) >= 12, "%s ven pocs cartutxos" % vendor)
+	var entries := LootContainer.generate_entries([&"municio_plom"], 1, 1, 1, 1)
+	assert_eq(int(entries[0]["count"]), 4, "Les bales es troben a grapats")

@@ -298,6 +298,15 @@ static func remei_cassola() -> ItemDef:
 		ICON_REMEI
 	)
 
+## Bales que surten per cada unitat de botí: la munició es troba a grapats, no
+## d'una en una.
+const AMMO_HANDFUL := {&"municio_plom": 4, &"municio_escopeta": 2}
+
+
+static func loot_handful(id: StringName) -> int:
+	return int(AMMO_HANDFUL.get(id, 1))
+
+
 static func municio_plom() -> ItemDef:
 	return ItemDef.create(
 		&"municio_plom", "Munició de Plom", ItemDef.Category.AMMO,

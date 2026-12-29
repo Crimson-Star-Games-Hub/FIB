@@ -13,6 +13,10 @@ const CORPSE_LOOT_COUNT_MAX := 2
 const VAINES_DROP_MIN := 4
 const VAINES_DROP_MAX := 15
 
+## Trets que li quedaven a qui portava una arma de foc: el cadàver els deixa.
+const WEAPON_AMMO_MIN := 5
+const WEAPON_AMMO_MAX := 10
+
 var npc: NPC
 var _settled := false
 var _convulse_time := 0.0
@@ -167,6 +171,9 @@ func spawn_corpse_loot() -> void:
 	var carried := vaines_carried()
 	if carried > 0:
 		entries.append({"id": ItemDB.VAINES_ITEM_ID, "count": carried})
+	var ammo := Combat.ammo_id(ItemDB.by_id(npc.combat_weapon))
+	if ammo != &"":
+		entries.append({"id": ammo, "count": randi_range(WEAPON_AMMO_MIN, WEAPON_AMMO_MAX)})
 	# La roba que porta l'NPC també és botí: en agafar-la del cadàver, la peça
 	# desapareix del cos fins a deixar-lo en roba interior (estil Fallout).
 	# Els ids de la peça original es conserven per poder sincronitzar el model

@@ -29,6 +29,8 @@ signal ammo_changed(current: int, maximum: int)
 signal reload_changed(reloading: bool)
 ## S'ha intentat disparar amb el carregador buit.
 signal weapon_empty
+## No queda munició a la motxilla per a l'arma equipada.
+signal out_of_ammo
 ## Una Quitapenas ha impactat. `outcome` és un valor de `Quitapenas.Outcome`,
 ## `material_id` indica quin material es recuperarà si s'ha trencat i
 ## `on_enemy` diu si ha quedat clavada en un enemic (es recupera al cadàver).
@@ -1744,12 +1746,33 @@ func consume_round(def: ItemDef) -> bool:
 	return true
 
 
-## Omple el carregador d'una arma (en acabar de recarregar).
+## Omple el carregador d'una arma sense gastar munició (trampes i proves).
 func fill_magazine(def: ItemDef) -> void:
 	if def == null or not def.has_magazine():
 		return
 	_magazines.set_rounds(def, _magazine_uid(def), def.magazine_size)
 	emit_ammo_state(def)
+
+
+## Bales de la motxilla que serveixen per a aquesta arma.
+func spare_rounds(def: ItemDef) -> int:
+	var ammo := Combat.ammo_id(def)
+	return inventory.count_of(ammo) if ammo != &"" else 0
+
+
+## Recarrega amb la munició que es porta a sobre: omple el que falta fins on
+## arribin les bales. Retorna quantes n'ha posat.
+func reload_from_inventory(def: ItemDef) -> int:
+	if def == null or not def.has_magazine():
+		return 0
+	var current := rounds_in_magazine(def)
+	var loaded := mini(def.magazine_size - current, spare_rounds(def))
+	if loaded <= 0:
+		return 0
+	inventory.remove_item(Combat.ammo_id(def), loaded)
+	_magazines.set_rounds(def, _magazine_uid(def), current + loaded)
+	emit_ammo_state(def)
+	return loaded
 
 
 ## Buidà tots els carregadors. Les armes tornaran a començar plenes, com una

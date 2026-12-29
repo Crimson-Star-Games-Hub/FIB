@@ -27,9 +27,9 @@ const NOTE_LIGHT_ANGLE := 27.0
 
 ## Bales de pistola repartides per les sales d'exploració (poques i en grups
 ## petits, perquè el jugador no arribi al combat amb el carregador ple).
-const AMMO_MANTENIMENT := 3
-const AMMO_NETEJA := 2
-const AMMO_OEST := 2
+const AMMO_MANTENIMENT := 6
+const AMMO_NETEJA := 4
+const AMMO_OEST := 4
 
 var _world: Node3D
 var _shell: ClavegueramShell

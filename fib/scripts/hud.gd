@@ -1416,6 +1416,7 @@ func _connect_state() -> void:
 	GameState.ammo_changed.connect(_on_ammo_changed)
 	GameState.reload_changed.connect(_on_reload_changed)
 	GameState.weapon_empty.connect(_on_weapon_empty)
+	GameState.out_of_ammo.connect(_on_out_of_ammo)
 	GameState.quitapenas_impact.connect(_on_quitapenas_impact)
 	GameState.damage_blocked.connect(_on_damage_blocked)
 	GameState.alcohol_consumed.connect(_on_alcohol_consumed)
@@ -1715,6 +1716,12 @@ func _on_weapon_empty() -> void:
 	_play_ui("empty")
 
 
+## No queda cap bala a la motxilla per a l'arma de la mà.
+func _on_out_of_ammo() -> void:
+	_feedback_text("SENSE MUNICIÓ", "damage")
+	_play_ui("empty")
+
+
 ## Impacte de la Quitapenas: so sec al lloc del jugador, sense text al HUD.
 func _on_quitapenas_impact(outcome: int, _material_id: StringName, on_enemy: bool) -> void:
 	if not is_inside_tree():
@@ -1728,7 +1735,8 @@ func _on_quitapenas_impact(outcome: int, _material_id: StringName, on_enemy: boo
 		audio.call("play_impact", material, player.global_position)
 
 
-## Mostra les bales de l'arma de foc equipada (`BALES 12 / 12`), o amaga el
+## Mostra les bales de l'arma de foc equipada i les que queden a la motxilla
+## (`BALES 12 / 12  ·  40`), o amaga el
 ## marc si l'arma no fa servir carregador (cos a cos, llançables, energia).
 func _refresh_ammo() -> void:
 	if _ammo_label == null:
@@ -1743,7 +1751,8 @@ func _refresh_ammo() -> void:
 		_ammo_label.text = "RECARREGANT…  %s" % weapon.magazine_text(current)
 		_ammo_label.modulate = Color(1.0, 1.0, 1.0, 0.6)
 	else:
-		_ammo_label.text = "BALES  %s" % weapon.magazine_text(current)
+		_ammo_label.text = "BALES  %s  ·  %d" % [
+			weapon.magazine_text(current), GameState.spare_rounds(weapon)]
 		_ammo_label.modulate = Color(1, 1, 1) if current > 0 else Color(1.0, 0.45, 0.4)
 
 

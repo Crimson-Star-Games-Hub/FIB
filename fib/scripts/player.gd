@@ -798,7 +798,10 @@ func _try_attack() -> void:
 	# carregador buit no surt res: el HUD recorda que es recarrega amb [R].
 	if weapon != null and weapon.has_magazine():
 		if not GameState.consume_round(weapon):
-			GameState.weapon_empty.emit()
+			if GameState.spare_rounds(weapon) > 0:
+				GameState.weapon_empty.emit()
+			else:
+				GameState.out_of_ammo.emit()
 			return
 	_attack_timer = _attack_cooldown_for(weapon)
 	if _viewmodel != null:
@@ -911,6 +914,10 @@ func _try_reload() -> void:
 		return
 	if GameState.rounds_in_magazine(weapon) >= weapon.magazine_size:
 		return
+	# Sense bales a la motxilla no hi ha recàrrega: el HUD ho avisa.
+	if GameState.spare_rounds(weapon) <= 0:
+		GameState.out_of_ammo.emit()
+		return
 	_start_reload(weapon)
 
 
@@ -926,7 +933,8 @@ func _start_reload(weapon: ItemDef) -> void:
 	GameState.reload_changed.emit(true)
 
 
-## Avança el temporitzador de recàrrega. En arribar a zero, omple el carregador.
+## Avança el temporitzador de recàrrega. En arribar a zero, hi passa les
+## bales de la motxilla.
 func _update_reload(delta: float) -> void:
 	if not _reloading:
 		return
@@ -947,7 +955,7 @@ func _finish_reload() -> void:
 	var weapon := ItemDB.by_id(_reload_weapon_id)
 	_reload_weapon_id = &""
 	if weapon != null:
-		GameState.fill_magazine(weapon)
+		GameState.reload_from_inventory(weapon)
 		if _weapon_audio != null:
 			_weapon_audio.stop_reload(weapon)
 	GameState.reload_changed.emit(false)

@@ -31,6 +31,23 @@ const MELEE_COOLDOWN := 0.35
 const UNARMED_FIRE_RATE := 2.6
 
 
+## Munició que gasta cada tipus d'arma de foc. L'Arc Voltage no té carregador.
+const AMMO_BY_DAMAGE := {
+	Attribute.PLOM: &"municio_plom",
+	Attribute.ROVELL: &"municio_escopeta",
+}
+
+
+## Objecte que cal portar per recarregar aquesta arma (&"" si no en gasta).
+## Mana el model original: una millora del banc no canvia el calibre.
+static func ammo_id(weapon: ItemDef) -> StringName:
+	if weapon == null or not weapon.has_magazine():
+		return &""
+	var model := ItemDB.by_id(MagazineStore.model_of(weapon))
+	var dtype := model.damage_type if model != null else weapon.damage_type
+	return AMMO_BY_DAMAGE.get(dtype, &"")
+
+
 ## Cert si l'arma es juga cos a cos (tipus de mal Violència).
 static func is_melee(weapon: ItemDef) -> bool:
 	if weapon == null:
