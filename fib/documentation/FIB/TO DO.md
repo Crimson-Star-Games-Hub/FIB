@@ -17,7 +17,7 @@ Regles:
 - [ ] **Projecte GOTY** — Consolidar el joc abans de crear coses noves: arreglar errors, corregir el que no té sentit i ampliar les mecàniques que ja hi ha. El detall i l'ordre són a [[Projecte GOTY]]; la fase 1 (errors que trencaven partides) està corregida el 2026-12-29. La fase 2 (combat i sigil) està feta el 2026-12-30. Falta jugar-les totes dues a mà, decidir els punts oberts i fer la resta de fases.
 - [ ] **Jugar i ajustar el balanç de la fase 2** — Velocitats, munició trobada, resistència, dispersió i percepció estan provades amb tests i simulacions, no jugant. Els valors són constants a dalt de `perception.gd`, `stamina.gd`, `shot_model.gd`, `noise_events.gd` i `combat.gd`.
 - [x] **Arc Voltage sense munició** — Fet el 2026-12-30: gasta bateries (4 trets cada una, 8 de càrrega).
-- [ ] **Aconseguir l'Arc Voltage** — No s'ha trobat cap lloc del joc on aconseguir-lo: decidir on surt.
+- [x] **Aconseguir l'Arc Voltage** — Fet el 2026-12-30: és l'arma de l'Alcalde i només es treu del seu cadàver.
 - [ ] **Partir `hud.gd`** — Té més de 1.700 línies. El pla ho preveia a la fase 2 i no s'ha fet; toca quan s'hi treballi de debò.
 - [x] **Revisió humana dels diàlegs de Successió adaptats a personatges morts (2026-12-25)** — Tots els textos següents són variants o nodes nous/modificats escrits per IA perquè els diàlegs no demanin convèncer ni parlar amb NPCs morts. Cal revisar-los o reescriure'ls per un humà. També s'ha afegit a `DialogueManager` el suport de `text_variants` (`[{condition, text}]`, primera condició que es compleix o `text` base).
 	

@@ -323,6 +323,8 @@ var persistent_id: StringName = &""
 ## en el lloc on va morir.
 var spawn_as_corpse := false
 var vaines_drop := -1
+## El cadàver també deixa l'arma amb què lluitava (armes úniques).
+var drops_weapon := false
 ## Roba modular que porta posada l'NPC (ids de `ClothingLibrary`). Si es deixa
 ## buida, es tria de manera determinista segons el rol i la zona.
 var top_item: StringName = &""
