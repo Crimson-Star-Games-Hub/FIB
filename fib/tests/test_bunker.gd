@@ -732,7 +732,7 @@ func test_alcalde_npc_combat_is_wired() -> void:
 	assert_contains(npc, "combat_requested", "L'NPC ha d'escoltar l'ordre de combat del diàleg")
 	assert_contains(npc, "func make_hostile", "L'NPC ha de poder tornar-se hostil")
 	assert_contains(npc, "func take_damage", "L'NPC ha de rebre mal")
-	assert_contains(npc, "_hostile_tick", "L'NPC ha de perseguir i atacar el jugador")
+	assert_contains(npc, "_hostility.hostile_tick", "L'NPC ha de perseguir i atacar el jugador")
 	assert_contains(npc, "ChaseNavigation", "Un NPC hostil ha de rodejar obstacles com els enemics")
 	var player := _read_text(PLAYER_SCRIPT)
 	assert_contains(player, "has_method(\"take_damage\")", "El jugador ha de poder fer mal a NPCs hostils")

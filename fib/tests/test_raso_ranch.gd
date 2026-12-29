@@ -461,7 +461,7 @@ func test_paco_is_unique_without_dialogue_but_direct_vendor() -> void:
 	DialogueManager.shop_requested.connect(_on_test_shop)
 	GameState.modal_open = true
 	_last_vendor = &""
-	npc._start_dialogue()
+	npc._interaction._start_dialogue()
 	assert_eq(_last_vendor, &"paco", "Paco ha d'obrir directament la botiga paco")
 	assert_true(DialogueManager.current_npc_id == &"", "No s'ha d'iniciar cap diàleg amb Paco")
 	_last_vendor = &""

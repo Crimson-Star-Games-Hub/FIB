@@ -42,17 +42,17 @@ func test_arms_down_on_ready() -> void:
 	npc.display_name = "Test"
 	npc.dialogue_id = &"cambrer"
 	tree.root.add_child(npc)
-	assert_true(npc._skeleton != null, "El model ha de tenir esquelet")
+	assert_true(npc._body.skeleton != null, "El model ha de tenir esquelet")
 	assert_true(npc._character != null, "L'NPC ha de portar un ModularCharacter")
-	if npc._skeleton == null:
+	if npc._body.skeleton == null:
 		return
-	var sho := _bone(npc._skeleton, "upperarm_l")
-	var hand := _bone(npc._skeleton, "hand_l")
+	var sho := _bone(npc._body.skeleton, "upperarm_l")
+	var hand := _bone(npc._body.skeleton, "hand_l")
 	assert_true(sho != -1 and hand != -1, "Calen ossos de braç")
-	var sy: float = npc._skeleton.get_bone_global_pose(sho).origin.y
-	var hy: float = npc._skeleton.get_bone_global_pose(hand).origin.y
+	var sy: float = npc._body.skeleton.get_bone_global_pose(sho).origin.y
+	var hy: float = npc._body.skeleton.get_bone_global_pose(hand).origin.y
 	assert_true(hy < sy - 0.25, "Les mans han de penjar per sota de les espatlles")
-	var hp: Vector3 = npc._skeleton.get_bone_global_pose(hand).origin
+	var hp: Vector3 = npc._body.skeleton.get_bone_global_pose(hand).origin
 	assert_true(absf(hp.x) > 0.06 and absf(hp.x) < 0.65,
 		"Les mans han de quedar al costat del cos, no a dins (x=%.3f, y=%.3f, z=%.3f)" % [hp.x, hp.y, hp.z])
 	assert_true(hp.y > 0.55 and hp.y < 1.2, "Les mans han de quedar a l'alçada de la cuixa")
@@ -60,11 +60,11 @@ func test_arms_down_on_ready() -> void:
 	# Roba modular posada i clips incrustats Idle/Walk del GLB base.
 	assert_true(npc._character.is_wearing_top(), "L'NPC ha de portar peça de dalt")
 	assert_true(npc._character.is_wearing_bottom(), "L'NPC ha de portar peça de baix")
-	assert_true(npc._animation_player != null, "El personatge modular ha de tenir AnimationPlayer")
-	if npc._animation_player != null:
-		assert_true(npc._animation_player.has_animation("Idle"), "Ha de tenir el clip Idle")
-		assert_true(npc._animation_player.has_animation("Walk"), "Ha de tenir el clip Walk")
-	assert_eq(npc._swing_bones.size(), 0, "Amb clips incrustats no cal la marxa procedural")
+	assert_true(npc._body.animation_player != null, "El personatge modular ha de tenir AnimationPlayer")
+	if npc._body.animation_player != null:
+		assert_true(npc._body.animation_player.has_animation("Idle"), "Ha de tenir el clip Idle")
+		assert_true(npc._body.animation_player.has_animation("Walk"), "Ha de tenir el clip Walk")
+	assert_eq(npc._body._swing_bones.size(), 0, "Amb clips incrustats no cal la marxa procedural")
 	tree.root.remove_child(npc)
 	npc.queue_free()
 
@@ -107,20 +107,20 @@ func test_name_label_follows_player_look() -> void:
 	# Càmera davant de l'NPC, apuntant-hi (la Camera3D mira cap a -Z).
 	cam.global_position = Vector3(0.0, 1.2, 4.0)
 	cam.global_rotation = Vector3.ZERO
-	npc._name_check_t = 0.0
-	npc._update_name_label(0.0)
+	npc._body._name_check_t = 0.0
+	npc._body.update_name_label(0.0)
 	assert_eq(npc._name_label.text, "Cambrer")
 	assert_true(npc._name_label.visible, "Mirant l'NPC de prop n'ha de sortir el nom")
 	# Girar-se d'esquena: el nom s'amaga.
 	cam.global_rotation = Vector3(0.0, PI, 0.0)
-	npc._name_check_t = 0.0
-	npc._update_name_label(0.0)
+	npc._body._name_check_t = 0.0
+	npc._body.update_name_label(0.0)
 	assert_false(npc._name_label.visible, "Si no el mires, el nom s'amaga")
 	# Tornar a mirar-lo però des de massa lluny: tampoc no surt.
 	cam.global_position = Vector3(0.0, 1.2, -20.0)
 	cam.global_rotation = Vector3.ZERO
-	npc._name_check_t = 0.0
-	npc._update_name_label(0.0)
+	npc._body._name_check_t = 0.0
+	npc._body.update_name_label(0.0)
 	assert_false(npc._name_label.visible, "Fora de l'abast del rètol no s'ha de veure")
 	tree.root.remove_child(npc)
 	npc.queue_free()
@@ -182,7 +182,7 @@ func test_gather_stops_and_faces_target() -> void:
 	npc.dialogue_id = &"guarda"
 	npc.global_position = Vector3(0, 0, 0)
 	npc.gather_at(Vector3(0, 0, 1.0), [], 3.0, 2.0)
-	npc._gather_tick(0.1)
+	npc._fear.gather_tick(0.1)
 	assert_true(npc.is_gathering(), "En arribar-se segueix en mode concentració (mirant el cos)")
 	assert_eq(npc.velocity.x, 0.0)
 	assert_eq(npc.velocity.z, 0.0)
@@ -201,17 +201,17 @@ func test_modular_models_use_embedded_clips() -> void:
 	npc.dialogue_id = &"cambrer"
 	npc.patrol_speed = 1.6
 	tree.root.add_child(npc)
-	assert_true(npc._animation_player != null, "El personatge modular ha de tenir AnimationPlayer")
-	assert_eq(npc._walk_clip, "Walk", "El clip de marxa ha de ser Walk")
-	assert_eq(npc._idle_clip, "Idle", "El clip de repòs ha de ser Idle")
-	assert_eq(npc._current_anim, "Idle", "Ha de començar en Idle")
-	assert_eq(npc._swing_bones.size(), 0, "Amb clips incrustats no cal la marxa procedural")
+	assert_true(npc._body.animation_player != null, "El personatge modular ha de tenir AnimationPlayer")
+	assert_eq(npc._body._walk_clip, "Walk", "El clip de marxa ha de ser Walk")
+	assert_eq(npc._body._idle_clip, "Idle", "El clip de repòs ha de ser Idle")
+	assert_eq(npc._body.current_anim, "Idle", "Ha de començar en Idle")
+	assert_eq(npc._body._swing_bones.size(), 0, "Amb clips incrustats no cal la marxa procedural")
 	npc.velocity = Vector3(0, 0, 1.5)
-	npc._animate(1.0 / 60.0)
-	assert_eq(npc._current_anim, "Walk", "En caminar ha de reproduir Walk")
+	npc._body.animate(1.0 / 60.0)
+	assert_eq(npc._body.current_anim, "Walk", "En caminar ha de reproduir Walk")
 	npc.velocity = Vector3.ZERO
-	npc._animate(1.0 / 60.0)
-	assert_eq(npc._current_anim, "Idle", "En aturar-se ha de tornar a Idle")
+	npc._body.animate(1.0 / 60.0)
+	assert_eq(npc._body.current_anim, "Idle", "En aturar-se ha de tornar a Idle")
 	tree.root.remove_child(npc)
 	npc.queue_free()
 
@@ -227,20 +227,20 @@ func test_innkeeper_uses_embedded_clips() -> void:
 	npc.dialogue_id = &"innkeeper"
 	npc.patrol_speed = 1.2
 	tree.root.add_child(npc)
-	assert_true(npc._animation_player != null, "El model del taverner ha de tenir AnimationPlayer")
-	if npc._animation_player == null:
+	assert_true(npc._body.animation_player != null, "El model del taverner ha de tenir AnimationPlayer")
+	if npc._body.animation_player == null:
 		return
-	assert_eq(npc._walk_clip, "Walk", "El taverner ha de caminar amb el clip Walk")
-	assert_eq(npc._idle_clip, "Idle", "El taverner ha de reposar amb el clip Idle")
-	assert_eq(npc._current_anim, "Idle", "Ha de començar en Idle")
-	assert_true(npc._animation_player.is_playing(), "L'animació incrustada ha d'estar en marxa")
-	assert_eq(npc._swing_bones.size(), 0, "Amb clips incrustats no cal la marxa procedural")
+	assert_eq(npc._body._walk_clip, "Walk", "El taverner ha de caminar amb el clip Walk")
+	assert_eq(npc._body._idle_clip, "Idle", "El taverner ha de reposar amb el clip Idle")
+	assert_eq(npc._body.current_anim, "Idle", "Ha de començar en Idle")
+	assert_true(npc._body.animation_player.is_playing(), "L'animació incrustada ha d'estar en marxa")
+	assert_eq(npc._body._swing_bones.size(), 0, "Amb clips incrustats no cal la marxa procedural")
 	npc.velocity = Vector3(0, 0, 1.5)
-	npc._animate(1.0 / 60.0)
-	assert_eq(npc._current_anim, "Walk", "En caminar ha de reproduir el clip Walk")
+	npc._body.animate(1.0 / 60.0)
+	assert_eq(npc._body.current_anim, "Walk", "En caminar ha de reproduir el clip Walk")
 	npc.velocity = Vector3.ZERO
-	npc._animate(1.0 / 60.0)
-	assert_eq(npc._current_anim, "Idle", "En aturar-se ha de tornar a l'Idle")
+	npc._body.animate(1.0 / 60.0)
+	assert_eq(npc._body.current_anim, "Idle", "En aturar-se ha de tornar a l'Idle")
 	tree.root.remove_child(npc)
 	npc.queue_free()
 

@@ -253,7 +253,7 @@ func test_npcs_are_created_with_dialogue() -> void:
 	# Amb dialogue_id buit, l'NPC no ha de mostrar el prompt de parlar.
 	var npc_text := _read_text("res://scripts/npc.gd")
 	assert_contains(npc_text, "not dialogue_id.is_empty()", "Sense diàleg no s'ha de mostrar «Parlar»")
-	assert_contains(npc_text, "func _set_attack_flag", "Atacar un NPC ha de poder activar un flag persistent")
+	assert_contains(_read_text("res://scripts/npc_hostility.gd"), "func set_attack_flag", "Atacar un NPC ha de poder activar un flag persistent")
 
 
 func test_carlos_dialogue_and_stair_warning() -> void:
@@ -276,8 +276,8 @@ func test_carlos_warning_only_while_climbing() -> void:
 	assert_contains(text, "CARLOS_PROXIMITY_MAX_HEIGHT", "L'avís d'en Carlos ha de tenir un límit vertical")
 	assert_contains(text, "proximity_max_height_diff", "El spawner ha de configurar el límit vertical de l'NPC")
 	var npc_text := _read_text("res://scripts/npc.gd")
-	assert_contains(npc_text, "func _proximity_height_ok", "L'NPC ha de comprovar l'alçada del jugador")
-	assert_contains(npc_text, "_maybe_say_proximity_line()", "La frase s'ha de comprovar mentre el jugador és a prop")
+	assert_contains(_read_text("res://scripts/npc_interaction.gd"), "func _proximity_height_ok", "L'NPC ha de comprovar l'alçada del jugador")
+	assert_contains(npc_text, "_interaction.maybe_say_proximity_line()", "La frase s'ha de comprovar mentre el jugador és a prop")
 
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or not tree.root.is_inside_tree():
@@ -302,17 +302,17 @@ func test_carlos_warning_only_while_climbing() -> void:
 
 	# El jugador és al replà de la planta de sota: encara no ha de dir res.
 	player.global_position = Vector3(-7.9, 7.6, -4.7)
-	npc._maybe_say_proximity_line()
+	npc._interaction.maybe_say_proximity_line()
 	assert_eq(hud.last_text, "", "No ha de parlar des d'una planta inferior")
-	assert_false(npc._proximity_line_spoken, "L'avís no s'ha de gastar abans d'hora")
+	assert_false(npc._interaction._proximity_line_spoken, "L'avís no s'ha de gastar abans d'hora")
 
 	# Pujant el darrer tram, ja és prou a prop en vertical.
 	player.global_position = Vector3(-7.9, 9.5, -2.0)
-	npc._maybe_say_proximity_line()
+	npc._interaction.maybe_say_proximity_line()
 	assert_eq(hud.last_text, "L'Alcalde t'està esperant.",
 		"En pujar el darrer tram ha de dir que l'Alcalde espera")
 	assert_eq(hud.last_speaker, "Carlos", "El subtítol l'ha de signar en Carlos")
-	assert_true(npc._proximity_line_spoken, "L'avís ja s'ha d'haver gastat")
+	assert_true(npc._interaction._proximity_line_spoken, "L'avís ja s'ha d'haver gastat")
 
 
 func test_sargento_weapon_gate() -> void:
@@ -952,18 +952,18 @@ func test_upper_floor_npc_cannot_attack_through_floor() -> void:
 	npc.make_hostile()
 	var hp_before := gs.health.current_hp()
 	for i in range(5):
-		npc._hostile_tick(0.1)
-	assert_false(npc._same_floor(player),
+		npc._hostility.hostile_tick(0.1)
+	assert_false(npc._hostility._same_floor(player),
 		"El jugador de la planta baixa no és a la mateixa planta que el guàrdia")
 	assert_true(gs.health.current_hp() >= hp_before - 0.001,
 		"El guàrdia de dalt no pot fer mal al jugador de baix a través del forjat")
 
 	player.global_position = Vector3(6.0, 11.4, -3.5)
-	npc._combat_target = null
-	npc._combat_target_timer = 0.0
-	npc._npc_attack_timer = 0.0
+	npc._hostility.combat_target = null
+	npc._hostility._combat_target_timer = 0.0
+	npc._hostility.npc_attack_timer = 0.0
 	var hp_before_hit := gs.health.current_hp()
-	npc._hostile_tick(0.016)
+	npc._hostility.hostile_tick(0.016)
 	assert_true(gs.health.current_hp() < hp_before_hit,
 		"A la mateixa planta i a l'abast, l'atac del guàrdia ha de fer mal")
 

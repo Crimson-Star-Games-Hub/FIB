@@ -71,9 +71,9 @@ func test_resting_npc_notices_being_moved() -> void:
 func test_hidden_npc_is_not_animated() -> void:
 	var stage := _stage(2.0)
 	var npc: NPC = stage["npc"]
-	npc._hide_actor()
+	npc._routine.hide_actor()
 	assert_false(npc.modular_character().can_process(), "Amagat no s'ha d'animar")
-	npc._show_actor()
+	npc._routine._show_actor()
 	assert_true(npc.modular_character().can_process(), "En tornar s'ha de tornar a animar")
 	(stage["root"] as Node).free()
 
