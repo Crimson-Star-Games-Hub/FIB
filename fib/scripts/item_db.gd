@@ -180,7 +180,7 @@ static func pistola_plom() -> ItemDef:
 static func escopeta_rovell() -> ItemDef:
 	return ItemDef.create(
 		&"escopeta_rovell", "Escopeta Retallada", ItemDef.Category.WEAPON,
-		4.5, 140, 1, Attribute.ROVELL, 30.0, 0.0,
+		4.5, 140, 1, Attribute.ROVELL, 26.0, 0.0,
 		"Escopeta post-apocalíptica. Dispara perdigons: de prop és terrible, de lluny no fa res.",
 		ICON_ESCOPETA,
 		330.0,
