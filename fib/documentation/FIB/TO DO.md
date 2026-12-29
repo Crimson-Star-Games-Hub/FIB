@@ -104,6 +104,9 @@ Regles:
 - [ ] **El Raso · interiors de la botiga del mercat i cases buides** — Obrir l'interior de la botiga de Joaquín i d'alguna casa buida (o deixar-les clarament tapiades, com ja passa ara); la botiga del mercat continua tancada i les cases sense propietari només tenen la porta tapiada.
 - [ ] **El Raso · rendiment i poliment** — LODs/versions reduïdes per a `RB_TownHall`, `RB_MotelBlock` i props pesants d'El Raso, oclusió on calgui i validació de 60 FPS a 1080p en preset Alt en GPU reals (enllaça amb *Fase 4 · oclusió i LOD* i *Fase 4 · validació de rendiment*).
 
+- [ ] **Gràfics · peces bisellades que desapareixen** — `StaticBatcher` barreja malles amb índexs i sense, i les caixes de `MeshFactory.beveled_box` (sense índexs) es perden. Cal indexar-les i després repassar totes les escenes, perquè hi poden aparèixer peces que ara no es veuen. Trobat a la zona pilot el 2026-12-29.
+- [ ] **Gràfics · fotogrametria CC0** — roca, runa i troncs de la fase 4 del [[Pla gràfic realista i optimitzat]]; cal triar-ne els models i donar permís per descarregar-los.
+
 ## Ciudad Caos (pla 2026-12-24)
 
 Detall complet a [[Pla de Ciudad Caos]]. Les fases 1, 2, 3 i 4 estan fetes; la resta són:

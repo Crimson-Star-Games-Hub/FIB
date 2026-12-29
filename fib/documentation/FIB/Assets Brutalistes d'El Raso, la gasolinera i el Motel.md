@@ -126,3 +126,22 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 ## Pendent
 
 - Segona passada de detall fi: variants addicionals de decoració per habitació del Motel, marxandatge i cartells propis del mercat, i valorar LODs o versions reduïdes per als edificis més pesats (`RB_TownHall`, `RB_MotelBlock`) si el rendiment en GPU ho demana. Els assets orgànics complexos només es faran amb Tripo3D si l'usuari ho autoritza explícitament.
+
+## Zona pilot (plaça i Carrer Major)
+
+Peces pròpies, fetes per codi amb `raso_brutalist_source/build_raso_pilot.py` (`blender --background --python build_raso_pilot.py -- NOM`). Sense assets externs.
+
+| Peça | Àlies | Triangles |
+|---|---|---|
+| `RB_CarSaloon` | `car_saloon` | 14.940 |
+| `RB_CarSaloonWreck` | `car_saloon_wreck` | 12.680 |
+| `RB_RubbleChunks` | `rubble_chunks` | 7.782 |
+| `RB_BusShelter` | `bus_shelter` | 5.128 |
+| `RB_BenchIron` | `bench_iron` | 5.124 |
+| `RB_FacadeAircon` | `facade_aircon` | 3.948 |
+| `RB_LampColumn` | `lamp_column` | 1.918 |
+| `RB_FacadeDownpipe` | `facade_downpipe` | 1.376 |
+| `RB_FacadeShutter` | `facade_shutter` | 724 |
+| `RB_ManholeFrame` | `manhole_frame` | 672 |
+
+`RasoPilotZone.REPLACEMENTS` diu quin model vell substitueix cada un. Per ampliar la zona, s'afegeix un rectangle a `ZONES`.

@@ -42,7 +42,7 @@ func _mesh_world_aabb(mi: MeshInstance3D) -> AABB:
 
 
 func _is_asphalt(mi: MeshInstance3D) -> bool:
-	return mi.material_override == RasoRoadBuilder.asphalt_material()
+	return mi.material_override in [RasoRoadBuilder.asphalt_material(), RasoPilotZone.street_asphalt()]
 
 
 func _asphalt_hits_rect(mi: MeshInstance3D, rect: Rect2) -> bool:

@@ -107,10 +107,10 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 
 ### Fase 4 — Zona pilot: plaça i carrer major d'El Raso
 
-- [ ] Façanes modulars amb gruix real: marcs, ampits, persianes, canalons, cables i balcons.
-- [ ] Terra: vorades, panots de mida real, asfalt apedaçat i runa que assenti els objectes.
-- [ ] Props principals refets (cotxe, fanal, banc, parada, tapa) i vegetació nova.
-- [ ] Fotogrametria CC0 per a roca, runa i troncs; Blender per a la resta.
+- [x] *(Als costats de les cases; el davant ja tenia balcó i marcs. L'Ajuntament, l'església i el motel no s'han tocat.)* Façanes modulars amb gruix real: marcs, ampits, persianes, canalons, cables i balcons.
+- [x] *(Falta la sorra d'entre la plaça i les cases, que és el terreny de tot el poble.)* Terra: vorades, panots de mida real, asfalt apedaçat i runa que assenti els objectes.
+- [x] *(Les herbes són les que ja teníem; els arbres morts, la font i els pals no s'han refet.)* Props principals refets (cotxe, fanal, banc, parada, tapa) i vegetació nova.
+- [ ] *(Pendent: cal permís per descarregar-la. La runa és de Blender.)* Fotogrametria CC0 per a roca, runa i troncs; Blender per a la resta.
 - **Fet quan:** aprovis les captures i la zona compleixi el pressupost.
 
 ### Fase 5 — Personatges, armes i efectes

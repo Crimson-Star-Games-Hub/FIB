@@ -59,7 +59,7 @@ func _building_rects() -> Array:
 
 
 func _is_asphalt(mi: MeshInstance3D) -> bool:
-	return mi.material_override == RasoRoadBuilder.asphalt_material()
+	return mi.material_override in [RasoRoadBuilder.asphalt_material(), RasoPilotZone.street_asphalt()]
 
 
 func _collect_asphalt(node: Node, out: Array[MeshInstance3D]) -> void:

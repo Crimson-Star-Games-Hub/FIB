@@ -90,6 +90,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
 4. **Peces de referència** (consulta-les sempre que vingui al cas i amplia aquesta llista quan n'hi hagi de noves):
    - `MaterialFactory` → tots els materials PBR.
   - `ZfightGuard` → detecció de cares coplanars/z-fighting; `RasoStreetDetails` → vores, voreres i passos d'aigua.
+  - `RasoPilotZone` → models i terres nous de la zona pilot (paviments amb `paving.gdshader`, cotxes de colors); `RasoFacadeDresser` → marcs, persianes, baixants i cables de les cases.
    - `MenuStyle` → estils d'interfície 2D i menús.
    - `Combat`, `Health`, `CharacterStats`, `Attribute` → balanç, mal, salut i atributs.
    - `Faction`, `FactionRelations` (`GameState.relations`) i `CharacterScreen` → faccions, relacions -100..+100 i pantalla del personatge (C).

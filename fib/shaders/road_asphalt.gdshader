@@ -21,6 +21,11 @@ uniform float roughness_dry = 0.9;
 // Humitat del clima (0..1); l'escriu `SkyWeather`, igual que a `hero_pbr`.
 uniform float weather_wetness : hint_range(0.0, 1.0) = 0.0;
 
+// Carrer cuidat al detall (zona pilot d'El Raso); a la resta de vies, apagat.
+uniform float street_detail : hint_range(0.0, 1.0) = 0.0;
+// Pas de vianants: Z inicial i final al món (iguals, cap).
+uniform vec2 crossing_z = vec2(0.0);
+
 varying vec3 world_pos;
 varying vec3 world_normal;
 
@@ -71,6 +76,46 @@ void fragment() {
 	base *= mix(1.0, 0.62, cracks);
 	base = mix(base, dust_color, dust);
 	float rough = clamp(roughness_dry + (orm.g - 0.46) * 0.5, 0.5, 1.0);
+	if (street_detail > 0.0 && flat_top) {
+		float pixel = max(length(dFdx(m)), length(dFdy(m)));
+		float fine = _noise(m * 9.0);
+		// Apedaçats rectangulars de rases i forats, amb la junta segellada.
+		vec2 cell = floor(m / vec2(4.6, 6.2));
+		float pick = _hash(cell + 13.0);
+		if (pick > 0.52) {
+			vec2 center = (cell + 0.3 + 0.4 * vec2(_hash(cell + 2.0), _hash(cell + 5.0))) * vec2(4.6, 6.2);
+			vec2 half_size = vec2(0.45 + 1.0 * _hash(cell + 7.0), 0.5 + 1.7 * _hash(cell + 9.0));
+			vec2 q = abs(m - center + (vec2(_noise(m * 3.0), _noise(m * 3.0 + 8.0)) - 0.5) * 0.05) - half_size;
+			float d = max(q.x, q.y);
+			float inside = 1.0 - smoothstep(0.0, max(pixel, 0.01), d);
+			float seal = 1.0 - smoothstep(0.025, 0.025 + max(pixel, 0.012), abs(d));
+			base = mix(base, base * mix(0.55, 0.82, pick * 2.0 - 1.0) + 0.004, inside);
+			base = mix(base, vec3(0.010), seal * 0.8 * smoothstep(0.2, 0.5, fine));
+			rough = mix(rough, 0.62, seal * 0.8);
+		}
+		// Esquerdes llargues tapades amb quitrà.
+		float path = abs(_noise(m * vec2(0.42, 0.16) + 31.0) * 0.75 + _noise(m * 1.3) * 0.18 + fine * 0.02 - 0.47);
+		float slope = max(fwidth(path), 0.0004);
+		float tar = (1.0 - smoothstep(0.0055, 0.0055 + slope * 1.5, path)) * smoothstep(0.40, 0.52, _noise(m * 0.23 + 4.0));
+		base = mix(base, vec3(0.011), tar * 0.85);
+		rough = mix(rough, 0.55, tar);
+		// Pintura vial, menjada per les rodes i les esquerdes.
+		float along = abs(fract(m.y / 7.5) - 0.5) * 7.5;
+		float dash_z = (floor(m.y / 7.5) + 0.5) * 7.5;
+		float paint = step(abs(m.x), 0.06) * step(along, 1.5)
+			* step(3.0, max(crossing_z.x - dash_z, dash_z - crossing_z.y));
+		if (m.y > crossing_z.x && m.y < crossing_z.y) {
+			paint = step(fract(m.x + 0.25), 0.5) * step(abs(m.x), 6.5);
+		} else if (abs(m.y - crossing_z.y - 1.1) < 0.2 && crossing_z.y > crossing_z.x) {
+			paint = step(0.3, m.x) * step(m.x, 6.8);
+		}
+		float worn = smoothstep(0.42, 0.62, fine * 0.35 + _noise(m * 1.7 + 6.0) * 0.45 + (1.0 - orm.g) * 0.35);
+		base = mix(base, vec3(0.42, 0.41, 0.37), paint * worn * (1.0 - tar) * 0.85);
+		// Oli i sorra acumulada a les vores.
+		base *= 1.0 - 0.45 * smoothstep(0.66, 0.80, _noise(m * 0.8 + 60.0));
+		float gutter = smoothstep(6.0, 7.4, abs(m.x)) * smoothstep(0.25, 0.7, _noise(m * 1.1 + 14.0) * 0.7 + fine * 0.3);
+		base = mix(base, dust_color * 0.72, gutter * 0.75);
+	}
 
 	// Bassals: només a les zones baixes del soroll. En sec no n'hi ha.
 	float basin = _noise(m * 0.30 + 3.1) * 0.62 + _noise(m * 1.1 + 11.9) * 0.27

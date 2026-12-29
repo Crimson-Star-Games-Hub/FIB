@@ -115,7 +115,7 @@ func _build_main_edges(roads: Node3D, start_z: float, end_z: float,
 	root.name = "VoresPrincipal"
 	roads.add_child(root)
 	var curb_mat: Material = _w._mat("brut_concrete_light")
-	var walk_mat: Material = _w._mat("sidewalk")
+	var walk_mat: Material = RasoPilotZone.paving(&"panot")
 	# Costat est: de l'inici de l'asfalt (Z 42,5) fins a la boca de la branca
 	# de les fàbriques (Z 68).
 	_add_edge_run(root, +1.0, start_z, factory_open_z0, curb_mat, walk_mat)

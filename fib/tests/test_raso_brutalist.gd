@@ -570,6 +570,7 @@ func test_raso_assets_performance_budget() -> void:
 	# Revisió de rendiment dels GLB multi-superfície: pressupost de triangles i
 	# superfícies per asset i del conjunt (cada superfície és un draw call).
 	var total_tris := 0
+	var pilot_tris := 0
 	var total_surfaces := 0
 	var total_meshes := 0
 	var heaviest := ""
@@ -592,7 +593,12 @@ func test_raso_assets_performance_budget() -> void:
 		assert_gt(asset_surfaces, 0, "%s ha de tenir superfícies" % alias)
 		assert_true(asset_tris <= 15000, "%s té massa triangles (%d)" % [alias, asset_tris])
 		assert_true(asset_surfaces <= 18, "%s té massa superfícies (%d)" % [alias, asset_surfaces])
-		total_tris += asset_tris
+		# Els recanvis de la zona pilot ocupen el lloc d'un model vell: tenen
+		# pressupost propi i no se sumen al del kit.
+		if RasoPilotZone.REPLACEMENTS.values().has(String(alias)):
+			pilot_tris += asset_tris
+		else:
+			total_tris += asset_tris
 		total_surfaces += asset_surfaces
 		total_meshes += meshes.size()
 		if asset_tris > heaviest_tris:
@@ -600,6 +606,7 @@ func test_raso_assets_performance_budget() -> void:
 			heaviest = String(alias)
 		inst.free()
 	assert_true(total_tris <= 160000, "El kit sencer té massa triangles (%d)" % total_tris)
+	assert_true(pilot_tris <= 50000, "Els recanvis de la zona pilot tenen massa triangles (%d)" % pilot_tris)
 	assert_true(total_surfaces <= 420, "El kit sencer té massa superfícies/draw calls (%d)" % total_surfaces)
 	assert_eq(total_meshes, RasoAssets.MODELS.size(), "Cada GLB ha de ser una sola MeshInstance3D")
 	assert_true(heaviest != "", "Hi ha d'haver un asset més pesat identificat (%s, %d tris)" % [heaviest, heaviest_tris])
@@ -1153,7 +1160,7 @@ func _collect_world_props(node: Node, bins: Array, bags: Array, dumpsters: Array
 					bags.append(n3)
 				"Hero_RB_Dumpster":
 					dumpsters.append(n3)
-				"Hero_RB_CarSedan", "Hero_RB_CarWreck":
+				"Hero_RB_CarSedan", "Hero_RB_CarWreck", "Hero_RB_CarSaloon", "Hero_RB_CarSaloonWreck":
 					cars.append(n3)
 		if nm == "CoronacioTrencada":
 			crowns.append(n3)

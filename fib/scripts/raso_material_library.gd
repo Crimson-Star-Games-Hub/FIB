@@ -83,6 +83,102 @@ const DEFS := {
 		"grime_color": Color(0.08, 0.04, 0.02), "grime_amount": 0.8,
 		"variation": 0.22, "clearcoat": 0.0,
 	},
+	# Cotxe de la zona pilot (la pintura és a CAR_PAINTS, amb shader propi).
+	"MAT_CarChrome": {
+		"folder": "metal009", "tint": Color(0.62, 0.60, 0.56), "roughness": 0.38,
+		"metallic": 0.85, "uv_scale": 1.6, "normal": 0.8, "rough_tex_mix": 0.7,
+		"use_metal_tex": true,
+		"edge_color": Color(0.55, 0.52, 0.47), "edge_roughness": 0.3, "edge_metallic": 0.9,
+		"grime_color": Color(0.16, 0.08, 0.04), "grime_amount": 0.85,
+		"variation": 0.2, "clearcoat": 0.0,
+	},
+	"MAT_CarSteel": {
+		"folder": "rust009", "tint": Color(0.80, 0.62, 0.50), "roughness": 0.85,
+		"metallic": 0.2, "uv_scale": 1.8, "normal": 1.1, "rough_tex_mix": 0.7,
+		"use_metal_tex": true,
+		"edge_color": Color(0.40, 0.30, 0.24), "edge_roughness": 0.7, "edge_metallic": 0.4,
+		"grime_color": Color(0.07, 0.045, 0.03), "grime_amount": 0.8,
+		"variation": 0.2, "clearcoat": 0.0,
+	},
+	"MAT_CarSeat": {
+		"folder": "leather027", "tint": Color(0.27, 0.17, 0.12), "roughness": 0.78,
+		"metallic": 0.0, "uv_scale": 2.2, "normal": 1.1, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.40, 0.30, 0.21), "edge_roughness": 0.8, "edge_metallic": 0.0,
+		"grime_color": Color(0.16, 0.13, 0.09), "grime_amount": 0.8,
+		"variation": 0.22, "clearcoat": 0.0,
+	},
+	"MAT_CarLens": {
+		"folder": "paintedplaster017", "tint": Color(0.62, 0.62, 0.56), "roughness": 0.16,
+		"metallic": 0.0, "uv_scale": 2.0, "normal": 0.15, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.5, 0.48, 0.42), "edge_roughness": 0.3, "edge_metallic": 0.0,
+		"grime_color": Color(0.20, 0.17, 0.12), "grime_amount": 0.7,
+		"variation": 0.15, "clearcoat": 0.0,
+	},
+	"MAT_CarAmber": {
+		"folder": "paintedplaster017", "tint": Color(0.62, 0.27, 0.06), "roughness": 0.3,
+		"metallic": 0.0, "uv_scale": 2.0, "normal": 0.15, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.6, 0.35, 0.15), "edge_roughness": 0.4, "edge_metallic": 0.0,
+		"grime_color": Color(0.16, 0.11, 0.07), "grime_amount": 0.7,
+		"variation": 0.15, "clearcoat": 0.0,
+	},
+	"MAT_CarTail": {
+		"folder": "paintedplaster017", "tint": Color(0.42, 0.05, 0.04), "roughness": 0.3,
+		"metallic": 0.0, "uv_scale": 2.0, "normal": 0.15, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.5, 0.15, 0.1), "edge_roughness": 0.4, "edge_metallic": 0.0,
+		"grime_color": Color(0.14, 0.08, 0.05), "grime_amount": 0.7,
+		"variation": 0.15, "clearcoat": 0.0,
+	},
+	"MAT_Rubber": {
+		"folder": "rubber004", "tint": Color(0.075, 0.072, 0.068), "roughness": 0.95,
+		"metallic": 0.0, "uv_scale": 1.6, "normal": 1.1, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.14, 0.13, 0.12), "edge_roughness": 0.92, "edge_metallic": 0.0,
+		"grime_color": Color(0.20, 0.17, 0.12), "grime_amount": 0.75,
+		"variation": 0.2, "clearcoat": 0.0,
+	},
+	# Mobiliari i façanes de la zona pilot.
+	"MAT_LampPaint": {
+		"folder": "metal053c", "tint": Color(0.34, 0.37, 0.34), "roughness": 0.62,
+		"metallic": 0.3, "uv_scale": 1.2, "normal": 0.6, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.36, 0.22, 0.13), "edge_roughness": 0.75, "edge_metallic": 0.3,
+		"grime_color": Color(0.12, 0.07, 0.04), "grime_amount": 0.75,
+		"variation": 0.2, "clearcoat": 0.0,
+	},
+	"MAT_ShelterRoof": {
+		"folder": "paintedplaster017", "tint": Color(0.55, 0.47, 0.30), "roughness": 0.6,
+		"metallic": 0.0, "uv_scale": 0.8, "normal": 0.4, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.6, 0.55, 0.42), "edge_roughness": 0.6, "edge_metallic": 0.0,
+		"grime_color": Color(0.10, 0.08, 0.05), "grime_amount": 0.9,
+		"variation": 0.25, "clearcoat": 0.0,
+	},
+	"MAT_ShelterPoster": {
+		"folder": "paintedplaster016", "tint": Color(0.60, 0.58, 0.50), "roughness": 0.85,
+		"metallic": 0.0, "uv_scale": 1.1, "normal": 0.5, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.62, 0.58, 0.48), "edge_roughness": 0.85, "edge_metallic": 0.0,
+		"grime_color": Color(0.22, 0.17, 0.10), "grime_amount": 0.8,
+		"variation": 0.28, "clearcoat": 0.0,
+	},
+	"MAT_ShutterWood": {
+		"folder": "wood060", "tint": Color(0.42, 0.36, 0.27), "roughness": 0.82,
+		"metallic": 0.0, "uv_scale": 1.4, "normal": 0.9, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.52, 0.45, 0.34), "edge_roughness": 0.85, "edge_metallic": 0.0,
+		"grime_color": Color(0.09, 0.07, 0.05), "grime_amount": 0.8,
+		"variation": 0.25, "clearcoat": 0.0,
+	},
+	"MAT_DownpipeZinc": {
+		"folder": "metal046a", "tint": Color(0.40, 0.41, 0.40), "roughness": 0.6,
+		"metallic": 0.45, "uv_scale": 1.2, "normal": 0.7, "rough_tex_mix": 0.7,
+		"use_metal_tex": true,
+		"edge_color": Color(0.45, 0.42, 0.38), "edge_roughness": 0.5, "edge_metallic": 0.5,
+		"grime_color": Color(0.13, 0.08, 0.05), "grime_amount": 0.8,
+		"variation": 0.2, "clearcoat": 0.0,
+	},
+	"MAT_Dust": {
+		"folder": "gravel043", "tint": Color(0.50, 0.44, 0.35), "roughness": 0.96,
+		"metallic": 0.0, "uv_scale": 0.9, "normal": 1.2, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.55, 0.49, 0.40), "edge_roughness": 0.96, "edge_metallic": 0.0,
+		"grime_color": Color(0.20, 0.17, 0.12), "grime_amount": 0.4,
+		"variation": 0.2, "clearcoat": 0.0,
+	},
 	"MAT_Charcoal": {
 		"folder": "concrete036", "tint": Color(0.055, 0.055, 0.06), "roughness": 0.86,
 		"metallic": 0.0, "uv_scale": 0.5, "normal": 0.9, "rough_tex_mix": 0.75,
@@ -215,6 +311,16 @@ const DEFS := {
 }
 
 ## Materials especials (emissors) que no fan servir el shader triplanar.
+## Colors de carrosseria: "pintura": color, i quant n'ha menjat l'òxid.
+const CAR_PAINT_SHADER := "res://shaders/car_paint.gdshader"
+const CAR_PAINTS := {
+	"MAT_CarPaint": [Color(0.56, 0.53, 0.44), 0.40],
+	"MAT_CarPaintGreen": [Color(0.17, 0.25, 0.20), 0.44],
+	"MAT_CarPaintBlue": [Color(0.20, 0.30, 0.38), 0.42],
+	"MAT_CarPaintOchre": [Color(0.52, 0.33, 0.11), 0.46],
+	"MAT_CarPaintRed": [Color(0.36, 0.08, 0.06), 0.50],
+}
+
 const SPECIALS := ["MAT_NeonRed", "MAT_NeonCyan", "MAT_LampWarm"]
 
 static var _shader: Shader
@@ -227,6 +333,11 @@ static func get_material(mat_name: String) -> Material:
 	var made: Material = null
 	if SPECIALS.has(mat_name):
 		made = _make_special(mat_name)
+	elif CAR_PAINTS.has(mat_name):
+		made = _make_car_paint(mat_name)
+	elif mat_name == "MAT_CarGlass":
+		made = GlassMaterial.make(Color(0.30, 0.31, 0.27, 0.62), 0.85)
+		made.resource_name = mat_name
 	elif DEFS.has(mat_name):
 		made = _make_pbr(mat_name, DEFS[mat_name] as Dictionary)
 	else:
@@ -234,6 +345,18 @@ static func get_material(mat_name: String) -> Material:
 	if made != null:
 		_cache[mat_name] = made
 	return made
+
+
+static func _make_car_paint(mat_name: String) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.resource_name = mat_name
+	mat.shader = load(CAR_PAINT_SHADER) as Shader
+	mat.set_shader_parameter("rust_albedo", PbrShaderMaterial.load_tex("rust009", "color"))
+	mat.set_shader_parameter("rust_normal", PbrShaderMaterial.load_tex("rust009", "normal"))
+	var spec: Array = CAR_PAINTS[mat_name]
+	mat.set_shader_parameter("paint_color", spec[0])
+	mat.set_shader_parameter("rust_amount", spec[1])
+	return mat
 
 
 static func _make_special(mat_name: String) -> Material:

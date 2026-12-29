@@ -29,6 +29,23 @@ Regles:
 
 ---
 
+## [2026-12-29] Fase 4 gràfica: zona pilot de la plaça i el Carrer Major
+
+- **Què:**
+	- **Models nous** (Blender, fets per codi): cotxe sencer i sinistrat, pila de runa, fanal, banc, marquesina d'autobús, marc de la tapa del clavegueram, persiana, baixant i aparell d'aire. Cotxes en cinc colors, segons on són.
+	- **Terra:** la plaça passa de lloses de 4 m a lloses de 60 × 40 cm amb faixes, juntes, esquerdes i peces que falten; rotonda i vores de llambordins; voreres de panot de 20 cm. Tot ho dibuixa un shader sobre una malla plana. El Carrer Major té pedaços, esquerdes segellades, pas de vianants i pintura gastada, en lloc de les tires negres.
+	- **Façanes:** les vuit cases que donen a la zona tenen marcs amb fondària, persianes encallades, baixants i aparells d'aire als costats. Cables entre els pals i cap a les cases.
+	- Herbes a les vores, en lloc dels blocs verds. La marquesina ara mira al carrer i els fanals tenen el braç cap al mig.
+- **Per què:** primera zona de la fase 4 del [[Pla gràfic realista i optimitzat]]; ha de servir de patró per a la resta.
+- **Abast:** només dins de `RasoPilotZone.ZONES`. La resta d'El Raso i Ciudad Caos segueixen amb els models d'abans.
+- **Rendiment (Mitjà, 1080p, gràfica integrada):** uns 12 ms de GPU a la plaça i al carrer amb el portàtil fred. Comparat amb una vista que no ha canviat, la plaça queda igual (×1,06 → ×1,05) i el carrer puja un 4 %. Amb el portàtil calent, la mateixa escena, vella o nova, pot passar de 16 ms. Uns 350 *draw calls* més.
+- **Reutilitzat:** `RasoAssets`, `RasoMaterialLibrary`, `RasoRoadBuilder`, `HeroExtraAssets` (herbes), textures d'ambientCG que ja hi eren i `mansion_builder_lib.py`.
+- **Error trobat i no arreglat:** `StaticBatcher` perd les caixes de `MeshFactory.beveled_box` quan les fusiona amb malles amb índexs. Apuntat a [[TO DO]].
+- **Fitxers afectats:**
+	- Nous: `fib/scripts/raso_pilot_zone.gd`, `raso_facade_dresser.gd`; `fib/shaders/paving.gdshader`, `car_paint.gdshader`; `fib/assets/models/raso_brutalist/RB_*.glb` (10); `fib/assets/models/raso_brutalist_source/build_raso_pilot.py`, `pilot_car.py`, `pilot_props.py`; `fib/tests/test_raso_pilot_zone.gd`.
+	- Canviats: `fib/scripts/raso_world.gd`, `raso_promenade.gd`, `raso_street_details.gd`, `raso_assets.gd`, `raso_material_library.gd`, `sky_weather.gd`; `fib/shaders/road_asphalt.gdshader`; tests de carrers, passeig i kit d'El Raso.
+- **Mecàniques tocades:** cap; el maleter dels cotxes i la tapa són on eren ([[Mecàniques del joc]] actualitzat: sí, la descripció de la plaça).
+
 ## [2026-12-29] Interiors més clars: Embaixada, motel i Almacén
 
 - **Què:**

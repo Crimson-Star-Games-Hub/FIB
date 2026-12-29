@@ -1,0 +1,50 @@
+"""Peces de la zona pilot d'El Raso (plaça i carrer major).
+
+Ús, des de l'arrel del projecte:
+    blender --background --python assets/models/raso_brutalist_source/build_raso_pilot.py [-- NOM ...]
+"""
+import os
+import sys
+
+import bpy
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "mansion_hero_source"))
+import mansion_builder_lib as L  # noqa: E402
+
+L.ROOT = os.path.normpath(os.path.join(HERE, "..", "raso_brutalist"))
+L.RESOLVE_COPLANAR_DEFAULT = True
+for _name, _color, _rough, _metal in (
+        ("MAT_CarPaint", (0.35, 0.33, 0.27, 1), 0.5, 0.0), ("MAT_CarChrome", (0.3, 0.28, 0.25, 1), 0.4, 1.0),
+        ("MAT_CarGlass", (0.1, 0.12, 0.12, 1), 0.2, 0.0), ("MAT_CarLens", (0.6, 0.6, 0.55, 1), 0.2, 0.0),
+        ("MAT_CarAmber", (0.5, 0.2, 0.03, 1), 0.4, 0.0), ("MAT_CarTail", (0.3, 0.02, 0.02, 1), 0.4, 0.0),
+        ("MAT_CarSeat", (0.12, 0.06, 0.04, 1), 0.7, 0.0), ("MAT_CarSteel", (0.12, 0.08, 0.06, 1), 0.7, 0.6),
+        ("MAT_Rubber", (0.02, 0.02, 0.02, 1), 0.9, 0.0), ("MAT_Charcoal", (0.012, 0.012, 0.014, 1), 0.85, 0.0),
+        ("MAT_Iron", (0.03, 0.03, 0.04, 1), 0.6, 0.85), ("MAT_Rust", (0.19, 0.09, 0.045, 1), 0.8, 0.25),
+        ("MAT_SignWhite", (0.55, 0.53, 0.44, 1), 0.45, 0.0), ("MAT_Steel", (0.18, 0.2, 0.23, 1), 0.34, 1.0),
+        ("MAT_ConcreteRaw", (0.3, 0.3, 0.28, 1), 0.88, 0.0), ("MAT_ConcreteDark", (0.13, 0.135, 0.13, 1), 0.92, 0.0),
+        ("MAT_BrickRaw", (0.15, 0.055, 0.032, 1), 0.9, 0.0), ("MAT_WoodWarm", (0.2, 0.11, 0.055, 1), 0.55, 0.0),
+        ("MAT_LampWarm", (0.85, 0.55, 0.25, 1), 0.3, 0.0), ("MAT_PaintedMetal", (0.022, 0.028, 0.027, 1), 0.42, 0.65),
+        ("MAT_GlassWindow", (0.035, 0.055, 0.065, 1), 0.1, 0.35), ("MAT_PaintOchre", (0.32, 0.2, 0.05, 1), 0.56, 0.05),
+        ("MAT_PaintTeal", (0.03, 0.095, 0.105, 1), 0.52, 0.05), ("MAT_Dust", (0.25, 0.22, 0.17, 1), 0.95, 0.0),
+        ("MAT_LampPaint", (0.1, 0.12, 0.1, 1), 0.6, 0.3), ("MAT_ShelterRoof", (0.3, 0.25, 0.12, 1), 0.6, 0.0),
+        ("MAT_ShelterPoster", (0.4, 0.37, 0.3, 1), 0.85, 0.0), ("MAT_ShutterWood", (0.2, 0.16, 0.1, 1), 0.8, 0.0),
+        ("MAT_DownpipeZinc", (0.2, 0.2, 0.2, 1), 0.6, 0.5)):
+    L.MATERIALS[_name] = (_color, _rough, _metal)
+
+import pilot_car  # noqa: E402
+import pilot_props  # noqa: E402
+
+ASSETS = {
+    "RB_CarSaloon": lambda: pilot_car.build("RB_CarSaloon"),
+    "RB_CarSaloonWreck": lambda: pilot_car.build("RB_CarSaloonWreck", wrecked=True),
+}
+ASSETS.update(pilot_props.ASSETS)
+
+wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
+for asset in wanted:
+    L.new_scene()
+    obj = ASSETS[asset]()
+    print("PILOT", asset, len(obj.data.loop_triangles) or sum(len(p.vertices) - 2 for p in obj.data.polygons),
+          "tris", [round(v, 2) for v in obj.dimensions])

@@ -206,7 +206,13 @@ func _build_tiles(root: Node3D) -> void:
 			if _cell_inside(float(x0), x1, float(z0), z1):
 				var cx := float(x0) + TILE_SIZE_X * 0.5
 				var cz := float(z0) + TILE_SIZE_Z * 0.5
-				if _is_border_cell(float(x0), x1, float(z0), z1):
+				if float(z0) >= RasoPilotZone.BOULEVARD_Z0:
+					# Zona pilot: lloses petites dibuixades pel shader, amb la vora
+					# de llambordins i sense junta oberta entre peces.
+					var border := _is_border_cell(float(x0), x1, float(z0), z1)
+					_place_tile(tiles, cx, cz, 0.0, RasoPilotZone.paving(&"setts" if border else &"slabs"),
+						0.0, RasoPilotZone.BORDER_GAP if border else 0.0)
+				elif _is_border_cell(float(x0), x1, float(z0), z1):
 					# Vora de pedra contínua, a nivell fix: emmarca el passeig.
 					_place_tile(tiles, cx, cz, 0.0, edge, 0.0)
 				else:
@@ -236,7 +242,7 @@ static func _tile_hash(ix: int, iz: int) -> int:
 
 
 func _place_tile(parent: Node3D, cx: float, cz: float, yaw: float, mat: Material,
-		lift := 0.0) -> void:
+		lift := 0.0, gap := TILE_GAP) -> void:
 	var up := ROAD_BUILDER.terrain_normal(cx, cz)
 	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
 	fwd = fwd - up * fwd.dot(up)
@@ -248,8 +254,8 @@ func _place_tile(parent: Node3D, cx: float, cz: float, yaw: float, mat: Material
 	var top := Vector3(cx, TERRAIN_SCRIPT.height(cx, cz), cz) + up * (TILE_TOP_OFFSET + lift)
 	var origin := top - up * (TILE_THICKNESS * 0.5)
 	var mi := MeshInstance3D.new()
-	mi.mesh = MeshFactory.box(Vector3(TILE_SIZE_X - TILE_GAP, TILE_THICKNESS,
-		TILE_SIZE_Z - TILE_GAP))
+	mi.mesh = MeshFactory.box(Vector3(TILE_SIZE_X - gap, TILE_THICKNESS,
+		TILE_SIZE_Z - gap))
 	mi.material_override = mat
 	mi.transform = Transform3D(Basis(right, up, fwd), origin)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
