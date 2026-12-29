@@ -4,7 +4,7 @@ tags: [plan, consolidacio, roadmap]
 
 # Projecte GOTY
 
-> **Estat (2026-12-29):** la **fase 1 té els 15 punts corregits**, cadascun amb el seu test. Falta la partida sencera a mà que demana el «Fet quan». La resta de fases són una proposta. El document surt d'una revisió del codi, dels diàlegs, de les missions i dels tests feta sobre el commit `251645f`.
+> **Estat (2026-12-30):** la **fase 1 té els 15 punts corregits** i la **fase 2 els 10 punts fets**, cadascun amb el seu test. Totes dues s'han de jugar a mà: la 1, una partida sencera; la 2, per ajustar el balanç. De la fase 0 falten el 0.1 i veure el 0.4 a GitHub. La resta de fases són una proposta. El document surt d'una revisió del codi, dels diàlegs, de les missions i dels tests feta sobre el commit `251645f`.
 
 ## 1. La idea
 
@@ -103,18 +103,20 @@ Avui es guanya caminant enrere: cap enemic no t'atrapa, bloquejar és gratis i l
 
 | # | Problema | Proposta | Mida |
 |---|---|---|---|
-| 2.1 | **[C]** Tothom és més lent que tu. Camines a 5,0 m/s i corres a 8,5; els gossos van a 3,2-3,8 i les persones a 2,4-3,6 | Gossos a 6-7, més ràpids que tu caminant però no corrent. Persones cap a 4,5-5. Primer això: canvia tot el balanç | S |
-| 2.2 | **[P]** La munició és decorativa: amb 0 bales a la motxilla es recarrega igual | Munició real, amb prou bales al món i a les botigues, i un avís «sense munició» | M |
-| 2.3 | **[C]** Bloquejar cos a cos atura el 100% del mal, sense límit ni direcció, i es pot córrer sempre | Una barra de **resistència** compartida per córrer, bloquejar i cops forts. Es bloqueja només de cara. *(Mecànica nova: vegeu decisions)* | L |
-| 2.4 | **[C]** Les armes disparen un raig perfecte a 80 m | Dispersió segons si corres, camines o apuntes; retrocés; mal que baixa amb la distància. L'escopeta tira perdigons | M |
-| 2.5 | **[C]** Els trets no fan soroll per als enemics | Cada arma té un radi de soroll. La `Guàrdia` i els gossos hi acudeixen | M |
-| 2.6 | **[C]** Els enemics hi veuen en 360°, però quan senten alguna cosa només miren 4,5 s i no hi van mai. Un cop et veuen, et persegueixen per sempre | Quatre estats: tranquil, sospita, cerca i combat. Con de visió, investigar l'últim lloc conegut i rendir-se. Compartit per gossos i NPCs | L |
-| 2.7 | **[C]** L'indicador de sigil no mira els enemics: diu «OCULT» amb gossos perseguint-te | Que llegeixi els estats de 2.6 | S |
-| 2.8 | **[C]** Ajupir-se no fa el cos més petit, i atacar per sorpresa no dona cap avantatge | Càpsula més baixa i bonus d'atac sigil·lós lligat a Astúcia | M |
-| 2.9 | **[C]** La cura ràpida agafa el primer objecte que serveix, encara que sigui un kit de 80 PV per a una ferida petita | Triar el que s'ajusti més | S |
-| 2.10 | **[C]** El carregador es desa per tipus d'arma, no per exemplar, i la recàrrega continua amb l'inventari obert | Desar-lo a cada arma i aturar la recàrrega amb els menús | S |
+| ✅ 2.1 | **[C]** Tothom és més lent que tu. Camines a 5,0 m/s i corres a 8,5; els gossos van a 3,2-3,8 i les persones a 2,4-3,6 | Gossos a 6-7, més ràpids que tu caminant però no corrent. Persones cap a 4,5-5. Primer això: canvia tot el balanç | S |
+| ✅ 2.2 | **[P]** La munició és decorativa: amb 0 bales a la motxilla es recarrega igual | Munició real, amb prou bales al món i a les botigues, i un avís «sense munició» | M |
+| ✅ 2.3 | **[C]** Bloquejar cos a cos atura el 100% del mal, sense límit ni direcció, i es pot córrer sempre | Una barra de **resistència** compartida per córrer, bloquejar i cops forts. Es bloqueja només de cara. *(Mecànica nova: vegeu decisions)* | L |
+| ✅ 2.4 | **[C]** Les armes disparen un raig perfecte a 80 m | Dispersió segons si corres, camines o apuntes; retrocés; mal que baixa amb la distància. L'escopeta tira perdigons | M |
+| ✅ 2.5 | **[C]** Els trets no fan soroll per als enemics | Cada arma té un radi de soroll. La `Guàrdia` i els gossos hi acudeixen | M |
+| ✅ 2.6 | **[C]** Els enemics hi veuen en 360°, però quan senten alguna cosa només miren 4,5 s i no hi van mai. Un cop et veuen, et persegueixen per sempre | Quatre estats: tranquil, sospita, cerca i combat. Con de visió, investigar l'últim lloc conegut i rendir-se. Compartit per gossos i NPCs | L |
+| ✅ 2.7 | **[C]** L'indicador de sigil no mira els enemics: diu «OCULT» amb gossos perseguint-te | Que llegeixi els estats de 2.6 | S |
+| ✅ 2.8 | **[C]** Ajupir-se no fa el cos més petit, i atacar per sorpresa no dona cap avantatge | Càpsula més baixa i bonus d'atac sigil·lós lligat a Astúcia | M |
+| ✅ 2.9 | **[C]** La cura ràpida agafa el primer objecte que serveix, encara que sigui un kit de 80 PV per a una ferida petita | Triar el que s'ajusti més | S |
+| ✅ 2.10 | **[C]** El carregador es desa per tipus d'arma, no per exemplar, i la recàrrega continua amb l'inventari obert | Desar-lo a cada arma i aturar la recàrrega amb els menús | S |
 
 **Fet quan:** un combat contra dos gossos no es guanya només caminant enrere, i es pot travessar el búnker sense lluitar si es juga amb sigil.
+
+**Comprovat (2026-12-30), amb simulacions i no jugant:** caminant enrere, dos gossos t'acaben mossegant (`test_combat_pace.gd`). Travessant el búnker fins a l'Inhibidor, ajupit i esperant el moment, 5 passades de 5 sense que et descobreixin; sense esperar, un gos et troba al final; dret i corrent, hi arribes amb 34 de 100 PV. Pendent: `hud.gd` encara no s'ha partit; la barra nova és un mòdul a part.
 
 ### Fase 3 — Un món que se n'adona
 
