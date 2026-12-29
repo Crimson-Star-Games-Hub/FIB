@@ -71,6 +71,9 @@ const SSAO_ADAPTIVE_TARGET := 0.5
 const SSAO_BLUR_PASSES := 2
 const SSAO_FADE_FROM := 30.0
 const SSAO_FADE_TO := 60.0
+## Marca del sol de les escenes a l'aire lliure (la posa `SkyWeather`).
+const OPEN_AIR_META := &"fib_open_air"
+const OPEN_AIR_SHADOW_SCALE := 2.2
 const QUALITY_PRESETS := [
 	{
 		"name": "Baix",
@@ -677,9 +680,18 @@ func apply_quality_to_scene(scene_root: Node = null) -> void:
 		HDR_EMISSIVES.scale = float(preset.get("emissive_scale", 1.0))
 		return
 	_apply_quality_node(target, preset)
+	if not _is_open_air(target):
+		InteriorLight.apply(target)
 	LIGHT_BUDGET.apply(target, float(preset.get("light_distance", 50.0)),
 		int(preset.get("max_shadow_lights", 4)))
 	HDR_EMISSIVES.calibrate_scene(target, float(preset.get("emissive_scale", 1.0)))
+
+
+func _is_open_air(scene_root: Node) -> bool:
+	for sun in scene_root.find_children("*", "DirectionalLight3D", true, false):
+		if sun.has_meta(OPEN_AIR_META):
+			return true
+	return false
 
 
 func _apply_quality() -> void:
@@ -738,6 +750,11 @@ func _apply_quality_node(node: Node, preset: Dictionary) -> void:
 		var sun := node as DirectionalLight3D
 		sun.directional_shadow_max_distance = float(preset.get("shadow_distance", 45.0))
 		sun.directional_shadow_mode = int(preset.get("shadow_mode", 1))
+		if sun.has_meta(OPEN_AIR_META):
+			# A l'aire lliure es veu lluny: més abast, i més trams per repartir-lo.
+			sun.directional_shadow_max_distance *= OPEN_AIR_SHADOW_SCALE
+			sun.directional_shadow_mode = mini(int(preset.get("shadow_mode", 1)) + 1,
+				DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS)
 		sun.shadow_blur = float(preset.get("shadow_blur", 2.0))
 	elif node is VoxelGI:
 		(node as VoxelGI).visible = bool(preset.get("gi", true))

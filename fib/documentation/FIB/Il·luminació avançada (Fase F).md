@@ -10,6 +10,11 @@ d'assets. El sistema viu a `scripts/advanced_lighting.gd` (`AdvancedLighting`),
 `scripts/hdr_emissives.gd` (`HdrEmissives`) i `scripts/game_settings.gd`, amb
 una eina de cuit `tools/bake_voxel_gi.gd`.
 
+> [!note] Fase 3 gràfica (2026-12-29)
+> La llum d'exterior surt de `scripts/outdoor_light.gd` i la dels interiors la
+> modela `scripts/interior_light.gd` (caiguda real dels llums de farciment).
+> Vegeu el [[Changelog]] i *Cicle de dia i nit* a [[Mecàniques del joc]].
+
 ## 1. VoxelGI als mons estàtics
 
 - Cada escena de joc té un node `AdvancedLighting` amb la seva `zone`.

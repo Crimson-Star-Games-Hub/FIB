@@ -6,8 +6,8 @@ render_mode blend_mix, unshaded;
 // amb un to càlid, sense arribar a negre pur.
 
 uniform vec3 tint : source_color = vec3(0.016, 0.013, 0.01);
-uniform float strength : hint_range(0.0, 1.0) = 0.62;
-uniform float softness : hint_range(0.05, 1.5) = 0.55;
+uniform float strength : hint_range(0.0, 1.0) = 0.3;
+uniform float softness : hint_range(0.05, 1.5) = 0.62;
 // 0 = vinyeta el·líptica (segueix la proporció de la pantalla),
 // 1 = vinyeta rodona (més marcada a les cantonades).
 uniform float roundness : hint_range(0.0, 1.0) = 0.65;

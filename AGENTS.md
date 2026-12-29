@@ -119,6 +119,8 @@ Sempre que es generi codi, una escena o un material nou, cal complir aquests est
 
 En crear una escena 3D nova, copia aquesta configuració de `scenes/main.tscn` / `scenes/game.tscn` / `scenes/raso.tscn` i afegeix-hi el node `PostProcess`.
 
+4. **Exteriors.** El node `SkyWeather` hi porta `open_air = true`: el sol, l'ambient i la boira surten d'`OutdoorLight` (`fib/scripts/outdoor_light.gd`) segons l'hora. Els valors de l'`Environment` hi queden sense efecte; s'ajusten a les constants d'aquell fitxer, no escena per escena.
+
 ## Creació d'animals i criatures (obligatori)
 
 Referència canònica: la vaca de `fib/assets/models/cow_source/` (`build_cow.py`, `prepare_cow_textures.py`, `README.md`), `fib/scripts/ranch_cow_model.gd` i `fib/tests/test_raso_ranch.gd`. La resta d'animals (gossos, aus, altres quadrúpedes...) han de néixer amb aquest mateix nivell de qualitat **a la primera**, no després de diverses passades.

@@ -121,6 +121,7 @@ func _build_sea() -> void:
 	mi.name = "SuperficieMar"
 	mi.mesh = plane
 	mi.material_override = _sea_mat
+	mi.add_to_group(&"horizon_haze")
 	mi.position = Vector3(0.0, SEA_SURFACE_Y, SEA_CENTER_Z)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	sea.add_child(mi)

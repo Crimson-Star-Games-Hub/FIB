@@ -29,6 +29,27 @@ Regles:
 
 ---
 
+## [2026-12-29] Fase 3 gràfica: sol i cel segons l'hora, interiors amb forma
+
+- **Què:**
+	- **Exteriors:** el sol surt per l'est, es pon per l'oest i canvia de color i de força amb l'hora; de nit el relleva la lluna. El cel barreja els HDRI de dia, capvespre i nit, amb el sol del cel al mateix lloc que el que fa ombra. Abans a les 11 del matí hi havia una posta de sol i el sol no es movia mai.
+	- **Vel marró:** fora. L'ambient surt del cel, el terra rebota llum i la calitja segueix el color de l'hora, també a les pantalles de boira del perímetre i al mar de la platja.
+	- **Ombres:** a l'aire lliure arriben 2,2 cops més lluny (77 m a Mitjà, abans 35).
+	- **Interiors:** els llums de farciment (13 m o més, sense ombra) cauen amb la distància com una làmpada, i l'ambient baixa a la meitat. No canvia a les catacumbes, el búnker, el clavegueram, l'Embaixada, l'Almacén ni El Coso; al motel baixa un quart.
+	- **Imatge:** vinyeta de 0,62 a 0,30 i gra de 0,035 a 0,016. Exposició única de 1,1 als exteriors.
+	- **Arreglat:** la tempesta buidava el cel de núvols en lloc de tapar-lo (el llindar anava al revés).
+	- **Arreglat:** el cel animat refeia tots els reflexos a cada fotograma. Ara ho fa per parts (`PROCESS_MODE_INCREMENTAL`, 256 px).
+- **AgX i ACES:** comparats en sis vistes. AgX no guanya prou per recalibrar-ho tot; es queda ACES.
+- **Rendiment (1080p, Mitjà, GPU integrada, ms de GPU, abans → ara):** plaça 23,1 → 13,4; carrer 22,4 → 10,7; bosc 21,7 → 11,7; mansió 26,2 → 14,5; hospital 21,6 → 13,2; platja 21,7 → 9,9; església 10,6 → 11,3 (dins el marge de la mesura).
+- **Reutilització:** `DayNight`, `SkyWeather`, `SkyLibrary` i els tres HDRI que ja hi havia. Cap asset nou.
+- **Fitxers afectats:**
+	- `fib/scripts/outdoor_light.gd`, `interior_light.gd` — nous.
+	- `fib/scripts/day_night.gd`, `sky_weather.gd`, `game_settings.gd`, `raso_perimeter.gd`, `platja_naufragi_world.gd`.
+	- `fib/shaders/sky_weather.gdshader`, `vignette.gdshader`, `film_grain.gdshader`; `fib/scenes/post_process.tscn` i les escenes de zona.
+	- `fib/tests/test_outdoor_light.gd` — nou, set proves.
+- **Proves:** 1282 correctes de 1282.
+- **Mecàniques tocades:** cicle de dia i nit ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-29] Barbes noves, formes de cara arreglades i neteja de textures
 
 - **Què:**

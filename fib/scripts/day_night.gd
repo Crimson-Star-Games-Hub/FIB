@@ -53,6 +53,11 @@ const STORM_AMBIENT_COLOR := Color(0.34, 0.38, 0.44)
 const STORM_FOG_COLOR := Color(0.28, 0.31, 0.36)
 const STORM_FOG_DENSITY_FACTOR := 1.55
 
+## Cada quantes hores del joc es mou el sol (0,05 graus: no es veu el salt).
+const SUN_STEP_HOURS := 0.0035
+## Malles (pantalles de boira, mar) que han de seguir el color de la calitja.
+const HORIZON_HAZE_GROUP := &"horizon_haze"
+
 ## Escena que no és joc (el menú no ha d'avançar el rellotge).
 const MENU_SCENE := "res://scenes/main_menu.tscn"
 
@@ -93,6 +98,9 @@ var _applied_night := -1.0
 var _applied_weather := -1.0
 ## Cert quan l'escena porta el cel personalitzat de `SkyWeather`.
 var _custom_sky := false
+## Cert a les escenes a l'aire lliure (`SkyWeather.open_air`).
+var _open_air := false
+var _applied_hour := -1.0
 ## Valors originals de cada escena (ruta → aspecte diürn). Els recursos
 ## d'`Environment` es comparteixen entre instàncies, així que no podem prendre
 ## la nit d'una visita anterior com a referència de dia.
@@ -236,13 +244,18 @@ func _refresh_scene() -> void:
 	_sky_mat = null
 	_pano_mat = null
 	_custom_sky = false
+	_open_air = false
+	_applied_hour = -1.0
 	_base_pano_texture = null
 	_applied_night = -1.0
 	_applied_weather = -1.0
 	if current == null:
 		return
-	if not _scene_has_weather(current):
+	var weather_node := _weather_of(current)
+	if weather_node == null:
 		weather_darkness = 0.0
+	else:
+		_open_air = bool(weather_node.get("open_air"))
 	_sun = _find_sun(current)
 	var world_env := _find_world_environment(current)
 	if world_env != null:
@@ -308,13 +321,13 @@ func _refresh_scene() -> void:
 		_base_sun_color = saved.get("sun_color", _base_sun_color)
 
 
-func _scene_has_weather(current: Node) -> bool:
+func _weather_of(current: Node) -> Node:
 	if current == null or not is_inside_tree():
-		return false
+		return null
 	for node in get_tree().get_nodes_in_group("sky_weather"):
 		if node == current or current.is_ancestor_of(node):
-			return true
-	return false
+			return node
+	return null
 
 
 func _find_sun(node: Node) -> DirectionalLight3D:
@@ -337,15 +350,58 @@ func _find_world_environment(node: Node) -> WorldEnvironment:
 	return null
 
 
+## Exteriors: tot surt de l'hora (`OutdoorLight`) i l'escena només hi posa el
+## matís del seu sol.
+func _apply_open_air(night: float, weather: float) -> void:
+	var hour := time_of_day
+	if _sun != null:
+		_sun.light_energy = OutdoorLight.light_energy(hour) \
+			* lerpf(1.0, OutdoorLight.STORM_SUN, weather)
+		_sun.light_color = OutdoorLight.light_color(hour, _base_sun_color) \
+			.lerp(STORM_SUN_COLOR, weather * 0.5)
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	_env.ambient_light_sky_contribution = lerpf(OutdoorLight.AMBIENT_SKY_SHARE,
+		OutdoorLight.AMBIENT_SKY_SHARE_NIGHT, night)
+	_env.ambient_light_color = OutdoorLight.FILL_DAY.lerp(OutdoorLight.FILL_NIGHT, night)
+	_env.ambient_light_energy = OutdoorLight.AMBIENT_ENERGY \
+		* lerpf(1.0, lerpf(STORM_AMBIENT_FACTOR, 1.0, night), weather)
+	var haze := OutdoorLight.haze_color(hour, night) \
+		.lerp(STORM_FOG_COLOR * lerpf(1.0, 0.2, night), weather * 0.7)
+	_env.fog_light_color = haze
+	_env.fog_density = OutdoorLight.HAZE_DENSITY * lerpf(1.0, NIGHT_FOG_DENSITY_FACTOR, night) \
+		* lerpf(1.0, STORM_FOG_DENSITY_FACTOR, weather)
+	_env.fog_aerial_perspective = OutdoorLight.HAZE_AERIAL
+	_env.fog_sun_scatter = OutdoorLight.HAZE_SUN_SCATTER
+	_env.fog_sky_affect = OutdoorLight.HAZE_SKY_AFFECT
+	_env.fog_height = OutdoorLight.HAZE_HEIGHT
+	_env.fog_height_density = OutdoorLight.HAZE_HEIGHT_DENSITY
+	_env.volumetric_fog_density = OutdoorLight.VOLUMETRIC_DENSITY
+	_env.volumetric_fog_albedo = haze
+	for node in get_tree().get_nodes_in_group(HORIZON_HAZE_GROUP):
+		var material := (node as GeometryInstance3D).material_override
+		if material is BaseMaterial3D:
+			(material as BaseMaterial3D).albedo_color = haze
+		elif material is ShaderMaterial:
+			(material as ShaderMaterial).set_shader_parameter("sky_color", haze)
+
+
 ## Aplica el factor de nit actual a les llums i l'ambient de l'escena.
 func _apply_lighting() -> void:
 	var night := night_factor()
 	var weather := weather_darkness
+	if _custom_sky and absf(time_of_day - _applied_hour) >= SUN_STEP_HOURS:
+		_applied_hour = time_of_day
+		_applied_night = -1.0
+		if _sun != null:
+			_sun.basis = OutdoorLight.light_basis(time_of_day)
 	if absf(night - _applied_night) < 0.002 \
 			and absf(weather - _applied_weather) < 0.002:
 		return
 	_applied_night = night
 	_applied_weather = weather
+	if _open_air and _env != null:
+		_apply_open_air(night, weather)
+		return
 	if _sun != null:
 		_sun.light_energy = lerpf(_base_sun_energy, NIGHT_SUN_ENERGY, night) \
 			* lerpf(1.0, STORM_SUN_FACTOR, weather)

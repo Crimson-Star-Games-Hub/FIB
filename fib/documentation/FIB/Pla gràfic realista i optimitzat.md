@@ -100,10 +100,10 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 
 ### Fase 3 — Il·luminació i imatge
 
-- [ ] Interiors: baixar l'ambient i deixar que la llum surti de finestres i làmpades; revisar VoxelGI i sondes per sala.
-- [ ] Exteriors: sol i cel coherents, ombres de contacte, i boira per distància i alçada en lloc del vel marró.
-- [ ] Comparar AgX i ACES, exposició per zona i etalonatge amb LUT.
-- [ ] Vinyeta i gra més suaus. El filtre retro es queda com a opció, desactivat.
+- [x] *(Fet amb llums i ambient; el VoxelGI cuit no s'ha refet i les sondes no han canviat.)* Interiors: baixar l'ambient i deixar que la llum surti de finestres i làmpades; revisar VoxelGI i sondes per sala.
+- [x] *(Boira per distància; la d'alçada, a zero. Les ombres de contacte són l'SSAO.)* Exteriors: sol i cel coherents, ombres de contacte, i boira per distància i alçada en lloc del vel marró.
+- [x] *(Es queda ACES. Sense LUT: l'ajust de contrast i saturació ja fa la feina.)* Comparar AgX i ACES, exposició per zona i etalonatge amb LUT.
+- [x] Vinyeta i gra més suaus. El filtre retro es queda com a opció, desactivat.
 
 ### Fase 4 — Zona pilot: plaça i carrer major d'El Raso
 

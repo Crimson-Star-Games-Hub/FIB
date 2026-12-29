@@ -136,6 +136,7 @@ func _fog_wall(parent: Node3D, pos: Vector3, size: Vector2, yaw_deg: float,
 	mi.position = pos
 	mi.rotation_degrees = Vector3(0.0, yaw_deg, 0.0)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.add_to_group(&"horizon_haze")
 	parent.add_child(mi)
 
 
@@ -145,10 +146,10 @@ func _fog_material() -> StandardMaterial3D:
 	var gradient := Gradient.new()
 	gradient.offsets = PackedFloat32Array([0.0, 0.55, 0.85, 1.0])
 	gradient.colors = PackedColorArray([
-		Color(FOG_COLOR.r, FOG_COLOR.g, FOG_COLOR.b, 0.0),
-		Color(FOG_COLOR.r, FOG_COLOR.g, FOG_COLOR.b, 0.22),
-		Color(FOG_COLOR.r, FOG_COLOR.g, FOG_COLOR.b, 0.72),
-		Color(FOG_COLOR.r, FOG_COLOR.g, FOG_COLOR.b, 0.95),
+		Color(1.0, 1.0, 1.0, 0.0),
+		Color(1.0, 1.0, 1.0, 0.22),
+		Color(1.0, 1.0, 1.0, 0.72),
+		Color(1.0, 1.0, 1.0, 0.95),
 	])
 	var tex := GradientTexture2D.new()
 	tex.gradient = gradient
@@ -163,7 +164,7 @@ func _fog_material() -> StandardMaterial3D:
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_texture = tex
-	mat.albedo_color = Color.WHITE
+	mat.albedo_color = FOG_COLOR
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return mat
 
