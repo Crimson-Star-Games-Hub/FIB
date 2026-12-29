@@ -33,6 +33,7 @@ static func sleep_until(tree: SceneTree, hour: float) -> void:
 	DayNight.skip_hours(hours)
 	GameState.advance_tiza_effects(hours * SECONDS_PER_HOUR)
 	var health: Health = GameState.health
+	GameState.digestion.tick(hours * SECONDS_PER_HOUR, health)
 	health.set_current_hp(health.current_hp() + health.max_hp() * HEAL_PER_HOUR * hours)
 	SaveGame.request_autosave()
 

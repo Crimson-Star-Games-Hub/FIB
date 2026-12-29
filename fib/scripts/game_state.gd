@@ -48,6 +48,8 @@ signal pinned_recipe_changed(recipe_id: StringName)
 signal provincial_location_discovered(location_id: StringName)
 
 # --- Efectes de la Tiza -------------------------------------------------------
+## Segons de vista borrosa de cada copa.
+const ALCOHOL_SECONDS := 4.0
 const TizaEffectsScript := preload("res://scripts/tiza_effects.gd")
 const ProvincialMapDataScript := preload("res://scripts/provincial_map_data.gd")
 const MapDataScript := preload("res://scripts/map_data.gd")
@@ -111,6 +113,8 @@ var _equipped_uid: Dictionary = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLO
 var _magazines := MagazineStore.new()
 ## Fases, temporitzadors i multiplicadors de la Dosi de Tiza.
 var _tiza_effects = TizaEffectsScript.new()
+## Menjar que encara fa efecte.
+var digestion := Digestion.new()
 ## Propietaris dels modals oberts (pantalles, diàlegs i transicions). L'últim
 ## que s'hi afegeix és el que té el focus; el joc només es desbloqueja quan la
 ## pila queda buida. Així inventari, botiga, diàleg i càrrega no es poden
@@ -250,6 +254,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	advance_tiza_effects(delta)
+	digestion.tick(delta, health)
 
 
 ## Crea de zero les estadístiques, la salut i l'inventari i els connecta.
@@ -268,6 +273,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	_equipped_uid = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLOT_BOTTOM: 0}
 	_magazines.clear()
 	_tiza_effects.reset()
+	digestion.reset()
 	learned_talents.clear()
 	_last_stand_day = -1
 	flashlight_on = false
@@ -416,7 +422,9 @@ func _connect_signals() -> void:
 	)
 	stats.attribute_changed.connect(_on_attribute_changed)
 	health.hp_changed.connect(func(cur: float, mx: float) -> void: health_changed.emit(cur, mx))
-	health.damaged.connect(func(amt: float, t: StringName) -> void: damaged.emit(amt, t))
+	health.damaged.connect(func(amt: float, t: StringName) -> void:
+		digestion.interrupt()
+		damaged.emit(amt, t))
 	health.healed.connect(func(amt: float) -> void: healed.emit(amt))
 	health.died.connect(func() -> void: died.emit())
 	inventory.contents_changed.connect(func() -> void: inventory_changed.emit())
@@ -930,6 +938,7 @@ func to_save_data() -> Dictionary:
 		"equipment_uids": equipment_uids,
 		"magazines": _magazines.to_save_data(),
 		"drugs": _tiza_effects.to_save_data(),
+		"digestion": digestion.pending,
 		"relations": relation_values,
 		"variants": _collect_item_variants(),
 		"world": {
@@ -1035,6 +1044,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	_magazines.restore(data.get("magazines", {}), inventory)
 	var drugs: Dictionary = data.get("drugs", {})
 	_tiza_effects.restore_from_save_data(drugs)
+	digestion.pending = float(data.get("digestion", 0.0))
 
 	var world: Dictionary = data.get("world", {})
 	dead_enemies.clear()
@@ -1905,6 +1915,24 @@ func use_item(id_or_def) -> float:
 	return apply_consumable_effect(def)
 
 
+## Menja (o beu) un aliment: cura a poc a poc fora de combat. Qui no té cap ferida
+## no el malgasta, però beure alcohol sempre es pot. Retorna els PV que donarà.
+func eat(id_or_def) -> float:
+	var def := _resolve_def(id_or_def)
+	if def == null or not def.is_food() or health.is_dead() or not inventory.has_item(def.id):
+		return 0.0
+	var alcohol := _is_alcohol(def.id)
+	var missing := health.max_hp() - health.current_hp() - digestion.pending
+	if missing < 1.0 and not alcohol:
+		return 0.0
+	inventory.remove_item(def.id, 1)
+	var amount := Digestion.heal_for(def, get_attribute(Attribute.SUPERVIVENCIA))
+	digestion.pending += amount
+	if alcohol:
+		alcohol_consumed.emit(ALCOHOL_SECONDS)
+	return amount
+
+
 ## Aplica l'efecte d'un consumible sense tocar l'inventari (ho fan servir
 ## `use_item` i els consumibles que es prenen directament del món). Retorna
 ## els PV curats.
@@ -1917,7 +1945,7 @@ func apply_consumable_effect(def: ItemDef) -> float:
 	if def.id == &"tiza":
 		use_tiza()
 	if _is_alcohol(def.id):
-		alcohol_consumed.emit(4.0)
+		alcohol_consumed.emit(ALCOHOL_SECONDS)
 	return healed
 
 

@@ -306,3 +306,31 @@ func test_pescador_can_still_trade_after_mayor_leaves() -> void:
 		assert_true(shop_choice_found,
 			"El node comercial ha de mantenir l'acció open_shop amb vendor gasolinera")
 	dm.end_dialogue()
+
+
+## Comprar a un venedor per revendre a un altre no pot ser mai un negoci.
+func test_no_vendor_pays_more_than_another_asks() -> void:
+	for skill in [0, 30, 100]:
+		GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, skill)
+		for seller in ShopManager.VENDORS:
+			for item_id in ShopManager.VENDORS[seller]["catalog"]:
+				var cost: int = ShopManager.buy_price(StringName(seller), StringName(item_id))
+				for buyer in ShopManager.VENDORS:
+					var income: int = ShopManager.sell_price(StringName(buyer), StringName(item_id))
+					assert_true(income <= cost, "%s: %s → %s (%d per %d)" % [
+						item_id, seller, buyer, cost, income])
+
+
+func test_selling_a_lot_lowers_the_price_until_tomorrow() -> void:
+	ShopManager.reset_all_stock()
+	GameState.inventory.clear(true)
+	GameState.inventory.force_add_item(ItemDB.quitapenas(), 20)
+	var first: int = ShopManager.sell_price(VENDOR, &"quitapenas")
+	var quote: int = ShopManager.sell_total(VENDOR, &"quitapenas", 20)
+	assert_true(quote < first * 20, "L'últim es paga menys que el primer")
+	var before: int = GameState.inventory.vaines
+	assert_true(ShopManager.sell_to_vendor(VENDOR, &"quitapenas", 20))
+	assert_eq(GameState.inventory.vaines - before, quote, "Es cobra el que s'havia dit")
+	assert_true(ShopManager.sell_price(VENDOR, &"quitapenas") < first)
+	ShopManager.reset_all_stock()
+	assert_eq(ShopManager.sell_price(VENDOR, &"quitapenas"), first, "L'endemà torna a pagar igual")

@@ -98,6 +98,7 @@ func _damage(target: Object, weapon: ItemDef, where: Vector3, share: float) -> v
 		power *= Combat.sneak_multiplier(weapon, GameState.stats)
 	var applied: float = target.take_damage(dtype, power)
 	GameState.combat_hit.emit(target, applied, critical, sneak)
+	GameState.digestion.interrupt()
 	if applied <= 0.0:
 		return
 	_player.add_trauma(0.12 if Combat.is_melee(weapon) else 0.06)

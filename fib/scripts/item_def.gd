@@ -276,7 +276,7 @@ func is_consumable() -> bool:
 	return category == Category.CONSUMABLE
 
 
-## Cert si l'objecte és menjar o beguda que es pot convertir en racions.
+## Cert si l'objecte és menjar o beguda: es pot menjar o convertir en racions.
 func is_food() -> bool:
 	return food
 
