@@ -918,22 +918,15 @@ func _refresh_quest_tracker() -> void:
 	_refresh_deadline_hint()
 	var qid: StringName = QuestManager.get_active_quest()
 	if qid.is_empty():
-		var active := QuestManager.get_active_quests()
-		if active.is_empty():
-			# Si una missió ja està resolta però la recompensa no s'ha cobrat,
-			# el HUD recorda amb qui cal parlar per rebre-la.
-			var pending: Array = QuestManager.get_pending_rewards()
-			if not pending.is_empty():
-				var pid: StringName = pending[0]
-				var giver: String = QuestManager.reward_giver_name(pid)
-				if giver.is_empty():
-					_quest_label.text = "RECOMPENSA PENDENT"
-				else:
-					_quest_label.text = "RECOMPENSA PENDENT: parla amb %s" % giver
-				return
-			_quest_label.text = ""
-			return
-		qid = active[0]
+		# Si una missió ja està resolta però la recompensa no s'ha cobrat,
+		# el HUD recorda amb qui cal parlar per rebre-la.
+		var unclaimed: Array = QuestManager.get_pending_rewards()
+		_quest_label.text = ""
+		if not unclaimed.is_empty():
+			var giver: String = QuestManager.reward_giver_name(unclaimed[0])
+			_quest_label.text = "RECOMPENSA PENDENT" if giver.is_empty() \
+				else "RECOMPENSA PENDENT: parla amb %s" % giver
+		return
 	var line := "MISSIÓ: " + QuestManager.quest_name(qid)
 	var objs := QuestManager.get_objectives(qid)
 	var visible: Array = []

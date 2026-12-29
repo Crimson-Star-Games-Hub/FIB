@@ -2,7 +2,7 @@ class_name QuestScreen
 extends Control
 ## Diari de missions (modal art decó negre i daurat).
 ##
-## Mostra les missions actives amb els objectius i el progrés de cadascun, i
+## Mostra les missions en curs (se'n segueix una) amb els objectius i el progrés de cadascun, i
 ## les missions completades o fallides. Es commuta amb la tecla J (la gestiona
 ## el HUD). Tancar amb J o Esc.
 
@@ -139,9 +139,9 @@ func _refresh() -> void:
 		return
 
 	if not active.is_empty():
-		_content.add_child(MenuStyle.label("ACTIVES", 18, GOLD))
+		_content.add_child(MenuStyle.label("EN CURS", 18, GOLD))
 		for qid in active:
-			_add_quest_block(qid, false, true)
+			_add_quest_block(qid, false, qid == qm.get_active_quest())
 
 	if not available.is_empty():
 		_content.add_child(MenuStyle.spacer(8))
@@ -162,7 +162,7 @@ func _refresh() -> void:
 			_add_quest_block(qid, true, false)
 
 
-func _add_quest_block(quest_id: StringName, finished: bool, is_active_block: bool = false) -> void:
+func _add_quest_block(quest_id: StringName, finished: bool, is_tracked: bool = false) -> void:
 	var qm := _quest_manager()
 	if qm == null:
 		return
@@ -170,9 +170,9 @@ func _add_quest_block(quest_id: StringName, finished: bool, is_active_block: boo
 	var name_label := MenuStyle.label(qm.quest_name(quest_id), 20, title_color)
 	_content.add_child(name_label)
 
-	if is_active_block:
+	if is_tracked:
 		_content.add_child(MenuStyle.label("[SEGUINT]", 13, GOLD_DIM))
-	elif qm.is_quest_available_in_log(quest_id):
+	elif qm.is_active(quest_id) or qm.is_quest_available_in_log(quest_id):
 		_content.add_child(_make_activate_button(quest_id))
 
 	var desc: String = qm.quest_description(quest_id)

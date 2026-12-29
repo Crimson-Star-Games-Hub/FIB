@@ -1072,11 +1072,10 @@ func test_flag_quest_does_not_restart_when_another_flag_changes() -> void:
 	qm.dialogue_manager.set_flag("alcalde_marxat", true)
 	assert_true(qm.is_active(&"successio"), "La Successió s'ha d'iniciar amb alcalde_marxat")
 	qm.clear_active_quest()
-	assert_eq(qm.get_status(&"successio"), QuestManager.Status.AVAILABLE,
-		"El jugador pot deixar la Successió disponible per seguir una altra missió")
+	assert_eq(qm.get_active_quest(), &"", "El jugador pot deixar de seguir la Successió")
 	qm.dialogue_manager.set_flag("flag_qualsevol", true)
-	assert_false(qm.is_active(&"successio"),
-		"Un flag no relacionat no ha de tornar a activar la Successió")
+	assert_eq(qm.get_active_quest(), &"",
+		"Un flag no relacionat no ha de tornar a seguir la Successió")
 
 
 func test_carlos_death_allows_switching_candidate_and_alcalde_corpse_persists() -> void:

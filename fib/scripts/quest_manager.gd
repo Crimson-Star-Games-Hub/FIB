@@ -36,6 +36,7 @@ signal quest_notice(quest_id: StringName, message: String, kind: String)
 signal quest_log_changed
 
 const QUEST_DIR := "res://quests/"
+const ORIGIN_QUEST_PREFIX := "origen_"
 const ItemPickupScript := preload("res://scripts/item_pickup.gd")
 const SUCCESSION_QUEST := &"successio"
 const SUCCESSION_DEATH_FLAGS: Array[String] = [
@@ -60,6 +61,9 @@ var clock: Node = null
 var _quests: Dictionary = {}      # id (StringName) -> definició (Dictionary)
 var _status: Dictionary = {}      # id -> Status (int)
 var _progress: Dictionary = {}    # id -> { objective_id (String): int }
+## Missió que el jugador segueix: només decideix què ensenyen el HUD i el mapa.
+## Les altres missions ACTIVE continuen comptant progrés igualment.
+var _tracked: StringName = &""
 ## Data límit de les missions amb `deadline_days`: id -> hora total del joc
 ## (dies transcorreguts × 24 + hora). Es buida en completar o fallar.
 var _deadlines: Dictionary = {}
@@ -91,6 +95,7 @@ func load_quests(dir_path: String = QUEST_DIR) -> int:
 	# En crear un personatge nou, GameState substitueix inventari i relacions:
 	# cal tornar a enllaçar els senyals amb els objectes actuals.
 	_connect_events()
+	_tracked = &""
 	_quests.clear()
 	_status.clear()
 	_progress.clear()
@@ -113,9 +118,8 @@ func load_quests(dir_path: String = QUEST_DIR) -> int:
 				count += 1
 		fname = dir.get_next()
 	dir.list_dir_end()
-	# Només s'auto-inicia la primera missió (ordre alfabètic) que ho permeti:
-	# només hi pot haver una missió activa a la vegada. La resta queden
-	# disponibles perquè el jugador les seleccioni des del diari de missions.
+	# Només s'auto-inicia la primera missió (ordre alfabètic) que ho permeti. La
+	# resta queden disponibles perquè el jugador les triï al diari de missions.
 	# Una missió amb `"auto_start": false` es queda disponible fins que el
 	# contingut (per exemple, un diàleg) la iniciï explícitament.
 	var sorted_ids: Array = _quests.keys()
@@ -216,19 +220,15 @@ func register_quest(def: Dictionary) -> bool:
 
 # --- Flux de missió -----------------------------------------------------------
 
-## Inicia una missió (estat ACTIVE). Si ja ho era, no fa res. Retorna cert si
-## s'ha iniciat (o ja estava activa).
+## Inicia una missió (estat ACTIVE) i passa a ser la que se segueix. Si ja era
+## activa, només la segueix. Retorna cert si queda activa.
 ##
-## Només hi pot haver una missió activa a la vegada: en activar-ne una, les
-## altres que estiguessin actives passen a AVAILABLE (el seu progrés es
-## conserva). Així el jugador "selecciona" la missió que segueix al HUD.
+## Hi pot haver diverses missions actives alhora i totes compten progrés;
+## seguir-ne una (`_tracked`) només canvia el que ensenyen el HUD i el mapa.
 func start_quest(quest_id: StringName) -> bool:
 	if not _quests.has(quest_id):
 		return false
-	# Desactiva les altres missions actives (preservant el seu progrés).
-	for other in _quests:
-		if other != quest_id and _status.get(other, Status.AVAILABLE) == Status.ACTIVE:
-			_status[other] = Status.AVAILABLE
+	_tracked = quest_id
 	if _status[quest_id] == Status.ACTIVE:
 		quest_log_changed.emit()
 		return true
@@ -262,6 +262,7 @@ func complete_quest(quest_id: StringName) -> bool:
 	if _has_reward_payload(quest_id) and not bool(_claimed_rewards.get(quest_id, false)):
 		_pending_rewards[quest_id] = true
 		quest_reward_ready.emit(quest_id)
+	_follow_next_quest()
 	quest_completed.emit(quest_id)
 	quest_log_changed.emit()
 	return true
@@ -285,6 +286,7 @@ func claim_reward_with_report(quest_id: StringName) -> Dictionary:
 	_pending_rewards.erase(quest_id)
 	_claimed_rewards[quest_id] = true
 	var granted := _grant_rewards(quest_id)
+	_follow_next_quest()
 	quest_reward_claimed.emit(quest_id)
 	quest_log_changed.emit()
 	return {"claimed": true, "rewards": granted}
@@ -360,9 +362,24 @@ func fail_quest(quest_id: StringName) -> bool:
 			while bool(gs.call("has_item", &"nota_contracte", 1)):
 				if not bool(gs.call("remove_item", &"nota_contracte", 1)):
 					break
+	_follow_next_quest()
 	quest_failed.emit(quest_id)
 	quest_log_changed.emit()
 	return true
+
+
+## Quan la missió seguida s'acaba, en segueix una altra que estigui en curs.
+## Si hi ha una recompensa per cobrar no ho fa encara: el HUD ha de recordar
+## primer amb qui s'ha de parlar.
+func _follow_next_quest() -> void:
+	if is_active(_tracked):
+		return
+	_tracked = &""
+	if not _pending_rewards.is_empty():
+		return
+	var active := get_active_quests()
+	if not active.is_empty():
+		_tracked = active[0]
 
 
 ## Comprova si alguna missió activa ha superat el seu termini. Es crida quan
@@ -438,6 +455,7 @@ func deadline_hint(quest_id: StringName) -> String:
 
 ## Esborra totes les missions i el seu progrés.
 func reset_quests() -> void:
+	_tracked = &""
 	_quests.clear()
 	_status.clear()
 	_progress.clear()
@@ -489,6 +507,7 @@ func to_save_data() -> Dictionary:
 		"deadline_pending": deadline_pending,
 		"pending_rewards": pending_rewards,
 		"claimed_rewards": claimed_rewards,
+		"tracked": String(_tracked),
 	}
 
 
@@ -534,10 +553,33 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	var claimed_rewards: Dictionary = data.get("claimed_rewards", {})
 	for key in claimed_rewards.keys():
 		_claimed_rewards[StringName(String(key))] = true
+	if data.has("tracked"):
+		_tracked = StringName(String(data["tracked"]))
+	else:
+		_resume_paused_quests()
+	_follow_next_quest()
 	_connect_events()
 	_start_flag_quests()
 	quest_log_changed.emit()
 	return true
+
+
+## Partides desades quan seguir una missió aturava les altres: les que ja tenien
+## progrés tornen a estar en curs i recuperen els objectius complerts mentre
+## estaven aturades. La missió de l'origen també, encara que no en tingués.
+func _resume_paused_quests() -> void:
+	for qid in _quests:
+		if _status.get(qid, Status.AVAILABLE) == Status.ACTIVE:
+			_tracked = qid
+	for qid in _quests.keys():
+		if _status.get(qid, Status.AVAILABLE) != Status.AVAILABLE:
+			continue
+		if (_progress.get(qid, {}) as Dictionary).is_empty() \
+				and not String(qid).begins_with(ORIGIN_QUEST_PREFIX):
+			continue
+		_status[qid] = Status.ACTIVE
+		_sync_state_objectives(qid)
+		_check_completion(qid)
 
 
 # --- Esdeveniments d'objectiu -------------------------------------------------
@@ -691,20 +733,15 @@ func is_quest_available_in_log(quest_id: StringName) -> bool:
 	return get_status(quest_id) == Status.AVAILABLE and not is_start_gated(quest_id)
 
 
-## Id de la missió activa (la que es segueix al HUD). Cadena buida si no n'hi
-## ha cap. Només n'hi ha una a la vegada.
+## Id de la missió que se segueix al HUD i al mapa. Cadena buida si no se'n
+## segueix cap, encara que n'hi hagi en curs (vegeu `get_active_quests`).
 func get_active_quest() -> StringName:
-	for qid in _quests:
-		if _status.get(qid, Status.AVAILABLE) == Status.ACTIVE:
-			return qid
-	return &""
+	return _tracked if is_active(_tracked) else &""
 
 
-## Desactiva la missió activa (o una de concreta). El seu progrés es conserva.
+## Deixa de seguir la missió. Continua en curs i comptant progrés.
 func clear_active_quest() -> void:
-	for qid in _quests:
-		if _status.get(qid, Status.AVAILABLE) == Status.ACTIVE:
-			_status[qid] = Status.AVAILABLE
+	_tracked = &""
 	quest_log_changed.emit()
 
 
