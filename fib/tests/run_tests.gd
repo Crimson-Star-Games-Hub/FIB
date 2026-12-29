@@ -10,6 +10,8 @@ extends SceneTree
 ## avança el temps real del fotograma i el resultat depèn de l'ordinador.
 
 const TESTS_DIR := "res://tests/"
+## Fotogrames per buidar la cua d'alliberaments abans de sortir.
+const SETTLE_FRAMES := 5
 
 
 func _initialize() -> void:
@@ -18,7 +20,6 @@ func _initialize() -> void:
 
 func _run_all() -> void:
 	await physics_frame
-
 	var broken: Array[String] = []
 	var suites: Array = []
 	for fname in _selected_files(OS.get_cmdline_user_args(), broken):
@@ -34,17 +35,52 @@ func _run_all() -> void:
 		broken.append("no hi ha cap suite per executar")
 	suites.sort_custom(func(a, b): return a.suite_name() < b.suite_name())
 
-	var results: Dictionary = McpTestRunner.new().run_suites(suites, "", "", {}, true)
-	suites.clear()
+	var results := {"total": 0, "passed": 0, "failed": 0, "skipped": 0}
+	var failures: Array = []
+	while not suites.is_empty():
+		# Cada suite té el seu tic: així el que l'anterior ha alliberat amb
+		# `queue_free` ja no és al món i ningú no hi pot topar.
+		await physics_frame
+		var partial: Dictionary = McpTestRunner.new().run_suites([suites.pop_front()], "", "", {}, true)
+		for key in results:
+			results[key] += int(partial[key])
+		failures.append_array(partial.get("failures", []))
+	await _settle()
+	for orphan in _orphans():
+		broken.append(orphan)
 	print("")
 	print("=== Tests: %d total · %d correctes · %d fallats · %d saltats ===" % [
 		results.total, results.passed, results.failed, results.skipped
 	])
-	for f in results.get("failures", []):
+	for f in failures:
 		printerr("FALLA [%s / %s]: %s" % [f.suite, f.test, f.message])
 	for problem in broken:
-		printerr("FALLA [càrrega]: %s" % problem)
+		printerr("FALLA [executor]: %s" % problem)
 	quit(0 if results.failed == 0 and broken.is_empty() else 1)
+
+
+## Deixa acabar els `queue_free` pendents i atura el que encara sona o s'anima.
+func _settle() -> void:
+	for tween in get_processed_tweens():
+		tween.kill()
+	for type in ["AudioStreamPlayer", "AudioStreamPlayer2D", "AudioStreamPlayer3D"]:
+		for player in root.find_children("*", type, true, false):
+			player.stop()
+	for i in range(SETTLE_FRAMES):
+		await process_frame
+
+
+## Nodes que una prova ha creat i no ha alliberat (cal `track()`). Godot pot
+## petar en tancar-se si en queda algun amb script.
+func _orphans() -> Array[String]:
+	var out: Array[String] = []
+	for id in Node.get_orphan_node_ids():
+		var node := instance_from_id(id) as Node
+		if node != null and node.get_parent() == null:
+			var script := node.get_script() as Script
+			out.append("node orfe: %s «%s» %s" % [
+				node.get_class(), node.name, script.resource_path if script != null else ""])
+	return out
 
 
 ## Fitxers que toca executar segons els arguments, en ordre alfabètic.

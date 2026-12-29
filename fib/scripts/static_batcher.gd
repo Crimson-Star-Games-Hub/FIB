@@ -54,9 +54,10 @@ static func bake_deferred(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE) 
 	var tree := root.get_tree()
 	if tree == null:
 		return
+	# Captura l'identificador i no el node: el món pot haver desaparegut abans.
+	var root_id := root.get_instance_id()
 	var deferred := func() -> void:
-		if is_instance_valid(root):
-			_on_process_frame(root, chunk_size)
+		_on_process_frame(instance_from_id(root_id) as Node3D, chunk_size)
 	tree.process_frame.connect(deferred, CONNECT_ONE_SHOT)
 
 

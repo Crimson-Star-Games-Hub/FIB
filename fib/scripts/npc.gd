@@ -885,17 +885,15 @@ func _on_intimidation_changed() -> void:
 
 
 func _dialogue_manager() -> Node:
-	var tree := get_tree()
-	if tree == null:
+	if not is_inside_tree():
 		return null
-	return tree.root.get_node_or_null("DialogueManager")
+	return get_tree().root.get_node_or_null("DialogueManager")
 
 
 func _quest_manager() -> Node:
-	var tree := get_tree()
-	if tree == null:
+	if not is_inside_tree():
 		return null
-	return tree.root.get_node_or_null("QuestManager")
+	return get_tree().root.get_node_or_null("QuestManager")
 
 
 func _game_state() -> Node:

@@ -238,6 +238,7 @@ func test_veu_ferma_adds_authority_only_in_dialogue() -> void:
 
 func test_pas_silencios_reduces_crouched_detection() -> void:
 	var dummy := CrouchDummy.new()
+	track(dummy)
 	dummy.crouched = true
 	var enemy := Enemy.new()
 	enemy.aggro_range = 10.0
