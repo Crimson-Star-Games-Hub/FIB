@@ -415,12 +415,11 @@ func test_cow_behaves_inside_its_pen() -> void:
 # ============================================================================
 
 func test_paco_is_unique_without_dialogue_but_direct_vendor() -> void:
-	var spawner := _read_text(RASO_SPAWNER)
-	assert_contains(spawner, "paco.name = \"Paco\"", "El spawner ha de crear Paco amb el seu nom")
-	assert_contains(spawner, "paco.display_name = \"Paco\"", "Paco ha de ser un NPC únic amb nom propi")
-	assert_contains(spawner, "paco.model_id = &\"raso_rancher\"", "Paco ha de tenir model propi")
-	assert_contains(spawner, "paco.vendor_id = &\"paco\"", "Paco ha de ser venedor directe")
-	assert_contains(spawner, "paco.dialogue_id = &\"\"",
+	var paco: Dictionary = _sheets(RASO_SPAWNER)["Paco"]
+	assert_eq(String(paco["id"]), "Paco", "El spawner ha de crear Paco amb el seu nom")
+	assert_eq(StringName(paco["model_id"]), &"raso_rancher", "Paco ha de tenir model propi")
+	assert_eq(StringName(paco["vendor_id"]), &"paco", "Paco ha de ser venedor directe")
+	assert_eq(StringName(paco["dialogue_id"]), &"",
 		"Paco encara no ha de tenir diàleg: l'usuari el donarà més endavant")
 	assert_false(FileAccess.file_exists("res://dialogues/paco.json"),
 		"Encara no hi ha d'existir dialogues/paco.json")
@@ -566,3 +565,12 @@ func test_paco_shop_buy_sell_and_daily_reset() -> void:
 	ShopManager._reset_if_new_day()
 	assert_eq(ShopManager.stock_of(&"paco", &"llet"), initial,
 		"El reset diari ha de restaurar l'estoc base de Paco")
+
+## Fitxes que crea un spawner, indexades pel nom visible.
+func _sheets(path: String) -> Dictionary:
+	var spawner: Node = (load(path) as GDScript).new()
+	var out := {}
+	for sheet in spawner.call("full_roster"):
+		out[String(sheet["display_name"])] = sheet
+	spawner.free()
+	return out

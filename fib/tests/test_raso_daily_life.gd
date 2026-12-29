@@ -66,7 +66,7 @@ func test_market_and_ranch_schedules() -> void:
 	var spawner := _read_text(RASO_SPAWNER)
 	assert_contains(spawner, "CommunityScript.MARKET_HOURS",
 		"En Joaquín ha de tenir l'horari del mercat")
-	assert_contains(spawner, "paco.sleeps_at_night = true",
+	assert_contains(spawner, "\"home_position\": RanchScript.PACO_HOME_POSITION, \"sleeps_at_night\": true",
 		"En Paco ha de plegar de nit")
 	assert_contains(spawner, "RanchScript.PACO_HOME_POSITION",
 		"En Paco ha de caminar fins al porxo de la casa ranxera de nit")

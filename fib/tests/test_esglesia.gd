@@ -155,7 +155,7 @@ func test_priest_and_congregation_are_catholic() -> void:
 	assert_contains(text, "\"capella\"", "El capellà ha de tenir el seu model")
 	assert_contains(text, "raso_community.gd", "L'església ha de compartir la comunitat del Raso")
 	assert_contains(text, "PRAYER_PERIODS", "Els fidels només han de venir a les hores de pregària")
-	assert_contains(text, "habitant_profile", "Els habitants genèrics han de tenir aspecte aleatori")
+	assert_contains(text, "CommunityScript.habitant_sheet", "Els habitants genèrics han de tenir aspecte aleatori")
 	assert_contains(text, "presence_hours", "La presència a l'església ha de dependre de l'horari")
 	assert_false(text.contains("Feligresa de negre"),
 		"Fora els feligresos semi-únics: ara són habitants genèrics")

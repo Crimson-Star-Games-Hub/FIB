@@ -191,7 +191,7 @@ func test_scripts_reuse_existing_building_blocks() -> void:
 	assert_contains(_read_text("res://scripts/flickering_omni.gd"), "FlickerPattern.factor",
 		"FlickeringOmni ha de continuar venint de FlickerPattern")
 	var spawner := _read_text(SPAWNER)
-	for expected in ["NPC.new()", "TERRAIN_SCRIPT.height(", "preload(\"res://scripts/camp_terrain.gd\")",
+	for expected in ["NpcFactoryScript.spawn(", "TERRAIN_SCRIPT.height(", "preload(\"res://scripts/camp_terrain.gd\")",
 			"preload(\"res://scripts/camp_interior.gd\")", "EXPECTED_COUNT := 4"]:
 		assert_contains(spawner, expected, "El spawner ha de reutilitzar '%s'" % expected)
 

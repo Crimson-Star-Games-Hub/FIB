@@ -70,25 +70,21 @@ func test_raso_has_generic_townsfolk() -> void:
 	if script == null:
 		assert_true(false, "El spawner d'NPCs de El Raso s'ha de poder carregar")
 		return
-	var constants: Dictionary = script.get_script_constant_map()
-	var npcs: Array = constants.get("NPCS", [])
+	var npcs: Array = script.get_script_constant_map().get("RESIDENTS", [])
 	assert_true(npcs.size() >= 6, "Hi ha d'haver una colla d'NPCs repartits pel poble")
 
 	var used_dialogues := {}
 	var patrollers := 0
 	for raw in npcs:
-		var cfg: Array = raw as Array
-		assert_eq(cfg.size(), 8, "Cada NPC ha de declarar nom, model, diàleg, posició, gir, ruta, velocitat i espera")
-		if cfg.size() != 8:
-			continue
-		var npc_name := String(cfg[0])
-		var model_id := String(cfg[1])
+		var cfg: Dictionary = raw as Dictionary
+		var npc_name := String(cfg["display_name"])
+		var model_id := String(cfg["model_id"])
 		assert_true(NPC.MODELS.has(model_id), "Falta el model '%s' a NPC.MODELS" % model_id)
 		var model_path := String(NPC.MODELS.get(model_id, ""))
 		assert_true(FileAccess.file_exists(model_path), "No existeix el model %s" % model_path)
 		assert_true(ResourceLoader.exists(model_path), "El model %s no s'ha pogut importar" % model_path)
 
-		var dialogue_id := String(cfg[2])
+		var dialogue_id := String(cfg["dialogue_id"])
 		var dialogue_path := "res://dialogues/%s.json" % dialogue_id
 		assert_true(FileAccess.file_exists(dialogue_path), "Falta el diàleg de %s" % npc_name)
 		var parsed: Variant = JSON.parse_string(_read_text(dialogue_path))
@@ -104,12 +100,11 @@ func test_raso_has_generic_townsfolk() -> void:
 				"El diàleg de %s ha de declarar start_node" % npc_name)
 		used_dialogues[dialogue_id] = true
 
-		var pos: Vector3 = cfg[3]
+		var pos: Vector3 = cfg["position"]
 		assert_true(absf(pos.x) <= 78.0 and pos.z >= -90.0 and pos.z <= 100.0,
 			"L'NPC %s ha de quedar dins dels límits del poble" % npc_name)
-		var route: Array = cfg[5]
-		assert_true(route.size() >= 1, "L'NPC %s ha de tenir almenys un punt de ruta" % npc_name)
-		if route.size() >= 2 and float(cfg[6]) > 0.0:
+		var route: Array = cfg.get("patrol_route", [])
+		if route.size() >= 2 and float(cfg.get("patrol_speed", 0.0)) > 0.0:
 			patrollers += 1
 
 	assert_true(patrollers >= 5, "La majoria d'NPCs han de caminar pel poble")

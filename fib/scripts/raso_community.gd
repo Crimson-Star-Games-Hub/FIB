@@ -24,6 +24,19 @@ const GENERIC_MODEL := &"habitant_raso"
 const GENERIC_DIALOGUE := &"habitant_raso"
 
 
+## Part de la fitxa d'un habitant genèric que és igual al carrer i a l'església
+## (vegeu `npc_factory.gd`): el mateix individu té el mateix aspecte als dos llocs.
+static func habitant_sheet(habitant: Dictionary) -> Dictionary:
+	return {
+		"id": String(habitant["id"]),
+		"display_name": GENERIC_NAME,
+		"model_id": GENERIC_MODEL,
+		"dialogue_id": GENERIC_DIALOGUE,
+		"style_profile": CharacterStyleLibrary.habitant_profile(int(habitant["seed"])),
+		"persistent_id": habitant_persistent_id(StringName(habitant["id"])),
+	}
+
+
 ## Id persistent estable per a un habitant genèric (el mateix al carrer i a
 ## l'església), perquè la seva mort es recordi entre escenes.
 static func habitant_persistent_id(id: StringName) -> StringName:

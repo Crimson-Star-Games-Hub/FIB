@@ -18,7 +18,7 @@ const TERRAIN_SCRIPT := preload("res://scripts/camp_terrain.gd")
 const INTERIOR := preload("res://scripts/camp_interior.gd")
 const PERIMETER := preload("res://scripts/camp_perimeter.gd")
 const AssaultEncounterScript := preload("res://scripts/assault_encounter.gd")
-const NpcPersistenceScript := preload("res://scripts/npc_persistence.gd")
+const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
 
 const FACTION := &"vandalo"
 const GUARD_ROLE := &"vandalo_guarda"
@@ -150,41 +150,27 @@ func _spawn_vandal(cfg: Dictionary) -> NPC:
 			var table := INTERIOR.local_to_world(INTERIOR.DRUG_SHACK_POS, INTERIOR.DRUG_SHACK_YAW,
 				INTERIOR.DRUG_TABLE_LOCAL)
 			yaw = _face_yaw(pos, table)
-	var npc := NPC.new()
-	npc.name = String(cfg["id"])
-	npc.display_name = String(cfg["name"])
-	npc.model_id = StringName(String(cfg["role"]))
-	npc.dialogue_id = StringName(String(cfg["dialogue"]))
-	npc.faction = FACTION
-	npc.faction_guard = true
-	npc.max_hp = float(cfg["max_hp"])
-	npc.attack_damage = float(cfg["damage"])
-	npc.attack_cooldown = float(cfg["cooldown"])
-	npc.chase_speed = float(cfg["speed"])
-	npc.sleeps_at_night = false
-	npc.patrol_route = []
-	npc.patrol_speed = 0.0
-	npc.patrol_wait = 999.0
-	# El vigilant és dalt la torre: ha de poder parlar amb el jugador des de
-	# la porta (a uns 7-8 m horitzontals) per donar-li el permís de pas.
-	npc.detection_radius = 8.5 if kind == &"guarda" else 4.0
-	if kind == &"guarda":
-		npc.ranged_hit_chance = 0.72
-	npc.position = pos
-	npc.rotation.y = yaw
-	npc.persistent_id = cfg.get("persistent_id", &"")
-	npc.death_flag = cfg.get("death_flag", &"")
-	npc.add_to_group("vandals")
-	npc.set_meta(&"camp_role", kind)
-	npc.set_meta(&"tower_guard", kind == &"guarda")
-	npc.set_meta(&"leader", kind == &"lider")
-	var gs := get_node_or_null("/root/GameState")
-	var scene_path := NpcPersistenceScript.scene_path_for(self)
-	if NpcPersistenceScript.apply(npc, gs, scene_path) == "absent":
-		npc.free()
-		return null
-	add_child(npc)
-	_npcs.append(npc)
+	var is_guard := kind == &"guarda"
+	var sheet := {
+		"id": cfg["id"], "display_name": cfg["name"],
+		"model_id": cfg["role"], "dialogue_id": cfg["dialogue"],
+		"faction": FACTION, "faction_guard": true,
+		"max_hp": cfg["max_hp"], "attack_damage": cfg["damage"],
+		"attack_cooldown": cfg["cooldown"], "chase_speed": cfg["speed"],
+		"sleeps_at_night": false, "position": pos, "yaw": yaw,
+		"patrol_route": [], "patrol_speed": 0.0, "patrol_wait": NpcFactoryScript.STAND_WAIT,
+		# El vigilant és dalt la torre: ha de poder parlar amb el jugador des de
+		# la porta (a uns 7-8 m horitzontals) per donar-li el permís de pas.
+		"detection_radius": 8.5 if is_guard else 4.0,
+		"persistent_id": cfg["persistent_id"], "death_flag": cfg["death_flag"],
+		"groups": ["vandals"],
+		"metas": {"camp_role": kind, "tower_guard": is_guard, "leader": kind == &"lider"},
+	}
+	if is_guard:
+		sheet["ranged_hit_chance"] = 0.72
+	var npc := NpcFactoryScript.spawn(self, sheet)
+	if npc != null:
+		_npcs.append(npc)
 	return npc
 
 
@@ -212,22 +198,14 @@ func _spawn_assault_companions(encounter) -> void:
 	for i in range(specs.size()):
 		var spec: Dictionary = specs[i] as Dictionary
 		var spawn: Vector3 = ASSAULT_COMPANION_SPAWNS[i % ASSAULT_COMPANION_SPAWNS.size()]
-		var npc := NPC.new()
-		npc.name = String(spec["id"])
-		npc.display_name = String(spec["name"])
-		npc.model_id = StringName(String(spec["role"]))
-		npc.faction = &"raso"
-		npc.combat_weapon = StringName(String(spec["weapon"]))
-		npc.max_hp = float(spec["hp"])
-		npc.attack_damage = float(spec["dmg"])
-		npc.attack_cooldown = float(spec["cooldown"])
-		npc.chase_speed = float(spec["speed"])
-		npc.sleeps_at_night = false
-		npc.patrol_route = []
-		npc.patrol_speed = 0.0
-		npc.position = Vector3(spawn.x, TERRAIN_SCRIPT.height(spawn.x, spawn.z) + 0.05, spawn.z)
-		npc.rotation.y = 0.0
-		add_child(npc)
+		var npc := NpcFactoryScript.spawn(self, {
+			"id": spec["id"], "display_name": spec["name"], "model_id": spec["role"],
+			"faction": &"raso", "combat_weapon": spec["weapon"],
+			"max_hp": spec["hp"], "attack_damage": spec["dmg"],
+			"attack_cooldown": spec["cooldown"], "chase_speed": spec["speed"],
+			"sleeps_at_night": false, "patrol_route": [], "patrol_speed": 0.0,
+			"position": Vector3(spawn.x, TERRAIN_SCRIPT.height(spawn.x, spawn.z) + 0.05, spawn.z),
+		})
 		encounter.track_companion(npc, false)
 
 

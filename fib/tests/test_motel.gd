@@ -164,7 +164,7 @@ func test_motel_spawner_creates_elias_jonatan_and_maria() -> void:
 	assert_contains(text, "Jonatan", "Falta en Jonatan")
 	assert_contains(text, "María", "Falta la María")
 	assert_contains(text, "prepare_knife", "Falta el canvi al ganivet de la traïció")
-	assert_contains(text, "elias.panic_immune = true",
+	assert_contains(text, "\"panic_immune\": true",
 		"L'Elías no ha de fugir al pànic: és qui paga la recompensa")
 	assert_contains(text, "MARIA_HOSTAGE_LINE", "Falta la frase d'ostatge de la María")
 	assert_contains(text, "MARIA_FREED_LINE", "Falta la frase de lliure de la María")

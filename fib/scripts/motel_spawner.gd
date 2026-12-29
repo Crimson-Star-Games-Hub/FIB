@@ -27,7 +27,7 @@ const JONATAN_KNIFE_DAMAGE := 21.0
 const MARIA_HOSTAGE_LINE := "Si us plau... no el provoquis més."
 const MARIA_FREED_LINE := "Gràcies... Ja puc tornar a la barra."
 
-const NpcPersistenceScript := preload("res://scripts/npc_persistence.gd")
+const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
 
 var elias: NPC
 var jonatan: NPC
@@ -36,8 +36,6 @@ var maria: NPC
 
 func _ready() -> void:
 	var dm := get_node_or_null("/root/DialogueManager")
-	var gs := get_node_or_null("/root/GameState")
-	var scene_path := NpcPersistenceScript.scene_path_for(self)
 	var jonatan_mort := dm != null and (
 		bool(dm.get_flag("motel_jonatan_mort", false))
 		or bool(dm.get_flag("motel_pagat", false))
@@ -45,69 +43,48 @@ func _ready() -> void:
 	)
 	var maria_alliberada := dm != null and bool(dm.get_flag("motel_maria_alliberada", false))
 
-	elias = _make_npc("Elías", "elias", "elias", ELIAS_POSITION, PI)
-	elias.proximity_line = "Ei! Tu! Sí, tu, el de la cara de problemes."
-	elias.proximity_speaker = "Elías"
-	elias.proximity_max_height_diff = 1.8
-	elias.persistent_id = &"motel_elias"
-	elias.death_flag = &"motel_elias_mort"
-	# L'Elías és qui paga la recompensa del rescat i és darrere el taulell de
-	# recepció: si el pànic per atacar en Jonatan el fes amagar, el jugador es
-	# quedaria sense prompt ni diàleg per cobrar-la.
-	elias.panic_immune = true
-	if NpcPersistenceScript.apply(elias, gs, scene_path) != "absent":
-		add_child(elias)
+	elias = NpcFactoryScript.spawn(self, {
+		"id": "Elías", "display_name": "Elías",
+		"model_id": &"elias", "dialogue_id": &"elias",
+		"position": ELIAS_POSITION, "yaw": PI, "sleeps_at_night": false,
+		"proximity_line": "Ei! Tu! Sí, tu, el de la cara de problemes.",
+		"proximity_speaker": "Elías", "proximity_max_height_diff": 1.8,
+		"persistent_id": &"motel_elias", "death_flag": &"motel_elias_mort",
+		# L'Elías és qui paga la recompensa del rescat i és darrere el taulell de
+		# recepció: si el pànic per atacar en Jonatan el fes amagar, el jugador es
+		# quedaria sense prompt ni diàleg per cobrar-la.
+		"panic_immune": true,
+	})
 
 	if not jonatan_mort:
-		jonatan = _make_npc("Jonatan", "jonatan", "jonatan", JONATAN_POSITION, 0.0)
-		jonatan.max_hp = JONATAN_MAX_HP
-		jonatan.attack_damage = JONATAN_GUN_DAMAGE
-		jonatan.attack_cooldown = 1.1
-		jonatan.chase_speed = 2.9
-		jonatan.detection_radius = 4.5
-		# Pistola a distància: apunta i dispara amb poca punteria (borratxo).
-		jonatan.combat_weapon = &"pistola_plom"
-		jonatan.ranged_attack_range = 12.0
-		jonatan.ranged_hit_chance = 0.72
-		jonatan.proximity_line = "Torna enrere! Tinc una pistola i molta set!"
-		jonatan.proximity_speaker = "Jonatan"
-		jonatan.proximity_max_height_diff = 1.8
-		jonatan.persistent_id = &"motel_jonatan"
-		jonatan.death_flag = &"motel_jonatan_mort_persistent"
-		if NpcPersistenceScript.apply(jonatan, gs, scene_path) != "absent":
-			add_child(jonatan)
+		jonatan = NpcFactoryScript.spawn(self, {
+			"id": "Jonatan", "display_name": "Jonatan",
+			"model_id": &"jonatan", "dialogue_id": &"jonatan",
+			"position": JONATAN_POSITION, "yaw": 0.0, "sleeps_at_night": false,
+			"max_hp": JONATAN_MAX_HP, "attack_damage": JONATAN_GUN_DAMAGE,
+			"attack_cooldown": 1.1, "chase_speed": 2.9, "detection_radius": 4.5,
+			# Pistola a distància: apunta i dispara amb poca punteria (borratxo).
+			"combat_weapon": &"pistola_plom",
+			"ranged_attack_range": 12.0, "ranged_hit_chance": 0.72,
+			"proximity_line": "Torna enrere! Tinc una pistola i molta set!",
+			"proximity_speaker": "Jonatan", "proximity_max_height_diff": 1.8,
+			"persistent_id": &"motel_jonatan", "death_flag": &"motel_jonatan_mort_persistent",
+		})
 		# Si el jugador va caure a la trampa del ganivet i va fugir, en tornar
 		# el troba ja hostil amb el ganivet a la mà.
-		if dm != null and bool(dm.get_flag("motel_traicio_fallida", false)):
+		if jonatan != null and dm != null and bool(dm.get_flag("motel_traicio_fallida", false)):
 			prepare_knife()
 			jonatan.make_hostile()
 
-	maria = _make_npc("María", "maria", "maria_motel",
-		MARIA_FREED_POSITION if maria_alliberada else MARIA_POSITION, 0.0)
-	maria.proximity_line = MARIA_FREED_LINE if maria_alliberada else MARIA_HOSTAGE_LINE
-	maria.proximity_speaker = "María"
-	maria.proximity_max_height_diff = 1.8
-	maria.sleeps_at_night = false
-	maria.persistent_id = &"motel_maria"
-	maria.death_flag = &"motel_maria_morta"
-	if NpcPersistenceScript.apply(maria, gs, scene_path) != "absent":
-		add_child(maria)
-
-
-func _make_npc(npc_name: String, model_id: StringName, dialogue_id: StringName,
-		pos: Vector3, yaw: float) -> NPC:
-	var npc := NPC.new()
-	npc.name = npc_name
-	npc.display_name = npc_name
-	npc.model_id = model_id
-	npc.dialogue_id = dialogue_id
-	npc.position = pos
-	npc.rotation.y = yaw
-	npc.sleeps_at_night = false
-	npc.patrol_route = [pos]
-	npc.patrol_speed = 0.0
-	npc.patrol_wait = 999.0
-	return npc
+	maria = NpcFactoryScript.spawn(self, {
+		"id": "María", "display_name": "María",
+		"model_id": &"maria", "dialogue_id": &"maria_motel",
+		"position": MARIA_FREED_POSITION if maria_alliberada else MARIA_POSITION,
+		"yaw": 0.0, "sleeps_at_night": false,
+		"proximity_line": MARIA_FREED_LINE if maria_alliberada else MARIA_HOSTAGE_LINE,
+		"proximity_speaker": "María", "proximity_max_height_diff": 1.8,
+		"persistent_id": &"motel_maria", "death_flag": &"motel_maria_morta",
+	})
 
 
 ## Actualitza la frase de proximitat de la María quan queda alliberada: ja no

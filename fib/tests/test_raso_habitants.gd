@@ -227,10 +227,15 @@ func test_spawners_share_generic_identity_and_pilar_schedule() -> void:
 	var church_text := _read_text(ESGLESIA_SPAWNER)
 	assert_contains(raso_text, "CommunityScript.HABITANTS",
 		"El Raso ha de crear els habitants genèrics del registre central")
-	assert_contains(raso_text, "HouseRegistry.generic_home",
-		"Els habitants genèrics han de dormir a les cases genèriques")
-	assert_contains(raso_text, "habitant_profile",
-		"Els habitants han de tenir aspecte aleatori estable")
+	var spawner: Node = (load(RASO_SPAWNER) as GDScript).new()
+	for sheet in spawner.call("full_roster"):
+		if String(sheet["display_name"]) != CommunityScript.GENERIC_NAME:
+			continue
+		assert_true(HouseRegistry.generic_home(StringName(sheet["home"])) is Vector3,
+			"%s ha de dormir a una casa genèrica" % sheet["id"])
+		assert_false((sheet["style_profile"] as Dictionary).is_empty(),
+			"%s ha de tenir aspecte aleatori estable" % sheet["id"])
+	spawner.free()
 	assert_contains(raso_text, "absence_hours",
 		"Els habitants que van a l'església han de desaparèixer del Raso a les hores de pregària")
 	assert_contains(church_text, "CommunityScript.church_habitants",
@@ -243,14 +248,10 @@ func test_spawners_share_generic_identity_and_pilar_schedule() -> void:
 	var script = load(RASO_SPAWNER)
 	assert_true(script != null, "raso_npc_spawner.gd ha de carregar")
 	if script != null:
-		var constants: Dictionary = script.get_script_constant_map()
-		var npcs: Array = constants.get("NPCS", [])
-		var pilar_dialogue := ""
-		for raw in npcs:
-			var cfg: Array = raw as Array
-			if cfg.size() >= 3 and String(cfg[0]) == "Pilar":
-				pilar_dialogue = String(cfg[2])
-		assert_eq(pilar_dialogue, "pilar", "La Pilar del Raso ha de tenir el diàleg únic")
+		var pilar: Dictionary = _sheets(RASO_SPAWNER)["Pilar"]
+		assert_false((pilar.get("absence_hours", []) as Array).is_empty(),
+			"La Pilar ha de ser fora del carrer mentre resa")
+		assert_eq(String(pilar["dialogue_id"]), "pilar", "La Pilar del Raso ha de tenir el diàleg únic")
 		assert_true(CommunityScript.unique_name_visits_church("Pilar"),
 			"La Pilar ha de quedar marcada com a visitant de l'església")
 
@@ -411,3 +412,12 @@ func test_npc_applies_generic_style_profile() -> void:
 			"El to de pell ha de sortir del perfil genèric")
 	tree.root.remove_child(npc)
 	npc.queue_free()
+
+## Fitxes que crea un spawner, indexades pel nom visible.
+func _sheets(path: String) -> Dictionary:
+	var spawner: Node = (load(path) as GDScript).new()
+	var out := {}
+	for sheet in spawner.call("full_roster"):
+		out[String(sheet["display_name"])] = sheet
+	spawner.free()
+	return out
