@@ -29,6 +29,29 @@ Regles:
 
 ---
 
+## [2026-12-29] Fase 2 gràfica, cinquena part: pentinats nous, guix i maó, material lleuger
+
+- **Què:**
+	- **Pentinats:** els 17 de cada gènere, refets de zero amb blens generats per codi. Cada ble surt del crani, cau per gravetat i no travessa el cap, les orelles ni les espatlles. Hi ha casquet pintat a l'arrel, to per ble i brillantor que segueix el pentinat. Les barbes i les celles no s'han tocat.
+	- **Guix i maó:** les parets de maó porten restes de guix i les de guix deixen veure maó, amb la vora escrostonada (El Raso, mansió, fàbriques, ranxo i església).
+	- **Material lleuger:** a Baix, `hero_pbr` passa a una variant amb menys lectures de textura. El canvi és immediat des de les opcions.
+	- **Arreglat:** les parets grans amb la capa nova sortien gairebé negres perquè la màscara de desgast només té dades a les cantonades.
+- **Per què:** tancar la Fase 2. Els pentinats de MakeHuman eren closques amb una textura cadascuna.
+- **Rendiment (1080p, GPU integrada):** cinc personatges de prop a Mitjà, 5,75–5,85 ms (abans 5,15–5,20). La capa de guix no té cost apreciable a El Raso. El material lleuger estalvia un 5 % a la mansió i res a El Raso. Es va provar d'alleugerir-lo també per distància dins del mateix shader i no guanyava res: s'ha descartat.
+- **Mida:** 48 GLB, 99,4 MB (límit 100). De 4.400 a 18.500 triangles per pentinat femení.
+- **Reutilització:** esquelet i materials dels GLB base, `character_hair.gdshader`, `PbrShaderMaterial` i els sets de guix i maó que ja hi havia. Assets nous: `hair_cards.png` i `hair_cards_n.png` (1024², generats pel projecte, sense llicència externa).
+- **Fitxers afectats:**
+	- `fib/assets/models/characters_source/hair/` — generador nou (`build_hair.py`, `groom.py`, `hair_styles.py`, `hair_atlas.py`).
+	- `fib/assets/models/characters/base_{female,male}.glb`, `skins/hair/hair_cards*.png` — pentinats i atles.
+	- `fib/shaders/hero_pbr_body.gdshaderinc`, `hero_pbr_simple.gdshader` — nous; `hero_pbr.gdshader` ara només inclou el cos comú. `character_hair.gdshader` — llegeix les dades per ble.
+	- `fib/scripts/pbr_shader_material.gd`, `game_settings.gd`, `sky_weather.gd` — segona capa i canvi de variant.
+	- `fib/scripts/{hero,raso,factory,ranch}_material_library.gd` — parets amb guix i maó.
+	- `fib/scripts/character_material_library.gd`, `modular_character.gd` — atles compartit i `HAIR_LOD_BIAS`, perquè el cabell no perdi volum de lluny.
+	- `fib/tests/test_hair_cards.gd` — nou. `test_material_calibration.gd` — dues proves més. Vuit suites més llegeixen el fitxer nou del shader o l'atles.
+- **Pendent:** els 17 mapes de normals dels pentinats antics (`skins/hair/hair_*_n.png`, menys `hair_cards_n`) ja no els fa servir ningú; no s'han esborrat.
+- **Proves:** 1273 correctes de 1273. Una de les sis parts cau en tancar Godot, amb tots els resultats ja donats; ja passava abans.
+- **Mecàniques tocades:** cap de jugabilitat ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-29] Fase 2 gràfica, quarta part: pell, ulls, cabell i roba
 
 - **Què:**

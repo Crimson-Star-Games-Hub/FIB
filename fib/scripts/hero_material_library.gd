@@ -304,6 +304,7 @@ const DEFS := {
 		"variation": 0.24, "clearcoat": 0.0,
 	},
 	"MAT_BrickRaw": {
+		"layer": "plaster003", "layer_amount": 0.35, "layer_tint": Color(0.68, 0.62, 0.52), "layer_scale": 0.45,
 		"folder": "bricks023", "tint": Color(0.56, 0.29, 0.19), "roughness": 0.9,
 		"metallic": 0.0, "uv_scale": 0.7, "normal": 1.3, "rough_tex_mix": 0.82,
 		"edge_color": Color(0.66, 0.46, 0.34), "edge_roughness": 0.88, "edge_metallic": 0.0,
@@ -446,6 +447,7 @@ const DEFS := {
 		"variation": 0.16, "clearcoat": 0.20, "clearcoat_roughness": 0.16,
 	},
 	"MAT_ChurchPlaster": {
+		"layer": "bricks023", "layer_amount": 0.1, "layer_tint": Color(0.56, 0.31, 0.21), "layer_scale": 0.62,
 		"folder": "plaster003", "tint": Color(0.55, 0.51, 0.42), "roughness": 0.90,
 		"metallic": 0.0, "uv_scale": 0.45, "normal": 1.10, "rough_tex_mix": 0.80,
 		"edge_color": Color(0.48, 0.44, 0.36), "edge_roughness": 0.85, "edge_metallic": 0.0,

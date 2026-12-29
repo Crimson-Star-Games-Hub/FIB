@@ -74,6 +74,7 @@ const SSAO_FADE_TO := 60.0
 const QUALITY_PRESETS := [
 	{
 		"name": "Baix",
+		"simple_materials": true,
 		"upscaler": UPSCALER_FSR2,
 		"render_scale": 0.50,
 		"mesh_lod_threshold": 3.0,
@@ -683,6 +684,7 @@ func apply_quality_to_scene(scene_root: Node = null) -> void:
 
 func _apply_quality() -> void:
 	var preset := quality_preset_data(quality_preset)
+	PbrShaderMaterial.set_simple(bool(preset.get("simple_materials", false)))
 	if is_inside_tree():
 		var tree := get_tree()
 		if tree != null and tree.root != null:

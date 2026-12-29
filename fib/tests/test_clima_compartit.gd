@@ -83,7 +83,7 @@ func _make_climate_scene(zone := "raso") -> Dictionary:
 
 
 func test_climate_shader_script_and_scenes_are_reusable() -> void:
-	var shader := _text(HERO_PBR)
+	var shader := _text("res://shaders/hero_pbr_body.gdshaderinc")
 	assert_contains(shader, "uniform float weather_wetness",
 		"hero_pbr.gdshader ha de tenir la humitat del clima")
 	assert_contains(shader, "weather_wetness *", "La humitat del clima ha d'afectar el material")

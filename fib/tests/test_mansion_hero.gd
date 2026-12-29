@@ -144,7 +144,7 @@ func test_hero_material_library_complete() -> void:
 		var m2 := HeroMaterialLibrary.get_material(special)
 		assert_true(m2 != null, "Material especial '%s' s'ha de crear" % special)
 		assert_true(m2 is StandardMaterial3D, "'%s' ha de ser StandardMaterial3D" % special)
-	var shader_text := FileAccess.get_file_as_string("res://shaders/hero_pbr.gdshader")
+	var shader_text := FileAccess.get_file_as_string("res://shaders/hero_pbr_body.gdshaderinc")
 	assert_contains(shader_text, "edge_strength", "El shader ha de tenir desgast d'arestes")
 	assert_contains(shader_text, "grime_amount", "El shader ha de tenir brutícia")
 	assert_contains(shader_text, "wear_col = COLOR.rgb", "El shader ha de llegir les màscares de vèrtex")

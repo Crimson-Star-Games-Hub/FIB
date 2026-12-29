@@ -488,8 +488,8 @@ func test_new_hair_styles_are_available_for_creation_and_npcs() -> void:
 		assert_true(idx >= 9, "El pentinat nou %s ha d'estar afegit després dels 9 existents" % node)
 		assert_true(CharacterMaterialLibrary.HAIR_TEXTURE_FILES.has(node),
 			"El pentinat %s ha de tenir textura PBR mapejada" % node)
-		assert_true(CharacterMaterialLibrary.HAIR_SOURCE_LUMA.has(node),
-			"El pentinat %s ha de tenir lluminositat de referència" % node)
+		assert_eq(CharacterMaterialLibrary.HAIR_TEXTURE_FILES[node], CharacterMaterialLibrary.HAIR_CARDS,
+			"El pentinat %s ha de fer servir l'atles de blens" % node)
 		var tex := String(CharacterMaterialLibrary.HAIR_TEXTURE_FILES[node])
 		assert_true(ResourceLoader.exists("%s/hair/%s_n.png" % [SKINS_DIR, tex]),
 			"El pentinat %s ha de tenir mapa de normals de brins" % node)

@@ -11,6 +11,8 @@ extends Node3D
 ## roba interior. Els NPCs i la previsualització del jugador fan servir aquest
 ## mateix node.
 
+## Els blens són targetes soltes: el LOD normal els esborraria massa aviat.
+const HAIR_LOD_BIAS := 2.5
 const BASE_MALE := "res://assets/models/characters/base_male.glb"
 const BASE_FEMALE := "res://assets/models/characters/base_female.glb"
 ## Desplaçament vertical de les malles del cos i la roba perquè les soles dels
@@ -393,6 +395,7 @@ func _apply_hair_visibility() -> void:
 			var idx := CharacterStyleLibrary.HAIR_NODE_NAMES.find(String((ch as Node).name))
 			if idx >= 0:
 				(ch as MeshInstance3D).visible = hair_style == idx
+				(ch as MeshInstance3D).lod_bias = HAIR_LOD_BIAS
 
 
 func _apply_beard_visibility() -> void:

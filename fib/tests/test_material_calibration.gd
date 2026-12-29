@@ -48,10 +48,39 @@ func test_road_uses_world_asphalt_and_gets_wet() -> void:
 
 
 func test_hero_shader_handles_missing_wear_mask() -> void:
-	var code: String = (load("res://shaders/hero_pbr.gdshader") as Shader).code
+	var code := FileAccess.get_file_as_string("res://shaders/hero_pbr_body.gdshaderinc")
 	assert_true(code.contains("wear_col = vec3(0.0, 0.25, 0.5)"),
 		"Una malla sense COLOR no pot sortir tota desgastada")
 	assert_true(code.contains("_tri(albedo_tex"), "El triplanar es salta les projeccions sense pes")
+
+
+func test_plaster_and_brick_share_one_wall() -> void:
+	var brick := RasoMaterialLibrary.get_material("MAT_BrickRaw") as ShaderMaterial
+	assert_true(brick.get_shader_parameter("layer_albedo") is Texture2D, "El maó porta restes de guix")
+	assert_true(float(brick.get_shader_parameter("layer_amount")) > 0.0)
+	assert_eq(brick.get_shader_parameter("layer_raise"), 1.0, "El guix queda per sobre del maó")
+	var plaster := HeroMaterialLibrary.get_material("MAT_ChurchPlaster") as ShaderMaterial
+	assert_true(plaster.get_shader_parameter("layer_albedo") is Texture2D, "El guix deixa veure el maó")
+	assert_eq(plaster.get_shader_parameter("layer_raise"), -1.0, "El maó queda enfonsat sota el guix")
+
+
+func test_low_quality_swaps_to_simple_shader_and_back() -> void:
+	var was: bool = PbrShaderMaterial._simple
+	PbrShaderMaterial.set_simple(false)
+	var mat := RasoMaterialLibrary.get_material("MAT_BrickRaw") as ShaderMaterial
+	var amount: float = mat.get_shader_parameter("layer_amount")
+	PbrShaderMaterial.set_simple(true)
+	assert_eq(mat.shader.resource_path, PbrShaderMaterial.SIMPLE_SHADER_PATH,
+		"A Baix els materials ja creats passen a la variant lleugera")
+	assert_eq(mat.get_shader_parameter("layer_amount"), amount, "El canvi conserva els paràmetres")
+	PbrShaderMaterial.set_simple(false)
+	assert_eq(mat.shader.resource_path, PbrShaderMaterial.SHADER_PATH, "I tornen a la completa")
+	PbrShaderMaterial.set_simple(was)
+	var weather = load("res://scripts/sky_weather.gd")
+	assert_true(weather.WET_SHADERS.has(PbrShaderMaterial.SIMPLE_SHADER_PATH),
+		"La pluja també mulla la variant lleugera")
+	assert_true(GameSettings.QUALITY_PRESETS[0].get("simple_materials", false), "Només Baix és lleuger")
+	assert_false(GameSettings.QUALITY_PRESETS[1].get("simple_materials", false))
 
 
 func test_district_ground_blends_two_layers_by_vertex_colour() -> void:

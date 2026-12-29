@@ -18,6 +18,7 @@ const DEFS := {
 		"variation": 0.22, "clearcoat": 0.0,
 	},
 	"MAT_BrickRaw": {
+		"layer": "plaster003", "layer_amount": 0.42, "layer_tint": Color(0.86, 0.78, 0.64), "layer_scale": 0.45,
 		"folder": "bricks023", "tint": Color(0.42, 0.21, 0.14), "roughness": 0.9,
 		"metallic": 0.0, "uv_scale": 0.62, "normal": 1.7, "rough_tex_mix": 0.85,
 		"edge_color": Color(0.55, 0.32, 0.21), "edge_roughness": 0.82, "edge_metallic": 0.0,

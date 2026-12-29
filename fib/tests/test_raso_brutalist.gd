@@ -708,7 +708,7 @@ func test_town_hall_flag_is_big_tattered_and_wave_ready() -> void:
 
 
 func test_town_hall_flag_animates_with_shader_mode_4() -> void:
-	var shader := FileAccess.get_file_as_string("res://shaders/hero_pbr.gdshader")
+	var shader := FileAccess.get_file_as_string("res://shaders/hero_pbr_body.gdshaderinc")
 	assert_contains(shader, "else if (sway_mode == 4)", "El shader ha de tenir el mode 4 de bandera")
 	assert_contains(shader, "uniform float sway_length", "El mode 4 ha de ancorar la bandera al pal")
 	var script = load("res://scripts/town_hall_flag.gd")

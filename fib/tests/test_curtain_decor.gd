@@ -9,7 +9,7 @@ extends McpTestSuite
 const HERO_DRESSING := "res://scripts/hero_dressing.gd"
 const DECAL_PASS := "res://scripts/decal_pass.gd"
 const DECAL_DRESSER := "res://scripts/decal_dresser.gd"
-const HERO_SHADER := "res://shaders/hero_pbr.gdshader"
+const HERO_SHADER := "res://shaders/hero_pbr_body.gdshaderinc"
 const VESTIBULE := "res://scripts/art_deco_vestibule.gd"
 const AUDIT := "res://tests/audit_curtains_posters_all.gd"
 

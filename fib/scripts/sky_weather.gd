@@ -15,7 +15,8 @@ extends Node3D
 ## `set_weather_darkness()` perquè no lluitin pel mateix `Environment`.
 
 ## Shaders amb el paràmetre `weather_wetness`.
-const WET_SHADERS: Array[String] = ["res://shaders/hero_pbr.gdshader", "res://shaders/road_asphalt.gdshader",
+const WET_SHADERS: Array[String] = ["res://shaders/hero_pbr.gdshader",
+	"res://shaders/hero_pbr_simple.gdshader", "res://shaders/road_asphalt.gdshader",
 	"res://shaders/ground_blend.gdshader"]
 const SKY_SHADER := preload("res://shaders/sky_weather.gdshader")
 const DayNightScript := preload("res://scripts/day_night.gd")

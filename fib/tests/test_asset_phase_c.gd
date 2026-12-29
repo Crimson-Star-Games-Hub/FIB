@@ -5,7 +5,7 @@ extends McpTestSuite
 
 const HERO_SRC := "res://assets/models/hero_extra_source/build_hero_extras.py"
 const BUILDER_LIB := "res://assets/models/mansion_hero_source/mansion_builder_lib.py"
-const SHADER_PATH := "res://shaders/hero_pbr.gdshader"
+const SHADER_PATH := "res://shaders/hero_pbr_body.gdshaderinc"
 const WEAPON_VM := "res://scripts/weapon_viewmodel.gd"
 const DOOR_PATH := "res://scripts/door.gd"
 const SCENES := {

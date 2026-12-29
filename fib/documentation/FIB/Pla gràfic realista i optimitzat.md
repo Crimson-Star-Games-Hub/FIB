@@ -94,8 +94,8 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 ### Fase 2 — Materials i shaders
 
 - [x] *(Fet: sala de mostra `tools/material_showroom.gd`, rugositat i relleu de guixos i formigons, asfalt, rajoles, terrenys, fustes, metalls i vidres.)* Calibrar tots els materials en una escena de mostra: mida real en metres, força de normals, rugositat i albedo físicament plausibles.
-- [ ] *(Parcial: ja només llegeix les projeccions que pesen, −3 a −8 % de GPU.)* Dividir `hero_pbr.gdshader` en variants: completa a prop, simple lluny i a Baix. Avui fa unes 12 lectures de textura per píxel.
-- [ ] *(Parcial: bassals, barreja asfalt–terra i vidre fets. Falta la barreja guix–maó.)* Barreja de capes per màscara (guix–maó, asfalt–terra), bassals localitzats i vidre decent.
+- [x] *(Fet: només llegeix les projeccions que pesen, −3 a −8 % de GPU, i hi ha una variant lleugera per a Baix, −5 % a la mansió i 0 % a El Raso. La variant per distància es va provar i no guanyava res.)* Dividir `hero_pbr.gdshader` en variants: completa a prop, simple lluny i a Baix. Avui fa unes 12 lectures de textura per píxel.
+- [x] *(Fet.)* Barreja de capes per màscara (guix–maó, asfalt–terra), bassals localitzats i vidre decent.
 - [x] Pell amb dispersió subsuperficial; fulles amb translucidesa i normals esfèriques.
 
 ### Fase 3 — Il·luminació i imatge
@@ -115,7 +115,7 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 
 ### Fase 5 — Personatges, armes i efectes
 
-- [ ] *(Parcial: materials de cara, ulls, cabell i roba fets a la Fase 2.)* Cara, ulls i cabell; roba sense clipping; peus i mirada amb IK.
+- [ ] *(Parcial: materials de cara, ulls i roba, i els 17 pentinats, fets a la Fase 2. Falten les barbes.)* Cara, ulls i cabell; roba sense clipping; peus i mirada amb IK.
 - [ ] Armes en primera persona amb mans, textures pròpies i més detall: ocupen la pantalla tota l'estona.
 - [ ] Impactes per superfície, fum, espurnes, sang i pols.
 

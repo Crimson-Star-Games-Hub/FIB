@@ -1,0 +1,65 @@
+@tool
+extends McpTestSuite
+## Pentinats de targetes generats per `characters_source/hair/build_hair.py`:
+## pressupost, dades per vèrtex, esquelet i que res no quedi lluny del cap.
+
+const BASES := ["res://assets/models/characters/base_female.glb", "res://assets/models/characters/base_male.glb"]
+const MAX_TRIANGLES := 26000
+const MIN_TRIANGLES := 3000
+## Marge al voltant del cap i les espatlles on pot arribar el cabell (m).
+const REACH := 0.75
+
+
+func suite_name() -> String:
+	return "hair_cards"
+
+
+func _hairs(path: String) -> Array[MeshInstance3D]:
+	var root: Node = (load(path) as PackedScene).instantiate()
+	track(root)
+	var out: Array[MeshInstance3D] = []
+	for node in root.find_children("Hair*", "MeshInstance3D", true, false):
+		out.append(node as MeshInstance3D)
+	return out
+
+
+func test_every_style_exists_within_budget() -> void:
+	for path in BASES:
+		var hairs := _hairs(path)
+		assert_eq(hairs.size(), CharacterStyleLibrary.HAIR_NODE_NAMES.size(), "%s: falten pentinats" % path)
+		for hair in hairs:
+			var tris: int = (hair.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
+			assert_true(tris >= MIN_TRIANGLES and tris <= MAX_TRIANGLES,
+				"%s té %d triangles" % [hair.name, tris])
+			assert_true(hair.skin != null, "%s ha d'anar lligat a l'esquelet" % hair.name)
+
+
+func test_cards_carry_colour_and_stay_near_the_head() -> void:
+	for path in BASES:
+		for hair in _hairs(path):
+			var arrays := hair.mesh.surface_get_arrays(0)
+			assert_true(arrays[Mesh.ARRAY_COLOR] != null, "%s: sense to per ble" % hair.name)
+			assert_true(arrays[Mesh.ARRAY_TANGENT] != null, "%s: sense tangents la brillantor no segueix el ble" % hair.name)
+			var box := hair.mesh.get_aabb()
+			assert_true(box.size.length() < REACH * 1.4, "%s: hi ha blens escapats (%s)" % [hair.name, box.size])
+			assert_true(absf(box.get_center().x) < 0.06, "%s: descentrat" % hair.name)
+
+
+func test_all_styles_share_one_atlas() -> void:
+	for node in CharacterStyleLibrary.HAIR_NODE_NAMES:
+		assert_eq(CharacterMaterialLibrary.HAIR_TEXTURE_FILES[node], CharacterMaterialLibrary.HAIR_CARDS)
+	for suffix in ["", "_n"]:
+		var tex := load("%s/%s%s.png" % [CharacterMaterialLibrary.HAIR_NORMAL_DIR, CharacterMaterialLibrary.HAIR_CARDS, suffix]) as Texture2D
+		assert_true(tex != null and tex.get_width() == 1024, "Falta l'atles%s" % suffix)
+		assert_true(tex.get_image().has_mipmaps(), "Sense mipmaps el cabell espurneja de lluny")
+
+
+func test_hair_keeps_its_shape_at_distance() -> void:
+	var who := ModularCharacter.new()
+	track(who)
+	who.setup({"gender": &"dona", "hair_style": 3})
+	var seen := 0
+	for node in who.find_children("Hair*", "MeshInstance3D", true, false):
+		assert_eq((node as MeshInstance3D).lod_bias, ModularCharacter.HAIR_LOD_BIAS)
+		seen += int((node as MeshInstance3D).visible)
+	assert_eq(seen, 1, "Només es veu el pentinat triat")
