@@ -963,6 +963,11 @@ func _connect_day_night() -> void:
 	_routine.connect_day_night()
 
 
+## Canvia el lloc on viu i hi va caminant, passant pels punts de `via`.
+func move_post(pos: Vector3, yaw: float, via: Array[Vector3] = []) -> void:
+	_routine.move_post(pos, yaw, via)
+
+
 func ensure_present_at(pos: Vector3, yaw: float, pose: StringName = &"") -> void:
 	_routine.ensure_present_at(pos, yaw, pose)
 

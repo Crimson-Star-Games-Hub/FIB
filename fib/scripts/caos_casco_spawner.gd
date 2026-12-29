@@ -1,7 +1,12 @@
 extends "res://scripts/npc_roster_spawner.gd"
 ## Població del **Casco Viejo**: Rocío (contacte de Terra Lliure a la casa
 ## segura de les Adoberies), el germà Damián (predicador d'El Purgatorio vora
-## El Coso) i Doña Carmen (veïna que volta la plaça del Cardenal).
+## El Coso) i Doña Carmen (veïna que volta la plaça del Cardenal). Si el jugador
+## ha alliberat el Preso del Almacén, també hi viu ell.
+
+
+const CageScript := preload("res://scripts/caos_almacen_cage.gd")
+const AlmacenSpawner := preload("res://scripts/caos_almacen_spawner.gd")
 
 
 func persistent_prefix() -> String:
@@ -13,6 +18,15 @@ func defaults() -> Dictionary:
 
 
 func roster() -> Array:
+	var people := _residents()
+	if DialogueManager.get_flag(CageScript.FREED_FLAG, false):
+		var freed: Dictionary = AlmacenSpawner.PRISONER.duplicate()
+		freed.merge({"position": Vector3(-35.4, 0.05, 16.4), "yaw": -PI * 0.5}, true)
+		people.append(freed)
+	return people
+
+
+func _residents() -> Array:
 	return [
 		{
 			"id": "Rocio", "display_name": "Rocío",

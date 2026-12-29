@@ -361,6 +361,17 @@ func resume() -> void:
 			start_return_to_post()
 
 
+func move_post(pos: Vector3, yaw: float, via: Array[Vector3]) -> void:
+	_base_day_position = pos
+	_base_rotation_y = yaw
+	_base_route = [pos]
+	npc.day_position = pos
+	npc.patrol_route = [pos]
+	_band_yaw = yaw
+	npc._seat.set_detour(via)
+	start_return_to_post()
+
+
 ## Comença a caminar cap al lloc de la franja actual.
 func start_return_to_post() -> void:
 	npc._returning_to_post = true

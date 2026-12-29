@@ -21,10 +21,7 @@ const WALL_T := 0.5
 const DOOR_Z := -7.92
 const DOOR_W := 2.6
 const DOOR_H := 3.2
-const CAGE_X0 := 7.2
-const CAGE_X1 := 10.8
-const CAGE_Z0 := 4.2
-const CAGE_Z1 := 7.4
+const CAGE_SCRIPT := preload("res://scripts/caos_almacen_cage.gd")
 
 var _b
 var _flicker_lights: Array = []
@@ -138,42 +135,10 @@ func _build_ceiling_structure() -> void:
 
 
 func _build_cage() -> void:
-	var node := Node3D.new()
-	node.name = "JaulaAlmacen"
-	add_child(node)
-	var steel: Material = _b.mat("steel")
-	var concrete: Material = _b.mat("concrete_soot")
-	var cx := (CAGE_X0 + CAGE_X1) * 0.5
-	var cz := (CAGE_Z0 + CAGE_Z1) * 0.5
-	var w := CAGE_X1 - CAGE_X0
-	var d := CAGE_Z1 - CAGE_Z0
-	# Base de formigó i barrots verticals.
-	_b.add_mesh_box(Vector3(w + 0.2, 0.18, d + 0.2), Vector3(cx, 0.09, cz),
-		concrete, Vector3.ZERO, node)
-	_b.add_collision_box(node, Vector3(w + 0.2, 3.2, d + 0.2),
-		Vector3(cx, 1.6, cz), 0.0, "ColisioJaulaAlmacen")
-	# Barrots a les cares oest i nord (visibles des del passadís).
-	for i in range(8):
-		var bz := CAGE_Z0 + 0.2 + float(i) * ((d - 0.4) / 7.0)
-		_b.add_mesh_cylinder(0.045, 3.1, Vector3(CAGE_X0, 1.73, bz), steel,
-			Vector3.ZERO, node)
-	for i in range(8):
-		var bx := CAGE_X0 + 0.2 + float(i) * ((w - 0.4) / 7.0)
-		_b.add_mesh_cylinder(0.045, 3.1, Vector3(bx, 1.73, CAGE_Z0), steel,
-			Vector3.ZERO, node)
-	for side: float in [-1.0, 1.0]:
-		_b.add_mesh_box(Vector3(w, 0.1, 0.1),
-			Vector3(cx, 0.35, CAGE_Z0), steel, Vector3.ZERO, node)
-		_b.add_mesh_box(Vector3(w, 0.1, 0.1),
-			Vector3(cx, 3.25, CAGE_Z0), steel, Vector3.ZERO, node)
-		_b.add_mesh_box(Vector3(0.1, 0.1, d),
-			Vector3(CAGE_X0, 0.35, cz), steel, Vector3.ZERO, node)
-		_b.add_mesh_box(Vector3(0.1, 0.1, d),
-			Vector3(CAGE_X0, 3.25, cz), steel, Vector3.ZERO, node)
-		break
-	# Porta de barrots (tancada) a la cara oest.
-	_b.add_mesh_box(Vector3(0.08, 2.4, 1.25),
-		Vector3(CAGE_X0 - 0.02, 1.85, cz + 0.65), _b.mat("charcoal"), Vector3.ZERO, node)
+	var cage := CAGE_SCRIPT.new()
+	cage.name = "JaulaAlmacen"
+	add_child(cage)
+	cage.build(_b)
 
 
 func _build_props() -> void:
@@ -217,7 +182,7 @@ func _build_props() -> void:
 		"FerrallaAlmacenB", props)
 	# Interior de la gàbia: llitera i galleda.
 	_b.raso("bench", Vector3(9.6, 0.18, 6.4), 0.0, 0.9, false, "LliteraJaula", props)
-	_b.raso("barrel", Vector3(8.0, 0.18, 6.6), 0.0, 0.75, false, "GalledaJaula", props)
+	_b.raso("barrel", Vector3(10.1, 0.18, 4.9), 0.0, 0.75, false, "GalledaJaula", props)
 
 
 func _build_lights() -> void:

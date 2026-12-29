@@ -77,6 +77,7 @@ const MAYOR_DEPARTURE_HOURS := 24.0
 
 ## Mòdul del tema compartit dels drons. Es carrega per ruta perquè funcioni
 ## també en execucions headless sense la caché de classes globals de l'editor.
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
 const DroneDialogueTopicScript := preload("res://scripts/drone_dialogue_topic.gd")
 
 var current_npc_id: StringName = &""
@@ -547,6 +548,9 @@ func _eval_condition(cond: Variant, ignore_attr := false) -> bool:
 		if value < int(rel.get("min", Faction.MIN_RELATION)) \
 				or value > int(rel.get("max", Faction.MAX_RELATION)):
 			return false
+	# Ubicació on es parla (id de la fitxa de `LocationRegistry`).
+	if c.has("scene") and _current_location() != StringName(String(c["scene"])):
+		return false
 	# Coses que només es poden fer un cop al dia (l'efecte `daily` ho apunta).
 	if c.has("daily") and int(flags.get(_daily_flag(String(c["daily"])), -1)) == _current_day():
 		return false
@@ -571,6 +575,14 @@ func apply_effects(effects: Variant) -> void:
 ## fora d'un diàleg modal, per a les converses ambientals.
 func handle_external_action(action: String, choice: Dictionary = {}) -> void:
 	_handle_action(action, choice)
+
+
+func _current_location() -> StringName:
+	var tree := get_tree() if is_inside_tree() else null
+	if tree == null or tree.current_scene == null:
+		return &""
+	var location := LocationRegistryScript.by_scene(tree.current_scene.scene_file_path)
+	return location.id if location != null else &""
 
 
 func _daily_flag(key: String) -> String:
