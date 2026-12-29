@@ -1,0 +1,73 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: 4.6-stable
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Baixa Godot
+        run: |
+          name="Godot_v${GODOT_VERSION}_linux.x86_64"
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}/${name}.zip"
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          echo "GODOT=/tmp/godot/${name}" >> "$GITHUB_ENV"
+
+      # Importar els assets és el pas lent: es guarda i només es refà el que canvia.
+      - name: Recupera els assets importats
+        uses: actions/cache/restore@v4
+        with:
+          path: fib/.godot
+          key: godot-${{ env.GODOT_VERSION }}-${{ hashFiles('fib/assets/**', 'fib/project.godot') }}
+          restore-keys: godot-${{ env.GODOT_VERSION }}-
+
+      - name: Importa el projecte
+        run: timeout 45m "$GODOT" --headless --path fib --import
+
+      - name: Desa els assets importats
+        uses: actions/cache/save@v4
+        with:
+          path: fib/.godot
+          key: godot-${{ env.GODOT_VERSION }}-${{ hashFiles('fib/assets/**', 'fib/project.godot') }}
+
+      - name: Executa els tests en cinc blocs
+        run: |
+          mkdir -p /tmp/tests
+          for i in 0 1 2 3 4; do
+            (
+              XDG_DATA_HOME="/tmp/tests/data$i" timeout 10m "$GODOT" --headless --path fib \
+                --script res://tests/run_tests.gd -- "$i/5" > "/tmp/tests/bloc$i.txt" 2>&1
+              echo $? > "/tmp/tests/bloc$i.rc"
+            ) &
+          done
+          wait
+          fail=0
+          for i in 0 1 2 3 4; do
+            rc=$(cat "/tmp/tests/bloc$i.rc")
+            echo "Bloc $i (codi $rc): $(grep -a '^=== Tests' "/tmp/tests/bloc$i.txt" || echo 'no ha acabat')"
+            grep -a '^FALLA' "/tmp/tests/bloc$i.txt" || true
+            if [ "$rc" != 0 ]; then
+              fail=1
+              echo "::group::Sortida del bloc $i"
+              tail -n 200 "/tmp/tests/bloc$i.txt"
+              echo "::endgroup::"
+            fi
+          done
+          exit $fail
