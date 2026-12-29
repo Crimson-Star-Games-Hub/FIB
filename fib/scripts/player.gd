@@ -808,6 +808,7 @@ func _try_attack() -> void:
 		_viewmodel.play_attack(weapon)
 	if _weapon_audio != null:
 		_weapon_audio.play_attack(weapon)
+	NoiseEvents.emit_from(self, NoiseEvents.radius_for(weapon))
 	if weapon != null and not Combat.is_melee(weapon) and not weapon.throwable:
 		_flash_muzzle()
 		add_trauma(0.05)

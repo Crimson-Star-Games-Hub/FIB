@@ -190,3 +190,43 @@ func test_neighbours_do_not_see_behind_their_back() -> void:
 	assert_true(npc.sees_player(), "De cara et veu")
 	npc.rotation.y = PI
 	assert_false(npc.sees_player(), "D'esquena no")
+
+
+# --- Soroll dels trets ---------------------------------------------------------
+
+func test_each_weapon_has_its_noise() -> void:
+	assert_gt(NoiseEvents.radius_for(ItemDB.escopeta_rovell()),
+		NoiseEvents.radius_for(ItemDB.pistola_plom()), "L'escopeta se sent més lluny")
+	assert_gt(NoiseEvents.radius_for(ItemDB.pistola_plom()),
+		NoiseEvents.radius_for(ItemDB.barra_ferro()), "Un cop se sent molt menys que un tret")
+	assert_eq(NoiseEvents.radius_for(ItemDB.quitapenas()), 0.0, "Llançar una Quitapenas és silenciós")
+
+
+func test_a_shot_brings_dogs_and_guards_but_not_neighbours() -> void:
+	var dog := _dog()
+	dog.rotation.y = PI
+	dog.position = Vector3(0, 0, 14)
+	var guard := _npc()
+	guard.faction_guard = true
+	guard.position = Vector3(4, 0, 14)
+	guard.rotation.y = PI
+	var neighbour := _npc()
+	neighbour.position = Vector3(-4, 0, 14)
+	NoiseEvents.emit_from(_player, NoiseEvents.radius_for(ItemDB.barra_ferro()))
+	assert_false(dog.is_alerted(), "Un cop de barra no se sent a 20 m")
+	NoiseEvents.emit_from(_player, NoiseEvents.radius_for(ItemDB.pistola_plom()))
+	assert_true(dog.is_alerted(), "El gos ha sentit el tret")
+	assert_true(guard.is_alerted(), "El guàrdia, també")
+	assert_false(neighbour.is_alerted(), "Un veí no va cap als trets")
+	_run(guard, 4.0)
+	assert_true(guard.global_position.z < 11.0, "El guàrdia hi acudeix (z %.1f)" % guard.global_position.z)
+	assert_false(guard.is_hostile(), "Mirar què passa no és atacar")
+
+
+func test_walls_muffle_the_shot() -> void:
+	var dog := _dog()
+	dog.position = Vector3(0, 0, 14)
+	dog.rotation.y = PI
+	_box(Vector3(40, 4, 0.5), Vector3(0, 2, 5))
+	NoiseEvents.emit_from(_player, NoiseEvents.radius_for(ItemDB.pistola_plom()))
+	assert_false(dog.is_alerted(), "La paret apaga el tret")
