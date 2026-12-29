@@ -266,7 +266,11 @@ func _physics_process(delta: float) -> void:
 		if not is_on_floor():
 			velocity.y -= GRAVITY * delta
 		move_and_slide()
-		_reset_fall_tracking()
+		# Obrir un menú a mig caure no estalvia el cop.
+		if _climb_t > 0.0:
+			_reset_fall_tracking()
+		else:
+			_update_fall_tracking()
 		return
 	if noclip:
 		_process_noclip(delta)
