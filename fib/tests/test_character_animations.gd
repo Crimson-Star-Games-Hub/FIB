@@ -117,17 +117,8 @@ func test_animator_aims_with_ranged_weapon_and_garment_follows() -> void:
 	var garment := npc.modular_character().garment_node(ModularCharacter.SLOT_TOP)
 	assert_true(garment != null, "L'NPC ha de portar roba de dalt")
 	if garment != null:
-		var g_skel: Skeleton3D = null
-		for n in garment.find_children("*", "Skeleton3D", true, false):
-			g_skel = n as Skeleton3D
-			break
-		assert_true(g_skel != null, "La roba ha de tenir el seu esquelet")
-		if g_skel != null:
-			var gh := _bone(g_skel, "hand_r")
-			var base_pos: Vector3 = skel.global_transform * skel.get_bone_global_pose(hand_r).origin
-			var garment_pos: Vector3 = g_skel.global_transform * g_skel.get_bone_global_pose(gh).origin
-			assert_true(base_pos.distance_to(garment_pos) < 0.03,
-				"La roba ha de seguir la mà apuntant (diferència %.3f m)" % base_pos.distance_to(garment_pos))
+		assert_true(_garment_skeleton(garment) == skel,
+			"La roba ha de seguir la mà apuntant amb l'esquelet del cos")
 	# Deixar de ser hostil ha de guardar l'arma.
 	npc._hostile_by_faction = true
 	npc.calm_from_faction()
@@ -152,25 +143,12 @@ func test_garment_starts_in_idle_pose_not_t_pose() -> void:
 	if base_skel == null or garment == null:
 		_free_npc(npc)
 		return
-	var g_skel: Skeleton3D = null
-	for n in garment.find_children("*", "Skeleton3D", true, false):
-		g_skel = n as Skeleton3D
-		break
-	assert_true(g_skel != null, "La peça de dalt ha de tenir el seu esquelet")
-	if g_skel == null:
-		_free_npc(npc)
-		return
-	for bone_name in ["hand_r", "hand_l"]:
-		var b := _bone(base_skel, bone_name)
-		var gb := _bone(g_skel, bone_name)
-		assert_true(b >= 0 and gb >= 0, "Cal l'os %s al cos i a la roba" % bone_name)
-		if b < 0 or gb < 0:
-			continue
-		var bp := base_skel.get_bone_global_pose(b).origin
-		var gp := g_skel.get_bone_global_pose(gb).origin
-		assert_true(bp.distance_to(gp) < 0.02,
-			"La roba ha de nèixer en la pose Idle del cos (%s: diferència %.3f m)" % [
-				bone_name, bp.distance_to(gp)])
+	assert_true(_garment_skeleton(garment) == base_skel,
+		"La roba ha de fer servir l'esquelet del cos")
+	var hand := _bone(base_skel, "hand_r")
+	var rest := base_skel.get_bone_global_rest(hand).origin
+	assert_true(base_skel.get_bone_global_pose(hand).origin.distance_to(rest) > 0.05,
+		"El cos ha de nèixer en la pose Idle, no en T-pose")
 	_free_npc(npc)
 
 
@@ -357,3 +335,8 @@ func test_director_alternates_speakers_in_ambient_conversation() -> void:
 		"El director de converses ha de fer parlar l'NPC que té el torn")
 	assert_contains(text, "set_speaking(who == \"b\")",
 		"El director de converses ha de fer parlar l'altre NPC quan li toca")
+
+
+func _garment_skeleton(garment: Node) -> Node:
+	var mesh := garment.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	return mesh.get_node_or_null(mesh.skeleton)

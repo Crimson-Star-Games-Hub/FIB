@@ -52,7 +52,8 @@ func test_raso_code_geometry_has_no_coplanar_conflicts_between_materials() -> vo
 	_hide_non_code_nodes(world)
 	var conflicts: Array = GUARD.find_conflicts(scene, {
 		"ignore_same_material": true,
-		"exclude_names": ["HUD"],
+		# Les persones es mouen: aquí només es comprova geometria fixa.
+		"exclude_names": ["HUD", "NPCSpawner"],
 		"max_conflicts": 40,
 	})
 	var first := ""

@@ -4,11 +4,11 @@ extends Node3D
 ## interior + una peça de dalt i una de baix intercanviables, amb el mateix
 ## esquelet (`game_engine`, 52 ossos) i animacions `Idle`/`Walk` incrustades.
 ##
-## Cada peça de roba és un GLB separat amb el mateix esquelet; en adjuntar-la
-## es copia la pose de l'esquelet base a l'esquelet de la peça cada fotograma
-## (els ossos coincideixen per nom i ordre). Així qualsevol part de dalt es
-## pot combinar amb qualsevol de baix, i treure'n una deixa el personatge en
-## roba interior. Els NPCs i la previsualització del jugador fan servir aquest
+## Cada peça de roba és un GLB separat amb el mateix esquelet; en adjuntar-la,
+## les seves malles passen a seguir directament l'esquelet del cos (els ossos
+## coincideixen per nom, ordre i repòs), sense copiar cap pose. Així qualsevol
+## part de dalt es pot combinar amb qualsevol de baix, i treure'n una deixa el
+## personatge en roba interior. Els NPCs i la previsualització del jugador fan servir aquest
 ## mateix node.
 
 const BASE_MALE := "res://assets/models/characters/base_male.glb"
@@ -65,13 +65,21 @@ var _skeleton: Skeleton3D
 var _animation_player: AnimationPlayer
 var _animator = null
 var _garments: Dictionary = {}
-var _garment_skeletons: Array = []
 var _built := false
+## Cada quants fotogrames es refresca la postura (1 = sempre). El fa pujar
+## `NpcLod` quan el personatge és lluny.
+var _pose_step := 1
+var _pose_tick := 0
+var _pose_acc := 0.0
+
+## GLB ja carregats (cossos i roba). Sense això, cada personatge nou podia
+## tornar a llegir del disc una peça que ningú no feia servir en aquell moment.
+static var _scene_cache: Dictionary = {}
 
 
 func _init() -> void:
 	# Ha de processar-se després de l'AnimationPlayer fill per poder aplicar-hi
-	# la capa procedural (`CharacterAnimator`) abans de copiar la pose a la roba.
+	# la capa procedural (`CharacterAnimator`) sobre la pose del clip.
 	# Una `process_priority` més alta s'executa més tard que l'AnimationPlayer (0).
 	process_priority = 100
 
@@ -85,10 +93,42 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _pose_step > 1:
+		_pose_acc += delta
+		_pose_tick += 1
+		if _pose_tick % _pose_step != 0:
+			return
+		delta = _pose_acc
+		_pose_acc = 0.0
+		if _animation_player != null:
+			_animation_player.advance(delta)
 	if _animator != null and _skeleton != null:
 		_animator.advance(delta)
 		_animator.apply_to(_skeleton)
-	_copy_poses()
+
+
+## Refresca la postura només cada `step` fotogrames, amb el temps acumulat: el
+## personatge es mou a la mateixa velocitat, amb menys passos.
+func set_pose_step(step: int) -> void:
+	step = maxi(step, 1)
+	if step == _pose_step:
+		return
+	_pose_step = step
+	_pose_acc = 0.0
+	_pose_tick = int(get_instance_id() % step)
+	if _animation_player != null:
+		_animation_player.callback_mode_process = \
+			AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE if step == 1 \
+			else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+
+
+static func _cached_scene(path: String) -> PackedScene:
+	var packed := _scene_cache.get(path) as PackedScene
+	if packed == null:
+		packed = load(path) as PackedScene
+		if packed != null:
+			_scene_cache[path] = packed
+	return packed
 
 
 ## Construeix el personatge amb el gènere, to de pell i cabell indicats.
@@ -114,7 +154,7 @@ func setup(opts: Dictionary = {}) -> void:
 	scar = CharacterStyleLibrary.sanitize_scar(int(opts.get("scar", scar)))
 	outfit_zone = String(opts.get("zone", outfit_zone))
 	var path := BASE_FEMALE if gender == &"dona" else BASE_MALE
-	var packed := load(path) as PackedScene
+	var packed := _cached_scene(path)
 	if packed == null:
 		push_warning("ModularCharacter: no s'ha pogut carregar %s" % path)
 		return
@@ -144,9 +184,8 @@ func setup(opts: Dictionary = {}) -> void:
 	_built = true
 	set_process(true)
 	if _animation_player != null and _animation_player.has_animation("Idle"):
-		# Apliquem la pose Idle abans de muntar la roba: si no, cada peça copia
-		# la pose de repòs (T-pose) i el personatge apareix amb els braços oberts
-		# fins al primer `_process`.
+		# Apliquem la pose Idle de seguida: si no, el personatge apareix amb els
+		# braços oberts (T-pose) fins al primer `_process`.
 		_animation_player.play("Idle")
 		_animation_player.seek(0.0, true)
 		_animation_player.advance(0.0)
@@ -181,21 +220,17 @@ func set_animator(animator) -> void:
 	_animator = animator
 	if _animator != null and _skeleton != null:
 		_animator.bind(_skeleton, _animation_player)
-		# La capa procedural pot haver tornat a fixar la pose Idle: copiem-la
-		# de seguida a la roba perquè no es quedi un fotograma en T-pose.
-		_copy_poses()
 
 
 func animator():
 	return _animator
 
 
-## Torna a aplicar la pose procedural i copia-la a la roba immediatament
-## (per a cadàvers reconstruïts o proves que no esperen un fotograma).
+## Torna a aplicar la pose procedural immediatament (per a cadàvers
+## reconstruïts o proves que no esperen un fotograma).
 func refresh_pose_now() -> void:
 	if _animator != null and _skeleton != null:
 		_animator.apply_to(_skeleton)
-	_copy_poses()
 
 
 ## Equipa una peça de dalt (id d'ItemDB o buit per deixar-lo en roba interior).
@@ -279,7 +314,6 @@ func garment_path_for(mesh_key: StringName) -> String:
 func _set_garment(slot: StringName, item_id: StringName) -> StringName:
 	if _garments.has(slot):
 		var old: Node3D = _garments[slot]
-		_garment_skeletons = _garment_skeletons.filter(func(e): return is_instance_valid(e[0]) and e[0] != old)
 		if is_instance_valid(old):
 			old.queue_free()
 		_garments.erase(slot)
@@ -291,7 +325,7 @@ func _set_garment(slot: StringName, item_id: StringName) -> StringName:
 	var mesh_key := StringName(def.outfit_mesh)
 	if not GARMENT_PATHS.has(mesh_key):
 		return &""
-	var packed := load(garment_path_for(mesh_key)) as PackedScene
+	var packed := _cached_scene(garment_path_for(mesh_key))
 	if packed == null:
 		return &""
 	var inst := packed.instantiate() as Node3D
@@ -308,15 +342,17 @@ func _set_garment(slot: StringName, item_id: StringName) -> StringName:
 	if not outfit_zone.is_empty() and not color.is_equal_approx(Color.WHITE):
 		color = ZonePalette.outfit_tint(outfit_zone, color)
 	_apply_garment_materials(inst, color, mesh_key, def.outfit_finish)
-	var skel := _find_skeleton(inst)
-	if skel != null and _skeleton != null:
-		var mapping: Array[int] = []
-		for i in range(_skeleton.get_bone_count()):
-			var bone_name := _skeleton.get_bone_name(i)
-			mapping.append(skel.find_bone(bone_name))
-		_garment_skeletons.append([inst, skel, mapping])
-		_copy_pose_pair(skel, mapping)
+	_attach_to_body_skeleton(inst)
 	return item_id
+
+
+## Fa que les malles de la peça segueixin l'esquelet del cos.
+func _attach_to_body_skeleton(garment: Node) -> void:
+	if _skeleton == null:
+		return
+	for n in _find_all(garment):
+		if n is MeshInstance3D and (n as MeshInstance3D).skin != null:
+			(n as MeshInstance3D).skeleton = n.get_path_to(_skeleton)
 
 
 func _clear_all() -> void:
@@ -325,7 +361,6 @@ func _clear_all() -> void:
 		if is_instance_valid(n):
 			n.queue_free()
 	_garments.clear()
-	_garment_skeletons.clear()
 	if _base_root != null and is_instance_valid(_base_root):
 		_base_root.queue_free()
 	_base_root = null
@@ -404,27 +439,6 @@ func _apply_garment_materials(node: Node, color: Color, mesh_key: StringName, fi
 					mi.set_surface_override_material(i, mat)
 	for child in node.get_children():
 		_apply_garment_materials(child, color, mesh_key, finish)
-
-
-func _copy_poses() -> void:
-	for entry in _garment_skeletons:
-		if not is_instance_valid(entry[0]) or not is_instance_valid(entry[1]):
-			continue
-		_copy_pose_pair(entry[1], entry[2])
-
-
-func _copy_pose_pair(skel: Skeleton3D, mapping: Array[int]) -> void:
-	if _skeleton == null or skel == null:
-		return
-	for i in range(mapping.size()):
-		var target_idx: int = mapping[i]
-		if target_idx < 0:
-			continue
-		skel.set_bone_pose_position(target_idx, _skeleton.get_bone_pose_position(i))
-		skel.set_bone_pose_rotation(target_idx, _skeleton.get_bone_pose_rotation(i))
-		skel.set_bone_pose_scale(target_idx, _skeleton.get_bone_pose_scale(i))
-	# Totes les modificacions són poses locals: la roba ja les copia amb la
-	# resta de l'esquelet, sense necessitat d'overrides globals.
 
 
 func _find_skeleton(node: Node) -> Skeleton3D:

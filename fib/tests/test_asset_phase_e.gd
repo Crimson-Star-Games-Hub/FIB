@@ -424,10 +424,9 @@ func test_modular_character_swaps_any_combination_and_leaves_underwear() -> void
 				"La combinació %s + %s ha de ser vàlida" % [ti, bi])
 			assert_true(ch.garment_node(ModularCharacter.SLOT_TOP) != null, "Malla de dalt present")
 			assert_true(ch.garment_node(ModularCharacter.SLOT_BOTTOM) != null, "Malla de baix present")
-			ch._copy_poses()
-			for entry in ch._garment_skeletons:
-				assert_true(is_instance_valid(entry[0]) and is_instance_valid(entry[1]),
-					"L'esquelet de la roba ha de seguir viu")
+			for slot in [ModularCharacter.SLOT_TOP, ModularCharacter.SLOT_BOTTOM]:
+				assert_true(_follows_body(ch, ch.garment_node(slot)),
+					"La roba ha de seguir l'esquelet del cos (%s + %s)" % [ti, bi])
 	# Treure la roba deixa el personatge en roba interior (cos + calçotets).
 	ch.remove_top()
 	assert_false(ch.is_wearing_top(), "Sense peça de dalt no ha de portar res a dalt")
@@ -943,13 +942,41 @@ func test_idle_and_walk_animations_move_skeleton_and_clothes_follow() -> void:
 	var arm_b := skel.get_bone_pose_rotation(arm)
 	assert_gt(thigh_a.angle_to(thigh_b), 0.12, "La marxa ha de balancejar les cames")
 	assert_gt(arm_a.angle_to(arm_b), 0.08, "La marxa ha de balancejar els braços")
-	assert_gt(ch._garment_skeletons.size(), 0, "La roba ha de tenir esquelet per seguir el cos")
-	ch._copy_poses()
-	for entry in ch._garment_skeletons:
-		var gs := entry[1] as Skeleton3D
-		var gi := gs.find_bone("thigh_l")
-		assert_true(gs.get_bone_pose_rotation(gi).angle_to(thigh_b) < 0.01,
+	for slot in [ModularCharacter.SLOT_TOP, ModularCharacter.SLOT_BOTTOM]:
+		assert_true(_follows_body(ch, ch.garment_node(slot)),
 			"La roba ha de seguir exactament la pose del cos")
+
+
+## Cert si totes les malles de la peça fan servir l'esquelet del cos.
+func _follows_body(ch: ModularCharacter, garment: Node) -> bool:
+	if garment == null:
+		return false
+	var meshes := garment.find_children("*", "MeshInstance3D", true, false)
+	for m in meshes:
+		if (m as MeshInstance3D).get_node_or_null((m as MeshInstance3D).skeleton) != ch.skeleton():
+			return false
+	return not meshes.is_empty()
+
+
+## La roba només pot compartir l'esquelet del cos si els ossos són els mateixos,
+## en el mateix ordre i amb el mateix repòs. Si s'exporta una peça nova amb un
+## esquelet diferent, ha de fallar aquí i no deformar-se al joc.
+func test_garment_skeletons_match_body() -> void:
+	for sex in ["male", "female"]:
+		var dir := "res://assets/models/characters/garments/%s/" % sex
+		var base := (load("res://assets/models/characters/base_%s.glb" % sex) as PackedScene).instantiate()
+		var body := base.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+		for file in ModularCharacter.GARMENT_PATHS.values():
+			var garment := (load(dir + String(file)) as PackedScene).instantiate()
+			var skel := garment.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+			var same := skel.get_bone_count() == body.get_bone_count()
+			for i in range(body.get_bone_count() if same else 0):
+				same = same and skel.get_bone_name(i) == body.get_bone_name(i) \
+					and skel.get_bone_parent(i) == body.get_bone_parent(i) \
+					and skel.get_bone_rest(i).is_equal_approx(body.get_bone_rest(i))
+			assert_true(same, "L'esquelet de %s/%s ha de ser igual que el del cos" % [sex, file])
+			garment.free()
+		base.free()
 
 
 func test_idle_and_walk_keep_hands_outside_body() -> void:

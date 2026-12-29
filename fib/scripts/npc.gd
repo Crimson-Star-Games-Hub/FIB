@@ -35,6 +35,11 @@ const CharacterAnimatorScript := preload("res://scripts/character_animator.gd")
 const NpcCombatScript := preload("res://scripts/npc_combat.gd")
 const NpcWeaponLibraryScript := preload("res://scripts/npc_weapon_library.gd")
 const InteractionAimScript := preload("res://scripts/interaction_aim.gd")
+const NpcLodScript := preload("res://scripts/npc_lod.gd")
+
+## Un NPC quiet i ben recolzat no recalcula col·lisions a cada tic: només ho
+## comprova de tant en tant, per si el terra ha canviat.
+const REST_RECHECK_TICKS := 30
 
 # --- Cicle de dia i nit -------------------------------------------------------
 ## Distància a la porta de casa on l'NPC ja considera que hi ha arribat.
@@ -469,7 +474,15 @@ var _character: ModularCharacter = null
 var _corpse_top_id: StringName = &""
 var _corpse_bottom_id: StringName = &""
 
+## Freqüència d'actualització segons la distància a la càmera.
+var _lod := NpcLodScript.new(get_instance_id() % 60)
+var _rest_ticks := 0
+var _rest_spot := Vector3.INF
+
 static var _model_cache := {}
+## Zona de l'última escena consultada (vegeu `_zone_name`).
+static var _zone_cache_scene := 0
+static var _zone_cache_name := ""
 
 
 static func model_path_for(id: StringName) -> String:
@@ -874,6 +887,9 @@ func _hide_actor() -> void:
 	if _detection_area != null:
 		_detection_area.monitoring = false
 	set_physics_process(false)
+	if _character != null:
+		# Ningú no el veu: tampoc no cal animar-lo.
+		_character.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Torna a mostrar el cos amb col·lisió, IA i detecció.
@@ -884,6 +900,8 @@ func _show_actor() -> void:
 	if _detection_area != null:
 		_detection_area.monitoring = true
 	set_physics_process(true)
+	if _character != null:
+		_character.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 ## Deixa el que estigui fent i comença a caminar cap a la porta de casa.
@@ -1040,6 +1058,8 @@ func _wake_for_event() -> void:
 	if _detection_area != null:
 		_detection_area.monitoring = true
 	set_physics_process(true)
+	if _character != null:
+		_character.process_mode = Node.PROCESS_MODE_INHERIT
 	_patrol_i = 0
 
 
@@ -1390,7 +1410,20 @@ func is_hostile() -> bool:
 	return _hostile
 
 
+## Cert si l'NPC s'ha d'actualitzar a cada fotograma encara que sigui lluny:
+## combat, fugida, acompanyants, converses, concentracions i brot.
+func needs_full_rate() -> bool:
+	return _dead or _hostile or _fleeing or is_companion or _gather_active \
+		or _chaos_active or _speaking or _player_nearby or is_talking()
+
+
 func _physics_process(delta: float) -> void:
+	if _lod.refresh(self, delta, needs_full_rate()):
+		_apply_lod()
+	var tick := delta
+	delta = _lod.consume(delta)
+	if delta <= 0.0:
+		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	else:
@@ -1410,12 +1443,43 @@ func _physics_process(delta: float) -> void:
 	# reculada. Cal capturar la velocitat i la posició abans del moviment real.
 	var wanted := velocity
 	var before := global_position
-	move_and_slide()
+	_move(delta / tick)
 	if _hostile or _fleeing or is_companion:
 		_nav.update_stuck(delta, before, wanted)
 	# Decaïment suau de l'emputxó.
 	_push_velocity = _push_velocity.lerp(Vector3.ZERO, minf(1.0, delta * 4.0))
 	_animate(delta)
+
+
+## De lluny, la postura es refresca menys i l'àrea que detecta el jugador
+## s'atura: ningú no hi pot entrar i seguiria comprovant el terra i les parets.
+func _apply_lod() -> void:
+	if _character != null:
+		_character.set_pose_step(_lod.animation_step())
+	if _detection_area != null:
+		_detection_area.monitoring = _lod.is_full()
+
+
+## Mou l'NPC. `steps` és quants tics de física representa aquest pas (més d'un
+## quan és lluny). Si està quiet i recolzat, se salta el càlcul de col·lisions.
+func _move(steps: float) -> void:
+	var resting := is_on_floor() and absf(velocity.x) < 0.001 and absf(velocity.z) < 0.001
+	if resting and _rest_ticks > 0 and global_position == _rest_spot:
+		_rest_ticks -= 1
+		return
+	_slide(steps)
+	_rest_ticks = REST_RECHECK_TICKS if resting else 0
+	_rest_spot = global_position
+
+
+func _slide(steps: float) -> void:
+	if steps <= 1.0:
+		move_and_slide()
+		return
+	# `move_and_slide` avança un sol tic: s'escala la velocitat i es desfà.
+	velocity *= steps
+	move_and_slide()
+	velocity /= steps
 
 
 func _patrol_tick(delta: float) -> void:
@@ -2443,6 +2507,17 @@ func _zone_name() -> String:
 	var root := get_tree().current_scene
 	if root == null:
 		return ""
+	# Recórrer tota l'escena per cada NPC era lent als exteriors grans.
+	if _zone_cache_scene != root.get_instance_id():
+		var found := _find_zone(root)
+		if found.is_empty():
+			return ""
+		_zone_cache_scene = root.get_instance_id()
+		_zone_cache_name = found
+	return _zone_cache_name
+
+
+func _find_zone(root: Node) -> String:
 	if not String(root.get("zone") if root.get("zone") != null else "").is_empty():
 		return String(root.get("zone"))
 	var stack: Array[Node] = [root]
@@ -2943,6 +3018,10 @@ func _death_variant_for_pos() -> int:
 ## (`_become_corpse`).
 func _prepare_corpse_state() -> void:
 	reset_intimidation()
+	if _character != null:
+		# La caiguda es veu sencera encara que l'NPC mori lluny.
+		_character.process_mode = Node.PROCESS_MODE_INHERIT
+		_character.set_pose_step(1)
 	_gather_active = false
 	_chaos_active = false
 	_fleeing = false
