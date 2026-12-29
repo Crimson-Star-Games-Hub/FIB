@@ -34,6 +34,16 @@ func test_sheet_values_are_copied() -> void:
 	npc.free()
 
 
+func test_new_role_only_needs_a_profile() -> void:
+	assert_false(NPC.MODELS.has("infermera"), "El cas de prova ha de ser fora de MODELS")
+	assert_eq(NPC.model_path_for(&"infermera"), NPC.FEMALE_MODEL)
+	for role in CharacterStyleLibrary.ROLE_PROFILES:
+		var female := CharacterStyleLibrary.normalize_gender(
+			String(CharacterStyleLibrary.ROLE_PROFILES[role]["gender"])) == CharacterStyleLibrary.GENDER_FEMALE
+		assert_eq(NPC.model_path_for(StringName(role)) == NPC.FEMALE_MODEL, female,
+			"El cos de '%s' ha de correspondre al seu perfil" % role)
+
+
 ## Recorre tots els spawners de `scripts/`: un lloc nou queda cobert sol.
 func test_every_roster_is_valid() -> void:
 	var probe := NPC.new()
@@ -67,8 +77,9 @@ func _check_sheet(file: String, sheet: Dictionary, probe: NPC, ids: Dictionary) 
 	if not dialogue.is_empty():
 		assert_true(FileAccess.file_exists("res://dialogues/%s.json" % dialogue),
 			"%s: falta el diàleg '%s'" % [who, dialogue])
-	assert_true(NPC.MODELS.has(String(sheet.get("model_id", dialogue))),
-		"%s: el model no és a NPC.MODELS" % who)
+	var role := String(sheet.get("model_id", dialogue))
+	assert_true(NPC.MODELS.has(role) or CharacterStyleLibrary.has_role_profile(role),
+		"%s: el rol '%s' no té aspecte" % [who, role])
 	if (sheet.get("patrol_route", []) as Array).size() > 1:
 		assert_gt(float(sheet.get("patrol_speed", 0.0)), 0.0, "%s té ruta però no velocitat" % who)
 	var id := String(sheet.get("persistent_id", ""))

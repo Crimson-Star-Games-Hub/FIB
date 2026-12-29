@@ -29,6 +29,26 @@ Regles:
 
 ---
 
+## [2026-12-29] NPCs preparats per escalar: menys cost i una fitxa per personatge
+
+- **Què:** sense canvis visibles al joc.
+	- **Cost:** la roba segueix directament l'esquelet del cos, els NPCs llunyans s'actualitzen menys sovint, els quiets no repeteixen el càlcul de col·lisions i els amagats no animen el cos. Amb 100 NPCs, de 9,2 a 3,2 ms de CPU per fotograma (vegeu [[Rendiment i LODs]]).
+	- **Dades:** tots els NPCs es creen amb `npc_factory.gd` a partir d'una fitxa. Els spawners de Ciudad Caos, El Raso, l'hospital i la mansió hereten de `npc_roster_spawner.gd` i només contenen dades.
+	- **Aspecte:** un rol nou ja no s'ha d'afegir a `NPC.MODELS`; n'hi ha prou amb el seu perfil a `CharacterStyleLibrary`.
+	- **Arreglat:** quan un NPC mort ho estava en una altra escena, alguns spawners deixaven el node sense alliberar.
+- **Per què:** l'usuari vol molts més NPCs. Cada un costava massa i afegir-ne un volia dir copiar codi.
+- **Fitxers afectats:**
+	- `fib/scripts/{npc_factory,npc_roster_spawner,npc_lod}.gd` — nous.
+	- `fib/scripts/npc.gd`, `fib/scripts/modular_character.gd` — freqüència segons la distància, repòs i esquelet compartit.
+	- `fib/scripts/{caos_*,hospital,npc,raso_npc,motel,esglesia,camp,ajuntament}_spawner.gd`, `casa_raso_scene.gd`, `raso_community.gd`, `clavegueram_corpses.gd` — fitxes i fàbrica.
+	- `fib/tests/test_npc_factory.gd`, `fib/tests/test_npc_lod.gd` — noves; 16 suites més adaptades.
+	- `Afegir un NPC nou.md` — guia nova; `Inici.md`, `Afegir una ubicació nova.md`, `Personatges modulars (Fase E).md`, `Rendiment i LODs.md` i `AGENTS.md` — actualitzats.
+- **Reutilització:** `NpcPersistence`, `HouseRegistry`, `RasoCommunity` i `CharacterStyleLibrary`.
+- **Mecàniques tocades:** NPCs ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1259 de 1259. Les propietats dels 538 NPCs que surten en 101 combinacions d'escena, hora i estat són idèntiques abans i després. Dos tests fallaven de tant en tant ja abans: el de cares coplanars d'El Raso (comptava les sabates de veïns que coincideixen al mateix punt; ara només mira geometria fixa) i el del pànic (l'NPC podia acabar on havia començat; ara es mira l'allunyament màxim). Pendent d'abans: en executar la suite per blocs, Godot de vegades es tanca amb error després d'imprimir els resultats.
+
+---
+
 ## [2026-12-29] Neteja de codi i una fitxa per ubicació
 
 - **Què:** fases 1 i 2 del pla per escalar el joc, sense canvis visibles.

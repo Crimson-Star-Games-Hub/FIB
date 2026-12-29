@@ -485,8 +485,16 @@ static var _zone_cache_scene := 0
 static var _zone_cache_name := ""
 
 
+## Cos base d'un rol. Un rol nou no cal afegir-lo a `MODELS`: n'hi ha prou amb
+## el seu perfil a `CharacterStyleLibrary.ROLE_PROFILES`, que ja diu el gènere.
 static func model_path_for(id: StringName) -> String:
-	return str(MODELS.get(id, FALLBACK_MODEL))
+	if MODELS.has(id):
+		return str(MODELS[id])
+	var profile: Dictionary = CharacterStyleLibrary.ROLE_PROFILES.get(String(id), {})
+	if CharacterStyleLibrary.normalize_gender(String(profile.get("gender", ""))) \
+			== CharacterStyleLibrary.GENDER_FEMALE:
+		return FEMALE_MODEL
+	return FALLBACK_MODEL
 
 
 static func cached_model(path: String) -> PackedScene:
