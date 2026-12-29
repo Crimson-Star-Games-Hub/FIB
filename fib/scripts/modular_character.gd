@@ -44,6 +44,7 @@ const GARMENT_PATHS := {
 	&"bottom_jeans_alt": "bottom_jeans_alt.glb",
 	&"bottom_shorts_jeans": "bottom_shorts_jeans.glb",
 }
+const DETAIL_RANGES := {"Eyelashes": 10.0, "Eyebrows": 18.0, "Eyes": 28.0}
 const SLOT_TOP := &"top"
 const SLOT_BOTTOM := &"bottom"
 
@@ -138,6 +139,7 @@ func setup(opts: Dictionary = {}) -> void:
 	_set_underwear_visible("UnderwearTop", true)
 	_set_underwear_visible("UnderwearBottom", true)
 	_apply_base_materials(_base_root)
+	_apply_detail_ranges()
 	_apply_face_shape()
 	_apply_hair_visibility()
 	_apply_beard_visibility()
@@ -353,6 +355,15 @@ func _apply_base_materials(node: Node) -> void:
 					mi.set_surface_override_material(i, mat)
 	for child in node.get_children():
 		_apply_base_materials(child)
+
+
+## Celles, pestanyes i ulls no es distingeixen de lluny, i són tres malles amb
+## pell pròpia per personatge.
+func _apply_detail_ranges() -> void:
+	for n in _find_all(_base_root):
+		if n is MeshInstance3D and DETAIL_RANGES.has(String(n.name)):
+			(n as MeshInstance3D).visibility_range_end = DETAIL_RANGES[String(n.name)]
+			(n as MeshInstance3D).visibility_range_end_margin = 1.0
 
 
 ## Activa la shape key de la forma de cara triada al cos i a les barbes.

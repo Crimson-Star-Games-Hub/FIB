@@ -33,6 +33,7 @@ var _ads_slider: HSlider
 var _ads_value: Label
 var _window_mode_option: OptionButton
 var _quality_option: OptionButton
+var _upscale_option: OptionButton
 var _fps_option: OptionButton
 var _vsync_check: CheckButton
 var _invert_check: CheckButton
@@ -160,6 +161,17 @@ func _build_panel() -> void:
 	])
 	_quality_option.item_selected.connect(func(index: int) -> void:
 		GameSettings.set_quality_preset(int(_quality_option.get_item_id(index)))
+	)
+
+	_upscale_option = _make_option_row(vbox, "Escalat (FSR2)", [
+		["Automàtic", GameSettings.UPSCALE_AUTO],
+		["Natiu", GameSettings.UPSCALE_NATIVE],
+		["Qualitat", GameSettings.UPSCALE_QUALITY],
+		["Equilibrat", GameSettings.UPSCALE_BALANCED],
+		["Rendiment", GameSettings.UPSCALE_PERFORMANCE],
+	])
+	_upscale_option.item_selected.connect(func(index: int) -> void:
+		GameSettings.set_upscale_mode(int(_upscale_option.get_item_id(index)))
 	)
 
 	_window_mode_option = _make_option_row(vbox, "Mode de finestra", [
@@ -516,6 +528,7 @@ func _sync_from_settings() -> void:
 	_ads_value.text = "×%.2f" % GameSettings.ads_sensitivity
 	_select_option_value(_window_mode_option, GameSettings.window_mode)
 	_select_option_value(_quality_option, GameSettings.quality_preset)
+	_select_option_value(_upscale_option, GameSettings.upscale_mode)
 	_select_option_value(_fps_option, GameSettings.fps_limit)
 	_vsync_check.set_pressed_no_signal(GameSettings.vsync_enabled)
 	_invert_check.set_pressed_no_signal(GameSettings.invert_y)

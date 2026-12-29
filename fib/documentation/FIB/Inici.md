@@ -12,6 +12,7 @@ Vault de documentació del joc **FIB** (Godot 4.6, estètica art decó negre i d
 - [[Mecàniques del joc]] — resum de tots els sistemes i apartats del joc.
 - [[TO DO]] — llista permanent de coses pendents demanades per a més endavant.
 - [[Pla de qualitat i polit]] — roadmap de millores, QoL, rendiment i polit per fases.
+- [[Pla gràfic realista i optimitzat]] — proposta per fases (2026-12-29) de rendiment, materials, il·luminació, assets i interfície, amb mesures reals i pressupostos.
 - [[Assets Brutalistes de l'Hospital]] — catàleg, materials i arquitectura Brutalista/Racionalista de l'Hospital Central (interior i exterior).
 - [[Assets Brutalistes de les cases]] — catàleg, materials i interior Brutalista de les cases dels veïns d'El Raso.
 - [[Assets Brutalistes de l'Església]] — catàleg, materials i interior Brutalista/Racionalista de l'església de El Raso.

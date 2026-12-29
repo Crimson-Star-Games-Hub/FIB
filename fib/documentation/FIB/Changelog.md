@@ -29,6 +29,53 @@ Regles:
 
 ---
 
+## [2026-12-29] Final de la fase 1 gràfica: llums, props llunyans, escalat i exportació
+
+- **Què:** pressupost de llums per preset (distància d'esvaïment i màxim de llums amb ombra; la llanterna no compta), props de menys d'1 m i detalls de la cara amagats de lluny, opció **Escalat (FSR2)** a VÍDEO i exportació provada.
+- **Per què:** tancar els pendents de la fase 1 de [[Pla gràfic realista i optimitzat]].
+- **Resultat:** a la mansió, a 1080p i Mitjà, el pressupost de llums treu entre 1,6 i 2,5 ms de GPU i un 20–26 % dels *draw calls*. A El Raso no canvia res.
+- **Exportació:** el paquet (1,36 GB) carrega platja, El Raso i mansió. El shader baker **no fa res amb `--headless`** i no avisa: cal exportar amb finestra (108 fitxers de shaders). No s'ha creat cap `.exe`, perquè en aquest PC no hi ha les plantilles d'exportació.
+- **Reutilització:** `StaticBatcher.has_visibility_range`, `GameSettings._apply_upscaler`, `OptionsMenu._make_option_row`.
+- **Fitxers afectats:**
+	- `fib/scripts/light_budget.gd` — mòdul nou.
+	- `fib/scripts/game_settings.gd` — `light_distance`, `max_shadow_lights` i `upscale_mode`.
+	- `fib/scripts/options_menu.gd` — selector d'escalat.
+	- `fib/scripts/static_batcher.gd` — `apply_small_prop_range()`.
+	- `fib/scripts/modular_character.gd` — pestanyes, celles i ulls amb distància màxima.
+	- `fib/tests/test_light_budget.gd` — suite nova.
+	- `fib/tests/test_dialogue_narration.gd` — tanca el diàleg en acabar; deixava el modal obert i podia fer fallar les suites d'NPC i recàrrega segons l'ordre.
+- **Mecàniques tocades:** opcions de vídeo ([[Mecàniques del joc]] s'ha actualitzat: sí)
+- **Proves:** 1249 proves, 1249 correctes, 0 fallades, tant en un sol procés com en sis grups (un grup continua fent *segfault* en tancar Godot, com abans). El guany del shader baker en el temps de càrrega no queda demostrat: 6,2–19,3 s amb precompilació i 7,2–9,5 s sense. Durant aquestes proves la GPU de la platja ha oscil·lat entre 23 i 63 ms amb el mateix contingut; causa no establerta.
+
+## [2026-12-29] Fases 0 i 1 del pla gràfic: crash de la platja i rendiment
+
+- **Què:** arreglat el crash de GPU de la platja (Windows passa de D3D12 a Vulkan); FSR2 a Baix, Mitjà i Alt; LOD als lots estàtics; malles pesants fora de la fusió; oclusors automàtics als interiors; 95 textures de bosc, pell i cabell amb compressió de VRAM i mipmaps; preset inicial segons la gràfica; shader baker a l'exportació; eina de benchmark de GPU. També s'ha arreglat que onze veïns es repartissin només cinc punts del mercat al matí i es dibuixessin l'un dins l'altre.
+- **Per què:** el joc es penjava a la platja en una Intel Arc i anava a 15–33 FPS. L'objectiu és un PC de joc de gamma mitjana-baixa i, si pot ser, també un portàtil amb gràfica integrada.
+- **Fitxers afectats:**
+	- `fib/project.godot` — Vulkan a Windows i oclusió activada.
+	- `fib/scripts/game_settings.gd` — FSR2, LOD, SSAO i ombres per preset; preset inicial recomanat.
+	- `fib/scripts/static_batcher.gd` — LOD dels lots, `HEAVY_MESH_TRIS` i oclusors.
+	- `fib/scripts/static_occluder.gd` — mòdul nou.
+	- `fib/scripts/mesh_factory.gd` — metacamp amb la mida de les caixes bisellades.
+	- `fib/scripts/raso_community.gd` — cada veí té un punt propi al mercat, sobre el camí que ja recorria.
+	- `fib/export_presets.cfg` — shader baker.
+	- `fib/assets/models/raso_forest/textures/*.import`, `fib/assets/models/characters/skins/**/*.import` — compressió i mipmaps.
+	- `fib/tools/benchmark_gpu.gd` — eina nova.
+	- `fib/tests/test_static_occluder.gd` (nou), `fib/tests/test_phase4_performance.gd`, `fib/tests/test_raso_zfight.gd` (punts únics; els personatges queden fora del control de geometria de codi).
+- **Reutilització:** els oclusors aprofiten el recorregut de `StaticBatcher` i les caixes de `MeshFactory`.
+- **Mecàniques tocades:** presets de qualitat ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1241 proves, 1241 correctes, 0 fallades (en sis processos paral·lels). Un dels grups fa *segfault* en tancar Godot després de passar-ho tot; amb el codi anterior també passa. Platja: 5 de 5 execucions estables del cas mínim i quatre presets a 1080p.
+- **Pendent:** l'exportació amb shader baker i el rendiment en una GPU dedicada no s'han provat.
+
+## [2026-12-29] Pla gràfic realista i optimitzat (proposta, sense codi)
+
+- **Què:** auditoria visual i de rendiment a 1080p en una Intel Arc 140T, i pla per fases a [[Pla gràfic realista i optimitzat]]. S'hi documenta un crash de GPU a la platja lligat al bosc, encara sense arreglar.
+- **Per què:** l'usuari vol passar a una qualitat gràfica realista i alhora molt optimitzada.
+- **Fitxers afectats:**
+	- `fib/documentation/FIB/Pla gràfic realista i optimitzat.md` — pàgina nova.
+	- `fib/documentation/FIB/Inici.md` — enllaç a la pàgina nova.
+- **Mecàniques tocades:** no ([[Mecàniques del joc]] no s'ha actualitzat: cap canvi de joc).
+
 ## [2026-12-28] Correcció del .gitignore: carpeta `export/` de l'addon Godot AI
 
 - **Què:** la regla `export/` del `.gitignore` també excloïa `fib/addons/godot_ai/export/`, que és codi de l'addon. S'hi ha afegit una excepció i s'ha recuperat la carpeta reinstal·lant la mateixa versió de l'addon (3.2.5).

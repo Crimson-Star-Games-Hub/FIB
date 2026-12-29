@@ -14,6 +14,7 @@ const BRIGHTNESS_LAYER := 100
 
 ## Calibratge HDR dels materials emissius (vegeu `hdr_emissives.gd`).
 const HDR_EMISSIVES := preload("res://scripts/hdr_emissives.gd")
+const LIGHT_BUDGET := preload("res://scripts/light_budget.gd")
 
 ## Capa del filtre retro PS1. Viu a la capa -1: per sota del llenç per defecte
 ## (índex 0, on són els menús i la resta d'interfície 2D) i per sobre del món
@@ -46,12 +47,43 @@ const QUALITY_LOW := 0
 const QUALITY_MEDIUM := 1
 const QUALITY_HIGH := 2
 const QUALITY_ULTRA := 3
+## Escalat 3D: l'FSR2 renderitza a menys resolució, reconstrueix la imatge amb
+## els fotogrames anteriors i ja inclou l'antialiasing. No es pot combinar amb
+## TAA, i amb FXAA/MSAA al damunt només s'hi perdria nitidesa i rendiment.
+const UPSCALER_NONE := 0
+const UPSCALER_FSR2 := 1
+const FSR_SHARPNESS := 0.4
+## Escalat triat pel jugador: automàtic segueix el preset; la resta fixa l'escala
+## d'FSR2, i natiu renderitza a resolució completa amb TAA.
+const UPSCALE_AUTO := 0
+const UPSCALE_NATIVE := 1
+const UPSCALE_QUALITY := 2
+const UPSCALE_BALANCED := 3
+const UPSCALE_PERFORMANCE := 4
+const UPSCALE_SCALES := {
+	UPSCALE_NATIVE: 1.0,
+	UPSCALE_QUALITY: 0.67,
+	UPSCALE_BALANCED: 0.59,
+	UPSCALE_PERFORMANCE: 0.50,
+}
+## SSAO a mitja resolució: els costats durs els tapa el difuminat.
+const SSAO_ADAPTIVE_TARGET := 0.5
+const SSAO_BLUR_PASSES := 2
+const SSAO_FADE_FROM := 30.0
+const SSAO_FADE_TO := 60.0
 const QUALITY_PRESETS := [
 	{
 		"name": "Baix",
-		"render_scale": 0.70,
+		"upscaler": UPSCALER_FSR2,
+		"render_scale": 0.50,
+		"mesh_lod_threshold": 3.0,
+		"ssao_quality": RenderingServer.ENV_SSAO_QUALITY_VERY_LOW,
+		"sun_shadow_size": 1024,
+		"omni_shadow_size": 1024,
+		"light_distance": 25.0,
+		"max_shadow_lights": 1,
 		"msaa_3d": 0,
-		"screen_space_aa": 1, # FXAA
+		"screen_space_aa": 0,
 		"use_taa": false,
 		"ssao": false,
 		"ssil": false,
@@ -75,9 +107,16 @@ const QUALITY_PRESETS := [
 	},
 	{
 		"name": "Mitjà",
-		"render_scale": 0.85,
+		"upscaler": UPSCALER_FSR2,
+		"render_scale": 0.59,
+		"mesh_lod_threshold": 2.0,
+		"ssao_quality": RenderingServer.ENV_SSAO_QUALITY_VERY_LOW,
+		"sun_shadow_size": 2048,
+		"omni_shadow_size": 2048,
+		"light_distance": 35.0,
+		"max_shadow_lights": 2,
 		"msaa_3d": 0,
-		"screen_space_aa": 1, # FXAA
+		"screen_space_aa": 0,
 		"use_taa": false,
 		"ssao": true,
 		"ssil": false,
@@ -101,11 +140,18 @@ const QUALITY_PRESETS := [
 	},
 	{
 		"name": "Alt",
-		"render_scale": 1.0,
-		# TAA sol (sense MSAA 4x redundant): més barat i igual de net.
+		"upscaler": UPSCALER_FSR2,
+		"render_scale": 0.67,
+		"mesh_lod_threshold": 1.0,
+		"ssao_quality": RenderingServer.ENV_SSAO_QUALITY_LOW,
+		"sun_shadow_size": 2048,
+		"omni_shadow_size": 4096,
+		"light_distance": 50.0,
+		"max_shadow_lights": 4,
+		# L'antialiasing temporal el fa l'FSR2 (sense MSAA ni TAA redundants).
 		"msaa_3d": 0,
-		"screen_space_aa": 0, # TAA (use_taa)
-		"use_taa": true,
+		"screen_space_aa": 0,
+		"use_taa": false,
 		"ssao": true,
 		# SSIL queda reservat a Ultra: al bosc i als exteriors costava molt.
 		"ssil": false,
@@ -130,7 +176,14 @@ const QUALITY_PRESETS := [
 	},
 	{
 		"name": "Ultra",
+		"upscaler": UPSCALER_NONE,
 		"render_scale": 1.0,
+		"mesh_lod_threshold": 1.0,
+		"ssao_quality": RenderingServer.ENV_SSAO_QUALITY_MEDIUM,
+		"sun_shadow_size": 4096,
+		"omni_shadow_size": 4096,
+		"light_distance": 80.0,
+		"max_shadow_lights": 16,
 		"msaa_3d": 2, # 4×
 		"screen_space_aa": 0, # TAA (use_taa)
 		"use_taa": true,
@@ -194,6 +247,7 @@ const DEFAULT_CROUCH_TOGGLE := false
 const DEFAULT_AIM_TOGGLE := false
 const DEFAULT_BLOCK_TOGGLE := false
 const DEFAULT_QUALITY_PRESET := QUALITY_HIGH
+const DEFAULT_UPSCALE_MODE := UPSCALE_AUTO
 const DEFAULT_RETRO_FILTER := false
 
 ## Petit retard per no escriure el fitxer a cada píxel mentre s'arrossega un
@@ -230,6 +284,7 @@ var crouch_toggle: bool = DEFAULT_CROUCH_TOGGLE
 var aim_toggle: bool = DEFAULT_AIM_TOGGLE
 var block_toggle: bool = DEFAULT_BLOCK_TOGGLE
 var quality_preset: int = DEFAULT_QUALITY_PRESET
+var upscale_mode: int = DEFAULT_UPSCALE_MODE
 var retro_filter: bool = DEFAULT_RETRO_FILTER
 
 ## Àlies compatible amb el codi antic: `true` equival a pantalla completa.
@@ -254,7 +309,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_brightness_overlay()
 	_build_retro_overlay()
-	load_settings()
+	if load_settings() != OK:
+		# Primera execució: encara no hi ha opcions desades.
+		quality_preset = recommended_quality_preset(RenderingServer.get_video_adapter_type())
 	_ensure_master_limiter()
 	apply_all()
 	if get_tree() != null:
@@ -380,6 +437,21 @@ func set_block_toggle(value: bool) -> void:
 	_changed()
 
 
+## Canvia l'escalat 3D sense tocar la resta del preset.
+func set_upscale_mode(value: int) -> void:
+	upscale_mode = clampi(value, UPSCALE_AUTO, UPSCALE_PERFORMANCE)
+	_apply_quality()
+	_changed()
+
+
+## Preset inicial segons la gràfica: una integrada comença a Mitjà i la resta
+## al valor per defecte. Només s'usa si el jugador encara no ha triat res.
+static func recommended_quality_preset(adapter_type: int) -> int:
+	if adapter_type == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+		return QUALITY_MEDIUM
+	return DEFAULT_QUALITY_PRESET
+
+
 ## Canvia el preset de qualitat i l'aplica immediatament a l'escena actual.
 func set_quality_preset(value: int) -> void:
 	quality_preset = clampi(value, QUALITY_LOW, QUALITY_ULTRA)
@@ -455,6 +527,7 @@ func reset_defaults() -> void:
 	set_crouch_toggle(DEFAULT_CROUCH_TOGGLE)
 	set_aim_toggle(DEFAULT_AIM_TOGGLE)
 	set_block_toggle(DEFAULT_BLOCK_TOGGLE)
+	upscale_mode = DEFAULT_UPSCALE_MODE
 	set_quality_preset(DEFAULT_QUALITY_PRESET)
 	set_retro_filter(DEFAULT_RETRO_FILTER)
 	set_master_volume(DEFAULT_MASTER_VOLUME)
@@ -505,6 +578,7 @@ func save_settings(path: String = SETTINGS_PATH) -> Error:
 	cfg.set_value(SECTION, "aim_toggle", aim_toggle)
 	cfg.set_value(SECTION, "block_toggle", block_toggle)
 	cfg.set_value(SECTION, "quality_preset", quality_preset)
+	cfg.set_value(SECTION, "upscale_mode", upscale_mode)
 	cfg.set_value(SECTION, "retro_filter", retro_filter)
 	cfg.set_value(SECTION, "master_volume", master_volume)
 	cfg.set_value(SECTION, "music_volume", music_volume)
@@ -552,6 +626,7 @@ func load_settings(path: String = SETTINGS_PATH) -> Error:
 	aim_toggle = bool(cfg.get_value(SECTION, "aim_toggle", DEFAULT_AIM_TOGGLE))
 	block_toggle = bool(cfg.get_value(SECTION, "block_toggle", DEFAULT_BLOCK_TOGGLE))
 	quality_preset = clampi(int(cfg.get_value(SECTION, "quality_preset", DEFAULT_QUALITY_PRESET)), QUALITY_LOW, QUALITY_ULTRA)
+	upscale_mode = clampi(int(cfg.get_value(SECTION, "upscale_mode", DEFAULT_UPSCALE_MODE)), UPSCALE_AUTO, UPSCALE_PERFORMANCE)
 	retro_filter = bool(cfg.get_value(SECTION, "retro_filter", DEFAULT_RETRO_FILTER))
 	master_volume = clampf(float(cfg.get_value(SECTION, "master_volume", DEFAULT_MASTER_VOLUME)), VOLUME_MIN, VOLUME_MAX)
 	music_volume = clampf(float(cfg.get_value(SECTION, "music_volume", DEFAULT_MUSIC_VOLUME)), VOLUME_MIN, VOLUME_MAX)
@@ -601,6 +676,8 @@ func apply_quality_to_scene(scene_root: Node = null) -> void:
 		HDR_EMISSIVES.scale = float(preset.get("emissive_scale", 1.0))
 		return
 	_apply_quality_node(target, preset)
+	LIGHT_BUDGET.apply(target, float(preset.get("light_distance", 50.0)),
+		int(preset.get("max_shadow_lights", 4)))
 	HDR_EMISSIVES.calibrate_scene(target, float(preset.get("emissive_scale", 1.0)))
 
 
@@ -612,7 +689,9 @@ func _apply_quality() -> void:
 			var viewport := tree.root.get_viewport()
 			if viewport != null:
 				viewport.msaa_3d = int(preset.get("msaa_3d", 2))
-				viewport.scaling_3d_scale = float(preset.get("render_scale", 1.0))
+				_apply_upscaler(viewport, preset)
+				viewport.mesh_lod_threshold = float(preset.get("mesh_lod_threshold", 1.0))
+				viewport.positional_shadow_atlas_size = int(preset.get("omni_shadow_size", 4096))
 				match int(preset.get("screen_space_aa", 0)):
 					1:
 						viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
@@ -620,10 +699,32 @@ func _apply_quality() -> void:
 						viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 					_:
 						viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
-				viewport.use_taa = bool(preset.get("use_taa", false))
+		RenderingServer.directional_shadow_atlas_set_size(
+			int(preset.get("sun_shadow_size", 2048)), true)
+		RenderingServer.environment_set_ssao_quality(
+			int(preset.get("ssao_quality", RenderingServer.ENV_SSAO_QUALITY_LOW)) as RenderingServer.EnvironmentSSAOQuality,
+			true, SSAO_ADAPTIVE_TARGET, SSAO_BLUR_PASSES, SSAO_FADE_FROM, SSAO_FADE_TO)
 		if tree != null:
 			_last_quality_scene = tree.current_scene
 	apply_quality_to_scene()
+
+
+## Configura l'escalat 3D del viewport. El TAA s'apaga abans d'activar l'FSR2
+## perquè Godot no admet tots dos alhora.
+func _apply_upscaler(viewport: Viewport, preset: Dictionary) -> void:
+	var fsr2 := int(preset.get("upscaler", UPSCALER_NONE)) == UPSCALER_FSR2
+	var scale := float(preset.get("render_scale", 1.0))
+	if upscale_mode != UPSCALE_AUTO:
+		scale = UPSCALE_SCALES[upscale_mode]
+		fsr2 = upscale_mode != UPSCALE_NATIVE
+	viewport.use_taa = not fsr2
+	if fsr2:
+		# L'FSR2 ja fa l'antialiasing: el MSAA d'Ultra seria cost duplicat.
+		viewport.msaa_3d = Viewport.MSAA_DISABLED
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if fsr2 \
+		else Viewport.SCALING_3D_MODE_BILINEAR
+	viewport.scaling_3d_scale = scale
+	viewport.fsr_sharpness = FSR_SHARPNESS
 
 
 func _apply_quality_node(node: Node, preset: Dictionary) -> void:
