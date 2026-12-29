@@ -11,6 +11,7 @@ extends Node3D
 ## Nodes de sala: TunelVentilacio, Vestibul, PassadisControl, SalaControl,
 ## Magatzem, SalaGeneradors. Convenció: X est, Z sud, Y amunt.
 
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const DOOR_SCRIPT := preload("res://scripts/door.gd")
 const BUNKER_DOOR_SCRIPT := preload("res://scripts/bunker_security_door.gd")
 const TERMINAL_SCRIPT := preload("res://scripts/inhibitor_terminal.gd")
@@ -126,9 +127,9 @@ func _build_tunnel_door() -> void:
 	door.panel_material = _shell.metal_mat
 	door.metal_door = true
 	door.handle_material = _shell.rust_mat
-	door.scene_path = "res://scenes/clavegueram.tscn"
+	door.scene_path = SceneTransitionsScript.scene_path("clavegueram")
 	door.transition_title = "CLAVEGUERAM"
-	door.arrival_flag = &"clavegueram_entry_from_bunker"
+	door.arrival_id = &"clavegueram_from_bunker"
 	door.prompt_text = "Tornar al clavegueram [E]"
 	add_child(door)
 

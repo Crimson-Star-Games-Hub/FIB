@@ -16,136 +16,10 @@ extends Node3D
 
 @export var zone: String = ""
 
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
+
 ## Configuració per zona. `damp`, `moss`, `rust` i `oil` són pesos 0..1.
-const ZONE_CONFIG := {
-	"mansion": {
-		"seed": 1101, "wall_h": 5.2, "walls": 20, "floors": 9,
-		"posters": ["poster_voluntarios"], "graffiti": 0, "blood": 0,
-		"oil": 0.2, "damp": 0.5, "moss": 0.25, "rust": 0.1,
-	},
-	"hospital": {
-		"seed": 1102, "wall_h": 6.2, "walls": 26, "floors": 12,
-		"posters": ["poster_hospital", "poster_hospital", "poster_voluntarios"],
-		"graffiti": 1, "blood": 2,
-		"oil": 0.5, "damp": 0.9, "moss": 0.45, "rust": 0.6,
-	},
-	"esglesia": {
-		"seed": 1103, "wall_h": 8.0, "walls": 18, "floors": 9,
-		"posters": ["poster_voluntarios"], "graffiti": 0, "blood": 0,
-		"oil": 0.0, "damp": 0.8, "moss": 0.5, "rust": 0.0,
-	},
-	"ajuntament": {
-		"seed": 1104, "wall_h": 3.35, "walls": 16, "floors": 8,
-		"posters": ["poster_voluntarios", "poster_mercado"], "graffiti": 1, "blood": 0,
-		"oil": 0.0, "damp": 0.6, "moss": 0.3, "rust": 0.0,
-	},
-	"motel": {
-		"seed": 1105, "wall_h": 2.95, "walls": 16, "floors": 8,
-		"posters": ["poster_mercado"], "graffiti": 1, "blood": 1,
-		"oil": 0.3, "damp": 0.8, "moss": 0.5, "rust": 0.3,
-	},
-	"casa_raso": {
-		"seed": 1106, "wall_h": 2.95, "walls": 12, "floors": 6,
-		"posters": ["poster_mercado"], "graffiti": 0, "blood": 0,
-		"oil": 0.1, "damp": 0.7, "moss": 0.4, "rust": 0.0,
-	},
-	"catacumbes": {
-		"seed": 1107, "wall_h": 3.2, "walls": 18, "floors": 9,
-		"posters": [], "graffiti": 0, "blood": 2,
-		"oil": 0.0, "damp": 1.0, "moss": 1.0, "rust": 0.2,
-	},
-	"clavegueram": {
-		"seed": 1108, "wall_h": 3.6, "walls": 14, "floors": 8,
-		"posters": [], "graffiti": 1, "blood": 0,
-		"oil": 0.1, "damp": 1.0, "moss": 1.0, "rust": 0.8,
-	},
-	"bunker": {
-		"seed": 1109, "wall_h": 3.6, "walls": 16, "floors": 8,
-		"posters": [], "graffiti": 1, "blood": 0,
-		"oil": 0.2, "damp": 0.8, "moss": 0.6, "rust": 0.6,
-	},
-	"fabrica_conserves": {
-		"seed": 1110, "wall_h": 4.4, "walls": 16, "floors": 10,
-		"posters": ["poster_mercado"], "graffiti": 1, "blood": 1,
-		"oil": 0.6, "damp": 0.8, "moss": 0.4, "rust": 0.8,
-	},
-	"fabrica_hierros": {
-		"seed": 1111, "wall_h": 4.4, "walls": 16, "floors": 10,
-		"posters": [], "graffiti": 1, "blood": 1,
-		"oil": 0.8, "damp": 0.7, "moss": 0.3, "rust": 1.0,
-	},
-	"fabrica_textiles": {
-		"seed": 1112, "wall_h": 4.4, "walls": 16, "floors": 10,
-		"posters": ["poster_mercado"], "graffiti": 1, "blood": 0,
-		"oil": 0.5, "damp": 0.8, "moss": 0.4, "rust": 0.5,
-	},
-	"raso": {
-		"seed": 1201, "exterior": true, "floors": 22,
-		"floor_rects": [[-30.0, -27.0, 30.0, 19.0]],
-		"floor_kinds": ["oil_stain", "oil_stain", "crack", "crack", "damp_stain", "blood_stain"],
-	},
-	"platja": {
-		"seed": 1202, "exterior": true, "floors": 12,
-		"floor_rects": [[-18.0, -8.0, 22.0, 15.0]],
-		"floor_kinds": ["oil_stain", "damp_stain", "blood_stain", "moss_patch"],
-	},
-	"camp_vandals": {
-		"seed": 1203, "exterior": true, "floors": 18,
-		"floor_rects": [[-18.0, -27.0, 18.0, 8.0], [-8.0, 16.0, 8.0, 50.0]],
-		"floor_kinds": ["oil_stain", "damp_stain", "blood_stain", "moss_patch",
-			"crack", "blood_stain", "damp_stain"],
-	},
-	"caos_arrabal": {
-		"seed": 1204, "exterior": true, "floors": 26,
-		"floor_rects": [[-30.0, -6.0, 4.0, 22.0], [-6.0, 22.0, 6.0, 44.0],
-			[16.0, -12.0, 40.0, 22.0], [4.0, -20.0, 26.0, -12.0]],
-		"floor_kinds": ["oil_stain", "crack", "damp_stain", "blood_stain",
-			"crack", "damp_stain", "oil_stain", "blood_stain"],
-	},
-	"caos_casco": {
-		"seed": 1205, "exterior": true, "floors": 30,
-		"floor_rects": [[-20.0, -26.0, 20.0, 22.0], [-6.0, 22.0, 6.0, 44.0],
-			[18.0, -15.0, 36.0, 14.0], [-44.0, -8.0, -20.0, 36.0]],
-		"floor_kinds": ["damp_stain", "crack", "moss_patch", "oil_stain",
-			"blood_stain", "crack", "damp_stain", "moss_patch"],
-	},
-	"caos_caridad": {
-		"seed": 1113, "wall_h": 6.2, "walls": 16, "floors": 8,
-		"posters": ["poster_voluntarios"], "graffiti": 0, "blood": 0,
-		"oil": 0.15, "damp": 0.85, "moss": 0.4, "rust": 0.15,
-	},
-	"caos_coso": {
-		"seed": 1114, "wall_h": 5.0, "walls": 18, "floors": 12,
-		"posters": [], "graffiti": 2, "blood": 5,
-		"oil": 0.2, "damp": 0.45, "moss": 0.25, "rust": 0.35,
-	},
-	"caos_ensanche": {
-		"seed": 1206, "exterior": true, "floors": 30,
-		"floor_rects": [[-44.0, -8.0, -18.0, 8.0], [-18.0, -16.0, 18.0, 16.0],
-			[-10.0, -28.0, 10.0, -16.0], [18.0, -36.0, 40.0, 12.0],
-			[-6.0, 16.0, 6.0, 44.0]],
-		"floor_kinds": ["oil_stain", "crack", "damp_stain", "blood_stain",
-			"crack", "oil_stain", "moss_patch", "damp_stain"],
-	},
-	"caos_embajada": {
-		"seed": 1115, "wall_h": 7.2, "walls": 8, "floors": 5,
-		"posters": [], "graffiti": 0, "blood": 0,
-		"oil": 0.08, "damp": 0.12, "moss": 0.04, "rust": 0.06,
-	},
-	"caos_estacion": {
-		"seed": 1207, "exterior": true, "floors": 32,
-		"floor_rects": [[-44.0, -34.0, 44.0, -22.0], [-34.0, -20.0, 34.0, 8.0],
-			[-44.0, -20.0, -22.0, 8.0], [22.0, -20.0, 44.0, 8.0],
-			[-4.0, 8.0, 4.0, 32.0], [-40.0, 30.0, 40.0, 44.0]],
-		"floor_kinds": ["oil_stain", "crack", "damp_stain", "blood_stain",
-			"oil_stain", "crack", "damp_stain", "moss_patch"],
-	},
-	"caos_almacen": {
-		"seed": 1116, "wall_h": 6.5, "walls": 14, "floors": 9,
-		"posters": [], "graffiti": 1, "blood": 1,
-		"oil": 0.7, "damp": 0.6, "moss": 0.3, "rust": 0.6,
-	},
-}
+static var ZONE_CONFIG: Dictionary = LocationRegistryScript.table("zone", "decals")
 
 const MAX_ATTEMPTS := 8
 const WALL_CAST_DISTANCE := 2.6
@@ -252,53 +126,10 @@ static func wall_decal_overlaps_cloth(wall_pos: Vector3, normal: Vector3, size: 
 	return box.intersects(cloth_aabb)
 
 
+## Sales del plànol de la zona (totes les plantes).
 static func rooms_for(zone_name: String) -> Array:
-	match zone_name:
-		"mansion":
-			return MapScreen.MANSION_ROOMS
-		"hospital":
-			return MapScreen.HOSPITAL_ROOMS
-		"esglesia":
-			return MapScreen.ESGLESIA_ROOMS
-		"ajuntament":
-			return MapScreen.AJUNTAMENT_ROOMS
-		"motel":
-			return MapScreen.MOTEL_ROOMS
-		"casa_raso":
-			return MapScreen.CASA_RASO_ROOMS
-		"catacumbes":
-			return MapScreen.CATACUMBES_ROOMS
-		"clavegueram":
-			return MapScreen.CLAVEGUERAM_ROOMS
-		"bunker":
-			return MapScreen.BUNKER_ROOMS
-		"fabrica_conserves":
-			return MapScreen.FACTORY_CONSERVES_ROOMS
-		"fabrica_hierros":
-			return MapScreen.FACTORY_HIERROS_ROOMS
-		"fabrica_textiles":
-			return MapScreen.FACTORY_TEXTILES_ROOMS
-		"raso":
-			return MapScreen.RASO_ROOMS
-		"platja":
-			return MapScreen.PLATJA_ROOMS
-		"camp_vandals":
-			return MapScreen.CAMP_VANDALS_ROOMS
-		"caos_casco":
-			return MapScreen.CAOS_CASCO_ROOMS
-		"caos_caridad":
-			return MapScreen.CAOS_CARIDAD_ROOMS
-		"caos_coso":
-			return MapScreen.CAOS_COSO_ROOMS
-		"caos_ensanche":
-			return MapScreen.CAOS_ENSANCHE_ROOMS
-		"caos_embajada":
-			return MapScreen.CAOS_EMBAJADA_ROOMS
-		"caos_estacion":
-			return MapScreen.CAOS_ESTACION_ROOMS
-		"caos_almacen":
-			return MapScreen.CAOS_ALMACEN_ROOMS
-	return []
+	var def := LocationRegistryScript.by_zone(zone_name)
+	return def.map.get("rooms", []) if def != null else []
 
 
 static func ground_rooms(zone_name: String) -> Array:

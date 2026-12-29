@@ -14,6 +14,7 @@ extends Node3D
 ## boira; aquest mòdul li comunica la foscor de tempesta amb
 ## `set_weather_darkness()` perquè no lluitin pel mateix `Environment`.
 
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
 const SKY_SHADER := preload("res://shaders/sky_weather.gdshader")
 const DayNightScript := preload("res://scripts/day_night.gd")
 
@@ -49,42 +50,12 @@ const FOG_BANK_SPEED := 0.018
 const FOG_BANK_DENSITY := 0.045
 const PUDDLE_WET_THRESHOLD := 0.12
 const WET_MATERIALS_GAIN := 1.0
-const PUDDLE_ZONE_SITES := {
-	"raso": [
-		Vector3(-9.0, 0.17, 1.0), Vector3(8.5, 0.17, 4.0),
-		Vector3(-16.0, 0.17, -17.0), Vector3(15.0, 0.17, -18.0),
-		Vector3(2.0, 0.14, 46.0), Vector3(42.0, 0.16, 34.0),
-	],
-	"platja": [
-		Vector3(-8.0, 0.04, 9.0), Vector3(7.0, 0.04, 7.0),
-		Vector3(17.0, 0.04, 6.0), Vector3(-3.0, 0.08, 15.0),
-		Vector3(12.0, 0.04, 2.0), Vector3(-14.0, 0.05, 4.0),
-	],
-	"ciudad_caos": [
-		Vector3(-10.0, 0.05, 16.0), Vector3(2.0, 0.05, 28.0),
-		Vector3(-18.0, 0.05, 6.0), Vector3(24.0, 0.05, 4.0),
-		Vector3(16.0, 0.05, -12.0), Vector3(0.0, 0.05, 38.0),
-	],
-	"casco": [
-		Vector3(-8.0, 0.05, 12.0), Vector3(0.0, 0.05, 30.0),
-		Vector3(14.0, 0.05, 5.0), Vector3(-18.0, 0.05, -18.0),
-		Vector3(21.0, 0.05, -10.0), Vector3(-28.0, 0.05, 22.0),
-	],
-	"ensanche": [
-		Vector3(-24.0, 0.05, 1.5), Vector3(-6.0, 0.05, 6.0),
-		Vector3(7.0, 0.05, 11.0), Vector3(20.0, 0.05, -11.0),
-		Vector3(0.0, 0.05, 27.0), Vector3(-12.0, 0.05, -18.0),
-	],
-	"estacion": [
-		Vector3(-6.0, 0.05, 3.0), Vector3(8.0, 0.05, 5.0),
-		Vector3(-2.0, 0.05, 19.0), Vector3(12.0, 0.05, 31.0),
-		Vector3(24.0, 0.05, 30.0), Vector3(-20.0, 0.05, 31.0),
-	],
-	"": [
-		Vector3(-6.0, 0.04, -4.0), Vector3(5.0, 0.04, 2.0),
-		Vector3(10.0, 0.04, -8.0), Vector3(-12.0, 0.04, 6.0),
-	],
-}
+const DEFAULT_PUDDLE_SITES := [
+	Vector3(-6.0, 0.04, -4.0), Vector3(5.0, 0.04, 2.0),
+	Vector3(10.0, 0.04, -8.0), Vector3(-12.0, 0.04, 6.0),
+]
+static var PUDDLE_ZONE_SITES: Dictionary = \
+	LocationRegistryScript.table("weather_zone", "puddles")
 const CLOUD_DRIFT := Vector2(0.0045, 0.0012)
 const RAIN_HEIGHT := 9.0
 const RAIN_BOX_EXTENTS := Vector3(13.0, 0.35, 13.0)
@@ -365,7 +336,7 @@ func _setup_puddles() -> void:
 	nt.noise = noise
 	_puddle_mat.roughness_texture = nt
 	var sites: Array = puddle_positions if not puddle_positions.is_empty() \
-		else (PUDDLE_ZONE_SITES.get(weather_zone, PUDDLE_ZONE_SITES[""]) as Array)
+		else (PUDDLE_ZONE_SITES.get(weather_zone, DEFAULT_PUDDLE_SITES) as Array)
 	var idx := 0
 	for raw in sites:
 		var p: Vector3 = raw as Vector3

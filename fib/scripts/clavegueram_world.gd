@@ -8,6 +8,7 @@ extends Node3D
 ## de ventilació cap al búnker, i galeria oest ensorrada (X −26..−5,
 ## Z −22..−14). L'escala de gat i la tapa del sostre tornen a El Raso.
 
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const DOOR_SCRIPT := preload("res://scripts/door.gd")
 const LADDER_HATCH_DOOR_SCRIPT := preload("res://scripts/ladder_hatch_door.gd")
 const ClavegueramShellScript := preload("res://scripts/clavegueram_shell.gd")
@@ -71,9 +72,9 @@ func _build_ladder_exit() -> void:
 	var exit_ladder = LADDER_HATCH_DOOR_SCRIPT.new()
 	exit_ladder.name = "EscalaSortidaElRaso"
 	exit_ladder.position = LADDER_EXIT_POS
-	exit_ladder.scene_path = "res://scenes/raso.tscn"
+	exit_ladder.scene_path = SceneTransitionsScript.scene_path("raso")
 	exit_ladder.transition_title = "EL RASO"
-	exit_ladder.arrival_flag = &"raso_entry_from_clavegueram"
+	exit_ladder.arrival_id = &"raso_from_clavegueram"
 	exit_ladder.prompt_text = "Pujar a El Raso [E]"
 	add_child(exit_ladder)
 
@@ -88,8 +89,8 @@ func _build_vent_door(east: Node3D) -> void:
 	vent_door.panel_material = _shell.metal_mat
 	vent_door.metal_door = true
 	vent_door.handle_material = _shell.rust_mat
-	vent_door.scene_path = "res://scenes/bunker.tscn"
+	vent_door.scene_path = SceneTransitionsScript.scene_path("bunker")
 	vent_door.transition_title = "BÚNKER SECRET"
-	vent_door.arrival_flag = &"bunker_entry_from_clavegueram"
+	vent_door.arrival_id = &"bunker_from_clavegueram"
 	vent_door.prompt_text = "Entrar al túnel de ventilació [E]"
 	east.add_child(vent_door)

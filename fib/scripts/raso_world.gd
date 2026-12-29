@@ -940,9 +940,9 @@ func _build_hospital_general() -> void:
 	# El fons fosc de l'obertura és a front_z + 0.17; la porta hi queda al
 	# davant, dins del porxo, i no encastada dins del pla fosc.
 	door.position = Vector3(cx, 1.6, front_z + 0.24)
-	door.scene_path = "res://scenes/game.tscn"
+	door.scene_path = SceneTransitionsScript.scene_path("hospital")
 	door.transition_title = "HOSPITAL CENTRAL"
-	door.arrival_flag = &"hospital_entry_from_raso"
+	door.arrival_id = &"hospital_from_raso"
 	door.prompt_text = "Entrar a l'Hospital General [E]"
 	hospital.add_child(door)
 
@@ -1116,9 +1116,9 @@ func _build_town_hall() -> void:
 	# just al davant, recolzada sobre el replà dels graons.
 	town_door.position = Vector3(cx, ENTRANCE_STEPS_HEIGHT + 1.4, front_z + 0.27)
 	town_door.panel_material = _mat("wood")
-	town_door.scene_path = "res://scenes/ajuntament.tscn"
+	town_door.scene_path = SceneTransitionsScript.scene_path("ajuntament")
 	town_door.transition_title = "AJUNTAMENT DE EL RASO"
-	town_door.arrival_flag = &"ajuntament_entry_from_raso"
+	town_door.arrival_id = &"ajuntament_from_raso"
 	town_door.prompt_text = "Entrar a l'Ajuntament [E]"
 	# Control d'armes del sergent: si el jugador ha atacat l'Alcalde o els seus
 	# guàrdies, no el deixa entrar armat; el diàleg l'obliga a desarmar-se o a
@@ -1240,9 +1240,9 @@ func _build_motel() -> void:
 	motel_door.position = Vector3(front_x - MOTEL_DOOR_STANDOFF, 1.3, cz + 2.0)
 	motel_door.rotation.y = PI * 0.5
 	motel_door.prompt_text = "Entrar al motel [E]"
-	motel_door.scene_path = "res://scenes/motel.tscn"
+	motel_door.scene_path = SceneTransitionsScript.scene_path("motel")
 	motel_door.transition_title = "MOTEL"
-	motel_door.arrival_flag = &"motel_entry_from_raso"
+	motel_door.arrival_id = &"motel_from_raso"
 	motel.add_child(motel_door)
 	# Rètol de recepció sobre el portal cobert: és l'única porta de la planta
 	# baixa (les antigues portes d'habitació s'han eliminat del bloc exterior).
@@ -1258,7 +1258,7 @@ func _build_motel() -> void:
 		MOTEL_BALCONY_TOP_Y + 1.15, cz + MOTEL_UPPER_DOOR_LOCAL_X)
 	upper_door.rotation.y = PI * 0.5
 	upper_door.prompt_text = "Entrar al motel (planta alta) [E]"
-	upper_door.scene_path = "res://scenes/motel.tscn"
+	upper_door.scene_path = SceneTransitionsScript.scene_path("motel")
 	upper_door.transition_title = "MOTEL"
 	upper_door.arrival_id = &"motel_upper_from_raso"
 	motel.add_child(upper_door)
@@ -1621,9 +1621,9 @@ func _build_manhole() -> void:
 	hatch.thickness = 0.1
 	hatch.position = pos
 	hatch.rotation.x = -PI * 0.5
-	hatch.scene_path = "res://scenes/clavegueram.tscn"
+	hatch.scene_path = SceneTransitionsScript.scene_path("clavegueram")
 	hatch.transition_title = "CLAVEGUERAM DE EL RASO"
-	hatch.arrival_flag = &"clavegueram_entry_from_raso"
+	hatch.arrival_id = &"clavegueram_from_raso"
 	hatch.prompt_text = "Baixar al clavegueram [E]"
 	sewer.add_child(hatch)
 

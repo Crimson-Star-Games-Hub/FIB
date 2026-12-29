@@ -12,6 +12,7 @@ extends Node3D
 ##
 ## Convenció de coordenades: X cap a l'est, Z cap al sud, Y amunt.
 
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const SHELL_SCRIPT := preload("res://scripts/ajuntament_shell.gd")
 const PROPS_SCRIPT := preload("res://scripts/ajuntament_props.gd")
 const DOOR_SCRIPT := preload("res://scripts/door.gd")
@@ -82,9 +83,9 @@ func _build_exit_door() -> void:
 	# L'obertura de la façana fa 3,0 × 2,6 m; la porta doble s'hi encaixa
 	# sencera i centrada dins el gruix del mur (z 9,0..9,4).
 	exit_door.position = Vector3(0.0, EXIT_DOOR_HEIGHT * 0.5, 9.2)
-	exit_door.scene_path = "res://scenes/raso.tscn"
+	exit_door.scene_path = SceneTransitionsScript.scene_path("raso")
 	exit_door.transition_title = "EL RASO"
-	exit_door.arrival_flag = &"raso_entry_from_ajuntament"
+	exit_door.arrival_id = &"raso_from_ajuntament"
 	exit_door.prompt_text = "Sortir a El Raso [E]"
 	add_child(exit_door)
 

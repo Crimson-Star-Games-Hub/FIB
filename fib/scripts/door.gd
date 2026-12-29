@@ -61,10 +61,6 @@ const DOOR_SOUND_PITCH_JITTER := 0.04
 @export var scene_path: String = ""
 ## Títol que mostra la pantalla de càrrega per a aquesta transició.
 @export var transition_title: String = ""
-## Propietat booleana de `GameState` que s'activa abans de canviar d'escena
-## (per exemple, `hospital_entry_from_raso`). És el mecanisme antic; per a les
-## arestes noves feu servir `arrival_id`.
-@export var arrival_flag: StringName = &""
 ## Identificador d'arribada de `scripts/scene_transitions.gd`. Si no és buit,
 ## s'hi desa a `GameState.pending_arrival` abans de canviar d'escena; així no
 ## cal un booleà nou a `GameState` per cada porta.
@@ -624,7 +620,7 @@ func _begin_transition() -> void:
 	await get_tree().create_timer(TRANSITION_HOLD_TIME).timeout
 	if not is_inside_tree():
 		return
-	_apply_arrival_flag()
+	_apply_arrival()
 	LoadingScreen.change_scene_to(scene_path, transition_title)
 
 
@@ -651,18 +647,11 @@ func _transition_crack_angle() -> float:
 	return -angle if open_angle < 0.0 else angle
 
 
-## Desa l'arribada a `GameState` abans de canviar d'escena. Les portes noves
-## usen `arrival_id`; les antigues conserven `arrival_flag`.
-func _apply_arrival_flag() -> void:
+## Desa l'arribada a `GameState` abans de canviar d'escena.
+func _apply_arrival() -> void:
 	var gs := get_node_or_null("/root/GameState")
-	if gs == null:
-		return
-	if arrival_id != &"" and gs.has_method("set_pending_arrival"):
+	if gs != null and arrival_id != &"":
 		gs.set_pending_arrival(arrival_id)
-		return
-	if arrival_flag == &"":
-		return
-	gs.set(String(arrival_flag), true)
 
 
 ## Mostra un missatge per subtítol (portes amb interior pendent).

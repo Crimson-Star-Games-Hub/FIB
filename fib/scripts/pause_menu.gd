@@ -5,6 +5,8 @@ extends Control
 ## (desactivat), guardar (desactivat), obrir les opcions o sortir al menú
 ## principal.
 
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
+
 const SaveSlotsScreenScript := preload("res://scripts/save_slots_screen.gd")
 ##
 ## El node té `process_mode = PROCESS_MODE_ALWAYS` perquè pugui rebre entrada
@@ -135,7 +137,7 @@ func _do_quit() -> void:
 	var radio := get_node_or_null("/root/Radio")
 	if radio != null and radio.has_method("stop"):
 		radio.stop()
-	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+	get_tree().change_scene_to_file(LocationRegistryScript.MAIN_MENU_SCENE)
 
 
 ## Confirmació abans de deixar la partida: evita perdre progrés per un Esc o un

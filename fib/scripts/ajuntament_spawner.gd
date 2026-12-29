@@ -16,6 +16,7 @@ extends Node3D
 ## (vegeu `scripts/door.gd` i `dialogues/sargento.json`).
 
 ## Posició de la planta tercera: 3 * FLOOR_H.
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const TOP_FLOOR_Y := 11.4
 const AssaultEncounterScript := preload("res://scripts/assault_encounter.gd")
 const NpcPersistenceScript := preload("res://scripts/npc_persistence.gd")
@@ -31,7 +32,7 @@ const DOCTOR_SUPPORT_HEAL := 40.0
 ## d'El Raso (on és el seu lloc) perquè el seu cadàver hi sigui saquejable.
 const SARGENTO_PERSISTENT_ID := &"sargento"
 const SARGENTO_DEATH_FLAG := &"sargento_mort"
-const RASO_SCENE_PATH := "res://scenes/raso.tscn"
+static var RASO_SCENE_PATH: String = SceneTransitionsScript.scene_path("raso")
 const SARGENTO_POST_POSITION := Vector3(16.5, 0.1, -29.5)
 const SARGENTO_POST_YAW := PI
 ## Posicions d'arribada dels acompanyants vàndalos a la planta baixa.

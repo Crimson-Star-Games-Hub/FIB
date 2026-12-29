@@ -325,7 +325,7 @@ func _on_combat_requested(npc_id: StringName) -> void:
 func _leave_to_raso() -> void:
 	GameState.set_pending_arrival(
 		StringName("raso_from_casa_" + String(_house_id)))
-	LoadingScreen.change_scene_to("res://scenes/raso.tscn", "EL RASO")
+	LoadingScreen.change_scene_to(SceneTransitionsScript.scene_path("raso"), "EL RASO")
 
 
 # --- Consultes de flags -------------------------------------------------------

@@ -378,7 +378,7 @@ func test_wake_delay_locks_player_facing_doctor() -> void:
 	var prev_woke := GameState.woke_up
 	GameState.woke_up = false
 	GameState.clear_modals()
-	GameState.hospital_entry_from_raso = false
+	GameState.pending_arrival = &""
 	var ps := load(GAME_SCENE) as PackedScene
 	assert_true(ps != null, "No es pot carregar game.tscn")
 	if ps == null:

@@ -5,11 +5,10 @@ extends McpTestSuite
 
 const AJUNTAMENT_SCENE := "res://scenes/ajuntament.tscn"
 const AJUNTAMENT_WORLD := "res://scripts/ajuntament_world.gd"
-const AJUNTAMENT_SCENE_SCRIPT := "res://scripts/ajuntament_scene.gd"
+const AJUNTAMENT_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const AJUNTAMENT_SPAWNER := "res://scripts/ajuntament_spawner.gd"
 const ALCALDE_DIALOGUE := "res://dialogues/alcalde.json"
 const RASO_WORLD := "res://scripts/raso_world.gd"
-const RASO_SCENE_SCRIPT := "res://scripts/raso_scene.gd"
 
 
 ## NPC lleuger per provar l'activació de flags persistents sense carregar
@@ -69,12 +68,12 @@ func test_scene_exists_and_has_world() -> void:
 	assert_true(ResourceLoader.exists(AJUNTAMENT_SCENE), "ajuntament.tscn ha d'existir")
 	var text := _read_text(AJUNTAMENT_SCENE)
 	assert_contains(text, "res://scripts/ajuntament_world.gd", "El món ha de generar-se per codi")
-	assert_contains(text, "res://scripts/ajuntament_scene.gd", "L'escena ha de tenir script de preparació")
+	assert_contains(text, "res://scripts/location_scene.gd", "L'escena ha de tenir script de preparació")
 	assert_contains(text, "res://scripts/ajuntament_spawner.gd", "Hi ha d'haver el spawner dels NPCs")
 	assert_contains(text, "res://scripts/hud.gd", "El jugador ha de tenir el HUD")
 	assert_contains(text, "[node name=\"Player\"", "Hi ha d'haver un jugador")
 	assert_contains(text, "PostProcess", "Ha de tenir el post-processat de la vinyeta")
-	assert_true(ResourceLoader.exists(AJUNTAMENT_SCENE_SCRIPT), "ajuntament_scene.gd ha d'existir")
+	assert_true(ResourceLoader.exists(AJUNTAMENT_SCENE_SCRIPT), "location_scene.gd ha d'existir")
 	assert_true(ResourceLoader.exists(AJUNTAMENT_SPAWNER), "ajuntament_spawner.gd ha d'existir")
 
 
@@ -648,21 +647,19 @@ func test_npc_models_exist() -> void:
 
 func test_town_hall_door_leads_inside_and_back() -> void:
 	var raso := _read_text(RASO_WORLD)
-	assert_contains(raso, "res://scenes/ajuntament.tscn", "La porta de la façana ha de carregar l'interior")
-	assert_contains(raso, "ajuntament_entry_from_raso", "Ha d'activar el flag d'arribada a l'ajuntament")
+	assert_contains(raso, "scene_path(\"ajuntament\")", "La porta de la façana ha de carregar l'interior")
+	assert_contains(raso, "arrival_id = &\"ajuntament_from_raso\"", "Ha de declarar d'arribada a l'ajuntament")
 	assert_contains(raso, "Entrar a l'Ajuntament [E]", "La porta ha de mostrar el prompt d'entrada")
 
 	var hall := _read_text(AJUNTAMENT_WORLD)
-	assert_contains(hall, "res://scenes/raso.tscn", "La porta de sortida ha de tornar a El Raso")
-	assert_contains(hall, "raso_entry_from_ajuntament", "Ha d'activar el flag de tornada a El Raso")
+	assert_contains(hall, "scene_path(\"raso\")", "La porta de sortida ha de tornar a El Raso")
+	assert_contains(hall, "arrival_id = &\"raso_from_ajuntament\"", "Ha de declarar la tornada a El Raso")
 	assert_contains(hall, "Sortir a El Raso [E]", "La porta ha de mostrar el prompt de sortida")
 
-	var raso_scene := _read_text(RASO_SCENE_SCRIPT)
-	assert_contains(raso_scene, "raso_entry_from_ajuntament", "En tornar, ha de col·locar el jugador a fora")
-	assert_contains(raso_scene, "TOWN_HALL_EXIT_POSITION", "Ha de tenir una posició davant de l'ajuntament")
-
-	var hall_scene := _read_text(AJUNTAMENT_SCENE_SCRIPT)
-	assert_contains(hall_scene, "ENTRANCE_POSITION", "En entrar, ha de col·locar el jugador al vestíbul")
+	assert_eq(SceneTransitions.arrival(&"raso_from_ajuntament").get("position"), Vector3(19.0, 0.2, -30.0),
+		"En tornar, ha de col·locar el jugador davant de l'ajuntament")
+	assert_eq(SceneTransitions.arrival(&"ajuntament_from_raso").get("position"), Vector3(0.0, 0.2, 7.2),
+		"En entrar, ha de col·locar el jugador al vestíbul")
 
 
 func test_visual_fixes_for_flags_signs_tiles_and_galleries() -> void:

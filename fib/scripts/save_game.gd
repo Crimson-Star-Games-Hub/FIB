@@ -13,6 +13,7 @@ signal saved(slot_id: StringName)
 signal loaded(slot_id: StringName)
 signal save_failed(message: String)
 
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const SAVE_VERSION := 1
 const SAVE_DIR := "user://partides"
 const AUTO_SLOT := &"autosave"
@@ -25,7 +26,7 @@ const ZoneRegistryScript := preload("res://scripts/zone_registry.gd")
 
 ## Títols visibles de les escenes per a la pantalla de partides (font única a
 ## `zone_registry.gd`). Es conserva la constant com a àlies per compatibilitat.
-const SCENE_TITLES := ZoneRegistryScript.CARD_TITLES
+static var SCENE_TITLES: Dictionary = ZoneRegistryScript.CARD_TITLES
 
 ## Directori de partides. Els tests el canvien per un directori temporal.
 var save_dir := SAVE_DIR
@@ -330,9 +331,9 @@ func load_slot(slot_id: StringName) -> bool:
 		save_failed.emit("No s'ha pogut restaurar la partida.")
 		return false
 	var location: Dictionary = data.get("location", {})
-	var scene_path := String(location.get("scene", "res://scenes/game.tscn"))
+	var scene_path := String(location.get("scene", SceneTransitionsScript.scene_path("hospital")))
 	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):
-		scene_path = "res://scenes/game.tscn"
+		scene_path = SceneTransitionsScript.scene_path("hospital")
 	_pending_spawn = location
 	_loading = true
 	get_tree().paused = false

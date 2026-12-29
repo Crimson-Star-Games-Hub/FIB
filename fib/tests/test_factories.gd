@@ -10,7 +10,7 @@ const FACTORY_SCENES := {
 	"textiles": "res://scenes/fabrica_textiles.tscn",
 }
 const FACTORY_WORLD := "res://scripts/factory_world.gd"
-const FACTORY_SCENE := "res://scripts/factory_scene.gd"
+const FACTORY_SCENE := "res://scripts/location_scene.gd"
 const FACTORY_LAYOUT := "res://scripts/factory_layout.gd"
 const FACTORY_BUILDER := "res://scripts/factory_builder.gd"
 const FACTORY_COMMON_PROPS := "res://scripts/factory_common_props.gd"
@@ -45,7 +45,7 @@ func test_scenes_exist_and_follow_visual_standard() -> void:
 		var path: String = FACTORY_SCENES[theme]
 		assert_true(ResourceLoader.exists(path), "Ha d'existir %s" % path)
 		var text := _read_text(path)
-		assert_contains(text, "res://scripts/factory_scene.gd",
+		assert_contains(text, "res://scripts/location_scene.gd",
 			"%s ha de tenir el director comú" % path)
 		assert_contains(text, "res://scripts/factory_world.gd",
 			"%s ha de generar el món per codi" % path)

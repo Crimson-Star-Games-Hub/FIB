@@ -145,7 +145,7 @@ func test_catacombs_have_crypt_ossuary_and_exit() -> void:
 	var scene_script := _read_text(CATACUMBES_SCENE_SCRIPT)
 	assert_contains(scene_script, "catacumbes_visitades",
 		"Baixar a les catacumbes ha de quedar registrat per al rector")
-	assert_contains(scene_script, "SceneTransitionsScript.apply_pending_arrival",
+	assert_contains(scene_script, "extends \"res://scripts/location_scene.gd\"",
 		"L'escena ha d'aplicar l'arribada pendent")
 
 
@@ -260,9 +260,10 @@ func test_transitions_use_pending_arrival_not_new_booleans() -> void:
 	assert_contains(state_text, "set_pending_arrival", "Falta el setter de l'arribada")
 	assert_contains(state_text, "take_pending_arrival", "Falta el consum de l'arribada")
 
-	var raso_scene := _read_text("res://scripts/raso_scene.gd")
-	assert_contains(raso_scene, "SceneTransitionsScript.apply_pending_arrival",
-		"El Raso ha d'aplicar les arribades de la taula en tornar de l'església")
+	assert_contains(_read_text("res://scripts/raso_scene.gd"), "location_scene.gd",
+		"El Raso ha d'heretar l'escena base")
+	assert_contains(_read_text("res://scripts/location_scene.gd"), "SceneTransitionsScript.apply_pending_arrival",
+		"L'escena base ha d'aplicar les arribades de la taula")
 
 
 func test_loading_screen_teaches_the_new_zone() -> void:

@@ -815,7 +815,7 @@ func _on_character_created(character: Dictionary) -> void:
 	DialogueManager.flags.clear()
 	QuestManager.load_quests()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	get_tree().change_scene_to_file("res://scenes/game.tscn")
+	get_tree().change_scene_to_file(SceneTransitionsScript.scene_path("hospital"))
 
 
 # --- Focus de la finestra -----------------------------------------------------

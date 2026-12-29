@@ -1263,7 +1263,7 @@ func test_zone_registries_include_camp_vandals() -> void:
 		"L'accent del camp ha de ser vermell sang")
 	assert_eq(ZonePalette.zone_names().size(), 23, "Hi ha d'haver 23 paletes de zona")
 	var decal_script = load("res://scripts/decal_pass.gd")
-	var decal_cfg: Dictionary = decal_script.get_script_constant_map().get("ZONE_CONFIG", {}) if decal_script != null else {}
+	var decal_cfg: Dictionary = decal_script.get("ZONE_CONFIG") if decal_script != null else {}
 	assert_true(decal_cfg.has("camp_vandals"), "DecalPass.ZONE_CONFIG ha de tenir camp_vandals")
 	if decal_cfg.has("camp_vandals"):
 		assert_true(bool((decal_cfg["camp_vandals"] as Dictionary).get("exterior", false)),
@@ -1272,10 +1272,10 @@ func test_zone_registries_include_camp_vandals() -> void:
 			"El camp ha de tenir floor_rects per als decals")
 		assert_gt(int((decal_cfg["camp_vandals"] as Dictionary).get("floors", 0)), 10,
 			"El camp ha de repartir prou decals")
-	assert_eq(DecalPass.rooms_for("camp_vandals"), MapScreen.CAMP_VANDALS_ROOMS,
+	assert_eq(DecalPass.rooms_for("camp_vandals"), MapScreen.rooms_in_map("camp_vandals"),
 		"Els decals del camp han de sortir del registre del mapa")
 	var dressing_script = load("res://scripts/hero_dressing.gd")
-	var dressing_cfg: Dictionary = dressing_script.get_script_constant_map().get("ZONE_CONFIG", {}) if dressing_script != null else {}
+	var dressing_cfg: Dictionary = dressing_script.get("ZONE_CONFIG") if dressing_script != null else {}
 	assert_true(dressing_cfg.has("camp_vandals"), "HeroDressing.ZONE_CONFIG ha de tenir camp_vandals")
 	if dressing_cfg.has("camp_vandals"):
 		assert_true(bool((dressing_cfg["camp_vandals"] as Dictionary).get("exterior", false)),
@@ -1283,7 +1283,7 @@ func test_zone_registries_include_camp_vandals() -> void:
 		assert_eq(int((dressing_cfg["camp_vandals"] as Dictionary).get("tarps", -1)), 0,
 			"El camp no ha de rebre teles clares del farciment genèric")
 	var ambient_script = load("res://scripts/ambient_life.gd")
-	var ambient_cfg: Dictionary = ambient_script.get_script_constant_map().get("ZONE_CONFIG", {}) if ambient_script != null else {}
+	var ambient_cfg: Dictionary = ambient_script.get("ZONE_CONFIG") if ambient_script != null else {}
 	assert_true(ambient_cfg.has("camp_vandals"), "AmbientLife.ZONE_CONFIG ha de tenir camp_vandals")
 	if ambient_cfg.has("camp_vandals"):
 		var acfg: Dictionary = ambient_cfg["camp_vandals"]

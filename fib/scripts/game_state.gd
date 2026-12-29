@@ -190,33 +190,6 @@ var cheat_pass_speech_checks := false
 ## Cert quan el jugador ja ha passat pel despertar de l'Hospital Central. Evita
 ## repetir el diàleg del Doctor Garcia i reiniciar missions en tornar de El Raso.
 var woke_up := false
-## Cert quan el jugador entra a l'hospital des de la porta de El Raso; el
-## `game_scene.gd` el col·loca davant de la porta en lloc del llit.
-var hospital_entry_from_raso := false
-## Cert quan el jugador entra a l'ajuntament des de la porta de El Raso. El
-## `ajuntament_scene.gd` el col·loca a l'entrada del vestíbul.
-var ajuntament_entry_from_raso := false
-## Cert quan el jugador torna a El Raso des de la porta de l'ajuntament; el
-## `raso_scene.gd` el col·loca davant de la façana de l'ajuntament.
-var raso_entry_from_ajuntament := false
-## Cert quan el jugador baixa al clavegueram des de la tapa del Carrer Major;
-## el `clavegueram_scene.gd` el col·loca a l'entrada de la galeria.
-var clavegueram_entry_from_raso := false
-## Cert quan el jugador torna a El Raso des del clavegueram; el
-## `raso_scene.gd` el col·loca just al costat de la tapa.
-var raso_entry_from_clavegueram := false
-## Cert quan el jugador entra al búnker des del túnel de ventilació del
-## clavegueram; `bunker_scene.gd` el col·loca a l'entrada.
-var bunker_entry_from_clavegueram := false
-## Cert quan el jugador torna al clavegueram des del búnker;
-## `clavegueram_scene.gd` el col·loca davant de la porta del túnel.
-var clavegueram_entry_from_bunker := false
-## Cert quan el jugador entra al Motel de El Raso des de la porta del carrer;
-## `motel_scene.gd` el col·loca a l'entrada de la recepció.
-var motel_entry_from_raso := false
-## Cert quan el jugador torna a El Raso des del Motel; `raso_scene.gd` el
-## col·loca davant de la façana del motel.
-var raso_entry_from_motel := false
 ## Arribada pendent declarada a `scripts/scene_transitions.gd`. Les portes noves
 ## hi desen un identificador (per exemple `esglesia_from_raso`) en lloc de
 ## crear un booleà nou per cada aresta del mapa. L'escena de destinació la
@@ -777,15 +750,7 @@ func start_new_character(
 	character_gender = gender if gender in GENDERS else GENDER_MALE
 	character_origin = Origin.sanitize(origin_id)
 	woke_up = false
-	hospital_entry_from_raso = false
-	ajuntament_entry_from_raso = false
-	raso_entry_from_ajuntament = false
-	clavegueram_entry_from_raso = false
-	raso_entry_from_clavegueram = false
-	bunker_entry_from_clavegueram = false
-	clavegueram_entry_from_bunker = false
-	motel_entry_from_raso = false
-	raso_entry_from_motel = false
+	pending_arrival = &""
 	dead_enemies.clear()
 	looted_items.clear()
 	_reset_faction_alerts()
@@ -857,15 +822,7 @@ func start_intro_character() -> void:
 	first_mission = true
 	modal_open = false
 	woke_up = false
-	hospital_entry_from_raso = false
-	ajuntament_entry_from_raso = false
-	raso_entry_from_ajuntament = false
-	clavegueram_entry_from_raso = false
-	raso_entry_from_clavegueram = false
-	bunker_entry_from_clavegueram = false
-	clavegueram_entry_from_bunker = false
-	motel_entry_from_raso = false
-	raso_entry_from_motel = false
+	pending_arrival = &""
 	dead_enemies.clear()
 	looted_items.clear()
 	_reset_faction_alerts()
@@ -1115,7 +1072,6 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	pending_arrival = &""
 	blocking = false
 	clear_modals()
-	_clear_entry_flags()
 	_connect_signals()
 
 	health_changed.emit(health.current_hp(), health.max_hp())
@@ -1172,18 +1128,6 @@ func _serialize_dead_enemies() -> Dictionary:
 			"scene": String(entry.get("scene", "")),
 		}
 	return out
-
-
-func _clear_entry_flags() -> void:
-	hospital_entry_from_raso = false
-	ajuntament_entry_from_raso = false
-	raso_entry_from_ajuntament = false
-	clavegueram_entry_from_raso = false
-	raso_entry_from_clavegueram = false
-	bunker_entry_from_clavegueram = false
-	clavegueram_entry_from_bunker = false
-	motel_entry_from_raso = false
-	raso_entry_from_motel = false
 
 
 # --- API curta ---------------------------------------------------------------

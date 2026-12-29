@@ -15,6 +15,8 @@ extends Node
 ## dormir i tornar a aparèixer de matí.
 
 ## Una hora del joc ha durat un minut real.
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
+
 const REAL_SECONDS_PER_HOUR := 60.0
 const HOURS_PER_DAY := 24.0
 const SECONDS_PER_DAY := HOURS_PER_DAY * REAL_SECONDS_PER_HOUR
@@ -54,7 +56,7 @@ const STORM_FOG_COLOR := Color(0.28, 0.31, 0.36)
 const STORM_FOG_DENSITY_FACTOR := 1.55
 
 ## Escena que no és joc (el menú no ha d'avançar el rellotge).
-const MENU_SCENE := "res://scenes/main_menu.tscn"
+const MENU_SCENE := LocationRegistryScript.MAIN_MENU_SCENE
 
 signal hour_changed(hour: int, day: int)
 signal phase_changed(is_night: bool)

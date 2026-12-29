@@ -8,7 +8,7 @@ extends McpTestSuite
 const ESTACION_SCENE := "res://scenes/caos_estacion.tscn"
 const ALMACEN_SCENE := "res://scenes/caos_almacen.tscn"
 const ENSANCHE_SCENE := "res://scenes/caos_ensanche.tscn"
-const ESTACION_SCENE_SCRIPT := "res://scripts/caos_estacion_scene.gd"
+const ESTACION_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const ESTACION_WORLD := "res://scripts/caos_estacion_world.gd"
 const ESTACION_BUILDER := "res://scripts/caos_estacion_builder.gd"
 const ESTACION_TERRAIN := "res://scripts/caos_estacion_terrain.gd"
@@ -17,7 +17,7 @@ const ESTACION_CANOPY := "res://scripts/caos_estacion_canopy.gd"
 const ESTACION_TRACKS := "res://scripts/caos_estacion_tracks.gd"
 const ESTACION_BARRIOS := "res://scripts/caos_estacion_barrios.gd"
 const ESTACION_SPAWNER := "res://scripts/caos_estacion_spawner.gd"
-const ALMACEN_SCENE_SCRIPT := "res://scripts/caos_almacen_scene.gd"
+const ALMACEN_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const ALMACEN_WORLD := "res://scripts/caos_almacen_world.gd"
 const ALMACEN_SPAWNER := "res://scripts/caos_almacen_spawner.gd"
 const ENSANCHE_GATE := "res://scripts/caos_ensanche_gate.gd"
@@ -70,7 +70,7 @@ func test_fase4_scripts_and_scenes_follow_visual_standard() -> void:
 		assert_true(ResourceLoader.exists(path), "Ha d'existir %s" % path)
 	var estacion_text := _read_text(ESTACION_SCENE)
 	for expected in [
-		"res://scripts/caos_estacion_scene.gd", "res://scripts/caos_estacion_world.gd",
+		"res://scripts/location_scene.gd", "res://scripts/caos_estacion_world.gd",
 		"res://scripts/caos_estacion_spawner.gd", "res://scripts/hud.gd",
 		"res://scenes/post_process.tscn", 'name="PostProcess"', "sky_dusk.tres",
 		'name="ProbeEstacion" type="ReflectionProbe"', "box_projection = true",
@@ -84,7 +84,7 @@ func test_fase4_scripts_and_scenes_follow_visual_standard() -> void:
 		assert_contains(estacion_text, expected, "Falta '%s' a caos_estacion.tscn" % expected)
 	var almacen_text := _read_text(ALMACEN_SCENE)
 	for expected in [
-		"res://scripts/caos_almacen_scene.gd", "res://scripts/caos_almacen_world.gd",
+		"res://scripts/location_scene.gd", "res://scripts/caos_almacen_world.gd",
 		"res://scripts/caos_almacen_spawner.gd", "res://scripts/hud.gd",
 		"res://scenes/post_process.tscn", 'name="PostProcess"', "sky_night.tres",
 		'name="ProbeAlmacen" type="ReflectionProbe"', "box_projection = true",
@@ -157,9 +157,9 @@ func test_transitions_maps_zones_and_configs() -> void:
 	assert_eq(String(ZoneRegistry.title_for_scene(ALMACEN_SCENE)), "ALMACÉN DE LA ESTACIÓN")
 	assert_eq(String(ZoneRegistry.card_title(ALMACEN_SCENE)), "Ciudad Caos · Almacén de la Estación")
 	# Paleta, ambient, il·luminació, clima i director.
-	var decal_cfg: Dictionary = load("res://scripts/decal_pass.gd").get_script_constant_map()["ZONE_CONFIG"]
-	var dressing_cfg: Dictionary = load("res://scripts/hero_dressing.gd").get_script_constant_map()["ZONE_CONFIG"]
-	var ambient_cfg: Dictionary = load("res://scripts/ambient_life.gd").get_script_constant_map()["ZONE_CONFIG"]
+	var decal_cfg: Dictionary = load("res://scripts/decal_pass.gd").get("ZONE_CONFIG")
+	var dressing_cfg: Dictionary = load("res://scripts/hero_dressing.gd").get("ZONE_CONFIG")
+	var ambient_cfg: Dictionary = load("res://scripts/ambient_life.gd").get("ZONE_CONFIG")
 	var lighting_script = load("res://scripts/advanced_lighting.gd")
 	for zone in ["caos_estacion", "caos_almacen"]:
 		assert_eq(ZonePalette.palette(zone).size(), 6, "La paleta de %s ha de tenir 6 colors" % zone)
@@ -173,10 +173,10 @@ func test_transitions_maps_zones_and_configs() -> void:
 			"Els decals de %s han de sortir del mapa local" % zone)
 	assert_eq(ZonePalette.normalize_zone("estacion"), "caos_estacion")
 	assert_eq(ZonePalette.normalize_zone("estacion_almacen"), "caos_almacen")
-	var sky_sites: Dictionary = load("res://scripts/sky_weather.gd").get_script_constant_map()["PUDDLE_ZONE_SITES"]
+	var sky_sites: Dictionary = load("res://scripts/sky_weather.gd").get("PUDDLE_ZONE_SITES")
 	assert_true(sky_sites.has("estacion") and (sky_sites["estacion"] as Array).size() >= 4,
 		"El clima de La Estación ha de tenir bassals")
-	assert_contains(_read_text("res://scripts/ambient_director.gd"), "caos_estacion.tscn",
+	assert_eq(load("res://scripts/locations/location_registry.gd").by_id("caos_estacion").ambience, &"exterior",
 		"El director d'ambient ha de tractar La Estación com a exterior")
 	assert_contains(_read_text("res://scripts/loading_screen.gd"), "La Estación",
 		"La pantalla de càrrega ha de tenir un consell de La Estación")

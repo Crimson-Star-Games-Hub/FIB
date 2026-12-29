@@ -8,7 +8,7 @@ const RASO_WORLD := "res://scripts/raso_world.gd"
 const RASO_SCENE_SCRIPT := "res://scripts/raso_scene.gd"
 const CLAVEGUERAM_SCENE := "res://scenes/clavegueram.tscn"
 const CLAVEGUERAM_WORLD := "res://scripts/clavegueram_world.gd"
-const CLAVEGUERAM_SCENE_SCRIPT := "res://scripts/clavegueram_scene.gd"
+const CLAVEGUERAM_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const GAME_WORLD := "res://scripts/game_world.gd"
 const GAME_STATE := "res://scripts/game_state.gd"
 const LOADING_SCREEN := "res://scripts/loading_screen.gd"
@@ -235,21 +235,21 @@ func test_manhole_leads_to_sewer_interior() -> void:
 	var text := _read_text(RASO_WORLD)
 	assert_contains(text, "TapaClavegueram", "Falta la tapa de clavegueram")
 	assert_contains(text, "manhole_door.gd", "La tapa ha de ser una porta especial")
-	assert_contains(text, "res://scenes/clavegueram.tscn",
+	assert_contains(text, "scene_path(\"clavegueram\")",
 		"La tapa ha de carregar l'interior del clavegueram")
 	assert_contains(text, "Baixar al clavegueram [E]", "Falta el prompt de la tapa")
-	assert_contains(text, "clavegueram_entry_from_raso", "En baixar s'ha de col·locar a l'entrada")
+	assert_contains(text, "clavegueram_from_raso", "En baixar s'ha de col·locar a l'entrada")
 	assert_true(ResourceLoader.exists(CLAVEGUERAM_SCENE),
 		"clavegueram.tscn ha d'existir")
 	assert_true(ResourceLoader.exists(CLAVEGUERAM_WORLD),
 		"clavegueram_world.gd ha d'existir")
 	assert_true(ResourceLoader.exists(CLAVEGUERAM_SCENE_SCRIPT),
-		"clavegueram_scene.gd ha d'existir")
+		"location_scene.gd ha d'existir")
 
 	var scene_text := _read_text(CLAVEGUERAM_SCENE)
 	assert_contains(scene_text, "res://scripts/clavegueram_world.gd",
 		"El clavegueram ha de generar-se per codi")
-	assert_contains(scene_text, "res://scripts/clavegueram_scene.gd",
+	assert_contains(scene_text, "res://scripts/location_scene.gd",
 		"El clavegueram ha de tenir script d'escena")
 	assert_contains(scene_text, "res://scenes/post_process.tscn",
 		"El clavegueram ha de complir l'estàndard visual")
@@ -258,37 +258,27 @@ func test_manhole_leads_to_sewer_interior() -> void:
 
 	var world := _read_text(CLAVEGUERAM_WORLD)
 	assert_contains(world, "GaleriaBombes", "Falta la galeria de bombes")
-	assert_contains(world, "res://scenes/raso.tscn",
+	assert_contains(world, "scene_path(\"raso\")",
 		"El clavegueram ha de tenir una porta de tornada a El Raso")
-	assert_contains(world, "raso_entry_from_clavegueram",
+	assert_contains(world, "raso_from_clavegueram",
 		"En tornar ha de col·locar el jugador a la tapa")
 
-	var scene_script := _read_text(CLAVEGUERAM_SCENE_SCRIPT)
-	assert_contains(scene_script, "clavegueram_entry_from_raso",
-		"L'escena ha de preparar l'entrada des del carrer")
-
-	var raso_scene := _read_text(RASO_SCENE_SCRIPT)
-	assert_contains(raso_scene, "raso_entry_from_clavegueram",
-		"El Raso ha de col·locar el jugador en tornar del clavegueram")
-	assert_contains(raso_scene, "SEWER_EXIT_POSITION", "Falta la posició de sortida de la tapa")
-
-	var game_state := _read_text(GAME_STATE)
-	assert_contains(game_state, "clavegueram_entry_from_raso",
-		"GameState ha de tenir el flag d'entrada al clavegueram")
-	assert_contains(game_state, "raso_entry_from_clavegueram",
-		"GameState ha de tenir el flag de tornada a El Raso")
+	assert_eq(SceneTransitions.arrival(&"clavegueram_from_raso").get("scene"), "clavegueram",
+		"Falta l'arribada al clavegueram des del carrer")
+	assert_eq(SceneTransitions.arrival(&"raso_from_clavegueram").get("position"), Vector3(2.5, 0.2, 60.2),
+		"En tornar, el jugador ha d'aparèixer al costat de la tapa")
 
 
 func test_hospital_exit_door_leads_to_raso() -> void:
 	var text := _read_text(GAME_WORLD)
-	assert_contains(text, "res://scenes/raso.tscn", "La porta de sortida ha de carregar El Raso")
+	assert_contains(text, "scene_path(\"raso\")", "La porta de sortida ha de carregar El Raso")
 	assert_contains(text, "Sortir a El Raso [E]", "La porta ha de mostrar el prompt de sortida")
 	assert_contains(text, "EXIT_GAP", "La façana sud ha de tenir una obertura per a la porta")
 	assert_contains(text, "SALIDA", "El rètol SALIDA ha de continuar damunt de la porta")
 	# La porta de tornada de El Raso carrega l'interior de l'hospital.
 	var raso := _read_text(RASO_WORLD)
-	assert_contains(raso, "res://scenes/game.tscn", "La porta de l'hospital ha de carregar l'interior")
-	assert_contains(raso, "hospital_entry_from_raso", "En tornar ha de col·locar el jugador a l'entrada")
+	assert_contains(raso, "scene_path(\"hospital\")", "La porta de l'hospital ha de carregar l'interior")
+	assert_contains(raso, "hospital_from_raso", "En tornar ha de col·locar el jugador a l'entrada")
 
 
 func test_raso_map_matches_scene() -> void:
@@ -486,7 +476,7 @@ func test_door_supports_scene_transitions() -> void:
 	assert_contains(text, "scene_path", "La porta ha de suportar canvis d'escena")
 	assert_contains(text, "placeholder_message", "La porta ha de suportar interiors pendents")
 	assert_contains(text, "LoadingScreen.change_scene_to", "La porta ha d'usar la pantalla de càrrega")
-	assert_contains(text, "arrival_flag", "La porta ha de poder activar un flag d'arribada")
+	assert_contains(text, "arrival_id", "La porta ha de poder declarar una arribada")
 	var door = preload(DOOR).new()
 	track(door)
 	assert_eq(door.scene_path, "", "Per defecte no canvia d'escena")

@@ -15,10 +15,11 @@ extends Node3D
 ## Convenció: X cap a l'est, Z cap al sud, Y amunt. L'entrada és al sud
 ## (Z = +6.2) i el jugador apareix mirant cap al fons de la casa.
 
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const CasaRasoBuilderScript := preload("res://scripts/casa_raso_builder.gd")
 const CasaRasoShellScript := preload("res://scripts/casa_raso_shell.gd")
 const DOOR_SCRIPT := preload("res://scripts/door.gd")
-const RASO_SCENE := "res://scenes/raso.tscn"
+static var RASO_SCENE: String = SceneTransitionsScript.scene_path("raso")
 
 var _house_id: StringName = &""
 var _builder: CasaRasoBuilder

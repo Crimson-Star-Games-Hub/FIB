@@ -54,5 +54,5 @@ func _begin_transition() -> void:
 	await get_tree().create_timer(CLIMB_HOLD_TIME).timeout
 	if not is_inside_tree():
 		return
-	_apply_arrival_flag()
+	_apply_arrival()
 	LoadingScreen.change_scene_to(scene_path, transition_title)
