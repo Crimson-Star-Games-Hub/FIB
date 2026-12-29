@@ -200,6 +200,50 @@ func test_corrupt_slot_is_rejected() -> void:
 	assert_false(SaveGame.load_slot(&"slot_1"))
 
 
+func _damage_slot(slot_id: StringName) -> void:
+	var file := FileAccess.open(SaveGame.slot_path(slot_id), FileAccess.WRITE)
+	file.store_string("{ \"game\": tallat")
+	file.close()
+
+
+## Una partida malmesa es recupera des de la còpia que es desa cada vegada.
+func test_damaged_slot_falls_back_to_backup() -> void:
+	GameState.stats.xp = 11
+	assert_true(SaveGame.save_to_slot(&"slot_1"))
+	GameState.stats.xp = 22
+	assert_true(SaveGame.save_to_slot(&"slot_1"))
+	assert_false(bool(SaveGame.slot_info(&"slot_1").get("recovered", true)))
+	_damage_slot(&"slot_1")
+	var data := SaveGame.read_slot(&"slot_1")
+	assert_false(data.is_empty(), "S'ha de llegir la còpia de seguretat")
+	assert_eq(int(data.game.stats.xp), 11, "La còpia és la partida anterior")
+	assert_true(bool(SaveGame.slot_info(&"slot_1").get("recovered", false)),
+		"La pantalla de partides ha de poder avisar")
+
+
+## Desar damunt d'una partida malmesa no pot trepitjar l'última còpia bona.
+func test_saving_over_a_damaged_slot_keeps_the_good_backup() -> void:
+	GameState.stats.xp = 11
+	SaveGame.save_to_slot(&"slot_1")
+	GameState.stats.xp = 22
+	SaveGame.save_to_slot(&"slot_1")
+	_damage_slot(&"slot_1")
+	GameState.stats.xp = 33
+	assert_true(SaveGame.save_to_slot(&"slot_1"))
+	assert_eq(int(SaveGame.read_slot(&"slot_1").game.stats.xp), 33)
+	_damage_slot(&"slot_1")
+	assert_eq(int(SaveGame.read_slot(&"slot_1").game.stats.xp), 11)
+
+
+## Si el joc s'atura entre esborrar l'antiga i posar la nova, queda la còpia.
+func test_missing_slot_with_backup_still_exists() -> void:
+	SaveGame.save_to_slot(&"slot_1")
+	SaveGame.save_to_slot(&"slot_1")
+	DirAccess.remove_absolute(SaveGame.slot_path(&"slot_1"))
+	assert_true(SaveGame.slot_exists(&"slot_1"))
+	assert_false(SaveGame.read_slot(&"slot_1").is_empty())
+
+
 func test_pending_spawn_applies_position_and_pitch() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null:

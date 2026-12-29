@@ -16,6 +16,7 @@ signal save_failed(message: String)
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const SAVE_VERSION := 1
 const SAVE_DIR := "user://partides"
+const BACKUP_SUFFIX := ".bak"
 const AUTO_SLOT := &"autosave"
 const MANUAL_SLOTS: Array[StringName] = [&"slot_1", &"slot_2", &"slot_3"]
 const ALL_SLOTS: Array[StringName] = [&"autosave", &"slot_1", &"slot_2", &"slot_3"]
@@ -30,6 +31,10 @@ static var SCENE_TITLES: Dictionary = ZoneRegistryScript.CARD_TITLES
 
 ## Directori de partides. Els tests el canvien per un directori temporal.
 var save_dir := SAVE_DIR
+
+## Cert si l'última càrrega ha sortit de la còpia de seguretat perquè la
+## partida estava malmesa. El HUD n'avisa el jugador i ho torna a posar a fals.
+var recovered_from_backup := false
 
 var _pending_spawn: Dictionary = {}
 var _loading := false
@@ -90,7 +95,8 @@ func slot_path(slot_id: StringName) -> String:
 
 
 func slot_exists(slot_id: StringName) -> bool:
-	return FileAccess.file_exists(slot_path(slot_id))
+	var path := slot_path(slot_id)
+	return FileAccess.file_exists(path) or FileAccess.file_exists(path + BACKUP_SUFFIX)
 
 
 func has_any_save() -> bool:
@@ -113,6 +119,7 @@ func slot_info(slot_id: StringName) -> Dictionary:
 	return {
 		"slot": slot_id,
 		"exists": true,
+		"recovered": is_slot_damaged(slot_id),
 		"name": String(character.get("name", "Sense nom")),
 		"level": int(stats.get("level", 1)),
 		"day": int(clock.get("day", 1)),
@@ -171,11 +178,13 @@ func save_to_slot(slot_id: StringName, show_message := true) -> bool:
 		return false
 	file.store_string(JSON.stringify(_sanitize_for_json(data), "\t"))
 	file.close()
-	# Còpia de seguretat de l'anterior i substitució atòmica.
+	# Còpia de seguretat de l'anterior i substitució atòmica. Si l'anterior està
+	# malmesa no es copia: es perdria l'última còpia bona.
 	if FileAccess.file_exists(path):
-		if FileAccess.file_exists(path + ".bak"):
-			DirAccess.remove_absolute(path + ".bak")
-		DirAccess.copy_absolute(path, path + ".bak")
+		if not _parse_save_file(path).is_empty():
+			if FileAccess.file_exists(path + BACKUP_SUFFIX):
+				DirAccess.remove_absolute(path + BACKUP_SUFFIX)
+			DirAccess.copy_absolute(path, path + BACKUP_SUFFIX)
 		DirAccess.remove_absolute(path)
 	var err := DirAccess.rename_absolute(tmp, path)
 	if err != OK:
@@ -248,8 +257,8 @@ func delete_slot(slot_id: StringName) -> void:
 	var path := slot_path(slot_id)
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(path)
-	if FileAccess.file_exists(path + ".bak"):
-		DirAccess.remove_absolute(path + ".bak")
+	if FileAccess.file_exists(path + BACKUP_SUFFIX):
+		DirAccess.remove_absolute(path + BACKUP_SUFFIX)
 
 
 ## Construeix el diccionari complet que es desa.
@@ -300,8 +309,28 @@ func _capture_location() -> Dictionary:
 
 # --- Carregar ------------------------------------------------------------------
 
+## Dades d'una ranura. Si el fitxer falta o està malmès, prova la còpia de
+## seguretat. Una partida d'una versió més nova del joc no es dona per malmesa:
+## es rebutja sense recórrer a la còpia.
 func read_slot(slot_id: StringName) -> Dictionary:
 	var path := slot_path(slot_id)
+	var data := _parse_save_file(path)
+	if data.is_empty():
+		data = _parse_save_file(path + BACKUP_SUFFIX)
+	if int(data.get("version", 0)) > SAVE_VERSION:
+		return {}
+	return data
+
+
+## Cert si la partida només es pot recuperar des de la còpia de seguretat.
+func is_slot_damaged(slot_id: StringName) -> bool:
+	var path := slot_path(slot_id)
+	return _parse_save_file(path).is_empty() \
+		and not _parse_save_file(path + BACKUP_SUFFIX).is_empty()
+
+
+## Llegeix un fitxer de partida ({} si falta o no té el format esperat).
+func _parse_save_file(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -309,15 +338,13 @@ func read_slot(slot_id: StringName) -> Dictionary:
 		return {}
 	var text := file.get_as_text()
 	file.close()
-	var parsed: Variant = JSON.parse_string(text)
-	if not (parsed is Dictionary):
+	# `JSON.parse` no escriu cap error al registre: aquí un fitxer malmès és un
+	# cas previst.
+	var json := JSON.new()
+	if json.parse(text) != OK or not (json.data is Dictionary):
 		return {}
-	var data: Dictionary = parsed
-	if int(data.get("version", 0)) > SAVE_VERSION:
-		return {}
-	if not data.has("game"):
-		return {}
-	return data
+	var data: Dictionary = json.data
+	return data if data.has("game") else {}
 
 
 func load_slot(slot_id: StringName) -> bool:
@@ -327,9 +354,11 @@ func load_slot(slot_id: StringName) -> bool:
 	if data.is_empty():
 		save_failed.emit("La partida no existeix o està malmesa.")
 		return false
+	var damaged := is_slot_damaged(slot_id)
 	if not _restore_data(data):
 		save_failed.emit("No s'ha pogut restaurar la partida.")
 		return false
+	recovered_from_backup = damaged
 	var location: Dictionary = data.get("location", {})
 	var scene_path := String(location.get("scene", SceneTransitionsScript.scene_path("hospital")))
 	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):

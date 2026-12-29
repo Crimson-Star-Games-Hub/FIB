@@ -215,6 +215,15 @@ func _ready() -> void:
 		ControlBindings.device_changed.connect(_on_device_changed)
 	_refresh_all()
 	_refresh_hint_label()
+	_warn_recovered_save()
+
+
+## Avisa que la partida carregada surt de la còpia de seguretat.
+func _warn_recovered_save() -> void:
+	if not SaveGame.recovered_from_backup:
+		return
+	SaveGame.recovered_from_backup = false
+	_feedback_text("PARTIDA MALMESA · S'ha recuperat la còpia anterior", "warning")
 
 
 func _process(delta: float) -> void:

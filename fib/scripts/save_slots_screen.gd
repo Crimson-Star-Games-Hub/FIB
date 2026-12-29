@@ -194,6 +194,10 @@ func _build_slot_row(slot_id: StringName) -> Control:
 		]
 		if not date.is_empty():
 			detail.text += "  ·  " + date
+		if bool(info.get("recovered", false)):
+			detail.text += "  ·  PARTIDA MALMESA: es carregarà la còpia anterior"
+			detail.add_theme_color_override("font_color", ERROR_COLOR)
+			detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texts.add_child(detail)
 
 	var actions := HBoxContainer.new()
