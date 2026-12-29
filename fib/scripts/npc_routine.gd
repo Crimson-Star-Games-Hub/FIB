@@ -249,6 +249,8 @@ func _update_schedule_presence() -> void:
 		return
 	if npc._away:
 		_set_away(false)
+		if npc._hostile:
+			return
 		if should_sleep_now():
 			sleep_at_home()
 		elif npc.day_position is Vector3:
@@ -306,6 +308,8 @@ func _show_actor() -> void:
 	npc.set_physics_process(true)
 	if npc._character != null:
 		npc._character.process_mode = Node.PROCESS_MODE_INHERIT
+	if npc._hostile_when_back:
+		npc.make_hostile()
 
 
 ## Comença a caminar cap al lloc de la franja actual.

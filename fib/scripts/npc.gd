@@ -295,6 +295,8 @@ var panic_immune := false
 ## Cert si la hostilitat actual ve de l'alerta de facció (i per tant s'ha de
 ## desfer quan la facció es calmi).
 var _hostile_by_faction := false
+## Ha de tornar hostil quan aparegui: el combat ha començat mentre era fora.
+var _hostile_when_back := false
 ## Cert si no perd mai el rastre del jugador (batalles de missió, on tothom ha
 ## d'entrar al combat). La resta es rendeix si et perd de vista una estona.
 var relentless := false

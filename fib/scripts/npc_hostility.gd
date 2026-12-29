@@ -41,6 +41,11 @@ func _init(owner_npc: NPC) -> void:
 func make_hostile() -> void:
 	if npc._dead or npc._hostile or npc.is_companion:
 		return
+	if npc._away:
+		# És fora de l'escena: quedaria invisible però sòlid. Ho serà en tornar.
+		npc._hostile_when_back = true
+		return
+	npc._hostile_when_back = false
 	npc._routine.wake_for_event()
 	# Un NPC que es defensa deixa de fugir: el pànic és només per als qui no
 	# planten cara.
