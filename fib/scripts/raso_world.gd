@@ -364,7 +364,7 @@ func _create_materials() -> void:
 	b_conc_light.albedo_color = Color(0.64, 0.63, 0.58)
 	_mats["brut_concrete_light"] = b_conc_light
 	var b_steel := PBR_LIBRARY.make(&"steel")
-	b_steel.albedo_color = Color(0.24, 0.26, 0.28)
+	b_steel.albedo_color = PBR_LIBRARY.tint_for(&"steel", Color(0.24, 0.26, 0.28))
 	_mats["brut_steel"] = b_steel
 	_mats["brut_rust"] = PBR_LIBRARY.make(&"rust")
 	_mats["brut_glass"] = MaterialFactory.make_glass(Color(0.20, 0.28, 0.28, 0.65), 223)

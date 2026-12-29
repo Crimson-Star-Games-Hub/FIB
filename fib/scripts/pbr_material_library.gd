@@ -318,9 +318,10 @@ static func make(id: StringName) -> StandardMaterial3D:
 		return MaterialFactoryScript.make_material(tint, float(spec.get("roughness", 0.7)), float(spec.get("metallic", 0.0)), 0.8, 1.0, 0)
 
 	var m := StandardMaterial3D.new()
-	m.albedo_color = tint
+	m.albedo_color = tint_for(id, tint)
 	m.albedo_texture = color_tex
 	var folder := String(spec.get("folder", ""))
+	WoodGrain.mark(m, folder)
 	# El valor multiplica la textura: així la mitjana coincideix amb `roughness`.
 	m.roughness = CALIBRATION.roughness_gain(folder, float(spec.get("roughness", 0.7)))
 	m.metallic = float(spec.get("metallic", 0.0))
@@ -371,6 +372,12 @@ static func make(id: StringName) -> StandardMaterial3D:
 		m.anisotropy_enabled = true
 		m.anisotropy = float(spec.get("anisotropy", 0.0))
 	return m
+
+
+## Color que cal posar a `albedo_color` perquè el material es vegi del color
+## `tint`: les textures de fusta i metall ja porten color propi.
+static func tint_for(id: StringName, tint: Color) -> Color:
+	return CALIBRATION.tint_for(String((MATERIALS.get(id, {}) as Dictionary).get("folder", "")), tint)
 
 
 ## Versió del material amb emissió (per a llums, candelabres i obeliscs).

@@ -236,21 +236,21 @@ func test_forest_dense_realistic_instancing_and_materials() -> void:
 			if not checked_materials.has(checked_key):
 				checked_materials[checked_key] = true
 				var bark := mm.mesh.surface_get_material(0) as StandardMaterial3D
-				var leaves := mm.mesh.surface_get_material(1) as StandardMaterial3D
+				var leaves := mm.mesh.surface_get_material(1) as ShaderMaterial
 				assert_true(bark != null and bark.albedo_texture != null and bark.normal_enabled,
 					"%s: l'escorça ha de ser PBR amb textura i normal" % nm)
 				assert_true(bark != null and bark.roughness_texture != null and bark.ao_enabled,
 					"%s: l'escorça ha de tenir ORM (rugositat i AO)" % nm)
-				assert_true(leaves != null and leaves.albedo_texture != null,
-					"%s: el fullatge ha de tenir textura alfa" % nm)
+				assert_true(leaves != null and leaves.shader == RasoForest.LEAF_SHADER,
+					"%s: el fullatge ha de fer servir foliage.gdshader" % nm)
 				if leaves != null:
-					assert_eq(leaves.transparency, BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR,
-						"%s: el fullatge ha de retallar-se amb alpha scissor" % nm)
-					assert_eq(leaves.cull_mode, BaseMaterial3D.CULL_DISABLED,
-						"%s: les targetes de fulles han de ser de doble cara" % nm)
-					assert_true(leaves.vertex_color_use_as_albedo,
-						"%s: el fullatge ha d'acceptar variació de color per instància" % nm)
-					assert_false(leaves.normal_enabled,
+					assert_true(leaves.get_shader_parameter("albedo_tex") is Texture2D,
+						"%s: el fullatge ha de tenir textura alfa" % nm)
+					var code := leaves.shader.code
+					assert_contains(code, "cull_disabled", "Les targetes han de ser de doble cara")
+					assert_contains(code, "discard", "El fullatge s'ha de retallar")
+					assert_contains(code, "FRONT_FACING", "Les normals no s'han de girar al darrere")
+					assert_false(code.contains("hint_normal"),
 						"%s: el fullatge no ha de pagar normal map (rendiment del bosc)" % nm)
 			match suffix:
 				"Proper":
@@ -289,7 +289,7 @@ func test_forest_dense_realistic_instancing_and_materials() -> void:
 			bush_tris[suffix] = int(bush_tris[suffix]) + mesh_tris * mm.instance_count
 			if suffix == "Proper":
 				bush_total += mm.instance_count
-			assert_true(mm.mesh.surface_get_material(1) is StandardMaterial3D,
+			assert_true(mm.mesh.surface_get_material(1) is ShaderMaterial,
 				"Els matolls han de portar material de fullatge")
 			assert_eq(mmi.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"Els matolls no han de projectar ombra")

@@ -70,10 +70,8 @@ static func _collect_mesh(mi: MeshInstance3D, planes: Dictionary, plane_eps: flo
 			mat = mi.get_surface_override_material(s)
 			if mat == null:
 				mat = mesh.surface_get_material(s)
-		if mat is BaseMaterial3D:
-			var bm := mat as BaseMaterial3D
-			if bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
-				continue
+		if GlassMaterial.is_transparent(mat):
+			continue
 		var arrays := mesh.surface_get_arrays(s)
 		if arrays == null or arrays.size() < Mesh.ARRAY_MAX:
 			continue

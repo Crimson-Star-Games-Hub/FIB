@@ -46,7 +46,7 @@ var _steel_dark_mat: StandardMaterial3D
 var _rust_mat: StandardMaterial3D
 var _oak_mat: StandardMaterial3D
 var _dark_mat: StandardMaterial3D
-var _glass_mat: StandardMaterial3D
+var _glass_mat: ShaderMaterial
 var _moss_mat: StandardMaterial3D
 var _puddle_mat: StandardMaterial3D
 var _warm_light_mat: StandardMaterial3D

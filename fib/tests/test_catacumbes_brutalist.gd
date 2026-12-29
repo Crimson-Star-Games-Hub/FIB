@@ -187,6 +187,9 @@ func test_catacomb_material_library_and_reuse() -> void:
 			assert_true((m as ShaderMaterial).get_shader_parameter("albedo_tex") != null,
 				"'%s' sense albedo" % mat_name)
 	for mat_name in SPECIAL_MATERIALS:
+		if mat_name == "MAT_GlassDirty":
+			assert_true(CatacumbaMaterialLibrary.get_material(mat_name) is ShaderMaterial, "El vidre ha de ser de GlassMaterial")
+			continue
 		var m2 := CatacumbaMaterialLibrary.get_material(mat_name)
 		assert_true(m2 is StandardMaterial3D, "'%s' ha de ser StandardMaterial3D" % mat_name)
 		if m2 is StandardMaterial3D:

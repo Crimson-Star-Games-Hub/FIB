@@ -168,9 +168,13 @@ static func make_stone(base: Color, seed: int = 20) -> StandardMaterial3D:
 	return m
 
 
-## Material de fusta.
-static func make_wood(base: Color, seed: int = 30) -> StandardMaterial3D:
-	return make_material(base, 0.55, 0.0, 0.8, 1.0, seed)
+## Material de fusta: la textura de la biblioteca PBR tenyida amb `base`.
+static func make_wood(base: Color, _seed: int = 30) -> StandardMaterial3D:
+	# `load` en lloc de `preload`: la biblioteca ja depèn d'aquest fitxer.
+	var library: GDScript = load("res://scripts/pbr_material_library.gd")
+	var m: StandardMaterial3D = library.make(&"wood")
+	m.albedo_color = library.tint_for(&"wood", base)
+	return m
 
 
 ## Material metàl·lic (or, acer, ferro).
@@ -193,30 +197,9 @@ static func make_gold(base: Color, roughness: float = 0.25, seed: int = 40) -> S
 	return m
 
 
-## Material de vidre translúcid amb emissió suau.
-static func make_glass(base: Color, seed: int = 50) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = base
-	# Taques i brutícia subtil al vidre (trenca la uniformitat perfecta).
-	m.albedo_texture = _noise_tex(seed + 1, 0.03, 2, false, true, 0.92, 1.0)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 1.0
-	m.metallic = 0.0
-	m.refraction_enabled = true
-	m.refraction_scale = 0.05
-	m.emission_enabled = true
-	m.emission = base
-	m.emission_energy_multiplier = 0.4
-	m.uv1_scale = Vector3(3, 3, 3)
-	m.uv1_triplanar = true
-	# Rugositat variable: el vidre no és perfectament llis.
-	m.roughness_texture = _noise_tex(seed + 2, 0.02, 3, false, true, 0.02, 0.14)
-	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	# Relleu molt suau (ones i imperfeccions del vidre antic).
-	m.normal_enabled = true
-	m.normal_texture = _noise_tex(seed + 3, 0.05, 3, true, true, 0.5, 1.5)
-	m.normal_scale = 0.08
-	return m
+## Material de vidre translúcid vell (vegeu `GlassMaterial`).
+static func make_glass(base: Color, _seed: int = 50) -> ShaderMaterial:
+	return load("res://scripts/glass_material.gd").make(base)
 
 
 ## Material de tela/tapís.

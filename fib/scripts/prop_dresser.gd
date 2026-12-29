@@ -32,6 +32,7 @@ func _ready() -> void:
 	# Els props hero sÃ³n malles importades amb diverses superfÃ­cies i estats
 	# propis; la polÃ­tica d'ombres evita que el decorat petit pagui ombres.
 	StaticBatcherScript.apply_shadow_policy(self)
+	WoodGrain.apply_to_loose(self)
 
 
 # ============================================================================

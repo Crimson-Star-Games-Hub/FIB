@@ -469,6 +469,9 @@ func _collect_wet_materials_in(node: Node, found: Dictionary) -> void:
 						var sm := raw as ShaderMaterial
 						if sm.shader != null and WET_SHADERS.has(sm.shader.resource_path):
 							found[sm.get_instance_id()] = sm
+							# La fusió encara no s'ha fet: hi entra també la variant de veta.
+							var grain := WoodGrain.material_for(sm)
+							found[grain.get_instance_id()] = grain
 	for child in node.get_children():
 		if child != self:
 			_collect_wet_materials_in(child, found)

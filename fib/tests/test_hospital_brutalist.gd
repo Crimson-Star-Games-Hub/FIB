@@ -149,6 +149,9 @@ func test_hospital_materials_and_shader_present() -> void:
 		if m is ShaderMaterial:
 			assert_true((m as ShaderMaterial).get_shader_parameter("albedo_tex") != null, "'%s' sense albedo" % mat_name)
 	for mat_name in SPECIAL_MATERIALS:
+		if mat_name == "MAT_GlassWindow":
+			assert_true(HeroMaterialLibrary.get_material(mat_name) is ShaderMaterial, "El vidre ha de ser de GlassMaterial")
+			continue
 		var m2 := HeroMaterialLibrary.get_material(mat_name)
 		assert_true(m2 is StandardMaterial3D, "'%s' ha de ser StandardMaterial3D" % mat_name)
 		if m2 is StandardMaterial3D:

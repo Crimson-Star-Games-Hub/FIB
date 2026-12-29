@@ -58,7 +58,7 @@ var _glow_mat: StandardMaterial3D
 var _stone_mat: StandardMaterial3D
 var _stone_light_mat: StandardMaterial3D
 var _metal_mat: StandardMaterial3D
-var _glass_mat: StandardMaterial3D
+var _glass_mat: ShaderMaterial
 var _wood_mat: StandardMaterial3D
 var _floor_wood_mat: StandardMaterial3D
 var _leather_mat: StandardMaterial3D
@@ -120,7 +120,7 @@ func _create_materials() -> void:
 	# Materials addicionals per diversificar la paleta (fusta, cuir, tela).
 	_wood_mat = PbrMaterialLibraryScript.make(&"wood")
 	_floor_wood_mat = PbrMaterialLibraryScript.make(&"wood")
-	_floor_wood_mat.albedo_color = Color(0.36, 0.23, 0.14)
+	_floor_wood_mat.albedo_color = PbrMaterialLibraryScript.tint_for(&"wood", Color(0.36, 0.23, 0.14))
 	_floor_wood_mat.uv1_scale = Vector3(0.55, 0.55, 0.55)
 	_leather_mat = PbrMaterialLibraryScript.make(&"leather")
 	_fabric_mat = PbrMaterialLibraryScript.make(&"fabric")

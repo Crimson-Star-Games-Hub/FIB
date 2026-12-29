@@ -119,6 +119,7 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 		for node in bucket["nodes"]:
 			if is_instance_valid(node):
 				node.queue_free()
+	WoodGrain.apply_to_loose(root)
 	# Les peces que no s'han pogut fusionar (vidres, malles amb diverses
 	# superfícies) també han de complir la política d'ombres.
 	apply_shadow_policy(root)
@@ -173,8 +174,7 @@ static func apply_shadow_policy(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		var mat := _material_of(mi)
-		var transparent := mat is BaseMaterial3D \
-				and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+		var transparent := GlassMaterial.is_transparent(mat)
 		if transparent or (mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
 				and not should_cast_shadow(mi)):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -249,12 +249,10 @@ static func _try_batch_mesh(mi: MeshInstance3D, buckets: Dictionary,
 				mat = mi.mesh.surface_get_material(s)
 		if mat == null:
 			return
-		if mat is BaseMaterial3D:
-			var bm := mat as BaseMaterial3D
-			# El vidre i altres materials translúcids necessiten el seu propi
-			# ordre de pintat; fusionar-los podria canviar-ne l'aspecte.
-			if bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
-				return
+		# El vidre i altres materials translúcids necessiten el seu propi
+		# ordre de pintat; fusionar-los podria canviar-ne l'aspecte.
+		if GlassMaterial.is_transparent(mat):
+			return
 		mats.append(mat)
 	var shadow := should_cast_shadow(mi)
 	var xform := mi.global_transform
@@ -337,6 +335,9 @@ static func _consolidate_small_materials(buckets: Dictionary,
 static func _add_surface_to_bucket(mi: MeshInstance3D, surface: int, mat: Material,
 		shadow: bool, xform: Transform3D, cell: Vector2i, center_local: Vector3,
 		tris: int, buckets: Dictionary) -> void:
+	# La fusta es refà amb la veta al llarg de cada peça.
+	var wood := WoodGrain.is_wood(mat)
+	mat = WoodGrain.material_for(mat)
 	var key := "%d_%d_%d_%d" % [mat.get_instance_id(), 1 if shadow else 0, cell.x, cell.y]
 	var bucket: Dictionary = buckets.get(key, {})
 	if bucket.is_empty():
@@ -352,7 +353,9 @@ static func _add_surface_to_bucket(mi: MeshInstance3D, surface: int, mat: Materi
 		}
 		buckets[key] = bucket
 	bucket["tris"] = int(bucket["tris"]) + tris
-	bucket["items"].append({"mesh": mi.mesh, "surface": surface, "xform": xform})
+	bucket["items"].append({
+		"mesh": WoodGrain.oriented(mi.mesh, surface) if wood else mi.mesh,
+		"surface": 0 if wood else surface, "xform": xform})
 	bucket["nodes"].append(mi)
 
 

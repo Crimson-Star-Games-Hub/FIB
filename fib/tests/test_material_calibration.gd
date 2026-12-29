@@ -20,8 +20,10 @@ func test_matte_materials_reach_declared_roughness() -> void:
 
 
 func test_polished_materials_keep_texture_roughness() -> void:
-	for id in [&"marble", &"gold", &"steel"]:
-		assert_eq(PbrMaterialLibrary.make(id).roughness, 1.0, "%s no es toca" % id)
+	assert_eq(PbrMaterialLibrary.make(&"marble").roughness, 1.0, "El marbre no es toca")
+	# El llautó de la textura és un mirall (0,09): es puja fins a l'or declarat.
+	var gold := PbrMaterialLibrary.make(&"gold").roughness * float(TextureCalibration.MEAN_ROUGHNESS["brass048a"])
+	assert_true(gold > 0.2 and gold < 0.35, "L'or ha de ser polit però no un mirall (%.2f)" % gold)
 
 
 func test_crumpled_concrete_relief_is_reduced() -> void:
@@ -78,3 +80,75 @@ func test_district_ground_blends_two_layers_by_vertex_colour() -> void:
 func test_rain_wets_the_ground() -> void:
 	assert_true(load("res://scripts/sky_weather.gd").WET_SHADERS.has(
 		GroundMaterial.SHADER.resource_path))
+
+
+func test_wood_and_metal_tints_are_the_visible_colour() -> void:
+	for folder in TextureCalibration.MEAN_COLOR:
+		assert_true(TextureCalibration.MEAN_ROUGHNESS.has(folder), "Falta la rugositat de %s" % folder)
+		var tint := Color(0.4, 0.3, 0.2)
+		var seen := TextureCalibration.tint_for(folder, tint).srgb_to_linear()
+		var mean: Vector3 = TextureCalibration.MEAN_COLOR[folder]
+		var level := TextureCalibration.WOOD_LEVEL if String(folder).begins_with("wood") else 1.0
+		assert_true(absf(seen.r * mean.x - tint.srgb_to_linear().r * level) < 0.002,
+			"%s: textura per tint ha de donar el tint" % folder)
+	assert_eq(TextureCalibration.tint_for("concrete034", Color.RED), Color.RED)
+
+
+func test_painted_metal_is_not_half_metal() -> void:
+	assert_eq(HeroMaterialLibrary.get_material("MAT_ContainerBlue").get_shader_parameter("painted"), true)
+	assert_eq(HeroMaterialLibrary.get_material("MAT_Steel").get_shader_parameter("painted"), false)
+	assert_eq(HeroMaterialLibrary.get_material("MAT_CampIron").get_shader_parameter("painted"), false)
+
+
+func test_wood_grain_follows_the_longest_side() -> void:
+	for size in [Vector3(0.1, 2.0, 0.1), Vector3(2.0, 0.1, 0.4), Vector3(0.1, 0.4, 2.0)]:
+		var axis: int = (size as Vector3).max_axis_index()
+		var arrays := WoodGrain.oriented(MeshFactory.beveled_box(size), 0).surface_get_arrays(0)
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+		var checked := 0
+		for i in normals.size():
+			if absf(normals[i][axis]) > 0.1:
+				continue
+			assert_gt(absf(tangents[i * 4 + axis]), 0.95, "La veta ha d'anar al llarg de %s" % size)
+			checked += 1
+		assert_gt(checked, 0, "S'han de comprovar les cares llargues")
+
+
+func test_wood_grain_treats_loose_planks_separately() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.append_from(MeshFactory.box(Vector3(0.1, 2.0, 0.1)), 0, Transform3D())
+	st.append_from(MeshFactory.box(Vector3(2.0, 0.1, 0.1)), 0, Transform3D(Basis(), Vector3(0, 3, 0)))
+	var arrays := WoodGrain.oriented(st.commit(), 0).surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+	for i in points.size():
+		if absf(normals[i].z) < 0.9:
+			continue
+		var axis := 1 if points[i].y < 2.0 else 0
+		assert_gt(absf(tangents[i * 4 + axis]), 0.95, "Cada tauló té la seva veta")
+
+
+func test_batcher_orients_wood_and_keeps_glass_apart() -> void:
+	var root := Node3D.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(root)
+	track(root)
+	var wood := PbrMaterialLibrary.make(&"wood")
+	for spec in [["Fusta", wood], ["Vidre", GlassMaterial.make(Color(0.2, 0.3, 0.3, 0.4))]]:
+		var mi := MeshInstance3D.new()
+		mi.name = spec[0]
+		mi.mesh = MeshFactory.box(Vector3(0.2, 2.0, 0.2))
+		mi.material_override = spec[1]
+		root.add_child(mi)
+	StaticBatcher.bake(root)
+	var glass := root.get_node_or_null("Vidre") as MeshInstance3D
+	assert_true(glass != null and not glass.is_queued_for_deletion(), "El vidre no s'ha de fusionar")
+	assert_eq(glass.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+	var batch := root.get_node_or_null("StaticBatch0") as MeshInstance3D
+	assert_true(batch != null, "La fusta s'ha de fusionar")
+	if batch != null:
+		assert_false((batch.material_override as StandardMaterial3D).uv1_triplanar,
+			"El lot ha de llegir les UV de la veta")
+	assert_true(wood.uv1_triplanar, "El material original no ha de canviar")

@@ -13,6 +13,8 @@ uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, re
 uniform sampler2D rough_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D metal_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D orm_tex : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable;
+// Fusta: UV en metres al llarg de la veta i tangents fets per `WoodGrain`.
+uniform bool grain_uv = false;
 uniform bool use_orm = false;
 uniform bool use_metal_tex = false;
 // true: triplanar en espai món (mons estàtics). false: espai objecte, per a
@@ -24,7 +26,12 @@ uniform vec3 tint : source_color = vec3(1.0);
 uniform float uv_scale = 0.5;
 uniform float rough_base = 0.6;
 uniform float rough_tex_mix = 0.75;
+uniform float rough_gain = 1.0;
 uniform float metallic_base = 0.0;
+// Metall pintat: la pintura és dielèctrica i només les vores són metall.
+uniform bool painted = false;
+// Xapa escrostonada: el tint només va on la textura diu que hi ha metall.
+uniform float peeling = 0.0;
 uniform float normal_strength = 1.0;
 uniform float normal_mix = 1.0;
 uniform float orm_ao = 0.8;
@@ -81,6 +88,7 @@ varying vec3 wear_col;
 varying float ao_baked;
 varying vec3 inst_offset;
 varying float inst_seed;
+varying vec4 grain_dir;
 
 float _hash31(vec3 p) {
 	p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -213,6 +221,9 @@ void vertex() {
 		wear_col = vec3(0.0, 0.25, 0.5);
 	}
 	ao_baked = COLOR.a;
+	if (grain_uv) {
+		grain_dir = vec4(mat3(MODEL_MATRIX) * TANGENT, dot(cross(NORMAL, TANGENT), BINORMAL));
+	}
 	if (triplanar_world_space) {
 		world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 		world_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
@@ -238,6 +249,11 @@ void fragment() {
 	bw = max(bw - 0.04 * (bw.x + bw.y + bw.z), vec3(0.0));
 	bw /= max(bw.x + bw.y + bw.z, 0.0001);
 	vec3 p = (world_pos + inst_offset) * uv_scale;
+	if (grain_uv) {
+		// Una sola projecció, la de la peça.
+		bw = vec3(0.0, 0.0, 1.0);
+		p = vec3(UV * uv_scale, 0.0);
+	}
 	vec3 pdx = dFdx(p);
 	vec3 pdy = dFdy(p);
 
@@ -272,11 +288,19 @@ void fragment() {
 		ny = textureGrad(normal_tex, p.xz, pdx.xz, pdy.xz).xyz * 2.0 - 1.0;
 		ny = vec3(ny.xy + wn.xz, abs(ny.z) * wn.y);
 	}
-	if (bw.z > 0.0) {
+	if (bw.z > 0.0 && !grain_uv) {
 		nz = textureGrad(normal_tex, p.xy, pdx.xy, pdy.xy).xyz * 2.0 - 1.0;
 		nz = vec3(nz.xy + wn.xy, abs(nz.z) * wn.z);
 	}
 	vec3 base_n = normalize(nx.zyx * bw.x + ny.xzy * bw.y + nz.xyz * bw.z);
+	vec3 grain_t = vec3(0.0);
+	vec3 grain_b = vec3(0.0);
+	if (grain_uv) {
+		grain_t = normalize(grain_dir.xyz - wn * dot(wn, grain_dir.xyz));
+		grain_b = cross(wn, grain_t) * sign(grain_dir.w);
+		vec3 gn = textureGrad(normal_tex, p.xy, pdx.xy, pdy.xy).xyz * 2.0 - 1.0;
+		base_n = normalize(grain_t * gn.x + grain_b * gn.y + wn * max(gn.z, 0.1));
+	}
 	vec3 wn_pert = normalize(mix(wn, base_n, clamp(normal_strength * normal_mix, 0.0, 1.5)));
 
 	// Projecció dominant per a les capes barates (detall, macro, escorrenties).
@@ -288,9 +312,14 @@ void fragment() {
 	// per instància. Una sola mostra extra.
 	const mat2 DET_ROT = mat2(vec2(0.7986, -0.6018), vec2(0.6018, 0.7986));
 	vec2 duv = (DET_ROT * uv_dom) * detail_scale + inst_offset.xz * 0.71 + inst_offset.yy * 0.33;
+	if (grain_uv) {
+		duv = UV * detail_scale;
+	}
 	vec3 dn = texture(normal_tex, duv).xyz * 2.0 - 1.0;
 	vec3 det_w;
-	if (y_dom) {
+	if (grain_uv) {
+		det_w = grain_t * dn.x + grain_b * dn.y;
+	} else if (y_dom) {
 		det_w = vec3(dn.x, 0.0, dn.y);
 	} else if (ad.x > ad.z) {
 		det_w = vec3(0.0, dn.y, dn.x);
@@ -314,7 +343,7 @@ void fragment() {
 
 	// Escorrenties per gravetat: mostres allargades en vertical sobre l'ORM.
 	float wall = 1.0 - smoothstep(0.35, 0.80, abs(wn.y));
-	float horiz = ad.x > ad.z ? p.z : p.x;
+	float horiz = (ad.x > ad.z ? world_pos.z + inst_offset.z : world_pos.x + inst_offset.x) * uv_scale;
 	vec2 suv = vec2(horiz * 0.75 + inst_offset.x * 0.13, (world_pos.y + inst_offset.y * 0.03) * 0.055);
 	vec2 sdx = dFdx(suv);
 	vec2 sdy = dFdy(suv);
@@ -347,6 +376,7 @@ void fragment() {
 
 	// Composició de l'albedo.
 	vec3 base = albedo_tex_rgb * tint;
+	base = mix(base, albedo_tex_rgb * 0.55, (1.0 - smoothstep(0.25, 0.75, mtl_raw)) * peeling);
 	base *= mix(1.0 - variation_amount, 1.0 + variation_amount, var);
 	base *= inst_tone * mix(1.0 - macro_variation, 1.0 + macro_variation, macro);
 	base *= mix(1.0 - detail_mix * 0.4, 1.0 + detail_mix * 0.4, detail_noise);
@@ -358,7 +388,7 @@ void fragment() {
 	// Cavitats: enfosqueix l'albedo (es nota fins i tot amb SSAO desactivat).
 	base *= mix(1.0 - ao_cavity_dark, 1.0, ao_c);
 
-	float rough = mix(rough_base, rgh, rough_tex_mix);
+	float rough = mix(rough_base, rgh * rough_gain, rough_tex_mix);
 	rough += grime * 0.20;
 	rough = mix(rough, edge_roughness, edge);
 	rough = mix(rough, min(1.0, rough + 0.12), 1.0 - ao_c);
@@ -368,6 +398,9 @@ void fragment() {
 	float metal = metallic_base;
 	if (metallic_base > 0.001) {
 		metal = metallic_base * mix(1.0, mtl_raw, use_orm ? 0.85 : 0.55);
+	}
+	if (painted) {
+		metal = 0.0;
 	}
 	metal = mix(metal, edge_metallic, edge);
 	metal = mix(metal, 0.08, rust);

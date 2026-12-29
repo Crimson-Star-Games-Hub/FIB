@@ -61,7 +61,7 @@ var _metal_mat: StandardMaterial3D
 var _steel_dark_mat: StandardMaterial3D
 var _iron_mat: StandardMaterial3D
 var _rust_mat: StandardMaterial3D
-var _glass_mat: StandardMaterial3D
+var _glass_mat: ShaderMaterial
 var _dark_mat: StandardMaterial3D
 var _paper_mat: StandardMaterial3D
 var _red_mat: StandardMaterial3D
@@ -100,7 +100,7 @@ func _create_materials() -> void:
 	_cream_mat = PBR_LIBRARY.make(&"paint_white")
 	_cream_mat.albedo_color = Color(0.74, 0.70, 0.58)
 	_wood_mat = PBR_LIBRARY.make(&"wood")
-	_wood_mat.albedo_color = Color(0.34, 0.23, 0.14)
+	_wood_mat.albedo_color = PBR_LIBRARY.tint_for(&"wood", Color(0.34, 0.23, 0.14))
 	_plywood_mat = PBR_LIBRARY.make(&"plywood")
 	_rust_mat = PBR_LIBRARY.make(&"rust")
 	_metal_mat = MaterialFactory.make_metal(Color(0.30, 0.33, 0.34), 0.45, 73)

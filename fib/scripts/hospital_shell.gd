@@ -57,7 +57,7 @@ var _steel_dark_mat: StandardMaterial3D
 var _iron_mat: StandardMaterial3D
 var _tile_a_mat: StandardMaterial3D
 var _tile_b_mat: StandardMaterial3D
-var _glass_mat: StandardMaterial3D
+var _glass_mat: ShaderMaterial
 var _dark_mat: StandardMaterial3D
 var _paper_mat: StandardMaterial3D
 var _blood_mat: StandardMaterial3D

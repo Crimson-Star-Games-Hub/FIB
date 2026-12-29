@@ -12,6 +12,11 @@ const PER_ROW := 6
 const GROUPS := {
 	"pbr": ["paint_white", "paint_green", "concrete", "concrete_dark", "stone", "ASPHALT",
 		"marble", "wood", "gold", "steel", "church_terrazzo", "vinyl_tile"],
+	"fusta": ["MAT_Wood", "MAT_WoodWarm", "MAT_Plywood", "MAT_DoorPanel", "MAT_CivicWood", "MAT_ChurchOak",
+		"MAT_ChurchOakWorn", "MAT_CampWood", "MAT_CampWoodDark", "MAT_DriftWood", "MAT_DriftWoodDark", "MAT_CampBark"],
+	"metall": ["MAT_Brass", "MAT_BrassAged", "MAT_Steel", "MAT_Iron", "MAT_PaintedMetal", "MAT_Chrome",
+		"MAT_Rust", "MAT_StainedSteel", "MAT_CarBlue", "MAT_CarRust", "MAT_ContainerOrange", "MAT_CopperPatina"],
+	"vidre": ["MAT_GlassWindow", "MAT_GlassDirty", "MAKE_GLASS", "MAT_GlassFrosted"],
 	"hero": ["MAT_HospitalWhite", "MAT_HospitalGreen", "MAT_ConcreteRaw", "MAT_BrickRaw",
 		"MAT_ChurchPlaster", "MAT_ChurchTerrazzo", "MAT_BoardConcrete", "MAT_PoolTile",
 		"MAT_CivicTerrazzo", "MAT_PaintOchre", "MAT_AsphaltRoof", "MAT_CivicCream"],
@@ -43,6 +48,8 @@ func _run() -> void:
 func _material(group: String, id: String) -> Material:
 	if id == "ASPHALT":
 		return RasoRoadBuilder.asphalt_material()
+	if id == "MAKE_GLASS":
+		return MaterialFactory.make_glass(Color(0.24, 0.31, 0.30, 0.5))
 	if group == "pbr":
 		return PbrMaterialLibrary.make(StringName(id))
 	return RasoMaterialLibrary.get_material(id)

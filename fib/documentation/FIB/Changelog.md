@@ -29,6 +29,28 @@ Regles:
 
 ---
 
+## [2026-12-29] Fase 2 gràfica, tercera part: fusta, metall, vidre, arbres i fulles
+
+- **Què:**
+	- **Fusta:** el color és el del `tint` i ja no surt gairebé negra. La veta segueix cada tauló, pota, porta o moble.
+	- **Metall:** l'or, l'acer i el llautó tenen el color i la brillantor declarats. Els metalls pintats són pintura amb vores de metall, i la xapa escrostonada ensenya rovell de debò.
+	- **Vidre:** reflex sencer encara que sigui transparent, pols a taques i regalims, ones de vidre vell i sense copiar la pantalla per a la refracció.
+	- **Arbres:** fulles sense reflexos blancs, amb translucidesa, to propi per arbre i vent suau. Escorça a mida real.
+- **Per què:** les textures de fusta i metall ja són fosques i es multiplicaven per tints foscos. La veta era sempre horitzontal. A les fulles, el motor girava la normal de les cares del darrere: miraven al revés de la càmera i el reflex rasant les blanquejava. `RF_OakBark` és l'atles d'una soca escanejada i repetit ensenyava les costures.
+- **Rendiment:** 1080p, Mitjà, GPU integrada, abans → ara: mansió 24,6 → 25,4 ms, hospital 22,2 → 21,6, església 10,1 → 10,5, Arrabal 19,9 → 20,1 (una altra passada va donar 22,7), carrer d'El Raso 23,2 → 22,2, bosc 22,1 → 22,2. Dins del soroll de mesura. Orientar la veta afegeix 0,35 s a la càrrega d'El Raso i menys de 0,1 s a l'església.
+- **Reutilització:** `TextureCalibration`, `PbrShaderMaterial`, `StaticBatcher`, `MeshFactory` i les textures existents. Cap asset nou; `RF_OakBark` es conserva però ja no es fa servir.
+- **Fitxers afectats:**
+	- `fib/scripts/wood_grain.gd`, `fib/scripts/glass_material.gd` — mòduls nous.
+	- `fib/shaders/glass.gdshader`, `glass_window.gdshader`, `glass_common.gdshaderinc`, `foliage.gdshader` — shaders nous.
+	- `fib/shaders/hero_pbr.gdshader` — veta per UV (una projecció en lloc de tres), metall pintat i xapa escrostonada.
+	- `fib/scripts/texture_calibration.gd`, `pbr_shader_material.gd`, `pbr_material_library.gd`, `material_factory.gd`, `hero_material_library.gd` — calibratge de color, `tint_for` i vidres.
+	- `fib/scripts/static_batcher.gd`, `prop_dresser.gd`, `hero_dressing.gd`, `sky_weather.gd`, `zfight_guard.gd` — apliquen la veta i reconeixen el vidre nou.
+	- `fib/scripts/raso_forest.gd` — fulles i escorça, també al Camp dels Vàndalos i a la Platja.
+	- Builders de zona (ajuntament, mansió, església, hospital, catacumbes, camp, cases, fàbriques, El Raso i Ciudad Caos) — colors passats per `tint_for` i tipus del vidre.
+	- `fib/tools/material_showroom.gd` — grups `fusta`, `metall` i `vidre`.
+	- `fib/tests/` — proves noves a `test_material_calibration.gd` i vuit suites adaptades als materials nous.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: sí, fullatge del bosc)
+
 ## [2026-12-29] Fase 2 gràfica, segona part: terrenys d'El Raso i Ciudad Caos
 
 - **Què:** shader de terreny compartit amb dues capes PBR en espai món. El Raso passa de sorra taronja llisa a terra seca amb relleu, que es barreja amb la terra del bosc. A Ciudad Caos: formigó amb juntes a El Ensanche i La Estación, enllosat a El Casco Viejo, asfalt a El Arrabal i sorra a El Coso. Tots es mullen i fan bassals quan plou.

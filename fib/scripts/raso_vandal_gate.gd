@@ -208,7 +208,7 @@ func _build_portal(root: Node3D) -> void:
 	gate.name = "Porta"
 	root.add_child(gate)
 	var wood_dark := PBR_LIBRARY.make(&"wood")
-	wood_dark.albedo_color = Color(0.16, 0.10, 0.06)
+	wood_dark.albedo_color = PBR_LIBRARY.tint_for(&"wood", Color(0.16, 0.10, 0.06))
 	# Parell de pals grossos de palissada flanquejant el camí (nord i sud).
 	for sz: float in [-1.0, 1.0]:
 		var pz: float = GATE_Z + sz * GATE_POST_OFFSET

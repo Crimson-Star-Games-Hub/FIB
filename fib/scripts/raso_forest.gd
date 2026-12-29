@@ -11,6 +11,12 @@ extends RefCounted
 ## la boira), amb vorals de grava, marques viàries gastades i cotxes abandonats.
 
 const TERRAIN_SCRIPT := preload("res://scripts/raso_terrain.gd")
+## Els models porten l'escorça estirada 2,5 cops en vertical. L'escala horitzontal
+## ha de ser entera perquè la textura tanqui al voltant del tronc.
+const PINE_BARK_UV := Vector3(2.0, 5.0, 1.0)
+const OAK_BARK_UV := Vector3(2.0, 4.0, 1.0)
+const BARK_NORMAL := 2.0
+const LEAF_SHADER := preload("res://shaders/foliage.gdshader")
 const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
 
 const MODEL_ROOT := "res://assets/models/raso_forest/"
@@ -152,15 +158,17 @@ func forest_lod_meshes() -> Dictionary:
 # ============================================================================
 
 func _prepare_assets() -> void:
-	_materials[&"MAT_ForestPineBark"] = _make_bark_material("RF_PineBark", Color(1.0, 0.96, 0.9))
-	_materials[&"MAT_ForestOakBark"] = _make_bark_material("RF_OakBark", Color(1.0, 0.98, 0.94))
-	_materials[&"MAT_ForestCypressBark"] = _make_bark_material("RF_CypressBark", Color(0.95, 0.92, 0.86))
+	_materials[&"MAT_ForestPineBark"] = _make_bark_material("RF_PineBark", Color(1.25, 1.08, 0.95), PINE_BARK_UV)
+	# `RF_OakBark` és l'atles d'una soca escanejada: repetit, se'n veuen les
+	# costures. L'alzina fa servir l'escorça clivellada del pi, més grisa.
+	_materials[&"MAT_ForestOakBark"] = _make_bark_material("RF_PineBark", Color(1.05, 1.06, 1.02), OAK_BARK_UV)
+	_materials[&"MAT_ForestCypressBark"] = _make_bark_material("RF_CypressBark", Color(0.95, 0.92, 0.86), PINE_BARK_UV)
 	_materials[&"MAT_ForestPineNeedles"] = _make_leaf_material(
 		"RF_PineNeedles", Color(0.66, 0.90, 0.56), 0.80)
 	_materials[&"MAT_ForestOakLeaves"] = _make_leaf_material(
-		"RF_OakLeaves", Color(0.56, 0.80, 0.42), 0.86)
+		"RF_OakLeaves", Color(0.66, 0.74, 0.46), 0.86)
 	_materials[&"MAT_ForestCypressTwigs"] = _make_leaf_material(
-		"RF_CypressTwigs", Color(0.50, 0.76, 0.44), 0.84)
+		"RF_CypressTwigs", Color(0.56, 0.72, 0.48), 0.84)
 	_meshes[&"pine"] = _load_tree_mesh("RF_Pine", "MAT_ForestPineBark", "MAT_ForestPineNeedles")
 	_meshes[&"oak"] = _load_tree_mesh("RF_Oak", "MAT_ForestOakBark", "MAT_ForestOakLeaves")
 	_meshes[&"cypress"] = _load_tree_mesh("RF_Cypress", "MAT_ForestCypressBark", "MAT_ForestCypressTwigs")
@@ -184,15 +192,16 @@ func _prepare_assets() -> void:
 			_lod_meshes[species] = lods
 
 
-func _make_bark_material(prefix: String, tint: Color) -> StandardMaterial3D:
+func _make_bark_material(prefix: String, tint: Color, uv_scale: Vector3) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = load(TEX_ROOT + prefix + "_Albedo.jpg") as Texture2D
 	m.albedo_color = tint
+	m.uv1_scale = uv_scale
 	var norm := load(TEX_ROOT + prefix + "_Normal.jpg") as Texture2D
 	if norm != null:
 		m.normal_enabled = true
 		m.normal_texture = norm
-		m.normal_scale = 1.05
+		m.normal_scale = BARK_NORMAL
 	var orm := load(TEX_ROOT + prefix + "_ORM.jpg") as Texture2D
 	if orm != null:
 		m.roughness_texture = orm
@@ -209,23 +218,14 @@ func _make_bark_material(prefix: String, tint: Color) -> StandardMaterial3D:
 	return m
 
 
-func _make_leaf_material(prefix: String, tint: Color, roughness: float) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = load(TEX_ROOT + prefix + "_Albedo.png") as Texture2D
-	m.albedo_color = tint
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	m.alpha_scissor_threshold = 0.34
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.roughness = roughness
-	m.metallic = 0.0
-	# Trilinear (sense anisotròpic) i sense normal map: les targetes de fulles es
-	# veuen de biaix i amb centenars de capes solapades aquests dos costos es
-	# notaven molt al bosc. Els normals esfèrics ja surten del model (Blender).
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	m.vertex_color_use_as_albedo = true
-	# Translucidesa suau de les fulles contra la llum de la posta de sol.
-	m.backlight_enabled = true
-	m.backlight = Color(0.28, 0.36, 0.14)
+func _make_leaf_material(prefix: String, tint: Color, roughness: float) -> ShaderMaterial:
+	# Sense normal map ni filtre anisotròpic: amb centenars de capes de fulles
+	# solapades aquests dos costos es notaven molt.
+	var m := ShaderMaterial.new()
+	m.shader = LEAF_SHADER
+	m.set_shader_parameter("albedo_tex", load(TEX_ROOT + prefix + "_Albedo.png") as Texture2D)
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("roughness", roughness)
 	return m
 
 

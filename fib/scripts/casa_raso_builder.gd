@@ -55,11 +55,11 @@ func _create_materials(palette: Dictionary) -> void:
 	mats["accent"].albedo_color = accent
 	mats["accent"].uv1_scale = Vector3(0.6, 0.6, 0.6)
 	mats["steel"] = PBR_LIBRARY.make(&"steel")
-	mats["steel"].albedo_color = STEEL_COLOR
+	mats["steel"].albedo_color = PBR_LIBRARY.tint_for(&"steel", STEEL_COLOR)
 	mats["rust"] = PBR_LIBRARY.make(&"rust")
 	mats["plywood"] = PBR_LIBRARY.make(&"plywood")
 	mats["wood"] = PBR_LIBRARY.make(&"plywood")
-	mats["wood"].albedo_color = Color(0.40, 0.30, 0.19)
+	mats["wood"].albedo_color = PBR_LIBRARY.tint_for(&"plywood", Color(0.40, 0.30, 0.19))
 	mats["door"] = PBR_LIBRARY.make(&"paint_green")
 	mats["door"].albedo_color = accent.darkened(0.18)
 	mats["metal"] = MaterialFactory.make_metal(Color(0.30, 0.33, 0.34), 0.45, seed + 5)

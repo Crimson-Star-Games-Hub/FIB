@@ -74,12 +74,21 @@ static func make(mat_name: String, def: Dictionary) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.resource_name = mat_name
 	mat.shader = _shader
+	WoodGrain.mark(mat, folder)
 	mat.set_shader_parameter("albedo_tex", albedo)
 	mat.set_shader_parameter("normal_tex", normal)
-	mat.set_shader_parameter("tint", def.get("tint", Color.WHITE))
+	mat.set_shader_parameter("tint",
+		CALIBRATION.tint_for(folder, def.get("tint", Color.WHITE)))
 	mat.set_shader_parameter("uv_scale", float(def.get("uv_scale", 0.5)))
 	mat.set_shader_parameter("rough_base", float(def.get("roughness", 0.6)))
 	mat.set_shader_parameter("rough_tex_mix", float(def.get("rough_tex_mix", 0.75)))
+	mat.set_shader_parameter("rough_gain", CALIBRATION.roughness_gain(folder,
+		float(def.get("roughness", 0.6))) if CALIBRATION.MEAN_COLOR.has(folder) else 1.0)
+	var painted := CALIBRATION.is_painted_metal(mat_name, float(def.get("metallic", 0.0)))
+	mat.set_shader_parameter("painted", painted)
+	if CALIBRATION.PEELING.has(folder):
+		mat.set_shader_parameter("peeling", CALIBRATION.RUST_ON_PAINT if painted
+			else CALIBRATION.RUST_ON_IRON)
 	mat.set_shader_parameter("metallic_base", float(def.get("metallic", 0.0)))
 	mat.set_shader_parameter("normal_strength", float(def.get("normal", 1.0)) * CALIBRATION.normal_gain(folder))
 	mat.set_shader_parameter("edge_strength", float(def.get("edge_strength", 0.85)))

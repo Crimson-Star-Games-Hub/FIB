@@ -24,12 +24,12 @@ func _add_estacion_materials() -> void:
 	ballast.roughness = 0.97
 	mats["ballast"] = ballast
 	var rail := PBR.make(&"steel")
-	rail.albedo_color = Color(0.28, 0.3, 0.32)
+	rail.albedo_color = PBR.tint_for(&"steel", Color(0.28, 0.3, 0.32))
 	rail.roughness = 0.42
 	rail.metallic = 0.85
 	mats["rail_steel"] = rail
 	var verdigris := PBR.make(&"rust")
-	verdigris.albedo_color = Color(0.24, 0.45, 0.37)
+	verdigris.albedo_color = PBR.tint_for(&"rust", Color(0.24, 0.45, 0.37))
 	verdigris.roughness = 0.82
 	mats["verdigris"] = verdigris
 	var brick_soot := PBR.make(&"concrete_dark")
@@ -41,7 +41,7 @@ func _add_estacion_materials() -> void:
 	concrete_soot.roughness = 0.9
 	mats["concrete_soot"] = concrete_soot
 	var planks := PBR.make(&"wood")
-	planks.albedo_color = Color(0.21, 0.16, 0.12)
+	planks.albedo_color = PBR.tint_for(&"wood", Color(0.21, 0.16, 0.12))
 	planks.roughness = 0.9
 	mats["planks"] = planks
 	mats["signal_red"] = PBR.make_emissive(&"steel", Color(1.0, 0.14, 0.09), 2.6)
