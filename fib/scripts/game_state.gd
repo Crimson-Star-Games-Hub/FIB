@@ -498,8 +498,12 @@ func has_visited_zone(zone_key: String) -> bool:
 
 ## Marca una zona com a visitada perquè el títol emergent no torni a sortir.
 func mark_zone_visited(zone_key: String) -> void:
-	if not zone_key.is_empty():
-		visited_zones[zone_key] = true
+	if zone_key.is_empty() or has_visited_zone(zone_key):
+		return
+	visited_zones[zone_key] = true
+	# La introducció és d'un altre personatge.
+	if XpRewards.is_discovery(zone_key) and not first_mission:
+		gain_xp(XpRewards.DISCOVERY)
 
 
 ## Cert si una sala o zona del mapa local ja s'ha explorat en aquesta partida.
