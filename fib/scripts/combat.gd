@@ -36,6 +36,16 @@ const SNEAK_MELEE_MULT := 2.0
 const SNEAK_RANGED_MULT := 1.5
 const SNEAK_PER_ASTUCIA := 0.01
 
+## Meitat de l'angle (graus) que cobreix la guàrdia: pels costats i l'esquena no
+## s'hi atura res.
+const BLOCK_HALF_ANGLE := 70.0
+
+## Cop fort (mantenint el botó d'atacar amb una arma cos a cos o els punys):
+## segons que cal mantenir-lo, mal i temps fins a l'atac següent.
+const HEAVY_HOLD_TIME := 0.55
+const HEAVY_DAMAGE_MULT := 2.2
+const HEAVY_COOLDOWN_MULT := 1.6
+
 
 ## Munició que gasta cada tipus d'arma de foc. L'Arc Voltage no té carregador.
 const AMMO_BY_DAMAGE := {
@@ -131,6 +141,14 @@ static func sneak_multiplier(weapon: ItemDef, attacker_stats: CharacterStats) ->
 	var astucia := attacker_stats.get_attribute(Attribute.ASTUCIA) if attacker_stats != null else 0
 	return (SNEAK_MELEE_MULT if is_melee(weapon) else SNEAK_RANGED_MULT) \
 		+ float(astucia) * SNEAK_PER_ASTUCIA
+
+
+## Cert si `source` queda davant de `body`, dins del que cobreix la guàrdia.
+static func is_frontal(body: Node3D, source: Vector3) -> bool:
+	var to := source - body.global_position
+	var forward := -body.global_transform.basis.z
+	var angle := Vector2(forward.x, forward.z).angle_to(Vector2(to.x, to.z))
+	return absf(angle) <= deg_to_rad(BLOCK_HALF_ANGLE)
 
 
 ## El tipus de mal d'un atac (per passar-lo a la víctima).

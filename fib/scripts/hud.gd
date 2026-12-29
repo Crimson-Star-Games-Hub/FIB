@@ -1089,6 +1089,7 @@ func _build_hud() -> void:
 	hp_box.add_child(_hp_label)
 	_hp_bar = _make_bar(320, 22)
 	hp_box.add_child(_hp_bar)
+	hp_box.add_child(StaminaBar.new())
 
 	# Marc inferior central: nivell i XP.
 	var xp_box := _vbox()

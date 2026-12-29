@@ -23,8 +23,9 @@ func _init(player: CharacterBody3D, camera: Camera3D) -> void:
 	_camera = camera
 
 
-## Resol l'atac amb `weapon` (null = punys). Retorna cert si ha tocat algú.
-func perform(weapon: ItemDef) -> bool:
+## Resol l'atac amb `weapon` (null = punys). `power_mult` és el del cop
+## fort. Retorna cert si ha tocat algú.
+func perform(weapon: ItemDef, power_mult: float = 1.0) -> bool:
 	var space := _player.get_world_3d().direct_space_state
 	var from := _camera.global_position
 	var exclude := _excluded()
@@ -48,7 +49,7 @@ func perform(weapon: ItemDef) -> bool:
 		shares[target] = float(shares.get(target, 0.0)) + share
 		places[target] = hit["position"]
 	for target in shares:
-		_damage(target, weapon, places[target], shares[target])
+		_damage(target, weapon, places[target], shares[target] * power_mult)
 	_kick(ShotModel.recoil(weapon))
 	return not shares.is_empty()
 

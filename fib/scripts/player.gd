@@ -92,6 +92,9 @@ var _blocking := false
 var _crouch_body: PlayerCrouch
 ## Resol a qui toquen els cops i els trets.
 var _attack: PlayerAttack
+## Segons amb el botó d'atacar premut des de l'últim cop (-1 = cap cop fort en
+## preparació).
+var _heavy_hold := -1.0
 # Cert mentre el jugador apunta amb una arma de foc (botó dret, ADS).
 var _aiming := false
 # Estat de la pujada suau d'esglaons.
@@ -259,6 +262,8 @@ func _physics_process(delta: float) -> void:
 	_attack_timer = maxf(0.0, _attack_timer - delta)
 	_update_reload(delta)
 	_attack.update(delta)
+	GameState.stamina.tick(delta, _blocking)
+	_update_heavy_attack(delta)
 	# Amb una pantalla oberta no ens movem (el personatge s'atura).
 	if GameState.modal_open:
 		_look_stick = Vector2.ZERO
@@ -297,8 +302,10 @@ func _physics_process(delta: float) -> void:
 	var sprinting := not _crouching and Input.is_action_pressed("sprint")
 	if GameSettings.sprint_toggle:
 		sprinting = not _crouching and _sprint_toggled
-	var speed := _move_speed_value(sprinting)
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if sprinting and input_dir != Vector2.ZERO:
+		sprinting = _pay_sprint(delta)
+	var speed := _move_speed_value(sprinting)
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	if direction:
@@ -403,6 +410,16 @@ func _process_noclip(delta: float) -> void:
 			speed = CHEAT_SUPER_SPEED
 		velocity = direction.normalized() * speed
 	global_position += velocity * delta
+
+
+## Gasta resistència corrent. Fals si no en queda: toca caminar.
+func _pay_sprint(delta: float) -> bool:
+	if GameState.cheat_super_speed or GameState.cheat_invincible:
+		return true
+	if GameState.stamina.spend(Stamina.SPRINT_COST * delta) > 0.0:
+		return true
+	_sprint_toggled = false
+	return false
 
 
 ## Velocitat horitzontal efectiva segons la postura, la trampa de super
@@ -627,8 +644,11 @@ func _update_stance(delta: float) -> void:
 	else:
 		_block_toggled = false
 	var block_held := Input.is_action_pressed("block")
+	if GameState.stamina.exhausted:
+		_block_toggled = false
 	var wants_block := (
 		can_act
+		and not GameState.stamina.exhausted
 		and weapon != null
 		and melee
 		and _resolve_hold_toggle(block_held, GameSettings.block_toggle, _block_toggled)
@@ -819,13 +839,45 @@ func _try_attack() -> void:
 		_flash_muzzle()
 		add_trauma(0.05)
 	_perform_attack(weapon)
+	# Mantenint el botó després del cop, se'n prepara un de fort.
+	_heavy_hold = 0.0 if Combat.is_melee(weapon) else -1.0
+
+
+## Cop fort: es carrega mantenint el botó d'atacar i surt sol quan és a punt.
+func _update_heavy_attack(delta: float) -> void:
+	if _heavy_hold < 0.0:
+		return
+	var weapon := GameState.equipped_weapon()
+	if not Input.is_action_pressed("attack") or GameState.modal_open or _blocking \
+			or not Combat.is_melee(weapon) or WeaponDurability.is_broken(weapon):
+		_heavy_hold = -1.0
+		return
+	_heavy_hold += delta
+	if _heavy_hold < Combat.HEAVY_HOLD_TIME or _attack_timer > 0.0:
+		return
+	_heavy_hold = -1.0
+	_heavy_attack(weapon)
+
+
+func _heavy_attack(weapon: ItemDef) -> void:
+	if GameState.stamina.current < Stamina.HEAVY_COST \
+			or GameState.stamina.spend(Stamina.HEAVY_COST) <= 0.0:
+		return
+	_attack_timer = _attack_cooldown_for(weapon) * Combat.HEAVY_COOLDOWN_MULT
+	if _viewmodel != null:
+		_viewmodel.play_attack(weapon)
+	if _weapon_audio != null:
+		_weapon_audio.play_attack(weapon)
+	NoiseEvents.emit_from(self, NoiseEvents.radius_for(weapon))
+	add_trauma(0.1)
+	_perform_attack(weapon, Combat.HEAVY_DAMAGE_MULT)
 
 
 ## Resol el cop o el tret (vegeu `PlayerAttack`) i en desgasta l'arma.
-func _perform_attack(weapon: ItemDef) -> void:
+func _perform_attack(weapon: ItemDef, power_mult: float = 1.0) -> void:
 	# Cada impacte desgasta l'arma equipada. Quan s'esgota, el proper atac
 	# avisarà que cal reparar-la. El talent Manteniment en redueix el desgast.
-	if _attack.perform(weapon) and weapon != null and WeaponDurability.wear_on_hit(
+	if _attack.perform(weapon, power_mult) and weapon != null and WeaponDurability.wear_on_hit(
 		weapon, GameState.wear_talent_multiplier()
 	) <= 0.0:
 		_notify_broken_weapon()
@@ -1154,6 +1206,8 @@ func revive() -> void:
 		_death_tween = null
 	head.rotation.x = 0.0
 	_attack.reset()
+	GameState.stamina.reset()
+	_heavy_hold = -1.0
 	head.position.y = _head_base_y
 	camera.position.y = _cam_base_y
 	velocity = Vector3.ZERO

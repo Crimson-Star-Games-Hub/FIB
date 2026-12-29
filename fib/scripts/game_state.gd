@@ -178,6 +178,8 @@ var pinned_recipe: StringName = &""
 ## És un estat transitori: el controla `player.gd` i serveix perquè
 ## `take_damage()` descarti els atacs cos a cos mentre dura.
 var blocking := false
+## Resistència: córrer, bloquejar i cops forts (vegeu `Stamina`).
+var stamina := Stamina.new()
 
 # --- Trampes del menú de desenvolupament -------------------------------------
 ## Cert mentre el jugador és invencible: `take_damage()` descarta tot el mal.
@@ -261,6 +263,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	flashlight_on = false
 	pinned_recipe = &""
 	blocking = false
+	stamina.reset()
 	last_damage_source = Vector3.ZERO
 	pending_arrival = &""
 	current_house = &""
@@ -1087,6 +1090,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	house_witnesses = []
 	pending_arrival = &""
 	blocking = false
+	stamina.reset()
 	clear_modals()
 	_connect_signals()
 
@@ -1269,11 +1273,26 @@ func take_damage(damage_type: StringName, base_amount: float, source_position: V
 		return 0.0
 	# El bloqueig només atura els cops cos a cos (mal de Violència). Els trets
 	# i les armes de Plom, Rovell o Voltage el travessen, però Guàrdia ferma
-	# en redueix una part.
-	if blocking and dtype == Attribute.VIOLENCIA and base_amount > 0.0:
-		damage_blocked.emit(dtype)
-		return 0.0
+	# en redueix una part. Només protegeix de cara i mentre quedi resistència:
+	# si la guàrdia es trenca, passa la part que no s'ha pogut pagar.
+	if blocking and dtype == Attribute.VIOLENCIA and base_amount > 0.0 \
+			and _faces_attack(source_position):
+		var stopped := stamina.block(base_amount)
+		if stopped > 0.0:
+			damage_blocked.emit(dtype)
+		if stopped >= 1.0:
+			return 0.0
+		base_amount *= 1.0 - stopped
 	return _apply_health_damage(dtype, base_amount, source_position)
+
+
+## Cert si el jugador mira cap al cop. Un cop sense origen conegut compta com a
+## frontal.
+func _faces_attack(source_position: Vector3) -> bool:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if source_position == Vector3.ZERO or player == null or not player.is_inside_tree():
+		return true
+	return Combat.is_frontal(player, source_position)
 
 
 ## Mal de caiguda: no es pot bloquejar amb l'arma, però la resistència de

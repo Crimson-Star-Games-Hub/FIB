@@ -118,6 +118,7 @@ func test_blocking_absorbs_only_melee_damage() -> void:
 	var previous_blocking := gs.blocking
 	var previous_ratio := gs.health.current_hp() / maxf(gs.health.max_hp(), 1.0)
 	gs.blocking = true
+	gs.stamina.reset()
 	gs.health.revive(1.0)
 	var hp_before := gs.health.current_hp()
 

@@ -173,6 +173,7 @@ func test_guardia_ferma_reduces_ranged_damage_while_blocking() -> void:
 		GameState.stats.set_attribute(attr, 0)
 	assert_true(_learn(Talent.GUARDIA_FERMA))
 	GameState.blocking = true
+	GameState.stamina.reset()
 	var ranged := GameState.take_damage(Attribute.PLOM, 100.0)
 	assert_true(absf(ranged - 75.0) < 0.001,
 		"Bloquejant amb Guàrdia ferma, un tret de Plom ha de fer un 25% menys")
