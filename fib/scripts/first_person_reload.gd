@@ -52,6 +52,8 @@ const OPENINGS := {
 }
 ## Moment en què es deixa anar la corredora o el forrellat retingut.
 const RELEASE_AT := 0.86
+## Armes que guarden les beines a dins i moment en què cauen, ja obertes.
+const DUMP_AT := {&"escopeta_rovell": 0.13, &"colt_python": 0.17}
 ## Amb el carregador buit, a partir d'aquí la mà acciona la maneta.
 const RACK_AT := 0.74
 ## Dins d'aquest tram: mà a la maneta, enrere del tot, deixada anar i tancada.
@@ -117,7 +119,7 @@ func setup(id: StringName, grip: Dictionary, model: Node3D, mechanism: WeaponMec
 	if _cylinder != null:
 		_cylinder_rest = _cylinder.transform
 	if _grip.has("load"):
-		_ammo = _make_ammo(_grip["load"]["piece"])
+		_ammo = ammo_piece(_grip["load"]["piece"])
 		if _ammo != null:
 			add_child(_ammo)
 	_shells.clear()
@@ -141,7 +143,8 @@ func _pull_transform() -> Transform3D:
 		* Transform3D(Basis.IDENTITY, -pivot)
 
 
-func _make_ammo(piece: String) -> Node3D:
+## Una peça solta de `HE_Municio.glb`, amagada i sense pare.
+static func ammo_piece(piece: String) -> MeshInstance3D:
 	var scene := load(AMMO_PATH) as PackedScene
 	if scene == null:
 		return null
@@ -197,6 +200,8 @@ func advance(delta: float) -> void:
 	if _time < 0.0:
 		return
 	_time += delta / _duration
+	if _time >= DUMP_AT.get(_id, INF):
+		_mechanism.dump_spent()
 	if _time >= 1.0:
 		_mechanism.release()
 		stop()

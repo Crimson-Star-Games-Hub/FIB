@@ -173,6 +173,27 @@ def _round(r, case, total, loc=(0, 0, 0), neck=None, shotgun=False):
     return parts
 
 
+def _spent(r, case, neck=None):
+    """Beina buida centrada a l'origen, amb la boca oberta endavant (+Y)."""
+    y = -case * 0.5
+    n = neck or r * .97
+    shoulder = y + case * (0.76 if neck else 0.90)
+    lathe("case", [(0, y), (r * 1.02, y), (r * 1.02, y + .0012), (r * .88, y + .0020), (r * .88, y + .0030),
+                   (r, y + .0040), (r * .97, shoulder), (n, shoulder + (.0050 if neck else .0004)), (n, y + case),
+                   (n * .86, y + case), (n * .86, shoulder), (0, shoulder)], "brass", segs=18)
+    lathe("primer", [(0, y - .0003), (r * .42, y - .0003), (r * .42, y + .001), (0, y + .001)], "steel", segs=12)
+
+
+def _spent_shell(r, total):
+    """Cartutx de postes buit: la boca de plàstic queda oberta."""
+    y = -total * 0.5
+    lathe("case", [(0, y), (r * 1.10, y), (r * 1.10, y + .0022), (r, y + .0030), (r, y + .0160), (0, y + .0160)],
+          "brass", segs=22)
+    lathe("hull", [(0, y + .0150), (r * .97, y + .0150), (r * .97, y + total - .0040), (r * 1.02, y + total),
+                   (r * .86, y + total), (r * .84, y + total - .0200), (0, y + total - .0200)], "paint_red", segs=22)
+    lathe("primer", [(0, y - .0003), (r * .42, y - .0003), (r * .42, y + .001), (0, y + .001)], "steel", segs=12)
+
+
 def ammo():
     """Una peça per tipus, totes centrades a l'origen (es couen juntes)."""
     def group(piece, build):
@@ -200,3 +221,6 @@ def ammo():
     group("CartutxPostes", lambda: _round(.0098, .0, .0650, shotgun=True))
     group("CarregadorRapid", speedloader)
     group("Pinta", clip)
+    group("Beina9", lambda: _spent(.0049, .0190))
+    group("BeinaFusell", lambda: _spent(.0058, .0520, neck=.0042))
+    group("BeinaPostes", lambda: _spent_shell(.0098, .0620))

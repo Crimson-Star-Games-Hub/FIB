@@ -60,6 +60,13 @@ func _run() -> void:
 	quit(0)
 
 
+## Atura l'arma i les beines que hagi expulsat.
+func _freeze(viewmodel: Node3D) -> void:
+	viewmodel.process_mode = Node.PROCESS_MODE_DISABLED
+	if viewmodel._casings != null:
+		viewmodel._casings.process_mode = Node.PROCESS_MODE_DISABLED
+
+
 func _turntable(id: StringName, view: String) -> void:
 	var model: Node3D = _library.make(id)
 	root.add_child(model)
@@ -98,15 +105,15 @@ func _first_person(id: StringName, view: String) -> void:
 	if view.begins_with("tret"):
 		viewmodel.play_attack()
 		await create_timer(int(view.trim_prefix("tret")) / 100.0).timeout
-		viewmodel.process_mode = Node.PROCESS_MODE_DISABLED
+		_freeze(viewmodel)
 	if view.begins_with("buida"):
 		viewmodel.play_reload(3.0)
 		await create_timer(3.0 * int(view.trim_prefix("buida")) / 100.0).timeout
-		viewmodel.process_mode = Node.PROCESS_MODE_DISABLED
+		_freeze(viewmodel)
 	if view.begins_with("recarrega"):
 		viewmodel.play_reload(3.0)
 		await create_timer(3.0 * int(view.trim_prefix("recarrega")) / 100.0).timeout
-		viewmodel.process_mode = Node.PROCESS_MODE_DISABLED
+		_freeze(viewmodel)
 	await _shot("%s_%s" % [id, view])
 	viewmodel.queue_free()
 	await process_frame

@@ -75,8 +75,8 @@ pròpia, sense textures externes.
   La taula `MECHANISMS` hi afegeix corredora, martell, forrellat, maneta, palanca, bomba i
   canons; com es mou cada peça és a `PARTS` de `weapon_mechanism.gd`. Amb
   `--split=1` es parteix un GLB ja cuit sense tornar a coure res.
-- **Munició solta:** `HE_Municio.glb` (cartutx de 9 mm, .30-30, de postes, carregador ràpid
-  i pinta del Mauser), 11.180 triangles i textures de 1024 px. Es refà amb `municio --size=1024`.
+- **Munició solta:** `HE_Municio.glb` (beines buides de 9 mm, fusell i postes; cartutx de 9 mm, .30-30, de postes, carregador ràpid
+  i pinta del Mauser), 12.440 triangles i textures de 1024 px. Es refà amb `municio --size=1024`.
 - Regenerar: `blender -b --factory-startup --python build_weapons.py -- <arma>`;
   amb `--preview=CARPETA` només en fa una vista prèvia.
 - Captures al motor: `tools/weapon_showroom.gd` (soles o, amb `--escena=hospital`,

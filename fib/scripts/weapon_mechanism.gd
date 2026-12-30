@@ -8,6 +8,9 @@ extends RefCounted
 ## es queden obertes en buidar el carregador. Les de repetició (Mauser, Winchester i
 ## Remington) s'accionen a mà després del tret: la mà segueix la peça.
 
+## Surt una beina; `index` és la recambra a les armes que en deixen caure unes quantes.
+signal ejected(index: int)
+
 # --- Cicle automàtic (segons) ------------------------------------------------
 const RECOIL_BACK := 0.035
 const RECOIL_RETURN := 0.065
@@ -16,6 +19,10 @@ const LOCKED_OPEN := 0.92
 ## Temps que triga a tancar-se quan es deixa anar.
 const RELEASE_TIME := 0.07
 const CYLINDER_TIME := 0.09
+## Part de l'obertura que cal perquè salti la beina.
+const EJECT_AT := 0.75
+## Armes que guarden les beines fins que s'obren, i quantes n'hi caben.
+const KEEPS_SPENT := {&"colt_python": 6, &"escopeta_rovell": 2}
 
 ## Cicle manual (segons des del tret): comença a obrir, oberta, comença a tancar, tancada.
 const MANUAL := {
@@ -98,6 +105,10 @@ var _parts: Dictionary = {}
 var _cylinder: Node3D
 var _cylinder_rest := Transform3D.IDENTITY
 var _shot := -1.0
+## Cert si la beina de l'últim tret encara és dins.
+var _chambered := false
+## Beines gastades dins de cada arma de `KEEPS_SPENT`; es conserven en canviar d'arma.
+var _spent: Dictionary = {}
 var _time_scale := 1.0
 ## Obertura que mana la recàrrega.
 var _hand_open := 0.0
@@ -109,6 +120,7 @@ func setup(id: StringName, model: Node3D) -> void:
 	_id = id
 	_parts.clear()
 	_shot = -1.0
+	_chambered = false
 	_hand_open = 0.0
 	_locked = false
 	_release = 0.0
@@ -126,6 +138,11 @@ func setup(id: StringName, model: Node3D) -> void:
 
 ## Tret. `cooldown` és el temps fins al següent: el cicle manual hi ha de cabre.
 func fire(cooldown: float, last_round: bool) -> void:
+	_eject()
+	if KEEPS_SPENT.has(_id):
+		_spent[_id] = mini(int(_spent.get(_id, 0)) + 1, KEEPS_SPENT[_id])
+	else:
+		_chambered = true
 	_shot = 0.0
 	_locked = last_round and LOCKS_OPEN.has(_id)
 	_time_scale = 1.0
@@ -157,7 +174,35 @@ func set_hand_open(amount: float) -> void:
 	_hand_open = amount
 
 
+func _eject() -> void:
+	if _chambered:
+		_chambered = false
+		ejected.emit(0)
+
+
+## L'arma és oberta: en cauen totes les beines gastades.
+func dump_spent() -> void:
+	var count: int = _spent.get(_id, 0)
+	_spent.erase(_id)
+	for i in range(count):
+		ejected.emit(i)
+
+
+## Lloc, en espai de l'arma, de la peça d'on cauen les beines.
+func spent_frame() -> Transform3D:
+	if is_instance_valid(_cylinder):
+		return _cylinder.transform * _cylinder_rest.affine_inverse()
+	return ride("l") if KEEPS_SPENT.has(_id) else Transform3D.IDENTITY
+
+
+func _eject_time() -> float:
+	if not MANUAL.has(_id):
+		return RECOIL_BACK * EJECT_AT
+	return lerpf(MANUAL[_id][0], MANUAL[_id][1], EJECT_AT)
+
+
 func stop_cycle() -> void:
+	_eject()
 	_shot = -1.0
 	if is_instance_valid(_cylinder):
 		_cylinder.transform = _cylinder_rest
@@ -168,6 +213,8 @@ func advance(delta: float) -> void:
 	if _shot >= 0.0:
 		_shot += delta * _time_scale
 		_spin_cylinder()
+		if _shot >= _eject_time():
+			_eject()
 		if _shot > _cycle_length():
 			stop_cycle()
 	apply()

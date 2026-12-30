@@ -104,6 +104,8 @@ var _sway: Node3D
 var _model: Node3D
 var _arms: FirstPersonArms
 var _swing: Tween
+## Beines soltes. Són filles de la càmera i no d'aquest node, que s'amaga sense arma.
+var _casings: SpentCasings
 var _sway_time := 0.0
 var _rest_pos := MELEE_REST_POS
 var _rest_rot := MELEE_REST_ROT
@@ -132,10 +134,32 @@ func _ready() -> void:
 	_arms = FirstPersonArms.new()
 	_arms.name = "FirstPersonArms"
 	_sway.add_child(_arms)
+	_arms.casing_ejected.connect(_on_casing_ejected)
+	_add_casings.call_deferred()
+	tree_exiting.connect(func() -> void:
+		if is_instance_valid(_casings):
+			_casings.queue_free())
 	_build_fill_light()
 	visible = false
 	GameState.equipment_changed.connect(_on_equipment_changed)
 	refresh()
+
+
+func _add_casings() -> void:
+	if not is_inside_tree() or is_instance_valid(_casings):
+		return
+	_casings = SpentCasings.new()
+	_casings.name = "SpentCasings"
+	var node := get_parent()
+	while node != null and not node is CharacterBody3D:
+		node = node.get_parent()
+	_casings.body = node as CharacterBody3D
+	get_parent().add_child(_casings)
+
+
+func _on_casing_ejected(id: StringName, frame: Transform3D, index: int) -> void:
+	_add_casings()
+	_casings.eject(id, _sway.global_transform * frame, global_position, index)
 
 
 ## Llum suau que només il·lumina la capa del viewmodel. Així les armes fosques no

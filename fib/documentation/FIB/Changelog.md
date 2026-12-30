@@ -29,6 +29,25 @@ Regles:
 
 ---
 
+## [2026-12-30] Beines que salten a cada tret
+
+- **Què:**
+	- Cada tret expulsa una beina de 9 mm, de fusell o de postes, segons l'arma. Cau, rebota i es queda 25 segons a terra (48 com a molt).
+	- El Colt Python i l'escopeta de Rovell les deixen caure en obrir-se per recarregar.
+- **Per què:** els mecanismes ja s'obrien, però no en sortia res.
+- **Detalls:**
+	- El terra que es veu és fins a uns centímetres per sobre de la col·lisió (rajoles, catifes, asfalt), i les beines hi quedaven enterrades. Ara cadascuna busca la superfície visible.
+	- Els models i el terra es preparen en entrar a l'escena i en un fil a part. Queda una estirada única d'uns 30-80 ms al primer tret.
+- **Reutilització:** generador i textures de `HE_Municio.glb`; `FirstPersonReload.ammo_piece()` serveix la munició i les beines. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/spent_casings.gd` (nou) — finestres d'expulsió, vol i repòs
+	- `scripts/weapon_mechanism.gd`, `scripts/first_person_reload.gd`, `scripts/first_person_arms.gd`, `scripts/weapon_viewmodel.gd` — moment en què surt cada beina
+	- `assets/models/hero_extra_source/weapon_magazines.py`, `assets/models/hero_extra/HE_Municio.glb` i les seves textures
+	- `tools/weapon_showroom.gd` — les captures aturen també les beines
+	- `tests/test_spent_casings.gd` (nou)
+- **Proves:** 1.332 correctes, 0 fallades.
+- **Mecàniques tocades:** només l'aspecte dels trets ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Mecanismes de les armes en moviment
 
 - **Què:**

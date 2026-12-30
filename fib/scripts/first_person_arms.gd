@@ -8,6 +8,9 @@ extends Node3D
 ## arma, on va el canell i com es plega cada dit. Aquí només es resolen el colze i
 ## l'espatlla, i el moviment del gallet; la recàrrega la porta `FirstPersonReload`.
 
+## Surt una beina de l'arma `id`; `frame` és el lloc de l'arma, en l'espai d'aquest node.
+signal casing_ejected(id: StringName, frame: Transform3D, index: int)
+
 const ARMS_PATH := "res://assets/models/characters/fp_arms_%s.glb"
 const GRIPS_PATH := "res://assets/models/hero_extra/weapon_grips.json"
 const SIDES := ["r", "l"]
@@ -49,8 +52,15 @@ var _bones: Dictionary = {}
 var _active := {"r": false, "l": false}
 var _reload: FirstPersonReload
 var _mechanism := WeaponMechanism.new()
+var _weapon_id: StringName = &""
+var _weapon := Transform3D.IDENTITY
 var _finger_weight := {"r": 0.0, "l": 0.0}
 var _trigger := 0.0
+
+
+func _init() -> void:
+	_mechanism.ejected.connect(func(index: int) -> void:
+		casing_ejected.emit(_weapon_id, _weapon * _mechanism.spent_frame(), index))
 
 
 ## Taula de postures: id de l'arma → {right, left, mag o load, pull}.
@@ -221,6 +231,7 @@ func set_weapon(model_id: StringName, model: Node3D = null) -> void:
 		_reload = FirstPersonReload.new()
 		_reload.name = "Reload"
 		add_child(_reload)
+	_weapon_id = model_id
 	_mechanism.setup(model_id, model)
 	_reload.setup(model_id, _grip, model, _mechanism)
 	_finger_weight = {"r": 0.0, "l": 0.0}
@@ -273,6 +284,7 @@ func is_reloading() -> bool:
 func follow(weapon: Transform3D, delta: float) -> void:
 	if _skeleton == null or not visible:
 		return
+	_weapon = weapon
 	_reload.advance(delta)
 	_mechanism.advance(delta)
 	if _trigger > 0.0 and _grip.has("pull"):
