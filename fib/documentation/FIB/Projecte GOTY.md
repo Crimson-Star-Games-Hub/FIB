@@ -161,6 +161,8 @@ Els textos els ha d'escriure o revisar una persona, com diu el [[TO DO]]. La IA 
 
 El problema de fons és que **la progressió s'acaba al nivell 4**. Això deixa contingut fora de l'abast: les receptes que demanen 50 o 75 no es poden fer mai de manera normal, perquè un atribut arriba com a molt a una trentena.
 
+**Feta el 2026-12-30.** La taula d'atributs és la d'abans de la fase; el que fan ara és a [[Mecàniques del joc]]. Va quedar fora un enemic que faci mal de Voltage.
+
 | Atribut | Què fa avui, a part del talent | Què li falta |
 |---|---|---|
 | Plom, Violència, Rovell | Mal i resistència | Poca cosa: ja funcionen |
@@ -175,14 +177,14 @@ El problema de fons és que **la progressió s'acaba al nivell 4**. Això deixa 
 
 | # | Problema | Proposta | Mida |
 |---|---|---|---|
-| 4.1 | **[C]** L'experiència s'acaba al voltant del nivell 4 | Donar-ne pels objectius de missió: 8 de les 9 missions no en donen gens. També per descobrir llocs i resoldre coses sense lluitar. Apuntar al nivell 8-10 | M |
-| 4.2 | **[C]** Hi ha receptes i millores que demanen 50 o 75 d'habilitat, impossibles d'assolir | Reajustar els trams un cop fet 4.1 | S |
-| 4.3 | **[P]** **El menjar no es pot menjar.** Els filets diuen que curen 12 PV, però no es poden fer servir: només serveixen per vendre o per fer racions | Poder menjar-ne: cura lenta fora de combat, perquè no substitueixi les benes. Amb els alcohols passa el mateix, i el seu efecte ja està programat | S |
-| 4.4 | **[C]** La Banda medicinal i el Remei cassolà demanen Mecànica | Passar-los a Medicina i Supervivència | S |
-| 4.5 | Atributs amb poc ús (taula de dalt) | Afegir **mínim tres usos** als marcats en negreta, en llocs que ja existeixen | L |
-| 4.6 | **[C]** Amb Mercat negre alt surten petits beneficis que es poden repetir cada dia (calculat amb les taules de preus): bateries del Tecnat a la gasolinera (+3) i fabricar Quitapenas per vendre (de 4 a 11 per unitat) | No és greu, perquè l'estoc diari ho limita. Fer que el preu baixi a mesura que en vens | S |
-| 4.7 | Un sol talent per habilitat, i no es poden redistribuir | Ja és al [[TO DO]]. Fer-ho **després** de 4.1: sense nivells no hi ha punts per gastar | L |
-| 4.8 | **[C]** El cuir diu que serveix per a roba i armadures, però no hi ha cap recepta que el demani | Una o dues receptes de reparació d'armadura | S |
+| 4.1 ✅ | **[C]** L'experiència s'acaba al voltant del nivell 4 | Donar-ne pels objectius de missió: 8 de les 9 missions no en donen gens. També per descobrir llocs i resoldre coses sense lluitar. Apuntar al nivell 8-10 | M |
+| 4.2 ✅ | **[C]** Hi ha receptes i millores que demanen 50 o 75 d'habilitat, impossibles d'assolir | Reajustar els trams un cop fet 4.1 | S |
+| 4.3 ✅ | **[P]** **El menjar no es pot menjar.** Els filets diuen que curen 12 PV, però no es poden fer servir: només serveixen per vendre o per fer racions | Poder menjar-ne: cura lenta fora de combat, perquè no substitueixi les benes. Amb els alcohols passa el mateix, i el seu efecte ja està programat | S |
+| 4.4 ✅ | **[C]** La Banda medicinal i el Remei cassolà demanen Mecànica | Passar-los a Medicina i Supervivència | S |
+| 4.5 ✅ | Atributs amb poc ús (taula de dalt) | Afegir **mínim tres usos** als marcats en negreta, en llocs que ja existeixen | L |
+| 4.6 ✅ | **[C]** Amb Mercat negre alt surten petits beneficis que es poden repetir cada dia (calculat amb les taules de preus): bateries del Tecnat a la gasolinera (+3) i fabricar Quitapenas per vendre (de 4 a 11 per unitat) | No és greu, perquè l'estoc diari ho limita. Fer que el preu baixi a mesura que en vens | S |
+| 4.7 ✅ | Un sol talent per habilitat, i no es poden redistribuir | Ja és al [[TO DO]]. Fer-ho **després** de 4.1: sense nivells no hi ha punts per gastar | L |
+| 4.8 ✅ | **[C]** El cuir diu que serveix per a roba i armadures, però no hi ha cap recepta que el demani | Una o dues receptes de reparació d'armadura | S |
 
 **Fet quan:** un personatge que ho fa tot arriba al nivell 8 o més, i cada atribut té almenys tres usos que es noten jugant.
 
@@ -251,6 +253,6 @@ Contingut, però **només en llocs que ja existeixen**.
 - [ ] Fase 1 — Res no pot trencar una partida
 - [ ] Fase 2 — Combat i sigil amb decisions
 - [x] Fase 3 — Un món que se n'adona
-- [ ] Fase 4 — Que cada punt valgui la pena
+- [x] Fase 4 — Que cada punt valgui la pena
 - [ ] Fase 5 — Omplir el que ja està construït
 - [ ] Fase 6 — Poliment final

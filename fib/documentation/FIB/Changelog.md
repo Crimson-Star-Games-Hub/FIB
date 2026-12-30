@@ -29,6 +29,32 @@ Regles:
 
 ---
 
+## [2026-12-30] Projecte GOTY, fase 4: que cada punt valgui la pena
+
+- **Què:** els 8 punts de la fase 4 de [[Projecte GOTY]] i un error de la botiga.
+	- **4.1 Experiència:** també en donen els objectius de missió, els llocs nous, els controls de diàleg superats i els panys. Fent-ho tot s'arriba al nivell 8.
+	- **4.2 Trams del banc:** 10, 20, 30, 40 i 50 en lloc de 10, 25, 50, 75 i 100.
+	- **4.3 Menjar:** es pot menjar i beure; cura a poc a poc fora de combat.
+	- **4.4 Cures:** la Banda medicinal demana Medicina i el Remei cassolà, Supervivència.
+	- **4.5 Atributs:** panys d'Electrònica, Astúcia o Mecànica; sigil amb Astúcia; càrrega dels arcs amb Voltage; carn dels gossos amb Supervivència; mercaderia especial amb Mercat negre. L'Astúcia ja no promet robar.
+	- **4.6 Preus:** vendre molt d'una cosa n'abaixa el preu fins l'endemà, i ja no es pot comprar en una botiga per revendre amb guany en una altra.
+	- **4.7 Talents:** un segon talent per habilitat i botó per repartir-los de nou pagant.
+	- **4.8 Cuir:** serveix per cosir pantalons i jaqueta militars.
+	- **Arreglat:** en vendre una pila de Quitapenas només se'n cobrava i se'n retirava una.
+- **Per què:** la progressió s'acabava cap al nivell 4 i hi havia atributs, receptes i objectes que no servien de res.
+- **Reutilització:** `XpRewards`, `SkillLock` i `Digestion` són mòduls nous i petits que s'enganxen a `QuestManager`, `DialogueManager`, `LootContainer`/`LootPropCatalog` i `GameState`. La regla de no estar en perill és la de dormir (`Rest.is_safe`), i la detecció ajupit dels enemics i dels NPCs ara surt d'una sola funció.
+- **Fitxers afectats:**
+	- `scripts/xp_rewards.gd`, `scripts/skill_lock.gd`, `scripts/digestion.gd` — nous
+	- `scripts/quest_manager.gd`, `scripts/dialogue_manager.gd`, `quests/*.json` — experiència
+	- `scripts/crafting.gd`, `scripts/crafting_screen.gd` — trams, habilitats i receptes
+	- `scripts/loot_container.gd`, `scripts/loot_prop_catalog.gd` — panys
+	- `scripts/shop_manager.gd`, `scripts/save_game.gd`, `scripts/inventory.gd` — preus, mercaderia especial i venda de piles
+	- `scripts/talent.gd`, `scripts/talent_panel.gd`, `scripts/character_screen.gd`, `scripts/intimidation.gd`, `scripts/player.gd`, `scripts/player_attack.gd` — talents
+	- `scripts/game_state.gd`, `scripts/combat.gd`, `scripts/perception.gd`, `scripts/enemy.gd`, `scripts/npc_hostility.gd`, `scripts/mutant_dog.gd`, `scripts/rest.gd`, `scripts/inventory_screen.gd`, `scripts/attribute.gd`, `scripts/item_def.gd`, `scripts/loading_screen.gd`
+	- `tests/` — noves `test_progression`, `test_food` i `test_attribute_uses`; ampliades `test_shop`, `test_talents`, `test_crafting`
+- **Proves:** 1.411 de 1.411 en verd; arrencades sense errors l'Ajuntament, el búnker, el clavegueram, l'hospital i El Raso. El balanç no s'ha provat jugant.
+- **Mecàniques tocades:** experiència, atributs, talents, fabricació, menjar, botiga, panys i sigil ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Projecte GOTY, fase 3: un món que se n'adona
 
 - **Què:** els 12 punts de la fase 3 de [[Projecte GOTY]] i els diàlegs que es contradeien.
