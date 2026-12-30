@@ -25,6 +25,7 @@ const GROUP_MOVIMENT := "Moviment"
 const GROUP_COMBAT := "Combat"
 const GROUP_INTERACCIO := "Interacció"
 const GROUP_INTERFICIE := "Interfície"
+const GROUP_CONSTRUCCIO := "Construcció"
 
 ## Registre central d'accions. Cada entrada té:
 ##   - `action`: nom a l'InputMap;
@@ -155,6 +156,33 @@ const ACTIONS: Array[Dictionary] = [
 		"action": &"pause", "label": "Pausa", "group": GROUP_INTERFICIE,
 		"kb": {"type": "key", "code": KEY_ESCAPE},
 		"pad": {"type": "joy_button", "button": JOY_BUTTON_START},
+	},
+	# Només valen a les zones de construcció. Amb comandament s'hi entra pel
+	# carro d'eines, i la creu deixa de canviar d'arma mentre dura.
+	{
+		"action": &"build_mode", "label": "Construir", "group": GROUP_CONSTRUCCIO,
+		"kb": {"type": "key", "code": KEY_B},
+		"pad": null,
+	},
+	{
+		"action": &"build_catalog", "label": "Catàleg de peces", "group": GROUP_CONSTRUCCIO,
+		"kb": {"type": "key", "code": KEY_Q},
+		"pad": {"type": "joy_button", "button": JOY_BUTTON_DPAD_UP},
+	},
+	{
+		"action": &"build_rotate_left", "label": "Girar a l'esquerra", "group": GROUP_CONSTRUCCIO,
+		"kb": {"type": "mouse", "button": MOUSE_BUTTON_WHEEL_DOWN},
+		"pad": {"type": "joy_button", "button": JOY_BUTTON_DPAD_LEFT},
+	},
+	{
+		"action": &"build_rotate_right", "label": "Girar a la dreta", "group": GROUP_CONSTRUCCIO,
+		"kb": {"type": "mouse", "button": MOUSE_BUTTON_WHEEL_UP},
+		"pad": {"type": "joy_button", "button": JOY_BUTTON_DPAD_RIGHT},
+	},
+	{
+		"action": &"build_snap", "label": "Quadrícula", "group": GROUP_CONSTRUCCIO,
+		"kb": {"type": "key", "code": KEY_X},
+		"pad": {"type": "joy_button", "button": JOY_BUTTON_DPAD_DOWN},
 	},
 ]
 
@@ -453,6 +481,10 @@ static func spec_text(spec: Dictionary) -> String:
 					return "Botó dret"
 				MOUSE_BUTTON_MIDDLE:
 					return "Botó mig"
+				MOUSE_BUTTON_WHEEL_UP:
+					return "Roda ↑"
+				MOUSE_BUTTON_WHEEL_DOWN:
+					return "Roda ↓"
 				_:
 					return "Ratolí %d" % int(spec.get("button", 0))
 		"joy_button":

@@ -22,6 +22,8 @@ const BACKGROUND_FOLDERS: Array[String] = [
 
 ## Consells de mecàniques importants. Cada càrrega en mostra un a l'atzar.
 const MECHANIC_TIPS: Array[String] = [
+	"CONSTRUCCIÓ · A l'habitació 6 del Motel pots construir: prem [B], tria una peça amb [Q], gira-la amb la roda i posa-la amb el clic.",
+	"CONSTRUCCIÓ · Desmunta els mobles que no vulguis amb [R] per recuperar-ne materials, o desa'ls al magatzem amb [G] per posar-los més tard de franc.",
 	"PORTES · Mira una porta i prem [E] per obrir-la o tancar-la.",
 	"INVENTARI · Prem [I] per obrir l'inventari per categories: les piles d'objectes no tenen límit de quantitat; les armes i armadures no s'apilen.",
 	"OBJECTES EN 3D · A l'inventari [I], arrossega l'objecte de la fitxa amb el ratolí per girar-lo i mirar-te'l bé.",
