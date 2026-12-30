@@ -329,10 +329,12 @@ func test_selling_a_lot_lowers_the_price_until_tomorrow() -> void:
 	GameState.inventory.force_add_item(ItemDB.quitapenas(), 20)
 	var first: int = ShopManager.sell_price(VENDOR, &"quitapenas")
 	var quote: int = ShopManager.sell_total(VENDOR, &"quitapenas", 20)
+	assert_gt(quote, first * 10, "Es paguen totes, no només una")
 	assert_true(quote < first * 20, "L'últim es paga menys que el primer")
 	var before: int = GameState.inventory.vaines
 	assert_true(ShopManager.sell_to_vendor(VENDOR, &"quitapenas", 20))
 	assert_eq(GameState.inventory.vaines - before, quote, "Es cobra el que s'havia dit")
+	assert_eq(GameState.inventory.count_of(&"quitapenas"), 0, "I se'n van totes")
 	assert_true(ShopManager.sell_price(VENDOR, &"quitapenas") < first)
 	ShopManager.reset_all_stock()
 	assert_eq(ShopManager.sell_price(VENDOR, &"quitapenas"), first, "L'endemà torna a pagar igual")
