@@ -890,6 +890,7 @@ func _scan_character_files(dir_path: String, out: Array) -> void:
 func test_character_glbs_are_self_contained_and_compact() -> void:
 	var files: Array = []
 	_scan_character_files(CHARS_DIR, files)
+	var arm_bytes := 0
 	var glb_count := 0
 	var total_bytes := 0
 	for f in files:
@@ -900,7 +901,11 @@ func test_character_glbs_are_self_contained_and_compact() -> void:
 			glb_count += 1
 			var fh := FileAccess.open(path, FileAccess.READ)
 			if fh != null:
-				total_bytes += fh.get_length()
+				# Els braços en primera persona tenen un pressupost a part.
+				if path.get_file().begins_with("fp_arms_"):
+					arm_bytes += fh.get_length()
+				else:
+					total_bytes += fh.get_length()
 				fh.close()
 			assert_true(path.ends_with(".glb"), "Només han de quedar GLB dins characters")
 		elif path.ends_with(".glb.import"):
@@ -909,7 +914,8 @@ func test_character_glbs_are_self_contained_and_compact() -> void:
 				"%s ha d'incrustar les textures (Basis Universal) i no extreure-les" % path)
 		else:
 			assert_true(false, "Fitxer generat no desitjat dins characters: %s" % path)
-	assert_eq(glb_count, 48, "Hi ha d'haver 2 bases + 46 peces de roba (23 per gènere)")
+	assert_true(arm_bytes < 5 * 1024 * 1024, "Els braços en primera persona han de fer menys de 5 MB")
+	assert_eq(glb_count, 50, "Hi ha d'haver 2 bases + 2 braços en primera persona + 46 peces de roba (23 per gènere)")
 	assert_true(total_bytes < 100 * 1024 * 1024,
 		"Els GLB de personatges han de ser compactes (<100 MB); fan %.1f MB" % (total_bytes / 1048576.0))
 

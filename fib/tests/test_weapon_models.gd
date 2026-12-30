@@ -54,9 +54,8 @@ func test_weapons_without_pack_model_fall_back() -> void:
 	assert_true(Lib.has_model(&"arc_voltage"), "L'arc ha de tenir model HERO")
 	assert_true(Lib.make(&"escopeta_rovell") != null, "L'escopeta HERO ha de carregar")
 	assert_true(Lib.make(&"arc_voltage") != null, "L'arc HERO ha de carregar")
-	var vm_text := _read_text(VIEWMODEL_PATH)
-	assert_contains(vm_text, "_build_shotgun", "Cal mantenir l'escopeta procedural de reserva")
-	assert_contains(vm_text, "_build_arc", "Cal mantenir l'arc procedural de reserva")
+	assert_contains(_read_text("res://scripts/weapon_procedural_models.gd"), "_build_shotgun", "Cal mantenir l'escopeta procedural de reserva")
+	assert_contains(_read_text("res://scripts/weapon_procedural_models.gd"), "_build_arc", "Cal mantenir l'arc procedural de reserva")
 
 
 ## Les armes de foc apunten endavant (-Z) i les cos a cos creixen amunt (+Y),

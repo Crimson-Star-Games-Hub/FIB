@@ -29,6 +29,27 @@ Regles:
 
 ---
 
+## [2026-12-30] Mans i braços en primera persona
+
+- **Què:**
+	- Les 22 armes es veuen agafades pel jugador, amb el seu gènere, to de pell i les mànigues de la roba que porta.
+	- Cada arma té una postura pròpia, calculada a Blender tancant els dits sobre la malla real.
+	- L'índex prem el gallet i la mà esquerra fa el gest de la recàrrega.
+	- L'arma s'inclina en recarregar, en lloc de baixar fora de la vista.
+	- Les armes cos a cos es porten una mica més amunt perquè es vegi la mà, i les de culata recta s'apunten més lluny.
+- **Per què:** les armes suraven soles a la pantalla; era el que en quedava a la fase 5 del [[Pla gràfic realista i optimitzat]].
+- **Pendent:** la mà no porta cap carregador en recarregar ([[TO DO]]).
+- **Reutilització:** cos, pells, roba i shape keys dels personatges modulars, `CharacterMaterialLibrary` i les taules de `ModularCharacter`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/first_person_arms.gd` — braços, colzes, mànigues i recàrrega
+	- `scripts/weapon_viewmodel.gd` — crea els braços i ajusta les postures; els models de reserva passen a `scripts/weapon_procedural_models.gd`
+	- `assets/models/characters/fp_arms_*.glb`, `assets/models/hero_extra/weapon_grips.json` — models i postures
+	- `assets/models/characters_source/build_fp_arms.py`, `assets/models/hero_extra_source/build_weapon_grips.py` — generadors
+	- `tools/weapon_showroom.gd` — opcions de roba, pell, gènere i recàrrega
+	- `tests/test_first_person_arms.gd` (nou), `test_weapon_models.gd`, `test_asset_phase_c.gd`, `test_asset_phase_e.gd`
+- **Proves:** 1.309 correctes, 0 fallades. Els braços tenen un pressupost propi de 5 MB: les bases i la roba ja freguen els 100 MB del seu.
+- **Mecàniques tocades:** arma visible, només en l'aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Quinze armes noves basades en armes reals
 
 - **Què:**

@@ -8,14 +8,13 @@ extends Node3D
 ## la seva postura i, en atacar, el model fa una animació (cop de dalt a baix
 ## per a les armes cos a cos i retrocés per a les armes de foc).
 
-const MaterialFactoryScript := preload("res://scripts/material_factory.gd")
 const WeaponModelLibraryScript := preload("res://scripts/weapon_model_library.gd")
 const HeroWeaponLibraryScript := preload("res://scripts/hero_weapon_library.gd")
 
 # --- Postures de repòs (espai de la càmera) --------------------------------
 
 ## Postura d'una arma cos a cos: a la dreta, avall i apuntant cap amunt.
-const MELEE_REST_POS := Vector3(0.40, -0.52, -0.62)
+const MELEE_REST_POS := Vector3(0.34, -0.42, -0.60)
 const MELEE_REST_ROT := Vector3(-0.10, -0.25, 0.26)
 ## Postura d'una arma a distància: més centrada i apuntant endavant.
 const RANGED_REST_POS := Vector3(0.22, -0.24, -0.42)
@@ -26,7 +25,7 @@ const MELEE_SCALE := 0.85
 ## canonada llarga que, amb la postura comuna, s'ajup cap al centre de la vista;
 ## se separa una mica cap a la dreta perquè no tapi el camp de visió.
 const MELEE_REST_OVERRIDES := {
-	&"barra_ferro": Vector3(0.48, -0.52, -0.62),
+	&"barra_ferro": Vector3(0.42, -0.42, -0.60),
 }
 ## Postura de bloqueig amb una arma cos a cos: l'arma es creua al davant del
 ## jugador. La interpolació fa que aixecar i baixar la guàrdia sigui suau.
@@ -52,6 +51,12 @@ const STOCKED_IDS: Array[StringName] = [
 const AIM_POS_OVERRIDES := {
 	&"dragunov_svd": Vector3(0.0, -0.172, -0.34),
 	&"m4a1": Vector3(0.0, -0.15, -0.25),
+	# Sense puny de pistola la mà va a la mateixa alçada que la culata: més lluny i
+	# més avall, perquè el braç dret no tapi la vista.
+	&"mauser_m43": Vector3(0.0, -0.155, -0.40),
+	&"winchester_94": Vector3(0.0, -0.150, -0.40),
+	&"remington_870": Vector3(0.0, -0.155, -0.40),
+	&"escopeta_rovell": Vector3(0.0, -0.150, -0.44),
 }
 ## Gir de les fulles sobre el seu eix (radians). Van de cantell respecte de la
 ## càmera i, sense girar-les, només se'n veuria una línia.
@@ -67,8 +72,9 @@ const THROW_MODEL_SCALE := 0.82
 ## vista. Torna suaument a la postura de repòs en aturar-se.
 const SPRINT_POS_OFFSET := Vector3(0.02, -0.14, 0.06)
 const SPRINT_ROT_OFFSET := Vector3(-0.28, 0.06, 0.04)
-const RELOAD_DOWN_POS := Vector3(0.02, -0.22, 0.08)
-const RELOAD_DOWN_ROT := Vector3(-0.62, 0.18, 0.30)
+## Recàrrega: l'arma puja el morro i ensenya el carregador a la mà esquerra.
+const RELOAD_DOWN_POS := Vector3(-0.05, 0.01, 0.02)
+const RELOAD_DOWN_ROT := Vector3(0.20, 0.26, -0.42)
 ## Capa de render reservada al model en primera persona. La llanterna del
 ## jugador l'exclou perquè no quedi enlluernada per la seva pròpia llum, que
 ## neix a tocar de la càmera; la resta de llums del món la continuen il·luminant.
@@ -85,6 +91,7 @@ const FILL_POS := Vector3(0.15, 0.02, -0.10)
 
 var _sway: Node3D
 var _model: Node3D
+var _arms: FirstPersonArms
 var _swing: Tween
 var _sway_time := 0.0
 var _rest_pos := MELEE_REST_POS
@@ -110,6 +117,9 @@ func _ready() -> void:
 	add_child(_sway)
 	_model = Node3D.new()
 	_sway.add_child(_model)
+	_arms = FirstPersonArms.new()
+	_arms.name = "FirstPersonArms"
+	_sway.add_child(_arms)
 	_build_fill_light()
 	visible = false
 	GameState.equipment_changed.connect(_on_equipment_changed)
@@ -154,11 +164,15 @@ func _process(delta: float) -> void:
 		)
 		_model.position = _model.position.lerp(_posture_pos(), weight)
 		_model.rotation = _model.rotation.lerp(_posture_rot(), weight)
+	_arms.follow(Transform3D(Basis.from_euler(_model.rotation), _model.position), delta)
 
 
 func _on_equipment_changed(slot: StringName, _id: StringName) -> void:
 	if slot == GameState.SLOT_WEAPON:
 		refresh()
+	elif slot == GameState.SLOT_TOP:
+		_arms.refresh_look()
+		_apply_viewmodel_layer()
 
 
 ## Reconstrueix el model segons l'arma equipada (o l'amaga si no n'hi ha).
@@ -221,21 +235,12 @@ func refresh() -> void:
 	elif pack_model != null:
 		_model.add_child(pack_model)
 	else:
-		# L'escopeta i l'arc de voltatge no tenen model al pack: continuen sent
-		# models procedurals amb materials PBR.
-		match String(model_id):
-			"escopeta_rovell":
-				_build_shotgun(_model)
-			"arc_voltage":
-				_build_arc(_model)
-			_:
-				if melee:
-					_build_generic_melee(_model)
-				else:
-					_build_generic_gun(_model)
+		WeaponProceduralModels.build(_model, model_id, melee)
 	if _blocking:
 		_model.position = BLOCK_POS
 		_model.rotation = BLOCK_ROT
+	_arms.refresh_look()
+	_arms.set_weapon(model_id)
 	_apply_viewmodel_layer()
 
 
@@ -266,7 +271,8 @@ func set_sprinting(on: bool) -> void:
 	_sprinting = on
 
 
-## Animació curta de recàrrega: l'arma baixa, s'inclina i torna a la postura.
+## Animació de recàrrega: l'arma s'inclina mentre la mà esquerra va a buscar el
+## carregador, i torna a la postura.
 func play_reload(duration: float) -> void:
 	if _model == null:
 		return
@@ -277,6 +283,7 @@ func play_reload(duration: float) -> void:
 	var base_rot := _posture_rot()
 	var down_pos := base_pos + RELOAD_DOWN_POS
 	var down_rot := base_rot + RELOAD_DOWN_ROT
+	_arms.play_reload(duration)
 	_reload_tween = create_tween()
 	_reload_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_reload_tween.tween_property(_model, "position", down_pos, 0.16)
@@ -295,6 +302,8 @@ func cancel_reload() -> void:
 		_reload_tween.kill()
 	_reload_tween = null
 	_reloading = false
+	if _arms != null:
+		_arms.cancel_reload()
 	if _model != null:
 		_model.position = _posture_pos()
 		_model.rotation = _posture_rot()
@@ -327,6 +336,7 @@ func _posture_rot() -> Vector3:
 ## l'ombra perquè el model en primera persona no deixi taques estranyes.
 func _apply_viewmodel_layer() -> void:
 	_apply_layer_recursive(_model)
+	_apply_layer_recursive(_arms)
 
 
 func _apply_layer_recursive(node: Node) -> void:
@@ -374,6 +384,7 @@ func play_attack(weapon: ItemDef = null) -> void:
 		_swing.parallel().tween_property(_model, "rotation", base_rot, 0.24)
 	else:
 		# Retrocedir lleugerament l'arma amb cada tret.
+		_arms.pull_trigger()
 		_swing.tween_property(
 			_model, "position", base_pos + Vector3(0.0, 0.03, 0.11), 0.05
 		).set_ease(Tween.EASE_OUT)
@@ -415,86 +426,3 @@ func play_throw(weapon: ItemDef = null) -> void:
 	)
 	_swing.tween_property(_model, "position", base_pos, 0.22).set_ease(Tween.EASE_OUT)
 	_swing.parallel().tween_property(_model, "rotation", base_rot, 0.22)
-
-
-# --- Construcció de models -------------------------------------------------
-
-func _mat(color: Color, roughness: float, metallic: float, seed: int) -> StandardMaterial3D:
-	return MaterialFactoryScript.make_material(color, roughness, metallic, 0.6, 3.5, seed)
-
-
-func _add_mesh(
-	parent: Node,
-	mesh: Mesh,
-	pos: Vector3,
-	mat: Material,
-	rot: Vector3 = Vector3.ZERO,
-) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = pos
-	mi.rotation = rot
-	mi.material_override = mat
-	# L'arma en primera persona no projecta ombra (evita taques estranyes).
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
-	return mi
-
-
-func _cyl(top: float, bottom: float, height: float) -> CylinderMesh:
-	var c := CylinderMesh.new()
-	c.top_radius = top
-	c.bottom_radius = bottom
-	c.height = height
-	c.radial_segments = 20
-	return c
-
-
-func _box(size: Vector3) -> BoxMesh:
-	var b := BoxMesh.new()
-	b.size = size
-	return b
-
-
-## Escopeta de canó doble amb culata de fusta.
-func _build_shotgun(parent: Node) -> void:
-	var metal := _mat(Color(0.14, 0.13, 0.12), 0.45, 0.8, 131)
-	var rust := _mat(Color(0.34, 0.16, 0.09), 0.85, 0.3, 132)
-	var wood := _mat(Color(0.30, 0.18, 0.09), 0.55, 0.0, 133)
-	# Canons.
-	for x in [-0.016, 0.016]:
-		_add_mesh(parent, _cyl(0.018, 0.018, 0.62), Vector3(x, 0.020, -0.33), metal, Vector3(PI * 0.5, 0, 0))
-	# Caixa de mecanismes i guarda mà.
-	_add_mesh(parent, _box(Vector3(0.075, 0.075, 0.22)), Vector3(0, 0.010, -0.10), metal)
-	_add_mesh(parent, _box(Vector3(0.080, 0.060, 0.16)), Vector3(0, -0.010, 0.02), rust)
-	# Corredora (pump).
-	_add_mesh(parent, _box(Vector3(0.070, 0.055, 0.13)), Vector3(0, -0.025, -0.28), wood)
-	# Culata.
-	_add_mesh(parent, _box(Vector3(0.070, 0.115, 0.30)), Vector3(0, -0.055, 0.20), wood, Vector3(-0.18, 0, 0))
-
-
-## Arc de voltatge amb anells lluminosos.
-func _build_arc(parent: Node) -> void:
-	var metal := _mat(Color(0.16, 0.17, 0.18), 0.4, 0.9, 141)
-	var glow := MaterialFactoryScript.make_material(Color(0.30, 0.80, 1.0), 0.3, 0.2, 0.4, 3.0, 142)
-	glow.emission_enabled = true
-	glow.emission = Color(0.35, 0.85, 1.0)
-	glow.emission_energy_multiplier = 2.2
-	_add_mesh(parent, _cyl(0.020, 0.024, 0.70), Vector3(0, 0.02, -0.22), metal, Vector3(PI * 0.5, 0, 0))
-	for i in range(4):
-		_add_mesh(parent, _cyl(0.032, 0.032, 0.022), Vector3(0, 0.02, -0.10 - float(i) * 0.12), glow, Vector3(PI * 0.5, 0, 0))
-	# Empunyadura.
-	_add_mesh(parent, _box(Vector3(0.042, 0.13, 0.065)), Vector3(0, -0.08, 0.02), metal, Vector3(0.22, 0, 0))
-	# Dues pues a la punta.
-	for x in [-0.026, 0.026]:
-		_add_mesh(parent, _cyl(0.006, 0.004, 0.10), Vector3(x, 0.02, -0.60), glow, Vector3(PI * 0.5, 0, 0))
-
-
-func _build_generic_melee(parent: Node) -> void:
-	var mat := _mat(Color(0.25, 0.23, 0.20), 0.6, 0.5, 151)
-	_add_mesh(parent, _cyl(0.030, 0.025, 0.80), Vector3(0, 0.25, 0), mat)
-
-
-func _build_generic_gun(parent: Node) -> void:
-	var mat := _mat(Color(0.14, 0.14, 0.15), 0.4, 0.85, 152)
-	_add_mesh(parent, _box(Vector3(0.06, 0.07, 0.40)), Vector3(0, 0.0, -0.18), mat)

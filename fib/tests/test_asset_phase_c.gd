@@ -119,7 +119,7 @@ func test_viewmodel_prefers_hero_models() -> void:
 	var text := _text(WEAPON_VM)
 	assert_contains(text, "HeroWeaponLibraryScript", "El viewmodel ha de carregar HeroWeaponLibrary")
 	assert_contains(text, "HeroWeaponLibraryScript.make(model_id)", "El viewmodel ha de provar primer el model hero")
-	assert_contains(text, "_build_shotgun", "Els constructors procedurals han de quedar com a reserva")
+	assert_contains(_text("res://scripts/weapon_procedural_models.gd"), "_build_shotgun", "Els constructors procedurals han de quedar com a reserva")
 	assert_true(HeroWeaponLibrary.MODEL_PATHS.has(&"escopeta_rovell")
 		and HeroWeaponLibrary.MODEL_PATHS.has(&"arc_voltage") and HeroWeaponLibrary.MODEL_PATHS.has(&"quitapenas"),
 		"L'escopeta, l'arc i la Quitapenas també han de tenir model hero")

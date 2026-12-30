@@ -7,6 +7,8 @@ extends SceneTree
 ##
 ## Amb `--escena=hospital` (una vista de `benchmark_gpu.gd`) les captures en
 ## primera persona es fan dins del joc, amb la llum i el post-processat reals.
+## `--roba=camisa_blava`, `--pell=0..5` i `--genere=dona` canvien els braços, i les
+## vistes `recarrega20`..`recarrega90` capturen aquell percentatge de la recàrrega.
 
 const VIEWS := {
 	"dreta": Vector3(1.0, 0.12, 0.0),
@@ -50,7 +52,7 @@ func _run() -> void:
 	var views := _arg("vistes", ",".join(VIEWS.keys() + FIRST_PERSON)).split(",", false)
 	for id in ids:
 		for view in views:
-			if FIRST_PERSON.has(view):
+			if FIRST_PERSON.has(view) or view.begins_with("recarrega"):
 				await _first_person(StringName(id), view)
 			else:
 				await _turntable(StringName(id), view)
@@ -82,10 +84,17 @@ func _first_person(id: StringName, view: String) -> void:
 		_camera.transform = Transform3D.IDENTITY
 	var state := root.get_node("GameState")
 	state._equipped[state.SLOT_WEAPON] = id
+	state._equipped[state.SLOT_TOP] = StringName(_arg("roba", ""))
+	state.character_skin_tone = int(_arg("pell", "1"))
+	state.character_gender = StringName(_arg("genere", "home"))
 	var viewmodel: Node3D = _viewmodel_script.new()
 	_camera.add_child(viewmodel)
 	viewmodel.set_aiming(view == "apuntant")
 	await create_timer(0.6).timeout
+	if view.begins_with("recarrega"):
+		viewmodel.play_reload(3.0)
+		await create_timer(3.0 * int(view.trim_prefix("recarrega")) / 100.0).timeout
+		viewmodel.process_mode = Node.PROCESS_MODE_DISABLED
 	await _shot("%s_%s" % [id, view])
 	viewmodel.queue_free()
 	await process_frame
