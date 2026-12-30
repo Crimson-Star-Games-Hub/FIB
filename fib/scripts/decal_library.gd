@@ -63,6 +63,43 @@ const KINDS := {
 		"file": "graffiti_resistid.png", "tint": Color(0.92, 0.9, 0.86), "mix": 1.0,
 		"w": [1.4, 1.9], "h": [1.4, 1.9], "surface": "wall",
 	},
+	# Marques dels combats (`ImpactEffects`); les `_n` són el seu relleu.
+	"impact_stone": {
+		"file": "impact_stone.png", "tint": Color.WHITE, "mix": 1.0,
+		"w": [0.05, 0.3], "h": [0.05, 0.3], "surface": "both",
+	},
+	"impact_stone_n": {
+		"file": "impact_stone_n.png", "tint": Color.WHITE, "mix": 1.0,
+		"w": [0.05, 0.3], "h": [0.05, 0.3], "surface": "both",
+	},
+	"impact_metal": {
+		"file": "impact_metal.png", "tint": Color.WHITE, "mix": 1.0,
+		"w": [0.05, 0.3], "h": [0.05, 0.3], "surface": "both",
+	},
+	"impact_metal_n": {
+		"file": "impact_metal_n.png", "tint": Color.WHITE, "mix": 1.0,
+		"w": [0.05, 0.3], "h": [0.05, 0.3], "surface": "both",
+	},
+	"impact_wood": {
+		"file": "impact_wood.png", "tint": Color.WHITE, "mix": 1.0,
+		"w": [0.05, 0.3], "h": [0.05, 0.3], "surface": "both",
+	},
+	"impact_wood_n": {
+		"file": "impact_wood_n.png", "tint": Color.WHITE, "mix": 1.0,
+		"w": [0.05, 0.3], "h": [0.05, 0.3], "surface": "both",
+	},
+	"impact_glass": {
+		"file": "impact_glass.png", "tint": Color.WHITE, "mix": 1.0,
+		"w": [0.05, 0.3], "h": [0.05, 0.3], "surface": "both",
+	},
+	"impact_glass_n": {
+		"file": "impact_glass_n.png", "tint": Color.WHITE, "mix": 1.0,
+		"w": [0.05, 0.3], "h": [0.05, 0.3], "surface": "both",
+	},
+	"blood_splat": {
+		"file": "blood_splat.png", "tint": Color.WHITE, "mix": 1.0,
+		"w": [0.28, 0.6], "h": [0.28, 0.6], "surface": "both",
+	},
 }
 
 static var _textures: Dictionary = {}

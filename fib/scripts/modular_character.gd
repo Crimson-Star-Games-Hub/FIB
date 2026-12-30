@@ -74,6 +74,11 @@ var _built := false
 ## Cada quants fotogrames es refresca la postura (1 = sempre). El fa pujar
 ## `NpcLod` quan el personatge és lluny.
 var _pose_step := 1
+## Parpelleig i boca.
+var _face: CharacterFace
+## Ulls, i si la boca ha de seguir la veu gravada que sona (`VoiceMouth`).
+var _gaze: CharacterGaze
+var voiced := false
 var _pose_tick := 0
 var _pose_acc := 0.0
 
@@ -110,6 +115,14 @@ func _process(delta: float) -> void:
 	if _animator != null and _skeleton != null:
 		_animator.advance(delta)
 		_animator.apply_to(_skeleton)
+	if _pose_step > 1:
+		return
+	var dead: bool = _animator != null and _animator.is_dead()
+	if _gaze != null and not dead:
+		_gaze.update(delta, _animator.motion.look_target if _animator != null else null)
+	if _face != null:
+		_face.update(delta, _animator != null and _animator.is_talking(), dead,
+			VoiceMouth.level() if voiced else -1.0)
 
 
 ## Refresca la postura només cada `step` fotogrames, amb el temps acumulat: el
@@ -184,9 +197,13 @@ func setup(opts: Dictionary = {}) -> void:
 	_set_underwear_visible("UnderwearBottom", true)
 	_apply_base_materials(_base_root)
 	_apply_detail_ranges()
+	_face = CharacterFace.new(_base_root, get_instance_id())
+	if _skeleton != null:
+		_gaze = CharacterGaze.new(_skeleton, _base_root)
 	_apply_face_shape()
 	_apply_hair_visibility()
 	_apply_beard_visibility()
+	_update_body_coverage()
 	_built = true
 	set_process(true)
 	if _animation_player != null and _animation_player.has_animation("Idle"):
@@ -232,6 +249,10 @@ func animator():
 	return _animator
 
 
+func gaze() -> CharacterGaze:
+	return _gaze
+
+
 ## Torna a aplicar la pose procedural immediatament (per a cadàvers
 ## reconstruïts o proves que no esperen un fotograma).
 func refresh_pose_now() -> void:
@@ -258,7 +279,7 @@ func set_bottom_item(item_id: StringName) -> void:
 func _update_body_coverage() -> void:
 	if _base_root == null:
 		return
-	var active: Dictionary = {}
+	var active: Dictionary = {"UnderwearTop": top_item.is_empty(), "UnderwearBottom": bottom_item.is_empty()}
 	if not top_item.is_empty():
 		var td := ItemDB.by_id(top_item)
 		if td != null and not td.outfit_mesh.is_empty():
@@ -280,7 +301,7 @@ func _update_body_coverage() -> void:
 				if not shape_name.begins_with("Hide_"):
 					continue
 				var key := shape_name.trim_prefix("Hide_")
-				mi.set_blend_shape_value(i, 1.0 if active.has(key) else 0.0)
+				mi.set_blend_shape_value(i, 1.0 if active.get(key, false) else 0.0)
 
 
 ## La roba interior només es veu si no hi ha la peça exterior corresponent:
@@ -374,6 +395,7 @@ func _clear_all() -> void:
 		_base_root.queue_free()
 	_base_root = null
 	_skeleton = null
+	_gaze = null
 	_animation_player = null
 	_built = false
 

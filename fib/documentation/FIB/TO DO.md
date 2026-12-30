@@ -18,7 +18,8 @@ Regles:
 - [ ] **Jugar i ajustar el balanç de la fase 2** — Velocitats, munició trobada, resistència, dispersió i percepció estan provades amb tests i simulacions, no jugant. Els valors són constants a dalt de `perception.gd`, `stamina.gd`, `shot_model.gd`, `noise_events.gd` i `combat.gd`.
 - [x] **Arc Voltage sense munició** — Fet el 2026-12-30: gasta bateries (4 trets cada una, 8 de càrrega).
 - [x] **Aconseguir l'Arc Voltage** — Fet el 2026-12-30: és l'arma de l'Alcalde i només es treu del seu cadàver.
-- [ ] **Partir `hud.gd`** — Té més de 1.700 línies. El pla ho preveia a la fase 2 i no s'ha fet; toca quan s'hi treballi de debò.
+- [ ] **Partir `hud.gd`** — Té més de 1.700 línies. El pla ho preveia a la fase 2 i no s'ha fet; toca quan s'hi treballi de debò. El 2026-12-30 se n'han tret la construcció i la visibilitat; encara en queden unes 1.700.
+- [x] **Interfície · diàleg i inventari** — Fet el 2026-12-30: diàleg a baix amb la càmera al personatge, inventari amb l'objecte en 3D i icones dibuixades dels models.
 - [x] **Revisió humana dels diàlegs de Successió adaptats a personatges morts (2026-12-25)** — Tots els textos següents són variants o nodes nous/modificats escrits per IA perquè els diàlegs no demanin convèncer ni parlar amb NPCs morts. Cal revisar-los o reescriure'ls per un humà. També s'ha afegit a `DialogueManager` el suport de `text_variants` (`[{condition, text}]`, primera condició que es compleix o `text` base).
 	
 - [ ] **Reescriure a mà els diàlegs escrits per IA el 2026-12-25 (Successió · checks amb conseqüència)** — TOTS els textos següents són prosa nova escrita per IA i han de ser reescrits per un humà abans de donar-los per bons. No esborrar-los sense substituir-los; provenen dels nodes nous o de les opcions noves que acompanyen els checks amb conseqüència.

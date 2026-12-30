@@ -92,6 +92,8 @@ const COMBAT_PATHS := {
 	"flesh": SFX_ROOT + "10_impacts_materials/impact_meat_48kHz_16bit_0.5s_01_s44.wav",
 	"metal": SFX_ROOT + "10_impacts_materials/impact_metal_48kHz_16bit_0.48s_01_s44.wav",
 	"wood": SFX_ROOT + "10_impacts_materials/impact_wood_48kHz_16bit_0.45s_01_s44.wav",
+	"stone": SFX_ROOT + "10_impacts_materials/stone_48kHz_16bit_0.5s_01_s44.wav",
+	"glass": SFX_ROOT + "10_impacts_materials/impact_glass_medium_48kHz_16bit_0.54s_01_s12.wav",
 	"enemy_death": SFX_ROOT + "08_creatures_monsters/creature_death_48kHz_16bit_1.06s_01_s56.wav",
 	"creature_hurt": SFX_ROOT + "08_creatures_monsters/creature_hurt_48kHz_16bit_0.47s_04_s57.wav",
 	"dog_roar": SFX_ROOT + "08_creatures_monsters/roar_48kHz_16bit_0.64s_01_s56.wav",

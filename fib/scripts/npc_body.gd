@@ -66,6 +66,7 @@ func animate(delta: float) -> void:
 	var want := 1.0 if h_speed > 0.15 else 0.0
 	npc._routine.sync_daily_pose(want > 0.5)
 	var pose_drop: float = npc._animator.pose_vertical_offset() if npc._animator != null else 0.0
+	pose_drop += npc._presence.ground_lift(delta)
 	# Personatges amb clips incrustats (p. ex. l'hostaler nou): usem
 	# l'AnimationPlayer en lloc de la marxa procedural.
 	if animation_player != null:

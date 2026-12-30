@@ -45,10 +45,94 @@ Regles:
 	- `scripts/game_state.gd` — `building`, `build_mode` i `cheat_free_build`; es desa a `world.building`
 	- `scripts/player.gd` — construint no s'ataca, i l'arma s'amaga
 	- `scripts/control_bindings.gd`, `controls_screen.gd`, `project.godot`, `cheat_menu.gd`, `loading_screen.gd`
+	- `scripts/hud_visibility.gd` — l'ajuda general de tecles s'amaga mentre es construeix
 	- Proves: `tests/test_building.gd`, `test_build_catalog.gd`, `test_build_structures.gd`, `test_build_ui.gd` (noves) i `test_cheats.gd`
 - **Reutilitzat:** els carregadors de tots els kits, `LootContainer`, `LootPropCatalog`, `PropCollision`, `RestBed`, `CraftingBench`, `InteractionAim`, `MenuStyle`, `ControlBindings`, `StaticBatcher.KEEP_META`, `PbrShaderMaterial` i `MeshFactory`.
-- **Proves:** 1.657 correctes, 0 fallades. Auditories: 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines sobre cartells a totes les escenes, i 0 parpellejos visibles al Motel. Provat en finestra amb teclat i ratolí: entrar, triar, girar, posar, pujar els graons, desar i tornar a carregar. El comandament només s'ha provat amb proves automàtiques.
+- **Proves:** 1.701 correctes, 0 fallades. Auditories del Motel: 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 parpellejos visibles. `audit_curtains_posters_all` hi dona 5 avisos que ja venen de `main`: són els decals d'impacte d'`ImpactEffects`, no cap cartell. Provat en finestra amb teclat i ratolí: entrar, triar, girar, posar, pujar els graons, desar i tornar a carregar. El comandament només s'ha provat amb proves automàtiques.
 - **Mecàniques tocades:** construcció (nova), controls, trampes i guardat ([[Mecàniques del joc]] actualitzat: sí)
+
+## [2026-12-30] Un sol joc de models d'objectes, en fusionar Codename Iberia amb la fase 4
+
+- **Per què:** dues branques havien fet alhora models per als mateixos objectes de l'inventari.
+- **Es conserva de la fase 4:** els 44 models de `furn_pickups*.py`, un per a cada objecte, amb els materials dels mobles.
+- **Es conserva de Codename Iberia:** l'inventari en 3D (`ItemModel`, `ItemPreview`) i les icones dibuixades dels models.
+- **Canviat:** 42 icones d'`assets/Icons/Items/`, dibuixades de nou perquè siguin l'objecte que es veu a terra i en 3D.
+- **Esborrat:** els 22 models de provisions de Codename Iberia, `scripts/item_supply_palettes.gd` i `assets/models/item_pickups_source/`.
+- **Fitxers afectats:** els anteriors, `AGENTS.md` i aquest changelog. `item_pickup_assets.gd`, `item_pickup_visuals.gd` i `test_pickup_assets.gd` queden com a la fase 4.
+- **Proves:** 1649 de 1649 en verd; icones revisades una per una. No s'ha jugat a mà.
+- **Reutilitzat:** `tools/render_item_icons.gd`.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
+
+## [2026-12-30] Una sola mirada i uns sols peus, en fusionar les animacions noves
+
+- **Per què:** dues branques havien fet alhora la mirada i els peus dels NPCs. Juntes, el cap i les cames s'haurien mogut dues vegades.
+- **Es conserva de les animacions noves:** passos, postures, combat, gir del cap (`character_motion.gd`) i decisió de què mira cadascú (`npc_presence.gd`).
+- **Es conserva de la branca gràfica:** ulls que es mouen, contacte visual al diàleg, mirar qui parla, boca amb la veu, cos sobre el terra que es veu i sola inclinada segons el pendent.
+- **Canviat:** qui treballa torna a aixecar el cap per parlar.
+- **Esborrat:** `scripts/character_presence.gd`, `character_feet.gd`, `pose_layer.gd` i `npc_attention.gd`, que feien la mateixa feina.
+- **Rendiment:** uns 0,02 ms per personatge proper entre mirada, terra i ulls (abans 0,06), a banda de l'animador. Els FPS no s'han pogut comparar bé: l'ordinador feia altres proves de GPU alhora.
+- **Fitxers afectats:** `scripts/npc_presence.gd`, `character_motion.gd`, `character_gaze.gd`, `character_animator.gd`, `modular_character.gd`, `npc.gd`, `npc_body.gd`, `npc_interaction.gd` i `tests/test_character_presence.gd`.
+- **Proves:** 1640 de 1640 en verd; captures revisades de la mirada, els gestos, els peus i el diàleg.
+- **Reutilitzat:** `LimbIk`, `GroundProbe` i `VoiceMouth`.
+- **Mecàniques tocades:** NPCs, només en l'aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+
+## [2026-12-30] Peus al terra, mirada i boca amb la veu
+
+- **Arreglat:** a El Raso els personatges tenien els peus enterrats entre 6 i 11 cm (4 cm a l'hospital), perquè la col·lisió és per sota del paviment visible. Ara s'aixequen fins al terra que es veu, a qualsevol distància.
+- **Afegit (peus):** cada peu s'ajusta al graó, la vorera o el pendent, i el genoll es plega el que cal.
+- **Afegit (mirada):** qui parla mira als ulls, els altres miren qui parla, i els NPCs donen un cop d'ull al jugador quan passa a prop.
+- **Canviat (boca):** amb veu gravada, la boca segueix el so i para quan para la veu. Sense veu, segueix la durada de la frase com fins ara.
+- **Rendiment:** uns 0,06 ms per personatge a menys de 14 m; més lluny no es calcula. El Raso a Mitjà i 1600×900: 97 FPS en aquest portàtil.
+- **Fitxers afectats:** nous `scripts/character_presence.gd`, `character_feet.gd`, `character_gaze.gd`, `pose_layer.gd`, `ground_probe.gd`, `voice_mouth.gd`, `npc_attention.gd`; canviats `modular_character.gd`, `character_animator.gd`, `character_face.gd`, `npc.gd`, `npc_body.gd`, `npc_interaction.gd`, `dialogue_screen.gd` i `shaders/character_eye.gdshader`.
+- **Proves:** 1625 de 1625 en verd. Nova `test_character_presence.gd`.
+- **Reutilitzat:** `VisibleMeshes`, `CharacterFace` i `CharacterAnimator`.
+- **Mecàniques tocades:** diàleg i NPCs, només en l'aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+
+## [2026-12-30] Cares amb expressió, impactes per superfície, sang i fum
+
+- **Afegit (cares):** tothom parpelleja i mou la boca mentre parla; les barbes segueixen la mandíbula.
+- **Canviat (pell):** cada to reflecteix com una pell real, amb més sang a galtes, nas i orelles. Abans els tons clars es cremaven al sol i semblaven de plàstic.
+- **Arreglat:** la mà ja no tapa la cara en parlar, qui treballa aixeca el cap per parlar, la pell no travessa la roba interior i les pestanyes ja no surten puntejades.
+- **Afegit (impactes):** pols, estelles, espurnes, forat i so segons el que es toca (pedra, maó, guix, fusta, metall, vidre, terra, tela). També amb els trets dels NPCs que fallen.
+- **Afegit (sang i fum):** esquitxos i taques en persones i animals, espurnes en màquines, i fogonada i fum a les armes de pólvora. Amb «Moviment reduït» no hi ha fogonada.
+- **Rendiment:** un sol emissor per tipus de partícula, com a màxim 48 forats (16 en Baixa) i tot preparat en entrar a l'escena, perquè el primer tret no s'encalli.
+- **Assets:** `assets/materials/decals/impact_*` i `blood_splat.png`, `assets/materials/particles/`, fets per al projecte; `base_male.glb` i `base_female.glb` regenerats (+0,2 MB en total).
+- **Fitxers afectats:** nous `scripts/character_face.gd`, `impact_effects.gd`, `impact_surface.gd`, `visible_meshes.gd`, `shaders/impact_particle.gdshader`, `tools/build_impact_textures.py`, `assets/models/characters_source/add_face_expressions.py`; canviats `modular_character.gd`, `character_animator.gd`, `character_material_library.gd`, `character_skin.gdshader`, `npc_interaction.gd`, `npc_combat.gd`, `player_attack.gd`, `shot_model.gd`, `spent_casings.gd`, `weapon_viewmodel.gd`, `decal_library.gd`, `audio_director.gd`.
+- **Proves:** 1614 de 1614 en verd. Noves `test_character_face.gd` i `test_impact_effects.gd`; adaptades quatre suites.
+- **Reutilitzat:** `DecalLibrary`, els ajudants d'`add_face_shapes.py` i la cerca de malles de `SpentCasings`, que ara és `VisibleMeshes`.
+- **Mecàniques tocades:** combat i diàleg, només en l'aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+
+## [2026-12-30] Diàleg amb càmera al personatge, inventari en 3D i icones noves
+
+- **Canviat (diàleg):** el panell és a la part baixa i la càmera s'acosta a qui parla. Abans el modal del centre tapava el personatge.
+- **Canviat (inventari):** pantalla més gran, amb l'objecte seleccionat en 3D; es pot girar amb el ratolí. Els textos secundaris ja no són daurat fosc sobre negre.
+- **Afegit (models):** 22 objectes que eren un paquet genèric tenen model propi (farmaciola, benes, remei, Tiza, munició, cartutxos, bateria, ferro, ferralla, cargols, caixa d'eines, pólvora, plàstic, cuir, ració, llet, ous, formatge, verdures, ràdio, nucli de Sentinella i Sant Crist). També es veuen així a terra.
+- **Canviat (icones):** les 87 icones que venien de tres paquets diferents ara es dibuixen dels models, com les de les armes reals. Els paquets antics continuen a `assets/Icons/`, però els objectes ja no els fan servir.
+- **Arreglat:** els ajustos de qualitat posaven la boira del món als aparadors de la interfície i els objectes i el retrat del personatge sortien rentats de color. El retrat ja no talla el cap.
+- **Arreglat:** els avisos emergents pugen a dalt quan hi ha una pantalla oberta; el rètol «Parlar [E]» s'amaga mentre es parla; el peu de l'inventari deia «VAINE».
+- **Assets:** `assets/models/item_pickups/` (22 GLB, 3,4 MB) i `assets/Icons/Items/` (87 PNG), fets per al projecte.
+- **Fitxers afectats:** `scripts/dialogue_camera.gd`, `item_model.gd`, `item_preview.gd`, `item_supply_palettes.gd` (nous); `dialogue_screen.gd`, `npc_interaction.gd`, `inventory_screen.gd`, `menu_style.gd`, `character_preview.gd`, `item_db.gd`, `clothing_library.gd`, `item_pickup_assets.gd`, `item_pickup_visuals.gd`, `game_settings.gd`, `day_night.gd`, `sky_weather.gd`, `hud.gd`, `loading_screen.gd`, `loot_screen.gd`, `quick_loot.gd`, `shop_screen.gd`, `crafting_screen.gd`; `tools/render_item_icons.gd`; `assets/models/item_pickups_source/`; `tests/test_dialogue_inventory_view.gd` i tres suites adaptades.
+- **Proves:** 1598 de 1598 en verd.
+- **Reutilitzat:** `MenuStyle`, `HeroWeaponLibrary`, `ItemPickupVisuals`, `CharacterMaterialLibrary` i el patró de `CharacterPreview`.
+- **Mecàniques tocades:** diàleg i inventari ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] El joc passa a dir-se Codename Iberia; estil comú, menú en 3D i HUD nou
+
+- **Canviat (nom):** el projecte, la finestra, el títol del menú, els crèdits i l'executable exportat diuen «Codename Iberia». Les carpetes, el repositori i els perfils de veu (`FIB <Nom>`) conserven el nom antic perquè hi ha rutes i eines que en depenen.
+- **Partides:** Godot anomena la carpeta de dades segons el projecte. S'ha fixat a l'antiga (`Godot/app_userdata/FIB`) perquè no es perdi cap partida ni opció.
+- **Afegit (estil):** tema global amb dues fonts lliures, Limelight als títols i Barlow al text.
+- **Afegit (menú):** el fons és el vestíbul de la mansió abandonada, en 3D. 120 FPS a Mitjà i 1080p al portàtil (Intel Arc 140T).
+- **Canviat (HUD):** cada bloc surt quan canvia o quan cal. Acció nova `show_hud` (`V`) i opció «HUD sempre visible».
+- **Assets externs:** `assets/fonts/`, de github.com/google/fonts, llicència OFL (textos inclosos): `Limelight-Regular.ttf` (132 KB), `Barlow-Regular.ttf` (104 KB), `Barlow-Medium.ttf` (104 KB) i `Barlow-SemiBold.ttf` (108 KB). Els SVG d'`assets/ui/` són propis.
+- **Fitxers afectats:** `project.godot`, `export_presets.cfg`; `scripts/main_menu.gd`, `menu_backdrop.gd`, `menu_style.gd`, `ui_theme.gd`, `hud.gd`, `hud_layout.gd`, `hud_visibility.gd`, `hud_crosshair.gd`, `zone_title_overlay.gd`, `options_menu.gd`, `accessibility.gd`, `accessibility_options.gd`, `control_bindings.gd`, `loading_screen.gd`; `tools/build_ui_theme.gd`; `tests/test_ui_style.gd` (nova), `test_magazine.gd` i `test_stealth.gd`.
+- **Proves:** 1.591 de 1.591 en verd, ja sobre el `main` amb les armes noves; captures revisades del menú, El Raso, l'hospital, la mansió i el diàleg.
+- **Esborrat:** el subtítol «PLAÇA DEL SILENCI» del menú, a petició de l'usuari.
+- **Pendent:** redisseny del diàleg i de l'inventari.
+- **Reutilitzat:** `MenuStyle`, `MansionAssets`, `AmbientLife`, `StaminaBar`, `StealthIndicator`.
+- **Mecàniques tocades:** HUD, controls i menú ([[Mecàniques del joc]] s'ha actualitzat: sí)
 
 ## [2026-12-30] Clavegueram, búnker, objectes solts i camins entre zones
 

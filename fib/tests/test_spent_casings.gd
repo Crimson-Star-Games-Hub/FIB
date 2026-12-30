@@ -177,16 +177,16 @@ func test_floor_is_prepared_before_the_first_shot() -> void:
 	_root().add_child(casings)
 	casings.set_physics_process(false)
 	casings._physics_process(0.01)
-	assert_eq(casings._queue.size(), 2, "N'hi ha d'haver una en marxa i dues que esperen")
+	assert_eq(casings._visible._queue.size(), 2, "N'hi ha d'haver una en marxa i dues que esperen")
 	for i in range(200):
 		casings._physics_process(0.0)
-		if casings._triangles.size() == 3:
+		if casings._visible._triangles.size() == 3:
 			break
 		# El fil demana les dades al servidor de render, que al joc l'atén a cada fotograma.
 		RenderingServer.force_sync()
 		OS.delay_msec(5)
 	for tile in tiles:
-		assert_true(casings._triangles.has(tile.mesh), "El terra ha d'estar a punt")
+		assert_true(casings._visible.is_ready(tile.mesh), "El terra ha d'estar a punt")
 	for node: Node in [casings, player] + tiles:
 		node.free()
 
@@ -198,8 +198,8 @@ func test_leaving_while_the_floor_is_being_prepared() -> void:
 		tile.mesh = BoxMesh.new()
 		var casings := Casings.new()
 		_root().add_child(casings)
-		casings._prepare([tile] as Array[MeshInstance3D])
-		casings._work()
+		casings._visible.prepare([tile] as Array[MeshInstance3D])
+		casings._visible.work()
 		casings.free()
 		tile.free()
 	RenderingServer.force_sync()

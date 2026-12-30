@@ -2,9 +2,9 @@
 tags: [index, documentacio]
 ---
 
-# FIB — Documentació
+# Codename Iberia — Documentació
 
-Vault de documentació del joc **FIB** (Godot 4.6, estètica art decó negre i daurat, post-apocalíptic).
+Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estètica art decó negre i daurat, post-apocalíptic).
 
 ## Pàgines
 
