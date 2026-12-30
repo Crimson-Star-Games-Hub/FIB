@@ -355,6 +355,7 @@ static func make(id: StringName) -> StandardMaterial3D:
 	if float(spec.get("anisotropy", 0.0)) > 0.0:
 		m.anisotropy_enabled = true
 		m.anisotropy = float(spec.get("anisotropy", 0.0))
+	SurfaceLift.apply_next(m, SurfaceLift.family_of(String(id).capitalize()))
 	return m
 
 

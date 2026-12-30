@@ -51,6 +51,9 @@ uniform float instance_variation = 1.0;
 // 3 = teles del camp, 4 = bandera onejant ancorada al pal (eix local +X),
 // 5 = tela penjada en repòs (interior sense vent, ancorada per dalt a Y).
 uniform float sway_strength = 0.0;
+// Fracció de la distància que la superfície s'acosta a la càmera, només en
+// profunditat, perquè no parpellegi amb una altra al mateix pla (SurfaceLift).
+uniform float surface_lift = 0.0;
 uniform float sway_speed = 1.6;
 uniform int sway_mode = 0;
 uniform float sway_length = 3.8;
@@ -113,6 +116,7 @@ float _vnoise(vec3 p) {
 }
 
 void vertex() {
+	Z_CLIP_SCALE = 1.0 - surface_lift;
 	if (sway_strength > 0.0001) {
 		vec3 sway_origin = MODEL_MATRIX[3].xyz;
 		float weight = 0.0;
