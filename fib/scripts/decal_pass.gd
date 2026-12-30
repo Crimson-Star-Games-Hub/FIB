@@ -42,7 +42,7 @@ const ZONE_CONFIG := {
 	"motel": {
 		"seed": 1105, "wall_h": 2.95, "walls": 16, "floors": 8,
 		"posters": ["poster_mercado"], "graffiti": 1, "blood": 1,
-		"oil": 0.3, "damp": 0.8, "moss": 0.5, "rust": 0.3,
+		"oil": 0.0, "damp": 0.7, "moss": 0.0, "rust": 0.0,
 	},
 	"casa_raso": {
 		"seed": 1106, "wall_h": 2.95, "walls": 12, "floors": 3,

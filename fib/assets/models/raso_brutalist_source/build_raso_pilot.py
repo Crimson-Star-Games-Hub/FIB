@@ -76,6 +76,7 @@ import pilot_market  # noqa: E402
 import pilot_interiors  # noqa: E402
 import pilot_church_inside  # noqa: E402
 import pilot_town_hall_inside  # noqa: E402
+import pilot_motel_inside  # noqa: E402
 
 ASSETS = {
     "RB_CarSaloon": lambda: pilot_car.build("RB_CarSaloon"),
@@ -94,6 +95,7 @@ ASSETS.update(pilot_market.ASSETS)
 ASSETS.update(pilot_interiors.ASSETS)
 ASSETS.update(pilot_church_inside.ASSETS)
 ASSETS.update(pilot_town_hall_inside.ASSETS)
+ASSETS.update(pilot_motel_inside.ASSETS)
 
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
 _defaults = (L.AO_MIN_VALUE, L.RESOLVE_COPLANAR_DEFAULT)

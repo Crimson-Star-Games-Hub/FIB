@@ -29,6 +29,30 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: interiors de l'església, l'ajuntament i el motel, i mercat
+
+- **Què:** refets per dins l'església, l'Ajuntament i el motel, i el gènere del mercat de la gasolinera. La planta, les portes, el botí, les missions, els NPC i els rètols són els mateixos.
+	- **Església:** calç, arcs, embigat de fusta, vitralls, sòcol de rajola, terra d'escacs, retaule i imatgeria nova.
+	- **Ajuntament:** guix, sostres de cassetons, mosaic hidràulic, arrambadors de fusta, finestres i mobles d'oficina antics.
+	- **Motel:** terratzo, taulons, papers pintats i moqueta; 24 mobles, quatre dels quals són nous.
+	- **Mercat:** banc de fabricació nou, parada de verdura, parada de vell, prestatgeries plenes, caixes de fruita i garlandes de bombetes. El banc també surt a Ciudad Caos.
+- **Arreglat:** el crucifix de l'altar petit de les catacumbes travessava el terra; ara és més petit.
+- **Fitxers afectats:**
+	- `assets/models/raso_brutalist_source/pilot_{church_inside,motel_inside,room_kit}.py`, `pilot_market.py` i `assets/models/furniture_source/` — generadors (obra pròpia).
+	- `assets/models/{raso,church,ajuntament}_brutalist/`, `assets/models/hero_extra/HE_CraftingBench.glb` — GLB nous o regenerats.
+	- `assets/materials/ambientcg/{paperovals,paperstripes,paperflora,carpetmotel}/` — obra pròpia, 2,1 MB.
+	- `scripts/{church,town_hall,motel}_finishes.gd`, `scripts/motel_shell.gd`, `shaders/stained_glass.gdshader` — nous.
+	- `scripts/{church_shell,ajuntament_shell,motel_world,motel_upper_floor,motel_builder,motel_props,motel_room_props,raso_gasolinera}.gd` — construcció amb els models i acabats nous.
+	- `scripts/world_builder.gd` (`solid()`, només col·lisió), `scripts/casa_raso_finishes.gd` (`pave()`), `scripts/furniture_material_library.gd`, `scripts/raso_assets.gd`.
+	- `assets/lighting/voxel_gi/{esglesia,ajuntament,motel,hospital,casa_raso}.res` — il·luminació cuita de nou.
+	- `tools/benchmark_gpu.gd` — vistes d'ajuntament, motel i mercat.
+- **Reutilitzat:** `CasaRasoFinishes`, `HospitalFinishes`, `PbrShaderMaterial`, `FurnitureMaterialLibrary`, `furn_lib.py`, `pilot_facade.py`, `MeshFactory` i `ZfightGuard`.
+- **Rendiment (1080p, qualitat mitjana, Intel Arc 140T integrada):** església 72 FPS, ajuntament 67, motel 89 i mercat 50. No s'ha comparat amb la versió anterior.
+- **Proves:** 1.318, totes correctes. S'han pujat límits de triangles: parades (27.000) i prestatgeria (25.000) del mercat, models d'interior sencers (60.000), recanvis d'El Raso (de 155.000 a 215.000) i superfícies del kit (de 420 a 480). Els mobles del motel tenen un límit propi de 160.000. Les proves que buscaven text del codi vell del motel ara miren els models: portes lliures i cap cara coplanar.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, la descripció dels interiors). El mapa no canvia.
+- **Per què:** eren els interiors d'El Raso que quedaven per sota de les cases i de l'hospital. Segueix el [[Pla gràfic realista i optimitzat]].
+
+
 ## [2026-12-30] Fase 4 gràfica: mobles de les cases i equipament de l'hospital
 
 - **Què:** remodelats 46 mobles i estris de les cases dels veïns i tot l'equipament de l'Hospital Central. Parets, planta, portes, botí i missions no canvien.

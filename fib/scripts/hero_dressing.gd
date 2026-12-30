@@ -40,7 +40,7 @@ const ZONE_CONFIG := {
 		"seed": 3104, "papers": 4, "cables": 1, "weeds": 0, "tarps": 0, "drapes": 1, "panels": 1,
 	},
 	"motel": {
-		"seed": 3105, "papers": 3, "cables": 1, "weeds": 0, "tarps": 1, "drapes": 2, "panels": 0,
+		"seed": 3105, "papers": 3, "cables": 1, "weeds": 0, "tarps": 0, "drapes": 0, "panels": 0,
 	},
 	"casa_raso": {
 		"seed": 3106, "papers": 3, "cables": 1, "weeds": 0, "tarps": 0, "drapes": 1, "panels": 0,

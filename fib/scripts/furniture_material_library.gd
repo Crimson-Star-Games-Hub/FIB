@@ -15,6 +15,18 @@ const BARE := {"edge_strength": 0.35, "edge_metallic": 1.0, "edge_roughness": 0.
 const ROWS := {
 	"Walnut": ["wood051", Color(0.27, 0.155, 0.09), 0.42, 0.0, 0.9, 0.35, WOOD_EDGE, Color(0.42, 0.27, 0.16)],
 	"Oak": ["wood060", Color(0.44, 0.29, 0.165), 0.5, 0.0, 0.9, 0.4, WOOD_EDGE, Color(0.55, 0.40, 0.26)],
+	"Teak": ["wood060", Color(0.345, 0.225, 0.125), 0.46, 0.0, 0.9, 0.35, WOOD_EDGE, Color(0.54, 0.35, 0.19)],
+	"VinylRust": ["leather027", Color(0.27, 0.135, 0.07), 0.46, 0.0, 1.6, 0.4, CLOTH, Color(0.46, 0.25, 0.14)],
+	"Spread": ["fabric019", Color(0.42, 0.23, 0.10), 0.95, 0.0, 1.6, 1.3, CLOTH, Color(0.52, 0.34, 0.2)],
+	"Drape": ["fabric030", Color(0.44, 0.37, 0.23), 0.95, 0.0, 2.0, 0.8, CLOTH, Color(0.56, 0.44, 0.26)],
+	"LeafDry": ["plaster001", Color(0.33, 0.215, 0.09), 0.8, 0.0, 2.0, 0.5, {"edge_strength": 0.4, "streak": 0.0}, Color(0.45, 0.33, 0.17)],
+	"Bark": ["wood066", Color(0.27, 0.20, 0.13), 0.9, 0.0, 2.5, 1.2, WOOD_EDGE, Color(0.36, 0.28, 0.19)],
+	"Lemon": ["plaster001", Color(0.66, 0.50, 0.07), 0.45, 0.0, 3.0, 0.7, {"edge_strength": 0.1, "streak": 0.0}, Color(0.6, 0.5, 0.2)],
+	"Aubergine": ["plaster001", Color(0.060, 0.022, 0.050), 0.24, 0.0, 2.0, 0.2, {"edge_strength": 0.1, "streak": 0.0}, Color(0.12, 0.06, 0.1)],
+	"Onion": ["plaster001", Color(0.44, 0.235, 0.09), 0.42, 0.0, 3.0, 0.5, {"edge_strength": 0.15, "streak": 0.0}, Color(0.5, 0.33, 0.17)],
+	"Vise": ["plaster001", Color(0.10, 0.19, 0.20), 0.5, 0.0, 1.4, 0.5, RUST_EDGE, Color(0.24, 0.23, 0.21)],
+	"OilCan": ["plaster001", Color(0.21, 0.24, 0.13), 0.5, 0.0, 1.2, 0.4, RUST_EDGE, Color(0.24, 0.20, 0.13)],
+	"ShadeEnamel": ["plaster001", Color(0.13, 0.22, 0.17), 0.36, 0.0, 1.2, 0.3, RUST_EDGE, Color(0.24, 0.22, 0.18)],
 	"Pine": ["wood066", Color(0.45, 0.335, 0.215), 0.68, 0.0, 0.7, 0.6, WOOD_EDGE, Color(0.60, 0.48, 0.33)],
 	"Rush": ["fabric030", Color(0.56, 0.44, 0.25), 0.9, 0.0, 3.0, 0.7, CLOTH, Color(0.62, 0.50, 0.30)],
 	"Formica": ["plaster001", Color(0.66, 0.60, 0.46), 0.34, 0.0, 0.5, 0.12, {"edge_strength": 0.4, "streak": 0.0}, Color(0.30, 0.20, 0.13)],
@@ -115,6 +127,7 @@ const PAINTED := {"PaintingA": "painting_a", "PaintingB": "painting_b", "Paintin
 ## Llums petites: color i intensitat.
 const GLOW := {
 	"Trace": [Color(0.35, 1.0, 0.55), 1.6], "PilotRed": [Color(1.0, 0.16, 0.08), 1.6], "PilotAmber": [Color(1.0, 0.55, 0.12), 1.4],
+	"Bulb": [Color(1.0, 0.76, 0.42), 2.2],
 }
 
 ## Vidres de llum encesos: color, claror i intensitat.

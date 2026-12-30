@@ -95,12 +95,12 @@ func test_light_and_sign_rule_is_documented_and_audited() -> void:
 
 func test_motel_casa_and_mansion_fixes() -> void:
 	var motel_room := _read("res://scripts/motel_room_props.gd")
-	assert_contains(motel_room, "1.95 if upper else 2.2",
+	assert_contains(motel_room, "WINDOW_Y_UPPER if upper else WINDOW_Y",
 		"Les finestres altes del Motel s'han de pujar per no tocar el radiador")
-	assert_contains(motel_room, "Vector3(x0 + 0.85, base_y, z_in",
+	assert_contains(motel_room, "Vector3(x0 + 0.60, base_y, z_in + side * 0.55)",
 		"El cavallet de maletes ha d'anar a l'altre racó, separat de l'escriptori")
 	var motel_upper := _read("res://scripts/motel_upper_floor.gd")
-	assert_contains(motel_upper, "UPPER_FLOOR_Y + 1.95",
+	assert_contains(motel_upper, "const WEST_WINDOW_Y := 1.95",
 		"Les finestres altes de la façana oest del Motel també s'han d'alinear a 6,35 m")
 	var motel_props := _read("res://scripts/motel_props.gd")
 	assert_false(motel_props.contains("_hero(\"ceiling_lamp\", Vector3(11.5, FLOOR_H - 0.02, 8.5)"),

@@ -9,6 +9,8 @@ const MARKET_CX := 42.0
 const MARKET_CZ := 35.0
 const SHOP_CX := 51.0
 const SHOP_CZ := 42.0
+## Alçada on es lliguen les garlandes als pilars.
+const LIGHTS_Y := 3.70
 
 
 func _init(world: Node3D) -> void:
@@ -33,6 +35,9 @@ func build(market: Node3D) -> void:
 	for sx in [34.0, 50.0]:
 		for sz in [28.5, 41.5]:
 			_w._collision_box(Vector3(0.62, 5.2, 0.62), Vector3(sx, 2.6, sz), market)
+	# Garlandes de bombetes de pilar a pilar, per sobre de les parades.
+	for z in [28.5, 41.5]:
+		_prop("string_lights", Vector3(MARKET_CX, LIGHTS_Y, z), 0.0, 1.0, false, market)
 	# Sortidors dels seixanta, encarats cap al carrer Major (est).
 	for z in [32.0, 38.0]:
 		_prop("fuel_pump", Vector3(37.0, 0.0, z), 90.0, 1.0, true, market)
@@ -61,12 +66,12 @@ func build(market: Node3D) -> void:
 	# té la seva versió desmuntada (tauler plegat, pals i lona enrotllada) que
 	# `RasoDailyLife` intercanvia fora de l'horari del mercat.
 	for spec in [
-		[Vector3(34.0, 0.0, 34.0), 0.3],
-		[Vector3(34.0, 0.0, 39.0), -0.4],
-		[Vector3(43.0, 0.0, 45.4), 0.9],
+		["market_stall", Vector3(34.0, 0.0, 34.0), 0.3],
+		["stall_goods", Vector3(34.0, 0.0, 39.0), -0.4],
+		["market_stall", Vector3(43.0, 0.0, 45.4), 0.9],
 	]:
-		var stall: Node3D = _prop("market_stall", spec[0], float(spec[1]), 1.0, true, market)
-		var folded: Node3D = _build_dismantled_stall(spec[0], float(spec[1]), market)
+		var stall: Node3D = _prop(String(spec[0]), spec[1], float(spec[2]), 1.0, true, market)
+		var folded: Node3D = _build_dismantled_stall(spec[1], float(spec[2]), market)
 		_w.register_market_stall(stall, folded)
 	# Caixes, barrils i runa del mercat (les caixes queden davant del volum de
 	# la botiga, no dins seu).

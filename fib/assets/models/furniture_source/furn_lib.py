@@ -306,3 +306,11 @@ def picture(w, h, loc, mat, rot=(0, 0, 0)):
     L._assign(obj, mat)
     obj.location, obj.rotation_euler = loc, rot
     return add(obj)
+
+
+def merge(pairs):
+    """Unifica materials gairebé iguals: cada un és una crida de dibuix més."""
+    for obj in P:
+        name = obj.data.materials[0].name if obj.data.materials else ""
+        if name in pairs:
+            L._assign(obj, pairs[name])

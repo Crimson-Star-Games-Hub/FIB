@@ -51,7 +51,13 @@ Kit **Brutalista/Racionalista** de l'interior de l'Església catòlica de El Ras
 | `slit_window` | `CH_SlitWindow.glb` | 1,31 × 5,40 × 0,51 | Finestra estreta de vitrall amb marc de formigó, perfils d'acer, panys de colors i un pany taulat |
 | `sacristy_cabinet` | `CH_SacristyCabinet.glb` | 2,44 × 2,23 × 0,69 | Armari de vestiments de roure fosc amb tres portes altes, calaixos, tiradors i frontisses de bronze (saquejable via `LootPropCatalog`) |
 
-## Interior Brutalista (`esglesia.tscn`)
+## Interior (`esglesia.tscn`)
+
+> Refet el 2026-12-30. Ara té parets de calç que salta fins al totxo, arcs de mig punt sobre pilars quadrats, embigat de fusta, vitralls de colors, sòcol de rajola pintada i terra d'escacs de marbre i fang cuit; al presbiteri hi ha un retaule de fusta daurada amb el crucifix. La descripció de peces de sota val per a la distribució; on parla de formigó, terratzo, claristori o oculus, mana aquesta nota.
+
+- **Estructura:** `RB_ChurchInterior` (`raso_brutalist_source/pilot_church_inside.py`). Materials a `scripts/church_finishes.gd`, vitralls a `shaders/stained_glass.gdshader` i col·lisions a `church_shell.gd`.
+- **Mobiliari i imatgeria:** `furniture_source/furn_church.py` i `furn_figures.py`. Nous: `CH_Retable`, `CH_TabernaclePlinth`, `CH_SideAltar`, `CH_CredenceTable` i `CH_SacristyTable`. Les figures parteixen del cos humà del joc (MakeHuman, CC0).
+- El generador antic (`church_brutalist_source/`) ja no s'ha d'executar per a les peces refetes.
 
 - **Arquitectura (`church_shell.gd`):** caixa de formigó vist de 24 × 32 m (X −12..+12, Z −16..+16). Nau central de 10,6 m d'alçada amb **claristori** de set finestres estretes de vitrall per banda i **claraboia lineal** central de 2,4 m entre bigues de formigó, conductes i safates de cables penjats. Naus laterals a 5,2 m amb **pòrtics de formigó** (pilars de 0,72 m i bigues longitudinals) en lloc d'arcs, capitells o columnes. Llosanes de formigó amb nervis transversals, juntes d'encofrat, esquerdes, humitats i molsa.
 - **Terra:** terratzo de formigó en lloses de 2 m (banda central fosca, peces substituïdes per formigó enrasat), catifa burdeus de 2,2 m fins als graons, franges de bronze, bassal sota una fuita i molsa a les cantonades.

@@ -452,21 +452,27 @@ func test_reentering_motel_with_freed_maria_uses_freed_line() -> void:
 
 
 func test_motel_trim_skips_the_door_openings() -> void:
-	var world_text := _read_text(MOTEL_WORLD)
-	assert_contains(world_text, "segments_outside", "Les motllures s'han de partir a les portes")
-	assert_contains(world_text, "_add_trim_run_x(z, 0.95", "La motllura baixa del passadís ha de tenir buits")
-	var upper_text := _read_text("res://scripts/motel_upper_floor.gd")
-	assert_contains(world_text, "segments_outside(-5.8, 14.8, room_gaps)",
-		"La faixa vermella de baix s'ha de partir a les portes")
-	assert_contains(upper_text, "segments_outside(-5.8, 14.8, door_gaps)",
-		"La faixa vermella de dalt s'ha de partir a les portes")
-	var segments := MeshFactory.segments_outside(-5.8, 14.8, [
-		Vector2(-3.15, -1.85), Vector2(3.85, 5.15), Vector2(10.85, 12.15),
-	])
-	for seg in segments:
-		for gap in [Vector2(-3.15, -1.85), Vector2(3.85, 5.15), Vector2(10.85, 12.15)]:
-			assert_false(seg.x < gap.y and seg.y > gap.x,
-				"Cap tram de motllura pot trepitjar una porta")
+	# L'arrambador i les motllures van dins del model de cada planta: es mira que
+	# cap triangle no tapi el pas de les portes, ni al model ni a les col·lisions.
+	var gaps: Array = MotelShell.door_gaps()
+	assert_eq(gaps.size(), 3, "El passadís té tres portes per banda")
+	for alias in ["motel_inside_a", "motel_inside_b"]:
+		var model := RasoAssets.make(alias)
+		var blocked := 0
+		for raw in model.find_children("*", "MeshInstance3D", true, false):
+			var faces := (raw as MeshInstance3D).mesh.get_faces()
+			for i in range(0, faces.size(), 3):
+				var c := (faces[i] + faces[i + 1] + faces[i + 2]) / 3.0
+				if absf(absf(c.z) - MotelLayout.CORRIDOR_Z) > 0.12 or c.y < 0.03 or c.y > 2.0:
+					continue
+				for gap: Vector2 in gaps:
+					if c.x > gap.x + 0.06 and c.x < gap.y - 0.06:
+						blocked += 1
+		assert_eq(blocked, 0, "%s no pot tapar cap porta del passadís" % alias)
+		model.free()
+	for seg in MeshFactory.segments_outside(MotelLayout.CORRIDOR_X0, MotelLayout.CORRIDOR_X1, gaps):
+		for gap: Vector2 in gaps:
+			assert_false(seg.x < gap.y and seg.y > gap.x, "Cap tram de paret pot trepitjar una porta")
 
 
 func test_motel_corridor_lights_do_not_overlap_signs() -> void:

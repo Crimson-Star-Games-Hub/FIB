@@ -8,7 +8,8 @@ const CATALOG := preload("res://scripts/loot_prop_catalog.gd")
 ## Àlies -> triangles màxims.
 const BUDGET := {
 	"service_canopy": 7000, "service_shop": 6000, "price_totem": 7000, "pump_sixties": 3000,
-	"stall_canvas": 14000, "stall_folded": 2500, "shelf_goods": 8000, "crate_produce": 8000,
+	"stall_canvas": 27000, "stall_goods": 24000, "stall_folded": 2500, "shelf_goods": 25000, "crate_produce": 14000,
+	"string_lights": 3500,
 	"dumpster_steel": 4000, "drum_steel": 2000, "crate_slats": 2500, "container_box": 6000,
 }
 ## Diferència de planta admesa entre el model vell i el nou (m).

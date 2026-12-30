@@ -143,6 +143,20 @@ static func daylight() -> float:
 	return smoothstep(5.5, 9.0, float(clock.time_of_day)) * (1.0 - smoothstep(18.0, 21.0, float(clock.time_of_day)))
 
 
+## Paviment d'una sala: un pla a `y` amb el material repetit en metres del món.
+static func pave(parent: Node, x0: float, x1: float, z0: float, z1: float, y: float, mat: Material) -> MeshInstance3D:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(x1 - x0, z1 - z0)
+	var mi := MeshInstance3D.new()
+	mi.name = "Paviment"
+	mi.mesh = plane
+	mi.material_override = mat
+	mi.position = Vector3((x0 + x1) * 0.5, y, (z0 + z1) * 0.5)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
 ## Posa els materials de la casa a les peces de la closca.
 static func apply(node: Node, materials: Dictionary) -> void:
 	var mi := node as MeshInstance3D

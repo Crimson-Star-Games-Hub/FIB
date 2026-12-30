@@ -1,15 +1,18 @@
-# Mobles de les cases i equipament de l'hospital
+# Mobles d'El Raso i equipament de l'hospital
 
-Generador dels 46 mobles `CB_*` de les cases i de l'equipament `BH_*` de l'hospital.
+Generador dels mobles de les cases (`CB_*`), l'hospital (`BH_*`), l'església (`CH_*`), l'ajuntament (`AH_*`), el motel i el mercat (`RB_*`) i del banc de fabricació (`HE_CraftingBench`).
 Tot és obra pròpia del projecte; les textures PBR dels materials són CC0 d'AmbientCG.
 
 ```
 blender --background --python build_furniture.py -- CB_Bed BH_Stool
 ```
 
-- `build_furniture.py`: entrada. Escriu el GLB a `casa_brutalist/` o `hospital_brutalist/` segons el prefix.
+- `build_furniture.py`: entrada. Escriu el GLB a la carpeta del kit segons el prefix.
 - `furn_lib.py`: peces comunes (coixins, tubs, torns, tiradors, llibres, ampolles, rodes...).
 - `furn_home*.py`: cases. `furn_ward.py`, `furn_theatre.py`, `furn_storage.py` i `furn_fixtures.py`: hospital.
+- `furn_church.py` i `furn_figures.py`: església i imatgeria. `furn_town.py`: ajuntament. `furn_motel.py`: motel. `furn_market.py` i `furn_stalls.py`: mercat.
+- Les figures es fan amb els cossos de `assets/models/characters/` (MakeHuman, CC0).
+- `paint_town.py`: plànol, catifa i retrats de l'ajuntament. `paint_motel.py`: papers pintats i moqueta del motel (`assets/materials/ambientcg/paper*` i `carpetmotel`). Tot obra pròpia.
 - `paint_textures.py`: pinta els tres quadres i la catifa de `assets/materials/furniture/` (7 JPG, 0,6 MB, obra pròpia).
 
 Els materials `MAT_Fn*` són a `scripts/furniture_material_library.gd`.

@@ -12,7 +12,7 @@ const NEW_MODELS := {
 	"dead_tree_oak": 8000, "dead_tree_olive": 8000, "fountain_stone": 13000,
 	"power_pole_wood": 5000, "ruin_wall": 12000,
 	"service_canopy": 7000, "service_shop": 6000, "price_totem": 7000, "pump_sixties": 3000,
-	"stall_canvas": 14000, "shelf_goods": 8000, "crate_produce": 8000,
+	"stall_canvas": 27000, "shelf_goods": 25000, "crate_produce": 14000,
 	"dumpster_steel": 4000, "drum_steel": 2000, "crate_slats": 2500, "container_box": 6000,
 }
 const HOUSES := 15

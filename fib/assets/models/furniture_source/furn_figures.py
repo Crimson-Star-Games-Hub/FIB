@@ -13,7 +13,7 @@ from mathutils import Vector, noise
 
 import mansion_builder_lib as L
 from furn_lib import P, add, group, pipe
-from pilot_car import new_object
+from pilot_car import loft, new_object
 
 CHAR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "characters"))
 CHILD = {"clavicle": "upperarm", "upperarm": "lowerarm", "lowerarm": "hand", "hand": "middle_01", "thigh": "calf",
@@ -153,6 +153,48 @@ def sleeve(a, b, r0, r1, mat, seed=0):
     return add(obj)
 
 
+def foot(knee, ankle, ball, side, mat):
+    """Peu nu: el cos del joc no en té perquè sempre va calçat.
+
+    `side` és +1 per a l'esquerre (dit gros cap a -X) i -1 per al dret.
+    """
+    d = (ball - ankle).normalized()
+    up = (Vector((0, -1, 0)) - d * Vector((0, -1, 0)).dot(d)).normalized()
+    across = d.cross(up).normalized()
+    if across.x < 0:
+        across = -across
+    inner = across * -side
+    length = (ball - ankle).length
+    start = len(P)
+
+    def spot(f, u, s):
+        return ankle + d * f + up * u + inner * s
+    ring_at = [(-0.050, 0.004, 0.034, 0.036), (-0.010, -0.004, 0.036, 0.040), (0.030, -0.006, 0.037, 0.036), (length * 0.55, -0.010, 0.040, 0.027),
+               (length * 0.85, -0.016, 0.045, 0.021), (length + 0.012, -0.020, 0.045, 0.016), (length + 0.030, -0.022, 0.040, 0.011)]
+    add(loft([[spot(f, u + ry * sin(tau * i / 16), rx * cos(tau * i / 16)) for i in range(16)] for f, u, rx, ry in ring_at], "Peu", mat))
+    add(L.sphere(0.032, tuple(spot(-0.012, -0.034, 0)), mat_name=mat, segments=14, rings=8))
+    for i in range(5):
+        s = 0.034 - 0.0172 * i
+        r = (0.0125, 0.0092, 0.0088, 0.0082, 0.0078)[i]
+        reach = (0.060, 0.063, 0.057, 0.050, 0.041)[i]
+        pipe([spot(length - 0.005, -0.017, s * 0.96), spot(length + reach * 0.6, -0.018, s), spot(length + reach, -0.024, s * 1.02)], r, mat, 0.01, 10)
+        add(L.sphere(r * 1.06, tuple(spot(length + reach, -0.024, s * 1.02)), mat_name=mat, segments=10, rings=6))
+    shin = (knee - ankle).normalized()
+    pipe([ankle - shin * 0.012, ankle + shin * 0.06, ankle + shin * 0.135], 0.034, mat, 0, 16, 1, 0.031)
+    parts = P[start:]
+    del P[start:]
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    for o in parts:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+    obj = parts[0]
+    m = obj.modifiers.new("Volum", "REMESH")
+    m.mode, m.voxel_size = "VOXEL", 0.0042
+    return carve(obj, mat, 1500, smooth=3)
+
+
 def corpus(scale=1.0, skin="MAT_FnPolychrome", cloth="MAT_FnGesso", tris=7000):
     """Crist a la creu; l'origen queda al centre dels braços, a la creu."""
     meshes, j = body("base_male", [
@@ -166,6 +208,8 @@ def corpus(scale=1.0, skin="MAT_FnPolychrome", cloth="MAT_FnGesso", tris=7000):
     with group((0, -0.055 * scale, 0), scale=scale):
         with group((0, -(hand.y), -hand.z)):
             carve(meshes["Body"], skin, tris)
+            for k, s in (("_l", 1), ("_r", -1)):
+                foot(j["calf" + k], j["foot" + k], j["ball" + k], s, skin)
             carve(meshes["HairLong"], "MAT_FnHairCarved", 1800, 0.012, smooth=3)
             carve(meshes["BeardFull"], "MAT_FnHairCarved", 700, 0.007, smooth=1)
             hp = (j["thigh_l"] + j["thigh_r"]) / 2

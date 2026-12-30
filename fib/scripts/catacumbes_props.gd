@@ -132,7 +132,7 @@ func build_crypt() -> void:
 	_hero("sarcophagus_worn", Vector3(-8.0, 0.0, 9.5), 0.0, 1.0, true)
 	# Absis de la paret sud: crucifix de bronze (reutilitzat de l'església),
 	# dos conjunts d'espelmes, cera consumida i una vitrina de ciris.
-	_church("crucifix", Vector3(-8.0, 1.65, 11.97), 180.0, 0.85, false)
+	_church("crucifix", Vector3(-8.0, 1.68, 11.97), 180.0, 0.72, false)
 	_hero("candle_cluster", Vector3(-9.3, 0.0, 11.35), 0.0, 0.9, false)
 	_hero("candle_cluster", Vector3(-6.7, 0.0, 11.35), 0.0, 0.9, false)
 	_hero("candle_stubs", Vector3(-8.0, 0.0, 10.74), 12.0, 0.9, false)

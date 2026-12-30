@@ -14,12 +14,11 @@ from pilot_facade import blind, building, fbox, finish, grille, wall, window
 from pilot_hospital import text
 from pilot_houses import aircon, dado, downpipe, volume
 from pilot_props import tube
-from pilot_yard import OLD_WOOD, WOOD, rrect, slats
+from pilot_yard import OLD_WOOD, WOOD, rrect
 
 IRON, RUST, DARK, CANVAS = "MAT_Iron", "MAT_Rust", "MAT_Charcoal", "MAT_CanvasTarp"
 CREAM, RED, TEAL, BOARD = "MAT_FrameWhite", "MAT_PaintRedFaded", "MAT_PaintTeal", "MAT_BoardConcrete"
 SHEET, TRIM = "MAT_SheetRusty", "MAT_TrimConcrete"
-TOMATO, LEAF, ORANGE, EARTH = "MAT_FruitRed", "MAT_FruitGreen", "MAT_FruitOrange", "MAT_FruitEarth"
 
 
 # --- Marquesina -------------------------------------------------------------
@@ -197,50 +196,6 @@ def pump():
 
 
 # --- Gèneres ----------------------------------------------------------------
-def _fruit(p, kind, x, y, z, rng):
-    if kind == TOMATO:
-        r = rng.uniform(0.038, 0.048)
-        p.append(sphere(r, (x, y, z), TOMATO, (1, 1, 0.82), 10, 6))
-    elif kind == ORANGE:
-        p.append(sphere(rng.uniform(0.042, 0.05), (x, y, z), ORANGE, (1, 1, 0.96), 10, 6))
-    elif kind == EARTH:
-        p.append(sphere(0.045, (x, y, z), EARTH, (rng.uniform(1.0, 1.4), 0.85, 0.75), 9, 5))
-    else:
-        # Col: cabdell i quatre fulles obertes
-        p.append(sphere(0.078, (x, y, z + 0.02), LEAF, (1, 1, 0.86), 10, 6))
-        for i in range(4):
-            a = tau * i / 4 + rng.random()
-            leaf = sphere(0.075, (x + 0.05 * cos(a), y + 0.05 * sin(a), z), LEAF, (0.95, 0.28, 0.85), 8, 5)
-            leaf.rotation_euler = (radians(24), 0, a + pi / 2)
-            p.append(leaf)
-
-
-def _heap(p, kind, cx, cy, z, w, d, rng):
-    pitch = 0.165 if kind == LEAF else 0.092
-    nx, ny = max(2, int(w / pitch)), max(2, int(d / pitch))
-    for i in range(nx):
-        for k in range(ny):
-            t = 1 - (abs((i + 0.5) / nx - 0.5) + abs((k + 0.5) / ny - 0.5))
-            _fruit(p, kind, cx - w / 2 + w * (i + 0.5) / nx + rng.uniform(-0.012, 0.012),
-                   cy - d / 2 + d * (k + 0.5) / ny + rng.uniform(-0.012, 0.012), z + 0.05 * t + rng.uniform(-0.008, 0.008), rng)
-
-
-def _fruit_box(p, cx, cy, z, w, d, h, kind, rng):
-    """Caixa de llistons plena fins a dalt."""
-    slats(p, cx, cy, z, w, d, h, 2, rng, gap=0.022)
-    p.append(box((w - 0.03, d - 0.03, 0.012), (cx, cy, z + 0.012), mat_name=WOOD, bevel=0.0))
-    p.append(box((w - 0.05, d - 0.05, h * 0.55), (cx, cy, z + 0.02 + h * 0.28), mat_name=DARK, bevel=0.0))
-    _heap(p, kind, cx, cy, z + h * 0.66 + 0.02, w - 0.09, d - 0.09, rng)
-
-
-def produce_crate():
-    p = building()
-    _fruit_box(p, 0, 0, 0.0, 0.80, 0.55, 0.30, LEAF, Random(4))
-    rng = Random(9)
-    _fruit_box(p, 0.02, 0.01, 0.315, 0.74, 0.50, 0.17, TOMATO, rng)
-    return finish(p, "RB_CrateProduce")
-
-
 def _sheet(fn, nu, nv, mat, t=0.014):
     """Tela: superfície `fn(u, v)` amb gruix."""
     bm, rows = bmesh.new(), []
@@ -264,15 +219,8 @@ def _striped(p, fn, nu, nv, t):
         p.append(_sheet(lambda u, v, i=i: fn((i + u) / 9, v), nu, nv, "MAT_AwningGreen" if i % 2 else "MAT_AwningCream", t))
 
 
-def _jar(p, x, y, z, r, h, mat, lid=RUST):
-    p.append(lathe([(0.0, z), (r, z), (r, z + h * 0.72), (r * 0.72, z + h * 0.86), (r * 0.72, z + h * 0.9), (0.0, z + h * 0.9)], mat, 10, (x, y, 0)))
-    p.append(cylinder(r * 0.78, h * 0.12, (x, y, z + h * 0.95), mat_name=lid, segments=10))
-
-
-def stall():
-    """Parada de pals i lona cosida, amb el tauler ple de verdura."""
-    p = building()
-    rng = Random(21)
+def stall_frame(p):
+    """Pals, tendal ratllat i lona del darrere; el gènere el posa `furn_stalls.py`."""
     tops = {(-1, -1): 2.02, (1, -1): 1.97, (-1, 1): 2.26, (1, 1): 2.24}
     for (sx, sy), z in tops.items():
         p.append(tube([(sx * 1.08, sy * 0.80, 0.0), (sx * 1.07 + 0.015, sy * 0.80, z * 0.5), (sx * 1.05, sy * 0.79, z + 0.03)], 0.034, OLD_WOOD, 3, 8, taper=0.027))
@@ -295,47 +243,6 @@ def stall():
     def back(u, v):
         return -1.02 + 1.35 * u, 0.835 + 0.02 * sin(u * 24) * (0.3 + v), 2.20 - 1.18 * v - 0.05 * sin(u * 9) * v
     p.append(_sheet(back, 24, 6, "MAT_SackCloth", 0.010))
-    # Tauler de taulons sobre cavallets, amb una roba que penja
-    for i in range(5):
-        p.append(box((2.24 + rng.uniform(-0.05, 0.03), 0.205, 0.035), (rng.uniform(-0.015, 0.015), -0.43 + i * 0.215, 0.86), (0, 0, rng.uniform(-0.004, 0.004)), WOOD, 0.005, segs=1))
-    for x in (-0.82, 0.82):
-        p.append(box((0.07, 0.98, 0.07), (x, 0, 0.805), mat_name=OLD_WOOD, bevel=0.006, segs=1))
-        for sy in (-1, 1):
-            for dx in (-0.13, 0.13):
-                p.append(bar3((x + dx * 0.3, sy * 0.36, 0.78), (x + dx, sy * 0.45, 0.0), 0.05, 0.035, OLD_WOOD, 0.004))
-        p.append(box((0.03, 0.80, 0.06), (x, 0, 0.34), mat_name=OLD_WOOD, bevel=0.004, segs=1))
-    p.append(box((1.70, 0.62, 0.025), (0, 0, 0.385), mat_name=WOOD, bevel=0.004, segs=1))
-
-    def cloth(u, v):
-        x = -1.0 + 1.18 * u
-        if v < 0.45:
-            return x, -0.10 - 0.455 * v / 0.45, 0.893 + 0.003 * sin(u * 17)
-        t = (v - 0.45) / 0.55
-        return x + 0.02 * t, -0.565 - 0.022 * sin(u * 30) * t, 0.885 - 0.44 * t - 0.03 * sin(u * 8) * t
-    p.append(_sheet(cloth, 26, 8, "MAT_SackCloth", 0.010))
-    for x, kind in ((-0.72, TOMATO), (-0.16, LEAF), (0.42, ORANGE)):
-        _fruit_box(p, x, 0.10, 0.905, 0.50, 0.36, 0.13, kind, rng)
-    # Balança, pots i un sac sota el tauler
-    p.append(box((0.24, 0.24, 0.10), (0.88, 0.05, 0.93), mat_name=RED, bevel=0.02))
-    p.append(cylinder(0.02, 0.10, (0.88, 0.05, 1.02), mat_name=IRON, segments=8))
-    p.append(lathe([(0.0, 1.06), (0.09, 1.06), (0.15, 1.10), (0.155, 1.105), (0.09, 1.072), (0.0, 1.072)], "MAT_CarChrome", 18, (0.88, 0.05, 0)))
-    p.append(cylinder(0.075, 0.02, (0.88, -0.075, 0.94), (radians(90), 0, 0), "MAT_CarLens", 18))
-    for i in range(4):
-        _jar(p, 0.76 + (i % 2) * 0.13, 0.30 + (i // 2) * 0.12, 0.878, 0.045, 0.14, ("MAT_FruitOrange", "MAT_GlassDirty")[i % 2])
-    _sack(p, -0.45, 0.02, 0.40, 0.21, 0.34)
-    _fruit_box(p, 0.38, 0.0, 0.40, 0.55, 0.40, 0.16, EARTH, rng)
-    return finish(p, "RB_StallCanvas")
-
-
-def _sack(p, x, y, z, r, h, lean=0.0):
-    prof = [(0.55, 0.0), (0.92, 0.05), (1.0, 0.3), (0.95, 0.6), (0.70, 0.80), (0.34, 0.88), (0.30, 0.92), (0.46, 1.0), (0.30, 0.99)]
-    rings = []
-    for f, t in prof:
-        rings.append([(x + lean * t + r * f * cos(tau * i / 16) * (1 + 0.05 * sin(i * 2.4 + t * 5)),
-                       y + r * 0.82 * f * sin(tau * i / 16) * (1 + 0.06 * sin(i * 1.7 + t * 4)), z + h * t) for i in range(16)])
-    obj = loft(rings, "Sac", "MAT_SackCloth")
-    L._shade(obj, 60.0)
-    p.append(obj)
 
 
 def stall_folded():
@@ -359,40 +266,5 @@ def stall_folded():
     return finish(p, "RB_StallFolded")
 
 
-def shelf():
-    """Prestatgeria de fusta amb pots, llaunes, sacs i capses."""
-    p = building()
-    rng = Random(33)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            p.append(box((0.05, 0.05, 2.06), (sx * 0.955, sy * 0.235, 1.03), mat_name=OLD_WOOD, bevel=0.006, segs=1))
-        p.append(bar3((sx * 0.955, -0.235, 0.35), (sx * 0.955, 0.235, 1.05), 0.03, 0.02, OLD_WOOD, 0.0))
-    levels = (0.16, 0.66, 1.14, 1.60)
-    for z in levels:
-        for y in (-0.165, 0.0, 0.165):
-            p.append(box((1.99, 0.155, 0.026), (0, y, z), (0, rng.uniform(-0.004, 0.004), 0), WOOD, 0.004, segs=1))
-    p.append(bar3((-0.93, 0.268, 0.25), (0.93, 0.268, 1.75), 0.05, 0.016, OLD_WOOD, 0.0))
-    _sack(p, -0.66, 0.0, 0.178, 0.23, 0.42, 0.02)
-    _sack(p, -0.20, 0.01, 0.178, 0.20, 0.36, -0.02)
-    _fruit_box(p, 0.50, 0.0, 0.178, 0.66, 0.42, 0.20, EARTH, rng)
-    for i in range(11):
-        x = -0.86 + i * 0.165 + rng.uniform(-0.02, 0.02)
-        if i in (4, 9):
-            continue
-        r, tone = rng.uniform(0.042, 0.055), rng.choice((RED, "MAT_PaintOchre", TEAL, "MAT_DownpipeZinc"))
-        p.append(lathe([(0, 0.674), (r, 0.674), (r, 0.68), (r * 0.97, 0.685), (r * 0.97, 0.79), (r, 0.795), (r, 0.802), (r * 0.9, 0.80), (0, 0.797)], tone, 14, (x, rng.uniform(-0.12, 0.0), 0)))
-    for x, w, h, tone in ((-0.66, 0.42, 0.24, "MAT_ShelterPoster"), (-0.20, 0.34, 0.30, "MAT_ShelterPoster"), (0.22, 0.36, 0.18, "MAT_PaintOchre")):
-        p.append(box((w, 0.32, h), (x, 0.01, 1.153 + h / 2), (0, 0, rng.uniform(-0.12, 0.12)), tone, 0.008, segs=1))
-    for i in range(3):
-        _jar(p, 0.55 + i * 0.15, -0.04 + 0.05 * (i % 2), 1.153, 0.055, 0.19, (ORANGE, "MAT_GlassDirty", TOMATO)[i])
-    for i in range(12):
-        x = -0.87 + i * 0.158
-        if i in (3, 7, 8):
-            continue
-        z, r = 1.613, 0.037
-        p.append(lathe([(0, z), (r, z), (r, z + 0.16), (r * 0.40, z + 0.22), (r * 0.36, z + 0.28), (0, z + 0.28)], rng.choice(("MAT_GlassDirty", "MAT_StainedAmber", "MAT_GlassDirty")), 10, (x, rng.uniform(-0.12, 0.08), 0)))
-    return finish(p, "RB_ShelfGoods")
-
-
-ASSETS = {"RB_ServiceCanopy": canopy, "RB_ServiceShop": shop, "RB_PriceTotem": totem, "RB_PumpSixties": pump, "RB_StallCanvas": stall,
-          "RB_StallFolded": stall_folded, "RB_ShelfGoods": shelf, "RB_CrateProduce": produce_crate}
+ASSETS = {"RB_ServiceCanopy": canopy, "RB_ServiceShop": shop, "RB_PriceTotem": totem, "RB_PumpSixties": pump,
+          "RB_StallFolded": stall_folded}

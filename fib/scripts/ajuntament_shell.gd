@@ -176,15 +176,7 @@ func build_tiles() -> void:
 
 
 func tile_rect(x0: float, x1: float, z0: float, z1: float, y: float, mat: Material, parent: Node3D) -> void:
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(x1 - x0, z1 - z0)
-	var mi := MeshInstance3D.new()
-	mi.name = "Paviment"
-	mi.mesh = plane
-	mi.material_override = mat
-	mi.position = Vector3((x0 + x1) * 0.5, y + FLOOR_TILE_TOP, (z0 + z1) * 0.5)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
+	CasaRasoFinishes.pave(parent, x0, x1, z0, z1, y + FLOOR_TILE_TOP, mat)
 
 
 func build_upper_slabs() -> void:

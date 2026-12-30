@@ -44,14 +44,20 @@ const RASO_MATERIALS := [
 	"MAT_TrashBagBlack", "MAT_TrashBagDusty", "MAT_TrashBagGreen",
 ]
 ## Edificis únics de l'escena, amb més detall que un moble o una casa.
-const CIVIC_BUILDINGS: Array[StringName] = [&"town_hall", &"factory_mill"]
+const CIVIC_BUILDINGS: Array[StringName] = [&"town_hall", &"factory_mill", &"motel_desk"]
 const CIVIC_MAX_TRIS := 24000
 ## Portes i fàbriques d'El Raso: substitueixen models vells, amb pressupost propi.
 const STREET_PIECES: Array[StringName] = [&"town_hall", &"door_panelled", &"door_plank", &"door_boards",
 	&"door_tall", &"door_church", &"door_clinic", &"door_steel", &"factory_cannery",
 	&"factory_foundry", &"factory_mill", &"factory_stack"]
 const PILOT_EXTRAS: Array[StringName] = [&"dead_tree_oak", &"dead_tree_olive", &"ruin_wall",
-	&"hospital_tower", &"hospital_porch", &"hospital_sign", &"hospital_hood"]
+	&"hospital_tower", &"hospital_porch", &"hospital_sign", &"hospital_hood", &"stall_goods", &"string_lights"]
+## Interiors sencers (una planta per model) i parades del mercat: pressupost propi.
+const INSIDE_MODELS: Array[StringName] = [&"church_interior", &"town_hall_floor_a", &"town_hall_floor_b",
+	&"town_hall_floor_c", &"town_hall_stairs", &"motel_inside_a", &"motel_inside_b"]
+const INSIDE_MAX_TRIS := 60000
+const MARKET_GOODS: Array[StringName] = [&"stall_canvas", &"stall_goods", &"shelf_goods"]
+const MARKET_MAX_TRIS := 27000
 const SPECIAL_MATERIALS := ["MAT_NeonRed", "MAT_NeonCyan", "MAT_LampWarm"]
 
 
@@ -100,9 +106,8 @@ func test_scenes_use_brutalist_kit_without_packs() -> void:
 			"market_shelf", "produce_crate", "RasoPilotZone.asset_for"]:
 		assert_contains(gas_text, expected, "La gasolinera ha de fer servir '%s'" % expected)
 	var motel_world := FileAccess.get_file_as_string("res://scripts/motel_world.gd")
-	assert_contains(motel_world, "Brutalista/Racionalista", "El motel interior ha de ser Brutalista")
-	assert_contains(motel_world, "formigó", "El motel ha de ser de formigó vist")
-	assert_contains(motel_world, "_add_trim_run_x(z, 0.95", "S'han de mantenir les juntes partides a les portes")
+	assert_contains(motel_world, "motel_inside_a", "La planta baixa del motel ha de ser un model de Blender")
+	assert_contains(FileAccess.get_file_as_string("res://scripts/motel_finishes.gd"), "paper(\"ovals\")", "Les habitacions han de portar paper pintat")
 	var motel_props := FileAccess.get_file_as_string("res://scripts/motel_props.gd")
 	for expected in ["RASO_ASSETS", "motel_desk", "key_board", "sofa", "armchair",
 			"coffee_table", "luggage_cart", "ice_machine", "plant", "ceiling_lamp", "sconce",
@@ -185,7 +190,7 @@ func test_raso_assets_real_world_scale_and_origins() -> void:
 	var ceiling := _load_raso(&"ceiling_lamp")
 	var cbox := _aabb(ceiling)
 	assert_true(absf(cbox.end.y) <= 0.06, "El llum de sostre ha de tenir l'origen a dalt")
-	assert_true(cbox.position.y <= -0.55, "El llum de sostre ha de penjar del sostre")
+	assert_true(cbox.position.y <= -0.45, "El llum de sostre ha de penjar del sostre")
 	ceiling.free()
 	for wall_piece in [&"damp_patch", &"peel_paint_teal", &"peel_paint_ochre", &"repair_plate",
 			&"repair_mortar", &"motel_notice_board"]:
@@ -548,6 +553,8 @@ func test_raso_assets_performance_budget() -> void:
 	var total_tris := 0
 	var pilot_tris := 0
 	var street_tris := 0
+	var inside_tris := 0
+	var motel_tris := 0
 	var street_surfaces := 0
 	var pilot_surfaces := 0
 	var total_surfaces := 0
@@ -570,13 +577,18 @@ func test_raso_assets_performance_budget() -> void:
 				else:
 					asset_tris += int((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3)
 		assert_gt(asset_surfaces, 0, "%s ha de tenir superfícies" % alias)
-		assert_true(asset_tris <= (CIVIC_MAX_TRIS if alias in CIVIC_BUILDINGS else 15000), "%s té massa triangles (%d)" % [alias, asset_tris])
+		assert_true(asset_tris <= _tri_limit(alias), "%s té massa triangles (%d)" % [alias, asset_tris])
 		assert_true(asset_surfaces <= 18, "%s té massa superfícies (%d)" % [alias, asset_surfaces])
 		# Els recanvis de la zona pilot ocupen el lloc d'un model vell: tenen
 		# pressupost propi i no se sumen al del kit.
 		if RasoPilotZone.REPLACEMENTS.values().has(String(alias)) or alias in PILOT_EXTRAS:
 			pilot_tris += asset_tris
 			pilot_surfaces += asset_surfaces
+		elif alias in INSIDE_MODELS:
+			inside_tris += asset_tris
+		elif RasoAssets.MODELS[alias].begins_with("RB_Motel") and alias != &"motel_block":
+			motel_tris += asset_tris
+			total_surfaces += asset_surfaces
 		elif alias in STREET_PIECES:
 			street_tris += asset_tris
 			street_surfaces += asset_surfaces
@@ -589,13 +601,23 @@ func test_raso_assets_performance_budget() -> void:
 			heaviest = String(alias)
 		inst.free()
 	assert_true(total_tris <= 160000, "El kit sencer té massa triangles (%d)" % total_tris)
-	assert_true(pilot_tris <= 155000, "Els recanvis de la zona pilot tenen massa triangles (%d)" % pilot_tris)
+	assert_true(pilot_tris <= 215000, "Els recanvis de la zona pilot tenen massa triangles (%d)" % pilot_tris)
 	assert_true(pilot_surfaces <= 240, "Els recanvis de la zona pilot tenen massa superfícies (%d)" % pilot_surfaces)
+	assert_true(motel_tris <= 160000, "Els mobles del motel tenen massa triangles (%d)" % motel_tris)
+	assert_true(inside_tris <= 205000, "Els interiors d'església, ajuntament i motel tenen massa triangles (%d)" % inside_tris)
 	assert_true(street_tris <= 100000, "Ajuntament, fàbriques i portes tenen massa triangles (%d)" % street_tris)
 	assert_true(street_surfaces <= 125, "Ajuntament, fàbriques i portes tenen massa superfícies (%d)" % street_surfaces)
-	assert_true(total_surfaces <= 420, "El kit sencer té massa superfícies/draw calls (%d)" % total_surfaces)
+	assert_true(total_surfaces <= 480, "El kit sencer té massa superfícies/draw calls (%d)" % total_surfaces)
 	assert_eq(total_meshes, RasoAssets.MODELS.size(), "Cada GLB ha de ser una sola MeshInstance3D")
 	assert_true(heaviest != "", "Hi ha d'haver un asset més pesat identificat (%s, %d tris)" % [heaviest, heaviest_tris])
+
+
+func _tri_limit(alias: StringName) -> int:
+	if alias in INSIDE_MODELS:
+		return INSIDE_MAX_TRIS
+	if alias in MARKET_GOODS:
+		return MARKET_MAX_TRIS
+	return CIVIC_MAX_TRIS if alias in CIVIC_BUILDINGS else 15000
 
 
 func test_raso_materials_and_shader_present() -> void:

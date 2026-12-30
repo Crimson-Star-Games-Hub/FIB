@@ -28,11 +28,12 @@ func test_audit_covers_all_3d_zones() -> void:
 
 
 func test_shell_fixes_sense_cares_coplanars() -> void:
-	# L'església i l'ajuntament són models de Blender: les seves suites els passen
+	# L'església, l'ajuntament i el motel són models de Blender: les seves suites els passen
 	# per `ZfightGuard` sencers en lloc de mirar-ne el text.
-	var motel := FileAccess.get_file_as_string("res://scripts/motel_world.gd")
-	for marker in ["FLOOR_H - 0.16", "FLOOR_H - 0.11", "X1 - X0 - WALL_T", "10.85"]:
-		assert_contains(motel, marker, "MotelWorld ha de mantenir '%s'" % marker)
+	for alias in ["motel_inside_a", "motel_inside_b"]:
+		var model := RasoAssets.make(alias)
+		assert_eq(ZfightGuard.find_conflicts(model, {"ignore_same_material": true}).size(), 0, "%s té cares coplanars" % alias)
+		model.free()
 
 	var factory := FileAccess.get_file_as_string("res://scripts/factory_shell.gd")
 	for marker in ["Vector3(width + 0.06, 0.07, 0.19)", "Vector3(0.07, height + 0.04, 0.20)",
