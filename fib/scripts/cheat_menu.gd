@@ -6,9 +6,9 @@ extends Control
 ## l'inventari: el jugador no es mou i el ratolí queda lliure. Permet activar
 ## invencibilitat, super velocitat, invisibilitat i no clip (volar i travessar
 ## parets), agafar tot el botí de la zona actual, curar-se, guanyar XP i
-## Vaines, superar tots els speech checks, avançar el rellotge de `DayNight` i
-## obtenir qualsevol objecte de `ItemDB` ignorant el límit de pes, amb cercador
-## i filtre per categories.
+## Vaines, superar tots els speech checks, construir sense gastar materials,
+## avançar el rellotge de `DayNight` i obtenir qualsevol objecte de `ItemDB`
+## ignorant el límit de pes, amb cercador i filtre per categories.
 ##
 ## Les trampes són estat persistent de `GameState` (es reinicien en crear un
 ## personatge nou) i cada sistema les consulta des d'allà: `player.gd` per a la
@@ -73,6 +73,7 @@ var _super_speed: CheckButton
 var _invisible: CheckButton
 var _noclip: CheckButton
 var _speech_checks: CheckButton
+var _free_build: CheckButton
 var _quantity: SpinBox
 var _time_hours: SpinBox
 var _time_minutes: SpinBox
@@ -238,6 +239,11 @@ func _on_toggle_speech_checks(on: bool) -> void:
 	_set_status("Speech checks sempre superats " + ("ACTIVAT" if on else "desactivat"))
 
 
+func _on_toggle_free_build(on: bool) -> void:
+	GameState.cheat_free_build = on
+	_set_status("Construcció gratuïta " + ("ACTIVADA" if on else "desactivada"))
+
+
 func _on_full_heal() -> void:
 	var healed := GameState.cheat_full_heal()
 	if healed <= 0.0:
@@ -313,6 +319,7 @@ func _on_reset_cheats() -> void:
 	GameState.cheat_invisible = false
 	GameState.cheat_noclip = false
 	GameState.cheat_pass_speech_checks = false
+	GameState.cheat_free_build = false
 	_sync_from_state()
 	_set_status("Totes les trampes desactivades")
 
@@ -328,6 +335,8 @@ func _sync_from_state() -> void:
 		_noclip.set_pressed_no_signal(GameState.cheat_noclip)
 	if _speech_checks != null:
 		_speech_checks.set_pressed_no_signal(GameState.cheat_pass_speech_checks)
+	if _free_build != null:
+		_free_build.set_pressed_no_signal(GameState.cheat_free_build)
 
 
 func _set_status(text: String) -> void:
@@ -412,6 +421,9 @@ func _build_state_column() -> VBoxContainer:
 	)
 	_speech_checks = _add_check(
 		col, "Superar tots els speech checks", _on_toggle_speech_checks
+	)
+	_free_build = _add_check(
+		col, "Construcció gratuïta", _on_toggle_free_build
 	)
 
 	col.add_child(MenuStyle.spacer(4))
