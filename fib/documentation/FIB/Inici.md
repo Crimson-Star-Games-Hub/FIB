@@ -33,6 +33,7 @@ Vault de documentació del joc **FIB** (Godot 4.6, estètica art decó negre i d
 - [[Assets Brutalistes de les Fàbriques Bessones]] — catàleg, materials i arquitectura Brutalista/Racionalista dels interiors de Conserves del Mar, Hierros del Mar i Textiles Ruiz (38 models de Blender).
 - [[Disseny de la mansió]] — plànol espacial de la mansió de dues plantes (primera missió).
 - [[Disseny de NPCs i missió El Banquet]] — NPCs, diàlegs i estructura de la missió del banquet.
+- [[Construcció]] — el mode de construcció: controls, costos, catàleg i com afegir una peça o una zona nova.
 - [[Disseny del Motel]] — plànol de l'interior del Motel, NPCs i les quatre resolucions del rescat.
 - [[Pla de Ciudad Caos]] — pla complet de Ciudad Caos: desbloqueig i viatge després de la Successió, quatre districtes en escenes separades, interiors, faccions, missions d'origen, estil arquitectònic i fases d'implementació.
 - [[El Arrabal (Ciudad Caos)]] — Fase 1 de Ciudad Caos: accés desbloquejat per l'epíleg de la Successió, carretera d'El Raso, escena d'El Arrabal (mercat, taller, barraques, posada), NPCs, botigues, mapa local i auditories.

@@ -29,6 +29,27 @@ Regles:
 
 ---
 
+## [2026-12-30] Mode de construcció: l'habitació 6 del Motel
+
+- **Què:**
+	- **Construcció:** en una zona marcada, amb [B] o el carro d'eines, el jugador posa, mou, gira, desa i desmunta peces. La primera zona és l'habitació 6 del Motel, que era una de les dues destrossades: els mobles que hi havia ja són peces.
+	- **Catàleg:** 387 peces de tots els kits del joc en 15 categories, amb miniatures, cercador i magatzem. Deu són noves: envans, tarima, graons, rampa, columna, barana i taulell de fusta recuperada.
+	- **Costos:** materials de l'inventari segons el material i la mida. Desmuntar en torna la meitat i desar és de franc.
+	- **Funcions:** s'hi pot dormir, fabricar i guardar coses. Els armaris construïts comencen buits perquè no regalin botí.
+	- **Trampa** «Construcció gratuïta» a l'F1, cinc accions noves als controls i dos consells a la pantalla de càrrega.
+- **Per què:** petició de l'usuari: un sistema com el de Fallout 4, començant per una habitació del Motel per provar-lo.
+- **Fitxers afectats:**
+	- `scripts/building/` (nou) — el sistema sencer; cada fitxer és explicat a [[Construcció]]
+	- `scripts/motel_build_room.gd` (nou), `motel_room_props.gd`, `motel_layout.gd`, `locations/motel.gd` — l'habitació 6
+	- `shaders/build_tint.gdshader` (nou) — verd, vermell i daurat per sobre dels models, per davant de `SurfaceLift`
+	- `scripts/game_state.gd` — `building`, `build_mode` i `cheat_free_build`; es desa a `world.building`
+	- `scripts/player.gd` — construint no s'ataca, i l'arma s'amaga
+	- `scripts/control_bindings.gd`, `controls_screen.gd`, `project.godot`, `cheat_menu.gd`, `loading_screen.gd`
+	- Proves: `tests/test_building.gd`, `test_build_catalog.gd`, `test_build_structures.gd`, `test_build_ui.gd` (noves) i `test_cheats.gd`
+- **Reutilitzat:** els carregadors de tots els kits, `LootContainer`, `LootPropCatalog`, `PropCollision`, `RestBed`, `CraftingBench`, `InteractionAim`, `MenuStyle`, `ControlBindings`, `StaticBatcher.KEEP_META`, `PbrShaderMaterial` i `MeshFactory`.
+- **Proves:** 1.657 correctes, 0 fallades. Auditories: 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines sobre cartells a totes les escenes, i 0 parpellejos visibles al Motel. Provat en finestra amb teclat i ratolí: entrar, triar, girar, posar, pujar els graons, desar i tornar a carregar. El comandament només s'ha provat amb proves automàtiques.
+- **Mecàniques tocades:** construcció (nova), controls, trampes i guardat ([[Mecàniques del joc]] actualitzat: sí)
+
 ## [2026-12-30] Clavegueram, búnker, objectes solts i camins entre zones
 
 - **Què:**
