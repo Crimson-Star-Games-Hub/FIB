@@ -123,7 +123,7 @@ Regles:
 
 - [x] **Gràfics · peces bisellades que desapareixen** — **Fet el 2026-12-30:** només afectava la mansió (246 peces). `StaticBatcher` barreja malles amb índexs i sense, i les caixes de `MeshFactory.beveled_box` (sense índexs) es perden. Cal indexar-les i després repassar totes les escenes, perquè hi poden aparèixer peces que ara no es veuen. Trobat a la zona pilot el 2026-12-29.
 - [ ] **Gràfics · fotogrametria CC0** — roca, runa i troncs de la fase 4 del [[Pla gràfic realista i optimitzat]]; cal triar-ne els models i donar permís per descarregar-los.
-- [ ] **Camp dels Vàndalos · porta** — les posts es veuen pàl·lides per dins i fosques per fora: sembla que `CampGateMesh.plank_mesh` té les cares girades.
+- [x] **Camp dels Vàndalos · porta** — les posts i les xapes tenien les cares girades (`CampGateMesh`); arreglat el 2026-12-30.
 
 ## Ciudad Caos (pla 2026-12-24)
 

@@ -1372,3 +1372,23 @@ func test_drug_shack_is_open_in_front_and_closed_behind() -> void:
 	for key in ["darrere", "dreta", "esquerra"]:
 		assert_true(hits.has(key), "La paret %s del tugurio ha de tenir col·lisió" % key)
 	assert_false(hits.has("davant"), "L'entrada del tugurio ha de quedar lliure")
+
+
+## Godot dibuixa els triangles horaris: amb l'ordre contrari es veia l'interior
+## de les posts, pàl·lides per dins i fosques per fora.
+func test_gate_boards_and_sheets_face_outwards() -> void:
+	for mesh: ArrayMesh in [CampGateMesh.plank_mesh(0.4, 2.8, 0.13, 7),
+			CampGateMesh.corrugated_patch_mesh(1.2, 0.8, 9, 3)]:
+		var arrays := mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var wrong := 0
+		for i in range(0, indices.size(), 3):
+			var a := verts[indices[i]]
+			var face := (verts[indices[i + 2]] - a).cross(verts[indices[i + 1]] - a)
+			var normal := normals[indices[i]]
+			# Els cantells tenen les dues cares; aquí només compten davant i darrere.
+			if absf(normal.z) > 0.1 and face.dot(normal) < 0.0:
+				wrong += 1
+		assert_eq(wrong, 0, "Hi ha triangles girats cap endins")

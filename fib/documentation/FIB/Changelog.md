@@ -29,6 +29,15 @@ Regles:
 
 ---
 
+## [2026-12-30] Porta del camp dels Vàndalos: posts i xapes del dret
+
+- **Arreglat:** les posts es veien pàl·lides per dins i fosques per fora, i a baix hi sortia una filera de punxes negres. Els triangles de davant i de darrere estaven girats i se'n veia l'interior; els cantells unien vèrtexs que no tocaven. Les xapes ondulades tenien el mateix error i ara mostren l'ondulat i el rovell.
+- **Fitxers afectats:** `scripts/camp_gate_mesh.gd`; `tests/test_camp_vandals.gd` (prova nova de l'orientació de les cares).
+- **Proves:** 1.535 de 1.535 en verd; auditories del camp a 0 i captures dels dos costats revisades.
+- **Reutilitzat:** `_append_edge_quad`, ara també per als cantells de les posts.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no)
+
+
 ## [2026-12-30] Fusió de la millora gràfica amb main (Projecte GOTY, fases 0-6)
 
 - **Què:** la branca gràfica incorpora tot el que hi havia a `main`. En els conflictes es conserven els models, els materials i la col·locació de la branca gràfica, i la lògica de joc de `main`.
@@ -42,7 +51,6 @@ Regles:
 - **Auditories:** l'auditoria d'encavalcaments ja no falla amb les closques i coneix els contactes volguts dels models nous; la de flotants compta el cel ras com a sostre, i la de cares coplanars no mira els vidres.
 - **Proves:** 1.534 de 1.534 en verd. Flotants, encavalcaments, cares coplanars visibles, llums sobre rètols i cortines: 0. Revisades captures de la mansió, El Raso i el camp; la resta de zones i la partida no s'han jugat a mà.
 - **Rendiment (Mitjà, 1600×900):** mansió 64 FPS i camp 99.
-- **Pendent:** les posts de la porta del camp es veuen pàl·lides per dins (ja passava abans; vegeu [[TO DO]]).
 - **Reutilitzat:** `SurfaceLift`, `LocationDef`, `RestBed`, executor de proves per blocs.
 - **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, fusió dels dos textos)
 
