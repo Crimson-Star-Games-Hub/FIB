@@ -8,8 +8,8 @@ const TOLERANCE := 0.002
 ## Graus que es pot doblegar cada canell sense semblar trencat.
 const MAX_LEFT_BEND := 50.0
 const MAX_RIGHT_BEND := 70.0
-## Durant la recàrrega la mà gira de pressa i se'n tolera una mica més.
-const MAX_RELOAD_BEND := 75.0
+## Durant tota la recàrrega, mentre la mà és dins del quadre.
+const MAX_RELOAD_BEND := 50.0
 
 var _equipped: Dictionary
 var _tone: int
@@ -96,7 +96,10 @@ func test_wrists_never_look_broken() -> void:
 
 
 func test_wrists_hold_while_reloading() -> void:
-	for id in [&"pistola_plom", &"colt_python", &"taser_x26", &"ak47", &"mp5", &"remington_870"]:
+	for id in HeroWeaponLibrary.model_ids():
+		var grip: Dictionary = Arms.grips()[id]
+		if not grip.has("mag") and not grip.has("load"):
+			continue
 		var arms := _make(id)
 		var offset: Vector3 = Viewmodel.RELOAD_COMPACT_POS if Viewmodel.COMPACT_IDS.has(id) else Viewmodel.RELOAD_DOWN_POS
 		var pose := Transform3D(Basis.from_euler(Viewmodel.RANGED_REST_ROT + Viewmodel.RELOAD_DOWN_ROT),

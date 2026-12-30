@@ -28,12 +28,13 @@ const SHOULDERS := {
 	"r": Vector3(0.32, -0.27, 0.28),
 	"l": Vector3(-0.30, -0.47, 0.10),
 	"support": Vector3(-0.14, -0.28, 0.24),   # l'esquerra, quan sosté una pistola
+	"reload": Vector3(-0.18, -0.40, 0.24),   # l'esquerra, mentre recarrega
 }
 ## Cap on apunten els colzes: avall i una mica enfora.
 const ELBOW_POLES := {"r": Vector3(0.9, -1.0, 0.1), "l": Vector3(-0.45, -1.0, 0.1)}
 ## Quant busca el colze la línia de la mà, perquè el canell no quedi doblegat.
 ## Al guardamà n'ha de ser poc: el colze pujaria fins a dins de la vista.
-const ELBOW_FOLLOW := {"r": 0.8, "l": 0.3, "support": 0.6}
+const ELBOW_FOLLOW := {"r": 0.8, "l": 0.3, "support": 0.6, "reload": 0.8}
 ## Distància entre canells (m) per sota de la qual l'esquerra sosté la dreta.
 const SUPPORT_DISTANCE := 0.12
 ## Quant s'estira el braç quan la mà és lluny. Amb menys, el colze es veu plegat.
@@ -342,6 +343,11 @@ func _solve_arm(side: String, hand: Transform3D) -> void:
 	var lower := rest_e.origin.distance_to(rest_w.origin)
 	var hold := "support" if side == "l" and _supports_right() else side
 	var shoulder: Vector3 = SHOULDERS[hold]
+	var follow_hand: float = ELBOW_FOLLOW[hold]
+	if side == "l" and _reload != null:
+		var busy := _reload.finger_weight()
+		shoulder = shoulder.lerp(SHOULDERS["reload"], busy)
+		follow_hand = lerpf(follow_hand, ELBOW_FOLLOW["reload"], busy)
 	var wrist := hand.origin
 	var reach := (upper + lower) * MAX_REACH
 	if shoulder.distance_to(wrist) > reach:
@@ -353,7 +359,7 @@ func _solve_arm(side: String, hand: Transform3D) -> void:
 	var pole: Vector3 = ELBOW_POLES[side]
 	# Amb el colze al darrere dels dits l'avantbraç hi va de dret.
 	var fingers := hand.basis * wrist_line(side)
-	pole = pole.normalized() - (fingers - dir * fingers.dot(dir)) * float(ELBOW_FOLLOW[hold])
+	pole = pole.normalized() - (fingers - dir * fingers.dot(dir)) * follow_hand
 	pole = (pole - dir * pole.dot(dir)).normalized()
 	var elbow := shoulder + dir * along + pole * height
 

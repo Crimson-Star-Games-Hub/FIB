@@ -37,6 +37,10 @@ SUPPORT_SKEW = 0.15
 # Quant creua en diagonal el guardamà la mà esquerra: amb menys, els dits queden
 # de través i el canell es doblega cap enfora.
 FORE_SKEW = math.radians(48)
+# Mà esquerra al carregador (radians): cap endins i cap amunt, perquè l'avantbraç hi
+# arriba de baix i de l'esquerra.
+MAG_YAW = 0.35
+MAG_SKEW = 0.35
 PULL_DEGREES = (2.0, 9.0, 7.0)
 CURL_SPEED = np.array([0.9, 1.0, 0.62])
 # Escala i gir que `weapon_viewmodel.gd` dona al model (MELEE_SCALE,
@@ -475,7 +479,7 @@ C = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)
 def solve_magazine(row, hand, tree):
     """Mà esquerra al carregador (o a la finestra de càrrega) per a la recàrrega."""
     c = np.array([0, *row["mag"]])
-    f, a, n = frame_from((0, .15, 1), (.95, .30, 0), 0.0, right=False)
+    f, a, n = frame_from((0, .15, 1), (math.cos(MAG_YAW), -math.sin(MAG_YAW), 0), MAG_SKEW, right=False)
     return solve(hand, tree, f, a, n, c, lambda p: c + np.array([-.020, .010, .040]))
 
 

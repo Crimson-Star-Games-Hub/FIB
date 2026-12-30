@@ -29,6 +29,18 @@ Regles:
 
 ---
 
+## [2026-12-30] Canell recte en canviar el carregador
+
+- **Què:** la mà esquerra agafa el carregador amb els dits endavant i cap amunt, i l'avantbraç hi arriba de baix. Amb els fusells, l'MP5, l'Uzi i l'Arc Voltage, el canell passa de doblegar-se 61-70 graus a 30 com a màxim mentre el porta; amb les pistoles, de 51 a 30.
+- **Per què:** el generador posava aquesta mà amb els dits cap enfora i l'avantbraç hi venia de través.
+- **Reutilització:** el mateix generador de postures i el mateix càlcul del braç, amb una espatlla pròpia per a la recàrrega.
+- **Fitxers afectats:**
+	- `scripts/first_person_arms.gd` — espatlla i colze `reload`, que entren i surten amb el gest
+	- `assets/models/hero_extra_source/build_weapon_grips.py` — `MAG_YAW` i `MAG_SKEW`
+	- `assets/models/hero_extra/weapon_grips.json` — postura `mag` de deu armes
+	- `tests/test_first_person_arms.gd` — el límit durant la recàrrega baixa de 75 a 50 graus i es comprova a totes les armes que es recarreguen
+- **Mecàniques tocades:** cap; només és visual ([[Mecàniques del joc]] s'ha actualitzat: no)
+
 ## [2026-12-30] Canells i colzes naturals en primera persona
 
 - **Què:**
