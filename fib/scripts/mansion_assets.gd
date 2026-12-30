@@ -149,6 +149,11 @@ const CHURCH_MODELS := {
 	&"debris_pile": "CH_DebrisPile",
 	&"slit_window": "CH_SlitWindow",
 	&"sacristy_cabinet": "CH_SacristyCabinet",
+	&"credence_table": "CH_CredenceTable",
+	&"sacristy_table": "CH_SacristyTable",
+	&"side_altar": "CH_SideAltar",
+	&"tabernacle_plinth": "CH_TabernaclePlinth",
+	&"retable": "CH_Retable",
 }
 
 ## Àlies curt -> fitxer GLB del kit Brutalista de l'Ajuntament.
@@ -183,6 +188,9 @@ const AJUNTAMENT_MODELS := {
 	&"bin": "AH_Bin",
 	&"rug": "AH_Rug",
 	&"desk_lamp": "AH_DeskLamp",
+	&"portrait_b": "AH_PortraitB",
+	&"pendant_globe": "AH_PendantGlobe",
+	&"atrium_chandelier": "AH_AtriumChandelier",
 }
 
 ## Àlies curt -> fitxer GLB del kit Brutalista de les cases d'El Raso.

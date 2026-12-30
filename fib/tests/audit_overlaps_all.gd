@@ -149,8 +149,19 @@ func _collect_structural(node: Node, out: Array) -> void:
 func _collect_envelope(parent: Node, out: Array) -> void:
 	for col in parent.find_children("*", "CollisionShape3D", true, false):
 		var box := (col as CollisionShape3D).shape as BoxShape3D
-		if box != null:
-			out.append([(col as Node3D).global_transform * AABB(-box.size * 0.5, box.size), str(col.get_path()).replace("/root/", "")])
+		var label := str(col.get_path()).replace("/root/", "")
+		if box != null and not _inside_prop(col) and not out.any(func(e): return e[1] == label):
+			out.append([(col as Node3D).global_transform * AABB(-box.size * 0.5, box.size), label])
+
+
+## La col·lisió d'un moble no és estructura: sempre es toca amb el mateix moble.
+func _inside_prop(node: Node) -> bool:
+	var parent := node.get_parent()
+	while parent != null:
+		if parent.has_meta(&"fib_asset"):
+			return true
+		parent = parent.get_parent()
+	return false
 
 
 func _subtree_aabb(node: Node) -> AABB:

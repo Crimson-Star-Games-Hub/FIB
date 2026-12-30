@@ -27,6 +27,8 @@ uniform vec2 room_half = vec2(0.0);
 // Filera de color a dalt de tot d'un sòcol (alçada en metres; 0, cap).
 uniform float cap_height = 0.0;
 uniform float cap_size = 0.10;
+// Alçada de planta: les mides de paret es compten des del terra de cada planta.
+uniform float storey_height = 0.0;
 
 uniform float wear : hint_range(0.0, 1.0) = 0.45;
 uniform float dirt_amount : hint_range(0.0, 1.0) = 0.5;
@@ -92,6 +94,10 @@ void fragment() {
 	vec3 a = abs(n);
 	bool top = a.y > 0.6;
 	vec2 m = top ? world_pos.xz : (a.x > a.z ? world_pos.zy : world_pos.xy);
+	float wall_y = storey_height > 0.0 ? mod(world_pos.y, storey_height) : world_pos.y;
+	if (!top) {
+		m.y = wall_y;
+	}
 	vec2 dx = dFdx(m);
 	vec2 dy = dFdy(m);
 	float pixel = max(length(dx), length(dy));

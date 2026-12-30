@@ -14,6 +14,12 @@ const MODELS := {
 	&"town_hall_flag": "RB_TownHallFlag",
 	# Portes i naus d'El Raso; les cases les tria `RasoHouses` pel nom del GLB
 	&"house_interior": "RB_HouseInterior",
+	&"church_interior": "RB_ChurchInterior",
+	&"town_hall_floor_a": "RB_TownHallFloorA",
+	&"town_hall_floor_b": "RB_TownHallFloorB",
+	&"town_hall_floor_c": "RB_TownHallFloorC",
+	&"town_hall_stairs": "RB_TownHallStairs",
+	&"town_hall_skylight": "RB_TownHallSkylight",
 	&"door_panelled": "RB_DoorPanelled",
 	&"door_plank": "RB_DoorPlank",
 	&"door_boards": "RB_DoorBoards",

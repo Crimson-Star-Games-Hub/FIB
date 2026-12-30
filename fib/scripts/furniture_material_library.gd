@@ -54,6 +54,15 @@ const ROWS := {
 	"Rubber": ["rubber004", Color(0.05, 0.05, 0.05), 0.85, 0.0, 2.0, 0.5, {"edge_strength": 0.1, "streak": 0.0}, Color(0.12, 0.12, 0.12)],
 	"Bakelite": ["plaster001", Color(0.05, 0.032, 0.024), 0.28, 0.0, 1.0, 0.1, {"edge_strength": 0.2, "streak": 0.0}, Color(0.14, 0.09, 0.07)],
 	"Plastic": ["plaster001", Color(0.52, 0.49, 0.41), 0.48, 0.0, 1.0, 0.15, {"edge_strength": 0.2, "streak": 0.1}, Color(0.60, 0.57, 0.5)],
+	"Leather": ["leather037", Color(0.215, 0.085, 0.048), 0.40, 0.0, 1.6, 0.45, CLOTH, Color(0.40, 0.21, 0.12)],
+	"LeatherGreen": ["leather037", Color(0.115, 0.165, 0.06), 0.48, 0.0, 1.6, 0.35, CLOTH, Color(0.24, 0.29, 0.19)],
+	"FeltGreen": ["fabric019", Color(0.09, 0.20, 0.13), 0.97, 0.0, 3.0, 0.5, CLOTH, Color(0.2, 0.3, 0.2)],
+	"FeltRed": ["fabric019", Color(0.30, 0.06, 0.05), 0.97, 0.0, 3.0, 0.5, CLOTH, Color(0.4, 0.18, 0.14)],
+	"PaintRed": ["plaster001", Color(0.42, 0.055, 0.04), 0.42, 0.0, 0.5, 0.15, RUST_EDGE],
+	"SafeGreen": ["plaster001", Color(0.12, 0.165, 0.14), 0.46, 0.0, 0.5, 0.2, RUST_EDGE],
+	"Grey": ["plaster001", Color(0.30, 0.31, 0.30), 0.55, 0.0, 0.5, 0.15, RUST_EDGE],
+	"PaperOld": ["plaster001", Color(0.58, 0.48, 0.32), 0.95, 0.0, 1.0, 0.2, {"edge_strength": 0.1, "streak": 0.0}, Color(0.42, 0.33, 0.2)],
+	"Terrazzo": ["terrazzo005", Color(0.62, 0.59, 0.53), 0.42, 0.0, 1.2, 0.15, {"edge_strength": 0.25, "streak": 0.1}, Color(0.55, 0.51, 0.44)],
 	"Porcelain": ["plaster001", Color(0.74, 0.72, 0.66), 0.16, 0.0, 0.6, 0.05, {"edge_strength": 0.12, "streak": 0.2}, Color(0.5, 0.45, 0.38)],
 	"Glaze": ["plaster001", Color(0.13, 0.30, 0.31), 0.18, 0.0, 0.8, 0.1, {"edge_strength": 0.3, "streak": 0.0}, Color(0.42, 0.30, 0.2)],
 	"Terracotta": ["plaster007", Color(0.47, 0.235, 0.14), 0.88, 0.0, 1.0, 0.5, {"edge_strength": 0.3, "streak": 0.2}, Color(0.6, 0.38, 0.27)],
@@ -70,6 +79,18 @@ const ROWS := {
 	"BookBlue": ["fabric030", Color(0.09, 0.13, 0.21), 0.8, 0.0, 4.0, 0.3, CLOTH, Color(0.28, 0.32, 0.38)],
 	"BookTan": ["leather027", Color(0.34, 0.215, 0.12), 0.7, 0.0, 3.0, 0.3, CLOTH, Color(0.5, 0.37, 0.25)],
 	"BookCream": ["fabric030", Color(0.56, 0.50, 0.38), 0.85, 0.0, 4.0, 0.3, CLOTH, Color(0.45, 0.38, 0.28)],
+	"Gilt": ["brass048a", Color(0.66, 0.46, 0.19), 0.42, 0.82, 1.4, 0.6, {"edge_strength": 0.55, "edge_metallic": 0.0, "edge_roughness": 0.7, "streak": 0.0, "grime_color": Color(0.10, 0.055, 0.03), "grime_amount": 0.75}, Color(0.30, 0.12, 0.07)],
+	"Limestone": ["concrete034", Color(0.62, 0.54, 0.41), 0.82, 0.0, 0.8, 0.8, {"edge_strength": 0.35, "edge_roughness": 0.8, "streak": 0.12, "grime_amount": 0.6}, Color(0.74, 0.67, 0.54)],
+	"Linen": ["fabric030", Color(0.72, 0.68, 0.59), 0.95, 0.0, 3.4, 0.5, CLOTH, Color(0.76, 0.72, 0.64)],
+	"Gesso": ["plaster001", Color(0.70, 0.64, 0.53), 0.55, 0.0, 1.6, 0.35, {"edge_strength": 0.45, "streak": 0.05, "grime_amount": 0.7}, Color(0.46, 0.33, 0.20)],
+	"Polychrome": ["plaster001", Color(0.62, 0.42, 0.29), 0.42, 0.0, 2.2, 0.25, {"edge_strength": 0.25, "streak": 0.05, "grime_amount": 0.75, "grime_color": Color(0.12, 0.05, 0.03)}, Color(0.44, 0.27, 0.17)],
+	"HairCarved": ["wood051", Color(0.12, 0.062, 0.034), 0.68, 0.0, 3.0, 0.8, {"edge_strength": 0.3, "streak": 0.0}, Color(0.26, 0.16, 0.10)],
+	"RobeBlue": ["plaster001", Color(0.09, 0.17, 0.36), 0.48, 0.0, 1.6, 0.35, {"edge_strength": 0.5, "streak": 0.05, "grime_amount": 0.6}, Color(0.56, 0.42, 0.22)],
+	"RobeRose": ["plaster001", Color(0.60, 0.40, 0.35), 0.52, 0.0, 1.6, 0.35, {"edge_strength": 0.4, "streak": 0.05, "grime_amount": 0.6}, Color(0.66, 0.56, 0.42)],
+	"RobeRed": ["plaster001", Color(0.42, 0.07, 0.05), 0.48, 0.0, 1.6, 0.35, {"edge_strength": 0.5, "streak": 0.05, "grime_amount": 0.6}, Color(0.56, 0.40, 0.20)],
+	"PlasterCast": ["plaster001", Color(0.66, 0.59, 0.47), 0.7, 0.0, 1.6, 0.4, {"edge_strength": 0.35, "streak": 0.05, "grime_amount": 0.8}, Color(0.76, 0.70, 0.58)],
+	"RetableRed": ["plaster001", Color(0.27, 0.055, 0.04), 0.6, 0.0, 0.8, 0.4, {"edge_strength": 0.2, "streak": 0.1, "grime_amount": 0.6}, Color(0.4, 0.2, 0.12)],
+	"RetableBlue": ["plaster001", Color(0.07, 0.13, 0.23), 0.6, 0.0, 0.8, 0.4, {"edge_strength": 0.2, "streak": 0.1, "grime_amount": 0.6}, Color(0.3, 0.3, 0.28)],
 	"Shadow": ["plaster001", Color(0.02, 0.018, 0.015), 0.95, 0.0, 1.0, 0.1, {"edge_strength": 0.0, "streak": 0.0}, Color(0.02, 0.02, 0.02)],
 }
 ## Color lineal mitjà de les teles, cuirs i cartró: sense dividir-hi, el vellut
@@ -89,10 +110,18 @@ const GLASS := {
 }
 ## Teles i catifa pintades amb UV pròpies (`paint_textures.py`).
 const PAINTED_ROOT := "res://assets/materials/furniture/"
-const PAINTED := {"PaintingA": "painting_a", "PaintingB": "painting_b", "PaintingC": "painting_c", "Rug": "rug"}
+const PAINTED := {"PaintingA": "painting_a", "PaintingB": "painting_b", "PaintingC": "painting_c", "Rug": "rug",
+	"MapPlan": "map_plan", "RugHall": "rug_hall", "PortraitA": "portrait_a", "PortraitB": "portrait_b"}
 ## Llums petites: color i intensitat.
 const GLOW := {
 	"Trace": [Color(0.35, 1.0, 0.55), 1.6], "PilotRed": [Color(1.0, 0.16, 0.08), 1.6], "PilotAmber": [Color(1.0, 0.55, 0.12), 1.4],
+}
+
+## Vidres de llum encesos: color, claror i intensitat.
+const GLASS_LAMPS := {
+	"Globe": [Color(0.82, 0.77, 0.66), Color(1.0, 0.80, 0.54), 1.15],
+	"GlassShade": [Color(0.03, 0.17, 0.08), Color(0.10, 0.42, 0.16), 0.55],
+	"Bulb": [Color(0.9, 0.85, 0.7), Color(1.0, 0.78, 0.48), 3.0],
 }
 
 
@@ -124,10 +153,10 @@ static func make(mat_name: String) -> Material:
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		var base: String = PAINTED_ROOT + PAINTED[key]
 		mat.albedo_texture = load(base + "_color.jpg")
-		mat.roughness = 0.95 if key == "Rug" else 0.42
+		mat.roughness = 0.95 if key in ["Rug", "RugHall", "MapPlan"] else 0.42
 		mat.normal_enabled = true
 		mat.normal_scale = 0.5
-		mat.normal_texture = PbrShaderMaterial.load_tex("fabric019", "normal") if key == "Rug" else load(base + "_normal.jpg")
+		mat.normal_texture = PbrShaderMaterial.load_tex("fabric019", "normal") if key in ["Rug", "RugHall", "MapPlan"] else load(base + "_normal.jpg")
 	elif key == "Mirror":
 		mat.albedo_color = Color(0.66, 0.68, 0.66)
 		mat.metallic = 0.6
@@ -142,6 +171,12 @@ static func make(mat_name: String) -> Material:
 		mat.emission_enabled = true
 		mat.emission = Color(1.0, 0.62, 0.30)
 		mat.emission_energy_multiplier = 0.42
+	elif GLASS_LAMPS.has(key):
+		mat.albedo_color = GLASS_LAMPS[key][0]
+		mat.roughness = 0.22
+		mat.emission_enabled = true
+		mat.emission = GLASS_LAMPS[key][1]
+		mat.emission_energy_multiplier = GLASS_LAMPS[key][2]
 	else:
 		push_warning("FurnitureMaterialLibrary: material desconegut %s" % mat_name)
 		return null

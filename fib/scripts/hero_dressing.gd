@@ -34,7 +34,7 @@ const ZONE_CONFIG := {
 		"seed": 3102, "papers": 7, "cables": 3, "weeds": 0, "tarps": 0, "drapes": 2, "panels": 0,
 	},
 	"esglesia": {
-		"seed": 3103, "papers": 2, "cables": 0, "weeds": 2, "tarps": 0, "drapes": 3, "panels": 1,
+		"seed": 3103, "papers": 2, "cables": 0, "weeds": 2, "tarps": 0, "drapes": 0, "panels": 1,
 	},
 	"ajuntament": {
 		"seed": 3104, "papers": 4, "cables": 1, "weeds": 0, "tarps": 0, "drapes": 1, "panels": 1,

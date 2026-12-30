@@ -28,11 +28,8 @@ func test_audit_covers_all_3d_zones() -> void:
 
 
 func test_shell_fixes_sense_cares_coplanars() -> void:
-	var church := FileAccess.get_file_as_string("res://scripts/church_shell.gd")
-	for marker in ["var low_t := WALL_T + 0.02", "Vector3(2.34, 0.05, 0.06)",
-			"Vector3(0.045, 1.04, 0.03)", "Z1 - Z0 - WALL_T + 0.04"]:
-		assert_contains(church, marker, "ChurchShell ha de mantenir '%s'" % marker)
-
+	# L'església i l'ajuntament són models de Blender: les seves suites els passen
+	# per `ZfightGuard` sencers en lloc de mirar-ne el text.
 	var motel := FileAccess.get_file_as_string("res://scripts/motel_world.gd")
 	for marker in ["FLOOR_H - 0.16", "FLOOR_H - 0.11", "X1 - X0 - WALL_T", "10.85"]:
 		assert_contains(motel, marker, "MotelWorld ha de mantenir '%s'" % marker)

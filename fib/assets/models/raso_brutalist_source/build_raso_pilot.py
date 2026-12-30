@@ -50,6 +50,18 @@ for _name, _color, _rough, _metal in (
         ("MAT_PaintRedFaded", (0.22, 0.02, 0.012, 1), 0.56, 0.0)):
     L.MATERIALS[_name] = (_color, _rough, _metal)
 
+class _Neutral(dict):
+    """Color aproximat per als materials que només es defineixen a Godot."""
+
+    def __missing__(self, key):
+        return ((0.35, 0.32, 0.27, 1), 0.7, 0.0)
+
+    def __contains__(self, key):
+        return True
+
+
+L.MATERIALS = _Neutral(L.MATERIALS)
+
 import pilot_car  # noqa: E402
 import pilot_props  # noqa: E402
 import pilot_buildings  # noqa: E402
@@ -62,6 +74,8 @@ import pilot_street  # noqa: E402
 import pilot_yard  # noqa: E402
 import pilot_market  # noqa: E402
 import pilot_interiors  # noqa: E402
+import pilot_church_inside  # noqa: E402
+import pilot_town_hall_inside  # noqa: E402
 
 ASSETS = {
     "RB_CarSaloon": lambda: pilot_car.build("RB_CarSaloon"),
@@ -78,6 +92,8 @@ ASSETS.update(pilot_town_hall.ASSETS)
 ASSETS.update(pilot_yard.ASSETS)
 ASSETS.update(pilot_market.ASSETS)
 ASSETS.update(pilot_interiors.ASSETS)
+ASSETS.update(pilot_church_inside.ASSETS)
+ASSETS.update(pilot_town_hall_inside.ASSETS)
 
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
 _defaults = (L.AO_MIN_VALUE, L.RESOLVE_COPLANAR_DEFAULT)

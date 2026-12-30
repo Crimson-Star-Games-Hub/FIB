@@ -214,12 +214,13 @@ def normal(h, k):
     return n / np.linalg.norm(n, axis=2, keepdims=True) * .5 + .5
 
 
-os.makedirs(OUT, exist_ok=True)
-for i, (name, fn) in enumerate((("painting_a", sea), ("painting_b", still), ("painting_c", village))):
-    r = np.random.default_rng(40 + i)
-    rgb, height = strokes(fn(r), r)
-    save(name + "_color", rgb)
-    save(name + "_normal", normal(height, 1.6))
-rgb, height = rug(np.random.default_rng(9))
-save("rug_color", rgb)
-print("PINTAT")
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    for i, (name, fn) in enumerate((("painting_a", sea), ("painting_b", still), ("painting_c", village))):
+        r = np.random.default_rng(40 + i)
+        rgb, height = strokes(fn(r), r)
+        save(name + "_color", rgb)
+        save(name + "_normal", normal(height, 1.6))
+    rgb, height = rug(np.random.default_rng(9))
+    save("rug_color", rgb)
+    print("PINTAT")

@@ -43,14 +43,18 @@ import furn_ward  # noqa: E402
 import furn_theatre  # noqa: E402
 import furn_storage  # noqa: E402
 import furn_fixtures  # noqa: E402
+import furn_church  # noqa: E402
+import furn_town  # noqa: E402
 
 ASSETS = {}
-for _mod in (furn_home, furn_home_kitchen, furn_home_small, furn_ward, furn_theatre, furn_storage, furn_fixtures):
+for _mod in (furn_home, furn_home_kitchen, furn_home_small, furn_ward, furn_theatre, furn_storage, furn_fixtures, furn_church, furn_town):
     ASSETS.update(_mod.ASSETS)
+
+FOLDERS = {"CB_": "casa_brutalist", "BH_": "hospital_brutalist", "CH_": "church_brutalist", "AH_": "ajuntament_brutalist", "RB_": "raso_brutalist"}
 
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
 for asset in wanted:
-    L.ROOT = os.path.normpath(os.path.join(HERE, "..", "casa_brutalist" if asset.startswith("CB_") else "hospital_brutalist"))
+    L.ROOT = os.path.normpath(os.path.join(HERE, "..", FOLDERS[asset[:3]]))
     L.new_scene()
     furn_lib.start()
     ASSETS[asset]()

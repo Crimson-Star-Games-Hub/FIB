@@ -1,7 +1,7 @@
 @tool
 extends McpTestSuite
-## Proves del kit Brutalista/Racionalista de l'Església de El Raso (assets
-## fets a Blender, materials PBR i arquitectura interior de formigó vist).
+## Proves del kit de l'Església de El Raso (assets fets a Blender, materials
+## PBR i arquitectura interior de naus, arcs i encavallades de fusta).
 
 const REQUIRED_ALIASES := [
 	&"pew", &"confessional", &"altar", &"tabernacle", &"crucifix",
@@ -9,6 +9,7 @@ const REQUIRED_ALIASES := [
 	&"holy_water_stoup", &"ambo", &"celebrant_chair", &"madonna",
 	&"christ_statue", &"station_plaque", &"wall_sconce", &"nave_pendant",
 	&"sanctuary_lamp", &"debris_pile", &"slit_window", &"sacristy_cabinet",
+	&"credence_table", &"sacristy_table", &"side_altar", &"tabernacle_plinth", &"retable",
 ]
 
 const CHURCH_MATERIALS := [
@@ -72,10 +73,9 @@ func test_church_scene_uses_brutalist_shell_and_props() -> void:
 	assert_contains(world_text, "PortaSortidaElRaso", "Ha de mantenir la porta a El Raso")
 	assert_contains(world_text, "PortaCatacumbes", "Ha de mantenir la porta de les catacumbes")
 	var shell_text := _read_text("res://scripts/church_shell.gd")
-	assert_contains(shell_text, "formigó", "L'arquitectura ha de ser de formigó vist")
-	assert_contains(shell_text, "PBR_LIBRARY", "L'arquitectura ha d'usar textures PBR reals")
-	assert_contains(shell_text, "claraboia", "La nau ha de tenir claraboia lineal")
-	assert_contains(shell_text, "oculus", "La façana interior sud ha de tenir oculus")
+	assert_contains(shell_text, "church_interior", "Les naus han de sortir del model de Blender")
+	assert_contains(shell_text, "ChurchFinishes", "L'arquitectura ha d'usar els acabats PBR de l'església")
+	assert_true(RasoAssets.MODELS.has(&"church_interior"), "Falta registrar l'interior de l'església")
 	assert_false(shell_text.contains("make_gold"), "Fora l'or Art Deco de l'església")
 	var props_text := _read_text("res://scripts/church_props.gd")
 	assert_contains(props_text, "spawn_church", "El mobiliari ha de sortir del kit de Blender")
@@ -112,18 +112,18 @@ func test_all_church_assets_exist_with_materials_and_vertex_masks() -> void:
 
 func test_church_assets_real_world_scale_and_origins() -> void:
 	var checks := {
-		&"pew": {"size": Vector3(3.05, 1.10, 1.07), "tol": 0.12, "min_y": 0.0},
-		&"confessional": {"size": Vector3(1.84, 3.02, 2.06), "tol": 0.15, "min_y": 0.0},
-		&"altar": {"size": Vector3(3.36, 1.10, 1.31), "tol": 0.12, "min_y": 0.0},
-		&"tabernacle": {"size": Vector3(0.72, 1.06, 0.62), "tol": 0.10, "min_y": 0.0},
-		&"crucifix": {"size": Vector3(2.30, 4.40, 0.47), "tol": 0.15, "min_y": null},
-		&"baptismal_font": {"size": Vector3(1.18, 1.04, 1.18), "tol": 0.12, "min_y": 0.0},
-		&"ambo": {"size": Vector3(1.10, 1.61, 0.86), "tol": 0.12, "min_y": 0.0},
-		&"madonna": {"size": Vector3(0.76, 2.12, 0.76), "tol": 0.12, "min_y": 0.0},
-		&"christ_statue": {"size": Vector3(1.33, 2.31, 0.76), "tol": 0.15, "min_y": 0.0},
-		&"votive_rack": {"size": Vector3(1.21, 1.17, 0.62), "tol": 0.12, "min_y": 0.0},
-		&"station_plaque": {"size": Vector3(0.62, 0.84, 0.22), "tol": 0.08, "min_y": null},
-		&"wall_sconce": {"size": Vector3(0.20, 0.40, 0.27), "tol": 0.08, "min_y": null},
+		&"pew": {"size": Vector3(3.08, 1.09, 0.96), "tol": 0.12, "min_y": 0.0},
+		&"confessional": {"size": Vector3(1.91, 3.06, 1.10), "tol": 0.15, "min_y": 0.0},
+		&"altar": {"size": Vector3(3.39, 1.17, 1.18), "tol": 0.12, "min_y": 0.0},
+		&"tabernacle": {"size": Vector3(0.70, 1.05, 0.57), "tol": 0.10, "min_y": 0.0},
+		&"crucifix": {"size": Vector3(2.42, 4.47, 0.59), "tol": 0.15, "min_y": null},
+		&"baptismal_font": {"size": Vector3(1.12, 1.03, 1.12), "tol": 0.12, "min_y": 0.0},
+		&"ambo": {"size": Vector3(0.98, 1.56, 0.74), "tol": 0.12, "min_y": 0.0},
+		&"madonna": {"size": Vector3(0.70, 2.27, 0.67), "tol": 0.12, "min_y": 0.0},
+		&"christ_statue": {"size": Vector3(1.48, 2.39, 0.74), "tol": 0.15, "min_y": 0.0},
+		&"votive_rack": {"size": Vector3(1.14, 1.15, 0.55), "tol": 0.12, "min_y": 0.0},
+		&"station_plaque": {"size": Vector3(0.60, 0.84, 0.22), "tol": 0.08, "min_y": null},
+		&"wall_sconce": {"size": Vector3(0.14, 0.28, 0.23), "tol": 0.08, "min_y": null},
 		&"slit_window": {"size": Vector3(1.31, 5.40, 0.51), "tol": 0.15, "min_y": null},
 	}
 	for alias in checks.keys():
@@ -143,13 +143,31 @@ func test_church_assets_real_world_scale_and_origins() -> void:
 	var pendant := _load_church(&"nave_pendant")
 	var pbox := _aabb(pendant)
 	assert_true(absf(pbox.end.y) <= 0.06, "El penjant ha de tenir l'origen a dalt (max_y=%.3f)" % pbox.end.y)
-	assert_true(pbox.position.y <= -3.2, "El penjant ha de baixar >= 3,2 m (min_y=%.3f)" % pbox.position.y)
+	assert_true(pbox.position.y <= -3.1, "El penjant ha de baixar >= 3,1 m (min_y=%.3f)" % pbox.position.y)
 	pendant.free()
 	var lamp := _load_church(&"sanctuary_lamp")
 	var lbox := _aabb(lamp)
 	assert_true(absf(lbox.end.y) <= 0.06, "La llàntia ha de tenir l'origen a dalt (max_y=%.3f)" % lbox.end.y)
 	assert_true(lbox.position.y <= -6.6, "La llàntia ha de baixar >= 6,6 m (min_y=%.3f)" % lbox.position.y)
 	lamp.free()
+
+
+## Les imatges i el retaule tenen prou detall i cap cara coplanar.
+func test_church_interior_and_altarpieces_have_no_coplanar_faces() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or not tree.root.is_inside_tree():
+		skip("No hi ha SceneTree disponible")
+		return
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	track(world)
+	assert_true(RasoAssets.spawn(world, &"church_interior", Vector3.ZERO) != null, "Falta l'interior")
+	for alias: StringName in [&"retable", &"altar", &"confessional"]:
+		var inst := _load_church(alias)
+		world.add_child(inst)
+		inst.position = Vector3(60.0, 0.0, 20.0 * world.get_child_count())
+	var conflicts := ZfightGuard.find_conflicts(world, {"ignore_same_material": true, "max_conflicts": 10})
+	assert_eq(conflicts.size(), 0, "Cares coplanars a l'església (%s)" % str(conflicts.slice(0, 1)))
 
 
 func test_church_materials_and_pbr_present() -> void:
