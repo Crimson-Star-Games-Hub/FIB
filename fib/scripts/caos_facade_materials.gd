@@ -11,6 +11,7 @@ const FOLIAGE := preload("res://shaders/foliage.gdshader")
 const TEX := "res://assets/materials/caos_ensanche/"
 const TEX_ARRABAL := "res://assets/materials/caos_arrabal/"
 const TEX_CASCO := "res://assets/materials/caos_casco/"
+const TEX_ESTACION := "res://assets/materials/caos_estacion/"
 
 const PLASTER := 0.0
 const BRICK := 1.0
@@ -182,6 +183,20 @@ static func casco_signs() -> StandardMaterial3D:
 	if not _shared.has(&"retols_casco"):
 		_shared[&"retols_casco"] = _atlas(TEX_CASCO + "signs.png", "MAT_CaosRetolsCasco")
 	return _shared[&"retols_casco"]
+
+
+## Rètols de La Estación.
+static func estacion_signs() -> StandardMaterial3D:
+	if not _shared.has(&"retols_estacio"):
+		_shared[&"retols_estacio"] = _atlas(TEX_ESTACION + "signs.png", "MAT_CaosRetolsEstacio")
+	return _shared[&"retols_estacio"]
+
+
+## Pintura del dipòsit d'aigua.
+static func tank_mural() -> StandardMaterial3D:
+	if not _shared.has(&"diposit"):
+		_shared[&"diposit"] = _atlas(TEX_ESTACION + "tank.png", "MAT_CaosDiposit")
+	return _shared[&"diposit"]
 
 
 ## Pintura mural, amb alfa on ha saltat.

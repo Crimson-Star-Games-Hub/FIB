@@ -29,6 +29,31 @@ Regles:
 
 ---
 
+## [2026-12-30] Ciudad Caos 2.0, fase 5: La Estación acabada
+
+- **Què:** La Estación passa de volums grisos a l'aspecte definitiu. Ja no queda cap districte gris.
+	- **Edifici:** façana ocre de dues plantes amb emmarcaments clars, reixes, balustrada i frontó amb rellotge aturat. El vestíbul té rajola, tres taquilles, l'horari de sortides, sostre de cassetons i bancs.
+	- **Andana:** columnes de fosa, encavallades, coberta de xapa amb trams caiguts, faldó retallat, rètols de via i equipatge abandonat.
+	- **Vies:** balast clar, travesses, carrils, topalls, semàfors de braç, pals de telègraf i la boca del soterrament a ponent. Set vagons refets, amb taules, rodes, ballestes i matrícula.
+	- **Dipòsit d'aigua:** torre de formigó de 19 m amb mural descolorit, visible des de tot el pati.
+	- **Barris:** Talleres amb coberta de dents de serra, Almacén de maó amb portes d'arc, Mercado Negro amb parades i veles, i Corrales amb filferro d'arç.
+	- **Vores:** darreres de blocs amb galeries i roba estesa, tàpia amb buguenvíl·lees, moreres, palmeres, figueres de moro i la serra al sud.
+- **Per què:** fase 5 de [[Pla de Ciudad Caos 2.0]], demanada per l'usuari en aprovar El Casco Viejo. No hi ha missions ni personatges nous, i tots els NPCs són on eren.
+- **Rendiment (nivell Mitjà, 1280 × 720):** entre 480 i 886 crides de dibuix, dins del límit de 1.000, i de 102 a 110 FPS. Els triangles arriben a 2,17 M, una mica per sobre del límit de 2 M: la major part són els sis personatges, no l'escenari.
+- **Reutilitza:** `caos_facade_detail.gd`, `caos_facade_mesh.gd`, `caos_stonework.gd`, `caos_scrap.gd`, `caos_street.gd`, `caos_plants.gd`, `caos_concrete_tower.gd` (la torre de l'Ensanche, vista de lluny), `StaticBatcher` i `ShadowProxy`.
+- **Fitxers afectats:**
+	- `scripts/caos_estacion_looks.gd`, `caos_estacion_street.gd`, `caos_estacion_vestibul.gd`, `caos_estacion_wagons.gd`, `caos_estacion_tank.gd`, `caos_estacion_naves.gd` — nous.
+	- `scripts/caos_estacion_edificio.gd`, `caos_estacion_canopy.gd`, `caos_estacion_tracks.gd`, `caos_estacion_barrios.gd`, `caos_estacion_blocks.gd` — refets; `caos_estacion_world.gd` i `caos_estacion_terrain.gd`, connectats.
+	- `scripts/caos_stonework.gd` — `spin()` (torn sobre qualsevol eix) i `pier()` (pilastra de maó); els caps plans ja no fan ombra de con.
+	- `scripts/caos_street.gd` — hi passa el fanal de ferro que tenia `caos_casco_street.gd`; `caos_scrap.gd` accepta el color de l'encavallada.
+	- `scripts/caos_signs.gd`, `caos_facade_materials.gd`, `caos_facade_mesh.gd` — rètols, mural i balast del barri.
+	- `scripts/caos_landmarks.gd` — se'n treu el dipòsit gris, que només feia servir La Estación.
+	- `assets/materials/caos_estacion/` i `tools/make_caos_estacion_textures.ps1` — atles de rètols i mural propis, amb el seu generador.
+	- `tests/test_caos_estacion_acabats.gd` — nou: vuit proves. `test_caos_facanes.gd`, `test_shadow_proxy.gd` i `test_caos_estacion.gd` inclouen els mòduls nous.
+	- `tests/audit_overlaps_all.gd` — la palla dels Corrales i les mates de la via són contactes volguts.
+- **Proves i auditories:** 1.582 proves, totes correctes. A La Estación, 0 encavalcaments, 0 peces flotants, 0 llums sobre rètols i 0 cartells sota cortines. `audit_zfight` hi compta 171 cares visibles (abans 708); gairebé totes són dins dels palets, bancs i prestatges reutilitzats.
+- **Mecàniques tocades:** [[Mecàniques del joc]] s'ha actualitzat: sí. El mapa no canvia.
+
 ## [2026-12-30] Ciudad Caos 2.0, fase 4: El Casco Viejo acabat
 
 - **Què:** El Casco Viejo passa de volums grisos a l'aspecte definitiu. La Estación continua grisa.

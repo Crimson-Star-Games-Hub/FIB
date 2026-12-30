@@ -3,7 +3,7 @@ extends McpTestSuite
 ## Ciudad Caos: menys crides de dibuix sense perdre cap ombra.
 
 const PROXY := preload("res://scripts/shadow_proxy.gd")
-const JOINED := ["caos_arrabal", "caos_ensanche", "caos_casco"]
+const JOINED := ["caos_arrabal", "caos_ensanche", "caos_casco", "caos_estacion"]
 
 
 func suite_name() -> String:

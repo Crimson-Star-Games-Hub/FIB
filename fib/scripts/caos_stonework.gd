@@ -156,6 +156,26 @@ static func lathe(mesh, key: StringName, base: Vector3, profile: Array, color: C
 	mesh.loft(key, rings, color)
 
 
+## Com `lathe`, però al voltant de qualsevol eix: rodes, topalls, esferes de rellotge.
+static func spin(mesh, key: StringName, center: Vector3, axis: Vector3, profile: Array, color: Color, sides := 16) -> void:
+	var side := axis.cross(Vector3.UP if absf(axis.y) < 0.9 else Vector3.RIGHT).normalized()
+	var turned := Basis(side, axis, side.cross(axis))
+	var rings: Array = []
+	for p: Array in profile:
+		rings.append(mesh.ring(center + axis * float(p[1]), float(p[0]), sides, turned))
+	for i in rings.size() - 1:
+		# Els discs i els caps, amb la normal del pla: amb la radial semblen cons.
+		var flat := absf(float(profile[i + 1][1]) - float(profile[i][1])) < 0.6 * absf(float(profile[i + 1][0]) - float(profile[i][0]))
+		mesh.loft(key, [rings[i], rings[i + 1]], color, true, not flat)
+
+
+## Pilastra amb l'estil de paret donat (maó vist) a les tres cares, de `y0` a `y1`.
+static func pier(mesh, f: Transform3D, x: float, y0: float, y1: float, w: float, out: float, style: StringName, color: Color) -> void:
+	wall(mesh, f, x - w * 0.5, x + w * 0.5, y0, y1, style, color, 0.45, out)
+	for s: float in [-1.0, 1.0]:
+		wall(mesh, Transform3D(f.basis * Basis(Vector3.UP, s * PI * 0.5), f * Vector3(x + s * w * 0.5, 0.0, 0.0)), -out if s > 0.0 else -0.05, 0.05 if s > 0.0 else out, y0, y1, style, color, 0.45)
+
+
 ## Columna amb base, fust i capitell de fulles. `broken` la talla a aquesta part de l'alçada.
 static func column(mesh, base: Vector3, h: float, r: float, color: Color, basis := Basis.IDENTITY, broken := 1.0, sides := 12) -> void:
 	mesh.box(&"obra", base + Vector3.UP * r * 0.22, Vector3(r * 2.9, r * 0.5, r * 2.9), color, basis)

@@ -11,7 +11,7 @@ const MAX_TRIS := 2800
 ## Barrots, vidres, llautó i paviments i coses menudes no fan ombra: serien la meitat dels
 ## triangles i una crida de dibuix més per cada cascada.
 const NO_SHADOW: Array[StringName] = [&"metall", &"vidre", &"llum", &"retol", &"llauto",
-	&"asfalt", &"vorera", &"plaza", &"llambordins", &"passeig", &"pista", &"menut"]
+	&"asfalt", &"vorera", &"plaza", &"llambordins", &"passeig", &"pista", &"menut", &"balast"]
 
 var _parent: Node3D
 var _name: String

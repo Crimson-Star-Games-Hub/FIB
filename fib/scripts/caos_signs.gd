@@ -1,7 +1,8 @@
 extends RefCounted
 ## Rètols de Ciudad Caos 2.0, amb un atles per districte: El Ensanche
-## (`tools/make_caos_textures.ps1`), El Arrabal (`tools/make_caos_arrabal_textures.ps1`)
-## i El Casco Viejo (`tools/make_caos_casco_textures.ps1`).
+## (`tools/make_caos_textures.ps1`), El Arrabal (`tools/make_caos_arrabal_textures.ps1`),
+## El Casco Viejo (`tools/make_caos_casco_textures.ps1`) i La Estación
+## (`tools/make_caos_estacion_textures.ps1`).
 ## Són comerços inventats i en castellà. Cada rètol és una planxa amb gruix i una
 ## cara 4 mm per davant, marcada amb `sign_text` per a les auditories.
 
@@ -47,6 +48,23 @@ const CASCO_PLATES: Array[String] = [
 	"PASEO DEL RÍO", "PUENTE DE LOS PELIGROS", "CALLE DE LA CARIDAD", "TRAVESÍA DEL OBISPO",
 ]
 const CASCO_WIDE := {"PASAJE DEL CARDENAL": Rect2(0, 1856, 1024, 96)}
+## La Estación: esmalt de la companyia, comerços, horari i matrícules dels vagons.
+const ESTACION_TEXTS: Array[String] = [
+	"TAQUILLAS", "SALA DE ESPERA", "FACTURACIÓN DE EQUIPAJES", "JEFE DE ESTACIÓN",
+	"CONSIGNA", "CANTINA", "PAQUETERÍA EXPRÉS", "Quiosco Levante",
+	"PENSIÓN EL VIAJERO", "ULTRAMARINOS EL CARMEN", "Bar La Vía", "LAVANDERÍA LA ESPUMA",
+	"CERRAJERÍA SOTO", "MALETAS NAVARRO", "GUARDAMUEBLES LEVANTE", "ACADEMIA DE CONDUCTORES",
+]
+const ESTACION_BLADES: Array[String] = ["VÍA 1", "VÍA 2", "ESTANCO 14", "BAR LA VÍA"]
+const ESTACION_PLATES: Array[String] = [
+	"PLAZA DE LA ESTACIÓN", "CALLE DE LA INDUSTRIA", "CALLE DE LOS FERROVIARIOS", "TRAVESÍA DEL MUELLE",
+	"LEVANTE 1104", "LEVANTE 2217", "LEVANTE 3051", "LEVANTE 4408",
+]
+const ESTACION_WIDE := {
+	"MURCIA DEL CARMEN": Rect2(0, 1856, 1024, 96), "PROHIBIDO CRUZAR LAS VÍAS": Rect2(0, 1952, 1024, 96),
+	"FERROCARRILES DE LEVANTE": Rect2(1024, 1856, 1024, 96), "CARTAGENA MURCIA ALBACETE": Rect2(1024, 1952, 1024, 96),
+	"SALIDAS": Rect2(1024, 1280, 1024, 256),
+}
 ## Murals de mitgera: mitja textura cada un.
 const MURALS := {"HUERTA VIVA": Rect2(0, 0, 1024, 2048), "Refrescos SEGURA": Rect2(1024, 0, 1024, 2048)}
 const FACE_GAP := 0.004
@@ -54,7 +72,7 @@ const PLATE_COLOR := Color(0.24, 0.22, 0.20)
 
 
 static func is_blade(text: String) -> bool:
-	return text in BLADES or text in ARRABAL_BLADES or text in CASCO_BLADES
+	return text in BLADES or text in ARRABAL_BLADES or text in CASCO_BLADES or text in ESTACION_BLADES
 
 
 static func from_arrabal(text: String) -> bool:
@@ -65,7 +83,13 @@ static func from_casco(text: String) -> bool:
 	return text in CASCO_TEXTS or text in CASCO_BLADES or text in CASCO_PLATES or CASCO_WIDE.has(text)
 
 
+static func from_estacion(text: String) -> bool:
+	return text in ESTACION_TEXTS or text in ESTACION_BLADES or text in ESTACION_PLATES or ESTACION_WIDE.has(text)
+
+
 static func rect_of(text: String) -> Rect2:
+	if from_estacion(text):
+		return _cell(text, ESTACION_TEXTS, ESTACION_BLADES, ESTACION_PLATES, ESTACION_WIDE)
 	if from_casco(text):
 		return _cell(text, CASCO_TEXTS, CASCO_BLADES, CASCO_PLATES, CASCO_WIDE)
 	if from_arrabal(text):
@@ -142,6 +166,8 @@ static func _material(text: String) -> Material:
 	var materials := preload("res://scripts/caos_facade_materials.gd")
 	if MURALS.has(text):
 		return materials.murals()
+	if from_estacion(text):
+		return materials.estacion_signs()
 	if from_casco(text):
 		return materials.casco_signs()
 	return materials.arrabal_signs() if from_arrabal(text) else materials.pieces()[&"retol"]

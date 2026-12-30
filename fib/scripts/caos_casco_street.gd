@@ -49,9 +49,6 @@ const LANTERNS := [
 	# Damunt dels ampits, al mig del pont.
 	[-4.375, 64.0, PI * 0.5, 1.8, 13.0], [4.375, 64.0, PI * 0.5, 1.8, 13.0],
 ]
-const LANTERN_HEIGHT := 3.5
-const IRON := Color(0.11, 0.13, 0.12)
-const WARM := Color(1.0, 0.72, 0.42)
 
 
 func _init(builder) -> void:
@@ -84,46 +81,3 @@ func build(root: Node3D) -> void:
 	for l: Array in LANTERNS:
 		_lantern(node, iron, Vector3(l[0], 0.0, l[1]), l[2], l[3], l[4])
 	iron.commit()
-
-
-## Fanal fernandí: peu de ferro colat, dos braços amb fanalet i un al cap.
-func _lantern(node: Node3D, mesh, pos: Vector3, turn: float, energy: float, reach: float) -> void:
-	var h := LANTERN_HEIGHT
-	_turned(mesh, pos, [[0.26, -0.03], [0.26, 0.10], [0.20, 0.16], [0.17, 0.55], [0.21, 0.62], [0.13, 0.72], [0.075, 1.0], [0.10, 1.06], [0.065, 1.14],
-		[0.05, h - 0.75], [0.09, h - 0.68], [0.05, h - 0.58], [0.05, h - 0.02], [0.10, h]])
-	var side := Basis(Vector3.UP, turn).x
-	for s: float in [-1.0, 1.0]:
-		var prev := pos + Vector3.UP * (h - 0.95)
-		for i in 5:
-			var t := (i + 1) / 5.0
-			var p := pos + side * s * 0.62 * t + Vector3.UP * (h - 0.95 + 0.34 * sin(t * PI * 0.5) * (1.0 if t < 1.0 else 0.92))
-			mesh.rod(&"metall", prev, p, 0.022, IRON, 6)
-			prev = p
-		_lamp(mesh, prev)
-	_lamp(mesh, pos + Vector3.UP * h)
-	var light := OmniLight3D.new()
-	light.name = "LlumFanal"
-	light.position = pos + Vector3.UP * (h + 0.35)
-	light.light_color = WARM
-	light.light_energy = energy
-	light.omni_range = reach
-	light.shadow_enabled = false
-	node.add_child(light)
-	_b.night_lights.append({"light": light, "energy": energy, "range": reach})
-	_b.add_collision_box(node, Vector3(0.42, h, 0.42), pos + Vector3.UP * h * 0.5, 0.0, "ColisioFanal")
-
-
-## Fanalet de quatre vidres amb caputxó.
-func _lamp(mesh, foot: Vector3) -> void:
-	var rings: Array = []
-	for p: Vector2 in [Vector2(0.085, 0.05), Vector2(0.15, 0.42)]:
-		rings.append([foot + Vector3(-p.x, p.y, -p.x), foot + Vector3(-p.x, p.y, p.x), foot + Vector3(p.x, p.y, p.x), foot + Vector3(p.x, p.y, -p.x)])
-	mesh.loft(&"llum", rings, Color.WHITE, true, false)
-	for k in 4:
-		mesh.rod(&"metall", rings[0][k], rings[1][k], 0.014, IRON, 4)
-	_turned(mesh, foot, [[0.05, 0.0], [0.13, 0.03], [0.13, 0.06], [0.05, 0.07]], 8)
-	_turned(mesh, foot, [[0.23, 0.40], [0.24, 0.44], [0.13, 0.60], [0.05, 0.66], [0.07, 0.71], [0.004, 0.82]], 8)
-
-
-func _turned(mesh, base: Vector3, profile: Array, sides := 10) -> void:
-	mesh.loft(&"metall", profile.map(func(p: Array) -> Array: return mesh.ring(base + Vector3.UP * float(p[1]), p[0], sides)), IRON)

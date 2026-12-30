@@ -21,9 +21,6 @@ const CONCRETE_PARAPET := 1.7
 const CONCRETE_GREY := 0.46
 const ZIGZAG_ANGLE := 0.42
 
-## Dipòsit d'aigua de l'estació.
-const TANK_HEIGHT := 19.0
-
 const BASE_SINK := 0.07
 
 
@@ -87,20 +84,6 @@ static func concrete_tower(b, parent: Node3D, pos: Vector3) -> Node3D:
 					Vector3(0.0, bend * side, 0.0), node)
 	b.add_mesh_box(Vector3(5.0, 3.6, 5.0),
 		Vector3(0.0, CONCRETE_FLOOR_H * CONCRETE_FLOORS + 1.7, 0.0), mat, Vector3.ZERO, node)
-	return node
-
-
-static func water_tank(b, parent: Node3D, pos: Vector3) -> Node3D:
-	var node := _node(parent, "DiposDAigua", pos)
-	var mat := KIT.grey(0.6)
-	for i in 6:
-		var a := TAU * i / 6.0
-		b.add_mesh_box(Vector3(0.5, TANK_HEIGHT - 6.0, 0.5),
-			Vector3(cos(a) * 2.7, (TANK_HEIGHT - 6.0) * 0.5, sin(a) * 2.7), mat, Vector3.ZERO, node)
-	b.add_mesh_cylinder(0.7, TANK_HEIGHT - 6.0, Vector3(0.0, (TANK_HEIGHT - 6.0) * 0.5, 0.0), mat,
-		Vector3.ZERO, node)
-	b.add_mesh_cylinder(4.0, 5.4, Vector3(0.0, TANK_HEIGHT - 3.4, 0.0), mat, Vector3.ZERO, node)
-	b.add_mesh_cylinder(4.3, 0.5, Vector3(0.0, TANK_HEIGHT - 0.6, 0.0), mat, Vector3.ZERO, node)
 	return node
 
 

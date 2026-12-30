@@ -1,338 +1,230 @@
 extends RefCounted
-## **Barris de La Estación**: Mercado Negro a ponent, Talleres amb banc de
-## fabricació a llevant, Corrales de la Horda al sud-oest, Almacén de la
-## Estación al sud-est i skyline industrial de fons. Tots els rètols físics
-## són en castellà.
+## **Barris de La Estación**: el Mercado Negro sota lones a ponent, els Corrales de
+## la Horda al sud-oest i el mobiliari del pati de viatgers. Els Talleres i
+## l'Almacén són a `caos_estacion_naves.gd`. Tots els rètols físics són en castellà.
 
-const CRAFTING_BENCH_SCRIPT := preload("res://scripts/crafting_bench.gd")
-const DOOR_SCRIPT := preload("res://scripts/door.gd")
-const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
+const MATERIALS := preload("res://scripts/caos_facade_materials.gd")
+const MESH := preload("res://scripts/caos_facade_mesh.gd")
+const STONE := preload("res://scripts/caos_stonework.gd")
+const SCRAP := preload("res://scripts/caos_scrap.gd")
 
-const WAREHOUSE_CENTER := Vector3(28.0, 0.0, 37.5)
-const WAREHOUSE_SIZE := Vector3(20.0, 7.2, 11.0)
-const WAREHOUSE_DOOR_POS := Vector3(28.0, 1.6, 31.84)
-const BENCH_POS := Vector3(36.2, 0.0, -8.0)
-const CORRAL_NORTH_Z := 34.0
-const CORRAL_SOUTH_Z := 42.0
-const CORRAL_A_X0 := -40.0
-const CORRAL_A_X1 := -28.0
-const CORRAL_B_X0 := -26.0
-const CORRAL_B_X1 := -14.0
+const NAVES := preload("res://scripts/caos_estacion_naves.gd")
+
+const STALL_X := -37.8
+const STALLS_Z := [-14.0, -8.0, -2.0, 4.0]
+const SAIL_X := Vector2(-43.6, -32.6)
+const SAIL_Y := Vector2(4.5, 3.7)
+const SAIL_POSTS_Z := [-17.0, -11.0, -5.0, 1.0, 7.0]
+
+const CORRAL_Z := Vector2(34.0, 42.0)
+const CORRAL_A := Vector2(-40.0, -28.0)
+const CORRAL_B := Vector2(-26.0, -14.0)
+const CORRAL_THICK := 0.35
+const CORRAL_WALL := 1.0
+const CORRAL_TOP := 3.2
+## Espiral de filferro: pas entre punts, punts per volta i radi.
+const WIRE_STEP := 0.032
+const WIRE_SIDES := 9.0
+const WIRE_RADIUS := 0.15
+const BRICK := Color(0.42, 0.24, 0.13)
+const COPING := Color(0.52, 0.48, 0.41)
+const IRON := Color(0.24, 0.18, 0.14)
+const WOOD := Color(0.33, 0.25, 0.18)
 
 var _b
+var _rng := RandomNumberGenerator.new()
 
 
 func _init(builder) -> void:
 	_b = builder
+	_rng.seed = 1917
 
 
 func build(parent: Node3D) -> void:
 	var root := Node3D.new()
 	root.name = "BarriosEstacion"
 	parent.add_child(root)
-	_build_mercado(root)
-	_build_talleres(root)
-	_build_corrales(root)
-	_build_almacen(root)
-	_build_backdrop_and_props(root)
+	_market(root)
+	_corrales(root)
+	NAVES.new(_b).build(root)
+	_props(root)
 
 
-# ============================================================================
-#  Mercado Negro (ponent)
-# ============================================================================
+func _light(node: Node3D, name: String, pos: Vector3, color: Color, energy: float, reach: float) -> void:
+	var lamp := OmniLight3D.new()
+	lamp.name = name
+	lamp.position = pos
+	lamp.light_color = color
+	lamp.light_energy = energy
+	lamp.omni_range = reach
+	lamp.shadow_enabled = false
+	node.add_child(lamp)
+	_b.night_lights.append({"light": lamp, "energy": energy, "range": reach})
 
-func _build_mercado(root: Node3D) -> void:
+
+# --- Mercado Negro ---------------------------------------------------------------------
+
+func _market(root: Node3D) -> void:
 	var node := Node3D.new()
 	node.name = "MercadoNegro"
 	root.add_child(node)
-	var steel: Material = _b.mat("steel")
-	var wood: Material = _b.mat("wood_dark")
-	# Parades de contraban al llarg de la paret de ponent.
-	for i in range(4):
-		var pz := -14.0 + float(i) * 6.0
-		_b.raso("market_stall", Vector3(-37.6, 0.0, pz), 90.0, 1.0, true,
-			"ParadaMercadoNegro%d" % i, node)
-	_b.raso("market_shelf", Vector3(-41.0, 0.0, -4.0), 0.0, 1.0, true,
-		"PrestatgeMercadoNegroA", node)
-	_b.raso("market_shelf", Vector3(-41.0, 0.0, 1.5), 0.0, 1.0, true,
-		"PrestatgeMercadoNegroB", node)
-	for spec in [[-33.8, 4.2, 12.0], [-31.8, -0.8, -20.0], [-32.8, -15.2, 32.0],
-			[-35.8, -10.4, 5.0], [-30.8, -1.0, -12.0]]:
-		_b.raso("crate", Vector3(float(spec[0]), 0.0, float(spec[1])),
-			float(spec[2]), 0.95, true, "CaixaMercadoNegro", node)
-	for pz in [-13.0, -6.6, 0.8, 3.4]:
-		_b.raso("barrel", Vector3(-34.2, 0.0, pz), 0.0, 1.0, true,
-			"BarrilMercadoNegro", node)
-	_b.raso("rubble", Vector3(-29.6, 0.0, -17.0), -15.0, 0.85, false,
-		"RunaMercadoNegroB", node)
-	# Rètol MERCADO NEGRO mirant a l'andana (est).
-	for sz: float in [-1.5, 1.5]:
-		_b.add_mesh_box(Vector3(0.14, 4.2, 0.14),
-			Vector3(-24.2, 2.1, -8.0 + sz), steel, Vector3.ZERO, node)
-		_b.add_collision_box(node, Vector3(0.22, 4.2, 0.22),
-			Vector3(-24.2, 2.1, -8.0 + sz), 0.0, "ColisioPostRetolMercat")
-	_b.add_sign("MERCADO NEGRO", Vector3(-24.1, 3.85, -8.0), 90.0, 24,
-		Color(0.92, 0.86, 0.7), node)
-	# Fanal de sodi propi del mercat.
-	_b.add_mesh_box(Vector3(0.28, 0.35, 0.28), Vector3(-25.0, 3.9, -1.17),
-		wood, Vector3.ZERO, node)
-	var lamp := OmniLight3D.new()
-	lamp.name = "LlumMercadoNegro"
-	lamp.position = Vector3(-25.0, 3.7, -1.4)
-	lamp.light_color = Color(1.0, 0.72, 0.4)
-	lamp.light_energy = 2.2
-	lamp.omni_range = 12.0
-	lamp.shadow_enabled = false
-	node.add_child(lamp)
-	_b.night_lights.append({"light": lamp, "energy": 2.2, "range": 12.0})
+	var mesh = MESH.new(node, "Mercat", MATERIALS.pieces())
+	var east := Basis(Vector3.UP, PI * 0.5)
+	for i in STALLS_Z.size():
+		var pos := Vector3(STALL_X, 0.0, STALLS_Z[i])
+		var size: Vector3 = SCRAP.stall(mesh, pos, east, SCRAP.CLOTHS[[3, 1, 2, 4][i]], _rng)
+		_b.add_collision_box(node, Vector3(size.z, size.y, size.x), pos + Vector3.UP * size.y * 0.5, 0.0, "ColisioParada%d" % i)
+	# Lones de la paret de darrere als pals del davant, i bombetes entre pal i pal.
+	for i in SAIL_POSTS_Z.size():
+		var z: float = SAIL_POSTS_Z[i]
+		var foot := Vector3(SAIL_X.y, 0.0, z)
+		mesh.cylinder(&"formigo", foot + Vector3.DOWN * 0.03, 0.22, 0.24, COPING, 10)
+		mesh.rod(&"xapa", foot, foot + Vector3.UP * (SAIL_Y.y + 0.12), 0.05, IRON, 7)
+		_b.add_collision_box(node, Vector3(0.3, 3.4, 0.3), foot + Vector3.UP * 1.7, 0.0, "ColisioPalMercat")
+		SCRAP.cable(mesh, Vector3(SAIL_X.x, SAIL_Y.x, z), foot + Vector3.UP * SAIL_Y.y, 0.12)
+		if i == SAIL_POSTS_Z.size() - 1:
+			continue
+		var next: float = SAIL_POSTS_Z[i + 1]
+		SCRAP.bulbs(mesh, foot + Vector3.UP * (SAIL_Y.y - 0.05), Vector3(SAIL_X.y, SAIL_Y.y - 0.05, next), 0.35)
+		if i == 2:
+			continue
+		SCRAP.sail(mesh, Vector3(SAIL_X.x + 0.1, SAIL_Y.x, next - 0.25), Vector3(SAIL_X.x + 0.1, SAIL_Y.x, z + 0.25),
+			Vector3(SAIL_X.y - 0.1, SAIL_Y.y, next - 0.25), Vector3(SAIL_X.y - 0.1, SAIL_Y.y, z + 0.25), 0.40, SCRAP.CLOTHS[[0, 1, 5, 3][i]], i == 1)
+	# Estores amb gènere a terra.
+	for spec: Array in [[-33.9, -13.4, 0.2, 2], [-34.7, -1.5, -0.25, 1]]:
+		var turn := Basis(Vector3.UP, spec[2])
+		var c := Vector3(spec[0], 0.062, spec[1])
+		mesh.box(&"tela", c, Vector3(1.5, 0.02, 2.3), SCRAP.CLOTHS[spec[3]].darkened(0.25), turn)
+		for k in 12:
+			var at := c + turn * Vector3((k % 3 - 1) * 0.44, 0.0, (k / 3 - 1.5) * 0.5)
+			var tone := Color(0.40, 0.34, 0.24).lerp(Color(0.30, 0.36, 0.38), _rng.randf()).darkened(_rng.randf() * 0.3)
+			if k % 4 == 0:
+				STONE.lathe(mesh, &"menut", at, [[0.10, 0.0], [0.12, 0.10], [0.05, 0.20], [0.06, 0.28], [0.004, 0.285]], tone, 9)
+			else:
+				var size := Vector3(_rng.randf_range(0.14, 0.30), _rng.randf_range(0.07, 0.20), _rng.randf_range(0.12, 0.26))
+				mesh.box(&"menut", at + Vector3.UP * (size.y * 0.5 + 0.008), size, tone, turn * Basis(Vector3.UP, _rng.randf()))
+	# Rètol del mercat sobre dos pals, de cara a l'andana.
+	for sz: float in [-1.7, 1.7]:
+		var foot := Vector3(-24.2, 0.0, -8.0 + sz)
+		mesh.rod(&"xapa", foot, foot + Vector3.UP * 4.35, 0.055, IRON, 7)
+		mesh.cylinder(&"formigo", foot + Vector3.DOWN * 0.03, 0.22, 0.24, COPING, 10)
+		_b.add_collision_box(node, Vector3(0.25, 4.2, 0.25), foot + Vector3.UP * 2.1, 0.0, "ColisioPostRetolMercat")
+	SCRAP.bulbs(mesh, Vector3(-24.0, 4.42, -9.7), Vector3(-24.0, 4.42, -6.3), 0.10, 0.5)
+	mesh.commit()
+	_b.add_sign("MERCADO NEGRO", Vector3(-24.1, 3.75, -8.0), 90.0, 28, Color(0.92, 0.86, 0.7), node)
+	for spec: Array in [[-33.8, 4.6, 12.0], [-41.6, -11.0, -20.0], [-32.9, -15.4, 32.0], [-41.4, -5.0, 5.0], [-41.2, 1.2, -12.0]]:
+		_b.raso("crate", Vector3(spec[0], 0.0, spec[1]), spec[2], 0.95, true, "CaixaMercadoNegro", node)
+	for pz: float in [-9.4, 2.6]:
+		_b.raso("barrel", Vector3(-41.6, 0.0, pz), 0.0, 1.0, true, "BarrilMercadoNegro", node)
+	_light(node, "LlumMercadoNegro", Vector3(-34.0, 3.0, -8.0), Color(1.0, 0.72, 0.4), 2.2, 11.0)
+	_light(node, "LlumMercadoNegroB", Vector3(-34.0, 3.0, 2.0), Color(1.0, 0.72, 0.4), 1.8, 9.0)
 
 
-# ============================================================================
-#  Talleres (llevant) amb banc de fabricació
-# ============================================================================
+# --- Corrales de la Horda --------------------------------------------------------------
 
-func _build_talleres(root: Node3D) -> void:
-	var node := Node3D.new()
-	node.name = "TalleresEstacion"
-	root.add_child(node)
-	var brick: Material = _b.mat("brick_soot")
-	var steel: Material = _b.mat("steel")
-	var verdigris: Material = _b.mat("verdigris")
-	var corrugated: Material = _b.mat("corrugated")
-	var concrete: Material = _b.mat("concrete_soot")
-	# Nau oberta per ponent: paret del fons, laterals, pilars i coberta de xapa.
-	_b.add_mesh_box(Vector3(0.5, 4.8, 12.6), Vector3(41.0, 2.4, -8.0), brick,
-		Vector3.ZERO, node)
-	_b.add_collision_box(node, Vector3(0.5, 4.8, 12.6), Vector3(41.0, 2.4, -8.0),
-		0.0, "ColisioFonsTallers")
-	for side: float in [-1.0, 1.0]:
-		_b.add_mesh_box(Vector3(14.0, 4.8, 0.45), Vector3(34.0, 2.4, -8.0 + side * 6.2),
-			brick, Vector3.ZERO, node)
-		_b.add_collision_box(node, Vector3(14.0, 4.8, 0.5),
-			Vector3(34.0, 2.4, -8.0 + side * 6.2), 0.0, "ColisioLateralTallers")
-	for px: float in [27.2, 34.0, 40.6]:
-		for pz: float in [-14.0, -2.0]:
-			_b.add_mesh_cylinder(0.16, 4.7, Vector3(px, 2.35, pz), verdigris,
-				Vector3.ZERO, node)
-			_b.add_collision_box(node, Vector3(0.42, 4.7, 0.42),
-				Vector3(px, 2.35, pz), 0.0, "ColisioPilarTallers")
-	_b.add_mesh_box(Vector3(14.8, 0.28, 13.0), Vector3(34.0, 5.95, -8.0),
-		corrugated, Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(0.35, 0.45, 12.6), Vector3(27.0, 4.55, -8.0), concrete,
-		Vector3.ZERO, node)
-	_b.add_sign("TALLERES", Vector3(26.78, 4.55, -8.0), -90.0, 24,
-		Color(0.92, 0.86, 0.72), node)
-	# Banc de fabricació funcional (orientat cap a l'oest, mirant a l'entrada).
-	var bench = CRAFTING_BENCH_SCRIPT.new()
-	bench.name = "BancFabricacioEstacion"
-	bench.position = BENCH_POS
-	bench.rotation.y = -PI * 0.5
-	node.add_child(bench)
-	# Eines i estoc del taller.
-	_b.factory("workbench", Vector3(39.6, 0.0, -10.6), 90.0, 0.9, true,
-		"BancTaller", node)
-	_b.factory("office_desk", Vector3(39.7, 0.0, -3.6), 90.0, 0.95, true,
-		"EscriptoriTaller", node)
-	_b.factory("pallet_crates", Vector3(29.2, 0.0, -12.4), 15.0, 1.0, true,
-		"PaletTaller", node)
-	_b.brutalist("storage_rack", Vector3(39.8, 0.0, -6.6), 90.0, 1.0, true,
-		"PrestatgeTaller", node)
-	_b.brutalist("generator", Vector3(30.0, 0.0, -3.2), 20.0, 0.9, true,
-		"GeneradorTaller", node)
-	_b.raso("barrel", Vector3(32.6, 0.0, -4.8), 0.0, 1.0, true, "BarrilTaller", node)
-	_b.raso("crate", Vector3(38.2, 0.0, -13.0), 18.0, 0.95, true, "CaixaTaller", node)
-	_b.factory("hand_truck", Vector3(29.0, 0.0, -6.2), 115.0, 1.0, true,
-		"CarretoTaller", node)
-	# Llum de treball freda.
-	var lamp := OmniLight3D.new()
-	lamp.name = "LlumTallers"
-	lamp.position = Vector3(34.0, 4.6, -8.0)
-	lamp.light_color = Color(0.78, 0.88, 1.0)
-	lamp.light_energy = 2.8
-	lamp.omni_range = 14.0
-	lamp.shadow_enabled = true
-	lamp.shadow_blur = 1.6
-	node.add_child(lamp)
-	_b.night_lights.append({"light": lamp, "energy": 2.8, "range": 14.0})
-
-
-# ============================================================================
-#  Corrales de la Horda (sud-oest)
-# ============================================================================
-
-func _build_corrales(root: Node3D) -> void:
+func _corrales(root: Node3D) -> void:
 	var node := Node3D.new()
 	node.name = "CorralesDeLaHorda"
 	root.add_child(node)
-	_build_pen(node, "CorralA", CORRAL_A_X0, CORRAL_A_X1, true)
-	_build_pen(node, "CorralB", CORRAL_B_X0, CORRAL_B_X1, false)
-	var steel: Material = _b.mat("steel")
-	var dark: Material = _b.mat("soot")
-	# Càbies, estaques i fita de la Horda al corral B.
-	_b.camp("hanging_cage", Vector3(-20.0, 0.0, 38.6), 12.0, 1.0, false,
-		"GabiaCorral", node)
-	_b.camp("skull_pike", Vector3(-24.2, 0.0, 35.0), 20.0, 0.95, false,
-		"EstacaCorralA", node)
-	_b.camp("skull_pike", Vector3(-16.4, 0.0, 35.2), -15.0, 0.95, false,
-		"EstacaCorralB", node)
+	_pen(node, "CorralA", CORRAL_A)
+	_pen(node, "CorralB", CORRAL_B)
+	var mesh = MESH.new(node, "Portal", MATERIALS.pieces())
+	for sx: float in [-0.95, 0.95]:
+		mesh.rod(&"xapa", Vector3(-27.0 + sx, 0.0, 33.0), Vector3(-27.0 + sx, 4.5, 33.0), 0.06, IRON, 7)
+	for y: float in [4.05, 4.45]:
+		mesh.rod(&"xapa", Vector3(-28.2, y, 33.0), Vector3(-25.8, y, 33.0), 0.045, IRON, 6)
+	mesh.commit()
+	_b.add_sign("CORRALES", Vector3(-27.0, 3.62, 32.92), 180.0, 24, Color(0.9, 0.82, 0.66), node)
+	_b.camp("hanging_cage", Vector3(-20.0, 0.0, 38.6), 12.0, 1.0, false, "GabiaCorral", node)
+	_b.camp("skull_pike", Vector3(-24.6, 0.0, 35.6), 20.0, 0.95, false, "EstacaCorralA", node)
+	_b.camp("skull_pike", Vector3(-15.6, 0.0, 35.4), -15.0, 0.95, false, "EstacaCorralB", node)
 	_b.raso("crate", Vector3(-24.6, 0.0, 40.6), 12.0, 0.95, true, "CaixaCorral", node)
 	_b.raso("barrel", Vector3(-15.2, 0.0, 40.8), 0.0, 1.0, true, "BarrilCorral", node)
-	_b.raso("rubble", Vector3(-40.8, 0.0, 31.6), 15.0, 0.9, false, "RunaCorral", node)
-	# Rètol CORRALES sobre el passadís entre els dos corrals.
-	for sx: float in [-0.95, 0.95]:
-		_b.add_mesh_box(Vector3(0.14, 4.2, 0.14),
-			Vector3(-27.0 + sx, 2.1, 33.0), steel, Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(2.6, 0.18, 0.18), Vector3(-27.0, 4.2, 33.0), steel,
-		Vector3.ZERO, node)
-	_b.add_sign("CORRALES", Vector3(-27.0, 3.75, 32.86), PI, 22, Color(0.9, 0.82, 0.66),
-		node)
-	# Braser de la Horda a l'entrada del passadís.
+	_b.raso("rubble", Vector3(-41.6, 0.0, 32.4), 15.0, 0.9, false, "RunaCorral", node)
 	_b.camp("fire_pit", Vector3(-27.0, 0.0, 31.3), 15.0, 0.9, false, "BraserCorral", node)
-	var lamp := OmniLight3D.new()
-	lamp.name = "LlumBraserCorral"
-	lamp.position = Vector3(-27.0, 1.1, 31.3)
-	lamp.light_color = Color(1.0, 0.5, 0.22)
-	lamp.light_energy = 2.1
-	lamp.omni_range = 9.0
-	lamp.shadow_enabled = false
-	node.add_child(lamp)
-	_b.night_lights.append({"light": lamp, "energy": 2.1, "range": 9.0})
+	_light(node, "LlumBraserCorral", Vector3(-27.0, 1.1, 31.3), Color(1.0, 0.5, 0.22), 2.1, 9.0)
 
 
-func _build_pen(node: Node3D, nm: String, x0: float, x1: float, _with_prisoner: bool) -> void:
+## Corral: mur baix de maó amb albardilla, barrots, xapes lligades i cobert al fons.
+func _pen(node: Node3D, name: String, x: Vector2) -> void:
 	var pen := Node3D.new()
-	pen.name = nm
+	pen.name = name
 	node.add_child(pen)
-	var brick: Material = _b.mat("brick_soot")
-	var steel: Material = _b.mat("steel")
-	var cx := (x0 + x1) * 0.5
-	var width := x1 - x0
-	var depth := CORRAL_SOUTH_Z - CORRAL_NORTH_Z
-	var cz := (CORRAL_NORTH_Z + CORRAL_SOUTH_Z) * 0.5
-	# Murs baixos de maó.
-	for edge in [[cx, CORRAL_NORTH_Z, width + 0.35, 0.35],
-			[cx, CORRAL_SOUTH_Z, width + 0.35, 0.35],
-			[x0, cz, 0.35, depth], [x1, cz, 0.35, depth]]:
-		_b.add_mesh_box(Vector3(float(edge[2]), 1.0, float(edge[3])),
-			Vector3(float(edge[0]), 0.5, float(edge[1])), brick, Vector3.ZERO, pen)
-		_b.add_collision_box(pen, Vector3(float(edge[2]), 3.0, float(edge[3])),
-			Vector3(float(edge[0]), 1.5, float(edge[1])), 0.0, "ColisioCorral")
-	# Reixa de ferro per sobre dels murs.
-	var step := 0.55
-	var nx := int(floor(width / step))
-	for i in range(1, nx):
-		var bx := x0 + float(i) * step
-		for bz: float in [CORRAL_NORTH_Z, CORRAL_SOUTH_Z]:
-			_b.add_mesh_cylinder(0.035, 2.2, Vector3(bx, 2.1, bz), steel,
-				Vector3.ZERO, pen)
-	for i in range(1, int(floor(depth / step)) + 1):
-		var bz2 := CORRAL_NORTH_Z + float(i) * step
-		for bx2: float in [x0, x1]:
-			_b.add_mesh_cylinder(0.035, 2.2, Vector3(bx2, 2.1, bz2), steel,
-				Vector3.ZERO, pen)
-	for edge in [[cx, CORRAL_NORTH_Z, width], [cx, CORRAL_SOUTH_Z, width]]:
-		_b.add_mesh_box(Vector3(float(edge[2]), 0.09, 0.09),
-			Vector3(float(edge[0]), 3.2, float(edge[1])), steel, Vector3.ZERO, pen)
-	for edge in [[x0, cz, depth], [x1, cz, depth]]:
-		_b.add_mesh_box(Vector3(0.09, 0.09, float(edge[2])),
-			Vector3(float(edge[0]), 3.2, float(edge[1])), steel, Vector3.ZERO, pen)
+	var mesh = MESH.new(pen, "Corral", MATERIALS.pieces())
+	var cx := (x.x + x.y) * 0.5
+	var cz := (CORRAL_Z.x + CORRAL_Z.y) * 0.5
+	var width := x.y - x.x
+	var depth := CORRAL_Z.y - CORRAL_Z.x
+	for edge: Array in [[Vector3(cx, 0.0, CORRAL_Z.x), Vector3.FORWARD, width], [Vector3(cx, 0.0, CORRAL_Z.y), Vector3.BACK, width],
+			[Vector3(x.x, 0.0, cz), Vector3.LEFT, depth], [Vector3(x.y, 0.0, cz), Vector3.RIGHT, depth]]:
+		var c: Vector3 = edge[0]
+		var n: Vector3 = edge[1]
+		var along := Vector3.UP.cross(n)
+		var length: float = edge[2]
+		var half := length * 0.5
+		var turn := Basis(along, Vector3.UP, n)
+		var ew := absf(n.x) > 0.5
+		var reach := half - (CORRAL_THICK * 0.5 if ew else -CORRAL_THICK * 0.5)
+		for k: float in [1.0, -1.0]:
+			STONE.wall(mesh, STONE.frame(c + n * k * CORRAL_THICK * 0.5, n * k), -reach, reach, -0.06, CORRAL_WALL, &"maons", BRICK, 0.4)
+		mesh.box(&"obra", c + Vector3.UP * (CORRAL_WALL + 0.04), Vector3(reach * 2.0 + (0.12 if not ew else -0.12), 0.12, CORRAL_THICK + 0.12), COPING, turn)
+		var bars := roundi(length / 0.30)
+		for i in range(1, bars):
+			if (i * 7 + int(length)) % 31 == 0:
+				continue
+			mesh.box(&"metall", c + along * (-half + length * i / bars) + Vector3.UP * (CORRAL_WALL + CORRAL_TOP) * 0.5, Vector3(0.032, CORRAL_TOP - CORRAL_WALL, 0.032), IRON, turn, true)
+		for y: float in [CORRAL_WALL + 0.35, CORRAL_TOP - 0.06]:
+			mesh.box(&"metall", c + Vector3.UP * y, Vector3(length, 0.06, 0.06), IRON, turn)
+		# Filferro d'arç dalt de tot.
+		var turns := int(length / WIRE_STEP)
+		var prev := Vector3.ZERO
+		for i in turns + 1:
+			var a := i * TAU / WIRE_SIDES
+			var p := c + along * (-half + WIRE_STEP * i) + Vector3.UP * (CORRAL_TOP + WIRE_RADIUS + WIRE_RADIUS * sin(a)) + n * WIRE_RADIUS * cos(a)
+			if i > 0:
+				mesh.rod(&"metall", prev, p, 0.005, IRON.lightened(0.15), 3)
+			prev = p
+		# Planxes lligades als barrots per fora.
+		for i in 3:
+			if _rng.randf() < 0.35:
+				continue
+			var at := c + n * 0.05 + along * (half * (-0.7 + 0.62 * i) + _rng.randf() * 0.5)
+			var h := _rng.randf_range(1.0, 1.7)
+			SCRAP.sheet(mesh, at + Vector3.UP * (CORRAL_WALL + 0.12 + h), at + along * _rng.randf_range(0.9, 1.5) + Vector3.UP * (CORRAL_WALL + 0.12 + h), Vector3.DOWN * h, SCRAP.SHEETS[_rng.randi() % SCRAP.SHEETS.size()])
+		_b.add_collision_box(pen, Vector3(length + CORRAL_THICK, 3.0, CORRAL_THICK) if not ew else Vector3(CORRAL_THICK, 3.0, length), c + Vector3.UP * 1.5, 0.0, "ColisioCorral")
+	for sx: float in [x.x, x.y]:
+		for z: float in [CORRAL_Z.x, CORRAL_Z.y]:
+			for k in 4:
+				var n := Basis(Vector3.UP, PI * 0.5 * k).z
+				STONE.wall(mesh, STONE.frame(Vector3(sx, 0.0, z) + n * 0.25, n), -0.25, 0.25, -0.06, 3.47, &"maons", BRICK.darkened(0.08), 0.6)
+			mesh.box(&"obra", Vector3(sx, 3.52, z), Vector3(0.64, 0.14, 0.64), COPING)
+	# Cobert de xapa al fons, amb palla i abeurador.
+	var shed := CORRAL_Z.y - 0.25
+	for i in 6:
+		var x0 := x.x + 0.4 + (width - 0.8) * i / 6.0
+		if i == 2:
+			continue
+		SCRAP.sheet(mesh, Vector3(x0 + (width - 0.8) / 6.0, 2.85, shed), Vector3(x0, 2.85, shed), Vector3(0.0, -0.45, -2.3), SCRAP.SHEETS[(i * 3 + 1) % SCRAP.SHEETS.size()])
+	for sx: float in [x.x + 0.5, cx, x.y - 0.5]:
+		mesh.rod(&"obra", Vector3(sx, 0.0, shed - 2.2), Vector3(sx, 2.38, shed - 2.2), 0.06, WOOD, 6)
+	mesh.rod(&"obra", Vector3(x.x + 0.35, 2.36, shed - 2.2), Vector3(x.y - 0.35, 2.36, shed - 2.2), 0.05, WOOD, 6)
+	for i in 90:
+		var p := Vector3(_rng.randf_range(x.x + 0.6, x.y - 0.6), 0.03 + _rng.randf() * 0.05, shed - _rng.randf_range(0.1, 2.2))
+		var a := _rng.randf() * TAU
+		mesh.box(&"menut", p, Vector3(_rng.randf_range(0.25, 0.6), 0.02, 0.03), Color(0.60, 0.50, 0.28).darkened(_rng.randf() * 0.3), Basis(Vector3.UP, a) * Basis(Vector3.BACK, _rng.randf_range(-0.2, 0.2)))
+	mesh.commit()
 
 
-# ============================================================================
-#  Almacén de la Estación (sud-est)
-# ============================================================================
-
-func _build_almacen(root: Node3D) -> void:
+func _props(root: Node3D) -> void:
 	var node := Node3D.new()
-	node.name = "AlmacenExterior"
+	node.name = "MobiliariPati"
 	root.add_child(node)
-	var brick: Material = _b.mat("brick_soot")
-	var concrete: Material = _b.mat("concrete_soot")
-	var corrugated: Material = _b.mat("corrugated")
-	var rust: Material = _b.mat("rust")
-	var dark: Material = _b.mat("charcoal")
-	_b.add_mesh_box(WAREHOUSE_SIZE, WAREHOUSE_CENTER + Vector3(0.0, WAREHOUSE_SIZE.y * 0.5, 0.0),
-		brick, Vector3.ZERO, node)
-	_b.add_collision_box(node, WAREHOUSE_SIZE,
-		WAREHOUSE_CENTER + Vector3(0.0, WAREHOUSE_SIZE.y * 0.5, 0.0), 0.0,
-		"ColisioAlmacenExterior")
-	_b.add_mesh_box(Vector3(WAREHOUSE_SIZE.x + 0.8, 0.45, WAREHOUSE_SIZE.z + 0.8),
-		Vector3(WAREHOUSE_CENTER.x, WAREHOUSE_SIZE.y + 0.22, WAREHOUSE_CENTER.z),
-		corrugated, Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(WAREHOUSE_SIZE.x + 0.3, 0.9, WAREHOUSE_SIZE.z + 0.3),
-		Vector3(WAREHOUSE_CENTER.x, 0.45, WAREHOUSE_CENTER.z), concrete, Vector3.ZERO, node)
-	# Façana nord (z = 32) amb porta funcional i rètol ALMACÉN.
-	var fac: Node3D = _b.facade(node, Vector3(WAREHOUSE_CENTER.x, 0.0, 32.0), PI,
-		"FacanaAlmacen")
-	_b.add_mesh_box(Vector3(3.2, 4.0, 0.16), Vector3(0.0, 2.0, 0.09), dark,
-		Vector3.ZERO, fac)
-	_b.add_mesh_box(Vector3(18.0, 0.35, 0.4), Vector3(0.0, 6.35, 0.2), concrete,
-		Vector3.ZERO, fac)
-	for side: float in [-1.0, 1.0]:
-		_b.add_mesh_box(Vector3(0.45, 4.6, 0.5),
-			Vector3(side * 1.95, 2.3, 0.25), concrete, Vector3.ZERO, fac)
-	_b.add_mesh_box(Vector3(4.4, 0.45, 0.5), Vector3(0.0, 4.55, 0.25), concrete,
-		Vector3.ZERO, fac)
-	_b.add_sign("ALMACÉN", Vector3(0.0, 5.3, 0.32), 0.0, 30, Color(0.94, 0.88, 0.72),
-		fac)
-	for sx: float in [-6.8, 6.8]:
-		_b.add_mesh_box(Vector3(2.2, 1.1, 0.14), Vector3(sx, 5.2, 0.1), dark,
-			Vector3.ZERO, fac)
-		_b.add_mesh_box(Vector3(2.4, 0.14, 0.2), Vector3(sx, 4.6, 0.12), rust,
-			Vector3.ZERO, fac)
-	var door = DOOR_SCRIPT.new()
-	door.name = "PortaAlmacen"
-	door.width = 2.8
-	door.height = 3.2
-	door.position = WAREHOUSE_DOOR_POS
-	door.panel_material = rust
-	door.metal_door = true
-	door.scene_path = SceneTransitionsScript.scene_path("caos_almacen")
-	door.transition_title = "ALMACÉN DE LA ESTACIÓN"
-	door.arrival_id = &"caos_almacen_from_estacion"
-	door.prompt_text = "Entrar a l'Almacén [E]"
-	node.add_child(door)
-	# Plataforma de càrrega a ponent i caixes fora.
-	_b.add_mesh_box(Vector3(2.6, 0.9, 6.0), Vector3(17.0, 0.45, 36.5), concrete,
-		Vector3.ZERO, node)
-	_b.add_collision_box(node, Vector3(2.6, 0.9, 6.0), Vector3(17.0, 0.45, 36.5), 0.0,
-		"ColisioMollAlmacen")
-	_b.raso("crate", Vector3(22.2, 0.0, 30.8), 15.0, 0.95, true, "CaixaAlmacenA", node)
-	_b.raso("crate", Vector3(23.0, 0.0, 30.0), -18.0, 0.9, true, "CaixaAlmacenB", node)
-	_b.raso("barrel", Vector3(20.8, 0.0, 30.6), 0.0, 1.0, true, "BarrilAlmacen", node)
-	_b.factory("pallet_crates", Vector3(33.2, 0.0, 30.6), 5.0, 1.0, true,
-		"PaletAlmacen", node)
-	# Llums de moll a banda i banda de la porta.
-	for sx: float in [-3.2, 3.2]:
-		_b.add_mesh_box(Vector3(0.28, 0.42, 0.24),
-			Vector3(28.0 + sx, 3.5, 31.89), _b.mat("signal_amber"), Vector3.ZERO, node)
-		var lamp := OmniLight3D.new()
-		lamp.name = "LlumMollAlmacen"
-		lamp.position = Vector3(28.0 + sx, 3.45, 31.2)
-		lamp.light_color = Color(1.0, 0.72, 0.4)
-		lamp.light_energy = 2.0
-		lamp.omni_range = 9.0
-		lamp.shadow_enabled = false
-		node.add_child(lamp)
-		_b.night_lights.append({"light": lamp, "energy": 2.0, "range": 9.0})
-
-
-func _build_backdrop_and_props(root: Node3D) -> void:
-	var node := Node3D.new()
-	node.name = "FonsEstacion"
-	root.add_child(node)
-	# Fanals i brossa exterior fora de les zones de pas.
-	_b.street_lamp(Vector3(-20.0, 0.0, -20.5), 180.0, 1.9, 11.0, root)
-	_b.street_lamp(Vector3(20.0, 0.0, -20.5), 0.0, 1.9, 11.0, root)
-	_b.street_lamp(Vector3(8.2, 0.0, 30.8), -90.0, 1.8, 10.0, root)
-	_b.street_lamp(Vector3(-8.2, 0.0, 30.8), 90.0, 1.8, 10.0, root)
-	_b.raso("bus_stop", Vector3(-40.8, 0.0, -21.0), 90.0, 1.0, true, "MarquesinaEstacio", root)
-	_b.raso("bench", Vector3(-35.4, 0.0, -21.2), 90.0, 1.0, true, "BancExteriorA", root)
-	_b.raso("bench", Vector3(35.4, 0.0, -21.2), -90.0, 1.0, true, "BancExteriorB", root)
-	_b.raso("car_wreck", Vector3(15.0, 0.0, -20.0), 28.0, 0.95, true, "CotxeEstacio", root)
-	_b.raso("dumpster", Vector3(-41.0, 0.0, -17.0), 90.0, 1.0, true, "ContenidorEstacio", root)
-	_b.raso("trash_bin", Vector3(-9.2, 0.0, -21.2), 0.0, 1.0, false, "PapereraEstacioA", root)
-	_b.raso("trash_bag", Vector3(-11.6, 0.0, -21.6), 25.0, 1.0, false, "BossesEstacioA", root)
-	_b.raso("rubble", Vector3(8.8, 0.0, -21.2), 10.0, 0.95, false, "RunaEstacioA", root)
-	_b.raso("rubble", Vector3(40.4, 0.0, 30.6), -15.0, 0.95, false, "RunaEstacioB", root)
-	_b.raso("rubble", Vector3(-42.4, 0.0, 16.0), 25.0, 0.9, false, "RunaEstacioC", root)
+	_b.raso("bus_stop", Vector3(-30.0, 0.0, -39.15), 0.0, 1.0, true, "MarquesinaEstacio", node)
+	_b.raso("bench", Vector3(-9.6, 0.0, -34.9), 180.0, 1.0, true, "BancExteriorA", node)
+	_b.raso("bench", Vector3(9.6, 0.0, -34.9), 180.0, 1.0, true, "BancExteriorB", node)
+	_b.raso("car_wreck", Vector3(17.6, 0.0, -38.3), 97.0, 0.95, true, "CotxeEstacio", node)
+	_b.raso("dumpster", Vector3(-41.0, 0.0, -19.4), 90.0, 1.0, true, "ContenidorEstacio", node)
+	_b.raso("trash_bin", Vector3(-12.0, 0.0, -34.4), 0.0, 1.0, false, "PapereraEstacioA", node)
+	_b.raso("trash_bag", Vector3(-40.0, 0.0, -17.9), 25.0, 1.0, false, "BossesEstacioA", node)
+	_b.raso("rubble", Vector3(27.7, 0.0, -31.6), 10.0, 0.85, false, "RunaEstacioA", node)
+	_b.raso("rubble", Vector3(41.4, 0.0, 32.4), -15.0, 0.95, false, "RunaEstacioB", node)

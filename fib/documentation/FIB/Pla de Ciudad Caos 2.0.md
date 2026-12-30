@@ -4,7 +4,7 @@ tags: [disseny, plan, ciudad_caos, grafics, murcia]
 
 # Pla de Ciudad Caos 2.0
 
-> **Estat (2026-12-30):** fases 1 i 2 fetes i aprovades. Les fases 3 (El Arrabal) i 4 (El Casco Viejo) són fetes i esperen aprovació. La Estación encara és grisa.
+> **Estat (2026-12-30):** fases 1 a 4 fetes i aprovades. La fase 5 (La Estación) és feta i espera aprovació. Falta la 6, el tancament.
 > Substitueix la secció 4 (estil arquitectònic) de [[Pla de Ciudad Caos]]. L'accés, les faccions, les missions i els interiors d'aquell pla continuen valent.
 
 ## 1. Objectiu
@@ -190,9 +190,9 @@ Límits del pla gràfic per vista a Mitjà: 2 M de triangles, 1.000 draw calls i
 - [x] **0. Base.** Feta sobre la branca gràfica del 2026-12-30, sense esperar `main`. Queda pendent: Treure Ciudad Caos de la seva Fase 7. Captures i mesures de partida dels quatre districtes.
 - [x] **1. Volums grisos.** Feta i aprovada el 2026-12-30. Els quatre districtes tancats amb caixes a escala real, riu i skyline inclosos. Es passeja i es corregeix abans de modelar res.
 - [x] **2. Pilot: El Ensanche.** Feta i aprovada el 2026-12-30. Kit popular, avinguda i Art Déco, torre de formigó i La Colonia fins al nivell final.
-- [x] **3. El Arrabal.** Feta el 2026-12-30, pendent d'aprovar. Blocs, murals, mercat de xapa, pista, autobús, horts i baixos fins al nivell final. **Cal la teva aprovació.**
-- [x] **4. El Casco Viejo.** Fet el 2026-12-30; falta aprovar-lo. Riu, pont, carrers, catedral, El Coso i Pasaje.
-- [ ] **5. La Estación.** Façana, dipòsit, marquesina i vores.
+- [x] **3. El Arrabal.** Feta i aprovada el 2026-12-30. Blocs, murals, mercat de xapa, pista, autobús, horts i baixos fins al nivell final.
+- [x] **4. El Casco Viejo.** Fet i aprovat el 2026-12-30. Riu, pont, carrers, catedral, El Coso i Pasaje.
+- [x] **5. La Estación.** Feta el 2026-12-30; falta aprovar-la. Façana, vestíbul, vies, vagons, dipòsit, marquesina i vores.
 - [ ] **6. Tancament.** Skyline definitiu, so per zona, rendiment, mapes i documentació.
 
 **Cada fase es tanca amb:** captures abans/després al costat de la foto de referència, pressupost complert, `run_tests.bat` en verd, auditories (`audit_zfight`, `audit_overlaps_all`, `audit_floating_all`, `audit_light_signs_all`, `audit_curtains_posters_all`) i `MapScreen` actualitzat on canviï l'estructura.

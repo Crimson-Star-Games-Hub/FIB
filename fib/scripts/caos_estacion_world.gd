@@ -1,14 +1,17 @@
 extends "res://scripts/district_world.gd"
-## Món exterior de **La Estación** (Ciudad Caos), Fase 4. Orquestra:
-##   - `caos_estacion_terrain.gd`: formigó fosc i terra bruta.
-##   - `caos_estacion_edificio.gd`: edifici de l'estació amb ales de maó, pas
-##     central `ESTACIÓN`, torre del rellotge i tanca nord amb trigger a l'Ensanche.
+## Món exterior de **La Estación** (Ciudad Caos), Orquestra:
+##   - `caos_estacion_terrain.gd`: formigó gastat i terra seca.
+##   - `caos_estacion_edificio.gd`: façana ocre amb balustrada i frontó
+##     de rellotge, i tanca nord amb trigger a l'Ensanche. El pas central és a
+##     `caos_estacion_vestibul.gd`.
 ##   - `caos_estacion_canopy.gd`: andana, marquesina de ferro, coberta parcial,
 ##     fanals penjats i mobiliari.
-##   - `caos_estacion_tracks.gd`: quatre vies, pas de vianants, vagons i senyals.
-##   - `caos_estacion_barrios.gd`: Mercado Negro, Talleres amb banc de fabricació,
-##     Corrales de la Horda, Almacén exterior i skyline.
-##   - `caos_estacion_blocks.gd`: blocs populars, dipòsit, horta i skyline.
+##   - `caos_estacion_tracks.gd`: quatre vies, pas de vianants, semàfors i
+##     boca del soterrament; els vagons, a `caos_estacion_wagons.gd`.
+##   - `caos_estacion_barrios.gd`: Mercado Negro i Corrales de la Horda; Talleres i
+##     Almacén són a `caos_estacion_naves.gd`.
+##   - `caos_estacion_blocks.gd`: blocs populars, dipòsit (`caos_estacion_tank.gd`),
+##     tàpia, carrers (`caos_estacion_street.gd`), horta i skyline.
 ##   - `EstacionSpawner` (node germà): Corralero, Matón, La Sombra, El Chapista,
 ##     Nadia i el Prisionero dels corrals.
 ##
@@ -23,6 +26,7 @@ const TRACKS_SCRIPT := preload("res://scripts/caos_estacion_tracks.gd")
 const BARRIOS_SCRIPT := preload("res://scripts/caos_estacion_barrios.gd")
 const BLOCKS_SCRIPT := preload("res://scripts/caos_estacion_blocks.gd")
 const StaticBatcherScript := preload("res://scripts/static_batcher.gd")
+const ShadowProxyScript := preload("res://scripts/shadow_proxy.gd")
 
 const BOUND_HALF_X := 44.0
 const BOUND_Z0 := -44.0
@@ -41,3 +45,4 @@ func _ready() -> void:
 	_build_bounds(BOUND_HALF_X, BOUND_Z0, BOUND_Z1, BOUND_HEIGHT)
 	_apply_night_lights()
 	StaticBatcherScript.bake_deferred(self)
+	ShadowProxyScript.build_deferred(self, ["HeroDressing"])

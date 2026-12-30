@@ -104,10 +104,10 @@ func test_fase4_scripts_and_scenes_follow_visual_standard() -> void:
 		assert_false(src.contains("change_scene_to_file"),
 			"%s ha de passar per LoadingScreen" % path)
 	# Rètols físics en castellà (la interfície i els diàlegs van en català).
-	var edificio := _read_text(ESTACION_EDIFICIO)
+	var edificio := _read_text(ESTACION_EDIFICIO) + _read_text("res://scripts/caos_estacion_vestibul.gd")
 	for sign_text in ["ESTACIÓN", "ANDÉN 1", "SALIDA"]:
 		assert_contains(edificio, sign_text, "Falta el rètol físic '%s'" % sign_text)
-	var barris := _read_text(ESTACION_BARRIOS)
+	var barris := _read_text(ESTACION_BARRIOS) + _read_text("res://scripts/caos_estacion_naves.gd")
 	for sign_text in ["MERCADO NEGRO", "TALLERES", "CORRALES", "ALMACÉN"]:
 		assert_contains(barris, sign_text, "Falta el rètol físic '%s'" % sign_text)
 	assert_contains(_read_text(ENSANCHE_GATE), "ESTACIÓN",

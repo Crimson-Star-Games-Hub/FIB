@@ -77,6 +77,8 @@ const INTENDED_PAIRS := [
 	["HouseBlock", "DetallsFacana"], ["HouseBlock", "Facade"], ["PowerPole", "CablesElectrics"], ["PalElectric", "CablesElectrics"],
 	# Trams d'un mateix mur caigut i munts de runa veïns.
 	["RuinWall", "RuinWall"], ["RubbleChunks", "RubbleChunks"],
+	# Palla de terra dels Corrales i mates entre les vies de La Estación.
+	["CaixaCorral", "Corral_menut"], ["BarrilCorral", "Corral_menut"], ["CaixaVies", "Vies_tela"],
 ]
 ## Peces que es penquen del sostre i hi entren pel suport.
 const HANGING_WORDS := ["Lamp", "Light", "Pendant", "Chandelier"]

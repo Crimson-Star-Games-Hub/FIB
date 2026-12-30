@@ -55,15 +55,15 @@ static func patchwork(mesh, origin: Vector3, across: Vector3, run: Vector3, rng:
 
 
 ## Encavallada plana entre dos punts, amb diagonals.
-static func truss(mesh, a: Vector3, b: Vector3, height := 0.55) -> void:
+static func truss(mesh, a: Vector3, b: Vector3, height := 0.55, color := STEEL) -> void:
 	var up := Vector3.UP * height
-	mesh.rod(&"xapa", a, b, 0.035, STEEL, 5)
-	mesh.rod(&"xapa", a + up, b + up, 0.035, STEEL, 5)
+	mesh.rod(&"xapa", a, b, 0.035, color, 5)
+	mesh.rod(&"xapa", a + up, b + up, 0.035, color, 5)
 	var steps := maxi(2, roundi(a.distance_to(b) / 1.1))
 	for i in steps:
 		var p := a.lerp(b, float(i) / steps)
 		var q := a.lerp(b, float(i + 1) / steps)
-		mesh.rod(&"metall", p + (up if i % 2 == 0 else Vector3.ZERO), q + (Vector3.ZERO if i % 2 == 0 else up), 0.018, STEEL, 4)
+		mesh.rod(&"metall", p + (up if i % 2 == 0 else Vector3.ZERO), q + (Vector3.ZERO if i % 2 == 0 else up), 0.018, color, 4)
 
 
 ## Pilar de gelosia de quatre muntants.

@@ -1,6 +1,7 @@
 extends McpTestSuite
-## Proves dels **acabats de Ciudad Caos 2.0** (fases 2 a 4): estils de façana,
-## aspecte de cada edifici d'El Ensanche, El Arrabal i El Casco Viejo, rètols, murals, mida de les malles i cotes del carrer.
+## Proves dels **acabats de Ciudad Caos 2.0** (fases 2 a 5): estils de façana,
+## aspecte de cada edifici de cada districte, rètols, murals, mida de les malles i cotes del carrer.
+## El que només té La Estación és a `test_caos_estacion_acabats.gd`.
 ## Que s'hi pugui caminar ho comprova `test_caos_volums.gd`.
 
 const MATERIALS := preload("res://scripts/caos_facade_materials.gd")
@@ -16,6 +17,9 @@ const ARRABAL_BLOCKS := preload("res://scripts/caos_arrabal_blocks.gd")
 const CASCO_LOOKS := preload("res://scripts/caos_casco_looks.gd")
 const CASCO_BLOCKS := preload("res://scripts/caos_casco_blocks.gd")
 const CASCO_STREET := preload("res://scripts/caos_casco_street.gd")
+const ESTACION_LOOKS := preload("res://scripts/caos_estacion_looks.gd")
+const ESTACION_BLOCKS := preload("res://scripts/caos_estacion_blocks.gd")
+const ESTACION_STREET := preload("res://scripts/caos_estacion_street.gd")
 const CATHEDRAL := preload("res://scripts/caos_casco_cathedral.gd")
 const TOWER := preload("res://scripts/caos_casco_tower.gd")
 const LANDMARKS := preload("res://scripts/caos_landmarks.gd")
@@ -31,8 +35,8 @@ const FINISHED := {
 	"caos_ensanche": [ENSANCHE_LOOKS.LOOKS, preload("res://scripts/caos_ensanche_blocks.gd").BLOCKS],
 	"caos_arrabal": [ARRABAL_LOOKS.LOOKS, ARRABAL_BLOCKS.BLOCKS],
 	"caos_casco": [CASCO_LOOKS.LOOKS, CASCO_BLOCKS.BLOCKS + CASCO_BLOCKS.SOUTH_BANK],
+	"caos_estacion": [ESTACION_LOOKS.LOOKS, ESTACION_BLOCKS.BLOCKS],
 }
-const GREY_DISTRICTS := ["caos_estacion"]
 ## Baixos sota els blocs aixecats d'El Arrabal: [volum, cares amb aparadors].
 const PLINTHS := {
 	"BaixosPonent": [ARRABAL_BLOCKS.BASEMENT, "e"],
@@ -86,9 +90,9 @@ func test_signs_are_in_the_atlas() -> void:
 					if text.is_empty() or text == "portal":
 						continue
 					assert_true(SIGNS.rect_of(text).size.x > 0.0, "El rètol «%s» no és a l'atles" % text)
-	for plate: Array in ARRABAL_BLOCKS.PLATES + CASCO_BLOCKS.PLATES:
+	for plate: Array in ARRABAL_BLOCKS.PLATES + CASCO_BLOCKS.PLATES + ESTACION_BLOCKS.PLATES:
 		assert_true(SIGNS.rect_of(plate[0]).size.x > 0.0, "La placa «%s» no és a l'atles" % plate[0])
-	for folder: String in [MATERIALS.TEX, MATERIALS.TEX_ARRABAL, MATERIALS.TEX_CASCO]:
+	for folder: String in [MATERIALS.TEX, MATERIALS.TEX_ARRABAL, MATERIALS.TEX_CASCO, MATERIALS.TEX_ESTACION]:
 		var atlas := load(folder + "signs.png") as Texture2D
 		assert_eq(atlas.get_width(), int(SIGNS.SIZE), "L'atles %s ha canviat de mida" % folder)
 
@@ -97,6 +101,7 @@ func test_signs_are_in_the_atlas() -> void:
 func test_shops_are_unique() -> void:
 	_check_shops(ARRABAL_LOOKS.LOOKS)
 	_check_shops(CASCO_LOOKS.LOOKS)
+	_check_shops(ESTACION_LOOKS.LOOKS)
 
 
 func _check_shops(looks: Dictionary) -> void:
@@ -135,12 +140,13 @@ func test_plinths_sit_under_their_blocks() -> void:
 		assert_eq(node.find_children("Colisio*", "", true, false).size(), 1, "%s no té col·lisió" % id)
 
 
-func test_other_districts_are_still_grey() -> void:
-	for id: String in GREY_DISTRICTS:
-		var path := "res://scripts/%s_blocks.gd" % id
-		var consts: Dictionary = (load(path) as Script).get_script_constant_map()
-		assert_false(consts.has("DETAIL"), "%s encara no toca acabar-lo" % id)
-		assert_false((consts["SKYLINE_CFG"] as Dictionary).get("acabat", false), "%s té el fons acabat" % id)
+## Els quatre districtes porten acabats, i el fons també.
+func test_no_district_is_left_grey() -> void:
+	assert_eq(FINISHED.size(), 4, "Ciudad Caos té quatre districtes")
+	for id: String in FINISHED:
+		var consts: Dictionary = (load("res://scripts/%s_blocks.gd" % id) as Script).get_script_constant_map()
+		assert_true(consts.has("DETAIL"), "%s encara és gris" % id)
+		assert_true((consts["SKYLINE_CFG"] as Dictionary).get("acabat", false), "%s té el fons gris" % id)
 
 
 ## Cada edifici: malles que es poden fusionar, materials del conjunt i cap obra nova
@@ -160,7 +166,7 @@ func _world() -> Node3D:
 func _check_buildings(looks: Dictionary, blocks: Array) -> void:
 	var world := _world()
 	var kit = DETAIL.new(BUILDER.new(world), looks)
-	var known: Array = MATERIALS.pieces().values() + [MATERIALS.arrabal_signs(), MATERIALS.casco_signs(), MATERIALS.murals()]
+	var known: Array = MATERIALS.pieces().values() + [MATERIALS.arrabal_signs(), MATERIALS.casco_signs(), MATERIALS.estacion_signs(), MATERIALS.murals()]
 	for spec: Dictionary in blocks:
 		var node: Node3D = kit.build(world, spec)
 		var total := 0
@@ -201,6 +207,7 @@ func test_every_pavement_has_its_own_level() -> void:
 func test_pavements_do_not_overlap() -> void:
 	_check_pavements(ARRABAL_STREET.SURFACES + [[&"pista"] + ARRABAL_STREET.COURT])
 	_check_pavements(CASCO_STREET.SURFACES)
+	_check_pavements(ESTACION_STREET.SURFACES)
 	assert_true(CASCO_STREET.RIBBON_Y > float(CASCO_STREET.Y[&"llambordins"]) and CASCO_STREET.LONG_Y > CASCO_STREET.RIBBON_Y and CASCO_STREET.LONG_Y < PUDDLE_Y,
 		"Les cintes de la plaça han d'anar cadascuna a la seva cota")
 
@@ -218,6 +225,7 @@ func test_trees_stay_out_of_arrivals() -> void:
 	_check_trees("caos_ensanche", ENSANCHE_STREET.PALMS + ENSANCHE_STREET.ORANGE_TREES)
 	_check_trees("caos_arrabal", ARRABAL_STREET.PALMS + ARRABAL_STREET.MULBERRIES)
 	_check_trees("caos_casco", CASCO_STREET.PALMS + CASCO_STREET.ORANGES + CASCO_STREET.LANTERNS)
+	_check_trees("caos_estacion", ESTACION_STREET.PALMS + ESTACION_STREET.MULBERRIES + ESTACION_STREET.LANTERNS)
 
 
 func _check_trees(id: String, trees: Array) -> void:
