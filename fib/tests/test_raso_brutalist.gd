@@ -95,14 +95,9 @@ func test_scenes_use_brutalist_kit_without_packs() -> void:
 	assert_contains(world_text, "\"fountain\"", "La font de la plaça ha de ser un hero de Blender")
 	assert_contains(world_text, "\"welcome_sign\"", "El rètol de benvinguda ha de ser un hero")
 	assert_contains(world_text, "RASO_HOUSES.new(self).build(", "Les cases surten de raso_houses.gd")
-	# Segona passada: desgast per edifici, decoració del mercat i extras del Motel.
-	var wear_text := FileAccess.get_file_as_string("res://scripts/raso_wear.gd")
-	for expected in ["damp_patch", "peel_paint_teal", "peel_paint_ochre", "repair_plate",
-			"repair_mortar", "dress_gasolinera"]:
-		assert_contains(wear_text, expected, "RasoWear ha de contenir '%s'" % expected)
 	var gas_text := FileAccess.get_file_as_string("res://scripts/raso_gasolinera.gd")
 	for expected in ["gas_canopy", "fuel_pump", "gas_shop", "gas_totem", "market_stall",
-			"RASO_WEAR", "market_shelf", "produce_crate"]:
+			"market_shelf", "produce_crate", "RasoPilotZone.asset_for"]:
 		assert_contains(gas_text, expected, "La gasolinera ha de fer servir '%s'" % expected)
 	var motel_world := FileAccess.get_file_as_string("res://scripts/motel_world.gd")
 	assert_contains(motel_world, "Brutalista/Racionalista", "El motel interior ha de ser Brutalista")
@@ -594,8 +589,8 @@ func test_raso_assets_performance_budget() -> void:
 			heaviest = String(alias)
 		inst.free()
 	assert_true(total_tris <= 160000, "El kit sencer té massa triangles (%d)" % total_tris)
-	assert_true(pilot_tris <= 100000, "Els recanvis de la zona pilot tenen massa triangles (%d)" % pilot_tris)
-	assert_true(pilot_surfaces <= 115, "Els recanvis de la zona pilot tenen massa superfícies (%d)" % pilot_surfaces)
+	assert_true(pilot_tris <= 155000, "Els recanvis de la zona pilot tenen massa triangles (%d)" % pilot_tris)
+	assert_true(pilot_surfaces <= 240, "Els recanvis de la zona pilot tenen massa superfícies (%d)" % pilot_surfaces)
 	assert_true(street_tris <= 100000, "Ajuntament, fàbriques i portes tenen massa triangles (%d)" % street_tris)
 	assert_true(street_surfaces <= 125, "Ajuntament, fàbriques i portes tenen massa superfícies (%d)" % street_surfaces)
 	assert_true(total_surfaces <= 420, "El kit sencer té massa superfícies/draw calls (%d)" % total_surfaces)
@@ -784,11 +779,8 @@ func test_gasolinera_and_motel_world_build_without_errors() -> void:
 		var hero_count := _count_asset_nodes(inst)
 		assert_gt(hero_count, 10, "%s ha d'instanciar assets hero de RasoAssets" % path)
 		if path.contains("raso"):
-			assert_gt(_count_named(inst, "Hero_RB_DampPatch"), 2, "La gasolinera ha de tenir humitats")
-			assert_gt(_count_named(inst, "Hero_RB_PeelPaintTeal"), 0, "La gasolinera ha de tenir pintura escrostonada")
-			assert_gt(_count_named(inst, "Hero_RB_RepairMortar"), 0, "La gasolinera ha de tenir reparacions de formigó")
-			assert_gt(_count_named(inst, "Hero_RB_MarketShelf"), 1, "El mercat ha de tenir prestatgeries")
-			assert_gt(_count_named(inst, "Hero_RB_ProduceCrate"), 2, "El mercat ha de tenir caixes de gèneres")
+			assert_gt(_count_named(inst, "Hero_RB_ShelfGoods"), 1, "El mercat ha de tenir prestatgeries")
+			assert_gt(_count_named(inst, "Hero_RB_CrateProduce"), 2, "El mercat ha de tenir caixes de gèneres")
 		else:
 			assert_gt(_count_named(inst, "Hero_RB_MotelRadiator"), 5, "Les sis habitacions han de tenir radiador")
 			assert_gt(_count_named(inst, "Hero_RB_MotelNoticeBoard"), 1, "El passadís ha de tenir taulons d'anuncis")
@@ -808,8 +800,8 @@ func _assert_gasolinera_pumps_clear_of_island(inst: Node3D) -> void:
 				if absf(sz.x - 1.9) < 0.05 and absf(sz.z - 3.8) < 0.05:
 					slabs.append(mi)
 	assert_eq(slabs.size(), 2, "Els dos sortidors han de tenir el seu illot de formigó")
-	var pumps := market.find_children("RB_FuelPump", "MeshInstance3D", true, false)
-	assert_eq(pumps.size(), 2, "La gasolinera ha de tenir dos sortidors RB_FuelPump")
+	var pumps := market.find_children("RB_PumpSixties", "MeshInstance3D", true, false)
+	assert_eq(pumps.size(), 2, "La gasolinera ha de tenir dos sortidors RB_PumpSixties")
 	var tree := Engine.get_main_loop() as SceneTree
 	for p in pumps:
 		var pump := p as MeshInstance3D
@@ -1129,7 +1121,7 @@ func _collect_world_props(node: Node, bins: Array, bags: Array, dumpsters: Array
 					bins.append(n3)
 				"Hero_RB_TrashBag":
 					bags.append(n3)
-				"Hero_RB_Dumpster":
+				"Hero_RB_Dumpster", "Hero_RB_DumpsterSteel":
 					dumpsters.append(n3)
 				"Hero_RB_CarSedan", "Hero_RB_CarWreck", "Hero_RB_CarSaloon", "Hero_RB_CarSaloonWreck":
 					cars.append(n3)

@@ -7,6 +7,7 @@ i el nom. La silueta, en canvi, és diferent a cada una.
 from math import pi, sin
 from random import Random
 
+import mansion_builder_lib as L
 from mansion_builder_lib import bar3, box, cylinder, lathe
 from pilot_car import loft
 from pilot_facade import arch, building, fbox, finish, wall, window
@@ -18,6 +19,13 @@ STEEL, SHEET, RUST, IRON = "MAT_Iron", "MAT_SheetRusty", "MAT_Rust", "MAT_Iron"
 OFFICE_X = 11.5
 DOCK = (0.0, 3.4, 7.2, 6.8)
 OFFICE = (OFFICE_X, 1.58, 2.3, 3.16)
+
+
+def _naus():
+    """Llista de peces d'una nau: murs molt grans, amb menys oclusió als racons."""
+    p = building()
+    L.AO_MIN_VALUE = 0.88
+    return p
 
 
 def corrugated(p, a, b, c, d, wave=0.045, pitch=0.42, mat=SHEET):
@@ -133,7 +141,7 @@ def _side_windows(p, face, o, z, h, seed, broken=2):
 
 def cannery():
     """Conserves del Mar: dents de serra a la vista i finestrals amb arc."""
-    p = building()
+    p = _naus()
     o, rise, zt = 9.8, 2.3, 11.55
     top, marks = _teeth(-15.0, 15.0, 5, rise)
     low = [(-11.6, 2.9, 2.6, 2.9), (-7.0, 2.9, 2.6, 2.9), (6.9, 2.9, 2.6, 2.9)]
@@ -175,7 +183,7 @@ def cannery():
 
 def foundry():
     """Hierros del Mar: nau central alta amb llanterna i dues naus laterals."""
-    p = building()
+    p = _naus()
     o, half, eave, rise = 9.8, 8.6, 11.3, 2.6
 
     def gable(u):
@@ -245,7 +253,7 @@ def foundry():
 
 def mill():
     """Textiles Ruiz: dues dents ensorrades, parets trencades i runa a dins."""
-    p = building()
+    p = _naus()
     o, rise, zt = 9.8, 2.3, 11.55
     top, marks = _teeth(-15.0, 15.0, 5, rise)
     jag, jag_marks = _jag(6, 0.0, 1.0, (3.0, 15.0))
@@ -315,7 +323,7 @@ def mill():
 
 def stack():
     """Xemeneia de totxo rodona que s'aprima, amb cèrcols i corona."""
-    p = building()
+    p = _naus()
     p.append(box((3.2, 3.2, 2.2), (0, 0, 1.1), mat_name=BRICK, bevel=0.03, segs=1))
     p.append(box((3.5, 3.5, 0.5), (0, 0, 0.25), mat_name=RAW, bevel=0.03, segs=1))
     p.append(box((3.45, 3.45, 0.22), (0, 0, 2.3), mat_name=BOARD, bevel=0.03, segs=1))

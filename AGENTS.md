@@ -90,7 +90,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
 4. **Peces de referència** (consulta-les sempre que vingui al cas i amplia aquesta llista quan n'hi hagi de noves):
    - `MaterialFactory` → tots els materials PBR.
   - `ZfightGuard` → detecció de cares coplanars/z-fighting; `RasoStreetDetails` → vores, voreres i passos d'aigua.
-  - `RasoPilotZone` → models, parets i terres nous d'El Raso (paviments amb `paving.gdshader`, cotxes i façanes de colors); `RasoYards` → herba dels solars; `RasoHouses` → tipus, colors, col·lisions i portes de les cases; `RasoFacadeDresser` → cables elèctrics.
+  - `RasoPilotZone` → models, parets i terres nous d'El Raso (paviments amb `paving.gdshader`, cotxes, façanes de colors i `paint_yard()` per als contenidors); `RasoYards` → herba dels solars; `RasoHouses` → tipus, colors, col·lisions i portes de les cases; `RasoFacadeDresser` → cables elèctrics.
    - `MenuStyle` → estils d'interfície 2D i menús.
    - `Combat`, `Health`, `CharacterStats`, `Attribute` → balanç, mal, salut i atributs.
    - `Faction`, `FactionRelations` (`GameState.relations`) i `CharacterScreen` → faccions, relacions -100..+100 i pantalla del personatge (C).
@@ -100,7 +100,8 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - Autoloads `GameState`, `GameSettings`, `QuestManager`, `DialogueManager`, `LoadingScreen` → estat global, configuració, missions, diàlegs i càrrega.
    - `MapScreen` (constant `MAPS`), `SceneTransitions` (`scene_transitions.gd`), `WorldBuilder`/`SacredBuilder` (`world_builder.gd`/`sacred_builder.gd`), `art_deco_builder.gd`, `prop_dresser.gd` i `scenes/post_process.tscn` → mapa, transicions, construcció del món, decoració i post-processat.
    - `HeroMaterialLibrary`/`BrutalistMaterialLibrary`/`RasoMaterialLibrary` + `hero_pbr.gdshader`, `MansionAssets`/`BrutalistAssets`/`RasoAssets`, `HospitalShell`/`HospitalProps`, `ClavegueramShell`/`ClavegueramProps` i `BunkerShell`/`BunkerProps` → kits hero fets a Blender, materials PBR i arquitectura/props dels interiors i exteriors Brutalista/Racionalistes.
-   - `RasoWear`, `RasoGasolinera`, `raso_world.gd` i els mòduls del Motel (`motel_world.gd`, `motel_props.gd`, `motel_room_props.gd`) → desgast de la gasolinera, mercat de la vella gasolinera i interior del Motel.
+   - `StaticBatcher` → fusió de peces estàtiques; els nodes que canvien de visibilitat durant la partida s'han de marcar amb `StaticBatcher.DYNAMIC_META`.
+   - `RasoGasolinera`, `raso_world.gd` i els mòduls del Motel (`motel_world.gd`, `motel_props.gd`, `motel_room_props.gd`) → mercat de la vella gasolinera i interior del Motel.
 5. **Documenta la reutilització.** Quan aprofitis una peça existent, indica-ho a l'entrada del changelog.
 
 ## Mapa

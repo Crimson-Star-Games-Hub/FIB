@@ -1290,8 +1290,9 @@ func _build_factories() -> void:
 	# Contenidors, barrils i runa repartits pel polígon.
 	_build_container(Vector3(-24.0, 0.0, 79.0), 0.0, district)
 	_build_container(Vector3(65.5, 0.0, 78.0), 0.15, district)
-	_build_dumpster(Vector3(-15.0, 0.0, 76.5), district)
-	_build_dumpster(Vector3(-12.0, 0.0, 76.5), district)
+	# Al costat de la nau, lluny de la porta d'oficines (X -11,5).
+	_build_dumpster(Vector3(-17.0, 0.0, 78.4), district)
+	_build_dumpster(Vector3(-19.4, 0.0, 78.7), district)
 	_build_car(Vector3(-20.0, 0.0, 68.0), PI * 0.5, false, district)
 	_build_car(Vector3(-28.0, 0.0, 66.0), PI * 0.5, true, district)
 	for pos in [Vector3(-20.5, 0.0, 98.0), Vector3(72.0, 0.0, 98.0),
@@ -1401,18 +1402,18 @@ func _build_factory_door(factory: Node3D, index: int, front_z: float) -> void:
 
 
 func _build_barrel(pos: Vector3, parent: Node3D) -> void:
-	# Barril metàl·lic amb nervis i rovell (peça hero RB_Barrel).
+	# Barril metàl·lic amb nervis i rovell (peça hero RB_DrumSteel).
 	var yaw := float(int(absf(pos.x * 17.0 + pos.z * 29.0)) % 360)
-	_hero("barrel", pos, yaw, 1.0, false, parent)
+	PILOT.paint_yard(_hero(PILOT.asset_for("barrel"), pos, yaw, 1.0, false, parent), pos)
 
 
 func _build_container(pos: Vector3, yaw: float, parent: Node3D) -> void:
-	# Contenidor marítim de 6 m amb nervis i portes (peça hero RB_Container).
+	# Contenidor marítim de 6 m amb nervis i portes (peça hero RB_ContainerBox).
 	var root := Node3D.new()
 	root.position = pos
 	root.rotation.y = yaw
 	parent.add_child(root)
-	_hero("container", Vector3.ZERO, 0.0, 1.0, false, root)
+	PILOT.paint_yard(_hero(PILOT.asset_for("container"), Vector3.ZERO, 0.0, 1.0, false, root), pos)
 	_collision_box(Vector3(5.95, 2.55, 2.35), Vector3(0.0, 1.3, 0.0), root)
 
 
@@ -1645,8 +1646,8 @@ func _build_car(pos: Vector3, yaw: float, wrecked: bool, parent: Node3D) -> Node
 
 
 func _build_dumpster(pos: Vector3, parent: Node3D) -> void:
-	# Contenidor industrial d'acer pintat (peça hero RB_Dumpster).
-	_hero("dumpster", pos, 0.0, 1.0, false, parent)
+	# Contenidor industrial d'acer pintat (peça hero RB_DumpsterSteel).
+	_hero(PILOT.asset_for("dumpster"), pos, 0.0, 1.0, false, parent)
 	_collision_box(Vector3(2.05, 1.35, 1.45), pos + Vector3(0.0, 0.68, 0.0), parent)
 
 
@@ -1662,9 +1663,9 @@ func _build_market_stall(pos: Vector3, yaw: float, parent: Node3D) -> void:
 
 
 func _build_crate(pos: Vector3, parent: Node3D) -> void:
-	# Caixa de subministraments de fusta i acer (peça hero RB_Crate).
+	# Caixa de subministraments de fusta i acer (peça hero RB_CrateSlats).
 	var yaw := float(int(absf(pos.x * 13.0 + pos.z * 7.0)) % 50) - 25.0
-	_hero("crate", pos, yaw, 1.0, true, parent)
+	_hero(PILOT.asset_for("crate"), pos, yaw, 1.0, true, parent)
 func _add_sign(text: String, pos: Vector3, yaw: float, size: int,
 		color := Color(0.9, 0.84, 0.68)) -> void:
 	var root := Node3D.new()

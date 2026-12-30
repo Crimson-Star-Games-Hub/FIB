@@ -350,6 +350,9 @@ static func are_windows_lit(night_factor_value: float) -> bool:
 func register_market_stall(open_node: Node3D, closed_node: Node3D) -> void:
 	if open_node == null:
 		return
+	for node in [open_node, closed_node]:
+		if node != null:
+			node.set_meta(StaticBatcher.DYNAMIC_META, true)
 	var shapes: Array = []
 	_collect_collision_shapes(open_node, shapes)
 	_market_stalls.append({

@@ -22,9 +22,15 @@ extends RefCounted
 ## decoració que ha de desaparèixer per distància). Els cossos de col·lisió
 ## també es queden on són; només es fusiona la part visual.
 ##
+## Qui mostra i amaga una peça durant la partida (per exemple les parades del
+## mercat) l'ha de marcar amb `DYNAMIC_META`: fusionada, no es podria amagar.
+##
 ## La crida és diferida a `process_frame` perquè altres nodes (per exemple
 ## `PropDresser`) encara puguin llegir les malles originals durant el seu
 ## `_ready`.
+
+## Metadada dels nodes que canvien de visibilitat durant la partida.
+const DYNAMIC_META := &"fib_dynamic"
 
 ## Una peça només projecta ombra si és prou gran en les tres dimensions:
 ## les motllures, els aplics i el decorat petit no aporten ombra visible i
@@ -231,6 +237,8 @@ static func _collect(node: Node, buckets: Dictionary, chunk_size: float,
 		# Un node amb script pot animar o transformar els seus fills: no els
 		# fusionem mai, ni tan sols per separat.
 		if child.get_script() != null:
+			continue
+		if child.has_meta(DYNAMIC_META):
 			continue
 		if child is GeometryInstance3D and has_visibility_range(child as GeometryInstance3D):
 			continue

@@ -38,10 +38,10 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 | `factory` | `RB_FactoryHall.glb` | 30,4 × 14,4 × 21,8 | Nau industrial de totxo i formigó amb teulada en dent de serra, claraboies, moll de càrrega, oficines i banda de rètol **(ja no es veu a El Raso; el fan servir Ciudad Caos o el Camp dels Vàndals)** |
 | `factory_ruined` | `RB_FactoryHallRuined.glb` | 30,4 × 14,4 × 21,8 | Variant amb una dent de serra esfondrada i blocs trencats **(ja no es veu a El Raso; el fan servir Ciudad Caos o el Camp dels Vàndals)** |
 | `chimney` | `RB_Chimney.glb` | 3,9 × 18,9 × 3,9 | Xemeneia de totxo amb franges de formigó i balisa vermella **(ja no es veu a El Raso; el fan servir Ciudad Caos o el Camp dels Vàndals)** |
-| `gas_canopy` | `RB_GasCanopy.glb` | 20,8 × 5,7 × 16,0 | Marquesina brutalista amb llosa de cassetons, quatre columnes, faixa vermella i lluminàries lineals |
-| `fuel_pump` | `RB_FuelPump.glb` | 1,35 × 2,1 × 0,95 | Sortidor racionalista amb illot, finestreta, comandaments, mànega i broquet |
-| `gas_shop` | `RB_GasShop.glb` | 12,9 × 5,3 × 10,3 | Botiga/taller de totxo i formigó amb aparador, persiana de servei, rètol pintat i climatitzadors |
-| `gas_totem` | `RB_GasTotem.glb` | 2,0 × 6,3 × 1,1 | Tòtem de preus de formigó i acer amb plafons pintats |
+| `gas_canopy` | `RB_GasCanopy.glb` | 20,8 × 5,7 × 16,0 | Marquesina brutalista amb llosa de cassetons, quatre columnes, faixa vermella i lluminàries lineals **(ja no es veu a El Raso; el fan servir altres zones)** |
+| `fuel_pump` | `RB_FuelPump.glb` | 1,35 × 2,1 × 0,95 | Sortidor racionalista amb illot, finestreta, comandaments, mànega i broquet **(ja no es veu a El Raso; el fan servir altres zones)** |
+| `gas_shop` | `RB_GasShop.glb` | 12,9 × 5,3 × 10,3 | Botiga/taller de totxo i formigó amb aparador, persiana de servei, rètol pintat i climatitzadors **(ja no es veu a El Raso; el fan servir altres zones)** |
+| `gas_totem` | `RB_GasTotem.glb` | 2,0 × 6,3 × 1,1 | Tòtem de preus de formigó i acer amb plafons pintats **(ja no es veu a El Raso; el fan servir altres zones)** |
 | `motel_block` | `RB_MotelBlock.glb` | 25,0 × 12,4 × 22,9 | Motel de dues plantes arrebossat: arrambador verd, finestres fondes amb persiana, galeria amb ràfec i pilars prims, barana de barrots (obertura a l'escala sud), portal de recepció, coberta amb dipòsit i antena |
 | `hospital_tower` | `RB_HospitalTower.glb` | 8,8 × 21,0 × 10,4 | Torre d'escales de l'hospital: gresite verd, pilars de formigó, lluernari i creu |
 | `hospital_porch` | `RB_HospitalPorch.glb` | 16,0 × 4,9 × 5,2 | Marquesina arrodonida, quatre pilars i vidriera d'entrada |
@@ -55,15 +55,15 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 | `power_pole` | `RB_PowerPole.glb` | 2,7 × 8,2 × 0,5 | Pal de formigó amb creuetes, aïlladors i transformador |
 | `bench` | `RB_Bench.glb` | 1,9 × 1,0 × 0,7 | Banc de formigó i fustes de fusta |
 | `bus_stop` | `RB_BusStop.glb` | 4,5 × 2,9 × 2,0 | Marquesina d'autobús amb mur de formigó, vidre, banc i panell de parada |
-| `dumpster` | `RB_Dumpster.glb` | 2,1 × 1,7 × 1,5 | Contenidor industrial d'acer pintat amb rodes |
+| `dumpster` | `RB_Dumpster.glb` | 2,1 × 1,7 × 1,5 | Contenidor industrial d'acer pintat amb rodes **(ja no es veu a El Raso; el fan servir altres zones)** |
 | `car` | `RB_CarSedan.glb` | 2,0 × 1,5 × 4,4 | Berlina abandonada amb passos de roda oberts, arcs pintats i rodes separades de la carrosseria; maleter (zona de botí) |
 | `car_wreck` | `RB_CarWreck.glb` | 1,8 × 1,6 × 4,4 | Berlina sinistrada i rovellada amb capó mig obert, mateixos passos de roda i arcs que el sedan |
 | `dead_tree` | `RB_DeadTree.glb` | 4,2 × 5,2 × 3,6 | Arbre mort amb branques retorçades |
-| `barrel` | `RB_Barrel.glb` | 0,7 × 1,0 × 0,6 | Barril metàl·lic amb nervis i rovell |
-| `crate` | `RB_Crate.glb` | 0,95 × 0,66 × 0,74 | Caixa de subministraments de fusta i acer |
-| `container` | `RB_Container.glb` | 6,0 × 2,6 × 2,5 | Contenidor marítim amb nervis, portes i marques |
+| `barrel` | `RB_Barrel.glb` | 0,7 × 1,0 × 0,6 | Barril metàl·lic amb nervis i rovell **(ja no es veu a El Raso; el fan servir altres zones)** |
+| `crate` | `RB_Crate.glb` | 0,95 × 0,66 × 0,74 | Caixa de subministraments de fusta i acer **(ja no es veu a El Raso; el fan servir altres zones)** |
+| `container` | `RB_Container.glb` | 6,0 × 2,6 × 2,5 | Contenidor marítim amb nervis, portes i marques **(ja no es veu a El Raso; el fan servir altres zones)** |
 | `rubble` | `RB_RubblePile.glb` | 2,8 × 1,5 × 2,3 | Pila de runa de formigó, totxo i ferralla en tres cursos encaixats, amb la base plana a terra i la ferralla ancorada dins els blocs |
-| `market_stall` | `RB_MarketStall.glb` | 2,6 × 2,4 × 2,1 | Parada de mercat amb estructura d'acer, lona, taula i gèneres |
+| `market_stall` | `RB_MarketStall.glb` | 2,6 × 2,4 × 2,1 | Parada de mercat amb estructura d'acer, lona, taula i gèneres **(ja no es veu a El Raso; el fan servir altres zones)** |
 | `motel_desk` | `RB_MotelReceptionDesk.glb` | 5,3 × 2,0 × 1,3 | Taulell de recepció de formigó, lamel·les de fusta i mampara de vidre amb finestreta |
 | `key_board` | `RB_MotelKeyBoard.glb` | 4,7 × 1,5 × 0,2 | Tauler de claus de paret (origen al centre) |
 | `sofa` | `RB_MotelSofa.glb` | 2,7 × 1,2 × 1,0 | Sofà racionalista d'acer i vinil |
@@ -84,8 +84,8 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 | `peel_paint_ochre` | `RB_PeelPaintOchre.glb` | 2,2 × 1,5 × 0,05 | Pintura ocra escrostonada que deixa veure el formigó |
 | `repair_plate` | `RB_RepairPlate.glb` | 1,6 × 1,1 × 0,1 | Placa d'acer clavada amb cargols, soldadura i reforços |
 | `repair_mortar` | `RB_RepairMortar.glb` | 2,2 × 1,5 × 0,1 | Pegat de formigó fresc amb ferralla, humitat i tauló d'encofrat |
-| `market_shelf` | `RB_MarketShelf.glb` | 2,0 × 2,1 × 0,55 | Prestatgeria de mercat amb llaunes, ampolles, capses i sacs |
-| `produce_crate` | `RB_ProduceCrate.glb` | 0,85 × 0,6 × 0,6 | Caixa de fruita i verdura amb col-i-flors, tomàquets i carbasses |
+| `market_shelf` | `RB_MarketShelf.glb` | 2,0 × 2,1 × 0,55 | Prestatgeria de mercat amb llaunes, ampolles, capses i sacs **(ja no es veu a El Raso; el fan servir altres zones)** |
+| `produce_crate` | `RB_ProduceCrate.glb` | 0,85 × 0,6 × 0,6 | Caixa de fruita i verdura amb col-i-flors, tomàquets i carbasses **(ja no es veu a El Raso; el fan servir altres zones)** |
 | `motel_luggage_rack` | `RB_MotelLuggageRack.glb` | 0,9 × 0,75 × 0,55 | Cavallet de maletes plegable d'acer i corretges amb bossa |
 | `motel_radiator` | `RB_MotelRadiator.glb` | 1,8 × 0,8 × 0,25 | Radiador de ferro colat amb vàlvula vermella i canonades |
 | `motel_tv` | `RB_MotelTV.glb` | 0,9 × 1,3 × 0,55 | Televisor de tub sobre taula baixa d'acer amb antena i papers |
@@ -100,15 +100,15 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 - **Ajuntament:** `RB_TownHall`, quatre plantes de totxo amb trencaaigües i arcs de pedra. El rellotge (agulles), la bandera i la porta es munten a Godot.
 - **Cases:** sis tipus `RB_Casa*` i la seva versió emmirallada, muntats per `RasoHouses`.
 - **Fàbriques:** `RB_FactoryCannery`, `RB_FactoryFoundry` i `RB_FactoryMill` girades 180°, amb la xemeneia `RB_FactoryStack` i el moll de càrrega de formigó.
-- **Plaça Major:** esplanada de lloses, rotonda de llambordins, `RB_FountainStone`, bancs `RB_BenchIron`, arbres morts `RB_DeadTreeOak`/`RB_DeadTreeOlive`, rètol de formigó i la brossa/botí de `PlazaLootDresser` (que continua fent servir `_build_car`; les papereres, contenidors i bosses són `RB_TrashBin`, `RB_Dumpster` i `RB_TrashBag` saquejables via `LootPropCatalog`, i els maleters són invisibles dins dels cotxes de Blender).
+- **Plaça Major:** esplanada de lloses, rotonda de llambordins, `RB_FountainStone`, bancs `RB_BenchIron`, arbres morts `RB_DeadTreeOak`/`RB_DeadTreeOlive`, rètol de formigó i la brossa/botí de `PlazaLootDresser` (que continua fent servir `_build_car`; les papereres, contenidors i bosses són `RB_TrashBin`, `RB_DumpsterSteel` i `RB_TrashBag` saquejables via `LootPropCatalog`, i els maleters són invisibles dins dels cotxes de Blender).
 - **Mobiliari i runes:** fanals, pals elèctrics, cotxes, contenidors, parada d'autobús, barrils, caixes, contenidors marítims, runa i arbres morts surten de `RasoAssets`; el rètol de benvinguda és `RB_WelcomeSign` (es conserven `WELCOME_SIGN_*` i el text `-WELCOME_SIGN_SIZE.z * 0.5 - 0.06`). Els cotxes i les peces de terra s'inclinen amb la normal del terreny o s'hi enfonsen, i la brossa de la plaça no coincideix amb cap cotxe.
 - **Fora els packs:** `raso.tscn` ja no porta `PackPropDresser` i `PackPropTables.for_zone(&"raso")` retorna buit.
-- **Segona passada — desgast i reparacions per edifici (`raso_wear.gd`):** `RasoWear` col·loca superposicions primes sense ombra ni col·lisió amb una combinació determinista diferent per a cada edifici. Església: humitat i formigó fresc a la façana sud, placa al campanar, pintura ocra vella i humitat/reparació al lateral est. Ajuntament: pintura ocra i humitat entre finestres, reparació de formigó i placa a les plantes altes, humitat i pintura teal al lateral oest. Cases: tres variants segons la paleta (humitat+formigó, pintura teal+placa, placa+humitat+pintura ocra) i humitat/reparació extra a les trencades. Fàbriques: tres variants segons la nau a la façana nord i desgast extra a la ruïnosa. Motel: humitat i reparació als laterals sud/nord i pintura/humitat a la faixa alta de la façana oest.
+- **Desgast:** va modelat a cada edifici. `RasoWear` i els seus pegats es van esborrar el 2026-12-30.
 
 ## Gasolinera / Mercat (`raso_gasolinera.gd`)
 
-- `RasoGasolinera.build()` construeix l'antic pati de servei: esplanada de formigó amb juntes i drenatges, illots dels sortidors (la cara superior a Y = 0,23 queda 1 cm per sota del pedestal propi d'`RB_FuelPump` a Y = 0,24 per evitar z-fighting), `RB_GasCanopy` (amb col·lisions a les quatre columnes), dos `RB_FuelPump` encarats al carrer, `RB_GasTotem` a l'entrada, `RB_GasShop` girat cap al nord amb rètols `MERCADO` i `ANTIGUA GASOLINERA`, tres `RB_MarketStall`, caixes, barrils, cotxe i runa.
-- **Segona passada — decoració del mercat:** dues `RB_MarketShelf` contra la façana de la botiga (a banda i banda de la porta, sense tapar-la) i quatre `RB_ProduceCrate` repartides entre les parades i l'entrada, a més del desgast de la botiga (pintura teal i placa al lateral est, humitat als baixos, reparacions) i de la marquesina.
+- `RasoGasolinera.build()` construeix l'antic pati de servei: esplanada de formigó amb juntes i drenatges, illots dels sortidors (la cara superior a Y = 0,23 queda 1 cm per sota del pedestal propi d'`RB_PumpSixties` a Y = 0,24 per evitar z-fighting), `RB_ServiceCanopy` (amb col·lisions a les quatre columnes), dos `RB_PumpSixties` encarats al carrer, `RB_PriceTotem` a l'entrada, `RB_ServiceShop` girat cap al nord amb rètols `MERCADO` i `ANTIGUA GASOLINERA`, tres `RB_StallCanvas` (amb `RB_StallFolded` fora d'horari), caixes, barrils, cotxe i runa.
+- **Segona passada — decoració del mercat:** dues `RB_ShelfGoods` contra la façana de la botiga (a banda i banda de la porta, sense tapar-la) i quatre `RB_CrateProduce` repartides entre les parades i l'entrada.
 - El banc de fabricació funcional (`CraftingBench`, node `BancFabricacio` a `(48, 0, 33)`) i la botiga de Joaquín es mantenen exactament igual.
 
 ## Motel exterior i interior
@@ -154,6 +154,27 @@ Peces pròpies, fetes per codi amb `raso_brutalist_source/build_raso_pilot.py` (
 | `RB_FacadeDownpipe` | `facade_downpipe` | 1.376 |
 | `RB_FacadeShutter` | `facade_shutter` | 724 |
 | `RB_ManholeFrame` | `manhole_frame` | 672 |
+
+### Mercat i contenidors
+
+Generats amb `pilot_market.py` i `pilot_yard.py`. Obra pròpia, sense assets externs.
+
+| Peça | Àlies | Triangles | MB |
+|---|---|---|---|
+| `RB_ServiceCanopy` | `service_canopy` | 5.388 | 0,3 |
+| `RB_ServiceShop` | `service_shop` | 4.212 | 0,3 |
+| `RB_PriceTotem` | `price_totem` | 5.412 | 0,4 |
+| `RB_PumpSixties` | `pump_sixties` | 2.076 | 0,2 |
+| `RB_StallCanvas` | `stall_canvas` | 12.180 | 0,6 |
+| `RB_StallFolded` | `stall_folded` | 1.244 | 0,1 |
+| `RB_ShelfGoods` | `shelf_goods` | 6.004 | 0,3 |
+| `RB_CrateProduce` | `crate_produce` | 6.496 | 0,3 |
+| `RB_DumpsterSteel` | `dumpster_steel` | 2.432 | 0,2 |
+| `RB_DrumSteel` | `drum_steel` | 1.264 | 0,0 |
+| `RB_CrateSlats` | `crate_slats` | 1.204 | 0,1 |
+| `RB_ContainerBox` | `container_box` | 4.224 | 0,3 |
+
+El color dels contenidors i bidons (`MAT_YardPaint`) el posa `RasoPilotZone.paint_yard()` segons el lloc.
 
 `RasoPilotZone.REPLACEMENTS` diu quin model vell substitueix cada un. Els arbres els tria `dead_tree_for()` segons el lloc i les tàpies les munta `build_ruin_wall()`. El color de cada paret surt de `HOUSE_WALLS` i `FACTORY_WALL`. Els models vells es conserven perquè els fan servir Ciudad Caos i el Camp dels Vàndals.
 

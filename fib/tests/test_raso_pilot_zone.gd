@@ -11,6 +11,9 @@ const NEW_MODELS := {
 	"facade_shutter": 1500, "facade_downpipe": 2000, "facade_aircon": 5000,
 	"dead_tree_oak": 8000, "dead_tree_olive": 8000, "fountain_stone": 13000,
 	"power_pole_wood": 5000, "ruin_wall": 12000,
+	"service_canopy": 7000, "service_shop": 6000, "price_totem": 7000, "pump_sixties": 3000,
+	"stall_canvas": 14000, "shelf_goods": 8000, "crate_produce": 8000,
+	"dumpster_steel": 4000, "drum_steel": 2000, "crate_slats": 2500, "container_box": 6000,
 }
 const HOUSES := 15
 const OLD_PROPS: Array[String] = ["CarSedan", "CarWreck", "RubblePile", "StreetLamp", "BusStop",
@@ -34,7 +37,7 @@ func _raso() -> Node:
 func test_every_replacement_is_a_new_model() -> void:
 	for old in PILOT.REPLACEMENTS:
 		assert_true(NEW_MODELS.has(PILOT.asset_for(old)), "%s no té recanvi amb pressupost" % old)
-	assert_eq(PILOT.asset_for("crate"), "crate", "El que no té recanvi es queda igual")
+	assert_eq(PILOT.asset_for("trash_bin"), "trash_bin", "El que no té recanvi es queda igual")
 	var kinds := {}
 	for x in range(-30, 31, 6):
 		var tree: Array = PILOT.dead_tree_for(Vector3(float(x), 0.0, 4.0))

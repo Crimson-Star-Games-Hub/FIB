@@ -29,6 +29,30 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: mercat, contenidors i totxo d'El Raso
+
+- **Què:** repàs de tot l'exterior d'El Raso per refer el que desentonava al costat dels edificis nous.
+	- **Mercat:** dotze models nous amb els dels contenidors. La marquesina és una llosa de cantells rodons sobre pilars acampanats, amb el fals sostre trencat; la botiga, el tòtem de preus (`GASOLINA`, `24 HORAS`) i els sortidors són dels anys seixanta. Les parades tenen tendal de franges, sacs i caixes de fruita, i una versió plegada feta a posta.
+	- **Contenidors, bidons i caixes:** models nous a tot el poble, amb la pintura menjada pel rovell. El color (verd, blau, crema o vermell) depèn del lloc (`RasoPilotZone.paint_yard`).
+	- **Totxo de l'Ajuntament i les fàbriques:** més clar, perquè es distingeixin les peces i el morter.
+- **Arreglat:**
+	- Les parades del mercat no es muntaven ni es desmuntaven de debò: `StaticBatcher` fusionava les dues versions i es veien l'una dins l'altra. Els nodes que canvien de visibilitat es marquen ara amb `StaticBatcher.DYNAMIC_META`.
+	- Taques fosques, com de sutge, a les parets grans de les fàbriques: venien del desgast de vores, interpolat entre vèrtexs massa separats.
+	- Dos contenidors tapaven la porta d'oficines de Hierros del Mar.
+	- `test_map_content.gd` deixava `GameState` sense senyals i, segons l'ordre d'execució, feia fallar una prova de la botiga.
+- **Esborrat:** `raso_wear.gd` (`RasoWear`), que ja només enganxava pegats plans a la gasolinera, les tires d'acer del seu terra i les dues lones plegades de la plaça, que semblaven caixes beix.
+- **Es manté:** posició i horari de les parades, el banc de fabricació, en Joaquín, el botí dels contenidors i les col·lisions. Els models vells es conserven perquè els fan servir altres zones.
+- **Per què:** el mercat i els contenidors havien quedat per sota del nivell dels edificis refets. Segueix el [[Pla gràfic realista i optimitzat]].
+- **Abast:** l'exterior d'El Raso. La correcció de `StaticBatcher` val per a totes les escenes.
+- **Reutilitzat:** `RasoPilotZone`, `RasoAssets`, `RasoMaterialLibrary`, `LootPropCatalog`, `RasoDailyLife`, `StaticBatcher` i els ajudants de `pilot_car.py`, `pilot_facade.py`, `pilot_hospital.py`, `pilot_houses.py` i `pilot_props.py`.
+- **Rendiment (Mitjà, gràfica integrada), respecte d'una vista de referència, models vells → nous:** mercat ×1,09 → ×1,13, pati de les fàbriques ×0,78 → ×0,79 (dins del marge d'error). No s'ha provat en una gràfica dedicada.
+- **Fitxers afectats:**
+	- `fib/assets/models/raso_brutalist_source/pilot_market.py`, `pilot_yard.py` (nous), `pilot_factories.py`, `build_raso_pilot.py`
+	- `fib/assets/models/raso_brutalist/`: `RB_{ServiceCanopy,ServiceShop,PriceTotem,PumpSixties,StallCanvas,StallFolded,ShelfGoods,CrateProduce,DumpsterSteel,DrumSteel,CrateSlats,ContainerBox}.glb` (nous), `RB_Factory{Cannery,Foundry,Mill}.glb`
+	- `fib/scripts/raso_gasolinera.gd`, `raso_pilot_zone.gd`, `raso_world.gd`, `raso_assets.gd`, `raso_material_library.gd`, `raso_daily_life.gd`, `static_batcher.gd`, `plaza_loot_dresser.gd`, `loot_prop_catalog.gd`, `hero_dressing.gd`, `raso_wear.gd` (esborrat)
+	- `fib/tests/test_raso_market.gd` (nou), `test_raso_brutalist.gd`, `test_raso_pilot_zone.gd`, `test_map_content.gd`
+- **Mecàniques tocades:** horari visible de les parades del mercat ([[Mecàniques del joc]] actualitzat: sí)
+
 ## [2026-12-30] Fase 4 gràfica: cases, ajuntament, fàbriques i portes d'El Raso
 
 - **Què:**

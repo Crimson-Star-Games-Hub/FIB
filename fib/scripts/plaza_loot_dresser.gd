@@ -9,7 +9,7 @@ extends RefCounted
 ## El mòdul és una eina sense estat i rep el constructor de cotxes de
 ## `raso_world.gd` per reutilitzar el model de cotxe existent sense duplicar-lo.
 ## Les papereres, contenidors i bosses són models de Blender del kit d'El Raso
-## (`RB_TrashBin`, `RB_Dumpster`, `RB_TrashBag`); el botí viu en un
+## (`RB_TrashBin`, `RB_DumpsterSteel`, `RB_TrashBag`); el botí viu en un
 ## `LootContainer` invisible adjuntat al prop.
 
 const RASO_ASSETS := preload("res://scripts/raso_assets.gd")
@@ -104,7 +104,7 @@ func _place_containers(parent: Node3D) -> void:
 		_make_loot(LootContainer.Kind.PAPERERA, spec["pos"], float(spec["yaw"]),
 			parent, EMPTY_CHANCE_BIN, 1)
 	for spec in DUMPSTER_SPECS:
-		RASO_ASSETS.spawn(parent, "dumpster", spec["pos"],
+		RASO_ASSETS.spawn(parent, RasoPilotZone.asset_for("dumpster"), spec["pos"],
 			rad_to_deg(float(spec["yaw"])), 1.0, true)
 		_make_loot(LootContainer.Kind.CONTENIDOR, spec["pos"], float(spec["yaw"]),
 			parent, EMPTY_CHANCE_DUMPSTER, 2)

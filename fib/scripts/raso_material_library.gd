@@ -276,10 +276,11 @@ const DEFS := {
 		"variation": 0.24, "clearcoat": 0.0,
 	},
 	"MAT_CivicBrick": {
-		"streak_noise": true, "folder": "bricks023", "tint": Color(0.56, 0.40, 0.32), "roughness": 0.9,
+		"streak_noise": true, "folder": "bricks023", "tint": Color(1.0, 0.76, 0.62), "roughness": 0.9,
+		"edge_strength": 0.0,
 		"metallic": 0.0, "uv_scale": 0.60, "normal": 0.5, "rough_tex_mix": 0.8,
 		"edge_color": Color(0.66, 0.50, 0.40), "edge_roughness": 0.9, "edge_metallic": 0.0,
-		"grime_color": Color(0.10, 0.08, 0.06), "grime_amount": 0.75,
+		"grime_color": Color(0.20, 0.13, 0.10), "grime_amount": 0.45, "streak": 0.25,
 		"variation": 0.26, "clearcoat": 0.0,
 	},
 	"MAT_SheetRusty": {
@@ -289,6 +290,87 @@ const DEFS := {
 		"edge_color": Color(0.40, 0.27, 0.19), "edge_roughness": 0.85, "edge_metallic": 0.2,
 		"grime_color": Color(0.07, 0.045, 0.03), "grime_amount": 0.8,
 		"variation": 0.28, "clearcoat": 0.0,
+	},
+	# Planxa pintada de contenidors i bidons: òxid a sota, pintura a sobre.
+	"MAT_YardGreen": {
+		"layer": "metal053c", "streak_noise": true, "layer_amount": 0.84, "layer_tint": Color(0.24, 0.36, 0.27), "layer_scale": 0.33, "edge_strength": 0.3,
+		"folder": "rust009", "tint": Color(0.36, 0.28, 0.24), "roughness": 0.78,
+		"metallic": 0.1, "uv_scale": 0.55, "normal": 0.6, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.36, 0.22, 0.14), "edge_roughness": 0.85, "edge_metallic": 0.2,
+		"grime_color": Color(0.08, 0.055, 0.035), "grime_amount": 0.7,
+		"variation": 0.24, "clearcoat": 0.0,
+	},
+	"MAT_YardBlue": {
+		"layer": "metal053c", "streak_noise": true, "layer_amount": 0.84, "layer_tint": Color(0.22, 0.34, 0.44), "layer_scale": 0.33, "edge_strength": 0.3,
+		"folder": "rust009", "tint": Color(0.36, 0.28, 0.24), "roughness": 0.78,
+		"metallic": 0.1, "uv_scale": 0.55, "normal": 0.6, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.36, 0.22, 0.14), "edge_roughness": 0.85, "edge_metallic": 0.2,
+		"grime_color": Color(0.08, 0.055, 0.035), "grime_amount": 0.7,
+		"variation": 0.24, "clearcoat": 0.0,
+	},
+	"MAT_YardCream": {
+		"layer": "metal053c", "streak_noise": true, "layer_amount": 0.82, "layer_tint": Color(0.74, 0.70, 0.58), "layer_scale": 0.33, "edge_strength": 0.3,
+		"folder": "rust009", "tint": Color(0.36, 0.28, 0.24), "roughness": 0.78,
+		"metallic": 0.1, "uv_scale": 0.55, "normal": 0.6, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.36, 0.22, 0.14), "edge_roughness": 0.85, "edge_metallic": 0.2,
+		"grime_color": Color(0.08, 0.055, 0.035), "grime_amount": 0.7,
+		"variation": 0.24, "clearcoat": 0.0,
+	},
+	"MAT_YardRed": {
+		"layer": "metal053c", "streak_noise": true, "layer_amount": 0.80, "layer_tint": Color(0.50, 0.17, 0.12), "layer_scale": 0.33, "edge_strength": 0.3,
+		"folder": "rust009", "tint": Color(0.36, 0.28, 0.24), "roughness": 0.78,
+		"metallic": 0.1, "uv_scale": 0.55, "normal": 0.6, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.36, 0.22, 0.14), "edge_roughness": 0.85, "edge_metallic": 0.2,
+		"grime_color": Color(0.08, 0.055, 0.035), "grime_amount": 0.7,
+		"variation": 0.24, "clearcoat": 0.0,
+	},
+	# Gèneres del mercat i roba de sac.
+	"MAT_FruitRed": {
+		"folder": "plaster001", "tint": Color(0.62, 0.13, 0.07), "roughness": 0.42,
+		"metallic": 0.0, "uv_scale": 3.0, "normal": 0.25, "rough_tex_mix": 0.4,
+		"edge_strength": 0.0, "edge_color": Color(0.62, 0.13, 0.07), "edge_roughness": 0.42, "edge_metallic": 0.0,
+		"grime_color": Color(0.09, 0.07, 0.03), "grime_amount": 0.35,
+		"variation": 0.35, "clearcoat": 0.0,
+	},
+	"MAT_FruitGreen": {
+		"folder": "plaster001", "tint": Color(0.38, 0.50, 0.21), "roughness": 0.62,
+		"metallic": 0.0, "uv_scale": 3.0, "normal": 0.25, "rough_tex_mix": 0.4,
+		"edge_strength": 0.0, "edge_color": Color(0.38, 0.50, 0.21), "edge_roughness": 0.62, "edge_metallic": 0.0,
+		"grime_color": Color(0.09, 0.07, 0.03), "grime_amount": 0.35,
+		"variation": 0.35, "clearcoat": 0.0,
+	},
+	"MAT_FruitOrange": {
+		"folder": "plaster001", "tint": Color(0.78, 0.40, 0.10), "roughness": 0.55,
+		"metallic": 0.0, "uv_scale": 3.0, "normal": 0.25, "rough_tex_mix": 0.4,
+		"edge_strength": 0.0, "edge_color": Color(0.78, 0.40, 0.10), "edge_roughness": 0.55, "edge_metallic": 0.0,
+		"grime_color": Color(0.09, 0.07, 0.03), "grime_amount": 0.35,
+		"variation": 0.35, "clearcoat": 0.0,
+	},
+	"MAT_FruitEarth": {
+		"folder": "plaster001", "tint": Color(0.50, 0.37, 0.23), "roughness": 0.88,
+		"metallic": 0.0, "uv_scale": 3.0, "normal": 0.25, "rough_tex_mix": 0.4,
+		"edge_strength": 0.0, "edge_color": Color(0.50, 0.37, 0.23), "edge_roughness": 0.88, "edge_metallic": 0.0,
+		"grime_color": Color(0.09, 0.07, 0.03), "grime_amount": 0.35,
+		"variation": 0.35, "clearcoat": 0.0,
+	},
+	"MAT_AwningCream": {
+		"folder": "fabric030", "tint": Color(1.0, 0.93, 0.76), "roughness": 0.95,
+		"metallic": 0.0, "uv_scale": 1.8, "normal": 0.8, "rough_tex_mix": 0.8, "edge_strength": 0.0,
+		"edge_color": Color(0.8, 0.74, 0.6), "edge_roughness": 0.95, "edge_metallic": 0.0,
+		"grime_color": Color(0.20, 0.15, 0.09), "grime_amount": 0.6, "variation": 0.25, "clearcoat": 0.0,
+	},
+	"MAT_AwningGreen": {
+		"folder": "fabric030", "tint": Color(0.36, 0.60, 0.47), "roughness": 0.95,
+		"metallic": 0.0, "uv_scale": 1.8, "normal": 0.8, "rough_tex_mix": 0.8, "edge_strength": 0.0,
+		"edge_color": Color(0.4, 0.55, 0.45), "edge_roughness": 0.95, "edge_metallic": 0.0,
+		"grime_color": Color(0.14, 0.12, 0.08), "grime_amount": 0.6, "variation": 0.25, "clearcoat": 0.0,
+	},
+	"MAT_SackCloth": {
+		"folder": "fabric030", "tint": Color(1.0, 0.86, 0.62), "roughness": 0.96,
+		"metallic": 0.0, "uv_scale": 2.2, "normal": 1.0, "rough_tex_mix": 0.8,
+		"edge_color": Color(0.62, 0.53, 0.38), "edge_roughness": 0.95, "edge_metallic": 0.0,
+		"grime_color": Color(0.14, 0.10, 0.06), "grime_amount": 0.7,
+		"variation": 0.2, "clearcoat": 0.0,
 	},
 	"MAT_ChurchWall": {
 		"layer": "plaster001", "streak_noise": true, "layer_amount": 0.86, "layer_tint": Color(0.80, 0.76, 0.67), "layer_scale": 0.4,
@@ -534,7 +616,8 @@ const STAINED := {
 }
 
 ## Noms genèrics dels models que cada edifici canvia pel seu color.
-const ALIASES := {"MAT_HouseJoinery": "MAT_JoineryGreen", "MAT_DoorPaint": "MAT_JoineryBrown"}
+const ALIASES := {"MAT_HouseJoinery": "MAT_JoineryGreen", "MAT_DoorPaint": "MAT_JoineryBrown",
+	"MAT_YardPaint": "MAT_YardGreen"}
 
 const SPECIALS := ["MAT_NeonRed", "MAT_NeonCyan", "MAT_LampWarm"]
 
