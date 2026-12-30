@@ -29,6 +29,28 @@ Regles:
 
 ---
 
+## [2026-12-30] Clavegueram, búnker, objectes solts i camins entre zones
+
+- **Què:**
+	- **Clavegueram i búnker:** les dotze sales surten senceres de Blender (formigó encofrat, pòrtics, conduccions, desguassos i l'esfondrament del ramal oest). També són nous l'equipament, l'Inhibidor, les portes de seguretat, l'aigua, els rètols i les restes. La planta, les mides i les col·lisions no canvien. Llum indirecta recuita.
+	- **Objectes solts:** 44 models; cada objecte de l'inventari té el seu. Les etiquetes i els papers surten d'un full imprès propi. S'han esborrat el generador antic (`item_pickups_source/`) i `PK_LiquorBottle.glb`, que ja no feia servir ningú.
+	- **Camins entre zones:** els camins a la platja, al Camp dels Vàndalos i a Ciudad Caos continuen passada la sortida i es perden en un revolt, i igual per l'altra banda a la platja i al camp. De Ciudad Caos només s'ha tocat el tram que és a El Raso.
+	- **Arreglat, bosc d'El Raso:** la corona densa només es plantava a llevant, per un signe a `_rect_distance()`. Ara envolta tot el poble.
+	- **Arreglat, platja:** la col·lisió de les roques s'escalava dos cops i una paret invisible tancava el camí entre Z 24 i Z 62.
+	- **Arreglat, vora del món:** el terra de fora d'El Raso tenia un altre color que el terreny i se'n veia la ratlla. Les taques de fang ja no tenen la vora retallada.
+	- Les auditories de parpelleig, rètols i cortines no miraven el camp, i la de parpelleig tampoc la platja ni les cases. Ara hi són.
+- **Per què:** era el que faltava de la fase 4 del [[Pla gràfic realista i optimitzat]] i un pendent de [[TO DO]].
+- **Fitxers afectats:**
+	- Clavegueram: `scripts/sewer_finishes.gd` (nou), `clavegueram_shell.gd`, `clavegueram_props.gd`, `clavegueram_chambers.gd`, `clavegueram_corpses.gd`, `clavegueram_encounters.gd`, `clavegueram_world.gd`, `shaders/sewer_water.gdshader` (nou), `CV_*.glb`
+	- Búnker: `scripts/bunker_finishes.gd` (nou), `bunker_shell.gd`, `bunker_props.gd`, `bunker_world.gd`, `bunker_security_door.gd`, `BK_*.glb`
+	- Objectes: `scripts/item_pickup_visuals.gd`, `item_pickup_assets.gd`, `furniture_material_library.gd`, `tools/paint_item_prints.gd` (nou), `PK_*.glb`
+	- Camins: `scripts/raso_exits.gd` i `mud_marks.gd` (nous), `raso_beach_gate.gd`, `raso_vandal_gate.gd`, `raso_caos_gate.gd`, `raso_forest.gd`, `raso_terrain.gd`, `raso_perimeter.gd`, `camp_terrain.gd`, `camp_forest.gd`, `platja_terrain.gd`, `platja_cliffs.gd`, `platja_forest.gd`, `platja_naufragi_world.gd`, `rock_model.gd`
+	- Generadors: `furniture_source/furn_sewer.py`, `furn_bunker*.py`, `furn_pickups*.py`; `raso_brutalist_source/pilot_sewer_inside.py`, `pilot_bunker_inside.py`, `pilot_concrete_kit.py`
+	- Proves: `tests/test_zone_paths.gd` (nova), `test_platja_naufragi.gd`, `test_pickup_assets.gd`, `test_notes_and_dogs.gd`, `test_zfight_audit.gd`, `audit_zfight.gd`, `audit_light_signs_all.gd`, `audit_curtains_posters_all.gd`
+- **Reutilitzat:** el kit de mobles (`furn_lib.py`, `MAT_Fn*`), `GroundMesh`, `ChunkedMultiMesh`, les roques escanejades i els arbres d'El Raso.
+- **Proves:** 1.589 correctes, 0 fallades. Auditories de les nou escenes tocades: 0 parpellejos visibles, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines sobre cartells.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
+
 ## [2026-12-30] L'església, en penombra
 
 - **Què:** baixen els llums que omplen l'església: penjats de 3,0 a 0,7, claraboia de 2,0 a 0,9, capella d'1,9 a 0,8, sagristia de 2,5 a 1,0 i ambient de 0,725 a 0,5. L'altar, les espelmes, els aplics i els vitralls no canvien.

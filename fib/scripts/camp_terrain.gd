@@ -15,6 +15,8 @@ const Z0 := -55.0
 const Z1 := 56.0
 const CELL := 0.75
 const AREA := Rect2(-44.25, -55.0, 88.5, 111.0)
+## Terreny que només es veu: el camí hi segueix després de la sortida.
+const BEYOND_AREA := Rect2(-44.25, 56.0, 88.5, 48.0)
 
 # --- Traçat del camí de terra (sud -> nord, dins la clariana) ---------------
 const PATH_POINTS := [
@@ -24,6 +26,12 @@ const PATH_POINTS := [
 	Vector2(0.0, 14.0), Vector2(0.0, 9.0), Vector2(-2.0, 3.2),
 	Vector2(-3.2, -3.2), Vector2(-2.2, -9.0), Vector2(0.0, -15.0),
 	Vector2(0.0, -20.5),
+]
+## Tram de camí passada la sortida (nord -> sud): es perd en un revolt del bosc.
+const PATH_BEYOND := [
+	Vector2(-2.4, 55.5), Vector2(-1.0, 60.5), Vector2(2.6, 65.6),
+	Vector2(8.2, 70.2), Vector2(15.0, 74.6), Vector2(22.0, 80.0),
+	Vector2(28.0, 87.0), Vector2(32.0, 96.0), Vector2(34.0, 104.0),
 ]
 const PATH_HALF_WIDTH := 2.35
 ## El camí s'eixampla una mica en entrar a la clariana i a la zona del clos.
@@ -38,6 +46,9 @@ const RIM_START := 11.0
 const RIM_HEIGHT := 2.9
 const RIM_SOUTH_CORRIDOR := 0.14
 const RIM_CORRIDOR_HALF := 7.5
+## Passada la sortida, el corredor segueix el camí i els turons s'enfilen.
+const BEYOND_Z0 := 50.0
+const BEYOND_RISE := 2.6
 const BOUND_HALF_X := 43.2
 const BOUND_Z_MIN := -54.2
 const BOUND_Z_MAX := 55.6
@@ -59,8 +70,12 @@ static func height(x: float, z: float) -> float:
 	var ex := clampf((absf(x) - 35.0) / 9.0, 0.0, 1.0)
 	var en := clampf((-z - 45.0) / 9.0, 0.0, 1.0)
 	var es := clampf((z - 43.0) / 11.0, 0.0, 1.0)
-	if absf(x) < RIM_CORRIDOR_HALF:
-		var corridor := smoothstep(2.4, RIM_CORRIDOR_HALF, absf(x))
+	var beyond := smoothstep(BEYOND_Z0, Z1, z)
+	var aside := absf(x)
+	if beyond > 0.0:
+		aside = lerpf(aside, distance_to_path(x, z), beyond)
+	if aside < RIM_CORRIDOR_HALF:
+		var corridor := smoothstep(2.4, RIM_CORRIDOR_HALF, aside)
 		es *= lerpf(RIM_SOUTH_CORRIDOR, 1.0, corridor)
 	var rim := smoothstep(0.0, 1.0, maxf(ex, maxf(en, es)))
 	var base := 0.16 * sin(x * 0.16 + 0.8) * cos(z * 0.12) \
@@ -76,6 +91,8 @@ static func height(x: float, z: float) -> float:
 		if d < 5.0:
 			base -= RUT_DEPTH * out * exp(-pow((d - RUT_LATERAL) / 0.24, 2.0))
 			base += 0.10 * out * smoothstep(1.9, 2.9, d) * (1.0 - smoothstep(3.3, 5.0, d))
+	if z > Z1:
+		base += BEYOND_RISE * smoothstep(Z1, Z1 + 22.0, z) * smoothstep(4.0, 15.0, aside)
 	return base + rim * rim * RIM_HEIGHT
 
 
@@ -103,14 +120,9 @@ static func path_half_width_at(z: float) -> float:
 
 static func distance_to_path(x: float, z: float) -> float:
 	var p := Vector2(x, z)
-	var best := INF
-	for i in range(PATH_POINTS.size() - 1):
-		var a: Vector2 = PATH_POINTS[i]
-		var b: Vector2 = PATH_POINTS[i + 1]
-		var ab := b - a
-		var len_sq := ab.length_squared()
-		var t := 0.0 if len_sq < 0.000001 else clampf((p - a).dot(ab) / len_sq, 0.0, 1.0)
-		best = minf(best, p.distance_to(a + ab * t))
+	var best := RasoExits.distance(PATH_POINTS, p)
+	if z > BEYOND_Z0:
+		best = minf(best, RasoExits.distance(PATH_BEYOND, p))
 	return best
 
 
@@ -155,4 +167,5 @@ func build(parent: Node3D) -> Node3D:
 		"normal_c": PbrShaderMaterial.load_tex(GRAVEL_FOLDER, "normal"),
 	})
 	GroundMesh.patch(root, body, "MallaTerreny", AREA, CELL, mat, height, ground_color)
+	GroundMesh.patch(root, body, "TerrenyMesEnlla", BEYOND_AREA, CELL, mat, height, ground_color)
 	return root

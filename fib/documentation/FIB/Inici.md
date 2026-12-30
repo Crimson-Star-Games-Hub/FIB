@@ -20,7 +20,7 @@ Vault de documentació del joc **FIB** (Godot 4.6, estètica art decó negre i d
 - [[Assets Brutalistes de les cases]] — catàleg, materials i interior Brutalista de les cases dels veïns d'El Raso.
 - [[Assets Brutalistes de l'Església]] — catàleg, materials i interior Brutalista/Racionalista de l'església de El Raso.
 - [[Assets Brutalistes de l'Ajuntament]] — catàleg, materials i interior Brutalista/Racionalista de l'Ajuntament de El Raso (30 models de Blender).
-- [[Assets Brutalistes del Clavegueram i el Búnker]] — catàleg, materials i arquitectura Brutalista/Racionalista del clavegueram i del búnker de l'Inhibidor (22 + 27 models de Blender).
+- [[Assets Brutalistes del Clavegueram i el Búnker]] — catàleg, materials i arquitectura Brutalista/Racionalista del clavegueram i del búnker de l'Inhibidor (models de la fase 4: sales, equipament, restes i portes blindades).
 - [[Assets Brutalistes d'El Raso, la gasolinera i el Motel]] — catàleg, materials i arquitectura Brutalista/Racionalista de l'exterior d'El Raso, la gasolinera/mercat i el Motel (57 models de Blender).
 - [[Bosc perimetral d'El Raso]] — bosc realista no transitable, textures CC0 de Poly Haven, instanciació MultiMesh, LODs, lots espacials i carretera del bosc.
 - [[Camp dels Vàndalos]] — clariana improvisada al bosc d'El Raso: camí de terra des del portal de ponent, palissada i filferro punxós, torre de guaita, tugurio de la droga, clos de baralles, tron del líder i els quatre vàndalos (Javier i el vigilant amb diàleg; porta amb permís de pas).
@@ -49,7 +49,7 @@ Vault de documentació del joc **FIB** (Godot 4.6, estètica art decó negre i d
 - [[Assets hero de la Fase C]] — catàleg, convencions i integració del tier hero de la Fase C: 7 armes, terminal de l'Inhibidor, llar, teles amb plecs, variants de trons i caixes, HeroDressing, portes HERO i banc de fabricació.
 - [[Personatges modulars (Fase E)]] - personatges modulars realistes amb MakeHuman/MPFB2 + Blender (53 ossos, 12 tons de pell amb rostre masculí/femení, variants envellides amb arrugues, cicatrius, 6 formes de cara, 17 pentinats, 2 barbes, roba interior i 23 malles de roba intercanviables amb cobertura `Hide_*`, 35 objectes amb tints, trama de teixit i protecció d'armadura), perfils de rol i gènere (`CharacterStyleLibrary`), roba al cadàver, `ClothingLibrary`, `ModularCharacter`, animacions procedurals (`CharacterAnimator`: parlar, apuntar, cops, rebre mal i morir), combat armat dels NPCs (`NpcWeaponLibrary`/`NpcCombat`), `CharacterPreview`, `ZonePalette` i unificació d'armes/NPCs.
 - [[Gossos mutants del clavegueram]] — model realista i animat dels gossos mutants (Tripo Studio + Blender: 38 ossos, 6 animacions Idle/Walk/Run/Attack/Hit/Death, textures PBR incrustades), integració amb `MutantDog`/`Enemy` i cadàvers persistents.
-- [[Pickups d'objectes (Blender)]] — catàleg dels 17 GLB de Blender dels pickups d'objectes (ampolles, menjar, brossa, papers, monedes, drap, pila, tassa trencada), materials per rol/paletes i crowbar HERO de la barra de ferro.
+- [[Pickups d'objectes (Blender)]] — els 44 models dels objectes solts: begudes, menjar, medicina, munició, ferralla, papers, monedes i roba.
 - [[Doblament (veu dels NPCs)]] — com es generen i reprodueixen les veus dels NPCs (OmniVoice, manifest i proves).
 
 ## Per a la IA

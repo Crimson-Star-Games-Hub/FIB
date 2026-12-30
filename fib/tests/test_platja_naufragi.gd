@@ -338,7 +338,7 @@ func test_cliffs_module_builds_the_boundary() -> void:
 	var cliffs := _read_text(CLIFFS)
 	assert_true(not cliffs.is_empty(), "platja_cliffs.gd ha d'existir")
 	for expected in ["_build_gorge", "_build_cove", "_build_south",
-			"_build_promontory", "_build_back_talus", "_row_line",
+			"_build_promontory", "_build_beyond", "_row_line",
 			"_row_curve_path", "_spawn_face"]:
 		assert_contains(cliffs, expected, "Falta '%s' al mòdul dels penya-segats" % expected)
 	# Cap caixa massissa ni cilindre primitiu: tot són rocs escanejats.
@@ -401,7 +401,7 @@ func test_terrain_is_one_blended_mesh_with_collision() -> void:
 	assert_gt(float(mat.get_shader_parameter("shore_amount")), 0.5, "La vora ha de quedar molla")
 	for slot in ["albedo_a", "normal_a", "orm_a", "albedo_b", "normal_b", "orm_b"]:
 		assert_true(mat.get_shader_parameter(slot) is Texture2D, "Falta la textura %s" % slot)
-	assert_eq(root.get_node("ColisioTerra").get_child_count(), 4, "Cada tros ha de tenir col·lisió")
+	assert_eq(root.get_node("ColisioTerra").get_child_count(), 5, "Cada tros ha de tenir col·lisió")
 	var tris := 0
 	for child in root.get_children():
 		if child is MeshInstance3D:

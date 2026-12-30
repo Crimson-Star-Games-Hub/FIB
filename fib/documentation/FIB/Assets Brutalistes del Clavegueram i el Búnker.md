@@ -6,6 +6,17 @@ tags: [art, assets, clavegueram, bunker, blender, brutalisme]
 
 Kits **Brutalista/Racionalista** de l'interior del clavegueram d'El Raso i del búnker secret de l'Inhibidor, fets a **Blender** per substituir tots els packs PSX/retro i la volta de totxo antiga. El clavegueram és enginyeria civil municipal (formigó vist, bigues, pilastres, sòcols pintats, canonades i maquinària de bombes); el búnker és una instal·lació militar racionalista (formigó nervat, portals amb llinda, sòcols olive, acer pintat, armament, servidors, generadors i l'Inhibidor). No s'ha fet servir **Tripo3D**: tot és geometria paramètrica de Blender i no calia gastar crèdits.
 
+## Fase 4 gràfica (2026-12-30)
+
+Tots els models d'aquesta pàgina s'han refet amb la mateixa planta, mides i col·lisions. Els catàlegs de sota continuen valent per als noms i els usos; les seccions d'arquitectura descriuen el programa, però la construcció ara és aquesta:
+
+- **Sales senceres de Blender:** `CV_GalleryRoom`, `CV_PumpGallery`, `CV_WestGallery`, `CV_MaintenanceRoom`, `CV_CleaningRoom` i `CV_DecantRoom`; `BK_TunnelRoom`, `BK_LobbyRoom`, `BK_CorridorRoom`, `BK_ControlRoom`, `BK_StorageRoom` i `BK_GeneratorRoom`. Formigó encofrat amb marques de tauló, pòrtics, conduccions i desguassos. `ClavegueramShell` i `BunkerShell` només les col·loquen i hi posen col·lisió i llum.
+- **Generadors:** `raso_brutalist_source/pilot_sewer_inside.py`, `pilot_bunker_inside.py` i `pilot_concrete_kit.py` (peces comunes de formigó) per a les sales; `furniture_source/furn_sewer.py`, `furn_bunker.py` i `furn_bunker_machine.py` per a l'equipament.
+- **Acabats:** `scripts/sewer_finishes.gd` (`SewerFinishes`) i `scripts/bunker_finishes.gd` (`BunkerFinishes`). L'aigua del canal és `shaders/sewer_water.gdshader`.
+- **Peces noves:** al clavegueram, rètols de sala, llum de porta, llanterna, ossos, roba i sang; al búnker, marcs i fulles de les portes de seguretat (`BK_DoorFrame*`, `BK_DoorLeaf*`, `BK_DoorButton`), que abans es feien amb caixes per codi.
+- **Llum indirecta:** `VoxelGI` recuit a totes dues escenes.
+- `clavegueram_brutalist_source/` i `bunker_brutalist_source/` són els generadors vells: **no s'han de tornar a executar** perquè esborrarien els models nous. L'única peça que en queda és `BK_ControlTerminal`.
+
 ## Rutes, llicència i organització
 
 - **Llicència:** els 49 models GLB i els scripts que els generen són obra pròpia del projecte; les textures PBR són CC0 d'AmbientCG (`fib/assets/materials/ambientcg/`).
