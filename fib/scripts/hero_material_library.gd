@@ -895,6 +895,8 @@ static func get_material(mat_name: String) -> Material:
 
 
 static func _make_material(mat_name: String) -> Material:
+	if FurnitureMaterialLibrary.has_material(mat_name):
+		return FurnitureMaterialLibrary.make(mat_name)
 	match mat_name:
 		"MAT_Glow":
 			var glow := StandardMaterial3D.new()

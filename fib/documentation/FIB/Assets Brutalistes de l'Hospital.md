@@ -4,12 +4,17 @@ tags: [art, assets, hospital, blender, brutalisme]
 
 # Assets Brutalistes de l'Hospital
 
+> [!important] Equipament refet el 2026-12-30
+> Tots els models menys `BH_StripWindow` surten ara de `fib/assets/models/furniture_source/` (vegeu-ne el `README.md`) i fan servir els materials `MAT_Fn*` de `FurnitureMaterialLibrary`. Les descripcions del catàleg són de la versió anterior; àlies i usos es mantenen. El llit fa ara 1,02 × 1,14 × 2,22 m. El kit sencer té 248.106 triangles.
+>
+> Àlies nous: `nurse_station` (post d'infermeria, 2,84 × 1,38 × 0,93), `wall_tv` (televisor de paret, 1,02 × 0,80 × 0,52), `water_dispenser` (font d'aigua, 0,34 × 1,33 × 0,42), `stool` (tamboret, 0,52 × 0,61 × 0,54), `wall_oxygen` (presa d'oxigen, 0,46 × 0,36 × 0,13) i `radiator` (radiador, 2,95 × 0,82 × 0,13).
+
 Kit **Brutalista/Racionalista** de l'Hospital Central, fet a Blender per substituir tots els packs PSX/retro i l'antic vocabulari Art Deco daurat de l'hospital. Inclou la segona passada de detall i desgast (humitats, formigó escrostonat, sales densificades i façanes nord/est). L'Art Deco queda reservat a les zones on vivien les elits; les zones populars (i la immensa majoria del joc, incloent El Raso) són **Brutalistes, Racionalistes o Austeres**: formigó vist, geometria funcional, construcció ràpida i barata, sense ornament.
 
 ## Rutes, llicència i organització
 
 - **Llicència:** els 32 models i els scripts que els generen són obra pròpia del projecte; les textures PBR són CC0 d'AmbientCG (`fib/assets/materials/ambientcg/`). No s'ha fet servir Tripo3D.
-- **Models finals (GLB + `.import`):** `fib/assets/models/hospital_brutalist/` — 32 fitxers, ~4,08 MB.
+- **Models finals (GLB + `.import`):** `fib/assets/models/hospital_brutalist/` — 41 fitxers, ~11 MB.
 - **Font Blender i script:** `fib/assets/models/hospital_brutalist_source/` (amb `.gdignore`):
   - `hospital_brutalist_source.blend` — showroom amb els assets.
   - `build_hospital_assets.py` — constructor paramètric; reutilitza `mansion_builder_lib.py` (bisells dirigits, torns, barres, màscares de vèrtex, exportació GLB i validació).

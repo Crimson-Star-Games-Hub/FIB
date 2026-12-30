@@ -102,10 +102,10 @@ func test_all_hospital_assets_exist_with_materials_and_vertex_masks() -> void:
 
 func test_hospital_assets_real_world_scale_and_origins() -> void:
 	var checks := {
-		&"bed": {"size": Vector3(1.54, 1.17, 2.14), "tol": 0.12, "min_y": 0.0},
+		&"bed": {"size": Vector3(1.02, 1.14, 2.22), "tol": 0.12, "min_y": 0.0},
 		&"reception": {"size": Vector3(5.80, 1.66, 1.05), "tol": 0.15, "min_y": 0.0},
-		&"bench": {"size": Vector3(2.34, 1.06, 0.59), "tol": 0.12, "min_y": 0.0},
-		&"op_table": {"size": Vector3(1.14, 0.93, 2.23), "tol": 0.12, "min_y": 0.0},
+		&"bench": {"size": Vector3(2.34, 0.92, 0.59), "tol": 0.12, "min_y": 0.0},
+		&"op_table": {"size": Vector3(1.14, 0.93, 2.07), "tol": 0.12, "min_y": 0.0},
 		&"scrub_sink": {"size": Vector3(1.82, 1.23, 0.62), "tol": 0.12, "min_y": 0.0},
 		&"shelf": {"size": Vector3(2.00, 2.24, 0.54), "tol": 0.12, "min_y": 0.0},
 		&"vending": {"size": Vector3(1.00, 2.06, 0.85), "tol": 0.12, "min_y": 0.0},

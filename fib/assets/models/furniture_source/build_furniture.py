@@ -1,0 +1,58 @@
+"""Mobles de les cases i equipament de l'Hospital Central.
+
+Ús, des de l'arrel del projecte:
+    blender --background --python assets/models/furniture_source/build_furniture.py [-- NOM ...]
+
+Exporta a `casa_brutalist/` (CB_*) i `hospital_brutalist/` (BH_*). Els materials
+`MAT_Fn*` són a `scripts/furniture_material_library.gd`.
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True
+for _dir in ("", "../mansion_hero_source", "../raso_brutalist_source"):
+    sys.path.insert(0, os.path.normpath(os.path.join(HERE, _dir)))
+import mansion_builder_lib as L  # noqa: E402
+
+# El separador de cares coplanars del kit antic només serveix per a caixes i
+# deforma els torns; aquí les cotes es deixen separades en modelar.
+L.RESOLVE_COPLANAR_DEFAULT = False
+
+
+class _Fallback(dict):
+    """A Blender només cal un color aproximat; el material bo és el de Godot."""
+
+    def __missing__(self, key):
+        return ((0.3, 0.3, 0.28, 1), 0.6, 0.0)
+
+    def __contains__(self, key):
+        return True
+
+    def get(self, key, default=None):
+        return self[key]
+
+
+L.MATERIALS = _Fallback(L.MATERIALS)
+
+import furn_lib  # noqa: E402
+import furn_home  # noqa: E402
+import furn_home_kitchen  # noqa: E402
+import furn_home_small  # noqa: E402
+import furn_ward  # noqa: E402
+import furn_theatre  # noqa: E402
+import furn_storage  # noqa: E402
+import furn_fixtures  # noqa: E402
+
+ASSETS = {}
+for _mod in (furn_home, furn_home_kitchen, furn_home_small, furn_ward, furn_theatre, furn_storage, furn_fixtures):
+    ASSETS.update(_mod.ASSETS)
+
+wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
+for asset in wanted:
+    L.ROOT = os.path.normpath(os.path.join(HERE, "..", "casa_brutalist" if asset.startswith("CB_") else "hospital_brutalist"))
+    L.new_scene()
+    furn_lib.start()
+    ASSETS[asset]()
+    obj = furn_lib.finish(asset)
+    print("FURN", asset, sum(len(q.vertices) - 2 for q in obj.data.polygons), [round(v, 2) for v in obj.dimensions])

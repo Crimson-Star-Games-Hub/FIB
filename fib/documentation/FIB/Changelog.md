@@ -29,6 +29,25 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: mobles de les cases i equipament de l'hospital
+
+- **Què:** remodelats 46 mobles i estris de les cases dels veïns i tot l'equipament de l'Hospital Central. Parets, planta, portes, botí i missions no canvien.
+	- **Cases:** cadires de boga, taula de fusta tornejada, sofà amb coixins, llit de ferro, cuina de marbre i fusta verda, ràdio, llibreria, tres quadres pintats i una catifa.
+	- **Hospital:** llits i lliteres de tub cromat, carros, quiròfan, taquilles, prestatgeries, caixes i recepció. El post d'infermeria, el televisor, la font d'aigua, el tamboret, les preses d'oxigen i el radiador es feien amb caixes des del codi i ara són models.
+	- Els mateixos models surten a altres zones (exterior de l'hospital, motel, fàbriques i Ciudad Caos), que també canvien.
+- **Fitxers afectats:**
+	- `assets/models/furniture_source/` — generador nou de Blender, amb README.
+	- `assets/models/casa_brutalist/`, `assets/models/hospital_brutalist/` — GLB regenerats i 6 de nous.
+	- `assets/materials/furniture/` — quadres i catifa (obra pròpia, 0,6 MB).
+	- `scripts/furniture_material_library.gd` — materials `MAT_Fn*`; els serveix `hero_material_library.gd`.
+	- `scripts/hospital_props.gd`, `scripts/mansion_assets.gd` — els sis elements fixos surten del kit.
+	- `tests/test_furniture_models.gd` — suite nova: materials, triangles, textures i cares coplanars.
+	- `tests/test_casa_brutalist.gd`, `tests/test_hospital_brutalist.gd`, `tests/test_asset_phase_c.gd` — mides i límits nous. El límit del kit de cases puja de 90.000 a 180.000 triangles, i la proporció mínima de peces hero baixa del 5 al 4,5% perquè hi ha sis models més.
+- **Reutilitzat:** `mansion_builder_lib.py`, `PbrShaderMaterial`, `HeroMaterialLibrary`, `MansionAssets` i `ZfightGuard`.
+- **Rendiment:** el cost de GPU de l'hospital, comparat amb una vista de referència, no ha pujat. El cost de les cases no s'ha mesurat. Els GLB ocupen uns 18 MB.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, la descripció del mobiliari).
+- **Per què:** els mobles havien quedat per sota de les parets i terres nous. Segueix el [[Pla gràfic realista i optimitzat]].
+
 ## [2026-12-30] Fase 4 gràfica: interiors de les cases i de l'hospital
 
 - **Què:** refets per dins les sis cases dels veïns i l'Hospital Central. La planta, les portes, el botí, les missions i els rètols són els mateixos.

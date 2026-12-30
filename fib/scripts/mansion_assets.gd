@@ -118,6 +118,12 @@ const HOSPITAL_MODELS := {
 	&"gas_panel": "BH_WallGasPanel",
 	&"caution_sign": "BH_CautionSign",
 	&"bin": "BH_WasteBin",
+	&"nurse_station": "BH_NurseStation",
+	&"wall_tv": "BH_WallTV",
+	&"water_dispenser": "BH_WaterDispenser",
+	&"stool": "BH_Stool",
+	&"wall_oxygen": "BH_WallOxygen",
+	&"radiator": "BH_Radiator",
 }
 
 ## Àlies curt -> fitxer GLB del kit Brutalista de l'Església de El Raso.

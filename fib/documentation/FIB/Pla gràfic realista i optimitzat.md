@@ -112,7 +112,7 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 - [x] *(Les herbes són les que ja teníem.)* Props principals refets (cotxe, fanal, banc, parada, tapa) i vegetació nova.
 - [ ] *(Pendent: cal permís per descarregar-la. La runa és de Blender.)* Fotogrametria CC0 per a roca, runa i troncs; Blender per a la resta.
 - [x] *(2026-12-30)* Ampliació a tot El Raso: models, terres, façanes i herba.
-- [x] *(2026-12-30. Es manté la planta; el mobiliari no s'ha refet.)* Interiors: les sis cases dels veïns i l'hospital, amb parets, terres, sostres, portes i finestres nous.
+- [x] *(2026-12-30. Es manté la planta. Els mobles i l'equipament també s'han refet el mateix dia.)* Interiors: les sis cases dels veïns i l'hospital, amb parets, terres, sostres, portes i finestres nous.
 - **Fet quan:** aprovis les captures i la zona compleixi el pressupost.
 
 ### Fase 5 — Personatges, armes i efectes

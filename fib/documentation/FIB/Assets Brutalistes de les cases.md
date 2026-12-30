@@ -4,12 +4,15 @@ tags: [art, assets, cases, blender, brutalisme]
 
 # Assets Brutalistes de les cases
 
+> [!important] Mobles refets el 2026-12-30
+> 46 dels 51 models surten ara de `fib/assets/models/furniture_source/` (vegeu-ne el `README.md`) i fan servir els materials `MAT_Fn*` de `FurnitureMaterialLibrary`. Només `CB_WallPeel`, `CB_WallMold`, `CB_WallBrickPatch`, `CB_WallCrack` i `CB_PlasterRubble` són encara del generador antic. Les descripcions del catàleg de més avall són de la versió anterior; àlies, usos i mides generals es mantenen. El kit sencer té 171.128 triangles.
+
 Kit **Brutalista/Racionalista** de les **sis cases dels veïns d'El Raso** (Remedios, Gabriel, Roque, Pilar, Toño i Joaquín), fet a Blender per substituir el pack PSX `PSX modular house interior pack` i l'antic interior de fusta i guix daurat. L'Art Deco queda reservat a les zones d'elit; els habitatges populars són de formigó vist, geometria funcional i materials barats.
 
 ## Rutes, llicència i organització
 
 - **Llicència:** els 51 models i els scripts que els generen són obra pròpia del projecte; les textures PBR són CC0 d'AmbientCG (`fib/assets/materials/ambientcg/`). **No s'ha fet servir Tripo3D** en aquesta sessió: totes les peces són geometria paramètrica feta amb Blender.
-- **Models finals (GLB + `.import`):** `fib/assets/models/casa_brutalist/` — 51 fitxers, 3,56 MB.
+- **Models finals (GLB + `.import`):** `fib/assets/models/casa_brutalist/` — 51 fitxers, 7,3 MB.
 - **Font Blender i script:** `fib/assets/models/casa_brutalist_source/` (amb `.gdignore`):
   - `casa_brutalist_source.blend` — showroom amb els 51 assets en graella.
   - `build_casa_assets.py` — constructor paramètric; reutilitza `mansion_builder_lib.py` (bisells dirigits, torns, barres, màscares de vèrtex i exportació GLB).

@@ -1,0 +1,161 @@
+class_name FurnitureMaterialLibrary
+extends RefCounted
+## Materials `MAT_Fn*` dels mobles de les cases i de l'equipament de l'hospital
+## (`assets/models/furniture_source/`). Els serveix `HeroMaterialLibrary`.
+##
+## Cada fila és [textura, color, rugositat, metall, escala, relleu, extres].
+
+const PREFIX := "MAT_Fn"
+const RUST_EDGE := {"edge_color": Color(0.20, 0.11, 0.065), "edge_roughness": 0.8, "edge_strength": 0.55, "streak": 0.45,
+	"streak_color": Color(0.16, 0.085, 0.045), "grime_color": Color(0.10, 0.07, 0.045), "grime_amount": 0.6}
+const WOOD_EDGE := {"edge_strength": 0.45, "edge_roughness": 0.6, "streak": 0.0, "low_damp": 0.12, "grime_amount": 0.6}
+const CLOTH := {"edge_strength": 0.18, "edge_roughness": 0.95, "streak": 0.0, "grime_amount": 0.45, "variation": 0.12}
+const BARE := {"edge_strength": 0.35, "edge_metallic": 1.0, "edge_roughness": 0.3, "streak": 0.15, "rust": 0.12}
+
+const ROWS := {
+	"Walnut": ["wood051", Color(0.27, 0.155, 0.09), 0.42, 0.0, 0.9, 0.35, WOOD_EDGE, Color(0.42, 0.27, 0.16)],
+	"Oak": ["wood060", Color(0.44, 0.29, 0.165), 0.5, 0.0, 0.9, 0.4, WOOD_EDGE, Color(0.55, 0.40, 0.26)],
+	"Pine": ["wood066", Color(0.45, 0.335, 0.215), 0.68, 0.0, 0.7, 0.6, WOOD_EDGE, Color(0.60, 0.48, 0.33)],
+	"Rush": ["fabric030", Color(0.56, 0.44, 0.25), 0.9, 0.0, 3.0, 0.7, CLOTH, Color(0.62, 0.50, 0.30)],
+	"Formica": ["plaster001", Color(0.66, 0.60, 0.46), 0.34, 0.0, 0.5, 0.12, {"edge_strength": 0.4, "streak": 0.0}, Color(0.30, 0.20, 0.13)],
+	"FormicaGreen": ["plaster001", Color(0.36, 0.43, 0.35), 0.42, 0.0, 0.5, 0.15, {"edge_strength": 0.5, "streak": 0.35, "grime_amount": 0.8}, Color(0.30, 0.35, 0.28)],
+	"Velvet": ["fabric030", Color(0.29, 0.09, 0.075), 0.95, 0.0, 2.6, 0.5, CLOTH, Color(0.36, 0.15, 0.125)],
+	"MustardPlastic": ["plaster001", Color(0.60, 0.40, 0.08), 0.4, 0.0, 1.0, 0.1, {"edge_strength": 0.2, "streak": 0.0}, Color(0.66, 0.5, 0.2)],
+	"Ball": ["leather037", Color(0.40, 0.19, 0.085), 0.7, 0.0, 3.0, 0.6, CLOTH, Color(0.52, 0.30, 0.16)],
+	"Zinc": ["metal009", Color(0.50, 0.52, 0.52), 0.5, 0.66, 1.0, 0.4, BARE, Color(0.62, 0.63, 0.63)],
+	"Coir": ["fabric019", Color(0.34, 0.225, 0.125), 0.95, 0.0, 3.0, 1.2, CLOTH, Color(0.42, 0.30, 0.18)],
+	"Cork": ["plaster007", Color(0.50, 0.33, 0.19), 0.95, 0.0, 2.0, 1.0, CLOTH, Color(0.58, 0.42, 0.27)],
+	"Net": ["fabric019", Color(0.17, 0.25, 0.22), 0.95, 0.0, 1.6, 1.4, CLOTH, Color(0.3, 0.38, 0.34)],
+	"Mustard": ["fabric030", Color(0.55, 0.37, 0.11), 0.95, 0.0, 2.6, 0.7, CLOTH, Color(0.62, 0.46, 0.2)],
+	"Crochet": ["fabric019", Color(0.62, 0.55, 0.43), 0.95, 0.0, 3.2, 1.0, CLOTH, Color(0.68, 0.62, 0.5)],
+	"Check": ["fabric030", Color(0.30, 0.38, 0.44), 0.95, 0.0, 3.0, 0.7, CLOTH, Color(0.42, 0.49, 0.54)],
+	"Blanket": ["fabric019", Color(0.25, 0.33, 0.29), 0.95, 0.0, 2.4, 0.8, CLOTH, Color(0.34, 0.41, 0.36)],
+	"BlanketWard": ["fabric019", Color(0.42, 0.56, 0.53), 0.95, 0.0, 2.4, 0.7, CLOTH, Color(0.5, 0.62, 0.58)],
+	"Sheet": ["fabric030", Color(0.70, 0.66, 0.57), 0.92, 0.0, 3.0, 0.4, CLOTH, Color(0.74, 0.70, 0.62)],
+	"Ticking": ["fabric030", Color(0.60, 0.55, 0.45), 0.92, 0.0, 2.6, 0.5, CLOTH, Color(0.62, 0.57, 0.47)],
+	"Foam": ["concrete031", Color(0.62, 0.49, 0.25), 0.95, 0.0, 2.0, 1.0, CLOTH, Color(0.6, 0.5, 0.3)],
+	"VinylGreen": ["leather037", Color(0.12, 0.27, 0.235), 0.42, 0.0, 2.2, 0.35, CLOTH, Color(0.30, 0.38, 0.34)],
+	"VinylBlack": ["leather037", Color(0.045, 0.045, 0.045), 0.46, 0.0, 2.2, 0.4, CLOTH, Color(0.16, 0.15, 0.14)],
+	"VinylTan": ["leather027", Color(0.36, 0.20, 0.105), 0.48, 0.0, 1.6, 0.4, CLOTH, Color(0.48, 0.32, 0.2)],
+	"Enamel": ["plaster001", Color(0.70, 0.685, 0.62), 0.30, 0.0, 0.5, 0.12, RUST_EDGE],
+	"EnamelGreen": ["plaster001", Color(0.33, 0.44, 0.37), 0.40, 0.0, 0.5, 0.15, RUST_EDGE],
+	"EnamelGrey": ["plaster001", Color(0.36, 0.385, 0.38), 0.45, 0.0, 0.5, 0.15, RUST_EDGE],
+	"EnamelBlue": ["plaster001", Color(0.125, 0.225, 0.29), 0.40, 0.0, 0.5, 0.15, RUST_EDGE],
+	"ShellGreen": ["plaster001", Color(0.20, 0.33, 0.29), 0.45, 0.0, 1.0, 0.2, {"edge_strength": 0.25, "streak": 0.1, "grime_amount": 0.6}, Color(0.34, 0.45, 0.41)],
+	"Folder": ["cardboard002", Color(0.56, 0.45, 0.27), 0.92, 0.0, 1.5, 0.2, {"edge_strength": 0.1, "streak": 0.0}, Color(0.5, 0.4, 0.26)],
+	"Yellow": ["plaster001", Color(0.62, 0.48, 0.10), 0.45, 0.0, 0.5, 0.15, RUST_EDGE],
+	"Red": ["plaster001", Color(0.36, 0.06, 0.045), 0.44, 0.0, 0.5, 0.15, RUST_EDGE],
+	"Black": ["plaster001", Color(0.045, 0.047, 0.05), 0.42, 0.0, 0.8, 0.25, RUST_EDGE],
+	"Iron": ["metal053c", Color(0.16, 0.15, 0.14), 0.62, 0.8, 1.2, 0.7, BARE, Color(0.36, 0.34, 0.32)],
+	"Chrome": ["metal046a", Color(0.60, 0.61, 0.60), 0.24, 0.9, 1.0, 0.12, BARE, Color(0.82, 0.83, 0.82)],
+	"Steel": ["metal009", Color(0.60, 0.615, 0.61), 0.38, 0.78, 1.0, 0.3, BARE, Color(0.74, 0.75, 0.75)],
+	"Brass": ["brass048a", Color(0.62, 0.44, 0.19), 0.34, 1.0, 1.0, 0.4, BARE, Color(0.86, 0.68, 0.36)],
+	"Copper": ["brass048a", Color(0.55, 0.28, 0.16), 0.36, 1.0, 1.0, 0.4, BARE, Color(0.8, 0.5, 0.33)],
+	"Rubber": ["rubber004", Color(0.05, 0.05, 0.05), 0.85, 0.0, 2.0, 0.5, {"edge_strength": 0.1, "streak": 0.0}, Color(0.12, 0.12, 0.12)],
+	"Bakelite": ["plaster001", Color(0.05, 0.032, 0.024), 0.28, 0.0, 1.0, 0.1, {"edge_strength": 0.2, "streak": 0.0}, Color(0.14, 0.09, 0.07)],
+	"Plastic": ["plaster001", Color(0.52, 0.49, 0.41), 0.48, 0.0, 1.0, 0.15, {"edge_strength": 0.2, "streak": 0.1}, Color(0.60, 0.57, 0.5)],
+	"Porcelain": ["plaster001", Color(0.74, 0.72, 0.66), 0.16, 0.0, 0.6, 0.05, {"edge_strength": 0.12, "streak": 0.2}, Color(0.5, 0.45, 0.38)],
+	"Glaze": ["plaster001", Color(0.13, 0.30, 0.31), 0.18, 0.0, 0.8, 0.1, {"edge_strength": 0.3, "streak": 0.0}, Color(0.42, 0.30, 0.2)],
+	"Terracotta": ["plaster007", Color(0.47, 0.235, 0.14), 0.88, 0.0, 1.0, 0.5, {"edge_strength": 0.3, "streak": 0.2}, Color(0.6, 0.38, 0.27)],
+	"Marble": ["marble012", Color(0.62, 0.59, 0.53), 0.30, 0.0, 0.5, 0.2, {"edge_strength": 0.3, "streak": 0.0}, Color(0.55, 0.51, 0.44)],
+	"Soil": ["ground054", Color(0.16, 0.11, 0.07), 0.95, 0.0, 1.5, 1.0, {"edge_strength": 0.0, "streak": 0.0}, Color(0.2, 0.14, 0.1)],
+	"Leaf": ["plaster001", Color(0.13, 0.23, 0.07), 0.5, 0.0, 2.0, 0.3, {"edge_strength": 0.5, "streak": 0.0}, Color(0.42, 0.42, 0.16)],
+	"Card": ["cardboard002", Color(0.46, 0.33, 0.21), 0.92, 0.0, 1.2, 0.5, {"edge_strength": 0.3, "streak": 0.0, "low_damp": 0.2}, Color(0.56, 0.43, 0.3)],
+	"Tape": ["plaster001", Color(0.46, 0.34, 0.19), 0.35, 0.0, 1.0, 0.1, {"edge_strength": 0.0, "streak": 0.0}, Color(0.5, 0.4, 0.25)],
+	"Paper": ["plaster001", Color(0.68, 0.63, 0.51), 0.95, 0.0, 1.0, 0.15, {"edge_strength": 0.1, "streak": 0.0}, Color(0.5, 0.43, 0.32)],
+	"Ink": ["plaster001", Color(0.07, 0.07, 0.075), 0.9, 0.0, 1.0, 0.1, {"edge_strength": 0.0, "streak": 0.0}, Color(0.1, 0.1, 0.1)],
+	"Stain": ["plaster001", Color(0.16, 0.10, 0.06), 0.6, 0.0, 1.0, 0.1, {"edge_strength": 0.0, "streak": 0.0}, Color(0.16, 0.10, 0.06)],
+	"BookRed": ["fabric030", Color(0.30, 0.065, 0.05), 0.8, 0.0, 4.0, 0.3, CLOTH, Color(0.45, 0.24, 0.18)],
+	"BookGreen": ["fabric030", Color(0.09, 0.17, 0.11), 0.8, 0.0, 4.0, 0.3, CLOTH, Color(0.28, 0.33, 0.24)],
+	"BookBlue": ["fabric030", Color(0.09, 0.13, 0.21), 0.8, 0.0, 4.0, 0.3, CLOTH, Color(0.28, 0.32, 0.38)],
+	"BookTan": ["leather027", Color(0.34, 0.215, 0.12), 0.7, 0.0, 3.0, 0.3, CLOTH, Color(0.5, 0.37, 0.25)],
+	"BookCream": ["fabric030", Color(0.56, 0.50, 0.38), 0.85, 0.0, 4.0, 0.3, CLOTH, Color(0.45, 0.38, 0.28)],
+	"Shadow": ["plaster001", Color(0.02, 0.018, 0.015), 0.95, 0.0, 1.0, 0.1, {"edge_strength": 0.0, "streak": 0.0}, Color(0.02, 0.02, 0.02)],
+}
+## Color lineal mitjà de les teles, cuirs i cartró: sense dividir-hi, el vellut
+## vermell sortiria marró fosc. Així el color de la taula és el que es veu.
+const MEAN := {
+	"fabric019": Vector3(0.88, 0.88, 0.88), "fabric030": Vector3(0.106, 0.105, 0.106), "leather027": Vector3(0.0052, 0.0052, 0.0052),
+	"leather037": Vector3(0.127, 0.040, 0.022), "cardboard002": Vector3(0.497, 0.280, 0.074), "plaster001": Vector3(0.683, 0.656, 0.630),
+	"plaster007": Vector3(0.523, 0.520, 0.475), "rubber004": Vector3(0.0235, 0.0253, 0.0319), "marble012": Vector3(0.421, 0.425, 0.471),
+	"ground054": Vector3(0.332, 0.260, 0.157), "concrete031": Vector3(0.129, 0.121, 0.109),
+}
+## Vidres: color i opacitat.
+const GLASS := {
+	"GlassClear": Color(0.70, 0.76, 0.74, 0.22), "GlassGreen": Color(0.10, 0.20, 0.09, 0.72),
+	"GlassAmber": Color(0.32, 0.15, 0.04, 0.72), "GlassDirty": Color(0.42, 0.44, 0.38, 0.42),
+	"GlassWater": Color(0.38, 0.55, 0.60, 0.45),
+	"Fluid": Color(0.62, 0.60, 0.42, 0.55),
+}
+## Teles i catifa pintades amb UV pròpies (`paint_textures.py`).
+const PAINTED_ROOT := "res://assets/materials/furniture/"
+const PAINTED := {"PaintingA": "painting_a", "PaintingB": "painting_b", "PaintingC": "painting_c", "Rug": "rug"}
+## Llums petites: color i intensitat.
+const GLOW := {
+	"Trace": [Color(0.35, 1.0, 0.55), 1.6], "PilotRed": [Color(1.0, 0.16, 0.08), 1.6], "PilotAmber": [Color(1.0, 0.55, 0.12), 1.4],
+}
+
+
+static func has_material(mat_name: String) -> bool:
+	return mat_name.begins_with(PREFIX)
+
+
+static func make(mat_name: String) -> Material:
+	var key := mat_name.trim_prefix(PREFIX)
+	if ROWS.has(key):
+		return _surface(mat_name, ROWS[key])
+	var mat := StandardMaterial3D.new()
+	mat.resource_name = mat_name
+	if GLASS.has(key):
+		mat.albedo_color = GLASS[key]
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.roughness = 0.35 if key == "GlassDirty" else 0.08
+		mat.metallic_specular = 0.6
+	elif GLOW.has(key):
+		mat.albedo_color = Color(0.03, 0.03, 0.03)
+		mat.emission_enabled = true
+		mat.emission = GLOW[key][0]
+		mat.emission_energy_multiplier = GLOW[key][1]
+	elif key == "Screen":
+		mat.albedo_color = Color(0.016, 0.024, 0.021)
+		mat.roughness = 0.14
+		mat.metallic_specular = 0.6
+	elif PAINTED.has(key):
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var base: String = PAINTED_ROOT + PAINTED[key]
+		mat.albedo_texture = load(base + "_color.jpg")
+		mat.roughness = 0.95 if key == "Rug" else 0.42
+		mat.normal_enabled = true
+		mat.normal_scale = 0.5
+		mat.normal_texture = PbrShaderMaterial.load_tex("fabric019", "normal") if key == "Rug" else load(base + "_normal.jpg")
+	elif key == "Mirror":
+		mat.albedo_color = Color(0.66, 0.68, 0.66)
+		mat.metallic = 0.6
+		mat.roughness = 0.10
+		mat.normal_enabled = true
+		mat.normal_scale = 0.06
+		mat.normal_texture = PbrShaderMaterial.load_tex("metal009", "normal")
+	elif key == "LampShade":
+		mat.albedo_color = Color(0.72, 0.62, 0.44)
+		mat.albedo_texture = PbrShaderMaterial.load_tex("fabric030", "color")
+		mat.roughness = 0.95
+		mat.emission_enabled = true
+		mat.emission = Color(1.0, 0.62, 0.30)
+		mat.emission_energy_multiplier = 0.42
+	else:
+		push_warning("FurnitureMaterialLibrary: material desconegut %s" % mat_name)
+		return null
+	return mat
+
+
+static func _surface(mat_name: String, row: Array) -> Material:
+	var def := {"folder": row[0], "tint": row[1], "roughness": row[2], "metallic": row[3], "uv_scale": row[4],
+		"normal": row[5], "variation": 0.12, "rough_tex_mix": 0.6, "low_damp": 0.15, "detail": 0.12, "detail_normal": 0.15, "macro": 0.10}
+	if MEAN.has(row[0]):
+		var c := (row[1] as Color).srgb_to_linear()
+		var mean: Vector3 = MEAN[row[0]]
+		def["tint"] = Color(c.r / mean.x, c.g / mean.y, c.b / mean.z).linear_to_srgb()
+	def.merge(row[6], true)
+	if row.size() > 7:
+		def["edge_color"] = row[7]
+	return PbrShaderMaterial.make(mat_name, def)
