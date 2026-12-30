@@ -61,6 +61,15 @@ static func make_material(
 	texture_scale: float = 2.0,
 	seed: int = 0,
 ) -> StandardMaterial3D:
+	var m := _make_base(base_color, roughness, metallic, normal_strength, texture_scale, seed)
+	SurfaceLift.apply_next(m, SurfaceLift.Family.METAL if metallic > 0.5 else SurfaceLift.Family.BASE)
+	return m
+
+
+static func _make_base(
+	base_color: Color, roughness: float, metallic: float,
+	normal_strength: float, texture_scale: float, seed: int,
+) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = base_color
 	m.roughness = 1.0
@@ -138,13 +147,16 @@ static func make_marble(base: Color, vein: Color, seed: int = 10) -> StandardMat
 	m.clearcoat_enabled = true
 	m.clearcoat = 0.35
 	m.clearcoat_roughness = 0.12
+	SurfaceLift.apply_next(m, SurfaceLift.Family.POLISHED)
 
 	return m
 
 
 ## Material de fusta.
 static func make_wood(base: Color, seed: int = 30) -> StandardMaterial3D:
-	return make_material(base, 0.55, 0.0, 0.8, 1.0, seed)
+	var m := _make_base(base, 0.55, 0.0, 0.8, 1.0, seed)
+	SurfaceLift.apply_next(m, SurfaceLift.Family.WOOD)
+	return m
 
 
 ## Material metàl·lic (or, acer, ferro).
@@ -159,7 +171,8 @@ static func make_metal(base: Color, roughness: float = 0.3, seed: int = 40) -> S
 ## Or daurat: metall polit amb variació subtil de to, relleu i rugositat
 ## (evita l'aspecte de plàstic groc pla).
 static func make_gold(base: Color, roughness: float = 0.25, seed: int = 40) -> StandardMaterial3D:
-	var m := make_material(base, roughness, 1.0, 0.45, 1.8, seed)
+	var m := _make_base(base, roughness, 1.0, 0.45, 1.8, seed)
+	SurfaceLift.apply_next(m, SurfaceLift.Family.TRIM)
 	m.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 	# Or raspallat: anisotropia subtil.
 	m.anisotropy_enabled = true
@@ -195,4 +208,6 @@ static func make_glass(base: Color, seed: int = 50) -> StandardMaterial3D:
 
 ## Material de tela/tapís.
 static func make_fabric(base: Color, seed: int = 60) -> StandardMaterial3D:
-	return make_material(base, 0.95, 0.0, 0.5, 4.0, seed)
+	var m := _make_base(base, 0.95, 0.0, 0.5, 4.0, seed)
+	SurfaceLift.apply_next(m, SurfaceLift.Family.CLOTH)
+	return m

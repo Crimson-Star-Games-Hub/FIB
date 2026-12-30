@@ -69,9 +69,13 @@ func _build_cobertizo(root: Node3D) -> void:
 	if canvas != null:
 		_b.add_mesh_box(Vector3(1.9, 0.06, 3.0), Vector3(BENCH_POS.x + 0.15, 2.85, BENCH_POS.z),
 			canvas, Vector3(0.0, 0.0, deg_to_rad(-6.0)), node)
+	# Els pals arriben a terra: els del davant són més curts, com la lona.
 	for sz: float in [-1.35, 1.35]:
-		_b.add_mesh_box(Vector3(0.08, 1.55, 0.08),
-			Vector3(BENCH_POS.x + 1.05, 2.2, BENCH_POS.z + sz), _b.mat("steel"),
+		_b.add_mesh_box(Vector3(0.08, 2.76, 0.08),
+			Vector3(BENCH_POS.x + 1.05, 1.38, BENCH_POS.z + sz), _b.mat("steel"),
+			Vector3.ZERO, node)
+		_b.add_mesh_box(Vector3(0.08, 2.9, 0.08),
+			Vector3(BENCH_POS.x - 0.7, 1.45, BENCH_POS.z + sz), _b.mat("steel"),
 			Vector3.ZERO, node)
 	# Contenidor i estris del taller, fora del pas i del banc.
 	_b.raso("container", Vector3(-39.4, 0.0, 14.2), 0.0, 1.0, true, "ContenidorCobertizo", node)

@@ -231,6 +231,8 @@ var aim_toggle: bool = DEFAULT_AIM_TOGGLE
 var block_toggle: bool = DEFAULT_BLOCK_TOGGLE
 var quality_preset: int = DEFAULT_QUALITY_PRESET
 var retro_filter: bool = DEFAULT_RETRO_FILTER
+## Accessibilitat i assistència (claus i valors: `Accessibility.DEFAULTS`).
+var access: Dictionary = Accessibility.DEFAULTS.duplicate()
 
 ## Àlies compatible amb el codi antic: `true` equival a pantalla completa.
 var fullscreen: bool:
@@ -395,6 +397,33 @@ func set_retro_filter(value: bool) -> void:
 	_changed()
 
 
+## Canvia una opció d'accessibilitat.
+func set_access(key: StringName, value: Variant) -> void:
+	access[key] = Accessibility.sanitize(key, value)
+	if key == &"mono_audio":
+		_apply_mono()
+	_changed()
+
+
+## Multiplicador del mal que rep (`taken`) o fa (`dealt`) el jugador.
+func damage_mult(which: String) -> float:
+	return float(Accessibility.DIFFICULTY[access[&"difficulty"]][which])
+
+
+## La invulnerabilitat només compta en dificultat Història.
+func is_invincible() -> bool:
+	return access[&"invincible"] and access[&"difficulty"] == Accessibility.STORY
+
+
+## El moviment reduït passa per davant del balanceig i del tremolor.
+func bob_enabled() -> bool:
+	return head_bob and not access[&"reduced_motion"]
+
+
+func shake_strength() -> float:
+	return 0.0 if access[&"reduced_motion"] else screen_shake
+
+
 static func quality_preset_name(value: int) -> String:
 	var idx := clampi(value, QUALITY_LOW, QUALITY_ULTRA)
 	return String(QUALITY_PRESETS[idx].get("name", "Alt"))
@@ -462,6 +491,8 @@ func reset_defaults() -> void:
 	set_sfx_volume(DEFAULT_SFX_VOLUME)
 	set_voice_volume(DEFAULT_VOICE_VOLUME)
 	set_ambience_volume(DEFAULT_AMBIENCE_VOLUME)
+	for key in Accessibility.DEFAULTS:
+		set_access(key, Accessibility.DEFAULTS[key])
 
 
 ## Força l'escriptura si hi ha un desat pendent (en tancar les opcions).
@@ -511,6 +542,8 @@ func save_settings(path: String = SETTINGS_PATH) -> Error:
 	cfg.set_value(SECTION, "sfx_volume", sfx_volume)
 	cfg.set_value(SECTION, "voice_volume", voice_volume)
 	cfg.set_value(SECTION, "ambience_volume", ambience_volume)
+	for key in access:
+		cfg.set_value(SECTION, String(key), access[key])
 	return cfg.save(path)
 
 
@@ -558,6 +591,9 @@ func load_settings(path: String = SETTINGS_PATH) -> Error:
 	sfx_volume = clampf(float(cfg.get_value(SECTION, "sfx_volume", DEFAULT_SFX_VOLUME)), VOLUME_MIN, VOLUME_MAX)
 	voice_volume = clampf(float(cfg.get_value(SECTION, "voice_volume", DEFAULT_VOICE_VOLUME)), VOLUME_MIN, VOLUME_MAX)
 	ambience_volume = clampf(float(cfg.get_value(SECTION, "ambience_volume", DEFAULT_AMBIENCE_VOLUME)), VOLUME_MIN, VOLUME_MAX)
+	for key in Accessibility.DEFAULTS:
+		access[key] = Accessibility.sanitize(key,
+			cfg.get_value(SECTION, String(key), Accessibility.DEFAULTS[key]))
 	return err
 
 
@@ -723,6 +759,22 @@ func _apply_audio_buses() -> void:
 	_apply_bus_volume(&"SFX", sfx_volume)
 	_apply_bus_volume(&"Voice", voice_volume)
 	_apply_bus_volume(&"Ambience", ambience_volume)
+	_apply_mono()
+
+
+## So mono: ajunta els dos canals del bus general.
+func _apply_mono() -> void:
+	var index := AudioServer.get_bus_index("Master")
+	if index < 0:
+		return
+	for i in range(AudioServer.get_bus_effect_count(index)):
+		if AudioServer.get_bus_effect(index, i) is AudioEffectStereoEnhance:
+			AudioServer.set_bus_effect_enabled(index, i, access[&"mono_audio"])
+			return
+	if access[&"mono_audio"]:
+		var mono := AudioEffectStereoEnhance.new()
+		mono.pan_pullout = 0.0
+		AudioServer.add_bus_effect(index, mono, 0)
 
 
 func _apply_bus_volume(bus_name: StringName, value: float) -> void:

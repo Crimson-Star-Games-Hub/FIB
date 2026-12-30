@@ -190,7 +190,7 @@ func _build_lights() -> void:
 	for i in range(4):
 		var p: Vector3 = [Vector3(-6.0, 5.3, -3.0), Vector3(5.0, 5.3, -3.0),
 			Vector3(-5.0, 5.3, 3.4), Vector3(5.0, 5.3, 3.8)][i]
-		_b.add_mesh_cylinder(0.04, 0.9, p + Vector3(0.0, 0.55, 0.0),
+		_b.add_mesh_cylinder(0.04, 1.15, p + Vector3(0.0, 0.675, 0.0),
 			_b.mat("steel"), Vector3.ZERO, self)
 		_b.add_mesh_cylinder(0.42, 0.22, p + Vector3(0.0, 0.1, 0.0),
 			_b.mat("soot"), Vector3.ZERO, self)

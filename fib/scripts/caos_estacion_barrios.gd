@@ -71,10 +71,10 @@ func _build_mercado(root: Node3D) -> void:
 			Vector3(-24.2, 2.1, -8.0 + sz), steel, Vector3.ZERO, node)
 		_b.add_collision_box(node, Vector3(0.22, 4.2, 0.22),
 			Vector3(-24.2, 2.1, -8.0 + sz), 0.0, "ColisioPostRetolMercat")
-	_b.add_sign("MERCADO NEGRO", Vector3(-24.0, 3.85, -8.0), 90.0, 24,
+	_b.add_sign("MERCADO NEGRO", Vector3(-24.1, 3.85, -8.0), 90.0, 24,
 		Color(0.92, 0.86, 0.7), node)
 	# Fanal de sodi propi del mercat.
-	_b.add_mesh_box(Vector3(0.28, 0.35, 0.28), Vector3(-25.0, 3.9, -1.4),
+	_b.add_mesh_box(Vector3(0.28, 0.35, 0.28), Vector3(-25.0, 3.9, -1.17),
 		wood, Vector3.ZERO, node)
 	var lamp := OmniLight3D.new()
 	lamp.name = "LlumMercadoNegro"
@@ -305,7 +305,7 @@ func _build_almacen(root: Node3D) -> void:
 	# Llums de moll a banda i banda de la porta.
 	for sx: float in [-3.2, 3.2]:
 		_b.add_mesh_box(Vector3(0.28, 0.42, 0.24),
-			Vector3(28.0 + sx, 3.5, 31.72), _b.mat("signal_amber"), Vector3.ZERO, node)
+			Vector3(28.0 + sx, 3.5, 31.89), _b.mat("signal_amber"), Vector3.ZERO, node)
 		var lamp := OmniLight3D.new()
 		lamp.name = "LlumMollAlmacen"
 		lamp.position = Vector3(28.0 + sx, 3.45, 31.2)

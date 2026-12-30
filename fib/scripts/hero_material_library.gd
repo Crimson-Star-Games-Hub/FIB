@@ -888,6 +888,7 @@ static func get_material(mat_name: String) -> Material:
 		return _cache[mat_name]
 	var made := _make_material(mat_name)
 	if made != null:
+		SurfaceLift.apply_named(made, mat_name)
 		_cache[mat_name] = made
 	return made
 

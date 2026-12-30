@@ -148,6 +148,7 @@ func _height_in_reach(_rise: float, _dist: float, _delta: float) -> bool:
 func _deal_damage_to_player() -> void:
 	_charge = 0.0
 	AudioDirector.play_3d(SHOT_SOUND, global_position, -20.0, 1.7, 7.0)
+	SoundCues.notify(self, "La Sentinella carrega", global_position)
 
 
 ## Només toca si en acabar la càrrega encara et té a tir.

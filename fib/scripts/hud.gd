@@ -1328,6 +1328,9 @@ func _build_hud() -> void:
 	_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_subtitle.modulate.a = 0.0
 	add_child(_subtitle)
+	add_child(SoundCues.new())
+	GameSettings.settings_changed.connect(_apply_accessibility)
+	_apply_accessibility.call_deferred()
 
 
 func _build_blur() -> void:
@@ -1774,16 +1777,30 @@ func _on_damage_blocked(_damage_type: StringName) -> void:
 var _feedback_tween: Tween
 
 
+func _apply_accessibility() -> void:
+	var access: Dictionary = GameSettings.access
+	_subtitle.add_theme_font_size_override(
+		"font_size", Accessibility.SUBTITLE_SIZES[access[&"subtitle_size"]])
+	_subtitle.add_theme_stylebox_override("normal", Accessibility.subtitle_style(
+		access[&"subtitle_background"], access[&"high_contrast"]))
+	Accessibility.apply_contrast(self, access[&"high_contrast"])
+	if _damage_mat != null:
+		_damage_mat.set_shader_parameter(
+			"pulse_amount", 0.0 if access[&"reduced_motion"] else 1.0)
+
+
 ## Mostra un subtítol de diàleg ambiental (parlant + text) a la part baixa de
 ## la pantalla durant `duration` segons. S'usa per als comentaris dels NPC
 ## durant el brot del virus, sense necessitat d'obrir el diàleg.
 func show_subtitle(speaker: String, text: String, duration: float = 4.0) -> void:
 	if _subtitle == null:
 		return
-	if text.strip_edges().is_empty():
+	if text.strip_edges().is_empty() \
+			or not Accessibility.speech_visible(speaker, GameSettings.access[&"subtitles"]):
 		clear_subtitle()
 		return
 	_subtitle.text = ("%s: %s" % [speaker, text]) if speaker != "" else text
+	_subtitle.add_theme_color_override("font_color", Accessibility.speaker_color(speaker))
 	_subtitle.modulate.a = 1.0
 	if _subtitle_tween:
 		_subtitle_tween.kill()

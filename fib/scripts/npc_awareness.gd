@@ -25,6 +25,8 @@ func _init(owner_npc: NPC) -> void:
 func begin_combat() -> void:
 	investigating = false
 	_post = npc.global_position if npc.is_inside_tree() else npc.position
+	if npc.is_inside_tree():
+		SoundCues.notify(npc, "%s t'ataca" % npc.display_name, npc.global_position)
 	var player := npc._player_node()
 	senses.enter_combat(player.global_position if player != null and player.is_inside_tree() else _post)
 

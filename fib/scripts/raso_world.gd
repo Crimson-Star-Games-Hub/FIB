@@ -1472,7 +1472,7 @@ func _build_factories() -> void:
 	_build_dumpster(Vector3(-12.0, 0.0, 76.5), district)
 	_build_car(Vector3(-20.0, 0.0, 68.0), PI * 0.5, false, district)
 	_build_car(Vector3(-28.0, 0.0, 66.0), PI * 0.5, true, district)
-	for pos in [Vector3(-26.0, 0.0, 98.0), Vector3(72.0, 0.0, 98.0),
+	for pos in [Vector3(-23.0, 0.0, 99.0), Vector3(72.0, 0.0, 98.0),
 			Vector3(-63.0, 0.0, 82.0), Vector3(63.0, 0.0, 86.0)]:
 		_build_dead_tree(pos, district)
 	_rubble_pile(Vector3(-36.0, 0.0, 75.5), 3.0, 14, district)
@@ -1838,6 +1838,7 @@ func _build_ruins() -> void:
 	_broken_wall(_g(Vector3(62.0, 0.0, 66.0)), 10.0, 0.0, ruins)
 	# Vegetació seca i mates, inclinades amb el terreny (fora del paviment
 	# del passeig peatonal).
+	var occupied := _prop_rects()
 	for i in range(30):
 		var x := _rng.randf_range(-76.0, 76.0)
 		var z := _rng.randf_range(-86.0, 76.0)
@@ -1845,6 +1846,8 @@ func _build_ruins() -> void:
 		if PROMENADE_SCRIPT.contains_point(x, z, 0.8):
 			continue
 		var yaw := _rng.randf_range(0.0, TAU)
+		if occupied.any(func(r: Rect2) -> bool: return r.has_point(Vector2(x, z))):
+			continue
 		_sloped_box(size, Vector3(x, TERRAIN_SCRIPT.height(x, z) + size.y * 0.5 - 0.05, z),
 			_mat("green_dry"), _ground_basis(x, z, yaw), ruins)
 	# Cartell de benvinguda al poble: tauler i pals de formigó amb tirants
@@ -1856,6 +1859,20 @@ func _build_ruins() -> void:
 	_add_sign("EL RASO",
 		_g(WELCOME_SIGN_CENTER + Vector3(0.0, 0.0, -WELCOME_SIGN_SIZE.z * 0.5 - 0.06)),
 		PI, 54, Color(0.94, 0.88, 0.72))
+
+
+## Planta dels edificis i props ja posats, amb un marge perquè cap mata no hi entri.
+func _prop_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for node in find_children("*", "Node3D", true, false):
+		if not node.has_meta(&"fib_asset"):
+			continue
+		var box := AABB()
+		for mesh in node.find_children("*", "MeshInstance3D", true, false):
+			var part: AABB = mesh.global_transform * mesh.get_aabb()
+			box = part if box.size == Vector3.ZERO else box.merge(part)
+		rects.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z).grow(1.0))
+	return rects
 
 
 ## Col·lisió explícita del rètol de benvinguda: pals, blocs baixos i tauler

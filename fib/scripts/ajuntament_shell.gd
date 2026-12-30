@@ -870,8 +870,8 @@ func build_skylight() -> void:
 		var seg_len := p0.distance_to(p1) + 0.04
 		var yaw := atan2(p1.x - p0.x, p1.z - p0.z)
 		mesh_box(Vector3(0.10, 0.10, seg_len), mid, _steel_dark_mat, Vector3(0, yaw, 0), sky)
-		var mid_in := mid * 0.94
-		mid_in.y -= 0.10
+		var mid_in := Vector3(mid.x * 0.94, mid.y, mid.z * 0.94)
+		mid_in.y -= 0.06
 		mesh_box(Vector3(0.06, 0.05, seg_len - 0.10), mid_in, _cold_light_mat, Vector3(0, yaw, 0), sky)
 	for i in range(4):
 		var a := TAU * float(i) / 4.0 + PI * 0.25
