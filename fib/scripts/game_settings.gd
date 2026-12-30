@@ -789,6 +789,8 @@ func _apply_upscaler(viewport: Viewport, preset: Dictionary) -> void:
 
 
 func _apply_quality_node(node: Node, preset: Dictionary) -> void:
+	if node is SubViewport:
+		return  # els aparadors de la interfície tenen món propi, sense boira
 	if node is WorldEnvironment:
 		var world_env := node as WorldEnvironment
 		if world_env.environment != null:

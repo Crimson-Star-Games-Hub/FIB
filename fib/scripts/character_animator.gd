@@ -621,7 +621,8 @@ func _aim_weight() -> float:
 func _shown_daily() -> float:
 	if _aiming or _combat_ready or _attack_kind != &"" or _hit_kind != &"":
 		return 0.0
-	return _daily_blend
+	# Qui treballa deixa la feina i aixeca el cap per parlar.
+	return _daily_blend * (1.0 - _talk_blend * _work_curl_blend)
 
 
 ## Omple `pose` amb el gir de cada os i `weights` amb quant tapa el clip. Les

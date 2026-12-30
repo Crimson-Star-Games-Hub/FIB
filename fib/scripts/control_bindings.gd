@@ -147,6 +147,11 @@ const ACTIONS: Array[Dictionary] = [
 		"pad": null,
 	},
 	{
+		"action": &"show_hud", "label": "Mostrar el HUD (mantenir)", "group": GROUP_INTERFICIE,
+		"kb": {"type": "key", "code": KEY_V},
+		"pad": null,
+	},
+	{
 		"action": &"pause", "label": "Pausa", "group": GROUP_INTERFICIE,
 		"kb": {"type": "key", "code": KEY_ESCAPE},
 		"pad": {"type": "joy_button", "button": JOY_BUTTON_START},

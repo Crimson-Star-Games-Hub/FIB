@@ -50,6 +50,10 @@ const PROFILES := {
 	&"taser_x26": {"spread": 1.6, "aimed": 0.4, "pellets": 1,
 		"near": 7.0, "far": 14.0, "min_mult": 0.2, "recoil": 0.3},
 }
+## Armes sense pólvora: ni fogonada ni fum.
+const SMOKELESS: Array[StringName] = [&"arc_voltage", &"taser_x26"]
+const SMOKE_MIN := 0.6
+const SMOKE_MAX := 2.6
 const DEFAULT_PROFILE := &"pistola_plom"
 ## Cos a cos no hi ha ni dispersió ni caiguda.
 const MELEE_PROFILE := {"spread": 0.0, "aimed": 0.0, "pellets": 1,
@@ -112,3 +116,10 @@ static func deviate(basis: Basis, max_angle: float, roll_angle: float, roll_radi
 	var off := tan(max_angle) * sqrt(roll_radius)
 	var turn := roll_angle * TAU
 	return (-basis.z + basis.x * cos(turn) * off + basis.y * sin(turn) * off).normalized()
+
+
+## Fum i fogonada d'un tret: 1 en una pistola, més com més retrocés té l'arma.
+static func smoke(weapon: ItemDef) -> float:
+	if weapon == null or Combat.is_melee(weapon) or weapon.throwable or SMOKELESS.has(weapon.model_id()):
+		return 0.0
+	return clampf(sqrt(rad_to_deg(recoil(weapon))), SMOKE_MIN, SMOKE_MAX)

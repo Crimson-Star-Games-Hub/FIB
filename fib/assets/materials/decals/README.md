@@ -32,3 +32,17 @@ d'aigua, fongs, cantonades estripades, forats i cinta adhesiva).
 
 Els `.import` van amb `compress/mode=2` (VRAM), BPTC d'alta qualitat,
 mipmaps i `detect_3d/compress_to=0`.
+
+## Impactes, sang i partícules
+
+Fets per al projecte amb `tools/build_impact_textures.py` (cap font externa).
+
+| Fitxer | Ús | Mida |
+|---|---|---|
+| `impact_stone.png` i `_n` | forat en pedra, maó i guix | 122 KB |
+| `impact_metal.png` i `_n` | forat en metall | 123 KB |
+| `impact_wood.png` i `_n` | forat en fusta | 36 KB |
+| `impact_glass.png` i `_n` | forat en vidre | 64 KB |
+| `blood_splat.png` | taca de sang | 92 KB |
+| `../particles/puffs.png` | pols i fum | 353 KB |
+| `../particles/muzzle_flash.png` | fogonada | 88 KB |

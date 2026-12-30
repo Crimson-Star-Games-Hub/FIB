@@ -10,10 +10,17 @@ uniform vec2 center_b = vec2(0.291, 0.709);
 uniform float iris_radius = 0.113;
 uniform float pupil = 0.30;
 uniform float fiber_mean = 0.09;
+// Mirada (radians, esquerra i amunt): l'iris es desplaça per la superfície del globus.
+instance uniform vec2 gaze = vec2(0.0);
+const float UV_PER_RADIAN_X = 0.212;
+const float UV_PER_RADIAN_Y = 0.234;
 
 void fragment() {
-	vec3 src = texture(source_tex, UV).rgb;
-	float r = min(distance(UV, center_a), distance(UV, center_b)) / iris_radius;
+	// Els dos ulls tenen la U en sentit contrari.
+	float side = UV.x > UV.y ? 1.0 : -1.0;
+	vec2 uv = UV - vec2(side * gaze.x * UV_PER_RADIAN_X, -gaze.y * UV_PER_RADIAN_Y);
+	vec3 src = texture(source_tex, uv).rgb;
+	float r = min(distance(uv, center_a), distance(uv, center_b)) / iris_radius;
 	float soft = fwidth(r) + 0.02;
 	float fibers = clamp(src.r / fiber_mean, 0.45, 1.9);
 	vec3 iris = iris_color * fibers * mix(1.25, 0.75, smoothstep(pupil, 0.95, r));
