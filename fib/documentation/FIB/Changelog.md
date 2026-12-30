@@ -29,6 +29,30 @@ Regles:
 
 ---
 
+## [2026-12-30] Ciudad Caos 2.0, fase 4: El Casco Viejo acabat
+
+- **Què:** El Casco Viejo passa de volums grisos a l'aspecte definitiu. La Estación continua grisa.
+	- **Catedral i torre:** façana barroca corba de pedra, amb columnes, sants, petxina i vitralls trencats; la banda dreta ha caigut. La torre és sencera, amb campanes, rellotge aturat i un templet trencat.
+	- **Cases:** almagra, albero, crema, rosa i verd aigua, amb miradors, balcons, persianes per damunt de la barana, porticons i una torrella de xamfrà. Setze botigues amb nom i un edifici modern a la plaça, amb pilars de pedra desiguals.
+	- **Edificis singulars:** Palacio Episcopal, Hospital de la Caridad, plaça de toros de tres pisos i Pasaje del Cardenal Art Déco, tancat amb reixa.
+	- **Riu:** Puente de los Peligros amb dos arcs, tallamars, barana i capelleta il·luminada; mur, canyissars i aigua verda. La muralla té merlets i buguenvíl·lees.
+	- **Carrers:** llambordes a la Calle Mayor, lloses a la plaça, tarongers, palmeres, fanals de ferro, tendals de façana a façana i plaques de carrer.
+	- **Adoberías:** basses amb tint assecat i murs trencats, que ara tenen col·lisió (abans es travessaven).
+- **Per què:** fase 4 de [[Pla de Ciudad Caos 2.0]], demanada per l'usuari. No hi ha missions ni personatges nous.
+- **Rendiment (nivell Mitjà, 1280 × 720):** entre 297 i 581 crides de dibuix i 1,28 M de triangles com a màxim, dins del límit de 1.000 i 2 M.
+- **Reutilitza:** `caos_facade_detail.gd`, `caos_facade_mesh.gd`, `caos_shopfront.gd`, `caos_facade_life.gd`, `caos_plants.gd`, `caos_scrap.gd`, `caos_street.gd`, `StaticBatcher` i `ShadowProxy`.
+- **Fitxers afectats:**
+	- `scripts/caos_stonework.gd` — nou: murs de carreu, arcs de debò, cornises, columnes, estàtues, teulades i ruïnes.
+	- `scripts/caos_relief_casco.gd`, `caos_casco_looks.gd` — nous: relleu de les cases i aspecte de cadascuna.
+	- `scripts/caos_casco_tower.gd`, `caos_casco_palaces.gd`, `caos_casco_coso.gd`, `caos_casco_passage.gd`, `caos_casco_street.gd`, `caos_river_bridge.gd` — nous.
+	- `scripts/caos_casco_cathedral.gd`, `caos_casco_gate.gd`, `caos_river.gd` — refets; `caos_casco_barrios.gd`, `caos_casco_blocks.gd`, `caos_casco_world.gd` — connectats.
+	- `scripts/caos_facade_materials.gd`, `caos_facade_detail.gd`, `caos_shopfront.gd`, `caos_signs.gd` — dos estils nous (`carreu` i `vidriera`) i els rètols del barri.
+	- `shaders/river_water.gdshader` — nou: aigua quieta i opaca.
+	- `assets/materials/caos_casco/` i `tools/make_caos_casco_textures.ps1` — atles de rètols propi i el seu generador.
+	- `tests/test_caos_facanes.gd`, `test_shadow_proxy.gd` — inclouen El Casco Viejo; proves noves de la torre, la catedral i el pont.
+- **Proves i auditories:** 1.574 proves, totes correctes. A El Casco Viejo, 0 encavalcaments, 0 peces flotants, 0 llums sobre rètols i 0 cartells sota cortines. `audit_zfight` hi compta 131 conflictes visibles (abans 78): els que queden són vores enterrades o dins de parets.
+- **Mecàniques tocades:** [[Mecàniques del joc]] s'ha actualitzat: sí. El mapa no canvia.
+
 ## [2026-12-30] Ciudad Caos 2.0: menys crides de dibuix a les avingudes
 
 - **Què:** El Ensanche i El Arrabal es dibuixen amb gairebé la meitat de crides, amb el mateix aspecte.

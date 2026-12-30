@@ -12,6 +12,7 @@ const FACE := preload("res://scripts/caos_facade_face.gd")
 const POPULAR := preload("res://scripts/caos_relief_popular.gd")
 const AVENUE := preload("res://scripts/caos_relief_avenue.gd")
 const DECO := preload("res://scripts/caos_relief_deco.gd")
+const CASCO := preload("res://scripts/caos_relief_casco.gd")
 const SHOPS := preload("res://scripts/caos_shopfront.gd")
 const ROOF := preload("res://scripts/caos_roofscape.gd")
 
@@ -19,6 +20,9 @@ const ROOF_COLOR := Color(0.44, 0.41, 0.36)
 const RAW := Color(0.56, 0.54, 0.49)
 const FALLBACK := {"style": &"popular_mao", "wall": Color(0.6, 0.4, 0.3), "side": Color(0.7, 0.62, 0.48),
 	"parapet": Color(0.68, 0.61, 0.48), "awning": Color(0.20, 0.36, 0.24)}
+## Torrella de xamfrà: plantes que ocupa i radi.
+const TURRET_FLOORS := 2
+const TURRET_RADIUS := 1.45
 const FOOT := 0.06
 const MURAL_GAP := 0.012
 ## Alçada dels aparadors als baixos d'un bloc aixecat.
@@ -176,7 +180,13 @@ func _relief(node: Node3D, spec: Dictionary, box: AABB, side: String) -> void:
 			for tower: AABB in POPULAR.build(node, mesh, face, _look, _rng, first, floor_h, floors):
 				_b.add_collision_box(node, tower.size, tower.get_center(), 0.0, "ColisioEscala")
 		&"historic":
-			AVENUE.build_historic(mesh, face, _look, _rng, first, floor_h, floors, MATERIALS.STYLES[_look["style"]])
+			var style: Dictionary = MATERIALS.STYLES[_look["style"]]
+			if _look.has("wood"):
+				CASCO.build(node, mesh, face, _look, _rng, first, floor_h, floors, style)
+			else:
+				AVENUE.build_historic(mesh, face, _look, _rng, first, floor_h, floors, style)
+		&"modern":
+			CASCO.build_modern(mesh, face, _look, _rng, first, floor_h, floors)
 		_:
 			AVENUE.build(mesh, face, _look, _rng, first, floor_h, floors)
 			if not raised:
@@ -188,8 +198,13 @@ func _relief(node: Node3D, spec: Dictionary, box: AABB, side: String) -> void:
 
 ## Cada cos té el seu terrat. El primer és el nucli; els altres són ales que hi
 ## entren 1 m, i el seu ampit s'atura on comença el nucli.
-func _roof(node: Node3D, _spec: Dictionary, _box: AABB) -> void:
+func _roof(node: Node3D, spec: Dictionary, box: AABB) -> void:
 	var core := _bodies[0]
+	if _look.has("turret"):
+		var place := String(_look["turret"])
+		var corner := Vector3(box.end.x if "e" in place else box.position.x, 0.0, box.end.z if "s" in place else box.position.z)
+		var floor_h := float(FAMILIES[spec["fam"]]["floor"])
+		CASCO.turret(_detail(node), corner, box.end.y - floor_h * TURRET_FLOORS, box.end.y + 1.5, TURRET_RADIUS, _look)
 	ROOF.build(_detail(node), core, _look, _rng)
 	for wing: AABB in _bodies.slice(1):
 		var shared := wing.intersection(core)

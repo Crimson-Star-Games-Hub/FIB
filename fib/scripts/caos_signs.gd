@@ -1,6 +1,7 @@
 extends RefCounted
 ## Rètols de Ciudad Caos 2.0, amb un atles per districte: El Ensanche
-## (`tools/make_caos_textures.ps1`) i El Arrabal (`tools/make_caos_arrabal_textures.ps1`).
+## (`tools/make_caos_textures.ps1`), El Arrabal (`tools/make_caos_arrabal_textures.ps1`)
+## i El Casco Viejo (`tools/make_caos_casco_textures.ps1`).
 ## Són comerços inventats i en castellà. Cada rètol és una planxa amb gruix i una
 ## cara 4 mm per davant, marcada amb `sign_text` per a les auditories.
 
@@ -33,6 +34,19 @@ const ARRABAL_PLATES: Array[String] = ["AVENIDA DE LA FAMA", "PLAZA DEL ARRABAL"
 const ARRABAL_WIDE := {
 	"26 LA FAMA": Rect2(0, 1856, 1024, 96), "AUTOBUSES DE LA HUERTA": Rect2(0, 1952, 1024, 96),
 }
+## El Casco Viejo, amb la mateixa disposició.
+const CASCO_TEXTS: Array[String] = [
+	"CONFITERÍA LA GLORIA", "LIBRERÍA ANTICUARIA BELTRÁN", "JOYERÍA ROSELL", "Abanicos Casa Bernal",
+	"Taberna El Rejoneo", "ENCAJES Y MANTILLAS AMPARO", "RELOJERÍA MONTIEL", "SOMBRERERÍA FUENTES",
+	"CERERÍA SANTA CLARA", "Café del Cardenal", "SASTRERÍA OLMOS", "BELENES EL ANGELICO",
+	"BOTICA DEL COSO", "Bodega La Parra", "NOTARÍA", "CURTIDOS HIJOS DE SEVILLA",
+]
+const CASCO_BLADES: Array[String] = ["TABERNA", "VINOS", "LIBROS", "HELADOS"]
+const CASCO_PLATES: Array[String] = [
+	"CALLE MAYOR", "PLAZA DEL CARDENAL", "CALLE DEL COSO", "CALLE DE LAS ADOBERÍAS",
+	"PASEO DEL RÍO", "PUENTE DE LOS PELIGROS", "CALLE DE LA CARIDAD", "TRAVESÍA DEL OBISPO",
+]
+const CASCO_WIDE := {"PASAJE DEL CARDENAL": Rect2(0, 1856, 1024, 96)}
 ## Murals de mitgera: mitja textura cada un.
 const MURALS := {"HUERTA VIVA": Rect2(0, 0, 1024, 2048), "Refrescos SEGURA": Rect2(1024, 0, 1024, 2048)}
 const FACE_GAP := 0.004
@@ -40,14 +54,20 @@ const PLATE_COLOR := Color(0.24, 0.22, 0.20)
 
 
 static func is_blade(text: String) -> bool:
-	return text in BLADES or text in ARRABAL_BLADES
+	return text in BLADES or text in ARRABAL_BLADES or text in CASCO_BLADES
 
 
 static func from_arrabal(text: String) -> bool:
 	return text in ARRABAL_TEXTS or text in ARRABAL_BLADES or text in ARRABAL_PLATES or ARRABAL_WIDE.has(text)
 
 
+static func from_casco(text: String) -> bool:
+	return text in CASCO_TEXTS or text in CASCO_BLADES or text in CASCO_PLATES or CASCO_WIDE.has(text)
+
+
 static func rect_of(text: String) -> Rect2:
+	if from_casco(text):
+		return _cell(text, CASCO_TEXTS, CASCO_BLADES, CASCO_PLATES, CASCO_WIDE)
 	if from_arrabal(text):
 		return _cell(text, ARRABAL_TEXTS, ARRABAL_BLADES, ARRABAL_PLATES, ARRABAL_WIDE)
 	return MURALS[text] if MURALS.has(text) else _cell(text, TEXTS, BLADES, PLATES, WIDE)
@@ -122,4 +142,6 @@ static func _material(text: String) -> Material:
 	var materials := preload("res://scripts/caos_facade_materials.gd")
 	if MURALS.has(text):
 		return materials.murals()
+	if from_casco(text):
+		return materials.casco_signs()
 	return materials.arrabal_signs() if from_arrabal(text) else materials.pieces()[&"retol"]

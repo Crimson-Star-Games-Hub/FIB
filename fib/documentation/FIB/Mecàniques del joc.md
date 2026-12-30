@@ -980,7 +980,7 @@ Primer districte jugable de [[Pla de Ciudad Caos]] (Fase 1, 2026-12-24), detall 
 
 ### El Casco Viejo, l'Hospital de la Caritat i El Coso (Ciudad Caos)
 
-> **Ciudad Caos 2.0, fase 1 (2026-12-30):** els quatre districtes tenen edificis grisos a escala real (`caos_facade_kit.gd` + `caos_*_blocks.gd`) i un skyline comú (`caos_skyline.gd`). Al Casco s'hi arriba per la riba sud, a `(0, 0,2, 86)`, i es creua el riu pel Puente de los Peligros (`caos_river.gd`); els ampits no deixen caure al llit.
+> **Ciudad Caos 2.0, fase 1 (2026-12-30):** els quatre districtes tenen edificis grisos a escala real (`caos_facade_kit.gd` + `caos_*_blocks.gd`) i un skyline comú (`caos_skyline.gd`). Al Casco s'hi arriba per la riba sud, a `(0, 0,2, 86)`, i es creua el riu pel Puente de los Peligros (`caos_river.gd`); els ampits no deixen caure al llit. **Fase 4 (2026-12-30):** El Casco Viejo té l'aspecte definitiu; els murs trencats de les Adoberías ja no es travessen i el Pasaje del Cardenal es veu a través de la reixa, però no s'hi entra.
 >
 > **Fase 2 (2026-12-30):** El Ensanche ja té els acabats definitius (façanes, botigues, La Colonia, torre, tramvia, paviments i arbres). Els arbres, els bancs, les bardisses i les fulles de la reixa tenen col·lisió; el terra es trepitja a la mateixa cota d'abans. El mapa i les mecàniques no canvien.
 >

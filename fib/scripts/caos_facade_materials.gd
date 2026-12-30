@@ -10,6 +10,7 @@ const SHADER := preload("res://shaders/caos_facade.gdshader")
 const FOLIAGE := preload("res://shaders/foliage.gdshader")
 const TEX := "res://assets/materials/caos_ensanche/"
 const TEX_ARRABAL := "res://assets/materials/caos_arrabal/"
+const TEX_CASCO := "res://assets/materials/caos_casco/"
 
 const PLASTER := 0.0
 const BRICK := 1.0
@@ -48,6 +49,10 @@ const STYLES := {
 		"life": [0, 0, 0, 1.0], "wall": [CONCRETE, 0.0, 0.8, 0], "frame": Color(0.3, 0.3, 0.3)},
 	&"historic": {"cell": 3.1, "opening": [3.4, 1.15, 2.35, 0.12], "joinery": [0.30, 1, 2, 0.0],
 		"life": [0.40, 0.55, 0.04, 0.06], "wall": [PLASTER, 0.38, 0.6, 1], "frame": Color(0.17, 0.23, 0.18)},
+	&"carreu": {"cell": 4.0, "opening": [3.0, 0.0, 0.0, 0.0], "joinery": [0.1, 0, 1, 0.0],
+		"life": [0, 0, 0, 0], "wall": [STONE, 0.0, 0.85, 0], "frame": Color(0.3, 0.3, 0.3)},
+	&"vidriera": {"cell": 2.0, "opening": [4.0, 1.93, 3.30, 0.35], "joinery": [0.20, 0, 1, 0.0],
+		"life": [0.05, 0.35, 0.05, 0.16], "wall": [STONE, 0.0, 0.4, 0], "frame": Color(0.16, 0.15, 0.14)},
 	&"deco": {"cell": 3.0, "odd": true, "opening": [3.7, 1.55, 2.35, 0.62], "joinery": [0.34, 0, 3, 0.0],
 		"life": [0.0, 0.88, 0.42, 0.0], "wall": [STONE, 0.0, 0.10, 0], "frame": Color(0.50, 0.36, 0.13)},
 	&"deco_baix": {"cell": 3.0, "odd": true, "opening": [4.8, 1.85, 3.15, 0.75], "joinery": [0.40, 0, 2, 0.0],
@@ -170,6 +175,13 @@ static func arrabal_signs() -> StandardMaterial3D:
 	if not _shared.has(&"retols_arrabal"):
 		_shared[&"retols_arrabal"] = _atlas(TEX_ARRABAL + "signs.png", "MAT_CaosRetolsArrabal")
 	return _shared[&"retols_arrabal"]
+
+
+## Rètols d'El Casco Viejo.
+static func casco_signs() -> StandardMaterial3D:
+	if not _shared.has(&"retols_casco"):
+		_shared[&"retols_casco"] = _atlas(TEX_CASCO + "signs.png", "MAT_CaosRetolsCasco")
+	return _shared[&"retols_casco"]
 
 
 ## Pintura mural, amb alfa on ha saltat.

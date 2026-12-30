@@ -5,6 +5,10 @@ extends RefCounted
 
 const EXIT_TRIGGER_SCRIPT := preload("res://scripts/scene_exit_trigger.gd")
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
+const MATERIALS := preload("res://scripts/caos_facade_materials.gd")
+const MESH := preload("res://scripts/caos_facade_mesh.gd")
+const STONE := preload("res://scripts/caos_stonework.gd")
+const PLANTS := preload("res://scripts/caos_plants.gd")
 
 const ARCH_Z := 40.2
 const ARCH_HALF_SPAN := 4.6
@@ -16,14 +20,29 @@ const TRIGGER_Z := 90.9
 const TRIGGER_SIZE := Vector3(13.6, 4.0, 1.6)
 const TRIGGER_TITLE := "EL ARRABAL"
 const TRIGGER_ARRIVAL := &"caos_arrabal_from_casco"
-const ENSANCHE_X := -42.6
 const ENSANCHE_Z := -3.0
+## Davant del portal sud, just per davant de les cases de la Calle Mayor.
+const GATE_FRONT := 41.35
+const GATE_DEPTH := 1.10
+const GATE_HALF := 5.3
+## Obertura: amplada, alçada i fletxa de l'arc.
+const GATE_OPENING := Vector3(7.8, 5.6, 2.5)
+const BUTTRESS_EVERY := 6.4
+## Merlets: cada quants metres i alçada.
+const MERLON := Vector2(1.28, 0.72)
+## Buguenvíl·lees que pengen de la muralla: [x, llargada, caiguda].
+const BOUGAINVILLEA := [[-13.5, 4.2, 2.4], [-31.0, 5.5, 2.8], [10.6, 3.4, 2.0], [24.5, 6.0, 2.7]]
+const STONE_COLOR := Color(0.70, 0.61, 0.46)
+const STONE_DARK := Color(0.54, 0.47, 0.36)
+const PALE := Color(0.78, 0.71, 0.57)
 
 var _b
+var _rng := RandomNumberGenerator.new()
 
 
 func _init(builder) -> void:
 	_b = builder
+	_rng.seed = 1266
 
 
 func build(parent: Node3D) -> void:
@@ -36,47 +55,21 @@ func build(parent: Node3D) -> void:
 
 
 func _build_gate(root: Node3D) -> void:
-	var stone: Material = _b.mat("limestone")
-	var stone_dark: Material = _b.mat("limestone_dark")
-	var brick: Material = _b.mat("brick")
-	# Pilars i biga de l'arc.
+	var mesh = MESH.new(root, "Muralla", MATERIALS.pieces())
+	var f := STONE.frame(Vector3(0.0, 0.0, GATE_FRONT), Vector3.BACK)
+	arch(mesh, f, GATE_HALF, GATE_OPENING, 7.1, GATE_DEPTH)
 	for side: float in [-1.0, 1.0]:
-		var px := side * ARCH_HALF_SPAN
-		_b.add_mesh_box(Vector3(1.25, 5.8, 1.5), Vector3(px, 2.9, ARCH_Z),
-			stone, Vector3.ZERO, root)
-		_b.add_mesh_box(Vector3(1.55, 0.5, 1.8), Vector3(px, 0.27, ARCH_Z),
-			stone_dark, Vector3.ZERO, root)
-		_b.add_mesh_box(Vector3(1.55, 0.45, 1.8), Vector3(px, 5.75, ARCH_Z),
-			stone_dark, Vector3.ZERO, root)
 		_b.add_collision_box(root, Vector3(1.4, 6.0, 1.65),
-			Vector3(px, 3.0, ARCH_Z), 0.0, "ColisioPilarPortal")
-	_b.add_mesh_box(Vector3(ARCH_HALF_SPAN * 2.0 + 1.4, 1.1, 1.7),
-		Vector3(0.0, 6.05, ARCH_Z), stone, Vector3.ZERO, root)
-	_b.add_sign("CASCO VIEJO", Vector3(0.0, 5.95, ARCH_Z + 0.92), 0.0, 42,
+			Vector3(side * ARCH_HALF_SPAN, 3.0, GATE_FRONT - 0.8), 0.0, "ColisioPilarPortal")
+	_b.add_sign("CASCO VIEJO", Vector3(0.0, 6.50, GATE_FRONT + 0.09), 0.0, 42,
 		Color(0.93, 0.85, 0.66), root)
-	# Murs de pedra a banda i banda fins als límits del districte.
-	var gate_half := ARCH_HALF_SPAN + 0.62
+	# Muralla de carreu amb merlets, fins als límits del districte.
 	for side: float in [-1.0, 1.0]:
-		var x0 := gate_half
-		var x1 := WALL_HALF_X
-		var width := x1 - x0
-		var cx := (x0 + x1) * 0.5 * side
-		_b.add_mesh_box(Vector3(width, WALL_HEIGHT, WALL_DEPTH),
-			Vector3(cx, WALL_HEIGHT * 0.5 + 0.02, ARCH_Z + 0.55),
-			stone, Vector3.ZERO, root)
-		_b.add_mesh_box(Vector3(width - 0.1, 0.55, WALL_DEPTH + 0.12),
-			Vector3(cx, 0.31, ARCH_Z + 0.55), brick, Vector3.ZERO, root)
-		_b.add_mesh_box(Vector3(width - 0.1, 0.22, WALL_DEPTH + 0.3),
-			Vector3(cx, WALL_HEIGHT + 0.13, ARCH_Z + 0.55), stone_dark, Vector3.ZERO, root)
+		_rampart(mesh, side)
+		var width := WALL_HALF_X - GATE_HALF
 		_b.add_collision_box(root, Vector3(width, WALL_HEIGHT + 0.2, WALL_DEPTH + 0.2),
-			Vector3(cx, (WALL_HEIGHT + 0.2) * 0.5, ARCH_Z + 0.55), 0.0, "ColisioMurCasco")
-		# Mènsules / pilastres adossades.
-		var count := maxi(1, int(floor(width / 10.0)))
-		for i in range(count + 1):
-			var px := (x0 + width * float(i) / float(maxi(1, count))) * side
-			_b.add_mesh_box(Vector3(0.7, WALL_HEIGHT + 0.1, 0.85),
-				Vector3(px, (WALL_HEIGHT + 0.1) * 0.5, ARCH_Z + 0.42),
-				stone_dark, Vector3.ZERO, root)
+			Vector3(side * (GATE_HALF + width * 0.5), (WALL_HEIGHT + 0.2) * 0.5, ARCH_Z + 0.55), 0.0, "ColisioMurCasco")
+	mesh.commit()
 	# Llum càlid sota l'arc.
 	var lamp := OmniLight3D.new()
 	lamp.name = "LlumPortalCasco"
@@ -89,6 +82,45 @@ func _build_gate(root: Node3D) -> void:
 	_b.night_lights.append({"light": lamp, "energy": 2.1, "range": 14.0})
 
 
+## Portal de carreu amb un arc de debò, cornisa i gerros. `f` és el pla del davant.
+static func arch(mesh, f: Transform3D, half: float, opening: Vector3, top: float, depth: float) -> void:
+	var hole := STONE.opening(0.0, opening.x, -0.05, opening.y + 0.05, opening.z, 18)
+	STONE.pierced_wall(mesh, f, -half, half, -0.05, top, hole, &"carreu", STONE_COLOR, depth, STONE_COLOR.darkened(0.18), 0.6)
+	var back := STONE.frame(f * Vector3(0.0, 0.0, -depth), -f.basis.z)
+	STONE.pierced_wall(mesh, back, -half, half, -0.05, top, hole, &"carreu", STONE_COLOR, 0.02, STONE_COLOR, 0.6)
+	for s: float in [-1.0, 1.0]:
+		var end := STONE.frame(f * Vector3(s * half, 0.0, -depth * 0.5), f.basis.x * s)
+		STONE.wall(mesh, end, -depth * 0.5, depth * 0.5, -0.05, top, &"carreu", STONE_COLOR, 0.6)
+		STONE.box(mesh, &"obra", f, Vector3(s * (half + opening.x * 0.5) * 0.5, 0.35, -depth * 0.5), Vector3(half - opening.x * 0.5 + 0.02, 0.84, depth + 0.22), STONE_DARK)
+		STONE.box(mesh, &"obra", f, Vector3(s * (half + opening.x * 0.5) * 0.5, opening.y - opening.z, -depth * 0.5), Vector3(half - opening.x * 0.5 + 0.04, 0.24, depth + 0.18), PALE)
+		STONE.lathe(mesh, &"obra", f * Vector3(s * (half - 0.45), top + 0.52, -depth * 0.5), [[0.32, 0.0], [0.32, 0.18], [0.13, 0.32], [0.33, 0.72], [0.33, 0.86], [0.10, 1.15], [0.004, 1.35]], PALE, 12)
+	for face: Transform3D in [f, back]:
+		STONE.trail(mesh, &"obra", face, hole, 0.42, -0.1, 0.12, PALE)
+		STONE.box(mesh, &"obra", face, Vector3(0.0, opening.y + 0.10, 0.04), Vector3(0.52, 0.64, 0.28), PALE)
+		STONE.sweep(mesh, &"obra", face, STONE.straight(-half - 0.1, half + 0.1), top - 0.02, STONE.cornice(0.55, 0.34), PALE)
+	STONE.box(mesh, &"obra", f, Vector3(0.0, top + 0.46, -depth * 0.5), Vector3(half * 2.0, 0.10, depth), STONE_DARK)
+
+
+func _rampart(mesh, side: float) -> void:
+	var length := WALL_HALF_X - GATE_HALF
+	var f := STONE.frame(Vector3(side * (GATE_HALF + length * 0.5), 0.0, ARCH_Z + 0.55 + WALL_DEPTH * 0.5), Vector3.BACK)
+	var half := length * 0.5
+	STONE.wall(mesh, f, -half, half, -0.05, WALL_HEIGHT, &"carreu", STONE_COLOR.darkened(0.08), 0.7)
+	STONE.wall(mesh, STONE.frame(f * Vector3(0.0, 0.0, -WALL_DEPTH), Vector3.FORWARD), -half, half, -0.05, WALL_HEIGHT, &"carreu", STONE_COLOR.darkened(0.08), 0.7)
+	STONE.sweep(mesh, &"obra", f, STONE.straight(-half, half), -0.05, STONE.band(0.85, 0.16), STONE_DARK)
+	STONE.box(mesh, &"obra", f, Vector3(0.0, WALL_HEIGHT + 0.08, -WALL_DEPTH * 0.5), Vector3(length - 0.04, 0.20, WALL_DEPTH + 0.24), PALE.darkened(0.08))
+	for i in int(length / BUTTRESS_EVERY) + 1:
+		STONE.box(mesh, &"obra", f, Vector3(-half + 1.2 + BUTTRESS_EVERY * i, WALL_HEIGHT * 0.5, 0.12), Vector3(0.95, WALL_HEIGHT + 0.06, 0.40), STONE_DARK.lightened(0.06))
+	for i in int(length / MERLON.x):
+		if _rng.randf() < 0.22:
+			continue
+		var h := MERLON.y * (1.0 if _rng.randf() < 0.8 else 0.5)
+		STONE.box(mesh, &"obra", f, Vector3(-half + MERLON.x * (i + 0.5), WALL_HEIGHT + 0.16 + h * 0.5, -0.24), Vector3(0.68, h + 0.04, 0.44), STONE_COLOR)
+	for spot: Array in BOUGAINVILLEA:
+		if signf(spot[0]) == side:
+			PLANTS.bougainvillea(mesh, Vector3(spot[0], WALL_HEIGHT + 0.2, f.origin.z + 0.08), Vector3(spot[0] + spot[1], WALL_HEIGHT + 0.2, f.origin.z + 0.08), Vector3.BACK, spot[2], _rng)
+
+
 func _build_ensanche_blockade(root: Node3D) -> void:
 	# Portal obert de ponent cap a l'Ensanche (Fase 3): arc de pedra i trigger
 	# de sortida. El node conserva el nom històric `PasoAlEnsanche`.
@@ -96,22 +128,13 @@ func _build_ensanche_blockade(root: Node3D) -> void:
 	node.name = "PasoAlEnsanche"
 	root.add_child(node)
 	var portal_x := -42.3
-	var stone: Material = _b.mat("limestone")
-	var stone_dark: Material = _b.mat("limestone_dark")
+	var mesh = MESH.new(node, "PortalEnsanche", MATERIALS.pieces())
+	arch(mesh, STONE.frame(Vector3(portal_x + 0.55, 0.0, ENSANCHE_Z), Vector3.RIGHT), 5.25, Vector3(8.2, 5.1, 2.4), 6.5, 1.1)
+	mesh.commit()
 	for sz: float in [-7.7, 1.7]:
-		_b.add_mesh_box(Vector3(1.1, 5.4, 1.1),
-			Vector3(portal_x, 2.7, sz), stone, Vector3.ZERO, node)
-		_b.add_mesh_box(Vector3(1.4, 0.45, 1.4),
-			Vector3(portal_x, 0.225, sz), stone_dark, Vector3.ZERO, node)
-		_b.add_mesh_box(Vector3(1.35, 0.4, 1.35),
-			Vector3(portal_x, 5.35, sz), stone_dark, Vector3.ZERO, node)
 		_b.add_collision_box(node, Vector3(1.2, 5.5, 1.2),
 			Vector3(portal_x, 2.75, sz), 0.0, "ColisioPilarEnsanche")
-	_b.add_mesh_box(Vector3(1.25, 0.9, 11.0),
-		Vector3(portal_x, 5.75, -3.0), stone, Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(1.45, 0.24, 11.3),
-		Vector3(portal_x, 6.3, -3.0), stone_dark, Vector3.ZERO, node)
-	_b.add_sign("ENSANCHE", Vector3(portal_x + 0.69, 5.72, -3.0), 90.0, 30,
+	_b.add_sign("ENSANCHE", Vector3(portal_x + 0.64, 5.92, ENSANCHE_Z), 90.0, 30,
 		Color(0.9, 0.86, 0.72), node)
 	for sz: float in [-3.9, -2.1]:
 		var lamp := OmniLight3D.new()

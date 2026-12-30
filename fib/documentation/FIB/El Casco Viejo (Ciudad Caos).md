@@ -6,7 +6,7 @@ tags: [disseny, ciudad_caos, casco, coso, caridad, scene, assets, fase2]
 
 Segon districte jugable de [[Pla de Ciudad Caos]] (**Fase 2**, 2026-12-24). És el nucli antic de Ciudad Caos (l'antiga Múrcia): arquitectura barroca i neoclàssica en ruïnes, l'Hospital de la Caritat dels Jesuïtes, el recinte d'El Coso de la Gran Horda, el Palau Episcopal i el barri de les Adoberies amb la casa segura de Terra Lliure. S'hi accedeix des del portal nord d'[[El Arrabal (Ciudad Caos)]] i el pas cap a l'Ensanche encara està tallat (Fase 3).
 
-> **Ciudad Caos 2.0, fase 1 (2026-12-30):** volums grisos de `caos_casco_blocks.gd`, riu i pont de `caos_river.gd`. El mapa arriba a Z 92 i s'hi entra per la riba sud, a `(0, 0,2, 86)`. La catedral només té una torre, a l'esquerra.
+> **Ciudad Caos 2.0, fase 4 (2026-12-30):** aspecte definitiu. El mapa arriba a Z 92 i s'hi entra per la riba sud, a `(0, 0,2, 86)`. La catedral només té una torre, a l'esquerra. Els mòduls són a «Aspecte 2.0», més avall; on contradiguin la resta de la pàgina, mana aquella secció.
 
 - **Escenes:** `scenes/caos_casco.tscn` (exterior), `scenes/caos_caridad.tscn` (interior de l'Hospital de la Caritat) i `scenes/caos_coso.tscn` (interior d'El Coso).
 - **Mapa local:** `caos_casco` (X −44..44, Z −42..92; terreny visible X ±60, Z −68..122), `caos_caridad` (X −7..7, Z −6..6) i `caos_coso` (X −16..16, Z −16..16).
@@ -52,6 +52,25 @@ El jugador apareix a la riba sud a `(0, 0,2, 86,0)` mirant al nord.
 - `scripts/caos_casco_cathedral.gd` — font seca de la plaça del Cardenal; catedral de Santa María amb cos de nau, façana central amb columnes, portal d'arc, rosassa, finestres, cornises, frontó, creu de ferro, graons i runa; Palau Episcopal amb cos, coberta, façana de dues plantes, portal cec, finestres d'arc, cornises, frontó i runa.
 - `scripts/caos_casco_barrios.gd` — Hospital de la Caridad (façana, portal d'arc, columnes, rosassa, creu, llums i porta `PortaCaridad`); recinte exterior d'El Coso (anell de maó amb sòcol/cornisa/pilastres, façana `PLAZA DE TOROS`, banderoles, llums i porta `PortaCoso`); Adoberies (casa segura oberta de Terra Lliure amb taula, llum i penjoll vermell, bassals de tenyir, estenedors de pells amb fusta i cuir PBR, murs en ruïnes, caixes, barril, contenidor, tenda `PB_ScavTent`, arbre mort); casa posterior `RB_HouseBlock1F` a la cantonada sud-est, skyline de fons amb `RB_HouseBlock2F`, `RB_FactoryHallRuined` i xemeneies, i mobiliari urbà (fanals, bancs, arbres morts, papereres, bosses, caixes,runes i fites de pedra).
 - `scripts/location_scene.gd`, `caos_casco_world.gd` i `caos_casco_spawner.gd` — directora de l'escena, orquestrador (terreny, portal, catedral, barris, límits i llums nocturns segons `DayNight`) i població (Rocío, el germà Damián i Doña Carmen).
+
+## Aspecte 2.0
+
+| Mòdul | Què fa |
+| --- | --- |
+| `caos_stonework.gd` | Peces de pedra compartides: murs de carreu, arcs foradats, motllures, columnes, estàtues, teulades i ruïnes |
+| `caos_casco_blocks.gd` | Mida de cada casa, plaques de carrer, cables i tendals de la Calle Mayor |
+| `caos_casco_looks.gd` | Color, botigues, miradors i torrella de cada casa |
+| `caos_relief_casco.gd` | Balcons, persianes, porticons, miradors i l'edifici modern de la plaça |
+| `caos_casco_cathedral.gd` | Façana corba de la catedral, amb la banda dreta caiguda |
+| `caos_casco_tower.gd` | Torre acabada, amb les mides de `caos_landmarks.gd` |
+| `caos_casco_palaces.gd` | Font, Palacio Episcopal i façana de l'Hospital de la Caridad |
+| `caos_casco_coso.gd` | Exterior de la plaça de toros |
+| `caos_casco_passage.gd` | Pasaje del Cardenal, tancat amb reixa |
+| `caos_casco_gate.gd` | Muralla amb merlets i els dos portals |
+| `caos_casco_street.gd` | Paviments, tarongers, palmeres i fanals |
+| `caos_river.gd`, `caos_river_bridge.gd` | Llit, murs i aigua; pont i capelleta |
+
+Els rètols surten de `assets/materials/caos_casco/signs.png`, que es regenera amb `tools/make_caos_casco_textures.ps1`. Les proves són a `test_caos_facanes.gd`, `test_caos_volums.gd` i `test_shadow_proxy.gd`.
 
 ## Hospital de la Caridad (`caos_caridad.tscn`)
 

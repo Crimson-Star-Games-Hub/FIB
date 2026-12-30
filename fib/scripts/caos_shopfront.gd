@@ -23,13 +23,13 @@ const DOOR_HEIGHT := 2.45
 
 ## Botigues d'un tram. `shops` són textos de `caos_signs.gd`; "" deixa la cel·la
 ## sense rètol i "portal" hi posa la porta de l'edifici.
-static func build(node: Node3D, mesh, face, look: Dictionary) -> void:
+static func build(node: Node3D, mesh, face, look: Dictionary, pier_height := PIER.y) -> void:
 	var cells: int = FACE.cells_for(face.length, look.get("base", &"botiga"))
 	var step: float = face.length / cells
 	var shops: Array = look.get("shops", [])
 	for c in cells + 1:
-		face.box(mesh, &"formigo", clampf(step * c, PIER.x * 0.5 + 0.02, face.length - PIER.x * 0.5 - 0.02), PIER.y * 0.5 - 0.05,
-			0.07, PIER + Vector3(0.0, 0.10, 0.0), look.get("pier", Color(0.42, 0.40, 0.37)))
+		face.box(mesh, &"formigo", clampf(step * c, PIER.x * 0.5 + 0.02, face.length - PIER.x * 0.5 - 0.02), pier_height * 0.5 - 0.05,
+			0.07, Vector3(PIER.x, pier_height + 0.10, PIER.z), look.get("pier", Color(0.42, 0.40, 0.37)))
 	for c in mini(cells, shops.size()):
 		var text := String(shops[c])
 		var u := step * (c + 0.5)

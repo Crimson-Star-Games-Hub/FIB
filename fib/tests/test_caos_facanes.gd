@@ -1,6 +1,6 @@
 extends McpTestSuite
-## Proves dels **acabats de Ciudad Caos 2.0** (fases 2 i 3): estils de façana,
-## aspecte de cada edifici d'El Ensanche i d'El Arrabal, rètols, murals, mida de les malles i cotes del carrer.
+## Proves dels **acabats de Ciudad Caos 2.0** (fases 2 a 4): estils de façana,
+## aspecte de cada edifici d'El Ensanche, El Arrabal i El Casco Viejo, rètols, murals, mida de les malles i cotes del carrer.
 ## Que s'hi pugui caminar ho comprova `test_caos_volums.gd`.
 
 const MATERIALS := preload("res://scripts/caos_facade_materials.gd")
@@ -13,6 +13,14 @@ const ARRABAL_LOOKS := preload("res://scripts/caos_arrabal_looks.gd")
 const ARRABAL_STREET := preload("res://scripts/caos_arrabal_street.gd")
 const ARRABAL_BUILDINGS := preload("res://scripts/caos_arrabal_buildings.gd")
 const ARRABAL_BLOCKS := preload("res://scripts/caos_arrabal_blocks.gd")
+const CASCO_LOOKS := preload("res://scripts/caos_casco_looks.gd")
+const CASCO_BLOCKS := preload("res://scripts/caos_casco_blocks.gd")
+const CASCO_STREET := preload("res://scripts/caos_casco_street.gd")
+const CATHEDRAL := preload("res://scripts/caos_casco_cathedral.gd")
+const TOWER := preload("res://scripts/caos_casco_tower.gd")
+const LANDMARKS := preload("res://scripts/caos_landmarks.gd")
+const RIVER := preload("res://scripts/caos_river.gd")
+const BRIDGE := preload("res://scripts/caos_river_bridge.gd")
 const SIGNS := preload("res://scripts/caos_signs.gd")
 const BUILDER := preload("res://scripts/caos_ensanche_builder.gd")
 const SKYLINE := preload("res://scripts/caos_skyline.gd")
@@ -22,8 +30,9 @@ const SHADER_ROWS := 20
 const FINISHED := {
 	"caos_ensanche": [ENSANCHE_LOOKS.LOOKS, preload("res://scripts/caos_ensanche_blocks.gd").BLOCKS],
 	"caos_arrabal": [ARRABAL_LOOKS.LOOKS, ARRABAL_BLOCKS.BLOCKS],
+	"caos_casco": [CASCO_LOOKS.LOOKS, CASCO_BLOCKS.BLOCKS + CASCO_BLOCKS.SOUTH_BANK],
 }
-const GREY_DISTRICTS := ["caos_casco", "caos_estacion"]
+const GREY_DISTRICTS := ["caos_estacion"]
 ## Baixos sota els blocs aixecats d'El Arrabal: [volum, cares amb aparadors].
 const PLINTHS := {
 	"BaixosPonent": [ARRABAL_BLOCKS.BASEMENT, "e"],
@@ -77,18 +86,23 @@ func test_signs_are_in_the_atlas() -> void:
 					if text.is_empty() or text == "portal":
 						continue
 					assert_true(SIGNS.rect_of(text).size.x > 0.0, "El rètol «%s» no és a l'atles" % text)
-	for plate: Array in ARRABAL_BLOCKS.PLATES:
+	for plate: Array in ARRABAL_BLOCKS.PLATES + CASCO_BLOCKS.PLATES:
 		assert_true(SIGNS.rect_of(plate[0]).size.x > 0.0, "La placa «%s» no és a l'atles" % plate[0])
-	for folder: String in [MATERIALS.TEX, MATERIALS.TEX_ARRABAL]:
+	for folder: String in [MATERIALS.TEX, MATERIALS.TEX_ARRABAL, MATERIALS.TEX_CASCO]:
 		var atlas := load(folder + "signs.png") as Texture2D
 		assert_eq(atlas.get_width(), int(SIGNS.SIZE), "L'atles %s ha canviat de mida" % folder)
 
 
 ## Cap comerç no surt dues vegades al mateix barri.
-func test_shops_are_unique_in_the_arrabal() -> void:
+func test_shops_are_unique() -> void:
+	_check_shops(ARRABAL_LOOKS.LOOKS)
+	_check_shops(CASCO_LOOKS.LOOKS)
+
+
+func _check_shops(looks: Dictionary) -> void:
 	var seen := {}
-	for id: String in ARRABAL_LOOKS.LOOKS:
-		for row: Array in (ARRABAL_LOOKS.LOOKS[id].get("shops", {}) as Dictionary).values():
+	for id: String in looks:
+		for row: Array in (looks[id].get("shops", {}) as Dictionary).values():
 			for text: String in row:
 				if text.is_empty() or text == "portal":
 					continue
@@ -146,7 +160,7 @@ func _world() -> Node3D:
 func _check_buildings(looks: Dictionary, blocks: Array) -> void:
 	var world := _world()
 	var kit = DETAIL.new(BUILDER.new(world), looks)
-	var known: Array = MATERIALS.pieces().values() + [MATERIALS.arrabal_signs(), MATERIALS.murals()]
+	var known: Array = MATERIALS.pieces().values() + [MATERIALS.arrabal_signs(), MATERIALS.casco_signs(), MATERIALS.murals()]
 	for spec: Dictionary in blocks:
 		var node: Node3D = kit.build(world, spec)
 		var total := 0
@@ -184,9 +198,16 @@ func test_every_pavement_has_its_own_level() -> void:
 
 
 ## Paviments del mateix barri que no es trepitgen.
-func test_arrabal_pavements_do_not_overlap() -> void:
+func test_pavements_do_not_overlap() -> void:
+	_check_pavements(ARRABAL_STREET.SURFACES + [[&"pista"] + ARRABAL_STREET.COURT])
+	_check_pavements(CASCO_STREET.SURFACES)
+	assert_true(CASCO_STREET.RIBBON_Y > float(CASCO_STREET.Y[&"llambordins"]) and CASCO_STREET.LONG_Y > CASCO_STREET.RIBBON_Y and CASCO_STREET.LONG_Y < PUDDLE_Y,
+		"Les cintes de la plaça han d'anar cadascuna a la seva cota")
+
+
+func _check_pavements(surfaces: Array) -> void:
 	var rects: Array[Rect2] = []
-	for s: Array in ARRABAL_STREET.SURFACES + [[&"pista"] + ARRABAL_STREET.COURT]:
+	for s: Array in surfaces:
 		var r := Rect2(s[1], s[2], float(s[3]) - float(s[1]), float(s[4]) - float(s[2])).grow(-0.01)
 		for other in rects:
 			assert_false(r.intersects(other), "%s %s trepitja un altre paviment" % [s[0], r])
@@ -196,6 +217,7 @@ func test_arrabal_pavements_do_not_overlap() -> void:
 func test_trees_stay_out_of_arrivals() -> void:
 	_check_trees("caos_ensanche", ENSANCHE_STREET.PALMS + ENSANCHE_STREET.ORANGE_TREES)
 	_check_trees("caos_arrabal", ARRABAL_STREET.PALMS + ARRABAL_STREET.MULBERRIES)
+	_check_trees("caos_casco", CASCO_STREET.PALMS + CASCO_STREET.ORANGES + CASCO_STREET.LANTERNS)
 
 
 func _check_trees(id: String, trees: Array) -> void:
@@ -214,3 +236,39 @@ func test_the_gate_signs_face_both_ways() -> void:
 	var outside: Node3D = world.find_child("Retol_ARRABAL", true, false)
 	assert_true(inside.global_basis.z.dot(Vector3.FORWARD) > 0.99, "CIUDAD CAOS ha de mirar cap al nord")
 	assert_true(outside.global_basis.z.dot(Vector3.BACK) > 0.99, "ARRABAL ha de mirar cap al sud")
+
+
+## La torre acabada fa la mateixa alçada i amplada que la que es veu de lluny.
+func test_the_near_tower_matches_the_far_one() -> void:
+	var world := _world()
+	var builder = load("res://scripts/caos_casco_builder.gd").new(world)
+	var near := _bounds(TOWER.build(builder, world, Vector3.ZERO))
+	assert_true(near.end.y > 60.0 and near.end.y < 64.0, "La torre fa %.1f m" % near.end.y)
+	assert_true(near.size.x > LANDMARKS.CATHEDRAL_TOWER_WIDTH and near.size.x < LANDMARKS.CATHEDRAL_TOWER_WIDTH + 2.5, "La torre fa %.1f m d'ample" % near.size.x)
+
+
+## La façana de la catedral és corba, i la banda dreta és més baixa que l'esquerra.
+func test_the_cathedral_front_is_curved_and_broken() -> void:
+	assert_true(CATHEDRAL.plan_z(0.0) < -1.0, "El carrer central ha de ser còncau")
+	assert_true(absf(CATHEDRAL.plan_z(CATHEDRAL.CENTER)) < 0.01, "La corba s'ha de tancar al carrer central")
+	var front = CATHEDRAL.new(load("res://scripts/caos_casco_builder.gd").new(_world()))
+	for x: float in [6.0, 7.5, 9.0]:
+		assert_true(front._top(x) < front._top(-x) - 1.0, "A la dreta la façana ha d'haver caigut")
+
+
+## El pont omple el buit entre les dues ribes i ningú no hi pot caure.
+func test_the_bridge_reaches_both_banks() -> void:
+	assert_eq([BRIDGE.Z0, BRIDGE.Z1, BRIDGE.BED_Y], [RIVER.Z0, RIVER.Z1, RIVER.BED_Y], "El pont i el riu no fan la mateixa mida")
+	var world := _world()
+	RIVER.new(load("res://scripts/caos_casco_builder.gd").new(world)).build(world)
+	for id: String in ["ColisioPont", "ColisioBaranaPont", "ColisioAmpitRiu", "ColisioCapella"]:
+		assert_true(world.find_child(id, true, false) != null, "Falta %s" % id)
+	assert_gt(RIVER.WATER_Y, RIVER.bed_height(67.0), "L'aigua ha de cobrir el fons")
+
+
+static func _bounds(node: Node3D) -> AABB:
+	var out := AABB()
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		var box: AABB = mi.transform * mi.get_aabb()
+		out = box if out.size == Vector3.ZERO else out.merge(box)
+	return out
