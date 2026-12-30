@@ -1,6 +1,9 @@
 extends RefCounted
-## Reaccions d'un `NPC` a un perill: fugir i amagar-se, córrer sense rumb durant
-## el brot o concentrar-se al voltant d'un cos.
+## Reaccions d'un `NPC` a un perill: fugir i amagar-se, aixecar les mans si
+## l'encanonen, córrer sense rumb durant el brot o concentrar-se al voltant d'un
+## cos.
+
+const Barks := preload("res://scripts/combat_barks.gd")
 
 ## Velocitat mínima i màxima de la cursa de fuga. Cada NPC en tria una perquè
 ## la multitud no corri exactament igual.
@@ -19,6 +22,15 @@ const FLEE_HIDE_MAX_TIME := 35.0
 const FLEE_CALM_DISTANCE := 18.0
 ## Estona que cal mantenir-se allunyat abans de calmar-se (segons).
 const FLEE_CALM_GRACE := 2.5
+## Ensurt abans d'arrencar a córrer: cada un reacciona al seu temps.
+const STARTLE_TIME := Vector2(0.12, 0.45)
+
+## Encanonar algú pacífic: distància màxima, precisió de la mira (cosinus),
+## segons apuntant abans que reaccioni i segons que tarda a abaixar les mans.
+const GUNPOINT_RANGE := 7.0
+const GUNPOINT_DOT := 0.988
+const GUNPOINT_DELAY := 0.35
+const GUNPOINT_RELAX := 1.6
 
 var npc: NPC
 var _gather_target := Vector3.ZERO
@@ -46,6 +58,11 @@ var flee_run_t := 0.0
 var flee_hide_t := 0.0
 var flee_calm_t := 0.0
 var _flee_wobble := 0.0
+var _startle_t := 0.0
+## Cert mentre té les mans enlaire.
+var held_up := false
+var _gunpoint_t := 0.0
+var _relax_t := 0.0
 
 
 func _init(owner_npc: NPC) -> void:
@@ -229,6 +246,10 @@ func flee_from_threat(threat_position: Vector3) -> void:
 	flee_run_t = 0.0
 	flee_hide_t = 0.0
 	flee_calm_t = 0.0
+	_lower_hands()
+	_startle_t = randf_range(STARTLE_TIME.x, STARTLE_TIME.y)
+	if npc._animator != null:
+		npc._animator.play_gesture(&"startle", _startle_t + 0.35)
 	_flee_wobble = randf() * TAU
 	npc._wait_t = 0.0
 	npc.velocity.x = 0.0
@@ -246,6 +267,7 @@ func calm_from_fear() -> void:
 		return
 	npc._fleeing = false
 	npc._flee_hidden = false
+	_set_stance(&"")
 	flee_run_t = 0.0
 	flee_hide_t = 0.0
 	flee_calm_t = 0.0
@@ -281,6 +303,12 @@ func flee_tick(delta: float) -> void:
 		_flee_hidden_tick(delta, dist, player)
 		return
 	flee_run_t += delta
+	if _startle_t > 0.0:
+		_startle_t -= delta
+		npc.velocity.x = 0.0
+		npc.velocity.z = 0.0
+		npc._face_towards(_flee_threat, delta, 6.0)
+		return
 	# Si ja no et veu (paret, moble, cantonada) o és prou lluny, es para i
 	# s'amaga. El temps límit evita que corri per sempre en un passadís.
 	if dist >= FLEE_SAFE_DISTANCE or not npc.has_line_of_sight_to_player() \
@@ -301,6 +329,7 @@ func flee_tick(delta: float) -> void:
 
 func _begin_hiding() -> void:
 	npc._flee_hidden = true
+	_set_stance(&"cower")
 	flee_hide_t = FLEE_HIDE_MAX_TIME
 	flee_calm_t = 0.0
 	npc.velocity.x = 0.0
@@ -321,3 +350,64 @@ func _flee_hidden_tick(delta: float, dist: float, player: Node3D) -> void:
 		flee_calm_t = 0.0
 	if flee_hide_t <= 0.0 or flee_calm_t >= FLEE_CALM_GRACE:
 		calm_from_fear()
+
+
+## Lloc que mira qui s'aplega al voltant d'un cos.
+func gather_focus() -> Vector3:
+	return _gather_face
+
+
+# --- Mans enlaire --------------------------------------------------------------
+
+## Si el jugador l'encanona de prop, s'atura amb les mans enlaire. Cert mentre
+## dura. Els guàrdies i els hostils no s'espanten d'una arma.
+func held_up_tick(delta: float) -> bool:
+	if _is_at_gunpoint():
+		_gunpoint_t += delta
+		_relax_t = GUNPOINT_RELAX
+	else:
+		_gunpoint_t = 0.0
+		_relax_t -= delta
+	if not held_up:
+		if _gunpoint_t < GUNPOINT_DELAY:
+			return false
+		held_up = true
+		_set_stance(&"hands_up")
+		Barks.say(npc, Barks.GUNPOINT)
+	if _relax_t <= 0.0:
+		_lower_hands()
+		return false
+	npc.velocity.x = 0.0
+	npc.velocity.z = 0.0
+	var player := npc._player_node()
+	if player != null:
+		npc._face_towards(player.global_position, delta, 5.0)
+	return true
+
+
+func _lower_hands() -> void:
+	if held_up:
+		held_up = false
+		_set_stance(&"")
+
+
+func _is_at_gunpoint() -> bool:
+	if npc.faction_guard or npc.panic_immune or npc._gather_active or npc._chaos_active \
+			or npc._sleeping or npc._going_home or npc._modal_open():
+		return false
+	var player := npc._player_node()
+	if player == null or not player.has_method("is_aiming") or not player.call("is_aiming"):
+		return false
+	var chest := npc.global_position + Vector3.UP * 1.2
+	if player.global_position.distance_to(npc.global_position) > GUNPOINT_RANGE:
+		return false
+	var camera := npc.get_viewport().get_camera_3d()
+	if camera == null:
+		return false
+	var to := (chest - camera.global_position).normalized()
+	return to.dot(-camera.global_basis.z) > GUNPOINT_DOT and npc.has_line_of_sight_to_player()
+
+
+func _set_stance(stance: StringName) -> void:
+	if npc._animator != null:
+		npc._animator.set_stance(stance)

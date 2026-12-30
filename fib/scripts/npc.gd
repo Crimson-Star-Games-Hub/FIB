@@ -32,6 +32,8 @@ const GRAVITY := 20.0
 const NpcLodScript := preload("res://scripts/npc_lod.gd")
 const NpcRoutineScript := preload("res://scripts/npc_routine.gd")
 const NpcHostilityScript := preload("res://scripts/npc_hostility.gd")
+const NpcTacticsScript := preload("res://scripts/npc_tactics.gd")
+const NpcPresenceScript := preload("res://scripts/npc_presence.gd")
 const NpcCompanionScript := preload("res://scripts/npc_companion.gd")
 const NpcSeatScript := preload("res://scripts/npc_seat.gd")
 const NpcAwarenessScript := preload("res://scripts/npc_awareness.gd")
@@ -344,6 +346,8 @@ var _character: ModularCharacter = null
 var _routine := NpcRoutineScript.new(self)
 var _seat := NpcSeatScript.new(self)
 var _hostility := NpcHostilityScript.new(self)
+var _tactics := NpcTacticsScript.new(self)
+var _presence := NpcPresenceScript.new(self)
 var _companion := NpcCompanionScript.new(self)
 var _awareness := NpcAwarenessScript.new(self)
 var _fear := NpcFearScript.new(self)
@@ -562,13 +566,14 @@ func take_damage_from(damage_type: StringName, base_amount: float,
 	var amount := maxf(0.0, base_amount) * (1.0 - reduction)
 	_last_hit_by_player = attacker_team == &"player"
 	var min_hp := 1.0 if is_companion and essential_companion else 0.0
+	# Abans del mal: si el cop mata, el cos ha de caure cap al costat que toca.
+	if amount > 0.0:
+		_hostility.react_to_hit(damage_type, minf(amount, health.current_hp()))
 	var applied := health.take_damage(damage_type, amount, min_hp)
 	if applied > 0.0:
 		AudioDirector.play_impact(&"flesh", global_position)
 		if attacker_team == &"player":
 			_alert_neutral_bystanders()
-		if not _dead:
-			_hostility.react_to_hit(damage_type, applied)
 	return applied
 
 
@@ -639,6 +644,7 @@ func _physics_process(delta: float) -> void:
 	# en entrar-hi (quan encara pot ser a la planta de sota).
 	if _player_nearby:
 		_interaction.maybe_say_proximity_line()
+	_presence.tick(delta)
 	if _seat.tick(delta):
 		_body.animate(delta)
 		return
@@ -702,6 +708,9 @@ func _patrol_tick(delta: float) -> void:
 	# Pànic per una agressió: fugir del jugador i amagar-se fins que marxi.
 	if _fleeing:
 		_fear.flee_tick(delta)
+		return
+	# Encanonat de prop: mans enlaire i ni un pas.
+	if _fear.held_up_tick(delta):
 		return
 	# Guàrdia que va a mirar d'on ve un tret.
 	if _awareness.investigating:
@@ -780,6 +789,11 @@ func is_panicking() -> bool:
 
 func is_fleeing() -> bool:
 	return _fleeing
+
+
+## Cert mentre té les mans enlaire perquè l'encanones.
+func is_held_up() -> bool:
+	return _fear.held_up
 
 
 ## Cert mentre és aturat en un racó, amagat del jugador.

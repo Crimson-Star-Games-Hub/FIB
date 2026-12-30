@@ -8,6 +8,17 @@ const HEARING_RANGE := 8.0
 ## Distància al lloc de guàrdia a partir de la qual hi torna.
 const POST_DISTANCE := 0.8
 
+const Barks := preload("res://scripts/combat_barks.gd")
+
+## Quan et troba, avisa els companys hostils que et busquen fins a aquí (metres).
+const CALL_RANGE := 16.0
+## Llocs de més que mira després de l'últim on t'ha vist, i com els tria: cap on
+## anaves, i si no, al voltant.
+const EXTRA_SPOTS := 2
+const SPOT_DISTANCE := 5.0
+## Segons que mira cada lloc abans d'anar al següent.
+const SPOT_LOOK_TIME := 1.7
+
 var npc: NPC
 var senses := Perception.new()
 ## Cert mentre un guàrdia pacífic va a mirar un soroll.
@@ -15,6 +26,10 @@ var investigating := false
 ## Lloc i orientació on era en tornar-se hostil: hi torna si es rendeix.
 var _post := Vector3.ZERO
 var _look_yaw := 0.0
+## Cap on corries l'última vegada que t'ha vist.
+var _heading := Vector3.ZERO
+var _spots_left := 0
+var _look_t := 0.0
 
 
 func _init(owner_npc: NPC) -> void:
@@ -55,11 +70,52 @@ func pursue_tick(delta: float, player: Node3D) -> bool:
 			<= Perception.COMBAT_SIGHT_RANGE and npc._hostility.has_clear_shot_to(player)
 	else:
 		sees = sees_player()
+	var before := senses.state
 	senses.update(delta, sees, _hears(player), player.global_position)
 	if senses.in_combat():
+		if before != Perception.State.COMBAT:
+			call_for_help(player.global_position)
+			Barks.say(npc, Barks.SPOTTED)
+		if player is CharacterBody3D and sees:
+			_heading = Vector3((player as CharacterBody3D).velocity.x, 0.0,
+				(player as CharacterBody3D).velocity.z)
 		return true
+	if before == Perception.State.COMBAT:
+		_spots_left = EXTRA_SPOTS
+		Barks.say(npc, Barks.LOST)
+	elif before == Perception.State.SEARCHING and senses.state == Perception.State.CALM:
+		Barks.say(npc, Barks.GIVE_UP)
 	_search_tick(delta)
 	return false
+
+
+## Els companys del mateix bàndol que et busquen o fan guàrdia a prop venen cap
+## aquí. No ho saben tot: venen al lloc on t'ha vist, i allà et busquen.
+func call_for_help(where: Vector3) -> void:
+	if npc.faction == &"" or not npc.is_inside_tree():
+		return
+	var called := false
+	for node in npc.get_tree().get_nodes_in_group("npcs"):
+		var ally := node as NPC
+		if ally == null or ally == npc or ally.faction != npc.faction \
+				or ally.global_position.distance_to(npc.global_position) > CALL_RANGE \
+				or ally.is_in_combat():
+			continue
+		if ally.is_hostile() or ally.faction_guard:
+			ally.hear_noise(where)
+			called = true
+	if called and npc._animator != null:
+		npc._animator.play_gesture(&"point", 1.1)
+
+
+## Lloc que es mira mentre busca, o null.
+func look_point() -> Variant:
+	if not senses.is_alerted():
+		return null
+	if not senses.arrived:
+		return senses.last_known + Vector3.UP * 1.3
+	var yaw := _look_yaw + senses.look_offset() * 1.3
+	return npc.global_position + Vector3(-sin(yaw) * 5.0, 1.5, -cos(yaw) * 5.0)
 
 
 ## Un soroll fort (un tret) en un lloc: l'hostil hi va; el guàrdia, també.
@@ -111,13 +167,33 @@ func _search_tick(delta: float) -> void:
 			_turn(_look_yaw, delta)
 		Perception.State.SEARCHING:
 			if senses.arrived:
+				_look_t += delta
+				if _spots_left > 0 and _look_t >= SPOT_LOOK_TIME:
+					_try_next_spot()
+					return
 				_stop()
 				_turn(_look_yaw + senses.look_offset(), delta)
 			elif _walk_to(senses.last_known, Perception.SEARCH_ARRIVE_DISTANCE, delta):
 				_look_yaw = npc.rotation.y
+				_look_t = 0.0
 				senses.arrive()
 		_:
 			_walk_to(_post, POST_DISTANCE, delta)
+
+
+## Endevina on has anat: primer, cap on corries; després, un racó del voltant.
+func _try_next_spot() -> void:
+	_spots_left -= 1
+	_look_t = 0.0
+	var way := _heading.normalized() if _heading.length() > 0.5 \
+		else Vector3.BACK.rotated(Vector3.UP, randf() * TAU)
+	_heading = Vector3.ZERO
+	npc._hostility.sync_nav()
+	npc._nav.target = null
+	var dir := npc._nav.best_free_direction(way)
+	if npc._nav.clearance(dir) < 1.5:
+		return
+	senses.hear(npc.global_position + dir * SPOT_DISTANCE)
 
 
 ## Camina cap a un punt esquivant obstacles. Cert si ja hi és.

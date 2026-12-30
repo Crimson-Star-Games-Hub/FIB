@@ -4,6 +4,11 @@ extends RefCounted
 
 ## Distància a què l'acompanyant deixa de seguir el jugador.
 const COMPANION_FOLLOW_STOP := 2.4
+## Cada acompanyant va cap a un costat del jugador (metres), no tots en fila.
+const COMPANION_SIDE := 1.1
+## A prop i sense pressa camina; més lluny, corre per atrapar-lo.
+const COMPANION_WALK_DISTANCE := 3.8
+const COMPANION_WALK_SPEED := 2.6
 ## Distància a què es deixa de caminar i es fa un catch-up al costat del jugador.
 const COMPANION_CATCHUP_DISTANCE := 13.0
 ## Distància màxima perquè un acompanyant triï un hostil com a blanc.
@@ -69,6 +74,9 @@ func end_companion() -> void:
 	npc._fear.flee_hide_t = 0.0
 	npc._fear.flee_calm_t = 0.0
 	npc._hostility.combat_target = null
+	npc._tactics.disengage()
+	if npc._animator != null:
+		npc._animator.set_stance(&"")
 	npc.velocity = Vector3.ZERO
 	_companion_nav_target = null
 	npc._nav.reset()
@@ -95,6 +103,7 @@ func companion_tick(delta: float) -> void:
 	if target != null:
 		_companion_combat_tick(target, delta)
 		return
+	npc._tactics.disengage()
 	_companion_follow_tick(delta)
 
 
@@ -119,34 +128,7 @@ func _nearest_hostile_npc() -> NPC:
 
 
 func _companion_combat_tick(target: NPC, delta: float) -> void:
-	var to: Vector3 = target.global_position - npc.global_position
-	to.y = 0.0
-	var dist := to.length()
-	var desired: Vector3 = to / dist if dist > 0.001 else Vector3.FORWARD
-	var ranged: bool = npc._npc_combat != null and npc._npc_combat.is_ranged(npc.combat_weapon)
-	var reach := npc.attack_range
-	if npc._npc_combat != null:
-		reach = npc._npc_combat.attack_reach(npc.attack_range, npc.ranged_attack_range, npc.combat_weapon)
-	var clear_shot := npc._hostility.has_clear_shot_to(target)
-	var should_move := dist > reach
-	if not clear_shot and dist > 0.5:
-		should_move = true
-	if should_move:
-		npc._hostility.sync_nav(target)
-		var move_dir := npc._nav.direction(desired, delta)
-		npc.velocity.x = move_dir.x * npc.chase_speed
-		npc.velocity.z = move_dir.z * npc.chase_speed
-		if absf(desired.angle_to(move_dir)) > deg_to_rad(45.0):
-			desired = move_dir
-	else:
-		npc.velocity.x = 0.0
-		npc.velocity.z = 0.0
-		npc._nav.reset()
-		if npc._hostility.npc_attack_timer <= 0.0 and clear_shot:
-			npc._hostility.npc_attack_timer = npc.attack_cooldown
-			npc._hostility.perform_combat_attack(target)
-	if dist > 0.05:
-		npc.rotation.y = lerp_angle(npc.rotation.y, atan2(-desired.x, -desired.z), minf(1.0, delta * 8.0))
+	npc._tactics.fight(target, delta)
 
 
 func _companion_follow_tick(delta: float) -> void:
@@ -164,20 +146,36 @@ func _companion_follow_tick(delta: float) -> void:
 			_companion_catch_up(player)
 			_companion_catchup_timer = 0.8
 		return
+	_crouch_like(player)
 	if dist <= COMPANION_FOLLOW_STOP:
 		npc.velocity.x = 0.0
 		npc.velocity.z = 0.0
 		npc._nav.reset()
 		return
-	var desired: Vector3 = flat / dist
+	var slot := flat + player.global_basis.x * (COMPANION_SIDE * _side())
+	var desired: Vector3 = slot.normalized()
 	npc._hostility.sync_nav(player)
 	var move_dir := npc._nav.direction(desired, delta)
-	npc.velocity.x = move_dir.x * _companion_follow_speed
-	npc.velocity.z = move_dir.z * _companion_follow_speed
+	var speed := COMPANION_WALK_SPEED if dist < COMPANION_WALK_DISTANCE \
+		else _companion_follow_speed
+	npc.velocity.x = move_dir.x * speed
+	npc.velocity.z = move_dir.z * speed
 	if absf(desired.angle_to(move_dir)) > deg_to_rad(45.0):
 		desired = move_dir
 	if dist > 0.05:
 		npc.rotation.y = lerp_angle(npc.rotation.y, atan2(-desired.x, -desired.z), minf(1.0, delta * 8.0))
+
+
+## Costat que li toca, segons l'ordre dels acompanyants: dreta, esquerra...
+func _side() -> float:
+	return 1.0 if npc.get_tree().get_nodes_in_group("companions").find(npc) % 2 == 0 else -1.0
+
+
+## Si vas ajupit, ell també: en sigil no camina dret al teu costat.
+func _crouch_like(player: Node3D) -> void:
+	if npc._animator != null:
+		var low: bool = player.has_method("is_crouching") and player.call("is_crouching")
+		npc._animator.set_stance(&"crouch" if low else &"")
 
 
 ## Col·loca l'acompanyant en un punt lliure al costat del jugador quan s'ha
