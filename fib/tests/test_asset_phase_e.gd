@@ -203,9 +203,10 @@ func test_loading_backgrounds_are_only_real_captures() -> void:
 
 func test_all_weapon_models_are_blender_hero() -> void:
 	var ids := WeaponModelLibrary.model_ids()
-	assert_eq(ids.size(), 7, "Les 7 armes del joc han de tenir model HERO")
+	assert_eq(ids.size(), 7 + WeaponCatalog.ids().size(), "Totes les armes han de tenir model HERO")
 	var hero_ids := HeroWeaponLibrary.model_ids()
-	assert_eq(hero_ids.size(), 7, "HeroWeaponLibrary ha de registrar les 7 armes")
+	assert_eq(hero_ids.size(), 7 + WeaponCatalog.ids().size(),
+		"HeroWeaponLibrary ha de registrar les originals i les del catàleg")
 	for id in ids:
 		assert_true(HeroWeaponLibrary.has_model(id), "HeroWeaponLibrary ha de tenir '%s'" % id)
 		var path: String = WeaponModelLibrary.model_path(id)

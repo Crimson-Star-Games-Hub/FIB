@@ -29,10 +29,28 @@ const MODEL_PATHS := {
 	&"bat_violencia": "HE_BatViolencia",
 	&"arc_voltage": "HE_ArcVoltage",
 	&"quitapenas": "HE_Quitapenas",
+	# Armes basades en armes reals (`WeaponCatalog`).
+	&"glock_17": "HE_Glock17",
+	&"colt_1911": "HE_Colt1911",
+	&"colt_python": "HE_ColtPython",
+	&"uzi": "HE_Uzi",
+	&"mp5": "HE_MP5",
+	&"ak47": "HE_AK47",
+	&"m4a1": "HE_M4A1",
+	&"cetme_c": "HE_CetmeC",
+	&"mauser_m43": "HE_MauserM43",
+	&"dragunov_svd": "HE_DragunovSVD",
+	&"winchester_94": "HE_Winchester94",
+	&"remington_870": "HE_Remington870",
+	&"matxet": "HE_Matxet",
+	&"katana": "HE_Katana",
+	&"taser_x26": "HE_TaserX26",
 }
 
 ## Les armes cos a mà (i la Quitapenas, que també es llança) creixen amunt.
-const MELEE_IDS: Array[StringName] = [&"barra_ferro", &"bat_violencia", &"quitapenas"]
+const MELEE_IDS: Array[StringName] = [
+	&"barra_ferro", &"bat_violencia", &"quitapenas", &"matxet", &"katana",
+]
 
 static var _materials: Dictionary = {}
 

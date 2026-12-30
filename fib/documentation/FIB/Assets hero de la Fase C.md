@@ -64,9 +64,12 @@ pròpia, sense textures externes.
 - Cada arma és **una sola malla amb un sol material** (`MAT_Weapon_HE_*`): una
   crida de dibuix.
 - Textures cuites a 2048 px a `hero_extra/weapon_textures/`: `_albedo`, `_orm`,
-  `_normal` i, només l'arc, `_emission` (15 MB en total; uns 16,8 MB de memòria
+  `_normal` i, només l'arc i el tàser, `_emission` (40 MB amb les 22 armes; uns 16,8 MB de memòria
   de vídeo per arma, 22,4 l'arc). El desgast segueix les arestes i la brutícia
   els racons de cada peça.
+- Les quinze armes de [[Armes reals]] (de 5.640 a 33.664 triangles) segueixen el
+  mateix sistema, amb peces comunes a `weapon_parts.py`. Les seves icones surten del
+  model amb `build_weapon_icons.py -- <arma>`.
 - Regenerar: `blender -b --factory-startup --python build_weapons.py -- <arma>`;
   amb `--preview=CARPETA` només en fa una vista prèvia.
 - Captures al motor: `tools/weapon_showroom.gd` (soles o, amb `--escena=hospital`,

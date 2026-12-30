@@ -422,7 +422,79 @@ def dial(g):
     return (0.34, 0.20, 0.070), 0.25, 0.0, 0.0, em
 
 
+def parkerized(g):
+    """Fosfatat militar: gris fosc i mat, amb l'acer clar a les arestes."""
+    return _metal(g, (0.070, 0.072, 0.070), (0.42, 0.41, 0.39), 0.58, 0.36, pits=0.3, rust=0.18)
+
+
+def blade_steel(g):
+    """Full d'acer amb ratllades d'esmolar i punts d'òxid."""
+    return _metal(g, (0.34, 0.34, 0.33), (0.66, 0.65, 0.63), 0.32, 0.20, wear=1.0, brushed=(40, 2600, 1800),
+                  pits=0.5, rust=0.34, dirt=0.35)
+
+
+def polished(g):
+    return _metal(g, (0.48, 0.48, 0.48), (0.74, 0.73, 0.71), 0.20, 0.16, wear=0.7, brushed=(60, 1800, 1800),
+                  dirt=0.3)
+
+
+def hamon(g):
+    """Tall temperat: més clar i mat que la resta de la full."""
+    return _metal(g, (0.66, 0.66, 0.65), (0.80, 0.79, 0.77), 0.40, 0.24, wear=0.4, brushed=(60, 1800, 1800), dirt=0.15)
+
+
+def polymer(g):
+    """Plàstic negre amb gra fi, gastat a les vores."""
+    col = g.mix(g.step(g.noise(48.0, 5.0), 0.3, 0.7), (0.016, 0.016, 0.017), (0.030, 0.030, 0.031))
+    edge = g.edge(0.0013, 380.0)
+    col = g.mix(g.mul(edge, 0.55), col, (0.110, 0.108, 0.104))
+    col = g.mix(g.mul(g.scratches(0.5), 0.6), col, (0.075, 0.074, 0.072))
+    col = g.mix(g.mul(g.cavity(), 0.45), col, (0.055, 0.046, 0.036))
+    ro = g.lerp(edge, g.add(0.58, g.step(g.noise(90.0, 4.0), 0.3, 0.7, -0.08, 0.10)), 0.42)
+    return col, ro, 0.0, g.mul(g.voronoi(1500.0), 0.00006), None
+
+
+def wood_ak(g):
+    """Fusta laminada vermellosa, envernissada, dels fusells de l'est."""
+    return _wood(g, 1, (0.115, 0.036, 0.012), (0.330, 0.125, 0.042), 0.36, varnish=1.3, grime=0.65)
+
+
+def wood_ak_z(g):
+    return _wood(g, 2, (0.115, 0.036, 0.012), (0.320, 0.120, 0.040), 0.40, varnish=1.3, grime=0.65)
+
+
+def beech(g):
+    return _wood(g, 1, (0.150, 0.070, 0.028), (0.330, 0.175, 0.078), 0.46, grime=0.7)
+
+
+def cord(g):
+    return _fabric(g, (0.012, 0.014, 0.022), (0.040, 0.045, 0.062), 0.82, 1100.0, 0.35)
+
+
+def rayskin(g):
+    """Pell de ratlla sota la corda: grans clars i brutícia als racons."""
+    v = g.voronoi(900.0)
+    col = g.mix(g.step(v, 0.15, 0.5), (0.62, 0.58, 0.48), (0.24, 0.20, 0.15))
+    return col, 0.55, 0.0, g.mul(v, -0.0003), None
+
+
+def paint_yellow(g):
+    return _paint(g, (0.560, 0.330, 0.018), chip=0.5, rust=0.0, worn=-0.05)
+
+
+def paint_red(g):
+    return _paint(g, (0.340, 0.024, 0.016), chip=0.5, rust=0.0, worn=-0.05)
+
+
+def glass(g):
+    col = g.mix(g.step(g.noise(20.0, 3.0), 0.3, 0.7), (0.010, 0.016, 0.030), (0.030, 0.022, 0.045))
+    return col, g.step(g.noise(70.0, 5.0), 0.45, 0.75, 0.05, 0.22), 0.0, 0.0, None
+
+
 BUILDERS = {
+    "parkerized": parkerized, "blade_steel": blade_steel, "polished": polished, "hamon": hamon, "polymer": polymer,
+    "wood_ak": wood_ak, "wood_ak_z": wood_ak_z, "beech": beech, "cord": cord, "rayskin": rayskin,
+    "paint_yellow": paint_yellow, "paint_red": paint_red, "glass": glass,
     "blued": blued, "blued_dark": blued_dark, "steel": steel, "steel_dark": steel_dark,
     "galvanized": galvanized, "rusty": rusty, "rebar": rebar, "rusty_barrel": rusty_barrel, "weld": weld_mat,
     "brass": brass, "copper": copper, "walnut": walnut, "walnut_checker": walnut_checker,

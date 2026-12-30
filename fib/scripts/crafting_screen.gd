@@ -752,15 +752,6 @@ func _refresh_modify() -> void:
 	for mod_id in Crafting.available_mods_for(weapon):
 		var check := Crafting.check_mod_at(_selected_weapon_index, mod_id)
 		var m := Crafting.mod(mod_id)
-		var crit_bonus := ""
-		if m.has("crit_chance_bonus"):
-			crit_bonus += " · Crít. +%d%%" % roundi(
-				float(m.get("crit_chance_bonus", 0.0)) * 100.0
-			)
-		if m.has("crit_multiplier_bonus"):
-			crit_bonus += " · Crít. ×+%.2f" % float(
-				m.get("crit_multiplier_bonus", 0.0)
-			)
 		_entries.append({
 			"kind": "mod",
 			"id": mod_id,
@@ -768,11 +759,10 @@ func _refresh_modify() -> void:
 			"weapon": weapon,
 			"name": _capitalize(String(m.get("label", mod_id))),
 			"icon": weapon.icon,
-			"subtitle": "Mal +%.1f · %s %d%s" % [
-				float(m.get("damage_bonus", 0.0)),
+			"subtitle": "%s · %s %d" % [
+				WeaponModCatalog.bonus_text(m),
 				Attribute.display_name(StringName(m.get("skill", Attribute.MECANICA))),
 				int(m.get("skill_required", 0)),
-				crit_bonus,
 			],
 			"ok": bool(check.get("ok", false)),
 			"check": check,

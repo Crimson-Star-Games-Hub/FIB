@@ -1,4 +1,7 @@
-"""Genera les 7 armes del joc amb UV i textures PBR pròpies.
+"""Genera les armes del joc amb UV i textures PBR pròpies.
+
+Aquí hi ha les set armes originals; les basades en armes reals són a
+`weapons_pistols.py`, `weapons_rifles.py` i `weapons_blades.py`.
 
 Ús (Blender 5.x, sense finestra):
   blender -b --factory-startup --python build_weapons.py -- <arma|all> [opcions]
@@ -24,6 +27,9 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import weapon_lib as W
+import weapons_blades
+import weapons_pistols
+import weapons_rifles
 from weapon_lib import (
     prism, box, rect, ngon, lathe, tube, spline, Loft, cylinder_loft, helix, ring, screw,
     hexbolt, weld, text, cut, place, mirror_x, orient, superellipse,
@@ -807,6 +813,21 @@ WEAPONS = {
     "bat_violencia": (bat_violencia, "HE_BatViolencia", True, False),
     "arc_voltage": (arc_voltage, "HE_ArcVoltage", False, True),
     "quitapenas": (quitapenas, "HE_Quitapenas", True, False),
+    "glock_17": (weapons_pistols.glock_17, "HE_Glock17", False, False),
+    "colt_1911": (weapons_pistols.colt_1911, "HE_Colt1911", False, False),
+    "colt_python": (weapons_pistols.colt_python, "HE_ColtPython", False, False),
+    "taser_x26": (weapons_pistols.taser_x26, "HE_TaserX26", False, True),
+    "uzi": (weapons_pistols.uzi, "HE_Uzi", False, False),
+    "mp5": (weapons_pistols.mp5, "HE_MP5", False, False),
+    "ak47": (weapons_rifles.ak47, "HE_AK47", False, False),
+    "m4a1": (weapons_rifles.m4a1, "HE_M4A1", False, False),
+    "cetme_c": (weapons_rifles.cetme_c, "HE_CetmeC", False, False),
+    "mauser_m43": (weapons_rifles.mauser_m43, "HE_MauserM43", False, False),
+    "dragunov_svd": (weapons_rifles.dragunov_svd, "HE_DragunovSVD", False, False),
+    "winchester_94": (weapons_rifles.winchester_94, "HE_Winchester94", False, False),
+    "remington_870": (weapons_rifles.remington_870, "HE_Remington870", False, False),
+    "matxet": (weapons_blades.matxet, "HE_Matxet", True, False),
+    "katana": (weapons_blades.katana, "HE_Katana", True, False),
 }
 
 

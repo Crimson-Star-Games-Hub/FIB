@@ -40,6 +40,22 @@ const BLOCK_LERP := 12.0
 const AIM_POS := Vector3(0.0, -0.13, -0.42)
 const AIM_ROT := Vector3.ZERO
 const AIM_LERP := 14.0
+## Les armes amb culata s'apunten amb la culata a l'espatlla: més a prop, perquè
+## la cantonera quedi darrere de la vista i no la tapi.
+const AIM_POS_STOCK := Vector3(0.0, -0.13, -0.29)
+const STOCKED_IDS: Array[StringName] = [
+	&"mp5", &"ak47", &"m4a1", &"cetme_c", &"mauser_m43", &"dragunov_svd",
+	&"winchester_94", &"remington_870",
+]
+## Postura d'apuntar pròpia. La culata ampla de l'M4 taparia la part de baix de la
+## vista, i la mira òptica del Dragunov, que és alta, el punt de mira.
+const AIM_POS_OVERRIDES := {
+	&"dragunov_svd": Vector3(0.0, -0.172, -0.34),
+	&"m4a1": Vector3(0.0, -0.15, -0.25),
+}
+## Gir de les fulles sobre el seu eix (radians). Van de cantell respecte de la
+## càmera i, sense girar-les, només se'n veuria una línia.
+const BLADE_SPIN := {&"matxet": 0.95, &"katana": 0.85}
 ## Postura d'apuntar de la Quitapenas. Com que és una barra llarga, s'inclina cap
 ## endavant perquè quedi baixa i no sembli flotar.
 const THROW_AIM_POS := Vector3(0.12, -0.18, -0.40)
@@ -60,7 +76,9 @@ const VIEWMODEL_LAYER_BIT := 1 << 19
 ## Llum de farciment pròpia del viewmodel: només il·lumina la capa de l'arma
 ## (màscara de llums) perquè el pavonat i el cuir es vegin fins i tot en les
 ## zones més fosques del món, sense afectar l'escena ni cremar la fusta clara.
-const FILL_ENERGY := 0.6
+const FILL_ENERGY := 1.1
+## Caiguda suau: les culates queden molt més a prop de la llum que el canó.
+const FILL_ATTENUATION := 0.3
 const FILL_RANGE := 2.5
 const FILL_COLOR := Color(1.0, 0.93, 0.82)
 const FILL_POS := Vector3(0.15, 0.02, -0.10)
@@ -71,6 +89,7 @@ var _swing: Tween
 var _sway_time := 0.0
 var _rest_pos := MELEE_REST_POS
 var _rest_rot := MELEE_REST_ROT
+var _aim_pos := AIM_POS
 ## Cert mentre el jugador manté el bloqueig amb una arma cos a cos.
 var _blocking := false
 ## Cert mentre el jugador apunta amb una arma de foc (ADS).
@@ -106,6 +125,7 @@ func _build_fill_light() -> void:
 	light.light_color = FILL_COLOR
 	light.light_energy = FILL_ENERGY
 	light.omni_range = FILL_RANGE
+	light.omni_attenuation = FILL_ATTENUATION
 	light.light_cull_mask = VIEWMODEL_LAYER_BIT
 	light.shadow_enabled = false
 	add_child(light)
@@ -184,6 +204,9 @@ func refresh() -> void:
 	_rest_rot = MELEE_REST_ROT if upright else RANGED_REST_ROT
 	if melee and MELEE_REST_OVERRIDES.has(model_id):
 		_rest_pos = MELEE_REST_OVERRIDES[model_id]
+	_aim_pos = AIM_POS_OVERRIDES.get(
+		model_id, AIM_POS_STOCK if STOCKED_IDS.has(model_id) else AIM_POS
+	)
 	_model.position = _rest_pos
 	_model.rotation = _rest_rot
 	_model.scale = Vector3.ONE * (THROW_MODEL_SCALE if _throwable else MELEE_SCALE if melee else 1.0)
@@ -193,6 +216,7 @@ func refresh() -> void:
 	var hero_model := HeroWeaponLibraryScript.make(model_id)
 	var pack_model := WeaponModelLibraryScript.make(model_id) if hero_model == null else null
 	if hero_model != null:
+		hero_model.rotation.y = float(BLADE_SPIN.get(model_id, 0.0))
 		_model.add_child(hero_model)
 	elif pack_model != null:
 		_model.add_child(pack_model)
@@ -281,7 +305,7 @@ func _posture_pos() -> Vector3:
 	if _blocking:
 		return BLOCK_POS
 	if _aiming:
-		return THROW_AIM_POS if _throwable else AIM_POS
+		return THROW_AIM_POS if _throwable else _aim_pos
 	if _sprinting:
 		return _rest_pos + SPRINT_POS_OFFSET
 	return _rest_pos

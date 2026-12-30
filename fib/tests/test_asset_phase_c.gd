@@ -68,7 +68,8 @@ func _model_aabb(node: Node) -> AABB:
 
 
 func test_hero_weapon_library_has_all_weapons() -> void:
-	assert_eq(HeroWeaponLibrary.model_ids().size(), 7, "Hi ha d'haver 7 armes hero")
+	assert_eq(HeroWeaponLibrary.model_ids().size(), 7 + WeaponCatalog.ids().size(),
+		"Hi ha d'haver les 7 armes originals i les del catàleg")
 	for id in ALL_WEAPONS:
 		assert_true(HeroWeaponLibrary.has_model(id), "Falta l'arma hero '%s'" % id)
 		var path := HeroWeaponLibrary.model_path(id)

@@ -243,7 +243,8 @@ func test_weapons_use_their_own_baked_textures() -> void:
 			if mat != null:
 				assert_true(mat.albedo_texture != null and mat.orm_texture != null
 					and mat.normal_texture != null, "'%s' ha de tenir albedo, ORM i normal" % id)
-				assert_eq(mat.emission_enabled, id == &"arc_voltage", "Només l'arc emet llum: '%s'" % id)
+				assert_eq(mat.emission_enabled, id in [&"arc_voltage", &"taser_x26"],
+					"Només les armes de Voltage emeten llum: '%s'" % id)
 			model.free()
 
 

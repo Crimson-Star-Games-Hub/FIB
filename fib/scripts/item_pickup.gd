@@ -235,6 +235,10 @@ func _build_visual() -> void:
 			var knife_root := Node3D.new()
 			add_child(knife_root)
 			_quitapenas_model(knife_root)
+		_ when WeaponCatalog.has(item_id):
+			var catalog_root := Node3D.new()
+			add_child(catalog_root)
+			_weapon_model(catalog_root, item_id)
 		_:
 			# Models HERO de Blender (ampolles, menjar, brossa, papers, monedes,
 			# pila, tassa trencada...) amb la paleta PBR de cada objecte.
@@ -251,7 +255,8 @@ func _weapon_model(parent: Node, id: StringName) -> void:
 	if model == null:
 		ItemPickupVisualsScript.build(parent, &"generic_parcel")
 		return
-	if _def != null and not Combat.is_melee(_def):
+	# Les fulles del catàleg també van planes a terra: dretes semblarien clavades.
+	if WeaponCatalog.has(id) or (_def != null and not Combat.is_melee(_def)):
 		model.rotation.z = PI * 0.5
 		model.position.y = 0.02
 	else:

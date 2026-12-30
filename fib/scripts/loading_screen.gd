@@ -50,6 +50,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"CRÍTIC · Cada arma té una probabilitat baixa de fer un crític; a l'inventari [I] en veus la probabilitat i el multiplicador.",
 	"CADÈNCIA · Cada arma té el seu ritme; l'escopeta fa més mal però dispara més lent. A l'inventari [I] en veus la cadència.",
 	"RECÀRREGA · Les armes de foc tenen carregador; prem [R] per recarregar. El HUD en mostra les bales.",
+	"FOC AUTOMÀTIC · Amb un subfusell o un fusell automàtic, mantén premut el botó d'atac per continuar disparant.",
 	"PUNTERIA · Amb una arma de foc, mantén el botó dret per apuntar: la vista s'acosta i l'arma es centra.",
 	"PERSECUCIÓ · Els enemics i els NPC hostils rodegen obstacles: amagar-te darrere una caixa no et salva gaire estona.",
 	"QUITAPENAS · Amb la Quitapenas a la mà, mantén el botó dret per fer un zoom lleu abans de llançar-la.",

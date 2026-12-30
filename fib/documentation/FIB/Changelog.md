@@ -29,6 +29,28 @@ Regles:
 
 ---
 
+## [2026-12-30] Quinze armes noves basades en armes reals
+
+- **Què:**
+	- **Quinze armes:** Glock 17, Colt 1911, Colt Python, Uzi, MP5, AK-47, M4A1, CETME C, Mauser M43, Dragunov SVD, Winchester 94, Remington 870, matxet, katana i Taser X26. Cadascuna té model i textures pròpies, icona, so d'atac, estadístiques, modificacions i materials de desmuntatge ([[Armes reals]]); les dotze de foc tenen també so de recàrrega.
+	- **Onze modificacions noves**, que ara també poden canviar el carregador, la cadència i la recàrrega. La mira, el canó allargat i el canó retallat s'apliquen a més armes.
+	- **Foc automàtic:** la Uzi, l'MP5, l'AK-47, l'M4A1 i el CETME continuen disparant mentre es manté el botó.
+	- Les armes amb culata s'apunten més a prop, i les fulles es porten girades perquè no se'n vegi només el cantell.
+	- Consell nou a la pantalla de càrrega.
+- **Arreglat:** la llum de farciment del viewmodel cremava les culates, que queden molt a prop de la càmera; ara cau més suaument.
+- **Per què:** ampliar l'arsenal per anar-lo repartint més endavant. **Encara no surten a cap botiga, botí ni NPC**, només al menú de trampes ([[TO DO]]).
+- **Reutilització:** `weapon_lib.py` i el sistema de cuita de les set armes, `HeroWeaponLibrary`, `ItemDef`, les taules de `Crafting` i les gravacions de `assets/Sounds/Guns/`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/weapon_catalog.gd`, `scripts/weapon_mod_catalog.gd` — taules noves d'armes i modificacions
+	- `scripts/item_def.gd`, `item_db.gd`, `crafting.gd`, `crafting_screen.gd`, `player.gd` — camp `automatic`, consulta del catàleg, efectes nous de les modificacions i foc automàtic
+	- `scripts/weapon_viewmodel.gd`, `hero_weapon_library.gd`, `weapon_sound_library.gd`, `item_pickup.gd`, `loading_screen.gd` — postures, models, sons, armes a terra i consell
+	- `assets/models/hero_extra/` — 15 GLB i les seves textures (25 MB); `assets/Icons/Weapons/`; `assets/Sounds/Guns/Reals/`
+	- `assets/models/hero_extra_source/` — `weapon_parts.py`, `weapons_pistols.py`, `weapons_rifles.py`, `weapons_blades.py`, `build_weapon_icons.py` i materials nous
+	- `tools/make_weapon_sounds.py` — muntatge dels sons
+	- `tests/test_weapon_catalog.gd` (nou) i les proves que comptaven set armes o exigien que tota millora apugés el mal
+- **Proves:** 1.302 correctes, 0 fallades. El foc automàtic s'ha comprovat amb el jugador a l'hospital: els trets surten a la cadència de cada arma i s'aturen amb el carregador buit.
+- **Mecàniques tocades:** foc automàtic i modificacions ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Fase 5 gràfica: les set armes refetes a Blender
 
 - **Què:**

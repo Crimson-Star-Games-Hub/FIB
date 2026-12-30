@@ -110,8 +110,8 @@ func test_weapon_mod_table_is_consistent() -> void:
 				has_electronic = true
 			else:
 				has_mechanical = true
-		assert_gt(float(m.get("damage_bonus", 0.0)), 0.0,
-			"La millora %s ha d'augmentar el mal" % id)
+		assert_false(WeaponModCatalog.bonus_text(m).is_empty(),
+			"La millora %s ha d'oferir algun avantatge" % id)
 		assert_true(int(m.get("skill_required", -1)) in Crafting.SKILL_TIERS,
 			"La millora %s ha de fer servir un tram de requisit (10/25/50/75/100)" % id)
 		for material_id in m.get("materials", {}).keys():
