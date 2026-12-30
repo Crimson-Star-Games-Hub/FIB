@@ -1,17 +1,40 @@
 extends RefCounted
-## **Mercado de la Chapa**: el cor d'El Arrabal. Reutilitza la marquesina de
-## l'antiga gasolinera d'El Raso (`RB_GasCanopy`) com a cobert del mercat, amb
-## parades, prestatgeries, caixes de fruita, barrils i una foguera on es
+## **Mercado de la Chapa**: el cor d'El Arrabal. Un cobert de xapa ondulada i
+## encavallades soldades a trossos (`caos_scrap.gd`), amb parades de carrer, prestatgeries, caixes de fruita, barrils i una foguera on es
 ## reparteixen les notícies. Els materials i els assets surten del builder del
 ## districte (`caos_arrabal_builder.gd`).
 
 const CAMP_FIRE := preload("res://scripts/camp_fire.gd")
+const SCRAP := preload("res://scripts/caos_scrap.gd")
+const MATERIALS := preload("res://scripts/caos_facade_materials.gd")
+const MESH := preload("res://scripts/caos_facade_mesh.gd")
 
 const FIRE_LIGHT := Color(1.0, 0.56, 0.26)
 const CANOPY_POS := Vector3(-14.0, 0.0, 4.5)
-const CANOPY_SIZE := Vector2(20.8, 16.0)
 const COLUMN_OFFSET := Vector2(8.0, 6.5)
-const COLUMN_SIZE := Vector3(0.62, 5.2, 0.62)
+const COLUMN_SIZE := Vector3(0.62, 4.6, 0.62)
+## Naus del cobert, de ponent a llevant: [x0, x1, alçada afegida].
+const BAYS := [[-24.4, -17.3, 0.0], [-17.5, -10.5, 0.72], [-10.7, -3.6, 0.14]]
+const ROOF_Z := Vector2(-3.5, 12.5)
+## Alçada de la coberta a les vores nord i sud.
+const ROOF_Y := Vector2(5.62, 5.06)
+const TRUSS := 0.55
+const GAPS := 0.03
+## Parades de carrer: [x, z, graus, color de `SCRAP.CLOTHS`].
+const STREET_STALLS := [
+	[-21.6, -7.3, 4.0, 1], [-17.9, -7.5, -3.0, 2], [-10.4, -7.4, 2.0, 3], [-21.7, 14.6, -6.0, 4], [-5.7, 14.6, 86.0, 1],
+]
+## Garlandes de bombetes: [d'on, on, panxa].
+const STRINGS := [
+	[Vector3(-22.0, 4.7, -1.9), Vector3(-6.0, 4.7, -1.9), 0.35], [Vector3(-22.0, 4.55, 5.0), Vector3(-6.0, 4.55, 5.0), 0.45],
+	[Vector3(-22.0, 4.35, 11.2), Vector3(-6.0, 4.35, 11.2), 0.35], [Vector3(-6.0, 4.6, 11.2), Vector3(8.3, 5.4, 14.6), 0.8],
+	[Vector3(-22.0, 4.5, 11.2), Vector3(-27.6, 4.7, 17.4), 0.5],
+]
+## Llum que fan les garlandes de nit.
+const BULB_LIGHTS := [Vector3(-18.5, 4.0, 0.6), Vector3(-9.5, 4.0, 5.4)]
+const BULB_COLOR := Color(1.0, 0.76, 0.46)
+const BULB_ENERGY := 1.7
+const BULB_RANGE := 11.0
 const FIRE_POS := Vector3(-14.0, 0.0, 16.4)
 
 ## [x, z, yaw]
@@ -58,13 +81,45 @@ func build(parent: Node3D) -> void:
 	parent.add_child(root)
 	_build_canopy(root)
 	_build_stalls(root)
+	_build_street_stalls(root)
 	_build_produce(root)
 	_build_fire(root)
 	_build_sign(root)
 
 
 func _build_canopy(root: Node3D) -> void:
-	_b.raso("gas_canopy", CANOPY_POS, 0.0, 1.0, false, "MarquesinaMercado", root)
+	var node := Node3D.new()
+	node.name = "MarquesinaMercado"
+	root.add_child(node)
+	var mesh = MESH.new(node, "Cobert", MATERIALS.pieces())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1971
+	for z: float in [CANOPY_POS.z - COLUMN_OFFSET.y, CANOPY_POS.z + COLUMN_OFFSET.y]:
+		var y := _roof_y(z) - TRUSS - 0.10
+		SCRAP.truss(mesh, Vector3(BAYS[0][0] + 0.1, y, z), Vector3(BAYS[2][1] - 0.1, y, z), TRUSS)
+		for x: float in [CANOPY_POS.x - COLUMN_OFFSET.x, CANOPY_POS.x + COLUMN_OFFSET.x]:
+			SCRAP.lattice_post(mesh, Vector3(x, 0.0, z), y + 0.02)
+	for bay: Array in BAYS:
+		var lift: float = bay[2]
+		for x: float in [bay[0] + 0.12, (bay[0] + bay[1]) * 0.5, bay[1] - 0.12]:
+			SCRAP.truss(mesh, Vector3(x, ROOF_Y.y + lift - 0.30, ROOF_Z.y - 0.05), Vector3(x, ROOF_Y.x + lift - 0.30, ROOF_Z.x + 0.05), 0.24)
+			for z: float in [CANOPY_POS.z - COLUMN_OFFSET.y, CANOPY_POS.z + COLUMN_OFFSET.y]:
+				mesh.rod(&"xapa", Vector3(x, _roof_y(z) - 0.16, z), Vector3(x, _roof_y(z) + lift - 0.02, z), 0.03, SCRAP.STEEL, 5)
+		SCRAP.patchwork(mesh, Vector3(bay[0], ROOF_Y.y + lift, ROOF_Z.y), Vector3.RIGHT * (bay[1] - bay[0]),
+			Vector3(0.0, ROOF_Y.x - ROOF_Y.y, ROOF_Z.x - ROOF_Z.y), rng, GAPS)
+	for s: Array in STRINGS:
+		SCRAP.bulbs(mesh, s[0], s[1], s[2])
+	mesh.commit()
+	for p: Vector3 in BULB_LIGHTS:
+		var light := OmniLight3D.new()
+		light.name = "LlumBombetes"
+		light.position = p
+		light.light_color = BULB_COLOR
+		light.light_energy = BULB_ENERGY
+		light.omni_range = BULB_RANGE
+		light.shadow_enabled = false
+		root.add_child(light)
+		_b.night_lights.append({"light": light, "energy": BULB_ENERGY, "range": BULB_RANGE})
 	for sx: float in [-1.0, 1.0]:
 		for sz: float in [-1.0, 1.0]:
 			var cp := Vector3(
@@ -72,6 +127,22 @@ func _build_canopy(root: Node3D) -> void:
 				CANOPY_POS.z + sz * COLUMN_OFFSET.y)
 			_b.add_collision_box(root, COLUMN_SIZE, cp + Vector3(0.0, COLUMN_SIZE.y * 0.5, 0.0),
 				0.0, "ColisioColumnaMercat")
+
+
+static func _roof_y(z: float) -> float:
+	return lerpf(ROOF_Y.x, ROOF_Y.y, inverse_lerp(ROOF_Z.x, ROOF_Z.y, z))
+
+
+func _build_street_stalls(root: Node3D) -> void:
+	var mesh = MESH.new(root, "ParadesCarrer", MATERIALS.pieces())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1972
+	for s: Array in STREET_STALLS:
+		var turn := deg_to_rad(float(s[2]))
+		var pos := Vector3(s[0], 0.0, s[1])
+		var size := SCRAP.stall(mesh, pos, Basis(Vector3.UP, turn), SCRAP.CLOTHS[s[3]], rng)
+		_b.add_collision_box(root, size, pos + Vector3.UP * size.y * 0.5, turn, "ColisioParadaCarrer")
+	mesh.commit()
 
 
 func _build_stalls(root: Node3D) -> void:
@@ -110,6 +181,6 @@ func _build_fire(root: Node3D) -> void:
 
 
 func _build_sign(root: Node3D) -> void:
-	# Rètol de la façana sud de la marquesina, mirant cap a l'entrada.
-	_b.add_sign("MERCADO DE LA CHAPA", Vector3(CANOPY_POS.x, 4.6, CANOPY_POS.z + CANOPY_SIZE.y * 0.5 + 0.12),
+	# Rètol penjat de l'encavallada del sud, mirant cap a l'entrada.
+	_b.add_sign("MERCADO DE LA CHAPA", Vector3(CANOPY_POS.x, 4.74, CANOPY_POS.z + COLUMN_OFFSET.y + 0.10),
 		0.0, 30, Color(0.94, 0.86, 0.68), root)

@@ -1,7 +1,7 @@
 # Atles d'El Ensanche 2.0
 
 Obra pròpia del projecte, generada amb `tools/make_caos_textures.ps1`
-(PowerShell 7 i System.Drawing). No hi ha cap imatge de tercers: les fotos de
+i `tools/caos_texture_helpers.ps1` (PowerShell 7 i System.Drawing). No hi ha cap imatge de tercers: les fotos de
 Múrcia només han estat referència. Els comerços són inventats.
 
 | Fitxer | Mida | Contingut | Qui en té els rectangles |

@@ -1,5 +1,6 @@
 extends RefCounted
-## Rètols d'El Ensanche 2.0, tots en un sol atles (`tools/make_caos_textures.ps1`).
+## Rètols de Ciudad Caos 2.0, amb un atles per districte: El Ensanche
+## (`tools/make_caos_textures.ps1`) i El Arrabal (`tools/make_caos_arrabal_textures.ps1`).
 ## Són comerços inventats i en castellà. Cada rètol és una planxa amb gruix i una
 ## cara 4 mm per davant, marcada amb `sign_text` per a les auditories.
 
@@ -20,20 +21,48 @@ const WIDE := {
 	"1 PLAZA CIRCULAR": Rect2(0, 1856, 1024, 96), "TRANVÍA DE LEVANTE": Rect2(0, 1952, 1024, 96),
 	"LA COLONIA": Rect2(1024, 1856, 1024, 96), "EDIFICIO AZAHAR": Rect2(1024, 1952, 1024, 96),
 }
+## El Arrabal: la mateixa disposició en un altre atles.
+const ARRABAL_TEXTS: Array[String] = [
+	"Bar Los Cañizos", "CARNICERÍA HERMANOS NICOLÁS", "TALLERES MULERO", "Frutas La Acequia",
+	"PELUQUERÍA MARI CRUZ", "VIDEOCLUB ORIÓN", "ALIMENTACIÓN 24 HORAS", "LOCUTORIO EL PUENTE",
+	"KEBAB ORIENTE", "Churrería La Paz", "RECAMBIOS SURESTE", "Peña El Azarbe",
+	"ASOCIACIÓN DE VECINOS", "TODO A CIEN", "Droguería Conchi", "BAZAR LEVANTE",
+]
+const ARRABAL_BLADES: Array[String] = ["KEBAB", "VÍDEO", "TALLER", "CHURROS"]
+const ARRABAL_PLATES: Array[String] = ["AVENIDA DE LA FAMA", "PLAZA DEL ARRABAL", "CALLE DEL BARRANCO", "CALLE DE LA POSADA"]
+const ARRABAL_WIDE := {
+	"26 LA FAMA": Rect2(0, 1856, 1024, 96), "AUTOBUSES DE LA HUERTA": Rect2(0, 1952, 1024, 96),
+}
+## Murals de mitgera: mitja textura cada un.
+const MURALS := {"HUERTA VIVA": Rect2(0, 0, 1024, 2048), "Refrescos SEGURA": Rect2(1024, 0, 1024, 2048)}
 const FACE_GAP := 0.004
 const PLATE_COLOR := Color(0.24, 0.22, 0.20)
 
 
+static func is_blade(text: String) -> bool:
+	return text in BLADES or text in ARRABAL_BLADES
+
+
+static func from_arrabal(text: String) -> bool:
+	return text in ARRABAL_TEXTS or text in ARRABAL_BLADES or text in ARRABAL_PLATES or ARRABAL_WIDE.has(text)
+
+
 static func rect_of(text: String) -> Rect2:
-	if WIDE.has(text):
-		return WIDE[text]
-	var i := TEXTS.find(text)
+	if from_arrabal(text):
+		return _cell(text, ARRABAL_TEXTS, ARRABAL_BLADES, ARRABAL_PLATES, ARRABAL_WIDE)
+	return MURALS[text] if MURALS.has(text) else _cell(text, TEXTS, BLADES, PLATES, WIDE)
+
+
+static func _cell(text: String, texts: Array[String], blades: Array[String], plates: Array[String], wide: Dictionary) -> Rect2:
+	if wide.has(text):
+		return wide[text]
+	var i := texts.find(text)
 	if i >= 0:
 		return Rect2(1024 * (i % 2), 160 * (i / 2), 1024, 160)
-	i = BLADES.find(text)
+	i = blades.find(text)
 	if i >= 0:
 		return Rect2(256 * i, 1280, 256, 256)
-	i = PLATES.find(text)
+	i = plates.find(text)
 	return Rect2(512 * (i % 4), 1536 + 160 * (i / 4), 512, 160) if i >= 0 else Rect2()
 
 
@@ -58,6 +87,12 @@ static func blade(parent: Node3D, mesh, text: String, pos: Vector3, basis: Basis
 		_face(parent, text, rect_of(text), pos + face.z * (0.06 + FACE_GAP), face, size, size)
 
 
+## Mural pintat directament a la paret: sense planxa, i on ha saltat la pintura es
+## veu el mur.
+static func mural(parent: Node3D, text: String, pos: Vector3, basis: Basis, width: float) -> void:
+	_face(parent, text, rect_of(text), pos, basis, width, width * 2.0)
+
+
 static func _face(parent: Node3D, text: String, rect: Rect2, pos: Vector3, basis: Basis,
 		width: float, height: float) -> void:
 	var st := SurfaceTool.new()
@@ -77,7 +112,14 @@ static func _face(parent: Node3D, text: String, rect: Rect2, pos: Vector3, basis
 	var mi := MeshInstance3D.new()
 	mi.name = "Retol"
 	mi.mesh = st.commit()
-	mi.material_override = preload("res://scripts/caos_facade_materials.gd").pieces()[&"retol"]
+	mi.material_override = _material(text)
 	mi.transform = Transform3D(basis, pos)
 	mi.set_meta(&"sign_text", text)
 	parent.add_child(mi)
+
+
+static func _material(text: String) -> Material:
+	var materials := preload("res://scripts/caos_facade_materials.gd")
+	if MURALS.has(text):
+		return materials.murals()
+	return materials.arrabal_signs() if from_arrabal(text) else materials.pieces()[&"retol"]

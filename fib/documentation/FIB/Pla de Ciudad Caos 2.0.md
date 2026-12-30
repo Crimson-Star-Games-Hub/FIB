@@ -4,7 +4,7 @@ tags: [disseny, plan, ciudad_caos, grafics, murcia]
 
 # Pla de Ciudad Caos 2.0
 
-> **Estat:** la fase 1 (volums grisos) és feta el 2026-12-30 i espera aprovació. La resta no està implementada.
+> **Estat (2026-12-30):** fases 1 i 2 fetes i aprovades. La fase 3 (El Arrabal) és feta i espera aprovació. El Casco Viejo i La Estación encara són grisos.
 > Substitueix la secció 4 (estil arquitectònic) de [[Pla de Ciudad Caos]]. L'accés, les faccions, les missions i els interiors d'aquell pla continuen valent.
 
 ## 1. Objectiu
@@ -189,8 +189,8 @@ Límits del pla gràfic per vista a Mitjà: 2 M de triangles, 1.000 draw calls i
 
 - [x] **0. Base.** Feta sobre la branca gràfica del 2026-12-30, sense esperar `main`. Queda pendent: Treure Ciudad Caos de la seva Fase 7. Captures i mesures de partida dels quatre districtes.
 - [x] **1. Volums grisos.** Feta i aprovada el 2026-12-30. Els quatre districtes tancats amb caixes a escala real, riu i skyline inclosos. Es passeja i es corregeix abans de modelar res.
-- [x] **2. Pilot: El Ensanche.** Feta el 2026-12-30, pendent d'aprovar. Kit popular, avinguda i Art Déco, torre de formigó i La Colonia fins al nivell final. **Cal la teva aprovació.**
-- [ ] **3. El Arrabal.** Doble H, mercat, patis i baixos.
+- [x] **2. Pilot: El Ensanche.** Feta i aprovada el 2026-12-30. Kit popular, avinguda i Art Déco, torre de formigó i La Colonia fins al nivell final.
+- [x] **3. El Arrabal.** Feta el 2026-12-30, pendent d'aprovar. Blocs, murals, mercat de xapa, pista, autobús, horts i baixos fins al nivell final. **Cal la teva aprovació.**
 - [ ] **4. El Casco Viejo.** Riu, pont, carrers, catedral, El Coso i Pasaje.
 - [ ] **5. La Estación.** Façana, dipòsit, marquesina i vores.
 - [ ] **6. Tancament.** Skyline definitiu, so per zona, rendiment, mapes i documentació.

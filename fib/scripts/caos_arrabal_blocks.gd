@@ -1,11 +1,18 @@
 extends RefCounted
 ## **Edificis d'El Arrabal 2.0**: els blocs brutalistes que tanquen el barri per
 ## les quatre bandes. El Cobertizo i la Posada queden als baixos de dos blocs, i
-## les Barracas al pati que hi ha entremig. Fase 1: volums grisos.
+## les Barracas al pati que hi ha entremig. Fase 3: acabats definitius.
 ##
-## Les fitxes són dades de `caos_facade_kit.gd`; aquí no es modela cap edifici.
+## Les fitxes només diuen mides; l'aspecte és a `caos_arrabal_looks.gd`, els
+## carrers a `caos_arrabal_street.gd` i els horts a `caos_arrabal_yard.gd`.
 
 const KIT := preload("res://scripts/caos_facade_kit.gd")
+const DETAIL := preload("res://scripts/caos_facade_detail.gd")
+const LOOKS := preload("res://scripts/caos_arrabal_looks.gd")
+const STREET := preload("res://scripts/caos_arrabal_street.gd")
+const YARD := preload("res://scripts/caos_arrabal_yard.gd")
+const SCRAP := preload("res://scripts/caos_scrap.gd")
+const SIGNS := preload("res://scripts/caos_signs.gd")
 const SKYLINE := preload("res://scripts/caos_skyline.gd")
 
 const BLOCKS: Array = [
@@ -27,20 +34,27 @@ const BLOCKS: Array = [
 	{"n": "BlocPati", "x": [9.4, 15.6], "z": [13.6, 22.2], "pl": 6, "fam": &"popular", "cares": "we"},
 ]
 
-## Baixos massissos darrere el Cobertizo i la Posada: [mida, centre].
-const BASES := [
-	[Vector3(13.6, 5.7, 35.8), Vector3(-51.1, 2.85, 3.0)],
-	[Vector3(12.4, 5.6, 7.8), Vector3(16.0, 2.8, -30.5)],
+## Baixos comercials sota el bloc del Cobertizo.
+const BASEMENT := AABB(Vector3(-57.9, 0.0, -14.9), Vector3(13.5, 5.55, 35.8))
+## Plaques de carrer: [text, posició, cara].
+const PLATES := [
+	["AVENIDA DE LA FAMA", Vector3(10.25, 2.60, 22.2), "s"], ["PLAZA DEL ARRABAL", Vector3(10.40, 2.75, 3.2), "s"],
+	["CALLE DEL BARRANCO", Vector3(14.70, 2.60, 13.6), "n"], ["CALLE DE LA POSADA", Vector3(10.40, 2.75, -5.6), "n"],
 ]
-
-## Palmeres de l'Avenida de la Fama: [x, z].
-const PALMS := [
-	[-6.8, 28.0], [-6.8, 34.0], [-6.8, 39.6], [6.9, 22.6], [6.9, 33.6], [6.9, 39.6],
-	[-5.4, -12.0], [-5.4, -20.0], [-5.4, -28.0], [5.6, -14.0], [5.6, -21.0], [5.6, -28.0],
+const PLATE_WIDTH := 0.95
+## Lones de l'avinguda, del mercat a la torre: [z0, z1, color de `SCRAP.CLOTHS`].
+const SAILS := [[-4.9, -2.9, 1], [-2.5, -0.4, 0], [0.0, 2.0, 3]]
+const SAIL_X := Vector2(-3.7, 8.42)
+const SAIL_Y := Vector2(5.30, 5.75)
+## Cables de la llum: [d'on, on, panxa].
+const CABLES := [
+	[Vector3(-28.6, 7.6, -4.2), Vector3(-33.0, 8.2, -9.0), 0.4], [Vector3(-28.6, 7.6, -4.2), Vector3(8.4, 8.8, -5.0), 1.6],
+	[Vector3(26.6, 7.6, -6.6), Vector3(18.6, 8.6, -2.0), 0.5], [Vector3(26.6, 7.6, -6.6), Vector3(31.0, 8.4, -13.2), 0.4],
+	[Vector3(10.4, 7.6, 35.0), Vector3(14.4, 8.4, 36.0), 0.3], [Vector3(10.4, 7.6, 35.0), Vector3(9.0, 8.2, 22.0), 0.8],
 ]
 
 const SKYLINE_CFG := {
-	"seed": 3102,
+	"seed": 3102, "acabat": true,
 	"hole": [-62.0, -54.0, 62.0, 48.0],
 	"fields_from": 52.0,
 	"landmarks": {"cathedral": Vector3(-15.6, 0.0, -158.0), "concrete": Vector3(-125.0, 0.0, -120.0)},
@@ -52,7 +66,7 @@ var _kit
 
 func _init(builder) -> void:
 	_b = builder
-	_kit = KIT.new(builder)
+	_kit = DETAIL.new(builder, LOOKS.LOOKS)
 
 
 func build(parent: Node3D) -> void:
@@ -60,9 +74,31 @@ func build(parent: Node3D) -> void:
 	root.name = "BloquesDelArrabal"
 	parent.add_child(root)
 	_kit.build_all(root, BLOCKS)
-	for spec: Array in BASES:
-		_kit.block(root, spec[0], spec[1], 0.38)
-	for spec: Array in PALMS:
-		_kit.palm(root, float(spec[0]), float(spec[1]))
+	_kit.plinth(root, "BaixosPonent", BASEMENT, "e")
+	STREET.new(_b).build(root)
+	_street_life(root)
 	KIT.merge(root)
+	# L'hort es fusiona a part: només es dibuixa quan es veu el pati.
+	KIT.merge(YARD.new(_b).build(parent))
 	SKYLINE.build(_b, parent, SKYLINE_CFG)
+
+
+## Plaques, cables i les lones que travessen l'avinguda.
+func _street_life(root: Node3D) -> void:
+	var node := Node3D.new()
+	node.name = "VidaDelCarrer"
+	root.add_child(node)
+	var mesh = DETAIL.MESH.new(node, "CablesElectrics", DETAIL.MATERIALS.pieces())
+	for p: Array in PLATES:
+		var normal := Vector3.BACK if p[2] == "s" else Vector3.FORWARD
+		SIGNS.place(node, mesh, p[0], p[1] + normal * 0.03, Basis(Vector3.UP.cross(normal), Vector3.UP, normal), PLATE_WIDTH, 0.05)
+	for c: Array in CABLES:
+		SCRAP.cable(mesh, c[0], c[1], c[2])
+	for s: Array in SAILS:
+		var a0 := Vector3(SAIL_X.x, SAIL_Y.x, s[1])
+		var a1 := Vector3(SAIL_X.x, SAIL_Y.x, s[0])
+		var b0 := Vector3(SAIL_X.y, SAIL_Y.y, s[1])
+		var b1 := Vector3(SAIL_X.y, SAIL_Y.y, s[0])
+		SCRAP.sail(mesh, a0, a1, b0, b1, 0.55, SCRAP.CLOTHS[s[2]], int(s[2]) == 3)
+		SCRAP.cable(mesh, a0, b0, 0.55)
+	mesh.commit()

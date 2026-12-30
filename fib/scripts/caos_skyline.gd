@@ -14,6 +14,7 @@ extends RefCounted
 ##   - `acabat` (opcional): cert si el fons porta finestres i colors, com el districte
 ##   - `fields_from` (opcional): Z a partir de la qual no hi ha ciutat, sinó horta
 
+const HORTA := preload("res://scripts/caos_horta.gd")
 const KIT := preload("res://scripts/caos_facade_kit.gd")
 const LANDMARKS := preload("res://scripts/caos_landmarks.gd")
 
@@ -29,6 +30,7 @@ const FAR_LOOKS := [
 ]
 const FAR_ROOF := Color(0.46, 0.42, 0.37)
 const LANDMARK_STONE := Color(0.70, 0.62, 0.47)
+const FAR_CONCRETE := Color(0.52, 0.50, 0.45)
 const CELL := 27.0
 const RADIUS := 235.0
 const NEAR_RADIUS := 125.0
@@ -54,6 +56,8 @@ const SIERRA_STEPS := 72
 const SIERRA_COLOR := Color(0.50, 0.53, 0.57)
 const MONTEAGUDO_POS := Vector3(230.0, 0.0, -300.0)
 
+static var _paints: Dictionary = {}
+
 
 static func build(b, parent: Node3D, cfg: Dictionary) -> Node3D:
 	var root := Node3D.new()
@@ -62,9 +66,20 @@ static func build(b, parent: Node3D, cfg: Dictionary) -> Node3D:
 	_ground(b, root, cfg)
 	var finished := bool(cfg.get("acabat", false))
 	_city(b, root, cfg, MESH.new(root, "Fons", MATERIALS.pieces()) if finished else null)
-	if cfg.has("fields_from"):
-		_fields(b, root, cfg)
-	_sierra(root)
+	if finished and cfg.has("fields_from"):
+		var from := float(cfg["fields_from"])
+		b.add_mesh_box(Vector3(FIELD_HALF_X * 2.4, 0.2, FIELD_DEPTH * 1.6), Vector3(0.0, GROUND_Y + 0.12, from + FIELD_DEPTH * 0.8),
+			_far_paint("MAT_CaosBancal", HORTA.EARTH), Vector3.ZERO, root)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(cfg.get("seed", 1)) + 7
+		var grove = MESH.new(root, "Horta", MATERIALS.pieces())
+		HORTA.grove(grove, rng, from + 6.0, FIELD_HALF_X, FIELD_DEPTH, FIELD_STEP * 0.72)
+		grove.commit()
+		HORTA.sierra(root, _haze_material(), SIERRA_RADIUS, SIERRA_DEPTH, SIERRA_HEIGHT, SIERRA_ARC)
+	else:
+		if cfg.has("fields_from"):
+			_fields(b, root, cfg)
+		_sierra(root)
 	var marks: Dictionary = cfg.get("landmarks", {})
 	if marks.has("cathedral"):
 		var tower := LANDMARKS.cathedral_tower(b, root, marks["cathedral"])
@@ -72,7 +87,10 @@ static func build(b, parent: Node3D, cfg: Dictionary) -> Node3D:
 			for mi: MeshInstance3D in tower.find_children("*", "MeshInstance3D", true, false):
 				mi.material_override = _stone()
 	if marks.has("concrete"):
-		LANDMARKS.concrete_tower(b, root, marks["concrete"])
+		var block := LANDMARKS.concrete_tower(b, root, marks["concrete"])
+		if finished:
+			for mi: MeshInstance3D in block.find_children("*", "MeshInstance3D", true, false):
+				mi.material_override = _far_paint("MAT_CaosFormigoLlunya", FAR_CONCRETE)
 	LANDMARKS.monteagudo(b, root, MONTEAGUDO_POS)
 	KIT.merge(root, false)
 	return root
@@ -133,10 +151,16 @@ static func _finished_block(skin, box: AABB, index: int) -> void:
 
 
 static func _stone() -> StandardMaterial3D:
-	var mat := MATERIALS.PBR.make(&"paint_white")
-	mat.albedo_color = LANDMARK_STONE
-	mat.resource_name = "MAT_CaosPedraLlunyana"
-	return mat
+	return _far_paint("MAT_CaosPedraLlunyana", LANDMARK_STONE)
+
+
+static func _far_paint(mat_name: String, color: Color) -> StandardMaterial3D:
+	if not _paints.has(mat_name):
+		var mat := MATERIALS.PBR.make(&"paint_white")
+		mat.albedo_color = color
+		mat.resource_name = mat_name
+		_paints[mat_name] = mat
+	return _paints[mat_name]
 
 
 static func _is_free(pos: Vector3, size: Vector3, hole: Array, cfg: Dictionary) -> bool:
@@ -177,8 +201,8 @@ static func _fields(b, root: Node3D, cfg: Dictionary) -> void:
 		while z < z0 + FIELD_DEPTH:
 			if rng.randf() > 0.3:
 				var h := rng.randf_range(1.2, 2.4)
-				b.add_mesh_box(Vector3(h * 0.9, h, h * 0.8), Vector3(x, h * 0.5 - 0.2, z), KIT.grey(0.3),
-					Vector3(0.0, rng.randf() * PI, 0.0), root)
+				b.add_mesh_box(Vector3(h * 0.9, h, h * 0.8), Vector3(x, h * 0.5 - 0.2, z),
+					KIT.grey(0.3), Vector3(0.0, rng.randf() * PI, 0.0), root)
 			z += FIELD_STEP
 		x += FIELD_STEP
 

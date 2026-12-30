@@ -40,14 +40,18 @@ static func build(node: Node3D, mesh, face, look: Dictionary, rng: RandomNumberG
 	var cells: int = FACE.cells_for(face.length, look["style"])
 	var step: float = face.length / cells
 	var stairs: Array[int] = []
-	if face.length > STAIR_FROM:
+	var asked: Variant = look.get("stairs")
+	if asked is Dictionary and (asked as Dictionary).has(face.side):
+		stairs.assign(asked[face.side])
+	elif face.length > STAIR_FROM:
 		var every := clampi(STAIR_EVERY, 3, cells - 1)
 		var c := every / 2
 		while c < cells - 1:
 			stairs.append(c)
 			c += every
 	# Cel·les sense galeria als extrems, on hi toca la d'un altre bloc.
-	var bare: Array = look.get("bare", [0, 0])
+	var asked_bare: Variant = look.get("bare", [0, 0])
+	var bare: Array = (asked_bare as Dictionary).get(face.side, [0, 0]) if asked_bare is Dictionary else asked_bare
 	var from := int(bare[0])
 	var to := cells - int(bare[1])
 	for f in floors:
@@ -63,9 +67,14 @@ static func build(node: Node3D, mesh, face, look: Dictionary, rng: RandomNumberG
 	var towers: Array[AABB] = []
 	for c in stairs:
 		towers.append(_stair(node, mesh, face, look, step * (c + 0.5), step, first + floor_h * floors))
-	if not stairs.is_empty() or cells < 2:
+	if face.bottom > 0.01:
 		return towers
-	SHOPS.doorway(mesh, face, step * (cells / 2 + 0.5) if cells % 2 == 1 else step * (cells / 2 - 0.5), 1.5, look["parapet"])
+	var taken: Array = stairs.duplicate()
+	if stairs.is_empty() and cells >= 2:
+		taken.append(cells / 2 if cells % 2 == 1 else cells / 2 - 1)
+		SHOPS.doorway(mesh, face, step * (int(taken[0]) + 0.5), 1.5, look["parapet"])
+	taken.append_array(range(0, from) + range(to, cells))
+	SHOPS.small_shops(node, mesh, face, (look.get("queue", {}) as Dictionary).get(face.side, []), taken)
 	return towers
 
 
@@ -119,6 +128,9 @@ static func _stair(_node: Node3D, mesh, face, look: Dictionary, u: float, width:
 			SHOPS.doorway(mesh, f, width * 0.5, 1.5, look["parapet"])
 		elif absf(f.normal.dot(face.normal)) < 0.5:
 			f.skin(mesh, &"mitgera", -0.06, box.end.y, 0.0, look["wall"], 0.6)
+		elif face.bottom > 0.01:
+			# Sota un bloc aixecat, la torre també es veu per darrere.
+			f.skin(mesh, &"mitgera", -0.06, face.bottom + 0.05, 0.0, look["wall"], 0.6)
 	_lid(mesh, box)
 	return box
 

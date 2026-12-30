@@ -8,10 +8,10 @@ extends RefCounted
 
 ## `StaticBatcher.HEAVY_MESH_TRIS`: una malla més gran no es fusionaria.
 const MAX_TRIS := 2800
-## Barrots, vidres, llautó i paviments no fan ombra: serien la meitat dels
+## Barrots, vidres, llautó i paviments i coses menudes no fan ombra: serien la meitat dels
 ## triangles i una crida de dibuix més per cada cascada.
 const NO_SHADOW: Array[StringName] = [&"metall", &"vidre", &"llum", &"retol", &"llauto",
-	&"asfalt", &"vorera", &"plaza", &"llambordins", &"passeig"]
+	&"asfalt", &"vorera", &"plaza", &"llambordins", &"passeig", &"pista", &"menut"]
 
 var _parent: Node3D
 var _name: String

@@ -74,7 +74,7 @@ const INTENDED_PAIRS := [
 	["DuneGrass", "Crate"], ["ToldillaSaquejadors", "Contenidor"], ["Embarcador", "Terra"],
 	["Casc", "Terra"], ["Casc", "Contenidor"], ["Casc", "CaixaProa"], ["Contenidor", "Contenidor"], ["Far@", "BlocEscullera"], ["Far ", "BlocEscullera"], ["TramEmbarcador", "Embarcador"],
 	# Marcs, persianes, baixants i aparells muntats a la façana; cables als pals.
-	["HouseBlock", "DetallsFacana"], ["HouseBlock", "Facade"], ["PowerPole", "CablesElectrics"],
+	["HouseBlock", "DetallsFacana"], ["HouseBlock", "Facade"], ["PowerPole", "CablesElectrics"], ["PalElectric", "CablesElectrics"],
 	# Trams d'un mateix mur caigut i munts de runa veïns.
 	["RuinWall", "RuinWall"], ["RubbleChunks", "RubbleChunks"],
 ]

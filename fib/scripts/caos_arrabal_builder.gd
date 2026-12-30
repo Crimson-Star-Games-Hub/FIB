@@ -17,6 +17,8 @@ const SIGN_LIBRARY := preload("res://scripts/sign_library.gd")
 const WARM_LIGHT := Color(1.0, 0.72, 0.4)
 const FIRE_LIGHT := Color(1.0, 0.56, 0.26)
 const COLD_LIGHT := Color(0.72, 0.82, 0.86)
+## Lluminària del fanal de columna respecte del peu.
+const LAMP_OFFSET := preload("res://scripts/raso_pilot_zone.gd").LAMP_LIGHT_OFFSET
 const STEEL_GREY := Color(0.23, 0.25, 0.27)
 
 var rng := RandomNumberGenerator.new()
@@ -189,6 +191,24 @@ func street_lamp(pos: Vector3, yaw_deg: float = 0.0, energy: float = 2.2,
 	night_lights.append({"light": light, "energy": energy, "range": light_range})
 	add_collision_box(target, Vector3(0.42, 5.0, 0.42), pos + Vector3(0.0, 2.5, 0.0),
 		0.0, "ColisioFanal")
+	return lamp
+
+
+## Fanal de columna dels carrers de Ciudad Caos 2.0, amb la llum sota la lluminària.
+func column_lamp(pos: Vector3, yaw_deg: float = 0.0, energy: float = 2.2,
+		light_range: float = 12.0, parent: Node3D = null) -> Node3D:
+	var target := parent if parent != null else scene_root
+	var lamp := raso("lamp_column", pos, yaw_deg, 1.0, false, "Fanal", target)
+	var light := OmniLight3D.new()
+	light.name = "LlumFanal"
+	light.position = pos + LAMP_OFFSET.rotated(Vector3.UP, deg_to_rad(yaw_deg))
+	light.light_color = WARM_LIGHT
+	light.light_energy = energy
+	light.omni_range = light_range
+	light.shadow_enabled = false
+	target.add_child(light)
+	night_lights.append({"light": light, "energy": energy, "range": light_range})
+	add_collision_box(target, Vector3(0.42, 5.0, 0.42), pos + Vector3(0.0, 2.5, 0.0), 0.0, "ColisioFanal")
 	return lamp
 
 

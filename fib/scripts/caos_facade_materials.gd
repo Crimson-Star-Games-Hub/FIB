@@ -9,6 +9,7 @@ const PBR := preload("res://scripts/pbr_material_library.gd")
 const SHADER := preload("res://shaders/caos_facade.gdshader")
 const FOLIAGE := preload("res://shaders/foliage.gdshader")
 const TEX := "res://assets/materials/caos_ensanche/"
+const TEX_ARRABAL := "res://assets/materials/caos_arrabal/"
 
 const PLASTER := 0.0
 const BRICK := 1.0
@@ -57,6 +58,8 @@ const STYLES := {
 		"life": [0.78, 0.25, 0.08, 0.20], "wall": [PLASTER, 0.50, 1.0, 2], "frame": Color(0.34, 0.33, 0.31)},
 	&"torre": {"cell": 2.6, "opening": [3.35, 2.52, 1.75, 1.35], "joinery": [0.12, 0, 2, 0.0],
 		"life": [0.22, 0.45, 0.10, 0.14], "wall": [CONCRETE, 0.0, 0.8, 1], "frame": Color(0.24, 0.24, 0.23)},
+	&"local": {"cell": 2.8, "opening": [3.4, 2.20, 2.34, 0.14], "joinery": [0.30, 0, 2, 0.0],
+		"life": [0.72, 0.15, 0.05, 0.28], "wall": [PLASTER, 0.42, 1.0, 2], "frame": Color(0.34, 0.33, 0.31)},
 	&"terrat": {"cell": 2.8, "opening": [2.6, 0.9, 0.9, 1.0], "joinery": [0.16, 0, 1, 0.0],
 		"life": [0.2, 0.0, 0.0, 0.5], "wall": [PLASTER, 0.42, 0.8, 0], "frame": Color(0.34, 0.33, 0.31)},
 }
@@ -113,9 +116,11 @@ static func pieces() -> Dictionary:
 		&"granit": _deco(&"marble", "MAT_CaosGranit", Color(0.10, 0.10, 0.12), 0.22),
 		&"vidre": GlassMaterial.window(Color(0.10, 0.13, 0.13), 0.55),
 		&"llum": PBR.make_emissive(&"paint_white", Color(1.0, 0.72, 0.38), 1.6),
-		&"retol": _atlas("signs.png", "MAT_CaosRetols"),
+		&"retol": _atlas(TEX + "signs.png", "MAT_CaosRetols"),
 		&"fulla": leaves(),
 	}
+	# Fruita, terra i altres menudeses: la mateixa obra, però sense ombra.
+	out[&"menut"] = out[&"obra"]
 	for key: StringName in [&"metall", &"xapa"]:
 		(out[key] as StandardMaterial3D).normal_scale = METAL_RELIEF
 	(out[&"tela"] as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -149,7 +154,7 @@ static func _deco(id: StringName, mat_name: String, color: Color, roughness: flo
 static func _atlas(file: String, mat_name: String) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.resource_name = mat_name
-	mat.albedo_texture = load(TEX + file) as Texture2D
+	mat.albedo_texture = load(file) as Texture2D
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	mat.normal_enabled = true
 	mat.normal_texture = PbrShaderMaterial.load_tex("paintedplaster017", "normal")
@@ -158,6 +163,24 @@ static func _atlas(file: String, mat_name: String) -> StandardMaterial3D:
 	mat.roughness_texture = PbrShaderMaterial.load_tex("paintedplaster017", "orm")
 	mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	return mat
+
+
+## Rètols d'El Arrabal. Només es carreguen al districte que els fa servir.
+static func arrabal_signs() -> StandardMaterial3D:
+	if not _shared.has(&"retols_arrabal"):
+		_shared[&"retols_arrabal"] = _atlas(TEX_ARRABAL + "signs.png", "MAT_CaosRetolsArrabal")
+	return _shared[&"retols_arrabal"]
+
+
+## Pintura mural, amb alfa on ha saltat.
+static func murals() -> StandardMaterial3D:
+	if not _shared.has(&"murals"):
+		var mat := _atlas(TEX_ARRABAL + "murals.png", "MAT_CaosMurals")
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mat.alpha_scissor_threshold = 0.5
+		mat.albedo_color = Color(0.86, 0.83, 0.78)
+		_shared[&"murals"] = mat
+	return _shared[&"murals"]
 
 
 ## Fulles de palmera, taronger i buguenvíl·lea: un sol atles amb alfa.

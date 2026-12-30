@@ -20,6 +20,9 @@ const RAW := Color(0.56, 0.54, 0.49)
 const FALLBACK := {"style": &"popular_mao", "wall": Color(0.6, 0.4, 0.3), "side": Color(0.7, 0.62, 0.48),
 	"parapet": Color(0.68, 0.61, 0.48), "awning": Color(0.20, 0.36, 0.24)}
 const FOOT := 0.06
+const MURAL_GAP := 0.012
+## Alçada dels aparadors als baixos d'un bloc aixecat.
+const PLINTH_SHOP := 4.6
 ## Estil dels baixos de cada família.
 const BASES := {&"popular": &"baix_popular", &"avinguda": &"botiga", &"deco": &"deco_baix"}
 
@@ -41,12 +44,72 @@ func build(parent: Node3D, spec: Dictionary) -> Node3D:
 	_look = (_looks.get(id, FALLBACK) as Dictionary).duplicate()
 	_rng.seed = hash(id)
 	_look["seed"] = float(absi(hash(id)) % 97) / 97.0
+	if spec["fam"] == &"popular" and _look.get("shops") is Dictionary:
+		_look["queue"] = (_look["shops"] as Dictionary).duplicate(true)
 	_bodies.clear()
 	var node := super(parent, spec)
+	for side: String in _look.get("mural", {}):
+		_mural(node, _box_of(spec), side, _look["mural"][side])
 	if _mesh != null:
 		_mesh.commit()
 	_mesh = null
 	return node
+
+
+## Pintura en una mitgera: [text, amplada, cota de baix].
+func _mural(node: Node3D, box: AABB, side: String, spec: Array) -> void:
+	var face = FACE.new(box, side)
+	SHOPS.SIGNS.mural(node, spec[0], face.at(face.length * 0.5, float(spec[2]) + float(spec[1]), MURAL_GAP), face.basis, float(spec[1]))
+
+
+## Baixos sota un bloc aixecat: aparadors a les cares `fronts`, mitgera a les
+## altres i una llosa al capdamunt. L'aspecte és a la mateixa taula d'edificis.
+func plinth(parent: Node3D, id: String, box: AABB, fronts: String) -> Node3D:
+	_look = (_looks[id] as Dictionary).duplicate()
+	_rng.seed = hash(id)
+	var node := Node3D.new()
+	node.name = id
+	parent.add_child(node)
+	var seed_value := float(absi(hash(id)) % 97) / 97.0
+	var skin = MESH.new(node, "Cos", MATERIALS.pieces(), box.get_center(), box.size)
+	var mesh = _detail(node)
+	for side: String in ["n", "s", "e", "w"]:
+		var face = FACE.new(box, side)
+		var first: float = box.position.y - FOOT
+		if side in fronts:
+			first = PLINTH_SHOP
+			face.skin(skin, &"botiga", box.position.y - FOOT, first, 0.0, _look["wall"], seed_value)
+			var look := _look.duplicate()
+			look["shops"] = (_look.get("shops", {}) as Dictionary).get(side, [])
+			SHOPS.build(node, mesh, face, look)
+			face.box(mesh, &"formigo", face.length * 0.5, first + 0.06, 0.05, Vector3(face.length - 0.04, 0.22, 0.24), RAW)
+		face.skin(skin, &"mitgera", first, face.top, 0.0, _look["wall"], seed_value)
+	var a := box.position
+	var b := box.end
+	skin.quad(&"pell", Vector3(a.x, b.y, b.z), b, Vector3(b.x, b.y, a.z), Vector3(a.x, b.y, a.z), ROOF_COLOR,
+		Vector2.ZERO, Vector2.ONE, Vector2(float(MATERIALS.style_index(&"coberta")), 4.0))
+	skin.commit()
+	mesh.commit()
+	_mesh = null
+	_b.add_collision_box(node, box.size, box.get_center(), 0.0, "ColisioBaixos")
+	return node
+
+
+## Pilotis de formigó encofrat, amb la vora aixamfranada.
+func _pilotis(node: Node3D, spec: Dictionary, box: AABB) -> void:
+	var h := box.position.y
+	var skip: Array = spec.get("peu_salta", [])
+	for side in String(spec.get("peu", "")) if h > 0.0 else "":
+		var face = FACE.new(box, side)
+		for u in _spread(face.length, PILOTI_EVERY, 0.6):
+			var p: Vector3 = face.at(face.length * 0.5 + u, h * 0.5, -PILOTI)
+			var along: float = p.x if side in "ns" else p.z
+			if skip.size() == 2 and along > float(skip[0]) and along < float(skip[1]):
+				continue
+			var mesh = _detail(node)
+			mesh.box(&"formigo", p + Vector3.DOWN * 0.02, Vector3(PILOTI, h + 0.08, PILOTI), RAW)
+			mesh.box(&"formigo", Vector3(p.x, h - 0.22, p.z), Vector3(PILOTI + 0.5, 0.46, PILOTI + 0.5), RAW.darkened(0.08))
+			_b.add_collision_box(node, Vector3(PILOTI, h, PILOTI), p, 0.0, "ColisioPiloti")
 
 
 ## Malla de detalls de l'edifici que s'està fent.

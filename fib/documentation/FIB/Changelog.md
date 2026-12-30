@@ -29,6 +29,32 @@ Regles:
 
 ---
 
+## [2026-12-30] Ciudad Caos 2.0, fase 3: El Arrabal acabat
+
+- **Què:** El Arrabal passa dels volums grisos als acabats definitius, amb les mides aprovades.
+	- **Blocs:** dotze blocs populars de formigó vist, maó i guix crema o rosa, amb galeries, torres d'escala amb gelosia, roba estesa, tendals, vidres trencats i comerços inventats als baixos.
+	- **Murals:** «HUERTA VIVA» i un anunci vell de «Refrescos SEGURA», a les mitgeres del mig del barri, amb la pintura saltada.
+	- **Mercado de la Chapa:** la marquesina de gasolinera es canvia per un cobert de planxes desiguals sobre encavallades soldades, amb bombetes, cinc parades de fruita noves i lones que travessen l'avinguda.
+	- **Baixos:** El Cobertizo i la Posada són locals del mateix bloc que tenen a sobre, no models de gasolinera.
+	- **Carrer:** asfalt, voreres, plaça de llosa, plaques de carrer, dotze palmeres (quatre de seques), cinc moreres, fanals de columna, una pista de futbet i l'autobús 26 abandonat.
+	- **Barracas:** horts, tomaqueres, estenedors, figueres de pala, dipòsits d'aigua i barraques de planxes.
+	- **Entrada i fons:** pòrtic i tanca refets, horta de tarongers mig secs i serra amb relleu.
+- **Arreglat:** el rètol «CIUDAD CAOS» de la cara nord del pòrtic estava girat 3 graus en lloc de 180 i no es veia.
+- **Sense canvis:** cap missió ni cap personatge nou. El Ensanche es veu igual, i El Casco Viejo i La Estación continuen grisos.
+- **Per què:** fase 3 de [[Pla de Ciudad Caos 2.0]], un cop aprovat El Ensanche. Cal l'aprovació de l'usuari abans d'El Casco Viejo.
+- **Reutilitza:** tot el kit d'acabats de la fase 2, el terreny, les parades `RB_MarketStall`, la foguera, les tendes i la resta de props que ja hi havia. La base del carrer i el fanal de columna, que eren només d'El Ensanche, ara són compartits.
+- **Fitxers afectats:**
+	- `scripts/caos_arrabal_looks.gd`, `caos_arrabal_street.gd`, `caos_arrabal_yard.gd`, `caos_bus.gd` — nous: aspecte, carrers, horts i autobús d'El Arrabal.
+	- `scripts/caos_street.gd`, `caos_scrap.gd`, `caos_horta.gd` — nous i compartits: paviments i vores, obra de xapa, i horta amb serra.
+	- `scripts/caos_arrabal_blocks.gd`, `caos_arrabal_buildings.gd`, `caos_arrabal_market.gd`, `caos_arrabal_gate.gd`, `caos_arrabal_builder.gd` — connexió, baixos, cobert, pòrtic i fanals.
+	- `scripts/caos_facade_detail.gd`, `caos_relief_popular.gd`, `caos_shopfront.gd`, `caos_facade_materials.gd`, `caos_facade_mesh.gd`, `caos_signs.gd`, `caos_plants.gd`, `caos_skyline.gd` — kit ampliat: baixos sota blocs aixecats, comerços petits, murals, plantes noves i peces menudes sense ombra.
+	- `scripts/caos_ensanche_street.gd`, `caos_ensanche_builder.gd` — fan servir les peces compartides, amb el mateix resultat.
+	- `assets/materials/caos_arrabal/`, `tools/make_caos_arrabal_textures.ps1`, `tools/caos_texture_helpers.ps1` — nous: rètols i murals, obra pròpia (2 MB).
+	- `tests/test_caos_facanes.gd` — ara comprova els dos districtes acabats; `tests/audit_overlaps_all.gd` — el contacte dels cables amb els pals és volgut.
+- **Verificació:** 1.566 proves correctes, amb el recorregut a peu inclòs. A El Arrabal, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines amb cartells. `audit_zfight` es queda a les 8 cares visibles que ja hi havia.
+- **Rendiment (Mitjà, 1280×720):** 76 FPS a l'avinguda, 98 al mercat i 105 al pati (en gris: 109, 87 i 65; la mesura varia força d'una passada a l'altra). 1,91 M de triangles com a màxim i 1,43 GB de VRAM. L'avinguda fa 1.216 crides de dibuix (en gris, 1.148): continua per damunt del límit de 1.000 i queda a [[TO DO]].
+- **Mecàniques tocades:** cap; col·lisions noves de l'autobús, les parades, els arbres, l'hort i la pista ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Ciudad Caos 2.0, fase 2: El Ensanche acabat
 
 - **Què:** El Ensanche passa dels volums grisos als acabats definitius, amb les mides aprovades.
