@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bw4je5tbvgf43"
-path="res://.godot/imported/scar_chin_n.png-a71c8d72db9cef2a84c727737bef9135.ctex"
+path.s3tc="res://.godot/imported/scar_chin_n.png-a71c8d72db9cef2a84c727737bef9135.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/characters/skins/male/scar_chin_n.png"
-dest_files=["res://.godot/imported/scar_chin_n.png-a71c8d72db9cef2a84c727737bef9135.ctex"]
+dest_files=["res://.godot/imported/scar_chin_n.png-a71c8d72db9cef2a84c727737bef9135.s3tc.ctex"]
 
 [params]
 

@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://838gswgxjnkr"
-path="res://.godot/imported/scar_cheek.png-ba7e7d36e54b923f17fb105407696f46.ctex"
+path.bptc="res://.godot/imported/scar_cheek.png-ba7e7d36e54b923f17fb105407696f46.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/characters/skins/female/scar_cheek.png"
-dest_files=["res://.godot/imported/scar_cheek.png-ba7e7d36e54b923f17fb105407696f46.ctex"]
+dest_files=["res://.godot/imported/scar_cheek.png-ba7e7d36e54b923f17fb105407696f46.bptc.ctex"]
 
 [params]
 

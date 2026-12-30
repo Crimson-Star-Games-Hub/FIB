@@ -95,6 +95,9 @@ func test_forest_assets_exist_and_are_game_ready() -> void:
 		assert_true(tex_res != null, "No es pot carregar la textura %s" % tpath)
 	for leaf in ["RF_PineNeedles_Albedo.png", "RF_OakLeaves_Albedo.png", "RF_CypressTwigs_Albedo.png"]:
 		var img := (load("res://assets/models/raso_forest/textures/" + leaf) as Texture2D).get_image()
+		# `detect_alpha()` no entén el format BPTC: cal descomprimir abans.
+		if img != null and img.is_compressed():
+			img.decompress()
 		assert_true(img != null and img.detect_alpha() != Image.ALPHA_NONE,
 			"%s ha de portar canal alfa per retallar les fulles" % leaf)
 

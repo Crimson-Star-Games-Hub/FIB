@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2q4oyd35wxgx"
-path="res://.godot/imported/RF_OakBark_Normal.jpg-4f259e0b23da600979b7b0b273f79673.ctex"
+path.s3tc="res://.godot/imported/RF_OakBark_Normal.jpg-4f259e0b23da600979b7b0b273f79673.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/raso_forest/textures/RF_OakBark_Normal.jpg"
-dest_files=["res://.godot/imported/RF_OakBark_Normal.jpg-4f259e0b23da600979b7b0b273f79673.ctex"]
+dest_files=["res://.godot/imported/RF_OakBark_Normal.jpg-4f259e0b23da600979b7b0b273f79673.s3tc.ctex"]
 
 [params]
 

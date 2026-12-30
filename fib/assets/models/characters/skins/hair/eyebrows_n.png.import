@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dowjm6vmtqscr"
-path="res://.godot/imported/eyebrows_n.png-320b1763d6ea030f46aa6cc6140234d3.ctex"
+path.s3tc="res://.godot/imported/eyebrows_n.png-320b1763d6ea030f46aa6cc6140234d3.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/characters/skins/hair/eyebrows_n.png"
-dest_files=["res://.godot/imported/eyebrows_n.png-320b1763d6ea030f46aa6cc6140234d3.ctex"]
+dest_files=["res://.godot/imported/eyebrows_n.png-320b1763d6ea030f46aa6cc6140234d3.s3tc.ctex"]
 
 [params]
 

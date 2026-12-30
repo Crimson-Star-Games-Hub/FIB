@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d27nfxhghonii"
-path="res://.godot/imported/f_5_old_n.jpg-b52d38dc302b9029c26c42dd89229716.ctex"
+path.s3tc="res://.godot/imported/f_5_old_n.jpg-b52d38dc302b9029c26c42dd89229716.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/characters/skins/female/f_5_old_n.jpg"
-dest_files=["res://.godot/imported/f_5_old_n.jpg-b52d38dc302b9029c26c42dd89229716.ctex"]
+dest_files=["res://.godot/imported/f_5_old_n.jpg-b52d38dc302b9029c26c42dd89229716.s3tc.ctex"]
 
 [params]
 

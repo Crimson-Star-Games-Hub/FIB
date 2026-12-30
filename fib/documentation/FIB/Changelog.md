@@ -29,6 +29,15 @@ Regles:
 
 ---
 
+## [2026-12-30] Les proves tornen a passar a GitHub
+
+- **Què:** la prova del bosc descomprimeix la textura abans de mirar-ne l'alfa, i el workflow ensenya la sortida del bloc que falla.
+	- 76 textures (pells i bosc) tenien el `.import` a mig actualitzar: demanaven compressió de vídeo, però apuntaven a la versió sense comprimir. S'han reimportat.
+- **Per què:** `Image.detect_alpha()` no entén el format BPTC. A GitHub, que importa de zero, la prova fallava; als ordinadors amb la importació vella, no.
+- **Fitxers afectats:** `tests/test_raso_forest.gd`, `.github/workflows/tests.yml`, `.import` de `assets/models/characters/skins/` i `assets/models/raso_forest/textures/`
+- **Proves:** 1.528 correctes, 0 fallades.
+- **Mecàniques tocades:** cap
+
 ## [2026-12-30] Les armes noves encaixen amb el combat del Projecte GOTY
 
 - **Què:** la branca gràfica i d'armes s'ha unit amb `main` (fases 0-5 del Projecte GOTY).

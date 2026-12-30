@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bt4u7fghi6yat"
-path="res://.godot/imported/RF_CypressBark_Normal.jpg-5bd8418bd95cf306ff3df317a31d24b5.ctex"
+path.s3tc="res://.godot/imported/RF_CypressBark_Normal.jpg-5bd8418bd95cf306ff3df317a31d24b5.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/raso_forest/textures/RF_CypressBark_Normal.jpg"
-dest_files=["res://.godot/imported/RF_CypressBark_Normal.jpg-5bd8418bd95cf306ff3df317a31d24b5.ctex"]
+dest_files=["res://.godot/imported/RF_CypressBark_Normal.jpg-5bd8418bd95cf306ff3df317a31d24b5.s3tc.ctex"]
 
 [params]
 

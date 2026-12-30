@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brudrrgakmylt"
-path="res://.godot/imported/RF_CypressTwigs_Albedo.png-e8914d23a4e3f6b2ac177b8996ff2784.ctex"
+path.bptc="res://.godot/imported/RF_CypressTwigs_Albedo.png-e8914d23a4e3f6b2ac177b8996ff2784.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/raso_forest/textures/RF_CypressTwigs_Albedo.png"
-dest_files=["res://.godot/imported/RF_CypressTwigs_Albedo.png-e8914d23a4e3f6b2ac177b8996ff2784.ctex"]
+dest_files=["res://.godot/imported/RF_CypressTwigs_Albedo.png-e8914d23a4e3f6b2ac177b8996ff2784.bptc.ctex"]
 
 [params]
 

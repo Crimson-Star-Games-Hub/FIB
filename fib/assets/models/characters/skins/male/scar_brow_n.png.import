@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7qovp6go8wo7"
-path="res://.godot/imported/scar_brow_n.png-228d61fc3163ea92bf45ce8a36c00cfc.ctex"
+path.s3tc="res://.godot/imported/scar_brow_n.png-228d61fc3163ea92bf45ce8a36c00cfc.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/characters/skins/male/scar_brow_n.png"
-dest_files=["res://.godot/imported/scar_brow_n.png-228d61fc3163ea92bf45ce8a36c00cfc.ctex"]
+dest_files=["res://.godot/imported/scar_brow_n.png-228d61fc3163ea92bf45ce8a36c00cfc.s3tc.ctex"]
 
 [params]
 
