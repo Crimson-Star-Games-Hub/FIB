@@ -35,16 +35,10 @@ func test_shell_fixes_sense_cares_coplanars() -> void:
 		assert_eq(ZfightGuard.find_conflicts(model, {"ignore_same_material": true}).size(), 0, "%s té cares coplanars" % alias)
 		model.free()
 
-	var factory := FileAccess.get_file_as_string("res://scripts/factory_shell.gd")
-	for marker in ["Vector3(width + 0.06, 0.07, 0.19)", "Vector3(0.07, height + 0.04, 0.20)",
-			"Vector3(width + 0.04, 0.12, 0.56)", "Vector3(0.07, 0.010, Z_HALF * 2.0 - 0.4)"]:
-		assert_contains(factory, marker, "FactoryShell ha de mantenir '%s'" % marker)
-	var wear := FileAccess.get_file_as_string("res://scripts/factory_wear.gd")
-	for marker in ["_placed_decals", "absf(float(d[\"u\"]) - along)"]:
-		assert_contains(wear, marker, "FactoryWear ha de mantenir '%s'" % marker)
-	var builder := FileAccess.get_file_as_string("res://scripts/factory_builder.gd")
-	for marker in ["_stain_index", "var lift := 0.0009"]:
-		assert_contains(builder, marker, "FactoryBuilder ha de mantenir '%s'" % marker)
+	for file in ["FB_PlantHall", "FB_PlantRooms", "FB_PlantRoof", "FB_PlantBay", "FB_PlantBayRuin"]:
+		var plant := (load(FactoryAssets.path_for(file)) as PackedScene).instantiate() as Node3D
+		assert_eq(ZfightGuard.find_conflicts(plant, {"ignore_same_material": true}).size(), 0, "%s té cares coplanars" % file)
+		plant.free()
 
 	var bunker := FileAccess.get_file_as_string("res://scripts/bunker_shell.gd")
 	for marker in ["func _wall_box", "var top := y_top + 0.03", "var bottom := -0.06 + float(_wall_seq % 37) * 0.002"]:

@@ -86,7 +86,8 @@ func test_interior_environments_reflect_hdri_sky() -> void:
 		assert_contains(text, "assets/materials/hdri/sky_", "%s ha de tenir cel HDRI de reflex" % path)
 		assert_contains(text, "reflected_light_source = 1",
 			"%s ha de reflectir el cel (reflected_light_source = 1)" % path)
-		assert_contains(text, "background_mode = 1",
+		# Als tèxtils falta una dent de la coberta: el cel s'hi ha de veure.
+		assert_contains(text, "background_mode = 2" if path.contains("textiles") else "background_mode = 1",
 			"%s ha de mantenir el fons tancat (color) per no ensenyar el cel" % path)
 
 

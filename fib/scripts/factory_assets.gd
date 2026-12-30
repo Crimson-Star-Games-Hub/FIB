@@ -57,6 +57,10 @@ const MODELS := {
 	&"linear_light": "FB_LinearLight",
 	&"pallet_crates": "FB_PalletCrates",
 	&"hand_truck": "FB_HandTruck",
+	&"fire_extinguisher": "FB_FireExtinguisher",
+	&"hose_reel": "FB_HoseReel",
+	&"traffic_cone": "FB_TrafficCone",
+	&"roof_debris": "FB_RoofDebris",
 }
 
 static var _scene_cache: Dictionary = {}

@@ -44,6 +44,11 @@ const OFFICE_DOOR_X := FactoryLayout.OFFICE_DOOR_X
 const VESTIDOR_DOOR_X := FactoryLayout.VESTIDOR_DOOR_X
 const TECH_DOOR_X := FactoryLayout.TECH_DOOR_X
 
+## Sol baix de llevant: creua els vidres i cau a mitja nau.
+const SUN_ANGLE := Vector3(-42.0, 68.0, 0.0)
+const SUN_ENERGY := 2.6
+const SKY_ENERGY := 3.2
+
 @export_enum("conserves", "hierros", "textiles") var theme: String = "conserves"
 
 var _shell: FactoryShell
@@ -98,7 +103,6 @@ func _build_shell() -> void:
 	_build_service_walls()
 	_build_roof()
 	_shell.build_service_ceilings()
-	_shell.build_wall_details()
 	_shell.build_signs()
 
 
@@ -142,7 +146,7 @@ func _build_doors() -> void:
 	root.add_child(door)
 	# Rètol de sortida a la cara interior i llum que el fa llegible.
 	_shell.sign_plate("SALIDA", Vector3(ENTRANCE_X, 3.30, -Z_HALF + WALL_T * 0.5 + 0.01), 0.0,
-		22, root, Color(0.55, 0.85, 0.55))
+		18, root, Color(0.55, 0.85, 0.55))
 	_shell.add_light(Vector3(ENTRANCE_X, 3.0, -Z_HALF + 0.9),
 		Color(0.60, 0.90, 0.65), 0.9, 5.0, self, false)
 
@@ -161,21 +165,22 @@ func _build_common_props() -> void:
 	props.build(_props)
 
 
+## De dia el sol entra per les dents de serra i dibuixa franges a terra; de nit
+## hi queda la lluna. La claror del cel rebotada la fan tres punts sense ombra.
 func _build_ambient_lights() -> void:
-	# Llum freda que entra per les claraboies i les finestres altes.
-	for spec in [
-		[Vector3(-6.0, 8.6, 1.0), 1.8], [Vector3(6.0, 8.6, 2.0), 1.6],
-		[Vector3(0.0, 8.6, 7.0), 1.2],
-	]:
-		var light_pos: Vector3 = spec[0]
+	var day := CasaRasoFinishes.daylight()
+	var sun := get_parent().get_node_or_null("Moonlight") as DirectionalLight3D
+	if sun != null:
+		sun.rotation_degrees = SUN_ANGLE
+		sun.light_color = Color(0.56, 0.68, 0.88).lerp(Color(1.0, 0.86, 0.68), day)
+		sun.light_energy = lerpf(0.25, SUN_ENERGY, day)
+	for pos in [Vector3(-8.0, 8.4, 2.5), Vector3(1.0, 8.4, 2.5), Vector3(9.5, 8.4, 2.5)]:
 		var light := OmniLight3D.new()
-		light.position = light_pos
-		light.light_color = Color(0.62, 0.76, 0.90)
-		light.light_energy = float(spec[1])
-		light.omni_range = 18.0
+		light.position = pos
+		light.light_color = Color(0.74, 0.84, 0.95)
+		light.light_energy = lerpf(0.5, SKY_ENERGY, day)
+		light.light_specular = 0.15
+		light.omni_range = 15.0
+		light.omni_attenuation = 0.7
 		light.shadow_enabled = false
 		add_child(light)
-	# Feix fred de la teulada esfondrada (només als tèxtils).
-	if theme == "textiles":
-		_shell.add_light(Vector3(6.0, 7.8, 2.0), Color(0.55, 0.72, 0.92), 1.8, 12.0,
-			self, false)

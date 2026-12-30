@@ -649,7 +649,7 @@ func _build_interactables() -> void:
 	]
 	_place_container(luxury_table, Vector3(-12.0, 0.0, -32.1), 0.0)
 	_place_container(luxury_table, Vector3(-2.13, 0.0, -28.0), PI / 2.0)
-	_place_container(luxury_table, Vector3(13.3, 0.0, -32.1), 0.0)
+	_place_container(luxury_table, Vector3(4.0, 0.0, -14.6), PI / 2.0)
 	_place_container(luxury_table, Vector3(-28.0, F1, -8.87), PI)
 	_place_container(luxury_table, Vector3(24.0, F1, 8.13), PI)
 

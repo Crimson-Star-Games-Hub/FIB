@@ -92,7 +92,7 @@ func _build_fish_tables(parent: Node3D) -> void:
 	# Caixes de peix amb gel i peixos sobre les taules (tauler a 0,94 m).
 	var crate_specs := [
 		[-8.9, 0.94, 4.55, 6.0], [-6.55, 0.94, 4.55, -8.0],
-		[4.7, 0.94, 4.55, 12.0], [6.6, 0.94, 4.55, -5.0],
+		[4.15, 0.94, 4.55, 8.0], [6.6, 0.94, 4.55, -5.0],
 	]
 	for spec in crate_specs:
 		_hero(root, "fish_crate", Vector3(float(spec[0]), float(spec[1]), float(spec[2])),
@@ -155,7 +155,7 @@ func _build_cold_room(parent: Node3D) -> void:
 	for pos in [Vector3(6.0, 0.0, -6.3), Vector3(11.0, 0.0, -6.0), Vector3(13.0, 0.0, -8.4)]:
 		_b.floor_stain(pos, Vector3(1.2, 0.012, 0.9), "concrete_wet", 0.3, root)
 	_hero(root, "crate_open_cans", Vector3(4.95, 0.0, -8.05), 15.0, false, 0.82)
-	_b.sign_plate("CÁMARA FRÍA", Vector3(9.5, 3.05, FactoryLayout.SERVICE_Z + FactoryLayout.WALL_T * 0.5 + 0.01),
+	_b.sign_plate("CÁMARA FRÍA", Vector3(9.5, 3.12, FactoryLayout.SERVICE_Z + FactoryLayout.WALL_T * 0.5 + 0.01),
 		0.0, 18, root)
 
 

@@ -78,6 +78,7 @@ import pilot_church_inside  # noqa: E402
 import pilot_town_hall_inside  # noqa: E402
 import pilot_motel_inside  # noqa: E402
 import pilot_mansion_inside  # noqa: E402
+import pilot_factory_inside  # noqa: E402
 
 ASSETS = {
     "RB_CarSaloon": lambda: pilot_car.build("RB_CarSaloon"),
@@ -98,12 +99,15 @@ ASSETS.update(pilot_church_inside.ASSETS)
 ASSETS.update(pilot_town_hall_inside.ASSETS)
 ASSETS.update(pilot_motel_inside.ASSETS)
 ASSETS.update(pilot_mansion_inside.ASSETS)
+ASSETS.update(pilot_factory_inside.ASSETS)
+
+FOLDERS = {"AD_": "mansion_hero", "FB_": "factories_brutalist"}
 
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
 _defaults = (L.AO_MIN_VALUE, L.RESOLVE_COPLANAR_DEFAULT)
 for asset in wanted:
     L.AO_MIN_VALUE, L.RESOLVE_COPLANAR_DEFAULT = _defaults
-    L.ROOT = os.path.normpath(os.path.join(HERE, "..", "mansion_hero" if asset.startswith("AD_") else "raso_brutalist"))
+    L.ROOT = os.path.normpath(os.path.join(HERE, "..", FOLDERS.get(asset[:3], "raso_brutalist")))
     L.new_scene()
     obj = ASSETS[asset]()
     print("PILOT", asset, len(obj.data.loop_triangles) or sum(len(p.vertices) - 2 for p in obj.data.polygons),

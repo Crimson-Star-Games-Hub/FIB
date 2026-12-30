@@ -91,8 +91,8 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `MaterialFactory` → tots els materials PBR.
   - `ZfightGuard` → detecció de cares coplanars/z-fighting; `RasoStreetDetails` → vores, voreres i passos d'aigua.
   - `RasoPilotZone` → models, parets i terres nous d'El Raso (paviments amb `paving.gdshader`, cotxes, façanes de colors i `paint_yard()` per als contenidors); `RasoYards` → herba dels solars; `RasoHouses` → tipus, colors, col·lisions i portes de les cases; `RasoFacadeDresser` → cables elèctrics.
-  - `FurnitureMaterialLibrary` (`MAT_Fn*`) i `assets/models/furniture_source/` (`furn_lib.py`) → materials i generador dels mobles de les cases i de l'equipament de l'hospital, de l'església, l'ajuntament, el motel i el mercat.
-  - `ChurchFinishes`, `TownHallFinishes`, `MotelFinishes`, `MansionFinishes`, `pilot_room_kit.py` i `pilot_deco_kit.py` (art déco) → acabats i peces d'obra (folres, arrambadors, cornises, sostres) dels interiors d'El Raso i de la mansió.
+  - `FurnitureMaterialLibrary` (`MAT_Fn*`) i `assets/models/furniture_source/` (`furn_lib.py`) → materials i generador dels mobles de les cases i de l'equipament de l'hospital, de l'església, l'ajuntament, el motel, el mercat i les fàbriques.
+  - `ChurchFinishes`, `TownHallFinishes`, `MotelFinishes`, `MansionFinishes`, `FactoryFinishes`, `pilot_room_kit.py` i `pilot_deco_kit.py` (art déco) → acabats i peces d'obra (folres, arrambadors, cornises, sostres) dels interiors d'El Raso i de la mansió.
   - `CasaRasoFinishes` → acabats de les cases, material de rajoles (`tiles()` amb `interior_tiles.gdshader`) i vidre de finestra segons l'hora; `HospitalFinishes` → pintura, sòcol, terres, cel ras de plaques i cortines de l'hospital.
    - `MenuStyle` → estils d'interfície 2D i menús.
    - `Combat`, `Health`, `CharacterStats`, `Attribute` → balanç, mal, salut i atributs.

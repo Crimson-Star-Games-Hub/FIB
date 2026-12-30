@@ -55,13 +55,13 @@ const ZONE_CONFIG := {
 		"seed": 3109, "papers": 3, "cables": 2, "weeds": 0, "tarps": 1, "drapes": 0, "panels": 1,
 	},
 	"fabrica_conserves": {
-		"seed": 3110, "papers": 5, "cables": 2, "weeds": 1, "tarps": 2, "drapes": 1, "panels": 1,
+		"seed": 3110, "papers": 5, "cables": 2, "weeds": 1, "tarps": 0, "drapes": 0, "panels": 0,
 	},
 	"fabrica_hierros": {
-		"seed": 3111, "papers": 5, "cables": 2, "weeds": 0, "tarps": 2, "drapes": 0, "panels": 2,
+		"seed": 3111, "papers": 5, "cables": 2, "weeds": 0, "tarps": 0, "drapes": 0, "panels": 0,
 	},
 	"fabrica_textiles": {
-		"seed": 3112, "papers": 4, "cables": 2, "weeds": 1, "tarps": 1, "drapes": 2, "panels": 1,
+		"seed": 3112, "papers": 4, "cables": 2, "weeds": 1, "tarps": 0, "drapes": 0, "panels": 0,
 	},
 	"raso": {
 		"seed": 3201, "exterior": true, "floor_rects": [[-30.0, -27.0, 30.0, 19.0]],

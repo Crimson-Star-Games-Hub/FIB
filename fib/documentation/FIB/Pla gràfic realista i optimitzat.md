@@ -115,6 +115,7 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 - [x] *(2026-12-30. Es manté la planta. Els mobles i l'equipament també s'han refet el mateix dia.)* Interiors: les sis cases dels veïns i l'hospital, amb parets, terres, sostres, portes i finestres nous.
 - [x] *(2026-12-30. Es manté la planta.)* Interiors de l'església, l'Ajuntament i el motel, i mercat de la gasolinera: estructura, acabats, mobles i gènere nous.
 - [x] *(2026-12-30. Es manté la planta.)* Mansió de la introducció: obra, acabats, mobles i llums nous.
+- [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 103, 89 i 105 FPS en aquest portàtil.)* Interiors de les tres fàbriques: obra, acabats, llum de dia i maquinària.
 - **Fet quan:** aprovis les captures i la zona compleixi el pressupost.
 
 ### Fase 5 — Personatges, armes i efectes

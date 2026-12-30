@@ -29,6 +29,27 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: interiors de les tres fàbriques refets
+
+- **Què:** Conserves del Mar, Hierros del Mar i Textiles Ruiz tenen l'interior nou. La planta, les portes, el botí i els rètols són els mateixos.
+	- **Obra:** maó amb la pintura que salta, encavallades de gelosia, dents de serra i finestrals vidriats, conductes, canonades i colors propis de cada fàbrica. Ara hi entra el sol.
+	- **Maquinària:** els 48 models refets i quatre de nous (extintor, mànega, con i coberta caiguda). A Textiles es veu el cel pel forat de la teulada.
+	- **Desgast:** taques i regalims amb decals que es fonen amb la paret, en lloc de làmines.
+- **Arreglat:** un armari de la mansió tocava el rebost; caixes i cartrons encavalcats a les naus.
+- **Rendiment:** a Mitjà i 1600×900 en aquest portàtil, 103, 89 i 105 FPS.
+- **Per què:** fase 4 del pla gràfic.
+- **Fitxers afectats:**
+	- `assets/models/raso_brutalist_source/pilot_factory_inside.py`, `assets/models/furniture_source/furn_plant{,_food,_iron,_cloth}.py` — generadors (obra pròpia).
+	- `assets/models/factories_brutalist/` — 5 models d'obra, 4 de nous i 48 de refets.
+	- `scripts/factory_finishes.gd` — nou: acabats de cada fàbrica. `factory_{shell,builder,wear,world,common_props,assets}.gd` i `factory_theme_*.gd` adaptats.
+	- `scripts/furniture_material_library.gd` — maó, carbó, acer ensutjat, verd de màquina, sal i peix.
+	- `scripts/{hero_dressing,decal_pass}.gd` — menys decoració automàtica a les fàbriques.
+	- `assets/lighting/voxel_gi/fabrica_*.res` — llum indirecta recalculada.
+	- `tests/test_{factories_brutalist,zfight_audit,kit_performance,asset_presentation}.gd` — mides, àlies, cares coplanars i pressupost del kit nou.
+- **Reutilitzat:** `CasaRasoFinishes`, `PbrShaderMaterial`, `DecalDresser`, `furn_lib.py`, `HospitalFinishes.curtain_mesh`, tauler d'anuncis de l'ajuntament.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, l'aspecte)
+
+
 ## [2026-12-30] Fase 4 gràfica: mansió de la introducció refeta
 
 - **Què:** interior de la mansió refet en art déco negre i daurat. La planta, les portes, el botí, la missió i els recorreguts dels convidats són els mateixos.

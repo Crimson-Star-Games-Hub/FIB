@@ -65,17 +65,17 @@ const ZONE_CONFIG := {
 		"oil": 0.2, "damp": 0.8, "moss": 0.6, "rust": 0.6,
 	},
 	"fabrica_conserves": {
-		"seed": 1110, "wall_h": 4.4, "walls": 16, "floors": 10,
+		"seed": 1110, "wall_h": 4.4, "walls": 9, "floors": 10,
 		"posters": ["poster_mercado"], "graffiti": 1, "blood": 1,
 		"oil": 0.6, "damp": 0.8, "moss": 0.4, "rust": 0.8,
 	},
 	"fabrica_hierros": {
-		"seed": 1111, "wall_h": 4.4, "walls": 16, "floors": 10,
+		"seed": 1111, "wall_h": 4.4, "walls": 9, "floors": 10,
 		"posters": [], "graffiti": 1, "blood": 1,
 		"oil": 0.8, "damp": 0.7, "moss": 0.3, "rust": 1.0,
 	},
 	"fabrica_textiles": {
-		"seed": 1112, "wall_h": 4.4, "walls": 16, "floors": 10,
+		"seed": 1112, "wall_h": 4.4, "walls": 9, "floors": 10,
 		"posters": ["poster_mercado"], "graffiti": 1, "blood": 0,
 		"oil": 0.5, "damp": 0.8, "moss": 0.4, "rust": 0.5,
 	},
