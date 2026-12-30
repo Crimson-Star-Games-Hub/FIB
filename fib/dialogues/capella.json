@@ -52,6 +52,7 @@
 	  "text": "La pau sigui amb tu, fill meu. No gaires forasters s'aturen a la casa del Senyor en aquests temps.\n\nSóc l'Andrés, rector d'aquesta parròquia catòlica. Encara queda gent a El Raso que ve a missa, que resa i que demana perdó. Seu, si vols.",
 	  "effects": [{"flag": "capella_primer_contacte", "value": true}],
 	  "choices": [
+		{"label": "Això era a l'altar dels màrtirs. És vostre.", "condition": {"all": [{"flag": "reliquiari_tornat", "value": false}, {"item": "reliquiari"}]}, "effects": [{"flag": "reliquiari_tornat", "value": true}, {"take_item": "reliquiari"}, {"faction_relation": {"faction": "raso", "delta": 12}}], "next": "reliquiari"},
 		{"label": "Qui sou exactament?", "next": "qui"},
 		{"label": "Què és aquesta església?", "next": "esglesia"},
 		{"label": "Què hi ha darrere de l'altar?", "next": "catacumbes"},
@@ -132,6 +133,7 @@
 	  "speaker": "Rector Andrés",
 	  "text": "La pau sigui amb tu, fill meu. La missa encara no ha començat, però la porta de l'església sempre és oberta.",
 	  "choices": [
+		{"label": "Això era a l'altar dels màrtirs. És vostre.", "condition": {"all": [{"flag": "reliquiari_tornat", "value": false}, {"item": "reliquiari"}]}, "effects": [{"flag": "reliquiari_tornat", "value": true}, {"take_item": "reliquiari"}, {"faction_relation": {"faction": "raso", "delta": 12}}], "next": "reliquiari"},
 		{"label": "Què hi ha darrere de l'altar?", "next": "catacumbes"},
 		{"label": "Vinc a confessar-me.", "next": "confessio"},
 		{"label": "Què saps dels Vàndalos?", "next": "passat"},
@@ -157,6 +159,7 @@
 	  "speaker": "Rector Andrés",
 	  "text": "Ja has estat a les catacumbes, oi? T'ho veig a la cara.\n\nNo t'ho retrec. Baixeu a buscar respostes, però no hi són allà.",
 	  "choices": [
+		{"label": "Això era a l'altar dels màrtirs. És vostre.", "condition": {"all": [{"flag": "reliquiari_tornat", "value": false}, {"item": "reliquiari"}]}, "effects": [{"flag": "reliquiari_tornat", "value": true}, {"take_item": "reliquiari"}, {"faction_relation": {"faction": "raso", "delta": 12}}], "next": "reliquiari"},
 		{"label": "He vist els nínxols i els altars.", "next": "despres_2"},
 		{"label": "Hi havia ossos per tot arreu.", "next": "despres_3"},
 		{"label": "Adéu.", "next": null}
@@ -427,6 +430,7 @@
 	  "speaker": "Rector Andrés",
 	  "text": "El poble ja ha triat.",
 	  "choices": [
+		{"label": "Això era a l'altar dels màrtirs. És vostre.", "condition": {"all": [{"flag": "reliquiari_tornat", "value": false}, {"item": "reliquiari"}]}, "effects": [{"flag": "reliquiari_tornat", "value": true}, {"take_item": "reliquiari"}, {"faction_relation": {"faction": "raso", "delta": 12}}], "next": "reliquiari"},
 		{"label": "Adéu.", "next": null}
 	  ]
 	},
@@ -501,6 +505,14 @@
 	  ],
 	  "choices": [
 		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "andres"}
+	  ]
+	},
+	"reliquiari": {
+	  "speaker": "Rector Andrés",
+	  "text": "Jo l'havia donat per perdut. El podies haver venut i no ho hauria sabut mai ningú. Ningú d'aquí, vull dir.\n\nAgafa això. No és un pagament, és el que tinc.",
+	  "effects": [{"claim_quest_reward": "reliquiari_martirs"}],
+	  "choices": [
+		{"label": "Gràcies.", "next": null}
 	  ]
 	}
   }

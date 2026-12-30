@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/location_scene.gd" id="2_root"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/hero_dressing.gd" id="HeroDressing_script_fabrica_conserves"]
 [ext_resource type="Script" path="res://scripts/ambient_life.gd" id="AmbientLife_script_fabrica_conserves"]
 [ext_resource type="Script" path="res://scripts/advanced_lighting.gd" id="AdvancedLighting_script_fabrica_conserves"]
+[ext_resource type="Script" path="res://scripts/conserves_spawner.gd" id="Gent"]
 
 [sub_resource type="Environment" id="Env_conserves"]
 background_mode = 1
@@ -92,3 +93,6 @@ zone = "fabrica_conserves"
 [node name="AdvancedLighting" type="Node3D" parent="."]
 script = ExtResource("AdvancedLighting_script_fabrica_conserves")
 zone = "fabrica_conserves"
+
+[node name="NPCs" type="Node3D" parent="."]
+script = ExtResource("Gent")

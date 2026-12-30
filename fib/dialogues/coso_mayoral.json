@@ -8,6 +8,7 @@
       "speaker": "El Mayoral",
       "text": "Aquí no es ve a mirar. Si has vingut a oferir alguna cosa, parla clar i no em facis perdre el temps.",
       "choices": [
+        {"label": "El Corralero ja sap que hi vaig de part teva.", "condition": {"all": [{"reward_pending": "origen_esclavista"}, {"flag": "estacion_esclavista_tancat", "value": true}]}, "next": "tracte"},
         {"label": "Qui mana a El Coso?", "next": "coso"},
         {"label": "Busco mà d'obra per vendre.", "condition": {"flag": "troba_nova_font_esclaus", "value": false}, "effects": [{"flag": "troba_nova_font_esclaus", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 8}}, {"xp": 5}], "next": "mercat"},
         {"label": "Busco mà d'obra per vendre.", "condition": {"flag": "troba_nova_font_esclaus", "value": true}, "next": "mercat_ja"},
@@ -17,7 +18,7 @@
     },
     "mercat": {
       "speaker": "El Mayoral",
-      "text": "Els corrals del sud encara respiren. Si vols fer negoci, porta'ls aquí i ja parlarem de preus. No preguntis d'on surten; a mi no m'ho preguntis.",
+      "text": "Els corrals del sud encara respiren. Si vols fer negoci, porta'ls aquí i ja parlarem de preus. No preguntis d'on surten; a mi no m'ho preguntis. Passa per l'Estación i que El Corralero et vegi la cara.",
       "choices": [
         {"label": "Qui són els presoners?", "next": "presoners"},
         {"label": "Adéu.", "next": null}
@@ -43,6 +44,14 @@
       "choices": [
         {"label": "Busco mà d'obra per vendre.", "condition": {"flag": "troba_nova_font_esclaus", "value": false}, "effects": [{"flag": "troba_nova_font_esclaus", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 8}}, {"xp": 5}], "next": "mercat"},
         {"label": "Adéu.", "next": null}
+      ]
+    },
+    "tracte": {
+      "speaker": "El Mayoral",
+      "text": "Doncs ja tens corral, comprador i camí. Aquesta és la teva part del primer lot. Compta-la fora, que aquí no m'agrada sentir monedes.",
+      "effects": [{"claim_quest_reward": "origen_esclavista"}],
+      "choices": [
+        {"label": "Agafar els diners.", "next": null}
       ]
     }
   }

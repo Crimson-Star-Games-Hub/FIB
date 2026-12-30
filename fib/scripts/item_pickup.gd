@@ -10,6 +10,7 @@ const ItemPickupVisualsScript := preload("res://scripts/item_pickup_visuals.gd")
 const HeroExtraAssetsScript := preload("res://scripts/hero_extra_assets.gd")
 const WeaponModelLibraryScript := preload("res://scripts/weapon_model_library.gd")
 const InteractionAimScript := preload("res://scripts/interaction_aim.gd")
+const CatacumbesAssetsScript := preload("res://scripts/catacumbes_assets.gd")
 
 ## Llindar de mirada per recollir l'objecte (producte escalar amb la càmera).
 const LOOK_MIN_DOT := 0.8
@@ -235,6 +236,8 @@ func _build_visual() -> void:
 			var weapon_root := Node3D.new()
 			add_child(weapon_root)
 			_weapon_model(weapon_root, item_id)
+		"reliquiari":
+			CatacumbesAssetsScript.spawn(self, "reliquary_box", Vector3.ZERO)
 		"quitapenas":
 			var knife_root := Node3D.new()
 			add_child(knife_root)

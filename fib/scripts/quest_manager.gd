@@ -242,6 +242,8 @@ func start_quest(quest_id: StringName) -> bool:
 	if _status[quest_id] == Status.ACTIVE:
 		quest_log_changed.emit()
 		return true
+	if _is_lost(quest_id):
+		return false
 	_status[quest_id] = Status.ACTIVE
 	# Conserva el progrés previ si n'hi havia; si no, crea'l buit.
 	if not _progress.has(quest_id) or not (_progress[quest_id] is Dictionary):
@@ -741,6 +743,8 @@ func _start_gate_flags(quest_id: StringName) -> Array:
 ## jugador fins llavors: no es llisten com a disponibles ni es poden seguir des
 ## del diari (p. ex. la Successió abans que l'Alcalde marxi o mori).
 func is_start_gated(quest_id: StringName) -> bool:
+	if get_quest(quest_id).has("start_on_item"):
+		return true
 	var flags := _start_gate_flags(quest_id)
 	if flags.is_empty():
 		return false
@@ -849,6 +853,7 @@ func _on_flag_changed(flag: String, value: Variant) -> void:
 		# així una missió que el jugador ha deixat AVAILABLE (per seguir-ne una
 		# altra) no es torna a activar sola per un flag qualsevol.
 		_start_flag_quests(flag)
+		_fail_lost_quests()
 	if flag in SUCCESSION_DEATH_FLAGS and _flag_is_truthy(value):
 		_handle_succession_death_flag(flag)
 	elif flag in ["assalt_camp_guanyat", CARLOS_EXILED_FLAG] and _flag_is_truthy(value):
@@ -897,6 +902,34 @@ func _start_flag_quests(trigger_flag: String = "") -> void:
 				break
 
 
+## Cert si algun flag de `fail_on_flags` ja és cert: qui havia de cobrar o pagar
+## la missió és mort, o el que calia protegir s'ha perdut.
+func _is_lost(quest_id: StringName) -> bool:
+	var dm := _dialogue_manager()
+	if dm == null:
+		return false
+	for flag in get_quest(quest_id).get("fail_on_flags", []):
+		if _flag_is_truthy(dm.get_flag(String(flag), false)):
+			return true
+	return false
+
+
+func _fail_lost_quests() -> void:
+	for qid in get_active_quests():
+		if _is_lost(qid):
+			fail_quest(qid)
+
+
+## Missions que comencen soles en trobar un objecte (`start_on_item`).
+func _start_item_quests() -> void:
+	var gs := _game_state()
+	for qid in _quests:
+		var item := String(get_quest(qid).get("start_on_item", ""))
+		if not item.is_empty() and _status[qid] == Status.AVAILABLE \
+				and gs.has_item(StringName(item), 1):
+			start_quest(qid)
+
+
 func _on_clock_hour_changed(_hour: int, _day: int) -> void:
 	check_deadlines()
 	for qid in _deadlines.keys():
@@ -907,6 +940,7 @@ func _on_inventory_changed() -> void:
 	var gs := _game_state()
 	if gs == null:
 		return
+	_start_item_quests()
 	for qid in _quests:
 		if _status[qid] != Status.ACTIVE:
 			continue

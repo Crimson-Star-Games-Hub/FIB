@@ -1,0 +1,50 @@
+{
+  "npc_id": "conserves_nuria",
+  "drone_topic": "ignorant",
+  "display_name": "Nuria",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Nuria",
+      "text": "Tanca la porta, que s'escapa el fred. El poc que ens queda.",
+      "choices": [
+        {"label": "Què hi feu aquí?", "next": "ofici"},
+        {"label": "Us puc donar un cop de mà?", "condition": {"flag": "conserves_encarrec", "value": false}, "next": "encarrec"},
+        {"label": "Et porto les quatre bateries.", "condition": {"all": [{"flag": "conserves_encarrec", "value": true}, {"flag": "conserves_corrent", "value": false}, {"item": "bateria", "min": 4}]}, "effects": [{"take_item": "bateria", "count": 4}, {"flag": "conserves_corrent", "value": true}], "next": "corrent"},
+        {"label": "Què teniu per vendre?", "action": "open_shop", "vendor": "conserves"},
+        {"label": "Hi ha res a les altres naus?", "condition": {"flag": "conserves_corrent", "value": true}, "next": "textiles"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "ofici": {
+      "speaker": "Nuria",
+      "text": "Salem el que arriba a la costa i ho enllaunem a mà. Les naus són tancades per ordre de l'Ajuntament, o sigui que tu no ens has vist.",
+      "choices": [
+        {"label": "No he vist ningú.", "next": null}
+      ]
+    },
+    "encarrec": {
+      "speaker": "Nuria",
+      "text": "La cambra freda s'ha quedat sense corrent. Amb quatre bateries l'aguanto fins a l'hivern. A Hierros del Mar n'hi ha, però allà dins encara ronda alguna cosa que no dorm.",
+      "choices": [
+        {"label": "Te les portaré.", "effects": [{"flag": "conserves_encarrec", "value": true}], "next": null},
+        {"label": "Ara no puc.", "next": null}
+      ]
+    },
+    "corrent": {
+      "speaker": "Nuria",
+      "text": "Escolta com ronca. Aquest soroll són tres famílies que sopen. Té, i això és teu.",
+      "effects": [{"claim_quest_reward": "cambra_freda"}],
+      "choices": [
+        {"label": "Que aprofiti.", "next": null}
+      ]
+    },
+    "textiles": {
+      "speaker": "Nuria",
+      "text": "A Textiles Ruiz no hi entrem, que la teulada cau. Els Vàndalos sí que hi entraven: hi amagaven coses al racó del fons, darrere el teler esclafat. No sé si van tornar mai a buscar-les.",
+      "choices": [
+        {"label": "Gràcies.", "next": null}
+      ]
+    }
+  }
+}

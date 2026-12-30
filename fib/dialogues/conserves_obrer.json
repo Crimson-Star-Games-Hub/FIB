@@ -1,0 +1,23 @@
+{
+  "npc_id": "conserves_obrer",
+  "drone_topic": "ignorant",
+  "display_name": "Obrer de la conservera",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Obrer de la conservera",
+      "text": "Si pares la cinta, es perd el dia. Digues, però no em facis girar.",
+      "choices": [
+        {"label": "Es menja bé, aquí?", "next": "menjar"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "menjar": {
+      "speaker": "Obrer de la conservera",
+      "text": "Es menja sardina. Ahir, avui i demà. Hi ha qui no menja, o sigui que no em queixo.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

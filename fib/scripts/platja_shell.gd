@@ -13,6 +13,7 @@ const COAST_STATION_POS := Vector3(-27.0, 0.0, 2.0)
 const COAST_STATION_YAW := 180.0
 const SEAWALL_Z := 11.55
 const SEAWALL_XS := [-39.0, -33.0, -27.0, -21.0, -15.0]
+const SAILOR_CHEST_POS := Vector3(-16.9, 0.0, 6.6)
 const JETTY_X := -22.0
 const JETTY_DECK_Y := 0.55
 const JETTY_ZS := [-16.5, -22.5, -28.5]
@@ -113,6 +114,22 @@ func build_breakwater(parent: Node3D) -> void:
 # ============================================================================
 #  Embarcador de formigó
 # ============================================================================
+
+## Caixa de mariner al costat del bot salvavides, amb l'impermeable del Naufragi.
+static func sailor_chest() -> LootContainer:
+	var chest := LootContainer.new()
+	chest.name = "CaixaDeMariner"
+	chest.kind = LootContainer.Kind.CAIXA
+	chest.persistent_id = &"platja_caixa_mariner"
+	chest.initial_entries = [
+		{"id": &"impermeable_naufragi", "count": 1},
+		{"id": ItemDB.VAINES_ITEM_ID, "count": 35},
+		{"id": &"bateria", "count": 2},
+	]
+	chest.position = SAILOR_CHEST_POS
+	chest.rotation.y = 0.5
+	return chest
+
 
 func build_jetty(parent: Node3D) -> void:
 	for i in range(JETTY_ZS.size()):

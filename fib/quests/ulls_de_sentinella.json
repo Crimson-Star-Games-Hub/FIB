@@ -1,0 +1,14 @@
+{
+  "id": "ulls_de_sentinella",
+  "name": "Ulls de sentinella",
+  "description": "Al Tecnat li calen dos nuclis de sentinella per a la torre. N'hi ha a Hierros del Mar i a l'Almacén.",
+  "auto_start": false,
+  "start_on_flag": "salma_nuclis",
+  "fail_on_flags": ["ensanche_ingenierasalma_mort"],
+  "objectives": [
+    {"id": "nuclis", "xp": 120, "description": "Porta dos nuclis de sentinella a l'Ingeniera Salma", "type": "flag", "target": "salma_nuclis_entregats", "value": true}
+  ],
+  "rewards": {"xp": 0, "vaines": 140, "items": [{"id": "bateria", "count": 6}]},
+  "reward_giver": "ensanche_tecnico",
+  "reward_giver_name": "Ingeniera Salma"
+}

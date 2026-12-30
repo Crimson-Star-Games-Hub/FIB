@@ -32,6 +32,9 @@ extends RefCounted
 const SHADOW_MIN_EDGE := 1.0
 const SHADOW_MIN_VOLUME := 0.2
 const BATCH_META := &"static_batcher_done"
+## Un node amb aquest metacamp (i els seus fills) no es fusiona: algú n'ha de
+## canviar els materials més tard, com l'Inhibidor en encendre'l o rebentar-lo.
+const KEEP_META := &"static_batcher_keep"
 ## Mida de cel·la en metres per a la fusió espacial (0 = una sola malla global).
 const DEFAULT_CHUNK_SIZE := 64.0
 ## Materials amb menys triangles totals que això es fusionen en un sol lot
@@ -154,7 +157,7 @@ static func _collect(node: Node, buckets: Dictionary, chunk_size: float,
 	for child in node.get_children():
 		# Un node amb script pot animar o transformar els seus fills: no els
 		# fusionem mai, ni tan sols per separat.
-		if child.get_script() != null:
+		if child.get_script() != null or child.has_meta(KEEP_META):
 			continue
 		if child is GeometryInstance3D and has_visibility_range(child as GeometryInstance3D):
 			continue

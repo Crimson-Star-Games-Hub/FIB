@@ -91,6 +91,13 @@ func test_a_full_playthrough_reaches_level_eight() -> void:
 	for path in QUEST_FILES:
 		if path != "res://quests/successio.json":
 			shared += _objective_xp(_json(path), "")
+	# Els encàrrecs secundaris: es compta que se'n fan la meitat.
+	var errands := 0
+	for file in DirAccess.get_files_at("res://quests/"):
+		if file.ends_with(".json") and not QUEST_FILES.has("res://quests/" + file):
+			errands += _objective_xp(_json("res://quests/" + file), "")
+	assert_gt(errands, 0)
+	shared += errands / 2
 	for path in PATHS:
 		var succession := _objective_xp(_json("res://quests/successio.json"), path)
 		var total := shared + succession + 150

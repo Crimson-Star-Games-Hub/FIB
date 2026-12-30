@@ -30,6 +30,7 @@ signal stock_changed(vendor_id: StringName)
 #                  sobre el preu base (1.0 = preu normal). `note` és el text que
 #                  explica al jugador per què aquest objecte té un preu diferent.
 
+const RasoGovernmentScript := preload("res://scripts/raso_government.gd")
 const VENDORS := {
 	"gasolinera": {
 		"faction": &"raso",
@@ -88,6 +89,27 @@ const VENDORS := {
 			"filets": {
 				"buy_mult": 1.15, "sell_mult": 1.4,
 				"note": "La carn val cara: en compra pocs i la paga bé.",
+			},
+		},
+	},
+	# Conserves del Mar: el que surt de la salaó. La sal i les piles hi van cares.
+	"conserves": {
+		"faction": &"raso",
+		"display_name": "Nuria — Conserves del Mar",
+		"catalog": {
+			"racio": 8,
+			"caviar": 1,
+			"filets": 3,
+			"llauna_rovellada": 10,
+		},
+		"overrides": {
+			"racio": {
+				"buy_mult": 0.85, "sell_mult": 0.9,
+				"note": "Les fan aquí mateix: surten més barates que enlloc.",
+			},
+			"bateria": {
+				"buy_mult": 1.2, "sell_mult": 1.4,
+				"note": "La cambra freda se les menja: les paga bé.",
 			},
 		},
 	},
@@ -418,6 +440,8 @@ func buy_price(vendor_id: StringName, item_id: StringName, durability: float = -
 	var base := Market.buy_price(def.base_value, mercat_negre(), market_buy_multiplier())
 	var mult: float = override(vendor_id, item_id).get("buy_mult", 1.0) \
 		* (1.0 - Faction.price_shift(vendor_faction(vendor_id)))
+	if vendor_faction(vendor_id) == Faction.RASO:
+		mult *= RasoGovernmentScript.price_multiplier(def)
 	return maxi(1, roundi(float(base) * mult * condition_factor(def, durability)))
 
 

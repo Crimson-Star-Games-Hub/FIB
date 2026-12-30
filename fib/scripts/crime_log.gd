@@ -100,6 +100,10 @@ func _set_points(faction: StringName, value: float) -> void:
 			GameState.set_faction_relation(faction, Faction.REFUSAL_RELATION + 1)
 		var dm := _autoload("DialogueManager")
 		for flag in FORGIVEN_FLAGS.get(faction, []):
+			# Rebentar l'Inhibidor no té perdó: ni multa ni temps.
+			if flag == "alcalde_atacat" and dm != null \
+					and bool(dm.get_flag("inhibidor_destruit", false)):
+				continue
 			if dm != null and bool(dm.get_flag(flag, false)):
 				dm.set_flag(flag, false)
 	else:

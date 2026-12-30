@@ -110,7 +110,7 @@ func test_nodes_follow_script_order_and_navigate() -> void:
 	assert_true(screen.select_npc("raso_pescador"),
 		"S'ha de poder seleccionar el Pescador")
 	var expected := ["alcalde_marxat", "successio_opina", "greeting",
-		"passat", "comerc", "peix", "poble"]
+		"passat", "comerc", "peix", "poble", "cala"]
 	assert_eq(screen._node_ids.size(), expected.size(),
 		"El Pescador ha de tenir els nodes del fitxer")
 	for i in range(expected.size()):
@@ -120,7 +120,7 @@ func test_nodes_follow_script_order_and_navigate() -> void:
 	assert_eq(screen.current_node_id(), "alcalde_marxat",
 		"Ha de començar pel primer node del fitxer")
 	var first_text: String = screen.current_view_text()
-	assert_contains(first_text, "NODE 1 / 7", "Ha de mostrar la posició del node")
+	assert_contains(first_text, "NODE 1 / 8", "Ha de mostrar la posició del node")
 	assert_contains(first_text, "alcalde_marxat", "Ha de mostrar l'id del node")
 	assert_contains(first_text, "PESCADOR", "Ha de mostrar el parlant")
 	assert_contains(first_text, "Ara l'Ajuntament",
@@ -129,7 +129,7 @@ func test_nodes_follow_script_order_and_navigate() -> void:
 	assert_true(screen.step_node(1), "Ha de poder avançar al node següent")
 	assert_eq(screen.current_node_id(), "successio_opina",
 		"El segon node ha de ser el següent del fitxer")
-	assert_contains(screen.current_view_text(), "NODE 2 / 7",
+	assert_contains(screen.current_view_text(), "NODE 2 / 8",
 		"Ha d'actualitzar la posició en avançar")
 	assert_true(screen.step_node(-1), "Ha de poder tornar al node anterior")
 	assert_eq(screen.current_node_id(), "alcalde_marxat",
@@ -137,7 +137,7 @@ func test_nodes_follow_script_order_and_navigate() -> void:
 	assert_false(screen.step_node(-1), "No ha de poder anar abans del primer node")
 	while screen.step_node(1):
 		pass
-	assert_eq(screen.current_node_id(), "poble",
+	assert_eq(screen.current_node_id(), "cala",
 		"L'últim node ha de ser l'últim del fitxer")
 	assert_false(screen.step_node(1), "No ha de poder anar més enllà de l'últim")
 	assert_true(screen._next_button.disabled,
@@ -148,13 +148,13 @@ func test_nodes_follow_script_order_and_navigate() -> void:
 	right.keycode = KEY_RIGHT
 	right.pressed = true
 	assert_true(screen._handle_key_event(right), "La fletxa dreta ha de navegar")
-	assert_eq(screen.current_node_id(), "poble",
+	assert_eq(screen.current_node_id(), "cala",
 		"La fletxa dreta no ha de passar de l'últim node")
 	var left := InputEventKey.new()
 	left.keycode = KEY_LEFT
 	left.pressed = true
 	assert_true(screen._handle_key_event(left), "La fletxa esquerra ha de navegar")
-	assert_eq(screen.current_node_id(), "peix",
+	assert_eq(screen.current_node_id(), "poble",
 		"La fletxa esquerra ha de tornar al node anterior")
 
 

@@ -607,6 +607,26 @@ static func paper_contrasenya() -> ItemDef:
 
 ## Llibreta de registre de l'Almacén de la Estación: llista de lots, presoners
 ## i destinacions. És una nota llegible amb `NoteReader`.
+## Ull d'una sentinella: el que en vol el Tecnat.
+static func nucli_sentinella() -> ItemDef:
+	return ItemDef.create(
+		&"nucli_sentinella", "Nucli de sentinella", ItemDef.Category.MISC,
+		0.6, 45, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
+		"L'ull d'una sentinella, encara tebi. Qui entengui d'electrònica en deu voler treure alguna cosa.",
+		ICON_BATERIA
+	)
+
+
+## Reliquiari de les catacumbes: es pot tornar al Rector o vendre'l bé.
+static func reliquiari() -> ItemDef:
+	return ItemDef.create(
+		&"reliquiari", "Reliquiari dels màrtirs", ItemDef.Category.MISC,
+		0.9, 190, 1, &"", 0.0, 0.0,
+		"Capseta de bronze daurat amb un os a dins. Pesa més del que sembla, i no només a la mà.",
+		ICON_SANT_CRIST
+	)
+
+
 static func registre_estacion() -> ItemDef:
 	return _as_note(ItemDef.create(
 		&"registre_estacion", "Registre del Almacén de la Estación", ItemDef.Category.MISC,
@@ -691,6 +711,7 @@ static func all() -> Array[ItemDef]:
 		cognac(), whiskey(), vodka(), xocolates(), racio(),
 		llet(), ous(), formatge(), verdures(),
 		radio_alt_rang(), paper_contrasenya(), registre_estacion(), nota_contracte(), tiza(), vaines(),
+		nucli_sentinella(), reliquiari(),
 	]
 	out.append_array(ClothingLibrary.all_defs())
 	return out

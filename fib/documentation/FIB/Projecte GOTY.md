@@ -194,13 +194,13 @@ Contingut, però **només en llocs que ja existeixen**.
 
 | # | Lloc | Proposta | Mida |
 |---|---|---|---|
-| 5.1 | Enemics | Recuperar la Sentinella: unes 300 línies d'`Enemy` ja escrites i sense fer servir. Amb el gos ja són dos comportaments diferents, i pot portar el mal de Voltage | M |
-| 5.2 | Tres fàbriques buides | Una amb enemics, una amb gent, una amb un secret. Ja és al [[TO DO]] | L |
-| 5.3 | Platja i catacumbes | Un motiu per anar-hi: una missió curta o un objecte únic a cadascuna | M |
-| 5.4 | Ciudad Caos | Una missió pròpia per districte i almenys un lloc perillós | L |
-| 5.5 | Quatre orígens | Tancament i recompensa per a cada missió d'origen: ara s'acaben sense res | M |
-| 5.6 | Contracte GA 01502 | La nota promet 500 vaines i ningú no les paga. Ja és al [[TO DO]] | M |
-| 5.7 | Successió | Que es noti qui governa. Ja és al [[TO DO]] | L |
+| 5.1 ✅ | Enemics | Recuperar la Sentinella: unes 300 línies d'`Enemy` ja escrites i sense fer servir. Amb el gos ja són dos comportaments diferents, i pot portar el mal de Voltage | M |
+| 5.2 ✅ | Tres fàbriques buides | Una amb enemics, una amb gent, una amb un secret. Ja és al [[TO DO]] | L |
+| 5.3 ✅ | Platja i catacumbes | Un motiu per anar-hi: una missió curta o un objecte únic a cadascuna | M |
+| 5.4 ✅ | Ciudad Caos | Una missió pròpia per districte i almenys un lloc perillós | L |
+| 5.5 ✅ | Quatre orígens | Tancament i recompensa per a cada missió d'origen: ara s'acaben sense res | M |
+| 5.6 ✅ | Contracte GA 01502 | La nota promet 500 vaines i ningú no les paga. Ja és al [[TO DO]] | M |
+| 5.7 ✅ | Successió | Que es noti qui governa. Ja és al [[TO DO]] | L |
 
 **Fet quan:** no queda cap zona accessible on no hi hagi res a fer.
 
@@ -254,5 +254,5 @@ Contingut, però **només en llocs que ja existeixen**.
 - [ ] Fase 2 — Combat i sigil amb decisions
 - [x] Fase 3 — Un món que se n'adona
 - [x] Fase 4 — Que cada punt valgui la pena
-- [ ] Fase 5 — Omplir el que ja està construït
+- [x] Fase 5 — Omplir el que ja està construït
 - [ ] Fase 6 — Poliment final

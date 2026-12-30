@@ -111,7 +111,8 @@ func corpse_loot_table() -> Array:
 
 
 func corpse_sure_loot() -> Array:
-	return [{"id": &"bateria", "count": LOOT_BATTERIES}]
+	return [{"id": &"bateria", "count": LOOT_BATTERIES},
+		{"id": &"nucli_sentinella", "count": 1}]
 
 
 func is_charging() -> bool:

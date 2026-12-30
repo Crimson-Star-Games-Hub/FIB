@@ -19,6 +19,28 @@ const WAYPOINTS := {
 		"parlar_elias": {"map": "motel", "floor": 0, "x": -12.0, "z": 0.0, "label": "Recepció"},
 		"resoldre": {"map": "motel", "floor": 0, "x": 11.5, "z": 8.5, "label": "Habitació 3"},
 	},
+	"cambra_freda": {
+		"bateries": {"map": "fabrica_conserves", "floor": 0, "x": -5.5, "z": -2.2, "label": "Nuria"},
+	},
+	"reliquiari_martirs": {
+		"tornar": {"map": "esglesia", "floor": 0, "x": 0.0, "z": -14.4, "label": "Rector Andrés"},
+	},
+	"remeis_arrabal": {
+		"recollir": {"map": "caos_caridad", "floor": 0, "x": 3.7, "z": 1.7, "label": "Hermana Ángeles"},
+		"tornar": {"map": "caos_arrabal", "floor": 0, "x": -22.8, "z": 18.8, "label": "La Tomasa"},
+	},
+	"porta_oberta": {
+		"alliberar": {"map": "caos_almacen", "floor": 0, "x": 9.0, "z": 5.6, "label": "Gàbia"},
+	},
+	"ulls_de_sentinella": {
+		"nuclis": {"map": "caos_ensanche", "floor": 0, "x": 30.0, "z": -19.6, "label": "Ingeniera Salma"},
+	},
+	"registre_de_noms": {
+		"registre": {"map": "caos_estacion", "floor": 0, "x": -11.6, "z": 32.0, "label": "Nadia"},
+	},
+	"contracte_ga": {
+		"destruir": {"map": "bunker", "floor": 0, "x": 0.0, "z": -24.0, "label": "Inhibidor"},
+	},
 	"financament_empresa": {
 		"puja_segona_planta": {"map": "mansion", "floor": 1, "x": 0.0, "z": -6.5, "label": "Galeria nord"},
 		"convencer_guarda": {"map": "mansion", "floor": 1, "x": -17.5, "z": -20.5, "label": "Despatx VIP"},

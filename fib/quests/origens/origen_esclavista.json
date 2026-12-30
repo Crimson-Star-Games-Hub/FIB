@@ -6,5 +6,7 @@
   "objectives": [
     {"id": "troba_font_esclaus", "xp": 400, "description": "Troba una nova font d'esclaus", "type": "flag", "target": "troba_nova_font_esclaus"}
   ],
-  "rewards": {"xp": 0, "vaines": 0}
+  "rewards": {"xp": 0, "vaines": 300},
+  "reward_giver": "coso_mayoral",
+  "reward_giver_name": "El Mayoral"
 }
