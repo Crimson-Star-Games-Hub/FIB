@@ -113,7 +113,9 @@ func _ready() -> void:
 	var dm := _dialogue_manager()
 	var gs := get_node_or_null("/root/GameState")
 	var mayor_left := _resolve_mayor_departure(dm)
-	var hostile := dm != null and bool(dm.get_flag(String(HOSTILE_FLAG), false))
+	# La mateixa regla que a la resta del poble: mentre et busquin per això.
+	var hostile := dm != null and bool(dm.get_flag(String(HOSTILE_FLAG), false)) \
+		and GameState.crimes.is_wanted(FACTION)
 	var assault_won := dm != null and bool(dm.get_flag(String(ASSAULT_VICTORY_FLAG), false))
 	var assault_active := dm != null \
 		and bool(dm.get_flag(String(ASSAULT_IN_PROGRESS_FLAG), false)) \
@@ -183,11 +185,12 @@ func _ready() -> void:
 			npc.attack_cooldown = 1.25
 			npc.chase_speed = 4.5
 			npc.vaines_drop = MAYOR_VAINES_DROP
+			npc.drops_weapon = true
 		add_child(npc)
 		# Si el jugador ha decidit enfrontar-se al sergent, en entrar a
 		# l'Ajuntament tots els ocupants ja el reben atacant (els morts no).
 		if hostile and not npc.spawn_as_corpse:
-			npc.make_hostile()
+			npc.make_hostile_from_faction()
 		# Durant l'assalt de Successió, els ocupants vius són els enemics de
 		# l'encontre i els Vándalos entren amb el jugador com a acompanyants.
 		if assault_active and encounter != null and not npc.spawn_as_corpse:

@@ -9,6 +9,9 @@ const HOME_ARRIVE_DISTANCE := 1.0
 const HOME_WALK_TIMEOUT := 60.0
 ## Distància al lloc de feina o de vida diürna per donar-lo per assolit.
 const POST_ARRIVE_DISTANCE := 0.4
+const POST_YAW_TOLERANCE := 0.05
+## Distància a què el jugador ja no s'adona que algú canvia de lloc.
+const UNSEEN_DISTANCE := 25.0
 ## Temps màxim per tornar al lloc de dia abans de reprendre la rutina igualment.
 const POST_WALK_TIMEOUT := 60.0
 
@@ -36,6 +39,7 @@ func capture_base() -> void:
 	_base_wait = npc.patrol_wait
 	_base_day_position = npc.day_position
 	_base_rotation_y = npc.rotation.y
+	_band_yaw = npc.rotation.y
 	_base_pose = npc.daily_pose
 
 
@@ -49,6 +53,32 @@ func connect_day_night() -> void:
 	if clock.has_signal("hour_changed") \
 			and not clock.hour_changed.is_connected(_on_day_night_hour_changed):
 		clock.hour_changed.connect(_on_day_night_hour_changed)
+	if clock.has_signal("time_skipped") \
+			and not clock.time_skipped.is_connected(_on_time_skipped):
+		clock.time_skipped.connect(_on_time_skipped)
+
+
+## Ha passat una estona de cop: ja és a casa o al lloc que li toca.
+func _on_time_skipped(_hours: float) -> void:
+	if npc._dead or npc._hostile or npc.is_companion or npc._away or npc._gather_active \
+			or npc._chaos_active or npc.is_talking():
+		return
+	if npc._fleeing:
+		npc.calm_from_fear()
+	if npc._sleeping or should_sleep_now():
+		if not npc._sleeping:
+			sleep_at_home()
+		return
+	npc._going_home = false
+	npc._returning_to_post = false
+	if npc.day_position is Vector3:
+		npc._seat.release(false)
+		npc.global_position = npc.day_position
+		npc.rotation.y = _band_yaw
+		npc._patrol_i = 0
+		npc._wait_t = 0.0
+		if npc._seat.wanted:
+			npc._seat.start_seated(npc.day_position, _band_yaw)
 
 
 func _day_night() -> Node:
@@ -249,6 +279,8 @@ func _update_schedule_presence() -> void:
 		return
 	if npc._away:
 		_set_away(false)
+		if npc._hostile:
+			return
 		if should_sleep_now():
 			sleep_at_home()
 		elif npc.day_position is Vector3:
@@ -306,6 +338,38 @@ func _show_actor() -> void:
 	npc.set_physics_process(true)
 	if npc._character != null:
 		npc._character.process_mode = Node.PROCESS_MODE_INHERIT
+	if npc._hostile_when_back:
+		npc.make_hostile()
+
+
+## Reprèn la vida normal després d'un ensurt o d'un combat: el que toqui a
+## aquesta hora, no el que feia quan va començar.
+func resume() -> void:
+	if npc._dead or npc._hostile or not npc.is_inside_tree():
+		return
+	if is_absent_by_schedule():
+		_set_away(true)
+		return
+	if should_sleep_now():
+		_begin_going_home()
+		return
+	apply_schedule_band(false)
+	if npc.day_position is Vector3 and not npc.is_companion:
+		var to: Vector3 = (npc.day_position as Vector3) - npc.global_position
+		to.y = 0.0
+		if to.length() > POST_ARRIVE_DISTANCE:
+			start_return_to_post()
+
+
+func move_post(pos: Vector3, yaw: float, via: Array[Vector3]) -> void:
+	_base_day_position = pos
+	_base_rotation_y = yaw
+	_base_route = [pos]
+	npc.day_position = pos
+	npc.patrol_route = [pos]
+	_band_yaw = yaw
+	npc._seat.set_detour(via)
+	start_return_to_post()
 
 
 ## Comença a caminar cap al lloc de la franja actual.
@@ -347,10 +411,7 @@ func go_home_tick(delta: float) -> void:
 		sleep_at_home()
 		return
 	var step := npc._seat.next_point(home)
-	var dir := npc.global_position.direction_to(Vector3(step.x, npc.global_position.y, step.z))
-	npc.velocity.x = dir.x * npc.sleep_walk_speed
-	npc.velocity.z = dir.z * npc.sleep_walk_speed
-	npc._face_towards(step, delta, 6.0)
+	walk_towards(step, npc.sleep_walk_speed, delta)
 
 
 ## De matí, l'NPC torna caminant des de casa seva fins al seu lloc de dia
@@ -373,7 +434,19 @@ func return_to_post_tick(delta: float) -> void:
 	to.y = 0.0
 	var dist: float = to.length()
 	var at_bench := npc._seat.wanted and not npc._seat.has_detour()
-	if at_bench or dist <= POST_ARRIVE_DISTANCE or _return_post_t >= POST_WALK_TIMEOUT:
+	if dist <= POST_ARRIVE_DISTANCE and not at_bench and not npc._player_nearby \
+			and npc.patrol_route.size() < 2 and _return_post_t < POST_WALK_TIMEOUT \
+			and absf(angle_difference(npc.rotation.y, _band_yaw)) > POST_YAW_TOLERANCE:
+		# Ja hi és: només li falta girar-se cap on mirava.
+		npc.velocity.x = 0.0
+		npc.velocity.z = 0.0
+		npc.rotation.y = lerp_angle(npc.rotation.y, _band_yaw, minf(1.0, delta * 6.0))
+		return
+	var late := _return_post_t >= POST_WALK_TIMEOUT
+	if late and dist > POST_ARRIVE_DISTANCE and not npc._seat.wanted and _nobody_watching(post):
+		# No hi sap arribar i ningú no ho veu: l'hi posem.
+		npc.global_position = post
+	if at_bench or dist <= POST_ARRIVE_DISTANCE or late:
 		npc._returning_to_post = false
 		npc._patrol_i = 0
 		npc._wait_t = 0.0
@@ -382,11 +455,36 @@ func return_to_post_tick(delta: float) -> void:
 		if npc._seat.wanted:
 			npc._seat.arrive()
 		return
-	var dir := npc.global_position.direction_to(Vector3(step.x, npc.global_position.y, step.z))
-	var speed := maxf(npc.patrol_speed, npc.sleep_walk_speed)
+	walk_towards(step, maxf(npc.patrol_speed, npc.sleep_walk_speed), delta)
+
+
+## Cert si el jugador és prou lluny d'on és l'NPC i d'on ha d'aparèixer.
+func _nobody_watching(where: Vector3) -> bool:
+	var player := npc._player_node()
+	if player == null:
+		return true
+	return player.global_position.distance_to(npc.global_position) > UNSEEN_DISTANCE \
+		and player.global_position.distance_to(where) > UNSEEN_DISTANCE
+
+
+## Camina cap a un punt rodejant el que trobi (`ChaseNavigation`). El fan servir
+## totes les caminades de la vida diària: patrulla, casa, feina i converses.
+func walk_towards(point: Vector3, speed: float, delta: float) -> void:
+	var to := point - npc.global_position
+	to.y = 0.0
+	var dist := to.length()
+	if dist < 0.001:
+		npc.velocity.x = 0.0
+		npc.velocity.z = 0.0
+		return
+	npc._hostility.sync_nav()
+	# El jugador també és un obstacle: es passa pel costat, no per sobre.
+	npc._nav.target = null
+	npc._nav.goal_distance = dist
+	var dir := npc._nav.direction(to / dist, delta)
 	npc.velocity.x = dir.x * speed
 	npc.velocity.z = dir.z * speed
-	npc._face_towards(step, delta, 6.0)
+	npc._face_towards(npc.global_position + dir, delta, 6.0)
 
 
 ## Desapareix a casa seva fins que es faci de dia. No es desactiva del tot:

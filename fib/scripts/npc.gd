@@ -295,6 +295,13 @@ var panic_immune := false
 ## Cert si la hostilitat actual ve de l'alerta de facció (i per tant s'ha de
 ## desfer quan la facció es calmi).
 var _hostile_by_faction := false
+## Ha de tornar hostil quan aparegui: el combat ha començat mentre era fora.
+var _hostile_when_back := false
+## El jugador l'ha atacat sense que ell hagués començat (`CrimeWatch`).
+var crime_victim := false
+## Punts de recerca que només ell pot explicar: si mor, no se'n sabrà res.
+var crime_untold := 0.0
+var _last_hit_by_player := false
 ## Cert si no perd mai el rastre del jugador (batalles de missió, on tothom ha
 ## d'entrar al combat). La resta es rendeix si et perd de vista una estona.
 var relentless := false
@@ -323,6 +330,8 @@ var persistent_id: StringName = &""
 ## en el lloc on va morir.
 var spawn_as_corpse := false
 var vaines_drop := -1
+## El cadàver també deixa l'arma amb què lluitava (armes úniques).
+var drops_weapon := false
 ## Roba modular que porta posada l'NPC (ids de `ClothingLibrary`). Si es deixa
 ## buida, es tria de manera determinista segons el rol i la zona.
 var top_item: StringName = &""
@@ -392,6 +401,7 @@ func _ready() -> void:
 	_interaction.connect_dialogue_signals()
 	_connect_anarchy_signal()
 	_connect_day_night()
+	ActorMemory.track(self)
 	var anarchy_dm := _dialogue_manager()
 	if anarchy_dm != null and bool(anarchy_dm.get_flag("anarquia_raso", false)):
 		_apply_anarchy_hostility()
@@ -499,8 +509,15 @@ func is_returning_to_post() -> bool:
 func _on_combat_requested(npc_id: StringName) -> void:
 	if npc_id == dialogue_id:
 		_hostility.set_attack_flag()
+		CrimeWatch.report_assault(self)
 		make_hostile()
 		_hostility.provoke_faction_alert()
+
+
+## De la gent només es recorden les ferides (`ActorMemory`): el lloc el diu la
+## seva rutina.
+func memory_place() -> Variant:
+	return null
 
 
 ## Cert si l'NPC és un acompanyant viu.
@@ -534,6 +551,8 @@ func take_damage_from(damage_type: StringName, base_amount: float,
 	else:
 		if attacker_team == &"player":
 			_hostility.set_attack_flag()
+			if not _hostile:
+				CrimeWatch.report_assault(self)
 		if not _hostile:
 			_hostile_by_faction = faction != &""
 			make_hostile()
@@ -541,6 +560,7 @@ func take_damage_from(damage_type: StringName, base_amount: float,
 			_hostility.provoke_faction_alert()
 	var reduction := float(armor_protection_percent(damage_type)) / 100.0
 	var amount := maxf(0.0, base_amount) * (1.0 - reduction)
+	_last_hit_by_player = attacker_team == &"player"
 	var min_hp := 1.0 if is_companion and essential_companion else 0.0
 	var applied := health.take_damage(damage_type, amount, min_hp)
 	if applied > 0.0:
@@ -586,6 +606,8 @@ func _panic_director() -> Node:
 func _on_health_died() -> void:
 	if _dead:
 		return
+	if _last_hit_by_player:
+		CrimeWatch.report_death(self)
 	die(false)
 
 
@@ -630,7 +652,7 @@ func _physics_process(delta: float) -> void:
 	var wanted := velocity
 	var before := global_position
 	_move(delta / tick)
-	if _hostile or _fleeing or is_companion or _awareness.investigating:
+	if not _gather_active and not _chaos_active:
 		_nav.update_stuck(delta, before, wanted)
 	# Decaïment suau de l'emputxó.
 	_push_velocity = _push_velocity.lerp(Vector3.ZERO, minf(1.0, delta * 4.0))
@@ -738,11 +760,7 @@ func _patrol_tick(delta: float) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		return
-	var dir: Vector3 = to / dist
-	velocity.x = dir.x * patrol_speed
-	velocity.z = dir.z * patrol_speed
-	var target_yaw := atan2(-dir.x, -dir.z)
-	rotation.y = lerp_angle(rotation.y, target_yaw, minf(1.0, delta * 6.0))
+	_routine.walk_towards(target, patrol_speed, delta)
 
 
 func _advance_intimidation(delta: float, engaged: bool) -> void:
@@ -961,6 +979,11 @@ func _process(delta: float) -> void:
 
 func _connect_day_night() -> void:
 	_routine.connect_day_night()
+
+
+## Canvia el lloc on viu i hi va caminant, passant pels punts de `via`.
+func move_post(pos: Vector3, yaw: float, via: Array[Vector3] = []) -> void:
+	_routine.move_post(pos, yaw, via)
 
 
 func ensure_present_at(pos: Vector3, yaw: float, pose: StringName = &"") -> void:

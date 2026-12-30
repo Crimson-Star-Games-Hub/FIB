@@ -8,6 +8,7 @@ extends RefCounted
 
 const RASO_ASSETS := preload("res://scripts/raso_assets.gd")
 
+const JONATAN_ROOM := 3
 const FLOOR_H := MotelLayout.FLOOR_H
 const Z0 := MotelLayout.Z0
 const Z1 := MotelLayout.Z1
@@ -74,6 +75,12 @@ func build_room(room: Dictionary, root: Node, base_y: float = 0.0, upper: bool =
 	# Llit doble d'acer i roba (hero) amb la manta del color de l'habitació.
 	_hero("bed", Vector3(cx - 0.45, base_y, bed_z), rad_to_deg(bed_yaw), 1.0, true,
 		room_root)
+	# A les sales trencades no s'hi pot dormir, ni a la d'en Jonatan.
+	if String(room["variant"]) != "broken" and num != JONATAN_ROOM:
+		var bed := RestBed.new()
+		bed.name = "Llit%d" % num
+		bed.position = Vector3(cx - 0.45, base_y, bed_z)
+		room_root.add_child(bed)
 	# Tauleta de nit amb llum de taula incorporada (hero).
 	var stand := _hero("nightstand", Vector3(cx + 1.15, base_y, bed_z),
 		rad_to_deg(bed_yaw), 1.0, true, room_root)

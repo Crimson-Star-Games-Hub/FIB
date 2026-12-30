@@ -76,11 +76,7 @@ func convo_walk(delta: float) -> void:
 		npc.velocity.z = 0.0
 		npc._face_towards(convo_face, delta, 6.0)
 		return
-	var dir: Vector3 = to / dist
-	var speed := maxf(npc.patrol_speed, 1.2)
-	npc.velocity.x = dir.x * speed
-	npc.velocity.z = dir.z * speed
-	npc._face_towards(target, delta, 8.0)
+	npc._routine.walk_towards(target, maxf(npc.patrol_speed, 1.2), delta)
 
 
 ## Cert quan l'NPC ja és al punt de trobada (o ha esgotat el temps).
@@ -181,7 +177,14 @@ func _on_body_exited(body: Node3D) -> void:
 
 ## Mostra la frase d'aproximació (una sola vegada si `proximity_line_once`).
 func maybe_say_proximity_line() -> void:
-	if npc.proximity_line.is_empty() or _proximity_line_spoken:
+	if _proximity_line_spoken:
+		return
+	# Sense frase pròpia, se't nota la fama que tens amb la seva gent.
+	var line := npc.proximity_line
+	if line.is_empty() and npc.has_interaction() and not npc.is_companion \
+			and not npc.is_hostile() and not npc.is_sleeping():
+		line = Faction.greeting(npc.faction)
+	if line.is_empty():
 		return
 	# Si hi ha un límit vertical, no parla fins que el jugador és a la mateixa
 	# alçada (o prou a prop). Així un avís a l'escala no surt des del replà de
@@ -195,7 +198,8 @@ func maybe_say_proximity_line() -> void:
 		return
 	var hud := npc.get_tree().get_first_node_in_group("hud")
 	if hud != null and hud.has_method("show_subtitle"):
-		hud.show_subtitle(npc.proximity_speaker, npc.proximity_line, 4.0)
+		hud.show_subtitle(npc.proximity_speaker if not npc.proximity_speaker.is_empty() \
+			else npc.display_name, line, 4.0)
 
 
 ## Cert si el jugador és prou a prop en vertical per sentir la frase.

@@ -1,6 +1,8 @@
 extends RefCounted
 ## Mort d'un `NPC`: caiguda, cadàver persistent, botí i roba que se'n pot treure.
 
+const NpcWeaponLibraryScript := preload("res://scripts/npc_weapon_library.gd")
+
 # Cadàver saquejable creat en morir (CorpseLoot).
 const CORPSE_LOOT_EMPTY_CHANCE := 0.45
 const CORPSE_LOOT_MIN_ITEMS := 1
@@ -157,6 +159,14 @@ func vaines_carried() -> int:
 	return randi_range(VAINES_DROP_MIN, VAINES_DROP_MAX)
 
 
+## Arma que portava: la que tenia posada o la del seu rol (un cadàver
+## reconstruït en carregar l'escena no arriba a equipar-se'n cap).
+func _carried_weapon_id() -> StringName:
+	if npc.combat_weapon != &"" or not npc.use_default_weapon:
+		return npc.combat_weapon
+	return NpcWeaponLibraryScript.default_for(npc.model_id, npc.dialogue_id)
+
+
 ## Crea la zona de saqueig del cadàver perquè es pugui escorcollar amb la
 ## mateixa pantalla de botí que els contenidors.
 func spawn_corpse_loot() -> void:
@@ -171,7 +181,9 @@ func spawn_corpse_loot() -> void:
 	var carried := vaines_carried()
 	if carried > 0:
 		entries.append({"id": ItemDB.VAINES_ITEM_ID, "count": carried})
-	var weapon := ItemDB.by_id(npc.combat_weapon)
+	var weapon := ItemDB.by_id(_carried_weapon_id())
+	if npc.drops_weapon and weapon != null:
+		entries.append({"id": weapon.id, "count": 1})
 	var ammo := Combat.ammo_id(weapon)
 	if ammo != &"":
 		var rounds := randi_range(WEAPON_AMMO_MIN, WEAPON_AMMO_MAX)

@@ -30,7 +30,8 @@ const MELEE_WEAPONS: Array[StringName] = [
 
 ## Arma per defecte segons el rol (model o id de diàleg). Buit = punys.
 const ROLE_WEAPONS := {
-	&"alcalde": &"pistola_casolana",
+	# L'Arc Voltage és únic: només el té l'Alcalde i cau amb ell.
+	&"alcalde": &"arc_voltage",
 	&"carlos": &"pistola_casolana",
 	&"guarda": &"barra_ferro",
 	&"guarda_vip": &"bat_violencia",

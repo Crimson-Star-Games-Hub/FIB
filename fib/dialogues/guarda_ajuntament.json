@@ -11,8 +11,12 @@
     "marxat": {
       "speaker": "Guàrdia",
       "text": "L'Alcalde ha marxat. No sé què serà de l'Ajuntament... ni del Raso.\n\nJo encara tinc ordres de vigilar la porta. Suposo que fins que algú digui el contrari.",
+      "text_variants": [
+        {"condition": {"flag": "successio_resolta", "value": true}, "text": "Jo encara tinc ordres de vigilar la porta."},
+        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "L'Alcalde és mort. No sé què serà de l'Ajuntament... ni del Raso.\n\nJo encara tinc ordres de vigilar la porta. Suposo que fins que algú digui el contrari."}
+      ],
       "choices": [
-        {"label": "Què en saps, de la marxa?", "next": "marxat_2"},
+        {"label": "Què en saps, de la marxa?", "condition": {"all": [{"flag": "alcalde_mort", "value": false}, {"flag": "successio_resolta", "value": false}]}, "next": "marxat_2"},
         {"label": "Què saps de l'Alcalde?", "next": "passat"},
         {"label": "Ho entenc.", "next": null}
       ]

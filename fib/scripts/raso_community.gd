@@ -155,7 +155,7 @@ const WORK_ROUTINES := {
 	],
 	"Sargento": [
 		{
-			"hours": [[8.0, 20.0]],
+			"hours": [[8.0, 12.0], [14.0, 20.0]],
 			"position": Vector3(16.5, 0.1, -29.5),
 			"yaw": PI,
 			"route": [Vector3(16.5, 0.1, -29.5), Vector3(21.5, 0.1, -29.5)],

@@ -108,6 +108,11 @@ func next_point(target: Vector3) -> Vector3:
 	return target
 
 
+## Punts per on ha de passar abans d'arribar al destí (una porta, per exemple).
+func set_detour(points: Array[Vector3]) -> void:
+	_detour = points.duplicate()
+
+
 func has_detour() -> bool:
 	return not _detour.is_empty()
 

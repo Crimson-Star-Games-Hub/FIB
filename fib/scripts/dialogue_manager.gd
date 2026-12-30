@@ -77,6 +77,7 @@ const MAYOR_DEPARTURE_HOURS := 24.0
 
 ## Mòdul del tema compartit dels drons. Es carrega per ruta perquè funcioni
 ## també en execucions headless sense la caché de classes globals de l'editor.
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
 const DroneDialogueTopicScript := preload("res://scripts/drone_dialogue_topic.gd")
 
 var current_npc_id: StringName = &""
@@ -186,6 +187,9 @@ func _start_loaded_dialogue(dlg: Dictionary, npc_id: StringName, npc_name: Strin
 	# una categoria assignada i el món ho permet (vegeu `drons_sorolls.json`).
 	DroneDialogueTopicScript.merge(
 		current_dialogue, current_node_id, String(current_npc_id), current_npc_name)
+	_merge_other_topic()
+	FineDialogueTopic.merge(current_dialogue, current_node_id, String(current_npc_id),
+		current_npc_name)
 	# Marca que s'ha parlat amb aquest NPC (per a missions de "coneix la gent").
 	set_flag("met_" + String(current_npc_id), true)
 	# El President, en ser parlat, marca la missió de finançament.
@@ -213,7 +217,8 @@ func get_current_node() -> Dictionary:
 	result["speaker"] = "" if speaker == NARRATOR_SPEAKER else speaker
 	result["narration"] = speaker == NARRATOR_SPEAKER
 	# Només els paràgrafs del propi NPC tenen la seva veu al doblatge.
-	result["npc_voice"] = speaker != NARRATOR_SPEAKER and speaker == base_speaker
+	result["npc_voice"] = speaker != NARRATOR_SPEAKER and speaker == base_speaker \
+		and _is_base_paragraph(node)
 	# Clau de la veu: quin node i quin paràgraf s'està mostrant (VoiceLines).
 	result["npc_id"] = String(current_npc_id)
 	result["node_id"] = current_node_id
@@ -332,6 +337,13 @@ func _resolve_node_text(node: Dictionary) -> String:
 			if _eval_condition(variant.get("condition", null)):
 				return String(variant.get("text", ""))
 	return String(node.get("text", ""))
+
+
+## Cert si el paràgraf que es mostra és el del text original del node: el
+## doblatge només està gravat per a aquest, no per a les `text_variants`.
+func _is_base_paragraph(node: Dictionary) -> bool:
+	var base := _split_paragraphs(String(node.get("text", "")))
+	return _paragraph_index < base.size() and base[_paragraph_index] == _current_text()
 
 
 func _current_text() -> String:
@@ -538,6 +550,23 @@ func _eval_condition(cond: Variant, ignore_attr := false) -> bool:
 			current = false
 		if current != expected:
 			return false
+	# Relació amb una facció (`{"faction": id, "min": x, "max": y}`).
+	if c.has("relation"):
+		var rel: Dictionary = c["relation"]
+		var gs_rel := _game_state()
+		var value := int(gs_rel.get_faction_relation(StringName(String(rel.get("faction", ""))))) \
+			if gs_rel != null else 0
+		if value < int(rel.get("min", Faction.MIN_RELATION)) \
+				or value > int(rel.get("max", Faction.MAX_RELATION)):
+			return false
+	if c.has("can_rest") and Rest.is_safe(get_tree()) != bool(c["can_rest"]):
+		return false
+	# Ubicació on es parla (id de la fitxa de `LocationRegistry`).
+	if c.has("scene") and _current_location() != StringName(String(c["scene"])):
+		return false
+	# Coses que només es poden fer un cop al dia (l'efecte `daily` ho apunta).
+	if c.has("daily") and int(flags.get(_daily_flag(String(c["daily"])), -1)) == _current_day():
+		return false
 	# Fase del dia (per a esdeveniments que només passen de nit).
 	if c.has("night"):
 		var want_night := bool(c.get("night", true))
@@ -559,6 +588,45 @@ func apply_effects(effects: Variant) -> void:
 ## fora d'un diàleg modal, per a les converses ambientals.
 func handle_external_action(action: String, choice: Dictionary = {}) -> void:
 	_handle_action(action, choice)
+
+
+func _current_location() -> StringName:
+	var tree := get_tree() if is_inside_tree() else null
+	if tree == null or tree.current_scene == null:
+		return &""
+	var location := LocationRegistryScript.by_scene(tree.current_scene.scene_file_path)
+	return location.id if location != null else &""
+
+
+## Afegeix al node inicial l'opció `other_topic` del diàleg: qui està ficat en
+## una missió no perd les converses de sempre.
+func _merge_other_topic() -> void:
+	var topic: Dictionary = current_dialogue.get("other_topic", {})
+	var start: Dictionary = (current_dialogue.get("nodes", {}) as Dictionary) \
+		.get(current_node_id, {})
+	if topic.is_empty() or start.is_empty() or current_node_id == String(topic.get("next", "")):
+		return
+	var choices: Array = start.get_or_add("choices", [])
+	choices.insert(maxi(0, choices.size() - 1), topic.duplicate(true))
+
+
+## Facció de la persona amb qui s'està parlant (buit si no en té).
+func _speaker_faction() -> StringName:
+	if current_npc_id == &"" or not is_inside_tree():
+		return &""
+	for node in get_tree().get_nodes_in_group("npcs"):
+		if node is NPC and (node as NPC).dialogue_id == current_npc_id:
+			return (node as NPC).faction
+	return &""
+
+
+func _daily_flag(key: String) -> String:
+	return "dia_" + key
+
+
+func _current_day() -> int:
+	var clock := _day_night()
+	return int(clock.get("day")) if clock != null else 1
 
 
 ## Aplica una llista d'efectes.
@@ -599,18 +667,29 @@ func _apply_effects(effects: Variant) -> void:
 			if rel is Dictionary:
 				var fac := StringName(String((rel as Dictionary).get("faction", "")))
 				var delta := int((rel as Dictionary).get("delta", 0))
+				# `cap`: sostre del que es pot guanyar per aquesta via (un donatiu
+				# no compra una aliança; més amunt, només amb fets).
+				if (rel as Dictionary).has("cap") and delta > 0:
+					delta = clampi(int((rel as Dictionary)["cap"]) \
+						- gs.get_faction_relation(fac), 0, delta)
 				if not fac.is_empty() and delta != 0:
 					gs.change_faction_relation(fac, delta)
+		if eff.has("forgive_crimes") and gs != null:
+			gs.crimes.forgive(StringName(String(eff["forgive_crimes"])))
+		if eff.has("daily"):
+			set_flag(_daily_flag(String(eff["daily"])), _current_day())
 		if eff.has("heal") and gs != null:
 			var healed := float(gs.heal(float(eff["heal"])))
 			if healed > 0.0:
 				healed_total += healed
 		if eff.has("set_time"):
-			# Fixa l'hora del dia (per exemple, esperar fins a la nit per a un
-			# assalt). El rellotge viu a l'autoload DayNight.
+			# Espera fins a aquella hora (per exemple, la nit d'un assalt). El
+			# temps sempre va endavant: si ja ha passat, és la de l'endemà.
 			var clock := _day_night()
-			if clock != null and clock.has_method("set_time"):
-				clock.call("set_time", float(eff["set_time"]))
+			if clock != null:
+				clock.skip_hours(clock.hours_until(float(eff["set_time"])))
+		if eff.has("rest"):
+			Rest.sleep_until(get_tree(), float(eff["rest"]))
 		if eff.has("unequip_weapon") and gs != null:
 			# El guàrdia obliga a deixar l'arma abans d'entrar: la desem
 			# (l'objecte continua a l'inventari, però no es pot fer servir).
@@ -642,6 +721,8 @@ func _apply_effects(effects: Variant) -> void:
 					report = qm_claim.call("claim_reward_with_report", quest_id)
 				elif qm_claim.has_method("claim_reward"):
 					qm_claim.claim_reward(quest_id)
+				if not (report.get("rewards", []) as Array).is_empty():
+					CrimeWatch.report_favour(_speaker_faction())
 				for reward in report.get("rewards", []):
 					if reward is Dictionary:
 						_append_reward(rewards, (reward as Dictionary).duplicate())

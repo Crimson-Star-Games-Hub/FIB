@@ -2,6 +2,7 @@
   "npc_id": "doctor_garcia",
   "drone_topic": "evasiu",
   "display_name": "Doctor Garcia",
+  "other_topic": {"label": "Volia parlar d'una altra cosa.", "condition": {"flag": "alcalde_marxat", "value": true}, "next": "main"},
   "start_node": "wake",
   "condition_start": [
 	{"condition": {"flag": "successio_resolta", "value": true}, "node": "successio_post"},
@@ -177,9 +178,9 @@
 	  "choices": [
 		{"label": "Explica'm una mica més que és aquest lloc", "next": "lloc"},
 		{"label": "Explica'm una mica més de tu.", "next": "tu"},
-		{"label": "Adeu!", "condition": {"flag": "doctor_garcia_gave_things", "value": true}, "next": "comiat"},
-		{"label": "Adeu!", "condition": {"all": [{"flag": "talked_president", "value": false}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "comiat_alcalde"},
-		{"label": "Adeu!", "condition": {"all": [{"flag": "talked_president", "value": true}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "givethings_intro"}
+		{"label": "Adeu!", "condition": {"any": [{"flag": "doctor_garcia_gave_things", "value": true}, {"flag": "alcalde_marxat", "value": true}]}, "next": "comiat"},
+		{"label": "Adeu!", "condition": {"all": [{"flag": "alcalde_marxat", "value": false}, {"flag": "talked_president", "value": false}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "comiat_alcalde"},
+		{"label": "Adeu!", "condition": {"all": [{"flag": "alcalde_marxat", "value": false}, {"flag": "talked_president", "value": true}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "givethings_intro"}
 	  ]
 	},
 	"lloc": {
@@ -299,6 +300,8 @@
 	  "speaker": "Doctor Garcia",
 	  "text": "Així que l'Alcalde ha marxat de debò...\n\nSaps què és el pitjor que pot passar ara? Que en Carlos es quedi amb les armes i decideixi que l'única manera de resoldre el problema dels Vàndalos és matar-los tots.\n\nJa n'hi ha prou de morts. Si algú ha de seure a parlar amb ells, soc jo: vaig ser el seu metge.",
 	  "text_variants": [
+		{"condition": {"all": [{"flag": "alcalde_mort", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]}, "text": "Així que l'Alcalde és mort de debò... No sé si alegrar-me'n o començar a fer les maletes.\n\nSaps què és el pitjor que pot passar ara? Que quedi algú amb les armes decidint que l'única manera de resoldre el problema dels Vàndalos és matar-los tots.\n\nJa n'hi ha prou de morts. Si algú ha de seure a parlar amb ells, soc jo: vaig ser el seu metge."},
+		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "Així que l'Alcalde és mort de debò...\n\nSaps què és el pitjor que pot passar ara? Que en Carlos es quedi amb les armes i decideixi que l'única manera de resoldre el problema dels Vàndalos és matar-los tots.\n\nJa n'hi ha prou de morts. Si algú ha de seure a parlar amb ells, soc jo: vaig ser el seu metge."},
 		{"condition": {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}, "text": "Així que l'Alcalde ha marxat de debò... No sé si alegrar-me'n o començar a fer les maletes.\n\nSaps què és el pitjor que pot passar ara? Que quedi algú amb les armes decidint que l'única manera de resoldre el problema dels Vàndalos és matar-los tots.\n\nJa n'hi ha prou de morts. Si algú ha de seure a parlar amb ells, soc jo: vaig ser el seu metge."}
 	  ],
 	  "effects": [{"flag": "successio_parlat_garcia", "value": true}],
@@ -483,7 +486,7 @@
 	},
 	"garcia_suport_perque": {
 	  "speaker": "Doctor Garcia",
-	  "text": "Perquè els vaig veure néixer, caure malalts i morir. Quan vaig arribar a El Raso, ells encara no eren el que van arribar a ser, i jo els vaig cosir les ferides quan la resta del poble els hauria executat.\n\nNo els absoldré del que van fer. Però si el que vols és impedir una massacre, algú haurà de ser a prop quan caiguin. Aquest algú soc jo.",
+	  "text": "Perquè els vaig veure caure malalts i morir. Quan vaig arribar a El Raso, ells encara no eren el que van arribar a ser, i jo els vaig cosir les ferides quan la resta del poble els hauria executat.\n\nNo els absoldré del que van fer. Però si el que vols és impedir una massacre, algú haurà de ser a prop quan caiguin. Aquest algú soc jo.",
 	  "choices": [
 		{"label": "Entesos.", "next": "garcia_suport_vandals"}
 	  ]

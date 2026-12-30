@@ -10,7 +10,7 @@
       "choices": [
         {"label": "Què tens per vendre?", "next": "comerc"},
         {"label": "Em pots curar les ferides? [20 Vaines]", "condition": {"vaines": 20}, "next": "curar"},
-        {"label": "Vull deixar una almoina per als malalts [10 Vaines]", "condition": {"vaines": 10}, "effects": [{"spend_vaines": 10}, {"faction_relation": {"faction": "jesuites", "delta": 5}}], "next": "almoina"},
+        {"label": "Vull deixar una almoina per als malalts [10 Vaines]", "condition": {"all": [{"vaines": 10}, {"daily": "donatiu_jesuites"}, {"relation": {"faction": "jesuites", "max": 49}}]}, "effects": [{"spend_vaines": 10}, {"daily": "donatiu_jesuites"}, {"faction_relation": {"faction": "jesuites", "delta": 5, "cap": 50}}], "next": "almoina"},
         {"label": "Qui sou, els que porteu això?", "next": "jesuites"},
         {"label": "Adéu.", "next": null}
       ]
@@ -44,7 +44,7 @@
       "text": "Som els que es van quedar quan l'hospital de veritat es va quedar sense llum ni medicines. No som sants; fem el que podem amb el que ens queda.",
       "choices": [
         {"label": "Què tens per vendre?", "next": "comerc"},
-        {"label": "Vull deixar una almoina per als malalts [10 Vaines]", "condition": {"vaines": 10}, "effects": [{"spend_vaines": 10}, {"faction_relation": {"faction": "jesuites", "delta": 5}}], "next": "almoina"},
+        {"label": "Vull deixar una almoina per als malalts [10 Vaines]", "condition": {"all": [{"vaines": 10}, {"daily": "donatiu_jesuites"}, {"relation": {"faction": "jesuites", "max": 49}}]}, "effects": [{"spend_vaines": 10}, {"daily": "donatiu_jesuites"}, {"faction_relation": {"faction": "jesuites", "delta": 5, "cap": 50}}], "next": "almoina"},
         {"label": "Adéu.", "next": null}
       ]
     }

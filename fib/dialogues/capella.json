@@ -2,6 +2,7 @@
   "npc_id": "capella",
   "drone_topic": "evasiu",
   "display_name": "Rector Andrés",
+  "other_topic": {"label": "Volia parlar d'una altra cosa.", "condition": {"flag": "alcalde_marxat", "value": true}, "next": "tornada"},
   "start_node": "primer",
   "condition_start": [
 	{"condition": {"flag": "successio_resolta", "value": true}, "node": "successio_post"},
@@ -178,6 +179,9 @@
 	"successio_pitch": {
 	  "speaker": "Rector Andrés",
 	  "text": "L'Alcalde ha marxat. Ens ha deixat un buit molt gran, i ens força, de nou, a adaptar-nos per sobreviure.\n\nMés val que, en aquest nou món que s'alçarà, el lideri algú que la gent escolti.",
+	  "text_variants": [
+		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "L'Alcalde és mort. Ens ha deixat un buit molt gran, i ens força, de nou, a adaptar-nos per sobreviure.\n\nMés val que, en aquest nou món que s'alçarà, el lideri algú que la gent escolti."}
+	  ],
 	  "effects": [{"flag": "successio_parlat_andres", "value": true}],
 	  "choices": [
 		{"label": "Penso que el que cal al Raso és més fe. Algú com tu. (Compromís)", "next": "successio_andres_encarrec", "next_if": [

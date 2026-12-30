@@ -180,17 +180,17 @@ func _spawn_vandal(cfg: Dictionary) -> NPC:
 func _spawn_assault_companions(encounter) -> void:
 	var specs := [
 		{
-			"id": "GuardaRasoA", "role": &"guarda_vip", "name": "Guàrdia del Raso",
+			"id": "GuardaRasoA", "persistent_id": &"camp_guarda_raso_a", "role": &"guarda_vip", "name": "Guàrdia del Raso",
 			"hp": 145.0, "dmg": 12.0, "cooldown": 1.1, "speed": 4.9,
 			"weapon": &"pistola_plom",
 		},
 		{
-			"id": "GuardaRasoB", "role": &"guarda", "name": "Guàrdia del Raso",
+			"id": "GuardaRasoB", "persistent_id": &"camp_guarda_raso_b", "role": &"guarda", "name": "Guàrdia del Raso",
 			"hp": 140.0, "dmg": 13.0, "cooldown": 1.05, "speed": 4.9,
 			"weapon": &"bat_violencia",
 		},
 		{
-			"id": "GuardaRasoC", "role": &"guarda_despatx", "name": "Guàrdia del Raso",
+			"id": "GuardaRasoC", "persistent_id": &"camp_guarda_raso_c", "role": &"guarda_despatx", "name": "Guàrdia del Raso",
 			"hp": 135.0, "dmg": 10.0, "cooldown": 1.2, "speed": 4.8,
 			"weapon": &"pistola_casolana",
 		},
@@ -201,12 +201,15 @@ func _spawn_assault_companions(encounter) -> void:
 		var npc := NpcFactoryScript.spawn(self, {
 			"id": spec["id"], "display_name": spec["name"], "model_id": spec["role"],
 			"faction": &"raso", "combat_weapon": spec["weapon"],
+			"persistent_id": spec["persistent_id"],
 			"max_hp": spec["hp"], "attack_damage": spec["dmg"],
 			"attack_cooldown": spec["cooldown"], "chase_speed": spec["speed"],
 			"sleeps_at_night": false, "patrol_route": [], "patrol_speed": 0.0,
 			"position": Vector3(spawn.x, TERRAIN_SCRIPT.height(spawn.x, spawn.z) + 0.05, spawn.z),
 		})
-		encounter.track_companion(npc, false)
+		# Qui va caure en un intent anterior no ressuscita.
+		if npc != null and not npc.spawn_as_corpse:
+			encounter.track_companion(npc, false)
 
 
 ## Nombre de vàndalos vius instanciats (4 en mode normal).

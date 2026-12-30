@@ -41,6 +41,11 @@ func _init(owner_npc: NPC) -> void:
 func make_hostile() -> void:
 	if npc._dead or npc._hostile or npc.is_companion:
 		return
+	if npc._away:
+		# És fora de l'escena: quedaria invisible però sòlid. Ho serà en tornar.
+		npc._hostile_when_back = true
+		return
+	npc._hostile_when_back = false
 	npc._routine.wake_for_event()
 	# Un NPC que es defensa deixa de fugir: el pànic és només per als qui no
 	# planten cara.
@@ -221,8 +226,9 @@ func calm_from_faction() -> void:
 	npc.patrol_route = patrol_route_saved.duplicate()
 	npc._patrol_i = 0
 	npc._wait_t = 0.0
+	npc._routine.resume()
 	if npc._prompt != null:
-		npc._prompt.visible = (npc._player_nearby
+		npc._prompt.visible = (npc._player_nearby and not npc._away and not npc._going_home
 			and npc.has_interaction()
 			and not npc.is_talking()
 			and not npc._gather_active
@@ -433,3 +439,4 @@ func _has_clear_shot_to_player() -> bool:
 func sync_nav(target: Node3D = null) -> void:
 	npc._nav.sync(npc, NAV_BODY_HEIGHT, NAV_BODY_RADIUS, npc.collision_mask)
 	npc._nav.target = target if target != null else npc._player_node()
+	npc._nav.goal_distance = INF

@@ -254,8 +254,9 @@ func calm_from_fear() -> void:
 	npc.velocity.z = 0.0
 	npc._patrol_i = 0
 	npc._wait_t = 0.0
+	npc._routine.resume()
 	if npc._prompt != null:
-		npc._prompt.visible = (npc._player_nearby
+		npc._prompt.visible = (npc._player_nearby and not npc._away and not npc._going_home
 			and npc.has_interaction()
 			and not npc.is_talking()
 			and not npc._gather_active

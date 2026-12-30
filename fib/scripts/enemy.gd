@@ -193,6 +193,14 @@ func _ready() -> void:
 		if not patrol_points.is_empty() else -1.0
 	if spawn_as_corpse:
 		become_corpse()
+	else:
+		ActorMemory.track(self)
+
+
+## On se l'ha de trobar en tornar (`ActorMemory`). Si et perseguia, et perd i
+## torna al seu lloc: no t'espera darrere la porta.
+func memory_place() -> Variant:
+	return null if _perception.in_combat() else global_position
 
 
 ## Assegura que la salut existeix i està connectada (un sol cop), tant si

@@ -579,7 +579,7 @@ func test_succession_objective_notices_for_support_and_assault() -> void:
 	assert_true(notices3.has("EN CARLOS HA CEDIT"),
 		"Resoldre en Carlos al camí del Rector ha de mostrar un avís")
 	dm3.set_flag("successio_andres_javier", true)
-	assert_true(notices3.has("EL CAMP DELS VÀNDALOS DEIXA LES ARMIES"),
+	assert_true(notices3.has("EL CAMP DELS VÀNDALOS DEIXA LES ARMES"),
 		"Desarmar el camp al camí del Rector ha de mostrar un avís")
 	dm3.set_flag("successio_andres_garcia", true)
 	assert_true(notices3.has("SUPORT OPCIONAL: El Doctor Garcia avala l'amnistia"),

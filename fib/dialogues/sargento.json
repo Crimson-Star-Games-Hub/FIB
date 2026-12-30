@@ -4,6 +4,7 @@
   "display_name": "Sargento",
   "start_node": "greeting",
   "condition_start": [
+	{"condition": {"flag": "successio_resolta", "value": true}, "node": "marxat"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "carlos"}, {"flag": "successio_carlos_sargento", "value": true}]}, "node": "sargento_carlos_fet"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "carlos"}, {"flag": "carlos_mort", "value": true}]}, "node": "sargento_carlos_mort"},
 	{"condition": {"flag": "successio_candidat", "value": "carlos"}, "node": "sargento_carlos_pitch"},
@@ -27,6 +28,9 @@
 	"sargento_carlos_pitch": {
 	  "speaker": "Sargento",
 	  "text": "En Carlos vol que li doni la meva paraula. Ja m'ho esperava. L'Alcalde se n'ha anat i algú haurà d'aguantar aquest poble.\n\nPerò no vull jurar lleialtat a un home que no sàpiga què fer-ne, dels Vàndalos. Digue'm què vol fer, i et diré si els meus homes hi seran.",
+	  "text_variants": [
+		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "En Carlos vol que li doni la meva paraula. Ja m'ho esperava. L'Alcalde és mort i algú haurà d'aguantar aquest poble.\n\nPerò no vull jurar lleialtat a un home que no sàpiga què fer-ne, dels Vàndalos. Digue'm què vol fer, i et diré si els meus homes hi seran."}
+	  ],
 	  "choices": [
 		{"label": "Vol acabar amb els Vàndalos d'una vegada. Netejarà el camp.", "next": "sargento_carlos_si"},
 		{"label": "Per què li donaries suport a en Carlos?", "next": "sargento_carlos_perque"},
@@ -36,6 +40,9 @@
 	"sargento_carlos_perque": {
 	  "speaker": "Sargento",
 	  "text": "Perquè en Carlos no tinc dubtes de qui és: un home que sap què vol fer amb els Vàndalos. L'Alcalde se n'ha anat i el poble necessita mà dura.\n\nEl Rector promet pau, però no té armes per fer-la complir. El Doctor vol parlar amb els Vàndalos un altre cop, com si no en recordés de com va anar l'últim cop. I en Javier... en Javier només sap robar i esclavitzar. Si he de jurar lleialtat a algú, prefereixo algú que parli el meu idioma.",
+	  "text_variants": [
+		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "Perquè en Carlos no tinc dubtes de qui és: un home que sap què vol fer amb els Vàndalos. L'Alcalde és mort i el poble necessita mà dura.\n\nEl Rector promet pau, però no té armes per fer-la complir. El Doctor vol parlar amb els Vàndalos un altre cop, com si no en recordés de com va anar l'últim cop. I en Javier... en Javier només sap robar i esclavitzar. Si he de jurar lleialtat a algú, prefereixo algú que parli el meu idioma."}
+	  ],
 	  "choices": [
 		{"label": "Vol acabar amb els Vàndalos d'una vegada. Netejarà el camp.", "next": "sargento_carlos_si"},
 		{"label": "Encara ho hem de parlar.", "next": null}
@@ -112,8 +119,12 @@
 	"marxat": {
 	  "speaker": "Sargento",
 	  "text": "L'Alcalde ha marxat. Ara que no hi és, no sé què serà del Raso... ni de l'Ajuntament.\n\nJo continuo aquí, a la porta, fins que algú em digui el contrari.",
+	  "text_variants": [
+		{"condition": {"flag": "successio_resolta", "value": true}, "text": "Jo continuo aquí, a la porta."},
+		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "L'Alcalde és mort. Ara que no hi és, no sé què serà del Raso... ni de l'Ajuntament.\n\nJo continuo aquí, a la porta, fins que algú em digui el contrari."}
+	  ],
 	  "choices": [
-		{"label": "Què en saps, de la marxa?", "next": "marxat_2"},
+		{"label": "Què en saps, de la marxa?", "condition": {"all": [{"flag": "alcalde_mort", "value": false}, {"flag": "successio_resolta", "value": false}]}, "next": "marxat_2"},
 		{"label": "Com va arribar l'Alcalde a manar?", "next": "passat"},
 		{"label": "Adéu.", "next": null}
 	  ]

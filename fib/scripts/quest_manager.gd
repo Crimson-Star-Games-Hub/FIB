@@ -949,7 +949,7 @@ func _count_faction_allies(obj: Dictionary) -> int:
 		"secondary":
 			group = Faction.SECONDARY
 		_:
-			group = Faction.ALL
+			group = Faction.MAIN + Faction.SECONDARY
 	var min_relation := int(obj.get("min_relation", DEFAULT_FACTION_RELATION))
 	var count := 0
 	for faction in group:
@@ -1328,7 +1328,7 @@ func _emit_succession_objective_notice(objective_id: String) -> void:
 		"andres_parlar_carlos":
 			message = "EN CARLOS HA CEDIT"
 		"andres_parlar_javier":
-			message = "EL CAMP DELS VÀNDALOS DEIXA LES ARMIES"
+			message = "EL CAMP DELS VÀNDALOS DEIXA LES ARMES"
 		"andres_convencer_garcia":
 			message = "SUPORT OPCIONAL: El Doctor Garcia avala l'amnistia"
 		"garcia_parlar_carlos":

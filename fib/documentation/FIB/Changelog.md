@@ -29,6 +29,35 @@ Regles:
 
 ---
 
+## [2026-12-30] Projecte GOTY, fase 3: un món que se n'adona
+
+- **Què:** els 12 punts de la fase 3 de [[Projecte GOTY]] i els diàlegs que es contradeien.
+	- **Arc Voltage:** ara és l'arma de l'Alcalde i només s'aconsegueix matant-lo (petició de l'usuari).
+	- **3.1 Crims:** amb testimonis, la facció ho recorda; la recerca baixa amb els dies, la multa o un favor.
+	- **3.2 Relacions:** El Raso, els Vàndalos i El Arrabal ja en tenen. La relació canvia preus, salutacions i accés.
+	- **3.3 Donatius:** un per dia, fins a +50.
+	- **3.4 Guàrdies:** els de l'Ambaixada i el Vigilante van armats i planten cara.
+	- **3.5 Perdó:** una sola regla; el Sargento i l'Ajuntament segueixen la mateixa recerca que el poble.
+	- **3.6, 3.7 i 3.12 Rutines:** en calmar-se, cadascú torna al que toca a aquella hora, esquiva obstacles i passa per sobre de les vorades.
+	- **3.8 El Preso:** surt de la gàbia i després viu a les Adoberies.
+	- **3.9 Memòria:** els companys caiguts no ressusciten i els ferits ho segueixen estant.
+	- **3.10 i 3.11 Temps:** esperar va sempre endavant, i es pot dormir a la posada i al Motel.
+	- **Diàlegs:** matar l'Alcalde ja no és que hagi marxat, ningú no parla d'una Successió ja resolta i els candidats conserven les converses de sempre.
+- **Per què:** el poble no reaccionava a res del que feia el jugador, i alguns personatges parlaven de fets que no havien passat.
+- **Decisions preses:** els crims prescriuen, com recomanava el pla; un guàrdia que et busca només ataca si et veu armat, perquè puguis anar a pagar.
+- **Fitxers afectats:**
+	- `fib/scripts/crime_log.gd, crime_watch.gd, fine_dialogue_topic.gd, actor_memory.gd, rest.gd, rest_bed.gd, caos_almacen_cage.gd` — nous
+	- `fib/scripts/faction.gd, faction_alert.gd, character_screen.gd, shop_manager.gd, door.gd, npc_interaction.gd, hud.gd, quest_manager.gd` — relacions i recerca
+	- `fib/scripts/npc.gd, npc_routine.gd, npc_seat.gd, npc_corpse.gd, npc_weapon_library.gd, npc_panic.gd, chase_navigation.gd, enemy.gd, day_night.gd` — rutines, memòria i temps
+	- `fib/scripts/game_state.gd, save_game.gd, dialogue_manager.gd, loading_screen.gd` — estat desat, condicions noves i consells
+	- `fib/scripts/ajuntament_spawner.gd, camp_spawner.gd, casa_raso_scene.gd, caos_almacen_spawner.gd, caos_almacen_world.gd, caos_casco_spawner.gd, caos_ensanche_spawner.gd, caos_ensanche_embajada_ext.gd, raso_community.gd, raso_npc_spawner.gd, motel_room_props.gd` — personatges i llocs
+	- `fib/dialogues/` — `llit.json` nou i condicions a la resta
+	- `fib/tests/test_unique_weapons.gd, test_donations.gd, test_guards.gd, test_npc_schedule.gd, test_prisoner.gd, test_actor_memory.gd, test_crime.gd, test_rest.gd, test_dialogue_facts.gd` — suites noves
+- **Reutilització:** `ChaseNavigation` per a les rutines, el patró de `DroneDialogueTopic` per a la multa i el registre de morts existent.
+- **Mecàniques tocades:** faccions, crims, temps, diàlegs i persistència ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1.383 de 1.383. Deu escenes arrenquen sense errors i les auditories de llums i cortines donen 0. Simulat a El Raso: matar la Remedios davant de veïns fa que l'endemà el Sargento ataqui i el mercat no vengui. El balanç **no s'ha jugat a mà**.
+- **Correcció:** l'entrada de la fase 2 diu que arrencaven vuit escenes; en van ser set.
+
 ## [2026-12-30] L'Arc Voltage gasta bateries
 
 - **Què:** l'Arc Voltage té una càrrega de 8 trets i es recarrega en 2 s amb bateries de la motxilla; cada una dona 4 trets i no es gasta si no hi cap sencera. El HUD diu «CÀRREGA» en lloc de «BALES».

@@ -47,6 +47,10 @@ const DETOURS_BEFORE_BACKOFF := 3
 ## es torna a anar de dret i es reinicia el comptador de rodeigs.
 const STRAIGHT_RESET_ANGLE := 30.0
 
+## Alçada màxima d'una vorada que es passa per sobre, i quant s'avança.
+const CURB_HEIGHT := 0.3
+const CURB_STRIDE := 0.2
+
 ## Cos que navega (enemic o NPC hostil): se'n fan els raycasts, la posició i
 ## la màscara de col·lisió. El fixa `sync()`; sense cos, la navegació no fa res.
 var body: CharacterBody3D = null
@@ -63,6 +67,9 @@ var collision_mask := 1
 ## aquests obstacles baixos com a transitables perquè el cos s'hi acosti i els
 ## pugi, en lloc de rodejar-los per una banda o quedar-s'hi encallat.
 var step_up_height := 0.0
+## Distància que falta per arribar on va: una paret que quedi més enllà del
+## destí no és cap obstacle. Sense límit mentre es persegueix algú.
+var goal_distance := INF
 
 var avoid_timer := 0.0
 var avoid_dir := Vector3.ZERO
@@ -91,7 +98,7 @@ func direction(target_dir: Vector3, delta: float) -> Vector3:
 	# ruta directa cap a l'objectiu torna a estar lliure.
 	if detour_timer > 0.0:
 		detour_timer = maxf(0.0, detour_timer - delta)
-		if detour_timer <= 0.0 or clearance(target_dir) >= AVOID_PROBE_DISTANCE:
+		if detour_timer <= 0.0 or _way_is_clear(target_dir):
 			detour_timer = 0.0
 		else:
 			return detour_dir
@@ -109,7 +116,7 @@ func direction(target_dir: Vector3, delta: float) -> Vector3:
 func best_free_direction(target_dir: Vector3) -> Vector3:
 	# Cas habitual: el camí directe cap a l'objectiu és lliure. No cal provar
 	# el ventall sencer (estalvia raycasts amb molts cossos perseguint alhora).
-	if clearance(target_dir) >= AVOID_PROBE_DISTANCE:
+	if _way_is_clear(target_dir):
 		avoid_offset = 0.0
 		detour_attempts = 0
 		return target_dir
@@ -138,6 +145,10 @@ func best_free_direction(target_dir: Vector3) -> Vector3:
 	if absf(best_ang) <= STRAIGHT_RESET_ANGLE:
 		detour_attempts = 0
 	return best_dir
+
+
+func _way_is_clear(target_dir: Vector3) -> bool:
+	return clearance(target_dir) >= minf(AVOID_PROBE_DISTANCE, goal_distance)
 
 
 ## Espai lliure (fins a AVOID_PROBE_DISTANCE) en una direcció horitzontal.
@@ -225,8 +236,10 @@ func start_detour(desired: Vector3) -> void:
 	stuck_timer = 0.0
 	if desired.length_squared() < 0.0001:
 		return
-	detour_attempts += 1
 	var target_dir := Vector3(desired.x, 0.0, desired.z).normalized()
+	if _step_over(target_dir):
+		return
+	detour_attempts += 1
 	if detour_attempts >= DETOURS_BEFORE_BACKOFF:
 		# Rodeigs insuficients: el camí d'entrada era lliure, així que recular
 		# (amb una mica de biaix lateral altern) sempre acaba desencallant.
@@ -246,6 +259,21 @@ func start_detour(desired: Vector3) -> void:
 		# Un 15% cap a l'objectiu per no allunyar-nos més del compte.
 		detour_dir = (side + target_dir * 0.15).normalized()
 	detour_timer = DETOUR_TIME
+
+
+## Passa per sobre d'una vorada o d'un illot baix que frena el cos i que els
+## bigotis no veuen. Només per a qui camina amb gravetat: després cau tot sol.
+func _step_over(dir: Vector3) -> bool:
+	if body == null or body.motion_mode != CharacterBody3D.MOTION_MODE_GROUNDED:
+		return false
+	var up := Vector3.UP * CURB_HEIGHT
+	var forward := dir * CURB_STRIDE
+	if not body.test_move(body.global_transform, forward) \
+			or body.test_move(body.global_transform, up) \
+			or body.test_move(body.global_transform.translated(up), forward):
+		return false
+	body.global_position += up + forward
+	return true
 
 
 ## Oblida l'estat de navegació (quan el cos s'atura o perd l'objectiu).

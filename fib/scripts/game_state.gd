@@ -75,6 +75,8 @@ var health: Health
 var inventory: Inventory
 ## Relació del jugador amb les faccions del món (rang -100..+100).
 var relations: FactionRelations
+## Què recorda cada facció dels teus crims.
+var crimes := CrimeLog.new()
 ## Talents apresos en aquest personatge. Els punts per gastar són a
 ## `stats.talent_points` i els efectes es consulten amb `has_talent()`.
 var learned_talents: Array[StringName] = []
@@ -229,6 +231,11 @@ var barred_houses: Dictionary = {}
 ## entre escenes perquè els gossos del clavegueram i del búnker no tornin a
 ## aparèixer si el jugador surt i torna a entrar.
 var dead_enemies: Dictionary = {}
+## Vida i lloc dels personatges persistents que segueixen vius (`ActorMemory`).
+var actor_states: Dictionary = {}
+## Canvia cada cop que comença o es carrega una partida: qui encara és en una
+## escena d'abans no ha d'escriure res a la nova.
+var state_epoch := 0
 
 ## Registre de loot del m��n ja agafat/obert: id -> estat. `true` per als
 ## objectes del terra ja recollits; Dictionary amb `opened`, `loot_rolled` i
@@ -248,6 +255,9 @@ func _process(delta: float) -> void:
 ## Crea de zero les estadístiques, la salut i l'inventari i els connecta.
 ## S'usa en arrencar i en començar un personatge nou.
 func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
+	state_epoch += 1
+	actor_states.clear()
+	crimes.restore({})
 	stats = CharacterStats.new()
 	health = Health.new()
 	health.setup(stats)
@@ -920,6 +930,8 @@ func to_save_data() -> Dictionary:
 		"variants": _collect_item_variants(),
 		"world": {
 			"dead_enemies": _serialize_dead_enemies(),
+			"actor_states": actor_states.duplicate(true),
+			"crimes": crimes.to_save_data(),
 			"looted_items": looted_items.duplicate(true),
 			"barred_houses": barred_houses.duplicate(true),
 			"current_house": String(current_house),
@@ -1036,6 +1048,8 @@ func restore_from_save_data(data: Dictionary) -> bool:
 			"yaw": float(entry.get("yaw", 0.0)),
 			"scene": String(entry.get("scene", "")),
 		}
+	actor_states = (world.get("actor_states", {}) as Dictionary).duplicate(true)
+	crimes.restore(world.get("crimes", {}))
 	looted_items.clear()
 	var loot: Dictionary = world.get("looted_items", {})
 	for key in loot.keys():

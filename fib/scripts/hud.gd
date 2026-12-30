@@ -599,6 +599,9 @@ func _try_open_pending_epilogue() -> void:
 func _on_shop_requested(vendor_id: StringName) -> void:
 	if _shop == null or GameState.modal_open:
 		return
+	if ShopManager.refuses(vendor_id):
+		show_feedback("NO ET VOL VENDRE RES")
+		return
 	GameState.push_modal(&"shop")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_shop.open(vendor_id)
