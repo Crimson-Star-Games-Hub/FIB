@@ -122,3 +122,22 @@ func _omni(parent: Node, distance: float, shadow: bool) -> OmniLight3D:
 	light.shadow_enabled = shadow
 	parent.add_child(light)
 	return light
+
+
+## Cinc fluorescents seguits, triplicats per `InteriorLight`, cremaven el
+## passadís d'urgències: tots plegats no poden passar de dos llums de sala.
+func test_hospital_corridor_lamps_do_not_burn_out() -> void:
+	var world := Node3D.new()
+	track(world)
+	var shell := HospitalShell.new(world, [], [])
+	shell.build_lights()
+	var corridor: Array[float] = []
+	for node in world.find_children("*", "OmniLight3D", true, false):
+		var lamp := node as OmniLight3D
+		if absf(lamp.position.x) < HospitalFinishes.CORRIDOR_HALF and lamp.omni_range == 19.0:
+			corridor.append(lamp.light_energy)
+	assert_eq(corridor.size(), 5, "El passadís té cinc fluorescents")
+	var total := 0.0
+	for energy in corridor:
+		total += energy
+	assert_true(total <= HospitalShell.ROOM_LAMP_ENERGY * 2.0, "Massa llum al passadís: %.1f" % total)

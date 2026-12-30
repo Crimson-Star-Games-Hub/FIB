@@ -29,6 +29,14 @@ Regles:
 
 ---
 
+## [2026-12-30] El passadís d'urgències ja no surt cremat
+
+- **Què:** els cinc fluorescents del passadís de l'hospital baixen de 4,6 a 1,4 (`CORRIDOR_LAMP_ENERGY`). Els de les sales no canvien (`ROOM_LAMP_ENERGY`).
+- **Per què:** `InteriorLight` triplica els llums de farciment en carregar i, amb cinc de seguits, les parets i el terra quedaven blancs. A l'entrada d'urgències, la part cremada de la imatge baixa del 29 % al 2 %.
+- **Fitxers afectats:** `scripts/hospital_shell.gd`, `tests/test_outdoor_light.gd`
+- **Proves:** 1.582 correctes, 0 fallades (una de nova: la força total dels fluorescents del passadís).
+- **Mecàniques tocades:** cap
+
 ## [2026-12-30] Les armes, sobre el main amb tota la fase 4 gràfica
 
 - **Què:** s'hi ha unit `main`, que ja porta la resta de la fase 4 gràfica i la seva pròpia correcció de `SurfaceLift`.
