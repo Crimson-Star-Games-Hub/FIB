@@ -302,6 +302,15 @@ func test_combat_actions_never_reach_the_player() -> void:
 	assert_false(mode.handle_action(_event(&"move_forward")), "Caminar segueix funcionant")
 
 
+func test_general_key_help_hides_while_building() -> void:
+	var view := track(HudVisibility.new()) as HudVisibility
+	var none: Array[Control] = []
+	view.add_block(&"help", none, func() -> bool: return true)
+	assert_true(view.wants(&"help"))
+	GameState.build_mode = true
+	assert_false(view.wants(&"help"), "El mode ja ensenya les seves tecles")
+
+
 func test_actions_are_registered() -> void:
 	for action in [&"build_mode", &"build_catalog", &"build_rotate_left", &"build_rotate_right", &"build_snap"]:
 		assert_true(InputMap.has_action(action), "Falta %s" % action)

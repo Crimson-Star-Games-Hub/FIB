@@ -46,6 +46,9 @@ func wants(id: StringName) -> bool:
 	var block: Block = _blocks[id]
 	if _covered():
 		return false
+	# Construint, el mode ja diu les seves tecles i aquestes hi volen dir altres coses.
+	if id == &"help" and GameState.build_mode:
+		return false
 	if GameSettings.access[&"hud_always"] or _asked():
 		return true
 	return block.left > 0.0 or (block.needed.is_valid() and bool(block.needed.call()))

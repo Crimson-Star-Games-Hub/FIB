@@ -39,7 +39,7 @@ func _init() -> void:
 	_uses = _line(15, MenuStyle.GOLD)
 	add_child(MenuStyle.separator())
 	_stored = _line(15, MenuStyle.TEXT)
-	_cost_title = _line(13, MenuStyle.GOLD_DIM)
+	_cost_title = _line(13, MenuStyle.TEXT_MUTED)
 	_cost = VBoxContainer.new()
 	_cost.add_theme_constant_override("separation", 3)
 	_cost.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -52,7 +52,7 @@ func _init() -> void:
 	_button.focus_mode = Control.FOCUS_NONE
 	_button.custom_minimum_size.y = 48
 	MenuStyle.style_button(_button, 19)
-	_button.add_theme_color_override("font_disabled_color", MenuStyle.GOLD_DIM)
+	_button.add_theme_color_override("font_disabled_color", MenuStyle.TEXT_MUTED)
 	_button.pressed.connect(place_pressed.emit)
 	add_child(_button)
 

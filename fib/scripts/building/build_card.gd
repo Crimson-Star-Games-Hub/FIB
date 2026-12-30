@@ -61,7 +61,7 @@ func _init() -> void:
 
 
 func _corner_label(text: String, font_size: int, align: HorizontalAlignment) -> Label:
-	var label := MenuStyle.label(text, font_size, MenuStyle.GOLD_DIM)
+	var label := MenuStyle.label(text, font_size, MenuStyle.TEXT_MUTED)
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	label.horizontal_alignment = align
 	_picture.add_child(label)

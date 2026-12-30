@@ -353,7 +353,7 @@ func _build_ui() -> void:
 	_detail.place_pressed.connect(func() -> void: choose(_grid.selected))
 	body.add_child(_detail)
 
-	_hints = MenuStyle.label("", 13, MenuStyle.GOLD_DIM)
+	_hints = MenuStyle.label("", 13, MenuStyle.TEXT_MUTED)
 	_hints.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(_hints)
 
@@ -376,7 +376,7 @@ func _build_categories() -> Control:
 		button.focus_mode = Control.FOCUS_NONE
 		button.custom_minimum_size.y = 32
 		button.pressed.connect(_set_category.bind(row["id"]))
-		var count := MenuStyle.label("", 13, MenuStyle.GOLD_DIM)
+		var count := MenuStyle.label("", 13, MenuStyle.TEXT_MUTED)
 		count.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		count.offset_right = -12
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -398,7 +398,7 @@ func _style_tab(category: StringName, amount: int) -> void:
 	var count := button.get_child(0) as Label
 	count.text = str(amount)
 	count.add_theme_constant_override("outline_size", 0)
-	count.add_theme_color_override("font_color", MenuStyle.INK if chosen else MenuStyle.GOLD_DIM)
+	count.add_theme_color_override("font_color", MenuStyle.INK if chosen else MenuStyle.TEXT_MUTED)
 	button.modulate.a = 1.0 if chosen or amount > 0 else 0.5
 
 
@@ -420,7 +420,7 @@ func _build_grid() -> Control:
 	_search.custom_minimum_size.y = 38
 	_search.add_theme_font_size_override("font_size", 16)
 	_search.add_theme_color_override("font_color", MenuStyle.TEXT)
-	_search.add_theme_color_override("font_placeholder_color", MenuStyle.GOLD_DIM)
+	_search.add_theme_color_override("font_placeholder_color", MenuStyle.TEXT_MUTED)
 	var normal := MenuStyle.button_normal()
 	var focus := MenuStyle.button_highlight()
 	_tighten(normal)

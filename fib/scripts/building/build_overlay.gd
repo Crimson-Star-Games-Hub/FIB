@@ -8,10 +8,8 @@ extends Control
 
 ## Dalt, sota el seguiment de la missió del HUD; a baix, sobre els subtítols.
 const TOP_MARGIN := 46.0
-const TRACKER_GAP := 10.0
 const BOTTOM_MARGIN := 160.0
 const PANEL_WIDTH := 620.0
-const HUD_TRACKER := "TrackerMissio"
 
 var _header: PanelContainer
 var _title: Label
@@ -23,7 +21,6 @@ var _status: Label
 var _hints: Label
 ## El que s'ensenya ara; si no canvia, no es toca res.
 var _shown: Array = []
-var _tracker: Control
 
 
 func _ready() -> void:
@@ -52,7 +49,6 @@ func _ready() -> void:
 ## Sense res a les mans. `target` és la peça que es mira (null si cap) i
 ## `message`, un avís curt.
 func show_browse(zone: BuildZone, target: BuildPiece, message := "") -> void:
-	_place_header()
 	var id := target.id if target != null else &""
 	if not _changed([zone, zone.piece_count(), zone.light_count(), id, message]):
 		return
@@ -74,7 +70,6 @@ func show_browse(zone: BuildZone, target: BuildPiece, message := "") -> void:
 ## es pot posar aquí ("" si es pot).
 func show_placing(zone: BuildZone, id: StringName, moving: bool, reason: String,
 		snap: bool) -> void:
-	_place_header()
 	var stored := zone.stored_count(id)
 	if not _changed([zone, zone.piece_count(), zone.light_count(), id, moving, reason, snap, stored]):
 		return
@@ -178,22 +173,6 @@ func _add_line(box: Node, font_size: int, color: Color) -> Label:
 func _ignore(control: Control) -> Control:
 	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return control
-
-
-## La capçalera baixa si el seguiment de la missió del HUD ocupa més línies.
-func _place_header() -> void:
-	if _tracker == null:
-		var hud := get_tree().get_first_node_in_group("hud")
-		if hud != null:
-			_tracker = hud.get_node_or_null(HUD_TRACKER)
-	var top := TOP_MARGIN
-	if _tracker != null and _tracker.is_visible_in_tree():
-		for line in _tracker.get_children():
-			if line is Label and line.visible and not line.text.is_empty():
-				top = maxf(top, (line as Label).get_global_rect().end.y + TRACKER_GAP)
-	if not is_equal_approx(_header.offset_top, top):
-		_header.offset_top = top
-		_header.offset_bottom = top
 
 
 func _on_settings_changed() -> void:

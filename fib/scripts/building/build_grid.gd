@@ -40,7 +40,7 @@ func _init() -> void:
 		card.activated.connect(activated.emit)
 		_content.add_child(card)
 		_cards.append(card)
-	_empty = MenuStyle.label("", 17, MenuStyle.GOLD_DIM)
+	_empty = MenuStyle.label("", 17, MenuStyle.TEXT_MUTED)
 	_empty.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_empty.offset_top = 150
 	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
