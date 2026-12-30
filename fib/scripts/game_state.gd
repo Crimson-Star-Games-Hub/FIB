@@ -1321,7 +1321,7 @@ func change_faction_relation(faction: StringName, delta: int) -> int:
 func take_damage(damage_type: StringName, base_amount: float, source_position: Vector3 = Vector3.ZERO) -> float:
 	var dtype := Attribute.sanitize(damage_type)
 	# Mode invencible del menú de trampes: cap mal no arriba a la salut.
-	if cheat_invincible and base_amount > 0.0:
+	if (cheat_invincible or GameSettings.is_invincible()) and base_amount > 0.0:
 		return 0.0
 	# El bloqueig només atura els cops cos a cos (mal de Violència). Els trets
 	# i les armes de Plom, Rovell o Voltage el travessen, però Guàrdia ferma
@@ -1350,7 +1350,7 @@ func _faces_attack(source_position: Vector3) -> bool:
 ## Mal de caiguda: no es pot bloquejar amb l'arma, però la resistència de
 ## Violència, l'Últim alè i el mode invencible hi actuen com a qualsevol mal.
 func take_fall_damage(base_amount: float, source_position: Vector3 = Vector3.ZERO) -> float:
-	if base_amount <= 0.0 or cheat_invincible:
+	if base_amount <= 0.0 or cheat_invincible or GameSettings.is_invincible():
 		return 0.0
 	return _apply_health_damage(Attribute.VIOLENCIA, base_amount, source_position)
 
@@ -1360,7 +1360,7 @@ func _apply_health_damage(dtype: StringName, base_amount: float, source_position
 	if amount > 0.0:
 		# L'armadura (roba equipada) bloqueja el seu percentatge abans dels
 		# talents i de la resistència de l'atribut.
-		amount *= 1.0 - armor_protection(dtype)
+		amount *= (1.0 - armor_protection(dtype)) * GameSettings.damage_mult("taken")
 		last_damage_source = source_position
 		if dtype == Attribute.VOLTAGE and has_talent(Talent.AILLAMENT):
 			amount *= 1.0 - Talent.VOLTAGE_REDUCTION
