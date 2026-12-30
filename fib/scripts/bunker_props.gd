@@ -195,6 +195,8 @@ func build_control_room_dressing() -> void:
 	_world.add_child(root)
 	# Màquina de l'Inhibidor (asset hero principal).
 	inhibitor_machine = _hero(root, "inhibitor", Vector3(0.0, 0.0, -25.4), 0.0, 1.0, true)
+	if inhibitor_machine != null:
+		inhibitor_machine.set_meta(StaticBatcher.KEEP_META, true)
 	# Quatre consoles d'operador i cadires.
 	_hero(root, "console", Vector3(-10.5, 0.0, -15.0), 0.0, 1.0, true)
 	_hero(root, "console", Vector3(10.5, 0.0, -15.0), 0.0, 1.0, true)
@@ -310,7 +312,7 @@ func build_loot() -> void:
 		"bunker_magatzem_caixa_2", ItemDB.basic_loot_pool(), 0.25)
 	_make_loot(root, LOOT_CONTAINER.Kind.CAIXA, Vector3(-15.1, 0.0, 5.45), 0.0,
 		"bunker_magatzem_municio", [], 0.0,
-		[{"id": &"municio_plom", "count": 3}, {"id": &"municio_escopeta", "count": 2}])
+		[{"id": &"municio_plom", "count": 12}, {"id": &"municio_escopeta", "count": 6}])
 
 
 func _make_loot(parent: Node3D, kind: int, pos: Vector3, yaw_deg: float,

@@ -1,0 +1,14 @@
+{
+  "id": "cambra_freda",
+  "name": "La cambra freda",
+  "description": "A Conserves del Mar hi torna a treballar gent, d'amagat. Sense corrent, la cambra freda es perd.",
+  "auto_start": false,
+  "start_on_flag": "conserves_encarrec",
+  "fail_on_flags": ["conserves_nuria_mort"],
+  "objectives": [
+    {"id": "bateries", "xp": 100, "description": "Porta quatre bateries a la Nuria", "type": "flag", "target": "conserves_corrent", "value": true}
+  ],
+  "rewards": {"xp": 0, "vaines": 60, "items": [{"id": "racio", "count": 4}]},
+  "reward_giver": "conserves_nuria",
+  "reward_giver_name": "Nuria"
+}

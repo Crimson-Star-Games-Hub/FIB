@@ -24,6 +24,9 @@
     "pitch": {
       "speaker": "Vàndal vigilant",
       "text": "Alto. I tu qui ets? ... El foraster de l'Alcalde, oi? Des que el vell se n'ha anat, el poble és un formiguer.\n\nSi vols parlar amb en Javier, passa. Però deixa les armes a la vista i no facis cap moviment estrany.",
+      "text_variants": [
+        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "Alto. I tu qui ets? ... El foraster de l'Alcalde, oi? Des que el vell és mort, el poble és un formiguer.\n\nSi vols parlar amb en Javier, passa. Però deixa les armes a la vista i no facis cap moviment estrany."}
+      ],
       "choices": [
         {"label": "Vinc a parlar amb en Javier.", "next": "obert", "effects": [{"flag": "camp_permis_pas", "value": true}]},
         {"label": "Qui és en Javier?", "next": "javier_info"},
@@ -33,14 +36,14 @@
     },
     "javier_info": {
       "speaker": "Vàndal vigilant",
-      "text": "El líder. Quan l'Alcalde i en Carlos van arrasar el camp, ell ens va treure d'allà. Des d'aleshores no ha deixat que ningú ens torni a fer fora.",
+      "text": "El líder. Quan l'Alcalde i en Carlos van caure sobre nosaltres, ell ens va treure del poble. Des d'aleshores no ha deixat que ningú ens torni a fer fora.",
       "choices": [
         {"label": "Tornar.", "next": "pitch"}
       ]
     },
     "javier_perque": {
       "speaker": "Vàndal vigilant",
-      "text": "Perquè quan l'Alcalde i en Carlos van caure sobre el camp, ell es va quedar darrere perquè els altres poguéssim fugir. Va perdre la casa igual que nosaltres, i encara té espatlla per carregar els qui no poden caminar.\n\nNo és un sant. Però amb ell sabem on som. Amb l'Alcalde, mai.",
+      "text": "Perquè quan l'Alcalde i en Carlos van caure sobre nosaltres, ell es va quedar darrere perquè els altres poguéssim fugir. Va perdre la casa igual que nosaltres, i encara té espatlla per carregar els qui no poden caminar.\n\nNo és un sant. Però amb ell sabem on som. Amb l'Alcalde, mai.",
       "choices": [
         {"label": "Tornar.", "next": "pitch"}
       ]

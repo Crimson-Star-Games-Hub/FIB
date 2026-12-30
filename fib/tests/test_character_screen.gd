@@ -33,11 +33,12 @@ func _make_screen() -> CharacterScreen:
 # --- Registre de faccions -----------------------------------------------------
 
 func test_faction_registry_is_complete() -> void:
-	assert_eq(Faction.ALL.size(), 7, "Hi ha d'haver 7 faccions")
+	assert_eq(Faction.ALL.size(), 10, "Hi ha d'haver 10 faccions")
 	assert_eq(Faction.MAIN.size(), 3, "Hi ha d'haver 3 faccions principals")
 	assert_eq(Faction.SECONDARY.size(), 4, "Hi ha d'haver 4 faccions secundàries")
-	assert_eq(Faction.MAIN.size() + Faction.SECONDARY.size(), Faction.ALL.size(),
-		"Principals i secundàries han de cobrir totes les faccions")
+	assert_eq(Faction.LOCAL.size(), 3, "I la gent dels 3 llocs habitats")
+	assert_eq(Faction.MAIN.size() + Faction.SECONDARY.size() + Faction.LOCAL.size(),
+		Faction.ALL.size(), "Principals, secundàries i locals han de cobrir totes les faccions")
 	for faction in Faction.ALL:
 		assert_true(Faction.display_name(faction) != "", "Falta el nom de %s" % faction)
 		assert_true(Faction.description(faction) != "", "Falta la descripció de %s" % faction)

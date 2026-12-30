@@ -1,0 +1,14 @@
+{
+  "id": "reliquiari_martirs",
+  "name": "El reliquiari dels màrtirs",
+  "description": "Has agafat el reliquiari de les catacumbes. Al Rector li agradaria tenir-lo; a qualsevol botiga, també.",
+  "auto_start": false,
+  "start_on_item": "reliquiari",
+  "fail_on_flags": ["andres_mort"],
+  "objectives": [
+    {"id": "tornar", "xp": 100, "description": "Torna el reliquiari al Rector Andrés, o ven-lo", "type": "flag", "target": "reliquiari_tornat", "value": true}
+  ],
+  "rewards": {"xp": 0, "vaines": 0, "items": [{"id": "banda_medicinal", "count": 3}, {"id": "vi_negre", "count": 1}]},
+  "reward_giver": "capella",
+  "reward_giver_name": "Rector Andrés"
+}

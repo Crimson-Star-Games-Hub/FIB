@@ -128,7 +128,6 @@ static func _build_body(root: Node3D, missing_leg: bool, seed_v: int) -> Modular
 	if skel != null:
 		_reset_pose(skel)
 		_apply_dead_pose(skel, missing_leg)
-		character.call("_copy_poses")
 	return character
 
 

@@ -1,3 +1,6 @@
 @echo off
-cd /d F:\FIB\fib
-"F:\Program\Godot_v4.6-stable_win64_console.exe" --headless --path . --scene res://scenes/main.tscn --quit
+rem Obre l'escena principal sense finestra i la tanca: comprova que el joc arrenca.
+setlocal
+call "%~dp0find_godot.bat" || exit /b 1
+"%GODOT_BIN%" --headless --path "%~dp0fib" --scene res://scenes/main.tscn --quit
+exit /b %ERRORLEVEL%

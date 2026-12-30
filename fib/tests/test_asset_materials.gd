@@ -249,18 +249,18 @@ func test_every_3d_scene_has_decal_pass() -> void:
 		var pass_script = load(DECAL_PASS_PATH)
 		assert_true(pass_script != null, "decal_pass.gd ha de carregar")
 		if pass_script != null:
-			var consts: Dictionary = pass_script.get_script_constant_map()
+			var consts := {"ZONE_CONFIG": pass_script.get("ZONE_CONFIG")}
 			var cfg: Dictionary = consts.get("ZONE_CONFIG", {})
 			assert_true(cfg.has(SCENES_AND_ZONES[scene]),
 				"ZONE_CONFIG ha de tenir l'entrada '%s'" % SCENES_AND_ZONES[scene])
 
 
 func test_decal_pass_rooms_come_from_map_registry() -> void:
-	assert_eq(DecalPass.rooms_for("hospital"), MapScreen.HOSPITAL_ROOMS,
+	assert_eq(DecalPass.rooms_for("hospital"), MapScreen.rooms_in_map("hospital"),
 		"Les sales de l'hospital surten de MapScreen")
-	assert_eq(DecalPass.rooms_for("mansion"), MapScreen.MANSION_ROOMS,
+	assert_eq(DecalPass.rooms_for("mansion"), MapScreen.rooms_in_map("mansion"),
 		"Les sales de la mansió surten de MapScreen")
-	assert_eq(DecalPass.rooms_for("esglesia"), MapScreen.ESGLESIA_ROOMS,
+	assert_eq(DecalPass.rooms_for("esglesia"), MapScreen.rooms_in_map("esglesia"),
 		"Les sales de l'església surten de MapScreen")
 	var ground := DecalPass.ground_rooms("ajuntament")
 	assert_gt(ground.size(), 0, "L'ajuntament ha de tenir sales de planta baixa")
@@ -268,7 +268,7 @@ func test_decal_pass_rooms_come_from_map_registry() -> void:
 		assert_eq(int(room.get("floor", 0)), 0, "Només decals a la planta baixa de l'ajuntament")
 	# Cada zona interior del registre té sales o rectangles d'exterior.
 	var pass_script = load(DECAL_PASS_PATH)
-	var cfg: Dictionary = pass_script.get_script_constant_map().get("ZONE_CONFIG", {})
+	var cfg: Dictionary = pass_script.get("ZONE_CONFIG")
 	for zone in cfg:
 		if bool(cfg[zone].get("exterior", false)):
 			assert_gt((cfg[zone].get("floor_rects", []) as Array).size(), 0,

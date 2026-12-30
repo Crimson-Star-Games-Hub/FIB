@@ -10,7 +10,10 @@ Vault de documentació del joc **FIB** (Godot 4.6, estètica art decó negre i d
 
 - [[Changelog]] — registre cronològic de tots els canvis fets per la IA.
 - [[Mecàniques del joc]] — resum de tots els sistemes i apartats del joc.
+- [[Afegir una ubicació nova]] — guia pas a pas: la fitxa única de cada lloc (`scripts/locations/`), l'escena base i el registre.
+- [[Afegir un NPC nou]] — guia pas a pas: la fitxa de cada NPC, la fàbrica i el spawner base.
 - [[TO DO]] — llista permanent de coses pendents demanades per a més endavant.
+- [[Projecte GOTY]] — pla per consolidar el joc abans d'afegir-hi coses: errors, coherència i profunditat de les mecàniques, per fases.
 - [[Pla de qualitat i polit]] — roadmap de millores, QoL, rendiment i polit per fases.
 - [[Pla gràfic realista i optimitzat]] — proposta per fases (2026-12-29) de rendiment, materials, il·luminació, assets i interfície, amb mesures reals i pressupostos.
 - [[Assets Brutalistes de l'Hospital]] — catàleg, materials i arquitectura Brutalista/Racionalista de l'Hospital Central (interior i exterior).

@@ -2,6 +2,7 @@
   "npc_id": "capella",
   "drone_topic": "evasiu",
   "display_name": "Rector Andrés",
+  "other_topic": {"label": "Volia parlar d'una altra cosa.", "condition": {"flag": "alcalde_marxat", "value": true}, "next": "tornada"},
   "start_node": "primer",
   "condition_start": [
 	{"condition": {"flag": "successio_resolta", "value": true}, "node": "successio_post"},
@@ -51,6 +52,7 @@
 	  "text": "La pau sigui amb tu, fill meu. No gaires forasters s'aturen a la casa del Senyor en aquests temps.\n\nSóc l'Andrés, rector d'aquesta parròquia catòlica. Encara queda gent a El Raso que ve a missa, que resa i que demana perdó. Seu, si vols.",
 	  "effects": [{"flag": "capella_primer_contacte", "value": true}],
 	  "choices": [
+		{"label": "Això era a l'altar dels màrtirs. És vostre.", "condition": {"all": [{"flag": "reliquiari_tornat", "value": false}, {"item": "reliquiari"}]}, "effects": [{"flag": "reliquiari_tornat", "value": true}, {"take_item": "reliquiari"}, {"faction_relation": {"faction": "raso", "delta": 12}}], "next": "reliquiari"},
 		{"label": "Qui sou exactament?", "next": "qui"},
 		{"label": "Què és aquesta església?", "next": "esglesia"},
 		{"label": "Què hi ha darrere de l'altar?", "next": "catacumbes"},
@@ -101,9 +103,9 @@
 	  "speaker": "Rector Andrés",
 	  "text": "Déu et rep amb els braços oberts, fill meu. La confessió és un ritu important, però aquí no tenim un confessionari com Déu mana.\n\nDigues el que et pesa. Escoltaré. La resta ho hauràs de parlar amb Aquell que ho sap tot.",
 	  "choices": [
-		{"label": "He matat gent per sobreviure.", "next": "confessio_mort"},
-		{"label": "He robat per menjar.", "next": "confessio_robar"},
-		{"label": "No sé si encara crec en res.", "next": "confessio_final"}
+		{"label": "He matat gent per sobreviure.", "next": "confessio_mort", "effects": [{"xp": 5, "once": "confessio_xp_mort"}]},
+		{"label": "He robat per menjar.", "next": "confessio_robar", "effects": [{"xp": 5, "once": "confessio_xp_robar"}]},
+		{"label": "No sé si encara crec en res.", "next": "confessio_final", "effects": [{"xp": 5, "once": "confessio_xp_dubte"}]}
 	  ]
 	},
 	"confessio_mort": {
@@ -123,7 +125,6 @@
 	"confessio_final": {
 	  "speaker": "Rector Andrés",
 	  "text": "Déu et doni la pau. Digues tres vegades «Senyor, tingues pietat de mi» i vés-te'n en pau.\n\nI si no et surt cap paraula, seu aquí un moment. A vegades el silenci també és una pregària.",
-	  "effects": [{"xp": 5}],
 	  "choices": [
 		{"label": "Gràcies, pare.", "next": null}
 	  ]
@@ -132,6 +133,7 @@
 	  "speaker": "Rector Andrés",
 	  "text": "La pau sigui amb tu, fill meu. La missa encara no ha començat, però la porta de l'església sempre és oberta.",
 	  "choices": [
+		{"label": "Això era a l'altar dels màrtirs. És vostre.", "condition": {"all": [{"flag": "reliquiari_tornat", "value": false}, {"item": "reliquiari"}]}, "effects": [{"flag": "reliquiari_tornat", "value": true}, {"take_item": "reliquiari"}, {"faction_relation": {"faction": "raso", "delta": 12}}], "next": "reliquiari"},
 		{"label": "Què hi ha darrere de l'altar?", "next": "catacumbes"},
 		{"label": "Vinc a confessar-me.", "next": "confessio"},
 		{"label": "Què saps dels Vàndalos?", "next": "passat"},
@@ -157,6 +159,7 @@
 	  "speaker": "Rector Andrés",
 	  "text": "Ja has estat a les catacumbes, oi? T'ho veig a la cara.\n\nNo t'ho retrec. Baixeu a buscar respostes, però no hi són allà.",
 	  "choices": [
+		{"label": "Això era a l'altar dels màrtirs. És vostre.", "condition": {"all": [{"flag": "reliquiari_tornat", "value": false}, {"item": "reliquiari"}]}, "effects": [{"flag": "reliquiari_tornat", "value": true}, {"take_item": "reliquiari"}, {"faction_relation": {"faction": "raso", "delta": 12}}], "next": "reliquiari"},
 		{"label": "He vist els nínxols i els altars.", "next": "despres_2"},
 		{"label": "Hi havia ossos per tot arreu.", "next": "despres_3"},
 		{"label": "Adéu.", "next": null}
@@ -179,6 +182,9 @@
 	"successio_pitch": {
 	  "speaker": "Rector Andrés",
 	  "text": "L'Alcalde ha marxat. Ens ha deixat un buit molt gran, i ens força, de nou, a adaptar-nos per sobreviure.\n\nMés val que, en aquest nou món que s'alçarà, el lideri algú que la gent escolti.",
+	  "text_variants": [
+		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "L'Alcalde és mort. Ens ha deixat un buit molt gran, i ens força, de nou, a adaptar-nos per sobreviure.\n\nMés val que, en aquest nou món que s'alçarà, el lideri algú que la gent escolti."}
+	  ],
 	  "effects": [{"flag": "successio_parlat_andres", "value": true}],
 	  "choices": [
 		{"label": "Penso que el que cal al Raso és més fe. Algú com tu. (Compromís)", "next": "successio_andres_encarrec", "next_if": [
@@ -424,6 +430,7 @@
 	  "speaker": "Rector Andrés",
 	  "text": "El poble ja ha triat.",
 	  "choices": [
+		{"label": "Això era a l'altar dels màrtirs. És vostre.", "condition": {"all": [{"flag": "reliquiari_tornat", "value": false}, {"item": "reliquiari"}]}, "effects": [{"flag": "reliquiari_tornat", "value": true}, {"take_item": "reliquiari"}, {"faction_relation": {"faction": "raso", "delta": 12}}], "next": "reliquiari"},
 		{"label": "Adéu.", "next": null}
 	  ]
 	},
@@ -498,6 +505,14 @@
 	  ],
 	  "choices": [
 		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "andres"}
+	  ]
+	},
+	"reliquiari": {
+	  "speaker": "Rector Andrés",
+	  "text": "Jo l'havia donat per perdut. El podies haver venut i no ho hauria sabut mai ningú. Ningú d'aquí, vull dir.\n\nAgafa això. No és un pagament, és el que tinc.",
+	  "effects": [{"claim_quest_reward": "reliquiari_martirs"}],
+	  "choices": [
+		{"label": "Gràcies.", "next": null}
 	  ]
 	}
   }

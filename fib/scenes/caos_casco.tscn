@@ -1,7 +1,7 @@
 [gd_scene load_steps=14 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
-[ext_resource type="Script" path="res://scripts/caos_casco_scene.gd" id="2_root"]
+[ext_resource type="Script" path="res://scripts/location_scene.gd" id="2_root"]
 [ext_resource type="Script" path="res://scripts/caos_casco_world.gd" id="3_world"]
 [ext_resource type="Script" path="res://scripts/hud.gd" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/post_process.tscn" id="5_postprocess"]

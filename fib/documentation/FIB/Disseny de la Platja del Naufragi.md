@@ -11,7 +11,7 @@ Plànol i decisions de la **cala on va encallar el CSCL Europa**, el vaixell mer
 | Peça | Fitxer |
 | --- | --- |
 | Escena | `scenes/platja_naufragi.tscn` |
-| Director | `scripts/platja_naufragi_scene.gd` |
+| Director | `scripts/location_scene.gd` |
 | Món (orquestrador) | `scripts/platja_naufragi_world.gd` |
 | Obra civil Brutalista | `scripts/platja_shell.gd` (`PlatjaShell`) |
 | Paleta PBR, mar i rocs | `scripts/platja_builder.gd` |

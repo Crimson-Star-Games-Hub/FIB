@@ -47,6 +47,9 @@ const FEAR_LINES: Array[String] = [
 	"Ajuda'm! Aquest home ataca la gent!",
 ]
 
+## Canvis de les frases quan qui juga porta una dona.
+const FEMALE_WORDS := {"Aquest home": "Aquesta dona", "boig": "boja"}
+
 ## Comentaris pendents: [nom del parlant, text].
 var _comments: Array = []
 var _comment_t := 0.0
@@ -182,7 +185,11 @@ func _pick_line() -> String:
 	if FEAR_LINES.size() > 1 and index == _last_line:
 		index = (index + 1) % FEAR_LINES.size()
 	_last_line = index
-	return FEAR_LINES[index]
+	var line := FEAR_LINES[index]
+	if GameState.character_gender == GameState.GENDER_FEMALE:
+		for word: String in FEMALE_WORDS:
+			line = line.replace(word, FEMALE_WORDS[word])
+	return line
 
 
 func _show_subtitle(speaker: String, text: String) -> void:

@@ -9,9 +9,9 @@
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "vandalo"}, {"night": true}]}, "node": "javier_assalt_preparat"},
 	{"condition": {"flag": "successio_candidat", "value": "vandalo"}, "node": "javier_esperar_nit"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_treva", "value": true}]}, "node": "javier_treva_feta"},
-	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}, "node": "javier_confirmar_treva_sols"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "sargento_mort", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]}, "node": "javier_confirmar_treva_sols"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "sargento_mort", "value": true}, {"flag": "successio_garcia_carlos", "value": true}]}, "node": "javier_confirmar_treva_sense_sargento"},
-	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"any": [{"flag": "successio_garcia_carlos", "value": true}, {"all": [{"flag": "successio_garcia_sargento", "value": true}, {"flag": "carlos_mort", "value": true}]}]}]}, "node": "javier_confirmar_treva"},
+	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"any": [{"flag": "successio_garcia_carlos", "value": true}, {"all": [{"flag": "successio_garcia_sargento", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]}]}]}, "node": "javier_confirmar_treva"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "successio_garcia_carlos", "value": false}, {"any": [{"flag": "sargento_mort", "value": true}, {"flag": "successio_garcia_sargento", "value": true}]}]}, "node": "javier_espera_carlos"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}, {"flag": "successio_garcia_negociacio", "value": true}, {"flag": "sargento_mort", "value": false}, {"flag": "successio_garcia_sargento", "value": false}]}, "node": "javier_espera_sargento"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_proposta", "value": true}]}, "node": "javier_proposta_garcia"},
@@ -35,6 +35,9 @@
 	"javier_pitch": {
 	  "speaker": "Javier",
 	  "text": "Qui ets tu? Espera... Sé qui ets: el foraster de l'Alcalde. Ara que el vell se n'ha anat, s'obre una oportunitat magnífica.\n\nVull que els meus tornin a tenir el lloc que ens correspon, sense estar malvivint amagats aquí, perduts al mig del no-res.\n\nÉs l'hora de la venjança, de fer justícia.\n\nSi vols ajudar-nos, et diré com.",
+	  "text_variants": [
+		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "Qui ets tu? Espera... Sé qui ets: el foraster de l'Alcalde. Ara que el vell és mort, s'obre una oportunitat magnífica.\n\nVull que els meus tornin a tenir el lloc que ens correspon, sense estar malvivint amagats aquí, perduts al mig del no-res.\n\nÉs l'hora de la venjança, de fer justícia.\n\nSi vols ajudar-nos, et diré com."}
+	  ],
 	  "effects": [{"flag": "successio_parlat_lider", "value": true}],
 	  "choices": [
 		{"label": "T'ajudaré a prendre El Raso. (Compromís)", "next": "javier_encarrec", "next_if": [
@@ -157,14 +160,14 @@
 	  "speaker": "Javier",
 	  "text": "Així que el metge vol una treva... Em va salvar la vida i ara em demana que deixi les armes. Fotut.\n\nPerò no em refio d'en Carlos ni dels seus guàrdies. Si he de seure a una taula, vull que el Sargento hi vingui amb la paraula que ningú no ens atacarà mentre parlem, i que qui mani la guàrdia també ho signi. Aconsegueix això i parlem de la resta.",
 	  "text_variants": [
-		{"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}, "text": "Així que el metge vol una treva... Em va salvar la vida i ara em demana que deixi les armes. Fotut.\n\nEl Sargento i en Carlos ja han caigut, i els guàrdies que queden no tenen cap amo. Si el metge vol seure amb nosaltres, que ho digui clar i ens doni la seva paraula; amb tu o amb ell, parlem de la resta."},
+		{"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]}, "text": "Així que el metge vol una treva... Em va salvar la vida i ara em demana que deixi les armes. Fotut.\n\nEl Sargento i en Carlos ja han caigut, i els guàrdies que queden no tenen cap amo. Si el metge vol seure amb nosaltres, que ho digui clar i ens doni la seva paraula; amb tu o amb ell, parlem de la resta."},
 		{"condition": {"flag": "sargento_mort", "value": true}, "text": "Així que el metge vol una treva... Em va salvar la vida i ara em demana que deixi les armes. Fotut.\n\nPerò no em refio d'en Carlos ni dels seus guàrdies. Si he de seure a una taula, vull que qui mani la guàrdia ho signi i garanteixi que ningú no ens atacarà mentre parlem. Aconsegueix això i parlem de la resta."},
-		{"condition": {"flag": "carlos_mort", "value": true}, "text": "Així que el metge vol una treva... Em va salvar la vida i ara em demana que deixi les armes. Fotut.\n\nPerò no em refio dels guàrdies que queden. Si he de seure a una taula, vull que el Sargento hi vingui amb la seva paraula que ningú no ens atacarà mentre parlem. Aconsegueix això i parlem de la resta."}
+		{"condition": {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}, "text": "Així que el metge vol una treva... Em va salvar la vida i ara em demana que deixi les armes. Fotut.\n\nPerò no em refio dels guàrdies que queden. Si he de seure a una taula, vull que el Sargento hi vingui amb la seva paraula que ningú no ens atacarà mentre parlem. Aconsegueix això i parlem de la resta."}
 	  ],
 	  "choices": [
 		{"label": "Li diré.", "next": "javier_espera_sargento", "next_if": [
-		  {"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}, "next": "javier_espera_doctor"},
-		  {"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": false}]}, "next": "javier_espera_carlos"}
+		  {"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]}, "next": "javier_espera_doctor"},
+		  {"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": false}, {"flag": "successio_andres_carlos_exiliat", "value": false}]}, "next": "javier_espera_carlos"}
 		], "effects": [{"flag": "successio_garcia_negociacio", "value": true}, {"xp": 10}]},
 		{"label": "Deixa'm pensar-ho.", "next": null}
 	  ]

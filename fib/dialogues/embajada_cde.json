@@ -8,8 +8,10 @@
       "speaker": "Embajadora Clara",
       "text": "Benvingut a l'Embaixada de la Confederació de l'Ebre. Aquí encara es pot parlar sense cridar; aprofita-ho.",
       "choices": [
+        {"label": "Què falta per tancar l'acord amb Portinatx?", "condition": {"all": [{"reward_pending": "origen_diplomatic"}, {"flag": "embajada_alianca_parlada", "value": true}, {"relation": {"faction": "confederacio_ebre", "max": 29}}]}, "next": "acord_falta"},
+        {"label": "Signem l'acord amb Portinatx.", "condition": {"all": [{"reward_pending": "origen_diplomatic"}, {"flag": "embajada_alianca_parlada", "value": true}, {"relation": {"faction": "confederacio_ebre", "min": 30}}]}, "next": "acord"},
         {"label": "Vinc a buscar suport per al meu poble.", "condition": {"flag": "embajada_alianca_parlada", "value": false}, "effects": [{"flag": "embajada_alianca_parlada", "value": true}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 15}}, {"xp": 8}], "next": "alianca"},
-        {"label": "Vull aportar recursos a la Confederació [25 Vaines]", "condition": {"vaines": 25}, "effects": [{"spend_vaines": 25}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 8}}], "next": "aportacio"},
+        {"label": "Vull aportar recursos a la Confederació [25 Vaines]", "condition": {"all": [{"vaines": 25}, {"daily": "donatiu_cde"}, {"relation": {"faction": "confederacio_ebre", "max": 49}}]}, "effects": [{"spend_vaines": 25}, {"daily": "donatiu_cde"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 8, "cap": 50}}], "next": "aportacio"},
         {"label": "Què ofereix l'Embaixada?", "next": "comerc"},
         {"label": "Qui és la Confederació?", "next": "cde"},
         {"label": "Adéu.", "next": null}
@@ -43,6 +45,21 @@
       "text": "Pobles i milícies que controlen el curs del riu. Aquí no manem nosaltres, però la nostra paraula encara pesa quan es tracta d'obrir o tancar rutes.",
       "choices": [
         {"label": "Adéu.", "next": null}
+      ]
+    },
+    "acord_falta": {
+      "speaker": "Embajadora Clara",
+      "text": "Confiança. No signo rutes amb algú que només he vist una vegada. Aporta alguna cosa a la Confederació uns quants dies, i tornem a seure.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "acord": {
+      "speaker": "Embajadora Clara",
+      "text": "Una barcassa cada dos mesos fins a Portinatx, i ells ens hi deixen carregar aigua. No és una aliança de les que surten als llibres, però flota.\n\nSigna aquí. I això és per al viatge.",
+      "effects": [{"claim_quest_reward": "origen_diplomatic"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 10}}],
+      "choices": [
+        {"label": "Signar.", "next": null}
       ]
     }
   }

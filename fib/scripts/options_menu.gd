@@ -148,7 +148,7 @@ func _build_panel() -> void:
 	var title := MenuStyle.label("OPCIONS", 28, MenuStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(title)
-	vbox.add_child(_spacer(2))
+	vbox.add_child(MenuStyle.spacer(2))
 
 	# --- VÍDEO ---------------------------------------------------------------
 	vbox.add_child(_section_title("VÍDEO"))
@@ -544,18 +544,6 @@ func _sync_from_settings() -> void:
 	_block_toggle_check.set_pressed_no_signal(GameSettings.block_toggle)
 	_sync_radio_station()
 
-func _on_station_selected(index: int) -> void:
-	_on_station_option_selected(index)
-
-
-func _on_radio_station_selected(index: int) -> void:
-	_on_station_option_selected(index)
-
-
-func _on_emissora_selected(index: int) -> void:
-	_on_station_option_selected(index)
-
-
 func _on_station_option_selected(index: int) -> void:
 	var radio_node := get_node_or_null("/root/Radio")
 	if radio_node == null or _station_option == null:
@@ -570,14 +558,6 @@ func _on_station_option_selected(index: int) -> void:
 
 
 func _on_radio_station_changed(_id: Variant = null) -> void:
-	_sync_radio_station()
-
-
-func _sync_station() -> void:
-	_sync_radio_station()
-
-
-func _sync_emissora() -> void:
 	_sync_radio_station()
 
 
@@ -641,12 +621,6 @@ func _gold_line() -> Control:
 	line.color = MenuStyle.GOLD_DIM
 	line.custom_minimum_size = Vector2(0, 2)
 	return line
-
-
-func _spacer(h: int) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(0, h)
-	return c
 
 
 func _play_ui(kind: StringName) -> void:

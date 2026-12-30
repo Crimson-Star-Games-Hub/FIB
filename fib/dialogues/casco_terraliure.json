@@ -8,6 +8,7 @@
       "speaker": "Rocío",
       "text": "No aixecis la veu. Passa endins o queda't a la porta, però no et quedis mirant enrere.",
       "choices": [
+        {"label": "El noi de l'Almacén ja és fora.", "condition": {"reward_pending": "porta_oberta"}, "next": "noi_fora"},
         {"label": "Qui sou?", "next": "terra"},
         {"label": "Puc fer alguna cosa per vosaltres?", "condition": {"flag": "terra_lliure_ajuda", "value": false}, "effects": [{"flag": "terra_lliure_ajuda", "value": true}, {"faction_relation": {"faction": "terra_lliure", "delta": 5}}], "next": "ajuda"},
         {"label": "Què hi ha a la resta del Casco?", "next": "barris"},
@@ -25,7 +26,7 @@
     },
     "ajuda": {
       "speaker": "Rocío",
-      "text": "Amb això ja tens el peu dins. Si algun dia necessites passar desapercebut per les Adoberies, aquí tindràs una porta oberta. No ho facis malbé.",
+      "text": "Hi ha un noi engabiat a l'Almacén de l'Estación. El vigila una màquina, no pas gent, i per això ningú de nosaltres no n'ha tornat. Treu-lo d'allà i aquí tindràs sempre una porta oberta.",
       "choices": [
         {"label": "Ho recordaré.", "next": null}
       ]
@@ -33,6 +34,14 @@
     "barris": {
       "speaker": "Rocío",
       "text": "A l'est hi ha l'Hospital de la Caridad; les germanes encara curen qui poden. Al nord-est, El Coso: la Horda hi fa les seves baralles i els seus negocis. I a l'Ensanche, millor no anar-hi sense saber què vols.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "noi_fora": {
+      "speaker": "Rocío",
+      "text": "Ja l'he vist. No parla gaire, però menja. Això és del que guardem per marxar corrents; aquesta setmana no marxem.",
+      "effects": [{"claim_quest_reward": "porta_oberta"}, {"faction_relation": {"faction": "terra_lliure", "delta": 10}}],
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

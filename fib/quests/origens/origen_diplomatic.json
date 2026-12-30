@@ -4,7 +4,9 @@
   "description": "Portinatx necessita recursos. Troba l'Embaixada de la Confederació de l'Ebre a Ciudad Caos i obre-hi una aliança.",
   "auto_start": false,
   "objectives": [
-    {"id": "troba_embaixada", "description": "Troba l'Embaixada de la CdE a Ciudad Caos", "type": "area", "target": "embaixada_cde_ciudad_caos"}
+    {"id": "troba_embaixada", "xp": 400, "description": "Troba l'Embaixada de la CdE a Ciudad Caos", "type": "area", "target": "embaixada_cde_ciudad_caos"}
   ],
-  "rewards": {"xp": 0, "vaines": 0}
+  "rewards": {"xp": 0, "vaines": 250, "items": [{"id": "racio", "count": 10}]},
+  "reward_giver": "embajada_cde",
+  "reward_giver_name": "Embajadora Clara"
 }

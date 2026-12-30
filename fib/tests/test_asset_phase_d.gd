@@ -43,7 +43,7 @@ func _zone_config() -> Dictionary:
 	var script = load(AMBIENT_LIFE_PATH)
 	if script == null:
 		return {}
-	return script.get_script_constant_map().get("ZONE_CONFIG", {})
+	return script.get("ZONE_CONFIG")
 
 
 func test_flicker_pattern_is_deterministic_and_bounded() -> void:

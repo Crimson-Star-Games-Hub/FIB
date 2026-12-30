@@ -29,6 +29,7 @@ const NoteReaderScript := preload("res://scripts/note_reader.gd")
 const SuccessionRegistryScript := preload("res://scripts/succession_registry.gd")
 const QuickLootScript := preload("res://scripts/quick_loot.gd")
 const TizaEffectsScript := preload("res://scripts/tiza_effects.gd")
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
 const RewardNoticeScript := preload("res://scripts/reward_notice.gd")
 const ProvincialMapDataScript := preload("res://scripts/provincial_map_data.gd")
 const ZoneTitleScript := preload("res://scripts/zone_title_overlay.gd")
@@ -40,6 +41,12 @@ const HINT_GAMEPAD := "Start: pausa · Back: inventari · RB: missions · LB: ma
 ## s'ajusta en diverses línies dins d'aquesta amplària per no tapar els
 ## panells laterals (equip a l'esquerra, Vaines i pistes a la dreta).
 const QUEST_TRACKER_WIDTH := 500.0
+## Segons entre la mort i les opcions de mort: deixa acabar la caiguda.
+const DEATH_FALL_TIME := 2.2
+## Espera curta quan una escena s'obre amb el jugador ja mort.
+const DEATH_REOPEN_TIME := 0.6
+## Acció del botó PERSONATGE NOU de les opcions de mort.
+const DEATH_ACTION_NEW := "personatge_nou"
 const QUEST_TRACKER_TOP := 46.0
 
 var _level_label: Label
@@ -130,6 +137,8 @@ var _stealth_label: Label
 var _hint_label: Label
 ## Diàleg de mort: carregar l'última partida o crear un personatge nou.
 var _death_dialog: ConfirmationDialog
+## Segons que falten per obrir les opcions de mort (negatiu = no en marxa).
+var _death_delay := -1.0
 ## Indicador de direcció del mal i vinyeta de salut baixa.
 var _damage_indicator: Control
 var _damage_layer: CanvasLayer
@@ -192,6 +201,7 @@ func _ready() -> void:
 	add_child(_cheats)
 	_creation = CharacterCreationScreen.new()
 	_creation.character_created.connect(_on_character_created)
+	_creation.cancelled.connect(_on_creation_cancelled)
 	add_child(_creation)
 	_reward_notice = RewardNoticeScript.new()
 	_reward_notice.name = "AvisRecepcio"
@@ -209,9 +219,19 @@ func _ready() -> void:
 		ControlBindings.device_changed.connect(_on_device_changed)
 	_refresh_all()
 	_refresh_hint_label()
+	_warn_recovered_save()
+
+
+## Avisa que la partida carregada surt de la còpia de seguretat.
+func _warn_recovered_save() -> void:
+	if not SaveGame.recovered_from_backup:
+		return
+	SaveGame.recovered_from_backup = false
+	_feedback_text("PARTIDA MALMESA · S'ha recuperat la còpia anterior", "warning")
 
 
 func _process(delta: float) -> void:
+	_tick_death(delta)
 	_try_open_pending_epilogue()
 	_tick_zone_title(delta)
 	_refresh_tiza_visuals()
@@ -276,6 +296,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Amb la creació de personatge oberta, tota l'entrada va a la pantalla
 	# (nom, botons): no es poden obrir inventari, missions, mapa ni pausa.
 	if _creation != null and _creation.visible:
+		return
+	# Mort, l'únic que es pot obrir són les opcions de mort.
+	if GameState.is_dead():
 		return
 	if event is InputEventKey and event.pressed and event.echo:
 		return
@@ -576,6 +599,9 @@ func _try_open_pending_epilogue() -> void:
 func _on_shop_requested(vendor_id: StringName) -> void:
 	if _shop == null or GameState.modal_open:
 		return
+	if ShopManager.refuses(vendor_id):
+		show_feedback("NO ET VOL VENDRE RES")
+		return
 	GameState.push_modal(&"shop")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_shop.open(vendor_id)
@@ -742,13 +768,29 @@ func _on_player_died() -> void:
 	if _creation == null or _creation.visible:
 		return
 	_play_ui("death")
-	var tw := create_tween()
-	tw.tween_interval(2.2)
-	tw.tween_callback(_open_death_flow)
+	_death_delay = DEATH_FALL_TIME
+
+
+## Obre les opcions de mort quan toca. Es comprova a cada fotograma i no amb un
+## temporitzador lligat a l'escena: si el jugador mor just quan en canvia, el
+## HUD de l'escena nova també el troba mort i l'hi mostra.
+func _tick_death(delta: float) -> void:
+	if not GameState.is_dead():
+		_death_delay = -1.0
+		return
+	if _creation.visible or _death_dialog.visible or LoadingScreen.is_loading():
+		return
+	if _death_delay < 0.0:
+		_death_delay = DEATH_REOPEN_TIME
+	_death_delay -= delta
+	if _death_delay <= 0.0:
+		_death_delay = -1.0
+		_open_death_flow()
 
 
 func _open_death_flow() -> void:
-	if GameState.first_mission or not SaveGame.has_any_save():
+	# Morir forma part de la introducció: després sempre ve el personatge nou.
+	if GameState.first_mission:
 		_open_character_creation()
 	else:
 		_open_death_options()
@@ -760,9 +802,13 @@ func _build_death_dialog() -> void:
 	_death_dialog.title = "HAS MORT"
 	_death_dialog.dialog_text = "Pots carregar l'última partida o crear un personatge nou."
 	_death_dialog.ok_button_text = "CARREGAR ÚLTIMA PARTIDA"
-	_death_dialog.cancel_button_text = "PERSONATGE NOU"
+	# Esc i la creu de la finestra compten com a cancel·lar: porten al menú
+	# principal, mai a començar de zero.
+	_death_dialog.cancel_button_text = "MENÚ PRINCIPAL"
+	_death_dialog.add_button("PERSONATGE NOU", false, DEATH_ACTION_NEW)
 	_death_dialog.confirmed.connect(_on_death_load)
-	_death_dialog.canceled.connect(_on_death_new_character)
+	_death_dialog.canceled.connect(_on_death_main_menu)
+	_death_dialog.custom_action.connect(_on_death_custom_action)
 	add_child(_death_dialog)
 
 
@@ -771,29 +817,50 @@ func _open_death_options() -> void:
 		return
 	GameState.push_modal(&"death")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_death_dialog.get_ok_button().disabled = not SaveGame.has_any_save()
 	_death_dialog.popup_centered()
 
 
 func _on_death_load() -> void:
 	GameState.pop_modal(&"death")
-	if not SaveGame.load_latest_game():
-		_open_character_creation()
+	# Si la càrrega falla, `_tick_death` torna a mostrar les opcions.
+	SaveGame.load_latest_game()
 
 
-func _on_death_new_character() -> void:
+func _on_death_custom_action(action: StringName) -> void:
+	if action != StringName(DEATH_ACTION_NEW):
+		return
+	_death_dialog.hide()
 	GameState.pop_modal(&"death")
-	_open_character_creation()
+	_open_character_creation(true)
 
 
-func _open_character_creation() -> void:
+## Surt al menú principal. No es desa res: un mort no té partida per guardar.
+func _on_death_main_menu() -> void:
+	GameState.clear_modals()
+	_clear_death_vision()
+	var radio := get_node_or_null("/root/Radio")
+	if radio != null and radio.has_method("stop"):
+		radio.stop()
+	get_tree().change_scene_to_file(LocationRegistryScript.MAIN_MENU_SCENE)
+
+
+## Torna de la creació de personatge a les opcions de mort.
+func _on_creation_cancelled() -> void:
+	_creation.visible = false
+	GameState.clear_modals()
+	_open_death_options()
+
+
+func _open_character_creation(cancellable := false) -> void:
 	if _creation.visible:
 		return
 	_clear_death_vision()
 	GameState.clear_modals()
 	GameState.push_modal(&"creation")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	# En morir no es pot cancel·lar: cal crear el personatge per continuar.
-	_creation.cancellable = false
+	# A la introducció no es pot cancel·lar: cal crear el personatge per continuar.
+	_creation.cancellable = cancellable
 	_creation.open()
 
 
@@ -815,7 +882,7 @@ func _on_character_created(character: Dictionary) -> void:
 	DialogueManager.flags.clear()
 	QuestManager.load_quests()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	get_tree().change_scene_to_file("res://scenes/game.tscn")
+	get_tree().change_scene_to_file(SceneTransitionsScript.scene_path("hospital"))
 
 
 # --- Focus de la finestra -----------------------------------------------------
@@ -854,22 +921,15 @@ func _refresh_quest_tracker() -> void:
 	_refresh_deadline_hint()
 	var qid: StringName = QuestManager.get_active_quest()
 	if qid.is_empty():
-		var active := QuestManager.get_active_quests()
-		if active.is_empty():
-			# Si una missió ja està resolta però la recompensa no s'ha cobrat,
-			# el HUD recorda amb qui cal parlar per rebre-la.
-			var pending: Array = QuestManager.get_pending_rewards()
-			if not pending.is_empty():
-				var pid: StringName = pending[0]
-				var giver: String = QuestManager.reward_giver_name(pid)
-				if giver.is_empty():
-					_quest_label.text = "RECOMPENSA PENDENT"
-				else:
-					_quest_label.text = "RECOMPENSA PENDENT: parla amb %s" % giver
-				return
-			_quest_label.text = ""
-			return
-		qid = active[0]
+		# Si una missió ja està resolta però la recompensa no s'ha cobrat,
+		# el HUD recorda amb qui cal parlar per rebre-la.
+		var unclaimed: Array = QuestManager.get_pending_rewards()
+		_quest_label.text = ""
+		if not unclaimed.is_empty():
+			var giver: String = QuestManager.reward_giver_name(unclaimed[0])
+			_quest_label.text = "RECOMPENSA PENDENT" if giver.is_empty() \
+				else "RECOMPENSA PENDENT: parla amb %s" % giver
+		return
 	var line := "MISSIÓ: " + QuestManager.quest_name(qid)
 	var objs := QuestManager.get_objectives(qid)
 	var visible: Array = []
@@ -939,7 +999,7 @@ func _refresh_deadline_hint() -> void:
 func _refresh_waypoint() -> void:
 	if _waypoint_label == null or not is_inside_tree():
 		return
-	var qid: StringName = QuestManager.get_tracked_quest_id()
+	var qid: StringName = QuestManager.get_active_quest()
 	var wp := QuestWaypoints.primary_for(qid, QuestManager)
 	if wp.is_empty():
 		_waypoint_label.text = ""
@@ -1028,10 +1088,11 @@ func _build_hud() -> void:
 	hp_box.anchor_bottom = 1.0
 	add_child(hp_box)
 
-	_hp_label = _make_label("PV 100 / 100", 20, GOLD)
+	_hp_label = MenuStyle.label("PV 100 / 100", 20, GOLD)
 	hp_box.add_child(_hp_label)
 	_hp_bar = _make_bar(320, 22)
 	hp_box.add_child(_hp_bar)
+	hp_box.add_child(StaminaBar.new())
 
 	# Marc inferior central: nivell i XP.
 	var xp_box := _vbox()
@@ -1044,10 +1105,10 @@ func _build_hud() -> void:
 	add_child(xp_box)
 	xp_box.visible = not GameState.first_mission
 	_xp_box = xp_box
-	_level_label = _make_label("NIVELL 1", 18, GOLD)
+	_level_label = MenuStyle.label("NIVELL 1", 18, GOLD)
 	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	xp_box.add_child(_level_label)
-	_name_label = _make_label("", 13, GOLD_DIM)
+	_name_label = MenuStyle.label("", 13, GOLD_DIM)
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_label.visible = not GameState.first_mission
 	xp_box.add_child(_name_label)
@@ -1055,7 +1116,7 @@ func _build_hud() -> void:
 	xp_box.add_child(_xp_bar)
 
 	# Panell superior central: punts disponibles.
-	_points_label = _make_label("", 20, GOLD)
+	_points_label = MenuStyle.label("", 20, GOLD)
 	_points_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_points_label.anchor_left = 0.5
 	_points_label.anchor_top = 0.0
@@ -1080,17 +1141,17 @@ func _build_hud() -> void:
 	_quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_quest_box.add_theme_constant_override("separation", 2)
 	add_child(_quest_box)
-	_quest_label = _make_label("", 15, GOLD_DIM)
+	_quest_label = MenuStyle.label("", 15, GOLD_DIM)
 	_quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_quest_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_quest_box.add_child(_quest_label)
-	_waypoint_label = _make_label("", 14, GOLD)
+	_waypoint_label = MenuStyle.label("", 14, GOLD)
 	_waypoint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_waypoint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_waypoint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_quest_box.add_child(_waypoint_label)
-	_deadline_label = _make_label("", 13, GOLD_DIM)
+	_deadline_label = MenuStyle.label("", 13, GOLD_DIM)
 	_deadline_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_deadline_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_deadline_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1107,10 +1168,10 @@ func _build_hud() -> void:
 	add_child(money_box)
 	money_box.visible = not GameState.first_mission
 	_money_box = money_box
-	_vaines_label = _make_label("⟡ 0 VAINES", 20, GOLD)
+	_vaines_label = MenuStyle.label("⟡ 0 VAINES", 20, GOLD)
 	_vaines_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	money_box.add_child(_vaines_label)
-	_weight_label = _make_label("PES 0 / 0", 13, GOLD_DIM)
+	_weight_label = MenuStyle.label("PES 0 / 0", 13, GOLD_DIM)
 	_weight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	money_box.add_child(_weight_label)
 
@@ -1125,22 +1186,22 @@ func _build_hud() -> void:
 	add_child(equip_box)
 	equip_box.visible = not GameState.first_mission
 	_equip_box = equip_box
-	var equip_title := _make_label("EQUIPAT", 13, GOLD_DIM)
+	var equip_title := MenuStyle.label("EQUIPAT", 13, GOLD_DIM)
 	equip_box.add_child(equip_title)
-	_equip_label = _make_label("— cap arma —", 17, GOLD)
+	_equip_label = MenuStyle.label("— cap arma —", 17, GOLD)
 	equip_box.add_child(_equip_label)
-	_ammo_label = _make_label("", 16, GOLD_DIM)
+	_ammo_label = MenuStyle.label("", 16, GOLD_DIM)
 	_ammo_label.visible = false
 	equip_box.add_child(_ammo_label)
-	_protection_label = _make_label("", 12, GOLD_DIM)
+	_protection_label = MenuStyle.label("", 12, GOLD_DIM)
 	_protection_label.visible = false
 	equip_box.add_child(_protection_label)
-	_pinned_label = _make_label("", 13, GOLD_DIM)
+	_pinned_label = MenuStyle.label("", 13, GOLD_DIM)
 	_pinned_label.visible = false
 	equip_box.add_child(_pinned_label)
 
 	# Missatge de retroacció (centre) amb la seva icona de tipus a l'esquerra.
-	_feedback_icon = _make_label("", 22, GOLD)
+	_feedback_icon = MenuStyle.label("", 22, GOLD)
 	_feedback_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_feedback_icon.anchor_left = 0.5
 	_feedback_icon.anchor_top = 0.5
@@ -1150,7 +1211,7 @@ func _build_hud() -> void:
 	_feedback_icon.custom_minimum_size = Vector2(44, 0)
 	_feedback_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_feedback_icon)
-	_feedback = _make_label("", 22, GOLD)
+	_feedback = MenuStyle.label("", 22, GOLD)
 	_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_feedback.anchor_left = 0.5
 	_feedback.anchor_top = 0.5
@@ -1202,7 +1263,7 @@ func _build_hud() -> void:
 	# Ajuda discreta dins del joc. Les tecles de prova només surten en builds de
 	# desenvolupament: en release el jugador no ha de veure F1/F7/F9/F10/F11.
 	# El text canvia entre teclat i comandament segons el dispositiu actiu.
-	_hint_label = _make_label("", 13, GOLD_DIM)
+	_hint_label = MenuStyle.label("", 13, GOLD_DIM)
 	_hint_label.name = "AjudaControls"
 	_hint_label.anchor_left = 0.0
 	_hint_label.anchor_top = 1.0
@@ -1214,7 +1275,7 @@ func _build_hud() -> void:
 	_refresh_hint_label()
 
 	# Rellotge del món: dia i hora del cicle de dia i nit.
-	_clock_label = _make_label("DIA 1 · 08:00", 15, GOLD_DIM)
+	_clock_label = MenuStyle.label("DIA 1 · 08:00", 15, GOLD_DIM)
 	_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_clock_label.anchor_left = 1.0
 	_clock_label.anchor_top = 1.0
@@ -1227,7 +1288,7 @@ func _build_hud() -> void:
 
 	# Indicador discret de la llanterna encesa (sobre el rellotge). Substitueix
 	# el missatge invasiu que sortia al centre en encendre-la o apagar-la.
-	_flashlight_label = _make_label("◉ LLANTERNA", 13, GOLD)
+	_flashlight_label = MenuStyle.label("◉ LLANTERNA", 13, GOLD)
 	_flashlight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_flashlight_label.anchor_left = 1.0
 	_flashlight_label.anchor_top = 1.0
@@ -1241,7 +1302,7 @@ func _build_hud() -> void:
 
 	# Estat de la Tiza (eufòria o baixada) amb el temps que queda, a sobre de
 	# l'indicador de la llanterna. Només es veu mentre l'efecte és actiu.
-	_tiza_label = _make_label("", 13, GOLD)
+	_tiza_label = MenuStyle.label("", 13, GOLD)
 	_tiza_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_tiza_label.anchor_left = 1.0
 	_tiza_label.anchor_top = 1.0
@@ -1255,7 +1316,7 @@ func _build_hud() -> void:
 
 	# Subtítols de diàleg ambiental (brot del virus): comentaris dels NPC que
 	# apareixen com a text a la part baixa de la pantalla.
-	_subtitle = _make_label("", 16, Color(0.95, 0.9, 0.8))
+	_subtitle = MenuStyle.label("", 16, Color(0.95, 0.9, 0.8))
 	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_subtitle.anchor_left = 0.5
@@ -1359,6 +1420,7 @@ func _connect_state() -> void:
 	GameState.ammo_changed.connect(_on_ammo_changed)
 	GameState.reload_changed.connect(_on_reload_changed)
 	GameState.weapon_empty.connect(_on_weapon_empty)
+	GameState.out_of_ammo.connect(_on_out_of_ammo)
 	GameState.quitapenas_impact.connect(_on_quitapenas_impact)
 	GameState.damage_blocked.connect(_on_damage_blocked)
 	GameState.alcohol_consumed.connect(_on_alcohol_consumed)
@@ -1621,7 +1683,8 @@ func _on_equipment(_slot: StringName, _id: StringName) -> void:
 	_refresh_ammo()
 
 
-func _on_combat_hit(_target: Node, damage_applied: float, critical: bool = false) -> void:
+func _on_combat_hit(_target: Node, damage_applied: float, critical: bool = false,
+		sneak: bool = false) -> void:
 	# Marcador d'impacte: flaix al punt de mira + quantitat de mal. Els crítics
 	# surten amb un flaix més gran i daurat, i el text ho diu explícitament.
 	_play_ui("crit" if critical else "hit")
@@ -1629,7 +1692,9 @@ func _on_combat_hit(_target: Node, damage_applied: float, critical: bool = false
 	_hit_marker.size = Vector2(18, 18) if critical else Vector2(10, 10)
 	var tw := create_tween()
 	tw.tween_property(_hit_marker, "modulate:a", 0.0, 0.35)
-	if critical:
+	if sneak:
+		_feedback_text("PER SORPRESA −%d" % roundi(damage_applied), "damage")
+	elif critical:
 		_feedback_text("CRÍTIC −%d" % roundi(damage_applied), "damage")
 	else:
 		_feedback_text("−%d" % roundi(damage_applied), "damage")
@@ -1658,6 +1723,12 @@ func _on_weapon_empty() -> void:
 	_play_ui("empty")
 
 
+## No queda cap bala a la motxilla per a l'arma de la mà.
+func _on_out_of_ammo() -> void:
+	_feedback_text("SENSE MUNICIÓ", "damage")
+	_play_ui("empty")
+
+
 ## Impacte de la Quitapenas: so sec al lloc del jugador, sense text al HUD.
 func _on_quitapenas_impact(outcome: int, _material_id: StringName, on_enemy: bool) -> void:
 	if not is_inside_tree():
@@ -1671,8 +1742,9 @@ func _on_quitapenas_impact(outcome: int, _material_id: StringName, on_enemy: boo
 		audio.call("play_impact", material, player.global_position)
 
 
-## Mostra les bales de l'arma de foc equipada (`BALES 12 / 12`), o amaga el
-## marc si l'arma no fa servir carregador (cos a cos, llançables, energia).
+## Mostra les bales de l'arma de foc equipada i les que queden a la motxilla
+## (`BALES 12 / 12  ·  40`), o amaga el
+## marc si l'arma no fa servir carregador (cos a cos, llançables).
 func _refresh_ammo() -> void:
 	if _ammo_label == null:
 		return
@@ -1686,7 +1758,9 @@ func _refresh_ammo() -> void:
 		_ammo_label.text = "RECARREGANT…  %s" % weapon.magazine_text(current)
 		_ammo_label.modulate = Color(1.0, 1.0, 1.0, 0.6)
 	else:
-		_ammo_label.text = "BALES  %s" % weapon.magazine_text(current)
+		_ammo_label.text = "%s  %s  ·  %d" % [
+			"CÀRREGA" if weapon.damage_type == Attribute.VOLTAGE else "BALES",
+			weapon.magazine_text(current), GameState.spare_rounds(weapon)]
 		_ammo_label.modulate = Color(1, 1, 1) if current > 0 else Color(1.0, 0.45, 0.4)
 
 
@@ -1821,16 +1895,6 @@ func _play_ui(kind: StringName, volume_offset_db := 0.0) -> void:
 	var audio := tree.root.get_node_or_null("AudioDirector")
 	if audio != null:
 		audio.call("play_ui", kind, volume_offset_db)
-
-
-func _make_label(text: String, size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", INK)
-	l.add_theme_constant_override("outline_size", 3)
-	return l
 
 
 func _make_bar(width: int, height: int) -> ProgressBar:

@@ -44,7 +44,7 @@ func test_panic_wander_moves() -> void:
 	assert_true(npc.is_panicking(), "L'NPC ha d'estar en mode pànic")
 	assert_false(npc.is_available_for_chatter(), "Amb pànic no pot començar una conversa")
 	var p0 := npc.global_position
-	# Corre a l'atzar i pot tornar a prop de la sortida: compta el punt més llunyà.
+	# Es mira l'allunyament màxim: sense rumb, pot acabar tornant on era.
 	var moved := 0.0
 	for i in range(90):
 		npc._physics_process(1.0 / 60.0)

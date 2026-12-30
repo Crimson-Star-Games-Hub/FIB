@@ -20,7 +20,7 @@ signal died
 signal inventory_changed
 signal vaines_changed(new_amount: int)
 signal equipment_changed(slot: StringName, equipped_id: StringName)
-signal combat_hit(target: Node, damage_applied: float, critical: bool)
+signal combat_hit(target: Node, damage_applied: float, critical: bool, sneak: bool)
 ## L'arma equipada s'ha trencat (durabilitat 0): cal reparar-la al banc.
 signal weapon_broken
 ## El carregador de l'arma equipada ha canviat (bales actuals / màxim).
@@ -29,6 +29,8 @@ signal ammo_changed(current: int, maximum: int)
 signal reload_changed(reloading: bool)
 ## S'ha intentat disparar amb el carregador buit.
 signal weapon_empty
+## No queda munició a la motxilla per a l'arma equipada.
+signal out_of_ammo
 ## Una Quitapenas ha impactat. `outcome` és un valor de `Quitapenas.Outcome`,
 ## `material_id` indica quin material es recuperarà si s'ha trencat i
 ## `on_enemy` diu si ha quedat clavada en un enemic (es recupera al cadàver).
@@ -46,6 +48,8 @@ signal pinned_recipe_changed(recipe_id: StringName)
 signal provincial_location_discovered(location_id: StringName)
 
 # --- Efectes de la Tiza -------------------------------------------------------
+## Segons de vista borrosa de cada copa.
+const ALCOHOL_SECONDS := 4.0
 const TizaEffectsScript := preload("res://scripts/tiza_effects.gd")
 const ProvincialMapDataScript := preload("res://scripts/provincial_map_data.gd")
 const MapDataScript := preload("res://scripts/map_data.gd")
@@ -73,6 +77,8 @@ var health: Health
 var inventory: Inventory
 ## Relació del jugador amb les faccions del món (rang -100..+100).
 var relations: FactionRelations
+## Què recorda cada facció dels teus crims.
+var crimes := CrimeLog.new()
 ## Talents apresos en aquest personatge. Els punts per gastar són a
 ## `stats.talent_points` i els efectes es consulten amb `has_talent()`.
 var learned_talents: Array[StringName] = []
@@ -80,6 +86,9 @@ var learned_talents: Array[StringName] = []
 var _last_stand_day := -1
 ## Nom del personatge actual (es tria a la creació de personatge).
 var character_name := ""
+## Identificador únic del personatge: separa els autoguardats de cadascun
+## encara que dos personatges es diguin igual.
+var character_uid := ""
 ## Gènere del personatge actual (`GENDER_MALE` o `GENDER_FEMALE`).
 var character_gender: StringName = GENDER_MALE
 ## Origen triat a la creació (`Origin.ALL`). Buit si no se n'ha triat cap.
@@ -101,9 +110,11 @@ var _equipped_uid: Dictionary = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLO
 ## Bales que queden al carregador de cada arma, per id. Una arma que no s'ha
 ## disparat mai comença plena; les variants modificades tenen el seu propi
 ## carregador perquè tenen un id únic.
-var _magazines: Dictionary = {}
+var _magazines := MagazineStore.new()
 ## Fases, temporitzadors i multiplicadors de la Dosi de Tiza.
 var _tiza_effects = TizaEffectsScript.new()
+## Menjar que encara fa efecte.
+var digestion := Digestion.new()
 ## Propietaris dels modals oberts (pantalles, diàlegs i transicions). L'últim
 ## que s'hi afegeix és el que té el focus; el joc només es desbloqueja quan la
 ## pila queda buida. Així inventari, botiga, diàleg i càrrega no es poden
@@ -173,6 +184,8 @@ var pinned_recipe: StringName = &""
 ## És un estat transitori: el controla `player.gd` i serveix perquè
 ## `take_damage()` descarti els atacs cos a cos mentre dura.
 var blocking := false
+## Resistència: córrer, bloquejar i cops forts (vegeu `Stamina`).
+var stamina := Stamina.new()
 
 # --- Trampes del menú de desenvolupament -------------------------------------
 ## Cert mentre el jugador és invencible: `take_damage()` descarta tot el mal.
@@ -190,33 +203,6 @@ var cheat_pass_speech_checks := false
 ## Cert quan el jugador ja ha passat pel despertar de l'Hospital Central. Evita
 ## repetir el diàleg del Doctor Garcia i reiniciar missions en tornar de El Raso.
 var woke_up := false
-## Cert quan el jugador entra a l'hospital des de la porta de El Raso; el
-## `game_scene.gd` el col·loca davant de la porta en lloc del llit.
-var hospital_entry_from_raso := false
-## Cert quan el jugador entra a l'ajuntament des de la porta de El Raso. El
-## `ajuntament_scene.gd` el col·loca a l'entrada del vestíbul.
-var ajuntament_entry_from_raso := false
-## Cert quan el jugador torna a El Raso des de la porta de l'ajuntament; el
-## `raso_scene.gd` el col·loca davant de la façana de l'ajuntament.
-var raso_entry_from_ajuntament := false
-## Cert quan el jugador baixa al clavegueram des de la tapa del Carrer Major;
-## el `clavegueram_scene.gd` el col·loca a l'entrada de la galeria.
-var clavegueram_entry_from_raso := false
-## Cert quan el jugador torna a El Raso des del clavegueram; el
-## `raso_scene.gd` el col·loca just al costat de la tapa.
-var raso_entry_from_clavegueram := false
-## Cert quan el jugador entra al búnker des del túnel de ventilació del
-## clavegueram; `bunker_scene.gd` el col·loca a l'entrada.
-var bunker_entry_from_clavegueram := false
-## Cert quan el jugador torna al clavegueram des del búnker;
-## `clavegueram_scene.gd` el col·loca davant de la porta del túnel.
-var clavegueram_entry_from_bunker := false
-## Cert quan el jugador entra al Motel de El Raso des de la porta del carrer;
-## `motel_scene.gd` el col·loca a l'entrada de la recepció.
-var motel_entry_from_raso := false
-## Cert quan el jugador torna a El Raso des del Motel; `raso_scene.gd` el
-## col·loca davant de la façana del motel.
-var raso_entry_from_motel := false
 ## Arribada pendent declarada a `scripts/scene_transitions.gd`. Les portes noves
 ## hi desen un identificador (per exemple `esglesia_from_raso`) en lloc de
 ## crear un booleà nou per cada aresta del mapa. L'escena de destinació la
@@ -249,24 +235,17 @@ var barred_houses: Dictionary = {}
 ## entre escenes perquè els gossos del clavegueram i del búnker no tornin a
 ## aparèixer si el jugador surt i torna a entrar.
 var dead_enemies: Dictionary = {}
+## Vida i lloc dels personatges persistents que segueixen vius (`ActorMemory`).
+var actor_states: Dictionary = {}
+## Canvia cada cop que comença o es carrega una partida: qui encara és en una
+## escena d'abans no ha d'escriure res a la nova.
+var state_epoch := 0
 
 ## Registre de loot del m��n ja agafat/obert: id -> estat. `true` per als
 ## objectes del terra ja recollits; Dictionary amb `opened`, `loot_rolled` i
 ## `rolled` per als contenidors. Es conserva entre escenes perquè no tornin a
 ## spawnejar ni a donar el mateix botí en sortir i tornar a entrar.
 var looted_items: Dictionary = {}
-# Àlies per compatibilitat (mateix diccionari, mateixes dades).
-var taken_pickups: Dictionary = looted_items
-var looted_pickups: Dictionary = looted_items
-var picked_up_items: Dictionary = looted_items
-var picked_items: Dictionary = looted_items
-var taken_loot: Dictionary = looted_items
-var looted_loot: Dictionary = looted_items
-var world_loot_state: Dictionary = looted_items
-var loot_state: Dictionary = looted_items
-var opened_containers: Dictionary = looted_items
-var looted_containers: Dictionary = looted_items
-var opened_loot_containers: Dictionary = looted_items
 
 func _ready() -> void:
 	_reset_character_state()
@@ -275,11 +254,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	advance_tiza_effects(delta)
+	digestion.tick(delta, health)
 
 
 ## Crea de zero les estadístiques, la salut i l'inventari i els connecta.
 ## S'usa en arrencar i en començar un personatge nou.
 func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
+	state_epoch += 1
+	actor_states.clear()
+	crimes.restore({})
 	stats = CharacterStats.new()
 	health = Health.new()
 	health.setup(stats)
@@ -290,11 +273,13 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	_equipped_uid = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLOT_BOTTOM: 0}
 	_magazines.clear()
 	_tiza_effects.reset()
+	digestion.reset()
 	learned_talents.clear()
 	_last_stand_day = -1
 	flashlight_on = false
 	pinned_recipe = &""
 	blocking = false
+	stamina.reset()
 	last_damage_source = Vector3.ZERO
 	pending_arrival = &""
 	current_house = &""
@@ -437,19 +422,27 @@ func _connect_signals() -> void:
 	)
 	stats.attribute_changed.connect(_on_attribute_changed)
 	health.hp_changed.connect(func(cur: float, mx: float) -> void: health_changed.emit(cur, mx))
-	health.damaged.connect(func(amt: float, t: StringName) -> void: damaged.emit(amt, t))
+	health.damaged.connect(func(amt: float, t: StringName) -> void:
+		digestion.interrupt()
+		damaged.emit(amt, t))
 	health.healed.connect(func(amt: float) -> void: healed.emit(amt))
 	health.died.connect(func() -> void: died.emit())
 	inventory.contents_changed.connect(func() -> void: inventory_changed.emit())
 	inventory.vaines_changed.connect(func(n: int) -> void: vaines_changed.emit(n))
 	inventory.item_removed.connect(_on_item_removed)
+	inventory.item_added.connect(_on_item_added)
 	relations.relation_changed.connect(
 		func(faction: StringName, value: int) -> void:
 			faction_relation_changed.emit(faction, value)
 	)
 
 
+func _on_item_added(def: ItemDef, _count: int) -> void:
+	_magazines.on_added(def, inventory.last_added_uid)
+
+
 func _on_item_removed(def: ItemDef, _count: int) -> void:
+	_magazines.on_removed(inventory)
 	# Si desapareix l'exemplar exacte que estava equipat, passem la ranura a un
 	# altre exemplar del mateix objecte si en queda cap; si no, la buidem.
 	if def == null:
@@ -513,8 +506,12 @@ func has_visited_zone(zone_key: String) -> bool:
 
 ## Marca una zona com a visitada perquè el títol emergent no torni a sortir.
 func mark_zone_visited(zone_key: String) -> void:
-	if not zone_key.is_empty():
-		visited_zones[zone_key] = true
+	if zone_key.is_empty() or has_visited_zone(zone_key):
+		return
+	visited_zones[zone_key] = true
+	# La introducció és d'un altre personatge.
+	if XpRewards.is_discovery(zone_key) and not first_mission:
+		gain_xp(XpRewards.DISCOVERY)
 
 
 ## Cert si una sala o zona del mapa local ja s'ha explorat en aquesta partida.
@@ -786,18 +783,11 @@ func start_new_character(
 ) -> void:
 	var clean := new_name.strip_edges()
 	character_name = clean if not clean.is_empty() else DEFAULT_CHARACTER_NAME
+	character_uid = "%d-%d" % [int(Time.get_unix_time_from_system()), randi()]
 	character_gender = gender if gender in GENDERS else GENDER_MALE
 	character_origin = Origin.sanitize(origin_id)
 	woke_up = false
-	hospital_entry_from_raso = false
-	ajuntament_entry_from_raso = false
-	raso_entry_from_ajuntament = false
-	clavegueram_entry_from_raso = false
-	raso_entry_from_clavegueram = false
-	bunker_entry_from_clavegueram = false
-	clavegueram_entry_from_bunker = false
-	motel_entry_from_raso = false
-	raso_entry_from_motel = false
+	pending_arrival = &""
 	dead_enemies.clear()
 	looted_items.clear()
 	_reset_faction_alerts()
@@ -864,20 +854,13 @@ func _apply_origin_bonuses() -> void:
 ## El nom i el gènere es triaran a la creació de personatge quan el jugador mori.
 func start_intro_character() -> void:
 	character_name = ""
+	character_uid = ""
 	character_gender = GENDER_MALE
 	character_origin = &""
 	first_mission = true
 	modal_open = false
 	woke_up = false
-	hospital_entry_from_raso = false
-	ajuntament_entry_from_raso = false
-	raso_entry_from_ajuntament = false
-	clavegueram_entry_from_raso = false
-	raso_entry_from_clavegueram = false
-	bunker_entry_from_clavegueram = false
-	clavegueram_entry_from_bunker = false
-	motel_entry_from_raso = false
-	raso_entry_from_motel = false
+	pending_arrival = &""
 	dead_enemies.clear()
 	looted_items.clear()
 	_reset_faction_alerts()
@@ -915,9 +898,6 @@ func to_save_data() -> Dictionary:
 	for slot in EQUIP_SLOTS:
 		equipment[String(slot)] = String(_equipped.get(slot, &""))
 		equipment_uids[String(slot)] = int(_equipped_uid.get(slot, 0))
-	var magazines := {}
-	for key in _magazines.keys():
-		magazines[String(key)] = int(_magazines[key])
 	var relation_values := {}
 	for key in relations.values.keys():
 		relation_values[String(key)] = int(relations.values[key])
@@ -927,6 +907,7 @@ func to_save_data() -> Dictionary:
 	return {
 		"character": {
 			"name": character_name,
+			"uid": character_uid,
 			"gender": String(character_gender),
 			"origin": String(character_origin),
 			"skin_tone": character_skin_tone,
@@ -955,12 +936,15 @@ func to_save_data() -> Dictionary:
 		"talents": talents,
 		"equipment": equipment,
 		"equipment_uids": equipment_uids,
-		"magazines": magazines,
+		"magazines": _magazines.to_save_data(),
 		"drugs": _tiza_effects.to_save_data(),
+		"digestion": digestion.pending,
 		"relations": relation_values,
 		"variants": _collect_item_variants(),
 		"world": {
 			"dead_enemies": _serialize_dead_enemies(),
+			"actor_states": actor_states.duplicate(true),
+			"crimes": crimes.to_save_data(),
 			"looted_items": looted_items.duplicate(true),
 			"barred_houses": barred_houses.duplicate(true),
 			"current_house": String(current_house),
@@ -972,6 +956,13 @@ func to_save_data() -> Dictionary:
 	}
 
 
+## Identificador del personatge d'una partida desada. Les partides anteriors a
+## `uid` fan servir el nom, l'única dada que els distingia.
+static func saved_character_uid(character: Dictionary) -> String:
+	var uid := String(character.get("uid", ""))
+	return uid if not uid.is_empty() else "nom:" + String(character.get("name", ""))
+
+
 ## Restaura l'estat desat. Les variants d'objecte s'han de reconstruir a
 ## `ItemDB` abans de cridar-ho (ho fa `SaveGame`).
 func restore_from_save_data(data: Dictionary) -> bool:
@@ -980,6 +971,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	_reset_character_state(false)
 	var character: Dictionary = data.get("character", {})
 	character_name = String(character.get("name", DEFAULT_CHARACTER_NAME))
+	character_uid = saved_character_uid(character)
 	var gender := StringName(String(character.get("gender", GENDER_MALE)))
 	character_gender = gender if gender in GENDERS else GENDER_MALE
 	character_origin = Origin.sanitize(StringName(String(character.get("origin", ""))))
@@ -1049,12 +1041,10 @@ func restore_from_save_data(data: Dictionary) -> bool:
 		_equipped[slot] = item_id
 		_equipped_uid[slot] = inventory.uid_at(index)
 
-	_magazines.clear()
-	var magazines: Dictionary = data.get("magazines", {})
-	for key in magazines.keys():
-		_magazines[StringName(String(key))] = int(magazines[key])
+	_magazines.restore(data.get("magazines", {}), inventory)
 	var drugs: Dictionary = data.get("drugs", {})
 	_tiza_effects.restore_from_save_data(drugs)
+	digestion.pending = float(data.get("digestion", 0.0))
 
 	var world: Dictionary = data.get("world", {})
 	dead_enemies.clear()
@@ -1072,6 +1062,8 @@ func restore_from_save_data(data: Dictionary) -> bool:
 			"yaw": float(entry.get("yaw", 0.0)),
 			"scene": String(entry.get("scene", "")),
 		}
+	actor_states = (world.get("actor_states", {}) as Dictionary).duplicate(true)
+	crimes.restore(world.get("crimes", {}))
 	looted_items.clear()
 	var loot: Dictionary = world.get("looted_items", {})
 	for key in loot.keys():
@@ -1126,8 +1118,8 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	house_witnesses = []
 	pending_arrival = &""
 	blocking = false
+	stamina.reset()
 	clear_modals()
-	_clear_entry_flags()
 	_connect_signals()
 
 	health_changed.emit(health.current_hp(), health.max_hp())
@@ -1186,18 +1178,6 @@ func _serialize_dead_enemies() -> Dictionary:
 	return out
 
 
-func _clear_entry_flags() -> void:
-	hospital_entry_from_raso = false
-	ajuntament_entry_from_raso = false
-	raso_entry_from_ajuntament = false
-	clavegueram_entry_from_raso = false
-	raso_entry_from_clavegueram = false
-	bunker_entry_from_clavegueram = false
-	clavegueram_entry_from_bunker = false
-	motel_entry_from_raso = false
-	raso_entry_from_motel = false
-
-
 # --- API curta ---------------------------------------------------------------
 
 func gain_xp(base_amount: int) -> int:
@@ -1247,6 +1227,30 @@ func learn_talent(talent_id: StringName) -> bool:
 	learned_talents.append(talent_id)
 	_sync_talent_max_hp()
 	talent_learned.emit(talent_id)
+	return true
+
+
+## Vaines que costa tornar a repartir els talents.
+func respec_cost() -> int:
+	return stats.level * Talent.RESPEC_COST_PER_LEVEL
+
+
+## Cert si es poden tornar a repartir ara: cal tenir-ne, poder-ho pagar i no
+## estar en perill.
+func can_respec_talents() -> bool:
+	return not learned_talents.is_empty() and inventory.vaines >= respec_cost() \
+		and Rest.is_safe(get_tree())
+
+
+## Desaprèn tots els talents, en torna els punts i cobra les Vaines.
+func respec_talents() -> bool:
+	if not can_respec_talents() or not inventory.spend_vaines(respec_cost()):
+		return false
+	for talent_id in learned_talents:
+		stats.talent_points += Talent.cost(talent_id)
+	learned_talents.clear()
+	_sync_talent_max_hp()
+	talent_points_changed.emit(stats.talent_points)
 	return true
 
 
@@ -1321,11 +1325,26 @@ func take_damage(damage_type: StringName, base_amount: float, source_position: V
 		return 0.0
 	# El bloqueig només atura els cops cos a cos (mal de Violència). Els trets
 	# i les armes de Plom, Rovell o Voltage el travessen, però Guàrdia ferma
-	# en redueix una part.
-	if blocking and dtype == Attribute.VIOLENCIA and base_amount > 0.0:
-		damage_blocked.emit(dtype)
-		return 0.0
+	# en redueix una part. Només protegeix de cara i mentre quedi resistència:
+	# si la guàrdia es trenca, passa la part que no s'ha pogut pagar.
+	if blocking and dtype == Attribute.VIOLENCIA and base_amount > 0.0 \
+			and _faces_attack(source_position):
+		var stopped := stamina.block(base_amount)
+		if stopped > 0.0:
+			damage_blocked.emit(dtype)
+		if stopped >= 1.0:
+			return 0.0
+		base_amount *= 1.0 - stopped
 	return _apply_health_damage(dtype, base_amount, source_position)
+
+
+## Cert si el jugador mira cap al cop. Un cop sense origen conegut compta com a
+## frontal.
+func _faces_attack(source_position: Vector3) -> bool:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	if source_position == Vector3.ZERO or player == null or not player.is_inside_tree():
+		return true
+	return Combat.is_frontal(player, source_position)
 
 
 ## Mal de caiguda: no es pot bloquejar amb l'arma, però la resistència de
@@ -1536,54 +1555,6 @@ func mark_pickup_taken(pickup_id) -> void:
 	looted_items[key] = true
 
 
-func mark_pickup_looted(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func mark_item_taken(item_id) -> void:
-	mark_pickup_taken(item_id)
-
-
-func mark_item_picked_up(item_id) -> void:
-	mark_pickup_taken(item_id)
-
-
-func mark_item_picked(item_id) -> void:
-	mark_pickup_taken(item_id)
-
-
-func mark_loot_taken(loot_id, _state = null) -> void:
-	mark_pickup_taken(loot_id)
-
-
-func mark_loot_picked_up(loot_id) -> void:
-	mark_pickup_taken(loot_id)
-
-
-func mark_taken(id) -> void:
-	mark_pickup_taken(id)
-
-
-func mark_picked_up(id) -> void:
-	mark_pickup_taken(id)
-
-
-func register_pickup_taken(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func set_pickup_taken(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func add_taken_pickup(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
-func add_looted_pickup(pickup_id) -> void:
-	mark_pickup_taken(pickup_id)
-
-
 func is_pickup_taken(pickup_id) -> bool:
 	if pickup_id == null:
 		return false
@@ -1596,44 +1567,6 @@ func is_pickup_taken(pickup_id) -> bool:
 	if v is Dictionary:
 		return bool((v as Dictionary).get("taken", false)) or bool((v as Dictionary).get("opened", false))
 	return true
-
-
-func is_pickup_looted(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func is_item_taken(item_id) -> bool:
-	return is_pickup_taken(item_id)
-
-
-func is_item_picked_up(item_id) -> bool:
-	return is_pickup_taken(item_id)
-
-
-func is_loot_taken(loot_id) -> bool:
-	if loot_id == null:
-		return false
-	return looted_items.has(_loot_key(loot_id))
-
-
-func has_pickup_taken(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func has_taken_pickup(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func has_looted_pickup(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func pickup_taken(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
-
-
-func pickup_looted(pickup_id) -> bool:
-	return is_pickup_taken(pickup_id)
 
 
 func mark_container_opened(container_id, state: Dictionary = {}) -> void:
@@ -1650,71 +1583,6 @@ func mark_container_opened(container_id, state: Dictionary = {}) -> void:
 	looted_items[key] = merged
 
 
-func mark_container_looted(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func mark_loot_container_opened(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func set_container_opened(container_id) -> void:
-	mark_container_opened(container_id, {})
-
-
-func register_container_opened(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func add_opened_container(container_id) -> void:
-	mark_container_opened(container_id, {})
-
-
-func mark_opened(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func mark_container(container_id, state: Dictionary = {}) -> void:
-	mark_container_opened(container_id, state)
-
-
-func is_container_opened(container_id) -> bool:
-	if container_id == null:
-		return false
-	var key := _loot_key(container_id)
-	var v = looted_items.get(key, null)
-	if v == null:
-		return false
-	if v is bool:
-		return bool(v)
-	if v is Dictionary:
-		var d := v as Dictionary
-		if d.has("opened"):
-			return bool(d.get("opened", false))
-		# Si no queda botí pendent, es considera obert.
-		if d.has("rolled"):
-			var r = d.get("rolled", [])
-			return (r is Array and (r as Array).is_empty()) and bool(d.get("loot_rolled", false))
-		return bool(d.get("loot_rolled", false))
-	return true
-
-
-func is_container_looted(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
-func is_loot_container_opened(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
-func has_container_opened(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
-func container_opened(container_id) -> bool:
-	return is_container_opened(container_id)
-
-
 func get_container_state(container_id) -> Dictionary:
 	if container_id == null:
 		return {}
@@ -1728,45 +1596,6 @@ func get_container_state(container_id) -> Dictionary:
 		return {"opened": true, "loot_rolled": true, "rolled": []}
 	return {}
 
-
-func get_loot_container_state(container_id) -> Dictionary:
-	return get_container_state(container_id)
-
-
-func get_container_loot(container_id) -> Dictionary:
-	return get_container_state(container_id)
-
-
-func get_opened_container(container_id) -> Dictionary:
-	return get_container_state(container_id)
-
-
-func clear_looted_items() -> void:
-	looted_items.clear()
-
-
-func clear_taken_pickups() -> void:
-	looted_items.clear()
-
-
-func clear_looted_pickups() -> void:
-	looted_items.clear()
-
-
-func clear_opened_containers() -> void:
-	looted_items.clear()
-
-
-func clear_looted_containers() -> void:
-	looted_items.clear()
-
-
-func clear_loot_state() -> void:
-	looted_items.clear()
-
-
-func clear_looted_loot() -> void:
-	looted_items.clear()
 
 ## Resol un ItemDef o id a una definició. Si és id, busca a la base de dades.
 func _resolve_def(id_or_def) -> ItemDef:
@@ -1959,12 +1788,20 @@ func _unequip_slot(slot: StringName) -> StringName:
 # --- Carregador de les armes de foc ------------------------------------------
 
 ## Bales que queden al carregador d'una arma. Les armes sense carregador (cos a
-## cos, llançables i energia) retornen 0. Una arma que encara no ha disparat
-## comença amb el carregador ple.
-func rounds_in_magazine(def: ItemDef) -> int:
-	if def == null or not def.has_magazine():
+## cos i llançables) retornen 0. Una arma que encara no ha disparat
+## comença amb el carregador ple. Cada exemplar té el seu (`uid`); sense dir
+## quin, és el que es porta a la mà.
+func rounds_in_magazine(def: ItemDef, uid: int = 0) -> int:
+	return _magazines.rounds(def, uid if uid > 0 else _magazine_uid(def))
+
+
+## Exemplar de què es parla quan no es diu: l'equipat o, si no, el primer.
+func _magazine_uid(def: ItemDef) -> int:
+	if def == null:
 		return 0
-	return clampi(int(_magazines.get(def.id, def.magazine_size)), 0, def.magazine_size)
+	if equipped_id(SLOT_WEAPON) == def.id:
+		return equipped_weapon_uid()
+	return inventory.uid_at(inventory.stack_index_of(def.id))
 
 
 ## Gasta una bala del carregador. Retorna fals si no en queda cap. Les armes
@@ -1975,17 +1812,56 @@ func consume_round(def: ItemDef) -> bool:
 	var current := rounds_in_magazine(def)
 	if current <= 0:
 		return false
-	_magazines[def.id] = current - 1
+	if randf() < free_shot_chance(def):
+		return true
+	_magazines.set_rounds(def, _magazine_uid(def), current - 1)
 	emit_ammo_state(def)
 	return true
 
 
-## Omple el carregador d'una arma (en acabar de recarregar).
+func free_shot_chance(def: ItemDef) -> float:
+	var chance := Combat.free_shot_chance(def, get_attribute(Attribute.VOLTAGE))
+	if Combat.ammo_id(def) == &"bateria" and has_talent(Talent.CONDENSADOR):
+		chance += Talent.FREE_SHOT_BONUS
+	return chance
+
+
+## Omple el carregador d'una arma sense gastar munició (trampes i proves).
 func fill_magazine(def: ItemDef) -> void:
 	if def == null or not def.has_magazine():
 		return
-	_magazines[def.id] = def.magazine_size
+	_magazines.set_rounds(def, _magazine_uid(def), def.magazine_size)
 	emit_ammo_state(def)
+
+
+## Trets que es poden treure de la munició de la motxilla per a aquesta arma.
+func spare_rounds(def: ItemDef) -> int:
+	var ammo := Combat.ammo_id(def)
+	return inventory.count_of(ammo) * Combat.rounds_per_ammo(def) if ammo != &"" else 0
+
+
+## Trets que falten al carregador i es poden omplir amb munició sencera: una
+## bateria no es gasta si no hi cap tota.
+func missing_rounds(def: ItemDef) -> int:
+	if def == null or not def.has_magazine():
+		return 0
+	var per_unit := Combat.rounds_per_ammo(def)
+	return (def.magazine_size - rounds_in_magazine(def)) / per_unit * per_unit
+
+
+## Recarrega amb la munició que es porta a sobre: omple el que falta fins on
+## arribin les bales. Retorna quantes n'ha posat.
+func reload_from_inventory(def: ItemDef) -> int:
+	if def == null or not def.has_magazine():
+		return 0
+	var current := rounds_in_magazine(def)
+	var loaded := mini(missing_rounds(def), spare_rounds(def))
+	if loaded <= 0:
+		return 0
+	inventory.remove_item(Combat.ammo_id(def), loaded / Combat.rounds_per_ammo(def))
+	_magazines.set_rounds(def, _magazine_uid(def), current + loaded)
+	emit_ammo_state(def)
+	return loaded
 
 
 ## Buidà tots els carregadors. Les armes tornaran a començar plenes, com una
@@ -2020,8 +1896,11 @@ func quick_use_healing() -> Dictionary:
 		if def == null or not def.is_consumable() or def.heal_amount <= 0.0:
 			continue
 		var amount := def.heal_amount * medicine
-		if best == null or (amount >= missing and best_heal < missing) \
-				or (best_heal < missing and amount > best_heal):
+		# El que s'ajusti més a la ferida: un kit de 80 PV no es gasta en una
+		# esgarrapada. En empat, el més petit.
+		var gap := absf(amount - missing)
+		var best_gap := absf(best_heal - missing)
+		if best == null or gap < best_gap or (gap == best_gap and amount < best_heal):
 			best = def
 			best_heal = amount
 	if best == null:
@@ -2069,6 +1948,34 @@ func use_item(id_or_def) -> float:
 	return apply_consumable_effect(def)
 
 
+## Menja (o beu) un aliment: cura a poc a poc fora de combat. Qui no té cap ferida
+## no el malgasta, però beure alcohol sempre es pot. Retorna els PV que donarà.
+func eat(id_or_def) -> float:
+	var def := _resolve_def(id_or_def)
+	if def == null or not def.is_food() or health.is_dead() or not inventory.has_item(def.id):
+		return 0.0
+	var alcohol := _is_alcohol(def.id)
+	var missing := health.max_hp() - health.current_hp() - digestion.pending
+	if missing < 1.0 and not alcohol:
+		return 0.0
+	inventory.remove_item(def.id, 1)
+	var amount := food_heal(def)
+	digestion.pending += amount
+	if alcohol:
+		alcohol_consumed.emit(ALCOHOL_SECONDS)
+	return amount
+
+
+## PV que li dóna un aliment a aquest personatge.
+func food_heal(def: ItemDef) -> float:
+	return Digestion.heal_for(def, get_attribute(Attribute.SUPERVIVENCIA)) \
+		* (Talent.FOOD_MULT if has_talent(Talent.ESTOMAC_DE_FERRO) else 1.0)
+
+
+func healing_talent_multiplier() -> float:
+	return Talent.HEAL_MULT if has_talent(Talent.BONA_BENA) else 1.0
+
+
 ## Aplica l'efecte d'un consumible sense tocar l'inventari (ho fan servir
 ## `use_item` i els consumibles que es prenen directament del món). Retorna
 ## els PV curats.
@@ -2077,11 +1984,11 @@ func apply_consumable_effect(def: ItemDef) -> float:
 		return 0.0
 	var healed := 0.0
 	if def.heal_amount > 0.0:
-		healed = heal(def.heal_amount)
+		healed = heal(def.heal_amount * healing_talent_multiplier())
 	if def.id == &"tiza":
 		use_tiza()
 	if _is_alcohol(def.id):
-		alcohol_consumed.emit(4.0)
+		alcohol_consumed.emit(ALCOHOL_SECONDS)
 	return healed
 
 

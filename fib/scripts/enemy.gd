@@ -57,8 +57,8 @@ var chase_speed: float = 0.0
 ## Distància a partir de la qual deixa de perseguir el jugador. 0 = sense límit.
 var aggro_range: float = 0.0
 ## Si és cert, cal línia de visió lliure (sense parets, mobles ni portes al
-## mig) per detectar el jugador. Un cop detectat, el continua perseguint
-## fins que mor, el jugador desapareix o s'obre un modal.
+## mig) i tenir-lo al davant per detectar el jugador. Si el perd de vista una
+## estona, busca l'últim lloc conegut i, si no el troba, es rendeix.
 var aggro_needs_sight := false
 ## Punts de patrulla (buit = sense patrulla). El gos camina entre ells fent
 ## servir la locomoció normal i s'atura uns instants a cada punt.
@@ -67,10 +67,9 @@ var patrol_speed: float = 1.35
 var patrol_wait_min: float = 1.8
 var patrol_wait_max: float = 3.6
 ## Radi de percepció auditiva (0 = sord). El soroll del jugador depèn de si
-## va ajupit, camina, corre o dispara; en sentir-lo sense veure'l, el gos
-## queda en alerta mirant cap al soroll fins que el veu o es calma.
+## va ajupit, camina o corre; en sentir-lo sense veure'l, s'atura, mira cap al
+## soroll i hi va (vegeu `Perception`).
 var hearing_range: float = 0.0
-var alert_duration: float = 4.5
 var xp_reward: int = 25
 ## Vaines que porta el cadàver com a objecte `vaines` (0 = cap). No es paga
 ## directament en morir: el jugador les ha de recollir del cadàver.
@@ -81,6 +80,11 @@ var vaines_reward: int = 0
 const SEPARATION_RADIUS := 1.7
 ## Pes de la separació respecte del rumb cap al jugador.
 const SEPARATION_WEIGHT := 0.85
+
+# --- Patrulla i cerca ---------------------------------------------------------
+const PATROL_ARRIVE_DISTANCE := 0.35
+## Distància al seu lloc a partir de la qual un enemic sense patrulla hi torna.
+const HOME_DISTANCE := 0.6
 
 # --- Botí del cadàver ---------------------------------------------------------
 ## Probabilitat que el cadàver no tingui res a dins (a més de les Quitapenas
@@ -117,6 +121,12 @@ const STEP_DOWN_SPEED := 8.0
 ## Evita que els gossos mosseguin des de sota el cantell d'una plataforma de
 ## 0,30 m sense pujar-hi: si el jugador és més amunt, continuen la persecució.
 const MELEE_HEIGHT_TOLERANCE := 0.18
+## Fins on arriba un cop o un salt amb mossegada quan el jugador és més amunt (o
+## més avall) i no s'hi pot pujar: una taula, un cotxe o una caixa no són refugi.
+const MELEE_REACH_HEIGHT := 1.3
+## Temps que intenta pujar un esglaó baix abans de mossegar des d'on és. Evita
+## que un cantell difícil el deixi sense atacar.
+const STEP_GIVE_UP_TIME := 1.0
 ## Marge més enllà de la cara tocada pels bigotis on es prova el sostre del graó.
 const STEP_LANDING_MARGIN := 0.10
 ## Temps que el cos manté l'alçada del graó mentre el centre acaba de passar-hi
@@ -136,12 +146,16 @@ var _excluded_player: Node3D
 var _attack_timer := 0.0
 var _dead := false
 var _step_support_timer := 0.0
-var _aggro_active := false
+## Temps que fa que té el jugador a tocar però a una alçada que no abasta.
+var _step_blocked_time := 0.0
+## Què sap del jugador: calma, sospita, cerca o combat.
+var _perception := Perception.new()
+## Lloc on viu un enemic sense patrulla: hi torna si es rendeix.
+var _home := Vector3.ZERO
+var _home_set := false
+var _search_yaw := 0.0
 var _patrol_index := 0
 var _patrol_wait := -1.0
-var _alert_active := false
-var _alert_timer := 0.0
-var _alert_target := Vector3.ZERO
 var _bar_root: Node3D
 var _bar_fill: MeshInstance3D
 var _bar_back: MeshInstance3D
@@ -179,6 +193,14 @@ func _ready() -> void:
 		if not patrol_points.is_empty() else -1.0
 	if spawn_as_corpse:
 		become_corpse()
+	else:
+		ActorMemory.track(self)
+
+
+## On se l'ha de trobar en tornar (`ActorMemory`). Si et perseguia, et perd i
+## torna al seu lloc: no t'espera darrere la porta.
+func memory_place() -> Variant:
+	return null if _perception.in_combat() else global_position
 
 
 ## Assegura que la salut existeix i està connectada (un sol cop), tant si
@@ -221,8 +243,10 @@ func take_damage(damage_type: StringName, base_amount: float) -> float:
 	if _dead:
 		return 0.0
 	_hit_flash = 1.0
-	_aggro_active = true
-	_set_alert(false)
+	var was_alerted := _perception.is_alerted()
+	_perception.enter_combat(_player.global_position if is_instance_valid(_player) \
+		and _player.is_inside_tree() else position)
+	_after_perception_change(was_alerted)
 	return health.take_damage(damage_type, base_amount)
 
 
@@ -241,11 +265,6 @@ func stick_quitapenas(result: Dictionary) -> void:
 ## Cert si l'enemic porta alguna Quitapenas pendent de recuperar.
 func has_stuck_quitapenas() -> bool:
 	return not _thrown_quitapenas.is_empty()
-
-
-## Còpia dels resultats pendents (per a proves i depuració).
-func pending_quitapenas() -> Array:
-	return _thrown_quitapenas.duplicate(true)
 
 
 ## Model visible de l'arma clavada al pit; cada una es desplaça una mica perquè
@@ -387,10 +406,7 @@ func effective_aggro_range() -> float:
 	var range := aggro_range
 	var gs := _game_state()
 	if _player_is_crouching():
-		range *= CROUCH_AGGRO_MULT
-		if gs != null and gs.has_method("has_talent") \
-				and bool(gs.call("has_talent", Talent.PAS_SILENCIOS)):
-			range *= Talent.CROUCH_DETECTION_MULT
+		range *= CROUCH_AGGRO_MULT * Perception.crouch_sight_factor(gs)
 	if gs != null and bool(gs.get("flashlight_on")):
 		range *= FLASHLIGHT_AGGRO_MULT
 	return range
@@ -421,6 +437,11 @@ func corpse_loot_table() -> Array:
 	return ItemDB.loot_pool()
 
 
+## Botí que surt sempre, a més del de la taula.
+func corpse_sure_loot() -> Array:
+	return []
+
+
 ## Construeix i configura el `CorpseLoot` d'aquest enemic. Els enemics amb
 ## `persistent_id` conserven el botí del cadàver entre escenes.
 func _spawn_corpse_loot() -> void:
@@ -432,6 +453,8 @@ func _spawn_corpse_loot() -> void:
 		corpse_loot_table(), CORPSE_LOOT_MIN_ITEMS, CORPSE_LOOT_MAX_ITEMS,
 		CORPSE_LOOT_COUNT_MIN, CORPSE_LOOT_COUNT_MAX, CORPSE_LOOT_EMPTY_CHANCE
 	)
+	entries.append_array(corpse_sure_loot())
+	LootContainer._merge_entries(entries)
 	if vaines_reward > 0:
 		entries.append({"id": ItemDB.VAINES_ITEM_ID, "count": vaines_reward})
 	var loot := CorpseLoot.new()
@@ -522,8 +545,9 @@ func _find_and_attack_player(delta: float) -> void:
 	# Amb la trampa d'invisibilitat activa, l'enemic perd el rastre: s'atura i
 	# no ataca fins que el jugador torna a ser visible.
 	if _player_is_invisible():
-		_aggro_active = false
-		_set_alert(false)
+		var was_alerted := _perception.is_alerted()
+		_perception.reset()
+		_after_perception_change(was_alerted)
 		_step_support_timer = 0.0
 		_advance_intimidation(delta, false)
 		velocity.x = 0.0
@@ -533,33 +557,26 @@ func _find_and_attack_player(delta: float) -> void:
 	_step_support_timer = maxf(0.0, _step_support_timer - delta)
 	var to_player: Vector3 = _player.global_position - global_position
 	var dist := Vector2(to_player.x, to_player.z).length()
-	var close_height := absf(to_player.y) <= MELEE_HEIGHT_TOLERANCE
+	var close_height := _height_in_reach(absf(to_player.y), dist, delta)
 	var flat := Vector3(to_player.x, 0.0, to_player.z)
 	var desired := flat.normalized() if flat.length_squared() > 0.0001 else Vector3.FORWARD
-	var aggro := effective_aggro_range() if chase_speed > 0.0 else 0.0
-	# Adquisició de l'objectiu: si cal línia de visió, una paret o un moble
-	# impedeix detectar el jugador. Un cop detectat, el perseguidor no plega
-	# per distància ni torna al seu punt d'origen: et continua atacant fins
-	# que el mates o surtis de l'escena.
-	if chase_speed > 0.0 and not _aggro_active:
-		var in_range := aggro <= 0.0 or dist <= aggro
-		if in_range and (not aggro_needs_sight or has_line_of_sight_to_player()):
-			_aggro_active = true
-			_set_alert(false)
-	# Sense objectiu visual: si sent el jugador sense veure'l, queda en alerta
-	# mirant cap al soroll; si no, continua la patrulla entre els seus punts.
-	if chase_speed > 0.0 and not _aggro_active:
-		if _update_alert_or_patrol(delta, dist):
+	# Sense haver-te trobat no hi ha persecució: vigila, busca o patrulla. Un cop
+	# et veu ja no plega per distància, sinó perquè et perd de vista.
+	if chase_speed > 0.0:
+		if not _home_set:
+			_home = global_position
+			_home_set = true
+		_update_perception(delta, dist)
+		if not _perception.in_combat():
 			_advance_intimidation(delta, false)
+			_move_without_target(delta)
 			return
 	# La intimidació dura mentre el combat segueix viu. Per als perseguidors
 	# compta el radi de detecció; per als sentinelles quiets, l'abast d'atac.
 	var attack_dist := attack_range
 	if chase_speed <= 0.0 and _player_is_crouching():
 		attack_dist *= CROUCH_AGGRO_MULT
-	var engaged := dist <= attack_dist
-	if chase_speed > 0.0:
-		engaged = _aggro_active or dist <= attack_dist
+	var engaged := chase_speed > 0.0 or dist <= attack_dist
 	_advance_intimidation(delta, engaged)
 	# Els enemics amb `chase_speed` persegueixen el jugador esquivant caixes,
 	# parets i cantonades. Els sentinelles (velocitat 0) es queden quiets i
@@ -567,13 +584,12 @@ func _find_and_attack_player(delta: float) -> void:
 	var moving := false
 	var facing := desired
 	if chase_speed > 0.0:
-		if _aggro_active:
-			# Si el jugador és a una altra alçada (damunt d'una plataforma), no
-			# n'hi ha prou amb la distància horitzontal: cal continuar movent-se
-			# per pujar-hi en lloc d'aturar-se a mossegar el cantell de baix, i
-			# mentre acaba de recolzar-se a dalt ha de seguir endavant.
-			moving = dist > 0.01 and (dist > attack_range * 0.85 or not close_height \
-				or _step_support_timer > 0.0)
+		# Si el jugador és a una altra alçada (damunt d'una plataforma), no
+		# n'hi ha prou amb la distància horitzontal: cal continuar movent-se
+		# per pujar-hi en lloc d'aturar-se a mossegar el cantell de baix, i
+		# mentre acaba de recolzar-se a dalt ha de seguir endavant.
+		moving = dist > 0.01 and (dist > attack_range * 0.85 or not close_height \
+			or _step_support_timer > 0.0)
 		if moving:
 			_sync_nav()
 			# Si hi ha un esglaó baix en la línia cap al jugador (vorera,
@@ -620,9 +636,7 @@ func _find_and_attack_player(delta: float) -> void:
 		if moving:
 			_nav.update_stuck(delta, before, wanted)
 	# Mira cap al jugador (o cap on camina si està rodejant).
-	# Un gos que no t'ha detectat no gira el cap cap a tu a través de les parets.
-	if facing.length_squared() > 0.0001 and dist > 0.1 \
-			and (_aggro_active or chase_speed <= 0.0):
+	if facing.length_squared() > 0.0001 and dist > 0.1:
 		look_at(global_position + facing, Vector3.UP)
 	# Ataca si és a l'abast i el temporitzador ho permet. Els sentinelles
 	# estàtics redueixen el seu abast d'atac si el jugador va ajupit.
@@ -630,66 +644,107 @@ func _find_and_attack_player(delta: float) -> void:
 	# o un moble al mig aturen la mossegada/cop encara que la distància
 	# horitzontal sigui dins l'abast.
 	if dist <= attack_dist and close_height and _attack_timer <= 0.0 \
-			and (chase_speed <= 0.0 or _aggro_active) \
 			and has_line_of_sight_to_player():
 		_attack_timer = attack_cooldown
 		_deal_damage_to_player()
 
 
-## Actualitza l'estat d'alerta (so sentit sense veure el jugador) i la
-## patrulla quan el perseguidor encara no ha adquirit l'objectiu. Retorna cert
-## si ha mogut o aturat el cos i no ha de continuar cap a la persecució.
-func _update_alert_or_patrol(delta: float, dist: float) -> bool:
-	var noise := _player_noise_factor()
-	var heard := hearing_range > 0.0 and noise > 0.0 \
-		and dist <= hearing_range * noise
-	if heard:
-		_alert_target = _player.global_position
-		_alert_timer = alert_duration
-		_set_alert(true)
-	if _alert_active:
-		_alert_timer = maxf(0.0, _alert_timer - delta)
-		if _alert_timer <= 0.0:
-			_set_alert(false)
-		else:
-			velocity.x = 0.0
-			velocity.z = 0.0
-			_nav.reset()
-			var to_noise := Vector3(
-				_alert_target.x - global_position.x, 0.0,
-				_alert_target.z - global_position.z)
-			if to_noise.length_squared() > 0.01:
-				look_at(global_position + to_noise.normalized(), Vector3.UP)
-			return true
-	if not patrol_points.is_empty():
-		_update_patrol(delta)
+## Cert si la diferència d'alçada amb el jugador deixa connectar el cop. Un
+## esglaó que es pot pujar es puja primer; un de massa alt es resol saltant.
+func _height_in_reach(rise: float, dist: float, delta: float) -> bool:
+	if rise <= MELEE_HEIGHT_TOLERANCE:
+		_step_blocked_time = 0.0
 		return true
-	return false
+	_step_blocked_time = _step_blocked_time + delta if dist <= attack_range else 0.0
+	return rise <= MELEE_REACH_HEIGHT \
+		and (rise > STEP_UP_HEIGHT or _step_blocked_time >= STEP_GIVE_UP_TIME)
 
 
-## Factor de soroll del jugador [0..1,35]: ajupit gairebé no se sent, córrer
-## fa més ressò que caminar i estar quiet no genera cap so.
+## Cert si el jugador és a la vista: dins del radi i, si cal línia de visió,
+## al davant i sense res al mig. Amb el combat començat ja no compta cap on mira.
+func _sees_player(dist: float) -> bool:
+	var fighting := _perception.in_combat()
+	var aggro := effective_aggro_range()
+	var reach := maxf(aggro, Perception.COMBAT_SIGHT_RANGE) if fighting else aggro
+	if aggro > 0.0 and dist > reach:
+		return false
+	if not aggro_needs_sight:
+		return true
+	return (fighting or Perception.notices(
+		self, _player.global_position, _player_is_crouching())) \
+		and has_line_of_sight_to_player()
+
+
+func _hears_player(dist: float) -> bool:
+	var noise := _player_noise_factor()
+	return hearing_range > 0.0 and noise > 0.0 and dist <= hearing_range * noise
+
+
+## Actualitza el que sap del jugador i avisa si canvia l'estat d'alerta.
+func _update_perception(delta: float, dist: float) -> void:
+	var was_alerted := _perception.is_alerted()
+	_perception.update(delta, _sees_player(dist), _hears_player(dist), _player.global_position)
+	_after_perception_change(was_alerted)
+
+
+func _after_perception_change(was_alerted: bool) -> void:
+	if was_alerted == _perception.is_alerted():
+		return
+	_nav.reset()
+	if was_alerted:
+		_patrol_wait = maxf(_patrol_wait, 0.5)
+	_on_alert_changed(_perception.is_alerted())
+
+
+## Un soroll fort (un tret) en un lloc: hi va a mirar.
+func hear_noise(where: Vector3) -> void:
+	if _dead or chase_speed <= 0.0:
+		return
+	var was_alerted := _perception.is_alerted()
+	_perception.hear(where)
+	_after_perception_change(was_alerted)
+
+
+## Què fa mentre no et persegueix: mirar cap al soroll, anar a l'últim lloc
+## conegut, patrullar o tornar al seu lloc.
+func _move_without_target(delta: float) -> void:
+	match _perception.state:
+		Perception.State.SUSPICIOUS:
+			_halt()
+			_face_point(_perception.last_known)
+		Perception.State.SEARCHING:
+			if _perception.arrived:
+				_halt()
+				rotation.y = _search_yaw + _perception.look_offset()
+			elif _walk_to(_perception.last_known, chase_speed * Perception.SEARCH_SPEED_FACTOR,
+					Perception.SEARCH_ARRIVE_DISTANCE, delta):
+				_search_yaw = rotation.y
+				_perception.arrive()
+		_:
+			if not patrol_points.is_empty():
+				_update_patrol(delta)
+			elif global_position.distance_to(_home) > HOME_DISTANCE:
+				_walk_to(_home, patrol_speed, HOME_DISTANCE, delta)
+			else:
+				_halt()
+
+
+func _halt() -> void:
+	velocity = Vector3.ZERO
+	_nav.reset()
+
+
+func _face_point(where: Vector3) -> void:
+	var to := Vector3(where.x - global_position.x, 0.0, where.z - global_position.z)
+	if to.length_squared() > 0.01:
+		look_at(global_position + to, Vector3.UP)
+
+
+## Soroll de les passes del jugador per a aquest enemic (vegeu `Perception`).
 func _player_noise_factor() -> float:
-	if _player == null or not is_instance_valid(_player):
-		return 0.0
-	if _player is CharacterBody3D:
-		var vel := (_player as CharacterBody3D).velocity
-		var speed := Vector2(vel.x, vel.z).length()
-		if speed < 0.3:
-			return 0.0
-		if _player_is_crouching():
-			var factor := 0.32
-			var gs := _game_state()
-			if gs != null and gs.has_method("has_talent") \
-					and bool(gs.call("has_talent", Talent.PAS_SILENCIOS)):
-				factor *= Talent.CROUCH_DETECTION_MULT
-			return factor
-		if speed >= 6.5:
-			return 1.25
-		if speed >= 3.2:
-			return 1.0
-		return 0.65
-	return 0.0
+	var gs := _game_state()
+	return Perception.footstep_noise(_player, gs != null and gs.has_method("has_talent") \
+		and bool(gs.call("has_talent", Talent.PAS_SILENCIOS)))
 
 
 ## Camina entre els punts de patrulla fent servir la navegació compartida i
@@ -706,15 +761,18 @@ func _update_patrol(delta: float) -> void:
 			_patrol_index = (_patrol_index + 1) % patrol_points.size()
 			_nav.reset()
 		return
-	var target: Vector3 = patrol_points[_patrol_index]
+	if _walk_to(patrol_points[_patrol_index], patrol_speed, PATROL_ARRIVE_DISTANCE, delta):
+		_patrol_wait = randf_range(patrol_wait_min, patrol_wait_max)
+
+
+## Camina cap a un punt amb la navegació compartida. Cert si ja hi és.
+func _walk_to(target: Vector3, speed: float, stop: float, delta: float) -> bool:
+	velocity.y = 0.0
 	var to_target := Vector3(target.x - global_position.x, 0.0,
 		target.z - global_position.z)
-	if to_target.length() <= 0.35:
-		_patrol_wait = randf_range(patrol_wait_min, patrol_wait_max)
-		velocity.x = 0.0
-		velocity.z = 0.0
-		_nav.reset()
-		return
+	if to_target.length() <= stop:
+		_halt()
+		return true
 	var desired := to_target.normalized()
 	_sync_nav()
 	_nav.target = null
@@ -734,8 +792,8 @@ func _update_patrol(delta: float) -> void:
 		move_dir = move_dir + push * (SEPARATION_WEIGHT * 0.7)
 		if move_dir.length_squared() > 0.0001:
 			move_dir = move_dir.normalized()
-	velocity.x = move_dir.x * patrol_speed
-	velocity.z = move_dir.z * patrol_speed
+	velocity.x = move_dir.x * speed
+	velocity.z = move_dir.z * speed
 	var facing := move_dir
 	if absf(desired.angle_to(move_dir)) <= deg_to_rad(35.0):
 		facing = desired
@@ -746,17 +804,7 @@ func _update_patrol(delta: float) -> void:
 	_nav.update_stuck(delta, before, wanted)
 	if facing.length_squared() > 0.0001:
 		look_at(global_position + facing, Vector3.UP)
-
-
-func _set_alert(on: bool) -> void:
-	if _alert_active == on:
-		return
-	_alert_active = on
-	_nav.reset()
-	if on:
-		_alert_timer = alert_duration
-		_patrol_wait = maxf(_patrol_wait, 0.5)
-	_on_alert_changed(on)
+	return false
 
 
 ## Ganxo perquè les subclasses (per exemple `MutantDog`) reaccionin al canvi
@@ -765,20 +813,26 @@ func _on_alert_changed(_alerted: bool) -> void:
 	pass
 
 
-## Cert mentre el gos ha sentit el jugador però encara no l'ha vist.
+## Cert mentre sospita o busca: el gos ha sentit el jugador però encara no l'ha vist.
 func is_alerted() -> bool:
-	return _alert_active
+	return _perception.is_alerted()
+
+
+## Cert mentre et persegueix.
+func is_in_combat() -> bool:
+	return _perception.in_combat()
+
+
+## Cert si encara no t'ha trobat: un atac el pot agafar per sorpresa. Els
+## sentinelles que no es mouen no abaixen mai la guàrdia.
+func is_unaware() -> bool:
+	return not _dead and chase_speed > 0.0 and not _perception.in_combat()
 
 
 ## Cert mentre l'enemic està patrullant entre punts (sense alerta ni combat).
 func is_patrolling() -> bool:
-	return chase_speed > 0.0 and not _aggro_active and not _alert_active \
+	return chase_speed > 0.0 and _perception.state == Perception.State.CALM \
 		and not patrol_points.is_empty()
-
-
-## Índex del punt de patrulla actiu (per a proves i diagnòstic).
-func patrol_index() -> int:
-	return _patrol_index
 
 
 ## Cert si hi ha un raig lliure (capa del món) entre el cap de l'enemic i el
@@ -919,7 +973,11 @@ func _settle_on_ground(delta: float) -> void:
 			_step_support_timer = 0.0
 		else:
 			return
-	if ground_y < global_position.y - 0.02:
+	if ground_y > global_position.y + 0.02:
+		# El centre ja és damunt de l'esglaó però el cos havia començat a baixar
+		# abans d'acabar de passar el cantell: s'hi torna a recolzar.
+		global_position.y = ground_y
+	elif ground_y < global_position.y - 0.02:
 		global_position.y = move_toward(global_position.y, ground_y,
 			STEP_DOWN_SPEED * delta)
 
@@ -963,7 +1021,9 @@ func _on_died() -> void:
 	if _dead:
 		return
 	_dead = true
-	_set_alert(false)
+	var was_alerted := _perception.is_alerted()
+	_perception.reset()
+	_after_perception_change(was_alerted)
 	reset_intimidation()
 	AudioDirector.play_enemy_death(global_position, not (self is MutantDog))
 	_persist_death()
@@ -983,17 +1043,6 @@ func _on_died() -> void:
 	collision_layer = 0
 	collision_mask = 0
 	call_deferred("become_corpse")
-
-
-func _death_effect() -> void:
-	if not is_inside_tree():
-		queue_free()
-		return
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(self, "scale", Vector3(0.01, 0.01, 0.01), 0.5)
-	tw.tween_property(self, "global_position:y", global_position.y - 0.6, 0.5)
-	tw.chain().tween_callback(queue_free)
 
 
 # --- Construcció visual -------------------------------------------------------

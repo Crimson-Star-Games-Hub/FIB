@@ -10,7 +10,8 @@ class_name Crafting
 ##     transforma una arma compatible en una variant amb més mal).
 ##
 ## Regla d'habilitats: les armes de Plom, Violència i Rovell (cassolanes) i la
-## resta d'objectes es fan amb **Mecànica**; els objectes electrònics i les
+## resta d'objectes es fan amb **Mecànica**; les benes amb **Medicina**, els
+## remeis cassolans i la roba amb **Supervivència**, i els objectes electrònics i les
 ## armes de **Voltage** necessiten **Electrònica**.
 ##
 ## Les armes modificades no comparteixen el `ItemDef` de l'arma base: es crea
@@ -18,8 +19,8 @@ class_name Crafting
 ## registra a `ItemDB` i conserva `base_item_id` i la llista de `mods`. Així
 ## l'inventari, l'equipament i el combat hi funcionen sense casos especials.
 ##
-## Els requisits d'habilitat van per trams (`SKILL_TIERS`: 10, 25, 50, 75 i
-## 100). A més de crear objectes i aplicar millores, el banc permet reanomenar
+## Els requisits d'habilitat van per trams (`SKILL_TIERS`: 10, 20, 30, 40 i
+## 50). A més de crear objectes i aplicar millores, el banc permet reanomenar
 ## una arma i desmuntar-la per recuperar materials.
 
 # --- Ordre de presentació ----------------------------------------------------
@@ -34,6 +35,8 @@ const RECIPE_ORDER: Array[StringName] = [
 	&"barra_ferro",
 	&"quitapenas",
 	&"pistola_casolana",
+	&"pantalons_militars",
+	&"jaqueta_militar",
 ]
 
 const MOD_ORDER: Array[StringName] = [
@@ -46,10 +49,10 @@ const MOD_ORDER: Array[StringName] = [
 ]
 
 ## Escala de requisits d'habilitat. Els objectes més complicats del joc han
-## d'anar pujant de trams: bàsic (10), intermedi (25), avançat (50), molt
-## avançat (75) i obra mestra (100). Així invertir punts a Mecànica i
-## Electrònica té un efecte real a llarg termini.
-const SKILL_TIERS: Array[int] = [10, 25, 50, 75, 100]
+## d'anar pujant de trams: bàsic (10), intermedi (20), avançat (30), molt
+## avançat (40) i obra mestra (50). Al nivell 8 s'han repartit uns 55 punts
+## (`tests/test_progression.gd`): el 40 és per a qui s'hi especialitza.
+const SKILL_TIERS: Array[int] = [10, 20, 30, 40, 50]
 
 ## Requisit per desmuntar una arma: el tram bàsic.
 const DISMANTLE_SKILL_REQUIRED := 10
@@ -70,15 +73,15 @@ const RECIPES := {
 		"output": &"banda_medicinal",
 		"count": 1,
 		"materials": {&"drap_brut": 2, &"vi_blanc": 1, &"ampolla_buida": 1},
-		"skill": Attribute.MECANICA,
+		"skill": Attribute.MEDICINA,
 		"skill_required": 10,
 	},
 	&"remei_cassola": {
 		"output": &"remei_cassola",
 		"count": 1,
 		"materials": {&"vi_blanc": 1, &"ampolla_buida": 1, &"paper_vell": 1},
-		"skill": Attribute.MECANICA,
-		"skill_required": 25,
+		"skill": Attribute.SUPERVIVENCIA,
+		"skill_required": 20,
 	},
 	&"municio_plom": {
 		"output": &"municio_plom",
@@ -92,14 +95,14 @@ const RECIPES := {
 		"count": 6,
 		"materials": {&"ferralla": 2, &"plastic": 1, &"cargols": 1, &"polvora": 1},
 		"skill": Attribute.MECANICA,
-		"skill_required": 25,
+		"skill_required": 20,
 	},
 	&"bateria": {
 		"output": &"bateria",
 		"count": 1,
 		"materials": {&"pila_esgotada": 2, &"ferralla": 1, &"cargols": 1},
 		"skill": Attribute.ELECTRONICA,
-		"skill_required": 25,
+		"skill_required": 20,
 	},
 	&"barra_ferro": {
 		"output": &"barra_ferro",
@@ -120,7 +123,22 @@ const RECIPES := {
 		"count": 1,
 		"materials": {&"ferralla": 3, &"ferro_vell": 2, &"cargols": 3},
 		"skill": Attribute.MECANICA,
-		"skill_required": 50,
+		"skill_required": 30,
+	},
+	# Roba de protecció: el cuir surt sobretot dels gossos mutants.
+	&"pantalons_militars": {
+		"output": &"pantalons_militars",
+		"count": 1,
+		"materials": {&"cuir": 3, &"drap_brut": 2},
+		"skill": Attribute.SUPERVIVENCIA,
+		"skill_required": 10,
+	},
+	&"jaqueta_militar": {
+		"output": &"jaqueta_militar",
+		"count": 1,
+		"materials": {&"cuir": 5, &"drap_brut": 3, &"plastic": 2},
+		"skill": Attribute.SUPERVIVENCIA,
+		"skill_required": 20,
 	},
 }
 
@@ -157,7 +175,7 @@ const WEAPON_MODS := {
 		"weight_delta": 0.1,
 		"materials": {&"cargols": 2, &"ferralla": 1},
 		"skill": Attribute.MECANICA,
-		"skill_required": 25,
+		"skill_required": 20,
 	},
 	&"canon_allargat": {
 		"label": "canó allargat",
@@ -169,7 +187,7 @@ const WEAPON_MODS := {
 		"weight_delta": 0.2,
 		"materials": {&"ferro_vell": 2, &"cargols": 2},
 		"skill": Attribute.MECANICA,
-		"skill_required": 50,
+		"skill_required": 30,
 	},
 	&"canon_retallat": {
 		"label": "canó retallat",
@@ -181,7 +199,7 @@ const WEAPON_MODS := {
 		"weight_delta": -0.4,
 		"materials": {&"ferralla": 2, &"ferro_vell": 1, &"cargols": 2},
 		"skill": Attribute.MECANICA,
-		"skill_required": 25,
+		"skill_required": 20,
 	},
 	&"claus_bat": {
 		"label": "claus",
@@ -217,7 +235,7 @@ const WEAPON_MODS := {
 		"weight_delta": 0.8,
 		"materials": {&"bateria": 2, &"ferralla": 2, &"cargols": 3},
 		"skill": Attribute.ELECTRONICA,
-		"skill_required": 75,
+		"skill_required": 40,
 	},
 }
 
@@ -275,7 +293,11 @@ static func recipe_output(id: StringName) -> ItemDef:
 
 
 static func recipe_output_count(id: StringName) -> int:
-	return maxi(1, int(recipe(id).get("count", 1)))
+	var count := maxi(1, int(recipe(id).get("count", 1)))
+	if StringName(recipe(id).get("skill", &"")) == Attribute.ELECTRONICA \
+			and GameState.has_talent(Talent.SOLDADURA_FINA):
+		count += Talent.EXTRA_CRAFTED
+	return count
 
 
 ## Habilitat que cal per fer una arma segons el seu tipus de mal. Les armes de
@@ -714,15 +736,6 @@ static func _first_mod_candidate_index(mod_id: StringName) -> int:
 		if not def.mods.has(mod_id):
 			return int(entry.index)
 	return -1
-
-
-## Primera arma compatible que encara no té aplicada aquesta millora.
-static func find_mod_candidate(mod_id: StringName) -> ItemDef:
-	var index := _first_mod_candidate_index(mod_id)
-	if index < 0:
-		return null
-	var stack := GameState.inventory.stack_at(index)
-	return stack.get("def", null) as ItemDef
 
 
 ## Comprova una millora sobre una arma concreta de l'inventari (per índex).

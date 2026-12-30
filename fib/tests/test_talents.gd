@@ -173,6 +173,7 @@ func test_guardia_ferma_reduces_ranged_damage_while_blocking() -> void:
 		GameState.stats.set_attribute(attr, 0)
 	assert_true(_learn(Talent.GUARDIA_FERMA))
 	GameState.blocking = true
+	GameState.stamina.reset()
 	var ranged := GameState.take_damage(Attribute.PLOM, 100.0)
 	assert_true(absf(ranged - 75.0) < 0.001,
 		"Bloquejant amb Guàrdia ferma, un tret de Plom ha de fer un 25% menys")
@@ -238,6 +239,7 @@ func test_veu_ferma_adds_authority_only_in_dialogue() -> void:
 
 func test_pas_silencios_reduces_crouched_detection() -> void:
 	var dummy := CrouchDummy.new()
+	track(dummy)
 	dummy.crouched = true
 	var enemy := Enemy.new()
 	enemy.aggro_range = 10.0
@@ -248,7 +250,7 @@ func test_pas_silencios_reduces_crouched_detection() -> void:
 	var expected := 10.0 * Enemy.CROUCH_AGGRO_MULT * Talent.CROUCH_DETECTION_MULT
 	assert_true(absf(enemy.effective_aggro_range() - expected) < 0.001,
 		"Pas silenciós ha de reduir un 15% més la detecció ajupit")
-	assert_contains(_read_text(NPC_SCRIPT), "Talent.PAS_SILENCIOS",
+	assert_contains(_read_text("res://scripts/npc_hostility.gd"), "crouch_sight_factor",
 		"Els NPC també han d'aplicar Pas silenciós")
 
 
@@ -338,3 +340,76 @@ func test_loading_screen_has_talent_tip() -> void:
 func test_game_state_source_has_talent_signal() -> void:
 	assert_contains(_read_text(GAME_STATE_SCRIPT), "signal talent_points_changed",
 		"GameState ha de reemetre els canvis de punts de talent")
+
+
+# --- Talents avançats i repartir-los de nou ----------------------------------
+
+func _learn_advanced(id: StringName) -> void:
+	GameState.stats.set_attribute(Talent.ability_of(id), Talent.ADVANCED_MIN)
+	assert_true(_learn(id), "S'ha de poder aprendre %s" % id)
+
+
+func test_every_ability_has_an_advanced_talent_that_asks_for_skill() -> void:
+	for id in Talent.ADVANCED:
+		GameState.stats.set_attribute(Talent.ability_of(id), Talent.ADVANCED_MIN - 1)
+		assert_false(_learn(id), "%s demana habilitat" % id)
+	for ability in Attribute.ALL:
+		assert_eq(Talent.for_ability(ability).size(), 2, String(ability))
+
+
+func test_advanced_talents_change_the_numbers() -> void:
+	GameState.inventory.force_add_item(ItemDB.quitapenas(), 20)
+	var cases := {
+		Talent.SOLDADURA_FINA: func() -> float: return Crafting.recipe_output_count(&"bateria"),
+		Talent.MA_RAPIDA: func() -> float: return -_player()._reload_duration_for(ItemDB.pistola_plom()),
+		Talent.BONA_BENA: func() -> float: return GameState.healing_talent_multiplier(),
+		Talent.ESTOMAC_DE_FERRO: func() -> float: return GameState.food_heal(ItemDB.filets()),
+		Talent.ALE_LLARG: func() -> float: return -_player().heavy_cost(),
+		Talent.A_CREMAROBA: func() -> float: return PlayerAttack.talent_power(Attribute.ROVELL, false, 3.0),
+		Talent.CONDENSADOR: func() -> float: return GameState.free_shot_chance(ItemDB.arc_voltage()),
+		Talent.COP_A_L_OMBRA: func() -> float: return PlayerAttack.talent_power(Attribute.PLOM, true, 3.0),
+		Talent.CONTACTES: func() -> float:
+			return ShopManager.sell_total(&"gasolinera", &"quitapenas", 20),
+	}
+	for id in cases:
+		GameState.stats.set_attribute(Talent.ability_of(id), Talent.ADVANCED_MIN)
+		var before: float = cases[id].call()
+		_learn_advanced(id)
+		assert_gt(float(cases[id].call()), before, "%s s'ha de notar" % id)
+	assert_eq(PlayerAttack.talent_power(Attribute.ROVELL, false, 9.0), 1.0, "De lluny no")
+	assert_eq(PlayerAttack.talent_power(Attribute.PLOM, false, 3.0), 1.0, "Sense sorpresa no")
+
+
+func test_presence_scares_more() -> void:
+	assert_false(Intimidation.new().try_intimidate(20, true, 0.2))
+	_learn_advanced(Talent.PRESENCIA)
+	assert_true(Intimidation.new().try_intimidate(20, true, 0.2))
+
+
+func test_steady_hand_narrows_lead_weapons() -> void:
+	var player = _player()
+	var attack: PlayerAttack = PlayerAttack.new(player, null)
+	var before := attack._spread(ItemDB.pistola_plom())
+	var shotgun := attack._spread(ItemDB.escopeta_rovell())
+	_learn_advanced(Talent.POLS_FERM)
+	assert_true(attack._spread(ItemDB.pistola_plom()) < before)
+	assert_eq(attack._spread(ItemDB.escopeta_rovell()), shotgun)
+
+
+func test_respec_returns_the_points_for_a_price() -> void:
+	assert_true(_learn(Talent.PELL_DURA))
+	var hp := GameState.health.max_hp()
+	GameState.inventory.spend_vaines(GameState.inventory.vaines)
+	assert_false(GameState.respec_talents(), "Sense Vaines no")
+	GameState.inventory.add_vaines(GameState.respec_cost())
+	assert_true(GameState.respec_talents())
+	assert_eq(GameState.inventory.vaines, 0)
+	assert_eq(GameState.stats.talent_points, 1)
+	assert_true(GameState.health.max_hp() < hp, "L'efecte també se'n va")
+	assert_false(GameState.has_talent(Talent.PELL_DURA))
+	assert_false(GameState.can_respec_talents(), "Sense talents no hi ha res a repartir")
+
+
+func _player() -> Node:
+	var player: Node = track(load("res://scripts/player.gd").new())
+	return player

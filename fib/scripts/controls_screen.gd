@@ -55,12 +55,6 @@ func is_capturing() -> bool:
 	return _capturing
 
 
-## Cancel·la el capturat pendent (l'usa OptionsMenu amb Esc/ui_cancel).
-func cancel_capture() -> void:
-	if _capturing:
-		_cancel_capture()
-
-
 # --- Captura del nou binding ------------------------------------------------
 
 func _input(event: InputEvent) -> void:
@@ -165,7 +159,7 @@ func _build_ui() -> void:
 	)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(intro)
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 540)
@@ -207,7 +201,7 @@ func _build_ui() -> void:
 			_list.add_child(_build_row(entry))
 		_list.add_child(Control.new())
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 10)
 	root.add_child(footer)
@@ -274,9 +268,3 @@ func _refresh_texts() -> void:
 				pad_btn.text = "Palanca esquerra" if not pad_extra.is_empty() else "—"
 			else:
 				pad_btn.text = ControlBindings.binding_text(action, "pad")
-
-
-func _separator() -> Control:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep

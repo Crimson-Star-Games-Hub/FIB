@@ -31,5 +31,5 @@ func set_health_ratio(ratio: float) -> void:
 	var intensity := clampf((THRESHOLD - _ratio) / THRESHOLD, 0.0, 1.0)
 	volume_db = lerpf(MIN_DB, MAX_DB, intensity)
 	pitch_scale = lerpf(0.94, 1.16, intensity)
-	if not playing:
+	if not playing and is_inside_tree():
 		play()

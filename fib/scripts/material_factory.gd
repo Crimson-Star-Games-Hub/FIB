@@ -218,8 +218,3 @@ static func make_glass(base: Color, _seed: int = 50) -> ShaderMaterial:
 ## Material de tela/tapís.
 static func make_fabric(base: Color, seed: int = 60) -> StandardMaterial3D:
 	return make_material(base, 0.95, 0.0, 0.5, 4.0, seed)
-
-
-## Material de cuir.
-static func make_leather(base: Color, seed: int = 70) -> StandardMaterial3D:
-	return make_material(base, 0.6, 0.0, 0.7, 3.0, seed)

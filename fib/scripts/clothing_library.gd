@@ -27,6 +27,7 @@ const SLOT_MESH_MAP := {
 ## Peces reservades a rols concrets (no surten a l'atzar per als vianants).
 const RESTRICTED_ITEMS: Array[StringName] = [
 	&"jaqueta_militar", &"pantalons_militars", &"bata_metge", &"jaqueta_cuir_blava",
+	&"casaca_tintorer", &"impermeable_naufragi",
 ]
 
 ## Roba post-apocalíptica de la gent corrent d'El Raso (`Habitant del Raso`):
@@ -154,6 +155,21 @@ const ITEMS := {
 		"tint": Color.WHITE, "finish": &"leather", "value": 70, "weight": 0.95, "icon": ICON_CLOTH_C,
 		"desc": "Caçadora de cuir blau fosc, lluminosa i ben cosida, amb un folre gruixut i aïllant. No és roba de qualsevol: qui la porta mana.",
 		"protection": {Attribute.PLOM: 34, Attribute.VIOLENCIA: 36, Attribute.ROVELL: 40, Attribute.VOLTAGE: 22},
+		"insulating": true,
+	},
+	# Peces úniques: només n'hi ha una de cada al món.
+	&"casaca_tintorer": {
+		"name": "Casaca de tintorer", "slot": SLOT_TOP, "mesh": &"top_coat_worn",
+		"tint": Color(0.30, 0.38, 0.62), "finish": &"cloth", "value": 95, "weight": 1.3, "icon": ICON_CLOTH_C,
+		"desc": "Casaca de feina de Textiles Ruiz, engomada per dins perquè els tints no hi passessin. El corrent tampoc no hi passa.",
+		"protection": {Attribute.PLOM: 3, Attribute.VIOLENCIA: 6, Attribute.ROVELL: 10, Attribute.VOLTAGE: 16},
+		"insulating": true,
+	},
+	&"impermeable_naufragi": {
+		"name": "Impermeable del Naufragi", "slot": SLOT_TOP, "mesh": &"top_coat_worn",
+		"tint": Color(0.86, 0.66, 0.24), "finish": &"leather", "value": 90, "weight": 1.2, "icon": ICON_CLOTH_D,
+		"desc": "Impermeable de coberta del CSCL Europa. La sal l'ha tornat dur com una closca.",
+		"protection": {Attribute.PLOM: 8, Attribute.VIOLENCIA: 12, Attribute.ROVELL: 16, Attribute.VOLTAGE: 4},
 		"insulating": true,
 	},
 	&"bata_metge": {

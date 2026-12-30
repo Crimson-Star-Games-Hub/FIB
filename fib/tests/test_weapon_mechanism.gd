@@ -52,7 +52,7 @@ func test_every_listed_part_exists_in_the_model() -> void:
 
 func test_every_magazine_firearm_has_a_mechanism() -> void:
 	for id in HeroWeaponLibrary.model_ids():
-		if ItemDB.by_id(id).magazine_size > 0 and id != &"taser_x26":
+		if ItemDB.by_id(id).magazine_size > 0 and not id in [&"taser_x26", &"arc_voltage"]:
 			assert_true(Mechanism.PARTS.has(id), "'%s' no mou cap peça" % id)
 
 

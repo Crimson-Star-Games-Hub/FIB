@@ -37,7 +37,7 @@ const SCENES := [
 ]
 const EXCLUDE_NAMES := [
 	"Player", "HUD", "PostProcess", "NPCs", "NPCSpawner", "GossosMutants",
-	"MutantDogSpawner", "WeaponViewmodel", "Sunlight", "Moonlight",
+	"MutantDogSpawner", "Sentinelles", "WeaponViewmodel", "Sunlight", "Moonlight",
 	"DroneFlyby", "DecalPass", "HeroDressing", "AmbientLife", "ArrabalSpawner",
 	"CascoSpawner", "EnsancheSpawner", "EstacionSpawner",
 ]

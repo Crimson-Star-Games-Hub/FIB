@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://scripts/location_scene.gd"
 ## Escena de l'**interior del Motel de El Raso**.
 ##
 ## El món el genera `scripts/motel_world.gd` (recepció, passadís i sis
@@ -16,9 +16,6 @@ extends Node3D
 ## L'entrada és a l'oest (X = −18, Z = 0); el jugador apareix a la recepció i
 ## mira cap al passadís (est).
 
-const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
-const ENTRANCE_POSITION := Vector3(-17.0, 0.2, 0.0)
-const ENTRANCE_YAW := -PI * 0.5
 const QUEST_PATH := "res://quests/motel/rescat_motel.json"
 const MARIA_FREED_POSITION := Vector3(-10.5, 0.2, 1.5)
 const MARIA_FREED_YAW := PI
@@ -29,15 +26,11 @@ var _maria: NPC
 var _dm: Node
 
 
-func _enter_tree() -> void:
-	GameState.first_mission = false
-	GameState.modal_open = false
-	GameState.motel_entry_from_raso = false
-
-
-func _ready() -> void:
+func _before_arrival() -> void:
 	_load_quest()
-	_place_player()
+
+
+func _after_arrival(_arrival_id: StringName, _arrived: bool) -> void:
 	_bind()
 
 
@@ -48,18 +41,6 @@ func _load_quest() -> void:
 	if not qm.get_quest(&"rescat_motel").is_empty():
 		return
 	qm.load_quest_file(QUEST_PATH)
-
-
-func _place_player() -> void:
-	# Les portes noves (accés ràpid a la planta alta) desen un `arrival_id` a
-	# `SceneTransitions`; si n'hi ha cap, mana la posició declarada a la taula.
-	if SceneTransitionsScript.apply_pending_arrival(self):
-		return
-	var player := get_tree().get_first_node_in_group("player")
-	if player is Node3D:
-		var body := player as Node3D
-		body.global_position = ENTRANCE_POSITION
-		body.rotation.y = ENTRANCE_YAW
 
 
 func _bind() -> void:

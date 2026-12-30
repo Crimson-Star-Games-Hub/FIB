@@ -70,8 +70,8 @@ func test_weapon_library_classifies_and_assigns_defaults() -> void:
 	assert_eq(lib.damage_type_for(&"bat_violencia"), Attribute.VIOLENCIA, "El bat fa Violència")
 	assert_eq(lib.default_for(&"guarda", &"guarda_ajuntament"), &"barra_ferro",
 		"Els guàrdies porten la barra de ferro per defecte")
-	assert_eq(lib.default_for(&"alcalde", &"alcalde"), &"pistola_casolana",
-		"L'Alcalde porta una pistola")
+	assert_eq(lib.default_for(&"alcalde", &"alcalde"), &"arc_voltage",
+		"L'Alcalde lluita amb l'Arc Voltage")
 	assert_eq(lib.default_for(&"carlos", &"carlos"), &"pistola_casolana",
 		"En Carlos porta la pistola cassolana")
 	assert_eq(lib.default_for(&"vandalo_lider", &"vandal_lider"), &"pistola_casolana",
@@ -117,17 +117,8 @@ func test_animator_aims_with_ranged_weapon_and_garment_follows() -> void:
 	var garment := npc.modular_character().garment_node(ModularCharacter.SLOT_TOP)
 	assert_true(garment != null, "L'NPC ha de portar roba de dalt")
 	if garment != null:
-		var g_skel: Skeleton3D = null
-		for n in garment.find_children("*", "Skeleton3D", true, false):
-			g_skel = n as Skeleton3D
-			break
-		assert_true(g_skel != null, "La roba ha de tenir el seu esquelet")
-		if g_skel != null:
-			var gh := _bone(g_skel, "hand_r")
-			var base_pos: Vector3 = skel.global_transform * skel.get_bone_global_pose(hand_r).origin
-			var garment_pos: Vector3 = g_skel.global_transform * g_skel.get_bone_global_pose(gh).origin
-			assert_true(base_pos.distance_to(garment_pos) < 0.03,
-				"La roba ha de seguir la mà apuntant (diferència %.3f m)" % base_pos.distance_to(garment_pos))
+		assert_true(_garment_skeleton(garment) == skel,
+			"La roba ha de seguir la mà apuntant amb l'esquelet del cos")
 	# Deixar de ser hostil ha de guardar l'arma.
 	npc._hostile_by_faction = true
 	npc.calm_from_faction()
@@ -152,25 +143,12 @@ func test_garment_starts_in_idle_pose_not_t_pose() -> void:
 	if base_skel == null or garment == null:
 		_free_npc(npc)
 		return
-	var g_skel: Skeleton3D = null
-	for n in garment.find_children("*", "Skeleton3D", true, false):
-		g_skel = n as Skeleton3D
-		break
-	assert_true(g_skel != null, "La peça de dalt ha de tenir el seu esquelet")
-	if g_skel == null:
-		_free_npc(npc)
-		return
-	for bone_name in ["hand_r", "hand_l"]:
-		var b := _bone(base_skel, bone_name)
-		var gb := _bone(g_skel, bone_name)
-		assert_true(b >= 0 and gb >= 0, "Cal l'os %s al cos i a la roba" % bone_name)
-		if b < 0 or gb < 0:
-			continue
-		var bp := base_skel.get_bone_global_pose(b).origin
-		var gp := g_skel.get_bone_global_pose(gb).origin
-		assert_true(bp.distance_to(gp) < 0.02,
-			"La roba ha de nèixer en la pose Idle del cos (%s: diferència %.3f m)" % [
-				bone_name, bp.distance_to(gp)])
+	assert_true(_garment_skeleton(garment) == base_skel,
+		"La roba ha de fer servir l'esquelet del cos")
+	var hand := _bone(base_skel, "hand_r")
+	var rest := base_skel.get_bone_global_rest(hand).origin
+	assert_true(base_skel.get_bone_global_pose(hand).origin.distance_to(rest) > 0.05,
+		"El cos ha de nèixer en la pose Idle, no en T-pose")
 	_free_npc(npc)
 
 
@@ -252,15 +230,15 @@ func test_npc_hostile_equips_melee_and_fists() -> void:
 	assert_eq(animator.equipped_weapon_id(), &"barra_ferro", "En combat ha d'equipar la barra de ferro")
 	assert_eq(animator.weapon_mode(), &"melee", "La barra és una arma cos a cos")
 	assert_false(animator.is_aiming(), "Una arma cos a cos no apunta")
-	npc._npc_attack_timer = 0.0
-	npc._perform_combat_attack()
+	npc._hostility.npc_attack_timer = 0.0
+	npc._hostility.perform_combat_attack()
 	assert_eq(animator.current_attack(), &"melee", "L'atac del guàrdia ha de ser un brandament")
 	# Canviar a punys: sense arma però amb la guarda de boxa i cops de puny.
 	npc.set_combat_weapon(&"")
 	assert_eq(animator.equipped_weapon_id(), &"", "Sense arma no ha de quedar cap model a la mà")
 	animator.set_combat_ready(true)
 	animator.set_aiming(false)
-	npc._perform_combat_attack()
+	npc._hostility.perform_combat_attack()
 	assert_eq(animator.current_attack(), &"punch_left", "Amb els punys ha de fer un cop de puny")
 	_free_npc(npc)
 
@@ -281,7 +259,7 @@ func test_npc_ranged_attack_shoots_and_applies_weapon_damage_type() -> void:
 	GameState.blocking = false
 	GameState.health.revive(1.0)
 	var before: float = GameState.health.current_hp()
-	npc._perform_combat_attack()
+	npc._hostility.perform_combat_attack()
 	assert_eq(animator.current_attack(), &"shoot", "El tret ha de reproduir l'animació de disparar")
 	var after: float = GameState.health.current_hp()
 	assert_true(after < before, "Un tret encertat ha de fer mal al jugador (%.1f -> %.1f)" % [before, after])
@@ -291,8 +269,8 @@ func test_npc_ranged_attack_shoots_and_applies_weapon_damage_type() -> void:
 	# Un tret fallat no fa mal però igualment sona i s'anima.
 	npc.ranged_hit_chance = 0.0
 	var hp_before_miss: float = GameState.health.current_hp()
-	npc._npc_attack_timer = 0.0
-	npc._perform_combat_attack()
+	npc._hostility.npc_attack_timer = 0.0
+	npc._hostility.perform_combat_attack()
 	assert_eq(GameState.health.current_hp(), hp_before_miss, "Un tret fallat no ha de fer mal")
 	_free_npc(npc)
 
@@ -332,19 +310,19 @@ func test_npc_dialogue_and_proximity_trigger_talking() -> void:
 		_free_npc(npc)
 		return
 	assert_false(npc.is_speaking(), "D'entrada no parla")
-	npc._on_dialogue_started(&"guarda_ajuntament", "Prova")
+	npc._interaction._on_dialogue_started(&"guarda_ajuntament", "Prova")
 	assert_true(npc.is_speaking(), "Quan s'obre el seu diàleg ha de parlar")
 	assert_true(animator.is_talking(), "L'animador ha de rebre l'estat de parlar")
-	npc._on_dialogue_ended()
+	npc._interaction._on_dialogue_ended()
 	assert_false(npc.is_speaking(), "En tancar el diàleg deixa de parlar")
 	assert_false(animator.is_talking(), "L'animador ha de deixar de parlar")
 	# Un diàleg d'un altre NPC no l'activa.
-	npc._on_dialogue_started(&"alcalde", "Alcalde")
+	npc._interaction._on_dialogue_started(&"alcalde", "Alcalde")
 	assert_false(npc.is_speaking(), "El diàleg d'un altre NPC no l'ha de fer parlar")
 	# La línia de proximitat també fa el gest uns segons.
-	npc._proximity_line_spoken = false
+	npc._interaction._proximity_line_spoken = false
 	npc.proximity_line = "Què vols?"
-	npc._maybe_say_proximity_line()
+	npc._interaction.maybe_say_proximity_line()
 	assert_true(animator.is_talking(), "La frase de proximitat ha d'animar la parla")
 	animator.advance(4.5)
 	assert_false(animator.is_talking(), "El gest de proximitat s'ha d'acabar sol")
@@ -357,3 +335,8 @@ func test_director_alternates_speakers_in_ambient_conversation() -> void:
 		"El director de converses ha de fer parlar l'NPC que té el torn")
 	assert_contains(text, "set_speaking(who == \"b\")",
 		"El director de converses ha de fer parlar l'altre NPC quan li toca")
+
+
+func _garment_skeleton(garment: Node) -> Node:
+	var mesh := garment.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	return mesh.get_node_or_null(mesh.skeleton)

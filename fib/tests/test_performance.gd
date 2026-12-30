@@ -268,6 +268,8 @@ func test_small_decor_does_not_cast_shadows() -> void:
 	big.mesh = MeshFactory.box(Vector3(2.0, 2.0, 2.0))
 	var wide_but_thin := MeshInstance3D.new()
 	wide_but_thin.mesh = MeshFactory.box(Vector3(4.0, 0.05, 0.05))
+	for piece in [small, big, wide_but_thin]:
+		(Engine.get_main_loop() as SceneTree).root.add_child(piece)
 	assert_false(StaticBatcherScript.should_cast_shadow(small),
 		"El decorat petit no ha de projectar ombra")
 	assert_true(StaticBatcherScript.should_cast_shadow(big),

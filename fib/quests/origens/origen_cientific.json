@@ -4,7 +4,9 @@
   "description": "El Tecnat d'Al-Andalus té la tecnologia que Portinatx necessita. Troba una ràdio d'alt rang funcional.",
   "auto_start": false,
   "objectives": [
-    {"id": "troba_radio", "description": "Trobar una ràdio d'alt rang funcional", "type": "item", "target": "radio_alt_rang", "count": 1}
+    {"id": "troba_radio", "xp": 400, "description": "Trobar una ràdio d'alt rang funcional", "type": "item", "target": "radio_alt_rang", "count": 1}
   ],
-  "rewards": {"xp": 0, "vaines": 0}
+  "rewards": {"xp": 0, "vaines": 150, "items": [{"id": "bateria", "count": 8}]},
+  "reward_giver": "ensanche_tecnico",
+  "reward_giver_name": "Ingeniera Salma"
 }

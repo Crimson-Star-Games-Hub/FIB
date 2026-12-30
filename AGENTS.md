@@ -37,9 +37,11 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
 
 ## Escenes i transicions
 
-- Les rutes `res://scenes/*.tscn` **no s'escampen literals** pel codi: es declaren en un únic registre central (mateix esperit que la constant `MAPS` de `fib/scripts/map_screen.gd`) i tothom hi recorre.
-- Les transicions entre escenes es declaren en una **taula única**; no s'afegeix un booleà nou a `GameState` per cada aresta del mapa.
-- En afegir una escena nova, cal registrar-la també al mapa (`MAPS`) i a l'índex de documentació.
+- Cada ubicació té **una sola fitxa**, `fib/scripts/locations/<id>.gd`, amb escena, títols, so, plànol, arribades, portals, paleta, llum i decoració. No s'afegeixen taules per ubicació en altres scripts: si cal una dada nova, és un camp de `location_def.gd`. Guia: `fib/documentation/FIB/Afegir una ubicació nova.md`.
+- Les rutes `res://scenes/*.tscn` **no s'escampen literals** pel codi: es demanen amb `SceneTransitions.scene_path("<id>")`.
+- L'arrel de cada escena fa servir `fib/scripts/location_scene.gd`, o en hereta si té lògica pròpia (`_before_arrival()` / `_after_arrival()`).
+- Les transicions són **arribades** (`arrivals`) de la fitxa de destinació, i les portes les demanen amb `arrival_id`; no s'afegeix cap booleà a `GameState` per cada aresta del mapa.
+- En afegir una escena nova, cal registrar-ne la fitxa a `location_registry.gd` i la pàgina a l'índex de documentació.
 
 ## Entrades i estat
 
@@ -91,23 +93,30 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `MaterialFactory` → tots els materials PBR.
   - `ZfightGuard` → detecció de cares coplanars/z-fighting; `RasoStreetDetails` → vores, voreres i passos d'aigua.
   - `RasoPilotZone` → models, parets i terres nous d'El Raso (paviments amb `paving.gdshader`, cotxes i façanes de colors); `RasoYards` → herba dels solars; `RasoFacadeDresser` → marcs, persianes, baixants i cables de les cases.
-   - `MenuStyle` → estils d'interfície 2D i menús.
+   - `MenuStyle` → estils d'interfície 2D i menús, amb etiquetes, separadors i espais.
    - `Combat`, `Health`, `CharacterStats`, `Attribute` → balanç, mal, salut i atributs.
+   - `Perception` (estats, con de visió), `NoiseEvents` (sorolls), `Stamina` (resistència), `ShotModel` (dispersió i perdigons) i `PlayerAttack` → sigil i combat del jugador; la percepció dels NPCs és a `npc_awareness.gd`.
    - `Faction`, `FactionRelations` (`GameState.relations`) i `CharacterScreen` → faccions, relacions -100..+100 i pantalla del personatge (C).
+   - `CrimeWatch` (testimonis) i `CrimeLog` (`GameState.crimes`) → recerca, multa i perdó de cada facció; `ActorMemory` → ferides i lloc dels vius persistents; `Rest`/`RestBed` → dormir.
+   - `XpRewards` → experiència que no ve de lluitar; `SkillLock` → panys amb habilitat (`_locked()` a `LootPropCatalog`); `Digestion` (`GameState.digestion`) → menjar que cura a poc a poc.
+   - `Sentinel`/`sentinel_spawner.gd` → màquines enemigues; `raso_government.gd` → què canvia segons qui governa; encàrrecs secundaris a `fib/quests/` (`start_on_item`, `fail_on_flags`; als diàlegs, `take_item` i `reward_pending`); `StaticBatcher.KEEP_META` → peces que han de canviar de material en joc.
    - `Origin` → origens de personatge, avantatges inicials i missió de l'origen.
    - `Inventory`, `ItemDB`, `ItemDef`, `ItemPickup`, `LootContainer` → objectes, inventari i botí.
    - `WeaponCatalog`, `WeaponModCatalog` → armes basades en armes reals: estadístiques, modificacions i desmuntatge en taules.
    - `FirstPersonArms` + `build_weapon_grips.py` → mans del jugador a cada arma; tota arma nova hi necessita la seva postura. `FirstPersonReload` + `weapon_magazines.py` → carregador, munició i tambor de la recàrrega. `WeaponMechanism` → corredora, forrellat i altres peces mòbils. `SpentCasings` → beines.
    - `NPC`, `Enemy`, `Door`, `QuestTrigger` → base per a personatges i interactius nous (hereta'n en lloc de reescriure'ls).
+   - `npc_factory.gd` i `npc_roster_spawner.gd` → tots els NPCs es creen amb una fitxa; cap altre script no fa `NPC.new()`. Guia: `fib/documentation/FIB/Afegir un NPC nou.md`. `npc_lod.gd` → freqüència segons la distància.
+   - `npc_routine.gd`, `npc_seat.gd`, `npc_hostility.gd`, `npc_companion.gd`, `npc_fear.gd`, `npc_body.gd`, `npc_corpse.gd` i `npc_interaction.gd` → comportament dels NPCs per mòduls; `npc.gd` només té l'estat compartit, el bucle principal i l'API pública. No s'hi torna a afegir comportament.
    - Autoloads `GameState`, `GameSettings`, `QuestManager`, `DialogueManager`, `LoadingScreen` → estat global, configuració, missions, diàlegs i càrrega.
-   - `MapScreen` (constant `MAPS`), `SceneTransitions` (`scene_transitions.gd`), `WorldBuilder`/`SacredBuilder` (`world_builder.gd`/`sacred_builder.gd`), `art_deco_builder.gd`, `prop_dresser.gd` i `scenes/post_process.tscn` → mapa, transicions, construcció del món, decoració i post-processat.
+   - `LocationRegistry`/`LocationDef` (`fib/scripts/locations/`), `location_scene.gd` i `district_world.gd` → fitxa única de cada lloc, escena base i base dels districtes exteriors.
+   - `MapScreen` (`MAPS`, que surt de les fitxes), `SceneTransitions` (`scene_transitions.gd`), `WorldBuilder`/`SacredBuilder` (`world_builder.gd`/`sacred_builder.gd`), `art_deco_builder.gd`, `prop_dresser.gd` i `scenes/post_process.tscn` → mapa, transicions, construcció del món, decoració i post-processat.
    - `HeroMaterialLibrary`/`BrutalistMaterialLibrary`/`RasoMaterialLibrary` + `hero_pbr.gdshader`, `MansionAssets`/`BrutalistAssets`/`RasoAssets`, `HospitalShell`/`HospitalProps`, `ClavegueramShell`/`ClavegueramProps` i `BunkerShell`/`BunkerProps` → kits hero fets a Blender, materials PBR i arquitectura/props dels interiors i exteriors Brutalista/Racionalistes.
    - `RasoWear`, `RasoGasolinera`, `raso_world.gd` i els mòduls del Motel (`motel_world.gd`, `motel_props.gd`, `motel_room_props.gd`) → desgast per edifici, mercat de la vella gasolinera i interior del Motel.
 5. **Documenta la reutilització.** Quan aprofitis una peça existent, indica-ho a l'entrada del changelog.
 
 ## Mapa
 
-El mapa (tecla M) ha de correspondre **sempre a l'escena on és el jugador** (`scenes/main.tscn` = mansió, `scenes/game.tscn` = hospital). Les definicions viuen a `MAPS` dins `fib/scripts/map_screen.gd`.
+El mapa (tecla M) ha de correspondre **sempre a l'escena on és el jugador** (`scenes/main.tscn` = mansió, `scenes/game.tscn` = hospital). Els plànols viuen al camp `map` de la fitxa de cada ubicació (`fib/scripts/locations/<id>.gd`).
 
 - Si un canvi és **estructural** (sales noves, parets que divideixen espais, canvis de planta, escales, límits del món), actualitza també el mapa i la documentació (`Mecàniques del joc.md`).
 - Si el canvi és només **decoració o afegir un moble**, no cal tocar el mapa.

@@ -93,8 +93,12 @@ func test_spawner_homes_point_at_registry_doors() -> void:
 	assert_true(script != null, "raso_npc_spawner.gd ha de carregar")
 	if script == null:
 		return
-	var constants: Dictionary = script.get_script_constant_map()
-	var homes: Dictionary = constants.get("HOMES", {})
+	var sheets := _sheets(RASO_SPAWNER)
+	var homes := {}
+	for npc_name in sheets:
+		var home := StringName((sheets[npc_name] as Dictionary).get("home", &""))
+		if HouseRegistry.has_house(home):
+			homes[npc_name] = home
 	assert_eq(homes.size(), HouseRegistry.house_ids().size(),
 		"Cada casa amb propietari ha de tenir un veí assignat")
 	for npc_name in homes:
@@ -102,15 +106,8 @@ func test_spawner_homes_point_at_registry_doors() -> void:
 		assert_true(HouseRegistry.has_house(id),
 			"El veí '%s' ha d'apuntar a una casa del registre" % npc_name)
 
-	var npcs: Array = constants.get("NPCS", [])
-	var names: Dictionary = {}
-	for raw in npcs:
-		var cfg: Array = raw as Array
-		if not cfg.is_empty():
-			names[String(cfg[0])] = true
-	for npc_name in homes:
-		assert_true(names.has(String(npc_name)),
-			"El propietari '%s' ha d'existir a NPCS" % npc_name)
+	for id in HouseRegistry.house_ids():
+		assert_true(homes.values().has(id), "La casa '%s' ha de tenir propietari al carrer" % id)
 
 
 func test_exterior_builds_owned_house_doors() -> void:
@@ -345,3 +342,12 @@ func test_layout_and_loot_ids_are_consistent() -> void:
 			var loot_id := "casa_%s_%s" % [id, suffix]
 			assert_false(ids.has(loot_id), "L'id de botí '%s' ha de ser únic" % loot_id)
 			ids[loot_id] = true
+
+## Fitxes que crea un spawner, indexades pel nom visible.
+func _sheets(path: String) -> Dictionary:
+	var spawner: Node = (load(path) as GDScript).new()
+	var out := {}
+	for sheet in spawner.call("full_roster"):
+		out[String(sheet["display_name"])] = sheet
+	spawner.free()
+	return out

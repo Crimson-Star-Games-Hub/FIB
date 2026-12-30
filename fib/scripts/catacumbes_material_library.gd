@@ -46,10 +46,6 @@ static var _cache: Dictionary = {}
 static var _tex_cache: Dictionary = {}
 
 
-static func all_material_names() -> Array:
-	return DEFS.keys()
-
-
 static func _load_tex(folder: String, slot: String) -> Texture2D:
 	var path := TEX_ROOT + folder + "/" + folder + "_" + slot + ".jpg"
 	if _tex_cache.has(path):

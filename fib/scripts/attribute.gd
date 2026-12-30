@@ -69,7 +69,7 @@ const DESCRIPTIONS := {
 	ROVELL: "Armes de foc makeshift post-apocalíptiques. Resisteix el mal de tipus Rovell.",
 	VOLTAGE: "Habilitat amb armes d'alta tecnologia. Resisteix el mal de tipus Voltage.",
 	AUTORITAT: "Intimidar, liderar o convèncer. Pot intimidar enemics en combat.",
-	ASTUCIA: "Enganyar, passar desapercebut i robar. Augmenta l'experiència obtinguda.",
+	ASTUCIA: "Enganyar, passar desapercebut i forçar panys. Augmenta l'experiència obtinguda.",
 	MERCAT_NEGRE: "Comerç i negociació de preus de les Vaines.",
 }
 

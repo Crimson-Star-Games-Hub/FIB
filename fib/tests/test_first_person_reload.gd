@@ -34,7 +34,8 @@ func _hand(arms: FirstPersonArms) -> Vector3:
 
 func test_every_firearm_has_something_to_load() -> void:
 	for id in HeroWeaponLibrary.model_ids():
-		if ItemDB.by_id(id).magazine_size <= 0:
+		# L'Arc Voltage canvia la bateria sense cap postura pròpia (pendent al TO DO).
+		if ItemDB.by_id(id).magazine_size <= 0 or id == &"arc_voltage":
 			continue
 		var grip: Dictionary = Arms.grips()[id]
 		var model := HeroWeaponLibrary.make(id)

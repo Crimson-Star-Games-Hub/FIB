@@ -309,6 +309,9 @@ func _primary_action() -> void:
 			_flash_header("+%.0f PV" % healed)
 		elif def.id == &"tiza":
 			_flash_header("EUFÒRIA")
+	elif def.is_food():
+		var coming := GameState.eat(def)
+		_flash_header("+%.0f PV A POC A POC" % coming if coming > 0.0 else "ARA NO TENS GANA")
 	# El inventari canvia (consumeix), així que _on_contents ja refresca.
 
 
@@ -525,7 +528,7 @@ func _build_toolbar() -> HBoxContainer:
 	)
 	row.add_child(_search_edit)
 
-	row.add_child(_make_label("ORDRE", 13, GOLD_DIM))
+	row.add_child(MenuStyle.label("ORDRE", 13, GOLD_DIM))
 	_sort_option = OptionButton.new()
 	_sort_option.custom_minimum_size = Vector2(145, 0)
 	_sort_option.focus_mode = Control.FOCUS_NONE
@@ -592,16 +595,16 @@ func _build_ui() -> void:
 	# Capçalera: títol + indicador de tancament.
 	var header := HBoxContainer.new()
 	root.add_child(header)
-	var title := _make_label("INVENTARI", 26, GOLD)
+	var title := MenuStyle.label("INVENTARI", 26, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	_header_label = _make_label("", 16, GOLD)
+	_header_label = MenuStyle.label("", 16, GOLD)
 	_header_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	header.add_child(_header_label)
-	var close_hint := _make_label("[I] tancar", 13, GOLD_DIM)
+	var close_hint := MenuStyle.label("[I] tancar", 13, GOLD_DIM)
 	header.add_child(close_hint)
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 	root.add_child(_build_category_tabs())
 	root.add_child(_build_toolbar())
 
@@ -629,7 +632,7 @@ func _build_ui() -> void:
 	_scroll.add_child(_list)
 
 	# Missatge quan no hi ha res.
-	_empty_label = _make_label("No portes cap objecte.\nEls contenidors i els prestatges s'obren amb [E].", 16, GOLD_DIM)
+	_empty_label = MenuStyle.label("No portes cap objecte.\nEls contenidors i els prestatges s'obren amb [E].", 16, GOLD_DIM)
 	_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_empty_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -637,7 +640,7 @@ func _build_ui() -> void:
 	_empty_label.visible = false
 	list_col.add_child(_empty_label)
 
-	body.add_child(_vseparator())
+	body.add_child(MenuStyle.vseparator())
 
 	# Panell de detall.
 	var detail := VBoxContainer.new()
@@ -655,23 +658,23 @@ func _build_ui() -> void:
 	_icon_rect.visible = false
 	detail.add_child(_icon_rect)
 
-	_name_label = _make_label("—", 24, GOLD)
+	_name_label = MenuStyle.label("—", 24, GOLD)
 	detail.add_child(_name_label)
-	_cat_label = _make_label("", 14, GOLD_DIM)
+	_cat_label = MenuStyle.label("", 14, GOLD_DIM)
 	detail.add_child(_cat_label)
 
-	detail.add_child(_separator())
+	detail.add_child(MenuStyle.separator())
 
-	_desc_label = _make_label("", 16, TEXT_SOFT)
+	_desc_label = MenuStyle.label("", 16, TEXT_SOFT)
 	_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail.add_child(_desc_label)
 
-	_stats_label = _make_label("", 16, TEXT_SOFT)
+	_stats_label = MenuStyle.label("", 16, TEXT_SOFT)
 	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(_stats_label)
 
-	detail.add_child(_separator())
+	detail.add_child(MenuStyle.separator())
 
 	# Accions.
 	_action_btn = Button.new()
@@ -700,16 +703,16 @@ func _build_ui() -> void:
 	detail.add_child(_junk_mark_btn)
 
 	# Peu: pes i vaines.
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 	var footer := HBoxContainer.new()
 	root.add_child(footer)
-	_weight_label = _make_label("", 16, TEXT_SOFT)
+	_weight_label = MenuStyle.label("", 16, TEXT_SOFT)
 	_weight_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	footer.add_child(_weight_label)
-	_vaines_label = _make_label("", 16, GOLD)
+	_vaines_label = MenuStyle.label("", 16, GOLD)
 	footer.add_child(_vaines_label)
 
-	root.add_child(_make_label(
+	root.add_child(MenuStyle.label(
 		"[↑↓] triar  ·  [←→ / Tab] categoria  ·  [E] usar/equipar  ·  "
 		+ "[X] marcar brossa  ·  [Q] descartar  ·  [I / Esc] tancar",
 		12, GOLD_DIM
@@ -788,7 +791,7 @@ func _row_button(def: ItemDef, stack: Dictionary, selected: bool) -> Button:
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(icon)
 
-	var name_label := _make_label(def.display_name, 16, TEXT_SOFT)
+	var name_label := MenuStyle.label(def.display_name, 16, TEXT_SOFT)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_label.clip_text = true
@@ -808,13 +811,13 @@ func _row_button(def: ItemDef, stack: Dictionary, selected: bool) -> Button:
 		tags.append("BROSSA")
 	if not tags.is_empty():
 		var tag_color := BROKEN_COLOR if broken else GOLD
-		var tag_label := _make_label(" · ".join(tags), 11, tag_color)
+		var tag_label := MenuStyle.label(" · ".join(tags), 11, tag_color)
 		tag_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		tag_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(tag_label)
 
 	var count := int(stack.get("count", 1))
-	var qty_label := _make_label("×%d" % count, 18, GOLD)
+	var qty_label := MenuStyle.label("×%d" % count, 18, GOLD)
 	qty_label.custom_minimum_size = Vector2(64, 0)
 	qty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	qty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -919,8 +922,9 @@ func _update_details() -> void:
 		])
 		lines.append("Cadència: %s" % def.cadence_text())
 		if def.has_magazine():
-			lines.append("Carregador: %s bales  ·  recàrrega %.1f s" % [
-				def.magazine_text(GameState.rounds_in_magazine(def)), def.reload_time,
+			lines.append("Carregador: %s trets  ·  recàrrega %.1f s" % [
+				def.magazine_text(GameState.rounds_in_magazine(
+					def, int(_stacks[_selected].get("uid", 0)))), def.reload_time,
 			])
 		lines.append("Crític: %d%%  ·  ×%.2f" % [def.crit_percent(), def.crit_multiplier])
 		lines.append("Mal crític amb %s %d: %.1f" % [
@@ -944,8 +948,11 @@ func _update_details() -> void:
 		if not equipped_armor.is_empty():
 			lines.append("Total equipat: %s" % Armor.combined_protection_text(equipped_armor))
 	if def.is_consumable() and def.heal_amount > 0.0:
-		var heal_total := def.heal_amount * (1.0 + float(GameState.get_attribute(Attribute.MEDICINA)) * 0.01)
+		var heal_total := def.heal_amount * (1.0 + float(GameState.get_attribute(Attribute.MEDICINA)) * 0.01) \
+			* GameState.healing_talent_multiplier()
 		lines.append("Cura: %.0f PV (amb Medicina)" % heal_total)
+	if def.is_food():
+		lines.append("Cura: %.0f PV a poc a poc, fora de combat (amb Supervivència)" % GameState.food_heal(def))
 	if def.id == &"tiza":
 		lines.append("Eufòria temporal: més moviment, atac cos a cos i recàrrega.")
 		lines.append("Després arriba la baixada: el cos va més lent i la vista es torna borrosa a estones.")
@@ -965,6 +972,9 @@ func _update_details() -> void:
 	elif def.is_consumable():
 		_action_btn.visible = true
 		_action_btn.text = "Usar"
+	elif def.is_food():
+		_action_btn.visible = true
+		_action_btn.text = "Menjar"
 	else:
 		_action_btn.visible = false
 
@@ -1021,24 +1031,3 @@ func _flash_header(text: String) -> void:
 
 
 # --- Utilitats ----------------------------------------------------------------
-
-func _make_label(text: String, size: int, color: Color) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", size)
-	l.add_theme_color_override("font_color", color)
-	l.add_theme_color_override("font_outline_color", INK)
-	l.add_theme_constant_override("outline_size", 3)
-	return l
-
-
-func _separator() -> Control:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
-
-
-func _vseparator() -> Control:
-	var sep := VSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep

@@ -310,10 +310,13 @@ func test_market_prices_stay_sane() -> void:
 
 func test_market_buy_always_above_sell() -> void:
 	# Invariant fonamental: comprar sempre costa més que vendre, per a tota
-	# mena de valors i de Mercat negre.
+	# mena de valors i de Mercat negre. L'única excepció són els objectes d'1
+	# Vaina, on tots dos preus poden ser 1: mai no es paguen a 0.
 	for base in [1, 2, 3, 8, 25, 80, 140, 260]:
 		for m in [0, 10, 25, 50, 75, 100]:
-			assert_gt(Market.buy_price(base, m), Market.sell_price(base, m),
+			var buy := Market.buy_price(base, m)
+			var sell := Market.sell_price(base, m)
+			assert_true(buy > sell or (buy == 1 and sell == 1),
 				"buy > sell per a base %d i mercat %d" % [base, m])
 
 

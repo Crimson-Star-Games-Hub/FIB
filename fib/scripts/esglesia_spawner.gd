@@ -16,11 +16,11 @@ extends Node3D
 ## gènere, pentinat, to de pell i roba post-apocalíptica de la seva llavor,
 ## així que el mateix individu té el mateix aspecte aquí i a `raso.tscn`.
 ##
-## Tots tenen `persistent_id` i `NpcPersistence`: si moren, el cadàver queda a
+## Tots tenen `persistent_id` i persistència de mort: si moren, el cadàver queda a
 ## l'escena on han caigut i no tornen a aparèixer vius en revisit El Raso.
 
 const CommunityScript := preload("res://scripts/raso_community.gd")
-const NpcPersistenceScript := preload("res://scripts/npc_persistence.gd")
+const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
 
 const PRIEST_NAME := "Rector Andrés"
 const PRIEST_POSITION := Vector3(0.0, 0.60, -14.4)
@@ -41,82 +41,50 @@ var _congregation: Array = []
 
 
 func _ready() -> void:
-	var gs := get_node_or_null("/root/GameState")
-	var scene_path := NpcPersistenceScript.scene_path_for(self)
 	assembly_active = CommunityScript.church_assembly_pending()
 	_connect_assembly_signal()
 
-	capella = _make_npc(PRIEST_NAME, "capella", "capella",
-		PRIEST_POSITION, PRIEST_YAW)
-	capella.proximity_line = "La pau sigui amb tu, fill meu. Agafa seient."
-	capella.proximity_speaker = PRIEST_NAME
-	capella.proximity_max_height_diff = 2.2
-	capella.faction = &"raso"
-	capella.persistent_id = PRIEST_PERSISTENT_ID
-	capella.death_flag = PRIEST_DEATH_FLAG
-	if NpcPersistenceScript.apply(capella, gs, scene_path) != "absent":
-		add_child(capella)
+	capella = NpcFactoryScript.spawn(self, {
+		"id": PRIEST_NAME, "display_name": PRIEST_NAME,
+		"model_id": &"capella", "dialogue_id": &"capella", "faction": &"raso",
+		"position": PRIEST_POSITION, "yaw": PRIEST_YAW, "sleeps_at_night": false,
+		"proximity_line": "La pau sigui amb tu, fill meu. Agafa seient.",
+		"proximity_speaker": PRIEST_NAME, "proximity_max_height_diff": 2.2,
+		"persistent_id": PRIEST_PERSISTENT_ID, "death_flag": PRIEST_DEATH_FLAG,
+	})
 
 	# Visitants únics del poble que també venen a resar (la Pilar).
-	for raw in CommunityScript.unique_church_visitors():
-		var spec: Dictionary = raw as Dictionary
-		var npc := _make_npc(String(spec.get("name", "NPC")),
-			String(spec.get("model_id", "")),
-			String(spec.get("dialogue_id", "")),
-			spec.get("seat", Vector3.ZERO), float(spec.get("yaw", 0.0)))
-		npc.faction = &"raso"
-		npc.daily_pose = &"sit"
-		npc.sleeps_at_night = false
-		if assembly_active:
-			npc.presence_hours = []
-		else:
-			npc.presence_hours = CommunityScript.PRAYER_PERIODS.duplicate(true)
-		var spec_id := StringName(String(spec.get("id", "")))
-		if spec_id == &"pilar":
-			npc.persistent_id = PILAR_PERSISTENT_ID
-			npc.death_flag = PILAR_DEATH_FLAG
-		elif spec_id != &"":
-			npc.persistent_id = StringName("raso_unique_" + String(spec_id))
-		if NpcPersistenceScript.apply(npc, gs, scene_path) != "absent":
-			add_child(npc)
-			_congregation.append({
-				"npc": npc,
-				"pos": spec.get("seat", Vector3.ZERO),
-				"yaw": float(spec.get("yaw", 0.0)),
-			})
+	for visitor in CommunityScript.unique_church_visitors():
+		var visitor_id := StringName(visitor["id"])
+		var is_pilar := visitor_id == &"pilar"
+		_seat_congregant({
+			"id": visitor["name"], "display_name": visitor["name"],
+			"model_id": visitor["model_id"], "dialogue_id": visitor["dialogue_id"],
+			"persistent_id": PILAR_PERSISTENT_ID if is_pilar \
+				else StringName("raso_unique_" + String(visitor_id)),
+			"death_flag": PILAR_DEATH_FLAG if is_pilar else &"",
+		}, visitor["seat"], float(visitor["yaw"]))
 
 	# Congregació genèrica: a les hores de pregària o sempre que hi hagi
 	# assemblea de Successió.
-	for raw in CommunityScript.church_habitants():
-		var cfg: Dictionary = raw as Dictionary
-		var habitant_id := StringName(String(cfg.get("id", &"habitant")))
-		var npc := NPC.new()
-		npc.name = String(habitant_id)
-		npc.display_name = CommunityScript.GENERIC_NAME
-		npc.model_id = CommunityScript.GENERIC_MODEL
-		npc.dialogue_id = CommunityScript.GENERIC_DIALOGUE
-		npc.style_profile = CharacterStyleLibrary.habitant_profile(int(cfg.get("seed", 0)))
-		npc.faction = &"raso"
-		npc.position = cfg.get("seat", Vector3.ZERO)
-		npc.rotation.y = float(cfg.get("seat_yaw", 0.0))
-		npc.sleeps_at_night = false
-		if assembly_active:
-			npc.presence_hours = []
-		else:
-			npc.presence_hours = CommunityScript.PRAYER_PERIODS.duplicate(true)
-		npc.patrol_route = [npc.position]
-		npc.patrol_speed = 0.0
-		npc.patrol_wait = 999.0
-		npc.proximity_max_height_diff = 2.2
-		npc.daily_pose = &"sit"
-		npc.persistent_id = CommunityScript.habitant_persistent_id(habitant_id)
-		if NpcPersistenceScript.apply(npc, gs, scene_path) != "absent":
-			add_child(npc)
-			_congregation.append({
-				"npc": npc,
-				"pos": cfg.get("seat", Vector3.ZERO),
-				"yaw": float(cfg.get("seat_yaw", 0.0)),
-			})
+	for habitant in CommunityScript.church_habitants():
+		var sheet := CommunityScript.habitant_sheet(habitant)
+		sheet["proximity_max_height_diff"] = 2.2
+		_seat_congregant(sheet, habitant["seat"], float(habitant["seat_yaw"]))
+
+
+## Asseu un fidel al seu banc durant les hores de pregària (o sempre, si hi ha
+## assemblea).
+func _seat_congregant(sheet: Dictionary, seat: Vector3, yaw: float) -> void:
+	sheet.merge({
+		"faction": &"raso", "position": seat, "yaw": yaw,
+		"daily_pose": &"sit", "sits_on_bench": true, "tuck_legs": true,
+		"sleeps_at_night": false,
+		"presence_hours": [] if assembly_active else CommunityScript.PRAYER_PERIODS,
+	})
+	var npc := NpcFactoryScript.spawn(self, sheet)
+	if npc != null:
+		_congregation.append({"npc": npc, "pos": seat, "yaw": yaw})
 
 
 ## Si l'escena ja és oberta quan es guanya el dret a l'assemblea (per exemple,
@@ -145,19 +113,3 @@ func _on_world_flag_changed(_flag: String, _value: Variant) -> void:
 		npc.sleeps_at_night = false
 		var seat: Vector3 = entry.get("pos", npc.position)
 		npc.ensure_present_at(seat, float(entry.get("yaw", 0.0)), &"sit")
-
-
-func _make_npc(npc_name: String, model_id: String, dialogue_id: String,
-		pos: Vector3, yaw: float) -> NPC:
-	var npc := NPC.new()
-	npc.name = npc_name
-	npc.display_name = npc_name
-	npc.model_id = StringName(model_id)
-	npc.dialogue_id = StringName(dialogue_id)
-	npc.position = pos
-	npc.rotation.y = yaw
-	npc.sleeps_at_night = false
-	npc.patrol_route = [pos]
-	npc.patrol_speed = 0.0
-	npc.patrol_wait = 999.0
-	return npc

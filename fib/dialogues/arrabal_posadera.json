@@ -23,8 +23,10 @@
     },
     "dormir": {
       "speaker": "La Encarna",
-      "text": "Aquí només s'hi menja i es descansa una estona. Per dormir, busca una barraca que no tinguis compartida amb tres desconeguts.",
+      "text": "Aquí s'hi menja i es descansa una estona. Per dormir són deu vaines, i la barraca la tens compartida amb tres desconeguts.",
       "choices": [
+        {"label": "Dormir fins al matí. [10 Vaines]", "condition": {"vaines": 10, "can_rest": true}, "next": null, "effects": [{"spend_vaines": 10}, {"rest": 7}]},
+        {"label": "Dormir fins al vespre. [10 Vaines]", "condition": {"vaines": 10, "can_rest": true}, "next": null, "effects": [{"spend_vaines": 10}, {"rest": 20}]},
         {"label": "Adéu.", "next": null}
       ]
     }

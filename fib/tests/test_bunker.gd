@@ -5,7 +5,7 @@ extends McpTestSuite
 
 const BUNKER_SCENE := "res://scenes/bunker.tscn"
 const BUNKER_WORLD := "res://scripts/bunker_world.gd"
-const BUNKER_SCENE_SCRIPT := "res://scripts/bunker_scene.gd"
+const BUNKER_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const BUNKER_TERMINAL := "res://scripts/inhibitor_terminal.gd"
 const DOG_SCRIPT := "res://scripts/mutant_dog.gd"
 const DOG_SPAWNER := "res://scripts/mutant_dog_spawner.gd"
@@ -14,6 +14,15 @@ const CLAVEGUERAM_WORLD := "res://scripts/clavegueram_world.gd"
 const CLAVEGUERAM_SCENE := "res://scenes/clavegueram.tscn"
 const NPC_SCRIPT := "res://scripts/npc.gd"
 const PLAYER_SCRIPT := "res://scripts/player.gd"
+
+
+## Gos que compta les mossegades en lloc de treure salut.
+class CountingDog:
+	extends MutantDog
+	var bites := 0
+
+	func _deal_damage_to_player() -> void:
+		bites += 1
 
 
 func suite_name() -> String:
@@ -33,14 +42,14 @@ func test_bunker_scene_exists_and_has_world() -> void:
 	assert_true(ResourceLoader.exists(BUNKER_SCENE), "bunker.tscn ha d'existir")
 	var text := _read_text(BUNKER_SCENE)
 	assert_contains(text, "res://scripts/bunker_world.gd", "El búnker ha de generar-se per codi")
-	assert_contains(text, "res://scripts/bunker_scene.gd", "El búnker ha de tenir script d'escena")
+	assert_contains(text, "res://scripts/location_scene.gd", "El búnker ha de tenir script d'escena")
 	assert_contains(text, "res://scripts/hud.gd", "El jugador ha de tenir el HUD")
 	assert_contains(text, "res://scenes/post_process.tscn", "El búnker ha de complir l'estàndard visual")
 	assert_contains(text, "[node name=\"Player\"", "Hi ha d'haver un jugador al búnker")
 	assert_contains(text, "res://scripts/mutant_dog_spawner.gd", "Hi ha d'haver el spawner de gossos")
 	assert_contains(text, "zone = &\"bunker\"", "Els gossos del búnker han de tenir la seva zona")
 	assert_true(ResourceLoader.exists(BUNKER_WORLD), "bunker_world.gd ha d'existir")
-	assert_true(ResourceLoader.exists(BUNKER_SCENE_SCRIPT), "bunker_scene.gd ha d'existir")
+	assert_true(ResourceLoader.exists(BUNKER_SCENE_SCRIPT), "location_scene.gd ha d'existir")
 
 
 func test_bunker_world_has_control_room_and_inhibitor() -> void:
@@ -53,15 +62,15 @@ func test_bunker_world_has_control_room_and_inhibitor() -> void:
 	assert_contains(text, "Magatzem", "Hi ha d'haver el magatzem")
 	assert_contains(text, "SalaGeneradors", "Hi ha d'haver la sala de generadors")
 	assert_contains(text, "TERMINAL_SCRIPT", "La sala de control ha de crear l'ordinador")
-	assert_contains(text, "res://scenes/clavegueram.tscn", "La porta ha de tornar al clavegueram")
-	assert_contains(text, "clavegueram_entry_from_bunker", "En tornar ha d'activar el flag d'entrada al clavegueram")
+	assert_contains(text, "scene_path(\"clavegueram\")", "La porta ha de tornar al clavegueram")
+	assert_contains(text, "clavegueram_from_bunker", "En tornar ha de declarar l'arribada d'entrada al clavegueram")
 
 
 func test_sewer_connects_to_bunker_through_ventilation_tunnel() -> void:
 	var text := _read_text(CLAVEGUERAM_WORLD)
 	assert_contains(text, "PortaBunker", "Falta la porta del túnel de ventilació")
-	assert_contains(text, "res://scenes/bunker.tscn", "El túnel ha de carregar el búnker")
-	assert_contains(text, "bunker_entry_from_clavegueram", "En entrar ha d'activar el flag del búnker")
+	assert_contains(text, "scene_path(\"bunker\")", "El túnel ha de carregar el búnker")
+	assert_contains(text, "bunker_from_clavegueram", "En entrar ha de declarar l'arribada del búnker")
 	assert_contains(text, "Entrar al túnel de ventilació [E]", "Falta el prompt del túnel")
 	var scene := _read_text(CLAVEGUERAM_SCENE)
 	assert_contains(scene, "mutant_dog_spawner.gd", "El clavegueram ha de tenir gossos mutants")
@@ -248,7 +257,7 @@ func test_bunker_dogs_are_staggered_by_room_and_stealth_is_possible() -> void:
 	assert_contains(enemy, "has_line_of_sight_to_player", "Els enemics han de poder detectar només amb línia de visió")
 	assert_contains(enemy, "separation_from_others", "Els perseguidors s'han de separar per no apilar-se")
 	assert_contains(enemy, "SEPARATION_RADIUS", "La separació ha de tenir un radi definit")
-	assert_contains(enemy, "_update_alert_or_patrol", "Els gossos han de patrullar i quedar en alerta en sentir el jugador")
+	assert_contains(enemy, "Perception", "Els gossos han de patrullar i quedar en alerta en sentir el jugador")
 	assert_contains(spawner, "dog.patrol_points.append", "El spawner ha de carregar els punts de patrulla")
 	assert_contains(spawner, "dog.hearing_range", "El spawner ha de configurar l'oïda dels gossos")
 
@@ -276,15 +285,16 @@ func test_dog_line_of_sight_pursuit_and_separation() -> void:
 
 	var dog := MutantDog.new()
 	dog.setup("Gos de prova", 50.0, 1.0, Attribute.VIOLENCIA, 0, 0)
-	dog.chase_speed = 3.2
+	dog.chase_speed = 6.2
 	dog.aggro_range = 10.0
 	dog.attack_range = 1.8
 	dog.position = Vector3(0.0, 0.0, -4.0)
+	dog.rotation.y = PI  # de cara al jugador
 	tree.root.add_child(dog)
 	for i in range(40):
 		dog._physics_process(1.0 / 60.0)
 	assert_false(dog.has_line_of_sight_to_player(), "Una paret ha de tallar la línia de visió del gos")
-	assert_false(dog._aggro_active, "El gos no ha de detectar el jugador a través d'una paret")
+	assert_false(dog.is_in_combat(), "El gos no ha de detectar el jugador a través d'una paret")
 	assert_true(dog.global_position.distance_to(Vector3(0.0, 0.0, -4.0)) < 0.2,
 		"El gos no s'ha de moure si no ha detectat el jugador")
 
@@ -292,7 +302,7 @@ func test_dog_line_of_sight_pursuit_and_separation() -> void:
 	wall.queue_free()
 	for i in range(30):
 		dog._physics_process(1.0 / 60.0)
-	assert_true(dog._aggro_active, "Sense obstacle al mig, el gos ha de detectar el jugador")
+	assert_true(dog.is_in_combat(), "Sense obstacle al mig, el gos ha de detectar el jugador")
 	assert_true(dog.global_position.distance_to(Vector3(0.0, 0.0, -4.0)) > 0.2,
 		"Un cop detectat, el gos ha d'avançar cap al jugador")
 
@@ -300,13 +310,13 @@ func test_dog_line_of_sight_pursuit_and_separation() -> void:
 	# continuar perseguint: no ha de plegar ni tornar al seu punt d'origen.
 	player.global_position = Vector3(0.0, 0.0, 15.0)
 	dog._physics_process(1.0 / 60.0)
-	assert_true(dog._aggro_active,
+	assert_true(dog.is_in_combat(),
 		"El gos ha de seguir atacant encara que el jugador reculi fins a la porta del búnker")
 	var dist_before := dog.global_position.distance_to(player.global_position)
 	for i in range(60):
 		dog._physics_process(1.0 / 60.0)
 	var dist_after := dog.global_position.distance_to(player.global_position)
-	assert_true(dog._aggro_active, "El gos no ha de perdre l'objectiu per distància un cop detectat")
+	assert_true(dog.is_in_combat(), "El gos no ha de perdre l'objectiu per distància un cop detectat")
 	assert_true(dist_after < dist_before - 2.0,
 		"El gos ha de continuar avançant cap al jugador que recula (%.2f -> %.2f)" % [dist_before, dist_after])
 
@@ -356,11 +366,11 @@ func test_mutant_dog_cannot_bite_through_closed_glass_door() -> void:
 
 	var dog := MutantDog.new()
 	dog.setup("Gos de prova", 50.0, 0.0, Attribute.VIOLENCIA, 0, 0)
-	dog.chase_speed = 3.2
+	dog.chase_speed = 6.2
 	dog.attack_range = 2.0
 	dog.attack_cooldown = 1.0
 	dog.aggro_needs_sight = false
-	dog._aggro_active = true
+	dog._perception.enter_combat(player.global_position)
 	dog.position = Vector3(0.0, 0.0, -0.8)
 	tree.root.add_child(dog)
 	track(dog)
@@ -394,7 +404,7 @@ func test_mutant_dogs_are_hostile_and_chase() -> void:
 	assert_contains(enemy, "aggro_range", "Els gossos han de tenir radi de percepció")
 	var spawner := _read_text(DOG_SPAWNER)
 	assert_contains(spawner, "gos_mutant", "Els gossos han de tenir un enemy_id propi")
-	assert_contains(spawner, "chase_speed = 3.2", "Els gossos han de perseguir el jugador")
+	assert_contains(spawner, "chase_speed = DOG_CHASE_SPEED", "Els gossos han de perseguir el jugador")
 	assert_contains(spawner, "\"clavegueram\"", "Hi ha d'haver gossos al clavegueram")
 	assert_contains(spawner, "\"bunker\"", "Hi ha d'haver gossos al búnker")
 	assert_contains(enemy, "ChaseNavigation", "Els enemics que persegueixen han de reutilitzar la navegació compartida")
@@ -427,7 +437,7 @@ func test_mutant_dog_rounds_obstacles_without_getting_stuck() -> void:
 	var dog := MutantDog.new()
 	track(dog)
 	dog.setup("Gos de prova", 50.0, 1.0, Attribute.VIOLENCIA, 0, 0)
-	dog.chase_speed = 3.2
+	dog.chase_speed = 6.2
 	dog.aggro_range = 20.0
 	dog.attack_range = 1.8
 	tree.root.add_child(dog)
@@ -495,11 +505,12 @@ func test_mutant_dog_climbs_pump_gallery_platform_step() -> void:
 	var dog := MutantDog.new()
 	track(dog)
 	dog.setup("Gos de prova", 50.0, 1.0, Attribute.VIOLENCIA, 0, 0)
-	dog.chase_speed = 3.2
+	dog.chase_speed = 6.2
 	dog.aggro_range = 20.0
 	dog.attack_range = 1.8
 	tree.root.add_child(dog)
 	dog.global_position = Vector3(0, 0, -2)
+	dog.rotation.y = PI  # de cara al jugador
 
 	for i in range(600):  # 10 s de simulació
 		dog._physics_process(1.0 / 60.0)
@@ -559,12 +570,13 @@ func test_mutant_dogs_climb_platform_when_player_waits_at_edge() -> void:
 		var dog := MutantDog.new()
 		track(dog)
 		dog.setup("Gos de prova", 50.0, 0.0, Attribute.VIOLENCIA, 0, 0)
-		dog.chase_speed = 3.2
+		dog.chase_speed = 6.2
 		dog.aggro_range = 20.0
 		dog.attack_range = 1.8
 		dog.aggro_needs_sight = false
 		tree.root.add_child(dog)
 		dog.global_position = Vector3(-0.7 + 1.4 * float(i), 0.0, 0.2 + 0.4 * float(i))
+		dog.rotation.y = PI  # de cara al jugador
 		dogs.append(dog)
 
 	for i in range(420):  # 7 s de simulació
@@ -637,7 +649,7 @@ func test_mutant_dog_climbs_gallery_walkway_with_player_capsule() -> void:
 	var dog := MutantDog.new()
 	track(dog)
 	dog.setup("Gos de prova", 50.0, 0.0, Attribute.VIOLENCIA, 0, 0)
-	dog.chase_speed = 3.2
+	dog.chase_speed = 6.2
 	dog.aggro_range = 20.0
 	dog.attack_range = 1.8
 	dog.aggro_needs_sight = false
@@ -663,6 +675,52 @@ func test_mutant_dog_climbs_gallery_walkway_with_player_capsule() -> void:
 	walkway.queue_free()
 	tree.root.remove_child(floor_body)
 	floor_body.queue_free()
+	GameState.modal_open = previous_modal
+
+
+## Pujar a una taula o a un cotxe no ha de fer intocable el jugador; una planta
+## per sobre, sí.
+func test_mutant_dog_bites_player_standing_on_furniture() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var previous_modal := GameState.modal_open
+	GameState.modal_open = false
+	for height in [0.8, 1.2, 3.0]:
+		var floor_body := StaticBody3D.new()
+		var floor_shape := CollisionShape3D.new()
+		floor_shape.shape = BoxShape3D.new()
+		(floor_shape.shape as BoxShape3D).size = Vector3(20.0, 0.4, 20.0)
+		floor_body.add_child(floor_shape)
+		floor_body.position = Vector3(0.0, -0.2, 0.0)
+		tree.root.add_child(floor_body)
+		var table := StaticBody3D.new()
+		var table_shape := CollisionShape3D.new()
+		table_shape.shape = BoxShape3D.new()
+		(table_shape.shape as BoxShape3D).size = Vector3(1.0, height, 1.0)
+		table.add_child(table_shape)
+		table.position = Vector3(0.0, height * 0.5, 0.0)
+		tree.root.add_child(table)
+		var player := Node3D.new()
+		player.add_to_group("player")
+		tree.root.add_child(player)
+		player.global_position = Vector3(0.0, height, 0.0)
+		var dog := CountingDog.new()
+		track(dog)
+		dog.setup("Gos de prova", 50.0, 9.0, Attribute.VIOLENCIA, 0, 0)
+		dog.chase_speed = 6.2
+		dog.aggro_range = 20.0
+		dog.attack_range = 1.8
+		dog.aggro_needs_sight = false
+		tree.root.add_child(dog)
+		dog.global_position = Vector3(0.0, 0.0, 4.0)
+		for i in range(600):
+			dog._physics_process(1.0 / 60.0)
+		if height < 2.0:
+			assert_gt(dog.bites, 2, "A %.1f m d'alçada el gos ha de mossegar" % height)
+		else:
+			assert_eq(dog.bites, 0, "A %.1f m el gos no hi arriba" % height)
+		for node in [dog, player, table, floor_body]:
+			tree.root.remove_child(node)
+			node.queue_free()
 	GameState.modal_open = previous_modal
 
 
@@ -732,7 +790,7 @@ func test_alcalde_npc_combat_is_wired() -> void:
 	assert_contains(npc, "combat_requested", "L'NPC ha d'escoltar l'ordre de combat del diàleg")
 	assert_contains(npc, "func make_hostile", "L'NPC ha de poder tornar-se hostil")
 	assert_contains(npc, "func take_damage", "L'NPC ha de rebre mal")
-	assert_contains(npc, "_hostile_tick", "L'NPC ha de perseguir i atacar el jugador")
+	assert_contains(npc, "_hostility.hostile_tick", "L'NPC ha de perseguir i atacar el jugador")
 	assert_contains(npc, "ChaseNavigation", "Un NPC hostil ha de rodejar obstacles com els enemics")
 	var player := _read_text(PLAYER_SCRIPT)
 	assert_contains(player, "has_method(\"take_damage\")", "El jugador ha de poder fer mal a NPCs hostils")
@@ -752,10 +810,11 @@ func test_bunker_map_matches_scene() -> void:
 		assert_true(names.has(expected), "Falta la zona '%s' al mapa del búnker" % expected)
 
 
-func test_game_state_has_bunker_flags() -> void:
-	var text := _read_text("res://scripts/game_state.gd")
-	assert_contains(text, "bunker_entry_from_clavegueram", "Falta el flag d'entrada al búnker")
-	assert_contains(text, "clavegueram_entry_from_bunker", "Falta el flag de tornada al clavegueram")
+func test_bunker_arrivals_are_declared() -> void:
+	assert_eq(SceneTransitions.arrival(&"bunker_from_clavegueram").get("scene"), "bunker",
+		"Falta l'arribada al búnker")
+	assert_eq(SceneTransitions.arrival(&"clavegueram_from_bunker").get("scene"), "clavegueram",
+		"Falta la tornada al clavegueram")
 
 
 func test_dead_dogs_persist_between_scene_visits() -> void:

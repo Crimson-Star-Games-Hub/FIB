@@ -51,17 +51,17 @@ d'atac. La resta fan un tret o un cop per pulsació.
 
 | Modificació nova | Efecte | Habilitat |
 |---|---|---|
-| Silenciador | Crític +6 %; multiplicador de crític +0,15; pes +0,3 kg | Mecànica 50 |
-| Carregador ampliat | Bales +50 %; pes +0,3 kg | Mecànica 25 |
-| Tub ampliat | Bales +50 %; pes +0,3 kg | Mecànica 25 |
-| Punt vermell | Mal +1,0; crític +5 %; pes +0,2 kg | Mecànica 50 |
-| Mira telescòpica | Mal +4,0; crític +8 %; pes +0,5 kg | Mecànica 75 |
-| Gallet sensible | Cadència +20 % | Mecànica 50 |
-| Culata lleugera | Recàrrega −20 %; pes -0,8 kg | Mecànica 25 |
+| Silenciador | Crític +6 %; multiplicador de crític +0,15; el tret se sent a un 40 % de distància; pes +0,3 kg | Mecànica 30 |
+| Carregador ampliat | Bales +50 %; pes +0,3 kg | Mecànica 20 |
+| Tub ampliat | Bales +50 %; pes +0,3 kg | Mecànica 20 |
+| Punt vermell | Mal +1,0; crític +5 %; dispersió −30 %; pes +0,2 kg | Mecànica 30 |
+| Mira telescòpica | Mal +4,0; crític +8 %; dispersió −40 %; pes +0,5 kg | Mecànica 40 |
+| Gallet sensible | Cadència +20 % | Mecànica 30 |
+| Culata lleugera | Recàrrega −20 %; pes -0,8 kg | Mecànica 20 |
 | Fil esmolat | Mal +4,0; crític +4 % | Mecànica 10 |
-| Mànec de cuir | Cadència +15 % | Mecànica 25 |
-| Condensador | Mal +6,0; multiplicador de crític +0,4; pes +0,2 kg | Electrònica 50 |
-| Bateria ràpida | Cadència +30 %; pes +0,2 kg | Electrònica 25 |
+| Mànec de cuir | Cadència +15 % | Mecànica 20 |
+| Condensador | Mal +6,0; multiplicador de crític +0,4; pes +0,2 kg | Electrònica 30 |
+| Bateria ràpida | Cadència +30 %; pes +0,2 kg | Electrònica 20 |
 
 Les modificacions canvien les estadístiques, no el model. El silenciador no fa el
 tret més discret per als enemics: el joc encara no té cap mecànica de soroll.

@@ -346,6 +346,17 @@ static func _is_empty(weapon: ItemDef) -> bool:
 	return weapon != null and weapon.has_magazine() and GameState.rounds_in_magazine(weapon) == 0
 
 
+## Atura o reprèn el gest de recarregar (mentre hi ha un menú obert).
+func set_reload_paused(on: bool) -> void:
+	if _reload_tween == null or not _reload_tween.is_valid():
+		return
+	_arms.set_reload_paused(on)
+	if on:
+		_reload_tween.pause()
+	else:
+		_reload_tween.play()
+
+
 ## Cancel·la la recàrrega i torna de cop a la postura activa (canvi d'arma).
 func cancel_reload() -> void:
 	if _reload_tween != null and _reload_tween.is_valid():

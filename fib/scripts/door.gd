@@ -61,10 +61,6 @@ const DOOR_SOUND_PITCH_JITTER := 0.04
 @export var scene_path: String = ""
 ## Títol que mostra la pantalla de càrrega per a aquesta transició.
 @export var transition_title: String = ""
-## Propietat booleana de `GameState` que s'activa abans de canviar d'escena
-## (per exemple, `hospital_entry_from_raso`). És el mecanisme antic; per a les
-## arestes noves feu servir `arrival_id`.
-@export var arrival_flag: StringName = &""
 ## Identificador d'arribada de `scripts/scene_transitions.gd`. Si no és buit,
 ## s'hi desa a `GameState.pending_arrival` abans de canviar d'escena; així no
 ## cal un booleà nou a `GameState` per cada porta.
@@ -86,6 +82,8 @@ const DOOR_SOUND_PITCH_JITTER := 0.04
 @export var gate_speaker: String = "Guàrdia"
 ## Missatge de reserva si no hi ha diàleg de control d'armes.
 @export var gate_message: String = "No pots entrar amb armes."
+## Facció de la casa: no deixa entrar qui té per enemic o busca (buit = tothom).
+@export var faction: StringName = &""
 ## Text del prompt quan el jugador és a prop (si és buit, s'usa el genèric).
 @export var prompt_text: String = ""
 ## Material opcional del panell. Si és buit, s'usa la fusta per defecte. Serveix
@@ -413,9 +411,9 @@ func _refresh_prompt() -> void:
 
 
 ## Ganxo perquè una porta especial (per exemple `HouseDoor`) decideixi que no
-## es pot usar ara mateix. Per defecte, cap porta queda bloquejada.
+## es pot usar ara mateix. Per defecte, només la bloqueja la facció de la casa.
 func _entry_blocked() -> bool:
-	return false
+	return Faction.rejects_player(faction)
 
 
 ## Text del prompt mentre `_entry_blocked()` és cert.
@@ -425,7 +423,7 @@ func _entry_blocked_prompt() -> String:
 
 ## Missatge que es mostra en intentar usar una porta bloquejada (buit = res).
 func _entry_blocked_message() -> String:
-	return ""
+	return "No et volen a dins."
 
 
 func _build_detection_area() -> void:
@@ -518,7 +516,7 @@ func interact() -> void:
 
 
 func _toggle() -> void:
-	if _transitioning:
+	if _transitioning or GameState.is_dead():
 		return
 	# Bloqueig propi de la porta (per exemple, una casa barrada pel seu
 	# propietari). Les subclasses el sobreescriuen; per defecte no bloqueja mai.
@@ -624,7 +622,7 @@ func _begin_transition() -> void:
 	await get_tree().create_timer(TRANSITION_HOLD_TIME).timeout
 	if not is_inside_tree():
 		return
-	_apply_arrival_flag()
+	_apply_arrival()
 	LoadingScreen.change_scene_to(scene_path, transition_title)
 
 
@@ -651,18 +649,11 @@ func _transition_crack_angle() -> float:
 	return -angle if open_angle < 0.0 else angle
 
 
-## Desa l'arribada a `GameState` abans de canviar d'escena. Les portes noves
-## usen `arrival_id`; les antigues conserven `arrival_flag`.
-func _apply_arrival_flag() -> void:
+## Desa l'arribada a `GameState` abans de canviar d'escena.
+func _apply_arrival() -> void:
 	var gs := get_node_or_null("/root/GameState")
-	if gs == null:
-		return
-	if arrival_id != &"" and gs.has_method("set_pending_arrival"):
+	if gs != null and arrival_id != &"":
 		gs.set_pending_arrival(arrival_id)
-		return
-	if arrival_flag == &"":
-		return
-	gs.set(String(arrival_flag), true)
 
 
 ## Mostra un missatge per subtítol (portes amb interior pendent).

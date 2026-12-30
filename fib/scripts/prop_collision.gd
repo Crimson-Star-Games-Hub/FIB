@@ -95,22 +95,6 @@ static func add_cylinder(parent: Node3D, radius: float, height: float,
 	return body
 
 
-## Afegeix una col·lisió esfèrica si l'esfera és prou gran.
-static func add_sphere(parent: Node3D, radius: float, pos := Vector3.ZERO) -> StaticBody3D:
-	if parent == null or not is_solid_size(Vector3.ONE * radius * 2.0):
-		return null
-	var body := StaticBody3D.new()
-	body.name = "Collision"
-	body.position = pos
-	parent.add_child(body)
-	var shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = radius
-	shape.shape = sphere
-	body.add_child(shape)
-	return body
-
-
 ## Afegeix la col·lisió d'un prop importat a partir del seu AABB local (el que
 ## calcula `PropDresser` abans d'escalar-lo). El cos és fill del mateix node,
 ## així hereta l'escala, el gir i la posició final.

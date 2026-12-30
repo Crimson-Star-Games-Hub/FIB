@@ -82,7 +82,7 @@ func test_recipe_table_is_consistent() -> void:
 		assert_true(skill in Attribute.SKILL_ATTRIBUTES,
 			"La recepta %s ha de fer servir una habilitat" % id)
 		assert_true(int(rec.get("skill_required", -1)) in Crafting.SKILL_TIERS,
-			"La recepta %s ha de fer servir un tram de requisit (10/25/50/75/100)" % id)
+			"La recepta %s ha de fer servir un tram de requisit (10/20/30/40/50)" % id)
 
 
 func test_weapon_mod_table_is_consistent() -> void:
@@ -113,7 +113,7 @@ func test_weapon_mod_table_is_consistent() -> void:
 		assert_false(WeaponModCatalog.bonus_text(m).is_empty(),
 			"La millora %s ha d'oferir algun avantatge" % id)
 		assert_true(int(m.get("skill_required", -1)) in Crafting.SKILL_TIERS,
-			"La millora %s ha de fer servir un tram de requisit (10/25/50/75/100)" % id)
+			"La millora %s ha de fer servir un tram de requisit (10/20/30/40/50)" % id)
 		for material_id in m.get("materials", {}).keys():
 			assert_true(ItemDB.by_id(StringName(material_id)) != null,
 				"El material %s de la millora %s ha d'existir" % [material_id, id])
@@ -123,7 +123,7 @@ func test_weapon_mod_table_is_consistent() -> void:
 
 func test_mechanical_and_electronic_recipe_skills() -> void:
 	assert_eq(StringName(Crafting.recipe(BENCH_RECIPE).get("skill", &"")),
-		Attribute.MECANICA, "Els remeis i objectes comuns són Mecànica")
+		Attribute.MEDICINA, "Les benes són Medicina")
 	assert_eq(StringName(Crafting.recipe(ELECTRONIC_RECIPE).get("skill", &"")),
 		Attribute.ELECTRONICA, "Les bateries són objectes electrònics")
 
@@ -134,19 +134,19 @@ func test_craft_requires_skill_and_consumes_materials() -> void:
 	var materials: Dictionary = Crafting.recipe(BENCH_RECIPE).get("materials", {})
 	_give_materials(materials)
 
-	GameState.stats.set_attribute(Attribute.MECANICA, 0)
+	GameState.stats.set_attribute(Attribute.MEDICINA, 0)
 	var blocked := Crafting.check_recipe(BENCH_RECIPE)
-	assert_false(bool(blocked.get("ok", false)), "Sense Mecànica no es pot fabricar")
-	assert_false(bool(blocked.get("skill_ok", false)), "El requisit de Mecànica ha de fallar")
-	assert_contains(String(blocked.get("reason", "")), "Mecànica",
+	assert_false(bool(blocked.get("ok", false)), "Sense Medicina no es pot fabricar")
+	assert_false(bool(blocked.get("skill_ok", false)), "El requisit de Medicina ha de fallar")
+	assert_contains(String(blocked.get("reason", "")), "Medicina",
 		"El motiu ha d'esmentar l'habilitat que falta")
 	assert_false(Crafting.craft(BENCH_RECIPE), "La fabricació no ha de fer res si falta habilitat")
 	assert_eq(GameState.inventory.count_of(&"banda_medicinal"), 0,
 		"No s'ha de crear res sense habilitat")
 
-	GameState.stats.set_attribute(Attribute.MECANICA, 10)
+	GameState.stats.set_attribute(Attribute.MEDICINA, 10)
 	var ready := Crafting.check_recipe(BENCH_RECIPE)
-	assert_true(bool(ready.get("ok", false)), "Amb Mecànica 10 i materials ja es pot fabricar")
+	assert_true(bool(ready.get("ok", false)), "Amb Medicina 10 i materials ja es pot fabricar")
 	assert_true(Crafting.craft(BENCH_RECIPE), "La fabricació ha de funcionar")
 	assert_eq(GameState.inventory.count_of(&"banda_medicinal"), 1,
 		"La banda medicinal ha d'entrar a l'inventari")
@@ -156,7 +156,7 @@ func test_craft_requires_skill_and_consumes_materials() -> void:
 
 
 func test_craft_without_materials_is_atomic() -> void:
-	GameState.stats.set_attribute(Attribute.MECANICA, 10)
+	GameState.stats.set_attribute(Attribute.MEDICINA, 10)
 	GameState.inventory.force_add_item(ItemDB.by_id(&"drap_brut"), 1)
 	var weight_before := GameState.inventory.total_weight()
 	var blocked := Crafting.check_recipe(BENCH_RECIPE)
@@ -539,3 +539,16 @@ func test_bench_sign_is_static_and_leaning_on_the_ground() -> void:
 		assert_true(box.position.z >= CraftingBench.SIGN_REST_Z - 0.002
 				and box.position.z <= CraftingBench.SIGN_REST_Z + 0.005,
 			"La vora superior ha de tocar la cara frontal del banc (z=%.3f)" % box.position.z)
+
+
+## El cuir ha de servir per al que diu la seva descripció.
+func test_leather_makes_protective_clothing() -> void:
+	GameState.stats.set_attribute(Attribute.SUPERVIVENCIA, 20)
+	for id in [&"pantalons_militars", &"jaqueta_militar"]:
+		var materials: Dictionary = Crafting.recipe(id)["materials"]
+		assert_true(materials.has(&"cuir"), "%s ha de demanar cuir" % id)
+		_give_materials(materials)
+		assert_true(Crafting.craft(id), "S'ha de poder cosir %s" % id)
+		assert_true(GameState.is_equipable(ItemDB.by_id(id)))
+		assert_true(GameState.has_item(id))
+	assert_eq(GameState.inventory.count_of(&"cuir"), 0)

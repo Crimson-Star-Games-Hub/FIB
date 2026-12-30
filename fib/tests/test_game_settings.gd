@@ -12,6 +12,7 @@ func suite_name() -> String:
 
 func _make() -> GameSettings:
 	var gs: GameSettings = load(SCRIPT_PATH).new()
+	track(gs)
 	gs.auto_save = false
 	return gs
 

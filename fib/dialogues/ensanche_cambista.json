@@ -8,8 +8,10 @@
       "speaker": "El Cambista",
       "text": "Si véns a canviar diners o a deixar-los, has trucat a la finestra correcta. Si véns a demanar caritat, la Casa de Canvi no és això.",
       "choices": [
+        {"label": "Vull obrir un compte. De cinc mil.", "condition": {"reward_pending": "origen_mercader"}, "next": "compte"},
+        {"label": "Tinc un contracte per cobrar. GA 01502.", "condition": {"reward_pending": "contracte_ga"}, "next": "contracte"},
         {"label": "Què veneu?", "next": "comerc"},
-        {"label": "Vull deixar diners a la caixa dels Barons [25 Vaines]", "condition": {"vaines": 25}, "effects": [{"spend_vaines": 25}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 10}}], "next": "diposit"},
+        {"label": "Vull deixar diners a la caixa dels Barons [25 Vaines]", "condition": {"all": [{"vaines": 25}, {"daily": "donatiu_barons"}, {"relation": {"faction": "barons_de_jerez", "max": 49}}]}, "effects": [{"spend_vaines": 25}, {"daily": "donatiu_barons"}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 10, "cap": 50}}], "next": "diposit"},
         {"label": "Qui mana aquí?", "next": "barons"},
         {"label": "Adéu.", "next": null}
       ]
@@ -35,6 +37,22 @@
       "text": "Els Barons tenen cellers i Cases de Canvi a mitja província. Aquí no manen, però els seus diners obren més portes que una clau.",
       "choices": [
         {"label": "Adéu.", "next": null}
+      ]
+    },
+    "compte": {
+      "speaker": "El Cambista",
+      "text": "Cinc mil. Et vaig veure entrar amb la roba mullada i pensava que em demanaries caritat.\n\nEls Barons fan un regal als comptes que comencen així. Benvingut a la gent que no fa cua.",
+      "effects": [{"claim_quest_reward": "origen_mercader"}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 10}}],
+      "choices": [
+        {"label": "Un plaer.", "next": null}
+      ]
+    },
+    "contracte": {
+      "speaker": "El Cambista",
+      "text": "GA 01502. Fa temps que ningú no en venia a cobrar cap, d'aquests.\n\nEls diners són aquí des del primer dia. Qui els hi va deixar no va dir el nom, i jo no li vaig preguntar.",
+      "effects": [{"claim_quest_reward": "contracte_ga"}],
+      "choices": [
+        {"label": "Jo tampoc.", "next": null}
       ]
     }
   }

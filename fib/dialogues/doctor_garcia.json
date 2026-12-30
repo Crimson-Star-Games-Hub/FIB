@@ -2,6 +2,7 @@
   "npc_id": "doctor_garcia",
   "drone_topic": "evasiu",
   "display_name": "Doctor Garcia",
+  "other_topic": {"label": "Volia parlar d'una altra cosa.", "condition": {"flag": "alcalde_marxat", "value": true}, "next": "main"},
   "start_node": "wake",
   "condition_start": [
 	{"condition": {"flag": "successio_resolta", "value": true}, "node": "successio_post"},
@@ -15,8 +16,8 @@
 	]}, "node": "successio_garcia_sense_vandals"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_negociacio", "value": true}, {"any": [
 	  {"flag": "successio_garcia_carlos", "value": true},
-	  {"all": [{"flag": "successio_garcia_sargento", "value": true}, {"flag": "carlos_mort", "value": true}]},
-	  {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}
+	  {"all": [{"flag": "successio_garcia_sargento", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]},
+	  {"all": [{"flag": "sargento_mort", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]}
 	]}]}, "node": "successio_garcia_pendent_javier"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "garcia"}, {"flag": "successio_garcia_negociacio", "value": true}]}, "node": "successio_garcia_pendent_guardia"},
 	{"condition": {"flag": "successio_candidat", "value": "garcia"}, "node": "successio_garcia_encarrec"},
@@ -177,9 +178,9 @@
 	  "choices": [
 		{"label": "Explica'm una mica més que és aquest lloc", "next": "lloc"},
 		{"label": "Explica'm una mica més de tu.", "next": "tu"},
-		{"label": "Adeu!", "condition": {"flag": "doctor_garcia_gave_things", "value": true}, "next": "comiat"},
-		{"label": "Adeu!", "condition": {"all": [{"flag": "talked_president", "value": false}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "comiat_alcalde"},
-		{"label": "Adeu!", "condition": {"all": [{"flag": "talked_president", "value": true}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "givethings_intro"}
+		{"label": "Adeu!", "condition": {"any": [{"flag": "doctor_garcia_gave_things", "value": true}, {"flag": "alcalde_marxat", "value": true}]}, "next": "comiat"},
+		{"label": "Adeu!", "condition": {"all": [{"flag": "alcalde_marxat", "value": false}, {"flag": "talked_president", "value": false}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "comiat_alcalde"},
+		{"label": "Adeu!", "condition": {"all": [{"flag": "alcalde_marxat", "value": false}, {"flag": "talked_president", "value": true}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "givethings_intro"}
 	  ]
 	},
 	"lloc": {
@@ -299,7 +300,9 @@
 	  "speaker": "Doctor Garcia",
 	  "text": "Així que l'Alcalde ha marxat de debò...\n\nSaps què és el pitjor que pot passar ara? Que en Carlos es quedi amb les armes i decideixi que l'única manera de resoldre el problema dels Vàndalos és matar-los tots.\n\nJa n'hi ha prou de morts. Si algú ha de seure a parlar amb ells, soc jo: vaig ser el seu metge.",
 	  "text_variants": [
-		{"condition": {"flag": "carlos_mort", "value": true}, "text": "Així que l'Alcalde ha marxat de debò... No sé si alegrar-me'n o començar a fer les maletes.\n\nSaps què és el pitjor que pot passar ara? Que quedi algú amb les armes decidint que l'única manera de resoldre el problema dels Vàndalos és matar-los tots.\n\nJa n'hi ha prou de morts. Si algú ha de seure a parlar amb ells, soc jo: vaig ser el seu metge."}
+		{"condition": {"all": [{"flag": "alcalde_mort", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]}, "text": "Així que l'Alcalde és mort de debò... No sé si alegrar-me'n o començar a fer les maletes.\n\nSaps què és el pitjor que pot passar ara? Que quedi algú amb les armes decidint que l'única manera de resoldre el problema dels Vàndalos és matar-los tots.\n\nJa n'hi ha prou de morts. Si algú ha de seure a parlar amb ells, soc jo: vaig ser el seu metge."},
+		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "Així que l'Alcalde és mort de debò...\n\nSaps què és el pitjor que pot passar ara? Que en Carlos es quedi amb les armes i decideixi que l'única manera de resoldre el problema dels Vàndalos és matar-los tots.\n\nJa n'hi ha prou de morts. Si algú ha de seure a parlar amb ells, soc jo: vaig ser el seu metge."},
+		{"condition": {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}, "text": "Així que l'Alcalde ha marxat de debò... No sé si alegrar-me'n o començar a fer les maletes.\n\nSaps què és el pitjor que pot passar ara? Que quedi algú amb les armes decidint que l'única manera de resoldre el problema dels Vàndalos és matar-los tots.\n\nJa n'hi ha prou de morts. Si algú ha de seure a parlar amb ells, soc jo: vaig ser el seu metge."}
 	  ],
 	  "effects": [{"flag": "successio_parlat_garcia", "value": true}],
 	  "choices": [
@@ -307,8 +310,8 @@
 		  {"condition": {"flag": "successio_garcia_treva", "value": true}, "next": "successio_garcia_final"},
 		  {"condition": {"all": [{"flag": "successio_garcia_negociacio", "value": true}, {"any": [
 			{"flag": "successio_garcia_carlos", "value": true},
-			{"all": [{"flag": "successio_garcia_sargento", "value": true}, {"flag": "carlos_mort", "value": true}]},
-			{"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}
+			{"all": [{"flag": "successio_garcia_sargento", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]},
+			{"all": [{"flag": "sargento_mort", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]}
 		  ]}]}, "next": "successio_garcia_pendent_javier"},
 		  {"condition": {"flag": "successio_garcia_negociacio", "value": true}, "next": "successio_garcia_pendent_guardia"}
 		], "effects": [{"flag": "successio_decidida", "value": true}, {"flag": "successio_candidat", "value": "garcia"}, {"flag": "assalt_camp_en_curs", "value": false}, {"flag": "assalt_ajuntament_en_curs", "value": false}]},
@@ -329,8 +332,8 @@
 		  {"condition": {"flag": "successio_garcia_treva", "value": true}, "next": "successio_garcia_final"},
 		  {"condition": {"all": [{"flag": "successio_garcia_negociacio", "value": true}, {"any": [
 			{"flag": "successio_garcia_carlos", "value": true},
-			{"all": [{"flag": "successio_garcia_sargento", "value": true}, {"flag": "carlos_mort", "value": true}]},
-			{"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}
+			{"all": [{"flag": "successio_garcia_sargento", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]},
+			{"all": [{"flag": "sargento_mort", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]}
 		  ]}]}, "next": "successio_garcia_pendent_javier"},
 		  {"condition": {"flag": "successio_garcia_negociacio", "value": true}, "next": "successio_garcia_pendent_guardia"}
 		], "effects": [{"flag": "successio_decidida", "value": true}, {"flag": "successio_candidat", "value": "garcia"}, {"flag": "assalt_camp_en_curs", "value": false}, {"flag": "assalt_ajuntament_en_curs", "value": false}]},
@@ -403,9 +406,9 @@
 	  "speaker": "Doctor Garcia",
 	  "text": "Ves al camp dels Vàndalos i parla amb en Javier. Encara ha de ser viu, era dels meus pacients.\n\nPorta-li aquesta proposta: alto el foc definitiu, amnistia per als qui deixin les armes i un seient al consell del poble. Si ell accepta, la guerra s'ha acabat. Després falta el més difícil: que el Sargento i en Carlos lliguin la guàrdia a aquesta treva. Torna aquí i ho arreglarem.",
 	  "text_variants": [
-		{"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"flag": "carlos_mort", "value": true}]}, "text": "Ves al camp dels Vàndalos i parla amb en Javier. Encara ha de ser viu; era dels meus pacients.\n\nPorta-li aquesta proposta: alto el foc definitiu, amnistia per als qui deixin les armes i un seient al consell del poble. Si ell accepta, la guerra s'ha acabat. Després falta el més difícil: que la guàrdia accepti la treva. Sense Sargento ni Carlos, els guàrdies que queden no tenen amo. Torna aquí i ho arreglarem."},
+		{"condition": {"all": [{"flag": "sargento_mort", "value": true}, {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}]}, "text": "Ves al camp dels Vàndalos i parla amb en Javier. Encara ha de ser viu; era dels meus pacients.\n\nPorta-li aquesta proposta: alto el foc definitiu, amnistia per als qui deixin les armes i un seient al consell del poble. Si ell accepta, la guerra s'ha acabat. Després falta el més difícil: que la guàrdia accepti la treva. Sense Sargento ni Carlos, els guàrdies que queden no tenen amo. Torna aquí i ho arreglarem."},
 		{"condition": {"flag": "sargento_mort", "value": true}, "text": "Ves al camp dels Vàndalos i parla amb en Javier. Encara ha de ser viu; era dels meus pacients.\n\nPorta-li aquesta proposta: alto el foc definitiu, amnistia per als qui deixin les armes i un seient al consell del poble. Si ell accepta, la guerra s'ha acabat. Després falta el més difícil: que en Carlos lligui la guàrdia a aquesta treva. Torna aquí i ho arreglarem."},
-		{"condition": {"flag": "carlos_mort", "value": true}, "text": "Ves al camp dels Vàndalos i parla amb en Javier. Encara ha de ser viu; era dels meus pacients.\n\nPorta-li aquesta proposta: alto el foc definitiu, amnistia per als qui deixin les armes i un seient al consell del poble. Si ell accepta, la guerra s'ha acabat. Després falta el més difícil: que el Sargento lligui la guàrdia a aquesta treva. Torna aquí i ho arreglarem."}
+		{"condition": {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}, "text": "Ves al camp dels Vàndalos i parla amb en Javier. Encara ha de ser viu; era dels meus pacients.\n\nPorta-li aquesta proposta: alto el foc definitiu, amnistia per als qui deixin les armes i un seient al consell del poble. Si ell accepta, la guerra s'ha acabat. Després falta el més difícil: que el Sargento lligui la guàrdia a aquesta treva. Torna aquí i ho arreglarem."}
 	  ],
 	  "effects": [
 		{"flag": "successio_garcia_proposta", "value": true}
@@ -442,7 +445,7 @@
 	  "text_variants": [
 		{"condition": {"flag": "sargento_mort", "value": true}, "text": "En Javier ja ha acceptat negociar, però la treva encara no està lligada: falta la paraula de la guàrdia.\n\nEl Sargento ja no hi és; en Carlos i els seus són els que manen els guàrdies. Quan el tinguis, torna al camp per tancar la treva amb en Javier. Després vine aquí i la signarem."},
 		{"condition": {"flag": "successio_garcia_sargento", "value": true}, "text": "En Javier ja ha acceptat negociar, però la treva encara no està lligada: falta la paraula de la guàrdia.\n\nEl Sargento ja ha donat la seva paraula; ara falta que en Carlos accepti el consell. Quan ho tinguis, torna al camp per tancar la treva amb en Javier. Després vine aquí i la signarem."},
-		{"condition": {"flag": "carlos_mort", "value": true}, "text": "En Javier ja ha acceptat negociar, però la treva encara no està lligada: falta la paraula de la guàrdia.\n\nEn Carlos ja no hi és; només falta la paraula del Sargento. Quan la tinguis, torna al camp per tancar la treva amb en Javier. Després vine aquí i la signarem."}
+		{"condition": {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}, "text": "En Javier ja ha acceptat negociar, però la treva encara no està lligada: falta la paraula de la guàrdia.\n\nEn Carlos ja no hi és; només falta la paraula del Sargento. Quan la tinguis, torna al camp per tancar la treva amb en Javier. Després vine aquí i la signarem."}
 	  ],
 	  "choices": [
 		{"label": "Me n'encarrego.", "next": null}
@@ -483,7 +486,7 @@
 	},
 	"garcia_suport_perque": {
 	  "speaker": "Doctor Garcia",
-	  "text": "Perquè els vaig veure néixer, caure malalts i morir. Quan vaig arribar a El Raso, ells encara no eren el que van arribar a ser, i jo els vaig cosir les ferides quan la resta del poble els hauria executat.\n\nNo els absoldré del que van fer. Però si el que vols és impedir una massacre, algú haurà de ser a prop quan caiguin. Aquest algú soc jo.",
+	  "text": "Perquè els vaig veure caure malalts i morir. Quan vaig arribar a El Raso, ells encara no eren el que van arribar a ser, i jo els vaig cosir les ferides quan la resta del poble els hauria executat.\n\nNo els absoldré del que van fer. Però si el que vols és impedir una massacre, algú haurà de ser a prop quan caiguin. Aquest algú soc jo.",
 	  "choices": [
 		{"label": "Entesos.", "next": "garcia_suport_vandals"}
 	  ]

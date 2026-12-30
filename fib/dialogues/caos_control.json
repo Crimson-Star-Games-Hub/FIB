@@ -18,6 +18,9 @@
     "detall": {
       "speaker": "Vigilante",
       "text": "Que algú mani de debò. Des que l'Alcalde va marxar, cadascú tira per la seva banda. No penso deixar que mitja ciutat entri aquí a aprofitar el desori.",
+      "text_variants": [
+        {"condition": {"flag": "alcalde_marxat", "value": false}, "text": "Que algú mani de debò. No penso deixar que mitja ciutat entri aquí a aprofitar el desori."}
+      ],
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

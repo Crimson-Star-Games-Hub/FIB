@@ -1,0 +1,15 @@
+{
+  "id": "remeis_arrabal",
+  "name": "Remeis per a l'Arrabal",
+  "description": "La Tomasa cura mig Arrabal amb aigua i paciència. A la Caridad hi ha el que li falta.",
+  "auto_start": false,
+  "start_on_flag": "tomasa_encarrec",
+  "fail_on_flags": ["arrabal_latomasa_mort"],
+  "objectives": [
+    {"id": "recollir", "xp": 60, "description": "Demana remeis a la Hermana Ángeles, a l'Hospital de la Caridad", "type": "flag", "target": "tomasa_remeis", "value": true},
+    {"id": "tornar", "xp": 60, "description": "Porta els remeis a la Tomasa", "type": "flag", "target": "tomasa_remeis_entregats", "value": true, "show_if": {"flag": "tomasa_remeis", "value": true}}
+  ],
+  "rewards": {"xp": 0, "vaines": 20, "items": [{"id": "banda_medicinal", "count": 3}]},
+  "reward_giver": "arrabal_curandera",
+  "reward_giver_name": "La Tomasa"
+}

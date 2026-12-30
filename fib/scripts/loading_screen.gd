@@ -34,11 +34,13 @@ const MECHANIC_TIPS: Array[String] = [
 	"CIUDAD CAOS · Des del nord d'El Arrabal s'arriba al Casco Viejo: allí hi ha l'Hospital de la Caritat i, al nord-est, El Coso de la Horda.",
 	"CIUDAD CAOS · A ponent del Casco Viejo s'obre El Ensanche: a l'Embaixada de la CdE hi ha l'Embajadora, i a la Casa de Canvi i al Tecnat, botigues i relacions de facció.",
 	"CIUDAD CAOS · Al sud de l'Ensanche hi ha La Estación: al Mercado Negro pots comprar contraban, als Talleres hi ha un banc de fabricació i a l'Almacén s'hi amaguen presos i registres.",
-	"MISSIONS · Prem [J] per obrir el diari i activar la missió que vols seguir.",
+	"MISSIONS · Prem [J] per obrir el diari i triar quina missió segueixes. Totes les que tens en curs avancen igualment.",
 	"RECOMPENSES · Quan resolguis una missió, torna a parlar amb qui te l'ha encarregada per cobrar-la.",
 	"ATRIBUTS · Prem [C] per obrir el personatge i repartir els punts que guanyes en pujar de nivell.",
-	"TALENTS · A la creació pots triar un talent bàsic; els nivells primers (1, 2, 3, 5, 7, 11...) donen punts per gastar a la pestanya TALENTS de [C].",
-	"FACCIONS · La relació va de -100 a +100; la Guàrdia Atlàntica et considera un enemic.",
+	"TALENTS · A la creació pots triar un talent bàsic; els nivells primers (1, 2, 3, 5, 7, 11...) donen punts per gastar a la pestanya TALENTS de [C]. Pagant, els pots repartir de nou.",
+	"FACCIONS · La relació va de -100 a +100. Amb els amics compres més barat; els enemics no et venen res.",
+	"CRIMS · Si algú et veu atacar un veí, el poble ho recorda. Es paga la multa a un guàrdia, desarmat; també compten els favors i els dies.",
+	"DORMIR · A la posada d'El Arrabal i als llits del Motel pots dormir fins al matí o fins al vespre: et cura i guarda la partida.",
 	"SAQUEIG · Mira una caixa, armari o contenidor i prem [E]: clic per agafar, Maj+clic o [F] per agafar-ho tot i [Tab] per obrir la interfície completa.",
 	"CADÀVERS · Després de matar algú, mira el cadàver i prem [E] per escorcollar-lo amb la llista ràpida; amb [Tab] hi pots deixar objectes.",
 	"ROBA · Els NPCs porten peces de dalt i de baix; en morir-les al cadàver les pots agafar [E] i posar-te-les o canviar-les des de l'inventari [I].",
@@ -49,25 +51,33 @@ const MECHANIC_TIPS: Array[String] = [
 	"COMBAT ARMAT · Els NPCs poden atacar amb els punys, armes cos a cos o armes de foc: apunta primer o busca cobertura.",
 	"CRÍTIC · Cada arma té una probabilitat baixa de fer un crític; a l'inventari [I] en veus la probabilitat i el multiplicador.",
 	"CADÈNCIA · Cada arma té el seu ritme; l'escopeta fa més mal però dispara més lent. A l'inventari [I] en veus la cadència.",
-	"RECÀRREGA · Les armes de foc tenen carregador; prem [R] per recarregar. El HUD en mostra les bales.",
+	"RECÀRREGA · Prem [R] per recarregar amb les bales que portis a la motxilla. El HUD mostra les del carregador i les que et queden.",
 	"FOC AUTOMÀTIC · Amb un subfusell o un fusell automàtic, mantén premut el botó d'atac per continuar disparant.",
+	"MUNICIÓ · La pistola gasta Munició de Plom; l'escopeta, cartutxos, i l'Arc Voltage, bateries. Se'n troben a caixes, a sobre de gent armada, a les botigues i al banc de fabricació.",
 	"PUNTERIA · Amb una arma de foc, mantén el botó dret per apuntar: la vista s'acosta i l'arma es centra.",
-	"PERSECUCIÓ · Els enemics i els NPC hostils rodegen obstacles: amagar-te darrere una caixa no et salva gaire estona.",
+	"PERSECUCIÓ · Si et perden de vista, et busquen a l'últim lloc on t'han vist i, al cap d'una estona, es rendeixen.",
+	"RESISTÈNCIA · Córrer, bloquejar i els cops forts gasten la mateixa barra. Si l'esgotes, et quedes venut uns segons.",
+	"COP FORT · Amb una arma cos a cos, mantén premut el clic esquerre per clavar un cop molt més fort.",
+	"SOROLL · Els trets fan venir els gossos i els guàrdies; les parets els apaguen. Un cop o una Quitapenas gairebé no se senten.",
+	"PER SORPRESA · Ajupit, ataca qui encara no t'ha descobert: el cop fa molt més mal, i més com més Astúcia tinguis.",
+	"PUNTERIA · Quiet, ajupit i apuntant amb el botó dret encertes molt més que corrent. L'escopeta només serveix de prop.",
 	"QUITAPENAS · Amb la Quitapenas a la mà, mantén el botó dret per fer un zoom lleu abans de llançar-la.",
 	"AUTORITAT · Amb Autoritat alta, els enemics humans es poden intimidar i fan menys mal fins al final del combat.",
-	"BLOCATGE · Amb una arma cos a cos, mantén el botó dret per aturar els cops; els trets no es bloquegen.",
+	"BLOCATGE · Amb una arma cos a cos, mantén el botó dret per aturar els cops que venen de cara; gasten resistència i els trets no es bloquegen.",
 	"ARMES · Equipa una arma des de l'inventari [I]: la veuràs a la mà i es mou en atacar.",
-	"SALUT · Menja, beu o venes les ferides per recuperar punts de vida.",
+	"SALUT · Les benes curen de cop, també enmig d'un combat. El menjar cura a poc a poc i només quan ningú no et pega.",
+	"PANYS · Algunes caixes fortes i armaris demanen Astúcia, Mecànica o Electrònica. En mirar-los veuràs quanta en cal.",
+	"EXPERIÈNCIA · No cal lluitar per pujar de nivell: també compten les missions, els llocs nous i convèncer la gent.",
 	"MOVIMENT · Shift per córrer i Espai per saltar.",
 	"CAIGUDA · Els salts des de balcons o plantes altes fan mal; vigila l'alçada abans de saltar.",
-	"AJUPIR · Mantén [Ctrl] per ajupir-te, moure't més lent i passar més desapercebut; el HUD t'avisa si algun enemic o NPC et veu.",
+	"AJUPIR · Mantén [Ctrl] per ajupir-te: et senten i et veuen menys, i els mobles baixos et tapen. El HUD diu si vas ocult, et busquen o t'han descobert.",
 	"DIÀLEG · Fes clic o prem Espai per avançar el text; tria les respostes amb els números.",
 	"VAINES · La moneda del món. Compra i ven objectes al mercat negre.",
 	"HOSPITAL · Les portes interiors s'obren i es tanquen amb [E]; la del passadís central et deixa a El Raso.",
 	"MÓN · Els interiors dels edificis són escenes a part i s'obren des de la seva porta.",
 	"CLAVEGUERAM · Algunes tapes del carrer s'obren amb [E] i baixen a galeries subterrànies.",
-	"GOSSOS MUTANTS · Patrullen per les sales i queden en alerta si et senten; sempre hostils, ataca'ls a distància o fuig quan siguin massa.",
-	"FACCIÓ · Si ataques un veí de El Raso, els guàrdies que et vegin vindran a buscar-te; amaga't una estona i es calmaran.",
+	"GOSSOS MUTANTS · Corren més que tu caminant. Només veuen el que tenen al davant: passa'ls per darrere, ajupit, o fuig corrent.",
+	"FACCIÓ · Si ataques un veí de El Raso, els guàrdies que et vegin vindran a buscar-te. Amagar-te els calma, però no els fa oblidar.",
 	"PÀNIC · Atacar un civil fa fugir i amagar-se els altres veïns de la zona; els guàrdies, en canvi, et faran front.",
 	"BÚNKER · El túnel de ventilació del clavegueram porta al búnker de l'Inhibidor.",
 	"BÚNKER · Les portes blindades entre sales s'obren amb el botó del brancal [E]; tanca-les per aïllar el combat de cada sala.",
@@ -75,7 +85,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"DIA I NIT · Cada minut real és una hora del joc. De nit es fa fosc i els veïns se'n van a dormir a casa; els guàrdies i l'Alcalde no dormen.",
 	"LLANTERNA · Prem [Bloq Maj] per encendre-la a les zones fosques; la llum fa que els enemics et detectin des de més lluny.",
 	"BOTIGA · Parla amb el pescador del mercat: fes clic als objectes per posar-los a la cistella i prem [E] per confirmar la compra o la venda.",
-	"FABRICACIÓ · Al banc del taller de la gasolinera pots crear objectes i modificar armes amb [E]; cal Mecànica o Electrònica.",
+	"FABRICACIÓ · Al banc del taller de la gasolinera pots crear objectes i modificar armes amb [E]; cada recepta demana la seva habilitat.",
 	"RACIONS · A la pestanya RACIONS del banc pots convertir qualsevol menjar en racions; serviran per pagar els viatges de llarg abast.",
 	"DURABILITAT · Les armes es desgasten en colpejar. Repara-les al banc de fabricació: les de Rovell només volen matèries primeres.",
 	"KIT DE REPARACIÓ · Les armes de Plom, Violència i Voltatge en consumeixen un per reparar-se; les de Rovell no.",
@@ -92,7 +102,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"ORIGEN · L'origen triat a la creació decideix les Vaines, les relacions inicials i la primera missió.",
 	"RÀDIO · A Opcions o a la pantalla del personatge [C] pots triar l'emissora (Senyal Extranya, Anys Daurats...); a Opcions també triar quines cançons sonen.",
 	"GUARDAT · A la pausa [Esc] pots guardar en tres ranures; CONTINUAR al menú obre les partides.",
-	"AUTOGUARDAT · El joc desa sol en canviar d'escena, pujar de nivell o completar una missió.",
+	"AUTOGUARDAT · El joc desa sol en canviar d'escena, pujar de nivell o completar una missió. Cada personatge té el seu autoguardat.",
 	"CURACIÓ RÀPIDA · Prem [H] per usar el millor objecte de curació sense obrir l'inventari.",
 	"ARMES RÀPIDES · Prem [1] o [2] per canviar d'arma a l'instant.",
 	"RETRO · El filtre retro PS1 (píxels grossos i colors esglaonats) és opcional: el pots activar o desactivar a Opcions > Vídeo.",
@@ -105,6 +115,8 @@ const MECHANIC_TIPS: Array[String] = [
 	"NOTES · Les notes que trobes es llegeixen en agafar-les; des de l'inventari [I] les pots tornar a obrir.",
 	"VAINES · Les Vaines són als cadàvers dels humans (4-15; l'Alcalde 250): escorcolla'ls [E] i se sumen al saldo. Els gossos no en porten.",
 	"TIZA · La Dosi de Tiza de l'inventari [I] et dona una eufòria de tres minuts (moviment, atac cos a cos i recàrrega); després arriba la baixada. Tornar-ne a prendre cancel·la la baixada.",
+	"SENTINELLES · Carreguen abans de disparar: un bon cop mentre l'ull s'encén els talla la descàrrega. Si no hi arribes, amaga't.",
+	"GOVERN · Després de la Successió, els preus d'El Raso depenen de qui mana. Llegeix el ban de la plaça.",
 ]
 
 ## Temps mínim que la pantalla roman visible (perquè no passi en un flaix).
@@ -145,9 +157,15 @@ func _ready() -> void:
 	set_process(false)
 
 
-## Inicia una transició amb pantalla de càrrega cap a `path`.
+## Cert mentre hi ha una transició en curs.
+func is_loading() -> bool:
+	return _loading
+
+
+## Inicia una transició amb pantalla de càrrega cap a `path`. Un personatge
+## mort no canvia de zona: abans ha de carregar partida o començar de nou.
 func change_scene_to(path: String, title: String = "") -> void:
-	if _loading or path.is_empty():
+	if _loading or path.is_empty() or GameState.is_dead():
 		return
 	_loading = true
 	_finishing = false

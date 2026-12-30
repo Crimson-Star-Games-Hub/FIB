@@ -56,8 +56,8 @@ func test_registered_models_match_item_db() -> void:
 func test_weapons_without_pack_model_fall_back() -> void:
 	assert_true(Lib.has_model(&"escopeta_rovell"), "L'escopeta ha de tenir model HERO")
 	assert_true(Lib.has_model(&"arc_voltage"), "L'arc ha de tenir model HERO")
-	assert_true(Lib.make(&"escopeta_rovell") != null, "L'escopeta HERO ha de carregar")
-	assert_true(Lib.make(&"arc_voltage") != null, "L'arc HERO ha de carregar")
+	assert_true(track(Lib.make(&"escopeta_rovell")) != null, "L'escopeta HERO ha de carregar")
+	assert_true(track(Lib.make(&"arc_voltage")) != null, "L'arc HERO ha de carregar")
 	assert_contains(_read_text("res://scripts/weapon_procedural_models.gd"), "_build_shotgun", "Cal mantenir l'escopeta procedural de reserva")
 	assert_contains(_read_text("res://scripts/weapon_procedural_models.gd"), "_build_arc", "Cal mantenir l'arc procedural de reserva")
 

@@ -58,9 +58,10 @@ func test_detector_catches_coplanar_different_materials() -> void:
 		"Dos cubs del mateix material no compten com a conflicte de textures")
 	assert_gt(GUARD.find_conflicts(same_only, {"ignore_same_material": false}).size(), 0,
 		"Amb ignore_same_material=false també s'han de veure")
-	# Separada en tots tres eixos no comparteix cap pla (només en alçada, els
-	# costats continuarien coincidint).
-	b.position += Vector3.ONE * 0.02
+	# Si se separa en alçada i és més estret (com el casquet encastat del bolard)
+	# no queda cap cara al mateix pla, tampoc les laterals.
+	b.position.y += 0.02
+	b.scale = Vector3(0.9, 1.0, 0.9)
 	var separated: Array = GUARD.find_conflicts(root, {"ignore_same_material": true})
 	assert_eq(separated.size(), 0,
 		"Dos materials a plans diferents no han de donar conflicte (resten %d)" % separated.size())

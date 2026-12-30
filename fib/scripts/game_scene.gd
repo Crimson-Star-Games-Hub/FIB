@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://scripts/location_scene.gd"
 ## Escena base del joc principal (fora de la introducció de la mansió).
 ##
 ## La primera entrada desactiva el mode de primera missió (el HUD mostra XP,
@@ -28,14 +28,9 @@ const WAKE_LOOK_HEIGHT := 1.55
 const WAKE_EYE_HEIGHT := 1.6
 
 
-## Posició interior de l'hospital on apareix el jugador quan torna de El Raso
-## (just davant de la porta de sortida del passadís central).
-const ENTRANCE_POSITION := Vector3(-6.0, 0.2, 25.6)
-
 
 func _enter_tree() -> void:
-	GameState.first_mission = false
-	GameState.modal_open = false
+	super()
 	# Només la primera entrada (el despertar) reinicia els flags i les
 	# missions. En tornar de El Raso a l'hospital, la partida s'ha de conservar.
 	if not GameState.woke_up:
@@ -46,25 +41,13 @@ func _enter_tree() -> void:
 		QuestManager.start_origin_quest(GameState.character_origin)
 
 
-func _ready() -> void:
-	if GameState.hospital_entry_from_raso:
-		GameState.hospital_entry_from_raso = false
-		_place_player_at_entrance()
+func _after_arrival(_arrival_id: StringName, arrived: bool) -> void:
+	if arrived:
+		# Si el jugador va sortir abans d'acabar el despertar, donem la introducció
+		# per passada perquè no es reiniciïn els flags en futures visites.
+		GameState.woke_up = true
 	else:
 		_start_wake_sequence()
-
-
-## Quan el jugador torna del poble, apareix dins del passadís, davant de la
-## porta que acaba de travessar.
-func _place_player_at_entrance() -> void:
-	# Si el jugador va sortir abans d'acabar el despertar, donem la introducció
-	# per passada perquè no es reiniciïn els flags en futures visites.
-	GameState.woke_up = true
-	var player := get_tree().get_first_node_in_group("player")
-	if player is Node3D:
-		var body := player as Node3D
-		body.global_position = ENTRANCE_POSITION
-		body.rotation.y = PI
 
 
 ## Obre el diàleg de despertar un cop l'escena ha arrencat. Si el jugador ja

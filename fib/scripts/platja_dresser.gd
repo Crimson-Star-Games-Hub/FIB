@@ -161,6 +161,7 @@ func _dress_beach(parent: Node3D) -> void:
 			deg_to_rad(float(spec[2])), Vector3.ZERO, true, spec[3] as Color)
 	# Bot salvavides mig enterrat i boia encallada.
 	_hero(parent, "lifeboat", LIFEGUARD_POS, LIFEGUARD_YAW, 1.0, true, "BotSalvavides")
+	parent.add_child(preload("res://scripts/platja_shell.gd").sailor_chest())
 	var buoy := _hero(parent, "buoy", Vector3(-33.5, 0.0, -8.5), 45.0, 0.85, false, "BoiaNaufragada")
 	if buoy != null:
 		buoy.rotation = Vector3(1.15, deg_to_rad(45.0), 0.16)

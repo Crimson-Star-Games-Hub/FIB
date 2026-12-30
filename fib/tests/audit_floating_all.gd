@@ -25,7 +25,7 @@ const SCENES := [
 ]
 const EXCLUDE_NAMES := [
 	"Player", "HUD", "PostProcess", "NPCs", "NPCSpawner", "GossosMutants",
-	"MutantDogSpawner", "WeaponViewmodel", "Sunlight", "Moonlight",
+	"MutantDogSpawner", "Sentinelles", "WeaponViewmodel", "Sunlight", "Moonlight",
 ]
 const FLOOR_TOLERANCE := 0.06
 const CONTACT_TOLERANCE := 0.05

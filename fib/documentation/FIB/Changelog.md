@@ -29,11 +29,24 @@ Regles:
 
 ---
 
+## [2026-12-30] Les armes noves encaixen amb el combat del Projecte GOTY
+
+- **Què:** la branca gràfica i d'armes s'ha unit amb `main` (fases 0-5 del Projecte GOTY).
+	- Les tretze armes de foc noves tenen la seva dispersió, abast i retrocés (`ShotModel.PROFILES`) i el seu soroll (`NoiseEvents.WEAPON_RADIUS`). Gasten munició de la motxilla.
+	- El silenciador apaga el tret i les mires en redueixen la dispersió.
+	- Les millores d'aquestes armes demanen 20, 30 o 40 d'habilitat en lloc de 25, 50 o 75, amb els mateixos trams que la resta.
+	- Obrir un menú atura també la mà que recarrega.
+- **Per què:** sense perfil propi, un Mauser hauria disparat i sonat com la pistola de Plom.
+- **Conflictes resolts:** els llocs dels veïns al mercat són els de `main`; la llum i el maó de l'Almacén, els de la fase gràfica.
+- **Fitxers afectats:** `scripts/shot_model.gd`, `noise_events.gd`, `weapon_mod_catalog.gd`, `first_person_arms.gd`, `weapon_viewmodel.gd`, `player.gd`, `raso_community.gd`, `caos_almacen_world.gd`, `tools/weapon_showroom.gd` i proves
+- **Proves:** 1.528 correctes, 0 fallades.
+- **Mecàniques tocades:** armes i millores ([[Mecàniques del joc]] i [[Armes reals]] s'han actualitzat: sí)
+
 ## [2026-12-30] El primer tret ja no fa cap estirada
 
 - **Què:** `SpentCasings` prepara el terra del voltant del jugador mentre camina, una malla cada vegada i en un fil a part. En entrar a cada escena ja carrega i dibuixa les beines.
 - **Per què:** la preparació es feia abans que l'escena acabés de fusionar els terres i no trobava res. El primer tret en llegia una cinquantena de cop i allargava un fotograma fins a uns 80 ms.
-- **Mesurat:** a El Raso, l'Ajuntament i el clavegueram el primer tret ja no es nota (17-18 ms). A l'hospital queda en 24 ms i al motel en 33 ms, un sol fotograma.
+- **Mesurat:** el fotograma més llarg del primer tret passa de 80 ms a 17-34 ms, segons l'escena (el normal en són 17): com a molt se'n perd un.
 - **Arreglat també:** tancar una escena amb una malla a mig preparar podia fer petar el joc.
 - **Fitxers afectats:** `scripts/spent_casings.gd`, `tests/test_spent_casings.gd`
 - **Proves:** 1.334 correctes, 0 fallades.
@@ -406,6 +419,278 @@ Regles:
 	- `fib/documentation/FIB/Pla gràfic realista i optimitzat.md` — pàgina nova.
 	- `fib/documentation/FIB/Inici.md` — enllaç a la pàgina nova.
 - **Mecàniques tocades:** no ([[Mecàniques del joc]] no s'ha actualitzat: cap canvi de joc).
+
+
+## [2026-12-30] Projecte GOTY, fase 5: omplir el que ja està construït
+
+- **Què:** els 7 punts de la fase 5 de [[Projecte GOTY]], sense cap zona nova.
+	- **5.1 Sentinella:** torna l'enemic que hi havia escrit i no es feia servir. Carrega i descarrega Voltage de lluny; n'hi ha tres a Hierros del Mar i una a l'Almacén.
+	- **5.2 Fàbriques:** Hierros té les màquines, Conserves té gent, botiga i un encàrrec, i Textiles té un amagatall dels Vàndalos.
+	- **5.3 Platja i catacumbes:** l'Impermeable del Naufragi i el Reliquiari dels màrtirs, que es pot tornar o vendre.
+	- **5.4 Ciudad Caos:** un encàrrec a El Arrabal, El Casco Viejo, El Ensanche i La Estación.
+	- **5.5 Orígens:** cada missió d'origen té tancament i recompensa.
+	- **5.6 Contracte GA 01502:** es pot rebentar l'Inhibidor i cobrar les 500 vaines, a canvi de l'enemistat permanent de l'Alcalde.
+	- **5.7 Successió:** segons qui governa canvien els preus, la vigilància i el ban de la plaça.
+	- **Arreglat:** en encendre l'Inhibidor, el verd no es veia fins que tornaves a entrar al búnker, perquè la màquina quedava fusionada amb la sala.
+- **Per què:** hi havia llocs acabats on no hi havia res a fer, i missions que s'acabaven sense res.
+- **Reutilització:** les missions fan servir el sistema de recompenses que ja hi havia (`claim_quest_reward`); la gent nova surt de fitxes de `npc_roster_spawner.gd`; els panys són `SkillLock`; el sabotatge hereta d'`InhibitorTerminal`. A `QuestManager` i `DialogueManager` només s'hi afegeixen `start_on_item`, `fail_on_flags`, `take_item` i `reward_pending`.
+- **Fitxers afectats:**
+	- `scripts/sentinel.gd`, `scripts/conserves_spawner.gd`, `scripts/factory_rewards.gd`, `scripts/inhibitor_sabotage.gd`, `scripts/raso_government.gd` — nous
+	- `scripts/enemy_spawner.gd` → `scripts/sentinel_spawner.gd` — reanomenat
+	- `quests/` — set missions noves i recompensa a les quatre d'`origens/`
+	- `dialogues/` — tres fitxers nous i nodes afegits a onze
+	- `scripts/quest_manager.gd`, `scripts/dialogue_manager.gd`, `scripts/quest_waypoints.gd`, `scripts/shop_manager.gd`, `scripts/crime_log.gd`, `scripts/item_db.gd`, `scripts/clothing_library.gd`, `scripts/item_pickup.gd`
+	- `scripts/bunker_world.gd`, `scripts/bunker_props.gd`, `scripts/inhibitor_terminal.gd`, `scripts/brutalist_assets.gd`, `scripts/static_batcher.gd` — Inhibidor
+	- `scripts/factory_world.gd`, `scripts/platja_shell.gd`, `scripts/platja_dresser.gd`, `scripts/catacumbes_props.gd`, `scripts/raso_world.gd`, `scripts/raso_npc_spawner.gd`, `scenes/fabrica_*.tscn`, `scenes/caos_almacen.tscn`
+	- `tests/` — noves `test_sentinel` i `test_side_content`
+- **Proves:** 1.432 de 1.432 en verd, i les escenes tocades arrenquen sense errors. L'auditoria d'encavalcaments dona les mateixes xifres que abans; la de llums i rètols (El Raso i búnker) i la de cortines (El Raso), 0. No s'ha jugat a mà.
+- **Mecàniques tocades:** enemics, missions, botigues, crims, objectes i El Raso després de la Successió ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Projecte GOTY, fase 4: que cada punt valgui la pena
+
+- **Què:** els 8 punts de la fase 4 de [[Projecte GOTY]] i un error de la botiga.
+	- **4.1 Experiència:** també en donen els objectius de missió, els llocs nous, els controls de diàleg superats i els panys. Fent-ho tot s'arriba al nivell 8.
+	- **4.2 Trams del banc:** 10, 20, 30, 40 i 50 en lloc de 10, 25, 50, 75 i 100.
+	- **4.3 Menjar:** es pot menjar i beure; cura a poc a poc fora de combat.
+	- **4.4 Cures:** la Banda medicinal demana Medicina i el Remei cassolà, Supervivència.
+	- **4.5 Atributs:** panys d'Electrònica, Astúcia o Mecànica; sigil amb Astúcia; càrrega dels arcs amb Voltage; carn dels gossos amb Supervivència; mercaderia especial amb Mercat negre. L'Astúcia ja no promet robar.
+	- **4.6 Preus:** vendre molt d'una cosa n'abaixa el preu fins l'endemà, i ja no es pot comprar en una botiga per revendre amb guany en una altra.
+	- **4.7 Talents:** un segon talent per habilitat i botó per repartir-los de nou pagant.
+	- **4.8 Cuir:** serveix per cosir pantalons i jaqueta militars.
+	- **Arreglat:** en vendre una pila de Quitapenas només se'n cobrava i se'n retirava una.
+- **Per què:** la progressió s'acabava cap al nivell 4 i hi havia atributs, receptes i objectes que no servien de res.
+- **Reutilització:** `XpRewards`, `SkillLock` i `Digestion` són mòduls nous i petits que s'enganxen a `QuestManager`, `DialogueManager`, `LootContainer`/`LootPropCatalog` i `GameState`. La regla de no estar en perill és la de dormir (`Rest.is_safe`), i la detecció ajupit dels enemics i dels NPCs ara surt d'una sola funció.
+- **Fitxers afectats:**
+	- `scripts/xp_rewards.gd`, `scripts/skill_lock.gd`, `scripts/digestion.gd` — nous
+	- `scripts/quest_manager.gd`, `scripts/dialogue_manager.gd`, `quests/*.json` — experiència
+	- `scripts/crafting.gd`, `scripts/crafting_screen.gd` — trams, habilitats i receptes
+	- `scripts/loot_container.gd`, `scripts/loot_prop_catalog.gd` — panys
+	- `scripts/shop_manager.gd`, `scripts/save_game.gd`, `scripts/inventory.gd` — preus, mercaderia especial i venda de piles
+	- `scripts/talent.gd`, `scripts/talent_panel.gd`, `scripts/character_screen.gd`, `scripts/intimidation.gd`, `scripts/player.gd`, `scripts/player_attack.gd` — talents
+	- `scripts/game_state.gd`, `scripts/combat.gd`, `scripts/perception.gd`, `scripts/enemy.gd`, `scripts/npc_hostility.gd`, `scripts/mutant_dog.gd`, `scripts/rest.gd`, `scripts/inventory_screen.gd`, `scripts/attribute.gd`, `scripts/item_def.gd`, `scripts/loading_screen.gd`
+	- `tests/` — noves `test_progression`, `test_food` i `test_attribute_uses`; ampliades `test_shop`, `test_talents`, `test_crafting`
+- **Proves:** 1.411 de 1.411 en verd; arrencades sense errors l'Ajuntament, el búnker, el clavegueram, l'hospital i El Raso. El balanç no s'ha provat jugant.
+- **Mecàniques tocades:** experiència, atributs, talents, fabricació, menjar, botiga, panys i sigil ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Projecte GOTY, fase 3: un món que se n'adona
+
+- **Què:** els 12 punts de la fase 3 de [[Projecte GOTY]] i els diàlegs que es contradeien.
+	- **Arc Voltage:** ara és l'arma de l'Alcalde i només s'aconsegueix matant-lo (petició de l'usuari).
+	- **3.1 Crims:** amb testimonis, la facció ho recorda; la recerca baixa amb els dies, la multa o un favor.
+	- **3.2 Relacions:** El Raso, els Vàndalos i El Arrabal ja en tenen. La relació canvia preus, salutacions i accés.
+	- **3.3 Donatius:** un per dia, fins a +50.
+	- **3.4 Guàrdies:** els de l'Ambaixada i el Vigilante van armats i planten cara.
+	- **3.5 Perdó:** una sola regla; el Sargento i l'Ajuntament segueixen la mateixa recerca que el poble.
+	- **3.6, 3.7 i 3.12 Rutines:** en calmar-se, cadascú torna al que toca a aquella hora, esquiva obstacles i passa per sobre de les vorades.
+	- **3.8 El Preso:** surt de la gàbia i després viu a les Adoberies.
+	- **3.9 Memòria:** els companys caiguts no ressusciten i els ferits ho segueixen estant.
+	- **3.10 i 3.11 Temps:** esperar va sempre endavant, i es pot dormir a la posada i al Motel.
+	- **Diàlegs:** matar l'Alcalde ja no és que hagi marxat, ningú no parla d'una Successió ja resolta i els candidats conserven les converses de sempre.
+- **Per què:** el poble no reaccionava a res del que feia el jugador, i alguns personatges parlaven de fets que no havien passat.
+- **Decisions preses:** els crims prescriuen, com recomanava el pla; un guàrdia que et busca només ataca si et veu armat, perquè puguis anar a pagar.
+- **Fitxers afectats:**
+	- `fib/scripts/crime_log.gd, crime_watch.gd, fine_dialogue_topic.gd, actor_memory.gd, rest.gd, rest_bed.gd, caos_almacen_cage.gd` — nous
+	- `fib/scripts/faction.gd, faction_alert.gd, character_screen.gd, shop_manager.gd, door.gd, npc_interaction.gd, hud.gd, quest_manager.gd` — relacions i recerca
+	- `fib/scripts/npc.gd, npc_routine.gd, npc_seat.gd, npc_corpse.gd, npc_weapon_library.gd, npc_panic.gd, chase_navigation.gd, enemy.gd, day_night.gd` — rutines, memòria i temps
+	- `fib/scripts/game_state.gd, save_game.gd, dialogue_manager.gd, loading_screen.gd` — estat desat, condicions noves i consells
+	- `fib/scripts/ajuntament_spawner.gd, camp_spawner.gd, casa_raso_scene.gd, caos_almacen_spawner.gd, caos_almacen_world.gd, caos_casco_spawner.gd, caos_ensanche_spawner.gd, caos_ensanche_embajada_ext.gd, raso_community.gd, raso_npc_spawner.gd, motel_room_props.gd` — personatges i llocs
+	- `fib/dialogues/` — `llit.json` nou i condicions a la resta
+	- `fib/tests/test_unique_weapons.gd, test_donations.gd, test_guards.gd, test_npc_schedule.gd, test_prisoner.gd, test_actor_memory.gd, test_crime.gd, test_rest.gd, test_dialogue_facts.gd` — suites noves
+- **Reutilització:** `ChaseNavigation` per a les rutines, el patró de `DroneDialogueTopic` per a la multa i el registre de morts existent.
+- **Mecàniques tocades:** faccions, crims, temps, diàlegs i persistència ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1.383 de 1.383. Deu escenes arrenquen sense errors i les auditories de llums i cortines donen 0. Simulat a El Raso: matar la Remedios davant de veïns fa que l'endemà el Sargento ataqui i el mercat no vengui. El balanç **no s'ha jugat a mà**.
+- **Correcció:** l'entrada de la fase 2 diu que arrencaven vuit escenes; en van ser set.
+
+## [2026-12-30] L'Arc Voltage gasta bateries
+
+- **Què:** l'Arc Voltage té una càrrega de 8 trets i es recarrega en 2 s amb bateries de la motxilla; cada una dona 4 trets i no es gasta si no hi cap sencera. El HUD diu «CÀRREGA» en lloc de «BALES».
+- **Per què:** disparava sense gastar res (petició de l'usuari).
+- **Fitxers afectats:**
+	- `fib/scripts/combat.gd, game_state.gd, player.gd, item_db.gd` — munició, trets per bateria i recàrrega
+	- `fib/scripts/hud.gd, inventory_screen.gd, weapon_sound_library.gd, loading_screen.gd, npc_corpse.gd` — textos, so de recàrrega i bateries als cadàvers de qui porta un arc
+	- `fib/tests/test_magazine.gd` — prova nova
+- **Reutilització:** el mateix carregador i recàrrega de les armes de foc, i `revolver_reload.mp3`, que ja era al projecte i no es feia servir.
+- **Mecàniques tocades:** munició i recàrrega ([[Mecàniques del joc]] s'ha actualitzat: sí).
+
+## [2026-12-30] Projecte GOTY, fase 2: combat i sigil amb decisions
+
+- **Què:** els 10 punts de la fase 2 de [[Projecte GOTY]], un commit per punt.
+	- **2.1 Velocitats:** gossos a 6,2 i 7,0 m/s (abans 3,2 i 3,8) i persones a 4,5-4,9: ja no es guanya només caminant enrere.
+	- **2.2 Munició real:** recarregar gasta les bales de la motxilla. Més munició a caixes, cadàvers i botigues, i avís «SENSE MUNICIÓ».
+	- **2.3 Resistència:** barra nova per córrer, bloquejar i cops forts. Cop fort nou mantenint el clic. La guàrdia només protegeix de cara i es trenca.
+	- **2.4 Trets:** dispersió segons moviment i punteria, mal que baixa amb la distància, retrocés i 8 perdigons a l'escopeta (mal base de 20 a 26).
+	- **2.5 Soroll:** els trets fan venir gossos i guàrdies; les parets l'apaguen.
+	- **2.6 Percepció:** calma, sospita, cerca i combat, amb con de visió de 120°, compartida per gossos i NPCs. Si et perden, es rendeixen.
+	- **2.7 Indicador de sigil:** també compta els gossos i diu si et busquen o t'han descobert.
+	- **2.8 Ajupit i sorpresa:** el cos baixa a 1,15 m i atacar qui no t'ha descobert fa ×2,0 o ×1,5, més l'Astúcia.
+	- **2.9 Cura ràpida:** tria l'objecte que més s'ajusta a la ferida.
+	- **2.10 Carregador:** cada arma guarda les seves bales i els menús aturen la recàrrega.
+- **Per què:** el combat es guanyava reculant, la munició era decorativa i el sigil no existia de debò.
+- **Decisions preses seguint la recomanació del pla:** munició real (2.2) i barra de resistència (2.3), cadascuna en un commit propi.
+- **Fitxers afectats:**
+	- `fib/scripts/perception.gd, npc_awareness.gd, noise_events.gd` — nous: estats, cerca dels NPCs i soroll
+	- `fib/scripts/stamina.gd, stamina_bar.gd, player_crouch.gd, player_attack.gd, shot_model.gd, magazine_store.gd` — nous
+	- `fib/scripts/enemy.gd, mutant_dog.gd, mutant_dog_model.gd, mutant_dog_spawner.gd, npc.gd, npc_hostility.gd, npc_body.gd, npc_corpse.gd, npc_companion.gd, assault_encounter.gd, faction_alert.gd, house_door.gd` — percepció, velocitats i munició dels cadàvers
+	- `fib/scripts/ajuntament_spawner.gd, camp_spawner.gd, motel_spawner.gd, clavegueram_encounters.gd, bunker_props.gd, shop_manager.gd` — velocitats de les persones i munició al món i a les botigues
+	- `fib/scripts/player.gd, combat.gd, game_state.gd, quitapenas_projectile.gd, weapon_viewmodel.gd, hud.gd, inventory_screen.gd, stealth_indicator.gd, item_db.gd, loot_container.gd` — atac, bloqueig, recàrrega i interfície
+	- `fib/scripts/loading_screen.gd` — consells nous i corregits
+	- `fib/tests/test_combat_pace.gd, test_perception.gd, test_sneak_attack.gd, test_shot_model.gd, test_stamina.gd` — suites noves; adaptades bunker, clavegueram_exploracio, dog_patrol, stealth, faction, panic, ajuntament, companions, critical, talents, magazine i phase3_qol
+- **Reutilització:** la cerca fa servir `ChaseNavigation`, la mateixa patrulla dels gossos i el retorn al lloc de `npc_routine.gd`; `_perform_attack` surt de `player.gd` cap a `PlayerAttack`.
+- **Mecàniques tocades:** combat, sigil, controls, HUD i botí ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1.336 de 1.336. Vuit escenes arrenquen sense errors i les auditories de llums, cortines i encavalcaments donen 0. El balanç **no s'ha jugat a mà**.
+
+## [2026-12-29] Projecte GOTY, fase 0: proves fiables
+
+- **Què:** les proves ja no fallen segons l'ordinador ni peten en tancar-se, i es poden passar a qualsevol PC i a GitHub. Punts 0.2, 0.3 i 0.5 de [[Projecte GOTY]]; el 0.4 està escrit però encara no s'ha executat a GitHub.
+	- **Proves inestables:** `move_and_slide` cridat fora de la física avançava el temps real del fotograma (0,12–0,15 s en lloc de 0,0167). L'executor ara corre dins d'un tic de física, i cada suite en té un de propi: abans compartien fotograma i un NPC podia topar amb l'església que una altra suite encara no havia alliberat (`test_panic_wander_moves`).
+	- **Tancament amb *segfault*:** `test_loot_screen.gd` deixava nou contenidors sense alliberar. Corregit, i també a tres suites més. Ara l'executor falla si queda cap node orfe.
+	- **Suites que no compilen:** abans s'ignoraven en silenci; ara compten com a fallada.
+	- **Avisos:** desapareixen els de `!is_inside_tree()`, `Lambda capture freed`, `data.tree` i `Playback`. Els de `Parameter "material" is null` es queden: són del renderitzador buit de Godot en mode headless.
+- **Per què:** una prova que falla a l'atzar no serveix per saber si un canvi trenca res.
+- **Fitxers afectats:**
+	- `fib/tests/run_tests.gd` — física, blocs, suites concretes i guardes.
+	- `run_tests.bat`, `run_godot.bat`, `find_godot.bat` (nou) — busquen Godot en lloc de tenir la ruta `F:\` fixa.
+	- `.github/workflows/tests.yml` (nou) — proves a cada pull request.
+	- `fib/scripts/static_batcher.gd`, `quitapenas_break.gd` — les accions ajornades guarden l'identificador del node i no el node.
+	- `fib/scripts/heartbeat_audio.gd`, `npc.gd` — comproven que són a l'arbre abans d'actuar.
+	- `fib/tests/test_*.gd` de loot_screen, game_settings, talents, weapon_models, chase_navigation, npc i performance — alliberen el que creen i el posen a l'arbre.
+- **Mecàniques tocades:** cap; el joc es comporta igual ([[Mecàniques del joc]] s'ha actualitzat: sí, l'apartat de proves).
+- **Pendent:** el punt 0.1 (fusionar la branca gràfica) espera que es desi la feina que hi ha a mitges.
+
+## [2026-12-29] Projecte GOTY, fase 1: res no pot trencar una partida
+
+- **Què:** corregits els 15 errors de la fase 1 de [[Projecte GOTY]], un commit per punt.
+	- **Mort i guardat:** qualsevol mort congela el jugador i ja no es pot canviar de zona mort; una partida malmesa es recupera des de la còpia `.bak`; Esc a la pantalla de mort torna al menú; cada personatge té el seu autoguardat (els tres últims).
+	- **Missions:** seguir-ne una ja no atura les altres; les acabades o fallides no es reobren; `despertar` només fracassa si agredeixes l'Alcalde o els seus homes, amb avís; els objectes de diàleg que no caben cauen a terra; carregar partida conserva la missió seguida; la Successió es tanca amb anarquia quan ja no la pot guanyar ningú, en Carlos exiliat no pot prendre el poder i el camí del Doctor Garcia es pot acabar sense ell.
+	- **Trampes:** la caiguda fa mal encara que obris un menú; els gossos mosseguen fins a 1,3 m d'alçada; la confessió dona experiència una vegada per pecat; les armes gastades valen menys i no es reparen en recomprar-les; la munició barata ja no es ven per 0.
+- **També corregit de passada:** la mateixa experiència sense límit a les converses de la introducció (mercadera, taverner, guarda i viatgera); un gos que es quedava mig enfonsat en una vorera de 0,22 m (el test ja fallava abans en aquest ordinador); l'errata «S'HA TREN CAT».
+- **Per què:** eren errors que feien perdre progrés, deixaven la partida inservible o es podien explotar. No s'ha tocat el balanç, però hi ha tres valors nous: una arma trencada val el 20 % (`MIN_CONDITION_PRICE`), un cop abasta 1,3 m d'alçada (`MELEE_REACH_HEIGHT`) i un enemic intenta pujar un graó durant 1 s abans d'atacar des d'on és (`STEP_GIVE_UP_TIME`).
+- **Partides antigues:** es carreguen igual. Les missions amb progrés que havien quedat aturades tornen a estar en curs.
+- **Fitxers afectats:**
+	- `fib/scripts/player.gd, outbreak_director.gd, door.gd, scene_exit_trigger.gd, loading_screen.gd` — mort, canvis de zona i caiguda
+	- `fib/scripts/hud.gd` — pantalla de mort, avís de partida recuperada i missió seguida
+	- `fib/scripts/save_game.gd, save_slots_screen.gd, game_state.gd` — còpia de seguretat, autoguardat per personatge i estat de les armes venudes
+	- `fib/scripts/quest_manager.gd, quest_screen.gd, npc_hostility.gd, succession_registry.gd` — missions i Successió; a l'epíleg d'anarquia, «Amb la mort dels» passa a «Sense cap dels»
+	- `fib/scripts/dialogue_manager.gd, dialogue_debug_screen.gd, item_pickup.gd` — efectes `once` i `ItemPickup.give_or_drop`
+	- `fib/scripts/enemy.gd` — alçada de l'atac i recolzament als graons
+	- `fib/scripts/market.gd, shop_manager.gd, shop_screen.gd, inventory.gd` — preus i armes gastades
+	- `fib/dialogues/*.json i fib/quests/successio.json` — condicions i efectes; cap text nou
+	- `fib/tests/test_player_death.gd` — suite nova; ampliades save_game, quests, successio, ajuntament, dialogue_rewards, fall_damage, bunker, shop, shop_screen i inventory
+- **Reutilització:** `give_or_drop` surt del codi que ja tenien les recompenses de missió i ara el comparteixen els diàlegs; el límit de preus és una sola funció per a `Market` i `ShopManager`.
+- **Mecàniques tocades:** salut i combat, guardat, missions, diàleg, botiga i caiguda ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1297 tests, 1295 correctes. Fallen `test_far_walker_covers_same_distance` i `test_flee_moves_away_and_hides`; en aquest ordinador també fallen amb el codi d'abans de la fase 1 (consten com a inestables per a la fase 0). No s'ha jugat la partida sencera a mà.
+
+## [2026-12-29] Pla del Projecte GOTY
+
+- **Què:** revisió general del joc i pla de consolidació en set fases (de la 0 a la 6). Només documentació: no s'ha canviat cap fitxer del joc.
+- **Per què:** l'usuari vol consolidar el que ja existeix abans de seguir afegint contingut.
+- **Fitxers afectats:**
+	- `fib/documentation/FIB/Projecte GOTY.md` — pàgina nova amb el diagnòstic, les fases, els tests que falten i les decisions pendents.
+	- `fib/documentation/FIB/Inici.md` — enllaç a la pàgina.
+	- `fib/documentation/FIB/TO DO.md` — entrada que apunta al pla.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no).
+- **Proves:** la suite té 1264 tests. En una primera passada ha fallat `test_far_walker_covers_same_distance`; en repetir-la han passat tots. És una prova inestable i consta a la fase 0 del pla.
+
+## [2026-12-29] La congregació seu als bancs de l'església
+
+- **Què:** la Pilar i els nou fidels seuen als vuit bancs de la nau, encarats a l'altar. Abans seien a l'aire, davant de la primera fila.
+	- Eviten els trossos de fusta trencada dels bancs i recullen les cames per no travessar el reclinatori.
+	- Qui ja és assegut quan apareix (en obrir l'escena o quan comença la pregària) ho fa sense la transició de dret a assegut. També val per als bancs de la plaça.
+- **Per què:** els llocs assignats no coincidien amb cap banc.
+- **Fitxers afectats:**
+	- `fib/scripts/raso_community.gd` — deu seients nous.
+	- `fib/scripts/esglesia_spawner.gd`, `npc.gd`, `npc_routine.gd`, `npc_seat.gd`, `npc_body.gd` — `sits_on_bench` i `tuck_legs` per a qui té un banc com a lloc habitual.
+	- `fib/scripts/character_animator.gd` — cames recollides i `snap_pose`.
+	- `fib/tests/test_esglesia.gd`, `test_raso_habitants.gd` — cada seient cau en un banc real i el maluc hi reposa a sobre.
+- **Reutilització:** `NpcSeat`, el mateix dels bancs de la plaça.
+- **Mecàniques tocades:** rutina dels NPCs ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1264 de 1264. Vist també amb captures de l'església a l'hora de pregària.
+
+## [2026-12-29] Els veïns s'asseuen bé als bancs de la plaça
+
+- **Què:**
+	- Els quatre bancs de la plaça miren cap a la font. El respatller de `RB_Bench` és a +Z i estaven girats del revés.
+	- Els tres veïns que hi seuen queden sobre el llistó i encarats a la font. Hi entren i en surten pel davant, vorejant el banc si cal, i hi tornen si una conversa els ha fet aixecar.
+	- Arreglada la postura `sit`: les cames quedaven plegades sota les cuixes. Afecta tothom que seu, també a l'església.
+- **Per què:** els veïns seien d'esquena a la plaça o es quedaven drets a més d'un metre del banc.
+- **Fitxers afectats:**
+	- `fib/scripts/npc_seat.gd` — nou: arribar a un banc, seure-hi i aixecar-se'n.
+	- `fib/scripts/npc_routine.gd`, `npc.gd`, `npc_corpse.gd` — fan servir el seient quan la franja porta `"bench": true`.
+	- `fib/scripts/character_animator.gd` — `SIT_CALF_ANGLE`.
+	- `fib/scripts/raso_world.gd`, `raso_community.gd` — orientació dels bancs i lloc dels tres veïns.
+	- `fib/tests/test_raso_habitants.gd` — tres proves noves.
+- **Mecàniques tocades:** rutina dels NPCs ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1263 de 1263. Vist també amb captures i simulant l'arribada de les 17 h i la marxa de les 20 h a l'escena real.
+
+## [2026-12-29] `npc.gd` partit en mòduls
+
+- **Què:** `npc.gd` passa de 3.270 a unes 1.070 línies. El comportament viu en set mòduls i `npc.gd` conserva l'estat compartit, el bucle principal i les funcions públiques. Cap canvi visible al joc.
+- **Per què:** qualsevol canvi en un NPC obligava a treballar en un sol fitxer enorme.
+- **Fitxers afectats:**
+	- `fib/scripts/npc_routine.gd`, `npc_hostility.gd`, `npc_companion.gd`, `npc_fear.gd`, `npc_body.gd`, `npc_corpse.gd`, `npc_interaction.gd` — nous.
+	- `fib/scripts/npc.gd` — delega als mòduls.
+	- `fib/tests/` — deu suites apunten als mòduls quan miren l'interior d'un NPC.
+- **Reutilització:** el codi s'ha mogut, no reescrit. `npc_combat.gd` (armes a la mà) no canvia.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]]: només on és el codi).
+- **Proves:** 1260 de 1260. Els 538 NPCs de totes les escenes neixen iguals, i una simulació de 1.500 tics en sis escenes (combat, fugida, converses, acompanyants, nit i morts) dona el mateix resultat amb el codi vell i el nou. El cost per fotograma no canvia.
+
+## [2026-12-29] Cada veí d'El Raso té el seu lloc al mercat i a la plaça
+
+- **Què:** els onze Habitants del Raso i en Toño ja no comparteixen cap punt d'aturada a la mateixa hora.
+	- **Mercat (8-12 h):** deu veïns tenen un recorregut nou i curt sobre terra lliure. Tres sortien d'un punt que queia dins d'un obstacle.
+	- **Plaça (17-21 h):** sis veïns canvien de lloc, triat perquè hi puguin arribar caminant sense topar amb la font. El banc nord queda buit i s'ocupa l'oest.
+	- Esborrades `MARKET_SPOTS`, `PLAZA_DUSK_SPOTS` i `PLAZA_BENCH_SPOTS`: ningú no les llegia.
+- **Per què:** fins a tres veïns s'apilaven al mateix punt.
+- **Fitxers afectats:**
+	- `fib/scripts/raso_community.gd` — posicions i rutes.
+	- `fib/tests/test_raso_habitants.gd` — prova nova: cap parell de veïns a menys d'1 m a la mateixa hora.
+- **Mecàniques tocades:** rutina dels veïns ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1260 de 1260. Vist també amb captures de la plaça i simulant els canvis d'hora a l'escena real.
+- **Detectat i no tocat:** els quatre bancs de la plaça estan construïts d'esquena a la font, i qui hi seu queda darrere el respatller.
+
+---
+
+## [2026-12-29] NPCs preparats per escalar: menys cost i una fitxa per personatge
+
+- **Què:** sense canvis visibles al joc.
+	- **Cost:** la roba segueix directament l'esquelet del cos, els NPCs llunyans s'actualitzen menys sovint, els quiets no repeteixen el càlcul de col·lisions i els amagats no animen el cos. Amb 100 NPCs, de 9,2 a 3,2 ms de CPU per fotograma (vegeu [[Rendiment i LODs]]).
+	- **Dades:** tots els NPCs es creen amb `npc_factory.gd` a partir d'una fitxa. Els spawners de Ciudad Caos, El Raso, l'hospital i la mansió hereten de `npc_roster_spawner.gd` i només contenen dades.
+	- **Aspecte:** un rol nou ja no s'ha d'afegir a `NPC.MODELS`; n'hi ha prou amb el seu perfil a `CharacterStyleLibrary`.
+	- **Arreglat:** quan un NPC mort ho estava en una altra escena, alguns spawners deixaven el node sense alliberar.
+- **Per què:** l'usuari vol molts més NPCs. Cada un costava massa i afegir-ne un volia dir copiar codi.
+- **Fitxers afectats:**
+	- `fib/scripts/{npc_factory,npc_roster_spawner,npc_lod}.gd` — nous.
+	- `fib/scripts/npc.gd`, `fib/scripts/modular_character.gd` — freqüència segons la distància, repòs i esquelet compartit.
+	- `fib/scripts/{caos_*,hospital,npc,raso_npc,motel,esglesia,camp,ajuntament}_spawner.gd`, `casa_raso_scene.gd`, `raso_community.gd`, `clavegueram_corpses.gd` — fitxes i fàbrica.
+	- `fib/tests/test_npc_factory.gd`, `fib/tests/test_npc_lod.gd` — noves; 16 suites més adaptades.
+	- `Afegir un NPC nou.md` — guia nova; `Inici.md`, `Afegir una ubicació nova.md`, `Personatges modulars (Fase E).md`, `Rendiment i LODs.md` i `AGENTS.md` — actualitzats.
+- **Reutilització:** `NpcPersistence`, `HouseRegistry`, `RasoCommunity` i `CharacterStyleLibrary`.
+- **Mecàniques tocades:** NPCs ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1259 de 1259. Les propietats dels 538 NPCs que surten en 101 combinacions d'escena, hora i estat són idèntiques abans i després. Dos tests fallaven de tant en tant ja abans: el de cares coplanars d'El Raso (comptava les sabates de veïns que coincideixen al mateix punt; ara només mira geometria fixa) i el del pànic (l'NPC podia acabar on havia començat; ara es mira l'allunyament màxim). Pendent d'abans: en executar la suite per blocs, Godot de vegades es tanca amb error després d'imprimir els resultats.
+
+---
+
+## [2026-12-29] Neteja de codi i una fitxa per ubicació
+
+- **Què:** fases 1 i 2 del pla per escalar el joc, sense canvis visibles.
+	- **Neteja:** eliminades més de 200 funcions, entre sinònims de `QuestManager` i `GameState` i codi que ningú no cridava. Els separadors, espais i etiquetes repetits a 15 pantalles passen a `MenuStyle`, i els llums de nit i límits dels quatre districtes de Ciudad Caos, a `district_world.gd`.
+	- **Ubicacions:** cada una de les 23 ubicacions té tota la seva informació a `scripts/locations/<id>.gd`. Les taules de mapa, transicions, títols, passos, ambient, llum, decals, decoració, paletes i bassals surten de `location_registry.gd`.
+	- **Escena base:** `location_scene.gd` substitueix 13 scripts d'escena gairebé iguals; els que tenen lògica pròpia n'hereten (tret de `casa_raso_scene.gd`, que manté la seva).
+	- **Transicions:** els nou booleans `*_entry_from_*` de `GameState` i `Door.arrival_flag` desapareixen; totes les portes fan servir `arrival_id`. Cap script de `scripts/` no té ja escrita la ruta d'una ubicació.
+	- **Tests:** `test_zfight_guard.gd` no es carregava per un error de tipus i els seus tests no s'executaven; ara sí. Una de les seves comprovacions era impossible de complir (movia un cub només en alçada i les cares laterals seguien coplanars) i s'ha corregit.
+- **Per què:** l'usuari vol afegir moltes més ubicacions i NPCs. Fins ara un lloc nou obligava a tocar una desena de taules repartides.
+- **Fitxers afectats:**
+	- `fib/scripts/locations/` — `location_def.gd`, `location_registry.gd` i 23 fitxes (nous).
+	- `fib/scripts/location_scene.gd`, `fib/scripts/district_world.gd` — nous.
+	- `fib/scripts/{ajuntament,bunker,clavegueram,platja_naufragi,factory,caos_*}_scene.gd` — esborrats; les seves escenes apunten a `location_scene.gd`.
+	- `fib/scripts/{raso,esglesia,catacumbes,camp_vandals,motel,game}_scene.gd` — hereten de l'escena base.
+	- `fib/scripts/{map_data,map_screen,scene_transitions,zone_registry,footstep_audio,ambient_director,provincial_map_data,advanced_lighting,ambient_life,decal_pass,hero_dressing,zone_palette,sky_weather}.gd` — llegeixen el registre.
+	- `fib/scripts/{door,ladder_hatch_door,game_state,quest_manager,item_pickup,loot_container,menu_style}.gd`, pantalles i mons — neteja i arribades.
+	- `fib/tests/test_locations.gd` — nova; 20 suites més adaptades.
+	- `AGENTS.md`, [[Afegir una ubicació nova]], [[Inici]] i pàgines que citaven els scripts esborrats.
+- **Reutilització:** `SceneTransitions`, `ZoneRegistry`, `MapScreen` i `ZonePalette` conserven les mateixes funcions; només canvia d'on llegeixen.
+- **Mecàniques tocades:** cap canvi de joc ([[Mecàniques del joc]] s'ha actualitzat: sí, transicions i mapa).
+- **Proves:** suite completa → 1247 proves, 1247 correctes, 0 fallades. A més, s'han comparat els més de 6.500 valors de les taules abans i després, i s'han carregat 39 entrades a les 23 escenes amb el codi antic i el nou: mateixa posició i gir del jugador i mateix nombre de malles, llums i col·lisions.
 
 ## [2026-12-28] Correcció del .gitignore: carpeta `export/` de l'addon Godot AI
 

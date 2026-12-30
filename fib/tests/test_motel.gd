@@ -145,8 +145,8 @@ func test_motel_world_has_reception_corridor_and_six_rooms() -> void:
 	assert_contains(props_text, "RECEPCIÓN", "Falta el rètol de la recepció")
 	assert_contains(props_text, "lock_flag = &\"motel_encarrec_acceptat\"",
 		"L'habitació 3 ha d'estar tancada fins a acceptar l'encàrrec")
-	assert_contains(props_text, "res://scenes/raso.tscn", "La porta ha de tornar a El Raso")
-	assert_contains(props_text, "raso_entry_from_motel", "Falta el flag de tornada a El Raso")
+	assert_contains(props_text, "scene_path(\"raso\")", "La porta ha de tornar a El Raso")
+	assert_contains(props_text, "raso_from_motel\"", "Falta l'arribada de tornada a El Raso")
 	assert_contains(props_text, "raso_from_motel_upper", "Falta la porta del balcó de la planta alta")
 	var room_text := _read_text(MOTEL_ROOM_PROPS)
 	assert_contains(room_text, "build_room", "Falten les habitacions")
@@ -164,7 +164,7 @@ func test_motel_spawner_creates_elias_jonatan_and_maria() -> void:
 	assert_contains(text, "Jonatan", "Falta en Jonatan")
 	assert_contains(text, "María", "Falta la María")
 	assert_contains(text, "prepare_knife", "Falta el canvi al ganivet de la traïció")
-	assert_contains(text, "elias.panic_immune = true",
+	assert_contains(text, "\"panic_immune\": true",
 		"L'Elías no ha de fugir al pànic: és qui paga la recompensa")
 	assert_contains(text, "MARIA_HOSTAGE_LINE", "Falta la frase d'ostatge de la María")
 	assert_contains(text, "MARIA_FREED_LINE", "Falta la frase de lliure de la María")
@@ -557,8 +557,8 @@ func test_jonatan_direct_attack_and_knife_trap_are_combat_actions() -> void:
 
 func test_raso_motel_door_enters_the_interior() -> void:
 	var text := _read_text("res://scripts/raso_world.gd")
-	assert_contains(text, "res://scenes/motel.tscn", "La porta del motel ha de carregar l'interior")
-	assert_contains(text, "motel_entry_from_raso", "Falta el flag d'entrada al motel")
+	assert_contains(text, "scene_path(\"motel\")", "La porta del motel ha de carregar l'interior")
+	assert_contains(text, "motel_from_raso", "Falta l'arribada d'entrada al motel")
 	assert_contains(text, "\"Entrar al motel [E]\"", "Falta el prompt de la porta")
 	assert_contains(text, "motel_upper_from_raso", "Falta l'accés ràpid a la planta alta")
 	assert_contains(text, "PortaMotelPlantaAlta", "Falta la porta única de la planta alta")
@@ -571,10 +571,10 @@ func test_raso_motel_door_enters_the_interior() -> void:
 	var balcony_exit := SceneTransitions.arrival(&"raso_from_motel_upper")
 	assert_true(float(balcony_exit.get("position", Vector3.ZERO).y) > 4.0,
 		"La sortida al balcó ha de deixar el jugador sobre la llosa del balcó")
-	assert_contains(_read_text("res://scripts/raso_scene.gd"), "raso_from_motel_upper",
-		"raso_scene ha de no baixar al terra la tornada del balcó")
-	assert_contains(_read_text("res://scripts/motel_scene.gd"), "SceneTransitions",
-		"motel_scene ha d'aplicar l'arribada a la planta alta")
+	assert_true(bool(balcony_exit.get("keep_height", false)),
+		"La tornada del balcó no s'ha de baixar al terreny")
+	assert_contains(_read_text("res://scripts/motel_scene.gd"), "location_scene.gd",
+		"motel_scene ha d'heretar l'escena base, que aplica les arribades")
 	assert_contains(_read_text("res://assets/models/raso_brutalist_source/build_raso_assets.py"),
 		"upper_door_x = 9.0",
 		"El bloc exterior ha de conservar una sola porta a la planta alta")

@@ -10,7 +10,7 @@ const FACTORY_SCENES := {
 	"textiles": "res://scenes/fabrica_textiles.tscn",
 }
 const FACTORY_WORLD := "res://scripts/factory_world.gd"
-const FACTORY_SCENE := "res://scripts/factory_scene.gd"
+const FACTORY_SCENE := "res://scripts/location_scene.gd"
 const FACTORY_LAYOUT := "res://scripts/factory_layout.gd"
 const FACTORY_BUILDER := "res://scripts/factory_builder.gd"
 const FACTORY_COMMON_PROPS := "res://scripts/factory_common_props.gd"
@@ -45,7 +45,7 @@ func test_scenes_exist_and_follow_visual_standard() -> void:
 		var path: String = FACTORY_SCENES[theme]
 		assert_true(ResourceLoader.exists(path), "Ha d'existir %s" % path)
 		var text := _read_text(path)
-		assert_contains(text, "res://scripts/factory_scene.gd",
+		assert_contains(text, "res://scripts/location_scene.gd",
 			"%s ha de tenir el director comú" % path)
 		assert_contains(text, "res://scripts/factory_world.gd",
 			"%s ha de generar el món per codi" % path)
@@ -208,12 +208,9 @@ func test_return_transitions_are_declared() -> void:
 		assert_true(outside.z < 80.0, "La sortida ha de quedar fora de la façana")
 
 
-func test_interiors_have_no_npcs_yet() -> void:
-	# Decisió de la sessió: construir els interiors sense NPCs. Quan s'hi
-	# afegeixin, aquesta prova s'haurà d'actualitzar amb el nou spawner.
-	for path in FACTORY_SCENES.values():
-		var text := _read_text(path)
-		assert_false(text.contains("npc_spawner"),
-			"%s no ha de tenir cap spawner d'NPCs encara" % path)
-		assert_false(text.contains("[node name=\"NPCs\""),
-			"%s no ha de tenir cap node d'NPCs encara" % path)
+func test_each_factory_has_its_own_reason() -> void:
+	# Hierros té màquines, Conserves té gent i Textiles té un amagatall.
+	for id in FACTORY_SCENES:
+		var text := _read_text(FACTORY_SCENES[id])
+		assert_eq(text.contains("conserves_spawner"), String(id).contains("conserves"), String(id))
+		assert_eq(text.contains("sentinel_spawner"), String(id).contains("hierros"), String(id))

@@ -42,7 +42,7 @@ func _ready() -> void:
 var _support_boxes: Array[AABB] = []
 const SUPPORT_EXCLUDE_NAMES: Array[String] = [
 	"Player", "HUD", "PostProcess", "NPCs", "NPCSpawner", "GossosMutants",
-	"MutantDogSpawner", "WeaponViewmodel",
+	"MutantDogSpawner", "Sentinelles", "WeaponViewmodel",
 ]
 const SUPPORT_TOLERANCE := 0.08
 const SUPPORT_MAX_DROP := 3.0

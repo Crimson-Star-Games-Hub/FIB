@@ -56,6 +56,7 @@ var _weapon_id: StringName = &""
 var _weapon := Transform3D.IDENTITY
 var _finger_weight := {"r": 0.0, "l": 0.0}
 var _trigger := 0.0
+var _reload_paused := false
 
 
 func _init() -> void:
@@ -251,6 +252,7 @@ func set_weapon(model_id: StringName, model: Node3D = null) -> void:
 ## Mou la mà esquerra per canviar el carregador o posar munició.
 func play_reload(duration: float, empty := false) -> void:
 	if _reload != null:
+		_reload_paused = false
 		_reload.start(duration, empty)
 
 
@@ -259,7 +261,13 @@ func racks_right_side() -> bool:
 	return _reload != null and _reload.is_racking() and _grip["rack"]["hand"] == "r"
 
 
+## Atura la mà on és mentre hi ha un menú obert.
+func set_reload_paused(on: bool) -> void:
+	_reload_paused = on
+
+
 func cancel_reload() -> void:
+	_reload_paused = false
 	if _reload != null:
 		_reload.stop()
 
@@ -285,7 +293,7 @@ func follow(weapon: Transform3D, delta: float) -> void:
 	if _skeleton == null or not visible:
 		return
 	_weapon = weapon
-	_reload.advance(delta)
+	_reload.advance(0.0 if _reload_paused else delta)
 	_mechanism.advance(delta)
 	if _trigger > 0.0 and _grip.has("pull"):
 		_trigger = maxf(0.0, _trigger - delta / TRIGGER_TIME)

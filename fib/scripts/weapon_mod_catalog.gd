@@ -22,7 +22,7 @@ const MODS := {
 		"crit_chance_bonus": 0.06, "crit_multiplier_bonus": 0.15,
 		"value_bonus": 60, "weight_delta": 0.3,
 		"materials": {&"ferro_vell": 2, &"cargols": 2, &"drap_brut": 1},
-		"skill": Attribute.MECANICA, "skill_required": 50,
+		"skill": Attribute.MECANICA, "skill_required": 30,
 	},
 	&"carregador_ampliat": {
 		"label": "carregador ampliat",
@@ -31,7 +31,7 @@ const MODS := {
 		"magazine_factor": 1.5,
 		"value_bonus": 45, "weight_delta": 0.3,
 		"materials": {&"ferralla": 3, &"cargols": 2},
-		"skill": Attribute.MECANICA, "skill_required": 25,
+		"skill": Attribute.MECANICA, "skill_required": 20,
 	},
 	&"tub_ampliat": {
 		"label": "tub ampliat",
@@ -40,7 +40,7 @@ const MODS := {
 		"magazine_factor": 1.5,
 		"value_bonus": 40, "weight_delta": 0.3,
 		"materials": {&"ferro_vell": 2, &"cargols": 2},
-		"skill": Attribute.MECANICA, "skill_required": 25,
+		"skill": Attribute.MECANICA, "skill_required": 20,
 	},
 	&"mira_punt_vermell": {
 		"label": "punt vermell",
@@ -49,7 +49,7 @@ const MODS := {
 		"damage_bonus": 1.0, "crit_chance_bonus": 0.05,
 		"value_bonus": 70, "weight_delta": 0.2,
 		"materials": {&"plastic": 2, &"pila_esgotada": 1, &"cargols": 2},
-		"skill": Attribute.MECANICA, "skill_required": 50,
+		"skill": Attribute.MECANICA, "skill_required": 30,
 	},
 	&"mira_telescopica": {
 		"label": "mira telescòpica",
@@ -58,7 +58,7 @@ const MODS := {
 		"damage_bonus": 4.0, "crit_chance_bonus": 0.08,
 		"value_bonus": 90, "weight_delta": 0.5,
 		"materials": {&"ampolla_buida": 2, &"ferro_vell": 1, &"cargols": 3},
-		"skill": Attribute.MECANICA, "skill_required": 75,
+		"skill": Attribute.MECANICA, "skill_required": 40,
 	},
 	&"gallet_sensible": {
 		"label": "gallet sensible",
@@ -67,7 +67,7 @@ const MODS := {
 		"fire_rate_factor": 1.2,
 		"value_bonus": 50,
 		"materials": {&"cargols": 3, &"ferralla": 1},
-		"skill": Attribute.MECANICA, "skill_required": 50,
+		"skill": Attribute.MECANICA, "skill_required": 30,
 	},
 	&"culata_lleugera": {
 		"label": "culata lleugera",
@@ -76,7 +76,7 @@ const MODS := {
 		"reload_factor": 0.8,
 		"value_bonus": 35, "weight_delta": -0.8,
 		"materials": {&"cuir": 2, &"cargols": 2},
-		"skill": Attribute.MECANICA, "skill_required": 25,
+		"skill": Attribute.MECANICA, "skill_required": 20,
 	},
 	&"fil_esmolat": {
 		"label": "fil esmolat",
@@ -94,7 +94,7 @@ const MODS := {
 		"fire_rate_factor": 1.15,
 		"value_bonus": 18,
 		"materials": {&"cuir": 2},
-		"skill": Attribute.MECANICA, "skill_required": 25,
+		"skill": Attribute.MECANICA, "skill_required": 20,
 	},
 	&"condensador": {
 		"label": "condensador",
@@ -103,7 +103,7 @@ const MODS := {
 		"damage_bonus": 6.0, "crit_multiplier_bonus": 0.4,
 		"value_bonus": 60, "weight_delta": 0.2,
 		"materials": {&"bateria": 1, &"cargols": 2, &"plastic": 1},
-		"skill": Attribute.ELECTRONICA, "skill_required": 50,
+		"skill": Attribute.ELECTRONICA, "skill_required": 30,
 	},
 	&"bateria_rapida": {
 		"label": "bateria ràpida",
@@ -112,7 +112,7 @@ const MODS := {
 		"fire_rate_factor": 1.3,
 		"value_bonus": 45, "weight_delta": 0.2,
 		"materials": {&"bateria": 2, &"cargols": 1},
-		"skill": Attribute.ELECTRONICA, "skill_required": 25,
+		"skill": Attribute.ELECTRONICA, "skill_required": 20,
 	},
 }
 

@@ -4,8 +4,10 @@
   "description": "Has arribat a la ciutat amb 69 Vaines i una idea fixa: fer-te ric. Aconsegueix 5.000 Vaines i el suport de dues faccions menors.",
   "auto_start": false,
   "objectives": [
-    {"id": "aconseguir_5000_vaines", "description": "Aconsegueix 5.000 vaines", "type": "vaines", "count": 5000},
-    {"id": "aliar_dues_faccions", "description": "Aliat amb dues faccions menors (relació +50 amb facció secundària)", "type": "faction_allies", "target": "secondary", "min_relation": 50, "count": 2}
+    {"id": "aconseguir_5000_vaines", "xp": 250, "description": "Aconsegueix 5.000 vaines", "type": "vaines", "count": 5000},
+    {"id": "aliar_dues_faccions", "xp": 250, "description": "Aliat amb dues faccions menors (relació +50 amb facció secundària)", "type": "faction_allies", "target": "secondary", "min_relation": 50, "count": 2}
   ],
-  "rewards": {"xp": 0, "vaines": 0}
+  "rewards": {"xp": 0, "vaines": 500, "items": [{"id": "caviar", "count": 2}]},
+  "reward_giver": "ensanche_cambista",
+  "reward_giver_name": "El Cambista"
 }

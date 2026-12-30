@@ -118,3 +118,24 @@ func test_handling_mods_change_magazine_rate_and_reload() -> void:
 func test_mods_reject_other_weapons() -> void:
 	assert_eq(Crafting.make_modified_def(ItemDB.by_id(&"katana"), [&"silenciador"]), null,
 		"Una katana no pot portar silenciador")
+
+
+## Cada arma de foc té la seva dispersió i el seu soroll: si no, la Mauser tiraria
+## com la pistola de Plom.
+func test_ranged_weapons_have_shot_profile_and_noise() -> void:
+	for def in WeaponCatalog.all():
+		if Combat.is_melee(def):
+			continue
+		assert_true(ShotModel.PROFILES.has(def.id), "'%s' no té perfil de tret" % def.id)
+		assert_true(NoiseEvents.WEAPON_RADIUS.has(def.id), "'%s' no té radi de soroll" % def.id)
+		if def.has_magazine():
+			assert_true(Combat.ammo_id(def) != &"", "'%s' no sap quina munició gasta" % def.id)
+
+
+func test_silencer_and_sights_change_the_shot() -> void:
+	var plain := ItemDB.by_id(&"mp5")
+	var quiet := ItemDB.by_id(&"mp5")
+	quiet.mods = [&"silenciador", &"mira_punt_vermell"] as Array[StringName]
+	assert_true(NoiseEvents.radius_for(quiet) < NoiseEvents.radius_for(plain) * 0.5, "El silenciador apaga el tret")
+	assert_true(ShotModel.spread(quiet, 0.0, true, false) < ShotModel.spread(plain, 0.0, true, false),
+		"El punt vermell redueix la dispersió")

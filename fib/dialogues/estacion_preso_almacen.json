@@ -34,6 +34,9 @@
     "fora": {
       "speaker": "Preso del Almacén",
       "text": "Ja sóc fora. Me'n vaig cap a les Adoberies; allà tinc qui m'esperi. Gràcies, de debò.",
+      "text_variants": [
+        {"condition": {"scene": "caos_casco"}, "text": "Ja sóc fora. Gràcies, de debò."}
+      ],
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

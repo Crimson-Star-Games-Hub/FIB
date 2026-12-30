@@ -145,19 +145,6 @@ func add_mesh_cylinder(radius: float, height: float, pos: Vector3, material: Mat
 	return mi
 
 
-## Caixa macissa amb col·lisió pròpia (per a murs i blocs d'edifici).
-func solid_block(size: Vector3, pos: Vector3, material: Material, rot := Vector3.ZERO,
-		parent: Node3D = null, node_name: String = "Bloc") -> StaticBody3D:
-	var body := StaticBody3D.new()
-	body.name = node_name
-	body.position = pos
-	body.rotation = rot
-	(parent if parent != null else scene_root).add_child(body)
-	add_collision(body, size)
-	add_mesh_box(size, Vector3.ZERO, material, Vector3.ZERO, body)
-	return body
-
-
 func add_collision_box(parent: Node3D, size: Vector3, pos: Vector3, yaw: float = 0.0,
 		node_name: String = "Colisio") -> StaticBody3D:
 	var body := StaticBody3D.new()
@@ -243,9 +230,3 @@ func add_sign(text: String, pos: Vector3, yaw_deg: float = 0.0, size: int = 26,
 	label.position = face_pos
 	root.add_child(label)
 	return root
-
-
-## Rètol penjat en horitzontal (com el nom d'un establiment) sobre una porta.
-func attached_sign(text: String, wall_pos: Vector3, yaw_deg: float, size: int = 28,
-		parent: Node3D = null) -> Node3D:
-	return add_sign(text, wall_pos, yaw_deg, size, Color(0.94, 0.86, 0.66), parent)

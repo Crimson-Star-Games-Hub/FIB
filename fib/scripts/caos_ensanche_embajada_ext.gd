@@ -158,6 +158,7 @@ func _build_door_and_lights(root: Node3D) -> void:
 	door.transition_title = "EMBAJADA DE LA CONFEDERACIÓN DEL EBRO"
 	door.arrival_id = &"caos_embajada_from_ensanche"
 	door.prompt_text = "Entrar a l'Embaixada [E]"
+	door.faction = Faction.CONFEDERACIO_EBRE
 	root.add_child(door)
 	# Llums daurats estables (no depenen de la nit).
 	var gold_glow: Material = _b.mat("deco_gold_glow")

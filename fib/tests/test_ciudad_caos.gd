@@ -6,7 +6,7 @@ extends McpTestSuite
 ## títol de zona, fita de viatge, diàlegs i botigues.
 
 const SCENE := "res://scenes/caos_arrabal.tscn"
-const SCENE_SCRIPT := "res://scripts/caos_arrabal_scene.gd"
+const SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const WORLD := "res://scripts/caos_arrabal_world.gd"
 const BUILDER := "res://scripts/caos_arrabal_builder.gd"
 const TERRAIN := "res://scripts/caos_arrabal_terrain.gd"
@@ -40,7 +40,7 @@ func test_fase1_scripts_and_scene_follow_visual_standard() -> void:
 		assert_true(ResourceLoader.exists(path), "Ha d'existir %s" % path)
 	var text := _read_text(SCENE)
 	for expected in [
-		"res://scripts/caos_arrabal_scene.gd", "res://scripts/caos_arrabal_world.gd",
+		"res://scripts/location_scene.gd", "res://scripts/caos_arrabal_world.gd",
 		"res://scripts/caos_arrabal_spawner.gd", "res://scripts/hud.gd",
 		"res://scenes/post_process.tscn", 'name="PostProcess"', "sky_dusk.tres",
 		'name="ProbeArrabal" type="ReflectionProbe"', "box_projection = true",
@@ -162,9 +162,9 @@ func test_map_registry_palette_and_ambient_configs() -> void:
 	var dressing_script = load("res://scripts/hero_dressing.gd")
 	var ambient_script = load("res://scripts/ambient_life.gd")
 	var lighting_script = load("res://scripts/advanced_lighting.gd")
-	assert_true((decal_script.get_script_constant_map()["ZONE_CONFIG"] as Dictionary).has("caos_arrabal"))
-	assert_true((dressing_script.get_script_constant_map()["ZONE_CONFIG"] as Dictionary).has("caos_arrabal"))
-	var ambient_cfg: Dictionary = ambient_script.get_script_constant_map()["ZONE_CONFIG"]
+	assert_true((decal_script.get("ZONE_CONFIG") as Dictionary).has("caos_arrabal"))
+	assert_true((dressing_script.get("ZONE_CONFIG") as Dictionary).has("caos_arrabal"))
+	var ambient_cfg: Dictionary = ambient_script.get("ZONE_CONFIG")
 	assert_true(ambient_cfg.has("caos_arrabal"))
 	assert_gt((ambient_cfg["caos_arrabal"].get("dust_centers", []) as Array).size(), 0,
 		"El Arrabal ha de tenir pols suspès")
@@ -172,7 +172,7 @@ func test_map_registry_palette_and_ambient_configs() -> void:
 	assert_gt(lighting_script.shaft_count_for("caos_arrabal"), 0,
 		"El Arrabal ha de tenir feixos de llum (FogVolume)")
 	var sky_script = load("res://scripts/sky_weather.gd")
-	var sky_sites: Dictionary = sky_script.get_script_constant_map()["PUDDLE_ZONE_SITES"]
+	var sky_sites: Dictionary = sky_script.get("PUDDLE_ZONE_SITES")
 	assert_true(sky_sites.has("ciudad_caos") and (sky_sites["ciudad_caos"] as Array).size() >= 4,
 		"El clima de Ciudad Caos ha de tenir bassals al districte")
 

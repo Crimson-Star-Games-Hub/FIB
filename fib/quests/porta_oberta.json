@@ -1,0 +1,14 @@
+{
+  "id": "porta_oberta",
+  "name": "Una porta oberta",
+  "description": "Terra Lliure vol treure un presoner de l'Almacén de l'Estación del Sur. El vigila una sentinella.",
+  "auto_start": false,
+  "start_on_flag": "terra_lliure_ajuda",
+  "fail_on_flags": ["casco_rocio_mort", "almacen_preso_mort"],
+  "objectives": [
+    {"id": "alliberar", "xp": 120, "description": "Obre la gàbia de l'Almacén", "type": "flag", "target": "estacion_preso_alliberat", "value": true}
+  ],
+  "rewards": {"xp": 0, "vaines": 70, "items": [{"id": "kit_reparacio", "count": 2}]},
+  "reward_giver": "casco_terraliure",
+  "reward_giver_name": "Rocío"
+}

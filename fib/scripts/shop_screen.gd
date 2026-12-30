@@ -244,8 +244,7 @@ func _open_quantity_dialog(mode: int, item_id: StringName, max_count: int, initi
 		return
 	_dialog_kind = ShopCart.KIND_BUY if mode == Mode.BUY else ShopCart.KIND_SELL
 	_dialog_item_id = item_id
-	var unit_price: int = sm.buy_price(_vendor_id, item_id) if mode == Mode.BUY \
-		else sm.sell_price(_vendor_id, item_id)
+	var unit_price := _extra_total(_dialog_kind, item_id, 1)
 	_dialog.open_for(def.display_name, _dialog_kind, max_count, unit_price, initial)
 
 
@@ -308,18 +307,18 @@ func confirm_cart() -> void:
 	var earned := 0
 	for entry in _cart.entries_of(ShopCart.KIND_SELL):
 		var count := int(entry.count)
-		var unit: int = sm.sell_price(_vendor_id, entry.item_id)
+		var total: int = sm.sell_total(_vendor_id, entry.item_id, count)
 		if sm.sell_to_vendor(_vendor_id, entry.item_id, count):
 			sold += count
-			earned += unit * count
+			earned += total
 		else:
 			failed.add(ShopCart.KIND_SELL, entry.item_id, count)
 	for entry in _cart.entries_of(ShopCart.KIND_BUY):
 		var count := int(entry.count)
-		var unit: int = sm.buy_price(_vendor_id, entry.item_id)
+		var total: int = sm.buy_total(_vendor_id, entry.item_id, count)
 		if sm.buy_from_vendor(_vendor_id, entry.item_id, count):
 			bought += count
-			paid += unit * count
+			paid += total
 		else:
 			failed.add(ShopCart.KIND_BUY, entry.item_id, count)
 	_cart = failed
@@ -342,7 +341,7 @@ func _max_cartable(mode: int, item_id: StringName) -> int:
 	if def == null:
 		return 0
 	if mode == Mode.BUY:
-		var price: int = sm.buy_price(_vendor_id, item_id)
+		var price := _extra_total(ShopCart.KIND_BUY, item_id, 1)
 		if price <= 0:
 			return 0
 		var stock: int = sm.stock_of(_vendor_id, item_id)
@@ -351,6 +350,11 @@ func _max_cartable(mode: int, item_id: StringName) -> int:
 		var by_weight := stock
 		if def.weight > 0.0:
 			by_weight = int(floor((_free_weight_for_cart() + 0.0001) / def.weight))
+		# Les armes usades surten primer i les noves costen més: es retalla fins
+		# que el total real hi càpiga.
+		while by_funds > 0 and def.is_durable() \
+				and _extra_total(ShopCart.KIND_BUY, item_id, mini(by_funds, stock)) > funds:
+			by_funds = mini(by_funds, stock) - 1
 		var limit := mini(stock, mini(by_funds, by_weight))
 		return maxi(0, limit - _cart.count_of(ShopCart.KIND_BUY, item_id))
 	var owned := GameState.inventory.count_of(item_id)
@@ -378,7 +382,7 @@ func _cart_buy_cost(sm: Node) -> int:
 		return 0
 	var total := 0
 	for entry in _cart.entries_of(ShopCart.KIND_BUY):
-		total += sm.buy_price(_vendor_id, entry.item_id) * int(entry.count)
+		total += sm.buy_total(_vendor_id, entry.item_id, int(entry.count))
 	return total
 
 
@@ -387,8 +391,30 @@ func _cart_sell_income(sm: Node) -> int:
 		return 0
 	var total := 0
 	for entry in _cart.entries_of(ShopCart.KIND_SELL):
-		total += sm.sell_price(_vendor_id, entry.item_id) * int(entry.count)
+		total += sm.sell_total(_vendor_id, entry.item_id, int(entry.count))
 	return total
+
+
+## Vaines que sumarien `count` unitats més sobre les que ja són a la cistella.
+## Les armes usades tenen un preu per exemplar: no n'hi ha prou de multiplicar.
+func _extra_total(kind: String, item_id: StringName, count: int) -> int:
+	var sm := _shop_manager()
+	if sm == null:
+		return 0
+	var in_cart := _cart.count_of(kind, item_id)
+	if kind == ShopCart.KIND_BUY:
+		return sm.buy_total(_vendor_id, item_id, in_cart + count) \
+			- sm.buy_total(_vendor_id, item_id, in_cart)
+	return sm.sell_total(_vendor_id, item_id, in_cart + count) \
+		- sm.sell_total(_vendor_id, item_id, in_cart)
+
+
+## Text de l'estat d'una arma usada (buit si és nova o no es gasta).
+static func _condition_text(def: ItemDef, durability: float) -> String:
+	if def == null or not def.is_durable() or durability < 0.0 \
+			or durability >= def.max_durability:
+		return ""
+	return " · estat %d %%" % roundi(durability / def.max_durability * 100.0)
 
 
 # --- Selecció i mode ------------------------------------------------------------
@@ -471,16 +497,16 @@ func _build_ui() -> void:
 	# Capçalera: títol + saldo de Vaines + tancament.
 	var header := HBoxContainer.new()
 	root.add_child(header)
-	var title := _make_label("COMPRA I VENDA", 26, GOLD)
+	var title := MenuStyle.label("COMPRA I VENDA", 26, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
-	_vaines_label = _make_label("⟡ 0 VAINES", 18, GOLD)
+	_vaines_label = MenuStyle.label("⟡ 0 VAINES", 18, GOLD)
 	_vaines_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	header.add_child(_vaines_label)
-	var close_hint := _make_label("   [Esc] tancar", 13, GOLD_DIM)
+	var close_hint := MenuStyle.label("   [Esc] tancar", 13, GOLD_DIM)
 	header.add_child(close_hint)
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 	root.add_child(_build_filter_bar())
 
 	# Tres columnes: comprar, cistella (al mig) i vendre.
@@ -492,7 +518,7 @@ func _build_ui() -> void:
 	var buy_col := VBoxContainer.new()
 	buy_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(buy_col)
-	_buy_header = _make_label("COMPRAR", 18, GOLD)
+	_buy_header = MenuStyle.label("COMPRAR", 18, GOLD)
 	buy_col.add_child(_buy_header)
 	_buy_list = VBoxContainer.new()
 	_buy_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -501,16 +527,16 @@ func _build_ui() -> void:
 	_buy_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	buy_col.add_child(_buy_scroll)
 
-	body.add_child(_vseparator())
+	body.add_child(MenuStyle.vseparator())
 
 	body.add_child(_build_cart_column())
 
-	body.add_child(_vseparator())
+	body.add_child(MenuStyle.vseparator())
 
 	var sell_col := VBoxContainer.new()
 	sell_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(sell_col)
-	_sell_header = _make_label("VENDRE", 18, GOLD)
+	_sell_header = MenuStyle.label("VENDRE", 18, GOLD)
 	sell_col.add_child(_sell_header)
 	_sell_list = VBoxContainer.new()
 	_sell_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -519,17 +545,17 @@ func _build_ui() -> void:
 	_sell_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sell_col.add_child(_sell_scroll)
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	# Detall de l'objecte seleccionat (o del que té el ratolí a sobre).
-	_detail_name = _make_label("—", 22, GOLD)
+	_detail_name = MenuStyle.label("—", 22, GOLD)
 	root.add_child(_detail_name)
-	_detail_desc = _make_label("", 14, TEXT_SOFT)
+	_detail_desc = MenuStyle.label("", 14, TEXT_SOFT)
 	_detail_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(_detail_desc)
-	_detail_info = _make_label("", 16, TEXT_SOFT)
+	_detail_info = MenuStyle.label("", 16, TEXT_SOFT)
 	root.add_child(_detail_info)
-	_detail_note = _make_label("", 14, SPECIAL_COLOR)
+	_detail_note = MenuStyle.label("", 14, SPECIAL_COLOR)
 	_detail_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail_note.visible = false
 	root.add_child(_detail_note)
@@ -541,10 +567,10 @@ func _build_ui() -> void:
 	_action_btn.pressed.connect(confirm_cart)
 	root.add_child(_action_btn)
 
-	_status_label = _make_label("", 14, GOOD_COLOR)
+	_status_label = MenuStyle.label("", 14, GOOD_COLOR)
 	root.add_child(_status_label)
 
-	_hint_label = _make_label(
+	_hint_label = MenuStyle.label(
 		"[Clic] afegir a la cistella   [Espai] afegir selecció   [↑↓] triar   [←→] quantitat   [E] confirmar   [Tab] canviar   [Esc] tancar",
 		13, GOLD_DIM
 	)
@@ -567,7 +593,7 @@ func _build_ui() -> void:
 func _build_filter_bar() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	row.add_child(_make_label("FILTRE", 13, GOLD_DIM))
+	row.add_child(MenuStyle.label("FILTRE", 13, GOLD_DIM))
 	_filter_option = OptionButton.new()
 	_filter_option.custom_minimum_size = Vector2(150, 0)
 	MenuStyle.style_button(_filter_option, 13)
@@ -621,7 +647,7 @@ func _build_cart_column() -> VBoxContainer:
 
 	var cart_head := HBoxContainer.new()
 	cart_col.add_child(cart_head)
-	_cart_header = _make_label("CISTELLA", 18, GOLD)
+	_cart_header = MenuStyle.label("CISTELLA", 18, GOLD)
 	_cart_header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cart_head.add_child(_cart_header)
 	_clear_btn = Button.new()
@@ -638,11 +664,11 @@ func _build_cart_column() -> VBoxContainer:
 	cart_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cart_col.add_child(cart_scroll)
 
-	_cart_total = _make_label("", 14, TEXT_SOFT)
+	_cart_total = MenuStyle.label("", 14, TEXT_SOFT)
 	_cart_total.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	cart_col.add_child(_cart_total)
 
-	_cart_warning = _make_label("", 13, ERROR_COLOR)
+	_cart_warning = MenuStyle.label("", 13, ERROR_COLOR)
 	_cart_warning.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_cart_warning.visible = false
 	cart_col.add_child(_cart_warning)
@@ -772,8 +798,8 @@ func _junk_sale_preview() -> Dictionary:
 		var max_count := mini(available, _max_cartable(Mode.SELL, id))
 		if max_count <= 0:
 			continue
-		var unit: int = sm.sell_price(_vendor_id, id)
-		var subtotal := unit * max_count
+		var unit := _extra_total(ShopCart.KIND_SELL, id, 1)
+		var subtotal := _extra_total(ShopCart.KIND_SELL, id, max_count)
 		items.append({
 			"id": id,
 			"name": def.display_name,
@@ -847,19 +873,21 @@ func _clamp_selections() -> void:
 func _rebuild_buy_list() -> void:
 	_clear_list(_buy_list)
 	if _buy_entries.is_empty():
-		_buy_list.add_child(_make_label("El venedor no té res per vendre.", 15, GOLD_DIM))
+		_buy_list.add_child(MenuStyle.label("El venedor no té res per vendre.", 15, GOLD_DIM))
 		return
 	for i in range(_buy_entries.size()):
 		var entry: Dictionary = _buy_entries[i]
 		var item_id: StringName = entry.item_id
 		var def := ItemDB.by_id(item_id)
 		var sm := _shop_manager()
-		var price: int = sm.buy_price(_vendor_id, item_id)
+		var price: int = sm.buy_total(_vendor_id, item_id, 1)
+		var worn: Array = sm.worn_units(_vendor_id, item_id)
 		var special: bool = not sm.override_note(_vendor_id, item_id).is_empty()
 		var btn := _row_button(
 			def.icon,
 			def.display_name,
-			"estoc: %d" % int(entry.count),
+			"estoc: %d" % int(entry.count) \
+				+ _condition_text(def, float(worn[0]) if not worn.is_empty() else -1.0),
 			"⟡ %d" % price,
 			special,
 			i == _buy_selected,
@@ -874,15 +902,16 @@ func _rebuild_buy_list() -> void:
 func _rebuild_sell_list() -> void:
 	_clear_list(_sell_list)
 	if _sell_stacks.is_empty():
-		_sell_list.add_child(_make_label("No tens res que li interessi.", 15, GOLD_DIM))
+		_sell_list.add_child(MenuStyle.label("No tens res que li interessi.", 15, GOLD_DIM))
 		return
 	for i in range(_sell_stacks.size()):
 		var stack: Dictionary = _sell_stacks[i]
 		var def: ItemDef = stack.def
 		var sm := _shop_manager()
-		var price: int = sm.sell_price(_vendor_id, def.id)
+		var durability := float(stack.get("durability", -1.0))
+		var price: int = sm.sell_price(_vendor_id, def.id, durability)
 		var special: bool = not sm.override_note(_vendor_id, def.id).is_empty()
-		var subtitle := "tens: %d" % int(stack.count)
+		var subtitle := "tens: %d" % int(stack.count) + _condition_text(def, durability)
 		if GameState.is_equipped(def):
 			subtitle += " · EQUIPADA"
 		var btn := _row_button(
@@ -914,18 +943,18 @@ func _rebuild_cart_list() -> void:
 			"E o el botó Confirmar per tancar",
 			"la transacció.",
 		]:
-			_cart_list.add_child(_make_label(line, 12, GOLD_DIM))
+			_cart_list.add_child(MenuStyle.label(line, 12, GOLD_DIM))
 		return
 	# Les compres i les vendes van en grups separats i amb colors diferents perquè
 	# el jugador vegi d'un cop d'ull què paga i què cobra.
 	if not buys.is_empty():
-		_cart_list.add_child(_make_label(
+		_cart_list.add_child(MenuStyle.label(
 			"COMPRES · %d" % _units_in(buys), 13, CART_BUY_COLOR
 		))
 		for entry in buys:
 			_add_cart_row(entry, sm)
 	if not sells.is_empty():
-		_cart_list.add_child(_make_label(
+		_cart_list.add_child(MenuStyle.label(
 			"VENDES · %d" % _units_in(sells), 13, CART_SELL_COLOR
 		))
 		for entry in sells:
@@ -939,8 +968,8 @@ func _add_cart_row(entry: Dictionary, sm: Node) -> void:
 	var kind := String(entry.kind)
 	var count := int(entry.count)
 	var is_buy := kind == ShopCart.KIND_BUY
-	var unit: int = sm.buy_price(_vendor_id, entry.item_id) if is_buy \
-		else sm.sell_price(_vendor_id, entry.item_id)
+	var total: int = sm.buy_total(_vendor_id, entry.item_id, count) if is_buy \
+		else sm.sell_total(_vendor_id, entry.item_id, count)
 	var accent: Color = CART_BUY_COLOR if is_buy else CART_SELL_COLOR
 	var tag := "COMPRA" if is_buy else "VENDA"
 	var sign := "−" if is_buy else "+"
@@ -948,7 +977,7 @@ func _add_cart_row(entry: Dictionary, sm: Node) -> void:
 		def.icon,
 		def.display_name,
 		"%s · ×%d" % [tag, count],
-		"%s⟡ %d" % [sign, unit * count],
+		"%s⟡ %d" % [sign, total],
 		false,
 		false,
 		-1,
@@ -1042,18 +1071,18 @@ func _row_button(
 	text_col.add_theme_constant_override("separation", 0)
 	row.add_child(text_col)
 
-	var name_label := _make_label(title, 16, TEXT_SOFT)
+	var name_label := MenuStyle.label(title, 16, TEXT_SOFT)
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text_col.add_child(name_label)
 
-	var sub_label := _make_label(subtitle, 12, accent if has_accent else GOLD_DIM)
+	var sub_label := MenuStyle.label(subtitle, 12, accent if has_accent else GOLD_DIM)
 	sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text_col.add_child(sub_label)
 
 	var price_color := SPECIAL_COLOR if special else GOOD_COLOR
 	if has_accent:
 		price_color = accent
-	var price_label := _make_label(price, 16, price_color)
+	var price_label := MenuStyle.label(price, 16, price_color)
 	price_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	price_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(price_label)
@@ -1164,14 +1193,15 @@ func _update_detail() -> void:
 		var def := ItemDB.by_id(item_id)
 		if def == null:
 			return
-		var price: int = sm.buy_price(_vendor_id, item_id)
+		var price := _extra_total(ShopCart.KIND_BUY, item_id, 1)
 		_detail_name.text = def.display_name
 		_detail_desc.text = def.description
 		var in_cart := _cart.count_of(ShopCart.KIND_BUY, item_id)
 		var cart_text := "" if in_cart <= 0 else "   ·   A la cistella: %d" % in_cart
 		var add_qty := mini(_quantity, maxi(1, _max_cartable(Mode.BUY, item_id)))
 		_detail_info.text = "Estoc: %d   ·   Preu: ⟡ %d   ·   Afegir: ×%d (⟡ %d)%s" % [
-			int(entry.count), price, add_qty, price * add_qty, cart_text,
+			int(entry.count), price, add_qty,
+			_extra_total(ShopCart.KIND_BUY, item_id, add_qty), cart_text,
 		]
 		var note: String = sm.override_note(_vendor_id, item_id)
 		if not note.is_empty():
@@ -1180,14 +1210,16 @@ func _update_detail() -> void:
 	else:
 		var stack: Dictionary = ref.stack
 		var def: ItemDef = stack.def
-		var price: int = sm.sell_price(_vendor_id, def.id)
+		var price: int = sm.sell_price(
+			_vendor_id, def.id, float(stack.get("durability", -1.0)))
 		_detail_name.text = def.display_name
 		_detail_desc.text = def.description
 		var in_cart := _cart.count_of(ShopCart.KIND_SELL, def.id)
 		var cart_text := "" if in_cart <= 0 else "   ·   A la cistella: %d" % in_cart
 		var add_qty := mini(_quantity, maxi(1, _max_cartable(Mode.SELL, def.id)))
 		_detail_info.text = "Tens: %d   ·   Preu: +⟡ %d   ·   Afegir: ×%d (+⟡ %d)%s" % [
-			int(stack.count), price, add_qty, price * add_qty, cart_text,
+			int(stack.count), price, add_qty,
+			_extra_total(ShopCart.KIND_SELL, def.id, add_qty), cart_text,
 		]
 		var note: String = sm.override_note(_vendor_id, def.id)
 		if not note.is_empty():
@@ -1246,22 +1278,6 @@ func _shop_manager() -> Node:
 	if tree == null:
 		return null
 	return tree.root.get_node_or_null("ShopManager")
-
-
-func _make_label(text: String, size: int, color: Color) -> Label:
-	return MenuStyle.label(text, size, color)
-
-
-func _separator() -> Control:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
-
-
-func _vseparator() -> Control:
-	var sep := VSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep
 
 
 func _panel_style() -> StyleBoxFlat:

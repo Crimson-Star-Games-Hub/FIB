@@ -148,66 +148,11 @@ func _add_collision_box(parent: Node3D, size: Vector3) -> void:
 	parent.add_child(body)
 
 
-func _add_collision_cylinder(parent: Node3D, radius: float, height: float) -> void:
-	var body := StaticBody3D.new()
-	var shape := CollisionShape3D.new()
-	var cylinder := CylinderShape3D.new()
-	cylinder.radius = radius
-	cylinder.height = height
-	shape.shape = cylinder
-	body.add_child(shape)
-	parent.add_child(body)
-
-
-func _add_sphere_to(parent: Node3D, radius: float, pos: Vector3, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = MeshFactory.sphere(radius, radius * 2.0, 16, 8)
-	mi.material_override = mat
-	mi.position = pos
-	parent.add_child(mi)
-	return mi
-
-
-func _add_torus_to(parent: Node3D, radius: float, thickness: float, pos: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = MeshFactory.torus(radius - thickness * 0.5, radius + thickness * 0.5, 48, 8)
-	mi.material_override = mat
-	mi.position = pos
-	mi.rotation = rot
-	parent.add_child(mi)
-	return mi
-
-
 func _box(size: Vector3, pos: Vector3, mat: Material, collide := true) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Box"
 	root.position = pos
 	add_child(root)
-	_add_mesh_to(root, size, mat)
-	if collide:
-		_add_collision_box(root, size)
-	return root
-
-
-func _cylinder(radius: float, height: float, pos: Vector3, mat: Material, collide := true) -> Node3D:
-	var root := Node3D.new()
-	root.name = "Cylinder"
-	root.position = pos
-	add_child(root)
-	var mi := MeshInstance3D.new()
-	mi.mesh = MeshFactoryScript.smooth_cylinder(radius, height)
-	mi.material_override = mat
-	root.add_child(mi)
-	if collide:
-		_add_collision_cylinder(root, radius, height)
-	return root
-
-
-func _add_box_to(parent: Node, size: Vector3, pos: Vector3, mat: Material, collide := true) -> Node3D:
-	var root := Node3D.new()
-	root.name = "Box"
-	root.position = pos
-	parent.add_child(root)
 	_add_mesh_to(root, size, mat)
 	if collide:
 		_add_collision_box(root, size)

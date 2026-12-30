@@ -54,7 +54,7 @@ func test_spawner_defines_patrol_points_and_hearing_for_every_dog() -> void:
 	assert_contains(spawner, "dog.patrol_points.append", "El spawner ha de carregar els punts de patrulla")
 	assert_contains(spawner, "dog.hearing_range", "El spawner ha de configurar l'oïda dels gossos")
 	var enemy := _read_text(ENEMY)
-	for token in ["patrol_points", "hearing_range", "_update_alert_or_patrol",
+	for token in ["patrol_points", "hearing_range", "Perception",
 			"_update_patrol", "_player_noise_factor", "is_alerted", "is_patrolling"]:
 		assert_contains(enemy, token, "Enemy ha de tenir el sistema de patrulla/alerta: %s" % token)
 
@@ -163,12 +163,11 @@ func test_dog_alerts_on_noise_without_sight_then_chases_when_it_sees() -> void:
 	dog.aggro_range = 4.0
 	dog.attack_range = 1.0
 	dog.hearing_range = 10.0
-	dog.alert_duration = 0.3
 	dog.aggro_needs_sight = true
 	dog.position = Vector3.ZERO
 	tree.root.add_child(dog)
 	dog._physics_process(1.0 / 60.0)
-	assert_false(dog._aggro_active, "Amb una paret al mig el gos no ha de veure el jugador")
+	assert_false(dog.is_in_combat(), "Amb una paret al mig el gos no ha de veure el jugador")
 	assert_true(dog.is_alerted(), "Si sent el jugador sense veure'l, el gos ha d'entrar en alerta")
 	assert_true(dog.dog_model().is_alerted(), "El model ha de mostrar l'estat d'alerta")
 	var walking_noise: float = dog._player_noise_factor()
@@ -179,16 +178,24 @@ func test_dog_alerts_on_noise_without_sight_then_chases_when_it_sees() -> void:
 		"Ajupit el soroll del jugador ha de ser molt menor que caminant")
 	player.crouched = false
 	player.velocity = Vector3.ZERO
-	for i in range(30):
+	# Primer mira cap al soroll i després hi va; si no troba res, es calma.
+	for i in range(150):
 		dog._physics_process(1.0 / 60.0)
-	assert_false(dog.is_alerted(), "Si deixa de sentir-se res, l'alerta ha de caducar")
+	assert_gt(dog.global_position.distance_to(Vector3.ZERO), 1.0, "El gos ha d'anar cap al soroll")
+	# El jugador se n'ha anat: ni el troba ni el sent.
+	player.global_position = Vector3(60.0, 0.0, 60.0)
+	for i in range(1100):
+		dog._physics_process(1.0 / 60.0)
+	assert_false(dog.is_alerted(), "Si no troba ningú, s'ha de rendir")
 	assert_false(dog.dog_model().is_alerted(), "El model ha de tornar a la calma")
+	assert_true(dog.global_position.distance_to(Vector3.ZERO) < 1.0, "I tornar al seu lloc")
 
 	tree.root.remove_child(wall)
 	wall.queue_free()
-	player.global_position = Vector3(0.0, 0.0, 3.0)
+	player.global_position = dog.global_position + Vector3(0.0, 0.0, -3.0)
+	dog.rotation.y = 0.0
 	dog._physics_process(1.0 / 60.0)
-	assert_true(dog._aggro_active, "Sense paret i a l'abast visual, el gos ha de passar a perseguir")
+	assert_true(dog.is_in_combat(), "Sense paret i a l'abast visual, el gos ha de passar a perseguir")
 
 	AudioDirector.play_dog_alert(Vector3.ZERO)
 	var audio_src := _read_text(AUDIO)

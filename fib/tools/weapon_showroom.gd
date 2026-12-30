@@ -100,7 +100,9 @@ func _first_person(id: StringName, view: String) -> void:
 	viewmodel.set_aiming(view == "apuntant")
 	await create_timer(0.6).timeout
 	var weapon: Resource = state.equipped_weapon()
-	state._magazines[weapon.id] = 0 if view.begins_with("buida") else weapon.magazine_size
+	state.reset_magazines()
+	if view.begins_with("buida"):
+		state._magazines.set_rounds(weapon, state._magazine_uid(weapon), 0)
 	viewmodel.refresh()
 	if view.begins_with("tret"):
 		viewmodel.play_attack()

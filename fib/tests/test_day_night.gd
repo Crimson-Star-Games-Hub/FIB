@@ -209,24 +209,18 @@ func test_guards_and_mayor_do_not_sleep() -> void:
 
 
 func test_spawners_assign_homes_and_non_sleepers() -> void:
-	var raso = load(RASO_SPAWNER)
-	assert_true(raso != null, "El spawner de El Raso ha de carregar")
-	if raso != null:
-		var c: Dictionary = raso.get_script_constant_map()
-		var homes: Dictionary = c.get("HOMES", {})
-		var non_sleepers: Array = c.get("NON_SLEEPERS", [])
-		assert_true(homes.has("Remedios"), "La Remedios ha de tenir casa")
-		assert_true(homes.has("Joaquín"), "En Joaquín ha de tenir casa")
-		assert_false(homes.has("Sargento"), "El Sargento no ha d'anar a casa a dormir")
-		assert_true(non_sleepers.has("Sargento"), "El Sargento ha de ser no dormidor")
+	var raso := _sheets(RASO_SPAWNER)
+	for npc_name in ["Remedios", "Joaquín"]:
+		assert_true((raso[npc_name] as Dictionary).has("home"), "%s ha de tenir casa" % npc_name)
+	assert_false((raso["Sargento"] as Dictionary).has("home"),
+		"El Sargento no ha d'anar a casa a dormir")
+	assert_false(bool((raso["Sargento"] as Dictionary).get("sleeps_at_night", true)),
+		"El Sargento ha de ser no dormidor")
 
-	var hospital = load(HOSPITAL_SPAWNER)
-	assert_true(hospital != null, "El spawner de l'hospital ha de carregar")
-	if hospital != null:
-		var h: Dictionary = hospital.get_script_constant_map()
-		var hhomes: Dictionary = h.get("HOMES", {})
-		assert_true(hhomes.has("Doctor Garcia"),
-			"El Doctor Garcia ha de tenir una camilla on dormir")
+	var garcia: Dictionary = _sheets(HOSPITAL_SPAWNER)["Doctor Garcia"]
+	assert_true(garcia.get("home_position") is Vector3,
+		"El Doctor Garcia ha de tenir una camilla on dormir")
+	assert_true(bool(garcia.get("sleeps_at_night", true)), "El Doctor Garcia ha de dormir de nit")
 
 	var ajuntament = load(AJUNTAMENT_SPAWNER)
 	assert_true(ajuntament != null, "El spawner de l'Ajuntament ha de carregar")
@@ -236,10 +230,16 @@ func test_spawners_assign_homes_and_non_sleepers() -> void:
 		assert_true(anon.has("Alcalde"), "L'Alcalde no ha de dormir mai")
 		assert_true(anon.has("Carlos"), "En Carlos és guàrdia i tampoc no dorm")
 
-	var mansion = load(NPC_SPAWNER)
-	assert_true(mansion != null, "El spawner de la mansió ha de carregar")
-	if mansion != null:
-		var m: Dictionary = mansion.get_script_constant_map()
-		var mnon: Array = m.get("NON_SLEEPERS", [])
-		assert_true(mnon.has("Guàrdia de Seguretat"), "Els guàrdies privats no han de dormir")
-		assert_true(mnon.has("Guarda"), "El guarda del rebedor no ha de dormir")
+	var mansion := _sheets(NPC_SPAWNER)
+	for npc_name in ["Guàrdia de Seguretat", "Guàrdia del Despatx", "Guarda"]:
+		assert_false(bool((mansion[npc_name] as Dictionary).get("sleeps_at_night", true)),
+			"%s no ha de dormir" % npc_name)
+
+## Fitxes que crea un spawner, indexades pel nom visible.
+func _sheets(path: String) -> Dictionary:
+	var spawner: Node = (load(path) as GDScript).new()
+	var out := {}
+	for sheet in spawner.call("full_roster"):
+		out[String(sheet["display_name"])] = sheet
+	spawner.free()
+	return out

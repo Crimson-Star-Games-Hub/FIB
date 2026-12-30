@@ -7,14 +7,14 @@
   "deadline_days": 7,
   "objectives": [
     {
-      "id": "triar_successor",
+      "id": "triar_successor", "xp": 300,
       "description": "Ajuda a escollir el successor de l'Alcalde: investiga els candidats",
       "type": "flag",
       "target": "successio_resolta",
       "value": true
     },
     {
-      "id": "parlar_carlos",
+      "id": "parlar_carlos", "xp": 60,
       "description": "Parla amb en Carlos, a l'ajuntament",
       "type": "flag",
       "target": "successio_parlat_carlos",
@@ -23,7 +23,7 @@
       "show_if": {"flag": "successio_decidida", "value": false}
     },
     {
-      "id": "parlar_andres",
+      "id": "parlar_andres", "xp": 60,
       "description": "Parla amb el Rector Andrés, a l'església",
       "type": "flag",
       "target": "successio_parlat_andres",
@@ -32,7 +32,7 @@
       "show_if": {"flag": "successio_decidida", "value": false}
     },
     {
-      "id": "parlar_garcia",
+      "id": "parlar_garcia", "xp": 60,
       "description": "Parla amb el Doctor Garcia, a l'hospital",
       "type": "flag",
       "target": "successio_parlat_garcia",
@@ -41,7 +41,7 @@
       "show_if": {"flag": "successio_decidida", "value": false}
     },
     {
-      "id": "parlar_lider",
+      "id": "parlar_lider", "xp": 60,
       "description": "Parla amb en Javier, al camp dels Vàndalos",
       "type": "flag",
       "target": "successio_parlat_lider",
@@ -50,7 +50,7 @@
       "show_if": {"flag": "successio_decidida", "value": false}
     },
     {
-      "id": "carlos_parlar_sargento",
+      "id": "carlos_parlar_sargento", "xp": 150,
       "description": "Parla amb el Sargento perquè doni suport a en Carlos",
       "type": "flag",
       "target": "successio_carlos_sargento",
@@ -65,7 +65,7 @@
       ]}
     },
     {
-      "id": "carlos_ordenar_assalt",
+      "id": "carlos_ordenar_assalt", "xp": 100,
       "description": "Parla amb en Carlos per atacar el camp dels Vàndalos",
       "type": "flag",
       "target": "assalt_camp_en_curs",
@@ -83,7 +83,7 @@
       ]}
     },
     {
-      "id": "carlos_assaltar_camp",
+      "id": "carlos_assaltar_camp", "xp": 350,
       "description": "Ataca el camp dels Vàndalos amb la guàrdia del Raso",
       "type": "flag",
       "target": "assalt_camp_guanyat",
@@ -113,7 +113,7 @@
       ]}
     },
     {
-      "id": "andres_parlar_pilar",
+      "id": "andres_parlar_pilar", "xp": 75,
       "description": "Parla amb la Pilar perquè la congregació doni suport al Rector Andrés",
       "type": "flag",
       "target": "successio_andres_congregacio",
@@ -128,7 +128,7 @@
       ]}
     },
     {
-      "id": "andres_acte",
+      "id": "andres_acte", "xp": 125,
       "description": "Torna al Rector Andrés per parlar amb la congregació",
       "type": "flag",
       "target": "successio_andres_acte_fet",
@@ -146,7 +146,7 @@
       ]}
     },
     {
-      "id": "andres_parlar_sargento",
+      "id": "andres_parlar_sargento", "xp": 125,
       "description": "Aconsegueix que el Sargento juri defensar la parròquia",
       "type": "flag",
       "target": "successio_andres_sargento",
@@ -162,7 +162,7 @@
       ]}
     },
     {
-      "id": "andres_parlar_carlos",
+      "id": "andres_parlar_carlos", "xp": 125,
       "description": "Fes que en Carlos accepti la parròquia o marxi d'El Raso",
       "type": "flag",
       "target": "successio_andres_carlos",
@@ -182,7 +182,7 @@
       ]}
     },
     {
-      "id": "andres_parlar_javier",
+      "id": "andres_parlar_javier", "xp": 150,
       "description": "Fes que el camp dels Vàndalos deixi les armes",
       "type": "flag",
       "target": "successio_andres_javier",
@@ -199,7 +199,7 @@
       ]}
     },
     {
-      "id": "andres_convencer_garcia",
+      "id": "andres_convencer_garcia", "xp": 75,
       "description": "Convenç el Doctor Garcia perquè avali l'amnistia",
       "type": "flag",
       "target": "successio_andres_garcia",
@@ -231,7 +231,7 @@
         {"flag": "successio_andres_acte_fet", "value": true},
         {"any": [
           {"flag": "successio_andres_carlos", "value": true},
-          {"flag": "carlos_mort", "value": true}
+          {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}
         ]},
         {"any": [
           {"flag": "successio_andres_javier", "value": true},
@@ -245,7 +245,7 @@
       ]}
     },
     {
-      "id": "garcia_parlar_javier",
+      "id": "garcia_parlar_javier", "xp": 150,
       "description": "Parla amb en Javier per proposar-li la treva",
       "type": "flag",
       "target": "successio_garcia_negociacio",
@@ -261,7 +261,7 @@
       ]}
     },
     {
-      "id": "garcia_parlar_sargento",
+      "id": "garcia_parlar_sargento", "xp": 150,
       "description": "Aconsegueix que el Sargento avali la treva",
       "type": "flag",
       "target": "successio_garcia_sargento",
@@ -279,7 +279,7 @@
       ]}
     },
     {
-      "id": "garcia_parlar_carlos",
+      "id": "garcia_parlar_carlos", "xp": 150,
       "description": "Parla amb en Carlos perquè la guàrdia accepti el consell",
       "type": "flag",
       "target": "successio_garcia_carlos",
@@ -293,6 +293,7 @@
         {"flag": "javier_mort", "value": false},
         {"flag": "assalt_camp_guanyat", "value": false},
         {"flag": "carlos_mort", "value": false},
+        {"flag": "successio_andres_carlos_exiliat", "value": false},
         {"flag": "successio_garcia_negociacio", "value": true},
         {"any": [
           {"flag": "successio_garcia_sargento", "value": true},
@@ -301,7 +302,7 @@
       ]}
     },
     {
-      "id": "garcia_confirmar_javier",
+      "id": "garcia_confirmar_javier", "xp": 150,
       "description": "Torna a parlar amb en Javier per tancar la treva",
       "type": "flag",
       "target": "successio_garcia_treva",
@@ -318,11 +319,11 @@
           {"flag": "successio_garcia_carlos", "value": true},
           {"all": [
             {"flag": "successio_garcia_sargento", "value": true},
-            {"flag": "carlos_mort", "value": true}
+            {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}
           ]},
           {"all": [
             {"flag": "sargento_mort", "value": true},
-            {"flag": "carlos_mort", "value": true}
+            {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}
           ]}
         ]}
       ]}
@@ -345,7 +346,7 @@
       ]}
     },
     {
-      "id": "vandalo_parlar_javier",
+      "id": "vandalo_parlar_javier", "xp": 150,
       "description": "Parla amb en Javier per atacar l'Ajuntament",
       "type": "flag",
       "target": "assalt_ajuntament_en_curs",
@@ -360,7 +361,7 @@
       ]}
     },
     {
-      "id": "vandalo_assaltar",
+      "id": "vandalo_assaltar", "xp": 350,
       "description": "Assalta l'Ajuntament amb en Javier",
       "type": "flag",
       "target": "assalt_ajuntament_guanyat",
@@ -391,7 +392,7 @@
       ]}
     },
     {
-      "id": "vandalo_convencer_garcia",
+      "id": "vandalo_convencer_garcia", "xp": 75,
       "description": "Convenç el Doctor Garcia",
       "type": "flag",
       "target": "successio_garcia_suport_vandals",

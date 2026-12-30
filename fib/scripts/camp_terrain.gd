@@ -114,10 +114,6 @@ static func path_point_at(z: float) -> Vector2:
 	return PATH_POINTS[0]
 
 
-static func is_on_path(x: float, z: float, margin: float = 0.0) -> bool:
-	return distance_to_path(x, z) <= path_half_width_at(z) + margin
-
-
 ## Munta la malla del terreny amb tres superfícies (bosc, clariana i camí) i
 ## la seva col·lisió trimesh. Retorna el node `Terreny`.
 func build(parent: Node3D) -> Node3D:
