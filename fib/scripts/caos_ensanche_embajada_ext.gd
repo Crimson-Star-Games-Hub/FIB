@@ -164,7 +164,7 @@ func _build_door_and_lights(root: Node3D) -> void:
 	var gold_glow: Material = _b.mat("deco_gold_glow")
 	for sx: float in [-3.3, 3.3]:
 		_b.add_mesh_box(Vector3(0.26, 0.62, 0.2),
-			Vector3(sx, 3.2, FORE_Z + 0.62), gold_glow, Vector3.ZERO, root)
+			Vector3(sx, 3.2, FORE_Z + 0.09), gold_glow, Vector3.ZERO, root)
 		var light := OmniLight3D.new()
 		light.name = "LlumDauradaEmbajada"
 		light.position = Vector3(sx, 3.2, FORE_Z + 1.05)

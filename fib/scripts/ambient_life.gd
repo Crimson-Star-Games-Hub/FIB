@@ -70,6 +70,8 @@ func _process(delta: float) -> void:
 
 func _build() -> void:
 	for i in range(3):
+		if not is_inside_tree():
+			return
 		await get_tree().physics_frame
 	if not is_inside_tree():
 		return

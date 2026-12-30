@@ -413,7 +413,7 @@ func _build_office_props() -> void:
 	_hero("console", Vector3(-33.15, F1, -23.0), 90.0, 1.0, true)
 	_hero("table_lamp", Vector3(-33.08, F1 + 0.83, -23.0), 0.0, 1.0)
 	_hero("planter", Vector3(-32.5, F1, -9.5), 30.0, 1.0, true)
-	_hero("books", Vector3(-32.5, F1 + 0.86, -14.0), 0.0)
+	_hero("books", Vector3(-33.08, F1 + 0.83, -22.5), 80.0)
 
 
 ## Habitacions de convidats: tauletes de nit, llums, catifes i armaris.

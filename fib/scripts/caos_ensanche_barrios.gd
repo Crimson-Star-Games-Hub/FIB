@@ -95,11 +95,11 @@ func _build_casa_de_cambio(root: Node3D) -> void:
 	_b.add_sign("CASA DE CAMBIO", Vector3(22.69, 4.18, 5.0), -90.0, 28,
 		Color(0.94, 0.86, 0.64), node)
 	# Interior: caixa forta, prestatgeries i caixes.
-	_b.add_mesh_box(Vector3(0.24, 2.5, 2.8), Vector3(34.72, 1.85, 5.0), steel,
+	_b.add_mesh_box(Vector3(0.24, 2.5, 2.8), Vector3(34.88, 1.85, 5.0), steel,
 		Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(0.1, 1.4, 1.4), Vector3(34.56, 2.0, 5.0), stone_dark,
+	_b.add_mesh_box(Vector3(0.1, 1.4, 1.4), Vector3(34.72, 2.0, 5.0), stone_dark,
 		Vector3.ZERO, node)
-	_b.add_mesh_cylinder(0.3, 0.09, Vector3(34.48, 2.0, 5.0), gold,
+	_b.add_mesh_cylinder(0.3, 0.09, Vector3(34.64, 2.0, 5.0), gold,
 		Vector3(0.0, 0.0, PI * 0.5), node)
 	_b.add_mesh_box(Vector3(0.5, 2.2, 2.0), Vector3(34.45, 1.1, 8.8), wood,
 		Vector3.ZERO, node)
@@ -107,7 +107,7 @@ func _build_casa_de_cambio(root: Node3D) -> void:
 		Vector3.ZERO, node)
 	_b.raso("barrel", Vector3(32.8, 0.0, 9.2), 0.0, 1.0, false, "BarrilBarons", node)
 	# Llum interior càlida i estable.
-	_b.add_mesh_box(Vector3(0.34, 0.12, 0.34), Vector3(27.0, 4.55, 5.0),
+	_b.add_mesh_box(Vector3(0.34, 0.12, 0.34), Vector3(27.0, 4.76, 5.0),
 		_b.mat("lamp"), Vector3.ZERO, node)
 	var light := OmniLight3D.new()
 	light.name = "LlumCasaCambio"
@@ -155,7 +155,7 @@ func _build_tecnat(root: Node3D) -> void:
 	_b.add_mesh_box(Vector3(9.6, 2.2, 0.16), Vector3(30.0, 16.2, -22.92),
 		_b.mat("corrugated"), Vector3.ZERO, node)
 	# Antena i platós.
-	_b.add_mesh_cylinder(0.14, 10.0, Vector3(30.0, 27.1, -28.0), steel,
+	_b.add_mesh_cylinder(0.14, 14.2, Vector3(30.0, 25.0, -28.0), steel,
 		Vector3.ZERO, node)
 	for i in range(4):
 		var ay := 23.2 + float(i) * 2.0
@@ -215,8 +215,8 @@ func _build_tecnat(root: Node3D) -> void:
 		_b.night_lights.append({"light": light, "energy": float(spec[3]), "range": 11.0})
 	# Cables i ferros penjant de la base.
 	for i in range(3):
-		_b.add_mesh_cylinder(0.03, 3.4, Vector3(24.4 - float(i) * 0.25, 8.0,
-			-28.0 + float(i) * 1.3), rust, Vector3(0.08, 0.0, 0.12), node)
+		_b.add_mesh_cylinder(0.03, 3.4, Vector3(24.9, 8.0,
+			-28.0 + float(i) * 1.3), rust, Vector3(0.05 * float(i), 0.0, 0.03), node)
 
 
 # ============================================================================
