@@ -29,6 +29,30 @@ Regles:
 
 ---
 
+## [2026-12-30] Ciudad Caos 2.0, fase 2: El Ensanche acabat
+
+- **Què:** El Ensanche passa dels volums grisos als acabats definitius, amb les mides aprovades.
+	- **Avinguda i plaça:** façanes dels anys seixanta i setanta de maó, guix i gresite, amb persianes, balcons, tendals, aires condicionats, portals i setze rètols de comerços inventats. L'edifici de la Casa de Canvi és vell, amb balcons de ferro i cornisa.
+	- **Blocs populars:** galeries, torres d'escala amb gelosia, guix caigut, vidres trencats, roba estesa, galeries tancades amb alumini i grafits a les persianes dels baixos.
+	- **La Colonia:** quatre edificis Art Déco de pedra i llautó, reixa daurada sempre oberta, font amb aigua, tarongers, bardisses, buguenvíl·lea i llum càlida.
+	- **Peces úniques:** torre de formigó amb ampits en ziga-zaga i tramvia articulat de la línia 1.
+	- **Carrer:** asfalt, voreres de panot, llosa a la plaça, llambordins amb les vies, vuit palmeres, nou tarongers i fanals de columna.
+	- **Fons:** la ciutat llunyana que es veu des d'El Ensanche té finestres.
+- **Canviat:** la bossa de brossa que quedava davant del portal ric de llevant és ara a la cantonada nord-est de la plaça. `audit_zfight` també detecta dues peces del mateix material amb colors de vèrtex diferents.
+- **Sense canvis:** cap missió ni cap personatge nou, i els altres tres districtes continuen grisos.
+- **Per què:** és el pilot de [[Pla de Ciudad Caos 2.0]]: fixa el nivell abans de fer els altres districtes. Cal l'aprovació de l'usuari.
+- **Reutilitza:** `caos_facade_kit.gd` (volums i col·lisions), `PbrMaterialLibrary`, `GlassMaterial`, `foliage.gdshader`, `paving.gdshader` i l'asfalt d'El Raso, `lamp_column`, `StaticBatcher` i `StaticOccluder`.
+- **Fitxers afectats:**
+	- `shaders/caos_facade.gdshader` — nou: finestres, persianes, habitacions simulades, murs i desgast d'una façana sencera.
+	- `scripts/caos_facade_detail.gd`, `caos_facade_materials.gd`, `caos_facade_mesh.gd`, `caos_facade_face.gd`, `caos_facade_life.gd`, `caos_relief_popular.gd`, `caos_relief_avenue.gd`, `caos_relief_deco.gd`, `caos_shopfront.gd`, `caos_roofscape.gd`, `caos_signs.gd`, `caos_plants.gd` — nous: kit d'acabats, vàlid per a tots els districtes.
+	- `scripts/caos_ensanche_looks.gd`, `caos_ensanche_street.gd`, `caos_colonia.gd`, `caos_concrete_tower.gd`, `caos_tram.gd` — nous: aspecte, carrer i peces d'El Ensanche.
+	- `scripts/caos_ensanche_blocks.gd`, `caos_ensanche_builder.gd`, `caos_ensanche_barrios.gd`, `caos_skyline.gd`, `sky_weather.gd` — connexió, fanals, prop recol·locat, fons acabat i façanes que es mullen.
+	- `assets/materials/caos_ensanche/` i `tools/make_caos_textures.ps1` — nous: atles de rètols i de plantes, obra pròpia (1,2 MB).
+	- `tests/test_caos_facanes.gd` — nou; `tests/audit_zfight.gd` — ampliat.
+- **Verificació:** 1.561 proves correctes, amb el recorregut a peu inclòs. A Ciudad Caos, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines amb cartells. `audit_zfight` es queda a les 192 cares visibles que El Ensanche ja tenia: cap de nova.
+- **Rendiment (Mitjà, 1280×720):** de 91 a 109 FPS a les quatre vistes, 1,83 M de triangles com a màxim i 1,35 GB de VRAM. Les crides de dibuix passen de 1.097 a 1.184 a l'avinguda i de 1.139 a 1.178 al sud: continuen per damunt del límit de 1.000 i queden a [[TO DO]].
+- **Mecàniques tocades:** cap; col·lisions noves d'arbres i mobiliari ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Ciudad Caos 2.0, fase 1: volums grisos dels quatre districtes
 
 - **Què:** els quatre districtes ja són carrers tancats per edificis a escala real, de moment en gris i sense finestres ni textures pròpies.

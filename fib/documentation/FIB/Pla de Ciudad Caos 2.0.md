@@ -174,7 +174,7 @@ Mòduls de crugia per planta, fets a Blender ampliant `pilot_facade.py` i `pilot
 - `caos_skyline.gd`: anells de fons.
 - `caos_river.gd`: llera, murs i aigua; reutilitza el shader d'aigua de la platja.
 - Les posicions dels edificis van a dades per districte, no a les funcions de construcció.
-- Es retiren `caos_ensanche_blocks.gd` i les parts que quedin sense ús.
+- `caos_facade_detail.gd`: acaba els edificis del kit gris sense canviar-ne la mida. Un districte hi passa quan té la seva taula d'aspectes (`caos_ensanche_looks.gd`).
 - Es reutilitzen `GroundMaterial`, `RasoStreetDetails`, `StaticBatcher`, `StaticOccluder`, `DecalPass`, `HeroDressing` i `ZonePalette`.
 
 ### Rendiment
@@ -188,8 +188,8 @@ Límits del pla gràfic per vista a Mitjà: 2 M de triangles, 1.000 draw calls i
 ## 7. Fases
 
 - [x] **0. Base.** Feta sobre la branca gràfica del 2026-12-30, sense esperar `main`. Queda pendent: Treure Ciudad Caos de la seva Fase 7. Captures i mesures de partida dels quatre districtes.
-- [x] **1. Volums grisos.** Feta el 2026-12-30, pendent d'aprovar. Els quatre districtes tancats amb caixes a escala real, riu i skyline inclosos. Es passeja i es corregeix abans de modelar res. **Cal la teva aprovació.**
-- [ ] **2. Pilot: El Ensanche.** Kit popular, avinguda i Art Déco, torre de formigó i La Colonia fins al nivell final. **Cal la teva aprovació.**
+- [x] **1. Volums grisos.** Feta i aprovada el 2026-12-30. Els quatre districtes tancats amb caixes a escala real, riu i skyline inclosos. Es passeja i es corregeix abans de modelar res.
+- [x] **2. Pilot: El Ensanche.** Feta el 2026-12-30, pendent d'aprovar. Kit popular, avinguda i Art Déco, torre de formigó i La Colonia fins al nivell final. **Cal la teva aprovació.**
 - [ ] **3. El Arrabal.** Doble H, mercat, patis i baixos.
 - [ ] **4. El Casco Viejo.** Riu, pont, carrers, catedral, El Coso i Pasaje.
 - [ ] **5. La Estación.** Façana, dipòsit, marquesina i vores.

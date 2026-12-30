@@ -1,12 +1,18 @@
 extends RefCounted
 ## **Edificis d'El Ensanche 2.0**: l'avinguda de façanes contínues, els blocs
 ## populars del sud, l'única obra aturada, la torre de formigó i **La Colonia**,
-## l'illa rica Art Déco al voltant de l'Embaixada. Fase 1: volums grisos.
+## l'illa rica Art Déco al voltant de l'Embaixada. Fase 2: acabats definitius.
 ##
-## Les fitxes són dades de `caos_facade_kit.gd`; aquí no es modela cap edifici.
+## Les fitxes només diuen mides; l'aspecte és a `caos_ensanche_looks.gd`, el
+## carrer a `caos_ensanche_street.gd` i el jardí a `caos_colonia.gd`.
 
 const KIT := preload("res://scripts/caos_facade_kit.gd")
-const LANDMARKS := preload("res://scripts/caos_landmarks.gd")
+const DETAIL := preload("res://scripts/caos_facade_detail.gd")
+const LOOKS := preload("res://scripts/caos_ensanche_looks.gd")
+const TOWER := preload("res://scripts/caos_concrete_tower.gd")
+const COLONIA := preload("res://scripts/caos_colonia.gd")
+const STREET := preload("res://scripts/caos_ensanche_street.gd")
+const TRAM := preload("res://scripts/caos_tram.gd")
 const SKYLINE := preload("res://scripts/caos_skyline.gd")
 
 const BLOCKS: Array = [
@@ -38,28 +44,13 @@ const BLOCKS: Array = [
 
 const CONCRETE_TOWER_POS := Vector3(48.0, 0.0, 1.0)
 const SKYLINE_CFG := {
-	"seed": 3101,
+	"seed": 3101, "acabat": true,
 	"hole": [-62.0, -66.0, 62.0, 54.0],
 	"landmarks": {"cathedral": Vector3(-150.0, 0.0, -24.0)},
 }
 
-## Jardí de La Colonia: tanca, porta oberta al passeig, font i tarongers.
-const GARDEN_WALL_Z := -20.7
-const GARDEN_WALL_X := -11.6
-const GARDEN_GATE := [-26.4, -22.2]
-const GARDEN_FOUNTAIN := Vector3(-26.5, 0.0, -27.4)
-const GARDEN_TREES := [
-	[-38.5, -24.2], [-38.5, -30.6], [-32.5, -24.2], [-32.5, -30.6],
-	[-20.5, -24.2], [-20.5, -30.6], [-15.6, -30.6], [-15.6, -23.4],
-]
-const WALL_HEIGHT := 2.6
-
-## Tramvia encallat i vies al costat sud de la calçada.
+## Tramvia encallat a la via sud de l'avinguda.
 const TRAM_POS := Vector3(-26.5, 0.0, 3.2)
-const TRAM_SIZE := Vector3(13.0, 3.0, 2.3)
-const RAIL_X := [-60.0, 17.0]
-const TRACKS_Z := [3.2, -3.2]
-const RAIL_GAUGE := 0.72
 
 var _b
 var _kit
@@ -67,7 +58,7 @@ var _kit
 
 func _init(builder) -> void:
 	_b = builder
-	_kit = KIT.new(builder)
+	_kit = DETAIL.new(builder, LOOKS.LOOKS)
 
 
 func build(parent: Node3D) -> void:
@@ -75,53 +66,20 @@ func build(parent: Node3D) -> void:
 	root.name = "BloquesDelEnsanche"
 	parent.add_child(root)
 	_kit.build_all(root, BLOCKS)
-	_build_concrete_tower(root)
-	_build_colonia_garden(root)
+	TOWER.build(_b, root, CONCRETE_TOWER_POS)
+	COLONIA.new(_b).build(root)
+	STREET.new(_b).build(root)
 	_build_tram(root)
 	KIT.merge(root)
 	SKYLINE.build(_b, parent, SKYLINE_CFG)
-
-
-func _build_concrete_tower(root: Node3D) -> void:
-	LANDMARKS.concrete_tower(_b, root, CONCRETE_TOWER_POS)
-	var size := Vector3(LANDMARKS.CONCRETE_SIZE.x, 40.0, LANDMARKS.CONCRETE_SIZE.y)
-	_b.add_collision_box(root, size, CONCRETE_TOWER_POS + Vector3(0.0, 20.0, 0.0), 0.0,
-		"ColisioTorreDeFormigo")
-
-
-func _build_colonia_garden(root: Node3D) -> void:
-	var node := Node3D.new()
-	node.name = "LaColonia"
-	root.add_child(node)
-	var grey := 0.8
-	var y := WALL_HEIGHT * 0.5
-	_kit.block(node, Vector3(19.5, WALL_HEIGHT, 0.4), Vector3(-21.25, y, GARDEN_WALL_Z), grey)
-	for span: Array in [[-28.0, GARDEN_GATE[0]], [GARDEN_GATE[1], GARDEN_WALL_Z + 0.2]]:
-		var length := float(span[1]) - float(span[0])
-		_kit.block(node, Vector3(0.42, WALL_HEIGHT - 0.03, length),
-			Vector3(GARDEN_WALL_X, y, float(span[0]) + length * 0.5), grey)
-	_kit.block(node, Vector3(2.4, WALL_HEIGHT - 0.06, 0.38), Vector3(-12.72, y, -28.1), grey)
-	for z: float in GARDEN_GATE:
-		_kit.block(node, Vector3(0.9, 4.6, 0.9), Vector3(GARDEN_WALL_X, 2.3, z), grey)
-	_b.add_mesh_cylinder(2.4, 0.6, GARDEN_FOUNTAIN + Vector3(0.0, 0.3, 0.0), KIT.grey(grey),
-		Vector3.ZERO, node)
-	_b.add_mesh_cylinder(0.4, 2.6, GARDEN_FOUNTAIN + Vector3(0.0, 1.3, 0.0), KIT.grey(grey),
-		Vector3.ZERO, node)
-	_b.add_cylinder_collision(node, GARDEN_FOUNTAIN, 2.4, 1.0, "ColisioFontColonia")
-	for spec: Array in GARDEN_TREES:
-		_kit.round_tree(node, float(spec[0]), float(spec[1]))
 
 
 func _build_tram(root: Node3D) -> void:
 	var node := Node3D.new()
 	node.name = "TranviaVarado"
 	root.add_child(node)
-	var length := float(RAIL_X[1]) - float(RAIL_X[0])
-	for track: float in TRACKS_Z:
-		for side: float in [-1.0, 1.0]:
-			_b.add_mesh_box(Vector3(length, 0.05, 0.08),
-				Vector3(float(RAIL_X[0]) + length * 0.5, 0.0, track + side * RAIL_GAUGE),
-				KIT.grey(0.22), Vector3.ZERO, node)
-	_kit.block(node, TRAM_SIZE, TRAM_POS + Vector3(0.0, TRAM_SIZE.y * 0.5 + 0.35, 0.0), 0.62)
-	for x: float in [-4.0, 4.0]:
-		_kit.block(node, Vector3(2.6, 0.5, 1.7), TRAM_POS + Vector3(x, 0.24, 0.0), 0.25, false)
+	var mesh = DETAIL.MESH.new(node, "Tramvia", DETAIL.MATERIALS.pieces())
+	TRAM.build(node, mesh, TRAM_POS)
+	mesh.commit()
+	var size := Vector3(TRAM.LENGTH, TRAM.HEIGHT, TRAM.WIDTH)
+	_b.add_collision_box(node, size, TRAM_POS + Vector3.UP * (size.y * 0.5 + 0.05), 0.0, "ColisioTramvia")

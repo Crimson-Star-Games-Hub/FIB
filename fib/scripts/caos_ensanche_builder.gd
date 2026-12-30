@@ -8,6 +8,8 @@ extends "res://scripts/caos_casco_builder.gd"
 ## `BrutalistAssets.spawn_bunker`.
 
 const BRUTALIST_ASSETS := preload("res://scripts/brutalist_assets.gd")
+## Lluminària del fanal de columna respecte del peu.
+const LAMP_OFFSET := preload("res://scripts/raso_pilot_zone.gd").LAMP_LIGHT_OFFSET
 
 
 func _init(root: Node3D = null) -> void:
@@ -69,3 +71,21 @@ func brutalist(asset: String, pos: Vector3, yaw_deg: float = 0.0, scale_f: float
 		collide: bool = false, node_name: String = "", parent: Node3D = null) -> Node3D:
 	return BRUTALIST_ASSETS.spawn_bunker(parent if parent != null else scene_root, asset,
 		pos, yaw_deg, scale_f, collide, node_name)
+
+
+## Fanal de columna dels carrers nous, amb la llum sota la lluminària.
+func street_lamp(pos: Vector3, yaw_deg: float = 0.0, energy: float = 2.2,
+		light_range: float = 12.0, parent: Node3D = null) -> Node3D:
+	var target := parent if parent != null else scene_root
+	var lamp := raso("lamp_column", pos, yaw_deg, 1.0, false, "Fanal", target)
+	var light := OmniLight3D.new()
+	light.name = "LlumFanal"
+	light.position = pos + LAMP_OFFSET.rotated(Vector3.UP, deg_to_rad(yaw_deg))
+	light.light_color = WARM_LIGHT
+	light.light_energy = energy
+	light.omni_range = light_range
+	light.shadow_enabled = false
+	target.add_child(light)
+	night_lights.append({"light": light, "energy": energy, "range": light_range})
+	add_collision_box(target, Vector3(0.42, 5.0, 0.42), pos + Vector3(0.0, 2.5, 0.0), 0.0, "ColisioFanal")
+	return lamp

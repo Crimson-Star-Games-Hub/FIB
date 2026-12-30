@@ -243,7 +243,7 @@ func _build_street_props(root: Node3D) -> void:
 	_b.raso("trash_bin", Vector3(-20.8, 0.0, -1.8), 0.0, 1.0, false, "PapereraEnsancheA", node)
 	_b.raso("trash_bag", Vector3(-21.4, 0.0, 1.2), 25.0, 1.0, false, "BossesEnsancheA", node)
 	_b.raso("trash_bin", Vector3(18.4, 0.0, 2.2), 0.0, 1.0, false, "PapereraEnsancheB", node)
-	_b.raso("trash_bag", Vector3(19.0, 0.0, -16.0), -20.0, 1.0, false, "BossesEnsancheB", node)
+	_b.raso("trash_bag", Vector3(26.4, 0.0, -11.3), -20.0, 1.0, false, "BossesEnsancheB", node)
 	_b.platja("scav_tent", Vector3(-16.0, 0.0, 18.4), 20.0, 1.0, true, "TendaEnsancheA", node)
 	_b.platja("scav_tent", Vector3(22.4, 0.0, 16.2), -15.0, 1.0, true, "TendaEnsancheB", node)
 	_b.camp("scrap_barrier", Vector3(17.6, 0.0, 7.2), 80.0, 1.05, true, "BarreraEnsancheA", node)

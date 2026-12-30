@@ -11,11 +11,24 @@ extends RefCounted
 ##   - `hole`: [x0, z0, x1, z1] que ja omple el districte
 ##   - `landmarks`: {"cathedral": Vector3, "concrete": Vector3, ...}
 ##   - `river` (opcional): [z0, z1] sense terra ni cases
+##   - `acabat` (opcional): cert si el fons porta finestres i colors, com el districte
 ##   - `fields_from` (opcional): Z a partir de la qual no hi ha ciutat, sinó horta
 
 const KIT := preload("res://scripts/caos_facade_kit.gd")
 const LANDMARKS := preload("res://scripts/caos_landmarks.gd")
 
+const MESH := preload("res://scripts/caos_facade_mesh.gd")
+const FACE := preload("res://scripts/caos_facade_face.gd")
+const MATERIALS := preload("res://scripts/caos_facade_materials.gd")
+
+## Façanes de la ciutat de fons: [estil, color].
+const FAR_LOOKS := [
+	[&"popular_mao", Color(0.52, 0.36, 0.27)], [&"avinguda_guix", Color(0.76, 0.68, 0.53)],
+	[&"popular_guix", Color(0.72, 0.58, 0.44)], [&"avinguda_mao", Color(0.60, 0.46, 0.35)],
+	[&"popular_formigo", Color(0.58, 0.55, 0.49)],
+]
+const FAR_ROOF := Color(0.46, 0.42, 0.37)
+const LANDMARK_STONE := Color(0.70, 0.62, 0.47)
 const CELL := 27.0
 const RADIUS := 235.0
 const NEAR_RADIUS := 125.0
@@ -47,13 +60,17 @@ static func build(b, parent: Node3D, cfg: Dictionary) -> Node3D:
 	root.name = "SkylineCiutat"
 	parent.add_child(root)
 	_ground(b, root, cfg)
-	_city(b, root, cfg)
+	var finished := bool(cfg.get("acabat", false))
+	_city(b, root, cfg, MESH.new(root, "Fons", MATERIALS.pieces()) if finished else null)
 	if cfg.has("fields_from"):
 		_fields(b, root, cfg)
 	_sierra(root)
 	var marks: Dictionary = cfg.get("landmarks", {})
 	if marks.has("cathedral"):
-		LANDMARKS.cathedral_tower(b, root, marks["cathedral"])
+		var tower := LANDMARKS.cathedral_tower(b, root, marks["cathedral"])
+		if finished:
+			for mi: MeshInstance3D in tower.find_children("*", "MeshInstance3D", true, false):
+				mi.material_override = _stone()
 	if marks.has("concrete"):
 		LANDMARKS.concrete_tower(b, root, marks["concrete"])
 	LANDMARKS.monteagudo(b, root, MONTEAGUDO_POS)
@@ -72,7 +89,7 @@ static func _ground(b, root: Node3D, cfg: Dictionary) -> void:
 			Vector3(0.0, GROUND_Y, float(strip[0]) + depth * 0.5), KIT.grey(0.36), Vector3.ZERO, root)
 
 
-static func _city(b, root: Node3D, cfg: Dictionary) -> void:
+static func _city(b, root: Node3D, cfg: Dictionary, skin = null) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(cfg.get("seed", 1))
 	var hole: Array = cfg["hole"]
@@ -90,10 +107,36 @@ static func _city(b, root: Node3D, cfg: Dictionary) -> void:
 			size.y = lerpf(span.x, span.y, level * level)
 			if _hides_landmark(pos, cfg):
 				size.y = minf(size.y, LOW_HEIGHT)
+			if skin != null:
+				_finished_block(skin, AABB(pos - Vector3(size.x * 0.5, 0.4, size.z * 0.5), size), ix * 7 + iz * 3)
+				continue
 			b.add_mesh_box(size, pos + Vector3(0.0, size.y * 0.5 - 0.4, 0.0),
 				KIT.grey([0.42, 0.52, 0.6][tone]), Vector3.ZERO, root)
 			b.add_mesh_box(Vector3(3.5, 2.6, 3.5), pos + Vector3(size.x * 0.2, size.y + 0.8, 0.0),
 				KIT.grey([0.42, 0.52, 0.6][tone]), Vector3.ZERO, root)
+	if skin != null:
+		skin.commit()
+
+
+## Edifici de fons amb finestres: quatre cares, coberta i casetó.
+static func _finished_block(skin, box: AABB, index: int) -> void:
+	var look: Array = FAR_LOOKS[posmod(index, FAR_LOOKS.size())]
+	var hut := AABB(Vector3(box.get_center().x, box.end.y - 0.1, box.get_center().z), Vector3(3.5, 2.6, 3.5))
+	for part: Array in [[box, look[0]], [hut, &"terrat"]]:
+		var body: AABB = part[0]
+		for side: String in ["n", "s", "e", "w"]:
+			FACE.new(body, side).skin(skin, part[1], body.position.y, body.end.y, body.position.y, look[1], fposmod(index * 0.137, 0.97))
+		var y := body.end.y
+		skin.quad(&"pell", Vector3(body.position.x, y, body.end.z), Vector3(body.end.x, y, body.end.z),
+			Vector3(body.end.x, y, body.position.z), Vector3(body.position.x, y, body.position.z), FAR_ROOF,
+			Vector2.ZERO, Vector2.ONE, Vector2(float(MATERIALS.style_index(&"coberta")), 4.0))
+
+
+static func _stone() -> StandardMaterial3D:
+	var mat := MATERIALS.PBR.make(&"paint_white")
+	mat.albedo_color = LANDMARK_STONE
+	mat.resource_name = "MAT_CaosPedraLlunyana"
+	return mat
 
 
 static func _is_free(pos: Vector3, size: Vector3, hole: Array, cfg: Dictionary) -> bool:
