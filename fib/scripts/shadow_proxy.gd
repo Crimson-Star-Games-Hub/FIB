@@ -48,11 +48,12 @@ static func build_deferred(world: Node3D, siblings: Array[String] = []) -> void:
 	build(world, roots)
 
 
-## De lluny, l'ombra d'una foguera no es nota i costa sis passades: s'apaga a
-## `SHADOW_REACH` metres i el llum, molt més enllà.
-static func limit_light(light: OmniLight3D) -> void:
+## De lluny, l'ombra d'una foguera o d'un focus no es nota i costa d'una a sis
+## passades de tot el que té a prop: s'apaga a `shadow_reach` metres i el llum,
+## molt més enllà.
+static func limit_light(light: Light3D, shadow_reach := SHADOW_REACH) -> void:
 	light.distance_fade_enabled = true
-	light.distance_fade_shadow = SHADOW_REACH
+	light.distance_fade_shadow = shadow_reach
 	light.distance_fade_begin = LIGHT_REACH
 	light.distance_fade_length = FADE
 

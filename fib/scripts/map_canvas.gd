@@ -60,6 +60,8 @@ const INK := Style.INK
 const TEXT_SOFT := Style.TEXT_SOFT
 
 var rooms: Array = []
+## Edificis on no s'entra: silueta sense nom entre els carrers i els edificis.
+var blocks: Array = []
 var stairs: Array = []
 var void_rect: Dictionary = {}
 var void_label: String = "Vestíbul (buit)"
@@ -418,7 +420,11 @@ func _draw() -> void:
 		if vrect.intersects(view_rect):
 			Decor.draw_room_shape(self, vrect, Style.kind_style("void"), false)
 
+	var blocks_done := false
 	for r in _ordered_rooms():
+		if not blocks_done and Style.kind_layer(MapData.room_kind(r)) >= Style.BLOCK_LAYER:
+			_draw_blocks(scale, off, view_rect)
+			blocks_done = true
 		var rrect := _rect(r, scale, off)
 		if not rrect.intersects(view_rect):
 			continue
@@ -427,6 +433,8 @@ func _draw() -> void:
 			and hovered_room.get("name", "") == r.get("name", "")
 		var style_kind := kind if _is_room_discovered(r) else "undiscovered"
 		Decor.draw_room_shape(self, rrect, Style.kind_style(style_kind), hovered)
+	if not blocks_done:
+		_draw_blocks(scale, off, view_rect)
 	for s in stairs:
 		var srect := _rect(s, scale, off)
 		if not srect.intersects(view_rect):
@@ -455,6 +463,13 @@ func _draw() -> void:
 	Decor.draw_compass(self, view)
 	Decor.draw_scale_bar(self, view, scale)
 	_draw_hover_tooltip(view)
+
+
+func _draw_blocks(scale: float, off: Vector2, view_rect: Rect2) -> void:
+	for b: Dictionary in blocks:
+		var rect := _rect(b, scale, off)
+		if rect.intersects(view_rect):
+			Decor.draw_room_shape(self, rect, Style.kind_style("block"), false)
 
 
 func _draw_objective_line(scale: float, off: Vector2) -> void:

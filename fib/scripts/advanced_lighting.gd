@@ -143,6 +143,9 @@ func _build_focal_lights() -> void:
 		light.shadow_enabled = bool(spec.get("shadow", false))
 		if light.shadow_enabled:
 			light.shadow_blur = 1.8
+			# Als exteriors, de lluny l'ombra del focus no es veu i costa molt.
+			if spec.has("shadow_reach"):
+				ShadowProxy.limit_light(light, float(spec["shadow_reach"]))
 		light.set_meta(&"fib_focal_light", true)
 		LIGHT_PROJECTOR.apply(light, StringName(spec.get("projector", ZONE_PROJECTOR.get(zone, &"flashlight"))))
 		add_child(light)

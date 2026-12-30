@@ -6,7 +6,7 @@ const Registry := preload("res://scripts/locations/location_registry.gd")
 const LocationDef := preload("res://scripts/locations/location_def.gd")
 const LOCATIONS_DIR := "res://scripts/locations/"
 const NOT_LOCATIONS: Array[String] = ["location_def.gd", "location_registry.gd"]
-const AMBIENCES: Array[StringName] = [&"interior", &"exterior", &"factory", &"bunker"]
+const AMBIENCES: Array[StringName] = [&"interior", &"exterior", &"city", &"factory", &"bunker"]
 
 
 func suite_name() -> String:

@@ -60,11 +60,12 @@ L'objectiu de l'origen de l'esclavista continua sent `troba_nova_font_esclaus`, 
 
 ## Mapa, zona i ambient
 
-- **Mapa local (`scripts/map_data.gd`):** `caos_estacion` amb Acceso Norte, Estación, Mercado Negro, Andén Principal, Talleres, Vías y Vagones, Corrales de la Horda, Patio Sur i Almacén de la Estación; `caos_almacen` amb Muelle de Descarga i Nave del Almacén. El pas sud d'El Ensanche ja no consta com a tallat.
+- **Mapa local (`scripts/map_data.gd`):** `caos_estacion` amb Acceso Norte, Estación, Depósito de Agua, Mercado Negro, Andén Principal, Talleres, Boca del Túnel, Vías y Vagones, Corrales de la Horda, Almacén de la Estación; vagons i blocs del perímetre surten ratllats, sense nom; `caos_almacen` amb Muelle de Descarga i Nave del Almacén. El pas sud d'El Ensanche ja no consta com a tallat.
 - **Títols (`ZoneRegistry`):** `LA ESTACIÓN` / «Ciudad Caos · La Estación» i `ALMACÉN DE LA ESTACIÓN` / «Ciudad Caos · Almacén de la Estación».
 - **Paleta (`ZonePalette`):** `caos_estacion` (sutge i ferro, accent verd de coure, llum freda i glow vermell de senyal) i `caos_almacen` (maó i fusta, accent coure, llum freda). Àlies: `estacion`, `estacion_almacen`, `almacen`.
-- **Exterior:** cel `sky_dusk.tres`, ACES, SSAO/SSIL, boira i boira volumètrica, `ProbeEstacion`, `PostProcess`, `DecalPass` (olis, esquerdes, humitats i sang), `HeroDressing` (papers, herbes i lones), `AmbientLife` (pols, insectes, vent, brunzit i grills), `AdvancedLighting` (tres feixos `FogVolume` i tres focus amb projector `street`), `SkyWeather` amb clima compartit `estacion` (bassals) i `AmbientDirector` amb llit exterior/nit.
+- **Exterior:** cel `sky_dusk.tres`, ACES, SSAO/SSIL, boira i boira volumètrica, `ProbeEstacion`, `PostProcess`, `DecalPass` (olis, esquerdes, humitats i sang), `HeroDressing` (papers, herbes i lones), `AmbientLife` (pols, insectes, vent, brunzit i grills), `AdvancedLighting` (tres feixos `FogVolume` i tres focus amb projector `street`), `SkyWeather` amb clima compartit `estacion` (bassals) i `AmbientDirector` amb el llit de ciutat (`city`), de dia i de nit.
 - **Interior:** cel `sky_night.tres`, `ProbeAlmacen`, quatre fanals amb `FlickeringOmni`, `DecalPass` (oli, humitat, floridura, rovell, sang i una pintada), `HeroDressing`, `AmbientLife` (pols, vapor, gotes, cables, calaixeres i llums fredes), `AdvancedLighting` (tres feixos i dos focus amb projector `industrial`).
+- **So (`soundscape` de la fitxa):** sempre, vent a la marquesina, ferros que cruixen, boca del túnel, degoteig del dipòsit, braser i cadenes als Corrales. De dia, enclusa i motor als Talleres. De 10 a 3 h, xiuxiueig al Mercado Negro. De nit, grills a les vies.
 - **Consell de càrrega:** `LoadingScreen.MECHANIC_TIPS` inclou una pista de La Estación (Mercado Negro, Talleres i Almacén).
 
 ## Aspecte 2.0
@@ -96,4 +97,4 @@ L'objectiu de l'origen de l'esclavista continua sent `troba_nova_font_esclaus`, 
 
 ## Pendents
 
-- Missions secundàries pròpies de La Estación, converses entre NPCs, veus i so posicional específic (vegeu la Fase 5 a [[Pla de Ciudad Caos]]).
+- Missions secundàries pròpies de La Estación, converses entre NPCs i veus (vegeu la Fase 5 a [[Pla de Ciudad Caos]]).

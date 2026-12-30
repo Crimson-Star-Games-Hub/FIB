@@ -29,20 +29,26 @@ El jugador apareix al portal de ponent a `(−37,5, 0,2, 0,0)` mirant a l'est.
 
 | Zona del mapa | X | Z | Contingut |
 | --- | --- | --- | --- |
-| Portal del Ensanche | −44..−32 | −8..8 | Arc `ENSANCHE`, llums i trigger cap al Casco |
-| Avenida de la Reconstrucción | −32..−18 | −8..8 | Avinguda ampla de formigó amb fanals |
-| Plaza de la Reconstrucción | −18..18 | −16..16 | Plaça amb el monument inacabat, grua torre, bastida, generador i tanques |
-| Paseo de la Embajada | −10..10 | −28..−16 | Passeig amb catifa i fanals daurats fins a l'Embaixada |
-| Embajada de la CdE | −16..16 | −44..−28 | Antic Casino de Murcia, Art Deco negre i daurat |
-| Casa de Cambio | 18..38 | −2..12 | Finestra enreixada, taulell i rebedor dels Barons de Jerez |
-| Calle del Tecnat | 18..44 | −20..−2 | Accés a la torre del Tecnat |
-| Delegación del Tecnat | 18..44 | −36..−20 | Torre mig construïda, antena, ràdio i generador |
-| Bloques Noroeste | −44..−18 | −44..−8 | Blocs de formigó inacabats |
-| Calle del Ensanche Oeste | −44..−18 | 8..20 | Carrer lateral |
-| Calle del Ensanche | −18..18 | 16..20 | Carrer entre la plaça i els blocs del sud |
-| Bloques Sur Oeste | −44..−6 | 20..44 | Blocs inacabats i passarel·la de xapa |
-| Paso a la Estación | -6..6 | 20..44 | Avinguda sud oberta cap a `ESTACIÓN` (Fase 4) |
-| Bloques Sur Este | 6..44 | 20..44 | Blocs inacabats i torre en construcció |
+| Portal del Ensanche | −44..−38 | −8,8..8,8 | Arc `ENSANCHE`, llums i trigger cap al Casco |
+| Avenida de la Reconstrucción | −38..−18 | −8,8..8,8 | Avinguda ampla de formigó amb fanals |
+| Plaza de la Reconstrucción | −19..25 | −20,6..20 | Plaça amb el monument inacabat, grua torre, bastida, generador i tanques |
+| Paseo de la Embajada | −11,5..15,2 | −28..−16 | Passeig amb catifa i fanals daurats fins a l'Embaixada |
+| Embajada de la CdE | −14..14 | −42..−28 | Antic Casino de Murcia, Art Deco negre i daurat |
+| Casa de Cambio | 22,8..35,7 | −1,7..11,7 | Finestra enreixada, taulell i rebedor dels Barons de Jerez |
+| Calle del Tecnat | 22,8..41 | −35,2..−9,6 | Accés a la torre del Tecnat |
+| Delegación del Tecnat | 24,4..35,6 | −33,6..−22,4 | Torre mig construïda, antena, ràdio i generador |
+| La Colonia | −42..−11,5 | −34..−21 | Enclavament ric, amb reixa, font i jardí |
+| Obra Aturada | −30,6..−19 | −20..−9,2 | Edifici a mig fer, tancat |
+| Torre de Hormigón | 40..46 | −6,5..8,5 | Torre residencial de formigó, tancada |
+| Calle del Ensanche Oeste | −44..−18 | 20..29,2 | Carrer lateral |
+| Calle del Ensanche | −18..44 | 20..29,2 | Carrer entre la plaça i els blocs del sud |
+| Paso a la Estación | −9..9 | 26..44 | Avinguda sud oberta cap a `ESTACIÓN` (Fase 4) |
+
+Els edificis on no s'entra són `MAP_BLOCKS` de la fitxa: surten ratllats, sense nom.
+
+## So
+
+El declara el camp `soundscape` de `scripts/locations/caos_ensanche.gd`, amb el llit de ciutat (`city`) de fons. Sempre: motors de l'obra i del Tecnat, font de La Colonia i ferros de la grua. De dia: cops a l'obra i ocells a La Colonia. De nit: neó de la Casa de Cambio, ràdio en un balcó i grills. Dins de la reixa de La Colonia, el soroll de la ciutat baixa 11 dB.
 
 ## Mòduls de l'exterior (`caos_ensanche`)
 

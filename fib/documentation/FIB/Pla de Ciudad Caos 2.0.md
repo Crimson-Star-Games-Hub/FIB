@@ -4,7 +4,7 @@ tags: [disseny, plan, ciudad_caos, grafics, murcia]
 
 # Pla de Ciudad Caos 2.0
 
-> **Estat (2026-12-30):** fases 1 a 4 fetes i aprovades. La fase 5 (La Estación) és feta i espera aprovació. Falta la 6, el tancament.
+> **Estat (2026-12-30):** les sis fases són fetes. Les fases 1 a 5 són aprovades; la 6 (tancament) espera que l'usuari escolti els sons jugant.
 > Substitueix la secció 4 (estil arquitectònic) de [[Pla de Ciudad Caos]]. L'accés, les faccions, les missions i els interiors d'aquell pla continuen valent.
 
 ## 1. Objectiu
@@ -192,8 +192,8 @@ Límits del pla gràfic per vista a Mitjà: 2 M de triangles, 1.000 draw calls i
 - [x] **2. Pilot: El Ensanche.** Feta i aprovada el 2026-12-30. Kit popular, avinguda i Art Déco, torre de formigó i La Colonia fins al nivell final.
 - [x] **3. El Arrabal.** Feta i aprovada el 2026-12-30. Blocs, murals, mercat de xapa, pista, autobús, horts i baixos fins al nivell final.
 - [x] **4. El Casco Viejo.** Fet i aprovat el 2026-12-30. Riu, pont, carrers, catedral, El Coso i Pasaje.
-- [x] **5. La Estación.** Feta el 2026-12-30; falta aprovar-la. Façana, vestíbul, vies, vagons, dipòsit, marquesina i vores.
-- [ ] **6. Tancament.** Skyline definitiu, so per zona, rendiment, mapes i documentació.
+- [x] **5. La Estación.** Feta i aprovada el 2026-12-30. Façana, vestíbul, vies, vagons, dipòsit, marquesina i vores.
+- [x] **6. Tancament.** Fet el 2026-12-30. So per zona, mapes refets sobre les col·lisions reals i ombres dels focus amb abast. L'skyline ja era definitiu als quatre districtes.
 
 **Cada fase es tanca amb:** captures abans/després al costat de la foto de referència, pressupost complert, `run_tests.bat` en verd, auditories (`audit_zfight`, `audit_overlaps_all`, `audit_floating_all`, `audit_light_signs_all`, `audit_curtains_posters_all`) i `MapScreen` actualitzat on canviï l'estructura.
 

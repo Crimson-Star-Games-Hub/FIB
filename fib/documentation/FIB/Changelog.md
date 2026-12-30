@@ -29,6 +29,29 @@ Regles:
 
 ---
 
+## [2026-12-30] Ciudad Caos 2.0, fase 6: so, mapes i rendiment
+
+- **Què:** es tanca la ciutat. Cada districte sona diferent, els mapes segueixen les parets de debò i La Estación torna a entrar al límit de triangles.
+	- **So:** llit de ciutat propi, de dia i de nit, i entre tretze i quinze sons situats per districte, amb hores: mercat, motors, riu, coloms, públic a El Coso, enclusa, ferros de la marquesina, grills. La campana de la catedral toca a les 7, 12 i 20 h. Dins de La Colonia la ciutat gairebé no se sent.
+	- **Mapes:** els quatre plànols refets sobre les col·lisions reals. Els edificis on no s'entra surten ratllats i sense nom, i ja no compten a «Explorat». Els edificis tancats es descobreixen en acostar-s'hi. Entrar a l'Almacén el marca al mapa de La Estación.
+	- **Mapa, arreglat:** si dues zones se superposen, el ratolí mostra la més petita.
+	- **Rendiment:** el focus de l'andana i el llum dels Talleres refeien l'ombra de l'estació des de qualsevol lloc. Ara la fan només de prop.
+- **Per què:** fase 6 de [[Pla de Ciudad Caos 2.0]], demanada per l'usuari en aprovar La Estación. No hi ha missions ni personatges nous.
+- **Rendiment (nivell Mitjà, 1280 × 720):** La Estación baixa de 2,17 M a 1,53 M de triangles i de 886 a 704 crides com a màxim. En totes les vistes de la ciutat, com a molt 771 crides, 1,72 M de triangles i 1,6 GB de memòria gràfica, dins dels límits. Els FPS no s'han pogut mesurar bé: altres programes feien servir la targeta gràfica alhora.
+- **Correcció:** l'entrada de la fase 5 atribueix l'excés de triangles als sis personatges. No era així: amagar-los no canvia el recompte en aquelles vistes; eren les passades d'ombra.
+- **Reutilitza:** `LoopedAudio3D`, `AmbienceSoundLibrary`, `AmbientDirector`, `ShadowProxy.limit_light()` i els estils de `MapStyle`. `RasoHubAudio` passa a heretar de `ZoneAudio` i sona igual que abans.
+- **Fitxers afectats:**
+	- `scripts/zone_audio.gd` — nou: so d'un lloc a partir del camp `soundscape` de la fitxa.
+	- `tools/make_caos_sounds.gd` i `assets/Sounds/Ambiance/caos/` — nous: set WAV sintetitzats (obra pròpia, sense llicència externa, 2,9 MB) i el seu generador.
+	- `scripts/raso_hub_audio.gd`, `ambience_sound_library.gd`, `ambient_director.gd`, `looped_audio_3d.gd`, `location_scene.gd`, `locations/location_def.gd` — llit `city`, sons nous i camp `soundscape`.
+	- `scripts/locations/caos_arrabal.gd`, `caos_casco.gd`, `caos_ensanche.gd`, `caos_estacion.gd`, `caos_almacen.gd` — so i plànols.
+	- `scripts/map_data.gd`, `map_canvas.gd`, `map_screen.gd`, `map_style.gd`, `game_state.gd` — `blocks` i `reach`.
+	- `scripts/shadow_proxy.gd`, `advanced_lighting.gd`, `caos_estacion_naves.gd` — abast de les ombres.
+	- `tests/test_zone_audio.gd`, `test_caos_mapes.gd` — nous: tretze proves. `test_shadow_proxy.gd` en guanya una; `test_locations.gd`, `test_caos_casco.gd`, `test_caos_ensanche.gd` i `test_caos_estacion.gd` esperen el llit `city` i les zones noves.
+- **Proves i auditories:** 1.596 proves. A la passada completa en van fallar dues, que esperaven noms antics; corregides i tornades a passar, totes correctes. A les vuit escenes de la ciutat, 0 encavalcaments, 0 peces flotants, 0 llums sobre rètols i 0 cartells sota cortines. `audit_zfight` no canvia.
+- **Pendent:** ningú no ha escoltat encara els sons; només s'han comprovat amb mesures. Vegeu [[TO DO]].
+- **Mecàniques tocades:** [[Mecàniques del joc]] s'ha actualitzat: sí. Els quatre mapes canvien.
+
 ## [2026-12-30] Ciudad Caos 2.0, fase 5: La Estación acabada
 
 - **Què:** La Estación passa de volums grisos a l'aspecte definitiu. Ja no queda cap districte gris.

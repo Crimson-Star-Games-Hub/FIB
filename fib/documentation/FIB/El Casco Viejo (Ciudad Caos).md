@@ -28,20 +28,30 @@ El jugador apareix a la riba sud a `(0, 0,2, 86,0)` mirant al nord.
 | Zona del mapa | X | Z | Contingut |
 | --- | --- | --- | --- |
 | Riba Sur | −44..44 | 78..92 | Arribada i sortida a El Arrabal |
-| Río Segura | −44..44 | 50..78 | Llit amb un fil d'aigua; no s'hi baixa |
-| Puente de los Peligros | −5..5 | 50..78 | Pont de pedra amb capelleta |
-| Portal del Casco | −10..10 | 38..42 | Arc de pedra `CASCO VIEJO` |
-| Calle Mayor | −6..6 | 20..30 | Carrer principal amb fanals, brossa i runa |
-| Plaza del Cardenal | −20..20 | −10..20 | Plaça amb la font seca, bancs, fites i fanals |
-| Atrio de la Catedral | −20..20 | −26..−10 | Atri de la catedral amb arbres morts i runa |
-| Catedral de Santa María | −14..14 | −42..−26 | Façana barroca en ruïnes amb la torre a l'esquerra, rosassa, portal i graons |
-| Palacio Episcopal | −44..−20 | −34..−10 | Palau Episcopal / antic seminari (façana est i portal tancat) |
-| Paso al Ensanche | −44..−20 | −10..2 | Carreró tallat cap a l'Ensanche amb rètol `ENSANCHE` |
-| Calle de las Adoberías | −44..−20 | 2..8 | Carrer de les Adoberies |
-| Barrio de las Adoberías | −44..−20 | 8..34 | Bassals de tenyir, estenedors de pells, runa i casa segura de Terra Lliure |
-| Hospital de la Caridad | 20..44 | −6..14 | Façana i porta de l'hospital dels Jesuïtes (`HOSPITAL DE LA CARIDAD`) |
-| Calle del Coso | 20..44 | −12..−6 | Accés a El Coso |
-| El Coso | 16..44 | −42..−12 | Recinte circular de maó amb portal `PLAZA DE TOROS` |
+| Río Segura Oeste | −44..−4,2 | 50..78 | Llit amb un fil d'aigua; no s'hi baixa |
+| Puente de los Peligros | −4,2..4,2 | 50..78 | Pont de pedra amb capelleta |
+| Río Segura Este | 4,2..44 | 50..78 | L'altra banda del riu |
+| Paseo del Río | −44..44 | 41,4..50 | Passeig entre el riu i la muralla |
+| Portal del Casco | −5,3..5,3 | 39,6..42 | Arc de pedra `CASCO VIEJO` |
+| Calle Mayor | −3,6..3,6 | 17..39,6 | Carrer principal amb fanals, brossa i runa |
+| Plaza del Cardenal | −15..20,8 | −10..17 | Plaça amb la font seca, bancs, fites i fanals |
+| Atrio de la Catedral | −44..16,4 | −38..−10 | Atri de la catedral amb arbres morts i runa |
+| Catedral de Santa María | −12,5..12,5 | −40,5..−26,5 | Façana barroca en ruïnes amb la torre a l'esquerra, rosassa, portal i graons |
+| Torre de la Catedral | −20,8..−12,5 | −36,4..−26 | Torre sencera, tancada |
+| Palacio Episcopal | −42,3..−25,2 | −31,9..−12,1 | Palau Episcopal / antic seminari (façana est i portal tancat) |
+| Paso al Ensanche | −44..−15 | −10..3,6 | Carreró tallat cap a l'Ensanche amb rètol `ENSANCHE` |
+| Calle de las Adoberías | −44..−21,5 | 3,6..8 | Carrer de les Adoberies |
+| Barrio de las Adoberías | −44..−21,5 | 8..39,6 | Bassals de tenyir, estenedors de pells, runa i casa segura de Terra Lliure |
+| Hospital de la Caridad | 20,9..36,3 | −2,7..10,7 | Façana i porta de l'hospital dels Jesuïtes (`HOSPITAL DE LA CARIDAD`) |
+| Calle del Coso | 12,5..44 | −38..−4,5 | Accés a El Coso |
+| Pasaje del Cardenal | 20..44 | 10,8..28 | Pasaje Art Déco tancat amb reixa; no s'hi entra |
+| El Coso | 16,8..37,2 | −35,2..−14,8 | Recinte circular de maó amb portal `PLAZA DE TOROS` |
+
+Els edificis on no s'entra són `MAP_BLOCKS` de la fitxa: surten ratllats, sense nom.
+
+## So
+
+El declara el camp `soundscape` de `scripts/locations/caos_casco.gd`, amb el llit de ciutat (`city`) de fons. Sempre: el riu a banda i banda del pont, gotes sota els arcs i degoteig a les basses. De dia: coloms a la plaça i corbs a la torre. De 17 a 23 h: públic a El Coso. De nit: neó al Pasaje, ràdio i grills. La campana de la catedral toca a les 7 h (3 tocs), a les 12 h (5) i a les 20 h (3). La font de la plaça és seca i no sona.
 
 ## Mòduls de l'exterior (`caos_casco`)
 

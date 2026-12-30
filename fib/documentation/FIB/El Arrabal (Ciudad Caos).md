@@ -40,14 +40,22 @@ El jugador apareix a `(0, 0,2, 40,5)` mirant al nord, davant del Control de la C
 
 | Zona del mapa | X | Z | Contingut |
 | --- | --- | --- | --- |
-| Control de la Carretera | −12..12 | 32..46 | Pòrtic `CIUDAD CAOS`, tanca sud, fita de viatge, sortida a El Raso |
-| Carrer de la Carretera | −8..8 | 22..32 | Carrer d'accés amb fanals, cotxe sinistrat i brossa |
-| Mercado de la Chapa | −34..4 | −8..22 | Marquesina, parades, foguera, mercader i curandera |
-| Cobertizo | −44..−34 | −8..18 | Taller amb banc de fabricació i contenidor |
-| Plaza del Arrabal | 4..16 | −12..24 | Plaça oberta entre el mercat, les barraques i la posada |
-| Barracas del Barranco | 16..44 | −12..24 | Tendes de retalls, barraques de xapa, cotxe i ferralla |
-| Posada | 4..30 | −38..−12 | Posada amb taulell exterior, toldilla i la posada Encarna |
-| Paso al Casco Viejo | −4..4 | −38..−8 | Portal `CASCO VIEJO` obert cap a la Fase 2 amb arc, llum i trigger |
+| Control de la Carretera | −11,5..14,5 | 32..43,2 | Pòrtic `CIUDAD CAOS`, tanca sud, fita de viatge, sortida a El Raso |
+| Carrer de la Carretera | −11,5..17,4 | −9..32 | Carrer d'accés amb fanals, cotxe sinistrat i brossa |
+| Carrer dels Baixos | −44..−11,5 | −15..30,2 | Pas sota els blocs de ponent |
+| Pista del Solar | −34..−9,2 | −36..−13 | Pista de futbol del solar |
+| Mercado de la Chapa | −32,6..−4,6 | −9..21 | Marquesina, parades, foguera, mercader i curandera |
+| Cobertizo | −44..−32,8 | −1,4..10,4 | Taller amb banc de fabricació i contenidor |
+| Plaza del Arrabal | 4,6..24 | −16,8..13,4 | Plaça oberta entre el mercat, les barraques i la posada |
+| Barracas del Barranco | 17,4..43,5 | −12,8..27,5 | Tendes de retalls, barraques de xapa, cotxe i ferralla |
+| Posada | 10..22,2 | −34,4..−17,1 | Posada amb taulell exterior, toldilla i la posada Encarna |
+| Paso al Casco Viejo | −9,2..30 | −38..−9 | Portal `CASCO VIEJO` obert cap a la Fase 2 amb arc, llum i trigger |
+
+Els edificis on no s'entra són `MAP_BLOCKS` de la fitxa: surten ratllats, sense nom.
+
+## So
+
+El declara el camp `soundscape` de `scripts/locations/caos_arrabal.gd`, amb el llit de ciutat (`city`) de fons. Sempre: foguera del mercat, motor de la torre del pati i vent als terrats. De dia: xerrameca del mercat, cops al Cobertizo i cigales als horts. De nit: ràdio en una finestra, grills i un gos lluny.
 
 ## Mòduls
 

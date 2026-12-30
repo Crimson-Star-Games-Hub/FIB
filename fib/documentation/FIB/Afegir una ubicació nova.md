@@ -15,6 +15,13 @@ Cada lloc del joc té **una fitxa**: `fib/scripts/locations/<id>.gd`. És l'úni
 5. **Porta** des del lloc d'on s'hi va: `scene_path = SceneTransitionsScript.scene_path("<id>")` i `arrival_id = &"<id>_from_<origen>"`.
 6. **Tests:** `test_locations.gd` ja comprova que la fitxa sigui completa i que les portes i els portals estiguin ben enllaçats. Afegeix-hi la suite pròpia del lloc.
 
+## So i plànol
+
+- **`ambience`:** llit de fons: `interior`, `exterior`, `city`, `factory` o `bunker`.
+- **`soundscape`:** sons situats del lloc (`loops`, `calls`, `chimes` i `quiet`). El format és a `scripts/zone_audio.gd` i un exemple complet a `caos_casco.gd`. Les claus dels sons són a `AmbienceSoundLibrary`.
+- **`map.blocks`:** edificis on no s'entra, com a `[x0, x1, z0, z1]`. Surten ratllats i no compten com a zona.
+- **`reach`** en una sala: metres des d'on es descobreix un edifici tancat.
+
 ## Qui declara què
 
 - **Arribada:** la declara el lloc **on s'arriba**. Per tant, una porta d'anada i tornada són dues arribades, una a cada fitxa.

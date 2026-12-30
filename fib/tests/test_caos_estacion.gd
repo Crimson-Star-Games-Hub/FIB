@@ -176,8 +176,8 @@ func test_transitions_maps_zones_and_configs() -> void:
 	var sky_sites: Dictionary = load("res://scripts/sky_weather.gd").get("PUDDLE_ZONE_SITES")
 	assert_true(sky_sites.has("estacion") and (sky_sites["estacion"] as Array).size() >= 4,
 		"El clima de La Estación ha de tenir bassals")
-	assert_eq(load("res://scripts/locations/location_registry.gd").by_id("caos_estacion").ambience, &"exterior",
-		"El director d'ambient ha de tractar La Estación com a exterior")
+	assert_eq(load("res://scripts/locations/location_registry.gd").by_id("caos_estacion").ambience, &"city",
+		"El director d'ambient ha de donar a La Estación el llit de ciutat")
 	assert_contains(_read_text("res://scripts/loading_screen.gd"), "La Estación",
 		"La pantalla de càrrega ha de tenir un consell de La Estación")
 	assert_eq(ProvincialMapDataScript.location_for_map_id("caos_estacion"),

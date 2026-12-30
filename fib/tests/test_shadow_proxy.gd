@@ -95,3 +95,15 @@ func test_fire_shadows_stop_far_away() -> void:
 	PROXY.limit_light(light)
 	assert_true(light.distance_fade_enabled, "El llum no té límit de distància")
 	assert_true(light.distance_fade_shadow < light.distance_fade_begin, "L'ombra s'ha d'apagar abans que el llum")
+
+
+## El focus de l'andana refeia l'ombra de tota l'estació des de qualsevol lloc.
+func test_exterior_focal_shadows_have_a_reach() -> void:
+	for id in ["caos_arrabal", "caos_casco", "caos_ensanche", "caos_estacion"]:
+		for spec: Dictionary in preload("res://scripts/locations/location_registry.gd").by_id(id).focal_lights:
+			if bool(spec.get("shadow", false)):
+				assert_true(float(spec.get("shadow_reach", INF)) < 40.0, "%s: el focus %s fa ombra sempre" % [id, spec["name"]])
+	var spot := SpotLight3D.new()
+	track(spot)
+	PROXY.limit_light(spot, 26.0)
+	assert_eq(spot.distance_fade_shadow, 26.0, "L'abast de l'ombra es pot triar")
