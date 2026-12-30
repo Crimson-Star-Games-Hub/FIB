@@ -88,7 +88,7 @@ func test_trigger_finger_moves_only_when_firing() -> void:
 	var arms := _make(&"glock_17")
 	var bone: int = arms._bones["index_03_r"]
 	var relaxed := arms._skeleton.get_bone_pose_rotation(arms._bones["index_02_r"])
-	arms.pull_trigger()
+	arms.fire(0.4, false)
 	arms.follow(Transform3D.IDENTITY, 0.01)
 	assert_true(relaxed.angle_to(arms._skeleton.get_bone_pose_rotation(arms._bones["index_02_r"])) > 0.03,
 		"L'índex ha de prémer el gallet")

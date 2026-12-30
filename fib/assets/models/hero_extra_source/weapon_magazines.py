@@ -1,6 +1,6 @@
-"""Peces mòbils de la recàrrega: carregadors separats i munició solta.
+"""Peces mòbils de les armes (carregador, corredora, forrellat...) i munició solta.
 
-`build_weapons.py` marca els carregadors en muntar l'arma i `weapon_lib.export` els
+`build_weapons.py` marca les peces en muntar l'arma i `weapon_lib.export` els
 exporta com a objecte a part, amb el mateix material i les mateixes textures.
 
 Per partir un GLB ja cuit sense tornar a coure res:
@@ -32,6 +32,26 @@ PARTS = {
     "colt_python": (("cyl", "round"), (.01, .07, .07)),
     "taser_x26": (("cart", "door", "clip", "contact", "probe"), (.09, .14, .07)),
 }
+# Mecanismes que `WeaponMechanism` mou al joc: noms exactes de cada peça.
+MECHANISMS = {
+    "pistola_plom": {"Slide": "slide filet filet.001 bushing plug extractor rear dot dot.001 front dotf text",
+                     "Hammer": "hammer"},
+    "glock_17": {"Slide": "slide rod extractor plate rear front text text.001"},
+    "colt_1911": {"Slide": "slide bushing rod rear front text", "Hammer": "hammer"},
+    "colt_python": {"Hammer": "hammer"},
+    "pistola_casolana": {"Bolt": "bolt handle knob"},
+    "uzi": {"Bolt": "bolt", "Handle": "knob"},
+    "mp5": {"Bolt": "bolt", "Handle": "cock"},
+    "ak47": {"Bolt": "carrier charge"},
+    "m4a1": {"Bolt": "bolt"},
+    "cetme_c": {"Bolt": "bolt", "Handle": "cock"},
+    "dragunov_svd": {"Bolt": "carrier charge"},
+    "mauser_m43": {"Bolt": "rod.001 bh knob", "Sleeve": "claw shroud rod.002 safety"},
+    "winchester_94": {"Lever": "guard guard.001", "Bolt": "bolt", "Hammer": "hammer"},
+    "remington_870": {"Pump": "pump bar bar.001", "Bolt": "bolt"},
+    "escopeta_rovell": {"Barrels": "barrel barrel.001 rib rib2 bead fore check check.001 tip escut screw.007 "
+                                   "wire wire.001 wire.002 twist"},
+}
 # Tram que va dins del puny i no es veu amb l'arma muntada: (y, z) de baix i de
 # dalt, mig ample i mig fons.
 HIDDEN_BODY = {
@@ -43,7 +63,11 @@ HIDDEN_BODY = {
 
 
 def tag(key):
-    """Marca les peces del carregador de l'arma acabada de muntar."""
+    """Marca les peces mòbils de l'arma acabada de muntar."""
+    by_name = {obj.name: obj for obj in W.PARTS}
+    for piece, parts in MECHANISMS.get(key, {}).items():
+        for part in parts.split():
+            by_name[part]["piece"] = piece
     if key not in PARTS:
         return
     names, (y0, y1, z1) = PARTS[key]
@@ -78,9 +102,9 @@ def split(key, path):
         _co, index, dist = kd.find(obj.matrix_world @ p.center)
         worst = max(worst, dist)
         attr.data[p.index].value = piece[index].value
-        count += piece[index].value
-    expected = sum(d.value for d in piece)
-    print("[carregador] %s: %d de %d triangles, error %.6f m" % (name, count, expected, worst))
+        count += piece[index].value > 0
+    expected = sum(d.value > 0 for d in piece)
+    print("[peces] %s: %d de %d triangles, error %.6f m" % (name, count, expected, worst))
     if worst > 1e-4 or count != expected:
         raise RuntimeError("La malla cuita no correspon al constructor")
     obj.name = name

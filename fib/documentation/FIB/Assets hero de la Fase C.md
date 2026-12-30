@@ -71,7 +71,9 @@ pròpia, sense textures externes.
   mateix sistema, amb peces comunes a `weapon_parts.py`. Les seves icones surten del
   model amb `build_weapon_icons.py -- <arma>`.
 - **Peces mòbils:** `weapon_magazines.py` marca el carregador (`Magazine`) o el tambor
-  (`Cylinder`), que surten com a malla a part amb el mateix material i textures. Amb
+  (`Cylinder`), que surten com a malla a part amb el mateix material i textures.
+  La taula `MECHANISMS` hi afegeix corredora, martell, forrellat, maneta, palanca, bomba i
+  canons; com es mou cada peça és a `PARTS` de `weapon_mechanism.gd`. Amb
   `--split=1` es parteix un GLB ja cuit sense tornar a coure res.
 - **Munició solta:** `HE_Municio.glb` (cartutx de 9 mm, .30-30, de postes, carregador ràpid
   i pinta del Mauser), 11.180 triangles i textures de 1024 px. Es refà amb `municio --size=1024`.

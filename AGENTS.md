@@ -97,7 +97,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `Origin` → origens de personatge, avantatges inicials i missió de l'origen.
    - `Inventory`, `ItemDB`, `ItemDef`, `ItemPickup`, `LootContainer` → objectes, inventari i botí.
    - `WeaponCatalog`, `WeaponModCatalog` → armes basades en armes reals: estadístiques, modificacions i desmuntatge en taules.
-   - `FirstPersonArms` + `build_weapon_grips.py` → mans del jugador a cada arma; tota arma nova hi necessita la seva postura. `FirstPersonReload` + `weapon_magazines.py` → carregador, munició i tambor de la recàrrega.
+   - `FirstPersonArms` + `build_weapon_grips.py` → mans del jugador a cada arma; tota arma nova hi necessita la seva postura. `FirstPersonReload` + `weapon_magazines.py` → carregador, munició i tambor de la recàrrega. `WeaponMechanism` → corredora, forrellat i altres peces mòbils.
    - `NPC`, `Enemy`, `Door`, `QuestTrigger` → base per a personatges i interactius nous (hereta'n en lloc de reescriure'ls).
    - Autoloads `GameState`, `GameSettings`, `QuestManager`, `DialogueManager`, `LoadingScreen` → estat global, configuració, missions, diàlegs i càrrega.
    - `MapScreen` (constant `MAPS`), `SceneTransitions` (`scene_transitions.gd`), `WorldBuilder`/`SacredBuilder` (`world_builder.gd`/`sacred_builder.gd`), `art_deco_builder.gd`, `prop_dresser.gd` i `scenes/post_process.tscn` → mapa, transicions, construcció del món, decoració i post-processat.

@@ -15,8 +15,10 @@ const HERO_SRC_PATH := "res://assets/models/hero_extra_source/build_weapons.py"
 ## Pressupost d'un prop principal del pla gràfic, amb marge per a l'arc.
 const MIN_TRIS := 5000
 const MAX_TRIS := 45000
-## Peces que la recàrrega mou (`FirstPersonReload`).
-const MOVING_PARTS := ["Magazine", "Cylinder"]
+## Peces que mouen `FirstPersonReload` i `WeaponMechanism`.
+const MOVING_PARTS := [
+	"Magazine", "Cylinder", "Slide", "Hammer", "Bolt", "Sleeve", "Handle", "Lever", "Pump", "Barrels",
+]
 
 
 func suite_name() -> String:
@@ -222,7 +224,7 @@ func _collect_aabb(node: Node, parent_xf: Transform3D) -> AABB:
 
 
 ## Cada arma té UV i textures pròpies en un sol material: el desgast on toca i una
-## crida de dibuix (dues si el carregador o el tambor és una peça a part). També val per al pickup (`HeroExtraAssets`).
+## crida de dibuix per al cos i una per a cada peça mòbil. També val per al pickup (`HeroExtraAssets`).
 func test_weapons_use_their_own_baked_textures() -> void:
 	for id in Lib.model_ids():
 		for model: Node3D in [Lib.make(id), HeroLib.make(Lib.model_path(id).get_file().get_basename())]:
@@ -232,7 +234,7 @@ func test_weapons_use_their_own_baked_textures() -> void:
 			var meshes := _collect_meshes_list(model)
 			var bodies := meshes.filter(func(m: Node) -> bool: return not MOVING_PARTS.has(String(m.name)))
 			assert_eq(bodies.size(), 1, "'%s' ha de tenir un sol cos" % id)
-			assert_true(meshes.size() <= 2, "'%s' ha de tenir com a molt una peça mòbil" % id)
+			assert_true(meshes.size() <= 4, "'%s' ha de tenir com a molt tres peces mòbils" % id)
 			var mi: MeshInstance3D = bodies[0]
 			var tris := 0
 			for part: MeshInstance3D in meshes:

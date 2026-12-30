@@ -87,14 +87,27 @@ BELOW = ((.25, .65, .72), (.75, -.60, .28))
 SIDE = ((.45, .55, .70), (.80, -.55, -.10))
 LOADS = {
     "pistola_casolana": ("Cartutx9", (.004, .022, .066), (0, 0, 0), .0049, *SIDE),
-    "escopeta_rovell": ("CartutxPostes", (-.010, .050, .078), (0, -.008, 0), .0098, *SIDE),
-    "mauser_m43": ("Pinta", (.0, .030, .105), (0, -.004, .012), .0058, *SIDE),
+    "escopeta_rovell": ("CartutxPostes", (-.0158, -.008, .048), (0, -.012, 0), .0098, *BELOW),
+    "mauser_m43": ("Pinta", (.0, .100, .112), (0, -.004, .012), .0058, *SIDE),
     "winchester_94": ("Cartutx3030", (.010, .085, .022), (0, -.010, 0), .0056, *BELOW),
     "remington_870": ("CartutxPostes", (.0, .105, .016), (0, -.012, 0), .0098, *BELOW),
     "colt_python": ("CarregadorRapid", (-.0370, -.008, .0320), (0, -.0295, 0), .0080, *BELOW),
 }
 # Cartutx del Taser: és un carregador, però petit i es treu amb la mateixa pinça.
 TASER_HOLD = (None, None, (0, .110, .039), .0165, *BELOW)
+
+# Mà que acciona el forrellat o la maneta: costat, on l'agafa, mig gruix i cap on van
+# els dits i el palmell. La postura es desa a `rack`, respecte de l'arma tancada.
+RIGHT_BELOW = ((-.50, .80, .20), (.10, -.20, 1))
+LEFT_BELOW = ((.45, .80, .25), (0, -.20, 1))
+RACKS = {
+    "ak47": ("r", (.030, .139, .0600), .0055, *RIGHT_BELOW),
+    "dragunov_svd": ("r", (.030, .155, .0625), .0045, *RIGHT_BELOW),
+    "mauser_m43": ("r", (.0385, .019, .0210), .0100, *RIGHT_BELOW),
+    "mp5": ("l", (-.030, .2955, .0865), .0065, *LEFT_BELOW),
+    "cetme_c": ("l", (-.038, .386, .0905), .0075, *LEFT_BELOW),
+    "uzi": ("l", (0, .090, .0950), .0120, *SIDE),
+}
 
 
 def unit(v):
@@ -458,17 +471,19 @@ def solve_magazine(row, hand, tree):
     return solve(hand, tree, f, a, n, c, lambda p: c + np.array([-.020, .010, .040]))
 
 
-def solve_load(spec, hand, tree):
-    """Pinça de la mà esquerra sobre una peça de munició centrada a l'origen."""
+def solve_load(spec, hand, tree, fold=False):
+    """Pinça de polze i índex sobre una peça petita."""
     _piece, _at, hold, r, f, n = spec
     hold, f = np.array(hold, float), unit(f)
     n = unit(np.asarray(n, float) - f * np.dot(n, f))
-    a = np.cross(n, f)
+    a = np.cross(n, f) if hand.side == "l" else np.cross(f, n)
     hand.delta = {b: np.eye(3) for b in hand.bones}
     place = Placement(hand, f, a, n, hold - f * .048 - n * .040 - a * .012)
     x = aim_index(hand, place, tree, hold + n * r)
     for finger, more in (("middle", 1.12), ("ring", 1.25), ("pinky", 1.35)):
-        hand.bend(finger, [rot(hand.axes[finger], min(t * more + .10, lim)) for t, lim in zip(x, CURL_LIMITS)])
+        # Al costat d'una arma els altres dits es pleguen del tot: la travessarien.
+        curl = CURL_LIMITS * .94 if fold else np.minimum(x[:3] * more + .10, CURL_LIMITS)
+        hand.bend(finger, [rot(hand.axes[finger], t) for t in curl])
     place_thumb(hand, place, tree, hold - n * (r + .007))
     return place
 
@@ -582,6 +597,13 @@ def main():
             entry["mag"] = record(left, solve_load(TASER_HOLD, left, tree))
         elif row["mag"]:
             entry["mag"] = record(left, solve_magazine(row, left, tree))
+        if key in RACKS:
+            side, at, r, f, n = RACKS[key]
+            hand = right if side == "r" else left
+            q = solve_load((None, None, at, r, f, n), hand, tree, fold=True)
+            entry["rack"] = record(hand, q) | {"hand": side, "at": godot_vec(at)}
+            if folder:
+                preview(key + "_rack", folder, mesh, [(hand, q)])
         data[key] = entry
         print("[grips]", key, flush=True)
         if folder:

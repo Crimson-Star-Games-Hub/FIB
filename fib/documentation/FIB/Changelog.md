@@ -29,6 +29,25 @@ Regles:
 
 ---
 
+## [2026-12-30] Mecanismes de les armes en moviment
+
+- **Què:**
+	- Catorze armes de foc mouen la corredora, el forrellat, el martell, la palanca o la bomba a cada tret.
+	- Al Mauser, el Winchester i la Remington la mà acciona el mecanisme abans del tret següent.
+	- Sis armes es queden obertes amb l'última bala i cinc s'armen a mà si es recarreguen buides.
+	- L'escopeta de Rovell bascula els canons i rep un cartutx a cadascun. Se n'han tornat a coure les textures perquè la recambra era massissa.
+- **Per què:** les peces estaven quietes i els cartutxos desapareixien en tocar l'arma.
+- **Reutilització:** partició de GLB de `weapon_magazines.py`, pinça de `build_weapon_grips.py` i munició de `HE_Municio.glb`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/weapon_mechanism.gd` (nou) — peces, recorreguts i cicle de cada arma
+	- `scripts/first_person_reload.gd`, `scripts/first_person_arms.gd`, `scripts/weapon_viewmodel.gd` — la mà segueix el mecanisme
+	- `assets/models/hero_extra_source/` — `weapon_magazines.py`, `build_weapons.py`, `build_weapon_grips.py`
+	- `assets/models/hero_extra/` — quinze armes partides, textures de l'escopeta i `weapon_grips.json`
+	- `tools/weapon_showroom.gd` — vistes `tretNN` i `buidaNN`
+	- `tests/test_weapon_mechanism.gd` (nou), `test_weapon_models.gd`, `test_first_person_arms.gd`
+- **Proves:** 1.325 correctes, 0 fallades.
+- **Mecàniques tocades:** arma visible i recàrrega, només en l'aspecte: ni la cadència ni els temps canvien ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Carregadors i munició a la mà en recarregar
 
 - **Què:**

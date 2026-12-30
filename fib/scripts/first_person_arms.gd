@@ -48,7 +48,8 @@ var _bones: Dictionary = {}
 ## Cert mentre la mà del costat té on agafar-se.
 var _active := {"r": false, "l": false}
 var _reload: FirstPersonReload
-var _finger_weight := 0.0
+var _mechanism := WeaponMechanism.new()
+var _finger_weight := {"r": 0.0, "l": 0.0}
 var _trigger := 0.0
 
 
@@ -220,8 +221,9 @@ func set_weapon(model_id: StringName, model: Node3D = null) -> void:
 		_reload = FirstPersonReload.new()
 		_reload.name = "Reload"
 		add_child(_reload)
-	_reload.setup(model_id, _grip, model)
-	_finger_weight = 0.0
+	_mechanism.setup(model_id, model)
+	_reload.setup(model_id, _grip, model, _mechanism)
+	_finger_weight = {"r": 0.0, "l": 0.0}
 	_trigger = 0.0
 	_active = {"r": _grip.has("right"), "l": _grip.has("left")}
 	visible = _active["r"]
@@ -236,9 +238,14 @@ func set_weapon(model_id: StringName, model: Node3D = null) -> void:
 
 
 ## Mou la mà esquerra per canviar el carregador o posar munició.
-func play_reload(duration: float) -> void:
+func play_reload(duration: float, empty := false) -> void:
 	if _reload != null:
-		_reload.start(duration)
+		_reload.start(duration, empty)
+
+
+## Cert si aquesta recàrrega acaba amb la mà dreta a la maneta de l'arma.
+func racks_right_side() -> bool:
+	return _reload != null and _reload.is_racking() and _grip["rack"]["hand"] == "r"
 
 
 func cancel_reload() -> void:
@@ -246,8 +253,16 @@ func cancel_reload() -> void:
 		_reload.stop()
 
 
-func pull_trigger() -> void:
+## Tret: l'índex prem el gallet i el mecanisme fa el cicle. `empty` vol dir que era
+## l'última bala.
+func fire(cooldown: float, empty: bool) -> void:
 	_trigger = 1.0
+	_mechanism.fire(cooldown, empty)
+
+
+## Deixa el mecanisme obert si l'arma es treu amb el carregador buit.
+func set_empty(empty: bool) -> void:
+	_mechanism.set_locked(empty)
 
 
 func is_reloading() -> bool:
@@ -259,13 +274,28 @@ func follow(weapon: Transform3D, delta: float) -> void:
 	if _skeleton == null or not visible:
 		return
 	_reload.advance(delta)
+	_mechanism.advance(delta)
 	if _trigger > 0.0 and _grip.has("pull"):
 		_trigger = maxf(0.0, _trigger - delta / TRIGGER_TIME)
 		_pose_trigger(_trigger)
-	_solve_arm("r", weapon * hand_transform(_grip["right"]))
+	_solve_arm("r", _right_target(weapon))
 	if _active["l"]:
-		_blend_left_fingers(_reload.finger_weight())
-		_solve_arm("l", _reload.hand_target(weapon, weapon * hand_transform(_grip["left"])))
+		_blend_fingers("l", _reload.fingers() if _reload.is_running() else {}, _reload.finger_weight())
+		var hold := weapon * _mechanism.ride("l") * hand_transform(_grip["left"])
+		_solve_arm("l", _reload.hand_target(weapon, hold))
+
+
+## La dreta no deixa el puny si no és per accionar el forrellat o la palanca.
+func _right_target(weapon: Transform3D) -> Transform3D:
+	var hold := weapon * _mechanism.ride("r") * hand_transform(_grip["right"])
+	if not _grip.has("rack") or _grip["rack"]["hand"] != "r":
+		return hold
+	var weight := maxf(_reload.rack_weight("r"), _mechanism.right_reach())
+	_blend_fingers("r", _grip["rack"]["fingers"], weight)
+	if weight <= 0.0:
+		return hold
+	var rack := _mechanism.follow_handle(hand_transform(_grip["rack"]), _grip["rack"]["at"])
+	return hold.interpolate_with(weapon * rack, weight)
 
 
 static func hand_transform(hand: Dictionary) -> Transform3D:
@@ -336,17 +366,18 @@ func _pose_finger(bone: String, parent_turn: Quaternion, turn: Quaternion) -> vo
 	_skeleton.set_bone_pose_rotation(index, local.get_rotation_quaternion())
 
 
-## Dits de la mà esquerra entre la postura normal (0) i la de recarregar (1).
-func _blend_left_fingers(weight: float) -> void:
-	if is_equal_approx(weight, _finger_weight):
+## Dits d'una mà entre la postura normal (0) i `to` (1).
+func _blend_fingers(side: String, to: Dictionary, weight: float) -> void:
+	if is_equal_approx(weight, _finger_weight[side]):
 		return
-	_finger_weight = weight
-	var from: Dictionary = _grip["left"]["fingers"]
-	var to := _reload.fingers()
-	var mixed := {}
-	for bone in FINGER_BONES:
-		mixed[bone] = (from[bone] as Quaternion).slerp(to[bone], weight)
-	_pose_fingers("l", mixed)
+	_finger_weight[side] = weight
+	var from: Dictionary = _grip["right" if side == "r" else "left"]["fingers"]
+	var mixed := from
+	if weight > 0.0:
+		mixed = {}
+		for bone in FINGER_BONES:
+			mixed[bone] = (from[bone] as Quaternion).slerp(to[bone], weight)
+	_pose_fingers(side, mixed)
 
 
 ## Índex entre la postura de repòs (0) i el gallet premut (1).

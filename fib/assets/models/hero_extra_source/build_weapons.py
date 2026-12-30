@@ -8,7 +8,7 @@ Aquí hi ha les set armes originals; les basades en armes reals són a
 
   --preview=DIR   només desa renders de revisió (sense coure ni exportar)
   --size=2048     mida de les textures cuites
-  --split=1       separa el carregador d'un GLB ja cuit, sense tornar a coure
+  --split=1       separa les peces mòbils d'un GLB ja cuit, sense tornar a coure
 
 Sortides, relatives a aquest fitxer:
   ../hero_extra/HE_*.glb                    malla amb un sol material
@@ -275,7 +275,8 @@ def pistola_casolana():
 def escopeta_rovell():
     zb, xb = 0.0480, 0.0158
     for sx in (-1, 1):
-        lathe("barrel", [(0, 0.030), (0.0172, 0.030), (0.0168, 0.085), (0.0150, 0.170), (0.0143, 0.4400),
+        # La recambra és oberta per darrere: es veu quan els canons basculen.
+        lathe("barrel", [(0, 0.110), (0.0104, 0.110), (0.0104, 0.032), (0.0114, 0.030), (0.0172, 0.030), (0.0168, 0.085), (0.0150, 0.170), (0.0143, 0.4400),
                          (0.0140, 0.4412), (0.0117, 0.4408), (0.0114, 0.4395), (0.0114, 0.330), (0, 0.330)],
               "rusty_barrel", (sx * xb, 0, zb), segs=36)
     # Banda superior estriada, banda inferior i punt de mira.

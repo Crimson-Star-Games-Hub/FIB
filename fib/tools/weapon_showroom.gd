@@ -8,7 +8,8 @@ extends SceneTree
 ## Amb `--escena=hospital` (una vista de `benchmark_gpu.gd`) les captures en
 ## primera persona es fan dins del joc, amb la llum i el post-processat reals.
 ## `--roba=camisa_blava`, `--pell=0..5` i `--genere=dona` canvien els braços, i les
-## vistes `recarrega20`..`recarrega90` capturen aquell percentatge de la recàrrega.
+## vistes `buida20`..`buida90` (amb el carregador buit), `tret05`..`tret90` (centèsimes
+## de segon després de disparar) i `recarrega20`..`recarrega90` capturen aquell percentatge de la recàrrega.
 
 const VIEWS := {
 	"dreta": Vector3(1.0, 0.12, 0.0),
@@ -52,7 +53,7 @@ func _run() -> void:
 	var views := _arg("vistes", ",".join(VIEWS.keys() + FIRST_PERSON)).split(",", false)
 	for id in ids:
 		for view in views:
-			if FIRST_PERSON.has(view) or view.begins_with("recarrega"):
+			if FIRST_PERSON.has(view) or view.begins_with("recarrega") or view.begins_with("buida") or view.begins_with("tret"):
 				await _first_person(StringName(id), view)
 			else:
 				await _turntable(StringName(id), view)
@@ -91,6 +92,17 @@ func _first_person(id: StringName, view: String) -> void:
 	_camera.add_child(viewmodel)
 	viewmodel.set_aiming(view == "apuntant")
 	await create_timer(0.6).timeout
+	var weapon: Resource = state.equipped_weapon()
+	state._magazines[weapon.id] = 0 if view.begins_with("buida") else weapon.magazine_size
+	viewmodel.refresh()
+	if view.begins_with("tret"):
+		viewmodel.play_attack()
+		await create_timer(int(view.trim_prefix("tret")) / 100.0).timeout
+		viewmodel.process_mode = Node.PROCESS_MODE_DISABLED
+	if view.begins_with("buida"):
+		viewmodel.play_reload(3.0)
+		await create_timer(3.0 * int(view.trim_prefix("buida")) / 100.0).timeout
+		viewmodel.process_mode = Node.PROCESS_MODE_DISABLED
 	if view.begins_with("recarrega"):
 		viewmodel.play_reload(3.0)
 		await create_timer(3.0 * int(view.trim_prefix("recarrega")) / 100.0).timeout

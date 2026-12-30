@@ -74,6 +74,10 @@ const SPRINT_POS_OFFSET := Vector3(0.02, -0.14, 0.06)
 const SPRINT_ROT_OFFSET := Vector3(-0.28, 0.06, 0.04)
 ## Recàrrega: l'arma puja el morro i ensenya el carregador a la mà esquerra.
 const RELOAD_DOWN_POS := Vector3(-0.05, 0.01, 0.02)
+## Mentre la mà dreta arma l'AK o el Dragunov.
+const RACK_POS := Vector3(-0.07, 0.03, 0.0)
+const RACK_ROT := Vector3(0.10, 0.16, 0.85)
+const RACK_TURN_TIME := 0.14
 ## Les armes curtes, a més, s'acosten al centre: si no, el carregador, que surt pel
 ## puny, quedaria per sota de la vista.
 const RELOAD_COMPACT_POS := Vector3(-0.09, 0.11, -0.03)
@@ -250,6 +254,7 @@ func refresh() -> void:
 		_model.rotation = BLOCK_ROT
 	_arms.refresh_look()
 	_arms.set_weapon(model_id, hero_model)
+	_arms.set_empty(_is_empty(weapon))
 	_apply_viewmodel_layer()
 
 
@@ -292,17 +297,29 @@ func play_reload(duration: float) -> void:
 	var base_rot := _posture_rot()
 	var down_pos := base_pos + _reload_pos
 	var down_rot := base_rot + RELOAD_DOWN_ROT
-	_arms.play_reload(duration)
+	_arms.play_reload(duration, _is_empty(GameState.equipped_weapon()))
 	_reload_tween = create_tween()
 	_reload_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_reload_tween.tween_property(_model, "position", down_pos, 0.16)
 	_reload_tween.parallel().tween_property(_model, "rotation", down_rot, 0.16)
-	_reload_tween.tween_interval(maxf(0.08, duration - 0.34))
+	var hold := maxf(0.08, duration - 0.34)
+	if _arms.racks_right_side():
+		# La maneta és al costat que no es veu: l'arma es tomba per ensenyar-la.
+		var before := maxf(0.0, duration * FirstPersonReload.RACK_AT - 0.16)
+		_reload_tween.tween_interval(before)
+		_reload_tween.tween_property(_model, "rotation", base_rot + RACK_ROT, RACK_TURN_TIME)
+		_reload_tween.parallel().tween_property(_model, "position", base_pos + RACK_POS, RACK_TURN_TIME)
+		hold = maxf(0.0, hold - before - RACK_TURN_TIME)
+	_reload_tween.tween_interval(hold)
 	_reload_tween.tween_property(_model, "position", base_pos, 0.18)
 	_reload_tween.parallel().tween_property(_model, "rotation", base_rot, 0.18)
 	_reload_tween.tween_callback(func() -> void:
 		_reloading = false
 	)
+
+
+static func _is_empty(weapon: ItemDef) -> bool:
+	return weapon != null and weapon.has_magazine() and GameState.rounds_in_magazine(weapon) == 0
 
 
 ## Cancel·la la recàrrega i torna de cop a la postura activa (canvi d'arma).
@@ -313,6 +330,7 @@ func cancel_reload() -> void:
 	_reloading = false
 	if _arms != null:
 		_arms.cancel_reload()
+		_arms.set_empty(_is_empty(GameState.equipped_weapon()))
 	if _model != null:
 		_model.position = _posture_pos()
 		_model.rotation = _posture_rot()
@@ -393,7 +411,7 @@ func play_attack(weapon: ItemDef = null) -> void:
 		_swing.parallel().tween_property(_model, "rotation", base_rot, 0.24)
 	else:
 		# Retrocedir lleugerament l'arma amb cada tret.
-		_arms.pull_trigger()
+		_arms.fire(Combat.attack_cooldown(weapon), _is_empty(weapon))
 		_swing.tween_property(
 			_model, "position", base_pos + Vector3(0.0, 0.03, 0.11), 0.05
 		).set_ease(Tween.EASE_OUT)
