@@ -8,6 +8,7 @@ extends "res://scripts/district_world.gd"
 ##   - `caos_estacion_tracks.gd`: quatre vies, pas de vianants, vagons i senyals.
 ##   - `caos_estacion_barrios.gd`: Mercado Negro, Talleres amb banc de fabricació,
 ##     Corrales de la Horda, Almacén exterior i skyline.
+##   - `caos_estacion_blocks.gd`: blocs populars, dipòsit, horta i skyline.
 ##   - `EstacionSpawner` (node germà): Corralero, Matón, La Sombra, El Chapista,
 ##     Nadia i el Prisionero dels corrals.
 ##
@@ -20,6 +21,7 @@ const EDIFICIO_SCRIPT := preload("res://scripts/caos_estacion_edificio.gd")
 const CANOPY_SCRIPT := preload("res://scripts/caos_estacion_canopy.gd")
 const TRACKS_SCRIPT := preload("res://scripts/caos_estacion_tracks.gd")
 const BARRIOS_SCRIPT := preload("res://scripts/caos_estacion_barrios.gd")
+const BLOCKS_SCRIPT := preload("res://scripts/caos_estacion_blocks.gd")
 const StaticBatcherScript := preload("res://scripts/static_batcher.gd")
 
 const BOUND_HALF_X := 44.0
@@ -35,6 +37,7 @@ func _ready() -> void:
 	CANOPY_SCRIPT.new(_b).build(self)
 	TRACKS_SCRIPT.new(_b).build(self)
 	BARRIOS_SCRIPT.new(_b).build(self)
+	BLOCKS_SCRIPT.new(_b).build(self)
 	_build_bounds(BOUND_HALF_X, BOUND_Z0, BOUND_Z1, BOUND_HEIGHT)
 	_apply_night_lights()
 	StaticBatcherScript.bake_deferred(self)

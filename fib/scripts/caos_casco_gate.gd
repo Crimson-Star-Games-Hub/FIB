@@ -11,8 +11,9 @@ const ARCH_HALF_SPAN := 4.6
 const WALL_HALF_X := 44.0
 const WALL_HEIGHT := 4.2
 const WALL_DEPTH := 1.0
-const TRIGGER_Z := 42.6
-const TRIGGER_SIZE := Vector3(8.0, 4.0, 1.6)
+## Es torna a El Arrabal per la riba sud, passat el pont (`caos_river.gd`).
+const TRIGGER_Z := 90.9
+const TRIGGER_SIZE := Vector3(13.6, 4.0, 1.6)
 const TRIGGER_TITLE := "EL ARRABAL"
 const TRIGGER_ARRIVAL := &"caos_arrabal_from_casco"
 const ENSANCHE_X := -42.6
@@ -51,7 +52,7 @@ func _build_gate(root: Node3D) -> void:
 			Vector3(px, 3.0, ARCH_Z), 0.0, "ColisioPilarPortal")
 	_b.add_mesh_box(Vector3(ARCH_HALF_SPAN * 2.0 + 1.4, 1.1, 1.7),
 		Vector3(0.0, 6.05, ARCH_Z), stone, Vector3.ZERO, root)
-	_b.add_sign("CASCO VIEJO", Vector3(0.0, 5.95, ARCH_Z - 0.92), PI, 42,
+	_b.add_sign("CASCO VIEJO", Vector3(0.0, 5.95, ARCH_Z + 0.92), 0.0, 42,
 		Color(0.93, 0.85, 0.66), root)
 	# Murs de pedra a banda i banda fins als límits del districte.
 	var gate_half := ARCH_HALF_SPAN + 0.62
@@ -79,7 +80,7 @@ func _build_gate(root: Node3D) -> void:
 	# Llum càlid sota l'arc.
 	var lamp := OmniLight3D.new()
 	lamp.name = "LlumPortalCasco"
-	lamp.position = Vector3(0.0, 4.9, ARCH_Z - 1.3)
+	lamp.position = Vector3(0.0, 4.9, ARCH_Z + 1.4)
 	lamp.light_color = Color(1.0, 0.72, 0.42)
 	lamp.light_energy = 2.1
 	lamp.omni_range = 14.0

@@ -6,6 +6,8 @@ tags: [disseny, ciudad_caos, ensanche, embajada, scene, assets, fase3]
 
 Tercer districte jugable de [[Pla de Ciudad Caos]] (**Fase 3**, 2026-12-24). És el barri de la reconstrucció fallida: grans avingudes i places de formigó fred, bloques inacabats, una grua morta i l'obra aturada del monument de la plaça. Al bell mig hi ha l'**Embaixada de la Confederació de l'Ebre**, l'única illa Art Deco de la ciutat (marbre negre, llautó daurat i laca), flanquejada per la **Casa de Canvi de los Barons** i la **Delegació del Tecnat d'Al-Andalus**.
 
+> **Ciudad Caos 2.0, fase 1 (2026-12-30):** volums grisos de `caos_ensanche_blocks.gd`: avinguda, blocs populars, torre de formigó, tramvia i La Colonia, amb entrada lliure des del Paseo de la Embajada. Només queda una obra sense acabar.
+
 - **Escenes:** `scenes/caos_ensanche.tscn` (exterior) i `scenes/caos_embajada.tscn` (interior Art Deco).
 - **Mapa local:** `caos_ensanche` (X −44..44, Z −44..44; terreny visible X ±60, Z −68..60) i `caos_embajada` (X −12..12, Z −10..10).
 - **Títols emergents:** `EL ENSANCHE` i `EMBAJADA DE LA CONFEDERACIÓ DEL EBRO` (targetes: «Ciudad Caos · El Ensanche» i «Ciudad Caos · Embaixada de la CdE»).

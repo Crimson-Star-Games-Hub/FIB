@@ -233,7 +233,7 @@ func _build_street_props(root: Node3D) -> void:
 	_b.street_lamp(Vector3(4.4, 0.0, 25.0), 180.0, 1.9, 11.0, node)
 	_b.street_lamp(Vector3(-4.4, 0.0, 25.0), 0.0, 1.9, 11.0, node)
 	# Vehicles abandonats i tanques fora dels eixos de pas.
-	for spec in [["car_wreck", -22.0, 10.6, 18.0], ["car_wreck", 22.0, -11.2, -32.0],
+	for spec in [["car_wreck", -31.0, -6.0, 8.0], ["car_wreck", 21.6, -13.0, -32.0],
 			["car_wreck", -8.0, 21.6, 75.0]]:
 		_b.raso(String(spec[0]), Vector3(float(spec[1]), 0.0, float(spec[2])),
 			float(spec[3]), 0.96, true, "CotxeEnsanche", node)
@@ -243,14 +243,12 @@ func _build_street_props(root: Node3D) -> void:
 	_b.raso("trash_bin", Vector3(-20.8, 0.0, -1.8), 0.0, 1.0, false, "PapereraEnsancheA", node)
 	_b.raso("trash_bag", Vector3(-21.4, 0.0, 1.2), 25.0, 1.0, false, "BossesEnsancheA", node)
 	_b.raso("trash_bin", Vector3(18.4, 0.0, 2.2), 0.0, 1.0, false, "PapereraEnsancheB", node)
-	_b.raso("trash_bag", Vector3(19.0, 0.0, -17.2), -20.0, 1.0, false, "BossesEnsancheB", node)
+	_b.raso("trash_bag", Vector3(19.0, 0.0, -16.0), -20.0, 1.0, false, "BossesEnsancheB", node)
 	_b.platja("scav_tent", Vector3(-16.0, 0.0, 18.4), 20.0, 1.0, true, "TendaEnsancheA", node)
 	_b.platja("scav_tent", Vector3(22.4, 0.0, 16.2), -15.0, 1.0, true, "TendaEnsancheB", node)
 	_b.camp("scrap_barrier", Vector3(17.6, 0.0, 7.2), 80.0, 1.05, true, "BarreraEnsancheA", node)
 	_b.camp("scrap_barrier", Vector3(-17.8, 0.0, -3.4), 15.0, 1.05, true, "BarreraEnsancheB", node)
 	_b.raso("rubble", Vector3(-10.0, 0.0, 15.8), 35.0, 0.9, false, "RunaEnsancheA", node)
 	_b.raso("rubble", Vector3(13.4, 0.0, 10.6), -20.0, 0.9, false, "RunaEnsancheB", node)
-	_b.raso("rubble", Vector3(14.6, 0.0, -25.0), 12.0, 1.0, false, "RunaEnsancheC", node)
-	_b.raso("rubble", Vector3(-16.8, 0.0, -27.0), -30.0, 0.95, false, "RunaEnsancheD", node)
 	_b.raso("crate", Vector3(19.2, 0.0, 10.6), 22.0, 0.95, true, "CaixaEnsancheA", node)
 	_b.raso("barrel", Vector3(20.1, 0.0, 10.1), 0.0, 1.0, true, "BarrilEnsancheA", node)

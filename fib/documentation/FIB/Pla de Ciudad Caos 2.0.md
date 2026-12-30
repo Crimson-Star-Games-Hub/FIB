@@ -4,7 +4,7 @@ tags: [disseny, plan, ciudad_caos, grafics, murcia]
 
 # Pla de Ciudad Caos 2.0
 
-> **Estat:** proposta del 2026-12-30. Res d'aquest document no està implementat.
+> **Estat:** la fase 1 (volums grisos) és feta el 2026-12-30 i espera aprovació. La resta no està implementada.
 > Substitueix la secció 4 (estil arquitectònic) de [[Pla de Ciudad Caos]]. L'accés, les faccions, les missions i els interiors d'aquell pla continuen valent.
 
 ## 1. Objectiu
@@ -187,8 +187,8 @@ Límits del pla gràfic per vista a Mitjà: 2 M de triangles, 1.000 draw calls i
 
 ## 7. Fases
 
-- [ ] **0. Base.** Esperar que la branca gràfica arribi a `main` i sortir d'allà. Treure Ciudad Caos de la seva Fase 7. Captures i mesures de partida dels quatre districtes.
-- [ ] **1. Volums grisos.** Els quatre districtes tancats amb caixes a escala real, riu i skyline inclosos. Es passeja i es corregeix abans de modelar res. **Cal la teva aprovació.**
+- [x] **0. Base.** Feta sobre la branca gràfica del 2026-12-30, sense esperar `main`. Queda pendent: Treure Ciudad Caos de la seva Fase 7. Captures i mesures de partida dels quatre districtes.
+- [x] **1. Volums grisos.** Feta el 2026-12-30, pendent d'aprovar. Els quatre districtes tancats amb caixes a escala real, riu i skyline inclosos. Es passeja i es corregeix abans de modelar res. **Cal la teva aprovació.**
 - [ ] **2. Pilot: El Ensanche.** Kit popular, avinguda i Art Déco, torre de formigó i La Colonia fins al nivell final. **Cal la teva aprovació.**
 - [ ] **3. El Arrabal.** Doble H, mercat, patis i baixos.
 - [ ] **4. El Casco Viejo.** Riu, pont, carrers, catedral, El Coso i Pasaje.
@@ -216,6 +216,25 @@ Límits del pla gràfic per vista a Mitjà: 2 M de triangles, 1.000 draw calls i
 
 **Fotos teves:** no calen per començar. Les més útils serien de La Paz, La Fama i l'Infante a peu de carrer: a Commons només n'he trobat una de La Paz i cap de La Fama.
 
-## 9. Crèdits de les fotos
+## 9. Personatges únics proposats
+
+Proposta, no implementada: els personatges i les missions els fa l'usuari. El fil comú és **l'aigua**: surt del dipòsit de La Estación, raja a la font de La Colonia i no arriba als blocs.
+
+| Personatge | On | Qui és i què vol |
+| --- | --- | --- |
+| **La Perala** | Arrabal, pati de les Barracas | Presidenta d'escala d'un bloc de deu plantes. Reparteix els torns d'aigua i no perdona cap trampa. |
+| **Blas el Palomero** | Arrabal, vora la Posada | Cria coloms al terrat i porta missatges entre districtes. Sap qui entra a la ciutat, no per què. |
+| **Fulgencio** | Casco, capelleta del pont | Cuida la Virgen de los Peligros i cobra pas a qui li sembla ric. |
+| **Salvador el Campanero** | Casco, peu de la torre | Viu a la catedral, mig sord. Toca quan la Horda surt d'El Coso i hi ha qui el vol callat. |
+| **La Cañera** | Casco, riba del Segura | Treu canyes i ferralla del llit. El riu li porta coses que algú volia perdre. |
+| **Doña Leonor** | Ensanche, La Colonia | Mestressa de la font. Creu que l'ordre s'aguanta perquè ella té la clau. |
+| **Julián** | Ensanche, La Colonia i blocs del sud | Hi fa de jardiner de dia i viu als blocs. En treu aigua d'amagat. |
+| **El Tranviario** | Ensanche, tramvia encallat | Hi viu i hi cobra bitllet. Està convençut que un dia arrencarà. |
+| **Amparo la del Depósito** | Estación, dipòsit d'aigua | Té la vàlvula. La Horda, La Colonia i els blocs li demanen el mateix. |
+| **Las Moñino** | Estación, darreres dels blocs | Dues germanes bugaderes. Per la roba saben qui falta de casa. |
+
+Per començar, La Perala, Doña Leonor i Amparo: amb totes tres el conflicte de l'aigua ja s'entén.
+
+## 10. Crèdits de les fotos
 
 Wikimedia Commons. **CC0, Zarateman:** Gran Vía 01 i 11, Calle Ricardo Gil, Edificio Hispania, Plaza de Santa Isabel, Pasarela Miguel Caballero. **CC0, Gregorico:** Platería. **Domini públic, Gustave Gillman:** façana i torre. **CC BY-SA 4.0:** La Paz (B.N.Sanchez.), Plaza Belluga (Vescoolz), Puente de los Peligros (H.Helmlechner), Casa Portela (P4K1T0), galeria del Casino (Zandcee). **CC BY-SA 3.0:** plaça de toros (Gregorico). **CC BY 2.0:** estació (Sharon Hahn Darlin).

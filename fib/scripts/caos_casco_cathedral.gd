@@ -7,8 +7,6 @@ extends RefCounted
 const CATHEDRAL_Z := -26.5
 const CATHEDRAL_CENTER := Vector3(0.0, 0.0, -33.5)
 const CATHEDRAL_SIZE := Vector3(25.0, 20.0, 14.0)
-const TOWER_X := 8.6
-const TOWER_W := 5.6
 const PALACIO_POS := Vector3(-26.0, 0.0, -22.0)
 const PALACIO_CENTER := Vector3(-33.9, 5.5, -22.0)
 const FOUNTAIN_POS := Vector3(-8.0, 0.0, 8.0)
@@ -67,7 +65,6 @@ func _build_cathedral(root: Node3D) -> void:
 	var plaster_ochre: Material = _b.mat("plaster_ochre")
 	var dark: Material = _b.mat("charcoal")
 	var iron: Material = _b.mat("wrought_iron")
-	var roof: Material = _b.mat("terracotta")
 	# Cos de la nau i col·lisió principal.
 	_b.add_mesh_box(Vector3(21.0, 12.0, 13.5), Vector3(0.0, 6.0, -33.5), plaster,
 		Vector3.ZERO, node)
@@ -101,10 +98,7 @@ func _build_cathedral(root: Node3D) -> void:
 		_b.add_mesh_box(Vector3(8.0 - float(i) * 0.8, 0.22, 0.8),
 			Vector3(0.0, 0.05 + float(2 - i) * 0.09, 0.65 + float(i) * 0.84), stone_dark,
 			Vector3.ZERO, fac)
-	# Torre oest (esquerra), escapçada i en ruïnes.
-	_build_tower(node, -TOWER_X, 13.5, true, stone, stone_dark, plaster, dark, iron, roof)
-	# Torre est (dreta), més alta i amb cúpula.
-	_build_tower(node, TOWER_X, 20.5, false, stone, stone_dark, plaster, dark, iron, roof)
+	# La torre, a l'esquerra com la real, és a `caos_casco_blocks.gd`.
 	# Runa i pedres caigudes a la base, fora dels graons i del pas.
 	for spec in [[-18.0, -23.0, 18.0, 1.1], [7.2, -21.6, -30.0, 0.85],
 			[-9.4, -21.8, 45.0, 0.85]]:
@@ -116,54 +110,6 @@ func _build_cathedral(root: Node3D) -> void:
 		_b.add_mesh_box(Vector3(0.9, 0.45, 0.7),
 			Vector3(px, 0.22, -23.4 - float(i % 3) * 0.45), stone_dark,
 			Vector3(0.1 * float(i % 3), 0.5 * float(i), 0.15), node)
-
-
-func _build_tower(parent: Node3D, x: float, height: float, ruined: bool,
-		stone: Material, stone_dark: Material, plaster: Material, dark: Material,
-		iron: Material, roof: Material) -> void:
-	var node := Node3D.new()
-	node.name = "TorreOest" if x < 0.0 else "TorreEst"
-	node.position = Vector3(x, 0.0, CATHEDRAL_Z)
-	parent.add_child(node)
-	var w := TOWER_W
-	var d := TOWER_W
-	_b.add_mesh_box(Vector3(w, height, d), Vector3(0.0, height * 0.5, 0.0),
-		stone if not ruined else plaster, Vector3.ZERO, node)
-	_b.add_collision_box(parent, Vector3(w + 0.2, height, d + 0.2),
-		Vector3(x, height * 0.5, CATHEDRAL_Z), 0.0, "ColisioTorre")
-	# Façana de la torre (local +Z sud).
-	var fac: Node3D = _b.facade(node, Vector3(0.0, 0.0, d * 0.5 + 0.02), 0.0, "FacanaTorre")
-	if ruined:
-		_b.add_arched_opening(fac, 0.0, 6.5, 1.3, 2.6, stone_dark, dark, 0.14)
-		_b.add_cornice(fac, 0.0, 5.6, w + 0.3, 0.4, stone_dark, 0.15)
-		# Coronació trencada: blocs esglaonats.
-		for i in range(5):
-			var px := -1.9 + float(i) * 0.95
-			var bh := 0.7 + float((i * 3) % 3) * 0.5
-			_b.add_mesh_box(Vector3(0.95, bh, 1.1),
-				Vector3(px, height + bh * 0.5, -1.2 + float(i % 2) * 0.7), stone_dark,
-				Vector3(0.0, 0.12 * float(i % 2), 0.0), node)
-	else:
-		for sx: float in [-1.15, 1.15]:
-			_b.add_arched_opening(fac, sx, height - 6.2, 1.2, 3.4, stone_dark, dark, 0.14)
-		_b.add_round_window(fac, 0.0, height - 1.8, 0.85, stone_dark, dark)
-		_b.add_cornice(fac, 0.0, height - 8.6, w + 0.35, 0.45, stone_dark, 0.18)
-		_b.add_cornice(fac, 0.0, height, w + 0.5, 0.55, stone_dark, 0.22)
-		# Tambor i cúpula.
-		_b.add_mesh_cylinder(2.0, 1.2, Vector3(0.0, height + 0.6, 0.0), stone_dark,
-			Vector3.ZERO, node)
-		var dome := MeshInstance3D.new()
-		dome.mesh = MeshFactory.sphere(2.05, 2.6, 20, 10)
-		dome.material_override = roof
-		dome.position = Vector3(0.0, height + 2.25, 0.0)
-		node.add_child(dome)
-		_b.add_mesh_cylinder(0.18, 1.3, Vector3(0.0, height + 3.95, 0.0), iron,
-			Vector3.ZERO, node)
-		_b.add_mesh_box(Vector3(0.8, 0.13, 0.13), Vector3(0.0, height + 4.05, 0.0), iron,
-			Vector3.ZERO, node)
-	# Les torres tenen la base fins a la cornisa del cos.
-	_b.add_mesh_box(Vector3(w + 0.35, 0.55, d + 0.35), Vector3(0.0, 4.7, 0.0),
-		stone_dark, Vector3.ZERO, node)
 
 
 func _build_palacio(root: Node3D) -> void:

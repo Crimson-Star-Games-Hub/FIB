@@ -9,7 +9,8 @@ extends "res://scripts/district_world.gd"
 ##     (Art Deco negre i daurat) amb porta funcional.
 ##   - `caos_ensanche_barrios.gd`: Casa de Canvi de los Barons, Delegació del
 ##     Tecnat i mobiliari urbà.
-##   - `caos_ensanche_blocks.gd`: bloques de formigó inacabats i skyline.
+##   - `caos_ensanche_blocks.gd`: edificis (avinguda, blocs populars, La
+##     Colonia, torre de formigó), tramvia i skyline.
 ##   - `EnsancheSpawner` (node germà): cambista, técnica, capatàs i dos guàrdies.
 ##
 ## Convenció: X cap a l'est, Z cap al sud, Y amunt. El jugador arriba des del

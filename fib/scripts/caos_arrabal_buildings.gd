@@ -1,8 +1,7 @@
 extends RefCounted
 ## **Edificis d'El Arrabal**: el Cobertizo (taller i banc de fabricació), la
-## Posada del nord-est, les Barracas del Barranco a llevant, els blocs de
-## cases que tanquen el perímetre, el carreró tallat cap al Casco Viejo i
-## l'skyline de fons (fora dels límits jugables).
+## Posada del nord-est, les Barracas del Barranco a llevant i el pas al Casco
+## Viejo. Els blocs que tanquen el barri i l'skyline són a `caos_arrabal_blocks.gd`.
 ##
 ## Reutilitza els GLB del kit Brutalista d'El Raso (`RB_GasShop`,
 ## `RB_HouseBlock*`, `RB_FactoryHallRuined`) i els kits del Camp i de la Platja
@@ -38,9 +37,7 @@ func build(parent: Node3D) -> void:
 	_build_cobertizo(root)
 	_build_posada(root)
 	_build_barracas(root)
-	_build_perimeter_houses(root)
 	_build_casco_portal(root)
-	_build_skyline(root)
 	_build_street_props(root)
 
 
@@ -186,33 +183,6 @@ func _build_shack(parent: Node3D, node_name: String, pos: Vector3, size: Vector3
 
 
 # ============================================================================
-#  Cases del perímetre
-# ============================================================================
-
-func _build_perimeter_houses(root: Node3D) -> void:
-	var node := Node3D.new()
-	node.name = "CasesPerimetre"
-	root.add_child(node)
-	# [asset, posició, gir, mida col·lisió, alçada]
-	var houses := [
-		["house_2f", Vector3(-37.8, 0.0, -22.0), 90.0, Vector3(11.4, 10.0, 9.8), 10.0],
-		["house_1f", Vector3(-37.8, 0.0, 28.5), 90.0, Vector3(10.8, 5.5, 9.8), 5.5],
-		["house_2f", Vector3(38.0, 0.0, -20.0), -90.0, Vector3(11.4, 10.0, 9.8), 10.0],
-		["house_1f", Vector3(38.0, 0.0, 29.0), -90.0, Vector3(10.8, 5.5, 9.8), 5.5],
-		["house_2f", Vector3(-18.0, 0.0, -32.0), 0.0, Vector3(9.8, 10.0, 11.4), 10.0],
-		["house_2f", Vector3(28.0, 0.0, -32.0), 0.0, Vector3(9.8, 10.0, 11.4), 10.0],
-	]
-	for raw in houses:
-		var spec: Array = raw as Array
-		var pos: Vector3 = spec[1]
-		var yaw := float(spec[2])
-		var col_size: Vector3 = spec[3]
-		_b.raso(String(spec[0]), pos, yaw, 1.0, false, "CasaPerimetre", node)
-		_b.add_collision_box(node, col_size, pos + Vector3(0.0, float(spec[4]) * 0.5, 0.0),
-			0.0, "ColisioCasaPerimetre")
-
-
-# ============================================================================
 #  Portal del Casco Viejo (nord, obert a la Fase 2)
 # ============================================================================
 
@@ -273,32 +243,7 @@ func _build_casco_portal(root: Node3D) -> void:
 	node.add_child(trigger)
 	# Runa a banda i banda de l'arc, enfora del pas i dels murs.
 	_b.raso("rubble", Vector3(-10.4, 0.0, -31.4), 15.0, 0.85, false, "RunaPortalCascoA", node)
-	_b.raso("rubble", Vector3(9.6, 0.0, -31.6), -20.0, 0.85, false, "RunaPortalCascoB", node)
-
-
-# ============================================================================
-#  Skyline de fons (fora dels límits jugables)
-# ============================================================================
-
-func _build_skyline(root: Node3D) -> void:
-	var node := Node3D.new()
-	node.name = "SkylineCiutat"
-	root.add_child(node)
-	# Houses north backdrop: keep a northern skyline clear of the new portal corridor.
-	_b.raso("factory_ruined", Vector3(20.0, 0.0, -52.0), 0.0, 1.0, false, "FabricaFons", node)
-	_b.raso("chimney", Vector3(39.0, 0.0, -46.0), 0.0, 1.0, false, "XemeneiaFons", node)
-	_b.raso("house_2f", Vector3(-30.0, 0.0, -50.0), 0.0, 1.0, false, "CasaFonsA", node)
-	_b.raso("house_2f", Vector3(-44.0, 0.0, -44.0), 90.0, 1.0, false, "CasaFonsB", node)
-	_b.raso("house_2f", Vector3(50.0, 0.0, -34.0), -90.0, 1.0, false, "CasaFonsC", node)
-	# Oest i est, més enllà de les cases del perímetre.
-	_b.raso("house_2f", Vector3(-50.0, 0.0, 0.0), 90.0, 1.0, false, "CasaFonsOestA", node)
-	_b.raso("house_2f", Vector3(-50.0, 0.0, 14.0), 90.0, 1.0, false, "CasaFonsOestB", node)
-	_b.raso("house_2f", Vector3(50.0, 0.0, 6.0), -90.0, 1.0, false, "CasaFonsEstA", node)
-	_b.raso("house_2f", Vector3(50.0, 0.0, 20.0), -90.0, 1.0, false, "CasaFonsEstB", node)
-	# Sud, darrere la tanca del control.
-	_b.raso("house_2f", Vector3(-28.0, 0.0, 52.5), 180.0, 1.0, false, "CasaFonsSudA", node)
-	_b.raso("house_2f", Vector3(16.0, 0.0, 53.5), 180.0, 1.0, false, "CasaFonsSudB", node)
-	_b.raso("house_1f", Vector3(40.0, 0.0, 52.0), 180.0, 1.0, false, "CasaFonsSudC", node)
+	_b.raso("rubble", Vector3(7.9, 0.0, -32.4), -20.0, 0.85, false, "RunaPortalCascoB", node)
 
 
 # ============================================================================
@@ -336,6 +281,5 @@ func _build_street_props(root: Node3D) -> void:
 	_b.raso("dead_tree", Vector3(12.8, 0.0, 29.6), 65.0, 0.85, false, "ArbreMortCarrer", node)
 	# Cotxe abandonat a l'entrada i runa escampada.
 	_b.raso("car_wreck", Vector3(5.4, 0.0, 26.6), 78.0, 1.0, true, "CotxeAccés", node)
-	_b.raso("rubble", Vector3(-10.2, 0.0, 39.2), 15.0, 0.9, false, "RunaControl", node)
-	_b.raso("rubble", Vector3(22.4, 0.0, 28.2), 50.0, 1.0, false, "RunaEst", node)
+	_b.raso("rubble", Vector3(-9.2, 0.0, 37.0), 15.0, 0.9, false, "RunaControl", node)
 	_b.raso("rubble", Vector3(-31.0, 0.0, -29.6), -15.0, 1.1, false, "RunaOest", node)

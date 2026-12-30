@@ -29,6 +29,29 @@ Regles:
 
 ---
 
+## [2026-12-30] Ciudad Caos 2.0, fase 1: volums grisos dels quatre districtes
+
+- **Què:** els quatre districtes ja són carrers tancats per edificis a escala real, de moment en gris i sense finestres ni textures pròpies.
+	- **El Ensanche:** avinguda de 18 m entre façanes de 9 a 12 plantes, blocs populars al sud, torre de formigó de 16 plantes, La Colonia (jardí tancat amb font i quatre edificis Art Déco), tramvia encallat i una sola obra sense acabar.
+	- **El Arrabal:** blocs de 5 a 12 plantes per les quatre bandes. El Cobertizo i la Posada queden als baixos de dos blocs.
+	- **El Casco Viejo:** el mapa creix 48 m cap al sud amb el riu Segura i el Puente de los Peligros. Calle Mayor de 7 m, plaça tancada, torre de la catedral de 62 m a l'esquerra, El Coso de tres pisos i el Pasaje del Cardenal, que només es veu des de fora.
+	- **La Estación:** darreres de blocs a llevant i ponent, dipòsit d'aigua i, al sud, horta morta i serra.
+	- **Skyline comú:** ciutat de fons, serra al sud i Cristo de Monteagudo.
+- **Canviat:** des d'El Arrabal s'arriba al Casco per la riba sud, a `(0, 0,2, 86)`, i la sortida és a la mateixa riba. S'han mogut els props que quedaven dins dels edificis nous i s'han tret les cases i l'skyline antics.
+- **Sense canvis:** cap missió ni cap personatge nou.
+- **Per què:** passejar la ciutat i corregir-ne la mida abans de modelar res ([[Pla de Ciudad Caos 2.0]]).
+- **Reutilitza:** `StaticBatcher`, `StaticOccluder`, `MeshFactory`, `PbrMaterialLibrary` i el terreny compartit `caos_district_terrain.gd`.
+- **Fitxers afectats:**
+	- `scripts/caos_facade_kit.gd`, `caos_landmarks.gd`, `caos_skyline.gd`, `caos_river.gd` — nous: edificis des d'una fitxa, fites, fons i riu.
+	- `scripts/caos_arrabal_blocks.gd`, `caos_casco_blocks.gd`, `caos_estacion_blocks.gd` — nous; `caos_ensanche_blocks.gd` — reescrit. Fitxes d'edificis de cada districte.
+	- `scripts/caos_arrabal_buildings.gd`, `caos_casco_barrios.gd`, `caos_casco_cathedral.gd`, `caos_casco_gate.gd`, `caos_casco_terrain.gd`, `caos_ensanche_barrios.gd`, `caos_ensanche_gate.gd`, `caos_ensanche_terrain.gd` i els quatre `caos_*_world.gd` — connexió i props recol·locats.
+	- `scripts/locations/caos_casco.gd`, `caos_ensanche.gd` — mapa, arribada i zones noves.
+	- `tests/test_caos_volums.gd` — nou: alçades, i recorregut a peu fins a cada persona, ronda, porta i arribada.
+	- `tools/benchmark_gpu.gd` — vistes noves dels quatre districtes.
+- **Verificació:** 1.553 proves correctes. Als quatre districtes, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines amb cartells. `audit_zfight` dona les mateixes cares visibles que sense els volums (8, 78, 192 i 708): ja hi eren abans i queden a [[TO DO]].
+- **Rendiment (Mitjà, 1280×720):** els volums sumen de 2 a 141 crides de dibuix per vista. Quatre vistes passen de 1.000; les dues que s'han mesurat sense volums ja en passaven.
+- **Mecàniques tocades:** mapa i arribada d'El Casco Viejo ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Pla de Ciudad Caos 2.0
 
 - **Què:** proposta de redisseny visual de Ciudad Caos a partir de la Múrcia contemporània, amb blocs populars brutalistes i enclavaments Art Déco. Només documentació: no canvia cap escena ni cap script.

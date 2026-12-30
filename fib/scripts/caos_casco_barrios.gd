@@ -2,7 +2,7 @@ extends RefCounted
 ## **Barris del Casco Viejo**: l'Hospital de la Caridad (façana i porta cap a
 ## l'interior dels Jesuïtes), el recinte exterior d'El Coso (plaça de toros amb
 ## porta cap a l'arena), el Barrio de las Adoberías amb la casa segura de Terra
-## Lliure, les cases del perímetre, l'skyline i el mobiliari urbà.
+## Lliure i el mobiliari urbà. Les cases i l'skyline són a `caos_casco_blocks.gd`.
 
 const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
 const RASO_MATS := preload("res://scripts/raso_material_library.gd")
@@ -35,7 +35,7 @@ func build(parent: Node3D) -> void:
 	_build_hospital(root)
 	_build_coso_exterior(root)
 	_build_adoberias(root)
-	_build_perimeter_and_skyline(root)
+	_build_ruined_walls(root)
 	_build_street_props(root)
 
 
@@ -332,51 +332,18 @@ func _build_rack(parent: Node3D, pos: Vector3, yaw_deg: float, wood: Material,
 
 
 # ============================================================================
-#  Perímetre, cases i skyline
+#  Murs en ruïnes
 # ============================================================================
 
-func _build_perimeter_and_skyline(root: Node3D) -> void:
+func _build_ruined_walls(root: Node3D) -> void:
 	var node := Node3D.new()
 	node.name = "PerimetreCasco"
 	root.add_child(node)
-	# Casa racionalista posterior a la cantonada sud-est, dins dels límits.
-	var inner := [
-		["house_1f", Vector3(32.0, 0.0, 34.0), 180.0, Vector3(9.8, 5.5, 10.8)],
-	]
-	for raw in inner:
-		var spec: Array = raw as Array
-		var pos: Vector3 = spec[1]
-		_b.raso(String(spec[0]), pos, float(spec[2]), 1.0, false, "CasaCasco", node)
-		var size: Vector3 = spec[3]
-		_b.add_collision_box(node, size, pos + Vector3(0.0, size.y * 0.5, 0.0), 0.0,
-			"ColisioCasaCasco")
-	# Skyline de fons, fora dels límits jugables (X ±44, Z −42..44).
-	var backdrop := [
-		["house_2f", Vector3(-52.0, 0.0, -4.0), 90.0],
-		["house_2f", Vector3(-52.0, 0.0, 14.0), 90.0],
-		["house_2f", Vector3(-52.0, 0.0, 36.0), 90.0],
-		["house_2f", Vector3(52.0, 0.0, 6.0), -90.0],
-		["house_2f", Vector3(52.0, 0.0, 24.0), -90.0],
-		["house_2f", Vector3(-34.0, 0.0, 52.0), 180.0],
-		["house_2f", Vector3(-14.0, 0.0, 52.0), 180.0],
-		["house_2f", Vector3(22.0, 0.0, 52.0), 180.0],
-		["house_2f", Vector3(-34.0, 0.0, -52.0), 0.0],
-		["house_2f", Vector3(36.0, 0.0, -56.0), 0.0],
-		["factory_ruined", Vector3(-4.0, 0.0, -56.0), 0.0],
-		["chimney", Vector3(46.0, 0.0, -44.0), 0.0],
-		["chimney", Vector3(52.0, 0.0, 46.0), 0.0],
-	]
-	for raw in backdrop:
-		var spec: Array = raw as Array
-		_b.raso(String(spec[0]), spec[1] as Vector3, float(spec[2]), 1.0, false,
-			"FonsCasco", node)
 	# Murs en ruïnes per tancar els solars buits entre edificis.
-	_b.add_ruined_wall(node, Vector3(-44.0, 0.0, -37.0), Vector3(-18.0, 0.0, -37.0), 3.4,
+	_b.add_ruined_wall(node, Vector3(-44.0, 0.0, -37.0), Vector3(-21.6, 0.0, -37.0), 3.4,
 		0.5, _b.mat("limestone_dark"), 51)
-	_b.add_ruined_wall(node, Vector3(14.0, 0.0, -39.5), Vector3(16.0, 0.0, -15.0), 3.0, 0.5,
+	_b.add_ruined_wall(node, Vector3(14.1, 0.0, -37.3), Vector3(16.0, 0.0, -15.0), 3.0, 0.5,
 		_b.mat("limestone"), 52)
-	_b.add_ruined_wall(node, Vector3(40.0, 0.0, 14.0), Vector3(40.0, 0.0, 33.0), 3.2, 0.45,
-		_b.mat("limestone_dark"), 53)
 
 
 # ============================================================================
@@ -389,32 +356,32 @@ func _build_street_props(root: Node3D) -> void:
 	root.add_child(node)
 	var stone_dark: Material = _b.mat("limestone_dark")
 	# Fanals de sodi.
-	_b.street_lamp(Vector3(6.4, 0.0, 31.0), 180.0, 2.2, 12.0, node)
-	_b.street_lamp(Vector3(-6.4, 0.0, 25.0), 0.0, 2.2, 12.0, node)
+	_b.street_lamp(Vector3(2.9, 0.0, 33.0), 180.0, 2.2, 12.0, node)
+	_b.street_lamp(Vector3(-2.9, 0.0, 24.0), 0.0, 2.2, 12.0, node)
 	_b.street_lamp(Vector3(-12.6, 0.0, 12.6), 0.0, 2.0, 11.5, node)
 	_b.street_lamp(Vector3(12.6, 0.0, 12.6), 180.0, 2.0, 11.5, node)
 	_b.street_lamp(Vector3(-17.0, 0.0, -6.0), 0.0, 2.0, 11.0, node)
 	_b.street_lamp(Vector3(17.4, 0.0, -8.6), 180.0, 2.0, 11.0, node)
-	_b.street_lamp(Vector3(-22.0, 0.0, 9.0), 0.0, 1.9, 10.5, node)
+	_b.street_lamp(Vector3(-23.4, 0.0, 8.4), 0.0, 1.9, 10.5, node)
 	# Bancs de pedra/fusta, arbres morts i brossa saquejable.
-	for spec in [[-5.5, 16.0, 90.0], [5.5, 16.0, -90.0], [-9.6, 1.2, 0.0],
+	for spec in [[-5.5, 14.6, 90.0], [5.5, 14.6, -90.0], [-9.6, 1.2, 0.0],
 			[9.6, 1.2, 180.0], [16.6, 1.0, -90.0]]:
 		_b.raso("bench", Vector3(float(spec[0]), 0.0, float(spec[1])), float(spec[2]), 1.0,
 			true, "BancCasco", node)
-	for pos in [Vector3(-15.5, 0.0, 18.0), Vector3(15.0, 0.0, 18.0),
+	for pos in [Vector3(-9.8, 0.0, 14.6), Vector3(9.8, 0.0, 14.6),
 			Vector3(-20.5, 0.0, -17.5)]:
 		_b.raso("dead_tree", pos, 22.0, 0.9, false, "ArbreMortCasco", node)
-	_b.raso("trash_bin", Vector3(7.4, 0.0, 27.0), 0.0, 1.0, false, "PapereraCasco", node)
-	_b.raso("trash_bag", Vector3(-7.6, 0.0, 26.2), 30.0, 1.0, false, "BossesCasco", node)
-	_b.raso("trash_bin", Vector3(-15.8, 0.0, 5.8), 0.0, 1.0, false, "PapereraPlaçaCasco", node)
+	_b.raso("trash_bin", Vector3(2.8, 0.0, 28.6), 0.0, 1.0, false, "PapereraCasco", node)
+	_b.raso("trash_bag", Vector3(-2.7, 0.0, 29.4), 30.0, 1.0, false, "BossesCasco", node)
+	_b.raso("trash_bin", Vector3(-14.2, 0.0, 5.2), 0.0, 1.0, false, "PapereraPlaçaCasco", node)
 	_b.raso("trash_bag", Vector3(14.8, 0.0, 5.2), -20.0, 1.0, false, "BossesPlaçaCasco", node)
-	_b.raso("crate", Vector3(21.2, 0.0, 13.2), 15.0, 0.95, true, "CaixaCasco", node)
-	_b.raso("barrel", Vector3(22.1, 0.0, 12.5), 0.0, 1.0, true, "BarrilCasco", node)
-	_b.raso("rubble", Vector3(-15.0, 0.0, 28.4), 30.0, 1.0, false, "RunaCarrerCasco", node)
+	_b.raso("crate", Vector3(18.7, 0.0, 15.8), 15.0, 0.95, true, "CaixaCasco", node)
+	_b.raso("barrel", Vector3(17.4, 0.0, 16.1), 0.0, 1.0, true, "BarrilCasco", node)
+	_b.raso("rubble", Vector3(-28.0, 0.0, 38.0), 30.0, 1.0, false, "RunaCarrerCasco", node)
 	_b.raso("rubble", Vector3(10.5, 0.0, -17.6), -15.0, 1.05, false, "RunaAtriumCasco", node)
 	_b.raso("rubble", Vector3(-4.5, 0.0, -21.0), 45.0, 0.9, false, "RunaCatedralCasco", node)
 	# Fites de pedra baixes a la plaça.
-	for spec in [[-17.0, 14.5], [17.0, 14.5], [-17.0, -9.5], [17.0, -9.5]]:
+	for spec in [[-13.6, 15.6], [13.6, 15.6], [-17.0, -9.5], [17.0, -9.5]]:
 		var p := Vector3(float(spec[0]), 0.0, float(spec[1]))
 		_b.add_mesh_box(Vector3(0.7, 1.1, 0.7), p + Vector3(0.0, 0.55, 0.0), stone_dark,
 			Vector3.ZERO, node)
