@@ -14,6 +14,8 @@ Regles:
 
 ## Pendents
 
+- [ ] **Assets de reserva · col·locar-los** — hi ha 1.170 peces fetes i sense lloc ([[Assets de reserva]]). Es faran servir a zones futures; en posar-ne, cal passar-hi les auditories de col·locació.
+- [ ] **Assets de reserva · validar textos i iconografia** — rètols, cartells, diaris i pissarres porten noms i notícies inventats per IA. La llista és a [[Assets de reserva]]; els més delicats són el cartell de l'Alcalde, els diaris, el terminal verd i el mapa amb una «Cantera».
 - [ ] **Projecte GOTY** — Consolidar el joc abans de crear coses noves: arreglar errors, corregir el que no té sentit i ampliar les mecàniques que ja hi ha. El detall i l'ordre són a [[Projecte GOTY]]; la fase 1 (errors que trencaven partides) està corregida el 2026-12-29. La fase 2 (combat i sigil) està feta el 2026-12-30. Falta jugar-les totes dues a mà, decidir els punts oberts i fer la resta de fases.
 - [ ] **Jugar i ajustar el balanç de la fase 2** — Velocitats, munició trobada, resistència, dispersió i percepció estan provades amb tests i simulacions, no jugant. Els valors són constants a dalt de `perception.gd`, `stamina.gd`, `shot_model.gd`, `noise_events.gd` i `combat.gd`.
 - [x] **Arc Voltage sense munició** — Fet el 2026-12-30: gasta bateries (4 trets cada una, 8 de càrrega).
