@@ -314,3 +314,12 @@ def merge(pairs):
         name = obj.data.materials[0].name if obj.data.materials else ""
         if name in pairs:
             L._assign(obj, pairs[name])
+
+
+def settle(floor=0.0):
+    """Aixeca les peces soltes que queden enfonsades sota terra."""
+    bpy.context.view_layer.update()
+    for obj in P:
+        low = min((obj.matrix_world @ v.co).z for v in obj.data.vertices)
+        if low < floor:
+            obj.matrix_world = Matrix.Translation((0, 0, floor - low)) @ obj.matrix_world

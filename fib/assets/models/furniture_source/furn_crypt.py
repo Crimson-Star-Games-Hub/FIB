@@ -13,7 +13,7 @@ from mathutils import Vector, noise
 import mansion_builder_lib as L
 from furn_bones import long_bone, mound, ossuary_pile, scatter, skeleton, skull, stack
 from furn_church import candle, moulding
-from furn_lib import P, add, ball, bar, box, cyl, group, pipe, ring, turn
+from furn_lib import P, add, ball, bar, box, cyl, group, pipe, ring, settle, turn
 from pilot_car import loft
 
 S, M, I, B = "MAT_FnLimestone", "MAT_FnMarble", "MAT_FnIron", "MAT_FnBrass"
@@ -499,7 +499,7 @@ def urn_broken():
         with group((x, y, 0.014), (rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15), 0)):
             o = loft(rows, "Test", S)
             add(o)
-    with group((0.30, 0.20, 0.052), (0.9, 0.3, 0)):
+    with group((0.30, 0.20, 0.118), (0.9, 0.3, 0)):
         turn([(0, -0.02), (0.130, -0.02), (0.142, -0.01), (0.138, 0.006), (0.110, 0.029), (0.055, 0.050), (0.022, 0.058), (0.030, 0.085), (0.010, 0.115), (0, 0.118)], S, (0, 0, 0), segs=26)
 
 
@@ -556,13 +556,14 @@ def rubble():
         q = rng.uniform(0, tau)
         k = rng.choice((0.09, 0.12, 0.17, 0.24, 0.32)) * rng.uniform(0.85, 1.15) * (1 - 0.35 * t)
         r = (1 - t) ** 0.62
-        loc = (cos(q) * a * r * 0.94, sin(q) * b * r * 0.94, h * t ** 0.85 + k * 0.10)
+        loc = (cos(q) * a * r * 0.94, sin(q) * b * r * 0.94, max(k * 0.30, h * t ** 0.85 + k * 0.10))
         m = (S, S, BRICK, MORTAR)[i % 4]
         if m == BRICK:
             k = min(k, 0.24)
         stone(k, loc, (rng.uniform(-0.7, 0.7), rng.uniform(-0.7, 0.7), rng.random() * 3), m, i, 0.32 if m == BRICK else 0.62)
     for i, (p0, p1) in enumerate((((-0.70, 0.20, 0.30), (0.25, -0.30, 1.05)), ((0.1, 0.62, 0.05), (0.72, 0.05, 0.62)))):
         bar(p0, p1, 0.11, 0.09, "MAT_FnPine", 0.008)
+    settle(-0.02)
     _ = sqrt
 
 
