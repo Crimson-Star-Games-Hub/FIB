@@ -4,10 +4,13 @@ extends RefCounted
 ## sòcol enrajolat, finestres, passamans, senyalització i llums. Els materials,
 ## el terra i el cel ras de plaques són a `HospitalFinishes`.
 
-## Fluorescents. `InteriorLight` els triplica en carregar; al passadís n'hi ha
-## cinc de seguits i, amb la força de les sales, cremaven parets i terra.
-const ROOM_LAMP_ENERGY := 4.6
-const CORRIDOR_LAMP_ENERGY := 1.4
+## Fluorescents. `InteriorLight` els triplica en carregar i les parets no els
+## tapen: se sumen d'una sala a l'altra. A la sala d'espera n'hi ha tres de junts.
+const ROOM_LAMP_ENERGY := 1.4
+const WAITING_LAMP_ENERGY := 0.5
+## Llums vermells d'emergència: han d'accentuar, no tenyir la sala.
+const EMERGENCY_LAMP_ENERGY := 1.2
+const WAITING_ROOM := Rect2(8.0, 14.0, 12.0, 14.0)
 const FLOOR_SIZE := Vector2(64.0, 56.0)
 const WALL_HEIGHT := 7.0
 const DOOR_HEIGHT := 2.8
@@ -820,6 +823,10 @@ func add_ceiling_sign(pos: Vector3, text: String) -> void:
 #  Il·luminació industrial: fluorescents freds i emergències vermelles
 # ============================================================================
 
+static func lamp_energy(pos: Vector3) -> float:
+	return WAITING_LAMP_ENERGY if WAITING_ROOM.has_point(Vector2(pos.x, pos.z)) else ROOM_LAMP_ENERGY
+
+
 func build_lights() -> void:
 	var lights := Node3D.new()
 	lights.name = "Llums"
@@ -837,11 +844,11 @@ func build_lights() -> void:
 		var lamp := OmniLight3D.new()
 		lamp.position = pos
 		lamp.light_color = Color(1.0, 0.24, 0.15)
-		lamp.light_energy = 1.9
+		lamp.light_energy = EMERGENCY_LAMP_ENERGY
 		lamp.omni_range = 15.0
 		lights.add_child(lamp)
 		_flicker_lights.append(lamp)
-		_flicker_base.append(2.4)
+		_flicker_base.append(EMERGENCY_LAMP_ENERGY)
 		mesh_box(Vector3(0.30, 0.12, 0.30), pos, _emergency_mat, Vector3.ZERO, lights)
 	# Fluorescents freds lineals encastats al cel ras
 	for pos in [
@@ -859,7 +866,7 @@ func build_lights() -> void:
 		var cold := OmniLight3D.new()
 		cold.position = pos - Vector3(0, 0.55, 0)
 		cold.light_color = Color(0.78, 0.89, 0.85)
-		cold.light_energy = CORRIDOR_LAMP_ENERGY if absf(pos.x) < HospitalFinishes.CORRIDOR_HALF else ROOM_LAMP_ENERGY
+		cold.light_energy = lamp_energy(pos)
 		cold.omni_range = 19.0
 		cold.omni_attenuation = 1.0
 		lights.add_child(cold)

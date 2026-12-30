@@ -29,6 +29,18 @@ Regles:
 
 ---
 
+## [2026-12-30] Interiors sense zones cremades i amb la mateixa llum cada cop
+
+- **Què:**
+	- **Hospital:** tots els fluorescents a 1,4 (0,5 els tres de la sala d'espera) i els llums vermells d'emergència a 1,2, perquè accentuïn sense tenyir la sala.
+	- **Ajuntament i motel:** els llums de sala, a la meitat (`LAMP_GAIN`); a l'Ajuntament, també l'ambient, d'1,5 a 0,9.
+	- **Arreglat:** la claror d'un interior canviava segons d'on es venia (el passadís del motel, de 0,18 a 0,45). `LightBudget` tria ara els 28 llums de més pes per a la il·luminació global i `requeue_gi()` els posa els primers.
+- **Per què:** a la sala d'espera hi havia un 67 % de la imatge cremada, i del 28 al 35 % en altres sales. El `VoxelGI` de Godot només agafa uns 32 llums, per ordre d'arribada: l'hospital en té 40 i el motel, 62.
+- **Fitxers afectats:** `scripts/hospital_shell.gd`, `ajuntament_shell.gd`, `motel_builder.gd`, `light_budget.gd`, `game_settings.gd`, `scenes/ajuntament.tscn`, `tests/test_light_budget.gd`, `test_outdoor_light.gd`
+- **Reutilitzat:** `LightBudget`, `WorldBuilder.add_light()`.
+- **Proves:** 1.583 correctes, 0 fallades. Mesurades totes les sales dels interiors: cap no passa del 6 % d'imatge cremada.
+- **Mecàniques tocades:** cap (il·luminació; [[Mecàniques del joc]] actualitzat: sí)
+
 ## [2026-12-30] El passadís d'urgències ja no surt cremat
 
 - **Què:** els cinc fluorescents del passadís de l'hospital baixen de 4,6 a 1,4 (`CORRIDOR_LAMP_ENERGY`). Els de les sales no canvien (`ROOM_LAMP_ENERGY`).

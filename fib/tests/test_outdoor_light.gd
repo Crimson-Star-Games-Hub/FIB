@@ -125,7 +125,10 @@ func _omni(parent: Node, distance: float, shadow: bool) -> OmniLight3D:
 
 
 ## Cinc fluorescents seguits, triplicats per `InteriorLight`, cremaven el
-## passadís d'urgències: tots plegats no poden passar de dos llums de sala.
+## passadís d'urgències (sumaven 23): tots plegats no poden passar d'aquí.
+const MAX_CORRIDOR_ENERGY := 8.0
+
+
 func test_hospital_corridor_lamps_do_not_burn_out() -> void:
 	var world := Node3D.new()
 	track(world)
@@ -140,4 +143,4 @@ func test_hospital_corridor_lamps_do_not_burn_out() -> void:
 	var total := 0.0
 	for energy in corridor:
 		total += energy
-	assert_true(total <= HospitalShell.ROOM_LAMP_ENERGY * 2.0, "Massa llum al passadís: %.1f" % total)
+	assert_true(total <= MAX_CORRIDOR_ENERGY, "Massa llum al passadís: %.1f" % total)
