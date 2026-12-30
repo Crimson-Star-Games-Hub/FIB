@@ -8,6 +8,9 @@
       "speaker": "Ingeniera Salma",
       "text": "Si busques una ràdio que funcioni de debò, has vingut al lloc adequat. La torre encara és a mitges, però els aparells ja xarxen.",
       "choices": [
+        {"label": "Us falta alguna peça per a la torre?", "condition": {"flag": "salma_nuclis", "value": false}, "next": "nuclis"},
+        {"label": "Et porto dos nuclis de sentinella.", "condition": {"all": [{"flag": "salma_nuclis", "value": true}, {"flag": "salma_nuclis_entregats", "value": false}, {"item": "nucli_sentinella", "min": 2}]}, "effects": [{"take_item": "nucli_sentinella", "count": 2}, {"flag": "salma_nuclis_entregats", "value": true}], "next": "nuclis_fet"},
+        {"label": "La ràdio és per parlar amb Portinatx.", "condition": {"reward_pending": "origen_cientific"}, "next": "origen"},
         {"label": "Busco una ràdio d'alt rang per al meu poble.", "condition": {"flag": "radio_alt_rang_lliurat", "value": false}, "effects": [{"item": "radio_alt_rang", "count": 1}, {"flag": "radio_alt_rang_lliurat", "value": true}, {"faction_relation": {"faction": "tecnat_al_andalus", "delta": 5}}, {"xp": 4}], "next": "radio"},
         {"label": "Ja tinc la ràdio.", "condition": {"flag": "radio_alt_rang_lliurat", "value": true}, "next": "radio_ja"},
         {"label": "Què veneu?", "next": "comerc"},
@@ -44,6 +47,30 @@
       "text": "Muntem una torre per tornar a connectar la ciutat. Encara falta gent i material; el que veus és el que hem pogut aixecar.",
       "choices": [
         {"label": "Adéu.", "next": null}
+      ]
+    },
+    "nuclis": {
+      "speaker": "Ingeniera Salma",
+      "text": "Ulls de sentinella. El sensor de dins encara enfoca millor que res que puguem fabricar. En vull dos. Arrencar-los és cosa teva.",
+      "choices": [
+        {"label": "Els tindràs.", "effects": [{"flag": "salma_nuclis", "value": true}], "next": null},
+        {"label": "No m'hi jugo la pell.", "next": null}
+      ]
+    },
+    "nuclis_fet": {
+      "speaker": "Ingeniera Salma",
+      "text": "Aquest encara segueix el dit. No li miris de cara gaire estona. Té, i si en trobes més, la botiga te'ls compra.",
+      "effects": [{"claim_quest_reward": "ulls_de_sentinella"}, {"faction_relation": {"faction": "tecnat_al_andalus", "delta": 10}}],
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "origen": {
+      "speaker": "Ingeniera Salma",
+      "text": "Doncs connecta-la aquí, que la torre ja empeny una mica.\n\nHo sents? Això no és estàtica. Algú t'està demanant el nom.",
+      "effects": [{"claim_quest_reward": "origen_cientific"}],
+      "choices": [
+        {"label": "Portinatx, em rebeu?", "next": null}
       ]
     }
   }

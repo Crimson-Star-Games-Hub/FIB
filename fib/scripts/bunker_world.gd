@@ -11,8 +11,10 @@ extends Node3D
 ## Nodes de sala: TunelVentilacio, Vestibul, PassadisControl, SalaControl,
 ## Magatzem, SalaGeneradors. Convenció: X est, Z sud, Y amunt.
 
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const DOOR_SCRIPT := preload("res://scripts/door.gd")
 const BUNKER_DOOR_SCRIPT := preload("res://scripts/bunker_security_door.gd")
+const SABOTAGE_SCRIPT := preload("res://scripts/inhibitor_sabotage.gd")
 const TERMINAL_SCRIPT := preload("res://scripts/inhibitor_terminal.gd")
 const AmbienceSoundLibraryScript := preload("res://scripts/ambience_sound_library.gd")
 const LoopedAudio3DScript := preload("res://scripts/looped_audio_3d.gd")
@@ -83,7 +85,9 @@ func _ready() -> void:
 	# Si el jugador ja ha activat l'Inhibidor en una visita anterior, la màquina
 	# ha de tornar a aparèixer en verd.
 	var dm := get_node_or_null("/root/DialogueManager")
-	if dm != null and bool(dm.get_flag("tt_inhib_dialeg", false)):
+	if SABOTAGE_SCRIPT.is_destroyed():
+		_on_inhibitor_destroyed()
+	elif dm != null and bool(dm.get_flag("tt_inhib_dialeg", false)):
 		_on_inhibitor_activated()
 	preload("res://scripts/static_batcher.gd").bake_deferred(self)
 
@@ -114,6 +118,12 @@ func _build_terminal() -> void:
 	terminal.position = Vector3(0.0, 0.0, -19.2)
 	add_child(terminal)
 	terminal.activated.connect(_on_inhibitor_activated)
+	if not SABOTAGE_SCRIPT.is_destroyed():
+		var sabotage = SABOTAGE_SCRIPT.new()
+		sabotage.name = "SabotatgeInhibidor"
+		sabotage.position = INHIBITOR_POS + Vector3(0.0, 0.0, 1.6)
+		add_child(sabotage)
+		sabotage.destroyed.connect(_on_inhibitor_destroyed)
 
 
 ## Porta de tornada al clavegueram, dins del túnel de ventilació.
@@ -126,9 +136,9 @@ func _build_tunnel_door() -> void:
 	door.panel_material = _shell.metal_mat
 	door.metal_door = true
 	door.handle_material = _shell.rust_mat
-	door.scene_path = "res://scenes/clavegueram.tscn"
+	door.scene_path = SceneTransitionsScript.scene_path("clavegueram")
 	door.transition_title = "CLAVEGUERAM"
-	door.arrival_flag = &"clavegueram_entry_from_bunker"
+	door.arrival_id = &"clavegueram_from_bunker"
 	door.prompt_text = "Tornar al clavegueram [E]"
 	add_child(door)
 
@@ -176,6 +186,18 @@ func _build_buzz_audio() -> void:
 func _start_buzz() -> void:
 	if _buzz_audio != null:
 		_buzz_audio.play_loop()
+
+
+## Màquina rebentada: s'apaguen els llums propis, l'alarma i el brunzit.
+func _on_inhibitor_destroyed() -> void:
+	_inhibitor_active = true
+	if _props.inhibitor_machine != null:
+		BrutalistAssets.burn_out(_props.inhibitor_machine)
+	for light in _props.inhibitor_lights + _alarm_lights:
+		if light is Light3D:
+			(light as Light3D).light_energy = 0.0
+	if _buzz_audio != null:
+		_buzz_audio.stop_loop()
 
 
 func _on_inhibitor_activated() -> void:

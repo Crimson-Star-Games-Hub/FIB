@@ -2,20 +2,26 @@ class_name StealthIndicator
 extends Label
 ## Indicador discret d'estat furtiu mentre el jugador va ajupit.
 ##
-## Apareix just sota el punt de mira i mostra si algun NPC et té a la vista
-## («◉ VIGILAT») o si passes desapercebut («◌ OCULT»). Només es mostra amb
-## l'ajupit actiu: dret no aporta informació nova i el HUD queda net.
+## Apareix just sota el punt de mira i diu, de pitjor a millor: si algú et
+## persegueix, si et busquen, si algun NPC et té a la vista o si passes
+## desapercebut. Només es mostra amb l'ajupit actiu: el HUD queda net.
 ##
-## La detecció reutilitza `NPC.has_line_of_sight_to_player()`, el mateix raig de
-## visió que fan servir els guàrdies i `FactionAlert`, de manera que l'indicador
-## no pot contradir el comportament real dels NPCs. La consulta es fa cada
+## Llegeix els mateixos estats que mouen els gossos i els NPCs (`Perception`:
+## `is_in_combat()`, `is_alerted()` i `sees_player()`), de manera que no pot
+## contradir el que faran. La consulta es fa cada
 ## `SCAN_INTERVAL` segons per no llançar raycasts a cada fotograma.
+
+enum Level { HIDDEN, SEEN, SEARCHED, CHASED }
 
 const SCAN_INTERVAL := 0.15
 const HIDDEN_TEXT := "◌ OCULT"
 const SEEN_TEXT := "◉ VIGILAT"
+const SEARCHED_TEXT := "◎ ET BUSQUEN"
+const CHASED_TEXT := "◉ DESCOBERT"
 const HIDDEN_COLOR := Color(0.55, 0.43, 0.16)
-const SEEN_COLOR := Color(0.9, 0.35, 0.25)
+const SEEN_COLOR := Color(0.86, 0.7, 0.35)
+const SEARCHED_COLOR := Color(0.95, 0.55, 0.2)
+const CHASED_COLOR := Color(0.9, 0.35, 0.25)
 const INK := Color(0.04, 0.04, 0.05)
 const FONT_SIZE := 13
 
@@ -50,36 +56,42 @@ func _refresh() -> void:
 	if not bool(player.call("is_crouching")):
 		visible = false
 		return
-	var seen := is_seen_by_npc()
+	var level := detection_level()
 	visible = true
-	text = status_text(seen)
-	add_theme_color_override("font_color", status_color(seen))
+	text = status_text(level)
+	add_theme_color_override("font_color", status_color(level))
 
 
-## Cert si algun NPC viu té contacte visual amb el jugador.
-func is_seen_by_npc() -> bool:
+## La pitjor situació entre tots els gossos i NPCs vius de l'escena.
+func detection_level() -> Level:
+	var worst := Level.HIDDEN
 	if not is_inside_tree():
-		return false
-	for node in get_tree().get_nodes_in_group("npcs"):
-		if node == null or not is_instance_valid(node):
-			continue
-		if node.has_method("is_dead") and bool(node.call("is_dead")):
-			continue
-		if node.has_method("has_line_of_sight_to_player") and bool(
-				node.call("has_line_of_sight_to_player")
-		):
-			return true
-	return false
+		return worst
+	for group in [&"enemies", &"npcs"]:
+		for node in get_tree().get_nodes_in_group(group):
+			if _asks(node, &"is_dead"):
+				continue
+			if _asks(node, &"is_in_combat"):
+				return Level.CHASED
+			if _asks(node, &"is_alerted"):
+				worst = Level.SEARCHED
+			elif worst == Level.HIDDEN and _asks(node, &"sees_player"):
+				worst = Level.SEEN
+	return worst
 
 
-## Text de l'indicador per a un estat de detecció donat.
-static func status_text(seen: bool) -> String:
-	return SEEN_TEXT if seen else HIDDEN_TEXT
+static func _asks(node: Node, method: StringName) -> bool:
+	return node.has_method(method) and bool(node.call(method))
 
 
-## Color de l'indicador per a un estat de detecció donat.
-static func status_color(seen: bool) -> Color:
-	return SEEN_COLOR if seen else HIDDEN_COLOR
+## Text de l'indicador per a un nivell de detecció donat.
+static func status_text(level: Level) -> String:
+	return [HIDDEN_TEXT, SEEN_TEXT, SEARCHED_TEXT, CHASED_TEXT][level]
+
+
+## Color de l'indicador per a un nivell de detecció donat.
+static func status_color(level: Level) -> Color:
+	return [HIDDEN_COLOR, SEEN_COLOR, SEARCHED_COLOR, CHASED_COLOR][level]
 
 
 func _player_node() -> Node3D:

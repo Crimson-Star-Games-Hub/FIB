@@ -101,7 +101,7 @@ func _capture_witnesses() -> Array:
 			continue
 		if npc.is_hostile():
 			continue
-		if not npc.has_line_of_sight_to_player():
+		if not npc.sees_player():
 			continue
 		var distance := npc.global_position.distance_to(global_position)
 		witnesses.append({

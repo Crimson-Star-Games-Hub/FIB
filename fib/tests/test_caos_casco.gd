@@ -8,7 +8,7 @@ const CASCO_SCENE := "res://scenes/caos_casco.tscn"
 const CARIDAD_SCENE := "res://scenes/caos_caridad.tscn"
 const COSO_SCENE := "res://scenes/caos_coso.tscn"
 const ARRABAL_SCENE := "res://scenes/caos_arrabal.tscn"
-const CASCO_SCENE_SCRIPT := "res://scripts/caos_casco_scene.gd"
+const CASCO_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const CASCO_WORLD := "res://scripts/caos_casco_world.gd"
 const CASCO_BUILDER := "res://scripts/caos_casco_builder.gd"
 const CASCO_TERRAIN := "res://scripts/caos_casco_terrain.gd"
@@ -16,10 +16,10 @@ const CASCO_GATE := "res://scripts/caos_casco_gate.gd"
 const CASCO_CATHEDRAL := "res://scripts/caos_casco_cathedral.gd"
 const CASCO_BARRIOS := "res://scripts/caos_casco_barrios.gd"
 const CASCO_SPAWNER := "res://scripts/caos_casco_spawner.gd"
-const CARIDAD_SCENE_SCRIPT := "res://scripts/caos_caridad_scene.gd"
+const CARIDAD_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const CARIDAD_WORLD := "res://scripts/caos_caridad_world.gd"
 const CARIDAD_SPAWNER := "res://scripts/caos_caridad_spawner.gd"
-const COSO_SCENE_SCRIPT := "res://scripts/caos_coso_scene.gd"
+const COSO_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const COSO_WORLD := "res://scripts/caos_coso_world.gd"
 const COSO_SPAWNER := "res://scripts/caos_coso_spawner.gd"
 const DISTRICT_TERRAIN := "res://scripts/caos_district_terrain.gd"
@@ -60,7 +60,7 @@ func test_fase2_scripts_and_scenes_follow_visual_standard() -> void:
 		assert_true(ResourceLoader.exists(path), "Ha d'existir %s" % path)
 	var casco_text := _read_text(CASCO_SCENE)
 	for expected in [
-		"res://scripts/caos_casco_scene.gd", "res://scripts/caos_casco_world.gd",
+		"res://scripts/location_scene.gd", "res://scripts/caos_casco_world.gd",
 		"res://scripts/caos_casco_spawner.gd", "res://scripts/hud.gd",
 		"res://scenes/post_process.tscn", 'name="PostProcess"', "sky_dusk.tres",
 		'name="ProbeCasco" type="ReflectionProbe"', "box_projection = true",
@@ -153,9 +153,9 @@ func test_map_zone_palette_and_ambient_configs() -> void:
 	assert_eq(String(ZoneRegistry.title_for_scene(COSO_SCENE)), "EL COSO")
 	for zone in ["caos_casco", "caos_caridad", "caos_coso"]:
 		assert_eq(ZonePalette.palette(zone).size(), 6, "La paleta de %s ha de tenir 6 colors" % zone)
-		var decal_cfg: Dictionary = load("res://scripts/decal_pass.gd").get_script_constant_map()["ZONE_CONFIG"]
-		var dressing_cfg: Dictionary = load("res://scripts/hero_dressing.gd").get_script_constant_map()["ZONE_CONFIG"]
-		var ambient_cfg: Dictionary = load("res://scripts/ambient_life.gd").get_script_constant_map()["ZONE_CONFIG"]
+		var decal_cfg: Dictionary = load("res://scripts/decal_pass.gd").get("ZONE_CONFIG")
+		var dressing_cfg: Dictionary = load("res://scripts/hero_dressing.gd").get("ZONE_CONFIG")
+		var ambient_cfg: Dictionary = load("res://scripts/ambient_life.gd").get("ZONE_CONFIG")
 		assert_true(decal_cfg.has(zone), "DecalPass ha de configurar %s" % zone)
 		assert_true(dressing_cfg.has(zone), "HeroDressing ha de configurar %s" % zone)
 		assert_true(ambient_cfg.has(zone), "AmbientLife ha de configurar %s" % zone)
@@ -166,10 +166,10 @@ func test_map_zone_palette_and_ambient_configs() -> void:
 		assert_eq(DecalPass.rooms_for(zone), MapScreen.rooms_in_map(zone),
 			"Els decals de %s han de sortir del mapa local" % zone)
 	var sky_script = load("res://scripts/sky_weather.gd")
-	var sky_sites: Dictionary = sky_script.get_script_constant_map()["PUDDLE_ZONE_SITES"]
+	var sky_sites: Dictionary = sky_script.get("PUDDLE_ZONE_SITES")
 	assert_true(sky_sites.has("casco") and (sky_sites["casco"] as Array).size() >= 4,
 		"El clima del Casco ha de tenir bassals")
-	assert_contains(_read_text("res://scripts/ambient_director.gd"), "caos_casco.tscn",
+	assert_eq(load("res://scripts/locations/location_registry.gd").by_id("caos_casco").ambience, &"exterior",
 		"El director d'ambient ha de tractar el Casco com a exterior")
 
 

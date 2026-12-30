@@ -61,7 +61,7 @@ func test_opens_on_create_tab_with_recipes() -> void:
 
 
 func test_craft_from_screen_consumes_materials() -> void:
-	GameState.stats.set_attribute(Attribute.MECANICA, 10)
+	GameState.stats.set_attribute(Attribute.MEDICINA, 10)
 	var materials: Dictionary = Crafting.recipe(RECIPE).get("materials", {})
 	_give_materials(materials)
 	var screen := _open_screen()

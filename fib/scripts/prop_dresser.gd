@@ -42,7 +42,7 @@ func _ready() -> void:
 var _support_boxes: Array[AABB] = []
 const SUPPORT_EXCLUDE_NAMES: Array[String] = [
 	"Player", "HUD", "PostProcess", "NPCs", "NPCSpawner", "GossosMutants",
-	"MutantDogSpawner", "WeaponViewmodel",
+	"MutantDogSpawner", "Sentinelles", "WeaponViewmodel",
 ]
 const SUPPORT_TOLERANCE := 0.08
 const SUPPORT_MAX_DROP := 3.0
@@ -422,7 +422,7 @@ func _build_office_props() -> void:
 	_hero("console", Vector3(-33.15, F1, -23.0), 90.0, 1.0, true)
 	_hero("table_lamp", Vector3(-33.08, F1 + 0.83, -23.0), 0.0, 1.0)
 	_hero("planter", Vector3(-32.5, F1, -9.5), 30.0, 1.0, true)
-	_hero("books", Vector3(-32.5, F1 + 0.86, -14.0), 0.0)
+	_hero("books", Vector3(-33.08, F1 + 0.83, -22.5), 80.0)
 
 
 ## Habitacions de convidats: tauletes de nit, llums, catifes i armaris.

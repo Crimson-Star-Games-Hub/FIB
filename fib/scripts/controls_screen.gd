@@ -21,6 +21,7 @@ const GROUP_ORDER := [
 
 var _panel: PanelContainer
 var _list: VBoxContainer
+var _profile_option: OptionButton
 var _binding_buttons: Dictionary = {}
 var _capturing := false
 var _capture_action: StringName = &""
@@ -41,6 +42,7 @@ func open() -> void:
 	visible = true
 	_capturing = false
 	_capture_button = null
+	_profile_option.select(ControlBindings.profile)
 	_refresh_texts()
 
 
@@ -53,12 +55,6 @@ func close() -> void:
 
 func is_capturing() -> bool:
 	return _capturing
-
-
-## Cancel·la el capturat pendent (l'usa OptionsMenu amb Esc/ui_cancel).
-func cancel_capture() -> void:
-	if _capturing:
-		_cancel_capture()
 
 
 # --- Captura del nou binding ------------------------------------------------
@@ -157,6 +153,16 @@ func _build_ui() -> void:
 	var title := MenuStyle.label("REMAPATGE DE CONTROLS", 26, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	_profile_option = OptionButton.new()
+	for i in range(ControlBindings.PROFILES):
+		_profile_option.add_item("Perfil %d" % (i + 1))
+	MenuStyle.style_button(_profile_option, 14)
+	_profile_option.item_selected.connect(func(index: int) -> void:
+		if _capturing:
+			_cancel_capture()
+		ControlBindings.set_profile(index)
+		_refresh_texts())
+	header.add_child(_profile_option)
 	header.add_child(MenuStyle.label("[Esc] tornar", 13, GOLD_DIM))
 
 	var intro := MenuStyle.label(
@@ -165,7 +171,7 @@ func _build_ui() -> void:
 	)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	root.add_child(intro)
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0, 540)
@@ -207,7 +213,7 @@ func _build_ui() -> void:
 			_list.add_child(_build_row(entry))
 		_list.add_child(Control.new())
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 	var footer := HBoxContainer.new()
 	footer.add_theme_constant_override("separation", 10)
 	root.add_child(footer)
@@ -274,9 +280,3 @@ func _refresh_texts() -> void:
 				pad_btn.text = "Palanca esquerra" if not pad_extra.is_empty() else "—"
 			else:
 				pad_btn.text = ControlBindings.binding_text(action, "pad")
-
-
-func _separator() -> Control:
-	var sep := HSeparator.new()
-	sep.modulate = GOLD_DIM
-	return sep

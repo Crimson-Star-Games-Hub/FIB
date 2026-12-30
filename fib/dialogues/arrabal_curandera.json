@@ -8,6 +8,8 @@
       "speaker": "La Tomasa",
       "text": "Això que et regalima pel braç no s'ha de deixar així. Dóna'm un moment i t'ho rento i t'ho embeno.",
       "choices": [
+        {"label": "Et falta res?", "condition": {"flag": "tomasa_encarrec", "value": false}, "next": "remeis"},
+        {"label": "Et porto els remeis de la Caridad.", "condition": {"all": [{"flag": "tomasa_remeis", "value": true}, {"flag": "tomasa_remeis_entregats", "value": false}]}, "effects": [{"flag": "tomasa_remeis_entregats", "value": true}], "next": "remeis_fet"},
         {"label": "T'ho agraeixo.", "next": "curar"},
         {"label": "Què hi fas aquí?", "next": "ofici"},
         {"label": "Adéu.", "next": null}
@@ -27,6 +29,22 @@
       "choices": [
         {"label": "T'ho agraeixo.", "next": "curar"},
         {"label": "Adéu.", "next": null}
+      ]
+    },
+    "remeis": {
+      "speaker": "La Tomasa",
+      "text": "Em falta de tot. Les germanes de la Caridad en tenen, però jo no puc deixar els malalts per creuar mitja ciutat. Digues-li a la Hermana Ángeles que hi vas de part meva.",
+      "choices": [
+        {"label": "Hi aniré.", "effects": [{"flag": "tomasa_encarrec", "value": true}], "next": null},
+        {"label": "Ara no puc.", "next": null}
+      ]
+    },
+    "remeis_fet": {
+      "speaker": "La Tomasa",
+      "text": "Amb això passo el mes. En Ciriaco i els altres no ho sabran mai, que els has salvat la pell. Jo sí.",
+      "effects": [{"heal": 100}, {"claim_quest_reward": "remeis_arrabal"}],
+      "choices": [
+        {"label": "Cuida't.", "next": null}
       ]
     }
   }

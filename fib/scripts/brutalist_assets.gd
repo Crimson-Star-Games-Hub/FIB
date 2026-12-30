@@ -6,6 +6,7 @@ extends RefCounted
 ## material PBR de `BrutalistMaterialLibrary` (que alhora delega a
 ## `HeroMaterialLibrary` pels noms compartits) i afegeix col·lisió opcional.
 
+const BURNT_DARKENING := 0.8
 const CLAVEGUERAM_ROOT := "res://assets/models/clavegueram_brutalist/"
 const BUNKER_ROOT := "res://assets/models/bunker_brutalist/"
 
@@ -180,6 +181,25 @@ static func duplicate_named_material(root: Node, mat_name: String) -> StandardMa
 	return isolate_named_material(root, mat_name)
 
 
+## Apaga i ennegreix una peça: cap superfície no emet llum. Duplica els
+## materials perquè la resta d'instàncies no canviïn.
+static func burn_out(root: Node) -> void:
+	var meshes: Array[MeshInstance3D] = []
+	_collect_meshes(root, meshes)
+	var burnt := {}
+	for mi in meshes:
+		for i in range(mi.mesh.get_surface_count()):
+			var mat := mi.get_active_material(i) as BaseMaterial3D
+			if mat == null or not mat.emission_enabled:
+				continue
+			if not burnt.has(mat):
+				var dup := mat.duplicate() as BaseMaterial3D
+				dup.emission_enabled = false
+				dup.albedo_color = mat.albedo_color.darkened(BURNT_DARKENING)
+				burnt[mat] = dup
+			mi.set_surface_override_material(i, burnt[mat])
+
+
 ## Duplica el material `mat_name` una sola vegada i el assigna a totes les
 ## superfícies de l'arbre que originalment el feien servir. Així es pot canviar
 ## l'emissió d'una instància concreta sense tocar la resta d'assets.
@@ -204,20 +224,3 @@ static func isolate_named_material(root: Node, mat_name: String) -> StandardMate
 		var mi2: MeshInstance3D = item[0]
 		mi2.set_surface_override_material(int(item[1]), dup)
 	return dup
-
-
-## Aplica `replacement` a totes les superfícies que originalment portaven
-## `mat_name` sota `root`.
-static func replace_named_material(root: Node, mat_name: String, replacement: Material) -> int:
-	if replacement == null:
-		return 0
-	var count := 0
-	var meshes: Array[MeshInstance3D] = []
-	_collect_meshes(root, meshes)
-	for mi in meshes:
-		for i in range(mi.mesh.get_surface_count()):
-			var current := mi.get_surface_override_material(i)
-			if current != null and String(current.resource_name) == mat_name:
-				mi.set_surface_override_material(i, replacement)
-				count += 1
-	return count

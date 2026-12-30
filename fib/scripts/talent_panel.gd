@@ -11,6 +11,7 @@ extends VBoxContainer
 ## aplica l'aprenentatge és `CharacterScreen` a través de `GameState`.
 
 signal learn_requested(talent_id: StringName)
+signal respec_requested()
 
 const TEXT_SOFT := Color(0.9, 0.85, 0.75)
 
@@ -23,6 +24,7 @@ const GROUPS := [
 
 ## Botons i etiquetes per id de talent (els tests i `CharacterScreen` els consulten).
 var talent_buttons: Dictionary = {}
+var respec_button: Button
 var talent_name_labels: Dictionary = {}
 var talent_status_labels: Dictionary = {}
 ## Bloc (PanelContainer) de cada habilitat, per id d'atribut.
@@ -65,6 +67,8 @@ func refresh(stats: CharacterStats = null) -> void:
 		value_label.add_theme_color_override(
 			"font_color", MenuStyle.GOLD if value > 0 else MenuStyle.GOLD_DIM
 		)
+	respec_button.text = "REPARTIR DE NOU · ⟡ %d" % GameState.respec_cost()
+	respec_button.disabled = not GameState.can_respec_talents()
 	for talent_id in Talent.ALL:
 		if not talent_buttons.has(talent_id):
 			continue
@@ -90,6 +94,12 @@ func _build_ui() -> void:
 	)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(hint)
+	respec_button = Button.new()
+	respec_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	respec_button.tooltip_text = "Desaprèn tots els talents i en recupera els punts. No es pot fer en ple combat."
+	MenuStyle.style_compact_button(respec_button, 11)
+	respec_button.pressed.connect(func() -> void: respec_requested.emit())
+	add_child(respec_button)
 
 	var scroll := ScrollContainer.new()
 	scroll.name = "LlistaTalentsPerHabilitat"

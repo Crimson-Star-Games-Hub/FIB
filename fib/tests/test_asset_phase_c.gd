@@ -279,7 +279,7 @@ func test_shader_has_object_space_triplanar_mode() -> void:
 func test_hero_dressing_nodes_in_all_scenes() -> void:
 	var pass_script = load("res://scripts/hero_dressing.gd")
 	assert_true(pass_script != null, "hero_dressing.gd ha de carregar")
-	var cfg: Dictionary = pass_script.get_script_constant_map().get("ZONE_CONFIG", {}) if pass_script != null else {}
+	var cfg: Dictionary = pass_script.get("ZONE_CONFIG") if pass_script != null else {}
 	for scene in SCENES:
 		var text := _text(scene)
 		assert_contains(text, '[node name="HeroDressing" type="Node3D" parent="."]',

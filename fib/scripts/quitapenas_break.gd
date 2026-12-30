@@ -54,10 +54,13 @@ static func schedule_loot(
 	if parent == null or tree == null:
 		return
 	var timer := tree.create_timer(maxf(0.01, delay))
+	# Captura l'identificador i no el node: es pot haver canviat d'escena.
+	var parent_id := parent.get_instance_id()
 	timer.timeout.connect(func() -> void:
-		if not is_instance_valid(parent) or not parent.is_inside_tree():
+		var target := instance_from_id(parent_id) as Node
+		if target == null or not target.is_inside_tree():
 			return
-		spawn_loot_now(parent, world_pos, result, index_offset)
+		spawn_loot_now(target, world_pos, result, index_offset)
 	)
 
 

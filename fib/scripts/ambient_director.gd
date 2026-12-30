@@ -5,13 +5,14 @@ extends Node
 ## d'escena o de dia a nit no faci un tall sec. Els clips surten de
 ## `assets/Sounds/Ambiance/` i del pack CC0 de 500 efectes.
 
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
 const SFX_ROOT := "res://assets/Production/500-game-sound-effects/"
 const INTERIOR := "res://assets/Sounds/Ambiance/creepy_ambiance.mp3"
 const NIGHT := "res://assets/Sounds/Ambiance/creepy_ambiance_night_in_a_forest.mp3"
 const EXTERIOR := SFX_ROOT + "16_ambiences/desert_48kHz_16bit_35.81s_01_s29.wav"
 const FACTORY := SFX_ROOT + "17_machinery_technology/engine_circular_48kHz_16bit_5s_01_s15.wav"
 const BUNKER := SFX_ROOT + "17_machinery_technology/computer_noise_48kHz_16bit_5s_01_s15.wav"
-const MAIN_MENU := "res://scenes/main_menu.tscn"
+const MAIN_MENU := LocationRegistryScript.MAIN_MENU_SCENE
 
 const TARGET_DB := -21.0
 const SILENT_DB := -45.0
@@ -57,17 +58,15 @@ func _on_phase_changed(_night: bool) -> void:
 func _track_for(scene_path: String) -> String:
 	if scene_path.is_empty() or scene_path == MAIN_MENU:
 		return ""
-	if scene_path.ends_with("raso.tscn") or scene_path.ends_with("platja_naufragi.tscn") \
-			or scene_path.ends_with("caos_arrabal.tscn") or scene_path.ends_with("caos_casco.tscn") \
-			or scene_path.ends_with("caos_ensanche.tscn") or scene_path.ends_with("caos_estacion.tscn"):
-		var clock := get_node_or_null("/root/DayNight")
-		return NIGHT if clock != null and clock.is_night() else EXTERIOR
-	if scene_path.ends_with("bunker.tscn"):
-		return BUNKER
-	if scene_path.ends_with("fabrica_conserves.tscn") \
-			or scene_path.ends_with("fabrica_hierros.tscn") \
-			or scene_path.ends_with("fabrica_textiles.tscn"):
-		return FACTORY
+	var def := LocationRegistryScript.by_scene(scene_path)
+	match def.ambience if def != null else &"interior":
+		&"exterior":
+			var clock := get_node_or_null("/root/DayNight")
+			return NIGHT if clock != null and clock.is_night() else EXTERIOR
+		&"bunker":
+			return BUNKER
+		&"factory":
+			return FACTORY
 	return INTERIOR
 
 

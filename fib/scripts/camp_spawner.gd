@@ -18,7 +18,7 @@ const TERRAIN_SCRIPT := preload("res://scripts/camp_terrain.gd")
 const INTERIOR := preload("res://scripts/camp_interior.gd")
 const PERIMETER := preload("res://scripts/camp_perimeter.gd")
 const AssaultEncounterScript := preload("res://scripts/assault_encounter.gd")
-const NpcPersistenceScript := preload("res://scripts/npc_persistence.gd")
+const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
 
 const FACTION := &"vandalo"
 const GUARD_ROLE := &"vandalo_guarda"
@@ -50,25 +50,25 @@ const ROSTER := [
 	{
 		"id": "GuardaTorre", "role": GUARD_ROLE, "name": "Vàndal vigilant",
 		"max_hp": 150.0, "kind": &"guarda", "dialogue": &"vandal_guarda",
-		"damage": 10.0, "cooldown": 1.2, "speed": 3.0,
+		"damage": 10.0, "cooldown": 1.2, "speed": 4.5,
 		"persistent_id": &"camp_vigilant", "death_flag": &"vandal_vigilant_mort",
 	},
 	{
 		"id": "Lider", "role": LEADER_ROLE, "name": "Javier",
 		"max_hp": 200.0, "kind": &"lider", "dialogue": &"vandal_lider",
-		"damage": 14.0, "cooldown": 1.0, "speed": 3.4,
+		"damage": 14.0, "cooldown": 1.0, "speed": 4.9,
 		"persistent_id": &"javier", "death_flag": &"javier_mort",
 	},
 	{
 		"id": "Bruto", "role": BRUTE_ROLE, "name": "Vàndal brètol",
 		"max_hp": 170.0, "kind": &"bruto", "dialogue": &"",
-		"damage": 16.0, "cooldown": 1.1, "speed": 3.3,
+		"damage": 16.0, "cooldown": 1.1, "speed": 4.7,
 		"persistent_id": &"camp_bruto", "death_flag": &"vandal_bruto_mort",
 	},
 	{
 		"id": "Quimic", "role": CHEMIST_ROLE, "name": "Vàndal químic",
 		"max_hp": 115.0, "kind": &"quimic", "dialogue": &"",
-		"damage": 9.0, "cooldown": 1.2, "speed": 3.1,
+		"damage": 9.0, "cooldown": 1.2, "speed": 4.6,
 		"persistent_id": &"camp_quimic", "death_flag": &"vandal_quimic_mort",
 	},
 ]
@@ -150,41 +150,27 @@ func _spawn_vandal(cfg: Dictionary) -> NPC:
 			var table := INTERIOR.local_to_world(INTERIOR.DRUG_SHACK_POS, INTERIOR.DRUG_SHACK_YAW,
 				INTERIOR.DRUG_TABLE_LOCAL)
 			yaw = _face_yaw(pos, table)
-	var npc := NPC.new()
-	npc.name = String(cfg["id"])
-	npc.display_name = String(cfg["name"])
-	npc.model_id = StringName(String(cfg["role"]))
-	npc.dialogue_id = StringName(String(cfg["dialogue"]))
-	npc.faction = FACTION
-	npc.faction_guard = true
-	npc.max_hp = float(cfg["max_hp"])
-	npc.attack_damage = float(cfg["damage"])
-	npc.attack_cooldown = float(cfg["cooldown"])
-	npc.chase_speed = float(cfg["speed"])
-	npc.sleeps_at_night = false
-	npc.patrol_route = []
-	npc.patrol_speed = 0.0
-	npc.patrol_wait = 999.0
-	# El vigilant és dalt la torre: ha de poder parlar amb el jugador des de
-	# la porta (a uns 7-8 m horitzontals) per donar-li el permís de pas.
-	npc.detection_radius = 8.5 if kind == &"guarda" else 4.0
-	if kind == &"guarda":
-		npc.ranged_hit_chance = 0.72
-	npc.position = pos
-	npc.rotation.y = yaw
-	npc.persistent_id = cfg.get("persistent_id", &"")
-	npc.death_flag = cfg.get("death_flag", &"")
-	npc.add_to_group("vandals")
-	npc.set_meta(&"camp_role", kind)
-	npc.set_meta(&"tower_guard", kind == &"guarda")
-	npc.set_meta(&"leader", kind == &"lider")
-	var gs := get_node_or_null("/root/GameState")
-	var scene_path := NpcPersistenceScript.scene_path_for(self)
-	if NpcPersistenceScript.apply(npc, gs, scene_path) == "absent":
-		npc.free()
-		return null
-	add_child(npc)
-	_npcs.append(npc)
+	var is_guard := kind == &"guarda"
+	var sheet := {
+		"id": cfg["id"], "display_name": cfg["name"],
+		"model_id": cfg["role"], "dialogue_id": cfg["dialogue"],
+		"faction": FACTION, "faction_guard": true,
+		"max_hp": cfg["max_hp"], "attack_damage": cfg["damage"],
+		"attack_cooldown": cfg["cooldown"], "chase_speed": cfg["speed"],
+		"sleeps_at_night": false, "position": pos, "yaw": yaw,
+		"patrol_route": [], "patrol_speed": 0.0, "patrol_wait": NpcFactoryScript.STAND_WAIT,
+		# El vigilant és dalt la torre: ha de poder parlar amb el jugador des de
+		# la porta (a uns 7-8 m horitzontals) per donar-li el permís de pas.
+		"detection_radius": 8.5 if is_guard else 4.0,
+		"persistent_id": cfg["persistent_id"], "death_flag": cfg["death_flag"],
+		"groups": ["vandals"],
+		"metas": {"camp_role": kind, "tower_guard": is_guard, "leader": kind == &"lider"},
+	}
+	if is_guard:
+		sheet["ranged_hit_chance"] = 0.72
+	var npc := NpcFactoryScript.spawn(self, sheet)
+	if npc != null:
+		_npcs.append(npc)
 	return npc
 
 
@@ -194,41 +180,36 @@ func _spawn_vandal(cfg: Dictionary) -> NPC:
 func _spawn_assault_companions(encounter) -> void:
 	var specs := [
 		{
-			"id": "GuardaRasoA", "role": &"guarda_vip", "name": "Guàrdia del Raso",
-			"hp": 145.0, "dmg": 12.0, "cooldown": 1.1, "speed": 3.6,
+			"id": "GuardaRasoA", "persistent_id": &"camp_guarda_raso_a", "role": &"guarda_vip", "name": "Guàrdia del Raso",
+			"hp": 145.0, "dmg": 12.0, "cooldown": 1.1, "speed": 4.9,
 			"weapon": &"pistola_plom",
 		},
 		{
-			"id": "GuardaRasoB", "role": &"guarda", "name": "Guàrdia del Raso",
-			"hp": 140.0, "dmg": 13.0, "cooldown": 1.05, "speed": 3.6,
+			"id": "GuardaRasoB", "persistent_id": &"camp_guarda_raso_b", "role": &"guarda", "name": "Guàrdia del Raso",
+			"hp": 140.0, "dmg": 13.0, "cooldown": 1.05, "speed": 4.9,
 			"weapon": &"bat_violencia",
 		},
 		{
-			"id": "GuardaRasoC", "role": &"guarda_despatx", "name": "Guàrdia del Raso",
-			"hp": 135.0, "dmg": 10.0, "cooldown": 1.2, "speed": 3.5,
+			"id": "GuardaRasoC", "persistent_id": &"camp_guarda_raso_c", "role": &"guarda_despatx", "name": "Guàrdia del Raso",
+			"hp": 135.0, "dmg": 10.0, "cooldown": 1.2, "speed": 4.8,
 			"weapon": &"pistola_casolana",
 		},
 	]
 	for i in range(specs.size()):
 		var spec: Dictionary = specs[i] as Dictionary
 		var spawn: Vector3 = ASSAULT_COMPANION_SPAWNS[i % ASSAULT_COMPANION_SPAWNS.size()]
-		var npc := NPC.new()
-		npc.name = String(spec["id"])
-		npc.display_name = String(spec["name"])
-		npc.model_id = StringName(String(spec["role"]))
-		npc.faction = &"raso"
-		npc.combat_weapon = StringName(String(spec["weapon"]))
-		npc.max_hp = float(spec["hp"])
-		npc.attack_damage = float(spec["dmg"])
-		npc.attack_cooldown = float(spec["cooldown"])
-		npc.chase_speed = float(spec["speed"])
-		npc.sleeps_at_night = false
-		npc.patrol_route = []
-		npc.patrol_speed = 0.0
-		npc.position = Vector3(spawn.x, TERRAIN_SCRIPT.height(spawn.x, spawn.z) + 0.05, spawn.z)
-		npc.rotation.y = 0.0
-		add_child(npc)
-		encounter.track_companion(npc, false)
+		var npc := NpcFactoryScript.spawn(self, {
+			"id": spec["id"], "display_name": spec["name"], "model_id": spec["role"],
+			"faction": &"raso", "combat_weapon": spec["weapon"],
+			"persistent_id": spec["persistent_id"],
+			"max_hp": spec["hp"], "attack_damage": spec["dmg"],
+			"attack_cooldown": spec["cooldown"], "chase_speed": spec["speed"],
+			"sleeps_at_night": false, "patrol_route": [], "patrol_speed": 0.0,
+			"position": Vector3(spawn.x, TERRAIN_SCRIPT.height(spawn.x, spawn.z) + 0.05, spawn.z),
+		})
+		# Qui va caure en un intent anterior no ressuscita.
+		if npc != null and not npc.spawn_as_corpse:
+			encounter.track_companion(npc, false)
 
 
 ## Nombre de vàndalos vius instanciats (4 en mode normal).

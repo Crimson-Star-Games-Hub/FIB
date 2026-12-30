@@ -78,11 +78,11 @@ func test_pinned_recipe_validates_toggles_and_saves() -> void:
 
 
 func test_recipe_status_summary() -> void:
-	GameState.stats.set_attribute(Attribute.MECANICA, 0)
+	GameState.stats.set_attribute(Attribute.MEDICINA, 0)
 	var summary := Crafting.recipe_status_summary(RECIPE_BANDAGE)
-	assert_contains(summary, "Mecànica 0/10",
+	assert_contains(summary, "Medicina 0/10",
 		"El resum ha d'indicar l'habilitat que falta")
-	GameState.stats.set_attribute(Attribute.MECANICA, 10)
+	GameState.stats.set_attribute(Attribute.MEDICINA, 10)
 	summary = Crafting.recipe_status_summary(RECIPE_BANDAGE)
 	assert_contains(summary, "falta", "Sense materials el resum ha de dir què falta")
 	_give_recipe_materials(RECIPE_BANDAGE)
@@ -92,7 +92,7 @@ func test_recipe_status_summary() -> void:
 
 
 func test_hud_shows_and_updates_pinned_recipe() -> void:
-	GameState.stats.set_attribute(Attribute.MECANICA, 10)
+	GameState.stats.set_attribute(Attribute.MEDICINA, 10)
 	GameState.set_pinned_recipe(RECIPE_BANDAGE)
 	var tree := Engine.get_main_loop() as SceneTree
 	var hud: CanvasLayer = load("res://scripts/hud.gd").new()
@@ -145,7 +145,7 @@ func test_crafting_screen_pins_recipe_and_shows_comparison() -> void:
 
 
 func test_compare_without_equipped_weapon() -> void:
-	GameState.stats.set_attribute(Attribute.MECANICA, 50)
+	GameState.stats.set_attribute(Attribute.MEDICINA, 50)
 	_give_recipe_materials(RECIPE_PISTOL)
 	var comparison := Crafting.compare_with_equipped(ItemDB.by_id(RECIPE_PISTOL))
 	assert_false(bool(comparison.get("has_equipped", true)))

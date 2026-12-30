@@ -19,13 +19,6 @@ const ASPHALT_RECTS := [
 ]
 
 
-static func is_asphalt(x: float, z: float) -> bool:
-	for r in ASPHALT_RECTS:
-		if x >= float(r[0]) and x <= float(r[2]) and z >= float(r[1]) and z <= float(r[3]):
-			return true
-	return false
-
-
 func build(parent: Node3D) -> void:
 	DISTRICT_TERRAIN.build(parent, {
 		"half_x": HALF_X, "z0": Z0, "z1": Z1, "grid_step": GRID_STEP,

@@ -99,7 +99,7 @@ func test_speed_and_invisibility_hooks() -> void:
 	var enemy_text := _read_text(ENEMY_SCRIPT)
 	assert_contains(enemy_text, "cheat_invisible",
 		"Els enemics han d'ignorar el jugador invisible")
-	var npc_text := _read_text(NPC_SCRIPT)
+	var npc_text := _read_text("res://scripts/npc_hostility.gd")
 	assert_contains(npc_text, "cheat_invisible",
 		"Els NPCs han de perdre el contacte visual amb el jugador invisible")
 
@@ -271,10 +271,10 @@ func test_invisibility_is_read_by_enemy_and_npc() -> void:
 	var previous := gs.cheat_invisible
 	gs.cheat_invisible = false
 	assert_false(enemy._player_is_invisible(), "Sense trampa l'enemic ha de veure el jugador")
-	assert_false(npc._player_is_invisible(), "Sense trampa l'NPC ha de veure el jugador")
+	assert_false(npc._hostility._player_is_invisible(), "Sense trampa l'NPC ha de veure el jugador")
 	gs.cheat_invisible = true
 	assert_true(enemy._player_is_invisible(), "Amb trampa l'enemic no ha de veure el jugador")
-	assert_true(npc._player_is_invisible(), "Amb trampa l'NPC no ha de veure el jugador")
+	assert_true(npc._hostility._player_is_invisible(), "Amb trampa l'NPC no ha de veure el jugador")
 	gs.cheat_invisible = previous
 
 

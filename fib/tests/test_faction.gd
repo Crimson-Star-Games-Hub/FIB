@@ -27,6 +27,9 @@ class FakeGuard:
 	func has_line_of_sight_to_player() -> bool:
 		return sees
 
+	func sees_player() -> bool:
+		return sees
+
 
 func suite_name() -> String:
 	return "faction"
@@ -128,7 +131,9 @@ func test_faction_spawners_tag_guards() -> void:
 	var raso_consts: Dictionary = raso.get_script_constant_map()
 	assert_eq(String(raso_consts.get("FACTION", "")), "raso",
 		"Els NPC de El Raso han de pertànyer a la facció raso")
-	assert_true((raso_consts.get("FACTION_GUARDS", []) as Array).has("Sargento"),
+	var sargento: Dictionary = _sheets(RASO_SPAWNER)["Sargento"]
+	assert_eq(StringName(sargento["faction"]), &"raso")
+	assert_true(bool(sargento.get("faction_guard", false)),
 		"El Sargento ha de ser guàrdia de la facció")
 
 	var ajuntament_consts: Dictionary = ajuntament.get_script_constant_map()
@@ -136,3 +141,12 @@ func test_faction_spawners_tag_guards() -> void:
 		"L'Ajuntament també ha de ser de la facció raso")
 	assert_true((ajuntament_consts.get("FACTION_GUARDS", []) as Array).has("Carlos"),
 		"En Carlos ha de ser guàrdia de la facció")
+
+## Fitxes que crea un spawner, indexades pel nom visible.
+func _sheets(path: String) -> Dictionary:
+	var spawner: Node = (load(path) as GDScript).new()
+	var out := {}
+	for sheet in spawner.call("full_roster"):
+		out[String(sheet["display_name"])] = sheet
+	spawner.free()
+	return out

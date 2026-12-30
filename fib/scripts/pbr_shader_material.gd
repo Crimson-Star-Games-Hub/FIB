@@ -172,4 +172,5 @@ static func make(mat_name: String, def: Dictionary) -> ShaderMaterial:
 	_apply_layer(mat, String(def.get("layer", "")), def)
 	mat.set_shader_parameter("orm_ao", float(def.get("orm_ao", 0.8)))
 	mat.set_shader_parameter("instance_variation", float(def.get("instance_variation", 1.0)))
+	SurfaceLift.apply_named(mat, mat_name)
 	return mat

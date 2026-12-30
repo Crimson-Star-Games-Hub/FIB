@@ -4,12 +4,16 @@
   "display_name": "Treballador del polígon",
   "start_node": "greeting",
   "condition_start": [
+    {"condition": {"flag": "successio_resolta", "value": true}, "node": "greeting"},
     {"condition": {"flag": "alcalde_marxat", "value": true}, "node": "alcalde_marxat"}
   ],
   "nodes": {
     "alcalde_marxat": {
       "speaker": "Treballador",
       "text": "L'Alcalde ha marxat. Ell va tancar les fàbriques, sí, però també va evitar que el poble s'acabés de cremar.\n\nAra no sé qui ens manarà. I sense algú que porti les claus, això s'ensorrarà més de pressa.",
+      "text_variants": [
+        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "L'Alcalde és mort. Ell va tancar les fàbriques, sí, però també va evitar que el poble s'acabés de cremar.\n\nAra no sé qui ens manarà. I sense algú que porti les claus, això s'ensorrarà més de pressa."}
+      ],
       "choices": [
         {"label": "Qui hauria de manar ara?", "next": "successio_opina"},
         {"label": "Qui manava aquí abans de l'Alcalde?", "next": "passat"},

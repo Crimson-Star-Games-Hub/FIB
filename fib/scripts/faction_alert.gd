@@ -13,6 +13,9 @@ extends Node
 ## vista. Llavors els qui s'havien tornat hostils per l'alerta recuperen la
 ## patrulla i el prompt de diàleg.
 ##
+## Quan l'alerta s'apaga, el crim no s'oblida: si la facció et busca
+## (`GameState.crimes`), un guàrdia que et vegi armat la torna a encendre.
+##
 ## Per afegir-hi una facció nova n'hi ha prou que els NPC tinguin `faction`
 ## (i `faction_guard = true` per als que han d'atacar). Vegeu `npc.gd`.
 
@@ -20,10 +23,13 @@ extends Node
 const CALM_AFTER_SECONDS := 10.0
 ## Cada quant es revisa el contacte visual dels guàrdies (segons).
 const SIGHT_SCAN_INTERVAL := 0.2
+## Cada quant els guàrdies de les faccions que et busquen miren si et veuen.
+const WANTED_SCAN_INTERVAL := 0.5
 
 ## Faccions en alerta: nom → segons acumulats sense veure el jugador.
 var _alerted: Dictionary = {}
 var _scan_t := 0.0
+var _wanted_t := 0.0
 ## Escena on va començar l'alerta. En canviar d'escena, l'alerta es neteja:
 ## els guàrdies de la zona anterior ja no hi són i no han de perseguir-te
 ## per tot el món.
@@ -31,7 +37,24 @@ var _scene: Node = null
 
 
 func _ready() -> void:
-	set_physics_process(false)
+	DayNight.hour_changed.connect(func(_hour: int, _day: int) -> void: GameState.crimes.settle())
+
+
+## Els guàrdies d'una facció que et busca ataquen si et veuen amb una arma a la
+## mà. Desarmat, t'hi pots acostar a pagar la multa.
+func _scan_wanted() -> void:
+	if GameState.equipped_weapon() == null:
+		return
+	var wanted: Array[StringName] = GameState.crimes.wanted_factions()
+	if wanted.is_empty():
+		return
+	for node in get_tree().get_nodes_in_group("npcs"):
+		var npc := node as NPC
+		if npc == null or npc.is_dead() or npc.is_hostile() or npc.is_companion \
+				or not npc.is_faction_guard() or not npc.faction in wanted:
+			continue
+		if npc.sees_player():
+			provoke(npc.faction)
 
 
 ## Posa una facció en alerta. Si ja hi era, no reinicia el temporitzador (només
@@ -43,7 +66,6 @@ func provoke(faction: StringName) -> void:
 	var key := String(faction)
 	if _alerted.is_empty():
 		_scene = _current_scene()
-		set_physics_process(true)
 	if not _alerted.has(key):
 		_alerted[key] = 0.0
 	_scan_faction(key)
@@ -59,12 +81,14 @@ func reset() -> void:
 	_alerted.clear()
 	_scan_t = 0.0
 	_scene = null
-	set_physics_process(false)
 
 
 func _physics_process(delta: float) -> void:
+	_wanted_t -= delta
+	if _wanted_t <= 0.0:
+		_wanted_t = WANTED_SCAN_INTERVAL
+		_scan_wanted()
 	if _alerted.is_empty():
-		set_physics_process(false)
 		return
 	var scene := _current_scene()
 	if _scene != scene:
@@ -99,7 +123,7 @@ func _scan_faction(key: String) -> void:
 		var guard := npc.is_faction_guard()
 		if not guard and not npc.is_hostile():
 			continue
-		if not npc.has_line_of_sight_to_player():
+		if not npc.sees_player():
 			continue
 		seen = true
 		if guard and not npc.is_hostile():
@@ -125,7 +149,6 @@ func _calm_faction(key: String) -> void:
 		npc.calm_from_faction()
 	if _alerted.is_empty():
 		_scene = null
-		set_physics_process(false)
 
 
 func _current_scene() -> Node:

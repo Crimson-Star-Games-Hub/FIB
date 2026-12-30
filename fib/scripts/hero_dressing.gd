@@ -24,101 +24,10 @@ const CLOTH_WALL_MARGIN := 0.025
 ## projecten (vegeu `DecalDresser.DECOR_SKIP_LAYER`).
 const DECOR_SKIP_LAYER := 1 << 1
 
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
+
 ## Configuració per zona: comptes de cada tipus de prop.
-const ZONE_CONFIG := {
-	"mansion": {
-		"seed": 3101, "papers": 1, "cables": 0, "weeds": 0, "tarps": 0, "drapes": 0,
-		"panels": 0, "hearth_room": "Vestíbul", "hearth_attempts": 18,
-	},
-	"hospital": {
-		"seed": 3102, "papers": 7, "cables": 3, "weeds": 0, "tarps": 0, "drapes": 2, "panels": 0,
-	},
-	"esglesia": {
-		"seed": 3103, "papers": 2, "cables": 0, "weeds": 2, "tarps": 0, "drapes": 0, "panels": 1,
-	},
-	"ajuntament": {
-		"seed": 3104, "papers": 4, "cables": 1, "weeds": 0, "tarps": 0, "drapes": 1, "panels": 1,
-	},
-	"motel": {
-		"seed": 3105, "papers": 3, "cables": 1, "weeds": 0, "tarps": 0, "drapes": 0, "panels": 0,
-	},
-	"casa_raso": {
-		"seed": 3106, "papers": 3, "cables": 1, "weeds": 0, "tarps": 0, "drapes": 1, "panels": 0,
-	},
-	"catacumbes": {
-		"seed": 3107, "papers": 0, "cables": 0, "weeds": 0, "tarps": 0, "drapes": 0, "panels": 0,
-	},
-	"clavegueram": {
-		"seed": 3108, "papers": 2, "cables": 2, "weeds": 0, "tarps": 1, "drapes": 0, "panels": 2,
-	},
-	"bunker": {
-		"seed": 3109, "papers": 3, "cables": 2, "weeds": 0, "tarps": 1, "drapes": 0, "panels": 1,
-	},
-	"fabrica_conserves": {
-		"seed": 3110, "papers": 5, "cables": 2, "weeds": 1, "tarps": 0, "drapes": 0, "panels": 0,
-	},
-	"fabrica_hierros": {
-		"seed": 3111, "papers": 5, "cables": 2, "weeds": 0, "tarps": 0, "drapes": 0, "panels": 0,
-	},
-	"fabrica_textiles": {
-		"seed": 3112, "papers": 4, "cables": 2, "weeds": 1, "tarps": 0, "drapes": 0, "panels": 0,
-	},
-	"raso": {
-		"seed": 3201, "exterior": true, "floor_rects": [[-30.0, -27.0, 30.0, 19.0]],
-		"papers": 4, "cables": 0, "weeds": 10, "tarps": 0, "drapes": 0, "panels": 0,
-	},
-	"platja": {
-		"seed": 3202, "exterior": true, "floor_rects": [[-18.0, -8.0, 22.0, 15.0]],
-		"papers": 3, "cables": 0, "weeds": 7, "tarps": 0, "drapes": 0, "panels": 0,
-	},
-	"camp_vandals": {
-		"seed": 3203, "exterior": true,
-		"floor_rects": [[-9.0, -21.0, 7.0, -12.0], [-18.0, -25.0, 16.0, -14.0]],
-		"papers": 0, "cables": 0, "weeds": 3, "tarps": 0, "drapes": 0, "panels": 0,
-	},
-	"caos_arrabal": {
-		"seed": 3204, "exterior": true,
-		"floor_rects": [[-30.0, -6.0, 4.0, 22.0], [16.0, -12.0, 40.0, 22.0],
-			[-10.0, 22.0, 10.0, 42.0]],
-		"papers": 8, "cables": 0, "weeds": 11, "tarps": 2, "drapes": 0, "panels": 0,
-	},
-	"caos_casco": {
-		"seed": 3205, "exterior": true,
-		"floor_rects": [[-20.0, -26.0, 20.0, 22.0], [-6.0, 22.0, 6.0, 42.0],
-			[18.0, -15.0, 36.0, 14.0], [-44.0, 4.0, -24.0, 32.0]],
-		"papers": 9, "cables": 0, "weeds": 12, "tarps": 2, "drapes": 0, "panels": 0,
-	},
-	"caos_caridad": {
-		"seed": 3113, "papers": 2, "cables": 0, "weeds": 1, "tarps": 1,
-		"drapes": 2, "panels": 0,
-	},
-	"caos_coso": {
-		"seed": 3114, "papers": 3, "cables": 0, "weeds": 0, "tarps": 1,
-		"drapes": 2, "panels": 1,
-	},
-	"caos_ensanche": {
-		"seed": 3206, "exterior": true,
-		"floor_rects": [[-44.0, -8.0, -18.0, 8.0], [-18.0, -16.0, 18.0, 16.0],
-			[-10.0, -28.0, 10.0, -16.0], [18.0, -36.0, 40.0, 12.0],
-			[-8.0, 16.0, 8.0, 42.0]],
-		"papers": 10, "cables": 0, "weeds": 9, "tarps": 2, "drapes": 0, "panels": 0,
-	},
-	"caos_embajada": {
-		"seed": 3115, "papers": 0, "cables": 0, "weeds": 0, "tarps": 0,
-		"drapes": 0, "panels": 0,
-	},
-	"caos_estacion": {
-		"seed": 3207, "exterior": true,
-		"floor_rects": [[-44.0, -34.0, 44.0, -22.0], [-34.0, -20.0, 34.0, 8.0],
-			[-44.0, -20.0, -22.0, 8.0], [22.0, -20.0, 44.0, 8.0],
-			[-4.0, 8.0, 4.0, 32.0], [-40.0, 30.0, 40.0, 44.0]],
-		"papers": 10, "cables": 0, "weeds": 9, "tarps": 3, "drapes": 0, "panels": 0,
-	},
-	"caos_almacen": {
-		"seed": 3116, "papers": 4, "cables": 2, "weeds": 0, "tarps": 2,
-		"drapes": 1, "panels": 1,
-	},
-}
+static var ZONE_CONFIG: Dictionary = LocationRegistryScript.table("zone", "dressing")
 
 ## Escala [min, max] de cada prop per donar varietat.
 const KIND_SCALE := {
@@ -142,8 +51,10 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	for i in range(2):
+		if not is_inside_tree():
+			return
+		await get_tree().physics_frame
 	if not is_inside_tree():
 		return
 	var world := get_world_3d()
@@ -444,11 +355,3 @@ func _cast(from: Vector3, to: Vector3) -> Dictionary:
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
 	return _space.intersect_ray(query)
-
-
-func placed_count() -> int:
-	return _placed
-
-
-func failed_count() -> int:
-	return _failed

@@ -8,6 +8,11 @@ extends SceneTree
 ##
 ## Ús: godot --headless --path . --script res://tests/audit_zfight.gd [filtre]
 ## Exemple: ... -- game.tscn   (només l'Hospital Central)
+##
+## Els conflictes es compten en dos grups: **visibles** (materials diferents que
+## `SurfaceLift` no separa, i que fan parpellejar la textura) i la resta: mateix
+## material, separats pel material o cara avall arran de terra.
+## Els grups surten per malla i material, amb els visibles primer.
 ## Sortida: una línia per escena amb el recompte i els grups principals.
 
 const SCENES := [
@@ -34,14 +39,20 @@ const SCENES := [
 ]
 const EXCLUDE_NAMES := [
 	"Player", "HUD", "PostProcess", "NPCs", "NPCSpawner", "GossosMutants",
-	"MutantDogSpawner", "WeaponViewmodel", "Sunlight", "Moonlight",
+	"MutantDogSpawner", "Sentinelles", "WeaponViewmodel", "Sunlight", "Moonlight",
 	"ArrabalSpawner", "CascoSpawner", "EnsancheSpawner", "EstacionSpawner", "DroneFlyby",
 ]
 const PLANE_EPS := 0.0006
 const OVERLAP_EPS := 0.0015
 const TOP_GROUPS := 40
+## Una cara que mira avall arran de terra no la veu mai ningú.
+const HIDDEN_BELOW := 0.1
+## El vidre és transparent: no escriu profunditat i no pot parpellejar.
+const GLASS_SHADER := preload("res://shaders/glass.gdshader")
 
 var _total := 0
+var _visible := 0
+var _digits := RegEx.create_from_string("[@0-9]+")
 
 
 func _initialize() -> void:
@@ -70,10 +81,18 @@ func _run() -> void:
 		var groups := {}
 		var count := _check_planes(planes, groups)
 		var ms := Time.get_ticks_msec() - start
-		print("=== ZFIGHT %s: %d triangles axis-aligned, %d conflictes (%d ms)" % [
-			label, _count_tris(planes), count, ms])
+		var seen := 0
+		for k in groups:
+			if bool(groups[k]["visible"]):
+				seen += int(groups[k]["n"])
+		_visible += seen
+		print("=== ZFIGHT %s: %d triangles axis-aligned, %d conflictes, %d visibles (%d ms)" % [
+			label, _count_tris(planes), count, seen, ms])
 		var keys := groups.keys()
-		keys.sort_custom(func(a, b): return int(groups[a]["n"]) > int(groups[b]["n"]))
+		keys.sort_custom(func(a, b):
+			if groups[a]["visible"] != groups[b]["visible"]:
+				return bool(groups[a]["visible"])
+			return int(groups[a]["n"]) > int(groups[b]["n"]))
 		var kk := 0
 		for k in keys:
 			if kk >= TOP_GROUPS:
@@ -86,13 +105,13 @@ func _run() -> void:
 					break
 				desc += " | %s" % String(s)
 				shown += 1
-			print("GRUP %4d | %s%s" % [int(g["n"]), String(k), desc])
+			print("%s %4d | %s%s" % ["VISIBLE" if bool(g["visible"]) else "GRUP", int(g["n"]), String(k), desc])
 			kk += 1
 		_total += count
 		root.remove_child(scene)
 		scene.queue_free()
 		await process_frame
-	print("=== TOTAL CONFLICTES COPLANARS: %d ===" % _total)
+	print("=== TOTAL CONFLICTES COPLANARS: %d · VISIBLES: %d ===" % [_total, _visible])
 	quit(0)
 
 
@@ -172,6 +191,8 @@ func _collect_mesh(mi: MeshInstance3D, planes: Dictionary) -> void:
 			var bm := mat as BaseMaterial3D
 			if bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 				continue
+		elif mat is ShaderMaterial and (mat as ShaderMaterial).shader == GLASS_SHADER:
+			continue
 		var arrays := mesh.surface_get_arrays(s)
 		if arrays == null or arrays.size() < Mesh.ARRAY_MAX:
 			continue
@@ -221,6 +242,7 @@ func _collect_mesh(mi: MeshInstance3D, planes: Dictionary) -> void:
 			planes[key].append([
 				p0, p1, p2, minu, maxu, minv, maxv, gtag, mat_name,
 				snappedf(coord, 0.001), axis, mi, str(mi.name),
+				SurfaceLift.of(mat), axis == 1 and sign < 0 and coord < HIDDEN_BELOW,
 			])
 
 
@@ -243,11 +265,17 @@ func _check_planes(planes: Dictionary, groups: Dictionary) -> int:
 				var ov := _tri_overlap(a, b)
 				if ov.x > OVERLAP_EPS:
 					total += 1
-					var tag_a: String = String(a[7]) + "/" + String(a[8])
-					var tag_b: String = String(b[7]) + "/" + String(b[8])
+					var tag_a := _short_tag(a)
+					var tag_b := _short_tag(b)
+					if tag_b < tag_a:
+						var swap := tag_a
+						tag_a = tag_b
+						tag_b = swap
 					var gk := tag_a + " X " + tag_b
+					if String(a[8]) != String(b[8]) and not _is_visible(a, b):
+						gk += " (separats)"
 					if not groups.has(gk):
-						groups[gk] = {"n": 0, "samples": []}
+						groups[gk] = {"n": 0, "samples": [], "visible": _is_visible(a, b)}
 					groups[gk]["n"] = int(groups[gk]["n"]) + 1
 					var samples: Array = groups[gk]["samples"]
 					if samples.size() < 3:
@@ -258,6 +286,18 @@ func _check_planes(planes: Dictionary, groups: Dictionary) -> int:
 					if total > 40000:
 						return total
 	return total
+
+
+## Malla i material sense els números que hi posa Godot, perquè totes les còpies
+## d'una mateixa peça quedin en un sol grup.
+func _short_tag(tri: Array) -> String:
+	var path := String(tri[7]).get_slice("/", maxi(0, String(tri[7]).get_slice_count("/") - 1))
+	return "%s·%s[%s]" % [_digits.sub(path, "", true), _digits.sub(String(tri[12]), "", true), String(tri[8])]
+
+
+func _is_visible(a: Array, b: Array) -> bool:
+	return String(a[8]) != String(b[8]) and not bool(a[14]) \
+		and absf(float(a[13]) - float(b[13])) < SurfaceLift.MIN_SEPARATION
 
 
 func _tri_overlap(a: Array, b: Array) -> Vector2:

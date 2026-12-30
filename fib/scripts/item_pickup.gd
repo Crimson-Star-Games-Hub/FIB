@@ -10,6 +10,7 @@ const ItemPickupVisualsScript := preload("res://scripts/item_pickup_visuals.gd")
 const HeroExtraAssetsScript := preload("res://scripts/hero_extra_assets.gd")
 const WeaponModelLibraryScript := preload("res://scripts/weapon_model_library.gd")
 const InteractionAimScript := preload("res://scripts/interaction_aim.gd")
+const CatacumbesAssetsScript := preload("res://scripts/catacumbes_assets.gd")
 
 ## Llindar de mirada per recollir l'objecte (producte escalar amb la càmera).
 const LOOK_MIN_DOT := 0.8
@@ -147,6 +148,31 @@ static func spawn_drop(
 	return pickup
 
 
+## Dona un objecte al jugador sense que es pugui perdre: si va massa carregat,
+## cau a terra davant seu; si tampoc no hi pot caure (no hi ha jugador al món),
+## entra igualment a l'inventari. Retorna l'entrada per a l'avís de recepció del
+## HUD. La fan servir les recompenses de missió i els efectes de diàleg.
+static func give_or_drop(gs: GameState, def: ItemDef, count: int) -> Dictionary:
+	var visible_name := def.display_name
+	if not gs.add_item(def, count):
+		if _drop_near_player(def.id, count):
+			visible_name += " (a terra: vas massa carregat)"
+		else:
+			gs.force_add_item(def, count)
+	return {"kind": "item", "id": String(def.id), "name": visible_name, "count": count}
+
+
+static func _drop_near_player(drop_id: StringName, count: int) -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var player := tree.get_first_node_in_group("player") as Node3D if tree != null else null
+	if player == null:
+		return false
+	var parent: Node = tree.current_scene if tree.current_scene != null else tree.root
+	var forward := -player.global_transform.basis.z
+	var drop_pos := player.global_position + forward * 1.2 + Vector3.UP * 0.2
+	return spawn_drop(parent, drop_pos, drop_id, count) != null
+
+
 ## Alçada del sòl sota un punt. Retorna NAN si no n'hi ha (fora del món).
 static func _ground_y(parent: Node, at: Vector3) -> float:
 	if not (parent is Node3D) or not parent.is_inside_tree():
@@ -188,35 +214,14 @@ func _game_state() -> Node:
 func _is_taken(gs: Node, id: StringName) -> bool:
 	if gs == null or id == &"":
 		return false
-	for m in ["is_pickup_taken", "is_pickup_looted", "is_item_taken", "is_item_picked_up",
-			"is_loot_taken", "has_pickup_taken", "has_taken_pickup", "has_looted_pickup"]:
-		if gs.has_method(m):
-			return bool(gs.call(m, id))
-	for d in ["looted_items", "taken_pickups", "looted_pickups", "picked_up_items",
-			"picked_items", "taken_loot", "looted_loot", "world_loot_state", "loot_state",
-			"opened_containers", "looted_containers", "opened_loot_containers"]:
-		var val = gs.get(d)
-		if val is Dictionary and (val as Dictionary).has(String(id)):
-			return true
-	return false
+	return bool(gs.call("is_pickup_taken", id))
 
 
 func _mark_taken() -> void:
 	var gs := _game_state()
 	if gs == null or persistent_id == &"":
 		return
-	for m in ["mark_pickup_taken", "mark_pickup_looted", "mark_item_taken", "mark_item_picked_up",
-			"mark_item_picked", "mark_loot_taken", "mark_loot_picked_up", "mark_taken",
-			"mark_picked_up", "register_pickup_taken", "set_pickup_taken", "add_taken_pickup",
-			"add_looted_pickup"]:
-		if gs.has_method(m):
-			gs.call(m, persistent_id)
-	for d in ["looted_items", "taken_pickups", "looted_pickups", "picked_up_items",
-			"picked_items", "taken_loot", "looted_loot", "world_loot_state", "loot_state",
-			"opened_containers", "looted_containers", "opened_loot_containers"]:
-		var val = gs.get(d)
-		if val is Dictionary:
-			(val as Dictionary)[String(persistent_id)] = true
+	gs.call("mark_pickup_taken", persistent_id)
 
 
 # ---------------------------------------------------------------------------
@@ -231,6 +236,8 @@ func _build_visual() -> void:
 			var weapon_root := Node3D.new()
 			add_child(weapon_root)
 			_weapon_model(weapon_root, item_id)
+		"reliquiari":
+			CatacumbesAssetsScript.spawn(self, "reliquary_box", Vector3.ZERO)
 		"quitapenas":
 			var knife_root := Node3D.new()
 			add_child(knife_root)

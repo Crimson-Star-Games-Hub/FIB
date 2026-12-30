@@ -294,6 +294,7 @@ func _ready() -> void:
 	_build_ground()
 	_build_roads()
 	_build_plaza()
+	preload("res://scripts/raso_government.gd").build_notice(self)
 	_build_hospital_general()
 	_build_church()
 	_build_town_hall()
@@ -459,11 +460,6 @@ func _hero(asset: String, pos: Vector3, yaw_deg := 0.0, scale_f := 1.0,
 		collide := false, parent: Node3D = null) -> Node3D:
 	return RASO_ASSETS.spawn(parent if parent != null else self, asset, pos,
 		yaw_deg, scale_f, collide)
-
-
-func _half_extent_y(size: Vector3, rot: Vector3) -> float:
-	var b := Basis.from_euler(rot)
-	return b.x.y * size.x * 0.5 + b.y.y * size.y * 0.5 + b.z.y * size.z * 0.5
 
 
 # ============================================================================
@@ -722,12 +718,12 @@ func _build_plaza() -> void:
 	# Rètol de la plaça sobre un pal de formigó.
 	_mesh_box(Vector3(0.22, 3.2, 0.22), Vector3(-13.0, 1.6, -24.0), _mat("brut_concrete_dark"), Vector3.ZERO, plaza)
 	_add_sign("PLAZA MAYOR", Vector3(-13.0, 3.3, -24.0), 0.0, 30, Color(0.88, 0.84, 0.72))
-	# Bancs orientats cap a la font.
+	# Bancs orientats cap a la font (el respatller de RB_Bench és a +Z).
 	for spec in [
-		[Vector3(-10.0, 0.11, -4.0), PI * 0.5],
-		[Vector3(10.0, 0.11, -4.0), -PI * 0.5],
-		[Vector3(0.0, 0.11, -14.0), 0.0],
-		[Vector3(0.0, 0.11, 6.0), PI],
+		[Vector3(-10.0, 0.11, -4.0), -PI * 0.5],
+		[Vector3(10.0, 0.11, -4.0), PI * 0.5],
+		[Vector3(0.0, 0.11, -14.0), PI],
+		[Vector3(0.0, 0.11, 6.0), 0.0],
 	]:
 		_build_bench(spec[0], float(spec[1]), plaza)
 	# Arbres morts als racons.
@@ -774,9 +770,9 @@ func _build_hospital_general() -> void:
 	# El fons fosc de l'obertura és a front_z + 0.14: la porta hi va al davant.
 	door.position = Vector3(cx, 1.6, front_z + 0.27)
 	door.door_style = &"raso_clinic"
-	door.scene_path = "res://scenes/game.tscn"
+	door.scene_path = SceneTransitionsScript.scene_path("hospital")
 	door.transition_title = "HOSPITAL CENTRAL"
-	door.arrival_flag = &"hospital_entry_from_raso"
+	door.arrival_id = &"hospital_from_raso"
 	door.prompt_text = "Entrar a l'Hospital General [E]"
 	hospital.add_child(door)
 
@@ -949,9 +945,9 @@ func _build_town_hall() -> void:
 	# just al davant, recolzada sobre el replà dels graons.
 	town_door.position = Vector3(cx, ENTRANCE_STEPS_HEIGHT + 1.4, front_z + 0.32)
 	town_door.door_style = &"raso_tall"
-	town_door.scene_path = "res://scenes/ajuntament.tscn"
+	town_door.scene_path = SceneTransitionsScript.scene_path("ajuntament")
 	town_door.transition_title = "AJUNTAMENT DE EL RASO"
-	town_door.arrival_flag = &"ajuntament_entry_from_raso"
+	town_door.arrival_id = &"ajuntament_from_raso"
 	town_door.prompt_text = "Entrar a l'Ajuntament [E]"
 	# Control d'armes del sergent: si el jugador ha atacat l'Alcalde o els seus
 	# guàrdies, no el deixa entrar armat; el diàleg l'obliga a desarmar-se o a
@@ -1074,9 +1070,9 @@ func _build_motel() -> void:
 	motel_door.position = Vector3(front_x - MOTEL_DOOR_STANDOFF, 1.3, cz + 2.0)
 	motel_door.rotation.y = PI * 0.5
 	motel_door.prompt_text = "Entrar al motel [E]"
-	motel_door.scene_path = "res://scenes/motel.tscn"
+	motel_door.scene_path = SceneTransitionsScript.scene_path("motel")
 	motel_door.transition_title = "MOTEL"
-	motel_door.arrival_flag = &"motel_entry_from_raso"
+	motel_door.arrival_id = &"motel_from_raso"
 	motel.add_child(motel_door)
 	# Rètol de recepció sobre el portal cobert: és l'única porta de la planta
 	# baixa (les antigues portes d'habitació s'han eliminat del bloc exterior).
@@ -1094,7 +1090,7 @@ func _build_motel() -> void:
 		MOTEL_BALCONY_TOP_Y + 1.15, cz + MOTEL_UPPER_DOOR_LOCAL_X)
 	upper_door.rotation.y = PI * 0.5
 	upper_door.prompt_text = "Entrar al motel (planta alta) [E]"
-	upper_door.scene_path = "res://scenes/motel.tscn"
+	upper_door.scene_path = SceneTransitionsScript.scene_path("motel")
 	upper_door.transition_title = "MOTEL"
 	upper_door.arrival_id = &"motel_upper_from_raso"
 	motel.add_child(upper_door)
@@ -1436,9 +1432,9 @@ func _build_manhole() -> void:
 	hatch.thickness = 0.1
 	hatch.position = pos
 	hatch.rotation.x = -PI * 0.5
-	hatch.scene_path = "res://scenes/clavegueram.tscn"
+	hatch.scene_path = SceneTransitionsScript.scene_path("clavegueram")
 	hatch.transition_title = "CLAVEGUERAM DE EL RASO"
-	hatch.arrival_flag = &"clavegueram_entry_from_raso"
+	hatch.arrival_id = &"clavegueram_from_raso"
 	hatch.prompt_text = "Baixar al clavegueram [E]"
 	sewer.add_child(hatch)
 
@@ -1655,11 +1651,6 @@ func _build_bus_stop(pos: Vector3, parent: Node3D) -> void:
 	# Marquesina d'autobús amb banc integrat (RB_BusShelter), d'esquena a la casa.
 	_hero("bus_shelter", pos, PILOT.BUS_STOP_YAW, 1.0, false, parent)
 	_collision_box(Vector3(0.45, 1.95, 3.9), pos + Vector3(-0.62, 1.15, 0.0), parent)
-
-
-func _build_market_stall(pos: Vector3, yaw: float, parent: Node3D) -> void:
-	# Parada de mercat amb estructura d'acer i lona (peça hero RB_MarketStall).
-	_hero("market_stall", pos, rad_to_deg(yaw), 1.0, true, parent)
 
 
 func _build_crate(pos: Vector3, parent: Node3D) -> void:

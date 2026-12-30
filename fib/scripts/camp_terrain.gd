@@ -125,10 +125,6 @@ static func path_point_at(z: float) -> Vector2:
 	return PATH_POINTS[0]
 
 
-static func is_on_path(x: float, z: float, margin: float = 0.0) -> bool:
-	return distance_to_path(x, z) <= path_half_width_at(z) + margin
-
-
 ## Vermell: terra trepitjada (1) o sòl del bosc (0). Verd: pas de gent i carros.
 static func ground_color(x: float, z: float) -> Color:
 	var d := distance_to_path(x, z)

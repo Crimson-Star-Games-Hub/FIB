@@ -128,7 +128,7 @@ func _build_hall_details(parent: Node3D) -> void:
 	_hero(root, "hose_reel", Vector3(X_HALF - WALL_T * 0.5, 1.35, -2.4), -90.0, false)
 	MANSION.spawn_hospital(root, "bin", Vector3(-14.0, 0.0, 9.1), 0.0, 0.80, true)
 	# Cons de seguretat.
-	for pos in [Vector3(-3.6, 0.0, -5.42), Vector3(2.4, 0.0, -6.4)]:
+	for pos in [Vector3(-3.45, 0.0, -5.30), Vector3(2.4, 0.0, -6.4)]:
 		_hero(root, "traffic_cone", pos, pos.x * 25.0, false)
 	# Runa de racó, petita i lluny dels assets dels temes.
 	RASO.spawn(root, "rubble_chunks", Vector3(13.9, 0.0, -3.95), 40.0, 0.2)

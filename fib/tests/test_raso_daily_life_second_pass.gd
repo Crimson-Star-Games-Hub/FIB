@@ -119,7 +119,7 @@ func test_unique_work_routines() -> void:
 	var spawner := _text(RASO_SPAWNER)
 	assert_contains(spawner, "CommunityScript.work_routine_for",
 		"El spawner ha d'aplicar les rutines de feina")
-	assert_contains(spawner, "npc.schedule =", "Els NPC han de rebre la seva rutina diària")
+	assert_contains(spawner, "sheet[\"schedule\"] =", "Els NPC han de rebre la seva rutina diària")
 
 
 func test_animator_daily_poses_work_sit_and_lean() -> void:
@@ -252,7 +252,7 @@ func test_market_stalls_are_dismantled_outside_opening_hours() -> void:
 	var world := _text(RASO_WORLD)
 	assert_contains(world, "func register_market_stall", "El món ha d'exposar el registre de parades")
 	var esglesia := _text("res://scripts/esglesia_spawner.gd")
-	assert_contains(esglesia, "daily_pose = &\"sit\"",
+	assert_contains(esglesia, "\"daily_pose\": &\"sit\"",
 		"Els fidels han de seure a l'església durant la pregària")
 
 

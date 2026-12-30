@@ -2,6 +2,7 @@
   "npc_id": "carlos",
   "drone_topic": "evasiu",
   "display_name": "Carlos",
+  "other_topic": {"label": "Qui ets, de veritat?", "condition": {"flag": "alcalde_marxat", "value": true}, "next": "passat"},
   "start_node": "esperant",
   "condition_start": [
 	{"condition": {"flag": "successio_resolta", "value": true}, "node": "successio_post"},
@@ -130,6 +131,9 @@
 	  "no_drone_topic": true,
 	  "speaker": "Carlos",
 	  "text": "L'Alcalde ha marxat. El Raso no pot quedar-se sense algú que mani, i jo no penso deixar que el poble torni a ser el niu de rates que era abans de la nostra arribada.\n\nSi et quedes al meu costat, posarem ordre. Els Vàndalos del bosc són una ferida oberta: els traurem d'arrel i ningú no tornarà a tenir por de caminar de nit.",
+	  "text_variants": [
+		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "L'Alcalde és mort. El Raso no pot quedar-se sense algú que mani, i jo no penso deixar que el poble torni a ser el niu de rates que era abans de la nostra arribada.\n\nSi et quedes al meu costat, posarem ordre. Els Vàndalos del bosc són una ferida oberta: els traurem d'arrel i ningú no tornarà a tenir por de caminar de nit."}
+	  ],
 	  "effects": [{"flag": "successio_parlat_carlos", "value": true}],
 	  "choices": [
 		{"label": "T'ajudaré a manar. (Compromís)", "next": "successio_carlos_encarrec", "next_if": [
@@ -277,6 +281,9 @@
 	  "no_drone_topic": true,
 	  "speaker": "Carlos",
 	  "text": "Ja està decidit. Faré tot el possible perquè la marxa de l'Alcalde no es noti.",
+	  "text_variants": [
+		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "Ja està decidit. Faré tot el possible perquè la mort de l'Alcalde no es noti."}
+	  ],
 	  "choices": [
 		{"label": "Adéu.", "next": null}
 	  ]

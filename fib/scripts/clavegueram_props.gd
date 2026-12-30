@@ -131,17 +131,17 @@ func build_main_dressing() -> void:
 	_hero(root, "rubble", Vector3(3.75, MAIN_WALK_H, 30.3), 65.0, 0.62, true)
 
 	# Equips de paret (yaw +90 a la paret oest, -90 a l'est).
-	_hero(root, "junction_box", Vector3(-4.745, 1.95, 5.2), 90.0, 1.0, false)
+	_hero(root, "junction_box", Vector3(-4.745, 1.95, 4.6), 90.0, 1.0, false)
 	_hero(root, "junction_box", Vector3(4.745, 1.95, -14.5), -90.0, 1.0, false)
 	_hero(root, "junction_box", Vector3(4.745, 1.95, 22.8), -90.0, 1.0, false)
 	_hero(root, "depth_gauge", Vector3(-4.715, 1.35, -0.8), 90.0, 1.0, false)
 	_hero(root, "cable_tray", Vector3(-4.745, 3.45, -26.2), 90.0, 1.0, false)
 	_hero(root, "cable_tray", Vector3(-4.745, 3.45, 3.2), 90.0, 1.0, false)
-	_hero(root, "cable_tray", Vector3(-4.745, 3.45, 26.0), 90.0, 1.0, false)
+	_hero(root, "cable_tray", Vector3(-4.745, 3.45, 24.6), 90.0, 1.0, false)
 	_hero(root, "cable_tray", Vector3(4.745, 3.45, -12.8), -90.0, 1.0, false)
 	_hero(root, "cable_tray", Vector3(4.745, 3.45, 12.2), -90.0, 1.0, false)
 	_hero(root, "pipe_run", Vector3(-4.745, 2.62, 15.0), 90.0, 1.0, false)
-	_hero(root, "pipe_run", Vector3(4.745, 2.62, 26.2), -90.0, 1.0, false)
+	_hero(root, "pipe_run", Vector3(4.745, 2.62, 27.2), -90.0, 1.0, false)
 
 	# Llums de paret, balises i claraboies.
 	_hero(root, "bulkhead_light", Vector3(-4.74, 2.75, -8.0), 90.0)

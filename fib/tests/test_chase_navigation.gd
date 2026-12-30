@@ -83,6 +83,7 @@ func test_stuck_body_detours_then_backs_off() -> void:
 	var nav := ChaseNavigation.new()
 	var body := CharacterBody3D.new()
 	track(body)
+	(Engine.get_main_loop() as SceneTree).root.add_child(body)
 	nav.sync(body, 1.9, 0.4)
 	var desired := Vector3(0, 0, 1)
 	for i in range(40):  # més de STUCK_TIME a 60 Hz

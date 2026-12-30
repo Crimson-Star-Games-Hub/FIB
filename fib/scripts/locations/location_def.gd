@@ -1,0 +1,59 @@
+extends RefCounted
+## Fitxa d'una ubicació: tot el que el joc ha de saber d'un lloc, en un sol fitxer.
+##
+## Cada lloc té el seu script a `scripts/locations/<id>.gd`, que hereta d'aquest i
+## omple els camps a `_init()`. `LocationRegistry` els reuneix i d'allà en surten
+## les taules que fan servir mapa, transicions, títols, so, llum i decoració.
+## Els camps buits volen dir «aquest lloc no en té» i no surten a la taula.
+
+# --- Identitat ----------------------------------------------------------------
+## Identificador únic. També és l'id del mapa local.
+var id := ""
+## Ruta de l'escena.
+var scene := ""
+## Títol gran en entrar-hi per primer cop (majúscules).
+var title := ""
+## Títol de les targetes de partida.
+var card_title := ""
+## Zona visual: la que porten els nodes de llum, decals i decoració de l'escena.
+var zone := ""
+## Zona de clima de `SkyWeather` (només exteriors).
+var weather_zone := ""
+
+# --- So -----------------------------------------------------------------------
+## Superfície dels passos si el terra no porta la metadada `surface`.
+var footsteps: StringName = &""
+## Llit sonor: `interior`, `exterior` (canvia de nit), `factory` o `bunker`.
+var ambience: StringName = &"interior"
+
+# --- Mapa i transicions -------------------------------------------------------
+## Ubicació del mapa provincial a la qual pertany (buit si no n'hi ha).
+var provincial: StringName = &""
+## Plànol local: `name`, `floors`, `bounds`, `rooms`, `stairs`, `voids`...
+var map: Dictionary = {}
+## Sales d'altres mapes que queden explorades en ser aquí: `{map, room}`.
+var visit_zones: Array = []
+## Arribades **a aquest lloc**: id → `position`, `yaw` i, si el jugador no s'ha
+## de baixar al terreny, `keep_height`.
+var arrivals: Dictionary = {}
+## Arribada quan l'escena s'obre sense venir d'enlloc (editor, proves). Buida,
+## el jugador es queda on el posa l'escena.
+var default_arrival: StringName = &""
+## Portals que uneixen aquest lloc (costat `b`) amb un d'anterior (costat `a`).
+var portals: Array = []
+
+# --- Aspecte ------------------------------------------------------------------
+## Paleta de 6 colors (`ZonePalette`) i noms alternatius de la zona.
+var palette: Dictionary = {}
+var zone_aliases: Array = []
+## `AdvancedLighting`: projector per defecte, VoxelGI, feixos i llums focals.
+var light_projector: StringName = &""
+var gi: Dictionary = {}
+var light_shafts: Array = []
+var focal_lights: Array = []
+## Configuració d'`AmbientLife`, `DecalPass` i `HeroDressing`.
+var ambient_life: Dictionary = {}
+var decals: Dictionary = {}
+var dressing: Dictionary = {}
+## Bassals de `SkyWeather` quan plou.
+var puddles: Array = []

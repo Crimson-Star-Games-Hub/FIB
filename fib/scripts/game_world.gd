@@ -15,6 +15,7 @@ extends Node3D
 ## mostra amb formigó despellofat, pintura caiguda, esquerdes, runa i llums
 ## d'emergència vermelles que parpellegen, sense forats ni objectes flotants.
 
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const FLOOR_SIZE := Vector2(64.0, 56.0)
 const WALL_HEIGHT := 7.0
 const DOOR_HEIGHT := 2.8
@@ -178,7 +179,7 @@ func _build_signage() -> void:
 	_shell.add_wall_label("PROHIBIDO FUMAR", Vector3(7.71, 2.2, -16.0), -PI * 0.5, 28)
 	_shell.add_wall_label("ZONA RESTRINGIDA", Vector3(31.71, 3.4, -12.0), -PI * 0.5, 30, Color(0.92, 0.22, 0.14))
 	_shell.add_wall_label("PLANTA 0", Vector3(-7.71, 2.6, 26.0), PI * 0.5, 34)
-	_shell.add_arrow_sign(Vector3(EXIT_DOOR_X, 3.55, 27.68), PI, "SALIDA")
+	_shell.add_arrow_sign(Vector3(EXIT_DOOR_X, 3.55, 27.71), PI, "SALIDA")
 	# Creu sanitària vermella sobre placa de formigó a la façana interior sud.
 	var cross := Node3D.new()
 	cross.position = Vector3(30.0, 4.2, 27.70)
@@ -206,7 +207,7 @@ func _build_exit_door() -> void:
 	door.width = 2.2
 	door.height = DOOR_HEIGHT
 	door.position = Vector3(EXIT_DOOR_X, DOOR_HEIGHT * 0.5, 28.0)
-	door.scene_path = "res://scenes/raso.tscn"
+	door.scene_path = SceneTransitionsScript.scene_path("raso")
 	door.transition_title = "EL RASO"
 	door.prompt_text = "Sortir a El Raso [E]"
 	add_child(door)

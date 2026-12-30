@@ -26,6 +26,8 @@ class ScheduleNPC:
 
 var _old_time := 12.0
 var _old_day := 1
+## Distància mínima entre els punts d'aturada de dos veïns, en metres.
+const MIN_SPOT_DISTANCE := 1.0
 
 
 func suite_name() -> String:
@@ -227,10 +229,15 @@ func test_spawners_share_generic_identity_and_pilar_schedule() -> void:
 	var church_text := _read_text(ESGLESIA_SPAWNER)
 	assert_contains(raso_text, "CommunityScript.HABITANTS",
 		"El Raso ha de crear els habitants genèrics del registre central")
-	assert_contains(raso_text, "HouseRegistry.generic_home",
-		"Els habitants genèrics han de dormir a les cases genèriques")
-	assert_contains(raso_text, "habitant_profile",
-		"Els habitants han de tenir aspecte aleatori estable")
+	var spawner: Node = (load(RASO_SPAWNER) as GDScript).new()
+	for sheet in spawner.call("full_roster"):
+		if String(sheet["display_name"]) != CommunityScript.GENERIC_NAME:
+			continue
+		assert_true(HouseRegistry.generic_home(StringName(sheet["home"])) is Vector3,
+			"%s ha de dormir a una casa genèrica" % sheet["id"])
+		assert_false((sheet["style_profile"] as Dictionary).is_empty(),
+			"%s ha de tenir aspecte aleatori estable" % sheet["id"])
+	spawner.free()
 	assert_contains(raso_text, "absence_hours",
 		"Els habitants que van a l'església han de desaparèixer del Raso a les hores de pregària")
 	assert_contains(church_text, "CommunityScript.church_habitants",
@@ -243,14 +250,10 @@ func test_spawners_share_generic_identity_and_pilar_schedule() -> void:
 	var script = load(RASO_SPAWNER)
 	assert_true(script != null, "raso_npc_spawner.gd ha de carregar")
 	if script != null:
-		var constants: Dictionary = script.get_script_constant_map()
-		var npcs: Array = constants.get("NPCS", [])
-		var pilar_dialogue := ""
-		for raw in npcs:
-			var cfg: Array = raw as Array
-			if cfg.size() >= 3 and String(cfg[0]) == "Pilar":
-				pilar_dialogue = String(cfg[2])
-		assert_eq(pilar_dialogue, "pilar", "La Pilar del Raso ha de tenir el diàleg únic")
+		var pilar: Dictionary = _sheets(RASO_SPAWNER)["Pilar"]
+		assert_false((pilar.get("absence_hours", []) as Array).is_empty(),
+			"La Pilar ha de ser fora del carrer mentre resa")
+		assert_eq(String(pilar["dialogue_id"]), "pilar", "La Pilar del Raso ha de tenir el diàleg únic")
 		assert_true(CommunityScript.unique_name_visits_church("Pilar"),
 			"La Pilar ha de quedar marcada com a visitant de l'església")
 
@@ -281,6 +284,27 @@ func test_generic_houses_exist_and_extra_house_is_built() -> void:
 		assert_true(float(south_room.get("x0", 0.0)) <= center.x
 			and float(south_room.get("x1", 0.0)) >= center.x,
 			"El mapa ha de cobrir la casa nova del barri sud")
+
+
+## Dos veïns no poden tenir assignat el mateix punt a la mateixa hora: es
+## quedarien l'un dins de l'altre. Compta tots els punts d'aturada de la ruta.
+func test_neighbours_never_share_a_spot_at_the_same_hour() -> void:
+	var sheets := _sheets(RASO_SPAWNER)
+	var people: Array = []
+	for npc_name in ["Joaquín", "Toño", "Sargento"]:
+		people.append({"id": npc_name, "schedule": (sheets[npc_name] as Dictionary)["schedule"]})
+	people.append_array(CommunityScript.HABITANTS)
+	for half_hour in range(48):
+		var hour := half_hour * 0.5
+		var taken: Array = []
+		for person in people:
+			var band := CommunityScript.band_at_hour(person["schedule"], hour)
+			for spot in band.get("route", []):
+				for other in taken:
+					if String(other[0]) != String(person["id"]):
+						assert_gt((other[1] as Vector3).distance_to(spot), MIN_SPOT_DISTANCE,
+							"%s i %s comparteixen lloc a les %.1f" % [other[0], person["id"], hour])
+				taken.append([person["id"], spot])
 
 
 func test_npc_presence_schedule_hides_and_shows() -> void:
@@ -412,3 +436,90 @@ func test_npc_applies_generic_style_profile() -> void:
 			"El to de pell ha de sortir del perfil genèric")
 	tree.root.remove_child(npc)
 	npc.queue_free()
+
+## Fitxes que crea un spawner, indexades pel nom visible.
+func _sheets(path: String) -> Dictionary:
+	var spawner: Node = (load(path) as GDScript).new()
+	var out := {}
+	for sheet in spawner.call("full_roster"):
+		out[String(sheet["display_name"])] = sheet
+	spawner.free()
+	return out
+
+
+# --- Bancs de la plaça ----------------------------------------------------------
+
+const SeatScript := preload("res://scripts/npc_seat.gd")
+const FOUNTAIN := Vector3(0.0, 0.11, -4.0)
+const TICK := 1.0 / 60.0
+
+
+## Els veïns que seuen a la plaça han de mirar cap a la font.
+func test_plaza_benches_face_the_fountain() -> void:
+	var found := 0
+	for person in CommunityScript.HABITANTS:
+		for band in person["schedule"]:
+			if not bool(band.get("bench", false)):
+				continue
+			found += 1
+			var to := (FOUNTAIN - (band["position"] as Vector3)).normalized()
+			assert_gt(SeatScript.forward(float(band["yaw"])).dot(to), 0.95,
+				"%s ha de seure encarat a la font" % person["id"])
+	assert_eq(found, 3, "Hi ha tres veïns amb banc a la plaça")
+
+
+## Venint del darrere, el camí voreja el banc i hi entra pel davant.
+func test_bench_is_reached_from_the_front() -> void:
+	var points := SeatScript.points_around(Vector3.ZERO, 0.0, Vector3(1.0, 0.0, 8.0))
+	assert_eq(points.size(), 3)
+	assert_true(points[0].z < 0.0, "L'últim punt és davant del banc (-Z)")
+	assert_true(points[1].x > 1.3 and points[2].x > 1.3, "Ha de vorejar-lo per fora")
+	assert_true(points[2].z > 0.0)
+	assert_eq(SeatScript.points_around(Vector3.ZERO, 0.0, Vector3(0.0, 0.0, -8.0)).size(), 1,
+		"Venint del davant no cal vorejar res")
+
+
+func test_neighbour_sits_facing_out_and_stands_up_in_front() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var clock := _clock()
+	if tree == null or clock == null:
+		skip("No hi ha SceneTree o DayNight")
+		return
+	clock.set_time(18.0)
+	var npc := NPC.new()
+	track(npc)
+	npc.model_id = &"raso_veina"
+	npc.sleeps_at_night = false
+	npc.schedule = [{"hours": [[17.0, 20.0]], "position": Vector3(200.0, 0.0, 200.0),
+		"yaw": PI * 0.5, "route": [Vector3(200.0, 0.0, 200.0)], "pose": &"sit", "bench": true}]
+	npc.position = Vector3(200.0, 0.0, 190.0)
+	tree.root.add_child(npc)
+	assert_true(npc._seat.is_seated(), "Si l'escena s'obre en aquesta franja, ja seu")
+	assert_true(absf(npc.rotation.y - PI * 0.5) < 0.01)
+	assert_true(npc._animator.pose_vertical_offset() < -0.4,
+		"Hi apareix ja assegut, sense fer la transició")
+	for i in range(120):
+		npc._physics_process(TICK)
+	assert_true(npc._seat.is_seated(), "Res no l'ha de fer aixecar")
+	assert_true(Vector2(npc.global_position.x - 200.0, npc.global_position.z - 200.0).length() < 0.01,
+		"Assegut no es mou del banc")
+	var skeleton := npc.modular_character().skeleton()
+	assert_true(absf(_bone_height(skeleton, "pelvis") - SeatScript.HIP_HEIGHT) < 0.05,
+		"El maluc ha de reposar sobre el llistó del banc")
+	var knee := _bone_height(skeleton, "calf_l")
+	assert_gt(knee - _bone_height(skeleton, "foot_l"), 0.3,
+		"Les cames han de penjar, no quedar plegades sota les cuixes")
+	var height := npc.global_position.y
+	npc._seat.start_seated(Vector3(200.0, 0.0, 200.0), PI * 0.5)
+	assert_true(absf(npc.global_position.y - height) < 0.03, "Tornar a seure no l'ha d'enfonsar")
+	npc.make_hostile()
+	for i in range(60):
+		npc._physics_process(TICK)
+	assert_false(npc._seat.is_in_control(), "Un ensurt l'ha de fer aixecar")
+	assert_true(npc.global_position.x < 199.5, "S'aixeca pel davant del banc")
+	npc.queue_free()
+
+
+func _bone_height(skeleton: Skeleton3D, bone: String) -> float:
+	return (skeleton.global_transform
+		* skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin).y

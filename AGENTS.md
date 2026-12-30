@@ -37,9 +37,11 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
 
 ## Escenes i transicions
 
-- Les rutes `res://scenes/*.tscn` **no s'escampen literals** pel codi: es declaren en un únic registre central (mateix esperit que la constant `MAPS` de `fib/scripts/map_screen.gd`) i tothom hi recorre.
-- Les transicions entre escenes es declaren en una **taula única**; no s'afegeix un booleà nou a `GameState` per cada aresta del mapa.
-- En afegir una escena nova, cal registrar-la també al mapa (`MAPS`) i a l'índex de documentació.
+- Cada ubicació té **una sola fitxa**, `fib/scripts/locations/<id>.gd`, amb escena, títols, so, plànol, arribades, portals, paleta, llum i decoració. No s'afegeixen taules per ubicació en altres scripts: si cal una dada nova, és un camp de `location_def.gd`. Guia: `fib/documentation/FIB/Afegir una ubicació nova.md`.
+- Les rutes `res://scenes/*.tscn` **no s'escampen literals** pel codi: es demanen amb `SceneTransitions.scene_path("<id>")`.
+- L'arrel de cada escena fa servir `fib/scripts/location_scene.gd`, o en hereta si té lògica pròpia (`_before_arrival()` / `_after_arrival()`).
+- Les transicions són **arribades** (`arrivals`) de la fitxa de destinació, i les portes les demanen amb `arrival_id`; no s'afegeix cap booleà a `GameState` per cada aresta del mapa.
+- En afegir una escena nova, cal registrar-ne la fitxa a `location_registry.gd` i la pàgina a l'índex de documentació.
 
 ## Entrades i estat
 
@@ -89,19 +91,27 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
 3. **Amplia, no reinventis.** Afegeix paràmetres o modes a la peça existent quan sigui raonable; només crea'n una de nova si la reutilització faria la peça existent massa complexa o trencaria altres usos. En aquest cas, deixa un comentari breu al codi explicant per què.
 4. **Peces de referència** (consulta-les sempre que vingui al cas i amplia aquesta llista quan n'hi hagi de noves):
    - `MaterialFactory` → tots els materials PBR.
-  - `ZfightGuard` → detecció de cares coplanars/z-fighting; `RasoStreetDetails` → vores, voreres i passos d'aigua.
+  - `ZfightGuard` → detecció de cares coplanars/z-fighting; `SurfaceLift` → separació de profunditat de cada material (tota biblioteca de materials nova hi ha de passar); `RasoStreetDetails` → vores, voreres i passos d'aigua.
   - `RasoPilotZone` → models, parets i terres nous d'El Raso (paviments amb `paving.gdshader`, cotxes, façanes de colors i `paint_yard()` per als contenidors); `RasoYards` → herba dels solars; `RasoHouses` → tipus, colors, col·lisions i portes de les cases; `RasoFacadeDresser` → cables elèctrics.
   - `FurnitureMaterialLibrary` (`MAT_Fn*`) i `assets/models/furniture_source/` (`furn_lib.py`) → materials i generador dels mobles de les cases i de l'equipament de l'hospital, de l'església, l'ajuntament, el motel, el mercat i les fàbriques.
   - `ChurchFinishes`, `TownHallFinishes`, `MotelFinishes`, `MansionFinishes`, `FactoryFinishes`, `pilot_room_kit.py` i `pilot_deco_kit.py` (art déco) → acabats i peces d'obra (folres, arrambadors, cornises, sostres) dels interiors d'El Raso i de la mansió. `pilot_catacumbes_inside.py` hi afegeix voltes i arcs de dovelles (`vault`, `stones`, `portal`) i `furn_bones.py`, ossos i calaveres. `PlatjaTerrain` + `GroundMaterial` (`ground_blend.gdshader`: vora mullada, roderes, sorra desaturada) → terrenys naturals; `CoastMaterialLibrary`, `pilot_coast.py` i `pilot_ship.py` → obra de costa i vaixell. `GroundMesh.patch()` → malla i col·lisió de terreny per funció d'alçada; `furn_camp.py` → troncs, xapa, draps, cordes i pneumàtics.
   - `CasaRasoFinishes` → acabats de les cases, material de rajoles (`tiles()` amb `interior_tiles.gdshader`) i vidre de finestra segons l'hora; `HospitalFinishes` → pintura, sòcol, terres, cel ras de plaques i cortines de l'hospital.
-   - `MenuStyle` → estils d'interfície 2D i menús.
+   - `MenuStyle` → estils d'interfície 2D i menús, amb etiquetes, separadors i espais.
    - `Combat`, `Health`, `CharacterStats`, `Attribute` → balanç, mal, salut i atributs.
+   - `Perception` (estats, con de visió), `NoiseEvents` (sorolls), `Stamina` (resistència), `ShotModel` (dispersió i perdigons) i `PlayerAttack` → sigil i combat del jugador; la percepció dels NPCs és a `npc_awareness.gd`.
    - `Faction`, `FactionRelations` (`GameState.relations`) i `CharacterScreen` → faccions, relacions -100..+100 i pantalla del personatge (C).
+   - `CrimeWatch` (testimonis) i `CrimeLog` (`GameState.crimes`) → recerca, multa i perdó de cada facció; `ActorMemory` → ferides i lloc dels vius persistents; `Rest`/`RestBed` → dormir.
+   - `Accessibility` (`GameSettings.access`), `AccessibilityOptions` i `SoundCues.notify()` → accessibilitat, dificultat i avisos visuals; tot so important nou ha d'avisar amb `SoundCues`, i cap informació no pot dependre només del color.
+   - `XpRewards` → experiència que no ve de lluitar; `SkillLock` → panys amb habilitat (`_locked()` a `LootPropCatalog`); `Digestion` (`GameState.digestion`) → menjar que cura a poc a poc.
+   - `Sentinel`/`sentinel_spawner.gd` → màquines enemigues; `raso_government.gd` → què canvia segons qui governa; encàrrecs secundaris a `fib/quests/` (`start_on_item`, `fail_on_flags`; als diàlegs, `take_item` i `reward_pending`); `StaticBatcher.KEEP_META` → peces que han de canviar de material en joc.
    - `Origin` → origens de personatge, avantatges inicials i missió de l'origen.
    - `Inventory`, `ItemDB`, `ItemDef`, `ItemPickup`, `LootContainer` → objectes, inventari i botí.
    - `NPC`, `Enemy`, `Door`, `QuestTrigger` → base per a personatges i interactius nous (hereta'n en lloc de reescriure'ls).
+   - `npc_factory.gd` i `npc_roster_spawner.gd` → tots els NPCs es creen amb una fitxa; cap altre script no fa `NPC.new()`. Guia: `fib/documentation/FIB/Afegir un NPC nou.md`. `npc_lod.gd` → freqüència segons la distància.
+   - `npc_routine.gd`, `npc_seat.gd`, `npc_hostility.gd`, `npc_companion.gd`, `npc_fear.gd`, `npc_body.gd`, `npc_corpse.gd` i `npc_interaction.gd` → comportament dels NPCs per mòduls; `npc.gd` només té l'estat compartit, el bucle principal i l'API pública. No s'hi torna a afegir comportament.
    - Autoloads `GameState`, `GameSettings`, `QuestManager`, `DialogueManager`, `LoadingScreen` → estat global, configuració, missions, diàlegs i càrrega.
-   - `MapScreen` (constant `MAPS`), `SceneTransitions` (`scene_transitions.gd`), `WorldBuilder`/`SacredBuilder` (`world_builder.gd`/`sacred_builder.gd`), `art_deco_builder.gd`, `prop_dresser.gd` i `scenes/post_process.tscn` → mapa, transicions, construcció del món, decoració i post-processat.
+   - `LocationRegistry`/`LocationDef` (`fib/scripts/locations/`), `location_scene.gd` i `district_world.gd` → fitxa única de cada lloc, escena base i base dels districtes exteriors.
+   - `MapScreen` (`MAPS`, que surt de les fitxes), `SceneTransitions` (`scene_transitions.gd`), `WorldBuilder`/`SacredBuilder` (`world_builder.gd`/`sacred_builder.gd`), `art_deco_builder.gd`, `prop_dresser.gd` i `scenes/post_process.tscn` → mapa, transicions, construcció del món, decoració i post-processat.
    - `HeroMaterialLibrary`/`BrutalistMaterialLibrary`/`RasoMaterialLibrary` + `hero_pbr.gdshader`, `MansionAssets`/`BrutalistAssets`/`RasoAssets`, `HospitalShell`/`HospitalProps`, `ClavegueramShell`/`ClavegueramProps` i `BunkerShell`/`BunkerProps` → kits hero fets a Blender, materials PBR i arquitectura/props dels interiors i exteriors Brutalista/Racionalistes.
    - `StaticBatcher` → fusió de peces estàtiques; els nodes que canvien de visibilitat durant la partida s'han de marcar amb `StaticBatcher.DYNAMIC_META`. `ShadowProxy` → ombra simplificada de les peces pesants (la crida `StaticBatcher`).
    - `RasoGasolinera`, `raso_world.gd` i els mòduls del Motel (`motel_world.gd`, `motel_props.gd`, `motel_room_props.gd`) → mercat de la vella gasolinera i interior del Motel.
@@ -109,7 +119,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
 
 ## Mapa
 
-El mapa (tecla M) ha de correspondre **sempre a l'escena on és el jugador** (`scenes/main.tscn` = mansió, `scenes/game.tscn` = hospital). Les definicions viuen a `MAPS` dins `fib/scripts/map_screen.gd`.
+El mapa (tecla M) ha de correspondre **sempre a l'escena on és el jugador** (`scenes/main.tscn` = mansió, `scenes/game.tscn` = hospital). Els plànols viuen al camp `map` de la fitxa de cada ubicació (`fib/scripts/locations/<id>.gd`).
 
 - Si un canvi és **estructural** (sales noves, parets que divideixen espais, canvis de planta, escales, límits del món), actualitza també el mapa i la documentació (`Mecàniques del joc.md`).
 - Si el canvi és només **decoració o afegir un moble**, no cal tocar el mapa.
@@ -151,7 +161,7 @@ Cap peça pot compartir un pla visible amb una altra peça (ni amb una altra car
 
 - **Encasta o separa els volums.** Si un tap, una vora, una reixa, un marc o un paviment s'ha de tocar amb una altra peça, o bé s'encasta uns mil·límetres dins l'altra (com el casquet d'acer del bolard, que tapa 2 cm el cap del cos de formigó) o bé deixa les cares a cotes diferents (mínim ~1 mm). Mai dues cares superiors (o laterals) al mateix pla amb materials diferents.
 - **No superposis dues làmines planes al mateix nivell.** Els decals i marques viàries ja tenen el seu propi offset; les llosanes, vores, voreres i canals han de tenir cadascun la seva cota.
-- **Eina i test:** `ZfightGuard` (`fib/scripts/zfight_guard.gd`) detecta triangles coplanars que es trepitgen; `fib/tests/test_zfight_guard.gd` l'aplica als bolards, carrers, vores, voreres, passos d'aigua i passeig d'El Raso, i `fib/tests/audit_zfight.gd` fa l'auditoria general. Qualsevol prop nou amb volums apilats (taps, reixes, marcs, baranes, voreres) s'ha de comprovar amb `ZfightGuard` o afegir-se al test abans de donar-lo per bo.
+- **Eina i test:** `ZfightGuard` (`fib/scripts/zfight_guard.gd`) detecta triangles coplanars que es trepitgen; `fib/tests/test_zfight_guard.gd` l'aplica als bolards, carrers, vores, voreres, passos d'aigua i passeig d'El Raso, i `fib/tests/audit_zfight.gd` fa l'auditoria general: el total `VISIBLES` ha de ser 0. `SurfaceLift` és la xarxa per al que ja està construït, no una excusa per apilar cares. Qualsevol prop nou amb volums apilats (taps, reixes, marcs, baranes, voreres) s'ha de comprovar amb `ZfightGuard` o afegir-se al test abans de donar-lo per bo.
 - **Vores i transicions urbanes:** les voreres han de quedar elevades respecte de l'asfalt amb una vora de pedra pròpia (vegeu `RasoStreetDetails` i `RasoPromenade`), i els passos d'aigua/reixes han de respectar les mateixes regles de cotes.
 
 ## Col·locació d'assets (obligatori)
@@ -163,7 +173,7 @@ En col·locar qualsevol asset, decoració, rètol, moble o element de paret cal 
 - **Res no es penja de les finestres: tot va sobre paret sòlida.** Rellotges, televisors, quadres, rètols, aplics, armaris de paret, panells i qualsevol element de paret s'han de muntar sempre en un tram de paret sòlid, sense envair finestres, marcs, portes, pilastres, cantonades ni rètols existents. Els radiadors i altres elements baixos no poden trepitjar el marc de la finestra.
 - **Llums i rètols no es poden tocar.** Cap llum, aplic, làmpada, fanal, lluminària ni el seu suport no pot quedar dins, darrere o encavalcat amb un rètol, placa, cartell, quadre o panell (tampoc a la mateixa franja de paret). Deixa-hi sempre un tram de paret lliure amb marge suficient, i comprova-ho amb `fib/tests/audit_light_signs_all.gd`, que recorre totes les escenes i compara l'AABB de cada rètol amb l'AABB de cada llum o peça d'enllumenat. Cal executar-lo quan es moguin llums o rètols i no deixar cap `LLUM-DINS-RETOL` sense corregir.
 - **Les cortines i les teles de paret van per davant del mur, mai dins.** `HeroDressing` penja `HE_ClothDrape` a `CLOTH_BACK_EXTENT * escala + CLOTH_WALL_MARGIN` del pla de paret perquè cap plec del darrere no entri al mur, i el vent de `hero_pbr.gdshader` només les empeny cap a la sala. Les malles dels props decoratius mòbils (`hero_dressed`) van a la capa visual 2 (`DecalDresser.DECOR_SKIP_LAYER`) perquè cap `Decal` no s'hi projecti a sobre, i `DecalPass` esquivà l'AABB de les cortines perquè cap cartell ni pintada no hi quedi darrere ni encavalcat. `fib/tests/audit_curtains_posters_all.gd` ho comprova a totes les escenes (`CORTINA-CARTELL`); cal executar-lo quan es moguin cortines, decals o `HeroDressing`/`DecalPass`.
-- **Comprovar-ho abans de donar-ho per bo.** Els carregadors de kits (`MansionAssets`, `RasoAssets`, `BrutalistAssets`, `FactoryAssets`, `CatacumbesAssets`, `HeroExtraAssets`) marquen l'embolcall amb el metacamp `fib_asset`; l'auditoria `fib/tests/audit_overlaps_all.gd` recorre les escenes, detecta props encavalcats, props dins l'estructura i portes bloquejades. Cal executar-la quan es moguin props i no deixar encavalcaments nous sense corregir.
+- **Comprovar-ho abans de donar-ho per bo.** Els carregadors de kits (`MansionAssets`, `RasoAssets`, `BrutalistAssets`, `FactoryAssets`, `CatacumbesAssets`, `HeroExtraAssets`) marquen l'embolcall amb el metacamp `fib_asset`; l'auditoria `fib/tests/audit_overlaps_all.gd` recorre les escenes, detecta props encavalcats, props dins l'estructura i portes bloquejades. Cal executar-la quan es moguin props i no deixar encavalcaments nous sense corregir. `fib/tests/audit_floating_all.gd` troba el que no toca ni paret, ni sostre, ni terra: ha de donar 0. Si un contacte és volgut, s'afegeix a `INTENDED_PAIRS`.
 
 ## Pantalla de càrrega i consells de mecàniques
 

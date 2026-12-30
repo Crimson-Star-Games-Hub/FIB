@@ -106,7 +106,6 @@ func test_sewer_has_half_eaten_corpses_and_contract_note_before_bunker() -> void
 func test_south_gallery_has_no_middle_door_and_exit_uses_ladder_and_hatch() -> void:
 	var world := _read_text(SEWER_WORLD)
 	var props := _read_text("res://scripts/clavegueram_props.gd")
-	var scene := _read_text("res://scripts/clavegueram_scene.gd")
 	# Fora la comporta CV_SluiceGate que semblava una porta al mig de la galeria.
 	assert_false(props.contains("\"sluice_gate\""),
 		"La galeria sud no ha de tenir cap comporta/porta al mig del canal")
@@ -120,7 +119,7 @@ func test_south_gallery_has_no_middle_door_and_exit_uses_ladder_and_hatch() -> v
 		"No s'ha de construir cap portal de formigó per a una porta blindada")
 	assert_contains(props, "\"ladder\"", "L'escala de gat ha de continuar sent el model hero del món")
 	assert_contains(props, "\"hatch_cover\"", "La tapa rodona ha de continuar sent el model hero del món")
-	assert_contains(scene, "Vector3(2.55, 0.5, 27.5)",
+	assert_eq(SceneTransitions.arrival(&"clavegueram_from_raso").get("position"), Vector3(2.55, 0.5, 27.5),
 		"En entrar-hi des del carrer, el jugador ha d'aparèixer al peu de l'escala")
 	var ladder := _read_text("res://scripts/ladder_hatch_door.gd")
 	assert_contains(ladder, "extends Door", "L'escala ha de reutilitzar la detecció i la transició de Door")
@@ -179,8 +178,8 @@ func test_dogs_interleave_exploration_and_combat_and_bunker_has_rabid_dogs() -> 
 	assert_eq(bunker_rabid, 1, "Només hi ha d'haver un gos rabiós al búnker")
 	var spawner_src := _read_text(SPAWNER)
 	assert_contains(spawner_src, "Gos rabiós", "Els gossos del búnker han de tenir nom propi")
-	assert_contains(spawner_src, "dog.chase_speed = 3.8", "Els gossos rabiosos han de ser més ràpids")
-	assert_contains(spawner_src, "dog.chase_speed = 3.2", "Els gossos normals mantenen la velocitat")
+	assert_contains(spawner_src, "dog.chase_speed = RABID_CHASE_SPEED", "Els gossos rabiosos han de ser més ràpids")
+	assert_contains(spawner_src, "dog.chase_speed = DOG_CHASE_SPEED", "Els gossos normals tenen velocitat pròpia")
 
 
 func test_bunker_adds_exploration_loot_containers() -> void:

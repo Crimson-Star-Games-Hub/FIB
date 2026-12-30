@@ -4,12 +4,16 @@
   "display_name": "Saquejador de El Raso",
   "start_node": "greeting",
   "condition_start": [
+    {"condition": {"flag": "successio_resolta", "value": true}, "node": "greeting"},
     {"condition": {"flag": "alcalde_marxat", "value": true}, "node": "alcalde_marxat"}
   ],
   "nodes": {
     "alcalde_marxat": {
       "speaker": "Saquejador",
       "text": "Ara que l'Alcalde ha marxat, no sé què serà del Raso. Ell mantenia els saquejadors lluny i les cases en ordre.\n\nPotser tindrem sort i no tornarà el caos. O potser sí.",
+      "text_variants": [
+        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "Ara que l'Alcalde és mort, no sé què serà del Raso. Ell mantenia els saquejadors lluny i les cases en ordre.\n\nPotser tindrem sort i no tornarà el caos. O potser sí."}
+      ],
       "choices": [
         {"label": "Qui hauria de manar ara?", "next": "successio_opina"},
         {"label": "Què se sap dels Vàndalos?", "next": "passat"},

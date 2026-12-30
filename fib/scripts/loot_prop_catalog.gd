@@ -27,6 +27,14 @@ static func _p(kind: int, pool: String, empty: float, max_items: int = 2,
 	}
 
 
+## Perfil tancat amb pany: `skills` són les habilitats que l'obren i `minimum`
+## el que cal tenir-ne. A dins hi ha d'haver sempre alguna cosa que ho valgui.
+static func _locked(profile: Dictionary, skills: Array[StringName], minimum: int) -> Dictionary:
+	profile["lock"] = {"skills": skills, "min": minimum}
+	profile["empty"] = 0.0
+	return profile
+
+
 static func _profiles() -> Dictionary:
 	if not _profiles_cache.is_empty():
 		return _profiles_cache
@@ -50,7 +58,8 @@ static func _profiles() -> Dictionary:
 		&"hospital": {
 			&"cabinet": _p(armari, "hospital", 0.45, 2, 2, ItemDB.hospital_loot_replacements()),
 			&"file_cabinet": _p(armari, "hospital", 0.50, 2, 2, ItemDB.hospital_loot_replacements()),
-			&"inst_cabinet": _p(armari, "hospital", 0.45, 2, 2, ItemDB.hospital_loot_replacements()),
+			&"inst_cabinet": _locked(_p(armari, "medicine", 0.0, 3, 2,
+				ItemDB.hospital_loot_replacements()), SkillLock.ELECTRONIC, 10),
 			&"locker": _p(armari, "hospital", 0.50, 2, 2, ItemDB.hospital_loot_replacements()),
 			&"shelf": _p(armari, "hospital", 0.55, 2, 2, ItemDB.hospital_loot_replacements()),
 			&"crate": _p(caixa, "hospital", 0.45, 2, 2, ItemDB.hospital_loot_replacements()),
@@ -62,7 +71,7 @@ static func _profiles() -> Dictionary:
 			&"bookshelf": _p(llibreria, "library", 0.60),
 			&"file_cabinet": _p(armari, "loot", 0.55),
 			&"sideboard": _p(armari, "loot", 0.55),
-			&"safe": _p(armari, "loot", 0.35),
+			&"safe": _locked(_p(armari, "safe", 0.0, 3), SkillLock.FORCED, 20),
 			&"display_case": _p(armari, "loot", 0.50),
 			&"bin": _p(paperera, "basic", 0.85, 1, 1),
 		},
@@ -96,12 +105,12 @@ static func _profiles() -> Dictionary:
 			&"locker": _p(armari, "loot", 0.50),
 			&"storage_rack": _p(armari, "loot", 0.55),
 			&"supply_crate": _p(caixa, "loot", 0.35),
-			&"ammo_crate": _p(caixa, "ammo", 0.45, 1),
-			&"weapon_rack": _p(armari, "loot", 0.70, 1),
+			&"ammo_crate": _locked(_p(caixa, "ammo", 0.0, 2, 2), SkillLock.FORCED, 10),
+			&"weapon_rack": _locked(_p(armari, "armory", 0.0, 3), SkillLock.ELECTRONIC, 20),
 		},
 		&"clavegueram": {
 			&"crate": _p(caixa, "basic", 0.30),
-			&"control_cabinet": _p(armari, "basic", 0.75, 1),
+			&"control_cabinet": _locked(_p(armari, "electronic", 0.0, 2), SkillLock.ELECTRONIC, 10),
 			&"tool_cart": _p(caixa, "basic", 0.65, 1),
 		},
 		&"factories": {
@@ -154,6 +163,14 @@ static func pool_for(pool_name: String) -> Array:
 			return ItemDB.ciutat_loot_pool()
 		"ammo":
 			return [&"municio_plom", &"municio_escopeta"]
+		"safe":
+			return [&"kit_primers_auxilis", &"quitapenas", &"tiza", &"whiskey", &"bateria"]
+		"armory":
+			return [&"municio_plom", &"municio_escopeta", &"bateria", &"kit_reparacio"]
+		"medicine":
+			return [&"banda_medicinal", &"remei_cassola", &"quitapenas"]
+		"electronic":
+			return [&"bateria", &"cargols", &"plastic"]
 		"library", "llibrary", "llibres", "llibreria", "llibres_vells", "paper":
 			return [&"paper_vell", &"drap_brut", &"cuir"]
 		_:
@@ -186,6 +203,8 @@ static func attach(wrapper: Node3D, kit: StringName, asset: String) -> LootConta
 	loot.count_min = 1
 	loot.count_max = int(profile["count_max"])
 	loot.persist_state = true
+	if profile.has("lock"):
+		loot.lock = SkillLock.new(profile["lock"]["skills"], int(profile["lock"]["min"]))
 	loot.rare_replacements = (profile.get("rare", {}) as Dictionary).duplicate(true)
 	_apply_model_bounds(wrapper, loot)
 	var s := wrapper.scale

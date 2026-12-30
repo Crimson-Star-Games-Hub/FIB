@@ -207,8 +207,13 @@ func _damage_target(victim: Node) -> void:
 	var power := Combat.attack_power(
 		weapon, GameState.stats, GameState.attack_talent_multiplier(dtype), critical
 	)
+	var sneak := is_inside_tree() \
+		and PlayerAttack.is_sneak_attack(get_tree().get_first_node_in_group("player"), victim)
+	if sneak:
+		power *= Combat.sneak_multiplier(weapon, GameState.stats)
+	power *= GameSettings.damage_mult("dealt")
 	var applied: float = victim.take_damage(dtype, power)
-	GameState.combat_hit.emit(victim, applied, critical)
+	GameState.combat_hit.emit(victim, applied, critical, sneak)
 
 
 ## L'arma s'ha trencat o esmicolat: reprodueix l'esclat i deixa que l'efecte

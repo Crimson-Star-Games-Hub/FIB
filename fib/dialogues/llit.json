@@ -1,0 +1,16 @@
+{
+  "npc_id": "llit",
+  "display_name": "Llit",
+  "start_node": "llit",
+  "nodes": {
+    "llit": {
+      "speaker": "narrador",
+      "text": "Un llit. Quan et vols llevar?",
+      "choices": [
+        {"label": "Al matí (7:00).", "next": null, "effects": [{"rest": 7}]},
+        {"label": "Al vespre (20:00).", "next": null, "effects": [{"rest": 20}]},
+        {"label": "Ara no.", "next": null}
+      ]
+    }
+  }
+}

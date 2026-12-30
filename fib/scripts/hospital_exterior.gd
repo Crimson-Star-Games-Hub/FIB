@@ -66,7 +66,7 @@ static func build_north_east(host: Node, hospital: Node3D, cx: float, cz: float,
 	# Càrrega al moll: palets, caixa i bidons
 	MANSION_ASSETS.spawn_hospital(hospital, "pallet", Vector3(dock_x - 3.0, 1.10, z_n - 2.0), 4.0)
 	MANSION_ASSETS.spawn_hospital(hospital, "pallet", Vector3(dock_x + 1.8, 1.10, z_n - 1.9), -76.0)
-	MANSION_ASSETS.spawn_hospital(hospital, "crate", Vector3(dock_x + 3.7, 1.10, z_n - 2.4), 14.0)
+	MANSION_ASSETS.spawn_hospital(hospital, "crate", Vector3(dock_x + 3.2, 1.10, z_n - 2.4), 14.0)
 	MANSION_ASSETS.spawn_hospital(hospital, "drum", Vector3(cx - 0.9, 0.0, z_n - 1.5), 20.0)
 	MANSION_ASSETS.spawn_hospital(hospital, "drum", Vector3(cx - 0.2, 0.0, z_n - 2.4), -35.0)
 	MANSION_ASSETS.spawn_hospital(hospital, "pallet", Vector3(cx - 15.6, 0.0, z_n - 2.1), -12.0)
@@ -79,11 +79,11 @@ static func build_north_east(host: Node, hospital: Node3D, cx: float, cz: float,
 	host._mesh_box(Vector3(2.6, 0.26, 1.7), Vector3(sd_x, 2.95, z_n - 0.78), conc, Vector3.ZERO, hospital)
 	host._mesh_box(Vector3(2.8, 0.09, 1.85), Vector3(sd_x, 3.12, z_n - 0.78), conc_dark, Vector3.ZERO, hospital)
 	host._mesh_box(Vector3(2.0, 0.18, 1.3), Vector3(sd_x, 0.07, z_n - 0.62), conc_light, Vector3.ZERO, hospital)
-	host._mesh_box(Vector3(0.16, 0.16, 0.10), Vector3(sd_x, 3.34, z_n - 0.84), host._mat("emissive"), Vector3.ZERO, hospital)
+	host._mesh_box(Vector3(0.16, 0.16, 0.10), Vector3(sd_x, 3.24, z_n - 0.84), host._mat("emissive"), Vector3.ZERO, hospital)
 
 	# Serveis exposats a la façana nord: conducte rectangular, reixes i baixants
 	host._mesh_box(Vector3(22.0, 0.72, 0.50), Vector3(cx + 12.0, 8.05, z_n - 0.22), steel, Vector3.ZERO, hospital)
-	for bx in range(-22, 23, 3):
+	for bx in range(-9, 10, 3):
 		host._mesh_box(Vector3(0.08, 0.82, 0.56), Vector3(cx + 12.0 + float(bx), 8.05, z_n - 0.24),
 			conc_dark, Vector3.ZERO, hospital)
 	for lx in [cx - 16.5, cx + 9.9]:

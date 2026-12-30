@@ -147,7 +147,7 @@ func _build_cold_room(parent: Node3D) -> void:
 	# Marc d'acer de la porta aïllant, recolzat al panell i envoltant la fulla.
 	for sx in [-1.02, 1.02]:
 		_b.mesh_box(Vector3(0.10, 2.65, 0.10),
-			Vector3(cold_door_x + sx, 0.01 + 2.65 * 0.5, panel_face_z - 0.03),
+			Vector3(cold_door_x + sx, 0.014 + 2.65 * 0.5, panel_face_z - 0.03),
 			_b.mat("galvanized"), Vector3.ZERO, root)
 	_b.mesh_box(Vector3(1.94, 0.10, 0.10),
 		Vector3(cold_door_x, 2.61, panel_face_z - 0.03), _b.mat("galvanized"), Vector3.ZERO, root)

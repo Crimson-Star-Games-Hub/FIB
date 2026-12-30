@@ -45,6 +45,9 @@ const SMALL_PROP_RANGE_FACTOR := 80.0
 const SMALL_PROP_MIN_RANGE := 12.0
 const SMALL_PROP_MARGIN := 1.0
 const BATCH_META := &"static_batcher_done"
+## Un node amb aquest metacamp (i els seus fills) no es fusiona: algú n'ha de
+## canviar els materials més tard, com l'Inhibidor en encendre'l o rebentar-lo.
+const KEEP_META := &"static_batcher_keep"
 ## Mida de cel·la en metres per a la fusió espacial (0 = una sola malla global).
 const DEFAULT_CHUNK_SIZE := 64.0
 ## Materials amb menys triangles totals que això es fusionen en un sol lot
@@ -76,9 +79,10 @@ static func bake_deferred(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE) 
 	var tree := root.get_tree()
 	if tree == null:
 		return
+	# Captura l'identificador i no el node: el món pot haver desaparegut abans.
+	var root_id := root.get_instance_id()
 	var deferred := func() -> void:
-		if is_instance_valid(root):
-			_on_process_frame(root, chunk_size)
+		_on_process_frame(instance_from_id(root_id) as Node3D, chunk_size)
 	tree.process_frame.connect(deferred, CONNECT_ONE_SHOT)
 
 
@@ -237,7 +241,7 @@ static func _collect(node: Node, buckets: Dictionary, chunk_size: float,
 	for child in node.get_children():
 		# Un node amb script pot animar o transformar els seus fills: no els
 		# fusionem mai, ni tan sols per separat.
-		if child.get_script() != null:
+		if child.get_script() != null or child.has_meta(KEEP_META):
 			continue
 		if child.has_meta(DYNAMIC_META):
 			continue

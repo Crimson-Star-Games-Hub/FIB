@@ -119,7 +119,7 @@ func test_curtain_rule_is_wired_into_code_audit_and_docs() -> void:
 		"DecalPass ha de recollir les cortines abans d'escampar decals")
 	assert_contains(decals, "wall_decal_overlaps_cloth(candidate_pos",
 		"DecalPass ha d'esquivar els cartells que trepitgen cortines")
-	assert_true(decals.count("await get_tree().physics_frame") >= 3,
+	assert_contains(decals, "for i in range(3):\n\t\tif not is_inside_tree():\n\t\t\treturn\n\t\tawait get_tree().physics_frame",
 		"DecalPass ha d'esperar el tercer frame perquè HeroDressing ja hagi penjat les cortines")
 	assert_contains(_read(DECAL_DRESSER), "d.cull_mask = DECAL_CULL_MASK",
 		"DecalDresser ha d'excloure la capa de decoració mòbil")

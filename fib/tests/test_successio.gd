@@ -495,7 +495,7 @@ func test_succession_candidate_death_clears_commitment_and_warns() -> void:
 	dm3.set_flag("javier_mort", true)
 	assert_false(bool(dm3.get_flag("successio_decidida", true)),
 		"La mort de Javier ha de trencar el camí del Doctor Garcia")
-	assert_true(notices3.has("EL CAMÍ DEL DOCTOR GARCIA S'HA TREN CAT · Tria un altre successor"),
+	assert_true(notices3.has("EL CAMÍ DEL DOCTOR GARCIA S'HA TRENCAT · Tria un altre successor"),
 		"El camí trencat del Doctor Garcia ha de mostrar el seu avís")
 
 
@@ -579,7 +579,7 @@ func test_succession_objective_notices_for_support_and_assault() -> void:
 	assert_true(notices3.has("EN CARLOS HA CEDIT"),
 		"Resoldre en Carlos al camí del Rector ha de mostrar un avís")
 	dm3.set_flag("successio_andres_javier", true)
-	assert_true(notices3.has("EL CAMP DELS VÀNDALOS DEIXA LES ARMIES"),
+	assert_true(notices3.has("EL CAMP DELS VÀNDALOS DEIXA LES ARMES"),
 		"Desarmar el camp al camí del Rector ha de mostrar un avís")
 	dm3.set_flag("successio_andres_garcia", true)
 	assert_true(notices3.has("SUPORT OPCIONAL: El Doctor Garcia avala l'amnistia"),
@@ -1072,11 +1072,10 @@ func test_flag_quest_does_not_restart_when_another_flag_changes() -> void:
 	qm.dialogue_manager.set_flag("alcalde_marxat", true)
 	assert_true(qm.is_active(&"successio"), "La Successió s'ha d'iniciar amb alcalde_marxat")
 	qm.clear_active_quest()
-	assert_eq(qm.get_status(&"successio"), QuestManager.Status.AVAILABLE,
-		"El jugador pot deixar la Successió disponible per seguir una altra missió")
+	assert_eq(qm.get_active_quest(), &"", "El jugador pot deixar de seguir la Successió")
 	qm.dialogue_manager.set_flag("flag_qualsevol", true)
-	assert_false(qm.is_active(&"successio"),
-		"Un flag no relacionat no ha de tornar a activar la Successió")
+	assert_eq(qm.get_active_quest(), &"",
+		"Un flag no relacionat no ha de tornar a seguir la Successió")
 
 
 func test_carlos_death_allows_switching_candidate_and_alcalde_corpse_persists() -> void:
@@ -1472,6 +1471,63 @@ func test_all_four_candidates_dead_fails_mission_and_starts_anarchy() -> void:
 		"L'anarquia no dona recompenses")
 
 
+## La Successió no pot quedar oberta si ja no la pot guanyar ningú.
+func test_succession_closes_when_nobody_can_win() -> void:
+	var cases := [
+		# En Garcia és viu, però la treva necessita en Javier.
+		["carlos_mort", "andres_mort", "javier_mort"],
+		["successio_andres_carlos_exiliat", "andres_mort", "javier_mort"],
+		["successio_andres_carlos_exiliat", "andres_mort", "garcia_mort", "javier_mort"],
+	]
+	for flags in cases:
+		var qm := _new_successio_manager()
+		var epilogues: Array = []
+		qm.dialogue_manager.epilogue_requested.connect(func(id): epilogues.append(String(id)))
+		qm.start_quest(&"successio")
+		for i in range(flags.size()):
+			assert_true(qm.is_active(&"successio"), "Encara queda algun candidat")
+			qm.dialogue_manager.set_flag(flags[i], true)
+		assert_true(qm.is_failed(&"successio"), "Sense candidats s'ha de tancar: %s" % [flags])
+		assert_true(epilogues.has("anarquia"))
+		# Si ja no hi eren quan comença, tampoc no es pot obrir.
+		var late := _new_successio_manager()
+		for flag in flags:
+			late.dialogue_manager.set_flag(flag, true)
+		late.start_quest(&"successio")
+		assert_true(late.is_failed(&"successio"))
+
+
+func test_exiled_carlos_cannot_take_power_on_timeout() -> void:
+	var qm := _new_successio_manager()
+	qm.start_quest(&"successio")
+	qm.dialogue_manager.set_flag("successio_andres_carlos_exiliat", true)
+	qm._expire_quest(&"successio")
+	assert_eq(String(qm.dialogue_manager.get_flag("govern_raso", "")), "")
+	assert_true(bool(qm.dialogue_manager.get_flag("anarquia_raso", false)))
+
+
+## Amb en Carlos a l'exili i el Rector mort, la treva del Doctor s'ha de poder
+## tancar sense la paraula d'en Carlos.
+func test_garcia_path_works_with_carlos_exiled() -> void:
+	for sargento_dead in [false, true]:
+		var qm := _new_successio_manager()
+		var dm := qm.dialogue_manager
+		qm.start_quest(&"successio")
+		for flag in ["alcalde_marxat", "successio_andres_carlos_exiliat", "andres_mort",
+				"successio_decidida", "successio_garcia_proposta", "successio_garcia_negociacio"]:
+			dm.set_flag(flag, true)
+		dm.set_flag("successio_decidida", true)
+		dm.set_flag("successio_candidat", "garcia")
+		dm.set_flag("sargento_mort" if sargento_dead else "successio_garcia_sargento", true)
+		var pending := _visible_pending_ids(qm)
+		assert_false(pending.has("garcia_parlar_carlos"), "En Carlos ja no hi és")
+		assert_true(pending.has("garcia_confirmar_javier"))
+		assert_true(dm.start_dialogue(&"vandal_lider", ""))
+		assert_true(_select_choice_with_prefix(dm, "Tancar la treva."),
+			"En Javier ha de poder tancar la treva (node %s)" % dm.current_node_id)
+		dm.end_dialogue()
+
+
 func test_garcia_path_handles_sargento_death_without_blocking() -> void:
 	var qm := _new_successio_manager()
 	var dm := qm.dialogue_manager
@@ -1610,13 +1666,12 @@ func test_key_succession_npcs_have_persistent_death_flags() -> void:
 		var text := _read_text(String(entry[0]))
 		assert_contains(text, String(entry[1]),
 			"%s ha de registrar el flag de mort %s" % [entry[0], entry[1]])
-		if String(entry[0]) != "res://scripts/raso_community.gd":
-			assert_contains(text, "NpcPersistenceScript",
-				"%s ha de fer servir la persistència d'NPCs" % entry[0])
-	assert_contains(_read_text("res://scripts/raso_npc_spawner.gd"), "NpcPersistenceScript",
-		"El spawner d'El Raso ha de fer servir la persistència d'NPCs")
-	assert_contains(_read_text("res://scripts/casa_raso_scene.gd"), "NpcPersistenceScript",
-		"Els propietaris i testimonis de les cases també han de persistir la mort")
+	# Tothom crea els NPCs amb la fàbrica, que és qui consulta si ja han mort.
+	for path in ["ajuntament_spawner", "esglesia_spawner", "camp_spawner", "motel_spawner", "casa_raso_scene"]:
+		assert_contains(_read_text("res://scripts/%s.gd" % path), "NpcFactoryScript",
+			"%s ha de crear els NPCs amb la fàbrica" % path)
+	assert_contains(_read_text("res://scripts/npc_factory.gd"), "NpcPersistenceScript.apply(",
+		"La fàbrica ha de fer servir la persistència d'NPCs")
 
 
 func test_camp_gate_is_a_door_that_opens_with_permission_flag() -> void:

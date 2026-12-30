@@ -35,7 +35,7 @@
     "history": {
       "speaker": "Mercadera",
       "text": "L'escassetat de recursos... tot s'ha encarit. Les protestes del carrer no ajuden. Però aquí dins, la festa continua. Els VIPs no noten la crisi. O no volen notar-la.",
-      "effects": [{"xp": 10}],
+      "effects": [{"xp": 10, "once": "xp_mercader_history"}],
       "choices": [
         {"label": "Gràcies per la informació.", "next": "greeting"}
       ]
@@ -43,7 +43,7 @@
     "info": {
       "speaker": "Mercadera",
       "text": "Els guàrdies de la mansió són nerviosos aquests dies. Les protestes del carrer els posen tensos. Si sents sorolls... no és res. Només els de fora fent el seu teatre. Però tingues cura.",
-      "effects": [{"xp": 25}, {"flag": "knows_loot_area", "value": true}],
+      "effects": [{"xp": 25, "once": "xp_mercader_info"}, {"flag": "knows_loot_area", "value": true}],
       "choices": [
         {"label": "Gràcies. Tornaré.", "next": "greeting"}
       ]

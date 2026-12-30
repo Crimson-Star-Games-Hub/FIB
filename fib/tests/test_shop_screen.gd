@@ -124,6 +124,27 @@ func test_left_click_adds_to_sell_cart_without_selling() -> void:
 		"Vendre amb el ratolí ha de deixar el mode a VENDRE")
 
 
+## El preu que es veu, el de la cistella i el que es cobra han de coincidir.
+func test_worn_weapon_price_matches_what_is_paid() -> void:
+	var screen := _open_screen()
+	var gun := ItemDB.by_id(&"pistola_plom")
+	GameState.inventory.add_item(gun, 1, 5.0)
+	screen._refresh()
+	var shown: int = ShopManager.sell_price(VENDOR, gun.id, 5.0)
+	screen.request_add(ShopScreen.Mode.SELL, gun.id, 1)
+	assert_eq(screen._cart_sell_income(ShopManager), shown)
+	screen.confirm_cart()
+	assert_eq(GameState.inventory.vaines, shown)
+	GameState.add_vaines(1000)
+	screen._refresh()
+	var before := GameState.inventory.vaines
+	screen.request_add(ShopScreen.Mode.BUY, gun.id, 1)
+	var cost := screen._cart_buy_cost(ShopManager)
+	screen.confirm_cart()
+	assert_eq(before - GameState.inventory.vaines, cost)
+	assert_eq(GameState.inventory.durability_of(gun.id), 5.0)
+
+
 # --- Confirmació ----------------------------------------------------------------
 
 func test_confirm_executes_all_cart_transactions() -> void:

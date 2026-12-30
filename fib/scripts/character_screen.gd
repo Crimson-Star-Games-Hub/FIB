@@ -150,18 +150,6 @@ func _on_learn_talent(talent_id: StringName) -> void:
 
 # --- Actualització -----------------------------------------------------------
 
-func _on_station_selected(index: int) -> void:
-	_on_station_option_selected(index)
-
-
-func _on_radio_station_selected(index: int) -> void:
-	_on_station_option_selected(index)
-
-
-func _on_emissora_selected(index: int) -> void:
-	_on_station_option_selected(index)
-
-
 func _on_station_option_selected(index: int) -> void:
 	var radio_node := get_node_or_null("/root/Radio")
 	if radio_node == null or _station_option == null:
@@ -175,14 +163,6 @@ func _on_station_option_selected(index: int) -> void:
 
 
 func _on_radio_station_changed(_id: Variant = null) -> void:
-	_sync_radio_station()
-
-
-func _sync_station() -> void:
-	_sync_radio_station()
-
-
-func _sync_emissora() -> void:
 	_sync_radio_station()
 
 
@@ -246,6 +226,9 @@ func _refresh() -> void:
 		var color := _relation_color(relation)
 		var state_label: Label = _faction_labels[faction]
 		state_label.text = Faction.relation_label(relation)
+		if GameState.crimes.is_wanted(faction):
+			state_label.text = "ET BUSQUEN"
+			color = _relation_color(Faction.MIN_RELATION)
 		state_label.add_theme_color_override("font_color", color)
 		var value_label: Label = _faction_values[faction]
 		value_label.text = _signed(relation)
@@ -336,7 +319,7 @@ func _build_ui() -> void:
 	header.add_child(_talent_points_label)
 	header.add_child(MenuStyle.label("   [C] tancar", 13, MenuStyle.GOLD_DIM))
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	# Pestanyes: PERSONATGE (resum i talents actius) i TALENTS (tria de nous).
 	var tabs := HBoxContainer.new()
@@ -353,7 +336,7 @@ func _build_ui() -> void:
 		tabs.add_child(tab_btn)
 		_tab_buttons[tab_id] = tab_btn
 
-	root.add_child(_separator())
+	root.add_child(MenuStyle.separator())
 
 	_tab_pages[TAB_CHARACTER] = _build_character_page()
 	_tab_pages[TAB_TALENTS] = _build_talents_page()
@@ -397,7 +380,7 @@ func _build_character_page() -> VBoxContainer:
 	_preview.tooltip_text = "Aparença del personatge (roba de dalt i de baix equipada)"
 	summary.add_child(_preview)
 
-	page.add_child(_separator())
+	page.add_child(MenuStyle.separator())
 
 	# Cos: atributs a l'esquerra, faccions a la dreta.
 	var body := HBoxContainer.new()
@@ -405,10 +388,10 @@ func _build_character_page() -> VBoxContainer:
 	body.add_theme_constant_override("separation", 24)
 	page.add_child(body)
 	body.add_child(_build_attributes_column())
-	body.add_child(_vseparator())
+	body.add_child(MenuStyle.vseparator())
 	body.add_child(_build_factions_column())
 
-	page.add_child(_separator())
+	page.add_child(MenuStyle.separator())
 	# Ràdio: tria d'emissora (Senyal Extranya, Anys Daurats, ...).
 	var radio_row := HBoxContainer.new()
 	radio_row.name = "FilaRadio"
@@ -433,9 +416,9 @@ func _build_character_page() -> VBoxContainer:
 			_station_option.add_item(String(radio_node.call("station_name", id)), _radio_station_ids.size() - 1)
 	if radio_node != null:
 		_station_option.item_selected.connect(_on_station_option_selected)
-	page.add_child(_separator())
+	page.add_child(MenuStyle.separator())
 	page.add_child(_build_active_talents_section())
-	page.add_child(_separator())
+	page.add_child(MenuStyle.separator())
 	page.add_child(MenuStyle.label("[Esc] sortir de la pantalla del personatge", 12, MenuStyle.GOLD_DIM))
 	return page
 
@@ -449,13 +432,16 @@ func _build_talents_page() -> VBoxContainer:
 	_talents_panel = TalentPanelScript.new()
 	_talents_panel.name = "PanellTalents"
 	_talents_panel.learn_requested.connect(_on_learn_talent)
+	_talents_panel.respec_requested.connect(func() -> void:
+		if GameState.respec_talents():
+			_refresh())
 	page.add_child(_talents_panel)
 	# Aliasos perquè la resta de la pantalla i les proves hi accedeixin igual.
 	_talent_buttons = _talents_panel.talent_buttons
 	_talent_name_labels = _talents_panel.talent_name_labels
 	_talent_status_labels = _talents_panel.talent_status_labels
 
-	page.add_child(_separator())
+	page.add_child(MenuStyle.separator())
 	page.add_child(MenuStyle.label("[Esc] sortir de la pantalla del personatge", 12, MenuStyle.GOLD_DIM))
 	return page
 
@@ -483,7 +469,7 @@ func _build_attributes_column() -> VBoxContainer:
 	columns.add_child(_attribute_group_column([ATTRIBUTE_GROUPS[0], ATTRIBUTE_GROUPS[2]]))
 	columns.add_child(_attribute_group_column([ATTRIBUTE_GROUPS[1]]))
 
-	col.add_child(_spacer(6))
+	col.add_child(MenuStyle.spacer(6))
 	var hint := MenuStyle.label("Fes clic a [+] per assignar un punt. Els punts s'obtenen pujant de nivell.", 11, MenuStyle.GOLD_DIM)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(hint)
@@ -499,7 +485,7 @@ func _attribute_group_column(groups: Array) -> VBoxContainer:
 		col.add_child(MenuStyle.label(String(group[0]), 12, MenuStyle.GOLD_DIM))
 		for attr in group[1] as Array:
 			col.add_child(_attribute_row(attr as StringName))
-		col.add_child(_spacer(6))
+		col.add_child(MenuStyle.spacer(6))
 	return col
 
 
@@ -615,20 +601,25 @@ func _build_factions_column() -> VBoxContainer:
 	var col := VBoxContainer.new()
 	col.custom_minimum_size = Vector2(350, 0)
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 2)
+	col.add_theme_constant_override("separation", 0)
 	col.add_child(MenuStyle.label("FACCIONS", 20, MenuStyle.GOLD))
 
-	col.add_child(_spacer(4))
+	col.add_child(MenuStyle.spacer(0))
 	col.add_child(MenuStyle.label("PRINCIPALS", 12, MenuStyle.GOLD_DIM))
 	for faction in Faction.MAIN:
 		col.add_child(_faction_row(faction))
 
-	col.add_child(_spacer(8))
+	col.add_child(MenuStyle.spacer(2))
 	col.add_child(MenuStyle.label("SECUNDÀRIES", 12, MenuStyle.GOLD_DIM))
 	for faction in Faction.SECONDARY:
 		col.add_child(_faction_row(faction))
 
-	col.add_child(_spacer(8))
+	col.add_child(MenuStyle.spacer(2))
+	col.add_child(MenuStyle.label("GENT DEL LLOC", 12, MenuStyle.GOLD_DIM))
+	for faction in Faction.LOCAL:
+		col.add_child(_faction_row(faction))
+
+	col.add_child(MenuStyle.spacer(2))
 	var legend := MenuStyle.label("−100 · ENEMIC      0 · NEUTRAL      +100 · ALIAT", 11, MenuStyle.GOLD_DIM)
 	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(legend)
@@ -714,21 +705,3 @@ func _signed(value: int) -> String:
 
 func _style_plus_button(btn: Button) -> void:
 	MenuStyle.style_compact_button(btn, 18)
-
-
-func _separator() -> Control:
-	var sep := HSeparator.new()
-	sep.modulate = MenuStyle.GOLD_DIM
-	return sep
-
-
-func _vseparator() -> Control:
-	var sep := VSeparator.new()
-	sep.modulate = MenuStyle.GOLD_DIM
-	return sep
-
-
-func _spacer(height: int) -> Control:
-	var c := Control.new()
-	c.custom_minimum_size = Vector2(0, height)
-	return c

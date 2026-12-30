@@ -234,14 +234,6 @@ func set_junk_at(index: int, marked: bool) -> bool:
 	return true
 
 
-## Commuta la marca manual de brossa d'una pila. Retorna l'estat resultant.
-func toggle_junk_at(index: int) -> bool:
-	if index < 0 or index >= _stacks.size():
-		return false
-	set_junk_at(index, not bool(_stacks[index].get("junk", false)))
-	return bool(_stacks[index].get("junk", false))
-
-
 ## Piles que es tracten com a brossa (categoria JUNK o marcades manualment).
 func junk_stacks() -> Array:
 	var out: Array = []
@@ -337,14 +329,6 @@ func set_durability_at(index: int, value: float) -> float:
 	return current
 
 
-## Desa la durabilitat de la pila amb aquest uid (-1 si no és durable o no hi és).
-func set_durability_by_uid(uid: int, value: float) -> float:
-	var index := index_of_uid(uid)
-	if index < 0:
-		return -1.0
-	return set_durability_at(index, value)
-
-
 ## Desgasta la primera pila d'un objecte. Retorna la durabilitat resultant
 ## (-1 si l'objecte no és una arma durable o no hi és).
 func wear_durability(id_or_def, amount: float) -> float:
@@ -392,6 +376,25 @@ func remove_item(id_or_def, count: int = 1) -> bool:
 	item_removed.emit(def, count)
 	contents_changed.emit()
 	return true
+
+
+## Exemplars d'un objecte en l'ordre en què es venen: primer la brossa, després
+## els més gastats i, al final, el que es porta equipat (`equipped_uid`).
+func sale_order(id: StringName, equipped_uid: int = 0) -> Array:
+	var units: Array = []
+	for stack in stacks():
+		if (stack.def as ItemDef).id == id:
+			# Una entrada per unitat: les Quitapenas s'apilen i tenen desgast.
+			for i in range(int(stack.count)):
+				units.append(stack)
+	units.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var a_equipped := int(a.uid) == equipped_uid
+		if a_equipped != (int(b.uid) == equipped_uid):
+			return not a_equipped
+		if bool(a.junk) != bool(b.junk):
+			return bool(a.junk)
+		return float(a.durability) < float(b.durability))
+	return units
 
 
 ## Elimina `count` unitats de la pila situada exactament a `index`. És el camí

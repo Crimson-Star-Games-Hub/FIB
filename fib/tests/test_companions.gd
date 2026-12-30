@@ -105,13 +105,13 @@ func test_companions_and_hostiles_choose_each_other_as_targets() -> void:
 	enemy.faction = &"raso"
 	enemy.make_hostile()
 	# L'acompanyant tria l'hostil proper (el jugador és lluny).
-	assert_eq(ally._nearest_hostile_npc(), enemy,
+	assert_eq(ally._companion._nearest_hostile_npc(), enemy,
 		"L'acompanyant ha de triar l'NPC hostil proper com a blanc")
 	# L'hostil també pot triar l'acompanyant en lloc del jugador.
-	enemy._combat_target = null
-	enemy._combat_target_timer = 0.0
-	enemy._select_hostile_target(0.0)
-	assert_eq(enemy._combat_target, ally,
+	enemy._hostility.combat_target = null
+	enemy._hostility._combat_target_timer = 0.0
+	enemy._hostility._select_hostile_target(0.0)
+	assert_eq(enemy._hostility.combat_target, ally,
 		"L'hostil ha de poder atacar l'acompanyant proper")
 	_free_npc(tree, ally)
 	_free_npc(tree, enemy)
@@ -173,16 +173,16 @@ func test_companion_follows_catches_up_and_fights() -> void:
 	var player := _make_player(tree, Vector3(0, 0, 0))
 	var ally := _make_npc(tree, Vector3(25, 0, 0))
 	ally.make_companion(&"vandalo", false)
-	ally._companion_follow_tick(0.016)
+	ally._companion._companion_follow_tick(0.016)
 	assert_true(ally.global_position.distance_to(player.global_position) < 4.0,
 		"Si l'acompanyant és lluny del jugador ha de fer catch-up al seu costat")
 	var enemy := _make_npc(tree, ally.global_position + Vector3(0, 0, 1.1), 100.0)
 	enemy.faction = &"raso"
 	enemy.make_hostile()
 	var hp_before := enemy.health.current_hp()
-	ally._npc_attack_timer = 0.0
+	ally._hostility.npc_attack_timer = 0.0
 	ally.attack_damage = 12.0
-	ally._companion_combat_tick(enemy, 0.016)
+	ally._companion._companion_combat_tick(enemy, 0.016)
 	assert_true(enemy.health.current_hp() < hp_before,
 		"L'acompanyant ha de fer mal a l'hostil amb el seu atac")
 	_free_npc(tree, ally)
@@ -311,7 +311,7 @@ func test_anarchy_flag_makes_raso_residents_hostile() -> void:
 
 
 func test_player_attack_and_spawners_use_the_companion_system() -> void:
-	var player_text := FileAccess.get_file_as_string("res://scripts/player.gd")
+	var player_text := FileAccess.get_file_as_string("res://scripts/player_attack.gd")
 	assert_contains(player_text, "get_nodes_in_group(\"companions\")",
 		"El jugador ha de poder ignorar els acompanyants en els seus atacs")
 	var ajuntament := FileAccess.get_file_as_string("res://scripts/ajuntament_spawner.gd")

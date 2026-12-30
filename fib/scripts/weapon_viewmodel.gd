@@ -115,7 +115,8 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	# Balanceig subtil de repòs perquè l'arma no quedi estàtica a la pantalla.
-	_sway_time += delta
+	if not GameSettings.access[&"reduced_motion"]:
+		_sway_time += delta
 	_sway.position = Vector3(
 		sin(_sway_time * 1.2) * 0.004,
 		sin(_sway_time * 1.9) * 0.004,
@@ -264,6 +265,16 @@ func play_reload(duration: float) -> void:
 	_reload_tween.tween_callback(func() -> void:
 		_reloading = false
 	)
+
+
+## Atura o reprèn el gest de recarregar (mentre hi ha un menú obert).
+func set_reload_paused(on: bool) -> void:
+	if _reload_tween == null or not _reload_tween.is_valid():
+		return
+	if on:
+		_reload_tween.pause()
+	else:
+		_reload_tween.play()
 
 
 ## Cancel·la la recàrrega i torna de cop a la postura activa (canvi d'arma).

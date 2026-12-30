@@ -141,7 +141,7 @@ func test_catacombs_have_crypt_ossuary_and_exit() -> void:
 	var scene_script := _read_text(CATACUMBES_SCENE_SCRIPT)
 	assert_contains(scene_script, "catacumbes_visitades",
 		"Baixar a les catacumbes ha de quedar registrat per al rector")
-	assert_contains(scene_script, "SceneTransitionsScript.apply_pending_arrival",
+	assert_contains(scene_script, "extends \"res://scripts/location_scene.gd\"",
 		"L'escena ha d'aplicar l'arribada pendent")
 
 
@@ -151,7 +151,7 @@ func test_priest_and_congregation_are_catholic() -> void:
 	assert_contains(text, "\"capella\"", "El capellà ha de tenir el seu model")
 	assert_contains(text, "raso_community.gd", "L'església ha de compartir la comunitat del Raso")
 	assert_contains(text, "PRAYER_PERIODS", "Els fidels només han de venir a les hores de pregària")
-	assert_contains(text, "habitant_profile", "Els habitants genèrics han de tenir aspecte aleatori")
+	assert_contains(text, "CommunityScript.habitant_sheet", "Els habitants genèrics han de tenir aspecte aleatori")
 	assert_contains(text, "presence_hours", "La presència a l'església ha de dependre de l'horari")
 	assert_false(text.contains("Feligresa de negre"),
 		"Fora els feligresos semi-únics: ara són habitants genèrics")
@@ -256,9 +256,10 @@ func test_transitions_use_pending_arrival_not_new_booleans() -> void:
 	assert_contains(state_text, "set_pending_arrival", "Falta el setter de l'arribada")
 	assert_contains(state_text, "take_pending_arrival", "Falta el consum de l'arribada")
 
-	var raso_scene := _read_text("res://scripts/raso_scene.gd")
-	assert_contains(raso_scene, "SceneTransitionsScript.apply_pending_arrival",
-		"El Raso ha d'aplicar les arribades de la taula en tornar de l'església")
+	assert_contains(_read_text("res://scripts/raso_scene.gd"), "location_scene.gd",
+		"El Raso ha d'heretar l'escena base")
+	assert_contains(_read_text("res://scripts/location_scene.gd"), "SceneTransitionsScript.apply_pending_arrival",
+		"L'escena base ha d'aplicar les arribades de la taula")
 
 
 func test_loading_screen_teaches_the_new_zone() -> void:
@@ -273,3 +274,25 @@ func test_loading_screen_teaches_the_new_zone() -> void:
 		joined += String(tip) + "\n"
 	assert_contains(joined, "ESGLÉSIA", "Falta un consell de l'església")
 	assert_contains(joined, "CATACUMBES", "Falta un consell de les catacumbes")
+
+
+## Cada fidel seu dins d'un banc real de la nau, no a l'aire ni al passadís.
+func test_congregation_sits_on_real_pews() -> void:
+	var root := Node3D.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(root)
+	track(root)
+	var world: Node3D = load(ESGLESIA_WORLD).new()
+	root.add_child(world)
+	var pews: Array[Vector3] = []
+	for node in world.find_children("*", "Node3D", true, false):
+		if node.has_meta("fib_asset") and not node.find_children("CH_Pew*", "", true, false).is_empty():
+			pews.append((node as Node3D).global_position)
+	assert_true(pews.size() >= 8, "La nau ha de tenir els seus bancs")
+	var seats: Array = CommunityScript.unique_church_visitors() + CommunityScript.church_habitants()
+	for person in seats:
+		var seat: Vector3 = person["seat"]
+		var on_pew := false
+		for pew in pews:
+			on_pew = on_pew or (absf(seat.x - pew.x) < 1.25 and absf(seat.z - pew.z) < 0.1)
+		assert_true(on_pew, "%s ha de seure en un banc" % person["id"])
+	root.queue_free()

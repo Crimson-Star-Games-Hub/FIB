@@ -25,11 +25,6 @@ func reset() -> void:
 		values[faction] = Faction.default_relation(faction)
 
 
-## Cert si la facció existeix al registre.
-func has_faction(faction: StringName) -> bool:
-	return values.has(Faction.sanitize(faction))
-
-
 ## Relació actual amb una facció (0 si no existeix).
 func get_relation(faction: StringName) -> int:
 	return int(values.get(Faction.sanitize(faction), 0))
@@ -57,8 +52,3 @@ func add_relation(faction: StringName, delta: int) -> int:
 	var before := get_relation(clean)
 	var after := set_relation(clean, before + delta)
 	return after - before
-
-
-## Etiqueta de l'estat actual (NEUTRAL, CORDIAL, HOSTIL...).
-func label_for(faction: StringName) -> String:
-	return Faction.relation_label(get_relation(faction))

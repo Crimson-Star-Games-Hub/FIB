@@ -7,6 +7,8 @@ extends RefCounted
 const RASO_ASSETS := preload("res://scripts/raso_assets.gd")
 const MANSION_ASSETS := preload("res://scripts/mansion_assets.gd")
 
+## L'habitació d'en Jonatan: no s'hi pot dormir.
+const JONATAN_ROOM := 3
 const Z1 := MotelLayout.Z1
 const CORRIDOR_Z := MotelLayout.CORRIDOR_Z
 ## Distància des de la porta de l'habitació fins al centre del matalàs de les
@@ -59,6 +61,12 @@ func build_room(room: Dictionary, root: Node, base_y: float = 0.0, upper: bool =
 	# Llit de matrimoni amb el cobrellit del color de l'habitació.
 	var bed := _hero("bed", Vector3(cx - 0.45, base_y, bed_z), bed_yaw, 1.0, true, room_root)
 	CasaRasoFinishes.apply(bed, {"MAT_FnSpread": b.mat("bed_%d" % num)})
+	# A les sales trencades no s'hi pot dormir, ni a la d'en Jonatan.
+	if variant != "broken" and num != JONATAN_ROOM:
+		var rest := RestBed.new()
+		rest.name = "Llit%d" % num
+		rest.position = Vector3(cx - 0.45, base_y, bed_z)
+		room_root.add_child(rest)
 	# Tauleta de nit amb el llum de ceràmica incorporat.
 	var stand := _hero("nightstand", Vector3(cx + 1.05, base_y, z_out - side * 0.62),
 		bed_yaw, 1.0, true, room_root)

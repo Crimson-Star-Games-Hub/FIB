@@ -6,6 +6,7 @@ extends RefCounted
 ## `assets/models/raso_brutalist/` (`RasoAssets`) i, per a la màquina
 ## expenedora i el carro de neteja, els assets del kit de l'hospital.
 
+const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const DOOR_SCRIPT := preload("res://scripts/door.gd")
 const RASO_ASSETS := preload("res://scripts/raso_assets.gd")
 const MANSION_ASSETS := preload("res://scripts/mansion_assets.gd")
@@ -157,9 +158,9 @@ func build_doors(root: Node) -> void:
 	exit_door.position = Vector3(X0 + 0.02, 1.3, 0.0)
 	exit_door.rotation.y = PI * 0.5
 	exit_door.prompt_text = "Sortir al carrer [E]"
-	exit_door.scene_path = "res://scenes/raso.tscn"
+	exit_door.scene_path = SceneTransitionsScript.scene_path("raso")
 	exit_door.transition_title = "EL RASO"
-	exit_door.arrival_flag = &"raso_entry_from_motel"
+	exit_door.arrival_id = &"raso_from_motel"
 	root.add_child(exit_door)
 
 	# Portes de les sis habitacions de baix.
@@ -174,7 +175,7 @@ func build_doors(root: Node) -> void:
 		UPPER_BALCONY_DOOR_Z)
 	balcony_door.rotation.y = PI * 0.5
 	balcony_door.prompt_text = "Sortir al balcó [E]"
-	balcony_door.scene_path = "res://scenes/raso.tscn"
+	balcony_door.scene_path = SceneTransitionsScript.scene_path("raso")
 	balcony_door.transition_title = "EL RASO"
 	balcony_door.arrival_id = &"raso_from_motel_upper"
 	root.add_child(balcony_door)

@@ -202,7 +202,13 @@ func build_martyrs_chamber() -> void:
 	# Tarima (part de `CT_MartyrsRoom`) i altar-reliquiari central.
 	_shell.solid(Vector3(4.4, 0.30, 2.8), Vector3(0.0, 0.15, -17.0), root)
 	_hero("altar_reliquary", Vector3(0.0, 0.30, -17.0), 0.0, 1.0, true)
-	_hero("reliquary_box", Vector3(0.0, 1.46, -17.0), 0.0, 1.0, false)
+	# El reliquiari es pot agafar: tornar-lo al Rector o vendre'l.
+	var relic := ItemPickup.new()
+	relic.name = "Reliquiari"
+	relic.item_id = &"reliquiari"
+	relic.persistent_id = &"reliquiari_martirs"
+	relic.position = Vector3(0.0, 1.46, -17.0)
+	root.add_child(relic)
 	# Crucifix presidint el fons i dos canelobres flanquejant l'altar.
 	_church("crucifix", Vector3(0.0, 2.55, -19.93), 0.0, 1.05, false)
 	_church("candelabra", Vector3(-1.85, 0.30, -16.9), 0.0, 1.0, false)

@@ -44,7 +44,7 @@ func _on_body_entered(body: Node3D) -> void:
 		return
 	if not body.is_in_group("player"):
 		return
-	if GameState.modal_open:
+	if GameState.modal_open or GameState.is_dead():
 		return
 	if required_flag != &"":
 		var dm := get_node_or_null("/root/DialogueManager")

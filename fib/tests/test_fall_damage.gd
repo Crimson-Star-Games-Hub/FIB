@@ -79,6 +79,42 @@ func test_fall_damage_scales_with_height_above_safe_threshold() -> void:
 		"La pantalla de càrrega ha d'incloure un consell sobre el dany de caiguda")
 
 
+## Obrir l'inventari mentre es cau no pot anul·lar el mal de la caiguda.
+func test_opening_a_menu_mid_fall_does_not_cancel_the_damage() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var was_modal := GameState.modal_open
+	var was_invincible := GameState.cheat_invincible
+	GameState.cheat_invincible = false
+	GameState.health.set_current_hp(GameState.health.max_hp())
+	var floor_body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(10.0, 1.0, 10.0)
+	floor_body.add_child(shape)
+	floor_body.position = Vector3(500.0, -0.5, 500.0)
+	tree.root.add_child(floor_body)
+	var player = load(PLAYER_SCENE).instantiate()
+	tree.root.add_child(player)
+	player.global_position = Vector3(500.0, 9.0, 500.0)
+	GameState.modal_open = false
+	for i in range(600):
+		# Uns passos de caiguda lliure i la resta amb el menú obert.
+		if i == 5:
+			GameState.modal_open = true
+		player._physics_process(1.0 / 60.0)
+		if player.is_on_floor():
+			break
+	assert_true(player.is_on_floor(), "Ha d'haver aterrat (y=%.2f)" % player.global_position.y)
+	assert_true(GameState.health.current_hp() < GameState.health.max_hp() - 10.0,
+		"Caure de 9 m ha de fer mal (%.1f PV)" % GameState.health.current_hp())
+	GameState.modal_open = was_modal
+	GameState.cheat_invincible = was_invincible
+	GameState.health.set_current_hp(GameState.health.max_hp())
+	for node in [player, floor_body]:
+		tree.root.remove_child(node)
+		node.queue_free()
+
+
 ## El mal de caiguda no es bloqueja amb l'arma, però el mode invencible el
 ## descarta igual que la resta de mal.
 func test_fall_damage_ignores_weapon_block_but_respects_invincibility() -> void:
@@ -171,8 +207,8 @@ func test_ajuntament_npcs_persist_death_and_corpse_loot() -> void:
 			"El spawner de l'Ajuntament ha de persistir les morts: " + token)
 	var npc_src := _read_text(NPC_SCRIPT)
 	for token in ["persistent_id", "spawn_as_corpse", "func _persist_death",
-			"func _become_corpse", "corpse_%s"]:
-		assert_contains(npc_src, token, "NPC ha de suportar cadàvers persistents: " + token)
+			"func become_corpse", "corpse_%s"]:
+		assert_contains(npc_src + _read_text("res://scripts/npc_corpse.gd"), token, "NPC ha de suportar cadàvers persistents: " + token)
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or not tree.root.is_inside_tree():
 		skip("No hi ha SceneTree disponible")

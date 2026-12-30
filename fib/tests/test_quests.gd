@@ -220,9 +220,10 @@ func test_quest_deadline_start_flag_expires_and_pays_nothing() -> void:
 	assert_eq(qm.deadline_remaining_days(&"prova"), 3,
 		"En acceptar l'encàrrec queden tres dies de joc")
 	# Tenir una altra missió activa no atura el termini de la primera.
-	qm.register_quest({"id": "altra", "name": "Altra", "description": "", "objectives": []})
+	qm.register_quest({"id": "altra", "name": "Altra", "description": "",
+		"objectives": [{"id": "o", "description": "", "type": "area", "target": "lluny"}]})
 	qm.start_quest(&"altra")
-	assert_false(qm.is_active(&"prova"), "La prova queda en segon pla")
+	assert_eq(qm.get_active_quest(), &"altra", "La prova queda en segon pla")
 	clock.day = 8
 	clock.time_of_day = 8.0
 	qm.check_deadlines()
@@ -233,6 +234,94 @@ func test_quest_deadline_start_flag_expires_and_pays_nothing() -> void:
 	assert_false(qm.claim_reward(&"prova"), "No es pot cobrar una missió fallida")
 	assert_eq(qm.game_state.inventory.vaines, 0,
 		"Els diners no s'han de pagar si el termini ha vençut")
+
+
+## Seguir una missió només canvia el HUD: les altres en curs no s'aturen.
+func test_background_quests_keep_counting() -> void:
+	var qm := _make_manager()
+	for id in ["principal", "fons"]:
+		var target: String = "z_" + id
+		qm.register_quest({"id": id, "name": id, "description": "", "rewards": {"vaines": 5},
+			"objectives": [
+				{"id": "zona", "description": "", "type": "area", "target": target},
+				{"id": "flag", "description": "", "type": "flag", "target": "f_" + id, "value": true},
+			]})
+	qm.start_quest(&"fons")
+	qm.start_quest(&"principal")
+	assert_eq(qm.get_active_quest(), &"principal", "La nova és la que se segueix")
+	assert_eq(qm.get_active_quests().size(), 2, "Totes dues continuen en curs")
+	qm.notify_area(&"z_fons")
+	qm.dialogue_manager.set_flag("f_fons", true)
+	assert_true(qm.is_completed(&"fons"))
+	assert_true(qm.has_pending_reward(&"fons"), "La recompensa no es pot perdre")
+	assert_eq(qm.get_active_quest(), &"principal", "Acabar-ne una altra no canvia la seguida")
+	assert_true(qm.start_quest(&"principal"), "Seguir una missió en curs sempre es pot")
+
+
+func test_finishing_tracked_quest_follows_another_after_the_reward() -> void:
+	var qm := _make_manager()
+	for id in ["principal", "fons"]:
+		qm.register_quest({"id": id, "name": id, "description": "", "rewards": {"vaines": 5},
+			"objectives": [{"id": "o", "description": "", "type": "area", "target": "z_" + id}]})
+	qm.start_quest(&"fons")
+	qm.start_quest(&"principal")
+	qm.notify_area(&"z_principal")
+	assert_eq(qm.get_active_quest(), &"", "Primer el HUD recorda la recompensa pendent")
+	assert_true(qm.claim_reward(&"principal"))
+	assert_eq(qm.get_active_quest(), &"fons")
+
+
+## El cas que perdia la recompensa: resoldre el Motel seguint una altra missió.
+func test_motel_reward_survives_following_another_quest() -> void:
+	var qm := _make_manager()
+	qm.load_quests()
+	assert_true(qm.load_quest_file("res://quests/motel/rescat_motel.json"))
+	qm.start_quest(&"rescat_motel")
+	qm.start_quest(&"despertar")
+	qm.dialogue_manager.set_flag("motel_encarrec_acceptat", true)
+	qm.dialogue_manager.set_flag("motel_resolt", true)
+	assert_true(qm.has_pending_reward(&"rescat_motel"), "L'Elías ha de poder pagar")
+
+
+## Una partida antiga tenia les missions de fons aturades com a disponibles.
+func test_old_save_resumes_paused_quests() -> void:
+	var qm := _make_manager()
+	qm.register_quest(_quest([
+		{"id": "a", "description": "", "type": "flag", "target": "fa", "value": true},
+		{"id": "b", "description": "", "type": "flag", "target": "fb", "value": true},
+	]))
+	qm.start_quest(&"prova")
+	qm.dialogue_manager.set_flag("fa", true)
+	var data := qm.to_save_data()
+	data.erase("tracked")
+	data["status"]["prova"] = QuestManager.Status.AVAILABLE
+	qm.dialogue_manager.set_flag("fb", true)
+	assert_true(qm.restore_from_save_data(data))
+	assert_true(qm.is_completed(&"prova"), "El que es va fer mentre estava aturada ha de comptar")
+
+
+## Carregar una partida ha de deixar seguida la mateixa missió, encara que una
+## altra s'hagi d'engegar per un flag (com la Successió en partides antigues).
+func test_loading_keeps_the_followed_quest() -> void:
+	for old_save in [false, true]:
+		var qm := _make_manager()
+		var objective := [{"id": "o", "description": "", "type": "area", "target": "z"}]
+		qm.register_quest({"id": "a", "name": "A", "description": "", "objectives": objective})
+		qm.register_quest({"id": "b", "name": "B", "description": "", "objectives": objective})
+		qm.register_quest({"id": "per_flag", "name": "F", "description": "",
+			"start_on_flag": ["marxat"], "objectives": objective})
+		qm.dialogue_manager.set_flag("marxat", true)
+		qm.start_quest(&"b")
+		if not old_save:
+			qm.start_quest(&"a")
+			qm.start_quest(&"b")
+		var data: Dictionary = JSON.parse_string(JSON.stringify(qm.to_save_data()))
+		if old_save:
+			data.erase("tracked")
+			data["status"]["per_flag"] = QuestManager.Status.AVAILABLE
+		assert_true(qm.restore_from_save_data(data))
+		assert_eq(qm.get_active_quest(), &"b")
+		assert_true(qm.is_active(&"per_flag"))
 
 
 func test_failed_quest_cannot_be_completed() -> void:
@@ -246,6 +335,22 @@ func test_failed_quest_cannot_be_completed() -> void:
 	assert_false(qm.complete_quest(&"prova"), "Una missió fallida no es pot ressuscitar")
 	assert_true(qm.is_failed(&"prova"))
 	assert_false(qm.has_pending_reward(&"prova"))
+
+
+## Un diàleg amb `start_quest` es pot repetir: no ha de reobrir res tancat.
+func test_finished_quests_cannot_be_restarted() -> void:
+	var qm := _make_manager()
+	for id in ["feta", "fallida"]:
+		qm.register_quest({"id": id, "name": id, "description": "", "rewards": {"vaines": 5},
+			"objectives": [{"id": "o", "description": "", "type": "area", "target": id}]})
+		qm.start_quest(StringName(id))
+	qm.notify_area(&"feta")
+	qm.fail_quest(&"fallida")
+	assert_false(qm.start_quest(&"feta"))
+	assert_true(qm.is_completed(&"feta"))
+	assert_false(qm.start_quest(&"fallida"))
+	assert_true(qm.is_failed(&"fallida"))
+	assert_false(qm.fail_quest(&"fallida"), "Només pot fracassar un cop")
 
 
 func test_completed_quest_not_recompleted() -> void:
@@ -274,12 +379,16 @@ func test_load_quests_main_directory_has_despertar_available() -> void:
 	var qm := _make_manager()
 	qm.register_quest(_quest([]))
 	var count := qm.load_quests()
-	assert_eq(count, 2, "El joc principal ha de tenir despertar i successio")
+	assert_gt(count, 2, "Despertar, successio i els encàrrecs secundaris")
 	assert_false(qm.get_quest(&"despertar").is_empty(), "S'ha de carregar despertar")
 	assert_false(qm.get_quest(&"successio").is_empty(), "S'ha de carregar successio")
 	assert_false(qm.has_active_quest(), "Cap de les dues no s'auto-inicia: les inicien els diàlegs")
 	assert_true(qm.is_quest_available_in_log(&"despertar"),
 		"Despertar ha de sortir disponible fins que un diàleg la iniciï")
+	for file in DirAccess.get_files_at("res://quests/"):
+		var id := StringName(file.get_basename())
+		if id != &"despertar":
+			assert_false(qm.is_quest_available_in_log(id), "%s no surt abans d'hora" % id)
 	assert_false(qm.is_quest_available_in_log(&"successio"),
 		"La Successió no ha de sortir disponible abans que l'Alcalde marxi o mori")
 	assert_true(qm.start_quest(&"despertar"), "El diàleg ha de poder iniciar-la")

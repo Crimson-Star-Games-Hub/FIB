@@ -44,6 +44,8 @@ func track_enemy(npc: NPC) -> void:
 	if npc == null or enemies.has(npc):
 		return
 	enemies.append(npc)
+	# En una batalla tothom hi entra: ningú no es queda esperant que el trobin.
+	npc.relentless = true
 	if not npc.died.is_connected(_on_npc_died):
 		npc.died.connect(_on_npc_died)
 

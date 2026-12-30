@@ -214,11 +214,3 @@ func _build_bushes(forest: Node3D) -> void:
 			"cast_shadow": GeometryInstance3D.SHADOW_CASTING_SETTING_OFF},
 	]
 	CHUNKED_MULTIMESH.build(forest, "Matolls", entries, BUSH_CHUNK_SIZE, levels)
-
-
-func tree_count() -> int:
-	return _tree_count
-
-
-func bush_count() -> int:
-	return _bush_count

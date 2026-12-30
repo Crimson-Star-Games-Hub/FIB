@@ -101,7 +101,10 @@ func try_intimidate(authority: int, allowed := true, roll := -1.0) -> bool:
 	_cooldown = ATTEMPT_COOLDOWN
 	if roll < 0.0:
 		roll = _rng.randf()
-	if roll >= chance(authority):
+	var odds := chance(authority)
+	if GameState.has_talent(Talent.PRESENCIA):
+		odds += Talent.INTIMIDATION_BONUS
+	if roll >= odds:
 		return false
 	intimidated = true
 	return true

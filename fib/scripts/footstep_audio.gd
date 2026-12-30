@@ -9,25 +9,11 @@ const SPRINT_INTERVAL := 0.30
 const CROUCH_INTERVAL := 0.66
 const MIN_SPEED := 0.6
 
+const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
+
 ## Superfície per defecte de cada escena. Si el terra té la metadada `surface`,
 ## aquesta té prioritat. Les escenes que no hi són usen `concrete`.
-const SCENE_SURFACES := {
-	"res://scenes/main.tscn": &"wood",
-	"res://scenes/game.tscn": &"concrete",
-	"res://scenes/raso.tscn": &"concrete",
-	"res://scenes/platja_naufragi.tscn": &"sand",
-	"res://scenes/camp_vandals.tscn": &"sand",
-	"res://scenes/esglesia.tscn": &"stone",
-	"res://scenes/catacumbes.tscn": &"stone",
-	"res://scenes/clavegueram.tscn": &"stone",
-	"res://scenes/bunker.tscn": &"metal",
-	"res://scenes/ajuntament.tscn": &"stone",
-	"res://scenes/motel.tscn": &"carpet",
-	"res://scenes/casa_raso.tscn": &"wood",
-	"res://scenes/fabrica_conserves.tscn": &"metal",
-	"res://scenes/fabrica_hierros.tscn": &"metal",
-	"res://scenes/fabrica_textiles.tscn": &"wood",
-}
+static var SCENE_SURFACES: Dictionary = LocationRegistryScript.table("scene", "footsteps")
 
 var _timer := 0.0
 var _player: Node3D

@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://scripts/location_scene.gd"
 ## Escena de l'**interior de l'església catòlica de El Raso**.
 ##
 ## El món el genera `scripts/esglesia_world.gd` (nau, altar, vitralls i la
@@ -6,20 +6,9 @@ extends Node3D
 ## rector i la congregació). Aquesta escena només prepara l'estat de joc i
 ## aplica l'arribada declarada a `SceneTransitions`.
 
-const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
-const ENTRANCE_POSITION := Vector3(0.0, 0.2, 14.2)
 
-
-func _enter_tree() -> void:
-	GameState.first_mission = false
-	GameState.modal_open = false
-
-
-func _ready() -> void:
+func _before_arrival() -> void:
 	_connect_public_act_director()
-	if SceneTransitionsScript.apply_pending_arrival(self):
-		return
-	_place_player(ENTRANCE_POSITION, 0.0)
 
 
 ## Quan el Rector Andrés ha de pronunciar un discurs davant la congregació,
@@ -33,13 +22,3 @@ func _connect_public_act_director() -> void:
 	var priest: Variant = spawner.get("capella")
 	if priest is NPC:
 		(priest as NPC).interact_override = Callable(director, "try_start_for_npc")
-
-
-## Col·loca el jugador a l'entrada si l'escena s'obre directament (editor o
-## proves). Les arribades des de portes ja les resol `SceneTransitions`.
-func _place_player(position: Vector3, yaw: float) -> void:
-	var player := get_tree().get_first_node_in_group("player")
-	if player is Node3D:
-		var body := player as Node3D
-		body.global_position = position
-		body.rotation.y = yaw

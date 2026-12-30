@@ -79,9 +79,54 @@ func test_shop_buy_always_above_sell() -> void:
 			"compra > venda per a %s" % item_id)
 	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 100)
 	for item_id in sm.vendor_def(VENDOR).get("catalog", {}).keys():
-		assert_gt(sm.buy_price(VENDOR, StringName(item_id)),
-			sm.sell_price(VENDOR, StringName(item_id)),
+		var buy: int = sm.buy_price(VENDOR, StringName(item_id))
+		var sell: int = sm.sell_price(VENDOR, StringName(item_id))
+		assert_true(buy > sell or (buy == 1 and sell == 1),
 			"compra > venda (Mercat negre 100) per a %s" % item_id)
+
+
+## Una arma gastada val menys, i recomprar-la no la repara.
+func test_worn_weapon_keeps_its_condition_in_the_shop() -> void:
+	var gun := ItemDB.by_id(&"pistola_plom")
+	GameState.add_vaines(100000)
+	GameState.inventory.add_item(gun, 1, 5.0)
+	var new_price: int = ShopManager.sell_price(VENDOR, gun.id)
+	var before := GameState.inventory.vaines
+	assert_true(ShopManager.sell_to_vendor(VENDOR, gun.id))
+	var income := GameState.inventory.vaines - before
+	assert_true(income > 0 and income < new_price / 2, "Gastada %d, nova %d" % [income, new_price])
+	before = GameState.inventory.vaines
+	assert_true(ShopManager.buy_from_vendor(VENDOR, gun.id))
+	assert_gt(before - GameState.inventory.vaines, income, "No s'hi guanya res revenent")
+	assert_eq(GameState.inventory.durability_of(gun.id), 5.0, "Ha de tornar igual de gastada")
+	assert_eq(ShopManager.worn_units(VENDOR, gun.id).size(), 0)
+
+
+## Amb dues armes iguals es ven primer la gastada, i el total és el que es paga.
+func test_selling_one_of_two_weapons_takes_the_worn_one() -> void:
+	var gun := ItemDB.by_id(&"pistola_plom")
+	GameState.inventory.add_item(gun, 1, 5.0)
+	GameState.inventory.add_item(gun, 1)
+	var quote: int = ShopManager.sell_total(VENDOR, gun.id, 1)
+	assert_true(ShopManager.sell_to_vendor(VENDOR, gun.id))
+	assert_eq(GameState.inventory.vaines, quote)
+	assert_eq(GameState.inventory.durability_of(gun.id), gun.max_durability, "Es queda la bona")
+	quote = ShopManager.sell_total(VENDOR, gun.id, 1)
+	assert_true(ShopManager.sell_to_vendor(VENDOR, gun.id))
+	assert_eq(ShopManager.worn_units(VENDOR, gun.id), [5.0, gun.max_durability])
+	assert_eq(ShopManager.buy_total(VENDOR, gun.id, 2),
+		ShopManager.buy_price(VENDOR, gun.id, 5.0) + ShopManager.buy_price(VENDOR, gun.id))
+
+
+## Millorar el Mercat negre no pot deixar sense preu un objecte barat.
+func test_cheap_items_never_sell_for_zero() -> void:
+	for vendor_id in ShopManager.VENDORS:
+		for mercat in [0, 1, 3, 25, 100]:
+			GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, mercat)
+			assert_gt(ShopManager.sell_price(StringName(vendor_id), &"municio_plom"), 0,
+				"%s amb Mercat negre %d" % [vendor_id, mercat])
+			assert_gt(GameState.sell_price(ItemDB.by_id(&"municio_plom")), 0)
+	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 0)
 
 
 func test_black_market_improves_shop_prices() -> void:
@@ -261,3 +306,50 @@ func test_pescador_can_still_trade_after_mayor_leaves() -> void:
 		assert_true(shop_choice_found,
 			"El node comercial ha de mantenir l'acció open_shop amb vendor gasolinera")
 	dm.end_dialogue()
+
+
+## Comprar a un venedor per revendre a un altre no pot ser mai un negoci.
+func test_no_vendor_pays_more_than_another_asks() -> void:
+	for skill in [0, 30, 100]:
+		GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, skill)
+		for seller in ShopManager.VENDORS:
+			var goods: Array = ShopManager.VENDORS[seller]["catalog"].keys() \
+				+ ShopManager.VENDORS[seller].get("special", {}).keys()
+			for item_id in goods:
+				var cost: int = ShopManager.buy_price(StringName(seller), StringName(item_id))
+				for buyer in ShopManager.VENDORS:
+					var income: int = ShopManager.sell_price(StringName(buyer), StringName(item_id))
+					assert_true(income <= cost, "%s: %s → %s (%d per %d)" % [
+						item_id, seller, buyer, cost, income])
+
+
+func test_selling_a_lot_lowers_the_price_until_tomorrow() -> void:
+	ShopManager.reset_all_stock()
+	GameState.inventory.clear(true)
+	GameState.inventory.force_add_item(ItemDB.quitapenas(), 20)
+	var first: int = ShopManager.sell_price(VENDOR, &"quitapenas")
+	var quote: int = ShopManager.sell_total(VENDOR, &"quitapenas", 20)
+	assert_gt(quote, first * 10, "Es paguen totes, no només una")
+	assert_true(quote < first * 20, "L'últim es paga menys que el primer")
+	var before: int = GameState.inventory.vaines
+	assert_true(ShopManager.sell_to_vendor(VENDOR, &"quitapenas", 20))
+	assert_eq(GameState.inventory.vaines - before, quote, "Es cobra el que s'havia dit")
+	assert_eq(GameState.inventory.count_of(&"quitapenas"), 0, "I se'n van totes")
+	assert_true(ShopManager.sell_price(VENDOR, &"quitapenas") < first)
+	ShopManager.reset_all_stock()
+	assert_eq(ShopManager.sell_price(VENDOR, &"quitapenas"), first, "L'endemà torna a pagar igual")
+
+
+## Qui coneix el Mercat negre veu mercaderia que els altres no.
+func test_black_market_shows_special_goods() -> void:
+	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 0)
+	ShopManager.reset_all_stock()
+	assert_eq(ShopManager.stock_of(&"estacion", &"pistola_plom"), 0)
+	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 30)
+	ShopManager.reset_all_stock()
+	for vendor_id in ShopManager.VENDORS:
+		for item_id in ShopManager.VENDORS[vendor_id].get("special", {}):
+			assert_true(ItemDB.by_id(StringName(item_id)) != null, "Existeix %s" % item_id)
+			assert_gt(ShopManager.stock_of(StringName(vendor_id), StringName(item_id)), 0, item_id)
+	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 0)
+	ShopManager.reset_all_stock()

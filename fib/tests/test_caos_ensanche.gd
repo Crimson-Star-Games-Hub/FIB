@@ -7,7 +7,7 @@ extends McpTestSuite
 const ENSANCHE_SCENE := "res://scenes/caos_ensanche.tscn"
 const EMBAJADA_SCENE := "res://scenes/caos_embajada.tscn"
 const CASCO_SCENE := "res://scenes/caos_casco.tscn"
-const ENSANCHE_SCENE_SCRIPT := "res://scripts/caos_ensanche_scene.gd"
+const ENSANCHE_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const ENSANCHE_WORLD := "res://scripts/caos_ensanche_world.gd"
 const ENSANCHE_BUILDER := "res://scripts/caos_ensanche_builder.gd"
 const ENSANCHE_TERRAIN := "res://scripts/caos_ensanche_terrain.gd"
@@ -17,7 +17,7 @@ const ENSANCHE_EMBAJADA_EXT := "res://scripts/caos_ensanche_embajada_ext.gd"
 const ENSANCHE_BARRIOS := "res://scripts/caos_ensanche_barrios.gd"
 const ENSANCHE_BLOCKS := "res://scripts/caos_ensanche_blocks.gd"
 const ENSANCHE_SPAWNER := "res://scripts/caos_ensanche_spawner.gd"
-const EMBAJADA_SCENE_SCRIPT := "res://scripts/caos_embajada_scene.gd"
+const EMBAJADA_SCENE_SCRIPT := "res://scripts/location_scene.gd"
 const EMBAJADA_WORLD := "res://scripts/caos_embajada_world.gd"
 const EMBAJADA_SPAWNER := "res://scripts/caos_embajada_spawner.gd"
 const CASCO_GATE := "res://scripts/caos_casco_gate.gd"
@@ -55,7 +55,7 @@ func test_fase3_scripts_and_scenes_follow_visual_standard() -> void:
 		assert_true(ResourceLoader.exists(path), "Ha d'existir %s" % path)
 	var ensanche_text := _read_text(ENSANCHE_SCENE)
 	for expected in [
-		"res://scripts/caos_ensanche_scene.gd", "res://scripts/caos_ensanche_world.gd",
+		"res://scripts/location_scene.gd", "res://scripts/caos_ensanche_world.gd",
 		"res://scripts/caos_ensanche_spawner.gd", "res://scripts/hud.gd",
 		"res://scenes/post_process.tscn", 'name="PostProcess"', "sky_dusk.tres",
 		'name="ProbeEnsanche" type="ReflectionProbe"', "box_projection = true",
@@ -70,7 +70,7 @@ func test_fase3_scripts_and_scenes_follow_visual_standard() -> void:
 		assert_contains(ensanche_text, expected, "Falta '%s' a caos_ensanche.tscn" % expected)
 	var embajada_text := _read_text(EMBAJADA_SCENE)
 	for expected in [
-		"res://scripts/caos_embajada_scene.gd", "res://scripts/caos_embajada_world.gd",
+		"res://scripts/location_scene.gd", "res://scripts/caos_embajada_world.gd",
 		"res://scripts/caos_embajada_spawner.gd", "res://scripts/hud.gd",
 		"res://scenes/post_process.tscn", 'name="PostProcess"', "sky_night.tres",
 		'name="ProbeEmbajada" type="ReflectionProbe"', "box_projection = true",
@@ -155,9 +155,9 @@ func test_map_zone_palette_and_ambient_configs() -> void:
 		"EMBAJADA DE LA CONFEDERACIÓN DEL EBRO")
 	assert_eq(String(ZoneRegistry.card_title(EMBAJADA_SCENE)),
 		"Ciudad Caos · Embaixada de la CdE")
-	var decal_cfg: Dictionary = load("res://scripts/decal_pass.gd").get_script_constant_map()["ZONE_CONFIG"]
-	var dressing_cfg: Dictionary = load("res://scripts/hero_dressing.gd").get_script_constant_map()["ZONE_CONFIG"]
-	var ambient_cfg: Dictionary = load("res://scripts/ambient_life.gd").get_script_constant_map()["ZONE_CONFIG"]
+	var decal_cfg: Dictionary = load("res://scripts/decal_pass.gd").get("ZONE_CONFIG")
+	var dressing_cfg: Dictionary = load("res://scripts/hero_dressing.gd").get("ZONE_CONFIG")
+	var ambient_cfg: Dictionary = load("res://scripts/ambient_life.gd").get("ZONE_CONFIG")
 	var lighting_script = load("res://scripts/advanced_lighting.gd")
 	for zone in ["caos_ensanche", "caos_embajada"]:
 		assert_eq(ZonePalette.palette(zone).size(), 6, "La paleta de %s ha de tenir 6 colors" % zone)
@@ -171,10 +171,10 @@ func test_map_zone_palette_and_ambient_configs() -> void:
 			"Els decals de %s han de sortir del mapa local" % zone)
 	assert_eq(ZonePalette.normalize_zone("ensanche"), "caos_ensanche")
 	assert_eq(ZonePalette.normalize_zone("embajada"), "caos_embajada")
-	var sky_sites: Dictionary = load("res://scripts/sky_weather.gd").get_script_constant_map()["PUDDLE_ZONE_SITES"]
+	var sky_sites: Dictionary = load("res://scripts/sky_weather.gd").get("PUDDLE_ZONE_SITES")
 	assert_true(sky_sites.has("ensanche") and (sky_sites["ensanche"] as Array).size() >= 4,
 		"El clima de l'Ensanche ha de tenir bassals")
-	assert_contains(_read_text("res://scripts/ambient_director.gd"), "caos_ensanche.tscn",
+	assert_eq(load("res://scripts/locations/location_registry.gd").by_id("caos_ensanche").ambience, &"exterior",
 		"El director d'ambient ha de tractar l'Ensanche com a exterior")
 
 
