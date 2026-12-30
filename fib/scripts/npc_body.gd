@@ -24,10 +24,6 @@ const ELB_SWING := 0.13
 # AnimationPlayer no en té cap, no és un model amb animacions útils i s'usa la
 # marxa procedural.
 const WALK_CLIPS: Array[String] = ["Walk", "Walk_Formal", "Jog_Fwd", "Sprint"]
-## Velocitat a què el clip de caminar va al seu ritme, i límit d'acceleració
-## perquè les cames acompanyin una persecució sense relliscar gaire.
-const WALK_CLIP_SPEED := 1.2
-const WALK_RHYTHM_MAX := 2.8
 const IDLE_CLIPS: Array[String] = ["Idle", "Idle_Talking", "Idle_Torch"]
 
 var npc: NPC
@@ -44,6 +40,10 @@ var animation_player: AnimationPlayer = null
 var _walk_clip: String = ""
 var _idle_clip: String = ""
 var current_anim: String = ""
+## Cadascú respira al seu ritme: dos veïns quiets no van mai a l'hora.
+var _idle_rate := randf_range(0.88, 1.12)
+var _last_yaw := 0.0
+var _yaw_rate := 0.0
 # Ossos animats: índex → [base_quat (espai esquelet), amplitud (+1/-1)].
 var _swing_bones: Array = []
 ## Zona de l'última escena consultada (vegeu `_zone_name`).
@@ -69,13 +69,10 @@ func animate(delta: float) -> void:
 	# Personatges amb clips incrustats (p. ex. l'hostaler nou): usem
 	# l'AnimationPlayer en lloc de la marxa procedural.
 	if animation_player != null:
-		if want > 0.5:
-			_play_embedded(_walk_clip)
-			animation_player.speed_scale = clampf(
-				h_speed / WALK_CLIP_SPEED, 0.6, WALK_RHYTHM_MAX)
-		else:
-			_play_embedded(_idle_clip)
-			animation_player.speed_scale = 1.0
+		_play_embedded(_walk_clip if want > 0.5 else _idle_clip)
+		animation_player.speed_scale = _drive_gait(delta) if want > 0.5 else _idle_rate
+		if want <= 0.5:
+			_drive_gait(delta)
 		if _model_root != null:
 			_model_root.position.y = pose_drop
 		return
@@ -97,6 +94,25 @@ func animate(delta: float) -> void:
 		_model_root.rotation.x = lerpf(_model_root.rotation.x, 0.0, 0.2)
 		for entry in _swing_bones:
 			_apply_swing(entry, 0.0)
+
+
+## Diu a l'animador com es mou l'NPC, amb la seva velocitat i gir reals, perquè
+## les passes hi quadrin. Retorna el ritme del clip de caminar.
+func _drive_gait(delta: float) -> float:
+	var yaw := npc.global_rotation.y if npc.is_inside_tree() else npc.rotation.y
+	var yaw_rate := wrapf(yaw - _last_yaw, -PI, PI) / maxf(delta, 0.001)
+	_last_yaw = yaw
+	_yaw_rate = lerpf(_yaw_rate, clampf(yaw_rate, -8.0, 8.0), minf(1.0, delta * 10.0))
+	if npc._animator == null:
+		return 1.0
+	# El model mira a l'inrevés que l'NPC: cal girar la velocitat mitja volta.
+	var local := npc.velocity.rotated(Vector3.UP, -yaw)
+	var gait = npc._animator.motion.gait
+	gait.drive(Vector3(-local.x, 0.0, -local.z), _yaw_rate)
+	if current_anim == _walk_clip and animation_player.current_animation_length > 0.0:
+		gait.sync_clip(animation_player.current_animation_position
+			/ animation_player.current_animation_length)
+	return gait.clip_rate()
 
 
 func _apply_swing(entry: Array, s: float) -> void:

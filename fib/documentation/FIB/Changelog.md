@@ -29,6 +29,26 @@ Regles:
 
 ---
 
+## [2026-12-30] Animacions noves i enemics que lluiten en grup
+
+- **Què:**
+	- **Moviment:** els passos segueixen la velocitat real. Els personatges caminen, corren, reculen, van de costat, giren al lloc i coixegen si estan ferits. Miren qui parla i qui passa, i adapten els peus als esglaons.
+	- **Cops:** puny, cop de dalt, escombrada i ganivetada tenen preparació, impacte i retorn. El mal arriba a l'impacte: es poden esquivar, i un cop fort els talla.
+	- **Armes de foc:** mans ben posades a l'arma, recàrrega visible i carregador limitat. Apunten abans de disparar, canvien de lloc i recarreguen a cobert.
+	- **Grup:** dos ataquen i la resta rodeja (`combat_director.gd`). S'avisen entre ells i, si et perden, busquen cap on corries. Crits curts en subtítol.
+	- **Por:** ensurt abans de fugir, encongits quan s'amaguen i mans enlaire si els encanones de prop.
+	- **Morir:** caiguda amb física a prop i postura de cadàver plana de lluny. Abans el cos surava i quedava en flexió.
+	- **Gossos:** salten abans de mossegar, se'n van de costat i es tornen. Giren de mica en mica, et segueixen amb el cap i s'inclinen a les corbes.
+	- **Acompanyants:** un a cada costat, caminen o corren segons la distància i s'ajupen amb tu.
+	- **Arreglat:** la punta del ganivet dels NPCs estava girada i semblava un martell.
+- **Per què:** petició de millorar les animacions, sobretot dels NPCs, i la seva IA.
+- **Reutilització:** `ChaseNavigation`, `Perception`, `SoundCues`, `WeaponAudio` i els clips `Idle`/`Walk` de sempre. NPCs hostils i acompanyants, que tenien el combat duplicat, ara comparteixen `npc_tactics.gd`.
+- **Fitxers afectats:**
+	- Nous: `scripts/character_gait.gd`, `character_motion.gd`, `character_attack_poses.gd`, `character_action_poses.gd`, `character_body_poses.gd`, `character_grip.gd`, `limb_ik.gd`, `human_ragdoll.gd`, `npc_tactics.gd`, `npc_presence.gd`, `combat_director.gd`, `combat_barks.gd`, `dog_pack.gd`, `dog_look.gd`, `tools/animation_showroom.gd`, `tests/test_combat_ai.gd`
+	- Canviats: `scripts/character_animator.gd` (de 1.005 a 806 línies), `npc.gd` i els seus mòduls, `npc_weapon_library.gd`, `enemy.gd`, `mutant_dog.gd`, `mutant_dog_model.gd`, `hud.gd`, `loading_screen.gd`
+- **Proves:** 1.594 correctes, 0 fallades (12 de noves). Tres proves antigues canvien: dues esperaven el mal d'un cop a l'instant i ara esperen l'impacte; la del cadàver comprova que cap membre quedi alçat. Revisat amb captures i a l'Ajuntament i el camp dels Vàndalos (17-18 ms per fotograma). El balanç no s'ha jugat a mà ([[TO DO]]).
+- **Mecàniques tocades:** combat dels NPCs, gossos, acompanyants, percepció, pànic i mort ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] El passadís d'urgències ja no surt cremat
 
 - **Què:** els cinc fluorescents del passadís de l'hospital baixen de 4,6 a 1,4 (`CORRIDOR_LAMP_ENERGY`). Els de les sales no canvien (`ROOM_LAMP_ENERGY`).
