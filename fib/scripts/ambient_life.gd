@@ -40,7 +40,7 @@ const ZONE_CONFIG := {
 		"lamp_kind": "warm", "cables": 0, "drawers": 1, "hum_lamps": false,
 	},
 	"catacumbes": {
-		"seed": 4107, "wall_h": 3.2, "dust": 2, "steam": 0, "drips": 3, "lamps": 2,
+		"seed": 4107, "wall_h": 3.2, "dust": 2, "steam": 0, "drips": 3, "lamps": 0,
 		"lamp_kind": "warm", "cables": 0, "drawers": 0, "water_loop": 1, "hum_lamps": false,
 	},
 	"clavegueram": {

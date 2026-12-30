@@ -79,6 +79,7 @@ import pilot_town_hall_inside  # noqa: E402
 import pilot_motel_inside  # noqa: E402
 import pilot_mansion_inside  # noqa: E402
 import pilot_factory_inside  # noqa: E402
+import pilot_catacumbes_inside  # noqa: E402
 
 ASSETS = {
     "RB_CarSaloon": lambda: pilot_car.build("RB_CarSaloon"),
@@ -100,8 +101,9 @@ ASSETS.update(pilot_town_hall_inside.ASSETS)
 ASSETS.update(pilot_motel_inside.ASSETS)
 ASSETS.update(pilot_mansion_inside.ASSETS)
 ASSETS.update(pilot_factory_inside.ASSETS)
+ASSETS.update(pilot_catacumbes_inside.ASSETS)
 
-FOLDERS = {"AD_": "mansion_hero", "FB_": "factories_brutalist"}
+FOLDERS = {"AD_": "mansion_hero", "FB_": "factories_brutalist", "CT_": "catacumbes_brutalist"}
 
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
 _defaults = (L.AO_MIN_VALUE, L.RESOLVE_COPLANAR_DEFAULT)

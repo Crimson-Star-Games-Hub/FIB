@@ -49,7 +49,7 @@ func test_shell_fixes_sense_cares_coplanars() -> void:
 		assert_contains(sewer, marker, "ClavegueramShell ha de mantenir '%s'" % marker)
 
 	var crypt := FileAccess.get_file_as_string("res://scripts/catacumbes_shell.gd")
-	for marker in ["_floor_patch_rects", "func wall_box", "Vector3(fx, 0.426, mid)", "Vector3(2.38, 0.009, lz)"]:
+	for marker in ["func wall_box", "FLOOR_TOP", "CT_MartyrsRoom"]:
 		assert_contains(crypt, marker, "CatacumbesShell ha de mantenir '%s'" % marker)
 	var crypt_wear := FileAccess.get_file_as_string("res://scripts/catacumbes_wear.gd")
-	assert_contains(crypt_wear, "_placed_decals", "CatacumbesWear ha de descartar decals coincidents")
+	assert_contains(crypt_wear, "DecalDresser", "CatacumbesWear ha de fer servir decals, no làmines")

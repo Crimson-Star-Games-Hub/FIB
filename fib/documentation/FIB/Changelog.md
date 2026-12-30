@@ -29,6 +29,26 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: catacumbes refetes
+
+- **Què:** les catacumbes ja no són de formigó: ara tenen voltes de maó, arcs i pilastres de carreus, murs de calç i enllosat amb làpides. La planta, el botí i les posicions són els mateixos.
+	- **Nínxols:** excavats de debò al mur (42 cm), oberts, trencats o tancats amb làpida de marbre.
+	- **Objectes:** els 20 models refets i dos de nous (nínxol tancat i engrunes). Calaveres i ossos anatòmics, sarcòfags amb estrígils, un esquelet dins del sarcòfag obert.
+	- **Llum:** una llàntia per cambra on abans la llum sortia del no-res, i fora les bombetes elèctriques que hi posava la decoració automàtica.
+- **Canvi de col·lisió:** el pas als màrtirs és un arc de 5,6 m d'amplada (abans, 6 m).
+- **Rendiment:** 123 FPS a Mitjà i 1600×900 en aquest portàtil.
+- **Per què:** fase 4 del pla gràfic.
+- **Fitxers afectats:**
+	- `assets/models/raso_brutalist_source/pilot_catacumbes_inside.py`, `assets/models/furniture_source/furn_{crypt,bones}.py` — generadors nous (obra pròpia).
+	- `assets/models/catacumbes_brutalist/` — 5 sales, 2 objectes nous i 20 de refets.
+	- `scripts/catacumbes_{shell,wear,props,assets,material_library}.gd` — col·lisions i paviment, desgast amb decals, nínxols, àlies i materials.
+	- `scripts/{hero_dressing,decal_pass,ambient_life}.gd` — sense lones, plafons ni bombetes a la zona.
+	- `scenes/catacumbes.tscn`, `assets/lighting/voxel_gi/catacumbes.res` — exposició i llum indirecta.
+	- `tests/test_{catacumbes_brutalist,esglesia,kit_performance,zfight_audit}.gd` — mides, sales, pressupost i marques del codi nou.
+- **Reutilitzat:** `arch_wall` i `mould` de l'església, `CasaRasoFinishes.tiles`, `PbrShaderMaterial`, `DecalDresser`, `furn_lib.py`.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, l'aspecte)
+
+
 ## [2026-12-30] Fase 4 gràfica: interiors de les tres fàbriques refets
 
 - **Què:** Conserves del Mar, Hierros del Mar i Textiles Ruiz tenen l'interior nou. La planta, les portes, el botí i els rètols són els mateixos.

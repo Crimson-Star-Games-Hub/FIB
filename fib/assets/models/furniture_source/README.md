@@ -12,6 +12,7 @@ blender --background --python build_furniture.py -- CB_Bed BH_Stool
 - `furn_home*.py`: cases. `furn_ward.py`, `furn_theatre.py`, `furn_storage.py` i `furn_fixtures.py`: hospital.
 - `furn_church.py` i `furn_figures.py`: església i imatgeria. `furn_town.py`: ajuntament. `furn_motel.py`: motel. `furn_market.py` i `furn_stalls.py`: mercat.
 - `furn_plant.py` (mecànica comuna, oficina i moll), `furn_plant_food.py`, `furn_plant_iron.py` i `furn_plant_cloth.py`: les tres fàbriques (`FB_*`).
+- `furn_crypt.py` i `furn_bones.py`: catacumbes (`CT_*`); els ossos es poden reutilitzar en qualsevol escena.
 - Les figures es fan amb els cossos de `assets/models/characters/` (MakeHuman, CC0).
 - `paint_town.py`: plànol, catifa i retrats de l'ajuntament. `paint_motel.py`: papers pintats i moqueta del motel (`assets/materials/ambientcg/paper*` i `carpetmotel`). Tot obra pròpia.
 - `paint_textures.py`: pinta els tres quadres i la catifa de `assets/materials/furniture/` (7 JPG, 0,6 MB, obra pròpia).

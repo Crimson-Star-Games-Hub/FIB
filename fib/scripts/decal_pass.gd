@@ -50,8 +50,8 @@ const ZONE_CONFIG := {
 		"oil": 0.0, "damp": 0.3, "moss": 0.0, "rust": 0.0,
 	},
 	"catacumbes": {
-		"seed": 1107, "wall_h": 3.2, "walls": 18, "floors": 9,
-		"posters": [], "graffiti": 0, "blood": 2,
+		"seed": 1107, "wall_h": 3.2, "walls": 0, "floors": 3,
+		"posters": [], "graffiti": 0, "blood": 1,
 		"oil": 0.0, "damp": 1.0, "moss": 1.0, "rust": 0.2,
 	},
 	"clavegueram": {

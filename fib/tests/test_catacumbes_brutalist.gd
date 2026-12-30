@@ -1,7 +1,7 @@
 @tool
 extends McpTestSuite
 ## Proves del kit Brutalista/Racionalista de les Catacumbes de l'Església
-## de El Raso: 15 models GLB fets a Blender, materials PBR, escales, orígens,
+## de El Raso: 22 models GLB fets a Blender, materials PBR, escales, orígens,
 ## reutilització de l'equipament de l'església i del clavegueram, i muntatge.
 
 const SCENE := "res://scenes/catacumbes.tscn"
@@ -10,18 +10,19 @@ const SHELL := "res://scripts/catacumbes_shell.gd"
 const PROPS := "res://scripts/catacumbes_props.gd"
 const MULTIMEDIA_ASSETS := "res://scripts/catacumbes_assets.gd"
 const MATERIAL_LIB := "res://scripts/catacumbes_material_library.gd"
-const BUILD_PY := "res://assets/models/catacumbes_brutalist_source/build_catacumbes_assets.py"
-const BUILD_BLEND := "res://assets/models/catacumbes_brutalist_source/catacumbes_brutalist_source.blend"
+const BUILD_PY := "res://assets/models/furniture_source/furn_crypt.py"
+const BONES_PY := "res://assets/models/furniture_source/furn_bones.py"
+const ROOMS_PY := "res://assets/models/raso_brutalist_source/pilot_catacumbes_inside.py"
 
 const REQUIRED_ALIASES := [
-	&"loculus", &"loculus_broken", &"bone_stack", &"ossuary_pile",
+	&"loculus", &"loculus_broken", &"loculus_sealed", &"floor_chips", &"bone_stack", &"ossuary_pile",
 	&"sarcophagus", &"sarcophagus_open", &"sarcophagus_worn",
 	&"altar_reliquary", &"reliquary_box", &"candle_cluster", &"candle_stubs",
 	&"bone_scatter", &"oil_lamp", &"stone_bench", &"plaque", &"urn",
 	&"urn_broken", &"grille", &"grille_bent", &"rubble",
 ]
 
-const OWN_MATERIALS := ["MAT_CryptBone", "MAT_CryptCavity", "MAT_CryptWetConcrete", "MAT_CryptMoss"]
+const OWN_MATERIALS := ["MAT_CryptBone", "MAT_CryptCavity", "MAT_CryptMoss", "MAT_CryptWall", "MAT_CryptVault", "MAT_CryptAshlar"]
 const SPECIAL_MATERIALS := ["MAT_ChurchFlame", "MAT_ChurchLampWarm", "MAT_GlassDirty"]
 
 
@@ -72,7 +73,6 @@ func test_catacombs_use_brutalist_shell_and_blender_assets() -> void:
 	assert_contains(scene_text, "res://scripts/catacumbes_world.gd", "catacumbes.tscn ha de tenir el món")
 	assert_contains(scene_text, "sdfgi_enabled", "L'escena ha de tenir entorn 3D complet")
 	var world_text := _read_text(WORLD)
-	assert_contains(world_text, "Brutalista", "Les catacumbes han de ser Brutalista/Racionalista")
 	assert_contains(world_text, "catacumbes_shell.gd", "El món ha de delegar l'arquitectura a CatacumbesShell")
 	assert_contains(world_text, "catacumbes_props.gd", "El món ha de delegar el mobiliari a CatacumbesProps")
 	assert_contains(world_text, "catacumbes_wear.gd", "El món ha de muntar el mòdul de desgast CatacumbesWear")
@@ -80,10 +80,10 @@ func test_catacombs_use_brutalist_shell_and_blender_assets() -> void:
 	assert_false(world_text.contains("barrel_vault"), "Fora la volta de canó antiga")
 	assert_false(world_text.contains("_b.skull"), "Fora les calaveres procedurals antigues")
 	var shell_text := _read_text(SHELL)
-	assert_contains(shell_text, "formigó", "L'arquitectura ha de ser de formigó vist")
-	assert_contains(shell_text, "_wall_face_x", "Falten les juntes d'encofrat i els forats de tirant")
-	assert_contains(shell_text, "build_ceilings", "Falten els sostres de cassetons")
-	assert_contains(shell_text, "_lime_mat", "Falten els materials de desgast (calç, floridura, rovell i cera)")
+	for room in ["CT_Gallery", "CT_CryptRoom", "CT_OssuaryRoom", "CT_MartyrsRoom", "CT_StairRoom"]:
+		assert_contains(shell_text, room, "Falta la sala %s" % room)
+		assert_true(ResourceLoader.exists(CatacumbesAssets.path_for(room)), "Falta el GLB de %s" % room)
+	assert_contains(shell_text, "floor_material", "Falta l'enllosat de pedra")
 	var props_text := _read_text(PROPS)
 	assert_contains(props_text, "catacumbes_assets.gd", "Els props han d'instanciar el kit de les catacumbes")
 	assert_contains(props_text, "spawn_church", "Cal reutilitzar el crucifix, els canelobres i els aplics de l'església")
@@ -99,8 +99,8 @@ func test_catacombs_use_brutalist_shell_and_blender_assets() -> void:
 	assert_contains(props_text, "grille_bent", "Falta la reixa deformada")
 	var wear_text := _read_text("res://scripts/catacumbes_wear.gd")
 	assert_contains(wear_text, "class_name CatacumbesWear", "Ha d'existir el mòdul CatacumbesWear")
-	assert_contains(wear_text, "_streak", "Falten els regalims de calç i aigua")
-	assert_contains(wear_text, "_wax_drips", "Falten els bassals de cera")
+	assert_contains(wear_text, "DecalDresser", "El desgast ha de ser amb decals")
+	assert_contains(wear_text, "_streaks", "Falten els regalims de calç i aigua")
 
 
 func test_all_catacomb_assets_exist_with_materials_and_masks() -> void:
@@ -135,23 +135,24 @@ func test_all_catacomb_assets_exist_with_materials_and_masks() -> void:
 func test_catacomb_assets_real_world_scale_and_origins() -> void:
 	var checks := {
 		&"sarcophagus": {"size": Vector3(2.52, 0.99, 1.22), "tol": 0.10, "min_y": 0.0},
-		&"sarcophagus_open": {"size": Vector3(2.87, 1.05, 1.49), "tol": 0.12, "min_y": 0.0},
-		&"sarcophagus_worn": {"size": Vector3(3.00, 0.99, 1.28), "tol": 0.15, "min_y": 0.0},
+		&"sarcophagus_open": {"size": Vector3(2.80, 1.0, 1.75), "tol": 0.15, "min_y": 0.0},
+		&"sarcophagus_worn": {"size": Vector3(2.85, 1.0, 1.35), "tol": 0.15, "min_y": 0.0},
 		&"candle_stubs": {"size": Vector3(0.74, 0.25, 0.67), "tol": 0.10, "min_y": 0.0},
 		&"bone_scatter": {"size": Vector3(0.83, 0.24, 0.75), "tol": 0.12, "min_y": 0.0},
-		&"urn_broken": {"size": Vector3(0.95, 0.36, 0.79), "tol": 0.12, "min_y": 0.0},
+		&"urn_broken": {"size": Vector3(0.93, 0.42, 0.80), "tol": 0.12, "min_y": 0.0},
 		&"altar_reliquary": {"size": Vector3(2.96, 1.26, 1.46), "tol": 0.10, "min_y": 0.0},
 		&"reliquary_box": {"size": Vector3(0.56, 0.36, 0.38), "tol": 0.08, "min_y": 0.0},
 		&"candle_cluster": {"size": Vector3(0.86, 0.68, 0.62), "tol": 0.10, "min_y": 0.0},
 		&"stone_bench": {"size": Vector3(2.24, 0.56, 0.64), "tol": 0.08, "min_y": 0.0},
 		&"urn": {"size": Vector3(0.42, 0.64, 0.42), "tol": 0.08, "min_y": 0.0},
-		&"bone_stack": {"size": Vector3(0.77, 0.58, 0.55), "tol": 0.14, "min_y": 0.0},
-		&"ossuary_pile": {"size": Vector3(1.90, 0.96, 1.32), "tol": 0.15, "min_y": 0.0},
-		&"rubble": {"size": Vector3(2.03, 1.23, 1.82), "tol": 0.25, "min_y": 0.0},
-		&"loculus": {"size": Vector3(1.06, 0.82, 0.32), "tol": 0.08, "min_y": null},
-		&"plaque": {"size": Vector3(1.18, 0.72, 0.10), "tol": 0.08, "min_y": null},
-		&"grille": {"size": Vector3(1.08, 0.75, 0.10), "tol": 0.08, "min_y": null},
-		&"grille_bent": {"size": Vector3(1.07, 0.76, 0.11), "tol": 0.10, "min_y": null},
+		&"bone_stack": {"size": Vector3(0.69, 0.54, 0.42), "tol": 0.14, "min_y": 0.0},
+		&"ossuary_pile": {"size": Vector3(1.61, 0.84, 1.25), "tol": 0.15, "min_y": 0.0},
+		&"rubble": {"size": Vector3(1.85, 1.10, 1.78), "tol": 0.25, "min_y": 0.0},
+		&"loculus": {"size": Vector3(1.10, 0.81, 0.48), "tol": 0.08, "back": -0.42},
+		&"loculus_sealed": {"size": Vector3(1.10, 0.81, 0.10), "tol": 0.08, "back": -0.04},
+		&"plaque": {"size": Vector3(1.18, 0.72, 0.10), "tol": 0.08, "back": 0.0},
+		&"grille": {"size": Vector3(1.08, 0.75, 0.10), "tol": 0.08, "back": 0.0},
+		&"grille_bent": {"size": Vector3(1.07, 0.76, 0.11), "tol": 0.10, "back": 0.0},
 	}
 	for alias in checks.keys():
 		var inst := _load_asset(alias)
@@ -162,13 +163,13 @@ func test_catacomb_assets_real_world_scale_and_origins() -> void:
 		assert_true(absf(box.size.x - exp.x) <= tol, "%s X %.2f vs %.2f" % [alias, box.size.x, exp.x])
 		assert_true(absf(box.size.y - exp.y) <= tol, "%s Y %.2f vs %.2f" % [alias, box.size.y, exp.y])
 		assert_true(absf(box.size.z - exp.z) <= tol, "%s Z %.2f vs %.2f" % [alias, box.size.z, exp.z])
-		if spec["min_y"] != null:
+		if spec.has("min_y"):
 			assert_true(absf(box.position.y - float(spec["min_y"])) <= 0.03,
 				"%s ha de reposar a Y=0 (min_y=%.3f)" % [alias, box.position.y])
 		else:
-			# Peces de paret: origen al pla del darrere (z=0) i dins la paret.
-			assert_true(absf(box.position.z) <= 0.03,
-				"%s ha de tenir el darrere a z=0 (min_z=%.3f)" % [alias, box.position.z])
+			# Peces de paret: el darrere cau al pla del mur, o a dins si és un nínxol.
+			assert_true(absf(box.position.z - float(spec["back"])) <= 0.03,
+				"%s ha de tenir el darrere a z=%.2f (min_z=%.3f)" % [alias, spec["back"], box.position.z])
 		inst.free()
 	# El llum d'oli penja del sostre: origen a dalt (Y=0) i baixa 1,5 m.
 	var lamp := _load_asset(&"oil_lamp")
@@ -207,11 +208,8 @@ func test_catacomb_material_library_and_reuse() -> void:
 
 func test_build_sources_exist() -> void:
 	assert_true(FileAccess.file_exists(BUILD_PY), "Ha d'existir l'script de Blender de les catacumbes")
-	assert_true(FileAccess.file_exists(BUILD_BLEND), "Ha d'existir el .blend font de les catacumbes")
-	var build_text := _read_text(BUILD_PY)
-	assert_contains(build_text, "def build_and_save", "L'script ha de poder reconstruir i desar tots els GLB")
-	assert_contains(build_text, "def validate", "L'script ha de validar les malles")
-	assert_contains(build_text, "brutalist_asset_lib", "Cal reutilitzar la llibreria comuna brutalista")
+	for path in [BONES_PY, ROOMS_PY]:
+		assert_true(FileAccess.file_exists(path), "Falta el generador %s" % path)
 
 
 func test_catacombs_scene_builds_with_assets_and_exit_door() -> void:
@@ -241,10 +239,9 @@ func test_catacombs_scene_builds_with_assets_and_exit_door() -> void:
 
 
 func test_catacomb_models_redone_in_blender_with_anatomical_skulls() -> void:
-	var build_text := _read_text(BUILD_PY)
-	assert_contains(build_text, "def _ct_cavity_cup", "La calavera ha de tenir cavitats còncaves tancades")
-	assert_contains(build_text, "Remesh", "La calavera s'ha de fondre amb Remesh Voxel a Blender")
-	assert_contains(build_text, "MAT_CryptCavity", "Les conques oculars i nasals han de fer servir MAT_CryptCavity")
+	var build_text := _read_text(BONES_PY)
+	for part in ["EYES", "NOSE", "FOSSA", "MAT_CryptCavity"]:
+		assert_contains(build_text, part, "La calavera ha de tenir %s" % part)
 	for alias in [&"ossuary_pile", &"bone_stack", &"bone_scatter", &"sarcophagus_open", &"reliquary_box"]:
 		var inst := _load_asset(alias)
 		var meshes: Array[MeshInstance3D] = []

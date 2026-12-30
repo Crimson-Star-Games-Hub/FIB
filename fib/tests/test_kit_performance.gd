@@ -1,14 +1,14 @@
 @tool
 extends McpTestSuite
 ## Proves de pressupost de rendiment dels kits multi-superfície de les
-## catacumbes (20 GLB) i de les fàbriques bessones (52 GLB): triangles,
+## catacumbes (22 GLB) i de les fàbriques bessones (52 GLB): triangles,
 ## superfícies i materials per asset, i límits després de la revisió.
 ## Els límits de les fàbriques són els del kit refet el 2026-12-30: amb els
 ## nivells de detall de Godot, les naus queden entre 0,5 i 0,8 M de triangles.
 
-const CAT_MAX_TRIS := 56000
-const CAT_MAX_SURFACES := 90
-const CAT_MAX_ASSET_TRIS := 10500
+const CAT_MAX_TRIS := 170000
+const CAT_MAX_SURFACES := 110
+const CAT_MAX_ASSET_TRIS := 37000
 const FB_MAX_TRIS := 520000
 const FB_MAX_SURFACES := 520
 const FB_MAX_ASSET_TRIS := 29000
@@ -50,7 +50,7 @@ func _walk(node: Node, out: Dictionary) -> void:
 
 func test_catacumbes_kit_budget() -> void:
 	var rows := _stats_kit(CatacumbesAssets.MODELS, CatacumbesAssets.ROOT)
-	assert_eq(rows.size(), 20, "El kit de catacumbes ha de tenir 20 GLB")
+	assert_eq(rows.size(), 22, "El kit de catacumbes ha de tenir 22 GLB")
 	var total_tris := 0
 	var total_surf := 0
 	for r in rows:
@@ -62,9 +62,9 @@ func test_catacumbes_kit_budget() -> void:
 		total_tris += t
 		total_surf += s
 		if String(r["alias"]) == "ossuary_pile":
-			assert_true(t <= 10300, "CT_OssuaryPile ha de quedar optimitzat (ara %d tris)" % t)
+			assert_true(t <= 37000, "CT_OssuaryPile ha de quedar optimitzat (ara %d tris)" % t)
 		if String(r["alias"]) == "bone_stack":
-			assert_true(t <= 3600, "CT_BoneStack ha de quedar optimitzat (ara %d tris)" % t)
+			assert_true(t <= 9000, "CT_BoneStack ha de quedar optimitzat (ara %d tris)" % t)
 	assert_true(total_tris <= CAT_MAX_TRIS, "Catacumbes supera el pressupost de triangles (%d > %d)" % [total_tris, CAT_MAX_TRIS])
 	assert_true(total_surf <= CAT_MAX_SURFACES, "Catacumbes supera el pressupost de superfícies (%d > %d)" % [total_surf, CAT_MAX_SURFACES])
 

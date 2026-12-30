@@ -127,9 +127,7 @@ func test_catacombs_have_crypt_ossuary_and_exit() -> void:
 	assert_false(text.contains("barrel_vault"),
 		"Les catacumbes ja no han de fer servir la volta de canó antiga")
 	var shell := _read_text("res://scripts/catacumbes_shell.gd")
-	assert_contains(shell, "formigó", "L'arquitectura ha de ser de formigó vist")
-	assert_contains(shell, "cassetons", "Els sostres han de tenir bigues en cassetó")
-	assert_contains(shell, "_wall_face_x", "Falten les juntes d'encofrat i els tirants")
+	assert_contains(shell, "CT_Gallery", "La galeria ha de ser el model de voltes i arcs")
 	var props := _read_text("res://scripts/catacumbes_props.gd")
 	assert_contains(props, "build_niches", "Falten els nínxols (loculi)")
 	assert_contains(props, "build_crypt", "Falta la cripta dels capellans")

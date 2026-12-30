@@ -46,7 +46,7 @@ const ZONE_CONFIG := {
 		"seed": 3106, "papers": 3, "cables": 1, "weeds": 0, "tarps": 0, "drapes": 1, "panels": 0,
 	},
 	"catacumbes": {
-		"seed": 3107, "papers": 1, "cables": 0, "weeds": 0, "tarps": 1, "drapes": 1, "panels": 1,
+		"seed": 3107, "papers": 0, "cables": 0, "weeds": 0, "tarps": 0, "drapes": 0, "panels": 0,
 	},
 	"clavegueram": {
 		"seed": 3108, "papers": 2, "cables": 2, "weeds": 0, "tarps": 1, "drapes": 0, "panels": 2,
