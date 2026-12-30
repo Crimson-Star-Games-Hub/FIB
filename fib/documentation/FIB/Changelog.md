@@ -51,6 +51,26 @@ Regles:
 - **Proves:** 1.589 correctes, 0 fallades. Auditories de les nou escenes tocades: 0 parpellejos visibles, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines sobre cartells.
 - **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
 
+## [2026-12-30] L'església, en penombra
+
+- **Què:** baixen els llums que omplen l'església: penjats de 3,0 a 0,7, claraboia de 2,0 a 0,9, capella d'1,9 a 0,8, sagristia de 2,5 a 1,0 i ambient de 0,725 a 0,5. L'altar, les espelmes, els aplics i els vitralls no canvien.
+- **Per què:** petició de l'usuari. En fixar la il·luminació global havia quedat sempre en la versió clara (0,49 de mitjana a la nau; ara, 0,27).
+- **Fitxers afectats:** `scripts/church_shell.gd`, `scenes/esglesia.tscn`, `tests/test_outdoor_light.gd`
+- **Proves:** 1.584 correctes, 0 fallades. Captures de totes les sales de dia i de nit.
+- **Mecàniques tocades:** cap
+
+## [2026-12-30] Interiors sense zones cremades i amb la mateixa llum cada cop
+
+- **Què:**
+	- **Hospital:** tots els fluorescents a 1,4 (0,5 els tres de la sala d'espera) i els llums vermells d'emergència a 1,2, perquè accentuïn sense tenyir la sala.
+	- **Ajuntament i motel:** els llums de sala, a la meitat (`LAMP_GAIN`); a l'Ajuntament, també l'ambient, d'1,5 a 0,9.
+	- **Arreglat:** la claror d'un interior canviava segons d'on es venia (el passadís del motel, de 0,18 a 0,45). `LightBudget` tria ara els 28 llums de més pes per a la il·luminació global i `requeue_gi()` els posa els primers.
+- **Per què:** a la sala d'espera hi havia un 67 % de la imatge cremada, i del 28 al 35 % en altres sales. El `VoxelGI` de Godot només agafa uns 32 llums, per ordre d'arribada: l'hospital en té 40 i el motel, 62.
+- **Fitxers afectats:** `scripts/hospital_shell.gd`, `ajuntament_shell.gd`, `motel_builder.gd`, `light_budget.gd`, `game_settings.gd`, `scenes/ajuntament.tscn`, `tests/test_light_budget.gd`, `test_outdoor_light.gd`
+- **Reutilitzat:** `LightBudget`, `WorldBuilder.add_light()`.
+- **Proves:** 1.583 correctes, 0 fallades. Mesurades totes les sales dels interiors: cap no passa del 6 % d'imatge cremada.
+- **Mecàniques tocades:** cap (il·luminació; [[Mecàniques del joc]] actualitzat: sí)
+
 ## [2026-12-30] Canell recte en canviar el carregador
 
 - **Què:** la mà esquerra agafa el carregador amb els dits endavant i cap amunt, i l'avantbraç hi arriba de baix. Amb els fusells, l'MP5, l'Uzi i l'Arc Voltage, el canell passa de doblegar-se 61-70 graus a 30 com a màxim mentre el porta; amb les pistoles, de 51 a 30.

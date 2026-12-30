@@ -9,6 +9,9 @@ extends "res://scripts/world_builder.gd"
 const RED_NEON := Color(0.95, 0.18, 0.12)
 const MOON := Color(0.45, 0.60, 0.95)
 const DAY := Color(0.80, 0.86, 0.92)
+## Part de la força dels llums que arriba a la sala: sencers rentaven el paper
+## pintat i els sostres.
+const LAMP_GAIN := 0.5
 
 
 func _init(root: Node3D = null, rooms: Array = []) -> void:
@@ -36,3 +39,8 @@ static func window_color() -> Color:
 
 static func window_energy(night: float) -> float:
 	return night * lerpf(1.0, 2.4, CasaRasoFinishes.daylight())
+
+
+func add_light(pos: Vector3, color: Color, energy: float, light_range: float,
+		parent: Node = null, flicker := false) -> OmniLight3D:
+	return super(pos, color, energy * LAMP_GAIN, light_range, parent, flicker)
