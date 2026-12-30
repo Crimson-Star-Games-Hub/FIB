@@ -24,10 +24,20 @@ const ARM_BONE_PREFIXES := [
 ]
 ## Espatlles respecte de la càmera. Si la mà queda massa lluny, l'espatlla s'hi
 ## acosta: queda sempre fora del quadre i no es nota.
-const SHOULDERS := {"r": Vector3(0.24, -0.36, 0.10), "l": Vector3(-0.22, -0.40, 0.06)}
+const SHOULDERS := {
+	"r": Vector3(0.32, -0.27, 0.28),
+	"l": Vector3(-0.30, -0.47, 0.10),
+	"support": Vector3(-0.14, -0.28, 0.24),   # l'esquerra, quan sosté una pistola
+}
 ## Cap on apunten els colzes: avall i una mica enfora.
 const ELBOW_POLES := {"r": Vector3(0.9, -1.0, 0.1), "l": Vector3(-0.45, -1.0, 0.1)}
-const MAX_REACH := 0.96
+## Quant busca el colze la línia de la mà, perquè el canell no quedi doblegat.
+## Al guardamà n'ha de ser poc: el colze pujaria fins a dins de la vista.
+const ELBOW_FOLLOW := {"r": 0.8, "l": 0.3, "support": 0.6}
+## Distància entre canells (m) per sota de la qual l'esquerra sosté la dreta.
+const SUPPORT_DISTANCE := 0.12
+## Quant s'estira el braç quan la mà és lluny. Amb menys, el colze es veu plegat.
+const MAX_REACH := 0.99
 ## Part del gir del canell que segueix l'avantbraç.
 const FOREARM_TWIST := 0.6
 ## Fracció del braç superior sense màniga, com a `build_fp_arms.py`.
@@ -330,7 +340,8 @@ func _solve_arm(side: String, hand: Transform3D) -> void:
 	var rest_w := _rest("hand_" + side)
 	var upper := rest_s.origin.distance_to(rest_e.origin)
 	var lower := rest_e.origin.distance_to(rest_w.origin)
-	var shoulder: Vector3 = SHOULDERS[side]
+	var hold := "support" if side == "l" and _supports_right() else side
+	var shoulder: Vector3 = SHOULDERS[hold]
 	var wrist := hand.origin
 	var reach := (upper + lower) * MAX_REACH
 	if shoulder.distance_to(wrist) > reach:
@@ -340,10 +351,12 @@ func _solve_arm(side: String, hand: Transform3D) -> void:
 	var along := (upper * upper - lower * lower + dist * dist) / (2.0 * dist)
 	var height := sqrt(maxf(upper * upper - along * along, 0.0))
 	var pole: Vector3 = ELBOW_POLES[side]
+	# Amb el colze al darrere dels dits l'avantbraç hi va de dret.
+	var fingers := hand.basis * wrist_line(side)
+	pole = pole.normalized() - (fingers - dir * fingers.dot(dir)) * float(ELBOW_FOLLOW[hold])
 	pole = (pole - dir * pole.dot(dir)).normalized()
 	var elbow := shoulder + dir * along + pole * height
 
-	var turn_upper := _swing(rest_s.origin.direction_to(rest_e.origin), shoulder.direction_to(elbow))
 	var rest_dir := rest_e.origin.direction_to(rest_w.origin)
 	var turn_lower := _swing(rest_dir, elbow.direction_to(wrist))
 	var turn_hand := hand.basis.get_rotation_quaternion()
@@ -352,9 +365,30 @@ func _solve_arm(side: String, hand: Transform3D) -> void:
 	var axial := Vector3(local.x, local.y, local.z).dot(rest_dir)
 	var twist := Quaternion(rest_dir, wrapf(2.0 * atan2(axial, local.w), -PI, PI) * FOREARM_TWIST)
 	turn_lower = turn_lower * twist
+	# El braç gira amb l'avantbraç: si no, tot el gir cau al colze i la malla s'hi escanya.
+	var carried := turn_lower * rest_s.origin.direction_to(rest_e.origin)
+	var turn_upper := _swing(carried, shoulder.direction_to(elbow)) * turn_lower
 	_place("upperarm_" + side, turn_upper, rest_s, shoulder)
 	_place("lowerarm_" + side, turn_lower, rest_e, elbow)
 	_place("hand_" + side, turn_hand, rest_w, wrist)
+
+
+## Cert si les dues mans van juntes al puny, com amb una pistola.
+func _supports_right() -> bool:
+	return _grip.has("left") and (_grip["left"]["pos"] as Vector3).distance_to(_grip["right"]["pos"]) < SUPPORT_DISTANCE
+
+
+## Cap on miren els dits respecte del canell, en repòs.
+func wrist_line(side: String) -> Vector3:
+	return _rest("hand_" + side).origin.direction_to(_rest("middle_01_" + side).origin)
+
+
+## Angle (graus) entre l'avantbraç i la mà. Un canell de debò no passa de 70.
+func wrist_bend(side: String) -> float:
+	var elbow := _skeleton.get_bone_global_pose(_bones["lowerarm_" + side]).origin
+	var wrist := _skeleton.get_bone_global_pose(_bones["hand_" + side]).origin
+	var knuckle := _skeleton.get_bone_global_pose(_bones["middle_01_" + side]).origin
+	return rad_to_deg(elbow.direction_to(wrist).angle_to(wrist.direction_to(knuckle)))
 
 
 static func _swing(from: Vector3, to: Vector3) -> Quaternion:

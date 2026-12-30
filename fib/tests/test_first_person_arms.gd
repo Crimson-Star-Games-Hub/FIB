@@ -5,6 +5,11 @@ extends McpTestSuite
 const Arms := preload("res://scripts/first_person_arms.gd")
 const Viewmodel := preload("res://scripts/weapon_viewmodel.gd")
 const TOLERANCE := 0.002
+## Graus que es pot doblegar cada canell sense semblar trencat.
+const MAX_LEFT_BEND := 50.0
+const MAX_RIGHT_BEND := 70.0
+## Durant la recàrrega la mà gira de pressa i se'n tolera una mica més.
+const MAX_RELOAD_BEND := 75.0
 
 var _equipped: Dictionary
 var _tone: int
@@ -62,6 +67,60 @@ func test_hands_follow_the_weapon() -> void:
 			"La mà dreta ha de seguir l'arma")
 		assert_true(_hand(arms, "l").distance_to(pose * (grip["left"]["pos"] as Vector3)) < TOLERANCE,
 			"La mà esquerra ha de seguir el guardamà")
+	arms.free()
+
+
+func _posture(id: StringName, aiming: bool) -> Transform3D:
+	if not aiming:
+		if HeroWeaponLibrary.is_melee(id):
+			return Transform3D(Basis.from_euler(Viewmodel.MELEE_REST_ROT), Viewmodel.MELEE_REST_POS)
+		return Transform3D(Basis.from_euler(Viewmodel.RANGED_REST_ROT), Viewmodel.RANGED_REST_POS)
+	var stock: Vector3 = Viewmodel.AIM_POS_STOCK if Viewmodel.STOCKED_IDS.has(id) else Viewmodel.AIM_POS
+	return Transform3D(Basis.from_euler(Viewmodel.AIM_ROT), Viewmodel.AIM_POS_OVERRIDES.get(id, stock))
+
+
+func test_wrists_never_look_broken() -> void:
+	for id in HeroWeaponLibrary.model_ids():
+		var arms := _make(id)
+		for aiming in [false, true]:
+			if aiming and HeroWeaponLibrary.is_melee(id):
+				continue
+			arms.follow(_posture(id, aiming), 0.0)
+			var what := "%s (%s)" % [id, "apuntant" if aiming else "en repòs"]
+			assert_true(arms.wrist_bend("r") < MAX_RIGHT_BEND,
+				"Canell dret massa doblegat: %s, %d graus" % [what, arms.wrist_bend("r")])
+			if arms._active["l"]:
+				assert_true(arms.wrist_bend("l") < MAX_LEFT_BEND,
+					"Canell esquerre massa doblegat: %s, %d graus" % [what, arms.wrist_bend("l")])
+		arms.free()
+
+
+func test_wrists_hold_while_reloading() -> void:
+	for id in [&"pistola_plom", &"colt_python", &"taser_x26", &"ak47", &"mp5", &"remington_870"]:
+		var arms := _make(id)
+		var offset: Vector3 = Viewmodel.RELOAD_COMPACT_POS if Viewmodel.COMPACT_IDS.has(id) else Viewmodel.RELOAD_DOWN_POS
+		var pose := Transform3D(Basis.from_euler(Viewmodel.RANGED_REST_ROT + Viewmodel.RELOAD_DOWN_ROT),
+			Viewmodel.RANGED_REST_POS + offset)
+		arms.play_reload(3.0, true)
+		var worst := 0.0
+		for _step in 58:
+			arms.follow(pose, 0.05)
+			var wrist := _hand(arms, "l")
+			if -wrist.y < -wrist.z * tan(deg_to_rad(37.5)):   # només quan es veu
+				worst = maxf(worst, arms.wrist_bend("l"))
+		assert_true(worst < MAX_RELOAD_BEND, "Canell doblegat %d graus recarregant '%s'" % [worst, id])
+		arms.free()
+
+
+func test_forearm_twist_does_not_pinch_the_elbow() -> void:
+	var arms := _make(&"remington_870")
+	arms.follow(_posture(&"remington_870", false), 0.0)
+	var turns := {}
+	for bone in ["upperarm_l", "lowerarm_l"]:
+		turns[bone] = (arms._skeleton.get_bone_global_pose(arms._bones[bone]).basis
+			* arms._rest(bone).basis.inverse()).get_rotation_quaternion()
+	var angle: float = turns["upperarm_l"].angle_to(turns["lowerarm_l"])
+	assert_true(rad_to_deg(angle) < 60.0, "El gir de la mà no s'ha de concentrar al colze: %d graus" % rad_to_deg(angle))
 	arms.free()
 
 

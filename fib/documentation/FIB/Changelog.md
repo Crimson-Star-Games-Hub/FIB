@@ -29,6 +29,22 @@ Regles:
 
 ---
 
+## [2026-12-30] Canells i colzes naturals en primera persona
+
+- **Què:**
+	- **Mà de suport de les pistoles:** embolcalla l'empunyadura amb els dits endavant, en línia amb l'avantbraç. Apuntant, el canell esquerre passa de doblegar-se 91-97 graus a 24-30.
+	- **Mà del guardamà:** l'agafa més en diagonal. De 45-47 graus a 25-28.
+	- **Mà dreta:** el colze busca la línia de la mà. Apuntant amb fusell passa de 102-117 graus a 63-67.
+	- **Colze:** el gir de l'avantbraç es reparteix amb el braç. Abans es concentrava al colze i, amb les armes llargues, s'hi veia un plec.
+- **Per què:** apuntant amb algunes armes, el canell esquerre semblava trencat.
+- **Reutilització:** el mateix generador de postures; només se n'han refet les mans esquerres d'aquestes armes.
+- **Fitxers afectats:**
+	- `scripts/first_person_arms.gd` — espatlles, colzes i repartiment del gir
+	- `assets/models/hero_extra_source/build_weapon_grips.py` — `SUPPORT_YAW`, `SUPPORT_SKEW` i `FORE_SKEW`
+	- `assets/models/hero_extra/weapon_grips.json` — mà esquerra de disset armes
+	- `tests/test_first_person_arms.gd` — límit de flexió dels canells a totes les armes, en repòs, apuntant i recarregant, i gir del colze
+- **Mecàniques tocades:** cap; només és visual ([[Mecàniques del joc]] s'ha actualitzat: no)
+
 ## [2026-12-30] Animacions noves i enemics que lluiten en grup
 
 - **Què:**
