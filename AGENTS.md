@@ -92,6 +92,10 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
 4. **Peces de referència** (consulta-les sempre que vingui al cas i amplia aquesta llista quan n'hi hagi de noves):
    - `MaterialFactory` → tots els materials PBR.
   - `ZfightGuard` → detecció de cares coplanars/z-fighting; `SurfaceLift` → separació de profunditat de cada material (tota biblioteca de materials nova hi ha de passar); `RasoStreetDetails` → vores, voreres i passos d'aigua.
+  - `RasoPilotZone` → models, parets i terres nous d'El Raso (paviments amb `paving.gdshader`, cotxes, façanes de colors i `paint_yard()` per als contenidors); `RasoYards` → herba dels solars; `RasoHouses` → tipus, colors, col·lisions i portes de les cases; `RasoFacadeDresser` → cables elèctrics.
+  - `FurnitureMaterialLibrary` (`MAT_Fn*`) i `assets/models/furniture_source/` (`furn_lib.py`) → materials i generador dels mobles de les cases i de l'equipament de l'hospital, de l'església, l'ajuntament, el motel, el mercat i les fàbriques.
+  - `ChurchFinishes`, `TownHallFinishes`, `MotelFinishes`, `MansionFinishes`, `FactoryFinishes`, `pilot_room_kit.py` i `pilot_deco_kit.py` (art déco) → acabats i peces d'obra (folres, arrambadors, cornises, sostres) dels interiors d'El Raso i de la mansió. `pilot_catacumbes_inside.py` hi afegeix voltes i arcs de dovelles (`vault`, `stones`, `portal`) i `furn_bones.py`, ossos i calaveres. `PlatjaTerrain` + `GroundMaterial` (`ground_blend.gdshader`: vora mullada, roderes, sorra desaturada) → terrenys naturals; `CoastMaterialLibrary`, `pilot_coast.py` i `pilot_ship.py` → obra de costa i vaixell. `GroundMesh.patch()` → malla i col·lisió de terreny per funció d'alçada; `furn_camp.py` → troncs, xapa, draps, cordes i pneumàtics.
+  - `CasaRasoFinishes` → acabats de les cases, material de rajoles (`tiles()` amb `interior_tiles.gdshader`) i vidre de finestra segons l'hora; `HospitalFinishes` → pintura, sòcol, terres, cel ras de plaques i cortines de l'hospital.
    - `MenuStyle` → estils d'interfície 2D i menús, amb etiquetes, separadors i espais.
    - `Combat`, `Health`, `CharacterStats`, `Attribute` → balanç, mal, salut i atributs.
    - `Perception` (estats, con de visió), `NoiseEvents` (sorolls), `Stamina` (resistència), `ShotModel` (dispersió i perdigons) i `PlayerAttack` → sigil i combat del jugador; la percepció dels NPCs és a `npc_awareness.gd`.
@@ -109,7 +113,8 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `LocationRegistry`/`LocationDef` (`fib/scripts/locations/`), `location_scene.gd` i `district_world.gd` → fitxa única de cada lloc, escena base i base dels districtes exteriors.
    - `MapScreen` (`MAPS`, que surt de les fitxes), `SceneTransitions` (`scene_transitions.gd`), `WorldBuilder`/`SacredBuilder` (`world_builder.gd`/`sacred_builder.gd`), `art_deco_builder.gd`, `prop_dresser.gd` i `scenes/post_process.tscn` → mapa, transicions, construcció del món, decoració i post-processat.
    - `HeroMaterialLibrary`/`BrutalistMaterialLibrary`/`RasoMaterialLibrary` + `hero_pbr.gdshader`, `MansionAssets`/`BrutalistAssets`/`RasoAssets`, `HospitalShell`/`HospitalProps`, `ClavegueramShell`/`ClavegueramProps` i `BunkerShell`/`BunkerProps` → kits hero fets a Blender, materials PBR i arquitectura/props dels interiors i exteriors Brutalista/Racionalistes.
-   - `RasoWear`, `RasoGasolinera`, `raso_world.gd` i els mòduls del Motel (`motel_world.gd`, `motel_props.gd`, `motel_room_props.gd`) → desgast per edifici, mercat de la vella gasolinera i interior del Motel.
+   - `StaticBatcher` → fusió de peces estàtiques; els nodes que canvien de visibilitat durant la partida s'han de marcar amb `StaticBatcher.DYNAMIC_META`. `ShadowProxy` → ombra simplificada de les peces pesants (la crida `StaticBatcher`).
+   - `RasoGasolinera`, `raso_world.gd` i els mòduls del Motel (`motel_world.gd`, `motel_props.gd`, `motel_room_props.gd`) → mercat de la vella gasolinera i interior del Motel.
 5. **Documenta la reutilització.** Quan aprofitis una peça existent, indica-ho a l'entrada del changelog.
 
 ## Mapa
@@ -128,6 +133,8 @@ Sempre que es generi codi, una escena o un material nou, cal complir aquests est
 3. **Post-processat retro/liminal.** Cada escena 3D ha de tenir el `WorldEnvironment` amb boira horitzontal (`fog_enabled`, i si és possible `volumetric_fog_enabled`), glow suau (`glow_enabled`, `glow_intensity` ≤ 0.5, `glow_bloom` ≤ 0.1, `glow_hdr_threshold` ≥ 1.0) i la instància `fib/scenes/post_process.tscn`, que aporta la vinyeta fosca dels marges. La vinyeta va en una `CanvasLayer` per sota del HUD.
 
 En crear una escena 3D nova, copia aquesta configuració de `scenes/main.tscn` / `scenes/game.tscn` / `scenes/raso.tscn` i afegeix-hi el node `PostProcess`.
+
+4. **Exteriors.** El node `SkyWeather` hi porta `open_air = true`: el sol, l'ambient i la boira surten d'`OutdoorLight` (`fib/scripts/outdoor_light.gd`) segons l'hora. Els valors de l'`Environment` hi queden sense efecte; s'ajusten a les constants d'aquell fitxer, no escena per escena.
 
 ## Creació d'animals i criatures (obligatori)
 

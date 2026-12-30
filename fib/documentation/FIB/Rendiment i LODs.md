@@ -62,6 +62,13 @@ Temps de CPU per fotograma, Godot headless, NPCs repartits en 120×120 m amb una
 - `fib/scripts/game_settings.gd` i `fib/project.godot`: presets de qualitat i mida d'ombra.
 - `fib/assets/models/raso_forest_source/build_forest_assets.py` + 7 GLB `*_LOD*.glb` amb els seus `.import`.
 
+- `fib/scripts/static_occluder.gd` (`StaticOccluder`, 2026-12-29): `StaticBatcher.bake()` fa un sol oclusor amb les parets i forjats grans (`BoxMesh` o `MeshFactory.beveled_box`). Treu entre el 22 i el 68 % dels draw calls als interiors; als mons de més de 160 m no se'n crea.
+- Des del 2026-12-29 `StaticBatcher` genera LOD per als lots de més de 2.000 triangles i no fusiona les malles de més de 3.000. A la platja: d'11,2 a 1,8 milions de triangles per fotograma a Alt.
+- `fib/scripts/light_budget.gd` (`LightBudget`, 2026-12-29): esvaïment per distància i màxim de llums amb ombra (1 / 2 / 4 / 16 segons el preset). `GameSettings.apply_quality_to_scene()` l'aplica i en restaura les ombres originals en canviar de preset.
+- `StaticBatcher.apply_small_prop_range()`: un prop de menys d'1 m sense script s'amaga a 80 vegades la seva mida (mínim 12 m).
+- **Exportació:** feu-la amb finestra. Amb `--headless` el shader baker no precompila cap shader i no avisa.
+- `fib/tools/benchmark_gpu.gd`: mesura de GPU amb vistes fixes. Cal finestra i cap altre Godot obert; repetiu la mesura, perquè varia entre execucions.
+
 ## Proves
 
 - `test_chunked_multimesh.gd` (3): partició en cel·les, recentrat, rangs i modes d'ombra, entrades buides.

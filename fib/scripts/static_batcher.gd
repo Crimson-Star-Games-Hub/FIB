@@ -22,15 +22,28 @@ extends RefCounted
 ## decoració que ha de desaparèixer per distància). Els cossos de col·lisió
 ## també es queden on són; només es fusiona la part visual.
 ##
+## Qui mostra i amaga una peça durant la partida (per exemple les parades del
+## mercat) l'ha de marcar amb `DYNAMIC_META`: fusionada, no es podria amagar.
+##
 ## La crida és diferida a `process_frame` perquè altres nodes (per exemple
 ## `PropDresser`) encara puguin llegir les malles originals durant el seu
 ## `_ready`.
+
+## Metadada dels nodes que canvien de visibilitat durant la partida.
+const DYNAMIC_META := &"fib_dynamic"
 
 ## Una peça només projecta ombra si és prou gran en les tres dimensions:
 ## les motllures, els aplics i el decorat petit no aporten ombra visible i
 ## costaven una passada sencera de l'ombra direccional.
 const SHADOW_MIN_EDGE := 1.0
 const SHADOW_MIN_VOLUME := 0.2
+const StaticOccluderScript := preload("res://scripts/static_occluder.gd")
+## Un prop de menys d'1 m s'amaga a 80 vegades la seva mida: a 1080p i 80° de
+## camp de visió ja només fa uns 8 píxels.
+const SMALL_PROP_EDGE := 1.0
+const SMALL_PROP_RANGE_FACTOR := 80.0
+const SMALL_PROP_MIN_RANGE := 12.0
+const SMALL_PROP_MARGIN := 1.0
 const BATCH_META := &"static_batcher_done"
 ## Un node amb aquest metacamp (i els seus fills) no es fusiona: algú n'ha de
 ## canviar els materials més tard, com l'Inhibidor en encendre'l o rebentar-lo.
@@ -42,6 +55,15 @@ const DEFAULT_CHUNK_SIZE := 64.0
 ## gaire vèrtexs. Els materials pesants (formigó, guix, teulades...) sí que es
 ## reparteixen per cel·les perquè el frustum i l'ombra els retallin.
 const SMALL_MATERIAL_TRIS := 12000
+## Els lots grans tornen a generar els nivells de detall: `SurfaceTool` perd els
+## que porta cada GLB. Per sota d'aquest nombre de triangles no surt a compte.
+const LOD_MIN_TRIS := 2000
+const LOD_NORMAL_MERGE_ANGLE := 60.0
+## Les malles importades amb més triangles que això (roques escanejades, buc del
+## vaixell...) no es fusionen: soles poden baixar de LOD segons la distància,
+## mentre que dins d'un lot de 64 m el jugador gairebé sempre hi és a dins i
+## es dibuixarien senceres. Estalvien molt més que el draw call que costen.
+const HEAVY_MESH_TRIS := 3000
 
 
 ## Programa la fusió per al final del fotograma actual.
@@ -80,7 +102,9 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 	var buckets: Dictionary = {}
 	_collect(root, buckets, chunk_size, root_xform)
 	_consolidate_small_materials(buckets, small_material_tris)
+	StaticOccluderScript.build(root, _occluder_pieces(buckets))
 	var made := 0
+	var indexed: Dictionary = {}
 	for key in buckets:
 		var bucket: Dictionary = buckets[key]
 		var center: Vector3 = bucket["center"]
@@ -88,9 +112,9 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for item in bucket["items"]:
-			st.append_from(item["mesh"], int(item["surface"]),
-				recenter * root_xform * item["xform"])
-		var merged := st.commit()
+			var source := _indexed_source(item["mesh"], int(item["surface"]), indexed)
+			st.append_from(source[0], source[1], recenter * root_xform * item["xform"])
+		var merged := _commit_with_lods(st, int(bucket["tris"]))
 		if merged == null:
 			continue
 		var out := MeshInstance3D.new()
@@ -106,10 +130,71 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 		for node in bucket["nodes"]:
 			if is_instance_valid(node):
 				node.queue_free()
+	WoodGrain.apply_to_loose(root)
 	# Les peces que no s'han pogut fusionar (vidres, malles amb diverses
 	# superfícies) també han de complir la política d'ombres.
 	apply_shadow_policy(root)
+	apply_small_prop_range(root)
+	ShadowProxy.apply(root)
 	return made
+
+
+## Malla i superfície a fusionar, sempre amb índexs. `SurfaceTool.append_from`
+## no n'afegeix per a les malles que no en tenen (com les de `MeshFactory`), i
+## si el lot també en porta d'indexades, els seus triangles no es dibuixen mai.
+static func _indexed_source(mesh: Mesh, surface: int, cache: Dictionary) -> Array:
+	var key := "%d|%d" % [mesh.get_instance_id(), surface]
+	if not cache.has(key):
+		var indices = mesh.surface_get_arrays(surface)[Mesh.ARRAY_INDEX]
+		if indices != null and not (indices as PackedInt32Array).is_empty():
+			cache[key] = [mesh, surface]
+		else:
+			var st := SurfaceTool.new()
+			st.create_from(mesh, surface)
+			st.index()
+			cache[key] = [st.commit(), 0]
+	return cache[key]
+
+
+## Parets i forjats dels lots que poden tapar el que hi ha al darrere. Tots
+## són opacs i sense script: `_try_batch_mesh` ja ha descartat la resta.
+static func _occluder_pieces(buckets: Dictionary) -> Array[MeshInstance3D]:
+	var pieces: Array[MeshInstance3D] = []
+	for key in buckets:
+		for node in (buckets[key] as Dictionary)["nodes"]:
+			if StaticOccluderScript.is_occluder(node as MeshInstance3D):
+				pieces.append(node as MeshInstance3D)
+	return pieces
+
+
+## Tanca la malla fusionada i, si és prou gran, hi genera els nivells de detall
+## que el motor tria sol segons la mida en pantalla.
+static func _commit_with_lods(st: SurfaceTool, tris: int) -> ArrayMesh:
+	if tris < LOD_MIN_TRIS:
+		return st.commit()
+	st.index()
+	var importer := ImporterMesh.new()
+	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays())
+	importer.generate_lods(LOD_NORMAL_MERGE_ANGLE, 0.0, [])
+	return importer.get_mesh()
+
+
+## Deixa de dibuixar els props petits quan ja només ocupen uns pocs píxels.
+## Com la fusió, no toca res amb script (objectes recollibles, portes, NPCs) ni
+## el que ja té `visibility_range` propi.
+static func apply_small_prop_range(node: Node) -> void:
+	for child in node.get_children():
+		if child.get_script() != null:
+			continue
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh != null \
+				and not has_visibility_range(child as MeshInstance3D):
+			var mi := child as MeshInstance3D
+			var size := (mi.global_transform * mi.mesh.get_aabb()).size
+			var edge := maxf(size.x, maxf(size.y, size.z))
+			if edge < SMALL_PROP_EDGE:
+				mi.visibility_range_end = maxf(edge * SMALL_PROP_RANGE_FACTOR, SMALL_PROP_MIN_RANGE)
+				mi.visibility_range_end_margin = SMALL_PROP_MARGIN
+		apply_small_prop_range(child)
 
 
 ## Aplica la política d'ombres a un subarbre sense fusionar-lo (props
@@ -118,8 +203,7 @@ static func apply_shadow_policy(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		var mat := _material_of(mi)
-		var transparent := mat is BaseMaterial3D \
-				and (mat as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED
+		var transparent := GlassMaterial.is_transparent(mat)
 		if transparent or (mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
 				and not should_cast_shadow(mi)):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -159,6 +243,8 @@ static func _collect(node: Node, buckets: Dictionary, chunk_size: float,
 		# fusionem mai, ni tan sols per separat.
 		if child.get_script() != null or child.has_meta(KEEP_META):
 			continue
+		if child.has_meta(DYNAMIC_META):
+			continue
 		if child is GeometryInstance3D and has_visibility_range(child as GeometryInstance3D):
 			continue
 		if child is MeshInstance3D:
@@ -181,6 +267,8 @@ static func _try_batch_mesh(mi: MeshInstance3D, buckets: Dictionary,
 	var count := mi.mesh.get_surface_count()
 	if count <= 0:
 		return
+	if is_heavy_mesh(mi.mesh):
+		return
 	var mats: Array = []
 	for s in range(count):
 		var mat: Material = null
@@ -192,12 +280,10 @@ static func _try_batch_mesh(mi: MeshInstance3D, buckets: Dictionary,
 				mat = mi.mesh.surface_get_material(s)
 		if mat == null:
 			return
-		if mat is BaseMaterial3D:
-			var bm := mat as BaseMaterial3D
-			# El vidre i altres materials translúcids necessiten el seu propi
-			# ordre de pintat; fusionar-los podria canviar-ne l'aspecte.
-			if bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
-				return
+		# El vidre i altres materials translúcids necessiten el seu propi
+		# ordre de pintat; fusionar-los podria canviar-ne l'aspecte.
+		if GlassMaterial.is_transparent(mat):
+			return
 		mats.append(mat)
 	var shadow := should_cast_shadow(mi)
 	var xform := mi.global_transform
@@ -215,6 +301,21 @@ static func _try_batch_mesh(mi: MeshInstance3D, buckets: Dictionary,
 		var mat: Material = mats[s]
 		_add_surface_to_bucket(mi, s, mat, shadow, xform, cell, center_local,
 			_surface_tri_count(mi.mesh, s), buckets)
+
+
+## Cert si la malla és prou pesada per conservar els seus propis LOD.
+static func is_heavy_mesh(mesh: Mesh) -> bool:
+	if not mesh is ArrayMesh:
+		return false
+	return triangle_count(mesh) > HEAVY_MESH_TRIS
+
+
+## Triangles de totes les superfícies.
+static func triangle_count(mesh: Mesh) -> int:
+	var tris := 0
+	for s in range(mesh.get_surface_count()):
+		tris += _surface_tri_count(mesh, s)
+	return tris
 
 
 static func _surface_tri_count(mesh: Mesh, surface: int) -> int:
@@ -270,6 +371,9 @@ static func _consolidate_small_materials(buckets: Dictionary,
 static func _add_surface_to_bucket(mi: MeshInstance3D, surface: int, mat: Material,
 		shadow: bool, xform: Transform3D, cell: Vector2i, center_local: Vector3,
 		tris: int, buckets: Dictionary) -> void:
+	# La fusta es refà amb la veta al llarg de cada peça.
+	var wood := WoodGrain.is_wood(mat)
+	mat = WoodGrain.material_for(mat)
 	var key := "%d_%d_%d_%d" % [mat.get_instance_id(), 1 if shadow else 0, cell.x, cell.y]
 	var bucket: Dictionary = buckets.get(key, {})
 	if bucket.is_empty():
@@ -285,7 +389,9 @@ static func _add_surface_to_bucket(mi: MeshInstance3D, surface: int, mat: Materi
 		}
 		buckets[key] = bucket
 	bucket["tris"] = int(bucket["tris"]) + tris
-	bucket["items"].append({"mesh": mi.mesh, "surface": surface, "xform": xform})
+	bucket["items"].append({
+		"mesh": WoodGrain.oriented(mi.mesh, surface) if wood else mi.mesh,
+		"surface": 0 if wood else surface, "xform": xform})
 	bucket["nodes"].append(mi)
 
 

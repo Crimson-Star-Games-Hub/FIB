@@ -262,9 +262,10 @@ func test_generic_houses_exist_and_extra_house_is_built() -> void:
 	var homes := HouseRegistry.GENERIC_HOMES
 	assert_true(homes.size() >= CommunityScript.HABITANTS.size(),
 		"Hi ha d'haver prou cases genèriques per a tots els habitants")
-	var raso_text := _read_text(RASO_WORLD)
-	assert_contains(raso_text, "HouseRegistry.EXTRA_GENERIC_HOUSE",
-		"La casa genèrica nova s'ha de construir a El Raso")
+	var built := false
+	for plot in RasoHouses.PLOTS:
+		built = built or plot[0] == HouseRegistry.EXTRA_GENERIC_HOUSE["center"]
+	assert_true(built, "La casa genèrica nova s'ha de construir a El Raso")
 	var extra: Dictionary = HouseRegistry.EXTRA_GENERIC_HOUSE
 	var center: Vector3 = extra.get("center", Vector3.ZERO)
 	var home: Vector3 = homes.get(&"sud_lluny", Vector3.ZERO)

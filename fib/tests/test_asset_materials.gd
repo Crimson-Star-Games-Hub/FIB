@@ -5,7 +5,7 @@ extends McpTestSuite
 
 const SETS_ROOT := "res://assets/materials/ambientcg/"
 const DECALS_ROOT := "res://assets/materials/decals/"
-const SHADER_PATH := "res://shaders/hero_pbr.gdshader"
+const SHADER_PATH := "res://shaders/hero_pbr_body.gdshaderinc"
 const PBR_BUILDER_PATH := "res://scripts/pbr_shader_material.gd"
 const DECAL_PASS_PATH := "res://scripts/decal_pass.gd"
 
@@ -133,8 +133,9 @@ func test_all_library_folders_have_orm_and_variety() -> void:
 			max_folder, 100.0 * float(max_count) / float(max(total, 1))])
 	assert_false(all_folders.has("plaster001") and int(all_folders["plaster001"]) > total / 4,
 		"plaster001 ja no pot ser el set de gairebé tot")
+	# `corrugatedsteel009` ja no cal: la xapa ondulada és geometria.
 	for must in ["concrete034", "concrete036", "metal009", "metal053c", "terrazzo005",
-			"paintedplaster017", "corrugatedsteel009", "ground080", "fabric019", "wood051"]:
+			"paintedplaster017", "ground080", "fabric019", "wood051"]:
 		assert_true(all_folders.has(must), "Cap material no fa servir el set nou '%s'" % must)
 
 

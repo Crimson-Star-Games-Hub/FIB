@@ -42,9 +42,7 @@ func _mesh_world_aabb(mi: MeshInstance3D) -> AABB:
 
 
 func _is_asphalt(mi: MeshInstance3D) -> bool:
-	var mat := mi.material_override as StandardMaterial3D
-	return mat != null and mat.albedo_texture != null \
-		and mat.albedo_texture.resource_path.contains("asphalt026c")
+	return mi.material_override in [RasoRoadBuilder.asphalt_material(), RasoPilotZone.street_asphalt()]
 
 
 func _asphalt_hits_rect(mi: MeshInstance3D, rect: Rect2) -> bool:
@@ -87,7 +85,7 @@ func test_promenade_is_wired_instead_of_north_road() -> void:
 		"El cotxe del mig del carrer ha de desaparèixer del passeig")
 	assert_contains(world, "_build_car(_g(Vector3(4.5, 0.0, front_z + 3.0))",
 		"El cotxe del carrer ha d'ocupar la plaça lliure del pàrquing")
-	assert_contains(world, "PROMENADE_SCRIPT.contains_point(x, z, 0.8)",
+	assert_contains(_read_text("res://scripts/raso_yards.gd"), "PROMENADE_SCRIPT.contains_point(p.x, p.y",
 		"La vegetació seca no ha de créixer damunt del paviment del passeig")
 	# Els antics carrers transversals (Z −31 i Z 32) ja no són carreteres:
 	# l'oest és l'ala peatonal del passeig i el sud s'ha eliminat del tot.

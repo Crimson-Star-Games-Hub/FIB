@@ -28,6 +28,7 @@ func _make_canvas(map_id: String, view: Vector2 = VIEW) -> MapScreen.MapCanvas:
 
 func test_game_state_discovery_persists_and_resets() -> void:
 	GameState._reset_character_state()
+	GameState._connect_signals()
 	assert_false(GameState.is_map_room_discovered("raso", "Plaça Major"),
 		"Una partida nova no ha de tenir cap zona explorada")
 	assert_true(GameState.mark_map_room_discovered("raso", "Plaça Major"),
@@ -50,6 +51,7 @@ func test_game_state_discovery_persists_and_resets() -> void:
 	assert_true(data.get("world", {}).has("discovered_map_rooms"),
 		"El guardat ha d'incloure les zones explorades")
 	GameState._reset_character_state()
+	GameState._connect_signals()
 	assert_false(GameState.is_map_room_discovered("raso", "Plaça Major"),
 		"Reiniciar el personatge ha d'esborrar les zones explorades")
 	assert_true(GameState.restore_from_save_data(data), "S'ha de poder restaurar el guardat")
@@ -58,6 +60,7 @@ func test_game_state_discovery_persists_and_resets() -> void:
 	assert_true(GameState.is_map_room_discovered("raso", "Ajuntament"),
 		"En carregar s'ha de recuperar tota la llista de zones explorades")
 	GameState._reset_character_state()
+	GameState._connect_signals()
 
 
 func test_canvas_hides_undiscovered_rooms_with_question_mark() -> void:
@@ -105,6 +108,7 @@ func test_canvas_hides_undiscovered_rooms_with_question_mark() -> void:
 
 func test_map_screen_filters_sidebar_and_shows_exploration_progress() -> void:
 	GameState._reset_character_state()
+	GameState._connect_signals()
 	GameState.mark_map_room_discovered("mansion", "Vestíbul")
 	var mapa := MapScreen.new()
 	Engine.get_main_loop().root.add_child(mapa)
@@ -137,6 +141,7 @@ func test_map_screen_filters_sidebar_and_shows_exploration_progress() -> void:
 		"El progrés d'exploració ha de pujar amb la nova zona")
 	# Obrir el mapa amb el jugador dins una zona també la marca com a explorada.
 	GameState._reset_character_state()
+	GameState._connect_signals()
 	var player := Node3D.new()
 	player.add_to_group("player")
 	player.position = Vector3(0.0, 0.0, 5.0)
@@ -149,10 +154,12 @@ func test_map_screen_filters_sidebar_and_shows_exploration_progress() -> void:
 		"Obrir el mapa dins una zona l'ha de marcar com a explorada")
 	assert_true(mapa2._canvas.discovered_rooms.has("Vestíbul"))
 	GameState._reset_character_state()
+	GameState._connect_signals()
 
 
 func test_visiting_interiors_discovers_exterior_buildings() -> void:
 	GameState._reset_character_state()
+	GameState._connect_signals()
 	# L'Hospital Central és l'Hospital General d'El Raso: aparèixer-hi o
 	# entrar-hi ha de revelar l'edifici del plànol exterior.
 	assert_eq(GameState.discover_map_room_at("hospital", 0, -18.0, 7.2),
@@ -172,10 +179,12 @@ func test_visiting_interiors_discovers_exterior_buildings() -> void:
 	# Estar en un mapa també aplica els enllaços encara que el punt caigui fora
 	# de totes les sales.
 	GameState._reset_character_state()
+	GameState._connect_signals()
 	GameState.discover_map_room_at("caos_coso", 0, 999.0, 999.0)
 	assert_true(GameState.is_map_room_discovered("caos_casco", "El Coso"),
 		"Estar en un mapa explora els seus enllaços fins i tot fora de les sales")
 	GameState._reset_character_state()
+	GameState._connect_signals()
 
 
 func test_visit_zone_links_point_to_real_rooms() -> void:
@@ -215,6 +224,7 @@ func test_visit_zone_links_point_to_real_rooms() -> void:
 
 func test_old_save_backfills_linked_exterior_zones() -> void:
 	GameState._reset_character_state()
+	GameState._connect_signals()
 	var data: Dictionary = GameState.to_save_data()
 	data["world"]["discovered_map_rooms"] = {
 		"hospital": {"Sala de recuperació": true},
@@ -229,6 +239,7 @@ func test_old_save_backfills_linked_exterior_zones() -> void:
 	assert_true(GameState.is_map_room_discovered("raso", "Plaça Major"),
 		"Les zones ja explorades es conserven")
 	GameState._reset_character_state()
+	GameState._connect_signals()
 
 
 func test_hud_and_loading_tip_cover_map_exploration() -> void:

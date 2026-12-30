@@ -6,6 +6,8 @@ tags: [art, assets, fabriques, poligon, blender, brutalisme]
 
 Kit **Brutalista/Racionalista** dels interiors de les tres fàbriques del polígon industrial d'El Raso (**Conserves del Mar**, **Hierros del Mar** i **Textiles Ruiz**), fet a **Blender** per substituir tota la maquinària, el mobiliari i les peces procedurals antigues. Les tres naus comparteixen la mateixa planta (`FactoryLayout`) i el mateix llenguatge industrial austere: formigó vist amb juntes d'encofrat i forats de tirant, totxo, coberta en dent de serra amb encavallades d'acer, finestres altes, sòcols de pintura verda escrostonats, serveis exposats i maquinària d'acer pintat. La segona passada (2026-12-18) hi afegeix 10 models de desgast i trencats (48 GLB en total) i el mòdul `FactoryWear`. No s'ha fet servir **Tripo3D**: tot és geometria paramètrica de Blender i no calia gastar crèdits; queda reservat a peces orgàniques complexes només amb autorització explícita de l'usuari.
 
+> **2026-12-30: kit refet.** Els 52 mobles i màquines surten d'`assets/models/furniture_source/furn_plant{,_food,_iron,_cloth}.py` amb materials `MAT_Fn*`, i l'obra de les naus (`FB_PlantHall`, `FB_PlantRoof`, `FB_PlantBay`, `FB_PlantBayRuin`, `FB_PlantRooms`) d'`assets/models/raso_brutalist_source/pilot_factory_inside.py`, amb els acabats de `FactoryFinishes`. Tot és obra pròpia; textures CC0 d'AmbientCG. El generador antic (`build_factories_assets.py` i el `.blend`) es conserva com a arxiu i no s'ha de tornar a executar.
+
 ## Rutes, llicència i organització
 
 - **Llicència:** els 48 models GLB i els scripts que els generen són obra pròpia del projecte; les textures PBR són CC0 d'AmbientCG (`fib/assets/materials/ambientcg/`).
@@ -29,58 +31,62 @@ Kit **Brutalista/Racionalista** dels interiors de les tres fàbriques del políg
 - Malla neta: només quads i triangles, 0 n-gons, 0 arestes no-manifold, 0 cares degenerades i volum signat positiu. Color de vèrtex `COLOR_0`: **R** desgast d'arestes, **G** brutícia, **B** variació de to.
 - Validació Blender: **48/48** assets amb 0 n-gons, 0 arestes no-manifold, 0 cares degenerades i volum positiu.
 
-## Catàleg (`FB_*`, 48 assets)
+## Catàleg (`FB_*`, 52 assets)
 
-| Àlies | GLB | Mides aprox. (Godot X × Y × Z, m) | Ús |
+| Àlies | GLB | Mides (Godot X × Y × Z, m) | Què és |
 | --- | --- | --- | --- |
-| `conveyor` | `FB_Conveyor` | 4,10 × 0,98 × 1,24 | Mòdul de cinta transportadora de 4 m amb bastidor verd, corretja, corrons, potes, motorreductor i parada d'emergència |
-| `conveyor_stalled` | `FB_ConveyorStalled` | 4,26 × 1,04 × 1,88 | **Cinta aturada:** corretja estripada en tres trossos penjant i un a terra, corró desmuntat, tapa de motor caiguda, barana doblegada, cable solt, llaunes i etiquetes escampades |
-| `can_tray` | `FB_CanTray` | 1,16 × 0,19 × 0,49 | Safata amb nou llaunes etiquetades per a la cinta |
-| `can_tray_spilled` | `FB_CanTraySpilled` | 1,63 × 0,30 × 1,32 | **Safata bolcada:** safata girada, deu llaunes dretes/tombades/aixafades i etiquetes a terra |
-| `labeler` | `FB_LabelerMachine` | 2,50 × 2,78 × 1,90 | Etiquetadora-enllaunadora amb panells, finestra, quadre amb pantalla i manòmetres, bobina, tremuja i balisa (finestra, nanses i potes esglaonades sense cares coplanars) |
-| `labeler_stalled` | `FB_LabelerStalled` | 3,62 × 2,78 × 2,28 | **Etiquetadora aturada:** panell frontal obert amb cables, pantalla i pilots apagats, panell caigut a terra, bobina desmuntada, etiquetes, tapa de tremuja girada i ferramenta rovellada |
-| `retort` | `FB_Retort` | 3,70 × 2,37 × 1,61 | Autoclau horitzontal sobre selles amb porta de brides, volant, canonades de vapor, vàlvules i manòmetres |
-| `brine_tank` | `FB_BrineTank` | 2,33 × 2,57 × 2,57 | Dipòsit obert de salmorra amb pont agitador, motor, canonada, vàlvula, escala i plataforma groga |
-| `fish_table` | `FB_FishTable` | 2,57 × 1,20 × 1,14 | Taula de neteja d'acer inoxidable amb prestatge, respatller, tallador, safata, ganivets i aixeta |
-| `fish_crate` | `FB_FishCrate` | 0,76 × 0,31 × 0,52 | Caixa de peix blanca amb gel i tres peixos |
-| `cold_shelf` | `FB_ColdShelf` | 3,35 × 2,41 × 0,67 | Prestatgeria galvanitzada de cambra freda amb caixes congelades i etiquetes |
-| `compressor` | `FB_Compressor` | 1,90 × 1,52 × 0,97 | Grup compressor amb aletes, ventilador amb corona, motor, dipòsit, vàlvula i quadre amb pantalla |
-| `cold_door` | `FB_ColdDoor` | 2,01 × 2,59 × 0,33 | Porta aïllant blanca amb finestreta rodona, xapa d'acer, frontisses, nansa de palanca i junta de goma |
-| `loom` | `FB_Loom` | 2,00 × 2,52 × 1,65 | Teler industrial de fusta amb ordit, pinta, lliç, rotllo de tela, pedals i llançadora |
-| `loom_broken` | `FB_LoomBroken` | 2,28 × 2,44 × 1,65 | Teler ensorrat amb biga caiguda i tela vermella a terra |
-| `sewing_table` | `FB_SewingTable` | 2,20 × 1,52 × 0,92 | Taula de cosir amb màquina de columna, volant, agulla, bobines, tisores i calaixera |
-| `spool_rack` | `FB_SpoolRack` | 2,72 × 2,51 × 0,66 | Prestatgeria amb bobines de roba de tres colors i cistelles de retalls |
-| `spool_rack_tipped` | `FB_SpoolRackTipped` | 2,68 × 0,51 × 1,74 | **Prestatgeria de bobines tombada:** marc ajagut, taulells arrencats, muntants deformats, sis bobines escampades, teles tirades i cistella bolcada |
-| `dye_vat_red` | `FB_DyeVatRed` | 2,42 × 2,02 × 2,52 | Cubeta de tint vermell amb pont, agitador, canonades, vàlvules, escala i plataforma groga |
-| `dye_vat_blue` | `FB_DyeVatBlue` | 2,42 × 2,02 × 2,52 | Cubeta de tint blau (mateixa peça amb líquid blau) |
-| `folding_table` | `FB_FoldingTable` | 2,60 × 1,00 × 1,20 | Taula de doblar roba amb piles de peces, tisores i rotllos de tela al prestatge |
-| `cloth_trolley` | `FB_ClothTrolley` | 1,74 × 1,83 × 0,73 | Carro de rodes amb barra, penjadors i peces de tela llargues |
-| `forge` | `FB_Forge` | 3,39 × 10,16 × 3,64 | Forja de totxo refractari amb boca encesa, graella, campana, xemeneia fins a coberta, portella i eines |
-| `anvil` | `FB_Anvil` | 1,42 × 1,45 × 0,81 | Enclusa amb bigornia i martell sobre soc de roure amb cèrcols |
-| `power_hammer` | `FB_PowerHammer` | 2,35 × 2,74 × 1,30 | Martell pilot amb bancada, bastidor, volant, motor, bloc de forja i quadre |
-| `hydraulic_press` | `FB_HydraulicPress` | 2,90 × 3,31 × 1,90 | Premsa hidràulica de columnes amb cilindre cromat, platja calenta emissiva, mànegues i quadre amb manòmetres |
-| `hydraulic_press_stalled` | `FB_HydraulicPressStalled` | 3,02 × 3,31 × 2,53 | **Premsa aturada:** platja apagada, pantalla i pilots foscos, mànegues desencaixades i penjant, brida trencada, oli a la bancada i bassal a terra, cable i ferramentes caigudes |
-| `bar_rack` | `FB_BarRack` | 5,22 × 2,58 × 0,87 | Prestatgeria cantilever de barres i planxes (3 mòduls a la nau, 1 escalat al taller) |
-| `bar_stack` | `FB_BarStack` | 5,20 × 0,44 × 0,74 | Feix de barres d'acer i rovell sobre dorments de fusta amb cintes |
-| `overhead_crane` | `FB_OverheadCrane` | 28,84 × 6,67 × 1,00 | Pont grua amb biga groga, carro, polispast, ganxo, botonera i tirants fins a la coberta |
-| `cut_saw` | `FB_CutSaw` | 2,32 × 1,98 × 1,14 | Serra de tall de cinta amb armari, taula, volants, fulla, carro, cargol de banc i quadre |
-| `cut_saw_stalled` | `FB_CutSawStalled` | 3,20 × 2,07 × 2,13 | **Serra aturada:** porta oberta amb compartiment fosc, pantalla apagada, fulla partida en dos trossos i un a terra, cables, encenalls, retalls, caixa d'eines tombada |
-| `grinder` | `FB_Grinder` | 1,04 × 1,36 × 0,54 | Mola de banc amb pedestal, motor, dues pedres, guàrdies, suports i polsador |
-| `quench_tank` | `FB_QuenchTank` | 1,78 × 1,66 × 1,85 | Tanc de trempar rectangular amb oli, vores, vàlvula, ganxos i eines |
-| `workbench` | `FB_Workbench` | 2,16 × 1,88 × 1,04 | Banc de treball d'acer amb calaixos, cargol de banc, panell d'eines i drap |
-| `locker_row` | `FB_LockerRow` | 3,84 × 2,24 × 0,63 | Fila de quatre armaris metàl·lics amb respiradors, nanses, plaques, frontisses i capçal |
-| `changing_bench` | `FB_ChangingBench` | 2,50 × 0,50 × 0,52 | Banc de vestidor de llistons de fusta i potes d'acer |
-| `peg_rail` | `FB_PegRail` | 2,20 × 1,18 × 0,24 | Lleixa i penjador de paret amb ganxos, granota blava i drap |
-| `wash_basin` | `FB_WashBasin` | 1,02 × 1,28 × 0,50 | Pica penjada amb aixetes, mirall, saboner, desguàs i frontal |
-| `office_desk` | `FB_OfficeDesk` | 2,14 × 1,27 × 0,94 | Escriptori d'oficina amb calaixera, monitor CRT, teclat, papers, telèfon i llum articulat |
-| `hanging_lamp` | `FB_HangingLamp` | 0,76 × 2,88 × 0,76 | Fanal industrial penjat amb pantalla esmaltada verda, bombeta càlida i gàbia (origen a sostre) |
-| `linear_light` | `FB_LinearLight` | 1,60 × 0,17 × 0,21 | Llum lineal de sostre amb carcassa verda, difusor fred, reixa i suports (origen a sostre) |
-| `pallet_crates` | `FB_PalletCrates` | 1,12 × 1,04 × 1,06 | Palet de fusta amb quatre caixes reforçades i cintes |
-| `hand_truck` | `FB_HandTruck` | 0,69 × 1,50 × 0,70 | Carretó de dues rodes amb xapa, nanses, travessers i rodes de goma |
-| `crate_open_cans` | `FB_CrateOpenCans` | 1,41 × 0,55 × 0,87 | Caixa de fusta oberta amb sis llaunes dins, una de tombada, una a terra, paper i etiquetes |
-| `crate_open_parts` | `FB_CrateOpenParts` | 1,43 × 0,55 × 0,70 | Caixa oberta de peces: rodes dentades, tubs, planxes, drap i un cargol fora |
-| `cardboard_collapsed` | `FB_CardboardCollapsed` | 1,56 × 0,46 × 1,17 | Cartró xafat i estripat amb solapes obertes, làmines, papers i una bola de paper |
-| `scrap_pile` | `FB_ScrapPile` | 1,18 × 0,47 × 1,08 | Munt de ferralla amb planxes rovellades, tubs doblegats, rodes dentades, molles i cargols |
+| `conveyor` | `FB_Conveyor` | 4,10 × 0,98 × 1,24 | Cinta de 4 m: perfils en U, corrons, banda de goma, motor i botonera |
+| `conveyor_stalled` | `FB_ConveyorStalled` | 4,28 × 1,00 × 1,83 | Banda esquinçada, corró a terra i llaunes escampades |
+| `can_tray` | `FB_CanTray` | 1,16 × 0,18 × 0,48 | Safata de zinc amb llaunes etiquetades |
+| `can_tray_spilled` | `FB_CanTraySpilled` | 1,55 × 0,28 × 1,14 | Safata bolcada i llaunes a terra |
+| `labeler` | `FB_LabelerMachine` | 2,90 × 2,75 × 1,44 | Etiquetadora amb plat giratori, bobines, guies i quadre |
+| `labeler_stalled` | `FB_LabelerStalled` | 3,52 × 2,75 × 2,10 | La mateixa, amb la porta oberta i una bobina desenrotllada |
+| `retort` | `FB_Retort` | 3,34 × 2,38 × 1,49 | Autoclau de vapor amb porta de cargols, llistons i manòmetres |
+| `brine_tank` | `FB_BrineTank` | 2,30 × 2,54 × 2,52 | Bóta de dogues amb cèrcols, agitador i aixeta |
+| `fish_table` | `FB_FishTable` | 2,51 × 1,20 × 1,11 | Taula d'acer amb aixeta, tallador i ganivets |
+| `fish_crate` | `FB_FishCrate` | 0,77 × 0,31 × 0,46 | Caixa de llistons amb sal i bacallà assecat |
+| `cold_shelf` | `FB_ColdShelf` | 3,37 × 2,36 × 0,69 | Prestatgeria de graella amb caixes i llaunes |
+| `compressor` | `FB_Compressor` | 1,86 × 1,52 × 0,75 | Compressor de dos cilindres amb volant i calderí |
+| `cold_door` | `FB_ColdDoor` | 2,00 × 2,57 × 0,28 | Porta aïllant de cambra |
+| `loom` | `FB_Loom` | 2,00 × 2,52 × 1,58 | Teler mecànic de fosa amb ordit, lliços, batan i corretja |
+| `loom_broken` | `FB_LoomBroken` | 2,13 × 2,43 × 1,62 | Teler ensorrat amb l'arcada caiguda |
+| `sewing_table` | `FB_SewingTable` | 2,18 × 1,48 × 0,85 | Taula de dos llocs amb màquines de cosir negres i pedals |
+| `spool_rack` | `FB_SpoolRack` | 2,70 × 2,48 × 0,68 | Prestatgeria de fusta plena de bobines |
+| `spool_rack_tipped` | `FB_SpoolRackTipped` | 2,64 × 0,50 × 1,72 | Prestatgeria a terra i bobines escampades |
+| `dye_vat_red` | `FB_DyeVatRed` | 2,48 × 1,99 × 2,45 | Bóta de tint vermell amb serpentí de coure i roba escorrent |
+| `dye_vat_blue` | `FB_DyeVatBlue` | 2,48 × 1,99 × 2,45 | La mateixa, de tint blau |
+| `folding_table` | `FB_FoldingTable` | 2,61 × 0,99 × 1,11 | Taula de plegar amb piles de roba i rotlles |
+| `cloth_trolley` | `FB_ClothTrolley` | 1,72 × 1,84 × 0,73 | Carro de tub amb peces penjades |
+| `forge` | `FB_Forge` | 3,37 × 11,34 × 3,41 | Farga de maó amb brasa, campana de planxa i xemeneia |
+| `anvil` | `FB_Anvil` | 1,08 × 0,95 × 0,86 | Enclusa sobre una soca, amb martells i tenalles |
+| `power_hammer` | `FB_PowerHammer` | 2,24 × 2,57 × 1,10 | Martell pneumàtic de coll de cigne |
+| `hydraulic_press` | `FB_HydraulicPress` | 2,84 × 3,30 × 1,40 | Premsa de quatre columnes amb grup de pressió |
+| `hydraulic_press_stalled` | `FB_HydraulicPressStalled` | 2,84 × 3,30 × 2,31 | La mateixa, encallada i amb la mànega a terra |
+| `bar_rack` | `FB_BarRack` | 5,11 × 2,56 × 0,85 | Prestatge en voladís amb rodons, tubs i platines |
+| `bar_stack` | `FB_BarStack` | 5,16 × 0,41 × 0,74 | Feixos de barres lligats |
+| `overhead_crane` | `FB_OverheadCrane` | 28,82 × 6,51 × 0,98 | Bigues carrileres penjades, carro, polispast i ganxo |
+| `cut_saw` | `FB_CutSaw` | 1,91 × 2,01 × 1,97 | Serra alternativa d'arc amb mordassa |
+| `cut_saw_stalled` | `FB_CutSawStalled` | 3,06 × 2,01 × 1,97 | La mateixa, amb l'armari obert i retalls |
+| `grinder` | `FB_Grinder` | 0,96 × 1,29 × 0,52 | Mola doble de peu |
+| `quench_tank` | `FB_QuenchTank` | 1,81 × 1,64 × 1,72 | Bassa de trempar de planxa reblada |
+| `workbench` | `FB_Workbench` | 2,14 × 1,88 × 1,28 | Banc d'ajustador amb cargol, calaixos i eines |
+| `locker_row` | `FB_LockerRow` | 3,84 × 2,24 × 0,62 | Vuit taquilles, capses i botes |
+| `changing_bench` | `FB_ChangingBench` | 2,50 × 0,50 × 0,54 | Banc de vestidor |
+| `peg_rail` | `FB_PegRail` | 2,20 × 1,16 × 0,24 | Penjador amb dues granotes i un casc |
+| `wash_basin` | `FB_WashBasin` | 1,02 × 1,23 × 0,44 | Pica de porcellana amb dues aixetes i mirall |
+| `office_desk` | `FB_OfficeDesk` | 2,14 × 1,29 × 0,98 | Escriptori d'acer amb màquina d'escriure, telèfon i flexo |
+| `hanging_lamp` | `FB_HangingLamp` | 0,76 × 2,88 × 0,76 | Pantalla esmaltada amb cadena i reixeta |
+| `linear_light` | `FB_LinearLight` | 1,60 × 0,17 × 0,21 | Pantalla de dos fluorescents |
+| `pallet_crates` | `FB_PalletCrates` | 1,12 × 1,01 × 1,00 | Palet amb tres caixes de fusta |
+| `hand_truck` | `FB_HandTruck` | 0,62 × 1,50 × 0,59 | Carretó amb una caixa |
+| `crate_open_cans` | `FB_CrateOpenCans` | 1,46 × 0,61 × 0,75 | Caixa oberta de llaunes |
+| `crate_open_parts` | `FB_CrateOpenParts` | 1,46 × 0,55 × 0,73 | Caixa oberta de peces de ferro |
+| `cardboard_collapsed` | `FB_CardboardCollapsed` | 1,58 × 0,40 × 1,14 | Capsa xafada amb papers |
+| `scrap_pile` | `FB_ScrapPile` | 1,31 × 0,45 × 1,22 | Munt de ferralla |
+| `fire_extinguisher` | `FB_FireExtinguisher` | 0,21 × 0,68 × 0,22 | Extintor de pols |
+| `hose_reel` | `FB_HoseReel` | 0,57 × 0,71 × 0,32 | Mànega d'incendis de paret |
+| `traffic_cone` | `FB_TrafficCone` | 0,36 × 0,52 × 0,36 | Con de goma |
+| `roof_debris` | `FB_RoofDebris` | 5,51 × 3,41 × 5,34 | Encavallada, taulons, zinc i vidres caiguts |
 
 ## Arquitectura Brutalista/Racionalista
 

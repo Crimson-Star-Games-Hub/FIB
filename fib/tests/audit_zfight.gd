@@ -47,6 +47,8 @@ const OVERLAP_EPS := 0.0015
 const TOP_GROUPS := 40
 ## Una cara que mira avall arran de terra no la veu mai ningú.
 const HIDDEN_BELOW := 0.1
+## El vidre és transparent: no escriu profunditat i no pot parpellejar.
+const GLASS_SHADER := preload("res://shaders/glass.gdshader")
 
 var _total := 0
 var _visible := 0
@@ -189,6 +191,8 @@ func _collect_mesh(mi: MeshInstance3D, planes: Dictionary) -> void:
 			var bm := mat as BaseMaterial3D
 			if bm.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 				continue
+		elif mat is ShaderMaterial and (mat as ShaderMaterial).shader == GLASS_SHADER:
+			continue
 		var arrays := mesh.surface_get_arrays(s)
 		if arrays == null or arrays.size() < Mesh.ARRAY_MAX:
 			continue

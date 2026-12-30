@@ -4,7 +4,7 @@ extends McpTestSuite
 ## animades, àudio posicional i nodes `AmbientLife` a totes les escenes.
 
 const AMBIENT_LIFE_PATH := "res://scripts/ambient_life.gd"
-const SHADER_PATH := "res://shaders/hero_pbr.gdshader"
+const SHADER_PATH := "res://shaders/hero_pbr_body.gdshaderinc"
 const SCENES := {
 	"res://scenes/main.tscn": "mansion",
 	"res://scenes/game.tscn": "hospital",

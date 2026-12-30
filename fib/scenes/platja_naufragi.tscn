@@ -20,11 +20,11 @@ ambient_light_color = Color(0.62, 0.54, 0.55, 1)
 ambient_light_energy = 1.45
 ambient_light_sky_contribution = 0.5
 tonemap_mode = 3
-tonemap_exposure = 1.22
+tonemap_exposure = 1.1
 tonemap_white = 6.0
 adjustment_enabled = true
 adjustment_contrast = 1.05
-adjustment_saturation = 0.9
+adjustment_saturation = 0.94
 glow_enabled = true
 glow_levels/1 = true
 glow_levels/2 = true
@@ -100,6 +100,8 @@ zone = "platja"
 
 [node name="SkyWeather" type="Node3D" parent="."]
 script = ExtResource("SkyWeather_script_platja_naufragi")
+open_air = true
 rain_enabled = true
 climate_enabled = true
 weather_zone = "platja"
+puddles_enabled = false

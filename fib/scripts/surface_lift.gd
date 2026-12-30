@@ -8,8 +8,11 @@ extends RefCounted
 ## (formigó, marbre, fusta, metall, ribets) i dins de la família per ordre
 ## d'aparició. Així el ribet sempre guanya la base i no cal refer cap malla.
 ##
-## Només canvia la profunditat (`z_clip_scale`), no la forma. Inflar la malla per
-## les normals obria escletxes a les arestes vives.
+## Només canvia la profunditat, no la forma: el shader propi (`hero_pbr`) acosta cada
+## punt a la càmera per la seva mateixa línia de visió, i els `StandardMaterial3D` fan
+## servir `z_clip_scale`. Aquest no és cap fracció de la distància: el que desplaça
+## creix amb el quadrat (`d² × (1 - escala) / near`), i per això es calibra a
+## `CLIP_REFERENCE`. Inflar la malla per les normals obria escletxes a les arestes.
 ##
 ## No substitueix la norma de separar els volums nous 1 mm (`ZfightGuard`): és la
 ## xarxa per al que ja està construït.
@@ -18,6 +21,9 @@ extends RefCounted
 const FAMILY_STEP := 0.0001
 const ORDER_STEP := 0.000008
 const ORDERS := 12
+## Pla proper de la càmera i distància on `z_clip_scale` separa el mateix que el shader.
+const CAMERA_NEAR := 0.05
+const CLIP_REFERENCE := 3.0
 ## Per sota d'això dues cares es continuen considerant al mateix pla.
 const MIN_SEPARATION := 0.0000035
 const META := &"surface_lift"
@@ -79,7 +85,7 @@ static func _set_lift(mat: Material, lift: float) -> void:
 		if base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 			return
 		base.use_z_clip_scale = true
-		base.z_clip_scale = 1.0 - lift
+		base.z_clip_scale = 1.0 - lift * CAMERA_NEAR / CLIP_REFERENCE
 	elif mat is ShaderMaterial:
 		(mat as ShaderMaterial).set_shader_parameter(SHADER_PARAM, lift)
 	else:

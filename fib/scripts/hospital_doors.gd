@@ -2,7 +2,7 @@ class_name HospitalDoors
 extends RefCounted
 ## Portes interactives interiors de l'Hospital Central.
 ##
-## Omple amb portes dobles HERO (`Door`, `HE_DoorGrand`) tots els marcs de
+## Omple amb portes dobles HERO (`Door`, `RB_DoorClinic`) tots els marcs de
 ## `HospitalShell.build_door_frames()` i el de la consulta externa. Cada porta
 ## es col·loca centrada al gruix del mur, s'obre i es tanca amb [E] com les de
 ## la mansió i, mentre és tancada, la seva col·lisió bloqueja el pas. Totes
@@ -80,12 +80,9 @@ static func _spawn(root: Node3D, shell: HospitalShell, door_name: String,
 	door.name = door_name
 	door.width = width
 	door.height = DOOR_HEIGHT_FIT
-	# Doble fulla HERO amb acabats del mateix hospital (fusta laminada i
-	# ferramenta d'acer); el model grand és l'únic que es parteix en dues
-	# fulles independents.
-	door.door_style = &"grand"
-	door.panel_material = shell._plywood_mat
-	door.handle_material = shell._metal_mat
+	# Porta batent de clínica, pintada i amb ulls de bou: es parteix en dues
+	# fulles independents, com la de l'entrada del carrer.
+	door.door_style = &"raso_clinic"
 	door.position = pos
 	door.rotation.y = yaw
 	root.add_child(door)

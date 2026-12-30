@@ -304,6 +304,7 @@ const DEFS := {
 		"variation": 0.24, "clearcoat": 0.0,
 	},
 	"MAT_BrickRaw": {
+		"layer": "plaster003", "layer_amount": 0.35, "layer_tint": Color(0.68, 0.62, 0.52), "layer_scale": 0.45,
 		"folder": "bricks023", "tint": Color(0.56, 0.29, 0.19), "roughness": 0.9,
 		"metallic": 0.0, "uv_scale": 0.7, "normal": 1.3, "rough_tex_mix": 0.82,
 		"edge_color": Color(0.66, 0.46, 0.34), "edge_roughness": 0.88, "edge_metallic": 0.0,
@@ -446,6 +447,7 @@ const DEFS := {
 		"variation": 0.16, "clearcoat": 0.20, "clearcoat_roughness": 0.16,
 	},
 	"MAT_ChurchPlaster": {
+		"layer": "bricks023", "layer_amount": 0.1, "layer_tint": Color(0.56, 0.31, 0.21), "layer_scale": 0.62,
 		"folder": "plaster003", "tint": Color(0.55, 0.51, 0.42), "roughness": 0.90,
 		"metallic": 0.0, "uv_scale": 0.45, "normal": 1.10, "rough_tex_mix": 0.80,
 		"edge_color": Color(0.48, 0.44, 0.36), "edge_roughness": 0.85, "edge_metallic": 0.0,
@@ -482,7 +484,7 @@ const DEFS := {
 	},
 	# Paleta costanera Brutalista de la Platja del Naufragi.
 	"MAT_CoastConcrete": {
-		"folder": "concrete034", "tint": Color(0.33, 0.32, 0.30), "roughness": 0.92,
+		"folder": "concrete034", "tint": Color(0.52, 0.485, 0.42), "roughness": 0.92,
 		"metallic": 0.0, "uv_scale": 0.42, "normal": 1.40, "rough_tex_mix": 0.84,
 		"edge_color": Color(0.52, 0.50, 0.45), "edge_roughness": 0.84, "edge_metallic": 0.0,
 		"grime_color": Color(0.045, 0.06, 0.05), "grime_amount": 0.88,
@@ -503,42 +505,35 @@ const DEFS := {
 		"variation": 0.18, "clearcoat": 0.0,
 	},
 	"MAT_Seaweed": {
-		"folder": "fabric030", "tint": Color(0.11, 0.10, 0.05), "roughness": 0.86,
+		"folder": "fabric030", "tint": Color(0.46, 0.36, 0.25), "roughness": 0.86,
 		"metallic": 0.0, "uv_scale": 1.7, "normal": 1.0, "rough_tex_mix": 0.75,
 		"edge_color": Color(0.18, 0.16, 0.08), "edge_roughness": 0.74, "edge_metallic": 0.0,
 		"grime_color": Color(0.025, 0.03, 0.018), "grime_amount": 0.45,
 		"variation": 0.22, "clearcoat": 0.0,
 	},
 	"MAT_ShipHull": {
-		"folder": "metal053c", "tint": Color(0.075, 0.095, 0.12), "roughness": 0.64,
-		"metallic": 0.52, "uv_scale": 0.62, "normal": 0.90, "rough_tex_mix": 0.80,
-		"use_metal_tex": true,
-		"edge_color": Color(0.38, 0.20, 0.12), "edge_roughness": 0.78, "edge_metallic": 0.25,
-		"grime_color": Color(0.12, 0.06, 0.03), "grime_amount": 0.78,
-		"variation": 0.20, "clearcoat": 0.0,
+		"layer": "plaster001", "layer_amount": 0.76, "layer_tint": Color(0.115, 0.135, 0.155), "layer_scale": 0.28, "layer_roughness": 0.58,
+		"folder": "rust009", "tint": Color(0.46, 0.30, 0.215), "roughness": 0.88, "metallic": 0.12, "uv_scale": 0.45, "normal": 1.0,
+		"edge_strength": 0.45, "edge_color": Color(0.24, 0.12, 0.065), "edge_roughness": 0.86, "streak_noise": true, "streak": 0.65,
+		"streak_color": Color(0.20, 0.095, 0.045), "grime_color": Color(0.10, 0.055, 0.03), "grime_amount": 0.7, "variation": 0.2, "low_damp": 0.0,
 	},
 	"MAT_ShipRed": {
-		"folder": "metal053c", "tint": Color(0.34, 0.075, 0.05), "roughness": 0.70,
-		"metallic": 0.34, "uv_scale": 0.62, "normal": 0.98, "rough_tex_mix": 0.82,
-		"use_metal_tex": true,
-		"edge_color": Color(0.48, 0.25, 0.14), "edge_roughness": 0.75, "edge_metallic": 0.25,
-		"grime_color": Color(0.07, 0.035, 0.02), "grime_amount": 0.78,
-		"variation": 0.20, "clearcoat": 0.0,
+		"layer": "plaster001", "layer_amount": 0.74, "layer_tint": Color(0.40, 0.125, 0.085), "layer_scale": 0.3, "layer_roughness": 0.72,
+		"folder": "rust009", "tint": Color(0.46, 0.30, 0.215), "roughness": 0.88, "metallic": 0.12, "uv_scale": 0.45, "normal": 1.0,
+		"edge_strength": 0.45, "edge_color": Color(0.24, 0.12, 0.065), "edge_roughness": 0.86, "streak_noise": true, "streak": 0.65,
+		"streak_color": Color(0.20, 0.095, 0.045), "grime_color": Color(0.10, 0.055, 0.03), "grime_amount": 0.7, "variation": 0.2, "low_damp": 0.2,
 	},
 	"MAT_ShipDeck": {
-		"folder": "metal053c", "tint": Color(0.16, 0.20, 0.17), "roughness": 0.80,
-		"metallic": 0.26, "uv_scale": 0.78, "normal": 1.0, "rough_tex_mix": 0.84,
-		"use_metal_tex": true,
-		"edge_color": Color(0.42, 0.24, 0.14), "edge_roughness": 0.76, "edge_metallic": 0.25,
-		"grime_color": Color(0.06, 0.035, 0.02), "grime_amount": 0.80,
-		"variation": 0.20, "clearcoat": 0.0,
+		"layer": "plaster001", "layer_amount": 0.6, "layer_tint": Color(0.27, 0.31, 0.27), "layer_scale": 0.4, "layer_roughness": 0.75,
+		"folder": "rust009", "tint": Color(0.46, 0.30, 0.215), "roughness": 0.88, "metallic": 0.12, "uv_scale": 0.45, "normal": 1.0,
+		"edge_strength": 0.45, "edge_color": Color(0.24, 0.12, 0.065), "edge_roughness": 0.86, "streak_noise": true, "streak": 0.65,
+		"streak_color": Color(0.20, 0.095, 0.045), "grime_color": Color(0.10, 0.055, 0.03), "grime_amount": 0.7, "variation": 0.2, "low_damp": 0.0,
 	},
 	"MAT_ShipWhite": {
-		"folder": "paintedplaster016", "tint": Color(0.72, 0.72, 0.65), "roughness": 0.54,
-		"metallic": 0.06, "uv_scale": 0.50, "normal": 0.72, "rough_tex_mix": 0.55,
-		"edge_color": Color(0.34, 0.30, 0.25), "edge_roughness": 0.80, "edge_metallic": 0.30,
-		"grime_color": Color(0.30, 0.17, 0.085), "grime_amount": 0.85,
-		"variation": 0.16, "clearcoat": 0.06, "clearcoat_roughness": 0.35,
+		"layer": "plaster001", "layer_amount": 0.88, "layer_tint": Color(0.92, 0.89, 0.80), "layer_scale": 0.4, "layer_roughness": 0.5,
+		"folder": "rust009", "tint": Color(0.46, 0.30, 0.215), "roughness": 0.88, "metallic": 0.12, "uv_scale": 0.45, "normal": 1.0,
+		"edge_strength": 0.45, "edge_color": Color(0.24, 0.12, 0.065), "edge_roughness": 0.86, "streak_noise": true, "streak": 0.65,
+		"streak_color": Color(0.20, 0.095, 0.045), "grime_color": Color(0.10, 0.055, 0.03), "grime_amount": 0.7, "variation": 0.2, "low_damp": 0.0,
 	},
 	"MAT_ShipVoid": {
 		"folder": "concrete036", "tint": Color(0.015, 0.016, 0.017), "roughness": 0.95,
@@ -556,39 +551,31 @@ const DEFS := {
 		"variation": 0.18, "clearcoat": 0.0,
 	},
 	"MAT_ContainerBlue": {
-		"folder": "corrugatedsteel009", "tint": Color(0.07, 0.15, 0.26), "roughness": 0.60,
-		"metallic": 0.34, "uv_scale": 0.72, "normal": 0.95, "rough_tex_mix": 0.82,
-		"use_metal_tex": true,
-		"edge_color": Color(0.42, 0.24, 0.14), "edge_roughness": 0.74, "edge_metallic": 0.28,
-		"grime_color": Color(0.10, 0.055, 0.03), "grime_amount": 0.78,
-		"variation": 0.20, "clearcoat": 0.0,
+		"layer": "plaster001", "layer_amount": 0.83, "layer_tint": Color(0.13, 0.27, 0.42), "layer_scale": 0.5, "layer_roughness": 0.58,
+		"folder": "rust009", "tint": Color(0.46, 0.30, 0.215), "roughness": 0.88, "metallic": 0.12, "uv_scale": 0.45, "normal": 1.0,
+		"edge_strength": 0.45, "edge_color": Color(0.24, 0.12, 0.065), "edge_roughness": 0.86, "streak_noise": true, "streak": 0.65,
+		"streak_color": Color(0.20, 0.095, 0.045), "grime_color": Color(0.10, 0.055, 0.03), "grime_amount": 0.7, "variation": 0.2, "low_damp": 0.3,
 	},
 	"MAT_ContainerOrange": {
-		"folder": "corrugatedsteel009", "tint": Color(0.46, 0.16, 0.045), "roughness": 0.60,
-		"metallic": 0.34, "uv_scale": 0.72, "normal": 0.95, "rough_tex_mix": 0.82,
-		"use_metal_tex": true,
-		"edge_color": Color(0.46, 0.28, 0.16), "edge_roughness": 0.74, "edge_metallic": 0.28,
-		"grime_color": Color(0.10, 0.05, 0.028), "grime_amount": 0.78,
-		"variation": 0.20, "clearcoat": 0.0,
+		"layer": "plaster001", "layer_amount": 0.83, "layer_tint": Color(0.72, 0.31, 0.12), "layer_scale": 0.5, "layer_roughness": 0.58,
+		"folder": "rust009", "tint": Color(0.46, 0.30, 0.215), "roughness": 0.88, "metallic": 0.12, "uv_scale": 0.45, "normal": 1.0,
+		"edge_strength": 0.45, "edge_color": Color(0.24, 0.12, 0.065), "edge_roughness": 0.86, "streak_noise": true, "streak": 0.65,
+		"streak_color": Color(0.20, 0.095, 0.045), "grime_color": Color(0.10, 0.055, 0.03), "grime_amount": 0.7, "variation": 0.2, "low_damp": 0.3,
 	},
 	"MAT_ContainerGreen": {
-		"folder": "corrugatedsteel009", "tint": Color(0.075, 0.19, 0.115), "roughness": 0.60,
-		"metallic": 0.34, "uv_scale": 0.72, "normal": 0.95, "rough_tex_mix": 0.82,
-		"use_metal_tex": true,
-		"edge_color": Color(0.42, 0.24, 0.14), "edge_roughness": 0.74, "edge_metallic": 0.28,
-		"grime_color": Color(0.07, 0.05, 0.03), "grime_amount": 0.78,
-		"variation": 0.20, "clearcoat": 0.0,
+		"layer": "plaster001", "layer_amount": 0.83, "layer_tint": Color(0.16, 0.32, 0.22), "layer_scale": 0.5, "layer_roughness": 0.58,
+		"folder": "rust009", "tint": Color(0.46, 0.30, 0.215), "roughness": 0.88, "metallic": 0.12, "uv_scale": 0.45, "normal": 1.0,
+		"edge_strength": 0.45, "edge_color": Color(0.24, 0.12, 0.065), "edge_roughness": 0.86, "streak_noise": true, "streak": 0.65,
+		"streak_color": Color(0.20, 0.095, 0.045), "grime_color": Color(0.10, 0.055, 0.03), "grime_amount": 0.7, "variation": 0.2, "low_damp": 0.3,
 	},
 	"MAT_ContainerWhite": {
-		"folder": "corrugatedsteel009", "tint": Color(0.56, 0.54, 0.47), "roughness": 0.62,
-		"metallic": 0.24, "uv_scale": 0.72, "normal": 0.92, "rough_tex_mix": 0.80,
-		"use_metal_tex": true,
-		"edge_color": Color(0.40, 0.24, 0.14), "edge_roughness": 0.76, "edge_metallic": 0.25,
-		"grime_color": Color(0.16, 0.10, 0.06), "grime_amount": 0.82,
-		"variation": 0.18, "clearcoat": 0.0,
+		"layer": "plaster001", "layer_amount": 0.85, "layer_tint": Color(0.82, 0.79, 0.70), "layer_scale": 0.5, "layer_roughness": 0.55,
+		"folder": "rust009", "tint": Color(0.46, 0.30, 0.215), "roughness": 0.88, "metallic": 0.12, "uv_scale": 0.45, "normal": 1.0,
+		"edge_strength": 0.45, "edge_color": Color(0.24, 0.12, 0.065), "edge_roughness": 0.86, "streak_noise": true, "streak": 0.65,
+		"streak_color": Color(0.20, 0.095, 0.045), "grime_color": Color(0.10, 0.055, 0.03), "grime_amount": 0.7, "variation": 0.2, "low_damp": 0.3,
 	},
 	"MAT_BoatOrange": {
-		"folder": "paintedplaster016", "tint": Color(0.50, 0.16, 0.05), "roughness": 0.66,
+		"folder": "wood066", "tint": Color(0.66, 0.25, 0.09), "roughness": 0.66,
 		"metallic": 0.12, "uv_scale": 0.60, "normal": 0.70, "rough_tex_mix": 0.52,
 		"edge_color": Color(0.34, 0.20, 0.12), "edge_roughness": 0.78, "edge_metallic": 0.2,
 		"grime_color": Color(0.08, 0.045, 0.025), "grime_amount": 0.80,
@@ -602,21 +589,21 @@ const DEFS := {
 		"variation": 0.18, "clearcoat": 0.0,
 	},
 	"MAT_Tarp": {
-		"folder": "fabric019", "tint": Color(0.46, 0.41, 0.30), "roughness": 0.96,
+		"folder": "fabric019", "tint": Color(0.60, 0.545, 0.43), "roughness": 0.96,
 		"metallic": 0.0, "uv_scale": 1.6, "normal": 1.15, "rough_tex_mix": 0.84,
 		"edge_color": Color(0.58, 0.50, 0.36), "edge_roughness": 0.95, "edge_metallic": 0.0,
 		"grime_color": Color(0.10, 0.09, 0.055), "grime_amount": 0.68,
 		"variation": 0.18, "clearcoat": 0.0,
 	},
 	"MAT_DriftWood": {
-		"folder": "woodsiding005", "tint": Color(0.46, 0.41, 0.32), "roughness": 0.88,
+		"folder": "wood066", "tint": Color(0.56, 0.54, 0.57), "roughness": 0.88,
 		"metallic": 0.0, "uv_scale": 0.85, "normal": 1.15, "rough_tex_mix": 0.82,
 		"edge_color": Color(0.58, 0.52, 0.41), "edge_roughness": 0.86, "edge_metallic": 0.0,
 		"grime_color": Color(0.09, 0.08, 0.055), "grime_amount": 0.62,
 		"variation": 0.22, "clearcoat": 0.0,
 	},
 	"MAT_DriftWoodDark": {
-		"folder": "woodsiding005", "tint": Color(0.20, 0.16, 0.11), "roughness": 0.80,
+		"folder": "wood066", "tint": Color(0.33, 0.29, 0.285), "roughness": 0.80,
 		"metallic": 0.0, "uv_scale": 0.85, "normal": 1.20, "rough_tex_mix": 0.84,
 		"edge_color": Color(0.36, 0.30, 0.22), "edge_roughness": 0.78, "edge_metallic": 0.0,
 		"grime_color": Color(0.035, 0.028, 0.02), "grime_amount": 0.66,
@@ -637,7 +624,7 @@ const DEFS := {
 		"variation": 0.24, "clearcoat": 0.0,
 	},
 	"MAT_DuneGrass": {
-		"folder": "fabric030", "tint": Color(0.54, 0.47, 0.27), "roughness": 0.92,
+		"folder": "fabric030", "tint": Color(0.70, 0.62, 0.40), "roughness": 0.92,
 		"metallic": 0.0, "uv_scale": 1.6, "normal": 1.0, "rough_tex_mix": 0.78,
 		"edge_color": Color(0.65, 0.57, 0.34), "edge_roughness": 0.88, "edge_metallic": 0.0,
 		"grime_color": Color(0.11, 0.095, 0.05), "grime_amount": 0.52,
@@ -681,15 +668,10 @@ const DEFS := {
 	},
 	# Paleta del Camp dels Vàndalos (fusta, ferralla, roba i droga).
 	"MAT_ScrapCorrugated": {
-		"folder": "corrugatedsteel009", "tint": Color(0.34, 0.325, 0.295), "roughness": 0.64,
-		"metallic": 0.55, "uv_scale": 1.55, "normal": 2.1, "rough_tex_mix": 0.88,
-		"use_metal_tex": true,
-		"edge_color": Color(0.60, 0.54, 0.45), "edge_roughness": 0.46, "edge_metallic": 0.68,
-		"grime_color": Color(0.036, 0.024, 0.015), "grime_amount": 0.94,
-		"rust": 0.88, "rust_color": Color(0.29, 0.11, 0.04),
-		"variation": 0.34, "clearcoat": 0.0,
-		"detail": 0.45, "detail_normal": 0.58, "macro": 0.32,
-		"streak": 0.66, "streak_color": Color(0.045, 0.034, 0.024),
+		"layer": "plaster001", "layer_amount": 0.60, "layer_tint": Color(0.40, 0.40, 0.385), "layer_scale": 0.55, "layer_roughness": 0.52,
+		"folder": "rust009", "tint": Color(0.44, 0.30, 0.215), "roughness": 0.86, "metallic": 0.15, "uv_scale": 1.0, "normal": 1.5,
+		"edge_strength": 0.4, "edge_color": Color(0.25, 0.135, 0.075), "edge_roughness": 0.86, "streak_noise": true, "streak": 0.7,
+		"streak_color": Color(0.20, 0.10, 0.05), "grime_color": Color(0.09, 0.055, 0.035), "grime_amount": 0.75, "variation": 0.25, "low_damp": 0.3,
 	},
 	"MAT_CampIron": {
 		"folder": "metal053c", "tint": Color(0.13, 0.105, 0.088), "roughness": 0.72,
@@ -702,16 +684,18 @@ const DEFS := {
 		"detail": 0.48, "detail_normal": 0.66, "macro": 0.34,
 	},
 	"MAT_CampBark": {
-		"folder": "wood051", "tint": Color(0.34, 0.28, 0.20), "roughness": 0.96,
-		"metallic": 0.0, "uv_scale": 0.86, "normal": 2.35, "rough_tex_mix": 0.92,
-		"edge_color": Color(0.42, 0.36, 0.28), "edge_roughness": 0.90, "edge_metallic": 0.0,
-		"grime_color": Color(0.018, 0.015, 0.012), "grime_amount": 0.97,
+		"edge_strength": 0.3,
+		"folder": "wood051", "tint": Color(0.265, 0.220, 0.165), "roughness": 0.96,
+		"metallic": 0.0, "uv_scale": 1.1, "normal": 2.35, "rough_tex_mix": 0.92,
+		"edge_color": Color(0.31, 0.265, 0.205), "edge_roughness": 0.90, "edge_metallic": 0.0,
+		"grime_color": Color(0.018, 0.015, 0.012), "grime_amount": 0.85,
 		"detail": 0.55, "detail_normal": 0.72, "macro": 0.38, "macro_scale": 0.37,
 		"variation": 0.36, "clearcoat": 0.0,
 		"streak": 0.72, "streak_color": Color(0.022, 0.020, 0.016),
 		"low_damp": 0.46, "low_damp_height": 1.05,
 	},
 	"MAT_CampHorn": {
+		"edge_strength": 0.4,
 		"folder": "plaster007", "tint": Color(0.28, 0.23, 0.17), "roughness": 0.54,
 		"metallic": 0.0, "uv_scale": 1.9, "normal": 1.45, "rough_tex_mix": 0.84,
 		"edge_color": Color(0.58, 0.50, 0.37), "edge_roughness": 0.42, "edge_metallic": 0.0,
@@ -725,20 +709,22 @@ const DEFS := {
 	# baixa i brutícia a les vores. Els vells MAT_VandalRed/MAT_Tarp* queden
 	# per compatibilitat, però el kit nou fa servir aquests.
 	"MAT_CampWood": {
-		"folder": "wood066", "tint": Color(0.37, 0.285, 0.195), "roughness": 0.92,
+		"edge_strength": 0.35,
+		"folder": "wood066", "tint": Color(0.345, 0.285, 0.212), "roughness": 0.92,
 		"metallic": 0.0, "uv_scale": 0.90, "normal": 1.95, "rough_tex_mix": 0.90,
-		"edge_color": Color(0.60, 0.48, 0.34), "edge_roughness": 0.84, "edge_metallic": 0.0,
-		"grime_color": Color(0.04, 0.03, 0.02), "grime_amount": 0.92,
+		"edge_color": Color(0.40, 0.335, 0.255), "edge_roughness": 0.84, "edge_metallic": 0.0,
+		"grime_color": Color(0.04, 0.03, 0.02), "grime_amount": 0.75,
 		"detail": 0.46, "detail_normal": 0.60, "macro": 0.32, "macro_scale": 0.31,
 		"variation": 0.28, "clearcoat": 0.0,
 		"streak": 0.62, "streak_color": Color(0.038, 0.032, 0.024),
 		"low_damp": 0.42, "low_damp_height": 1.05,
 	},
 	"MAT_CampWoodDark": {
-		"folder": "wood051", "tint": Color(0.20, 0.152, 0.102), "roughness": 0.94,
+		"edge_strength": 0.35,
+		"folder": "wood051", "tint": Color(0.215, 0.170, 0.122), "roughness": 0.94,
 		"metallic": 0.0, "uv_scale": 1.0, "normal": 2.05, "rough_tex_mix": 0.90,
-		"edge_color": Color(0.36, 0.28, 0.19), "edge_roughness": 0.86, "edge_metallic": 0.0,
-		"grime_color": Color(0.022, 0.017, 0.012), "grime_amount": 0.95,
+		"edge_color": Color(0.29, 0.235, 0.17), "edge_roughness": 0.86, "edge_metallic": 0.0,
+		"grime_color": Color(0.022, 0.017, 0.012), "grime_amount": 0.8,
 		"detail": 0.48, "detail_normal": 0.62, "macro": 0.34, "macro_scale": 0.33,
 		"variation": 0.30, "clearcoat": 0.0,
 		"streak": 0.66, "streak_color": Color(0.025, 0.021, 0.016),
@@ -769,9 +755,9 @@ const DEFS := {
 		"variation": 0.24, "clearcoat": 0.0,
 	},
 	"MAT_CampClothRed": {
-		"folder": "fabric030", "tint": Color(0.40, 0.050, 0.032), "roughness": 0.94,
+		"folder": "fabric030", "tint": Color(0.27, 0.046, 0.034), "roughness": 0.94,
 		"metallic": 0.0, "uv_scale": 2.9, "normal": 1.55, "rough_tex_mix": 0.88,
-		"edge_color": Color(0.48, 0.14, 0.085), "edge_roughness": 0.92, "edge_metallic": 0.0,
+		"edge_color": Color(0.31, 0.10, 0.07), "edge_roughness": 0.92, "edge_metallic": 0.0,
 		"grime_color": Color(0.035, 0.016, 0.011), "grime_amount": 0.88,
 		"detail": 0.44, "detail_normal": 0.55, "macro": 0.26,
 		"variation": 0.28, "clearcoat": 0.0,
@@ -794,17 +780,18 @@ const DEFS := {
 		"variation": 0.22, "clearcoat": 0.0,
 	},
 	"MAT_VandalRed": {
-		"folder": "fabric030", "tint": Color(0.42, 0.055, 0.042), "roughness": 0.88,
-		"metallic": 0.0, "uv_scale": 1.5, "normal": 0.9, "rough_tex_mix": 0.82,
-		"edge_color": Color(0.50, 0.12, 0.075), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"folder": "fabric030", "tint": Color(0.25, 0.048, 0.036), "roughness": 0.88,
+		"metallic": 0.0, "uv_scale": 2.6, "normal": 1.3, "rough_tex_mix": 0.82,
+		"edge_color": Color(0.29, 0.085, 0.06), "edge_roughness": 0.9, "edge_metallic": 0.0,
 		"grime_color": Color(0.045, 0.018, 0.013), "grime_amount": 0.74,
 		"variation": 0.2, "clearcoat": 0.0,
 	},
 	"MAT_VandalBone": {
-		"folder": "plaster007", "tint": Color(0.60, 0.53, 0.39), "roughness": 0.74,
+		"edge_strength": 0.35,
+		"folder": "plaster007", "tint": Color(0.66, 0.595, 0.455), "roughness": 0.74,
 		"metallic": 0.0, "uv_scale": 2.15, "normal": 1.65, "rough_tex_mix": 0.86,
-		"edge_color": Color(0.78, 0.71, 0.55), "edge_roughness": 0.68, "edge_metallic": 0.0,
-		"grime_color": Color(0.055, 0.038, 0.020), "grime_amount": 0.96,
+		"edge_color": Color(0.72, 0.66, 0.52), "edge_roughness": 0.68, "edge_metallic": 0.0,
+		"grime_color": Color(0.055, 0.038, 0.020), "grime_amount": 0.72,
 		"detail": 0.55, "detail_normal": 0.68, "macro": 0.36, "macro_scale": 0.42,
 		"variation": 0.34, "clearcoat": 0.0,
 		"streak": 0.58, "streak_color": Color(0.075, 0.052, 0.028),
@@ -894,6 +881,12 @@ static func get_material(mat_name: String) -> Material:
 
 
 static func _make_material(mat_name: String) -> Material:
+	if FurnitureMaterialLibrary.has_material(mat_name):
+		return FurnitureMaterialLibrary.make(mat_name)
+	if CoastMaterialLibrary.has_material(mat_name):
+		return CoastMaterialLibrary.make(mat_name)
+	if CampMaterialLibrary.has_material(mat_name):
+		return CampMaterialLibrary.make(mat_name)
 	match mat_name:
 		"MAT_Glow":
 			var glow := StandardMaterial3D.new()
@@ -918,17 +911,8 @@ static func _make_material(mat_name: String) -> Material:
 			frosted.clearcoat = 0.3
 			return frosted
 		"MAT_GlassWindow":
-			var win := StandardMaterial3D.new()
+			var win := GlassMaterial.window(Color(0.12, 0.15, 0.16))
 			win.resource_name = mat_name
-			win.albedo_color = Color(0.045, 0.07, 0.08, 1.0)
-			win.roughness = 0.12
-			win.metallic = 0.45
-			win.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
-			win.clearcoat_enabled = true
-			win.clearcoat = 0.5
-			win.clearcoat_roughness = 0.1
-			win.rim_enabled = true
-			win.rim = 0.25
 			return win
 		"MAT_ScreenGreen":
 			var scr := StandardMaterial3D.new()
@@ -1087,17 +1071,8 @@ static func _make_material(mat_name: String) -> Material:
 			ember.emission_energy_multiplier = 1.6
 			return ember
 		"MAT_GlassDirty":
-			var glass := StandardMaterial3D.new()
+			var glass := GlassMaterial.make(Color(0.24, 0.31, 0.29, 0.42), 0.7)
 			glass.resource_name = mat_name
-			glass.albedo_color = Color(0.11, 0.155, 0.14, 0.55)
-			glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			glass.roughness = 0.12
-			glass.metallic = 0.25
-			glass.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
-			glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-			glass.clearcoat_enabled = true
-			glass.clearcoat = 0.5
-			glass.clearcoat_roughness = 0.08
 			return glass
 		"MAT_DrugGlass":
 			# Vidre d'ampolla i xeringa del laboratori: translúcid i verdós.

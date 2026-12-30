@@ -89,5 +89,5 @@ func _init() -> void:
 		"oil": 0.5, "damp": 0.9, "moss": 0.45, "rust": 0.6,
 	}
 	dressing = {
-		"seed": 3102, "papers": 7, "cables": 3, "weeds": 0, "tarps": 1, "drapes": 2, "panels": 0,
+		"seed": 3102, "papers": 7, "cables": 3, "weeds": 0, "tarps": 0, "drapes": 2, "panels": 0,
 	}

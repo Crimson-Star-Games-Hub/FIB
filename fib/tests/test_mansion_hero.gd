@@ -138,11 +138,13 @@ func test_hero_material_library_complete() -> void:
 		assert_true(sm.get_shader_parameter("albedo_tex") != null, "'%s' ha de tenir albedo" % mat_name)
 		assert_true(sm.get_shader_parameter("normal_tex") != null, "'%s' ha de tenir normal map" % mat_name)
 		assert_true(sm.get_shader_parameter("rough_tex") != null, "'%s' ha de tenir roughness" % mat_name)
-	for special in ["MAT_GlassDirty", "MAT_GlassFrosted", "MAT_Glow"]:
+	assert_true(GlassMaterial.is_transparent(HeroMaterialLibrary.get_material("MAT_GlassDirty")),
+		"El vidre brut ha de ser translúcid")
+	for special in ["MAT_GlassFrosted", "MAT_Glow"]:
 		var m2 := HeroMaterialLibrary.get_material(special)
 		assert_true(m2 != null, "Material especial '%s' s'ha de crear" % special)
 		assert_true(m2 is StandardMaterial3D, "'%s' ha de ser StandardMaterial3D" % special)
-	var shader_text := FileAccess.get_file_as_string("res://shaders/hero_pbr.gdshader")
+	var shader_text := FileAccess.get_file_as_string("res://shaders/hero_pbr_body.gdshaderinc")
 	assert_contains(shader_text, "edge_strength", "El shader ha de tenir desgast d'arestes")
 	assert_contains(shader_text, "grime_amount", "El shader ha de tenir brutícia")
 	assert_contains(shader_text, "wear_col = COLOR.rgb", "El shader ha de llegir les màscares de vèrtex")

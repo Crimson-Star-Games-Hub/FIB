@@ -35,6 +35,7 @@ const REQUIRED_ALIASES := [
 	&"peg_rail", &"wash_basin", &"office_desk", &"hanging_lamp",
 	&"linear_light", &"pallet_crates", &"hand_truck",
 	&"crate_open_cans", &"crate_open_parts", &"cardboard_collapsed", &"scrap_pile",
+	&"fire_extinguisher", &"hose_reel", &"traffic_cone", &"roof_debris",
 ]
 
 const OWN_MATERIALS := [
@@ -45,7 +46,7 @@ const OWN_MATERIALS := [
 	"MAT_FactoryClothRed", "MAT_FactoryClothBlue", "MAT_FactoryClothCream",
 ]
 const SPECIAL_MATERIALS := ["MAT_FactoryGlow"]
-const WALL_ALIASES := [&"peg_rail", &"wash_basin"]
+const WALL_ALIASES := [&"hose_reel", &"peg_rail", &"wash_basin"]
 const CEILING_ALIASES := [&"hanging_lamp", &"linear_light"]
 
 
@@ -121,7 +122,7 @@ func test_factories_use_brutalist_shell_and_blender_assets() -> void:
 	assert_contains(world_text, "_build_wear", "El món ha de cridar el mòdul de desgast")
 	var wear_text := _read_text("res://scripts/factory_wear.gd")
 	assert_contains(wear_text, "class_name FactoryWear", "Ha d'existir el mòdul FactoryWear")
-	assert_contains(wear_text, "_paint_chips", "Falten les estelles de pintura verda")
+	assert_contains(wear_text, "_rust_streaks", "Falten els regalims de rovell sota els finestrals")
 	assert_contains(wear_text, "_conserves_wear", "Falten el gel i els regalims de la cambra freda")
 	assert_contains(wear_text, "_hierros_wear", "Falten el sutge i l'oli de la forja i la premsa")
 	assert_contains(wear_text, "_textiles_wear", "Falten els tints i els retalls tèxtils")
@@ -179,27 +180,27 @@ func test_factory_assets_real_world_scale_and_origins() -> void:
 			assert_true(box.position.y > 1.0 and box.end.y > 9.5,
 				"El pont grua ha d'anar de la cota del ganxo fins a la coberta")
 		else:
-			assert_true(absf(box.position.y) <= 0.03,
+			assert_true(absf(box.position.y) <= (0.06 if alias == &"roof_debris" else 0.03),
 				"%s ha de reposar a Y=0 (min_y=%.3f)" % [alias, box.position.y])
 		inst.free()
 	var checks := {
 		&"conveyor": {"size": Vector3(4.10, 0.98, 1.24), "tol": 0.15},
 		&"conveyor_stalled": {"size": Vector3(4.26, 1.04, 1.88), "tol": 0.16},
-		&"can_tray_spilled": {"size": Vector3(1.63, 0.30, 1.32), "tol": 0.12},
-		&"labeler_stalled": {"size": Vector3(3.62, 2.78, 2.28), "tol": 0.20},
-		&"crate_open_cans": {"size": Vector3(1.41, 0.55, 0.87), "tol": 0.12},
+		&"can_tray_spilled": {"size": Vector3(1.55, 0.36, 1.14), "tol": 0.12},
+		&"labeler_stalled": {"size": Vector3(3.52, 2.78, 2.10), "tol": 0.20},
+		&"crate_open_cans": {"size": Vector3(1.46, 0.61, 0.75), "tol": 0.12},
 		&"crate_open_parts": {"size": Vector3(1.43, 0.55, 0.70), "tol": 0.12},
 		&"cardboard_collapsed": {"size": Vector3(1.56, 0.46, 1.17), "tol": 0.15},
-		&"scrap_pile": {"size": Vector3(1.18, 0.47, 1.08), "tol": 0.15},
+		&"scrap_pile": {"size": Vector3(1.31, 0.45, 1.22), "tol": 0.15},
 		&"spool_rack_tipped": {"size": Vector3(2.68, 0.51, 1.74), "tol": 0.15},
-		&"hydraulic_press_stalled": {"size": Vector3(3.02, 3.31, 2.53), "tol": 0.20},
-		&"cut_saw_stalled": {"size": Vector3(3.20, 2.07, 2.13), "tol": 0.20},
+		&"hydraulic_press_stalled": {"size": Vector3(2.84, 3.30, 2.31), "tol": 0.20},
+		&"cut_saw_stalled": {"size": Vector3(3.06, 2.01, 1.97), "tol": 0.20},
 		&"locker_row": {"size": Vector3(3.84, 2.24, 0.63), "tol": 0.12},
 		&"hanging_lamp": {"size": Vector3(0.76, 2.88, 0.76), "tol": 0.12},
 		&"linear_light": {"size": Vector3(1.60, 0.17, 0.21), "tol": 0.08},
-		&"overhead_crane": {"size": Vector3(28.84, 6.67, 1.00), "tol": 0.30},
+		&"overhead_crane": {"size": Vector3(28.82, 6.51, 0.98), "tol": 0.30},
 		&"fish_table": {"size": Vector3(2.57, 1.20, 1.14), "tol": 0.15},
-		&"workbench": {"size": Vector3(2.16, 1.88, 1.04), "tol": 0.15},
+		&"workbench": {"size": Vector3(2.14, 1.88, 1.28), "tol": 0.15},
 		&"pallet_crates": {"size": Vector3(1.12, 1.04, 1.06), "tol": 0.15},
 	}
 	for alias in checks.keys():

@@ -39,4 +39,14 @@ func test_shape_is_untouched() -> void:
 	assert_true(mat.use_z_clip_scale, "La separació ha de ser només de profunditat")
 	assert_gt(0.001, 1.0 - mat.z_clip_scale, "Ha de ser imperceptible")
 	var glass := MaterialFactory.make_glass(Color(0.5, 0.5, 0.5, 0.4))
-	assert_false(glass.use_z_clip_scale, "El vidre ja té el seu propi ordre de pintat")
+	assert_eq(SurfaceLift.of(glass), 0.0, "El vidre ja té el seu propi ordre de pintat")
+
+
+## Amb `z_clip_scale` directe, a 30 m una superfície tapava el que tenia 12 m al davant.
+func test_far_surfaces_do_not_show_through_walls() -> void:
+	var mat := MaterialFactory.make_metal(Color(0.5, 0.5, 0.5))
+	var shift := 30.0 * 30.0 * (1.0 - mat.z_clip_scale) / SurfaceLift.CAMERA_NEAR
+	assert_gt(shift, 0.0, "De lluny també s'han de separar")
+	assert_gt(0.2, shift, "A 30 m no pot travessar una paret")
+	var body := FileAccess.get_file_as_string("res://shaders/hero_pbr_body.gdshaderinc")
+	assert_false(body.contains("Z_CLIP_SCALE"), "Al shader propi la separació ha de ser proporcional a la distància")

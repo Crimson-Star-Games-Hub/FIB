@@ -6,6 +6,7 @@ extends RefCounted
 
 const ASSETS := preload("res://scripts/factory_assets.gd")
 const MANSION := preload("res://scripts/mansion_assets.gd")
+const RASO := preload("res://scripts/raso_assets.gd")
 
 const X_HALF := FactoryLayout.X_HALF
 const Z_HALF := FactoryLayout.Z_HALF
@@ -48,19 +49,9 @@ func _build_office(parent: Node3D) -> void:
 	MANSION.spawn_hospital(root, "office_chair", Vector3(-13.05, 0.0, -7.3), -90.0, 1.0, true)
 	MANSION.spawn_hospital(root, "file_cabinet", Vector3(-14.28, 0.0, -9.13), 0.0, 1.0, true)
 	MANSION.spawn_ajuntament(root, "safe", Vector3(-14.25, 0.0, -5.85), 90.0, 0.78, true)
-	# Suro d'anuncis amb fulls i xinxetes a la paret oest.
+	# Tauler d'anuncis reutilitzat de l'Ajuntament, a la paret oest.
 	var wall_x := -X_HALF + WALL_T * 0.5
-	_b.mesh_box(Vector3(0.08, 1.15, 1.60), Vector3(wall_x + 0.04, 2.05, -7.25),
-		_b.mat("cardboard"), Vector3.ZERO, root)
-	_b.mesh_box(Vector3(0.03, 1.05, 1.50), Vector3(wall_x + 0.085, 2.05, -7.25),
-		_b.mat("wood"), Vector3.ZERO, root)
-	for i in range(5):
-		var py := 1.62 + float(i % 2) * 0.42 + float(i / 4) * 0.28
-		var pz := -7.80 + float(i % 4) * 0.38
-		_b.mesh_box(Vector3(0.018, 0.24, 0.30), Vector3(wall_x + 0.108, py, pz),
-			_b.mat("paper"), Vector3(0.06 * float(i % 3 - 1), 0.0, 0.0), root)
-		_b.mesh_cylinder(0.022, 0.03, Vector3(wall_x + 0.125, py + 0.09, pz),
-			_b.mat("red"), Vector3(0.0, 0.0, PI * 0.5), root)
+	MANSION.spawn_ajuntament(root, "notice_board", Vector3(wall_x + 0.004, 1.75, -7.25), 90.0, 0.9, false)
 	# Rellotge de paret reutilitzat de l'Ajuntament (encastat a la paret).
 	MANSION.spawn_ajuntament(root, "clock", Vector3(wall_x - 0.01, 3.05, -7.25), 90.0, 0.85, false)
 	# Paperera, cartró xafat al racó i llum lineal de sostre amb el seu punt de llum.
@@ -133,20 +124,13 @@ func _build_hall_details(parent: Node3D) -> void:
 		_hero(root, "linear_light", Vector3(float(x), 3.60, -7.2), 0.0, false)
 	_b.add_light(Vector3(9.0, 3.2, -7.0), Color(0.72, 0.82, 0.82), 1.35, 9.5, root, false)
 	# Extintor, mànega d'incendi i escombraries.
-	_b.mesh_cylinder(0.14, 0.62, Vector3(X_HALF - 0.55, 0.31, Z_HALF - 0.65),
-		_b.mat("red"), Vector3.ZERO, root)
-	_b.mesh_box(Vector3(0.36, 0.28, 0.10), Vector3(X_HALF - 0.55, 0.72, Z_HALF - 0.65),
-		_b.mat("dark"), Vector3.ZERO, root)
-	_b.mesh_cylinder(0.30, 0.10, Vector3(X_HALF - 0.35, 1.25, 7.8),
-		_b.mat("red"), Vector3(PI * 0.5, 0.0, 0.0), root)
+	_hero(root, "fire_extinguisher", Vector3(X_HALF - 0.55, 0.0, Z_HALF - 0.65), -60.0, false)
+	_hero(root, "hose_reel", Vector3(X_HALF - WALL_T * 0.5, 1.35, -2.4), -90.0, false)
 	MANSION.spawn_hospital(root, "bin", Vector3(-14.0, 0.0, 9.1), 0.0, 0.80, true)
 	# Cons de seguretat.
-	for pos in [Vector3(-2.3, 0.0, -6.3), Vector3(2.4, 0.0, -6.4)]:
-		_b.mesh_cylinder(0.10, 0.08, Vector3(pos.x, 0.04, pos.z), _b.mat("dark"), Vector3.ZERO, root)
-		_b.mesh_cylinder(0.035, 0.48, Vector3(pos.x, 0.30, pos.z), _b.mat("hazard"), Vector3.ZERO, root)
-	# Runa de racó, petita i enganxada a la cantonada per no entrar dins dels
-	# assets dels temes (piles, telers o barrils).
-	_b.rubble(Vector3(-12.75, 0.0, 8.8), 0.35, 8, root)
-	_b.rubble(Vector3(13.0, 0.0, -2.0), 0.5, 6, root)
+	for pos in [Vector3(-3.45, 0.0, -5.30), Vector3(2.4, 0.0, -6.4)]:
+		_hero(root, "traffic_cone", pos, pos.x * 25.0, false)
+	# Runa de racó, petita i lluny dels assets dels temes.
+	RASO.spawn(root, "rubble_chunks", Vector3(13.9, 0.0, -3.95), 40.0, 0.2)
 	# Rellotge industrial de la nau reutilitzat de l'Ajuntament.
 	MANSION.spawn_ajuntament(root, "clock", Vector3(-X_HALF + WALL_T * 0.5 - 0.01, 5.6, 3.0), 90.0, 1.0, false)

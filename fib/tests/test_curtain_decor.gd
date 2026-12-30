@@ -9,8 +9,7 @@ extends McpTestSuite
 const HERO_DRESSING := "res://scripts/hero_dressing.gd"
 const DECAL_PASS := "res://scripts/decal_pass.gd"
 const DECAL_DRESSER := "res://scripts/decal_dresser.gd"
-const HERO_SHADER := "res://shaders/hero_pbr.gdshader"
-const VESTIBULE := "res://scripts/art_deco_vestibule.gd"
+const HERO_SHADER := "res://shaders/hero_pbr_body.gdshaderinc"
 const AUDIT := "res://tests/audit_curtains_posters_all.gd"
 
 
@@ -126,8 +125,6 @@ func test_curtain_rule_is_wired_into_code_audit_and_docs() -> void:
 		"DecalDresser ha d'excloure la capa de decoració mòbil")
 	assert_contains(_read(HERO_SHADER), "(sway_z * 0.5 + 0.5)",
 		"El vent de les cortines ha d'onejar-les només cap endins, no contra la paret")
-	assert_contains(_read(VESTIBULE), "DecalDresser.DECAL_CULL_MASK",
-		"Els decals del vestíbul també han d'excloure la capa de decoració mòbil")
 	assert_true(ResourceLoader.exists(AUDIT), "Ha d'existir l'auditoria de cortines i cartells")
 	assert_contains(_read(AUDIT), "CORTINA-CARTELL",
 		"L'auditoria ha de denunciar els conflictes de cortina i cartell")

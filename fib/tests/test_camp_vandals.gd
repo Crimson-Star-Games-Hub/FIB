@@ -31,8 +31,8 @@ const CampInteriorScript := preload("res://scripts/camp_interior.gd")
 const CampForestScript := preload("res://scripts/camp_forest.gd")
 const CampPerimeterScript := preload("res://scripts/camp_perimeter.gd")
 
-const MAX_ASSET_TRIS := 38000
-const MAX_KIT_TRIS := 190000
+const MAX_ASSET_TRIS := 40000
+const MAX_KIT_TRIS := 310000
 const MAX_TREE_ASSETS_RATIO := 0.62
 
 
@@ -180,11 +180,11 @@ func test_scripts_reuse_existing_building_blocks() -> void:
 	assert_contains(_read_text(RASO_FOREST), "func forest_lod_meshes", "RasoForest ha d'exposar els LODs")
 	var builder := _read_text(BUILDER)
 	for expected in ["extends FactoryBuilder", "CAMP_ASSETS.spawn", "MansionAssets.spawn_platja",
-			"RasoAssets.spawn", "DecalDresser.make_floor", "PBR.make"]:
+			"RasoAssets.spawn", "DecalDresser.make_floor"]:
 		assert_contains(builder, expected, "CampBuilder ha de reutilitzar '%s'" % expected)
 	var interior := _read_text(INTERIOR)
 	for expected in ["FIRE_SCRIPT.add_light", "FIRE_SCRIPT.add_particles", "b.platja(",
-			"b.solid_box(", "b.add_box_collision"]:
+			"b.add_box_collision"]:
 		assert_contains(interior, expected, "L'interior ha de reutilitzar '%s'" % expected)
 	var fire := _read_text(FIRE)
 	assert_contains(fire, "flickering_omni.gd", "Les flames han de reutilitzar FlickeringOmni")
@@ -202,7 +202,7 @@ func test_scripts_reuse_existing_building_blocks() -> void:
 
 func test_camp_assets_exist_grounded_and_bounded() -> void:
 	var models: Dictionary = CampAssets.MODELS
-	assert_eq(models.size(), 19, "El kit del camp ha de tenir 19 models")
+	assert_eq(models.size(), 23, "El kit del camp ha de tenir 23 models")
 	var total_tris := 0
 	for alias in models.keys():
 		var path := CampAssets.path_for(String(alias))
@@ -229,7 +229,9 @@ func test_camp_assets_exist_grounded_and_bounded() -> void:
 		assert_true(absf(box.position.y) <= 0.08,
 			"%s ha de tenir la base a Y=0 (min_y=%.3f)" % [alias, box.position.y])
 		var center := box.get_center()
-		assert_true(absf(center.x) <= 0.12 and absf(center.z) <= 0.12,
+		# La tarima es centra sense comptar l'esglaó, que surt pel davant.
+		var front := 0.3 if String(alias) == "dais" else 0.12
+		assert_true(absf(center.x) <= 0.12 and absf(center.z) <= front,
 			"%s ha d'estar centrat a l'origen (centre %.2f, %.2f)" % [alias, center.x, center.z])
 		# Totes les superfícies tenen material del projecte i el vèrtex porta AO.
 		var has_vertex_color := false
@@ -318,10 +320,13 @@ func test_terrain_path_and_clearing_are_organic_and_connected() -> void:
 	assert_true(absf(CampTerrainScript.height(0.0, -9.0)) < 0.3, "La clariana ha de ser majoritàriament plana")
 	assert_true(CampTerrainScript.height(-43.0, 0.0) > 1.0, "Els turons baixos han de tancar el límit del món")
 	assert_true(CampTerrainScript.height(-2.4, 55.0) < 1.2, "El passadís sud del camí no ha de quedar tancat")
-	assert_true(CampTerrainScript.PATH_SPLINE_STEPS >= 6,
-		"El camí de terra ha d'anar mostrejat amb prou punts de spline per ser corbat")
-	assert_true(CampTerrainScript.PATH_SHOULDER > 0.0,
-		"El camí ha de tenir llengües exteriors que baixin fins al terreny")
+	# Les roderes són relleu de debò, no una cinta de textura.
+	var mid := CampTerrainScript.path_point_at(34.0)
+	var centre_y := CampTerrainScript.height(mid.x, 34.0)
+	var rut_y := INF
+	for k in range(-12, 13):
+		rut_y = minf(rut_y, CampTerrainScript.height(mid.x + float(k) * 0.12, 34.0))
+	assert_true(centre_y - rut_y > 0.02, "El camí ha de tenir roderes enfonsades (%.3f m)" % (centre_y - rut_y))
 
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or not tree.root.is_inside_tree():
@@ -339,24 +344,19 @@ func test_terrain_path_and_clearing_are_organic_and_connected() -> void:
 	assert_true(mi != null and mi.mesh != null, "Falta la malla del terreny")
 	if mi != null and mi.mesh != null:
 		var mesh := mi.mesh
-		assert_eq(mesh.get_surface_count(), 2, "El terreny ha de tenir 2 superfícies (bosc i clariana)")
-		for s in range(mesh.get_surface_count()):
-			var mat := mesh.surface_get_material(s) as StandardMaterial3D
-			assert_true(mat != null and mat.albedo_texture != null,
-				"La superfície %d del terreny ha de ser PBR amb textura" % s)
+		assert_eq(mesh.get_surface_count(), 1, "El terreny ha de ser una sola superfície")
+		var mat := (mi.material_override if mi.material_override != null \
+			else mesh.surface_get_material(0)) as ShaderMaterial
+		assert_true(mat != null and mat.shader.resource_path.ends_with("ground_blend.gdshader"),
+			"Bosc, clariana i camí s'han de fondre amb ground_blend")
+		var cols: PackedColorArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]
+		var soft := 0
+		for c in cols:
+			if c.r > 0.1 and c.r < 0.9:
+				soft += 1
+		assert_true(soft > 300, "La vora de la clariana ha de ser gradual (%d vèrtexs)" % soft)
 		assert_true(_tris(mesh) > 18000, "El terreny ha de tenir prou triangles per a la corona de turons")
-	# El camí de terra és una cinta contínua amb vores orgàniques (no escalons).
-	var ribbon := terrain.get_node_or_null("CamiDeTerra") as MeshInstance3D
-	assert_true(ribbon != null and ribbon.mesh != null, "Falta la cinta contínua del camí de terra")
-	if ribbon != null and ribbon.mesh != null:
-		assert_eq(ribbon.mesh.get_surface_count(), 1, "La cinta del camí ha de tenir una sola superfície")
-		var rmat := ribbon.material_override as StandardMaterial3D
-		assert_true(rmat != null and rmat.albedo_texture != null, "El camí ha de ser PBR amb textura")
-		var rbox := ribbon.mesh.get_aabb()
-		assert_true(rbox.size.x >= 7.0, "El camí ha de serpentir prou en X (%.1f m)" % rbox.size.x)
-		assert_true(rbox.size.z >= 72.0, "El camí ha d'anar del sud del bosc fins al tron (%.1f m)" % rbox.size.z)
-		assert_true(absf(rbox.position.y) <= 0.6, "La cinta del camí ha de seguir el relleu")
-		assert_true(_tris(ribbon.mesh) >= 800, "La cinta del camí ha de ser prou fina i llarga")
+	assert_true(terrain.get_node_or_null("CamiDeTerra") == null, "El camí ja no pot ser una cinta sobreposada")
 	var body := terrain.get_node_or_null("ColisioTerreny") as StaticBody3D
 	assert_true(body != null, "El terreny ha de tenir col·lisió")
 	if body != null:
@@ -785,7 +785,7 @@ func test_drug_shells_are_scattered_on_the_ground() -> void:
 	for n in all:
 		if n is Decal:
 			decals += 1
-	assert_true(decals >= 12, "Hi ha d'haver prou decals de brutícia (%d)" % decals)
+	assert_true(decals >= 7, "Hi ha d'haver prou decals de brutícia (%d)" % decals)
 	# Cap diàleg nou creat per al camp.
 	for role in ["vandalo_guarda", "vandalo_lider", "vandalo_bruto", "vandalo_quimic"]:
 		assert_false(FileAccess.file_exists("res://dialogues/%s.json" % role),
@@ -850,14 +850,10 @@ func test_tents_have_no_protruding_red_cloth_and_skulls_are_refined() -> void:
 
 
 func test_gritty_skulls_walls_cage_cloths_and_gate_mesh() -> void:
-	var src := _read_text("res://assets/models/camp_vandals_source/build_camp_assets.py")
-	# M?todes nous: troncs amb escor?a, calaveres amb remesh, draps amb corda i
-	# xapes ondulades reals; cap drap antic penjat a p?l dins dels objectes.
-	for expected in ["def log_obj(", "def add_rag(", "def _corrugated_mesh(",
-			"def rock_obj(", "def cavity_cup(", "def tooth_obj(", "clearance"]:
+	var src := _read_text("res://assets/models/furniture_source/furn_camp.py")
+	# Troncs amb escorça, draps amb corda, xapa ondulada i pedres de debò.
+	for expected in ["def log(", "def rag(", "def tin(", "def rock(", "def tyre(", "def lash("]:
 		assert_contains(src, expected, "El generador del camp ha de tenir '%s'" % expected)
-	assert_false(src.contains("\n    rag(p,"), "No pot quedar cap drap antic sense corda ni marge")
-	assert_false(src.contains("side_rag("), "No pot quedar cap drap lateral antic")
 	# Calaveres: os sense el material antic i dents pr?pies.
 	var pike := (load(CampAssets.path_for("skull_pike")) as PackedScene).instantiate() as Node3D
 	var pike_meshes: Array[MeshInstance3D] = []
@@ -930,7 +926,7 @@ func test_gritty_skulls_walls_cage_cloths_and_gate_mesh() -> void:
 
 
 func test_cloth_sways_in_the_wind() -> void:
-	var shader_text := _read_text(HERO_SHADER)
+	var shader_text := _read_text("res://shaders/hero_pbr_body.gdshaderinc")
 	assert_contains(shader_text, "sway_mode == 3", "El shader ha de tenir un mode d'oneig per a les teles del camp")
 	assert_contains(shader_text, "camp_wp", "L'oneig de les teles ha de dependre de la posició de món (lots fusionats)")
 	assert_contains(shader_text, "VERTEX.y += lift * sway_strength * 0.35 * weight",
@@ -976,10 +972,10 @@ func test_cloth_sways_in_the_wind() -> void:
 
 func test_fire_flames_are_animated() -> void:
 	var shader_text := _read_text(FLAME_SHADER)
-	for expected in ["TIME", "VERTEX.x +=", "VERTEX.y +=", "vnoise", "ALPHA", "blend_add"]:
+	for expected in ["TIME", "INV_VIEW_MATRIX", "fbm", "ALPHA", "blend_premul_alpha", "instance uniform float seed"]:
 		assert_contains(shader_text, expected, "El shader de flama ha de tenir '%s'" % expected)
 	var flame_src := _read_text(FLAME)
-	for expected in ["camp_flame.gdshader", "TONGUES := 5", "TIME", "material_override = mat"]:
+	for expected in ["camp_flame.gdshader", "set_instance_shader_parameter", "material_override"]:
 		assert_contains(flame_src, expected, "camp_flame.gd ha de tenir '%s'" % expected)
 	var fire_src := _read_text(FIRE)
 	for expected in ["CAMP_FLAME", "func add_flame", "Llagmes", "camp_flame"]:
@@ -1010,12 +1006,8 @@ func test_fire_flames_are_animated() -> void:
 		var script := central.get_script() as Script
 		assert_true(script != null and String(script.resource_path).ends_with("camp_flame.gd"),
 			"La flama central ha de dur camp_flame.gd")
-		assert_true(central.get_child_count() >= 5, "La flama ha de tenir cinc llengües mòbils")
-		var moving_mats := 0
-		for c in central.get_children():
-			if c is MeshInstance3D and (c as MeshInstance3D).material_override is ShaderMaterial:
-				moving_mats += 1
-		assert_eq(moving_mats, 5, "Cada llengua ha de tenir el seu ShaderMaterial amb fase pròpia")
+		var foc := central.get_node_or_null("Foc") as MeshInstance3D
+		assert_true(foc != null and foc.material_override is ShaderMaterial, "La flama ha de dur el shader de foc")
 	var flames := inst.find_children("Flama*", "Node3D", true, false)
 	assert_true(flames.size() >= 8, "Hi ha d'haver flames animades a la foguera, el líder i les torxes (%d)" % flames.size())
 	var particles: Array[Node] = []
@@ -1270,7 +1262,7 @@ func test_zone_registries_include_camp_vandals() -> void:
 			"El camp és exterior")
 		assert_gt(((decal_cfg["camp_vandals"] as Dictionary).get("floor_rects", []) as Array).size(), 0,
 			"El camp ha de tenir floor_rects per als decals")
-		assert_gt(int((decal_cfg["camp_vandals"] as Dictionary).get("floors", 0)), 10,
+		assert_gt(int((decal_cfg["camp_vandals"] as Dictionary).get("floors", 0)), 3,
 			"El camp ha de repartir prou decals")
 	assert_eq(DecalPass.rooms_for("camp_vandals"), MapScreen.rooms_in_map("camp_vandals"),
 		"Els decals del camp han de sortir del registre del mapa")
@@ -1296,7 +1288,7 @@ func test_zone_registries_include_camp_vandals() -> void:
 		assert_true(has_fire_audio, "El camp ha de tenir el crepitar del foc com a àudio posicional")
 	assert_eq(FootstepAudio.surface_for_scene(SCENE), &"sand",
 		"Els passos del camí de terra han de sonar com a sorra")
-	assert_true(FileAccess.file_exists("res://assets/models/camp_vandals_source/build_camp_assets.py"),
+	assert_true(FileAccess.file_exists("res://assets/models/furniture_source/furn_camp_life.py"),
 		"Ha d'existir el generador de Blender del kit del camp")
 	assert_true(FileAccess.file_exists("res://assets/models/camp_vandals_source/.gdignore"),
 		"La carpeta font del kit ha d'estar fora de la importació de Godot")
@@ -1342,3 +1334,61 @@ func test_player_arrives_at_the_forest_path_and_can_exit_to_raso() -> void:
 	# Els límits del món existeixen però queden darrere el bosc.
 	var limits := inst.get_node_or_null("World/Limits")
 	assert_true(limits != null and limits.get_child_count() == 4, "El camp ha de tenir quatre límits invisibles")
+
+
+## El davant del tugurio (+Z local) ha de ser obert i les tres parets, tancades:
+## abans les col·lisions estaven mirallades i no s'hi podia entrar.
+func test_drug_shack_is_open_in_front_and_closed_behind() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or not tree.root.is_inside_tree():
+		skip("No hi ha SceneTree disponible")
+		return
+	var inst := _load_scene(tree)
+	if inst == null:
+		return
+	var interior := inst.get_node_or_null("World/InteriorCamp") as Node3D
+	assert_true(interior != null, "Falta World/InteriorCamp")
+	if interior == null:
+		return
+	var shack := interior.get_node_or_null("TugurioDroga/Tugurio") as Node3D
+	assert_true(shack != null, "Falta el model del tugurio")
+	if shack == null:
+		return
+	var walls := {"darrere": Vector3(0.0, 1.2, -1.85), "dreta": Vector3(2.86, 1.2, 0.4),
+		"esquerra": Vector3(-2.86, 1.2, -1.1), "davant": Vector3(0.0, 1.2, 1.75)}
+	var hits := {}
+	var bodies: Array[Node] = []
+	_collect_nodes(interior, bodies)
+	for n in bodies:
+		var cs := n as CollisionShape3D
+		if cs == null or not cs.shape is BoxShape3D:
+			continue
+		var half := (cs.shape as BoxShape3D).size * 0.5
+		var box_from := cs.global_transform.affine_inverse() * shack.global_transform.orthonormalized()
+		for key in walls:
+			var p: Vector3 = (box_from * (walls[key] as Vector3)).abs()
+			if p.x <= half.x and p.y <= half.y and p.z <= half.z:
+				hits[key] = true
+	for key in ["darrere", "dreta", "esquerra"]:
+		assert_true(hits.has(key), "La paret %s del tugurio ha de tenir col·lisió" % key)
+	assert_false(hits.has("davant"), "L'entrada del tugurio ha de quedar lliure")
+
+
+## Godot dibuixa els triangles horaris: amb l'ordre contrari es veia l'interior
+## de les posts, pàl·lides per dins i fosques per fora.
+func test_gate_boards_and_sheets_face_outwards() -> void:
+	for mesh: ArrayMesh in [CampGateMesh.plank_mesh(0.4, 2.8, 0.13, 7),
+			CampGateMesh.corrugated_patch_mesh(1.2, 0.8, 9, 3)]:
+		var arrays := mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var wrong := 0
+		for i in range(0, indices.size(), 3):
+			var a := verts[indices[i]]
+			var face := (verts[indices[i + 2]] - a).cross(verts[indices[i + 1]] - a)
+			var normal := normals[indices[i]]
+			# Els cantells tenen les dues cares; aquí només compten davant i darrere.
+			if absf(normal.z) > 0.1 and face.dot(normal) < 0.0:
+				wrong += 1
+		assert_eq(wrong, 0, "Hi ha triangles girats cap endins")

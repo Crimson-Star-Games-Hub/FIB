@@ -14,6 +14,11 @@ extends Node3D
 ## boira; aquest mòdul li comunica la foscor de tempesta amb
 ## `set_weather_darkness()` perquè no lluitin pel mateix `Environment`.
 
+## Shaders amb el paràmetre `weather_wetness`.
+const WET_SHADERS: Array[String] = ["res://shaders/hero_pbr.gdshader",
+	"res://shaders/hero_pbr_simple.gdshader", "res://shaders/road_asphalt.gdshader",
+	"res://shaders/ground_blend.gdshader", "res://shaders/paving.gdshader",
+	"res://shaders/car_paint.gdshader"]
 const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
 const SKY_SHADER := preload("res://shaders/sky_weather.gdshader")
 const DayNightScript := preload("res://scripts/day_night.gd")
@@ -22,6 +27,9 @@ const DayNightScript := preload("res://scripts/day_night.gd")
 @export var rain_enabled := false
 ## Cobertura de núvols en temps clar (0..1). La tempesta la puja sola.
 @export var cloud_cover := 0.52
+## Escena a l'aire lliure: el sol, l'ambient i la boira surten de
+## `OutdoorLight` segons l'hora, en lloc dels valors fixos de l'`Environment`.
+@export var open_air := false
 ## Clima compartit (El Raso, Platja del Naufragi i Ciudad Caos): munta totes
 ## les capes reutilitzables (pluja, llamps, vent, boira que entra, bassals i
 ## materials mullats) i les governa amb `auto_weather` o `set_weather()`.
@@ -86,7 +94,6 @@ var _sky_mat: ShaderMaterial
 var _base_sky_energy := 1.0
 var _sun: DirectionalLight3D
 var _base_sun_color := Color(0.95, 0.9, 0.85)
-var _day_pano: Texture2D
 var _night_pano: Texture2D
 var _cloud_offset := Vector2.ZERO
 var _night_factor := 0.0
@@ -203,6 +210,8 @@ func _setup_sky() -> void:
 	_sun = _find_sun(parent)
 	if _sun != null:
 		_base_sun_color = _sun.light_color
+		if open_air:
+			_sun.set_meta(GameSettings.OPEN_AIR_META, true)
 	var src_sky := _env.sky
 	var src_mat := src_sky.sky_material
 	if src_mat is ShaderMaterial \
@@ -212,9 +221,8 @@ func _setup_sky() -> void:
 	if not (src_mat is PanoramaSkyMaterial):
 		return
 	var pano := src_mat as PanoramaSkyMaterial
-	_day_pano = pano.panorama
 	_base_sky_energy = pano.energy_multiplier
-	if _day_pano == null:
+	if pano.panorama == null:
 		return
 	_night_pano = SkyLibrary.night_panorama()
 	var sky_copy := src_sky.duplicate() as Sky
@@ -222,12 +230,17 @@ func _setup_sky() -> void:
 		return
 	var mat := ShaderMaterial.new()
 	mat.shader = SKY_SHADER
-	mat.set_shader_parameter("panorama_day", _day_pano)
+	mat.set_shader_parameter("panorama_day", load(SkyLibrary.DAY_PANORAMA))
+	mat.set_shader_parameter("panorama_dusk", load(SkyLibrary.DUSK_PANORAMA))
 	mat.set_shader_parameter("panorama_night",
-		_night_pano if _night_pano != null else _day_pano)
+		_night_pano if _night_pano != null else pano.panorama)
 	mat.set_shader_parameter("cloud_offset", _cloud_offset)
 	mat.set_shader_parameter("cloud_coverage", cloud_cover)
 	sky_copy.sky_material = mat
+	# Els núvols canvien cada fotograma: en mode de qualitat Godot refaria tots
+	# els reflexos cada cop (12 ms a 1080p en una GPU integrada).
+	sky_copy.radiance_size = Sky.RADIANCE_SIZE_256
+	sky_copy.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	_env.sky = sky_copy
 	_sky_mat = mat
 
@@ -435,8 +448,11 @@ func _collect_wet_materials_in(node: Node, found: Dictionary) -> void:
 				for raw in mats:
 					if raw is ShaderMaterial:
 						var sm := raw as ShaderMaterial
-						if sm.shader != null and sm.shader.resource_path.ends_with("hero_pbr.gdshader"):
+						if sm.shader != null and WET_SHADERS.has(sm.shader.resource_path):
 							found[sm.get_instance_id()] = sm
+							# La fusió encara no s'ha fet: hi entra també la variant de veta.
+							var grain := WoodGrain.material_for(sm)
+							found[grain.get_instance_id()] = grain
 	for child in node.get_children():
 		if child != self:
 			_collect_wet_materials_in(child, found)
@@ -552,7 +568,7 @@ func _apply_frame(delta: float) -> void:
 		lerpf(WIND_BASE_STRENGTH, WIND_MAX_STRENGTH, _storm), delta * 0.35)
 	_cloud_offset += CLOUD_DRIFT * delta * (1.0 + _wind_strength * 1.8)
 	if _sky_mat != null:
-		_apply_sky_uniforms()
+		_apply_sky_uniforms(hour)
 	if clock != null and clock.has_method("set_weather_darkness"):
 		clock.set_weather_darkness(_storm)
 	if _rain != null:
@@ -578,9 +594,10 @@ func _apply_frame(delta: float) -> void:
 			_collect_wet_materials()
 
 
-func _apply_sky_uniforms() -> void:
+func _apply_sky_uniforms(hour: float) -> void:
 	var night := _night_factor
-	var lit := _base_sun_color.lerp(Color(0.88, 0.90, 0.95), 0.55)
+	var sun_color := OutdoorLight.light_color(hour, _base_sun_color)
+	var lit := sun_color.lerp(Color(0.92, 0.94, 0.98), 0.45)
 	var cloud_lit := lit.lerp(Color(0.12, 0.16, 0.26), night)
 	cloud_lit = cloud_lit.lerp(Color(0.22, 0.25, 0.31), _storm * 0.8)
 	var cloud_dark := Color(0.30, 0.33, 0.40).lerp(Color(0.035, 0.045, 0.08), night)
@@ -591,7 +608,14 @@ func _apply_sky_uniforms() -> void:
 	_sky_mat.set_shader_parameter("cloud_dark_color", cloud_dark)
 	_sky_mat.set_shader_parameter("night_factor", night)
 	_sky_mat.set_shader_parameter("sky_energy",
-		_base_sky_energy * lerpf(1.0, DayNightScript.NIGHT_PANO_ENERGY_FACTOR, night))
+		_base_sky_energy * OutdoorLight.sky_energy(hour, night))
+	_sky_mat.set_shader_parameter("dusk_factor", OutdoorLight.dusk_factor(hour))
+	_sky_mat.set_shader_parameter("sun_direction", OutdoorLight.sun_direction(hour))
+	_sky_mat.set_shader_parameter("sun_color", sun_color)
+	_sky_mat.set_shader_parameter("sun_visible", 1.0 if OutdoorLight.is_sun_up(hour) else 0.0)
+	_sky_mat.set_shader_parameter("moon_direction", OutdoorLight.MOON_DIRECTION)
+	var ground := OutdoorLight.ground_color(hour, _base_sun_color) * lerpf(1.0, 0.4, _storm)
+	_sky_mat.set_shader_parameter("ground_color", Vector3(ground.r, ground.g, ground.b))
 	_sky_mat.set_shader_parameter("storm_strength", _storm)
 	_sky_mat.set_shader_parameter("flash", _flash)
 

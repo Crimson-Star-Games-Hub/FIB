@@ -6,6 +6,12 @@ tags: [art, assets, mansió, blender]
 
 Primera passa de la migració de la mansió (`scenes/main.tscn`) cap a una estètica Art Deco ibèrica decadent d'aspecte modern: **30 models 3D fets a Blender** (script procedimental, sense crèdits de Tripo3D) que substitueixen tots els packs PSX/retro que decoraven la mansió.
 
+> [!info] Refets el 2026-12-30 (Fase 4 gràfica)
+> Els 30 models d'aquesta pàgina s'han tornat a modelar amb el mateix nom, mides i origen, i s'hi ha afegit `piano` (`AD_GrandPiano.glb`, 1,52 × 1,85 × 2,76 m). També hi ha vuit models d'obra: `AD_MansionHall`, `Stairs`, `Banquet`, `Ballroom`, `Service`, `Gallery`, `SuitesWest` i `SuitesEast`.
+> - **Generadors vigents (obra pròpia):** `assets/models/furniture_source/furn_deco.py` i `furn_deco_home.py` (mobles i llums), `assets/models/raso_brutalist_source/pilot_mansion_inside.py` i `pilot_deco_kit.py` (obra). Els de `mansion_hero_source/` són els antics.
+> - **Materials:** `MAT_Fn*` (`FurnitureMaterialLibrary`) i `MansionFinishes`, en lloc de `HeroMaterialLibrary`.
+> - **Textures noves (obra pròpia):** papers `paperfans`, `paperscales` i `paperlilies`, rajola `metrotile` i catifa `rug_deco_color.jpg`, pintades per `paint_mansion.py`.
+
 ## Rutes, llicència i organització
 
 - **Llicència:** els 30 models i els scripts que els generen són obra pròpia del projecte (sense llicències de tercers); les textures PBR són CC0 d'AmbientCG, ja presents al projecte.

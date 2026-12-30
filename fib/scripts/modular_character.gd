@@ -11,6 +11,10 @@ extends Node3D
 ## personatge en roba interior. Els NPCs i la previsualització del jugador fan servir aquest
 ## mateix node.
 
+## Els blens són targetes soltes: el LOD normal els esborraria massa aviat.
+const HAIR_LOD_BIAS := 2.5
+## Pes de la forma de cara: a 1,0 els trets semblen una caricatura.
+const FACE_SHAPE_STRENGTH := 0.5
 const BASE_MALE := "res://assets/models/characters/base_male.glb"
 const BASE_FEMALE := "res://assets/models/characters/base_female.glb"
 ## Desplaçament vertical de les malles del cos i la roba perquè les soles dels
@@ -44,6 +48,7 @@ const GARMENT_PATHS := {
 	&"bottom_jeans_alt": "bottom_jeans_alt.glb",
 	&"bottom_shorts_jeans": "bottom_shorts_jeans.glb",
 }
+const DETAIL_RANGES := {"Eyelashes": 10.0, "Eyebrows": 18.0, "Eyes": 28.0}
 const SLOT_TOP := &"top"
 const SLOT_BOTTOM := &"bottom"
 
@@ -178,6 +183,7 @@ func setup(opts: Dictionary = {}) -> void:
 	_set_underwear_visible("UnderwearTop", true)
 	_set_underwear_visible("UnderwearBottom", true)
 	_apply_base_materials(_base_root)
+	_apply_detail_ranges()
 	_apply_face_shape()
 	_apply_hair_visibility()
 	_apply_beard_visibility()
@@ -270,6 +276,9 @@ func _update_body_coverage() -> void:
 			var count: int = mesh.get_blend_shape_count()
 			for i in range(count):
 				var shape_name: String = String(mesh.get_blend_shape_name(i))
+				# Les formes de cara també són shape keys del cos: no es toquen.
+				if not shape_name.begins_with("Hide_"):
+					continue
 				var key := shape_name.trim_prefix("Hide_")
 				mi.set_blend_shape_value(i, 1.0 if active.has(key) else 0.0)
 
@@ -379,11 +388,21 @@ func _apply_base_materials(node: Node) -> void:
 				if src == null:
 					src = mi.mesh.surface_get_material(i)
 				var mat := CharacterMaterialLibrary.base_material_for_role(
-					role, src, skin_tone, hair_tone, gender, age, beard_tone, scar)
+					role, src, skin_tone, hair_tone, gender, age, beard_tone, scar,
+					CharacterMaterialLibrary.eye_tone_for(skin_tone, hair_tone, face_shape))
 				if mat != null:
 					mi.set_surface_override_material(i, mat)
 	for child in node.get_children():
 		_apply_base_materials(child)
+
+
+## Celles, pestanyes i ulls no es distingeixen de lluny, i són tres malles amb
+## pell pròpia per personatge.
+func _apply_detail_ranges() -> void:
+	for n in _find_all(_base_root):
+		if n is MeshInstance3D and DETAIL_RANGES.has(String(n.name)):
+			(n as MeshInstance3D).visibility_range_end = DETAIL_RANGES[String(n.name)]
+			(n as MeshInstance3D).visibility_range_end_margin = 1.0
 
 
 ## Activa la shape key de la forma de cara triada al cos i a les barbes.
@@ -403,7 +422,7 @@ func _apply_face_shape() -> void:
 		for i in range(mesh.get_blend_shape_count()):
 			var idx := CharacterStyleLibrary.FACE_NODE_NAMES.find(String(mesh.get_blend_shape_name(i)))
 			if idx >= 0:
-				mi.set_blend_shape_value(i, 1.0 if idx == face_shape else 0.0)
+				mi.set_blend_shape_value(i, FACE_SHAPE_STRENGTH if idx == face_shape else 0.0)
 
 
 func _apply_hair_visibility() -> void:
@@ -412,12 +431,14 @@ func _apply_hair_visibility() -> void:
 			var idx := CharacterStyleLibrary.HAIR_NODE_NAMES.find(String((ch as Node).name))
 			if idx >= 0:
 				(ch as MeshInstance3D).visible = hair_style == idx
+				(ch as MeshInstance3D).lod_bias = HAIR_LOD_BIAS
 
 
 func _apply_beard_visibility() -> void:
 	for ch in _find_all(_base_root):
 		if ch is MeshInstance3D and CharacterStyleLibrary.BEARD_NODE_NAMES.has(String((ch as Node).name)):
 			var mi := ch as MeshInstance3D
+			mi.lod_bias = HAIR_LOD_BIAS
 			var visible := gender != &"dona" and beard_style != CharacterStyleLibrary.BEARD_NONE
 			if String((ch as Node).name) == "BeardScruffy":
 				visible = visible and beard_style == CharacterStyleLibrary.BEARD_SCRUFFY
@@ -434,7 +455,8 @@ func _apply_garment_materials(node: Node, color: Color, mesh_key: StringName, fi
 				var src: Material = mi.get_surface_override_material(i)
 				if src == null:
 					src = mi.mesh.surface_get_material(i)
-				var mat := CharacterMaterialLibrary.tint_garment(src, color, finish)
+				var mat := CharacterMaterialLibrary.tint_garment(src, color, finish,
+					CharacterMaterialLibrary.uv_density_of(mi.mesh))
 				if mat != null:
 					mi.set_surface_override_material(i, mat)
 	for child in node.get_children():

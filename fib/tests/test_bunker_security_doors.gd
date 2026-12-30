@@ -61,8 +61,7 @@ func test_security_door_has_two_buttons_glass_and_opens_without_collision() -> v
 		var n: Node = stack.pop_back()
 		if n is MeshInstance3D:
 			var mi := n as MeshInstance3D
-			var mat := mi.material_override as BaseMaterial3D
-			if mat != null and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			if GlassMaterial.is_transparent(mi.material_override):
 				glass_count += 1
 		if n is Label3D:
 			prompt_labels.append(n as Label3D)

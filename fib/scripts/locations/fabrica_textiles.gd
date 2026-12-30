@@ -70,10 +70,10 @@ func _init() -> void:
 		"lamp_kind": "cold", "cables": 1, "drawers": 0, "machine_loop": 1, "hum_lamps": true,
 	}
 	decals = {
-		"seed": 1112, "wall_h": 4.4, "walls": 16, "floors": 10,
+		"seed": 1112, "wall_h": 4.4, "walls": 9, "floors": 10,
 		"posters": ["poster_mercado"], "graffiti": 1, "blood": 0,
 		"oil": 0.5, "damp": 0.8, "moss": 0.4, "rust": 0.5,
 	}
 	dressing = {
-		"seed": 3112, "papers": 4, "cables": 2, "weeds": 1, "tarps": 1, "drapes": 2, "panels": 1,
+		"seed": 3112, "papers": 4, "cables": 2, "weeds": 1, "tarps": 0, "drapes": 0, "panels": 0,
 	}

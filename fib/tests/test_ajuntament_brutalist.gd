@@ -1,6 +1,6 @@
 @tool
 extends McpTestSuite
-## Proves del kit Brutalista/Racionalista de l'Ajuntament de El Raso i de la
+## Proves del kit de l'Ajuntament de El Raso i de la
 ## substitució dels packs PSX/retro i les peces Art Deco per assets de Blender.
 
 const REQUIRED_ALIASES := [
@@ -9,7 +9,7 @@ const REQUIRED_ALIASES := [
 	&"podium", &"bench", &"bookshelf", &"file_cabinet", &"display_case",
 	&"notice_board", &"map_board", &"portrait", &"clock", &"flag", &"planter",
 	&"sofa", &"coffee_table", &"sideboard", &"safe", &"floor_lamp", &"emblem",
-	&"bin", &"rug", &"desk_lamp",
+	&"bin", &"rug", &"desk_lamp", &"portrait_b", &"pendant_globe", &"atrium_chandelier",
 ]
 
 const CIVIC_MATERIALS := [
@@ -63,7 +63,8 @@ func test_town_hall_scene_uses_brutalist_builder_without_packs() -> void:
 	assert_contains(world_text, "static_batcher.gd", "El món ha d'usar el fusionador")
 	var shell_text := FileAccess.get_file_as_string("res://scripts/ajuntament_shell.gd")
 	assert_false(shell_text.contains("make_gold"), "AjuntamentShell no ha de crear or Art Deco")
-	assert_contains(shell_text, "formigó", "L'arquitectura ha de ser de formigó vist")
+	assert_contains(shell_text, "TownHallFinishes", "L'arquitectura ha de fer servir els acabats de l'ajuntament")
+	assert_true(shell_text.count("\n") < 500, "AjuntamentShell no ha de tornar a créixer")
 	assert_contains(shell_text, "ATRIUM_X0", "L'atri central ha d'existir")
 	var props_text := FileAccess.get_file_as_string("res://scripts/ajuntament_props.gd")
 	assert_contains(props_text, "spawn_ajuntament", "El mobiliari ha de venir del kit de Blender")
@@ -108,9 +109,9 @@ func test_town_hall_assets_real_world_scale_and_origins() -> void:
 		&"podium": {"size": Vector3(1.15, 1.49, 0.83), "tol": 0.12, "min_y": 0.0},
 		&"bench": {"size": Vector3(2.46, 0.90, 0.61), "tol": 0.12, "min_y": 0.0},
 		&"bookshelf": {"size": Vector3(2.40, 2.35, 0.45), "tol": 0.12, "min_y": 0.0},
-		&"file_cabinet": {"size": Vector3(0.66, 1.41, 0.89), "tol": 0.12, "min_y": 0.0},
+		&"file_cabinet": {"size": Vector3(0.60, 1.43, 0.82), "tol": 0.12, "min_y": 0.0},
 		&"display_case": {"size": Vector3(2.24, 1.84, 0.85), "tol": 0.12, "min_y": 0.0},
-		&"planter": {"size": Vector3(0.94, 1.66, 0.94), "tol": 0.12, "min_y": 0.0},
+		&"planter": {"size": Vector3(0.92, 1.52, 0.90), "tol": 0.12, "min_y": 0.0},
 		&"sofa": {"size": Vector3(2.32, 0.83, 0.94), "tol": 0.12, "min_y": 0.0},
 		&"floor_lamp": {"size": Vector3(0.50, 1.99, 0.50), "tol": 0.12, "min_y": 0.0},
 		&"safe": {"size": Vector3(1.20, 1.40, 1.02), "tol": 0.12, "min_y": 0.0},
@@ -172,6 +173,9 @@ func test_town_hall_materials_and_shader_present() -> void:
 		if m is ShaderMaterial:
 			assert_true((m as ShaderMaterial).get_shader_parameter("albedo_tex") != null, "'%s' sense albedo" % mat_name)
 	for mat_name in SPECIAL_MATERIALS:
+		if mat_name == "MAT_GlassDirty":
+			assert_true(HeroMaterialLibrary.get_material(mat_name) is ShaderMaterial, "El vidre ha de ser de GlassMaterial")
+			continue
 		var m2 := HeroMaterialLibrary.get_material(mat_name)
 		assert_true(m2 is StandardMaterial3D, "'%s' ha de ser StandardMaterial3D" % mat_name)
 		if m2 is StandardMaterial3D:
@@ -181,33 +185,38 @@ func test_town_hall_materials_and_shader_present() -> void:
 		assert_true(PbrMaterialLibrary.has_textures(id), "Falta la textura PBR '%s'" % id)
 
 
-func test_gallery_steel_band_skips_ground_floor() -> void:
+## Cada planta té el seu model i cap obertura no queda tapada per la col·lisió.
+func test_every_storey_has_its_model_and_open_doorways() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or not tree.root.is_inside_tree():
 		skip("No hi ha SceneTree disponible")
 		return
+	assert_eq(AjuntamentShell.FLOOR_MODELS.size(), AjuntamentShell.FLOORS, "Cal un model per planta")
+	assert_eq(AjuntamentShell.OPENINGS.size(), AjuntamentShell.FLOORS, "Calen les obertures de cada planta")
 	var world := Node3D.new()
 	tree.root.add_child(world)
 	track(world)
 	var shell := AjuntamentShell.new(world, [], [])
-	shell.build_wall_details()
-	var bands: Array = []
-	_collect_gallery_bands(world, bands)
-	assert_gt(bands.size(), 0, "Les galeries de les plantes altes han de portar la faixa d'acer")
-	var min_y := INF
-	for mi in bands:
-		min_y = minf(min_y, (mi as Node3D).position.y)
-	assert_true(min_y >= AjuntamentShell.FLOOR_H,
-		"La faixa d'acer de les galeries no ha de sortir a la planta baixa (y mínima %.2f)" % min_y)
-
-
-func _collect_gallery_bands(node: Node, out: Array) -> void:
-	if node is MeshInstance3D and (node as MeshInstance3D).mesh is BoxMesh:
-		var size := ((node as MeshInstance3D).mesh as BoxMesh).size
-		if absf(size.x - 0.04) < 0.001 and absf(size.y - 0.16) < 0.001 and absf(size.z - 7.8) < 0.001:
-			out.append(node)
-	for child in node.get_children():
-		_collect_gallery_bands(child, out)
+	shell.build_visual_shell()
+	var storeys := 0
+	for child in world.get_children():
+		if child.has_meta(&"fib_envelope"):
+			storeys += 1
+	assert_eq(storeys, AjuntamentShell.FLOORS + 1, "Quatre plantes i la lluerna de l'atri")
+	shell.build_interior_walls()
+	var boxes: Array[AABB] = []
+	for raw in world.find_children("*", "CollisionShape3D", true, false):
+		var size := ((raw as CollisionShape3D).shape as BoxShape3D).size
+		boxes.append((raw as Node3D).global_transform * AABB(-size * 0.5, size))
+	for f in range(AjuntamentShell.FLOORS):
+		for wall in range(3):
+			for gap: Vector2 in AjuntamentShell.OPENINGS[f][wall]:
+				var along := (gap.x + gap.y) * 0.5
+				var y := float(f) * AjuntamentShell.FLOOR_H + 1.0
+				var at: Vector3 = [Vector3(along, y, AjuntamentShell.ATRIUM_Z0), Vector3(along, y, AjuntamentShell.ATRIUM_Z1),
+					Vector3(AjuntamentShell.ATRIUM_X1, y, along)][wall]
+				for box in boxes:
+					assert_false(box.grow(0.3).has_point(at), "La porta de la planta %d a %s ha de quedar lliure" % [f, str(at)])
 
 
 func test_flag_cloth_hangs_torn_and_is_ready_for_soft_sway() -> void:
@@ -375,51 +384,24 @@ func test_wall_extinguishers_are_on_accessible_walls() -> void:
 		"Hi ha d'haver almenys un extintor accessible a les plantes altes")
 
 
-func test_door_frames_do_not_zfight_with_walls_or_wainscot() -> void:
+## Els marcs, arrambadors i motllures no poden compartir pla amb les parets.
+func test_storey_models_have_no_coplanar_faces() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or not tree.root.is_inside_tree():
 		skip("No hi ha SceneTree disponible")
 		return
-	var world := Node3D.new()
-	tree.root.add_child(world)
-	track(world)
-	var shell := AjuntamentShell.new(world, [], [])
-	var gaps := [Vector2(-1.5, 1.5)]
-	var root_x := Node3D.new()
-	world.add_child(root_x)
-	shell.wall_along_x(AjuntamentShell.ATRIUM_Z0, -4.0, 4.0, gaps, 0.0,
-		AjuntamentShell.WALL_H, AjuntamentShell.WALL_T, AjuntamentShell.DOOR_H,
-		shell._concrete_light_mat, root_x)
-	shell.wainscot_x(AjuntamentShell.ATRIUM_Z0, -4.0, 4.0, gaps, 0.0, root_x)
-	shell.formwork_x(AjuntamentShell.ATRIUM_Z0, -4.0, 4.0, gaps, 0.0, root_x)
-	shell._door_frame_x(AjuntamentShell.ATRIUM_Z0, -1.5, 1.5, 0.0, root_x)
-	var conflicts_x := _frame_conflicts(ZfightGuard.find_conflicts(root_x, {"max_conflicts": 1000}))
-	assert_eq(conflicts_x.size(), 0,
-		"El marc de porta X no ha de trepitjar el mur ni el sòcol")
-	var root_z := Node3D.new()
-	world.add_child(root_z)
-	var gaps_z := [Vector2(-1.5, 1.5)]
-	shell.wall_along_z(AjuntamentShell.ATRIUM_X1, -4.0, 4.0, gaps_z, 0.0,
-		AjuntamentShell.WALL_H, AjuntamentShell.WALL_T, AjuntamentShell.DOOR_H,
-		shell._concrete_light_mat, root_z)
-	shell.wainscot_z(AjuntamentShell.ATRIUM_X1, -4.0, 4.0, gaps_z, 0.0, root_z)
-	shell.formwork_z(AjuntamentShell.ATRIUM_X1, -4.0, 4.0, gaps_z, 0.0, root_z)
-	shell._door_frame_z(AjuntamentShell.ATRIUM_X1, -1.5, 1.5, 0.0, root_z)
-	var conflicts_z := _frame_conflicts(ZfightGuard.find_conflicts(root_z, {"max_conflicts": 1000}))
-	assert_eq(conflicts_z.size(), 0,
-		"El marc de porta Z no ha de trepitjar el mur ni el sòcol")
-
-
-func _frame_conflicts(conflicts: Array) -> Array:
-	var out: Array = []
-	for raw in conflicts:
-		var c: Dictionary = raw as Dictionary
-		if String(c.get("a", "")).contains("MarcPorta") or String(c.get("b", "")).contains("MarcPorta"):
-			out.append(c)
-	return out
+	for alias: StringName in [&"town_hall_floor_a", &"town_hall_floor_b", &"town_hall_floor_c", &"town_hall_stairs", &"town_hall_skylight"]:
+		var world := Node3D.new()
+		tree.root.add_child(world)
+		track(world)
+		assert_true(RasoAssets.spawn(world, alias, Vector3.ZERO) != null, "Falta el model %s" % alias)
+		var conflicts := ZfightGuard.find_conflicts(world, {"ignore_same_material": true, "max_conflicts": 10})
+		assert_eq(conflicts.size(), 0, "%s té cares coplanars (%s)" % [alias, str(conflicts.slice(0, 1))])
 
 
 func test_town_hall_build_sources_exist() -> void:
+	for source in ["furniture_source/furn_town.py", "furniture_source/paint_town.py", "raso_brutalist_source/pilot_town_hall_inside.py", "raso_brutalist_source/pilot_room_kit.py"]:
+		assert_true(FileAccess.file_exists("res://assets/models/" + source), "Falta el generador %s" % source)
 	assert_true(FileAccess.file_exists("res://assets/models/ajuntament_brutalist_source/build_ajuntament_assets.py"),
 		"Ha d'existir l'script de Blender dels assets de l'ajuntament")
 	assert_true(FileAccess.file_exists("res://assets/models/ajuntament_brutalist_source/ajuntament_brutalist_source.blend"),
@@ -446,14 +428,14 @@ func test_town_hall_rugs_rest_above_floor_tiles_without_zfight() -> void:
 	var props := AjuntamentProps.new(world, shell)
 	shell.build_tiles()
 	shell.build_upper_slabs()
-	# Les rajoles de terratzo han d'arribar exactament a y + FLOOR_TILE_TOP a cada planta
+	# Les rajoles han d'arribar exactament a y + FLOOR_TILE_TOP a cada planta
 	# (les que falten no tapen la catifa perquè són més baixes).
 	var tile_tops := {}
 	_collect_tile_tops(world, tile_tops)
 	for f in range(AjuntamentShell.FLOORS):
 		var floor_y := float(f) * AjuntamentShell.FLOOR_H
 		var expected := floor_y + AjuntamentShell.FLOOR_TILE_TOP
-		assert_true(tile_tops.has(f), "Falten rajoles de terratzo a la planta %d" % f)
+		assert_true(tile_tops.has(f), "Falten rajoles a la planta %d" % f)
 		if tile_tops.has(f):
 			assert_true(absf(float(tile_tops[f]) - expected) < 0.001,
 				"La cara superior de les rajoles de la planta %d ha de ser %.3f (%.3f)"
@@ -500,7 +482,7 @@ func test_town_hall_rugs_rest_above_floor_tiles_without_zfight() -> void:
 	var patch := Node3D.new()
 	patch.name = "ProvaCatifaRajoles"
 	world.add_child(patch)
-	shell.tile_rect(-4.0, 8.0, -9.0, -4.0, 0.0, 11, patch)
+	shell.tile_rect(-4.0, 8.0, -9.0, -4.0, 0.0, TownHallFinishes.room_floor(true), patch)
 	props._rug(Vector3(2.0, 0.0, -6.5), 8.0, 4.2)
 	var prueba_rug := world.get_child(world.get_child_count() - 1) as Node3D
 	world.remove_child(prueba_rug)
@@ -512,16 +494,16 @@ func test_town_hall_rugs_rest_above_floor_tiles_without_zfight() -> void:
 		var b := String(c.get("b", ""))
 		if a.contains("AH_Rug") != b.contains("AH_Rug"):
 			rug_vs_tiles += 1
-	assert_eq(rug_vs_tiles, 0, "La catifa no pot tenir cares coplanars amb les rajoles de terratzo")
+	assert_eq(rug_vs_tiles, 0, "La catifa no pot tenir cares coplanars amb les rajoles")
 
 
 func _collect_tile_tops(node: Node, out: Dictionary) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
-		if mi.mesh is BoxMesh:
-			var size := (mi.mesh as BoxMesh).size
-			if absf(size.y - AjuntamentShell.FLOOR_TILE_TOP) < 0.002 and size.x > 1.5 and size.z > 1.5:
-				var top := mi.global_transform.origin.y + size.y * 0.5
+		if mi.mesh is PlaneMesh:
+			var size := (mi.mesh as PlaneMesh).size
+			if size.x > 1.5 and size.y > 1.5:
+				var top := mi.global_transform.origin.y
 				var f := roundi((top - AjuntamentShell.FLOOR_TILE_TOP) / AjuntamentShell.FLOOR_H)
 				out[f] = maxf(float(out.get(f, -INF)), top)
 	for c in node.get_children():

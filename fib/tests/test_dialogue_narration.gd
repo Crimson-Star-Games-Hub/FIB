@@ -203,3 +203,5 @@ func test_screen_displays_narration_label_and_keeps_npc_name() -> void:
 	}, [])
 	assert_eq(screen._name_label.text, "RECTOR ANDRÉS",
 		"El paràgraf parlat sí que ha de mostrar el nom del Rector")
+	# Sense això el modal queda obert i congela els NPC de les suites següents.
+	screen._on_dialogue_ended()

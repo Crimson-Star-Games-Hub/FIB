@@ -1,8 +1,8 @@
-﻿class_name PropDresser
+class_name PropDresser
 extends Node3D
-## Vesteix la mansiÃ³ i el seu entorn amb els assets hero Art Deco d'Iberia
+## Vesteix la mansió i el seu entorn amb els assets hero Art Deco d'Iberia
 ## generats a Blender (`assets/models/mansion_hero/`). Substitueix tots els
-## packs PSX/retro que abans decoraven `scenes/main.tscn`: cada peÃ§a surt de
+## packs PSX/retro que abans decoraven `scenes/main.tscn`: cada peça surt de
 ## `MansionAssets` amb materials PBR propis, escala real i origen correcte.
 ##
 ## Hereta les utilitats de suport (`_spawn`, `_subtree_aabb`, etc.) que encara
@@ -29,9 +29,10 @@ func _ready() -> void:
 	_refresh_support_cache()
 	_build_interior()
 	_build_exterior_forecourt()
-	# Els props hero sÃ³n malles importades amb diverses superfÃ­cies i estats
-	# propis; la polÃ­tica d'ombres evita que el decorat petit pagui ombres.
+	# Els props hero són malles importades amb diverses superfícies i estats
+	# propis; la política d'ombres evita que el decorat petit pagui ombres.
 	StaticBatcherScript.apply_shadow_policy(self)
+	WoodGrain.apply_to_loose(self)
 
 
 # ============================================================================
@@ -104,7 +105,7 @@ func _collect_support_boxes(node: Node, out: Array[AABB]) -> void:
 		_collect_support_boxes(child, out)
 
 
-## Recolza un node sobre la superfÃ­cie mÃ©s alta que hi hagi sota el footprint.
+## Recolza un node sobre la superfície més alta que hi hagi sota el footprint.
 func _snap_node_to_support(node: Node3D, authored: AABB) -> AABB:
 	var world_aabb: AABB = node.global_transform * authored
 	var support := _find_support_top(world_aabb)
@@ -191,6 +192,13 @@ func _hero(asset: String, pos: Vector3, yaw_deg := 0.0, scale_f := 1.0,
 	return MansionAssetsScript.spawn(self, asset, pos, yaw_deg, scale_f, collide)
 
 
+## Catifa a l'escala de la sala; el gruix no creix.
+func _rug(pos: Vector3, yaw_deg: float, scale_f: float) -> void:
+	var rug := _hero("rug", pos, yaw_deg)
+	if rug != null:
+		rug.scale = Vector3(scale_f, 0.7, scale_f)
+
+
 func _lamp_glow(parent: Node3D, local_pos: Vector3, energy := 1.5, light_range := 9.0) -> void:
 	var o := OmniLight3D.new()
 	o.light_color = Color(1.0, 0.72, 0.38)
@@ -220,7 +228,7 @@ func _arch_box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material,
 
 
 # ============================================================================
-#  Terra exterior i aproximaciÃ³
+#  Terra exterior i aproximació
 # ============================================================================
 
 func _build_exterior_ground() -> void:
@@ -255,7 +263,7 @@ func _build_exterior_forecourt() -> void:
 	var stone_dark := _arch_mat(&"stone", Color(0.26, 0.24, 0.22))
 	var brass := _arch_mat(&"gold", Color(0.78, 0.57, 0.26))
 
-	# Tanques baixes de pedra amb remats de llautÃ³ a banda i banda del portal.
+	# Tanques baixes de pedra amb remats de llautó a banda i banda del portal.
 	for sx in [-1.0, 1.0]:
 		var cx: float = sx * 28.3
 		_arch_box(root, Vector3(36.0, 1.35, 0.55), Vector3(cx, 0.675, 55.0), stone, 0.04)
@@ -276,14 +284,14 @@ func _build_exterior_forecourt() -> void:
 		if lamp != null:
 			_lamp_glow(lamp, Vector3(0.0, 3.72, 0.0), 2.2, 13.0)
 
-	# Testos de palmera geomÃ¨trica flanquejant l'entrada i el portal.
+	# Testos de palmera geomètrica flanquejant l'entrada i el portal.
 	for p in [Vector3(-8.4, 0.0, 31.0), Vector3(8.4, 0.0, 31.0),
 			Vector3(-6.4, 0.0, 50.5), Vector3(6.4, 0.0, 50.5)]:
 		_hero("planter", p, 0.0, 1.0, true)
 
 
 # ============================================================================
-#  Interior de la mansiÃ³: colÂ·locaciÃ³ dels props hero
+#  Interior de la mansió: col·locació dels props hero
 # ============================================================================
 
 func _build_interior() -> void:
@@ -294,6 +302,7 @@ func _build_interior() -> void:
 	_build_pantry_props()
 	_build_office_props()
 	_build_guest_rooms_props()
+	MansionLounges.build(self)
 
 
 func _lamp_on(parent_pos: Vector3, power := 1.4, light_range := 8.5) -> void:
@@ -306,9 +315,9 @@ func _lamp_on(parent_pos: Vector3, power := 1.4, light_range := 8.5) -> void:
 	add_child(o)
 
 
-## VestÃ­bul i rebedor: sala d'espera Art Deco al voltant del monument.
+## Vestíbul i rebedor: sala d'espera Art Deco al voltant del monument.
 func _build_vestibule_props() -> void:
-	_hero("rug", Vector3(0.0, 0.006, 17.2), 0.0)
+	_rug(Vector3(0.0, 0.0, 18.0), 0.0, 1.15)
 	_hero("sofa", Vector3(-8.4, 0.0, 19.7), 180.0, 1.0, true)
 	_hero("sofa", Vector3(8.4, 0.0, 19.7), 180.0, 1.0, true)
 	_hero("armchair", Vector3(-11.8, 0.0, 15.4), 90.0, 1.0, true)
@@ -330,29 +339,29 @@ func _build_vestibule_props() -> void:
 
 
 ## Sala de banquets: vitrines i consola a les parets (taules i cadires les
-## colÂ·loca `art_deco_builder.gd` perquÃ¨ formen part del conjunt de la sala).
+## col·loca `art_deco_builder.gd` perquè formen part del conjunt de la sala).
 func _build_banquet_props() -> void:
-	_hero("rug", Vector3(-21.0, 0.006, 4.0), 90.0)
-	_hero("rug", Vector3(-21.0, 0.006, 17.0), 90.0)
-	_hero("display", Vector3(-30.6, 0.0, 26.9), 180.0, 1.0, true)
-	_hero("display", Vector3(-27.6, 0.0, 26.9), 180.0, 1.0, true)
+	_rug(Vector3(-21.0, 0.0, 4.0), 90.0, 2.9)
+	_rug(Vector3(-21.0, 0.0, 17.0), 90.0, 2.9)
+	_hero("display", Vector3(-32.3, 0.0, 26.9), 180.0, 1.0, true)
+	_hero("display", Vector3(-30.2, 0.0, 26.9), 180.0, 1.0, true)
 	_hero("console", Vector3(-33.15, 0.0, 0.0), 90.0, 1.0, true)
 	_hero("console", Vector3(-33.15, 0.0, 24.0), 90.0, 1.0, true)
 	_hero("books", Vector3(-33.08, 0.83, -0.4), 15.0)
 	_hero("planter", Vector3(-32.5, 0.0, 8.0), 25.0, 1.0, true)
 
 
-## Sala de ball: zona de sofÃ s al centre, vitrines i consola al perÃ­metre.
+## Sala de ball: zona de sofàs al centre, vitrines i consola al perímetre.
 func _build_ballroom_props() -> void:
-	_hero("rug", Vector3(24.0, 0.006, 9.2), 0.0)
+	_rug(Vector3(24.0, 0.0, 9.2), 0.0, 2.4)
 	_hero("sofa", Vector3(19.4, 0.0, 9.2), 90.0, 1.0, true)
 	_hero("sofa", Vector3(28.6, 0.0, 9.2), -90.0, 1.0, true)
 	_hero("armchair", Vector3(24.0, 0.0, 3.4), 0.0, 1.0, true)
 	_hero("armchair", Vector3(24.0, 0.0, 15.4), 180.0, 1.0, true)
 	_hero("coffee_table", Vector3(24.0, 0.0, 9.2), 90.0, 1.0, true)
 	_hero("books", Vector3(24.1, 0.41, 9.35), -20.0)
-	_hero("display", Vector3(17.2, 0.0, 26.9), 180.0, 1.0, true)
-	_hero("display", Vector3(21.2, 0.0, 26.9), 180.0, 1.0, true)
+	_hero("display", Vector3(15.6, 0.0, 26.9), 180.0, 1.0, true)
+	_hero("display", Vector3(18.2, 0.0, 26.9), 180.0, 1.0, true)
 	_hero("console", Vector3(33.15, 0.0, 4.0), -90.0, 1.0, true)
 	_hero("console", Vector3(33.15, 0.0, 20.0), -90.0, 1.0, true)
 	_hero("table_lamp", Vector3(33.08, 0.83, 20.0), 0.0, 1.0)
@@ -361,9 +370,9 @@ func _build_ballroom_props() -> void:
 	_hero("planter", Vector3(16.0, 0.0, 23.6), 25.0, 1.0, true)
 
 
-## Cuina de serveis: bancades modulars, pica, cuina econÃ²mica i nevera.
+## Cuina de serveis: bancades modulars, pica, cuina econòmica i nevera.
 func _build_kitchen_props() -> void:
-	# Dues fileres de bancades de 22 m (11 mÃ²duls de 2 m) com abans.
+	# Dues fileres de bancades de 22 m (11 mòduls de 2 m) com abans.
 	for i in range(11):
 		var x := -28.0 + float(i) * 2.0
 		if absf(x + 18.0) < 0.01:
@@ -371,7 +380,7 @@ func _build_kitchen_props() -> void:
 		else:
 			_hero("counter", Vector3(x, 0.0, -26.0), 0.0, 1.0, true)
 		_hero("counter", Vector3(x, 0.0, -20.0), 180.0, 1.0, true)
-	# LÃ­nia de cuina econÃ²mica (abans el bloc de pedra de 6 m).
+	# Línia de cuina econòmica (abans el bloc de pedra de 6 m).
 	_hero("counter", Vector3(-8.15, 0.0, -28.0), 0.0, 1.0, true)
 	_hero("range", Vector3(-6.30, 0.0, -28.0), 0.0, 1.0, true)
 	_hero("range", Vector3(-4.72, 0.0, -28.0), 0.0, 1.0, true)
@@ -379,7 +388,7 @@ func _build_kitchen_props() -> void:
 	_hero("pantry", Vector3(-17.0, 0.0, -32.15), 0.0, 1.0, true)
 	_hero("pantry", Vector3(-20.0, 0.0, -32.15), 0.0, 1.0, true)
 	_hero("pantry", Vector3(-23.0, 0.0, -32.15), 0.0, 1.0, true)
-	# Petits detalls de cuina sobre la pedra (alÃ§ada de taulell = 1,0 m).
+	# Petits detalls de cuina sobre la pedra (alçada de taulell = 1,0 m).
 	_hero("books", Vector3(-12.3, 1.0, -26.0), 12.0)
 	_hero("plate", Vector3(-20.5, 1.0, -20.0), 180.0)
 
@@ -402,7 +411,7 @@ func _build_pantry_props() -> void:
 
 ## Despatx privat VIP (planta primera).
 func _build_office_props() -> void:
-	_hero("rug", Vector3(-24.0, F1 + 0.006, -24.5), 0.0)
+	_rug(Vector3(-24.0, F1, -24.5), 0.0, 1.6)
 	_hero("desk", Vector3(-24.0, F1, -28.0), 0.0, 1.0, true)
 	_hero("chair", Vector3(-24.0, F1, -25.9), 180.0, 1.0, true)
 	_hero("table_lamp", Vector3(-25.05, F1 + 0.85, -28.2), 0.0, 1.0)
@@ -423,7 +432,7 @@ func _build_guest_rooms_props() -> void:
 	_hero("nightstand", Vector3(12.3, F1, -32.05), 0.0, 1.0, true)
 	_hero("table_lamp", Vector3(12.3, F1 + 0.59, -32.02), 0.0, 1.0)
 	_lamp_on(Vector3(12.3, F1 + 1.25, -31.8), 1.3, 8.0)
-	_hero("rug", Vector3(10.0, F1 + 0.006, -25.5), 0.0)
+	_rug(Vector3(10.0, F1, -25.5), 0.0, 1.6)
 	_hero("console", Vector3(16.15, F1, -24.0), -90.0, 1.0, true)
 	_hero("books", Vector3(16.08, F1 + 0.83, -24.3), 22.0)
 	_hero("armchair", Vector3(6.0, F1, -18.5), 135.0, 1.0, true)
@@ -432,15 +441,14 @@ func _build_guest_rooms_props() -> void:
 	_hero("nightstand", Vector3(23.8, F1, -32.05), 0.0, 1.0, true)
 	_hero("table_lamp", Vector3(23.8, F1 + 0.59, -32.02), 0.0, 1.0)
 	_lamp_on(Vector3(23.8, F1 + 1.25, -31.8), 1.3, 8.0)
-	_hero("rug", Vector3(26.0, F1 + 0.006, -25.5), 0.0)
+	_rug(Vector3(26.0, F1, -25.5), 0.0, 1.6)
 	_hero("display", Vector3(33.15, F1, -26.0), -90.0, 1.0, true)
 	_hero("armchair", Vector3(30.8, F1, -18.0), -90.0, 1.0, true)
 	_hero("planter", Vector3(32.4, F1, -10.0), -20.0, 1.0, true)
 
 	# Ala oest (habitacions Z -8..9 i 9..28).
 	for z in [-2.0, 15.0]:
-		_hero("rug", Vector3(-25.0, F1 + 0.006, z), 90.0)
-		_hero("armchair", Vector3(-24.0, F1, z + 6.8), 180.0, 1.0, true)
+		_rug(Vector3(-25.0, F1, z), 90.0, 1.6)
 	_hero("nightstand", Vector3(-32.6, F1, -0.55), 0.0, 1.0, true)
 	_hero("table_lamp", Vector3(-32.6, F1 + 0.59, -0.58), 0.0, 1.0)
 	_lamp_on(Vector3(-32.6, F1 + 1.25, -0.9), 1.3, 8.0)
@@ -457,8 +465,7 @@ func _build_guest_rooms_props() -> void:
 
 	# Ala est (mirall de l'ala oest).
 	for z in [-2.0, 15.0]:
-		_hero("rug", Vector3(25.0, F1 + 0.006, z), 90.0)
-		_hero("armchair", Vector3(24.0, F1, z + 6.8), 180.0, 1.0, true)
+		_rug(Vector3(25.0, F1, z), 90.0, 1.6)
 	_hero("nightstand", Vector3(32.6, F1, -0.55), 0.0, 1.0, true)
 	_hero("table_lamp", Vector3(32.6, F1 + 0.59, -0.58), 0.0, 1.0)
 	_lamp_on(Vector3(32.6, F1 + 1.25, -0.9), 1.3, 8.0)

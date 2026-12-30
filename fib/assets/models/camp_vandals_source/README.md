@@ -1,5 +1,7 @@
 # Kit del Camp dels Vàndalos (`camp_vandals/`)
 
+> **Substituït el 2026-12-30.** Els GLB actuals surten de `../furniture_source/furn_camp.py` i `furn_camp_life.py`. Aquest generador es conserva com a arxiu: si s'executa, sobreescriu els models nous.
+
 19 models GLB (**7,4 MB, 169.972 triangles**) de geometria procedural pròpia fets amb **Blender 5.2.3** i els ajudants compartits del projecte (`mansion_builder_lib.py` i `brutalist_asset_lib.py`). No fan servir cap model extern; els materials `MAT_*` es resolen a Godot amb `HeroMaterialLibrary` (textures CC0 d'AmbientCG ja presents al projecte). El kit combina **troncs amb escorça irregular**, **calaveres orgàniques amb Remesh Voxel**, **xapa ondulada geomètrica real**, **ferro forjat** i **draps esquinçats penjats de corda**, amb una estètica *gritty realism*.
 
 ## Generació

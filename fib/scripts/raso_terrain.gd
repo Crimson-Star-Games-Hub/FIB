@@ -21,7 +21,18 @@ extends RefCounted
 ## Els límits del mapa els amaga el mòdul `raso_perimeter.gd` (boira, faldó i
 ## vegetació), no pas aquest terreny.
 
-const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
+## Grava dels solars, a sobre de la terra del poble.
+const YARD_GRAVEL := "gravel043"
+const YARD_GRAVEL_TINT := Vector3(0.62, 0.57, 0.48)
+
+## Terra seca i polsosa del poble (capa A) i terra de bosc de fora (capa B, a
+## joc amb `forest_floor`, el del faldó llunyà).
+const TOWN_LAYER := {
+	"folder": "ground080", "tint": Color(0.54, 0.525, 0.485), "scale": 0.42, "normal": 0.75, "roughness": 0.96,
+}
+const FOREST_LAYER := {
+	"folder": "ground054", "tint": Color(0.20, 0.215, 0.125), "gain": 1.5, "scale": 0.4, "roughness": 0.97,
+}
 
 const GRID_STEP := 2.0
 const EXTENT_X := 96.0
@@ -96,19 +107,12 @@ static func ground_y(x: float, z: float) -> float:
 
 
 func build(parent: Node3D) -> void:
-	# Material propi per al terreny: si compartís el `sand` amb altres malles
-	# indexades, `StaticBatcher` mesclaria una superfície no indexada amb una
-	# d'indexada i la malla resultant no es dibuixaria.
-	var mat: Material = (_w._mat("sand") as Material).duplicate() as Material
-	var forest_mat: Material = PBR_LIBRARY.make(&"forest_floor")
 	var cols := int(roundi(EXTENT_X * 2.0 / GRID_STEP))
 	var rows := int(roundi((EXTENT_Z1 - EXTENT_Z0) / GRID_STEP))
-	# Dues superfícies: sorra dins el poble i terra de bosc a la corona exterior
-	# no transitable, sense cap graó entre elles.
-	var st_inner := SurfaceTool.new()
-	st_inner.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var st_outer := SurfaceTool.new()
-	st_outer.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# Una sola superfície: el color de vèrtex barreja la terra seca del poble amb
+	# el terra de bosc de la corona exterior, sense cap tall ni graó.
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var faces := PackedVector3Array()
 	for iz in range(rows):
 		var z0 := EXTENT_Z0 + float(iz) * GRID_STEP
@@ -120,23 +124,15 @@ func build(parent: Node3D) -> void:
 			var v10 := Vector3(x1, height(x1, z0), z0)
 			var v01 := Vector3(x0, height(x0, z1), z1)
 			var v11 := Vector3(x1, height(x1, z1), z1)
-			var cx := (x0 + x1) * 0.5
-			var cz := (z0 + z1) * 0.5
-			var outer := not _inside_town_rect(cx, cz)
-			var st := st_outer if outer else st_inner
 			_add_tri(st, faces, v00, v10, v11)
 			_add_tri(st, faces, v00, v11, v01)
-	var mesh := ArrayMesh.new()
-	st_inner.generate_normals()
-	st_inner.generate_tangents()
-	st_inner.commit(mesh)
-	mesh.surface_set_material(0, mat)
-	st_outer.generate_normals()
-	st_outer.generate_tangents()
-	st_outer.commit(mesh)
-	mesh.surface_set_material(mesh.get_surface_count() - 1, forest_mat)
-	if mesh.get_surface_count() == 0:
-		return
+	st.generate_normals()
+	var mesh := st.commit()
+	mesh.surface_set_material(0, GroundMaterial.make(TOWN_LAYER, FOREST_LAYER, {
+		"yard_detail": 1.0, "tint_c": YARD_GRAVEL_TINT,
+		"albedo_c": PbrShaderMaterial.load_tex(YARD_GRAVEL, "color"),
+		"normal_c": PbrShaderMaterial.load_tex(YARD_GRAVEL, "normal"),
+	}))
 
 	var mi := MeshInstance3D.new()
 	mi.name = "Terreny"
@@ -163,11 +159,11 @@ static func _inside_town_rect(x: float, z: float) -> bool:
 
 
 static func _add_tri(st: SurfaceTool, faces: PackedVector3Array, a: Vector3, b: Vector3, c: Vector3) -> void:
-	st.set_uv(Vector2(a.x, a.z))
+	st.set_color(Color(1.0 if _inside_town_rect(a.x, a.z) else 0.0, 0.0, 0.0))
 	st.add_vertex(a)
-	st.set_uv(Vector2(b.x, b.z))
+	st.set_color(Color(1.0 if _inside_town_rect(b.x, b.z) else 0.0, 0.0, 0.0))
 	st.add_vertex(b)
-	st.set_uv(Vector2(c.x, c.z))
+	st.set_color(Color(1.0 if _inside_town_rect(c.x, c.z) else 0.0, 0.0, 0.0))
 	st.add_vertex(c)
 	faces.append(a)
 	faces.append(b)

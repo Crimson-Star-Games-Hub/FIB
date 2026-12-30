@@ -22,24 +22,6 @@ func _init(root: Node3D = null) -> void:
 	rng.seed = SEED
 
 
-func _create_materials() -> void:
-	super._create_materials()
-	mats["dirt"] = PBR.make(&"camp_clearing")
-	mats["mud"] = PBR.make(&"camp_mud")
-	mats["soil"] = PBR.make(&"camp_forest_soil")
-	var rough := PBR.make(&"wood")
-	rough.albedo_color = Color(0.54, 0.40, 0.26)
-	mats["wood_rough"] = rough
-	mats["tarp_red"] = HeroMaterialLibrary.get_material("MAT_VandalRed")
-	mats["tarp_olive"] = HeroMaterialLibrary.get_material("MAT_TarpPatch")
-	mats["bone"] = HeroMaterialLibrary.get_material("MAT_VandalBone")
-	mats["drug_glow"] = HeroMaterialLibrary.get_material("MAT_DrugResidue")
-	mats["drug_glass"] = HeroMaterialLibrary.get_material("MAT_DrugGlass")
-	mats["rope"] = MaterialFactory.make_material(Color(0.38, 0.31, 0.20), 0.95, 0.0, 0.8, 2.0, 6101)
-	mats["ember"] = emissive(Color(1.0, 0.32, 0.07), 2.6, 6102)
-	mats["flame"] = emissive(Color(1.0, 0.52, 0.16), 2.9, 6103)
-
-
 # ============================================================================
 #  Assets
 # ============================================================================

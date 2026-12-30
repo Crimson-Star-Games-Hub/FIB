@@ -71,6 +71,7 @@ func _build() -> void:
 		_scatter_exterior(cfg)
 	else:
 		_scatter_interior(cfg)
+	WoodGrain.apply_to_loose(self)
 
 
 static func rooms_for_zone(zone_name: String) -> Array:

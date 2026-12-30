@@ -1,4 +1,4 @@
-﻿extends Node3D
+extends Node3D
 
 const ItemPickupScript := preload("res://scripts/item_pickup.gd")
 const LootContainerScript := preload("res://scripts/loot_container.gd")
@@ -6,20 +6,19 @@ const DoorScript := preload("res://scripts/door.gd")
 const MaterialFactoryScript := preload("res://scripts/material_factory.gd")
 const MeshFactoryScript := preload("res://scripts/mesh_factory.gd")
 const PbrMaterialLibraryScript := preload("res://scripts/pbr_material_library.gd")
-const ArtDecoVestibuleScript := preload("res://scripts/art_deco_vestibule.gd")
 const MansionAssetsScript := preload("res://scripts/mansion_assets.gd")
 const PropCollisionScript := preload("res://scripts/prop_collision.gd")
 const LightProjectorLibraryScript := preload("res://scripts/light_projector_library.gd")
-## Genera la mansiÃ³ de luxe Art DÃ©co (negre i daurat) de dues plantes,
-## proceduralment. Estructura tancada: planta baixa social (vestÃ­bul central,
-## sala de banquets, salÃ³ de ball i cuina/serveis) i planta primera noble
+## Genera la mansió de luxe Art Déco (negre i daurat) de dues plantes,
+## proceduralment. Estructura tancada: planta baixa social (vestíbul central,
+## sala de banquets, saló de ball i cuina/serveis) i planta primera noble
 ## (galeria superior amb barana, despatx privat amb caixa forta, habitacions
 ## de convidats i balcons exteriors). S'executa en arrencar l'escena.
 ##
-## ConvenciÃ³ de coordenades: X cap a l'est, Z cap al sud, Y amunt. Les sales
+## Convenció de coordenades: X cap a l'est, Z cap al sud, Y amunt. Les sales
 ## es defineixen per parets amb eixos alineats i els seus buits (portes,
 ## arcades i finestres) es retallen com a obertures per garantir que cap
-## habitaciÃ³ quedi amb parets o sostres oberts a l'exterior.
+## habitació quedi amb parets o sostres oberts a l'exterior.
 
 # --- Materials (colors) ------------------------------------------------------
 const MARBLE := Color(0.11, 0.11, 0.13)
@@ -28,9 +27,9 @@ const STONE := Color(0.15, 0.14, 0.12)
 const METAL := Color(0.06, 0.06, 0.08)
 
 # --- Dimensions de les plantes ----------------------------------------------
-const F0 := 0.0    # sÃ²l de la planta baixa
+const F0 := 0.0    # sòl de la planta baixa
 const C0 := 6.0    # sostre de la planta baixa
-const F1 := 7.0    # sÃ²l de la planta primera
+const F1 := 7.0    # sòl de la planta primera
 const C1 := 13.0   # coberta / sostre de la planta primera
 const WALL_T := 1.0
 ## El marc daurat de les portes (`_door_frame_*`) fa 0,4 m de gruix i entra
@@ -46,7 +45,7 @@ const XE := 34.0   # mur est
 const ZN := -33.0  # mur nord
 const ZS := 28.0   # mur sud
 
-# --- Buit del vestÃ­bul (doble alÃ§ada) ---------------------------------------
+# --- Buit del vestíbul (doble alçada) ---------------------------------------
 const VX0 := -14.0
 const VX1 := 14.0
 const VZ0 := -5.0
@@ -58,9 +57,9 @@ var _glow_mat: StandardMaterial3D
 var _stone_mat: StandardMaterial3D
 var _stone_light_mat: StandardMaterial3D
 var _metal_mat: StandardMaterial3D
-var _glass_mat: StandardMaterial3D
+var _glass_mat: ShaderMaterial
 var _wood_mat: StandardMaterial3D
-var _floor_wood_mat: StandardMaterial3D
+var _sill_mat: Material
 var _leather_mat: StandardMaterial3D
 var _fabric_mat: StandardMaterial3D
 
@@ -74,25 +73,20 @@ func _ready() -> void:
 	rp.update_mode = ReflectionProbe.UPDATE_ONCE
 	rp.intensity = 0.8
 	add_child(rp)
-	_build_floors()
-	_build_exterior_walls()
+	# Parets, terres, escala i baranes: col·lisions i models de l'interior.
+	MansionShell.new().build(self)
 	_build_facade_details()
-	_build_interior_ground()
-	_build_interior_first()
-	_build_staircase()
 	_build_central_hall()
-	_build_vestibule_details()
 	_build_banquet_hall()
 	_build_ballroom()
 	_build_kitchen_services()
 	_build_office_vip()
 	_build_guest_rooms()
 	_build_interactables()
-	_build_railings()
 	_build_balconies()
 	_build_exterior_protests()
 	_place_lights()
-	# Fusiona les milers de peces estÃ tiques en una malla per material, un cop
+	# Fusiona les milers de peces estàtiques en una malla per material, un cop
 	# el PropDresser ja ha llegit les malles originals.
 	preload("res://scripts/static_batcher.gd").bake_deferred(self)
 
@@ -108,20 +102,18 @@ func _create_materials() -> void:
 	_marble_mat = PbrMaterialLibraryScript.make(&"marble")
 	_marble_mat.albedo_color = Color(0.43, 0.44, 0.49)
 	_gold_mat = PbrMaterialLibraryScript.make(&"gold")
-	# Or emissiu amb la mateixa textura de llautÃ³ que la resta de daurats.
+	# Or emissiu amb la mateixa textura de llautó que la resta de daurats.
 	_glow_mat = PbrMaterialLibraryScript.make_emissive(&"gold", GOLD, 2.2)
 	_stone_mat = PbrMaterialLibraryScript.make(&"stone")
 	_stone_mat.albedo_color = Color(0.52, 0.50, 0.46)
-	# Variant mÃ©s clara per als plafons de paret (contrast amb el mur fosc).
+	# Variant més clara per als plafons de paret (contrast amb el mur fosc).
 	_stone_light_mat = PbrMaterialLibraryScript.make(&"stone")
 	_stone_light_mat.albedo_color = Color(0.74, 0.71, 0.65)
 	_metal_mat = PbrMaterialLibraryScript.make(&"steel")
 	_glass_mat = MaterialFactoryScript.make_glass(Color(0.28, 0.34, 0.36, 0.48), 50)
 	# Materials addicionals per diversificar la paleta (fusta, cuir, tela).
 	_wood_mat = PbrMaterialLibraryScript.make(&"wood")
-	_floor_wood_mat = PbrMaterialLibraryScript.make(&"wood")
-	_floor_wood_mat.albedo_color = Color(0.36, 0.23, 0.14)
-	_floor_wood_mat.uv1_scale = Vector3(0.55, 0.55, 0.55)
+	_sill_mat = MansionFinishes.black()
 	_leather_mat = PbrMaterialLibraryScript.make(&"leather")
 	_fabric_mat = PbrMaterialLibraryScript.make(&"fabric")
 
@@ -188,123 +180,18 @@ func _segments(lo: float, hi: float, openings: Array) -> Array:
 	return result
 
 
-## Paret al llarg de l'eix X (z fixa), amb obertures en coordenades X.
-func _wall_x(z: float, x0: float, x1: float, y0: float, y1: float, mat: Material, openings: Array = [], thickness := WALL_T) -> void:
-	for s in _segments(x0, x1, openings):
-		var a: float = s[0]
-		var b: float = s[1]
-		_box(Vector3(b - a, y1 - y0, thickness), Vector3((a + b) * 0.5, (y0 + y1) * 0.5, z), mat)
-
-
-## Paret al llarg de l'eix Z (x fixa), amb obertures en coordenades Z.
-func _wall_z(x: float, z0: float, z1: float, y0: float, y1: float, mat: Material, openings: Array = [], thickness := WALL_T) -> void:
-	for s in _segments(z0, z1, openings):
-		var a: float = s[0]
-		var b: float = s[1]
-		_box(Vector3(thickness, y1 - y0, b - a), Vector3(x, (y0 + y1) * 0.5, (a + b) * 0.5), mat)
-
-
-# ============================================================================
-#  Finestres, marcs i frises
-# ============================================================================
-
-## Finestra amb vidre lluminÃ³s (colÂ·lisionable, per tancar l'exterior), marc
-## daurat, ampit i massissos de tancament a sota i a sobre (perquÃ¨ el buit de
-## la paret quedi tancat). `normal` apunta cap a l'interior de la sala.
-func _window(center: Vector3, normal: Vector3, width: float, height: float) -> void:
-	# La planta es dedueix de l'alÃ§ada del centre de la finestra
-	var floor_y := 0.0
-	var ceil_y := C0
-	if center.y >= F1:
-		floor_y = F1
-		ceil_y = C1
-	var sill_top := center.y - height * 0.5
-	var header_bottom := center.y + height * 0.5
-
-	if absf(normal.x) > 0.5:
-		_box(Vector3(0.6, height, width), center, _glass_mat)
-		_box(Vector3(1.2, 0.18, width + 0.2), center + Vector3(0.0, height * 0.5, 0.0), _gold_mat, false)
-		_box(Vector3(1.2, 0.18, width + 0.2), center + Vector3(0.0, -height * 0.5, 0.0), _gold_mat, false)
-		_box(Vector3(1.2, height, 0.18), center + Vector3(0.0, 0.0, width * 0.5), _gold_mat, false)
-		_box(Vector3(1.2, height, 0.18), center + Vector3(0.0, 0.0, -width * 0.5), _gold_mat, false)
-		_box(Vector3(1.4, 0.12, width + 0.4), center + Vector3(0.0, -height * 0.5 - 0.06, 0.0), _gold_mat, false)
-		if sill_top > floor_y:
-			_box(Vector3(1.0, sill_top - floor_y, width), Vector3(center.x, (floor_y + sill_top) * 0.5, center.z), _stone_mat)
-		if header_bottom < ceil_y:
-			_box(Vector3(1.0, ceil_y - header_bottom, width), Vector3(center.x, (header_bottom + ceil_y) * 0.5, center.z), _stone_mat)
-	else:
-		_box(Vector3(width, height, 0.6), center, _glass_mat)
-		_box(Vector3(width + 0.2, 0.18, 1.2), center + Vector3(0.0, height * 0.5, 0.0), _gold_mat, false)
-		_box(Vector3(width + 0.2, 0.18, 1.2), center + Vector3(0.0, -height * 0.5, 0.0), _gold_mat, false)
-		_box(Vector3(0.18, height, 1.2), center + Vector3(width * 0.5, 0.0, 0.0), _gold_mat, false)
-		_box(Vector3(0.18, height, 1.2), center + Vector3(-width * 0.5, 0.0, 0.0), _gold_mat, false)
-		_box(Vector3(width + 0.4, 0.12, 1.4), center + Vector3(0.0, -height * 0.5 - 0.06, 0.0), _gold_mat, false)
-		if sill_top > floor_y:
-			_box(Vector3(width, sill_top - floor_y, 1.0), Vector3(center.x, (floor_y + sill_top) * 0.5, center.z), _stone_mat)
-		if header_bottom < ceil_y:
-			_box(Vector3(width, ceil_y - header_bottom, 1.0), Vector3(center.x, (header_bottom + ceil_y) * 0.5, center.z), _stone_mat)
-
-	# Muntants i travesses de llautÃ³ (llenguatge Art Deco de ferro i vidre)
-	if absf(normal.x) > 0.5:
-		_box(Vector3(0.74, height, 0.09), center, _gold_mat, false)
-		_box(Vector3(0.72, height, 0.045), center + Vector3(0.0, 0.0, width * 0.24), _gold_mat, false)
-		_box(Vector3(0.72, height, 0.045), center + Vector3(0.0, 0.0, -width * 0.24), _gold_mat, false)
-		_box(Vector3(0.74, 0.075, width), center + Vector3(0.0, height * 0.12, 0.0), _gold_mat, false)
-		_box(Vector3(0.72, 0.05, width), center + Vector3(0.0, -height * 0.28, 0.0), _gold_mat, false)
-	else:
-		_box(Vector3(0.09, height, 0.74), center, _gold_mat, false)
-		_box(Vector3(0.045, height, 0.72), center + Vector3(width * 0.24, 0.0, 0.0), _gold_mat, false)
-		_box(Vector3(0.045, height, 0.72), center + Vector3(-width * 0.24, 0.0, 0.0), _gold_mat, false)
-		_box(Vector3(width, 0.075, 0.74), center + Vector3(0.0, height * 0.12, 0.0), _gold_mat, false)
-		_box(Vector3(width, 0.05, 0.72), center + Vector3(0.0, -height * 0.28, 0.0), _gold_mat, false)
-
-
-## Marc daurat d'una porta oberta en una paret que discorre al llarg de Z
-## (x fixa); l'obertura va de z0 a z1.
-func _door_frame_z(x: float, z0: float, z1: float, y0: float, y1: float) -> void:
-	var hw := 0.4
-	# ColÂ·lisionables: els muntants i la llinda daurats sÃ³n contorns reals de
-	# l'obertura i no s'han de poder travessar.
-	_box(Vector3(1.4, y1 - y0, hw), Vector3(x, (y0 + y1) * 0.5, z0), _gold_mat)
-	_box(Vector3(1.4, y1 - y0, hw), Vector3(x, (y0 + y1) * 0.5, z1), _gold_mat)
-	_box(Vector3(1.4, hw, z1 - z0), Vector3(x, y1, (z0 + z1) * 0.5), _gold_mat)
-
-
-## Marc daurat d'una porta oberta en una paret que discorre al llarg de X
-## (z fixa); l'obertura va de x0 a x1.
-func _door_frame_x(z: float, x0: float, x1: float, y0: float, y1: float) -> void:
-	var hw := 0.4
-	# ColÂ·lisionables: els muntants i la llinda daurats sÃ³n contorns reals de
-	# l'obertura i no s'han de poder travessar.
-	_box(Vector3(hw, y1 - y0, 1.4), Vector3(x0, (y0 + y1) * 0.5, z), _gold_mat)
-	_box(Vector3(hw, y1 - y0, 1.4), Vector3(x1, (y0 + y1) * 0.5, z), _gold_mat)
-	_box(Vector3(x1 - x0, hw, 1.4), Vector3((x0 + x1) * 0.5, y1, z), _gold_mat)
-
-
-## Frisa daurada decorativa al llarg de l'eix X (paret amb z fixa).
-## ColÂ·lisionable: Ã©s un contorn arquitectÃ²nic que no s'ha de poder travessar.
-func _frieze_x(z: float, x0: float, x1: float, y: float) -> void:
-	_box(Vector3(x1 - x0, 0.4, 1.4), Vector3((x0 + x1) * 0.5, y, z), _gold_mat)
-
-
-## Frisa daurada decorativa al llarg de l'eix Z (paret amb x fixa).
-## ColÂ·lisionable: Ã©s un contorn arquitectÃ²nic que no s'ha de poder travessar.
-func _frieze_z(x: float, z0: float, z1: float, y: float) -> void:
-	_box(Vector3(1.4, 0.4, z1 - z0), Vector3(x, y, (z0 + z1) * 0.5), _gold_mat)
-
-
-## Punt de la cara interior d'una paret on penjar-hi decoraciÃ³ (aplics o
-## quadres). `axis` Ã©s "x" (mur oest/est) o "z" (mur nord/sud); `wall_pos` Ã©s
-## la coordenada central del mur; `side` Ã©s +1 si la sala Ã©s al costat positiu
-## de l'eix i -1 si al negatiu; `along` i `height` sÃ³n les altres coordenades.
+## Punt de la cara interior d'una paret on penjar-hi decoració (aplics o
+## quadres). `axis` és "x" (mur oest/est) o "z" (mur nord/sud); `wall_pos` és
+## la coordenada central del mur; `side` és +1 si la sala és al costat positiu
+## de l'eix i -1 si al negatiu; `along` i `height` són les altres coordenades.
 func _wall_point(axis: String, wall_pos: float, side: float, along: float, height: float) -> Vector3:
-	var face := wall_pos + side * (WALL_T * 0.5 + 0.02)  # el dors de la peça toca la paret
+	var face := wall_pos + side * 0.53  # mig gruix i el folre
 	if axis == "x":
 		return Vector3(face, height, along)
 	return Vector3(along, height, face)
 
 
-## OrientaciÃ³ (yaw) d'un quadre perquÃ¨ miri cap a l'interior de la sala.
+## Orientació (yaw) d'un quadre perquè miri cap a l'interior de la sala.
 func _wall_yaw(axis: String, side: float) -> float:
 	if axis == "x":
 		return PI / 2.0 * side
@@ -312,85 +199,7 @@ func _wall_yaw(axis: String, side: float) -> float:
 
 
 # ============================================================================
-#  Sols i sostres
-# ============================================================================
-
-func _build_floors() -> void:
-	# Terra de marbre de la planta baixa
-	_slab(XW, XE, ZN, ZS, -0.6, F0, _marble_mat)
-	# Graella daurada incrustada al terra
-	# Incrustacions planes (gruix 6 mm): queden per sota de catifes i mobles,
-	# sense z-fighting ni travessar els props recolzats al terra.
-	for i in range(-6, 7):
-		_box(Vector3(XE - XW, 0.006, 0.15), Vector3(0.0, 0.0005, float(i) * 5.0), _gold_mat, false)
-		_box(Vector3(0.15, 0.006, ZS - ZN), Vector3(float(i) * 5.0, 0.0015, (ZN + ZS) * 0.5), _gold_mat, false)
-
-	# Sol de la planta primera: un anell al voltant del buit del vestÃ­bul.
-	# Nord i sud cobreixen tota l'amplada; oest i est cobreixen la franja
-	# entre el buit i els murs exteriors. Les cantonades queden cobertes.
-	_slab(XW, XE, ZN, VZ0, 6.0, F1, _floor_wood_mat)     # franja nord
-	_slab(XW, XE, VZ1, ZS, 6.0, F1, _floor_wood_mat)     # franja sud
-	_slab(XW, VX0, VZ0, VZ1, 6.0, F1, _floor_wood_mat)   # franja oest
-	_slab(VX1, XE, VZ0, VZ1, 6.0, F1, _floor_wood_mat)   # franja est
-
-	# Coberta sobre tota l'empremta (tambÃ© tanca el buit del vestÃ­bul)
-	_slab(XW, XE, ZN, ZS, C1, C1 + 0.6, _stone_mat)
-
-
-# ============================================================================
-#  Murs exteriors
-# ============================================================================
-
-func _build_exterior_walls() -> void:
-	# --- Mur nord (planta baixa i primera) ---------------------------------
-	_wall_x(ZN, XW, XE, F0, C0, _stone_mat, [[-26, -20], [-1, 1], [20, 26]])
-	_wall_x(ZN, XW, XE, F1, C1, _stone_mat, [[-26, -20], [20, 26]])
-	_window(Vector3(-23.0, 3.2, ZN), Vector3(0, 0, 1), 6.0, 4.0)   # cuina
-	_window(Vector3(23.0, 3.2, ZN), Vector3(0, 0, 1), 6.0, 4.0)    # rebost
-	_window(Vector3(-23.0, 10.0, ZN), Vector3(0, 0, 1), 6.0, 4.0)  # despatx
-	_window(Vector3(23.0, 10.0, ZN), Vector3(0, 0, 1), 6.0, 4.0)   # habitaciÃ³
-	_door_frame_x(ZN, -1.0, 1.0, F0, C0 - 1.5)                     # porta de servei
-
-	# --- Mur sud (planta baixa i primera) ---------------------------------
-	_wall_x(ZS, XW, XE, F0, C0, _stone_mat, [[-28, -20], [-12, -5], [5, 12], [20, 28]])
-	_wall_x(ZS, XW, XE, F1, C1, _stone_mat, [[-26, -20], [-8, 8], [20, 26]])
-	_window(Vector3(-24.0, 3.2, ZS), Vector3(0, 0, -1), 8.0, 4.0)   # banquet
-	_window(Vector3(-8.5, 3.2, ZS), Vector3(0, 0, -1), 7.0, 4.0)    # rebedor
-	_window(Vector3(8.5, 3.2, ZS), Vector3(0, 0, -1), 7.0, 4.0)     # rebedor
-	_window(Vector3(24.0, 3.2, ZS), Vector3(0, 0, -1), 8.0, 4.0)    # salÃ³
-	_window(Vector3(-23.0, 10.0, ZS), Vector3(0, 0, -1), 6.0, 4.0)
-	_window(Vector3(0.0, 10.0, ZS), Vector3(0, 0, -1), 16.0, 4.0)   # galeria sud
-	_window(Vector3(23.0, 10.0, ZS), Vector3(0, 0, -1), 6.0, 4.0)
-
-	# --- Mur oest (planta baixa i primera) --------------------------------
-	_wall_z(XW, ZN, ZS, F0, C0, _stone_mat, [[-28, -22], [-3, 3], [7, 13], [17, 23]])
-	_wall_z(XW, ZN, ZS, F1, C1, _stone_mat, [[-24, -18], [-4, 0], [1, 3], [12, 14], [18, 22]])
-	_window(Vector3(XW, 3.8, -25.0), Vector3(1, 0, 0), 6.0, 2.4)     # finestra alta de cuina
-	_window(Vector3(XW, 3.2, 0.0), Vector3(1, 0, 0), 6.0, 4.0)       # banquet (finestrals)
-	_window(Vector3(XW, 3.2, 10.0), Vector3(1, 0, 0), 6.0, 4.0)
-	_window(Vector3(XW, 3.2, 20.0), Vector3(1, 0, 0), 6.0, 4.0)
-	_window(Vector3(XW, 10.0, -21.0), Vector3(1, 0, 0), 6.0, 4.0)   # despatx
-	_window(Vector3(XW, 10.0, -2.0), Vector3(1, 0, 0), 4.0, 4.0)    # habitaciÃ³ oest
-	_window(Vector3(XW, 10.0, 20.0), Vector3(1, 0, 0), 4.0, 4.0)
-	_door_frame_z(XW, 1.0, 3.0, F1, C1 - 1.5)                        # porta balcÃ³
-	_door_frame_z(XW, 12.0, 14.0, F1, C1 - 1.5)
-
-	# --- Mur est (planta baixa i primera) --------------------------------
-	_wall_z(XE, ZN, ZS, F0, C0, _stone_mat, [[-28, -22], [-3, 3], [7, 13], [17, 23]])
-	_wall_z(XE, ZN, ZS, F1, C1, _stone_mat, [[-24, -18], [-4, 0], [1, 3], [12, 14], [18, 22]])
-	_window(Vector3(XE, 3.8, -25.0), Vector3(-1, 0, 0), 6.0, 2.4)
-	_window(Vector3(XE, 3.2, 0.0), Vector3(-1, 0, 0), 6.0, 4.0)      # salÃ³ de ball
-	_window(Vector3(XE, 3.2, 10.0), Vector3(-1, 0, 0), 6.0, 4.0)
-	_window(Vector3(XE, 3.2, 20.0), Vector3(-1, 0, 0), 6.0, 4.0)
-	_window(Vector3(XE, 10.0, -21.0), Vector3(-1, 0, 0), 6.0, 4.0)
-	_window(Vector3(XE, 10.0, -2.0), Vector3(-1, 0, 0), 4.0, 4.0)
-	_window(Vector3(XE, 10.0, 20.0), Vector3(-1, 0, 0), 4.0, 4.0)
-	_door_frame_z(XE, 1.0, 3.0, F1, C1 - 1.5)
-	_door_frame_z(XE, 12.0, 14.0, F1, C1 - 1.5)
-
-
-# ============================================================================
-#  FaÃ§ana Art Deco: portal, pilastres, cornises, timpÃ  i escales
+#  Façana Art Deco: portal, pilastres, cornises, timpà i escales
 # ============================================================================
 
 func _build_facade_details() -> void:
@@ -407,24 +216,24 @@ func _build_facade_details() -> void:
 			_box(Vector3(0.05, 10.5, 0.05), Vector3(x + float(k - 1) * 0.15, 6.0, zf + 0.35),
 				_stone_light_mat, false)
 	# Cornises perimetrals a les dues plantes
-	for z in [zf + 0.02, -28.5 - 0.02]:
+	for z in [zf + 0.02, ZN - 0.52]:
 		_box(Vector3(69.7, 0.24, 0.58), Vector3(0.0, 6.08, z), _stone_mat)
 		_box(Vector3(69.8, 0.07, 0.64), Vector3(0.0, 5.91, z), _gold_mat, false)
 		_box(Vector3(69.9, 0.30, 0.66), Vector3(0.0, 13.25, z), _stone_mat)
 		_box(Vector3(70.0, 0.09, 0.72), Vector3(0.0, 13.06, z), _gold_mat, false)
 	for x in [34.5, -34.5]:
-		_box(Vector3(0.58, 0.24, 58.6), Vector3(x, 6.08, -2.5), _stone_mat)
-		_box(Vector3(0.64, 0.07, 58.7), Vector3(x, 5.91, -2.5), _gold_mat, false)
-		_box(Vector3(0.66, 0.30, 58.8), Vector3(x, 13.25, -2.5), _stone_mat)
-		_box(Vector3(0.72, 0.09, 58.9), Vector3(x, 13.06, -2.5), _gold_mat, false)
-	# Coronament esglaonat de la faÃ§ana sud
+		_box(Vector3(0.58, 0.24, 61.6), Vector3(x, 6.08, -2.5), _stone_mat)
+		_box(Vector3(0.64, 0.07, 61.7), Vector3(x, 5.91, -2.5), _gold_mat, false)
+		_box(Vector3(0.66, 0.30, 61.8), Vector3(x, 13.25, -2.5), _stone_mat)
+		_box(Vector3(0.72, 0.09, 61.9), Vector3(x, 13.06, -2.5), _gold_mat, false)
+	# Coronament esglaonat de la façana sud
 	for x in [-32.0, -16.5, 16.5, 32.0]:
 		_box(Vector3(1.05, 0.85, 0.30), Vector3(x, 13.75, zf - 0.05), _stone_mat)
 		_box(Vector3(0.72, 0.38, 0.26), Vector3(x, 14.36, zf - 0.05), _stone_light_mat)
 		_box(Vector3(0.82, 0.09, 0.30), Vector3(x, 14.12, zf - 0.05), _gold_mat, false)
 	for x in [-22.0, -11.0, 11.0, 22.0]:
 		_box(Vector3(4.0, 0.42, 0.26), Vector3(x, 13.56, zf - 0.05), _stone_light_mat)
-	# Aplics Art Deco a la faÃ§ana (entre portes i finestres)
+	# Aplics Art Deco a la façana (entre portes i finestres)
 	for p in [Vector3(-4.35, 4.05, zf + 0.46), Vector3(4.35, 4.05, zf + 0.46),
 			Vector3(-16.5, 3.95, zf + 0.37), Vector3(16.5, 3.95, zf + 0.37),
 			Vector3(-29.3, 3.95, zf + 0.37), Vector3(29.3, 3.95, zf + 0.37)]:
@@ -459,12 +268,12 @@ func _build_entry_portal(zf: float) -> void:
 	_box(Vector3(8.4, 0.13, 0.64), Vector3(0.0, 6.51, zf + 0.16), _gold_mat, false)
 	_box(Vector3(4.9, 0.50, 0.54), Vector3(0.0, 6.82, zf + 0.14), _stone_mat)
 	_box(Vector3(5.4, 0.12, 0.60), Vector3(0.0, 7.11, zf + 0.14), _gold_mat, false)
-	# Porta de doble fulla amb panells, reedes i tiradors de llautÃ³
+	# Porta de doble fulla amb panells, reedes i tiradors de llautó
 	for sx in [-1.0, 1.0]:
 		var dx: float = sx * 1.33
 		_box(Vector3(2.50, 4.25, 0.20), Vector3(dx, 2.15, zf + 0.02), _wood_mat)
 		_box(Vector3(1.82, 2.52, 0.035), Vector3(dx, 2.02, zf + 0.125), _marble_mat, false)
-		# Marc del plafÃ³
+		# Marc del plafó
 		for sy in [-1.0, 1.0]:
 			_box(Vector3(1.92, 0.07, 0.07), Vector3(dx, 2.02 + sy * 1.29, zf + 0.16), _gold_mat, false)
 		for sx2 in [-1.0, 1.0]:
@@ -474,7 +283,7 @@ func _build_entry_portal(zf: float) -> void:
 			var rx: float = dx + float(k - 1) * 0.34
 			_box(Vector3(0.055, 2.28, 0.045), Vector3(rx, 2.02, zf + 0.165), _gold_mat, false)
 		_box(Vector3(1.70, 0.05, 0.045), Vector3(dx, 2.02, zf + 0.165), _gold_mat, false)
-		# Escut escalonat sota el plafÃ³
+		# Escut escalonat sota el plafó
 		_box(Vector3(1.55, 0.10, 0.06), Vector3(dx, 3.55, zf + 0.15), _gold_mat, false)
 		_box(Vector3(1.10, 0.10, 0.06), Vector3(dx, 3.74, zf + 0.15), _gold_mat, false)
 		_box(Vector3(0.60, 0.10, 0.06), Vector3(dx, 3.93, zf + 0.15), _gold_mat, false)
@@ -482,11 +291,11 @@ func _build_entry_portal(zf: float) -> void:
 		_box(Vector3(0.07, 0.95, 0.12), Vector3(dx - sx * 0.96, 2.05, zf + 0.22), _gold_mat, false)
 		_box(Vector3(0.18, 0.12, 0.12), Vector3(dx - sx * 0.96, 2.48, zf + 0.18), _gold_mat, false)
 		_box(Vector3(0.18, 0.12, 0.12), Vector3(dx - sx * 0.96, 1.62, zf + 0.18), _gold_mat, false)
-	# TimpÃ : sol radiant de llautÃ³
+	# Timpà: sol radiant de llautó
 	_build_entry_sunburst(Vector3(0.0, 5.34, zf + 0.54))
 	for lx in [-0.9, 0.9]:
 		var dl := OmniLight3D.new()
-		dl.light_color = Color(1.0, 0.78, 0.50)
+		dl.light_color = Color(1.0, 0.83, 0.60)
 		dl.light_energy = 1.1
 		dl.omni_range = 7.5
 		dl.omni_attenuation = 1.3
@@ -536,104 +345,18 @@ func _build_entry_sunburst(center: Vector3) -> void:
 
 
 # ============================================================================
-#  Murs interiors â€” planta baixa
-# ============================================================================
-
-func _build_interior_ground() -> void:
-	# Paret nord de la zona noble (separa cuina/serveis de les sales principals)
-	_wall_x(VZ0, XW, XE, F0, C0, _stone_mat, [[-27, -24], [24, 27]])
-	_frieze_x(VZ0, XW, XE, 5.6)
-	_door_frame_x(VZ0, -27.0, -24.0, F0, C0 - 1.5)   # cuina â†’ banquet
-	_door_frame_x(VZ0, 24.0, 27.0, F0, C0 - 1.5)     # rebost â†’ salÃ³
-
-	# Paret oest del vestÃ­bul (arcades cap a la sala de banquets)
-	_wall_z(VX0, VZ0, ZS, F0, C0, _stone_mat, [[-1.5, 3.5], [11, 16]])
-	_frieze_z(VX0, VZ0, ZS, 5.6)
-	_door_frame_z(VX0, -1.5, 3.5, F0, C0 - 1.0)
-	_door_frame_z(VX0, 11.0, 16.0, F0, C0 - 1.0)
-
-	# Paret est del vestÃ­bul (arcades cap al salÃ³ de ball)
-	_wall_z(VX1, VZ0, ZS, F0, C0, _stone_mat, [[-1.5, 3.5], [11, 16]])
-	_frieze_z(VX1, VZ0, ZS, 5.6)
-	_door_frame_z(VX1, -1.5, 3.5, F0, C0 - 1.0)
-	_door_frame_z(VX1, 11.0, 16.0, F0, C0 - 1.0)
-
-	# Paret sud del vestÃ­bul (pas cap al rebedor)
-	_wall_x(VZ1, VX0, VX1, F0, C0, _stone_mat, [[-8, 8]])
-	_frieze_x(VZ1, VX0, VX1, 5.6)
-	_door_frame_x(VZ1, -8.0, 8.0, F0, C0 - 1.0)
-
-	# PassadÃ­s de servei (entre cuina i rebost)
-	_wall_z(-3.0, ZN, VZ0, F0, C0, _stone_mat, [[-24, -22]])
-	_wall_z(3.0, ZN, VZ0, F0, C0, _stone_mat, [[-24, -22]])
-	_door_frame_z(-3.0, -24.0, -22.0, F0, C0 - 1.5)
-	_door_frame_z(3.0, -24.0, -22.0, F0, C0 - 1.5)
-
-
-# ============================================================================
-#  Murs interiors â€” planta primera
-# ============================================================================
-
-func _build_interior_first() -> void:
-	# Paret que tanca la galeria nord i separa l'ala nord (despatx, convidats)
-	_wall_x(-8.0, XW, XE, F1, C1, _stone_mat, [[-3, 3]])
-	_frieze_x(-8.0, XW, XE, 12.6)
-	_door_frame_x(-8.0, -3.0, 3.0, F1, C1 - 1.5)
-
-	# Parets de les habitacions de l'ala oest i est
-	_wall_z(-17.0, -8.0, ZS, F1, C1, _stone_mat, [[1, 3], [12, 14]])
-	_wall_z(17.0, -8.0, ZS, F1, C1, _stone_mat, [[1, 3], [12, 14]])
-	_frieze_z(-17.0, -8.0, ZS, 12.6)
-	_frieze_z(17.0, -8.0, ZS, 12.6)
-	_door_frame_z(-17.0, 1.0, 3.0, F1, C1 - 1.5)
-	_door_frame_z(-17.0, 12.0, 14.0, F1, C1 - 1.5)
-	_door_frame_z(17.0, 1.0, 3.0, F1, C1 - 1.5)
-	_door_frame_z(17.0, 12.0, 14.0, F1, C1 - 1.5)
-
-	# SeparaciÃ³ entre les dues habitacions de cada ala lateral
-	_wall_x(9.0, XW, -17.0, F1, C1, _stone_mat)
-	_wall_x(9.0, 17.0, XE, F1, C1, _stone_mat)
-
-	# Ala nord: passadÃ­s central, despatx i habitacions de convidats
-	_wall_z(-3.0, ZN, -8.0, F1, C1, _stone_mat, [[-22, -20]])
-	_wall_z(3.0, ZN, -8.0, F1, C1, _stone_mat, [[-22, -20]])
-	_wall_z(18.0, ZN, -8.0, F1, C1, _stone_mat, [[-22, -20]])
-	_door_frame_z(-3.0, -22.0, -20.0, F1, C1 - 1.5)
-	_door_frame_z(3.0, -22.0, -20.0, F1, C1 - 1.5)
-	_door_frame_z(18.0, -22.0, -20.0, F1, C1 - 1.5)
-
-
-# ============================================================================
-#  Escala monumental
-# ============================================================================
-
-func _build_staircase() -> void:
-	# Escala de 14 graons (0.5 d'alt i de petjada) des del vestÃ­bul fins a la
-	# galeria nord. Cada graÃ³ Ã©s sÃ²lid (des de terra) per formar una rampa.
-	for i in range(14):
-		var top_y := 0.5 * float(i + 1)
-		var z_center := 1.75 - 0.5 * float(i)
-		_box(Vector3(10.0, top_y, 0.5), Vector3(0.0, top_y * 0.5, z_center), _marble_mat)
-		_box(Vector3(10.4, 0.06, 0.5), Vector3(0.0, top_y + 0.03, z_center), _gold_mat, false)
-		# Catifa central de la noblesa, amb rivets daurats.
-		_box(Vector3(2.8, 0.025, 0.46), Vector3(0.0, top_y + 0.012, z_center), _fabric_mat, false)
-		_box(Vector3(0.07, 0.035, 0.46), Vector3(-1.45, top_y + 0.018, z_center), _gold_mat, false)
-		_box(Vector3(0.07, 0.035, 0.46), Vector3(1.45, top_y + 0.018, z_center), _gold_mat, false)
-
-
-# ============================================================================
-#  VestÃ­bul central (monument, columnes i llums)
+#  Vestíbul central (monument, columnes i llums)
 # ============================================================================
 
 func _build_central_hall() -> void:
 	_build_monument(Vector3(0.0, 0.0, 9.0))
 
-	# Columnes que flanquegen el monument i l'eix del vestÃ­bul
-	for z in [-3.0, 9.0, 21.0]:
+	# Columnes que flanquegen el monument i l'eix del vestíbul
+	for z in [-3.0, 9.0, 20.2]:
 		_build_column(Vector3(-11.0, 0.0, z), 11.0)
 		_build_column(Vector3(11.0, 0.0, z), 11.0)
-	_build_column(Vector3(-6.0, 0.0, 21.0), 11.0)
-	_build_column(Vector3(6.0, 0.0, 21.0), 11.0)
+	_build_column(Vector3(-6.0, 0.0, 20.2), 11.0)
+	_build_column(Vector3(6.0, 0.0, 20.2), 11.0)
 
 	# Llums d'aranya grans penjades de la coberta
 	_build_chandelier(Vector3(-6.0, 0.0, 6.0), C1)
@@ -641,46 +364,33 @@ func _build_central_hall() -> void:
 	_build_chandelier(Vector3(0.0, 0.0, 16.0), C1)
 
 	# Aplics que emmarquen l'escala i l'entrada sud.
-	_build_wall_sconce(Vector3(-7.0, 3.4, VZ0 + 0.57), 0.0)
-	_build_wall_sconce(Vector3(7.0, 3.4, VZ0 + 0.57), 0.0)
-	# Allunyats de les columnes de la cantonada sud (x = Â±11).
-	_build_wall_sconce(Vector3(-12.85, 3.2, VZ1 - 0.52), PI)
-	_build_wall_sconce(Vector3(12.85, 3.2, VZ1 - 0.52), PI)
+	_build_wall_sconce(Vector3(-7.0, 3.4, VZ0 + 0.53), 0.0)
+	_build_wall_sconce(Vector3(7.0, 3.4, VZ0 + 0.53), 0.0)
+	# Allunyats de les columnes de la cantonada sud (x = ±11).
+	_build_wall_sconce(Vector3(-12.85, 3.2, VZ1 - 0.53), PI)
+	_build_wall_sconce(Vector3(12.85, 3.2, VZ1 - 0.53), PI)
 
-	# La llum principal del vestÃ­bul viu a `_place_lights()` (amb ombres); no
+	# La llum principal del vestíbul viu a `_place_lights()` (amb ombres); no
 	# n'hi ha d'haver una segona sense ombres al mateix punt.
 
 
-## SÃ²cols, cornises, plafons, cassetons i medallÃ³ del vestÃ­bul. Viu a
-## `art_deco_vestibule.gd` perquÃ¨ aquest builder ja Ã©s prou gran.
-func _build_vestibule_details() -> void:
-	var details := ArtDecoVestibuleScript.new()
-	details.build(self, {
-		"gold": _gold_mat,
-		"marble": _marble_mat,
-		"stone": _stone_mat,
-		"stone_light": _stone_light_mat,
-		"glow": _glow_mat,
-	})
-
-
 ## Monument central: escalinat tronc piramidal amb bandes daurades i un
-## obelisc lluminÃ³s coronat.
+## obelisc lluminós coronat.
 func _build_monument(center: Vector3) -> void:
 	# Obelisc Art Deco amb graons, incrustacions i llanterna (asset Blender).
 	MansionAssetsScript.spawn(self, "monument", Vector3(center.x, 0.0, center.z))
-	# ColÂ·lisiÃ³ dels graons i del cos (la malla hero Ã©s decorativa).
+	# Col·lisió dels graons i del cos (la malla hero és decorativa).
 	PropCollisionScript.add_box(self, Vector3(8.5, 0.38, 8.5), Vector3(center.x, 0.19, center.z))
 	PropCollisionScript.add_box(self, Vector3(6.5, 0.38, 6.5), Vector3(center.x, 0.57, center.z))
 	PropCollisionScript.add_box(self, Vector3(4.5, 0.38, 4.5), Vector3(center.x, 0.95, center.z))
 	PropCollisionScript.add_box(self, Vector3(2.6, 1.95, 2.6), Vector3(center.x, 2.12, center.z))
 	PropCollisionScript.add_box(self, Vector3(1.5, 10.2, 1.5), Vector3(center.x, 7.25, center.z))
 
-## Columna art decÃ³: basament escalonat, fust de marbre amb estries reals,
-## anells daurats, capitell i coronament lluminÃ³s.
+## Columna art decó: basament escalonat, fust de marbre amb estries reals,
+## anells daurats, capitell i coronament lluminós.
 func _build_column(pos: Vector3, height: float) -> void:
 	# Columna de marbre estriat amb capitell escalonat i llanterna (11 m).
-	# Per a les columnes de 5,5 m del salÃ³ de ball s'escala uniformement.
+	# Per a les columnes de 5,5 m del saló de ball s'escala uniformement.
 	var s := height / 11.0
 	MansionAssetsScript.spawn(self, "column", pos, 0.0, s)
 	PropCollisionScript.add_box(self, Vector3(2.4 * s, 0.64 * s, 2.4 * s), pos + Vector3(0.0, 0.32 * s, 0.0))
@@ -694,7 +404,7 @@ func _build_column(pos: Vector3, height: float) -> void:
 
 func _build_banquet_hall() -> void:
 	var cx := -24.0
-	# Terra polit (la llosa ja hi Ã©s); dues taules llargues simÃ¨triques
+	# Terra polit (la llosa ja hi és); dues taules llargues simètriques
 	_build_banquet_table(Vector3(-21.0, 0.0, 4.0), 12.0)
 	_build_banquet_table(Vector3(-21.0, 0.0, 17.0), 12.0)
 	_build_chandelier(Vector3(-21.0, 0.0, 4.0), C0)
@@ -703,14 +413,14 @@ func _build_banquet_hall() -> void:
 	# Aplics i obres d'art a les parets (enganxats a la cara interior)
 	_build_wall_sconce(_wall_point("x", XW, 1.0, 5.0, 3.2), PI * 0.5)      # mur oest
 	_build_wall_sconce(_wall_point("x", XW, 1.0, 15.0, 3.2), PI * 0.5)
-	_build_wall_sconce(_wall_point("x", -14.0, -1.0, 7.0, 3.2), -PI * 0.5)  # mur est (vestÃ­bul)
+	_build_wall_sconce(_wall_point("x", -14.0, -1.0, 7.0, 3.2), -PI * 0.5)  # mur est (vestíbul)
 	_build_wall_sconce(_wall_point("x", -14.0, -1.0, 20.0, 3.2), -PI * 0.5)
-	_build_wall_art(_wall_point("z", VZ0 + 0.18, 1.0, -18.0, 4.5), _wall_yaw("z", 1.0))   # mur nord
-	_build_wall_art(_wall_point("z", ZS, -1.0, -17.0, 4.5), _wall_yaw("z", -1.0)) # mur sud (paret sÃ²lida, fora de la finestra)
+	_build_wall_art(_wall_point("z", VZ0, 1.0, -18.0, 3.85), _wall_yaw("z", 1.0))   # mur nord
+	_build_wall_art(_wall_point("z", ZS, -1.0, -17.0, 3.85), _wall_yaw("z", -1.0)) # mur sud (paret sòlida, fora de la finestra)
 
 	# Llum de farciment
 	var fill := OmniLight3D.new()
-	fill.light_color = Color(1.0, 0.75, 0.35)
+	fill.light_color = Color(1.0, 0.82, 0.57)
 	fill.light_energy = 2.0
 	fill.omni_range = 22.0
 	fill.position = Vector3(cx, 4.5, 9.0)
@@ -718,28 +428,23 @@ func _build_banquet_hall() -> void:
 
 
 # ============================================================================
-#  SalÃ³ de ball (est)
+#  Saló de ball (est)
 # ============================================================================
 
 func _build_ballroom() -> void:
-	# Terra polit amb incrustacions daurades planes (per sota de catifes i mobles)
-	_box(Vector3(12.0, 0.006, 12.0), Vector3(24.0, 0.0005, 9.0), _gold_mat, false)
-	_box(Vector3(0.3, 0.006, 24.0), Vector3(24.0, 0.0008, 9.0), _gold_mat, false)
-	_box(Vector3(24.0, 0.006, 0.3), Vector3(24.0, 0.0012, 9.0), _gold_mat, false)
-
 	# Una gran aranya central, aplics i columnes decoratives
 	_build_chandelier(Vector3(24.0, 0.0, 9.0), C0)
-	_build_wall_sconce(_wall_point("x", 14.0, 1.0, 7.0, 3.2), PI * 0.5)    # mur oest (vestÃ­bul)
+	_build_wall_sconce(_wall_point("x", 14.0, 1.0, 7.0, 3.2), PI * 0.5)    # mur oest (vestíbul)
 	_build_wall_sconce(_wall_point("x", 14.0, 1.0, 20.0, 3.2), PI * 0.5)
 	_build_wall_sconce(_wall_point("x", XE, -1.0, 5.0, 3.2), -PI * 0.5)     # mur est
 	_build_wall_sconce(_wall_point("x", XE, -1.0, 15.0, 3.2), -PI * 0.5)
-	_build_wall_art(_wall_point("z", VZ0 + 0.18, 1.0, 18.0, 4.5), _wall_yaw("z", 1.0))   # mur nord
-	_build_wall_art(_wall_point("z", ZS, -1.0, 31.0, 4.5), _wall_yaw("z", -1.0)) # mur sud (paret sÃ²lida, fora de la finestra)
+	_build_wall_art(_wall_point("z", VZ0, 1.0, 18.0, 3.85), _wall_yaw("z", 1.0))   # mur nord
+	_build_wall_art(_wall_point("z", ZS, -1.0, 31.0, 3.85), _wall_yaw("z", -1.0)) # mur sud (paret sòlida, fora de la finestra)
 	for c in [Vector3(18.0, 0.0, 4.0), Vector3(18.0, 0.0, 14.0), Vector3(30.0, 0.0, 4.0), Vector3(30.0, 0.0, 14.0)]:
 		_build_column(c, 5.5)
 
 	var fill := OmniLight3D.new()
-	fill.light_color = Color(1.0, 0.75, 0.35)
+	fill.light_color = Color(1.0, 0.82, 0.57)
 	fill.light_energy = 2.0
 	fill.omni_range = 22.0
 	fill.position = Vector3(24.0, 4.5, 9.0)
@@ -751,8 +456,8 @@ func _build_ballroom() -> void:
 # ============================================================================
 
 func _build_kitchen_services() -> void:
-	# Les bancades, la pica, la cuina econÃ²mica, la nevera i el rebost sÃ³n
-	# assets hero colÂ·locats per `PropDresser`; aquÃ­ nomÃ©s queda la llum de servei.
+	# Les bancades, la pica, la cuina econòmica, la nevera i el rebost són
+	# assets hero col·locats per `PropDresser`; aquí només queda la llum de servei.
 	for p in [Vector3(-18.0, 3.6, -20.0), Vector3(-5.0, 3.6, -24.0),
 			Vector3(12.0, 3.6, -24.0), Vector3(0.0, 3.6, -14.0),
 			Vector3(-26.0, 3.6, -28.0), Vector3(-18.0, 3.4, -26.5),
@@ -771,15 +476,15 @@ func _build_kitchen_services() -> void:
 # ============================================================================
 
 func _build_office_vip() -> void:
-	# L'escriptori i el PC del despatx vÃ©nen del pack (table_large_2 + ordinador
+	# L'escriptori i el PC del despatx vénen del pack (table_large_2 + ordinador
 	# a `pack_prop_tables.gd`); el procedimental s'ha retirat per no duplicar-lo.
 	# Caixa forta corporativa
 	_build_safe(Vector3(-8.0, F1, -14.0), PI)
-	# Llum de sostre del despatx (la taula i el tapÃ­s quedaven massa foscos).
+	# Llum de sostre del despatx (la taula i el tapís quedaven massa foscos).
 	for p in [Vector3(-24.0, F1 + 3.1, -23.5), Vector3(-28.0, F1 + 3.1, -14.0)]:
 		var o := OmniLight3D.new()
-		o.light_color = Color(1.0, 0.78, 0.50)
-		o.light_energy = 2.1
+		o.light_color = Color(1.0, 0.83, 0.60)
+		o.light_energy = 5.0
 		o.omni_range = 16.0
 		o.omni_attenuation = 1.2
 		o.position = p
@@ -814,7 +519,7 @@ func _build_guest_rooms() -> void:
 	_build_lamp(Vector3(33.0, F1, -7.0))
 	_build_lamp(Vector3(33.0, F1, 23.0))
 
-	# Llum de sostre de les habitacions (les llums de taula sÃ³n focus locals).
+	# Llum de sostre de les habitacions (les llums de taula són focus locals).
 	var room_lights := [
 		Vector3(10.0, 11.0, -21.0), Vector3(26.0, 11.0, -21.0),
 		Vector3(-25.0, 10.2, -1.5), Vector3(-25.0, 10.2, 17.5),
@@ -822,9 +527,9 @@ func _build_guest_rooms() -> void:
 	]
 	for p in room_lights:
 		var rl := OmniLight3D.new()
-		rl.light_color = Color(1.0, 0.78, 0.52)
-		rl.light_energy = 1.45
-		rl.omni_range = 13.0
+		rl.light_color = Color(1.0, 0.83, 0.62)
+		rl.light_energy = 4.0
+		rl.omni_range = 15.0
 		rl.omni_attenuation = 1.2
 		rl.position = p
 		add_child(rl)
@@ -874,8 +579,8 @@ func _build_interactables() -> void:
 	_place_pickup(&"vi_blanc", 2, Vector3(9.0, 0.02, -18.8))
 
 	# Despatx privat.
-	_place_pickup(&"whiskey", 1, Vector3(-24.4, F1 + 0.85, -28.3))
-	_place_pickup(&"cognac", 1, Vector3(-8.0, F1 + 1.9, -14.0))
+	_place_pickup(&"whiskey", 1, Vector3(-24.5, F1 + 0.86, -28.3))
+	_place_pickup(&"cognac", 1, Vector3(-8.0, F1 + 2.0, -14.0))
 
 	# Habitacions de convidats.
 	_place_pickup(&"xocolates", 1, Vector3(10.0, F1, -28.0))
@@ -888,19 +593,19 @@ func _build_interactables() -> void:
 		&"vodka", &"xocolates",
 	]
 	_place_container(luxury_table, Vector3(-12.0, 0.0, -32.1), 0.0)
-	_place_container(luxury_table, Vector3(0.0, 0.0, -26.0), 0.0)
-	_place_container(luxury_table, Vector3(15.0, 0.0, -22.0), PI / 2.0)
-	_place_container(luxury_table, Vector3(-28.0, F1, -10.0), -PI / 2.0)
-	_place_container(luxury_table, Vector3(24.0, F1, 6.0), PI / 2.0)
+	_place_container(luxury_table, Vector3(-2.13, 0.0, -28.0), PI / 2.0)
+	_place_container(luxury_table, Vector3(4.0, 0.0, -14.6), PI / 2.0)
+	_place_container(luxury_table, Vector3(-28.0, F1, -8.87), PI)
+	_place_container(luxury_table, Vector3(24.0, F1, 8.13), PI)
 
 	# Portes interactives als marcs de porta de 2 u (alguns frames). Es poden
-	# obrir i tancar amb la tecla E; quan sÃ³n tancades bloquegen el pas.
+	# obrir i tancar amb la tecla E; quan són tancades bloquegen el pas.
 	# Porta de servei (exterior nord).
 	_place_door_x(ZN, -1.0, 1.0, F0, C0 - 1.5)
-	# PassadÃ­s de servei (portes entre cuina i rebost).
+	# Passadís de servei (portes entre cuina i rebost).
 	_place_door_z(-3.0, -24.0, -22.0, F0, C0 - 1.5)
 	_place_door_z(3.0, -24.0, -22.0, F0, C0 - 1.5)
-	# Portes balcÃ³ (planta primera).
+	# Portes balcó (planta primera).
 	_place_door_z(XW, 1.0, 3.0, F1, C1 - 1.5)
 	_place_door_z(XW, 12.0, 14.0, F1, C1 - 1.5)
 	_place_door_z(XE, 1.0, 3.0, F1, C1 - 1.5)
@@ -957,33 +662,8 @@ func _place_door_z(x: float, z0: float, z1: float, y0: float, y1: float, lock_fl
 
 
 # ============================================================================
-#  Baranes de la galeria interior
+#  Baranes dels balcons
 # ============================================================================
-
-
-func _build_railings() -> void:
-	# Galeria nord: barana amb un buit on desemboca l'escala
-	_railing_x(VZ0, VX0, -5.0, F1)
-	_railing_x(VZ0, 5.0, VX1, F1)
-	# Galeria sud
-	_railing_x(VZ1, VX0, VX1, F1)
-	# Galeries oest i est
-	_railing_z(VX0, VZ0, VZ1, F1)
-	_railing_z(VX1, VZ0, VZ1, F1)
-
-
-## Barana de ferro forjat al llarg de l'eix X (a z fixa), amb el peu a y0.
-func _railing_x(z: float, x0: float, x1: float, y0: float) -> void:
-	var h := 0.9
-	var cx := (x0 + x1) * 0.5
-	var length := x1 - x0
-	_box(Vector3(length, 0.08, 0.12), Vector3(cx, y0 + h, z), _metal_mat)
-	_box(Vector3(length, 0.08, 0.12), Vector3(cx, y0 + 0.1, z), _metal_mat)
-	var n := int(length / 0.5)
-	for i in range(n + 1):
-		var x := x0 + float(i) * (length / float(n))
-		_box(Vector3(0.06, h, 0.06), Vector3(x, y0 + h * 0.5, z), _metal_mat)
-
 
 ## Barana de ferro forjat al llarg de l'eix Z (a x fixa), amb el peu a y0.
 func _railing_z(x: float, z0: float, z1: float, y0: float) -> void:
@@ -1003,13 +683,13 @@ func _railing_z(x: float, z0: float, z1: float, y0: float) -> void:
 # ============================================================================
 
 func _build_balconies() -> void:
-	# BalcÃ³ oest (cantilever) a l'altura de la planta primera
+	# Balcó oest (cantilever) a l'altura de la planta primera
 	_slab(XW - 3.0, XW, VZ0, VZ1, F1 - 0.3, F1, _stone_mat)
 	_railing_z(XW - 3.0, VZ0, VZ1, F1)
 	_box(Vector3(3.0, 0.9, 0.1), Vector3(XW - 1.5, F1 + 0.45, VZ0), _metal_mat)
 	_box(Vector3(3.0, 0.9, 0.1), Vector3(XW - 1.5, F1 + 0.45, VZ1), _metal_mat)
 
-	# BalcÃ³ est
+	# Balcó est
 	_slab(XE, XE + 3.0, VZ0, VZ1, F1 - 0.3, F1, _stone_mat)
 	_railing_z(XE + 3.0, VZ0, VZ1, F1)
 	_box(Vector3(3.0, 0.9, 0.1), Vector3(XE + 1.5, F1 + 0.45, VZ0), _metal_mat)
@@ -1017,7 +697,7 @@ func _build_balconies() -> void:
 
 
 # ============================================================================
-#  Exterior: protestes del carrer (llum cÃ lida tremolosa)
+#  Exterior: protestes del carrer (llum càlida tremolosa)
 # ============================================================================
 
 func _build_exterior_protests() -> void:
@@ -1031,22 +711,22 @@ func _build_exterior_protests() -> void:
 		var o := OmniLight3D.new()
 		o.light_color = Color(1.0, 0.45, 0.2)
 		o.light_energy = 3.0
-		o.omni_range = 16.0
+		o.omni_range = 8.0
 		o.position = p
 		add_child(o)
 
 
 # ============================================================================
-#  Elements decoratius i d'ilÂ·luminaciÃ³
+#  Elements decoratius i d'il·luminació
 # ============================================================================
 
 ## Llum d'aranya penjada del sostre a l'altura `ceiling_y`. Dues corones de
-## llautÃ³, braÃ§os i bombetes de vidre; la llum projecta ombres suaus.
+## llautó, braços i bombetes de vidre; la llum projecta ombres suaus.
 func _build_chandelier(pos: Vector3, ceiling_y: float) -> void:
-	# Aranya de dues corones amb globus de vidre glaÃ§at (asset Blender).
+	# Aranya de dues corones amb globus de vidre glaçat (asset Blender).
 	MansionAssetsScript.spawn(self, "chandelier", Vector3(pos.x, ceiling_y, pos.z))
 	var o := OmniLight3D.new()
-	o.light_color = Color(1.0, 0.74, 0.38)
+	o.light_color = Color(1.0, 0.80, 0.54)
 	o.light_energy = 3.8
 	o.omni_range = 19.0
 	o.omni_attenuation = 1.2
@@ -1054,29 +734,29 @@ func _build_chandelier(pos: Vector3, ceiling_y: float) -> void:
 	o.position = Vector3(pos.x, ceiling_y - 1.95, pos.z)
 	add_child(o)
 
-## Aplic de paret: base escalonada de llautÃ³, braÃ§, pantalla de vidre i llum.
+## Aplic de paret: base escalonada de llautó, braç, pantalla de vidre i llum.
 func _build_wall_sconce(pos: Vector3, yaw := 0.0) -> void:
-	# Aplic de paret en ventall: placa escalonada, braÃ§ i ventall de vidre.
+	# Aplic de paret en ventall: placa escalonada, braç i ventall de vidre.
 	var wrapper := MansionAssetsScript.spawn(self, "sconce", pos, rad_to_deg(yaw))
 	if wrapper != null:
 		var o := OmniLight3D.new()
-		o.light_color = Color(1.0, 0.74, 0.38)
+		o.light_color = Color(1.0, 0.80, 0.54)
 		o.light_energy = 1.5
 		o.omni_range = 9.0
 		o.omni_attenuation = 1.3
 		o.position = Vector3(0.0, 0.13, 0.46)
 		wrapper.add_child(o)
 
-## Quadre art decÃ³: sol radiant de 13 raigs, disc central i marc daurat gruixut.
+## Quadre art decó: sol radiant de 13 raigs, disc central i marc daurat gruixut.
 func _build_wall_art(pos: Vector3, yaw: float) -> void:
-	# Relleu Art Deco de sol radiant amb marc escalonat de llautÃ³ (asset Blender).
-	MansionAssetsScript.spawn(self, "relief", pos, rad_to_deg(yaw), 0.8)
+	# Relleu Art Deco de sol radiant amb marc escalonat de llautó (asset Blender).
+	MansionAssetsScript.spawn(self, "relief", pos, rad_to_deg(yaw), 0.75)
 
 ## Taula llarga de banquet amb vora daurada, potes de columna, canelobres i
 ## cadires a banda i banda.
 func _build_banquet_table(center: Vector3, length: float) -> void:
-	# Taula de banquet feta amb mÃ²duls hero de 4 m, serveis individuals,
-	# canelobres de tres braÃ§os i cadires Art Deco encoixinades.
+	# Taula de banquet feta amb mòduls hero de 4 m, serveis individuals,
+	# canelobres de tres braços i cadires Art Deco encoixinades.
 	var module_len := 4.0
 	var count := maxi(1, int(round(length / module_len)))
 	var total := module_len * float(count)
@@ -1091,14 +771,14 @@ func _build_banquet_table(center: Vector3, length: float) -> void:
 		_build_candle(center + Vector3(0.0, 0.88, z_off * ratio))
 	for sx in [-1.0, 1.0]:
 		for z_off in [-6.0, -4.0, -2.0, 2.0, 4.0, 6.0]:
-			MansionAssetsScript.spawn(self, "plate", center + Vector3(sx * 0.62, 0.884, z_off * ratio),
-				0.0 if sx > 0.0 else 180.0)
+			MansionAssetsScript.spawn(self, "plate", center + Vector3(sx * 1.27, 0.879, z_off * ratio),
+				90.0 if sx > 0.0 else -90.0)
 	for z_off in [-6.5, -4.0, -1.5, 1.5, 4.0, 6.5]:
 		for sx in [-1.0, 1.0]:
 			_build_chair(center + Vector3(sx * 2.2, 0.0, z_off * ratio), sx)
 
-## Cadira art decÃ³. La faixa daurada Ã©s mÃ©s estreta en Z i una mica mÃ©s
-## gruixuda que el respatller, perquÃ¨ no comparteixi cares amb ell (evita el
+## Cadira art decó. La faixa daurada és més estreta en Z i una mica més
+## gruixuda que el respatller, perquè no comparteixi cares amb ell (evita el
 ## z-fighting als dos laterals).
 func _build_chair(pos: Vector3, side: float) -> void:
 	MansionAssetsScript.spawn(self, "chair", pos, -90.0 if side > 0.0 else 90.0, 1.0, true)
@@ -1107,23 +787,23 @@ func _build_chair(pos: Vector3, side: float) -> void:
 func _build_candle(pos: Vector3) -> void:
 	MansionAssetsScript.spawn(self, "candelabra", pos)
 
-## Llit de convidat amb capÃ§al daurat.
+## Llit de convidat amb capçal daurat.
 func _build_bed(pos: Vector3, yaw: float) -> void:
 	MansionAssetsScript.spawn(self, "bed", pos, rad_to_deg(yaw), 1.0, true)
 
-## Escriptori sumptuÃ³s amb sobre de marbre i potes de columna.
+## Escriptori sumptuós amb sobre de marbre i potes de columna.
 func _build_desk(pos: Vector3, yaw: float) -> void:
 	MansionAssetsScript.spawn(self, "desk", pos, rad_to_deg(yaw), 1.0, true)
 
-## Caixa forta corporativa metÃ lÂ·lica amb marc daurat i dial lluminÃ³s.
+## Caixa forta corporativa metàl·lica amb marc daurat i dial lluminós.
 func _build_safe(pos: Vector3, yaw: float) -> void:
-	# Caixa forta corporativa: cos metÃ lÂ·lic pintat, porta amb sol radiant i volant.
-	# L'orientaciÃ³ antiga tenia el frontal a -Z; l'asset hero el tÃ© a +Z.
+	# Caixa forta corporativa: cos metàl·lic pintat, porta amb sol radiant i volant.
+	# L'orientació antiga tenia el frontal a -Z; l'asset hero el té a +Z.
 	MansionAssetsScript.spawn(self, "safe", pos, rad_to_deg(yaw) + 180.0, 1.0, true)
 
 ## Llum de peu.
 func _build_lamp(pos: Vector3) -> void:
-	# Llum de peu Art Deco (pantalla escalonada de vidre glaÃ§at).
+	# Llum de peu Art Deco (pantalla escalonada de vidre glaçat).
 	MansionAssetsScript.spawn(self, "table_lamp", pos, 0.0, 2.35)
 	var o := OmniLight3D.new()
 	o.light_color = Color(1.0, 0.75, 0.38)
@@ -1137,8 +817,8 @@ func _build_lamp(pos: Vector3) -> void:
 # ============================================================================
 
 func _place_lights() -> void:
-	var warm := Color(1.0, 0.75, 0.35)
-	# Llum principal del vestÃ­bul
+	var warm := Color(1.0, 0.82, 0.57)
+	# Llum principal del vestíbul
 	var main_light := OmniLight3D.new()
 	main_light.light_color = warm
 	main_light.light_energy = 2.2
@@ -1148,7 +828,7 @@ func _place_lights() -> void:
 	main_light.light_size = 0.3
 	main_light.position = Vector3(0.0, 9.0, 9.0)
 	add_child(main_light)
-	# Focus dramÃ tic sobre el monument (una llum amb ombra real).
+	# Focus dramàtic sobre el monument (una llum amb ombra real).
 	var key := SpotLight3D.new()
 	key.light_color = Color(1.0, 0.82, 0.58)
 	key.light_energy = 2.6
@@ -1201,7 +881,7 @@ func _place_lights() -> void:
 	cool_north.omni_range = 20.0
 	cool_north.position = Vector3(0.0, 7.5, -2.0)
 	add_child(cool_north)
-	# Rentat suau a les parets laterals perquÃ¨ els plafons i les cornises es
+	# Rentat suau a les parets laterals perquè els plafons i les cornises es
 	# llegeixin sense pujar la llum global.
 	for x in [-12.6, 12.6]:
 		for z in [4.0, 14.0]:

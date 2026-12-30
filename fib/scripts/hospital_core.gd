@@ -81,7 +81,7 @@ static func _build_stairs(shell: HospitalShell, root: Node3D,
 	shell.door_jamb_x(STAIR_WALL_X, STAIR_ENTRY_Z0 + 0.05, HospitalShell.DOOR_HEIGHT, stairs)
 	shell.door_jamb_x(STAIR_WALL_X, STAIR_ENTRY_Z1 - 0.05, HospitalShell.DOOR_HEIGHT, stairs)
 	shell.mesh_box(Vector3(0.54, 0.14, (STAIR_ENTRY_Z1 - STAIR_ENTRY_Z0) + 0.08),
-		Vector3(STAIR_WALL_X, HospitalShell.DOOR_HEIGHT - 0.03, entry_mid), steel, Vector3.ZERO, stairs)
+		Vector3(STAIR_WALL_X, HospitalShell.DOOR_HEIGHT - 0.03, entry_mid), shell._frame_mat, Vector3.ZERO, stairs)
 	# Pany d'acer a l'entrada.
 	shell.mesh_box(Vector3(0.10, 0.18, 0.08),
 		Vector3(STAIR_WALL_X + 0.24, 1.25, STAIR_ENTRY_Z0 + 0.22), steel, Vector3.ZERO, stairs)
@@ -246,8 +246,8 @@ static func _build_elevators(shell: HospitalShell, root: Node3D) -> void:
 	var bank := Node3D.new()
 	bank.name = "Ascensores"
 	root.add_child(bank)
-	var conc: Material = shell._concrete_dark_mat
-	var conc_wall: Material = shell._concrete_mat
+	var conc: Material = shell._dado_mat
+	var conc_wall: Material = shell._wall_mat
 	var steel: Material = shell._steel_dark_mat
 	var metal: Material = shell._metal_mat
 	var rust: Material = shell._rust_mat

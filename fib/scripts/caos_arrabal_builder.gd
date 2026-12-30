@@ -60,15 +60,15 @@ func _create_materials() -> void:
 	var corrugated := RASO_MATS.get_material("MAT_ScrapCorrugated")
 	mats["corrugated"] = corrugated if corrugated != null else roof
 	var steel := PBR.make(&"steel")
-	steel.albedo_color = STEEL_GREY
+	steel.albedo_color = PBR.tint_for(&"steel", STEEL_GREY)
 	mats["steel"] = steel
 	var rust := PBR.make(&"rust")
 	mats["rust"] = rust
 	var wood := PBR.make(&"plywood")
-	wood.albedo_color = Color(0.34, 0.24, 0.16)
+	wood.albedo_color = PBR.tint_for(&"plywood", Color(0.34, 0.24, 0.16))
 	mats["wood"] = wood
 	var wood_dark := PBR.make(&"church_oak")
-	wood_dark.albedo_color = Color(0.15, 0.1, 0.06)
+	wood_dark.albedo_color = PBR.tint_for(&"church_oak", Color(0.15, 0.1, 0.06))
 	mats["wood_dark"] = wood_dark
 	var glass := RASO_MATS.get_material("MAT_GlassWindow")
 	if glass == null:

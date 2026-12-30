@@ -1,20 +1,14 @@
 shader_type spatial;
-render_mode unshaded, blend_add, cull_disabled, depth_draw_never;
+render_mode unshaded, blend_premul_alpha, cull_disabled, depth_draw_never, shadows_disabled;
 
-// Flama procedural del Camp dels Vàndalos: cada llengua de foc té el seu
-// propi material (fase, velocitat i flexió) i es mou amb TIME. La forma es
-// trenca per la punta amb soroll i el nucli crema més blanc que la vora.
+// Foc del Camp dels Vàndalos sobre un pla que gira amb la càmera (només
+// l'eix vertical). El soroll puja amb TIME i mossega la silueta: compacta a la
+// base, esfilagarsada a la punta. El cos tapa una mica el fons (premultiplicat)
+// perquè de dia, contra el cel, no quedi rentat.
 
-uniform float phase = 0.0;
-uniform float speed = 1.8;
-uniform float bend = 0.12;
-uniform float intensity = 1.45;
-uniform float seed = 0.37;
-uniform vec3 col_core : source_color = vec3(1.0, 0.76, 0.30);
-uniform vec3 col_mid : source_color = vec3(1.0, 0.34, 0.055);
-uniform vec3 col_edge : source_color = vec3(0.52, 0.04, 0.008);
-
-varying float flame_v;
+uniform float intensity = 1.5;
+uniform float speed = 1.0;
+instance uniform float seed = 0.0;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -26,37 +20,43 @@ float vnoise(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
-	float a = hash21(i);
-	float b = hash21(i + vec2(1.0, 0.0));
-	float c = hash21(i + vec2(0.0, 1.0));
-	float d = hash21(i + vec2(1.0, 1.0));
-	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+	return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+		mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+float fbm(vec2 p) {
+	return vnoise(p) * 0.55 + vnoise(p * 2.1 + 3.7) * 0.29 + vnoise(p * 4.3 + 9.1) * 0.16;
 }
 
 void vertex() {
-	float h = clamp(VERTEX.y, 0.0, 2.0);
-	float t = TIME * speed + phase + seed * 19.0;
-	float sway = sin(t + h * 3.2) * 0.55 + sin(t * 2.17 + h * 6.1 + seed * 7.0) * 0.28;
-	VERTEX.x += sway * bend * h * h;
-	VERTEX.z += cos(t * 0.87 + 1.1 + h * 4.3 + seed * 5.0) * bend * 0.55 * h * h;
-	VERTEX.y += sin(t * 1.7 + seed * 3.0) * 0.035 * h;
-	flame_v = clamp(VERTEX.y, 0.0, 1.5);
+	vec3 origin = MODEL_MATRIX[3].xyz;
+	vec2 to_cam = INV_VIEW_MATRIX[3].xz - origin.xz;
+	to_cam /= max(length(to_cam), 0.001);
+	vec3 side = vec3(to_cam.y, 0.0, -to_cam.x);
+	mat4 facing = mat4(vec4(side, 0.0), vec4(0.0, 1.0, 0.0, 0.0),
+		vec4(to_cam.x, 0.0, to_cam.y, 0.0), vec4(origin, 1.0));
+	MODELVIEW_MATRIX = VIEW_MATRIX * facing;
 }
 
 void fragment() {
-	float t = TIME * speed + phase + seed * 11.0;
-	// Coordenada vertical esmolada i remoguda per dalt.
-	float y_base = clamp(flame_v, 0.0, 1.0);
-	float n1 = vnoise(vec2(y_base * 3.2 - t * 1.35, seed * 7.0 + UV.x * 2.0));
-	float n2 = vnoise(vec2(y_base * 6.5 - t * 2.6, UV.x * 4.0 + seed * 13.0));
-	float y = clamp(y_base + (n1 - 0.5) * 0.28 * y_base, 0.0, 1.0);
-	float tip = 1.0 - smoothstep(0.42, 0.98, y + (n2 - 0.5) * 0.42);
-	float base_fade = smoothstep(0.0, 0.12, y_base);
-	float facing = clamp(abs(dot(normalize(NORMAL), normalize(VIEW))), 0.0, 1.0);
-	float body = mix(0.32, 0.9, pow(facing, 0.6));
-	vec3 col = mix(col_edge, col_mid, smoothstep(0.04, 0.42, y));
-	col = mix(col, col_core, smoothstep(0.38, 0.82, y) * (0.42 + 0.42 * facing));
-	float pulse = 0.84 + 0.2 * sin(t * 3.3 + n1 * 5.0);
-	ALBEDO = col * intensity * pulse;
-	ALPHA = clamp(base_fade * tip * body * (0.45 + 0.55 * n2), 0.0, 1.0);
+	float t = TIME * speed + seed * 5.3;
+	float y = 1.0 - UV.y;
+	float x = (UV.x - 0.5) * 2.0;
+	// Gronxada general i ondulació que creix amb l'alçada.
+	x += (vnoise(vec2(t * 0.9, seed)) - 0.5) * 0.42 * y;
+	x += (fbm(vec2(x * 1.6 + seed, y * 2.2 - t * 1.7)) - 0.5) * 1.05 * smoothstep(0.03, 0.75, y);
+	// Silueta: panxa baixa i punta que s'estreny.
+	float width = 0.62 * pow(max(1.0 - y, 0.0), 0.72) * (0.72 + 0.9 * smoothstep(0.0, 0.16, y) - 0.45 * y);
+	float shape = 1.0 - abs(x) / max(width, 0.001);
+	// Llengües: soroll estirat en vertical que mossega de baix a dalt.
+	float tongues = fbm(vec2(x * 3.6 + seed * 2.0, y * 2.6 - t * 2.5));
+	float heat = shape + (tongues - 0.50) * (0.7 + 2.6 * y) - 0.42 * y * y;
+	heat *= smoothstep(0.0, 0.07, y) * smoothstep(1.0, 0.86, y);
+	float body = smoothstep(0.02, 0.34, heat);
+	float core = smoothstep(0.30, 1.0, heat) * (1.0 - 0.55 * y);
+	vec3 col = mix(vec3(0.78, 0.075, 0.008), vec3(1.0, 0.30, 0.030), smoothstep(0.06, 0.42, heat));
+	col = mix(col, vec3(1.0, 0.66, 0.20), core);
+	float flicker = 0.88 + 0.24 * vnoise(vec2(t * 5.0, seed * 3.0));
+	ALBEDO = col * intensity * (0.75 + 1.25 * core) * flicker * body;
+	ALPHA = body * (0.30 + 0.35 * core);
 }

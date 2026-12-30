@@ -33,6 +33,7 @@ const SCENES := [
 	["fàbrica hierros", "res://scenes/fabrica_hierros.tscn"],
 	["fàbrica tèxtils", "res://scenes/fabrica_textiles.tscn"],
 	["platja", "res://scenes/platja_naufragi.tscn"],
+	["camp dels Vàndalos", "res://scenes/camp_vandals.tscn"],
 	["Ciudad Caos · El Arrabal", "res://scenes/caos_arrabal.tscn"],
 	["Ciudad Caos · El Casco Viejo", "res://scenes/caos_casco.tscn"],
 	["Ciudad Caos · Hospital de la Caridad", "res://scenes/caos_caridad.tscn"],
@@ -73,6 +74,14 @@ const INTENDED_PAIRS := [
 	["Dune", "Contenidor"], ["Dune", "MurContencio"], ["DuneGrass", "Boia"],
 	["DuneGrass", "Crate"], ["ToldillaSaquejadors", "Contenidor"], ["Embarcador", "Terra"],
 	["Casc", "Terra"], ["Casc", "Contenidor"], ["Casc", "CaixaProa"], ["Contenidor", "Contenidor"], ["Far@", "BlocEscullera"], ["Far ", "BlocEscullera"], ["TramEmbarcador", "Embarcador"],
+	["AD_Monument", "Plaza"], ["AD_BanquetTable", "Plaza"], ["RB_Casa", "Hinge"], ["RB_Casa", "RB_Door"],
+	["FactoryCannery", "Fabrica"], ["FactoryFoundry", "Fabrica"], ["FactoryMill", "Fabrica"],
+	["RB_Hospital", "HospitalGeneral"], ["ServiceCanopy", "ServiceShop"], ["PumpSixties", "Mercat"],
+	["PowerPole", "CablesElectrics"], ["RuinWall", "RuinWall"], ["RubbleChunks", "RubbleChunks"],
+	["Stall", "StallFolded"], ["Retable", "TabernaclePlinth"], ["Palissada", "Palissada"],
+	["Palissada", "AlaPorta"], ["PalPorta", "AlaPorta"], ["Filferro", "Espiral"], ["Filferro", "Filferro"],
+	["BlocEscullera", "Sorra"], ["BoiaNaufragada", "Sorra"],
+	["PalPorta", "LlindaPorta"], ["PalPorta", "PortaCamp"], ["Torre", "AlaPorta"], ["TarimaITron", "Lider"],
 ]
 ## Peces que es penquen del sostre i hi entren pel suport.
 const HANGING_WORDS := ["Lamp", "Light", "Pendant", "Chandelier"]
@@ -169,6 +178,9 @@ func _collect_props(node: Node, out: Array) -> void:
 func _collect_structural(node: Node, out: Array) -> void:
 	if _is_excluded(node):
 		return
+	if node.has_meta(&"fib_envelope"):
+		_collect_envelope(node.get_parent(), out)
+		return
 	if node is Node3D and node.has_meta(&"fib_asset"):
 		return
 	if node is MeshInstance3D:
@@ -177,6 +189,26 @@ func _collect_structural(node: Node, out: Array) -> void:
 			out.append([mi.global_transform * mi.get_aabb(), str(mi.get_path()).replace("/root/", ""), mi])
 	for child in node.get_children():
 		_collect_structural(child, out)
+
+
+## Una closca sencera (parets o cel ras en una sola malla) té un AABB que ocupa
+## tota la sala: s'hi comproven les caixes de col·lisió que l'acompanyen.
+func _collect_envelope(parent: Node, out: Array) -> void:
+	for col in parent.find_children("*", "CollisionShape3D", true, false):
+		var box := (col as CollisionShape3D).shape as BoxShape3D
+		var label := str(col.get_path()).replace("/root/", "")
+		if box != null and not _inside_prop(col) and not out.any(func(e): return e[1] == label):
+			out.append([(col as Node3D).global_transform * AABB(-box.size * 0.5, box.size), label])
+
+
+## La col·lisió d'un moble no és estructura: sempre es toca amb el mateix moble.
+func _inside_prop(node: Node) -> bool:
+	var parent := node.get_parent()
+	while parent != null:
+		if parent.has_meta(&"fib_asset"):
+			return true
+		parent = parent.get_parent()
+	return false
 
 
 func _subtree_aabb(node: Node) -> AABB:
@@ -360,6 +392,9 @@ func _is_intended(prop: Array, struct: Array, inter: AABB) -> bool:
 				return true
 	if _is_pair(prop[1], path):
 		return true
+	# Les caixes de col·lisió d'una closca no tenen malla per comparar.
+	if struct.size() < 3:
+		return false
 	var top := _touches(prop[2], struct[2], inter)
 	for word in GROUND_WORDS:
 		if path.contains(word):

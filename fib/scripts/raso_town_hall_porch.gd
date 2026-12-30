@@ -7,7 +7,7 @@ extends RefCounted
 ## perquè el porxo imita la mida visible del GLB i no la del volum tancat. Així
 ## el jugador podia travessar-les. Aquest mòdul hi afegeix el fust i el
 ## basament de cada columna amb les mateixes mides que el generador
-## (`build_raso_assets.py`, `rb_town_hall()`).
+## (`raso_brutalist_source/pilot_town_hall.py`).
 ##
 ## Coordenades: centre de l'edifici `(cx, cz)`, origen a terra; el davant de la
 ## façana és +Z (el GLB té el front a Blender −Y).
