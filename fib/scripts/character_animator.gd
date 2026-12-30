@@ -490,8 +490,10 @@ func apply_to(skel: Skeleton3D) -> void:
 			var daily_d: Dictionary = {}
 			var daily_o: Dictionary = {}
 			_build_daily_pose(daily_d, daily_o)
-			_merge_pose(deltas, offsets, daily_d, daily_o, _daily_blend)
-			weight = maxf(weight, _daily_blend)
+			# Qui treballa deixa la feina i aixeca el cap per parlar.
+			var daily := _daily_blend * (1.0 - _talk_blend * _work_curl_blend)
+			_merge_pose(deltas, offsets, daily_d, daily_o, daily)
+			weight = maxf(weight, daily)
 		if _talk_blend > 0.001:
 			var talk_d: Dictionary = {}
 			var talk_o: Dictionary = {}
@@ -894,9 +896,9 @@ func _build_talk_pose(d: Dictionary, _o: Dictionary) -> void:
 	_add_rot(d, "head", Z_AXIS, tilt)
 	# Mà dreta que acompanya el discurs amb petits cops de canell.
 	_add_rot(d, "upperarm_r", Z_AXIS, 0.42)
-	_add_rot(d, "upperarm_r", X_AXIS, -0.78 + sin(tm * 2.6) * 0.09)
-	_add_rot(d, "lowerarm_r", X_AXIS, -1.70 + sin(tm * 5.2) * 0.20)
-	_add_rot(d, "hand_r", X_AXIS, -1.55 + sin(tm * 5.2) * 0.22)
+	_add_rot(d, "upperarm_r", X_AXIS, -0.42 + sin(tm * 2.6) * 0.07)
+	_add_rot(d, "lowerarm_r", X_AXIS, -1.28 + sin(tm * 5.2) * 0.13)
+	_add_rot(d, "hand_r", X_AXIS, -1.18 + sin(tm * 5.2) * 0.15)
 	_add_rot(d, "hand_r", Z_AXIS, sin(tm * 4.3 + 0.5) * 0.20)
 	# Braç esquerre més discret.
 	_add_rot(d, "upperarm_l", X_AXIS, -0.30 + sin(tm * 2.1 + 1.0) * 0.05)

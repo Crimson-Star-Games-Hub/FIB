@@ -17,6 +17,9 @@ const MUZZLE_FLASH_COLOR := Color(1.0, 0.82, 0.52)
 const TRACER_WIDTH := 0.016
 const TRACER_COLOR := Color(1.0, 0.86, 0.58)
 const TRACER_LIFETIME := 0.06
+## Fins on arriba una bala perduda, i radi on una bala que encerta és per al jugador.
+const MISS_REACH := 40.0
+const PLAYER_CLEARANCE := 2.2
 
 var _npc: Node3D
 var _animator = null
@@ -79,6 +82,25 @@ func play_attack(weapon_id: StringName, target_world: Vector3, hit: bool) -> voi
 	if not hit:
 		to += Vector3(randf_range(-0.9, 0.9), randf_range(-0.25, 0.45), randf_range(-0.9, 0.9))
 	_spawn_tracer(from, to)
+	_spawn_impact(from, to, weapon_id, hit)
+
+
+## Fum del canó i, si falla, la bala a la paret; si encerta un altre NPC, la ferida.
+## Quan toca el jugador ja ho diuen la vinyeta i la sacsejada.
+func _spawn_impact(from: Vector3, to: Vector3, weapon_id: StringName, hit: bool) -> void:
+	var fx := ImpactEffects.of(_npc)
+	if fx == null:
+		return
+	var direction := from.direction_to(to)
+	fx.muzzle(from, direction, ShotModel.smoke(ItemDB.by_id(weapon_id)))
+	if not hit:
+		var exclude: Array[RID] = []
+		if _npc is CollisionObject3D:
+			exclude.append((_npc as CollisionObject3D).get_rid())
+		fx.shoot(from, from + direction * MISS_REACH, exclude)
+	elif _npc.get_tree().get_nodes_in_group("player").all(func(player: Node) -> bool:
+			return (player as Node3D).global_position.distance_to(to) > PLAYER_CLEARANCE):
+		fx.wound(to, direction)
 
 
 func muzzle_position() -> Vector3:

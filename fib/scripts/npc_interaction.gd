@@ -3,6 +3,10 @@ extends RefCounted
 ## d'aproximació, diàleg, botiga i converses ambientals.
 
 const InteractionAimScript := preload("res://scripts/interaction_aim.gd")
+## Segons de parla per lletra, i límits d'una frase.
+const TALK_PER_LETTER := 0.055
+const TALK_MIN := 1.2
+const TALK_MAX := 14.0
 
 const GOLD := Color(0.83, 0.65, 0.25)
 # Mentre dura una conversa, l'NPC deixa la patrulla, camina fins al punt de
@@ -35,6 +39,8 @@ func connect_dialogue_signals() -> void:
 		dm.dialogue_started.connect(_on_dialogue_started)
 	if dm.has_signal("dialogue_ended") and not dm.dialogue_ended.is_connected(_on_dialogue_ended):
 		dm.dialogue_ended.connect(_on_dialogue_ended)
+	if dm.has_signal("dialogue_updated") and not dm.dialogue_updated.is_connected(_on_dialogue_updated):
+		dm.dialogue_updated.connect(_on_dialogue_updated)
 
 
 func _on_dialogue_started(npc_id: StringName, npc_name: String) -> void:
@@ -48,6 +54,16 @@ func _on_dialogue_started(npc_id: StringName, npc_name: String) -> void:
 		_prompt_before = npc._prompt != null and npc._prompt.visible
 		if npc._prompt != null:
 			npc._prompt.visible = false
+
+
+## Parla el temps que duraria la frase i després espera la resposta.
+func _on_dialogue_updated(node: Dictionary, _available: Array) -> void:
+	if npc._speaking and not npc._dead and npc._animator != null:
+		npc._animator.play_talk_burst(talk_time(String(node.get("text", ""))))
+
+
+static func talk_time(text: String) -> float:
+	return clampf(text.length() * TALK_PER_LETTER, TALK_MIN, TALK_MAX)
 
 
 func _on_dialogue_ended() -> void:

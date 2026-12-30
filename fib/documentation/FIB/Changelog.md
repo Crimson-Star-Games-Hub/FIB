@@ -30,6 +30,21 @@ Regles:
 ---
 
 
+## [2026-12-30] Cares amb expressió, impactes per superfície, sang i fum
+
+- **Afegit (cares):** tothom parpelleja i mou la boca mentre parla; les barbes segueixen la mandíbula.
+- **Canviat (pell):** cada to reflecteix com una pell real, amb més sang a galtes, nas i orelles. Abans els tons clars es cremaven al sol i semblaven de plàstic.
+- **Arreglat:** la mà ja no tapa la cara en parlar, qui treballa aixeca el cap per parlar, la pell no travessa la roba interior i les pestanyes ja no surten puntejades.
+- **Afegit (impactes):** pols, estelles, espurnes, forat i so segons el que es toca (pedra, maó, guix, fusta, metall, vidre, terra, tela). També amb els trets dels NPCs que fallen.
+- **Afegit (sang i fum):** esquitxos i taques en persones i animals, espurnes en màquines, i fogonada i fum a les armes de pólvora. Amb «Moviment reduït» no hi ha fogonada.
+- **Rendiment:** un sol emissor per tipus de partícula, com a màxim 48 forats (16 en Baixa) i tot preparat en entrar a l'escena, perquè el primer tret no s'encalli.
+- **Assets:** `assets/materials/decals/impact_*` i `blood_splat.png`, `assets/materials/particles/`, fets per al projecte; `base_male.glb` i `base_female.glb` regenerats (+0,2 MB en total).
+- **Fitxers afectats:** nous `scripts/character_face.gd`, `impact_effects.gd`, `impact_surface.gd`, `visible_meshes.gd`, `shaders/impact_particle.gdshader`, `tools/build_impact_textures.py`, `assets/models/characters_source/add_face_expressions.py`; canviats `modular_character.gd`, `character_animator.gd`, `character_material_library.gd`, `character_skin.gdshader`, `npc_interaction.gd`, `npc_combat.gd`, `player_attack.gd`, `shot_model.gd`, `spent_casings.gd`, `weapon_viewmodel.gd`, `decal_library.gd`, `audio_director.gd`.
+- **Proves:** 1614 de 1614 en verd. Noves `test_character_face.gd` i `test_impact_effects.gd`; adaptades quatre suites.
+- **Reutilitzat:** `DecalLibrary`, els ajudants d'`add_face_shapes.py` i la cerca de malles de `SpentCasings`, que ara és `VisibleMeshes`.
+- **Mecàniques tocades:** combat i diàleg, només en l'aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+
 ## [2026-12-30] Diàleg amb càmera al personatge, inventari en 3D i icones noves
 
 - **Canviat (diàleg):** el panell és a la part baixa i la càmera s'acosta a qui parla. Abans el modal del centre tapava el personatge.
