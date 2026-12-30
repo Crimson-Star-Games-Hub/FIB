@@ -35,6 +35,8 @@ static func label(text: String, size: int, color: Color) -> Label:
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", INK)
 	l.add_theme_constant_override("outline_size", 3)
+	if GameSettings.access[&"high_contrast"]:
+		Accessibility.apply_contrast(l, true)
 	return l
 
 
@@ -62,7 +64,7 @@ static func spacer(height: int) -> Control:
 ## StyleBox d'un panell art decó (fons fosc, vora daurada).
 static func panel_style(border: Color = GOLD) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = PANEL_BG
+	s.bg_color = Color.BLACK if GameSettings.access[&"high_contrast"] else PANEL_BG
 	s.border_color = border
 	s.set_border_width_all(2)
 	s.set_corner_radius_all(4)

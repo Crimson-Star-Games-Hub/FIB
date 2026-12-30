@@ -6,6 +6,12 @@ extends SceneTree
 ## marcats pels carregadors de kits amb el metacamp `fib_asset`; la resta de
 ## malles són estructurals.
 ##
+## Que dues capses es trepitgin no vol dir que ho facin les peces: una marquesina
+## cobreix les parades sense tocar-les. Per això, on les capses coincideixen, es
+## mira si les dues superfícies passen per les mateixes cel·les (`_touches`). Tampoc
+## no compten els casos volguts (`_is_intended`): peces clavades a terra, llums
+## ancorats al sostre i flames dins del seu braser.
+##
 ## També comprova amb consultes físiques que les portes interactives tinguin
 ## un costat/pas lliure i que les obertures interiors de l'Hospital no quedin
 ## tapades per props.
@@ -44,6 +50,33 @@ const EXCLUDE_NAMES := [
 ]
 const MIN_OVERLAP := 0.12
 const MIN_VOLUME := 0.02
+## Costat de la cel·la amb què es compara si dues superfícies es creuen, i quantes
+## n'han de compartir perquè compti.
+const CELL := 0.08
+const MAX_CELLS := 24
+const MIN_SHARED_CELLS := 6
+## Terra i paviments: una peça hi pot entrar això per la base.
+const GROUND_WORDS := ["Terra", "Terreny", "Vora", "Vorera", "Vores", "Grava", "Llosa", "Passeig", "rock_face"]
+const GROUND_SINK := 0.6
+## Parelles fetes per anar juntes: [tros de nom del prop, tros de nom de l'altre].
+const INTENDED_PAIRS := [
+	["Window", "Estructura"], ["Window", "PlantaAlta"], ["Window", "HospitalGeneral"],
+	["HouseBlock", "Hinge"], ["Casc", "Hinge"], ["HouseBlock", "CoronacioTrencada"],
+	["AD_Column", "Plaza"], ["RubblePile", "Enderroc"], ["RubblePile", "Runes"],
+	["LoculusNiche", "BoneStack"], ["Dune", "DuneGrass"], ["DuneGrass", "Dune"],
+	["Casc", "Pintat"], ["PortaCamp", "PortaCamp"], ["PalPortaCamp", "Porta"],
+	["FactoryHall", "Fabrica"], ["SteelLadder", "HatchCover"], ["OverheadCrane", "Coberta"],
+	["Forge", "Coberta"], ["RubblePile", "Galeri"], ["RubblePile", "SalaDecantacio"],
+	["RubblePile", "Barrel"], ["RubblePile", "RubblePile"], ["FishTable", "FishCrate"],
+	["GasCanopy", "GasShop"], ["GasCanopy", "GasTotem"], ["GasShop", "MarketShelf"],
+	["FuelPump", "Mercat"], ["MotelBlock", "PortaMotel"], ["TownHall", "PasseigPeatonal"],
+	["Dune", "Contenidor"], ["Dune", "MurContencio"], ["DuneGrass", "Boia"],
+	["DuneGrass", "Crate"], ["ToldillaSaquejadors", "Contenidor"], ["Embarcador", "Terra"],
+	["Casc", "Terra"], ["Casc", "Contenidor"], ["Casc", "CaixaProa"], ["Contenidor", "Contenidor"], ["Far@", "BlocEscullera"], ["Far ", "BlocEscullera"], ["TramEmbarcador", "Embarcador"],
+]
+## Peces que es penquen del sostre i hi entren pel suport.
+const HANGING_WORDS := ["Lamp", "Light", "Pendant", "Chandelier"]
+const HANGING_SINK := 0.5
 ## Gaps interiors de l'Hospital Central (axis, coordenada del mur, inici, final).
 const HOSPITAL_GAPS := [
 	[0, -8.0, -20.0, -15.0], [0, -8.0, 8.0, 12.0], [0, -8.0, 20.0, 24.0],
@@ -53,6 +86,9 @@ const HOSPITAL_GAPS := [
 	[0, 20.0, 18.0, 22.0],
 	[0, -20.0, 18.0, 22.0],
 ]
+
+
+var _faces := {}
 
 
 func _initialize() -> void:
@@ -85,11 +121,12 @@ func _run() -> void:
 			for j in range(i + 1, props.size()):
 				var inter: AABB = (props[i][0] as AABB).intersection(props[j][0])
 				if _clip(inter):
-					hits.append(["prop-prop", props[i][1], props[j][1], inter])
+					if not _is_pair(props[i][1], props[j][1]) and _touches(props[i][2], props[j][2], inter) > -INF:
+						hits.append(["prop-prop", props[i][1], props[j][1], inter])
 		for i in range(props.size()):
 			for j in range(structural.size()):
 				var inter: AABB = (props[i][0] as AABB).intersection(structural[j][0])
-				if _clip(inter):
+				if _clip(inter) and not _is_intended(props[i], structural[j], inter):
 					hits.append(["prop-struct", props[i][1], structural[j][1], inter])
 		hits.sort_custom(func(a, b): return _volume(a[3]) > _volume(b[3]))
 		print("=== %s: %d props, %d estructures, %d encavalcaments" % [
@@ -106,6 +143,7 @@ func _run() -> void:
 			blocked_doors += _check_hospital_gaps(space)
 		if blocked_doors > 0:
 			printerr("PORTES BLOQUEJADES %s: %d" % [label, blocked_doors])
+		_faces.clear()
 		root.remove_child(scene)
 		scene.queue_free()
 		await process_frame
@@ -122,7 +160,7 @@ func _collect_props(node: Node, out: Array) -> void:
 	if node is Node3D and node.has_meta(&"fib_asset"):
 		var box := _subtree_aabb(node)
 		if box.size.length_squared() > 0.0001:
-			out.append([box, _prop_label(node)])
+			out.append([box, _prop_label(node), node])
 		return
 	for child in node.get_children():
 		_collect_props(child, out)
@@ -136,7 +174,7 @@ func _collect_structural(node: Node, out: Array) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if mi.mesh != null and mi.is_visible_in_tree():
-			out.append([mi.global_transform * mi.get_aabb(), str(mi.get_path()).replace("/root/", "")])
+			out.append([mi.global_transform * mi.get_aabb(), str(mi.get_path()).replace("/root/", ""), mi])
 	for child in node.get_children():
 		_collect_structural(child, out)
 
@@ -309,6 +347,92 @@ func _is_descendant(node: Node, ancestor: Node) -> bool:
 			return true
 		n = n.get_parent()
 	return false
+
+
+func _is_intended(prop: Array, struct: Array, inter: AABB) -> bool:
+	var box: AABB = prop[0]
+	var path := String(struct[1])
+	if path.contains("/Flama"):
+		return true
+	if box.end.y - inter.position.y <= HANGING_SINK:
+		for word in HANGING_WORDS:
+			if String(prop[1]).contains(word):
+				return true
+	if _is_pair(prop[1], path):
+		return true
+	var top := _touches(prop[2], struct[2], inter)
+	for word in GROUND_WORDS:
+		if path.contains(word):
+			return top <= box.position.y + GROUND_SINK
+	return top == -INF
+
+
+func _is_pair(a: String, b: String) -> bool:
+	for pair in INTENDED_PAIRS:
+		if (a.contains(pair[0]) and b.contains(pair[1])) or (b.contains(pair[0]) and a.contains(pair[1])):
+			return true
+	return false
+
+
+## Alçada fins on es creuen les superfícies de totes dues peces dins la zona on
+## coincideixen les capses, o `-INF` si no es toquen.
+func _touches(a: Node, b: Node, inter: AABB) -> float:
+	var cell := maxf(CELL, maxf(inter.size.x, maxf(inter.size.y, inter.size.z)) / MAX_CELLS)
+	var cells_a := {}
+	_mark_cells(a, inter, cell, cells_a)
+	if cells_a.is_empty():
+		return -INF
+	var cells_b := {}
+	_mark_cells(b, inter, cell, cells_b)
+	var shared := 0
+	var top := -INF
+	for key in cells_b:
+		if cells_a.has(key):
+			shared += 1
+			top = maxf(top, inter.position.y + (key as Vector3i).y * cell)
+	return top if shared >= MIN_SHARED_CELLS else -INF
+
+
+func _mark_cells(node: Node, zone: AABB, cell: float, out: Dictionary) -> void:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mi := node as MeshInstance3D
+		if (mi.global_transform * mi.get_aabb()).intersects(zone):
+			var faces := _world_faces(mi)
+			for t in range(0, faces.size(), 3):
+				_mark_triangle(faces[t], faces[t + 1], faces[t + 2], zone, cell, out)
+	for child in node.get_children():
+		_mark_cells(child, zone, cell, out)
+
+
+func _world_faces(mi: MeshInstance3D) -> PackedVector3Array:
+	var id := mi.get_instance_id()
+	if not _faces.has(id):
+		_faces[id] = mi.global_transform * mi.mesh.get_faces()
+	return _faces[id]
+
+
+func _mark_triangle(a: Vector3, b: Vector3, c: Vector3, zone: AABB, cell: float, out: Dictionary) -> void:
+	var end := zone.end
+	for axis in 3:
+		if maxf(a[axis], maxf(b[axis], c[axis])) < zone.position[axis] \
+				or minf(a[axis], minf(b[axis], c[axis])) > end[axis]:
+			return
+	var poly := PackedVector3Array([a, b, c])
+	for axis in 3:
+		var dir := Vector3.ZERO
+		dir[axis] = 1.0
+		poly = Geometry3D.clip_polygon(poly, Plane(dir, end[axis]))
+		poly = Geometry3D.clip_polygon(poly, Plane(-dir, -zone.position[axis]))
+		if poly.size() < 3:
+			return
+	for i in range(1, poly.size() - 1):
+		var u := poly[i] - poly[0]
+		var v := poly[i + 1] - poly[0]
+		var steps := clampi(ceili(maxf(u.length(), v.length()) / (cell * 0.6)), 1, 60)
+		for m in steps + 1:
+			for n in steps + 1 - m:
+				var p := poly[0] + u * (float(m) / steps) + v * (float(n) / steps)
+				out[Vector3i(((p - zone.position) / cell).floor())] = true
 
 
 func _clip(inter: AABB) -> bool:

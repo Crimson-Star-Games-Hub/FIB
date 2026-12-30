@@ -92,6 +92,8 @@ func _build_block(parent: Node3D, nm: String, cx: float, cz: float, w: float,
 	var south_z := cz + d * 0.5 - 0.74
 	for f in range(1, min(floors, 4)):
 		var wy := float(f) * floor_h + 1.55
+		if wy + 0.68 > core_h:
+			continue  # planta oberta: no hi ha paret on posar-les
 		for wx in [-w * 0.32, 0.0, w * 0.32]:
 			_b.add_mesh_box(Vector3(1.5, 1.35, 0.12),
 				Vector3(cx + float(wx), wy, south_z + 0.02), dark, Vector3.ZERO, node)
@@ -113,16 +115,16 @@ func _build_skybridge(root: Node3D) -> void:
 	var node := Node3D.new()
 	node.name = "PassarelaSudOest"
 	root.add_child(node)
-	_b.add_mesh_box(Vector3(3.4, 0.28, 2.2), Vector3(-18.5, 6.5, 26.5),
+	_b.add_mesh_box(Vector3(3.4, 0.28, 2.2), Vector3(-18.5, 6.33, 26.5),
 		_b.mat("concrete_cold"), Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(3.2, 0.08, 0.14), Vector3(-18.5, 7.6, 25.45),
+	_b.add_mesh_box(Vector3(3.2, 0.08, 0.14), Vector3(-18.5, 7.35, 25.45),
 		_b.mat("steel_cold"), Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(3.2, 0.08, 0.14), Vector3(-18.5, 7.6, 27.55),
+	_b.add_mesh_box(Vector3(3.2, 0.08, 0.14), Vector3(-18.5, 7.35, 27.55),
 		_b.mat("steel_cold"), Vector3.ZERO, node)
 	for sx: float in [-1.5, -0.5, 0.5, 1.5]:
 		for sz: float in [-0.95, 0.95]:
 			_b.add_mesh_box(Vector3(0.08, 0.9, 0.08),
-				Vector3(-18.5 + sx, 7.05, 26.5 + sz), _b.mat("steel_cold"),
+				Vector3(-18.5 + sx, 6.88, 26.5 + sz), _b.mat("steel_cold"),
 				Vector3.ZERO, node)
 
 

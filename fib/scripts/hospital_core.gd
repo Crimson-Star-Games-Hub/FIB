@@ -186,7 +186,7 @@ static func _build_stairs(shell: HospitalShell, root: Node3D,
 	_build_shaft(shell, stairs, conc_dark)
 	# Llum d'emergència vermella i freda dins la caixa d'escales.
 	var emerg := OmniLight3D.new()
-	emerg.position = Vector3(-5.55, 5.25, 2.2)
+	emerg.position = Vector3(-5.55, 5.25, -1.5)
 	emerg.light_color = Color(1.0, 0.26, 0.16)
 	emerg.light_energy = 1.45
 	emerg.omni_range = 9.5
@@ -194,8 +194,7 @@ static func _build_stairs(shell: HospitalShell, root: Node3D,
 	if flicker_lights != null and flicker_base != null:
 		flicker_lights.append(emerg)
 		flicker_base.append(1.85)
-	shell.mesh_box(Vector3(0.26, 0.10, 0.26), Vector3(-5.55, 6.2, 2.2), shell._emergency_mat, Vector3.ZERO, stairs)
-	shell.mesh_box(Vector3(0.05, 1.0, 0.05), Vector3(-5.55, 6.75, 2.2), steel, Vector3.ZERO, stairs)
+	shell.mesh_box(Vector3(0.26, 0.10, 0.14), Vector3(-5.55, 5.5, -2.02), shell._emergency_mat, Vector3.ZERO, stairs)
 	# Llum freda de replà a la paret nord perquè es vegi el tram superior.
 	shell.mesh_box(Vector3(0.90, 0.12, 0.08), Vector3(-6.23, 4.12, -2.04), shell._metal_mat, Vector3.ZERO, stairs)
 	shell.mesh_box(Vector3(0.78, 0.07, 0.05), Vector3(-6.23, 4.12, -1.98), shell._cold_light_mat, Vector3.ZERO, stairs)

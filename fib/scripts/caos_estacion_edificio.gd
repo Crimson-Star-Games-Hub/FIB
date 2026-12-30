@@ -91,7 +91,7 @@ func _build_central_passage(root: Node3D) -> void:
 		Color(0.95, 0.9, 0.76), root)
 	for sx: float in [-2.0, 2.0]:
 		_b.add_mesh_box(Vector3(0.55, 0.18, 0.35),
-			Vector3(sx, passage_h - 0.55, BUILDING_FRONT_Z - 0.55), _b.mat("signal_amber"),
+			Vector3(sx, passage_h - 0.1, BUILDING_FRONT_Z - 0.45), _b.mat("signal_amber"),
 			Vector3.ZERO, root)
 	# Terra del passadís / llinda fosca d'accés.
 	_b.add_mesh_box(Vector3(passage_w, 0.04, WING_SIZE.z), Vector3(0.0, 0.02, WING_Z),

@@ -189,9 +189,9 @@ func _build_props() -> void:
 	props.name = "MobiliariArtDeco"
 	add_child(props)
 	# Aranyes de sostre.
-	_b.mansion("chandelier", Vector3(0.0, 6.86, 4.2), 0.0, 1.0, false,
+	_b.mansion("chandelier", Vector3(0.0, 6.98, 4.2), 0.0, 1.0, false,
 		"AranyaEmbajadaA", props)
-	_b.mansion("chandelier", Vector3(0.0, 6.86, -2.2), 0.0, 1.0, false,
+	_b.mansion("chandelier", Vector3(0.0, 6.98, -2.2), 0.0, 1.0, false,
 		"AranyaEmbajadaB", props)
 	# Columnes daurades/negres.
 	for spec in [[-5.2, 4.8], [5.2, 4.8], [-5.2, -3.8], [5.2, -3.8]]:
@@ -222,7 +222,7 @@ func _build_props() -> void:
 	_b.mansion("planter", Vector3(8.9, 0.0, 8.3), 0.0, 1.0, true,
 		"PlantaEmbajadaB", props)
 	# Petits detalls daurats sobre la consola i l'escriptori.
-	_b.mansion("books", Vector3(10.9, 1.02, -4.2), 25.0, 1.0, false,
+	_b.mansion("books", Vector3(10.9, 0.83, -4.2), 25.0, 1.0, false,
 		"LlibresEmbajada", props)
 
 

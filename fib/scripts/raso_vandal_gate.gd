@@ -231,6 +231,7 @@ func _build_portal(root: Node3D) -> void:
 	var lz := GATE_Z + 1.9
 	var iron: Material = _w._mat("dark")
 	_w._mesh_box(Vector3(0.022, 0.34, 0.022), Vector3(lx, gz + 3.12, lz), iron, Vector3.ZERO, gate)
+	_w._mesh_box(Vector3(0.18, 0.03, 0.03), Vector3(lx - 0.07, gz + 3.27, lz), iron, Vector3.ZERO, gate)
 	_w._mesh_box(Vector3(0.2, 0.04, 0.2), Vector3(lx, ly + 0.12, lz), iron, Vector3.ZERO, gate)
 	_w._mesh_box(Vector3(0.2, 0.04, 0.2), Vector3(lx, ly - 0.12, lz), iron, Vector3.ZERO, gate)
 	for dx in [-0.085, 0.085]:

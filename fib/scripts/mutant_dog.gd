@@ -104,6 +104,7 @@ func _on_alert_changed(alerted: bool) -> void:
 		_dog_model.set_alerted(alerted)
 	if alerted and not _dead:
 		AudioDirector.play_dog_alert(global_position)
+		SoundCues.notify(self, "Un gos gruny", global_position)
 		_update_eye_glow()
 
 

@@ -179,7 +179,7 @@ func _build_signage() -> void:
 	_shell.add_wall_label("PROHIBIDO FUMAR", Vector3(7.71, 2.2, -16.0), -PI * 0.5, 28)
 	_shell.add_wall_label("ZONA RESTRINGIDA", Vector3(31.71, 3.4, -12.0), -PI * 0.5, 30, Color(0.92, 0.22, 0.14))
 	_shell.add_wall_label("PLANTA 0", Vector3(-7.71, 2.6, 26.0), PI * 0.5, 34)
-	_shell.add_arrow_sign(Vector3(EXIT_DOOR_X, 3.55, 27.68), PI, "SALIDA")
+	_shell.add_arrow_sign(Vector3(EXIT_DOOR_X, 3.55, 27.71), PI, "SALIDA")
 	# Creu sanitària vermella sobre placa de formigó a la façana interior sud.
 	var cross := Node3D.new()
 	cross.position = Vector3(30.0, 4.2, 27.70)

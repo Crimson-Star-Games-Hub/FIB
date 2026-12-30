@@ -29,6 +29,24 @@ Regles:
 
 ---
 
+## [2026-12-30] Projecte GOTY, fase 6: poliment final
+
+- **Què:** els punts de la fase 6 de [[Projecte GOTY]].
+	- **6.1 Parpelleig (z-fighting):** cada material té una separació de profunditat pròpia i les cares que comparteixen pla ja no es barallen. Les cares amb risc visible passen de 14.078 a 0. No es toca cap malla.
+	- **6.2 Encavalcaments:** l'auditoria compara superfícies i coneix els contactes volguts (vaixell i contenidors, llums i sostre). S'han recol·locat les peces que xocaven de debò a la platja, les catacumbes, les fàbriques, el clavegueram, l'hospital, la casa i El Raso.
+	- **6.3 Flotants:** l'auditoria mesurava després de fusionar les malles i sempre donava 0. Refeta, en va trobar 97, i ara n'hi ha 0. Exemples: els aplics de la mansió a 20 cm de la paret, finestres d'El Ensanche sense paret, l'antena del Tecnat sense suport i el fluorescent de l'ajuntament 75 cm massa avall.
+	- **6.4 Accessibilitat:** subtítols, contrast alt, daltonisme, moviment reduït, so mono, avisos visuals de sons, dificultat, assistència d'apuntat i tres perfils de controls.
+	- **Arreglat:** errors en canviar d'escena mentre `AmbientLife`, `HeroDressing` o `DecalPass` encara s'estaven preparant.
+- **Per què:** tancar els defectes visuals que es veuen jugant i que més gent pugui jugar-hi. Amb les opcions per defecte, el balanç és el mateix.
+- **Reutilització:** `SurfaceLift` s'aplica des de les biblioteques de materials que ja hi havia; les opcions noves es desen amb `GameSettings` i els perfils amb `ControlBindings`.
+- **Fitxers afectats:**
+	- Nous: `scripts/surface_lift.gd`, `scripts/accessibility.gd`, `scripts/accessibility_options.gd`, `scripts/sound_cues.gd`, `tests/test_surface_lift.gd`, `tests/test_accessibility.gd`.
+	- Materials: `scripts/*_material_library.gd`, `scripts/material_factory.gd`, `shaders/hero_pbr.gdshader`.
+	- Auditories: `tests/audit_zfight.gd`, `tests/audit_overlaps_all.gd`, `tests/audit_floating_all.gd`.
+	- Peces mogudes: `art_deco_builder.gd`, `prop_dresser.gd`, `ajuntament_shell.gd`, `church_shell.gd`, `catacumbes_shell.gd`, `clavegueram_props.gd`, `factory_theme_*.gd`, `platja_dresser.gd`, `hospital_*.gd`, `game_world.gd`, `casa_raso_layout.gd`, `raso_world.gd`, `raso_gasolinera.gd`, `raso_vandal_gate.gd` i `caos_*.gd`.
+	- Accessibilitat: `game_settings.gd`, `options_menu.gd`, `menu_style.gd`, `hud.gd`, `dialogue_screen.gd`, `game_state.gd`, `player.gd`, `player_attack.gd`, `weapon_viewmodel.gd`, `control_bindings.gd`, `controls_screen.gd` i `shaders/damage_vignette.gdshader`.
+- **Mecàniques tocades:** opcions, dificultat, subtítols i controls ([[Mecàniques del joc]] s'ha actualitzat: sí; també s'hi han tret les cinc sentinelles que no existien)
+
 ## [2026-12-30] Projecte GOTY, fase 5: omplir el que ja està construït
 
 - **Què:** els 7 punts de la fase 5 de [[Projecte GOTY]], sense cap zona nova.

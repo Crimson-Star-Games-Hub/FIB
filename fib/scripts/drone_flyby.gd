@@ -172,6 +172,7 @@ func _launch() -> void:
 	_face_along(_flight_to - _flight_from)
 	_seen = false
 	_schedule_npc_comment()
+	SoundCues.notify(self, "Brunzit d'un dron", _flight_from)
 	_set_ambient_duck(true)
 
 

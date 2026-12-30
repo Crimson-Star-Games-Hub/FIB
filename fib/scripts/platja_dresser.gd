@@ -89,9 +89,9 @@ func _dress_wreck_debris(parent: Node3D) -> void:
 		[Vector3(3.0, 0.0, 10.9), -15.0, "barrel_rust"],
 	]:
 		_hero(parent, String(spec[2]), spec[0], float(spec[1]), 1.0, true)
-	_hero(parent, "pallet", Vector3(17.5, 0.0, 5.0), 24.0, 1.0, true, "PaletPlatja")
-	_hero(parent, "crate", Vector3(17.5, 0.17, 5.0), 24.0, 0.9, true, "CaixaSobrePalet")
-	_hero(parent, "rope_coil", Vector3(2.6, 0.0, 11.0), 15.0, 1.0, false)
+	_hero(parent, "pallet", Vector3(5.0, 0.0, 12.6), 24.0, 1.0, true, "PaletPlatja")
+	_hero(parent, "crate", Vector3(5.0, 0.17, 12.6), 24.0, 0.9, true, "CaixaSobrePalet")
+	_hero(parent, "rope_coil", Vector3(1.7, 0.0, 11.5), 15.0, 1.0, false)
 
 
 # ============================================================================
@@ -115,7 +115,7 @@ func _dress_camp(parent: Node3D) -> void:
 	_hero(parent, "crate_open", Vector3(6.9, 0.0, 2.1), -28.0, 1.0, true)
 	_hero(parent, "barrel_blue", Vector3(3.15, 0.0, 5.75), 10.0, 1.0, true)
 	_hero(parent, "barrel_rust", Vector3(6.9, 0.0, 7.4), 55.0, 1.0, true)
-	_hero(parent, "pallet", Vector3(12.3, 0.0, 6.7), 20.0, 1.0, true)
+	_hero(parent, "pallet", Vector3(14.4, 0.0, 6.2), 20.0, 1.0, true)
 	_hero(parent, "rope_coil", Vector3(2.0, 0.0, 2.0), 5.0, 1.0, false)
 
 
@@ -135,7 +135,7 @@ func _dress_beach(parent: Node3D) -> void:
 		[Vector3(26.0, 0.0, 7.0), 130.0, "drift_log_a", 0.95],
 		[Vector3(33.0, 0.0, -7.0), 60.0, "drift_log_b", 1.0],
 		[Vector3(-38.0, 0.0, 3.0), 95.0, "drift_log_a", 1.0],
-		[Vector3(14.0, 0.0, -10.5), 10.0, "drift_log_b", 0.9],
+		[Vector3(2.0, 0.0, -10.5), 10.0, "drift_log_b", 0.9],
 	]
 	for spec in logs:
 		_hero(parent, String(spec[2]), spec[0], float(spec[1]), float(spec[3]), false)

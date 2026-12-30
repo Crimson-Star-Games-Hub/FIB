@@ -1028,7 +1028,7 @@ func add_arrow_sign(pos: Vector3, yaw: float, text: String) -> void:
 
 func add_ceiling_sign(pos: Vector3, text: String) -> void:
 	for x in [-1.0, 1.0]:
-		mesh_box(Vector3(0.04, WALL_HEIGHT - 0.4 - pos.y, 0.04), Vector3(pos.x + x, (WALL_HEIGHT - 0.4 + pos.y) * 0.5, pos.z),
+		mesh_box(Vector3(0.04, WALL_HEIGHT - pos.y, 0.04), Vector3(pos.x + x, (WALL_HEIGHT + pos.y) * 0.5, pos.z),
 			_steel_dark_mat, Vector3.ZERO, _world)
 	mesh_box(Vector3(2.4, 0.5, 0.08), pos, _steel_dark_mat, Vector3.ZERO, _world)
 	var holder := Node3D.new()

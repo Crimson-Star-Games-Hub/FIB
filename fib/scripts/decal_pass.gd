@@ -48,11 +48,12 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	await get_tree().physics_frame
-	await get_tree().physics_frame
 	# Un fotograma més que HeroDressing: així les cortines ja són col·locades i
 	# els decals de paret les poden esquivar.
-	await get_tree().physics_frame
+	for i in range(3):
+		if not is_inside_tree():
+			return
+		await get_tree().physics_frame
 	if not is_inside_tree():
 		return
 	var world := get_world_3d()
