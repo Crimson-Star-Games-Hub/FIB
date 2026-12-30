@@ -11,6 +11,7 @@ const ROOT := "res://assets/models/catacumbes_brutalist/"
 const MODELS := {
 	&"loculus": "CT_LoculusNiche",
 	&"loculus_broken": "CT_LoculusBroken",
+	&"loculus_sealed": "CT_LoculusSealed",
 	&"bone_stack": "CT_BoneStack",
 	&"ossuary_pile": "CT_OssuaryPile",
 	&"sarcophagus": "CT_Sarcophagus",
@@ -29,6 +30,7 @@ const MODELS := {
 	&"grille": "CT_IronGrille",
 	&"grille_bent": "CT_IronGrilleBent",
 	&"rubble": "CT_RubblePile",
+	&"floor_chips": "CT_FloorChips",
 }
 
 static var _scene_cache: Dictionary = {}

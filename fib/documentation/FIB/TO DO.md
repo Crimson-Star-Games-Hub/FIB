@@ -118,18 +118,19 @@ Regles:
 - [ ] **El Raso · amagatall del jugador** — Una casa buida desbloquejable amb bagul persistent (integrat a `SaveGame`) i llit per esperar/descansar hores; dona al poble la funció de hub.
 - [ ] **El Raso · feines repetibles i rumors** — Encàrrecs diaris senzills amb `QuestManager` i diàlegs (portar medicaments al Doctor Garcia, netejar els gossos del clavegueram, acompanyar un comboi a la platja o al camp, portar menjar a Paco) amb rotació diària.
 - [ ] **El Raso · interiors de la botiga del mercat i cases buides** — Obrir l'interior de la botiga de Joaquín i d'alguna casa buida (o deixar-les clarament tapiades, com ja passa ara); la botiga del mercat continua tancada i les cases sense propietari només tenen la porta tapiada.
+- [x] **El Raso · Ajuntament i fàbriques** — **Fet el 2026-12-30**, juntament amb les cases i les portes. Són els edificis que queden amb el model antic. Les plantes altes de l'Ajuntament es veuen gairebé negres a l'ombra perquè l'oclusió dels caps de cada peça s'escampa per tota la paret (als edificis nous ja s'evita a `pilot_facade.building()`).
 - [ ] **El Raso · rendiment i poliment** — LODs/versions reduïdes per a `RB_TownHall`, `RB_MotelBlock` i props pesants d'El Raso, oclusió on calgui i validació de 60 FPS a 1080p en preset Alt en GPU reals (enllaça amb *Fase 4 · oclusió i LOD* i *Fase 4 · validació de rendiment*).
 
 - [x] **Gràfics · peces bisellades que desapareixen** — **Fet el 2026-12-30:** només afectava la mansió (246 peces). `StaticBatcher` barreja malles amb índexs i sense, i les caixes de `MeshFactory.beveled_box` (sense índexs) es perden. Cal indexar-les i després repassar totes les escenes, perquè hi poden aparèixer peces que ara no es veuen. Trobat a la zona pilot el 2026-12-29.
 - [x] **Armes · mans en primera persona** — Fet el 2026-12-30: braços del cos modular, amb pell i mànigues del jugador, i una postura per arma ([[Personatges modulars (Fase E)]]).
 - [x] **Armes · carregador a la mà en recarregar** — Fet el 2026-12-30: carregador separat a deu armes, munició solta a sis i tambor que s'obre al Colt Python ([[Assets hero de la Fase C]]).
 - [x] **Armes · mecanismes** — Fet el 2026-12-30: corredores, forrellats, palanca, bomba, martells i canons basculants ([[Assets hero de la Fase C]]).
-- [ ] **Gràfics · cares coplanars** — `audit_zfight.gd` en troba 9.691 amb risc de parpelleig, sobretot a la mansió i l'ajuntament. Cal separar-ne els volums 1 mm: `SurfaceLift` només serveix per als materials `hero_pbr`.
 - [ ] **Armes · bateria de l'Arc Voltage** — ara té carregador i es recarrega amb [R], però la mà esquerra no fa cap gest per canviar-la.
 - [x] **Armes · beines expulsades** — Fet el 2026-12-30: cada tret treu la seva beina, que cau i es queda una estona a terra ([[Mecàniques del joc]]).
 - [ ] **Armes reals · repartir-les pel món** — les quinze de [[Armes reals]] no surten a cap botiga, botí, recepta ni NPC. Cal decidir on i quan s'aconsegueix cadascuna, i revisar-ne el preu i el mal amb partides reals.
 - [ ] **Proves · `test_loot_screen` peta en tancar Godot** — les proves passen, però el procés acaba amb una violació de segment (codi 139) en sortir. Ja passava abans de les armes noves; cal trobar quin recurs s'allibera malament.
 - [ ] **Gràfics · fotogrametria CC0** — roca, runa i troncs de la fase 4 del [[Pla gràfic realista i optimitzat]]; cal triar-ne els models i donar permís per descarregar-los.
+- [x] **Camp dels Vàndalos · porta** — les posts i les xapes tenien les cares girades (`CampGateMesh`); arreglat el 2026-12-30.
 
 ## Ciudad Caos (pla 2026-12-24)
 

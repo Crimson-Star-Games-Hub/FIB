@@ -20,6 +20,8 @@ const EXCLUDE_NAMES := [
 ]
 ## Drons, cel, partícules i llums sense suport visible fet expressament.
 const FLYING := ["Drone", "Cel", "Sky", "Ocell", "AmbientLife", "Fum", "Boira"]
+## Conté «Cel» però és obra: el cel ras de l'hospital.
+const NOT_FLYING := ["CelRas"]
 const FLOOR_TOLERANCE := 0.06
 ## Marge dels separadors: un rètol a 10 cm del mur es veu muntat, no flotant.
 const CONTACT_TOLERANCE := 0.10
@@ -128,7 +130,7 @@ func _collect(node: Node, out: Array) -> void:
 	if node_name in EXCLUDE_NAMES:
 		return
 	for word in FLYING:
-		if node_name.contains(word):
+		if node_name.contains(word) and not NOT_FLYING.any(func(w): return node_name.contains(w)):
 			return
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D

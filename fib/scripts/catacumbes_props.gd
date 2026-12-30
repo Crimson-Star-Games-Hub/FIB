@@ -9,6 +9,11 @@ const ASSETS := preload("res://scripts/catacumbes_assets.gd")
 const MANSION := preload("res://scripts/mansion_assets.gd")
 const ShellScript := preload("res://scripts/catacumbes_shell.gd")
 
+## Fondària i alçada del jaç dels nínxols respecte del seu origen.
+const NICHE_BED := Vector2(0.20, -0.312)
+## La volta dels màrtirs, a 5 m de l'eix.
+const MARTYRS_LAMP_Y := 5.0
+
 var _world: Node3D
 var _shell: CatacumbesShell
 var _niche_id := 0
@@ -91,6 +96,13 @@ func build_niches() -> void:
 				_niche(root, Vector3(wall_x, y, z), yaw, 1.0)
 
 
+## Peça encastada dins del gruix del mur: és obra, no un moble que hi xoqui.
+func _inset(asset: String, pos: Vector3, yaw_deg: float, scale_f := 1.0) -> void:
+	var node := _hero(asset, pos, yaw_deg, scale_f, false)
+	if node != null:
+		node.remove_meta(&"fib_asset")
+
+
 ## Col·loca un nínxol (o la variant trencada) i, segons un patró estable,
 ## ossos a dins, una reixa de ferro o un nínxol buit.
 func _niche(parent: Node3D, pos: Vector3, yaw: float, _scale_hint: float,
@@ -101,23 +113,23 @@ func _niche(parent: Node3D, pos: Vector3, yaw: float, _scale_hint: float,
 	var yaw_rad := deg_to_rad(yaw)
 	var out := Vector3(sin(yaw_rad), 0.0, cos(yaw_rad))
 	if force_broken or h < 14:
-		_hero("loculus_broken", pos, yaw, 1.0, false)
+		_inset("loculus_broken", pos, yaw)
 		if force_broken:
 			_hero("rubble", pos + out * 0.75 + Vector3(0, -pos.y, 0), yaw + 25.0, 0.55, false)
 		return
-	_hero("loculus", pos, yaw, 1.0, false)
-	if h % 5 == 1 or h % 5 == 3:
-		_hero("bone_stack", pos + out * 0.12 + Vector3(0.0, -0.26, 0.0),
-			yaw + float((id % 3) * 12 - 12), 0.66, false)
-	elif h % 7 == 2:
+	# Prop de la meitat encara conserven la làpida
+	if h % 9 < 4:
+		_inset("loculus_sealed", pos, yaw)
+		return
+	_inset("loculus", pos, yaw)
+	var bed := pos - out * NICHE_BED.x + Vector3(0.0, NICHE_BED.y, 0.0)
+	if h % 5 < 3:
+		_inset("bone_stack", bed, yaw + float((id % 3) * 6 - 6), 0.66)
+	elif h % 2 == 0:
 		# Petit memorial de cera consumida dins el nínxol.
-		_hero("candle_stubs", pos + out * 0.11 + Vector3(0.0, -0.26, 0.0),
-			yaw + float((id % 3) * 9 - 9), 0.52, false)
-	if h > 80:
-		if id % 3 == 0:
-			_hero("grille_bent", pos + out * 0.295, yaw, 1.0, false)
-		else:
-			_hero("grille", pos + out * 0.295, yaw, 1.0, false)
+		_inset("candle_stubs", bed, yaw + float((id % 3) * 9 - 9), 0.44)
+	if h > 72:
+		_inset("grille_bent" if id % 3 == 0 else "grille", pos + out * 0.022, yaw)
 
 
 # ============================================================================
@@ -126,13 +138,13 @@ func _niche(parent: Node3D, pos: Vector3, yaw: float, _scale_hint: float,
 
 func build_crypt() -> void:
 	var root := _group("CriptaCapellans")
-	# Tres sarcòfags de formigó: un sencer, el del mig obert i el tercer desgastat.
+	# Tres sarcòfags de pedra: un sencer, el del mig obert i el tercer desgastat.
 	_hero("sarcophagus", Vector3(-8.0, 0.0, 3.5), 0.0, 1.0, true)
 	_hero("sarcophagus_open", Vector3(-10.0, 0.0, 6.5), 0.0, 1.0, true)
 	_hero("sarcophagus_worn", Vector3(-8.0, 0.0, 9.5), 0.0, 1.0, true)
 	# Absis de la paret sud: crucifix de bronze (reutilitzat de l'església),
 	# dos conjunts d'espelmes, cera consumida i una vitrina de ciris.
-	_church("crucifix", Vector3(-8.0, 1.65, 11.97), 180.0, 0.85, false)
+	_church("crucifix", Vector3(-8.0, 1.68, 11.97), 180.0, 0.72, false)
 	_hero("candle_cluster", Vector3(-9.3, 0.0, 11.35), 0.0, 0.9, false)
 	_hero("candle_cluster", Vector3(-6.7, 0.0, 11.35), 0.0, 0.9, false)
 	_hero("candle_stubs", Vector3(-8.0, 0.0, 10.74), 12.0, 0.9, false)
@@ -187,9 +199,8 @@ func build_ossuary() -> void:
 
 func build_martyrs_chamber() -> void:
 	var root := _group("CambraMartirs")
-	# Plataforma de formigó i altar-reliquiari central.
-	_shell.solid_box(Vector3(4.4, 0.30, 2.8), Vector3(0.0, 0.15, -17.0),
-		_shell._concrete_dark_mat, Vector3.ZERO, root)
+	# Tarima (part de `CT_MartyrsRoom`) i altar-reliquiari central.
+	_shell.solid(Vector3(4.4, 0.30, 2.8), Vector3(0.0, 0.15, -17.0), root)
 	_hero("altar_reliquary", Vector3(0.0, 0.30, -17.0), 0.0, 1.0, true)
 	# El reliquiari es pot agafar: tornar-lo al Rector o vendre'l.
 	var relic := ItemPickup.new()
@@ -233,8 +244,8 @@ func build_martyrs_chamber() -> void:
 	_world.add_child(martyr_light)
 	_shell.flicker_lights.append(martyr_light)
 	_shell.flicker_base.append(1.5)
-	_shell.add_light(Vector3(-5.0, 2.9, -13.5), Color(1.0, 0.70, 0.40), 1.0, 8.5, _world, false)
-	_shell.add_light(Vector3(5.0, 2.9, -13.5), Color(1.0, 0.70, 0.40), 1.0, 8.5, _world, false)
+	_shell.add_light(Vector3(-5.0, 3.35, -12.0), Color(1.0, 0.70, 0.40), 1.0, 8.5, _world, false)
+	_shell.add_light(Vector3(5.0, 3.35, -12.0), Color(1.0, 0.70, 0.40), 1.0, 8.5, _world, false)
 
 
 # ============================================================================
@@ -262,17 +273,19 @@ func build_lamps_and_lights() -> void:
 		_shell.add_light(Vector3(-2.35, 0.5, z), Color(1.0, 0.68, 0.32), 0.5, 4.5, _world, true)
 	for z in [-6.0, 2.0, 11.0, 18.0]:
 		_hero("candle_cluster", Vector3(2.6, 0.0, z), -90.0, 0.75, false)
-	# Llums de sala tènues perquè els nínxols es vegin sense la llanterna.
+	# Una llàntia per cambra i dues als màrtirs, a la clau o al flanc de la volta.
+	for pos in [Vector3(-8.0, CatacumbesShell.CHAMBER_H, 7.0), Vector3(8.0, CatacumbesShell.CHAMBER_H, 7.0), Vector3(-5.0, MARTYRS_LAMP_Y, -12.0), Vector3(5.0, MARTYRS_LAMP_Y, -12.0)]:
+		_hero("oil_lamp", pos, 0.0, 1.0, false)
 	_shell.add_light(Vector3(-8.0, 2.9, 7.0), Color(1.0, 0.72, 0.44), 1.15, 9.5, _world, false)
 	_shell.add_light(Vector3(8.0, 2.9, 7.0), Color(1.0, 0.72, 0.44), 1.15, 9.5, _world, false)
 	# Aplics reutilitzats de l'església amb la seva llum càlida.
 	var sconces := [
-		[Vector3(-2.97, 3.75, -4.5), 90.0, true],
-		[Vector3(2.97, 3.75, 13.5), -90.0, true],
-		[Vector3(-12.97, 2.95, 8.5), 90.0, false],
-		[Vector3(12.97, 2.95, 5.5), -90.0, false],
-		[Vector3(-7.97, 3.4, -16.5), 90.0, true],
-		[Vector3(7.97, 3.4, -13.5), -90.0, true],
+		[Vector3(-2.835, 2.35, -4.25), 90.0, true],
+		[Vector3(2.835, 2.35, 13.5), -90.0, true],
+		[Vector3(-12.99, 2.1, 8.5), 90.0, false],
+		[Vector3(12.99, 2.1, 5.5), -90.0, false],
+		[Vector3(-7.815, 2.4, -16.5), 90.0, true],
+		[Vector3(7.815, 2.4, -13.5), -90.0, true],
 	]
 	for spec in sconces:
 		var pos: Vector3 = spec[0]

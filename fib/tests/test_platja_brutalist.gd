@@ -90,7 +90,7 @@ func test_platja_scene_uses_brutalist_kit_without_packs() -> void:
 	assert_false(builder_text.contains("make_metal(HULL"), "Fora la paleta procedural del buc")
 	var dresser_text := _read_text("res://scripts/platja_dresser.gd")
 	for expected in ["scav_tent", "lifeboat", "hull_plate",
-			"drift_log_a", "drift_log_b", "dune_a", "dune_grass", "kelp"]:
+			"drift_log_a", "drift_log_b", "dune_grass", "kelp", "PlatjaTerrain.rest"]:
 		assert_contains(dresser_text, expected, "Falta '%s' al dresser" % expected)
 	for expected in ["camp_fire.gd", "platja_forest.gd"]:
 		assert_contains(dresser_text, expected, "El dresser ha de reutilitzar '%s'" % expected)
@@ -136,7 +136,7 @@ func test_platja_assets_real_world_scale_and_origins() -> void:
 	var checks := {
 		&"ship": {"size": Vector3(10.2, 22.2, 47.5), "tol": 1.8, "min_y": -2.0},
 		&"container_blue": {"size": Vector3(6.22, 2.53, 2.48), "tol": 0.25, "min_y": 0.0},
-		&"lighthouse": {"size": Vector3(9.83, 22.28, 7.96), "tol": 0.8, "min_y": 0.0},
+		&"lighthouse": {"size": Vector3(9.85, 22.28, 7.10), "tol": 0.8, "min_y": 0.0},
 		&"seawall": {"size": Vector3(6.04, 2.36, 1.44), "tol": 0.25, "min_y": 0.0},
 		&"fita": {"size": Vector3(1.05, 1.88, 0.75), "tol": 0.12, "min_y": 0.0},
 		&"lifeboat": {"size": Vector3(2.10, 1.08, 5.43), "tol": 0.25, "min_y": 0.0},

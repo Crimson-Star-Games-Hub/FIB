@@ -276,9 +276,9 @@ func _build_props_and_torches() -> void:
 		var p := Vector3(float(spec[0]), 0.0, float(spec[1]))
 		var yaw := float(spec[2])
 		_b.camp("torch_post", p, yaw, 1.0, false, "TorxaCoso%d" % i, node)
-		CAMP_FIRE.add_light(node, p + Vector3(0.1, 3.0, 0.04), Color(1.0, 0.56, 0.26),
+		CAMP_FIRE.add_light(node, p + Vector3(0.0, 3.0, 0.0), Color(1.0, 0.56, 0.26),
 			3.3, 16.0, i == 0, false, float(i) * 0.9, "LlumTorxaCoso%d" % i)
-		CAMP_FIRE.add_flame(node, p + Vector3(0.1, 2.73, -0.03), 1.0,
+		CAMP_FIRE.add_flame(node, p + Vector3(0.0, 2.76, 0.0), 1.0,
 			float(i) * 1.3, "FlamaTorxaCoso%d" % i)
 	# Gàbia penjant i presoner al costat.
 	_b.camp("hanging_cage", CAGE_POS, 15.0, 1.0, false, "GabiaCoso", node)
@@ -298,9 +298,7 @@ func _build_props_and_torches() -> void:
 	for spec in [[-3.5, 4.8, 20.0], [3.5, 4.8, -20.0], [-1.2, -6.3, 180.0]]:
 		_b.raso("bench", Vector3(float(spec[0]), 0.0, float(spec[1])), float(spec[2]),
 			1.0, true, "BancCoso", node)
-	# Caps de biga i corda de la gàbia.
+	# Corda de la gàbia.
 	var iron: Material = _b.mat("wrought_iron")
 	_b.add_mesh_box(Vector3(0.08, 7.5, 0.08), Vector3(CAGE_POS.x, 6.5, CAGE_POS.z), iron,
-		Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(0.1, 7.4, 0.1), Vector3(6.4, 6.4, -5.2), iron,
 		Vector3.ZERO, node)

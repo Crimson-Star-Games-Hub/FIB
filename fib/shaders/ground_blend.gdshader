@@ -41,6 +41,16 @@ uniform float joint_width = 0.03;
 uniform float puddle_amount : hint_range(0.0, 1.0) = 0.6;
 uniform float weather_wetness : hint_range(0.0, 1.0) = 0.0;
 
+// Platja i pistes de terra (tot a zero per defecte):
+//  - `sand_grey`: treu saturació a la capa A
+//  - `track_amount`: COLOR.g marca terra trepitjada, més fosca i compacta
+//  - `shore_*`: sorra molla per sota d'una cota del món
+uniform float sand_grey : hint_range(0.0, 1.0) = 0.0;
+uniform float track_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float shore_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float shore_level = 0.0;
+uniform float shore_blend = 0.2;
+
 varying vec3 world_pos;
 varying vec3 world_normal;
 
@@ -94,6 +104,7 @@ void fragment() {
 		vec3 c = _ground(albedo_a, uv, dx, dy, repeat_mix) * tint_a;
 		vec3 o = textureGrad(orm_a, uv, dx, dy).rgb;
 		o.g *= rough_gain_a;
+		c = mix(c, vec3(dot(c, vec3(0.3, 0.55, 0.15))) * vec3(1.06, 1.0, 0.90), sand_grey);
 		vec2 n = (textureGrad(normal_a, uv, dx, dy).xy * 2.0 - 1.0) * normal_gain_a;
 		if (yard_detail > 0.0) {
 			// La textura fa ones de duna: se'n baixa el contrast i el relleu.
@@ -145,6 +156,20 @@ void fragment() {
 	base *= mix(0.92, 1.08, small);
 	float rough = clamp(orm.g, 0.35, 1.0);
 
+	if (track_amount > 0.0) {
+		float track = smoothstep(0.25, 0.85, COLOR.g + (small - 0.5) * 0.5) * track_amount;
+		base *= 1.0 - track * 0.75;
+		bump *= 1.0 + track;
+	}
+	float shore = 0.0;
+	if (shore_amount > 0.0) {
+		float level = shore_level + (big - 0.5) * 0.10 + (small - 0.5) * 0.03;
+		shore = (1.0 - smoothstep(level - shore_blend, level, world_pos.y)) * shore_amount;
+		base *= mix(1.0, 0.34, shore);
+		rough = mix(rough, 0.20, shore * shore);
+		bump *= 1.0 - shore * 0.65;
+	}
+
 	// Bassals: només als replans i només quan plou.
 	float puddle = 0.0;
 	if (weather_wetness > 0.01) {
@@ -163,7 +188,7 @@ void fragment() {
 	ALBEDO = clamp(base, vec3(0.0), vec3(1.0));
 	ROUGHNESS = rough;
 	METALLIC = 0.0;
-	SPECULAR = mix(0.35, 0.5, puddle);
+	SPECULAR = mix(0.35, 0.5, max(puddle, shore));
 	AO = mix(orm.r, 1.0, puddle);
 	vec3 wn = normalize(normalize(world_normal) + vec3(bump.x, 0.0, bump.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(wn, 0.0)).xyz);

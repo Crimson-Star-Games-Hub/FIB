@@ -93,10 +93,7 @@ func _build_fire(b, root: Node3D) -> void:
 		var pz: float = FIRE_POS.z + off.y
 		var py: float = TERRAIN_SCRIPT.height(px, pz)
 		var yaw := float(spec[1])
-		b.mesh_cylinder(0.23, 1.85, Vector3(px, py + 0.21, pz), b.mat("wood_rough"),
-			Vector3(PI * 0.5, yaw, 0.0), root)
-		b.mesh_cylinder(0.235, 0.18, Vector3(px, py + 0.22, pz), b.mat("wood_dark"),
-			Vector3(PI * 0.5, yaw + 0.1, 0.0), root)
+		b.camp("log_seat", Vector3(px, py, pz), rad_to_deg(yaw) + 90.0, 1.0, true, "TroncSeient", root)
 
 
 # ============================================================================
@@ -166,12 +163,13 @@ func _build_drug_lab(b, root: Node3D) -> void:
 	var gy: float = TERRAIN_SCRIPT.height(DRUG_SHACK_POS.x, DRUG_SHACK_POS.z)
 	b.camp("drug_shack", Vector3(DRUG_SHACK_POS.x, gy, DRUG_SHACK_POS.z), yaw, 1.0, false,
 		"Tugurio", lab)
-	# Col·lisió de les tres parets i dels pals de la façana (el davant és obert).
-	_add_local_wall(b, lab, DRUG_SHACK_POS, yaw, gy, Vector3(0.0, 0.0, 1.95),
+	# Col·lisió de les tres parets i dels pals de la façana (el davant, +Z
+	# local, és obert).
+	_add_local_wall(b, lab, DRUG_SHACK_POS, yaw, gy, Vector3(0.0, 0.0, -1.85),
 		Vector3(5.65, 2.8, 0.3), 1.4, "TugurioParetDarrere")
-	_add_local_wall(b, lab, DRUG_SHACK_POS, yaw, gy, Vector3(2.9, 0.0, 0.3),
-		Vector3(0.3, 2.45, 3.3), 1.22, "TugurioParetDreta")
-	_add_local_wall(b, lab, DRUG_SHACK_POS, yaw, gy, Vector3(-2.9, 0.0, 1.15),
+	_add_local_wall(b, lab, DRUG_SHACK_POS, yaw, gy, Vector3(2.86, 0.0, 0.0),
+		Vector3(0.3, 2.45, 3.6), 1.22, "TugurioParetDreta")
+	_add_local_wall(b, lab, DRUG_SHACK_POS, yaw, gy, Vector3(-2.86, 0.0, -1.1),
 		Vector3(0.3, 2.5, 1.6), 1.25, "TugurioParetEsquerra")
 	for lx in [-2.7, 2.7]:
 		for lz in [-1.7, 1.7]:
@@ -229,20 +227,11 @@ func _build_pit(b, root: Node3D) -> void:
 		var cz := PIT_POS.z + sin(a) * PIT_RADIUS
 		b.add_box_collision(root, Vector3(0.62, 0.74, 1.16),
 			Vector3(cx, gy + 0.35, cz), -a, "ColisioClos%d" % i)
-	# Fanal vermell penjat d'un pal fora del clos, a l'est.
-	var pole_pos := Vector3(PIT_POS.x + 4.15, 0.0, PIT_POS.z + 0.25)
+	# Pal amb el fanal vermell a ponent, fora del clos.
+	var pole_pos := Vector3(PIT_POS.x + 4.45, 0.0, PIT_POS.z + 0.25)
 	var py: float = TERRAIN_SCRIPT.height(pole_pos.x, pole_pos.z)
-	b.mesh_cylinder(0.09, 4.9, Vector3(pole_pos.x, py + 2.45, pole_pos.z), b.mat("iron"),
-		Vector3.ZERO, root)
+	b.camp("pole_lamp", Vector3(pole_pos.x, py, pole_pos.z), 0.0, 1.0, false, "PalFanal", root)
 	b.add_cylinder_collision(root, Vector3(pole_pos.x, py, pole_pos.z), 0.16, 4.9, "PalFanalClos")
-	b.mesh_box(Vector3(1.15, 0.09, 0.09), Vector3(pole_pos.x - 0.5, py + 4.72, pole_pos.z),
-		b.mat("iron"), Vector3.ZERO, root)
-	b.mesh_cylinder(0.018, 0.55, Vector3(pole_pos.x - 1.0, py + 4.44, pole_pos.z),
-		b.mat("iron"), Vector3.ZERO, root)
-	b.mesh_box(Vector3(0.25, 0.32, 0.25), Vector3(pole_pos.x - 1.0, py + 4.04, pole_pos.z),
-		b.mat("iron"), Vector3.ZERO, root)
-	b.mesh_box(Vector3(0.18, 0.23, 0.18), Vector3(pole_pos.x - 1.0, py + 4.04, pole_pos.z),
-		b.mat("ember"), Vector3.ZERO, root)
 	FIRE_SCRIPT.add_light(root, Vector3(pole_pos.x - 1.0, py + 4.0, pole_pos.z), b.BLOOD_RED,
 		2.7, 12.5, false, false, 4.6, "LlumVermellaClos")
 
@@ -253,18 +242,15 @@ func _build_pit(b, root: Node3D) -> void:
 
 func _build_leader(b, root: Node3D) -> void:
 	var gy: float = TERRAIN_SCRIPT.height(LEADER_PLATFORM_POS.x, LEADER_PLATFORM_POS.z)
-	# Tarima de fusta massissa on s'enfila el líder.
-	b.solid_box(LEADER_PLATFORM_SIZE, Vector3(LEADER_PLATFORM_POS.x,
-		gy + LEADER_PLATFORM_HEIGHT * 0.5, LEADER_PLATFORM_POS.z),
-		b.mat("wood_rough"), Vector3.ZERO, root).name = "TarimaLider"
-	# Segon graó davant la tarima.
-	b.solid_box(Vector3(2.2, 0.13, 0.55), Vector3(LEADER_PLATFORM_POS.x,
-		gy + 0.065, LEADER_PLATFORM_POS.z + LEADER_PLATFORM_SIZE.z * 0.5 + 0.3),
-		b.mat("wood"), Vector3.ZERO, root).name = "GraoLider"
-	# Catifa de taulons vermells envellits sobre la tarima (una mica enrere).
-	b.mesh_box(Vector3(1.5, 0.025, 1.9), Vector3(LEADER_PLATFORM_POS.x,
-		gy + LEADER_PLATFORM_HEIGHT + 0.013, LEADER_PLATFORM_POS.z - 0.1),
-		b.mat("tarp_red"), Vector3.ZERO, root)
+	# Tarima amb esglaó, catifa i tron: model propi i caixes de col·lisió.
+	b.camp("dais", Vector3(LEADER_PLATFORM_POS.x, gy, LEADER_PLATFORM_POS.z), 0.0,
+		1.0, false, "TarimaITron", root)
+	b.add_box_collision(root, LEADER_PLATFORM_SIZE, Vector3(LEADER_PLATFORM_POS.x,
+		gy + LEADER_PLATFORM_HEIGHT * 0.5, LEADER_PLATFORM_POS.z), 0.0, "TarimaLider")
+	b.add_box_collision(root, Vector3(2.2, 0.13, 0.5), Vector3(LEADER_PLATFORM_POS.x,
+		gy + 0.065, LEADER_PLATFORM_POS.z + LEADER_PLATFORM_SIZE.z * 0.5 + 0.25), 0.0, "GraoLider")
+	b.add_box_collision(root, Vector3(1.05, 1.0, 0.75), Vector3(LEADER_PLATFORM_POS.x,
+		gy + LEADER_PLATFORM_HEIGHT + 0.5, LEADER_PLATFORM_POS.z - 0.8), 0.0, "TronLider")
 	# Rellotge de trofeus darrere del líder.
 	var ry: float = TERRAIN_SCRIPT.height(RACK_POS.x, RACK_POS.z)
 	b.camp("trophy_rack", Vector3(RACK_POS.x, ry, RACK_POS.z), 0.0, 1.0, false,
@@ -276,11 +262,11 @@ func _build_leader(b, root: Node3D) -> void:
 		var ty: float = TERRAIN_SCRIPT.height(pos.x, pos.z)
 		b.camp("torch_post", Vector3(pos.x, ty, pos.z), 0.0, 1.0, false, "TorxaLider", root)
 		b.add_cylinder_collision(root, Vector3(pos.x, ty, pos.z), 0.17, 2.7, "ColisioTorxaLider")
-		FIRE_SCRIPT.add_light(root, Vector3(pos.x + 0.1, ty + 3.02, pos.z + 0.04),
+		FIRE_SCRIPT.add_light(root, Vector3(pos.x, ty + 3.02, pos.z),
 			b.WARM_FIRE, 2.6, 11.0, false, false, pos.x * 0.6, "LlumTorxaLider")
-		FIRE_SCRIPT.add_particles(root, Vector3(pos.x + 0.1, ty + 2.96, pos.z + 0.04),
+		FIRE_SCRIPT.add_particles(root, Vector3(pos.x, ty + 2.96, pos.z),
 			0.55, true, 10)
-		FIRE_SCRIPT.add_flame(root, Vector3(pos.x + 0.1, ty + 2.73, pos.z - 0.03),
+		FIRE_SCRIPT.add_flame(root, Vector3(pos.x, ty + 2.76, pos.z),
 			0.66, pos.x * 0.41 + 2.2, "FlamaTorxaLider")
 	# Gàbia penjant a l'oest i munt de ferralla a l'est.
 	var cy: float = TERRAIN_SCRIPT.height(CAGE_POS.x, CAGE_POS.z)

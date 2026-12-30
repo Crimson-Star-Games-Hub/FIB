@@ -78,3 +78,7 @@ originals amb ORM ≈ 26 MB).
 | Catifa | `carpet015` (Carpet015) | Catifes del motel i l'església |
 | Cartró | `cardboard002` (Cardboard002) | Paper i cartró |
 | Goma | `rubber004` (Rubber004) | Goma i pneumàtics |
+
+## Obra pròpia del projecte
+
+`paperovals`, `paperstripes`, `paperflora` i `carpetmotel` (papers pintats i moqueta del motel, 2,1 MB) no són d'AmbientCG: els pinta `assets/models/furniture_source/paint_motel.py`. Són aquí perquè el carregador de materials llegeix aquesta carpeta.

@@ -4,6 +4,13 @@ tags: [art, assets, platja, naufragi, blender, brutalisme]
 
 # Assets Brutalistes de la Platja del Naufragi
 
+> [!info] Refets el 2026-12-30
+> 27 dels 34 models són nous. El nom de la pàgina i del kit es conserva perquè les rutes no canviïn, però ja no són brutalistes: far i casa de la confraria emblanquinats amb carreus, embarcador de fusta i mur de paredat.
+> - **Generadors:** `raso_brutalist_source/pilot_ship.py` (CSCL Europa), `raso_brutalist_source/pilot_coast.py` (far, casa, embarcador, mur, escullera, baranes, fita, planxa i contenidors) i `furniture_source/furn_beach.py` (caixes, bidons, toldilla, bot, boia, troncs, posidònia i herba).
+> - **Materials nous:** `scripts/coast_material_library.gd`; vaixell i contenidors són pintura que salta sobre rovell.
+> - **Encara de `build_platja_assets.py`:** pins, matoll, foguera, runa i dunes A/B. L'escena no els fa servir.
+> - **Les descripcions i mides del catàleg de sota** que parlen de formigó són de la versió anterior; les mides generals es mantenen (el far fa ara 7,1 m de fons).
+
 Kit **Brutalista/Racionalista** de la Platja del Naufragi, fet a Blender per substituir els blocs procedurals i els packs retro de natura de la cala on va encallar el **CSCL Europa**. El far, la caseta de la Confraria, el mur de contenció, l'embarcador de formigó, les baranes del camí, les defenses marítimes i el campament dels saquejadors segueixen el mateix llenguatge austar que la resta de zones populars: formigó vist castigat per la sal, acer rovellat, geometria funcional i sense ornament. L'Art Deco continua reservat a les zones d'elit.
 
 ## Rutes, llicència i organització

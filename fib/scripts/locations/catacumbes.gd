@@ -71,14 +71,14 @@ func _init() -> void:
 		{"name": "FocalGaleriaSud", "pos": Vector3(0.0, 3.05, 7.0), "color": "glow", "energy": 0.9, "range": 8.0, "angle": 36.0, "projector": &"slit", "volumetric": 1.2},
 	]
 	ambient_life = {
-		"seed": 4107, "wall_h": 3.2, "dust": 2, "steam": 0, "drips": 3, "lamps": 2,
+		"seed": 4107, "wall_h": 3.2, "dust": 2, "steam": 0, "drips": 3, "lamps": 0,
 		"lamp_kind": "warm", "cables": 0, "drawers": 0, "water_loop": 1, "hum_lamps": false,
 	}
 	decals = {
-		"seed": 1107, "wall_h": 3.2, "walls": 18, "floors": 9,
-		"posters": [], "graffiti": 0, "blood": 2,
+		"seed": 1107, "wall_h": 3.2, "walls": 0, "floors": 3,
+		"posters": [], "graffiti": 0, "blood": 1,
 		"oil": 0.0, "damp": 1.0, "moss": 1.0, "rust": 0.2,
 	}
 	dressing = {
-		"seed": 3107, "papers": 1, "cables": 0, "weeds": 0, "tarps": 1, "drapes": 1, "panels": 1,
+		"seed": 3107, "papers": 0, "cables": 0, "weeds": 0, "tarps": 0, "drapes": 0, "panels": 0,
 	}

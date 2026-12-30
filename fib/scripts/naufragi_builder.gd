@@ -162,6 +162,9 @@ func _build_entry(ship: Node3D) -> void:
 	door.metal_door = true
 	door.handle_material = HERO_MATERIALS.get_material("MAT_Rust")
 	ship.add_child(door)
+	# El forat ja és al casc: la porta només hi posa la interacció i la col·lisió.
+	for leaf in door.find_children("*", "MeshInstance3D", true, false):
+		(leaf as MeshInstance3D).visible = false
 	# Llum tènue que surt de dins del casc.
 	_b.add_light(Vector3(-HALF_BEAM - 1.1, 2.4, -2.0), FIRE_LIGHT, 0.9, 5.0,
 		ship, true)

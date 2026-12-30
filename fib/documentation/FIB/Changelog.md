@@ -29,6 +29,17 @@ Regles:
 
 ---
 
+## [2026-12-30] Les armes, sobre el main amb tota la fase 4 gràfica
+
+- **Què:** s'hi ha unit `main`, que ja porta la resta de la fase 4 gràfica i la seva pròpia correcció de `SurfaceLift`.
+	- `SurfaceLift` queda com a `main` (calibrat a 3 m, també per als `StandardMaterial3D`); substitueix la versió de l'entrada següent.
+	- **Arreglat:** les cares impreses dels rètols també s'avancen (`SurfaceLift.apply_over`). De lluny, la placa tapava el text: a l'hospital, el directori, les plaques de les portes i la fletxa d'Urgencias sortien buits.
+	- **Arreglat:** la pica de les tres fàbriques compartia pla amb la paret; s'ha separat 2 mm més.
+- **Per què:** les dues branques havien arreglat el mateix error alhora.
+- **Fitxers afectats:** `scripts/surface_lift.gd`, `sign_library.gd`, `factory_common_props.gd`, `tests/test_surface_lift.gd`
+- **Proves:** 1.581 correctes, 0 fallades. Auditories: 0 cares amb parpelleig visible, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines sobre cartells.
+- **Mecàniques tocades:** cap
+
 ## [2026-12-30] La fase 6 del Projecte GOTY, integrada a la branca gràfica
 
 - **Què:** s'hi ha unit `main` amb la fase 6 (parpelleig, encavalcaments, flotants i accessibilitat).
@@ -195,6 +206,300 @@ Regles:
 	- `tests/test_weapon_models.gd`, `tests/test_asset_phase_c.gd` — textures, triangles i ombres
 - **Proves:** 1.294 correctes, 0 fallades. `test_loot_screen` peta en tancar Godot, després de passar; ja passava amb els scripts anteriors.
 - **Mecàniques tocades:** cap canvi de dany ni de balanç; només aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Porta del camp dels Vàndalos: posts i xapes del dret
+
+- **Arreglat:** les posts es veien pàl·lides per dins i fosques per fora, i a baix hi sortia una filera de punxes negres. Els triangles de davant i de darrere estaven girats i se'n veia l'interior; els cantells unien vèrtexs que no tocaven. Les xapes ondulades tenien el mateix error i ara mostren l'ondulat i el rovell.
+- **Fitxers afectats:** `scripts/camp_gate_mesh.gd`; `tests/test_camp_vandals.gd` (prova nova de l'orientació de les cares).
+- **Proves:** 1.535 de 1.535 en verd; auditories del camp a 0 i captures dels dos costats revisades.
+- **Reutilitzat:** `_append_edge_quad`, ara també per als cantells de les posts.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no)
+
+
+## [2026-12-30] Fusió de la millora gràfica amb main (Projecte GOTY, fases 0-6)
+
+- **Què:** la branca gràfica incorpora tot el que hi havia a `main`. En els conflictes es conserven els models, els materials i la col·locació de la branca gràfica, i la lògica de joc de `main`.
+	- **Fitxes d'ubicació:** els valors de decals, decoració i vida ambiental de la fase 4 són ara a `scripts/locations/*.gd`.
+	- **Motel:** els llits nous també serveixen per dormir (`RestBed`).
+	- **Mercat d'El Raso:** els veïns fan servir els llocs propis de `main`.
+- **Arreglat (`SurfaceLift`):** `z_clip_scale` no és una fracció de la distància. Mesurat, un material que s'havia d'avançar 2,5 mm a 5 m n'avançava 260, i a 30 m, 12,8 metres: de lluny es veien habitacions a través de les parets i la tapa de la claveguera semblava flotar. Al shader `hero_pbr` cada punt s'acosta ara a la càmera per la seva línia de visió, i als `StandardMaterial3D` l'escala està calibrada a 3 m.
+- **Canviat:** `PbrShaderMaterial.make()` aplica `SurfaceLift` a tots els materials, també als de les biblioteques noves.
+- **Recol·locat:** palet i caixa de la platja (lloc de `main`), un con de les fàbriques que entrava a la paret i el marc de la cambra freda.
+- **Esborrat:** una barra de ferro d'El Coso que penjava sense tocar res.
+- **Auditories:** l'auditoria d'encavalcaments ja no falla amb les closques i coneix els contactes volguts dels models nous; la de flotants compta el cel ras com a sostre, i la de cares coplanars no mira els vidres.
+- **Proves:** 1.534 de 1.534 en verd. Flotants, encavalcaments, cares coplanars visibles, llums sobre rètols i cortines: 0. Revisades captures de la mansió, El Raso i el camp; la resta de zones i la partida no s'han jugat a mà.
+- **Rendiment (Mitjà, 1600×900):** mansió 64 FPS i camp 99.
+- **Reutilitzat:** `SurfaceLift`, `LocationDef`, `RestBed`, executor de proves per blocs.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, fusió dels dos textos)
+
+
+## [2026-12-30] Optimització de la qualitat Mitjà: retrats i ombres
+
+- **Què:** més FPS a totes les zones sense canviar cap model ni la imatge.
+	- **Retrats 3D:** el de l'inventari i el de la pantalla del personatge es dibuixaven a cada fotograma encara que estiguessin tancats. Ara només es dibuixen quan es veuen.
+	- **Ombres:** les peces estàtiques de més de 1.500 triangles fan ombra amb una silueta simplificada d'una sola superfície (error màxim de 2 cm). A la mansió, aquestes peces passen de 910.000 a 138.000 triangles d'ombra; al camp, d'1.169.000 a 89.000.
+- **Rendiment (Mitjà, 1600×900, aquest portàtil, abans i ara alternats a la mateixa execució):** camp 76 → 98 FPS, El Raso 73 → 92, hospital 93 → 114, mansió 49 → 58. Els draw calls baixen entre un 27 % i un 48 %.
+- **Cost:** crear les siluetes allarga la càrrega de cada zona entre 0,4 i 1,1 segons.
+- **Pendent de saber:** a la mansió, el que més pesa ara són les 108 llums. Les de les altres sales costen uns 1,4 ms, però il·luminen el que es veu per les portes i s'han deixat.
+- **Per què:** la mansió i el camp eren les zones més lentes a Mitjà.
+- **Fitxers afectats:**
+	- `scripts/shadow_proxy.gd` — nou (`ShadowProxy`).
+	- `scripts/static_batcher.gd` — crida `ShadowProxy` després de fusionar; `triangle_count()` compartit.
+	- `scripts/character_preview.gd` — s'atura quan el panell no es veu.
+	- `tests/test_shadow_proxy.gd` — 3 proves.
+- **Reutilitzat:** `StaticBatcher` (criteris d'ombra i peces dinàmiques), `SurfaceTool`.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, rendiment)
+
+
+## [2026-12-30] Fase 4 gràfica: camp dels Vàndalos refet
+
+- **Què:** els 19 models del camp són nous, n'hi ha 4 més i el terreny és una sola superfície. Es mantenen la planta, la porta, els NPC, el botí i les missions.
+	- **Terreny:** bosc, clariana i camí es fonen amb una vora gradual, i les roderes són relleu. Abans eren dues superfícies amb un tall sec i una cinta de grava a sobre.
+	- **Perímetre:** palissada de troncs lligats amb corda, barricades de xapa pintada, filferro, torre de guaita i una llinda de troncs a la porta.
+	- **Interior:** tenda militar de lona, tugurio de xapa amb lleixes i llitera, alambí d'aram, taula de laboratori, foguera, clos de pneumàtics, gàbia amb esquelet, bastida de trofeus i ferralla.
+	- **Nous:** `CV_GateBeam` (llinda), `CV_LogSeat` (seients), `CV_Dais` (tarima amb catifa i tron) i `CV_PoleLamp` (fanal vermell); substitueixen caixes i cilindres fets per codi.
+	- **Foc:** les flames són un sol pla amb foc de soroll en lloc de cinc gotes de malla. També es veu a la platja i a Ciudad Caos.
+- **Arreglat:**
+	- Les col·lisions del tugurio estaven mirallades: l'entrada quedava tapada i la paret del darrere es travessava.
+	- L'auditoria d'encavalcaments no incloïa el camp; ara sí.
+	- Els bassals i les taques d'humitat amb vora d'oval ja no hi són.
+- **Rendiment:** 129 FPS a Baix i 73 a Mitjà, 1600×900, en aquest portàtil. El kit passa de 170.000 a uns 300.000 triangles.
+- **Per què:** fase 4 del pla gràfic. Amb el camp queden fetes totes les zones demanades; falta Ciudad Caos.
+- **Fitxers afectats:**
+	- `assets/models/furniture_source/furn_camp.py`, `furn_camp_life.py` — generadors nous (obra pròpia); `furn_bones.py` i `build_furniture.py` — opcions i registre.
+	- `assets/models/camp_vandals/` — 23 models.
+	- `scripts/ground_mesh.gd` — nou: malla de terreny per funció d'alçada, compartida amb `platja_terrain.gd`.
+	- `scripts/camp_material_library.gd` — nou: pedra i fusta cremada.
+	- `scripts/camp_{terrain,interior,perimeter,dresser,builder,assets,flame}.gd`, `shaders/camp_flame.gdshader`.
+	- `scripts/hero_material_library.gd` — fustes, teles i xapa del camp menys saturades.
+	- `scripts/{decal_pass,hero_dressing}.gd` — menys taques i sense papers al camp; `scripts/caos_coso_world.gd` — flama centrada a la torxa.
+	- `tests/test_camp_vandals.gd` — terreny, foc, models i una prova nova de les parets del tugurio; `tests/audit_overlaps_all.gd`; `tests/test_asset_materials.gd` — ja no exigeix la textura de xapa ondulada, que ara és geometria.
+- **Reutilitzat:** `furn_lib.py`, `furn_bones.py`, `furn_beach.barrel`, `ground_blend.gdshader`, `GroundMaterial`, `PbrShaderMaterial`.
+- **Mecàniques tocades:** cap de nova; ara es pot entrar al tugurio ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+
+## [2026-12-30] Fase 4 gràfica: Platja del Naufragi refeta
+
+- **Què:** la cala té un terreny de debò i gairebé tots els models són nous. Es mantenen el camí, les posicions, la fita i les transicions.
+	- **Terreny:** una sola malla per al camí, la sorra i el fons, amb dunes, sorra apilada al voltant del buc, grava amb roderes i vora mullada. Abans eren caixes i cintes amb vores rectes.
+	- **Mar:** l'escuma depèn de la fondària real i ressegueix la costa, les roques i els pilots; ones petites amb mapa de normals.
+	- **Vaixell:** folre de planxes abonyegades, obra viva, àncores, grues de gelosia i una bretxa oberta amb les quadernes a la vista (abans, un plafó de porta).
+	- **Obra:** far i casa de la confraria emblanquinats, amb carreus i teula; embarcador de fusta; mur de paredat.
+	- **Restes:** caixes, bidons, toldilla, bot, boia, troncs, posidònia, herba i contenidors.
+- **Arreglat:** els bassals eren discos plans que quedaven enlaire sobre les dunes; ara els fa el material del terreny. La taca d'humitat i les de sang de la decoració automàtica ja no surten a la sorra.
+- **Rendiment:** 161 FPS a Baix i 90 a Mitjà, 1600×900, en aquest portàtil.
+- **Per què:** fase 4 del pla gràfic.
+- **Fitxers afectats:**
+	- `scripts/platja_terrain.gd`, `scripts/coast_material_library.gd` — nous.
+	- `scripts/platja_{naufragi_world,shell,dresser,forest,builder}.gd`, `scripts/naufragi_builder.gd` — els props reposen sobre el relleu; sense caixes de terra.
+	- `shaders/ground_blend.gdshader`, `scripts/ground_material.gd` — vora mullada, terra trepitjat i sorres de Poly Haven, tot opcional.
+	- `shaders/sea_water.gdshader`, `scripts/hero_material_library.gd` — escuma, ones i pintura que salta sobre rovell.
+	- `assets/models/raso_brutalist_source/pilot_{ship,coast}.py`, `assets/models/furniture_source/furn_beach.py` — generadors (obra pròpia); `assets/models/platja_brutalist/` — 27 models refets.
+	- `scripts/{hero_dressing,decal_pass}.gd`, `scenes/platja_naufragi.tscn` — decoració automàtica i bassals.
+	- `tests/test_{platja_naufragi,platja_brutalist,material_calibration,asset_presentation}.gd` — relleu nou, mides, i mitjana d'AO de totes les superfícies.
+- **Reutilitzat:** `pilot_facade.py`, `pilot_roof.py`, `pilot_yard.container`, `furn_lib.py`, `ground_blend.gdshader`, `PbrShaderMaterial`.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, l'aspecte)
+
+
+## [2026-12-30] Fase 4 gràfica: catacumbes refetes
+
+- **Què:** les catacumbes ja no són de formigó: ara tenen voltes de maó, arcs i pilastres de carreus, murs de calç i enllosat amb làpides. La planta, el botí i les posicions són els mateixos.
+	- **Nínxols:** excavats de debò al mur (42 cm), oberts, trencats o tancats amb làpida de marbre.
+	- **Objectes:** els 20 models refets i dos de nous (nínxol tancat i engrunes). Calaveres i ossos anatòmics, sarcòfags amb estrígils, un esquelet dins del sarcòfag obert.
+	- **Llum:** una llàntia per cambra on abans la llum sortia del no-res, i fora les bombetes elèctriques que hi posava la decoració automàtica.
+- **Canvi de col·lisió:** el pas als màrtirs és un arc de 5,6 m d'amplada (abans, 6 m).
+- **Rendiment:** 123 FPS a Mitjà i 1600×900 en aquest portàtil.
+- **Per què:** fase 4 del pla gràfic.
+- **Fitxers afectats:**
+	- `assets/models/raso_brutalist_source/pilot_catacumbes_inside.py`, `assets/models/furniture_source/furn_{crypt,bones}.py` — generadors nous (obra pròpia).
+	- `assets/models/catacumbes_brutalist/` — 5 sales, 2 objectes nous i 20 de refets.
+	- `scripts/catacumbes_{shell,wear,props,assets,material_library}.gd` — col·lisions i paviment, desgast amb decals, nínxols, àlies i materials.
+	- `scripts/{hero_dressing,decal_pass,ambient_life}.gd` — sense lones, plafons ni bombetes a la zona.
+	- `scenes/catacumbes.tscn`, `assets/lighting/voxel_gi/catacumbes.res` — exposició i llum indirecta.
+	- `tests/test_{catacumbes_brutalist,esglesia,kit_performance,zfight_audit}.gd` — mides, sales, pressupost i marques del codi nou.
+- **Reutilitzat:** `arch_wall` i `mould` de l'església, `CasaRasoFinishes.tiles`, `PbrShaderMaterial`, `DecalDresser`, `furn_lib.py`.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, l'aspecte)
+
+
+## [2026-12-30] Fase 4 gràfica: interiors de les tres fàbriques refets
+
+- **Què:** Conserves del Mar, Hierros del Mar i Textiles Ruiz tenen l'interior nou. La planta, les portes, el botí i els rètols són els mateixos.
+	- **Obra:** maó amb la pintura que salta, encavallades de gelosia, dents de serra i finestrals vidriats, conductes, canonades i colors propis de cada fàbrica. Ara hi entra el sol.
+	- **Maquinària:** els 48 models refets i quatre de nous (extintor, mànega, con i coberta caiguda). A Textiles es veu el cel pel forat de la teulada.
+	- **Desgast:** taques i regalims amb decals que es fonen amb la paret, en lloc de làmines.
+- **Arreglat:** un armari de la mansió tocava el rebost; caixes i cartrons encavalcats a les naus.
+- **Rendiment:** a Mitjà i 1600×900 en aquest portàtil, 103, 89 i 105 FPS.
+- **Per què:** fase 4 del pla gràfic.
+- **Fitxers afectats:**
+	- `assets/models/raso_brutalist_source/pilot_factory_inside.py`, `assets/models/furniture_source/furn_plant{,_food,_iron,_cloth}.py` — generadors (obra pròpia).
+	- `assets/models/factories_brutalist/` — 5 models d'obra, 4 de nous i 48 de refets.
+	- `scripts/factory_finishes.gd` — nou: acabats de cada fàbrica. `factory_{shell,builder,wear,world,common_props,assets}.gd` i `factory_theme_*.gd` adaptats.
+	- `scripts/furniture_material_library.gd` — maó, carbó, acer ensutjat, verd de màquina, sal i peix.
+	- `scripts/{hero_dressing,decal_pass}.gd` — menys decoració automàtica a les fàbriques.
+	- `assets/lighting/voxel_gi/fabrica_*.res` — llum indirecta recalculada.
+	- `tests/test_{factories_brutalist,zfight_audit,kit_performance,asset_presentation}.gd` — mides, àlies, cares coplanars i pressupost del kit nou.
+- **Reutilitzat:** `CasaRasoFinishes`, `PbrShaderMaterial`, `DecalDresser`, `furn_lib.py`, `HospitalFinishes.curtain_mesh`, tauler d'anuncis de l'ajuntament.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, l'aspecte)
+
+
+## [2026-12-30] Fase 4 gràfica: mansió de la introducció refeta
+
+- **Què:** interior de la mansió refet en art déco negre i daurat. La planta, les portes, el botí, la missió i els recorreguts dels convidats són els mateixos.
+	- **Obra:** plafons de noguera, marbres, cornises, cassetons, papers pintats de la casa, vidrieres amb ventall, cortines de vellut, terres de marbre amb medalló i parquet d'espiga, cuina de rajola blanca i escala amb catifa.
+	- **Mobles i llums:** els 30 models refets amb la mateixa mida i un de nou, el piano de cua. Set racons de conversa omplen les sales grans.
+- **Arreglat:** una cornisa daurada de la façana travessava la cuina; dues ampolles flotaven; quatre armaris estaven plantats al mig de les sales i ara són contra la paret; la llum vermella dels aldarulls travessava les parets; textos amb caràcters malmesos a dos scripts.
+- **Fitxers afectats:**
+	- `assets/models/raso_brutalist_source/pilot_{mansion_inside,deco_kit}.py`, `assets/models/furniture_source/furn_deco{,_home}.py` i `paint_mansion.py` — generadors (obra pròpia).
+	- `assets/models/mansion_hero/` — 8 models d'obra nous, piano i 30 mobles regenerats.
+	- `assets/materials/ambientcg/{paperfans,paperscales,paperlilies,metrotile}/`, `assets/materials/furniture/rug_deco_color.jpg` — obra pròpia.
+	- `scripts/mansion_{shell,finishes,lounges}.gd`, `shaders/{deco_marble,parquet}.gdshader` — nous.
+	- `scripts/art_deco_builder.gd` (de 1.289 a 969 línies), `scripts/prop_dresser.gd`, `scripts/{hero_dressing,decal_pass,mansion_assets,furniture_material_library}.gd`.
+	- `scripts/art_deco_vestibule.gd` — esborrat: el substitueix `MansionShell`.
+	- `assets/lighting/voxel_gi/mansion.res` — il·luminació cuita de nou.
+	- `tests/test_{curtain_decor,visual_quality}.gd` — miren la construcció nova.
+- **Reutilitzat:** `CasaRasoFinishes`, `FurnitureMaterialLibrary`, `furn_lib.py`, `pilot_room_kit.py` i `WorldBuilder.solid()`.
+- **Rendiment (1080p, Intel Arc 140T integrada):** qualitat baixa, de 95 a 99 FPS; mitjana, de 73 a 64 FPS.
+- **Proves:** 1.318, totes correctes. Auditories de llums, cortines i encavalcaments sense casos nous.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, la descripció de la mansió). El mapa no canvia.
+- **Per què:** és la primera escena que es veu i era de les que tenien pitjor nivell. Segueix el [[Pla gràfic realista i optimitzat]].
+
+
+## [2026-12-30] Fase 4 gràfica: interiors de l'església, l'ajuntament i el motel, i mercat
+
+- **Què:** refets per dins l'església, l'Ajuntament i el motel, i el gènere del mercat de la gasolinera. La planta, les portes, el botí, les missions, els NPC i els rètols són els mateixos.
+	- **Església:** calç, arcs, embigat de fusta, vitralls, sòcol de rajola, terra d'escacs, retaule i imatgeria nova.
+	- **Ajuntament:** guix, sostres de cassetons, mosaic hidràulic, arrambadors de fusta, finestres i mobles d'oficina antics.
+	- **Motel:** terratzo, taulons, papers pintats i moqueta; 24 mobles, quatre dels quals són nous.
+	- **Mercat:** banc de fabricació nou, parada de verdura, parada de vell, prestatgeries plenes, caixes de fruita i garlandes de bombetes. El banc també surt a Ciudad Caos.
+- **Arreglat:** el crucifix de l'altar petit de les catacumbes travessava el terra; ara és més petit.
+- **Fitxers afectats:**
+	- `assets/models/raso_brutalist_source/pilot_{church_inside,motel_inside,room_kit}.py`, `pilot_market.py` i `assets/models/furniture_source/` — generadors (obra pròpia).
+	- `assets/models/{raso,church,ajuntament}_brutalist/`, `assets/models/hero_extra/HE_CraftingBench.glb` — GLB nous o regenerats.
+	- `assets/materials/ambientcg/{paperovals,paperstripes,paperflora,carpetmotel}/` — obra pròpia, 2,1 MB.
+	- `scripts/{church,town_hall,motel}_finishes.gd`, `scripts/motel_shell.gd`, `shaders/stained_glass.gdshader` — nous.
+	- `scripts/{church_shell,ajuntament_shell,motel_world,motel_upper_floor,motel_builder,motel_props,motel_room_props,raso_gasolinera}.gd` — construcció amb els models i acabats nous.
+	- `scripts/world_builder.gd` (`solid()`, només col·lisió), `scripts/casa_raso_finishes.gd` (`pave()`), `scripts/furniture_material_library.gd`, `scripts/raso_assets.gd`.
+	- `assets/lighting/voxel_gi/{esglesia,ajuntament,motel,hospital,casa_raso}.res` — il·luminació cuita de nou.
+	- `tools/benchmark_gpu.gd` — vistes d'ajuntament, motel i mercat.
+- **Reutilitzat:** `CasaRasoFinishes`, `HospitalFinishes`, `PbrShaderMaterial`, `FurnitureMaterialLibrary`, `furn_lib.py`, `pilot_facade.py`, `MeshFactory` i `ZfightGuard`.
+- **Rendiment (1080p, qualitat mitjana, Intel Arc 140T integrada):** església 72 FPS, ajuntament 67, motel 89 i mercat 50. No s'ha comparat amb la versió anterior.
+- **Proves:** 1.318, totes correctes. S'han pujat límits de triangles: parades (27.000) i prestatgeria (25.000) del mercat, models d'interior sencers (60.000), recanvis d'El Raso (de 155.000 a 215.000) i superfícies del kit (de 420 a 480). Els mobles del motel tenen un límit propi de 160.000. Les proves que buscaven text del codi vell del motel ara miren els models: portes lliures i cap cara coplanar.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, la descripció dels interiors). El mapa no canvia.
+- **Per què:** eren els interiors d'El Raso que quedaven per sota de les cases i de l'hospital. Segueix el [[Pla gràfic realista i optimitzat]].
+
+
+## [2026-12-30] Fase 4 gràfica: mobles de les cases i equipament de l'hospital
+
+- **Què:** remodelats 46 mobles i estris de les cases dels veïns i tot l'equipament de l'Hospital Central. Parets, planta, portes, botí i missions no canvien.
+	- **Cases:** cadires de boga, taula de fusta tornejada, sofà amb coixins, llit de ferro, cuina de marbre i fusta verda, ràdio, llibreria, tres quadres pintats i una catifa.
+	- **Hospital:** llits i lliteres de tub cromat, carros, quiròfan, taquilles, prestatgeries, caixes i recepció. El post d'infermeria, el televisor, la font d'aigua, el tamboret, les preses d'oxigen i el radiador es feien amb caixes des del codi i ara són models.
+	- Els mateixos models surten a altres zones (exterior de l'hospital, motel, fàbriques i Ciudad Caos), que també canvien.
+- **Fitxers afectats:**
+	- `assets/models/furniture_source/` — generador nou de Blender, amb README.
+	- `assets/models/casa_brutalist/`, `assets/models/hospital_brutalist/` — GLB regenerats i 6 de nous.
+	- `assets/materials/furniture/` — quadres i catifa (obra pròpia, 0,6 MB).
+	- `scripts/furniture_material_library.gd` — materials `MAT_Fn*`; els serveix `hero_material_library.gd`.
+	- `scripts/hospital_props.gd`, `scripts/mansion_assets.gd` — els sis elements fixos surten del kit.
+	- `tests/test_furniture_models.gd` — suite nova: materials, triangles, textures i cares coplanars.
+	- `tests/test_casa_brutalist.gd`, `tests/test_hospital_brutalist.gd`, `tests/test_asset_phase_c.gd` — mides i límits nous. El límit del kit de cases puja de 90.000 a 180.000 triangles, i la proporció mínima de peces hero baixa del 5 al 4,5% perquè hi ha sis models més.
+- **Reutilitzat:** `mansion_builder_lib.py`, `PbrShaderMaterial`, `HeroMaterialLibrary`, `MansionAssets` i `ZfightGuard`.
+- **Rendiment:** el cost de GPU de l'hospital, comparat amb una vista de referència, no ha pujat. El cost de les cases no s'ha mesurat. Els GLB ocupen uns 18 MB.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, la descripció del mobiliari).
+- **Per què:** els mobles havien quedat per sota de les parets i terres nous. Segueix el [[Pla gràfic realista i optimitzat]].
+
+## [2026-12-30] Fase 4 gràfica: interiors de les cases i de l'hospital
+
+- **Què:** refets per dins les sis cases dels veïns i l'Hospital Central. La planta, les portes, el botí, les missions i els rètols són els mateixos.
+	- **Cases:** ara semblen cases de poble i no blocs de formigó. Calç que salta fins al totxo, sòcol pintat o enrajolat, bigues de fusta amb revoltons, llar de foc amb brases, finestres de fusta i mosaic hidràulic. Cada veí té els seus colors i el seu dibuix de terra.
+	- **Hospital:** pintura que es pela sobre un sòcol de rajola verda, terratzo a les sales i vinil a escacs al passadís, cel ras de plaques (algunes caigudes) amb fluorescents encastats, portes batents pintades, cortines de roba amb plecs i runa modelada.
+	- **Rajoles:** `interior_tiles.gdshader` les dibuixa sobre una sola làmina, amb juntes, desgast, peces trencades i bassals. Substitueix centenars de caixes.
+- **Arreglat:**
+	- L'armari de les cases tapava la finestra de l'est; ara és entre la finestra i la llar.
+	- Dos bidons de l'hospital es trepitjaven.
+	- `test_map_exploration.gd` deixava `GameState` sense senyals i, segons l'ordre d'execució, feia fallar una prova de la botiga.
+- **Esborrat:** les taques i bassals plans en forma de disc, les fletxes grogues del terra, els reglets d'encofrat i els pegats de paret de l'hospital; els conductes i el sostre de formigó de les cases. Els models vells es conserven.
+- **Reutilitzat:** `RasoAssets`, `RasoMaterialLibrary`, `PbrShaderMaterial`, `MaterialFactory`, `MeshFactory`, `RB_DoorClinic` i `RB_RubbleChunks`.
+- **Rendiment:** l'hospital costa el mateix a la GPU que abans (10,5 ms al passadís, a 1080p amb la gràfica integrada). La closca de les cases té 5.308 triangles; el seu cost no s'ha comparat amb l'anterior.
+- **Per què:** els interiors havien quedat molt per sota dels exteriors nous. Segueix el [[Pla gràfic realista i optimitzat]].
+- **Fitxers afectats:**
+	- `scripts/casa_raso_finishes.gd`, `scripts/hospital_finishes.gd`, `shaders/interior_tiles.gdshader` — nous.
+	- `assets/models/raso_brutalist/RB_HouseInterior.glb` i `raso_brutalist_source/pilot_interiors.py` — closca nova de les cases (obra pròpia, 0,44 MB).
+	- `scripts/casa_raso_{shell,builder,world,layout}.gd`, `scripts/hospital_{shell,core,doors,ground_floor,props}.gd` — construcció amb els acabats nous.
+	- `scripts/raso_assets.gd`, `scripts/raso_material_library.gd`, `scripts/hero_dressing.gd`, `scripts/decal_pass.gd` — registre i decoració.
+	- `tests/test_raso_interiors.gd` (nou), `tests/test_{casa_brutalist,hospital,hospital_brutalist,map_exploration}.gd`, `tests/audit_overlaps_all.gd` (entén les closques d'una sola peça).
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, la descripció dels interiors). El mapa no canvia.
+- **Tests:** 1.313, tots correctes. `test_loot_screen.gd` fa petar Godot en tancar-se, després de donar el resultat; ja passava abans d'aquests canvis.
+
+## [2026-12-30] Fase 4 gràfica: mercat, contenidors i totxo d'El Raso
+
+- **Què:** repàs de tot l'exterior d'El Raso per refer el que desentonava al costat dels edificis nous.
+	- **Mercat:** dotze models nous amb els dels contenidors. La marquesina és una llosa de cantells rodons sobre pilars acampanats, amb el fals sostre trencat; la botiga, el tòtem de preus (`GASOLINA`, `24 HORAS`) i els sortidors són dels anys seixanta. Les parades tenen tendal de franges, sacs i caixes de fruita, i una versió plegada feta a posta.
+	- **Contenidors, bidons i caixes:** models nous a tot el poble, amb la pintura menjada pel rovell. El color (verd, blau, crema o vermell) depèn del lloc (`RasoPilotZone.paint_yard`).
+	- **Totxo de l'Ajuntament i les fàbriques:** més clar, perquè es distingeixin les peces i el morter.
+- **Arreglat:**
+	- Les parades del mercat no es muntaven ni es desmuntaven de debò: `StaticBatcher` fusionava les dues versions i es veien l'una dins l'altra. Els nodes que canvien de visibilitat es marquen ara amb `StaticBatcher.DYNAMIC_META`.
+	- Taques fosques, com de sutge, a les parets grans de les fàbriques: venien del desgast de vores, interpolat entre vèrtexs massa separats.
+	- Dos contenidors tapaven la porta d'oficines de Hierros del Mar.
+	- `test_map_content.gd` deixava `GameState` sense senyals i, segons l'ordre d'execució, feia fallar una prova de la botiga.
+- **Esborrat:** `raso_wear.gd` (`RasoWear`), que ja només enganxava pegats plans a la gasolinera, les tires d'acer del seu terra i les dues lones plegades de la plaça, que semblaven caixes beix.
+- **Es manté:** posició i horari de les parades, el banc de fabricació, en Joaquín, el botí dels contenidors i les col·lisions. Els models vells es conserven perquè els fan servir altres zones.
+- **Per què:** el mercat i els contenidors havien quedat per sota del nivell dels edificis refets. Segueix el [[Pla gràfic realista i optimitzat]].
+- **Abast:** l'exterior d'El Raso. La correcció de `StaticBatcher` val per a totes les escenes.
+- **Reutilitzat:** `RasoPilotZone`, `RasoAssets`, `RasoMaterialLibrary`, `LootPropCatalog`, `RasoDailyLife`, `StaticBatcher` i els ajudants de `pilot_car.py`, `pilot_facade.py`, `pilot_hospital.py`, `pilot_houses.py` i `pilot_props.py`.
+- **Rendiment (Mitjà, gràfica integrada), respecte d'una vista de referència, models vells → nous:** mercat ×1,09 → ×1,13, pati de les fàbriques ×0,78 → ×0,79 (dins del marge d'error). No s'ha provat en una gràfica dedicada.
+- **Fitxers afectats:**
+	- `fib/assets/models/raso_brutalist_source/pilot_market.py`, `pilot_yard.py` (nous), `pilot_factories.py`, `build_raso_pilot.py`
+	- `fib/assets/models/raso_brutalist/`: `RB_{ServiceCanopy,ServiceShop,PriceTotem,PumpSixties,StallCanvas,StallFolded,ShelfGoods,CrateProduce,DumpsterSteel,DrumSteel,CrateSlats,ContainerBox}.glb` (nous), `RB_Factory{Cannery,Foundry,Mill}.glb`
+	- `fib/scripts/raso_gasolinera.gd`, `raso_pilot_zone.gd`, `raso_world.gd`, `raso_assets.gd`, `raso_material_library.gd`, `raso_daily_life.gd`, `static_batcher.gd`, `plaza_loot_dresser.gd`, `loot_prop_catalog.gd`, `hero_dressing.gd`, `raso_wear.gd` (esborrat)
+	- `fib/tests/test_raso_market.gd` (nou), `test_raso_brutalist.gd`, `test_raso_pilot_zone.gd`, `test_map_content.gd`
+- **Mecàniques tocades:** horari visible de les parades del mercat ([[Mecàniques del joc]] actualitzat: sí)
+
+## [2026-12-30] Fase 4 gràfica: cases, ajuntament, fàbriques i portes d'El Raso
+
+- **Què:**
+	- **Cases:** les quinze cases deixen de ser blocs de sostre pla. Hi ha sis tipus (balcó, parra, porxo d'arcs, pati amb miranda i dues de mig ensorrades), amb versió emmirallada, teulades de teula, xemeneies, patis i fusteria de colors. No hi ha dues cases veïnes iguals.
+	- **Ajuntament** (`RB_TownHall`, model refet): quatre plantes de totxo amb arcs de pedra a baix, torre del rellotge, balcó sobre el porxo i torre d'escales amb gelosia de formigó.
+	- **Fàbriques:** cada una té el seu model. Conserves, amb dents de serra a la façana; Hierros, amb nau alta, llanterna i dues naus laterals; Textiles, mig ensorrada. La xemeneia és rodona i de totxo.
+	- **Portes:** set models gastats (quarterons, taulons, taulons clavats, doble fulla d'edifici públic, església, hospital i planxa) amb pintura saltada, pedaços i ferramenta. Els fan servir totes les portes exteriors del poble, tret de la tapa del clavegueram.
+- **Arreglat:**
+	- El portal modelat de les fàbriques era a l'altra banda de la façana que la porta de debò.
+	- La paret de les plantes altes de l'Ajuntament es veia gairebé negra a l'ombra.
+- **Esborrat:** a `raso_world.gd`, la construcció antiga de cases i les funcions sense ús de finestres i teulades; a `raso_wear.gd`, els pegats plans de cases, ajuntament i fàbriques; a `raso_facade_dresser.gd`, els marcs afegits a les cases (es queda només amb els cables), i el generador antic de l'Ajuntament.
+- **Es manté:** posició, propietari i interior de cada casa, les escenes que carreguen les portes, el rellotge, la bandera i les col·lisions grans de l'Ajuntament i les fàbriques. Els models vells de casa i nau es conserven perquè els fan servir Ciudad Caos i el Camp dels Vàndals.
+- **Per què:** les cases semblaven fetes de cubs, i les portes, massa netes. Segueix el [[Pla gràfic realista i optimitzat]].
+- **Abast:** només l'exterior d'El Raso.
+- **Reutilitzat:** `RasoAssets`, `RasoMaterialLibrary`, `Door`, `HouseDoor`, `HouseRegistry`, `RasoDailyLife` i els ajudants de `pilot_facade.py` i `pilot_props.py`.
+- **Rendiment (720p, gràfica integrada), respecte d'una vista de referència, abans → ara:** cases ×1,03 → ×0,90, fàbriques ×0,81 → ×0,73, Ajuntament ×0,85 → ×0,84, Carrer Major ×0,88 → ×0,92 (dins del marge d'error). No s'ha provat en una gràfica dedicada.
+- **Fitxers afectats:**
+	- `fib/scripts/raso_houses.gd` (nou), `raso_world.gd`, `raso_pilot_zone.gd`, `raso_daily_life.gd`, `raso_facade_dresser.gd`, `raso_wear.gd`, `raso_assets.gd`, `raso_material_library.gd`, `raso_town_hall_porch.gd`, `house_registry.gd`, `door.gd`, `door_double_leaves.gd`
+	- `fib/assets/models/raso_brutalist_source/pilot_houses.py`, `pilot_roof.py`, `pilot_doors.py`, `pilot_factories.py`, `pilot_town_hall.py` (nous), `pilot_facade.py`, `build_raso_pilot.py`, `build_raso_assets.py`
+	- `fib/assets/models/raso_brutalist/`: `RB_Casa*.glb`, `RB_Door*.glb`, `RB_Factory{Cannery,Foundry,Mill,Stack}.glb` (nous), `RB_TownHall.glb`
+	- `fib/tests/test_raso_houses.gd` (nou), `test_raso_brutalist.gd`, `test_raso_daily_life.gd`, `test_raso_habitants.gd`, `test_raso_pilot_zone.gd`, `test_casa_raso.gd`, `test_factories.gd`, `test_asset_placement.gd`
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: sí, la descripció de cases, ajuntament, fàbriques i portes)
+
+## [2026-12-30] Fase 4 gràfica: hospital, església i motel d'El Raso
+
+- **Què:**
+	- **Església** (`RB_Church`, model refet): nau arrebossada a dues aigües amb teules, contraforts, gelosia de formigó en creu amb vidres de colors, porxo i campanar de totxo amb la campana a la vista.
+	- **Motel** (`RB_MotelBlock`, model refet): finestres enfonsades amb persianes, arrambador verd, galeria amb ràfec i pilars prims, barana de barrots, portal de fusta, baixants i aparells d'aire.
+	- **Hospital:** torre de gresite, porxo arrodonit amb vidriera, faixa amb lletres corpòries i viseres a les finestres (quatre models `RB_Hospital*`). El formigó fosc i bonyegut passa a ser arrebossat clar amb faixes de formigó.
+	- La construcció de la façana de l'hospital surt de `raso_world.gd` cap a `hospital_facade.gd` (nou).
+- **Arreglat:**
+	- Les parets i els pilars llargs del motel sortien gairebé negres: l'oclusió dels extrems encastats s'escampava per tota la peça.
+	- Les escorrenties enfosquien del tot alguns materials; els nous fan servir `streak_noise`, que ara val també per a materials sense segona capa.
+- **Esborrat:** les taques d'humitat i els pegats plans que `RasoWear` enganxava a l'església i al motel (`dress_church`, `dress_motel`), els graons del porxo de l'hospital, que quedaven per damunt del peu de la porta, i els generadors antics dels dos models.
+- **Es manté:** les portes, el balcó i l'escala del motel, el so de la campana, l'aparcament i les col·lisions grans. Els pilars del porxo de l'hospital tenen col·lisió pròpia.
+- **Per què:** eren els edificis grans que quedaven per sota del nivell de les cases noves. Segueix el [[Pla gràfic realista i optimitzat]].
+- **Abast:** només els exteriors d'El Raso; cap altra escena ni interior.
+- **Reutilitzat:** `BH_StripWindow`, `RasoMaterialLibrary`, `GlassMaterial.window`, `PropCollision` i els ajudants de `pilot_car.py` i `pilot_props.py`.
+- **Rendiment (Mitjà, 1080p, gràfica integrada):** respecte de la vista de referència, hospital ×0,87, motel ×0,83 i plaça ×0,98. No s'ha provat en una gràfica dedicada.
+- **Fitxers afectats:**
+	- `fib/assets/models/raso_brutalist_source/pilot_facade.py`, `pilot_buildings.py`, `pilot_hospital.py` (nous), `build_raso_pilot.py`, `build_raso_assets.py`
+	- `fib/assets/models/raso_brutalist/RB_Church.glb`, `RB_MotelBlock.glb`, `RB_HospitalTower.glb`, `RB_HospitalPorch.glb`, `RB_HospitalSign.glb`, `RB_HospitalHood.glb`
+	- `fib/scripts/hospital_facade.gd` (nou), `hospital_exterior.gd`, `raso_world.gd`, `raso_wear.gd`, `raso_assets.gd`, `raso_material_library.gd`, `pbr_shader_material.gd`
+	- `fib/tests/test_raso_big_buildings.gd` (nou), `test_raso_brutalist.gd`, `test_raso.gd`, `test_hospital_brutalist.gd`, `test_motel.gd`, `test_signs_spanish.gd`
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: sí, la descripció dels tres edificis)
+
 
 ## [2026-12-30] Fase 4 gràfica: tot El Raso
 

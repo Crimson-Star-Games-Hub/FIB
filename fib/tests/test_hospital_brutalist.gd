@@ -65,11 +65,12 @@ func test_hospital_scene_uses_brutalist_builder_without_packs() -> void:
 	assert_contains(world_text, "HospitalPropsScript", "game_world ha de delegar el mobiliari a HospitalProps")
 	var shell_text := FileAccess.get_file_as_string("res://scripts/hospital_shell.gd")
 	assert_false(shell_text.contains("make_gold"), "HospitalShell no ha de crear or Art Deco")
-	assert_contains(shell_text, "formigó", "L'arquitectura ha de ser de formigó vist")
+	assert_contains(shell_text, "HospitalFinishes", "Els acabats han de sortir de HospitalFinishes")
 	var raso_text := FileAccess.get_file_as_string("res://scripts/raso_world.gd")
-	assert_contains(raso_text, "HOSPITAL GENERAL", "La façana ha de mantenir el rètol de l'hospital")
-	assert_contains(raso_text, "strip_window", "La façana ha d'usar les finestres de cinta Brutalistes")
-	assert_contains(raso_text, "brut_concrete", "L'exterior de l'hospital ha de ser de formigó")
+	assert_contains(raso_text, "HOSPITAL_FACADE.build", "El món ha de delegar la façana a HospitalFacade")
+	var facade_text := FileAccess.get_file_as_string("res://scripts/hospital_facade.gd")
+	for expected in ["hospital_sign", "hospital_tower", "hospital_porch", "strip_window", "URGENCIAS"]:
+		assert_contains(facade_text, expected, "HospitalFacade ha de contenir '%s'" % expected)
 
 
 func test_all_hospital_assets_exist_with_materials_and_vertex_masks() -> void:
@@ -101,10 +102,10 @@ func test_all_hospital_assets_exist_with_materials_and_vertex_masks() -> void:
 
 func test_hospital_assets_real_world_scale_and_origins() -> void:
 	var checks := {
-		&"bed": {"size": Vector3(1.54, 1.17, 2.14), "tol": 0.12, "min_y": 0.0},
+		&"bed": {"size": Vector3(1.02, 1.14, 2.22), "tol": 0.12, "min_y": 0.0},
 		&"reception": {"size": Vector3(5.80, 1.66, 1.05), "tol": 0.15, "min_y": 0.0},
-		&"bench": {"size": Vector3(2.34, 1.06, 0.59), "tol": 0.12, "min_y": 0.0},
-		&"op_table": {"size": Vector3(1.14, 0.93, 2.23), "tol": 0.12, "min_y": 0.0},
+		&"bench": {"size": Vector3(2.34, 0.92, 0.59), "tol": 0.12, "min_y": 0.0},
+		&"op_table": {"size": Vector3(1.14, 0.93, 2.07), "tol": 0.12, "min_y": 0.0},
 		&"scrub_sink": {"size": Vector3(1.82, 1.23, 0.62), "tol": 0.12, "min_y": 0.0},
 		&"shelf": {"size": Vector3(2.00, 2.24, 0.54), "tol": 0.12, "min_y": 0.0},
 		&"vending": {"size": Vector3(1.00, 2.06, 0.85), "tol": 0.12, "min_y": 0.0},
@@ -163,10 +164,7 @@ func test_hospital_materials_and_shader_present() -> void:
 
 
 func test_hospital_second_pass_detail_and_exterior() -> void:
-	# Interior: humitats, formigó escrostonat, bassalls i equipament extra
-	var shell_text := FileAccess.get_file_as_string("res://scripts/hospital_shell.gd")
-	for expected in ["puddle_pool", "wear_patch", "damp_streak", "mold_patch", "blood_pool"]:
-		assert_contains(shell_text, expected, "HospitalShell ha de tenir '%s'" % expected)
+	# Interior: equipament extra (els acabats, a test_raso_interiors.gd)
 	var props_text := FileAccess.get_file_as_string("res://scripts/hospital_props.gd")
 	for expected in ["instrument_trolley", "defib_cart", "privacy_screen", "locker",
 			"drum", "pallet", "suction", "gas_panel", "caution_sign"]:

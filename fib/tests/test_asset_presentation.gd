@@ -86,7 +86,8 @@ func test_interior_environments_reflect_hdri_sky() -> void:
 		assert_contains(text, "assets/materials/hdri/sky_", "%s ha de tenir cel HDRI de reflex" % path)
 		assert_contains(text, "reflected_light_source = 1",
 			"%s ha de reflectir el cel (reflected_light_source = 1)" % path)
-		assert_contains(text, "background_mode = 1",
+		# Als tèxtils falta una dent de la coberta: el cel s'hi ha de veure.
+		assert_contains(text, "background_mode = 2" if path.contains("textiles") else "background_mode = 1",
 			"%s ha de mantenir el fons tancat (color) per no ensenyar el cel" % path)
 
 
@@ -124,8 +125,10 @@ func test_glb_has_baked_vertex_ao() -> void:
 		var mi := _find_mesh(inst)
 		assert_true(mi != null, "%s ha de tenir una malla" % glb)
 		if mi != null and mi.mesh != null and mi.mesh.get_surface_count() > 0:
-			var arrays := mi.mesh.surface_get_arrays(0)
-			var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+			# Totes les superfícies: quina és la primera depèn de l'ordre dels materials.
+			var colors := PackedColorArray()
+			for s in mi.mesh.get_surface_count():
+				colors.append_array(mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_COLOR])
 			assert_gt(colors.size(), 0, "%s ha de portar color de vèrtex amb AO" % glb)
 			var min_ao := 1.0
 			var avg_ao := 0.0

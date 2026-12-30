@@ -86,6 +86,16 @@ func solid_box(size: Vector3, pos: Vector3, material: Material, rot := Vector3.Z
 	return body
 
 
+## Cos de col·lisió sense malla: l'aspecte el posa un model de Blender.
+func solid(size: Vector3, pos: Vector3, parent: Node, rot := Vector3.ZERO) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation = rot
+	parent.add_child(body)
+	add_collision(body, size)
+	return body
+
+
 func add_collision(parent: Node3D, size: Vector3, pos := Vector3.ZERO) -> void:
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()

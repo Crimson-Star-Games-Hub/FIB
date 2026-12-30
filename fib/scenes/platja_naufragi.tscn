@@ -104,3 +104,4 @@ open_air = true
 rain_enabled = true
 climate_enabled = true
 weather_zone = "platja"
+puddles_enabled = false

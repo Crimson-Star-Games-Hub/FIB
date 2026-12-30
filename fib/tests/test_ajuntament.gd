@@ -128,36 +128,36 @@ func test_staircase_meets_landing_without_pokethrough_or_gaps() -> void:
 	var box_count := 0
 	var steps_by_floor := {}
 	var checked_vertices := 0
-	for raw in _stair_meshes(stairs):
-		var mi := raw as MeshInstance3D
-		var mat: Material = mi.material_override
-		var local_aabb: AABB = mi.get_aabb()
-		var size: Vector3 = local_aabb.size
-		var xf: Transform3D = mi.global_transform
-		var is_side_wall: bool = mat == shell._concrete_mat and size.y > 1.0
-		var is_step_box: bool = mat == shell._concrete_mat and size.x >= width - 0.05 and size.y < 1.0
-		if is_step_box:
-			box_count += 1
-			var center: Vector3 = xf * (local_aabb.position + local_aabb.size * 0.5)
-			var f: int = clampi(int(floor((center.y + 0.01) / AjuntamentShell.FLOOR_H)), 0, AjuntamentShell.FLOORS - 2)
-			if not steps_by_floor.has(f):
-				steps_by_floor[f] = []
-			steps_by_floor[f].append(Vector2(center.y - size.y * 0.5, center.y + size.y * 0.5))
-		if is_side_wall:
+	# Els graons que es trepitgen són caixes de col·lisió de tota l'amplada.
+	for raw in stairs.find_children("*", "CollisionShape3D", true, false):
+		var size := ((raw as CollisionShape3D).shape as BoxShape3D).size
+		if size.x < width - 0.05 or size.y > 1.0:
 			continue
-		var arrays: Array = mi.mesh.surface_get_arrays(0)
-		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for v in verts:
-			var p: Vector3 = xf * v
-			if p.x < AjuntamentShell.STAIR_X0 - 0.001 or p.x > AjuntamentShell.STAIR_X1 + 0.001:
+		box_count += 1
+		var center := (raw as Node3D).global_position
+		var f: int = clampi(int(floor((center.y + 0.01) / AjuntamentShell.FLOOR_H)), 0, AjuntamentShell.FLOORS - 2)
+		if not steps_by_floor.has(f):
+			steps_by_floor[f] = []
+		steps_by_floor[f].append(Vector2(center.y - size.y * 0.5, center.y + size.y * 0.5))
+	for raw in _stair_meshes(world):
+		var mi := raw as MeshInstance3D
+		for surface in range(mi.mesh.get_surface_count()):
+			# La barana sí que puja per sobre del replà: només es miren graons i obra.
+			var source := mi.mesh.surface_get_material(surface)
+			if source == null or not source.resource_name in ["MAT_HallMarble", "MAT_HallTile", "MAT_HallWall", "MAT_HallCeiling"]:
 				continue
-			checked_vertices += 1
-			for k in range(1, AjuntamentShell.FLOORS):
-				var landing_y: float = float(k) * AjuntamentShell.FLOOR_H
-				if p.z <= AjuntamentShell.ATRIUM_Z0 + 0.02 \
-						and p.y > landing_y - 0.004 and p.y < landing_y + 0.5:
-					assert_false(true, "La geometria de l'escala arriba a y=%.3f sobre el replà %.2f (z=%.3f)" % [p.y, landing_y, p.z])
-					return
+			var verts: PackedVector3Array = mi.mesh.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]
+			for v in verts:
+				var p: Vector3 = mi.global_transform * v
+				if p.x < AjuntamentShell.STAIR_X0 - 0.001 or p.x > AjuntamentShell.STAIR_X1 + 0.001:
+					continue
+				checked_vertices += 1
+				for k in range(1, AjuntamentShell.FLOORS):
+					var landing_y: float = float(k) * AjuntamentShell.FLOOR_H
+					if p.z <= AjuntamentShell.ATRIUM_Z0 + 0.02 \
+							and p.y > landing_y + AjuntamentShell.FLOOR_TILE_TOP + 0.004 and p.y < landing_y + 0.5:
+						assert_false(true, "La geometria de l'escala arriba a y=%.3f sobre el replà %.2f (z=%.3f)" % [p.y, landing_y, p.z])
+						return
 	assert_true(checked_vertices > 0, "Cal comprovar vèrtexs de l'escala")
 	assert_eq(box_count, (AjuntamentShell.FLOORS - 1) * AjuntamentShell.STAIR_STEPS,
 		"Cada tram ha de tenir %d caixes sòlides (9 graons + riser final)" % AjuntamentShell.STAIR_STEPS)
@@ -713,7 +713,7 @@ func test_visual_fixes_for_flags_signs_tiles_and_galleries() -> void:
 		"ajuntament.tscn no ha de portar PackPropDresser")
 	assert_false(world_text.contains("make_gold"), "Fora els daurats Art Deco de l'Ajuntament")
 	assert_false(shell_text.contains("make_gold"), "AjuntamentShell no ha de crear or Art Deco")
-	assert_contains(shell_text, "formigó", "L'arquitectura ha de ser de formigó vist")
+	assert_contains(shell_text, "TownHallFinishes", "L'arquitectura ha de fer servir els acabats de l'ajuntament")
 	assert_contains(props_text, "spawn_ajuntament", "El mobiliari ha de venir del kit de Blender")
 	assert_contains(world_text, "static_batcher.gd", "El món ha d'usar el fusionador")
 	assert_contains(world_text, "bake_deferred(self)", "El món ha de fusionar la seva geometria")
@@ -729,8 +729,8 @@ func test_visual_fixes_for_flags_signs_tiles_and_galleries() -> void:
 		"El rètol de planta ha d'anar a la paret sud del replà")
 	assert_false(world_text.contains("PLANTA PRIMERA\", Vector3(-9.86"),
 		"El rètol de planta no ha d'estar sobre la finestra de la paret oest")
-	# Rajoles: la mida s'ajusta a cada peça de forjat.
-	assert_contains(shell_text, "var tw := w / float(nx)", "Les rajoles no s'han de sortir del replà")
+	# Cada paviment va d'envà a envà i no es surt del replà de l'escala.
+	assert_contains(shell_text, "tile_rect(-HALF_X, STAIR_X1, STAIR_Z1, ATRIUM_Z1", "Les rajoles no s'han de sortir del replà")
 	# Galeries: el mobiliari va arraconat contra la barana i mirant cap al passadís.
 	assert_contains(props_text, "Vector3(-3.42, y, 1.9), -90.0, true",
 		"Els bancs no han d'estar al mig del pas ni mirar la barana")

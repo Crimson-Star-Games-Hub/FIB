@@ -16,7 +16,7 @@ Kit **Brutalista/Racionalista** de l'Ajuntament de El Raso, fet a Blender per su
 - **Carregador:** `fib/scripts/mansion_assets.gd` (`MansionAssets.AJUNTAMENT_MODELS` i `spawn_ajuntament()`).
 - **Materials:** `fib/scripts/hero_material_library.gd` + `fib/shaders/hero_pbr.gdshader` (materials `MAT_Civic*` i `MAT_WarmLight`/`MAT_ScreenAmber`) i `fib/scripts/pbr_material_library.gd` (materials PBR per a l'arquitectura procedural).
 - **Interior:** `fib/scripts/ajuntament_shell.gd` (`AjuntamentShell`, arquitectura) i `fib/scripts/ajuntament_props.gd` (`AjuntamentProps`, mobiliari); `fib/scripts/ajuntament_world.gd` els orquestra.
-- **Exterior:** l'edifici civic d'El Raso es va refent en paral·lel amb el kit Brutalista d'El Raso (`RB_TownHall` a `fib/assets/models/raso_brutalist/`).
+- **Exterior:** `RB_TownHall` (`fib/assets/models/raso_brutalist/`), quatre plantes de totxo amb torre del rellotge, refet el 2026-12-30.
 
 ## Convencions
 
@@ -60,7 +60,13 @@ Kit **Brutalista/Racionalista** de l'Ajuntament de El Raso, fet a Blender per su
 | `rug` | `AH_Rug.glb` | 8,00 × 0,02 × 4,20 | Catifa teixida amb sanefa ocra, motius romboidals vermells i flecs |
 | `desk_lamp` | `AH_DeskLamp.glb` | 0,30 × 0,50 × 0,36 | Llum de taula de banquer amb pantalla verda i llum càlida |
 
-## Interior Brutalista (`ajuntament.tscn`)
+## Interior (`ajuntament.tscn`)
+
+> Refet el 2026-12-30. Ara té parets de guix groguenc amb taques d'humitat, sostres de cassetons, sòcol de rajola a la planta baixa i arrambador de fusta a les altres, terres de mosaic hidràulic i d'escacs, marcs de porta de fusta massissa, finestres de fusta i escala amb barana de ferro. La descripció de sales de sota val per a la distribució; on parla de formigó, terratzo o acer, mana aquesta nota.
+
+- **Estructura:** `RB_TownHallFloorA/B/C` i `RB_TownHallStairs` (`raso_brutalist_source/`). Materials a `scripts/town_hall_finishes.gd` i col·lisions a `ajuntament_shell.gd`.
+- **Mobiliari:** `furniture_source/furn_town.py`; plànol, catifa i retrats pintats amb `paint_town.py`.
+- El generador antic (`ajuntament_brutalist_source/`) ja no s'ha d'executar per a les peces refetes.
 
 - **Arquitectura (`AjuntamentShell`):** mateixa empremta X −10..+10, Z −9..+9, 4 plantes de 3,8 m, atri central (X −3..+3, Z −4..+4) i escala de l'ala oest. Murs de formigó vist amb línies d'encofrat, forats de tirant, pilars encastats, esquerdes i humitats; terratzo en rajoles de 2 m amb peces faltants, juntes fosques, reixetes i taques d'ús; forjats amb bigues de formigó encreuades, conductes rectangulars d'acer galvanitzat, canonades oxidades, safates de cables, descàrregues verticals i caixes de derivació penjades del forjat; escala de formigó amb 9 graons de terratzo per tram (nas d'acer, faixa ocra i graons tancats verticalment), riser final encastat a la llosa del replà i stringers de formigó sota l'aresta inferior dels graons dins la llosa, barana d'acer amb passamà de roure i barrera invisible; barana de l'atri amb sòcol de formigó, muntants i barrots d'acer i passamà de roure; finestres fondes de formigó amb fusteria d'acer, vidre brut, persianes, taulons i rovell; lluerna de vidre amb graella d'acer i anell de llums penjat a l'atri.
 - **Catifes (`AH_Rug` i `AjuntamentProps._rug()`):** totes les catifes de l'Ajuntament es recolzen 4 mm per sobre la cara superior de les rajoles de terratzo (`AjuntamentShell.FLOOR_TILE_TOP + AjuntamentProps.RUG_FLOOR_CLEARANCE` = 0,028 m per sobre la llosa de la planta), perquè la base i els motius no quedin dins les rajoles ni facin z-fighting. El GLB `AH_Rug` no canvia.

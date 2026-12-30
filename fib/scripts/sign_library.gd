@@ -158,6 +158,7 @@ static func material_for(text: String, style: String, billboard := false) -> Sta
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	if billboard:
 		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	SurfaceLift.apply_over(mat)
 	_materials[key] = mat
 	return mat
 

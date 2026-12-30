@@ -55,8 +55,8 @@ uniform float instance_variation = 1.0;
 // 3 = teles del camp, 4 = bandera onejant ancorada al pal (eix local +X),
 // 5 = tela penjada en repòs (interior sense vent, ancorada per dalt a Y).
 uniform float sway_strength = 0.0;
-// Fracció de la distància que la superfície s'acosta a la càmera, només en
-// profunditat, perquè no parpellegi amb una altra al mateix pla (SurfaceLift).
+// Fracció de la distància que la superfície s'acosta a la càmera perquè no
+// parpellegi amb una altra al mateix pla (SurfaceLift). A la pantalla no es mou.
 uniform float surface_lift = 0.0;
 uniform float sway_speed = 1.6;
 uniform int sway_mode = 0;
@@ -261,11 +261,14 @@ void vertex() {
 		inst_offset = vec3(0.0);
 		inst_seed = 0.37;
 	}
-	// Amb la Z inversa, multiplicar-la acosta la superfície una fracció fixa de la
-	// distància. `Z_CLIP_SCALE` no serveix: hi creix amb el quadrat i travessa parets.
-	POSITION = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
-	if (PROJECTION_MATRIX[3][3] == 0.0) {
-		POSITION.z *= 1.0 + surface_lift;
+	if (surface_lift > 0.0) {
+		// Càmera en espai local, sense invertir la matriu (eixos perpendiculars).
+		vec3 to_camera = CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz;
+		vec3 camera_local = vec3(
+			dot(MODEL_MATRIX[0].xyz, to_camera) / dot(MODEL_MATRIX[0].xyz, MODEL_MATRIX[0].xyz),
+			dot(MODEL_MATRIX[1].xyz, to_camera) / dot(MODEL_MATRIX[1].xyz, MODEL_MATRIX[1].xyz),
+			dot(MODEL_MATRIX[2].xyz, to_camera) / dot(MODEL_MATRIX[2].xyz, MODEL_MATRIX[2].xyz));
+		VERTEX += (camera_local - VERTEX) * surface_lift;
 	}
 }
 

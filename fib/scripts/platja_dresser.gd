@@ -1,6 +1,6 @@
 extends RefCounted
 ## Decoració de la **Platja del Naufragi**: restes de la càrrega, campament
-## dels saquejadors, bots i boies, troncs d'arrossegament, dunes i vegetació
+## dels saquejadors, bots i boies, troncs d'arrossegament i vegetació
 ## costanera. Els models de Blender del kit (`PB_*`) es carreguen amb
 ## `MansionAssets.spawn_platja`; els arbres i matolls reutilitzen el bosc
 ## d'El Raso (`PlatjaForest`), la foguera reutilitza la del Camp dels Vàndalos
@@ -17,10 +17,10 @@ const PLATE_YAW := 34.4
 const PLATE_TEXT := "CSCL EUROPA"
 const LIFEGUARD_POS := Vector3(-14.0, 0.0, 4.0)
 const LIFEGUARD_YAW := 32.0
-const CAMPFIRE_POS := Vector3(4.8, 0.0, 4.0)
+const CAMPFIRE_POS := Vector3(4.8, 0.02, 4.0)
 const CAMPFIRE_YAW := 12.0
 const CAMPFIRE_SCALE := 0.92
-const PLATE_TILT_LIFT := 0.44
+const PLATE_TILT_LIFT := 0.02
 
 # --- Rocs escanejats de la sorra (tints fixos per compartir material) --------
 const SAND_ROCK_TINT := Color(0.95, 0.90, 0.82)
@@ -32,6 +32,13 @@ const SAND_ROCKS := [
 	[Vector3(-39.0, -0.2, -7.0), 5.5, 70.0, SAND_ROCK_DARK_TINT],
 	[Vector3(-35.0, -0.2, 0.0), 5.0, 200.0, SAND_ROCK_TINT],
 ]
+
+## Radi de la petjada de cada model: reposa a la cota més baixa que trepitja.
+const FOOTPRINT := {
+	"container_orange": 2.2, "container_blue": 2.2, "container_green": 2.2, "hull_plate": 0.0,
+	"lifeboat": 1.6, "drift_log_a": 1.5, "drift_log_b": 1.0, "scav_tent": 1.8, "pallet": 0.6,
+	"kelp": 0.0, "dune_grass": 0.1, "buoy": 0.5,
+}
 
 var _b
 var _rng := RandomNumberGenerator.new()
@@ -51,6 +58,7 @@ func dress(parent: Node3D) -> void:
 
 func _hero(parent: Node, alias: String, pos: Vector3, yaw_deg := 0.0,
 		scale_f := 1.0, collide := false, node_name := "") -> Node3D:
+	pos.y += PlatjaTerrain.rest(pos.x, pos.z, float(FOOTPRINT.get(alias, 0.4)) * scale_f)
 	return MANSION_ASSETS.spawn_platja(parent, alias, pos, yaw_deg, scale_f,
 		collide, node_name)
 
@@ -71,9 +79,9 @@ func _dress_wreck_debris(parent: Node3D) -> void:
 	var plate := _hero(parent, "hull_plate", PLATE_POS, PLATE_YAW, 1.0, false,
 		"PlanxaCSCLEuropa")
 	if plate != null:
-		plate.rotation.z = 0.16
-		plate.position.y = PLATE_TILT_LIFT
-		_b.stencil(PLATE_TEXT, Vector3(0.0, 0.21, 0.05), 0.0, 44, plate,
+		plate.rotation.z = 0.07
+		plate.position.y += PLATE_TILT_LIFT
+		_b.stencil(PLATE_TEXT, Vector3(0.0, 0.25, 0.05), 0.0, 44, plate,
 			Color(0.76, 0.74, 0.66), 0.011, Vector3(-PI * 0.5, 0.0, 0.0))
 	# Caixes, barrils, palets i corda que la marea ha anat movent.
 	for spec in [
@@ -91,7 +99,7 @@ func _dress_wreck_debris(parent: Node3D) -> void:
 		_hero(parent, String(spec[2]), spec[0], float(spec[1]), 1.0, true)
 	_hero(parent, "pallet", Vector3(5.0, 0.0, 12.6), 24.0, 1.0, true, "PaletPlatja")
 	_hero(parent, "crate", Vector3(5.0, 0.17, 12.6), 24.0, 0.9, true, "CaixaSobrePalet")
-	_hero(parent, "rope_coil", Vector3(1.7, 0.0, 11.5), 15.0, 1.0, false)
+	_hero(parent, "rope_coil", Vector3(1.8, 0.0, 11.2), 15.0, 1.0, false)
 
 
 # ============================================================================
@@ -120,7 +128,7 @@ func _dress_camp(parent: Node3D) -> void:
 
 
 # ============================================================================
-#  Natura de la cala: troncs, algues, dunes, bot salvavides i boia
+#  Natura de la cala: troncs, algues, bot salvavides i boia
 # ============================================================================
 
 func _dress_beach(parent: Node3D) -> void:
@@ -145,18 +153,10 @@ func _dress_beach(parent: Node3D) -> void:
 		var z := _rng.randf_range(-17.2, -11.8)
 		_hero(parent, "kelp", Vector3(x, 0.0, z), _rng.randf_range(0.0, 360.0),
 			_rng.randf_range(0.8, 1.2), false)
-	# Dunes baixes de sorra amb material PBR.
-	for spec in [
-		[Vector3(-33.0, 0.0, 8.6), 20.0, "dune_a", 1.1],
-		[Vector3(31.0, 0.0, 7.6), 50.0, "dune_b", 1.25],
-		[Vector3(-8.0, 0.0, 8.4), -25.0, "dune_b", 1.15],
-		[Vector3(24.0, 0.0, 9.4), 80.0, "dune_a", 0.85],
-		[Vector3(-37.0, 0.0, -3.0), 10.0, "dune_b", 1.1],
-	]:
-		_hero(parent, String(spec[2]), spec[0], float(spec[1]), float(spec[3]), false)
 	# Rocs escanejats a la sorra, a prop de les vores de la cala.
 	for spec in SAND_ROCKS:
 		var pos: Vector3 = spec[0]
+		pos.y += PlatjaTerrain.rest(pos.x, pos.z, 1.2)
 		ROCK_MODEL.spawn(parent, "rock_07", pos, float(spec[1]),
 			deg_to_rad(float(spec[2])), Vector3.ZERO, true, spec[3] as Color)
 	# Bot salvavides mig enterrat i boia encallada.

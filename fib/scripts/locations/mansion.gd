@@ -82,11 +82,11 @@ func _init() -> void:
 		"lamp_kind": "warm", "cables": 0, "drawers": 1, "hearth": true, "hum_lamps": true,
 	}
 	decals = {
-		"seed": 1101, "wall_h": 5.2, "walls": 20, "floors": 9,
-		"posters": ["poster_voluntarios"], "graffiti": 0, "blood": 0,
-		"oil": 0.2, "damp": 0.5, "moss": 0.25, "rust": 0.1,
+		"seed": 1101, "wall_h": 5.2, "walls": 2, "floors": 3,
+		"posters": [], "graffiti": 0, "blood": 0,
+		"oil": 0.0, "damp": 0.25, "moss": 0.0, "rust": 0.0,
 	}
 	dressing = {
-		"seed": 3101, "papers": 5, "cables": 1, "weeds": 0, "tarps": 1, "drapes": 3,
-		"panels": 1, "hearth_room": "Vestíbul", "hearth_attempts": 18,
+		"seed": 3101, "papers": 1, "cables": 0, "weeds": 0, "tarps": 0, "drapes": 0,
+		"panels": 0, "hearth_room": "Vestíbul", "hearth_attempts": 18,
 	}
