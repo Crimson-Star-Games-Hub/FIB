@@ -166,7 +166,9 @@ const WEAPON_MODS := {
 	&"mira_pistola": {
 		"label": "mira",
 		"description": "Una mira metàl·lica que ajuda a encertar a distància.",
-		"weapon_ids": [&"pistola_plom", &"pistola_casolana"],
+		"weapon_ids": [
+			&"pistola_plom", &"pistola_casolana", &"glock_17", &"colt_1911", &"colt_python",
+		],
 		"damage_bonus": 4.0,
 		"crit_chance_bonus": 0.04,
 		"value_bonus": 30,
@@ -178,7 +180,7 @@ const WEAPON_MODS := {
 	&"canon_allargat": {
 		"label": "canó allargat",
 		"description": "Un canó més llarg que dona més potència al tret.",
-		"weapon_ids": [&"pistola_plom", &"pistola_casolana"],
+		"weapon_ids": [&"pistola_plom", &"pistola_casolana", &"glock_17", &"colt_1911"],
 		"damage_bonus": 3.0,
 		"crit_multiplier_bonus": 0.25,
 		"value_bonus": 20,
@@ -190,7 +192,7 @@ const WEAPON_MODS := {
 	&"canon_retallat": {
 		"label": "canó retallat",
 		"description": "Canó escurçat a la manera cassolana: brut, curt i letal de prop.",
-		"weapon_ids": [&"escopeta_rovell"],
+		"weapon_ids": [&"escopeta_rovell", &"remington_870"],
 		"damage_bonus": 5.0,
 		"crit_chance_bonus": 0.03,
 		"value_bonus": 25,
@@ -275,7 +277,7 @@ static func recipe_ids() -> Array[StringName]:
 
 
 static func mod_ids() -> Array[StringName]:
-	return MOD_ORDER.duplicate()
+	return MOD_ORDER + WeaponModCatalog.ORDER
 
 
 static func recipe(id: StringName) -> Dictionary:
@@ -283,7 +285,7 @@ static func recipe(id: StringName) -> Dictionary:
 
 
 static func mod(id: StringName) -> Dictionary:
-	return WEAPON_MODS.get(id, {})
+	return WEAPON_MODS.get(id, WeaponModCatalog.MODS.get(id, {}))
 
 
 static func recipe_output(id: StringName) -> ItemDef:
@@ -703,7 +705,7 @@ static func mod_applies_to(mod_id: StringName, weapon: ItemDef) -> bool:
 ## Millores que una arma encara pot rebre, en l'ordre de `MOD_ORDER`.
 static func available_mods_for(weapon: ItemDef) -> Array[StringName]:
 	var out: Array[StringName] = []
-	for id in MOD_ORDER:
+	for id in mod_ids():
 		if mod_applies_to(id, weapon) and not weapon.mods.has(id):
 			out.append(id)
 	return out
@@ -873,7 +875,7 @@ static func make_modified_def(base_def: ItemDef, mod_ids: Array) -> ItemDef:
 			ids.append(existing)
 	for raw in mod_ids:
 		var id := StringName(raw)
-		if not WEAPON_MODS.has(id):
+		if mod(id).is_empty():
 			return null
 		if not ids.has(id):
 			ids.append(id)
@@ -893,7 +895,7 @@ static func make_modified_def(base_def: ItemDef, mod_ids: Array) -> ItemDef:
 	var value := pure_base.base_value
 	var weight := pure_base.weight
 	for id in ids:
-		var m: Dictionary = WEAPON_MODS[id]
+		var m := mod(id)
 		var weapon_ids: Array = m.get("weapon_ids", [])
 		if not weapon_ids.has(base_id):
 			return null
@@ -926,6 +928,8 @@ static func make_modified_def(base_def: ItemDef, mod_ids: Array) -> ItemDef:
 		clampf(crit_chance, 0.0, 1.0), maxf(1.0, crit_multiplier), pure_base.fire_rate,
 		pure_base.magazine_size, pure_base.reload_time
 	)
+	def.automatic = pure_base.automatic
+	WeaponModCatalog.apply_handling(def, ids)
 	def.base_item_id = base_id
 	def.mods.assign(ids)
 	def.custom_name = base_def.custom_name
@@ -995,13 +999,16 @@ static func dismantle_yields(weapon: ItemDef) -> Dictionary:
 	if weapon == null:
 		return {}
 	var out: Dictionary = {}
+	var base_id := weapon_base_id(weapon)
 	var base_yields: Dictionary = DISMANTLE_YIELDS.get(
-		weapon_base_id(weapon), DEFAULT_DISMANTLE_YIELDS
+		base_id, WeaponModCatalog.DISMANTLE_YIELDS.get(base_id, DEFAULT_DISMANTLE_YIELDS)
 	)
 	for id in base_yields.keys():
 		out[id] = int(base_yields[id])
 	for mod_id in weapon.mods:
-		var bonus: Dictionary = MOD_DISMANTLE_BONUS.get(mod_id, {})
+		var bonus: Dictionary = MOD_DISMANTLE_BONUS.get(
+			mod_id, WeaponModCatalog.MOD_DISMANTLE_BONUS.get(mod_id, {})
+		)
 		for id in bonus.keys():
 			out[id] = int(out.get(id, 0)) + int(bonus[id])
 	return out

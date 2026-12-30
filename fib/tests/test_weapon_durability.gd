@@ -115,7 +115,8 @@ func test_all_durable_weapons_double_the_previous_durability() -> void:
 		&"quitapenas": 150.0,
 	}
 	for item in ItemDB.all():
-		if not item.is_durable():
+		# Les armes del catàleg són posteriors i no tenen durabilitat anterior.
+		if not item.is_durable() or WeaponCatalog.has(item.id):
 			continue
 		assert_true(previous.has(item.id),
 			"L'arma durable %s ha de constar a la taula de durabilitats anteriors" % item.id)

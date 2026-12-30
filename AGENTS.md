@@ -106,6 +106,8 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `Sentinel`/`sentinel_spawner.gd` → màquines enemigues; `raso_government.gd` → què canvia segons qui governa; encàrrecs secundaris a `fib/quests/` (`start_on_item`, `fail_on_flags`; als diàlegs, `take_item` i `reward_pending`); `StaticBatcher.KEEP_META` → peces que han de canviar de material en joc.
    - `Origin` → origens de personatge, avantatges inicials i missió de l'origen.
    - `Inventory`, `ItemDB`, `ItemDef`, `ItemPickup`, `LootContainer` → objectes, inventari i botí.
+   - `WeaponCatalog`, `WeaponModCatalog` → armes basades en armes reals: estadístiques, modificacions i desmuntatge en taules.
+   - `FirstPersonArms` + `build_weapon_grips.py` → mans del jugador a cada arma; tota arma nova hi necessita la seva postura. `FirstPersonReload` + `weapon_magazines.py` → carregador, munició i tambor de la recàrrega. `WeaponMechanism` → corredora, forrellat i altres peces mòbils. `SpentCasings` → beines.
    - `NPC`, `Enemy`, `Door`, `QuestTrigger` → base per a personatges i interactius nous (hereta'n en lloc de reescriure'ls).
    - `npc_factory.gd` i `npc_roster_spawner.gd` → tots els NPCs es creen amb una fitxa; cap altre script no fa `NPC.new()`. Guia: `fib/documentation/FIB/Afegir un NPC nou.md`. `npc_lod.gd` → freqüència segons la distància.
    - `npc_routine.gd`, `npc_seat.gd`, `npc_hostility.gd`, `npc_companion.gd`, `npc_fear.gd`, `npc_body.gd`, `npc_corpse.gd` i `npc_interaction.gd` → comportament dels NPCs per mòduls; `npc.gd` només té l'estat compartit, el bucle principal i l'API pública. No s'hi torna a afegir comportament.

@@ -283,6 +283,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			_update_fall_tracking()
 		return
+	_update_automatic_fire()
 	if noclip:
 		_process_noclip(delta)
 		return
@@ -850,6 +851,23 @@ func _try_attack() -> void:
 	_perform_attack(weapon)
 	# Mantenint el botó després del cop, se'n prepara un de fort.
 	_heavy_hold = 0.0 if Combat.is_melee(weapon) else -1.0
+
+
+## Armes automàtiques: continuen disparant mentre es manté el botó d'atac. El
+## primer tret (i l'avís de carregador buit) el fa la pulsació normal.
+func _update_automatic_fire() -> void:
+	if _attack_timer > 0.0 or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	if not Input.is_action_pressed("attack"):
+		return
+	if keeps_firing(GameState.equipped_weapon()):
+		_try_attack()
+
+
+## Cert si l'arma ha de tornar a disparar sola amb el botó premut.
+static func keeps_firing(weapon: ItemDef) -> bool:
+	return weapon != null and weapon.automatic and not WeaponDurability.is_broken(weapon) \
+		and GameState.rounds_in_magazine(weapon) > 0
 
 
 ## Cop fort: es carrega mantenint el botó d'atacar i surt sol quan és a punt.

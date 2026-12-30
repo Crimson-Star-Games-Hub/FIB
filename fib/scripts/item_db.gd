@@ -713,6 +713,7 @@ static func all() -> Array[ItemDef]:
 		radio_alt_rang(), paper_contrasenya(), registre_estacion(), nota_contracte(), tiza(), vaines(),
 		nucli_sentinella(), reliquiari(),
 	]
+	out.append_array(WeaponCatalog.all())
 	out.append_array(ClothingLibrary.all_defs())
 	return out
 
@@ -847,6 +848,9 @@ static func by_id(id: StringName) -> ItemDef:
 		&"rations": id = &"racio"
 		&"coins": id = VAINES_ITEM_ID
 		&"monedes": id = VAINES_ITEM_ID
+	# Les armes del catàleg es construeixen soles, sense muntar tota la llista.
+	if WeaponCatalog.has(id):
+		return WeaponCatalog.by_id(id)
 	for item in all():
 		if item.id == id:
 			return item

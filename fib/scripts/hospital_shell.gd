@@ -4,6 +4,10 @@ extends RefCounted
 ## sòcol enrajolat, finestres, passamans, senyalització i llums. Els materials,
 ## el terra i el cel ras de plaques són a `HospitalFinishes`.
 
+## Fluorescents. `InteriorLight` els triplica en carregar; al passadís n'hi ha
+## cinc de seguits i, amb la força de les sales, cremaven parets i terra.
+const ROOM_LAMP_ENERGY := 4.6
+const CORRIDOR_LAMP_ENERGY := 1.4
 const FLOOR_SIZE := Vector2(64.0, 56.0)
 const WALL_HEIGHT := 7.0
 const DOOR_HEIGHT := 2.8
@@ -855,7 +859,7 @@ func build_lights() -> void:
 		var cold := OmniLight3D.new()
 		cold.position = pos - Vector3(0, 0.55, 0)
 		cold.light_color = Color(0.78, 0.89, 0.85)
-		cold.light_energy = 4.6
+		cold.light_energy = CORRIDOR_LAMP_ENERGY if absf(pos.x) < HospitalFinishes.CORRIDOR_HALF else ROOM_LAMP_ENERGY
 		cold.omni_range = 19.0
 		cold.omni_attenuation = 1.0
 		lights.add_child(cold)

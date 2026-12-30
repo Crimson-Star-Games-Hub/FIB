@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1yktv00u0di6"
-path="res://.godot/imported/m_4_old_n.jpg-5700f491f5a78d887726f930c6840248.ctex"
+path.s3tc="res://.godot/imported/m_4_old_n.jpg-5700f491f5a78d887726f930c6840248.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/characters/skins/male/m_4_old_n.jpg"
-dest_files=["res://.godot/imported/m_4_old_n.jpg-5700f491f5a78d887726f930c6840248.ctex"]
+dest_files=["res://.godot/imported/m_4_old_n.jpg-5700f491f5a78d887726f930c6840248.s3tc.ctex"]
 
 [params]
 

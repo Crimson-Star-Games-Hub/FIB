@@ -50,3 +50,19 @@ func test_far_surfaces_do_not_show_through_walls() -> void:
 	assert_gt(0.2, shift, "A 30 m no pot travessar una paret")
 	var body := FileAccess.get_file_as_string("res://shaders/hero_pbr_body.gdshaderinc")
 	assert_false(body.contains("Z_CLIP_SCALE"), "Al shader propi la separació ha de ser proporcional a la distància")
+
+
+## De lluny, la placa s'avançava més que els mil·límetres que la separen del text.
+func test_sign_faces_stay_in_front_of_their_plate() -> void:
+	var face := SignLibrary.material_for("URGENCIAS", SignLibrary.style_for_hospital("URGENCIAS"))
+	assert_true(face != null and face.use_z_clip_scale, "La cara del rètol també s'ha d'avançar")
+	for plate in ["MAT_BrassAged", "MAT_Steel", "MAT_HazardYellow"]:
+		assert_gt(SurfaceLift.of(face), SurfaceLift.of(HeroMaterialLibrary.get_material(plate)),
+			"El text ha de quedar davant de %s" % plate)
+
+
+## La qualitat Baix canvia d'ombrejador: la separació hi ha de ser igualment.
+func test_both_hero_shaders_support_the_lift() -> void:
+	for path in [PbrShaderMaterial.SHADER_PATH, PbrShaderMaterial.SIMPLE_SHADER_PATH]:
+		var names := (load(path) as Shader).get_shader_uniform_list().map(func(u): return u.name)
+		assert_true(String(SurfaceLift.SHADER_PARAM) in names, "%s no separa les superfícies" % path)

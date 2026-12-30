@@ -16,8 +16,6 @@ extends RefCounted
 ## diccionari amb el resultat i els objectes que deixarà al món. Així el combat,
 ## l'enemic i el HUD comparteixen una única regla de balanç.
 
-const MaterialFactoryScript := preload("res://scripts/material_factory.gd")
-
 const ITEM_ID := &"quitapenas"
 const METAL_ID := &"ferro_vell"
 const SCREW_ID := &"cargols"
@@ -137,43 +135,8 @@ static func take_from_inventory() -> ItemDef:
 ## Model 3D reutilitzable (viewmodel, pickup i arma clavada a l'enemic).
 ## Un tros de metall rovellat, lleugerament tort, amb un cargol lligat a dalt.
 static func build_model() -> Node3D:
-	var root := Node3D.new()
+	var root := HeroWeaponLibrary.make_world(ITEM_ID)
 	root.name = "QuitapenasModel"
-	var rust := MaterialFactoryScript.make_material(
-		Color(0.30, 0.16, 0.08), 0.88, 0.55, 0.8, 4.0, 701
-	)
-	var steel := MaterialFactoryScript.make_material(
-		Color(0.46, 0.47, 0.49), 0.42, 0.92, 0.5, 2.2, 702
-	)
-	var rope := MaterialFactoryScript.make_material(
-		Color(0.28, 0.20, 0.11), 0.98, 0.0, 0.9, 5.0, 703
-	)
-
-	# Barra principal, més gruixuda a la base (pom) que a la punta.
-	_add_mesh(root, _cyl(0.027, 0.040, 0.72), Vector3(0.0, 0.36, 0.0), Vector3.ZERO, rust)
-	# Punta doblegada cap a un costat: no és una arma fabricada amb precisió.
-	_add_mesh(root, _cyl(0.022, 0.026, 0.20), Vector3(0.035, 0.80, 0.0),
-		Vector3(0.0, 0.0, deg_to_rad(-18.0)), rust)
-	# Cargol travessat a la punta.
-	_add_mesh(root, _cyl(0.014, 0.014, 0.21), Vector3(0.0, 0.73, 0.0),
-		Vector3(0.0, 0.0, deg_to_rad(90.0)), steel)
-	# Cap hexagonal del cargol.
-	_add_mesh(root, _cyl(0.041, 0.041, 0.036, 6), Vector3(0.108, 0.73, 0.0),
-		Vector3(0.0, 0.0, deg_to_rad(90.0)), steel)
-	# Rosca del cargol (anells prims al llarg de la tija).
-	for i in range(3):
-		_add_mesh(root, _cyl(0.019, 0.019, 0.008),
-			Vector3(-0.026 - float(i) * 0.038, 0.73, 0.0),
-			Vector3(0.0, 0.0, deg_to_rad(90.0)), steel)
-	# Corda que lliga el cargol a la barra.
-	var knot := TorusMesh.new()
-	knot.inner_radius = 0.040
-	knot.outer_radius = 0.072
-	knot.rings = 16
-	knot.ring_segments = 8
-	_add_mesh(root, knot, Vector3(0.0, 0.69, 0.0), Vector3.ZERO, rope)
-	# Un segon bucle més fluix, perquè sembli una lligadura improvisada.
-	_add_mesh(root, knot, Vector3(0.0, 0.615, 0.0), Vector3(0.0, deg_to_rad(35.0), 0.0), rope)
 	return root
 
 
@@ -182,28 +145,3 @@ static func drop_offset(index: int) -> Vector3:
 	var angle := float(index) * SCATTER_GOLDEN_ANGLE
 	var radius := DROP_RADIUS_BASE + float(index) * DROP_RADIUS_STEP
 	return Vector3(cos(angle) * radius, 0.02, sin(angle) * radius)
-
-
-static func _cyl(top: float, bottom: float, height: float, segments := 16) -> CylinderMesh:
-	var c := CylinderMesh.new()
-	c.top_radius = top
-	c.bottom_radius = bottom
-	c.height = height
-	c.radial_segments = segments
-	return c
-
-
-static func _add_mesh(
-	parent: Node,
-	mesh: Mesh,
-	pos: Vector3,
-	rot: Vector3,
-	mat: Material,
-) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = pos
-	mi.rotation = rot
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi

@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0agx5mdtgmpc"
-path="res://.godot/imported/scar_chin.png-55be00017976128ec3c7d8e7a36a3349.ctex"
+path.bptc="res://.godot/imported/scar_chin.png-55be00017976128ec3c7d8e7a36a3349.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/characters/skins/female/scar_chin.png"
-dest_files=["res://.godot/imported/scar_chin.png-55be00017976128ec3c7d8e7a36a3349.ctex"]
+dest_files=["res://.godot/imported/scar_chin.png-55be00017976128ec3c7d8e7a36a3349.bptc.ctex"]
 
 [params]
 

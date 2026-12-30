@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://wfpe4ub1dl2p"
-path="res://.godot/imported/RF_PineNeedles_Albedo.png-f9510e34124179cb4309614896533c01.ctex"
+path.bptc="res://.godot/imported/RF_PineNeedles_Albedo.png-f9510e34124179cb4309614896533c01.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/raso_forest/textures/RF_PineNeedles_Albedo.png"
-dest_files=["res://.godot/imported/RF_PineNeedles_Albedo.png-f9510e34124179cb4309614896533c01.ctex"]
+dest_files=["res://.godot/imported/RF_PineNeedles_Albedo.png-f9510e34124179cb4309614896533c01.bptc.ctex"]
 
 [params]
 

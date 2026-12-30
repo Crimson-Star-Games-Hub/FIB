@@ -12,6 +12,9 @@ extends RefCounted
 ## perquè la carpeta `Guns` no conté cap so de cop ni de brandament.
 
 const GUNS_DIR := "res://assets/Sounds/Guns/"
+## Muntats amb `tools/make_weapon_sounds.py` a partir de les gravacions de dalt.
+const REALS_DIR := GUNS_DIR + "Reals/"
+const ENERGY_DIR := "res://assets/Production/500-game-sound-effects/18_sci_fi_energy/"
 const MELEE_DIR := "res://assets/Production/500-game-sound-effects/04_combat_melee/"
 
 ## So que sona en atacar. Les armes llançables (Quitapenas) hi tenen el so de
@@ -24,6 +27,21 @@ const ATTACK_PATHS := {
 	&"quitapenas": GUNS_DIR + "throwing_a_spear.mp3",
 	&"bat_violencia": MELEE_DIR + "swing_48kHz_16bit_0.32s_01_s37.wav",
 	&"barra_ferro": MELEE_DIR + "swing_48kHz_16bit_0.22s_06_s35.wav",
+	&"matxet": MELEE_DIR + "knife_slash_48kHz_16bit_0.51s_02_s14.wav",
+	&"katana": MELEE_DIR + "sword_sound_48kHz_16bit_0.54s_01_s47.wav",
+	&"taser_x26": ENERGY_DIR + "zap_48kHz_16bit_0.97s_01_s11.wav",
+	&"glock_17": REALS_DIR + "glock_17_shot.wav",
+	&"colt_1911": REALS_DIR + "colt_1911_shot.wav",
+	&"colt_python": REALS_DIR + "colt_python_shot.wav",
+	&"uzi": REALS_DIR + "uzi_shot.wav",
+	&"mp5": REALS_DIR + "mp5_shot.wav",
+	&"ak47": REALS_DIR + "ak47_shot.wav",
+	&"m4a1": REALS_DIR + "m4a1_shot.wav",
+	&"cetme_c": REALS_DIR + "cetme_c_shot.wav",
+	&"mauser_m43": REALS_DIR + "mauser_m43_shot.wav",
+	&"dragunov_svd": REALS_DIR + "dragunov_svd_shot.wav",
+	&"winchester_94": REALS_DIR + "winchester_94_shot.wav",
+	&"remington_870": REALS_DIR + "remington_870_shot.wav",
 }
 
 ## So que sona en començar una recàrrega. Només les armes amb `magazine_size`
@@ -32,6 +50,18 @@ const RELOAD_PATHS := {
 	&"pistola_plom": GUNS_DIR + "reload_rifle.mp3",
 	&"pistola_casolana": GUNS_DIR + "gun_cocking.mp3",
 	&"escopeta_rovell": GUNS_DIR + "shotgun_rack.mp3",
+	&"glock_17": REALS_DIR + "glock_17_reload.wav",
+	&"colt_1911": REALS_DIR + "colt_1911_reload.wav",
+	&"colt_python": REALS_DIR + "colt_python_reload.wav",
+	&"uzi": REALS_DIR + "uzi_reload.wav",
+	&"mp5": REALS_DIR + "mp5_reload.wav",
+	&"ak47": REALS_DIR + "ak47_reload.wav",
+	&"m4a1": REALS_DIR + "m4a1_reload.wav",
+	&"cetme_c": REALS_DIR + "cetme_c_reload.wav",
+	&"mauser_m43": REALS_DIR + "mauser_m43_reload.wav",
+	&"dragunov_svd": REALS_DIR + "dragunov_svd_reload.wav",
+	&"winchester_94": REALS_DIR + "winchester_94_reload.wav",
+	&"remington_870": REALS_DIR + "remington_870_reload.wav",
 	&"arc_voltage": GUNS_DIR + "revolver_reload.mp3",
 }
 

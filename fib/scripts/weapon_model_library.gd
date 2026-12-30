@@ -31,3 +31,8 @@ const COMPAT_WEAPON_IDS: Array[StringName] = [
 ## cos cap a +Y). Retorna null si l'arma no té model.
 static func make(id: StringName) -> Node3D:
 	return HeroWeaponLibrary.make(id)
+
+
+## El mateix model, amb ombra, per a armes que són al món.
+static func make_world(id: StringName) -> Node3D:
+	return HeroWeaponLibrary.make_world(id)

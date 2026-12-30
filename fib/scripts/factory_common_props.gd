@@ -75,7 +75,7 @@ func _build_changing_room(parent: Node3D) -> void:
 	# fins que el dors de l'asset toqui la cara de la paret.
 	var partition_face := FactoryLayout.VESTIDOR_X - WALL_T * 0.5
 	_hero(root, "peg_rail", Vector3(partition_face, 1.72, -7.9), -90.0, false)
-	_hero(root, "wash_basin", Vector3(partition_face + 0.002, 1.0, -5.75), -90.0, false)
+	_hero(root, "wash_basin", Vector3(partition_face + 0.004, 1.0, -5.75), -90.0, false)
 	# Llum lineal de sostre.
 	_hero(root, "linear_light", Vector3(-6.3, 3.60, -7.5), 0.0, false)
 	_b.add_light(Vector3(-6.3, 3.15, -7.5), Color(1.0, 0.76, 0.48), 1.4, 7.0, root, false)

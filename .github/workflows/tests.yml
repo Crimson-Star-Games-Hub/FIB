@@ -52,6 +52,8 @@ jobs:
           mkdir -p /tmp/tests
           for i in 0 1 2 3 4; do
             (
+              # Sense això, `bash -e` talla el bloc que falla abans de desar-ne el codi.
+              set +e
               XDG_DATA_HOME="/tmp/tests/data$i" timeout 10m "$GODOT" --headless --path fib \
                 --script res://tests/run_tests.gd -- "$i/5" > "/tmp/tests/bloc$i.txt" 2>&1
               echo $? > "/tmp/tests/bloc$i.rc"

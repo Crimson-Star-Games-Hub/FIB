@@ -29,6 +29,192 @@ Regles:
 
 ---
 
+## [2026-12-30] El passadís d'urgències ja no surt cremat
+
+- **Què:** els cinc fluorescents del passadís de l'hospital baixen de 4,6 a 1,4 (`CORRIDOR_LAMP_ENERGY`). Els de les sales no canvien (`ROOM_LAMP_ENERGY`).
+- **Per què:** `InteriorLight` triplica els llums de farciment en carregar i, amb cinc de seguits, les parets i el terra quedaven blancs. A l'entrada d'urgències, la part cremada de la imatge baixa del 29 % al 2 %.
+- **Fitxers afectats:** `scripts/hospital_shell.gd`, `tests/test_outdoor_light.gd`
+- **Proves:** 1.582 correctes, 0 fallades (una de nova: la força total dels fluorescents del passadís).
+- **Mecàniques tocades:** cap
+
+## [2026-12-30] Les armes, sobre el main amb tota la fase 4 gràfica
+
+- **Què:** s'hi ha unit `main`, que ja porta la resta de la fase 4 gràfica i la seva pròpia correcció de `SurfaceLift`.
+	- `SurfaceLift` queda com a `main` (calibrat a 3 m, també per als `StandardMaterial3D`); substitueix la versió de l'entrada següent.
+	- **Arreglat:** les cares impreses dels rètols també s'avancen (`SurfaceLift.apply_over`). De lluny, la placa tapava el text: a l'hospital, el directori, les plaques de les portes i la fletxa d'Urgencias sortien buits.
+	- **Arreglat:** la pica de les tres fàbriques compartia pla amb la paret; s'ha separat 2 mm més.
+- **Per què:** les dues branques havien arreglat el mateix error alhora.
+- **Fitxers afectats:** `scripts/surface_lift.gd`, `sign_library.gd`, `factory_common_props.gd`, `tests/test_surface_lift.gd`
+- **Proves:** 1.581 correctes, 0 fallades. Auditories: 0 cares amb parpelleig visible, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines sobre cartells.
+- **Mecàniques tocades:** cap
+
+## [2026-12-30] La fase 6 del Projecte GOTY, integrada a la branca gràfica
+
+- **Què:** s'hi ha unit `main` amb la fase 6 (parpelleig, encavalcaments, flotants i accessibilitat).
+	- **Arreglat, `SurfaceLift`:** avançava les superfícies 26 cm a 5 m i 5 m a 20 m, en lloc de mil·límetres. Els rètols desapareixien i es veien peces a través de les parets. Ara la separació és proporcional a la distància (1 mm a 5 m) i només s'aplica als materials `hero_pbr`.
+	- Ja no hi ha torns dins de cada família: eren massa fins per a la targeta gràfica. El paper té família pròpia i el maó passa davant del formigó.
+	- L'auditoria d'encavalcaments coneix els marcs, persianes, baixants, cables i murs caiguts nous d'El Raso.
+- **Per què:** les dues branques canviaven els mateixos materials i llocs.
+- **Conflictes resolts:** a El Raso queden l'arbre i els murs de la branca gràfica i l'herba de `RasoYards`; les aranyes de l'Embaixada, a l'alçada de `main` i sense ombra.
+- **Fitxers afectats:** `scripts/surface_lift.gd`, `material_factory.gd`, `pbr_material_library.gd`, `raso_world.gd`, `caos_embajada_world.gd`, `shaders/hero_pbr_body.gdshaderinc`, `tests/test_surface_lift.gd`, `tests/audit_overlaps_all.gd`, `tests/audit_zfight.gd`
+- **Proves:** 1.546 correctes, 0 fallades. Auditories: 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines sobre cartells. Queden 9.691 cares amb risc de parpelleig ([[TO DO]]); el 0 de la fase 6 comptava la separació que travessava parets.
+- **Mecàniques tocades:** cap de nova
+
+## [2026-12-30] Les proves tornen a passar a GitHub
+
+- **Què:** la prova del bosc descomprimeix la textura abans de mirar-ne l'alfa, i el workflow ensenya la sortida del bloc que falla.
+	- 76 textures (pells i bosc) tenien el `.import` a mig actualitzar: demanaven compressió de vídeo, però apuntaven a la versió sense comprimir. S'han reimportat.
+- **Per què:** `Image.detect_alpha()` no entén el format BPTC. A GitHub, que importa de zero, la prova fallava; als ordinadors amb la importació vella, no.
+- **Fitxers afectats:** `tests/test_raso_forest.gd`, `.github/workflows/tests.yml`, `.import` de `assets/models/characters/skins/` i `assets/models/raso_forest/textures/`
+- **Proves:** 1.528 correctes, 0 fallades.
+- **Mecàniques tocades:** cap
+
+## [2026-12-30] Les armes noves encaixen amb el combat del Projecte GOTY
+
+- **Què:** la branca gràfica i d'armes s'ha unit amb `main` (fases 0-5 del Projecte GOTY).
+	- Les tretze armes de foc noves tenen la seva dispersió, abast i retrocés (`ShotModel.PROFILES`) i el seu soroll (`NoiseEvents.WEAPON_RADIUS`). Gasten munició de la motxilla.
+	- El silenciador apaga el tret i les mires en redueixen la dispersió.
+	- Les millores d'aquestes armes demanen 20, 30 o 40 d'habilitat en lloc de 25, 50 o 75, amb els mateixos trams que la resta.
+	- Obrir un menú atura també la mà que recarrega.
+- **Per què:** sense perfil propi, un Mauser hauria disparat i sonat com la pistola de Plom.
+- **Conflictes resolts:** els llocs dels veïns al mercat són els de `main`; la llum i el maó de l'Almacén, els de la fase gràfica.
+- **Fitxers afectats:** `scripts/shot_model.gd`, `noise_events.gd`, `weapon_mod_catalog.gd`, `first_person_arms.gd`, `weapon_viewmodel.gd`, `player.gd`, `raso_community.gd`, `caos_almacen_world.gd`, `tools/weapon_showroom.gd` i proves
+- **Proves:** 1.528 correctes, 0 fallades.
+- **Mecàniques tocades:** armes i millores ([[Mecàniques del joc]] i [[Armes reals]] s'han actualitzat: sí)
+
+## [2026-12-30] El primer tret ja no fa cap estirada
+
+- **Què:** `SpentCasings` prepara el terra del voltant del jugador mentre camina, una malla cada vegada i en un fil a part. En entrar a cada escena ja carrega i dibuixa les beines.
+- **Per què:** la preparació es feia abans que l'escena acabés de fusionar els terres i no trobava res. El primer tret en llegia una cinquantena de cop i allargava un fotograma fins a uns 80 ms.
+- **Mesurat:** el fotograma més llarg del primer tret passa de 80 ms a 17-34 ms, segons l'escena (el normal en són 17): com a molt se'n perd un.
+- **Arreglat també:** tancar una escena amb una malla a mig preparar podia fer petar el joc.
+- **Fitxers afectats:** `scripts/spent_casings.gd`, `tests/test_spent_casings.gd`
+- **Proves:** 1.334 correctes, 0 fallades.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no cal)
+
+## [2026-12-30] Beines que salten a cada tret
+
+- **Què:**
+	- Cada tret expulsa una beina de 9 mm, de fusell o de postes, segons l'arma. Cau, rebota i es queda 25 segons a terra (48 com a molt).
+	- El Colt Python i l'escopeta de Rovell les deixen caure en obrir-se per recarregar.
+- **Per què:** els mecanismes ja s'obrien, però no en sortia res.
+- **Detalls:**
+	- El terra que es veu és fins a uns centímetres per sobre de la col·lisió (rajoles, catifes, asfalt), i les beines hi quedaven enterrades. Ara cadascuna busca la superfície visible.
+	- Els models i el terra es preparen en entrar a l'escena i en un fil a part. Queda una estirada única d'uns 30-80 ms al primer tret.
+- **Reutilització:** generador i textures de `HE_Municio.glb`; `FirstPersonReload.ammo_piece()` serveix la munició i les beines. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/spent_casings.gd` (nou) — finestres d'expulsió, vol i repòs
+	- `scripts/weapon_mechanism.gd`, `scripts/first_person_reload.gd`, `scripts/first_person_arms.gd`, `scripts/weapon_viewmodel.gd` — moment en què surt cada beina
+	- `assets/models/hero_extra_source/weapon_magazines.py`, `assets/models/hero_extra/HE_Municio.glb` i les seves textures
+	- `tools/weapon_showroom.gd` — les captures aturen també les beines
+	- `tests/test_spent_casings.gd` (nou)
+- **Proves:** 1.332 correctes, 0 fallades.
+- **Mecàniques tocades:** només l'aspecte dels trets ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Mecanismes de les armes en moviment
+
+- **Què:**
+	- Catorze armes de foc mouen la corredora, el forrellat, el martell, la palanca o la bomba a cada tret.
+	- Al Mauser, el Winchester i la Remington la mà acciona el mecanisme abans del tret següent.
+	- Sis armes es queden obertes amb l'última bala i cinc s'armen a mà si es recarreguen buides.
+	- L'escopeta de Rovell bascula els canons i rep un cartutx a cadascun. Se n'han tornat a coure les textures perquè la recambra era massissa.
+- **Per què:** les peces estaven quietes i els cartutxos desapareixien en tocar l'arma.
+- **Reutilització:** partició de GLB de `weapon_magazines.py`, pinça de `build_weapon_grips.py` i munició de `HE_Municio.glb`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/weapon_mechanism.gd` (nou) — peces, recorreguts i cicle de cada arma
+	- `scripts/first_person_reload.gd`, `scripts/first_person_arms.gd`, `scripts/weapon_viewmodel.gd` — la mà segueix el mecanisme
+	- `assets/models/hero_extra_source/` — `weapon_magazines.py`, `build_weapons.py`, `build_weapon_grips.py`
+	- `assets/models/hero_extra/` — quinze armes partides, textures de l'escopeta i `weapon_grips.json`
+	- `tools/weapon_showroom.gd` — vistes `tretNN` i `buidaNN`
+	- `tests/test_weapon_mechanism.gd` (nou), `test_weapon_models.gd`, `test_first_person_arms.gd`
+- **Proves:** 1.325 correctes, 0 fallades.
+- **Mecàniques tocades:** arma visible i recàrrega, només en l'aspecte: ni la cadència ni els temps canvien ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Carregadors i munició a la mà en recarregar
+
+- **Què:**
+	- El carregador de deu armes és una peça a part: la mà esquerra el treu, l'abaixa i en posa un altre.
+	- Les sis armes sense carregador extraïble reben munició solta: cartutxos, una pinta (Mauser) o un carregador ràpid (Colt Python, que obre el tambor).
+	- Les armes curtes pugen cap al centre de la vista mentre es recarreguen, perquè es vegi el puny.
+	- `weapon_grips.json` s'ha refet sencer: era anterior a l'última versió dels braços i no coincidia amb el generador.
+- **Per què:** la mà feia el gest buida.
+- **Reutilització:** els GLB s'han partit sense tornar a coure textures; la munició fa servir els materials i les eines de `weapon_lib.py`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/first_person_reload.gd` (nou) — moviment de la mà, carregador, munició i tambor
+	- `scripts/first_person_arms.gd`, `scripts/weapon_viewmodel.gd`, `scripts/hero_weapon_library.gd` — hi deleguen la recàrrega
+	- `assets/models/hero_extra_source/weapon_magazines.py` (nou), `weapon_lib.py`, `build_weapons.py`, `build_weapon_grips.py` — peces mòbils i postures de pinça
+	- `assets/models/hero_extra/` — onze armes partides, `HE_Municio.glb` amb les seves textures i `weapon_grips.json`
+	- `tests/test_first_person_reload.gd` (nou), `test_first_person_arms.gd`, `test_weapon_models.gd`
+- **Proves:** 1.316 correctes, 0 fallades.
+- **Mecàniques tocades:** recàrrega, només en l'aspecte: els temps no canvien ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Mans i braços en primera persona
+
+- **Què:**
+	- Les 22 armes es veuen agafades pel jugador, amb el seu gènere, to de pell i les mànigues de la roba que porta.
+	- Cada arma té una postura pròpia, calculada a Blender tancant els dits sobre la malla real.
+	- L'índex prem el gallet i la mà esquerra fa el gest de la recàrrega.
+	- L'arma s'inclina en recarregar, en lloc de baixar fora de la vista.
+	- Les armes cos a cos es porten una mica més amunt perquè es vegi la mà, i les de culata recta s'apunten més lluny.
+- **Per què:** les armes suraven soles a la pantalla; era el que en quedava a la fase 5 del [[Pla gràfic realista i optimitzat]].
+- **Pendent:** la mà no porta cap carregador en recarregar ([[TO DO]]).
+- **Reutilització:** cos, pells, roba i shape keys dels personatges modulars, `CharacterMaterialLibrary` i les taules de `ModularCharacter`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/first_person_arms.gd` — braços, colzes, mànigues i recàrrega
+	- `scripts/weapon_viewmodel.gd` — crea els braços i ajusta les postures; els models de reserva passen a `scripts/weapon_procedural_models.gd`
+	- `assets/models/characters/fp_arms_*.glb`, `assets/models/hero_extra/weapon_grips.json` — models i postures
+	- `assets/models/characters_source/build_fp_arms.py`, `assets/models/hero_extra_source/build_weapon_grips.py` — generadors
+	- `tools/weapon_showroom.gd` — opcions de roba, pell, gènere i recàrrega
+	- `tests/test_first_person_arms.gd` (nou), `test_weapon_models.gd`, `test_asset_phase_c.gd`, `test_asset_phase_e.gd`
+- **Proves:** 1.309 correctes, 0 fallades. Els braços tenen un pressupost propi de 5 MB: les bases i la roba ja freguen els 100 MB del seu.
+- **Mecàniques tocades:** arma visible, només en l'aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Quinze armes noves basades en armes reals
+
+- **Què:**
+	- **Quinze armes:** Glock 17, Colt 1911, Colt Python, Uzi, MP5, AK-47, M4A1, CETME C, Mauser M43, Dragunov SVD, Winchester 94, Remington 870, matxet, katana i Taser X26. Cadascuna té model i textures pròpies, icona, so d'atac, estadístiques, modificacions i materials de desmuntatge ([[Armes reals]]); les dotze de foc tenen també so de recàrrega.
+	- **Onze modificacions noves**, que ara també poden canviar el carregador, la cadència i la recàrrega. La mira, el canó allargat i el canó retallat s'apliquen a més armes.
+	- **Foc automàtic:** la Uzi, l'MP5, l'AK-47, l'M4A1 i el CETME continuen disparant mentre es manté el botó.
+	- Les armes amb culata s'apunten més a prop, i les fulles es porten girades perquè no se'n vegi només el cantell.
+	- Consell nou a la pantalla de càrrega.
+- **Arreglat:** la llum de farciment del viewmodel cremava les culates, que queden molt a prop de la càmera; ara cau més suaument.
+- **Per què:** ampliar l'arsenal per anar-lo repartint més endavant. **Encara no surten a cap botiga, botí ni NPC**, només al menú de trampes ([[TO DO]]).
+- **Reutilització:** `weapon_lib.py` i el sistema de cuita de les set armes, `HeroWeaponLibrary`, `ItemDef`, les taules de `Crafting` i les gravacions de `assets/Sounds/Guns/`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/weapon_catalog.gd`, `scripts/weapon_mod_catalog.gd` — taules noves d'armes i modificacions
+	- `scripts/item_def.gd`, `item_db.gd`, `crafting.gd`, `crafting_screen.gd`, `player.gd` — camp `automatic`, consulta del catàleg, efectes nous de les modificacions i foc automàtic
+	- `scripts/weapon_viewmodel.gd`, `hero_weapon_library.gd`, `weapon_sound_library.gd`, `item_pickup.gd`, `loading_screen.gd` — postures, models, sons, armes a terra i consell
+	- `assets/models/hero_extra/` — 15 GLB i les seves textures (25 MB); `assets/Icons/Weapons/`; `assets/Sounds/Guns/Reals/`
+	- `assets/models/hero_extra_source/` — `weapon_parts.py`, `weapons_pistols.py`, `weapons_rifles.py`, `weapons_blades.py`, `build_weapon_icons.py` i materials nous
+	- `tools/make_weapon_sounds.py` — muntatge dels sons
+	- `tests/test_weapon_catalog.gd` (nou) i les proves que comptaven set armes o exigien que tota millora apugés el mal
+- **Proves:** 1.302 correctes, 0 fallades. El foc automàtic s'ha comprovat amb el jugador a l'hospital: els trets surten a la cadència de cada arma i s'aturen amb el carregador buit.
+- **Mecàniques tocades:** foc automàtic i modificacions ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Fase 5 gràfica: les set armes refetes a Blender
+
+- **Què:**
+	- **Models nous** per a la pistola de plom, la pistola casolana, l'escopeta rovellada, la barra de ferro, el bat de violència, l'arc de voltatge i la Quitapenas (de 9.870 a 42.128 triangles).
+	- **Textures pròpies** per arma, cuites a 2048 px: el desgast segueix les arestes i la brutícia els racons. Abans totes compartien els materials de l'escenari.
+	- Una sola malla i un sol material per arma.
+	- El bat ara és un bat de fusta reparat (abans, una porra) i l'escopeta és retallada.
+	- La Quitapenas llançada, clavada i a terra fa servir el mateix model que a la mà.
+- **Arreglat:**
+	- Empunyadures, culates i guardes que suraven separades de l'arma.
+	- La Quitapenas en repòs quedava dreta al mig de la vista; ara es porta al costat.
+	- La llum de farciment cremava les fustes clares (de 2,0 a 0,6).
+	- Les armes recollibles no feien ombra a terra.
+- **Per què:** les armes ocupen la pantalla tota l'estona i eren a la fase 5 del [[Pla gràfic realista i optimitzat]]. Les mans queden per a més endavant ([[TO DO]]).
+- **Reutilització:** es conserven `HeroWeaponLibrary` i `WeaponModelLibrary`, amb la mateixa orientació i origen; s'esborren la Quitapenas procedural i els set constructors antics.
+- **Fitxers afectats:**
+	- `assets/models/hero_extra/HE_*.glb` (7) i `assets/models/hero_extra/weapon_textures/` — models i textures
+	- `assets/models/hero_extra_source/build_weapons.py`, `weapon_lib.py`, `weapon_materials.py` — generador nou; `build_hero_extras.py` ja no fa armes
+	- `scripts/hero_weapon_library.gd`, `weapon_model_library.gd`, `hero_extra_assets.gd`, `npc_weapon_library.gd`, `item_pickup.gd`, `quitapenas.gd`, `weapon_viewmodel.gd` — material cuit, versió amb ombra i postura
+	- `tools/weapon_showroom.gd` — captures de les armes, soles o dins d'una escena
+	- `tests/test_weapon_models.gd`, `tests/test_asset_phase_c.gd` — textures, triangles i ombres
+- **Proves:** 1.294 correctes, 0 fallades. `test_loot_screen` peta en tancar Godot, després de passar; ja passava amb els scripts anteriors.
+- **Mecàniques tocades:** cap canvi de dany ni de balanç; només aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Porta del camp dels Vàndalos: posts i xapes del dret
 
 - **Arreglat:** les posts es veien pàl·lides per dins i fosques per fora, i a baix hi sortia una filera de punxes negres. Els triangles de davant i de darrere estaven girats i se'n veia l'interior; els cantells unien vèrtexs que no tocaven. Les xapes ondulades tenien el mateix error i ara mostren l'ondulat i el rovell.
@@ -321,6 +507,7 @@ Regles:
 	- `fib/scripts/hospital_facade.gd` (nou), `hospital_exterior.gd`, `raso_world.gd`, `raso_wear.gd`, `raso_assets.gd`, `raso_material_library.gd`, `pbr_shader_material.gd`
 	- `fib/tests/test_raso_big_buildings.gd` (nou), `test_raso_brutalist.gd`, `test_raso.gd`, `test_hospital_brutalist.gd`, `test_motel.gd`, `test_signs_spanish.gd`
 - **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: sí, la descripció dels tres edificis)
+
 
 ## [2026-12-30] Fase 4 gràfica: tot El Raso
 

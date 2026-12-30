@@ -54,6 +54,8 @@ const UNLIMITED_STACK := 0
 @export var magazine_size: int = 0
 ## Protecció percentual màxima d'una sola peça (40 % = 0,40 de mal bloquejat).
 const MAX_PROTECTION_PERCENT := 40
+## Cert si l'arma continua disparant mentre es manté el botó d'atac premut.
+@export var automatic: bool = false
 ## Segons que es tarda a canviar el carregador sencer.
 @export var reload_time: float = 1.5
 ## Durabilitat màxima de l'arma (0 = l'objecte no en té). La durabilitat
@@ -189,6 +191,7 @@ func clone_with_id(new_id: StringName = &"") -> ItemDef:
 	copy.base_item_id = base_item_id
 	copy.mods.assign(mods)
 	copy.custom_name = custom_name
+	copy.automatic = automatic
 	copy.food = food
 	copy.readable = readable
 	copy.currency = currency
@@ -257,7 +260,8 @@ func shot_interval() -> float:
 func cadence_text() -> String:
 	if fire_rate <= 0.0:
 		return "—"
-	return "%.1f atacs/s  (cada %.2f s)" % [fire_rate, shot_interval()]
+	var text := "%.1f atacs/s  (cada %.2f s)" % [fire_rate, shot_interval()]
+	return text + " · automàtica" if automatic else text
 
 
 ## Cert si l'arma fa servir carregador (les armes de foc).

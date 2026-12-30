@@ -101,5 +101,14 @@ static func apply_next(mat: Material, family: Family) -> void:
 	_set_lift(mat, family * FAMILY_STEP + (n % ORDERS + 0.5) * ORDER_STEP)
 
 
+## Per a una cara impresa separada mil·límetres de la seva base (rètols): s'avança
+## tant com el ribet més avançat. Sense això, de lluny la base tapa el text.
+static func apply_over(mat: BaseMaterial3D) -> void:
+	var lift := Family.TRIM * FAMILY_STEP + ORDERS * ORDER_STEP
+	mat.use_z_clip_scale = true
+	mat.z_clip_scale = 1.0 - lift * CAMERA_NEAR / CLIP_REFERENCE
+	mat.set_meta(META, lift)
+
+
 static func of(mat: Material) -> float:
 	return float(mat.get_meta(META, 0.0)) if mat != null else 0.0
