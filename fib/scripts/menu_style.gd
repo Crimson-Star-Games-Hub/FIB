@@ -4,6 +4,8 @@ extends RefCounted
 
 const GOLD := Color(0.83, 0.65, 0.25)
 const GOLD_DIM := Color(0.55, 0.43, 0.16)
+## Text secundari: el daurat fosc de les vores no es llegeix sobre negre.
+const TEXT_MUTED := Color(0.72, 0.66, 0.54)
 const INK := Color(0.04, 0.04, 0.05)
 const PANEL_BG := Color(0.06, 0.055, 0.05, 0.95)
 const TEXT := Color(0.9, 0.85, 0.75)
@@ -181,10 +183,10 @@ static func style_button(btn: Button, base_size: int = 20, dimmed := false) -> v
 		btn.focus_entered.connect(func() -> void: _play_ui("hover"))
 		btn.pressed.connect(func() -> void: _play_ui("click"))
 	if dimmed:
-		btn.add_theme_color_override("font_color", GOLD_DIM)
-		btn.add_theme_color_override("font_hover_color", GOLD_DIM)
-		btn.add_theme_color_override("font_focus_color", GOLD_DIM)
-		btn.add_theme_color_override("font_pressed_color", GOLD_DIM)
+		btn.add_theme_color_override("font_color", TEXT_MUTED)
+		btn.add_theme_color_override("font_hover_color", TEXT_MUTED)
+		btn.add_theme_color_override("font_focus_color", TEXT_MUTED)
+		btn.add_theme_color_override("font_pressed_color", TEXT_MUTED)
 	else:
 		btn.add_theme_color_override("font_color", GOLD)
 		btn.add_theme_color_override("font_hover_color", BRIGHT)
@@ -262,3 +264,16 @@ static func _play_ui(kind: StringName) -> void:
 	var director := tree.root.get_node_or_null("AudioDirector")
 	if director != null:
 		director.call("play_ui", kind, -5.0 if kind == &"hover" else 0.0)
+
+
+## Icona d'objecte, neta a qualsevol mida (les icones són de 256 px i es
+## redueixen: sense mipmaps farien dents de serra).
+static func icon_rect(texture: Texture2D, side: float) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = texture
+	rect.custom_minimum_size = Vector2(side, side)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect

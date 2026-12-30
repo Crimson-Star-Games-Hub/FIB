@@ -6,6 +6,9 @@ extends CanvasLayer
 ## atributs amb el ratolí i consultar la relació amb les faccions.
 ## Tecles de demostració: F9 guanya XP, F10 rep mal de Plom, F11 cura.
 
+## Alçada dels avisos emergents, en fracció de la pantalla.
+const FEEDBACK_Y := 0.27
+const FEEDBACK_MODAL_Y := 0.045
 const GOLD := Color(0.83, 0.65, 0.25)
 const GOLD_DIM := Color(0.55, 0.43, 0.16)
 const INK := Color(0.04, 0.04, 0.05)
@@ -1645,6 +1648,11 @@ func _show_feedback_message(text: String, kind: String = "system") -> void:
 	_feedback_kind = kind
 	_feedback.text = text
 	_feedback.modulate.a = 1.0
+	# Amb una pantalla oberta puja a dalt: en un diàleg quedaria sobre la cara.
+	var row := _feedback.get_parent() as Control
+	var height := FEEDBACK_MODAL_Y if GameState.modal_open else FEEDBACK_Y
+	row.anchor_top = height
+	row.anchor_bottom = height
 	var color: Color = style.get("color", GOLD)
 	_feedback.add_theme_color_override("font_color", color)
 	if _feedback_icon != null:

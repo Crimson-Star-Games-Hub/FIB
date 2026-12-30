@@ -18,6 +18,10 @@ const EXPECTED_ASSETS: Array[String] = [
 	"crushed_can", "wet_paper", "contract_note", "paper_note",
 	"coin_pile", "dirty_rag", "dead_battery", "broken_cup",
 	"generic_parcel",
+	"first_aid", "bandage", "remedy", "chalk", "ammo_box", "shells",
+	"battery", "scrap_iron", "scrap_mix", "screws", "toolbox", "powder",
+	"plastic", "leather", "ration", "milk", "eggs", "cheese", "vegetables",
+	"radio", "sentinel_core", "crucifix",
 ]
 
 

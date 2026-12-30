@@ -351,6 +351,8 @@ func _weather_of(current: Node) -> Node:
 
 
 func _find_sun(node: Node) -> DirectionalLight3D:
+	if node is SubViewport:
+		return null  # aparadors de la interfície: tenen món propi
 	if node is DirectionalLight3D:
 		return node as DirectionalLight3D
 	for child in node.get_children():
@@ -361,6 +363,8 @@ func _find_sun(node: Node) -> DirectionalLight3D:
 
 
 func _find_world_environment(node: Node) -> WorldEnvironment:
+	if node is SubViewport:
+		return null  # aparadors de la interfície: tenen món propi
 	if node is WorldEnvironment:
 		return node as WorldEnvironment
 	for child in node.get_children():

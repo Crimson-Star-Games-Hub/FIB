@@ -9,6 +9,7 @@ extends RefCounted
 
 const ItemPickupAssetsScript := preload("res://scripts/item_pickup_assets.gd")
 const MaterialFactoryScript := preload("res://scripts/material_factory.gd")
+const SupplyPalettes := preload("res://scripts/item_supply_palettes.gd")
 
 ## item_id -> àlies d'asset a `ItemPickupAssets.MODELS`.
 const ITEM_ASSETS := {
@@ -34,6 +35,28 @@ const ITEM_ASSETS := {
 	&"drap_brut": &"dirty_rag",
 	&"pila_esgotada": &"dead_battery",
 	&"tassa_trencada": &"broken_cup",
+	&"banda_medicinal": &"bandage",
+	&"bateria": &"battery",
+	&"cargols": &"screws",
+	&"cuir": &"leather",
+	&"ferralla": &"scrap_mix",
+	&"ferro_vell": &"scrap_iron",
+	&"formatge": &"cheese",
+	&"kit_primers_auxilis": &"first_aid",
+	&"kit_reparacio": &"toolbox",
+	&"llet": &"milk",
+	&"municio_escopeta": &"shells",
+	&"municio_plom": &"ammo_box",
+	&"nucli_sentinella": &"sentinel_core",
+	&"ous": &"eggs",
+	&"plastic": &"plastic",
+	&"polvora": &"powder",
+	&"racio": &"ration",
+	&"radio_alt_rang": &"radio",
+	&"remei_cassola": &"remedy",
+	&"sant_crist_del_raso": &"crucifix",
+	&"tiza": &"chalk",
+	&"verdures": &"vegetables",
 }
 
 static var _mat_cache: Dictionary = {}
@@ -231,9 +254,6 @@ static func palette_for(item_id: StringName) -> Dictionary:
 		"tassa_trencada":
 			p["MAT_PickupBody"] = _spec(Color(0.66, 0.60, 0.50), 0.0, 0.72)
 			p["MAT_PickupAccent"] = _spec(Color(0.34, 0.30, 0.25), 0.0, 0.85)
-		"racio":
-			p["MAT_PickupBody"] = _spec(Color(0.42, 0.38, 0.25), 0.0, 0.85)
-			p["MAT_PickupAccent"] = _spec(Color(0.55, 0.42, 0.18), 0.20, 0.55)
-			p["MAT_PickupLabel"] = _spec(Color(0.78, 0.72, 0.55), 0.0, 0.90)
+	p.merge(SupplyPalettes.palette_for(item_id), true)
 	_palette_cache[item_id] = p
 	return p

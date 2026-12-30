@@ -24,6 +24,7 @@ const BACKGROUND_FOLDERS: Array[String] = [
 const MECHANIC_TIPS: Array[String] = [
 	"PORTES · Mira una porta i prem [E] per obrir-la o tancar-la.",
 	"INVENTARI · Prem [I] per obrir l'inventari per categories: les piles d'objectes no tenen límit de quantitat; les armes i armadures no s'apilen.",
+	"OBJECTES EN 3D · A l'inventari [I], arrossega l'objecte de la fitxa amb el ratolí per girar-lo i mirar-te'l bé.",
 	"MAPA · Prem [M] per veure el plànol de la zona on ets; canvia a PROVINCIAL per veure les rutes de la província.",
 	"MAPA · La roda del ratolí allunya el plànol fins a veure'l sencer.",
 	"MAPA · Les zones que encara no has visitat surten com a siluetes amb «?» al plànol local; explora-les per revelar-ne el nom i la descripció.",

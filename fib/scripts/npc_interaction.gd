@@ -18,6 +18,9 @@ var convo_hold := false
 var _convo_t := 0.0
 
 
+var _prompt_before := false
+
+
 func _init(owner_npc: NPC) -> void:
 	npc = owner_npc
 
@@ -41,11 +44,18 @@ func _on_dialogue_started(npc_id: StringName, npc_name: String) -> void:
 		or (not npc.display_name.is_empty() and npc_name == npc.display_name)
 	if matches:
 		npc.set_speaking(true)
+		# Mentre es parla, el rètol «Parlar [E]» fa nosa davant de la cara.
+		_prompt_before = npc._prompt != null and npc._prompt.visible
+		if npc._prompt != null:
+			npc._prompt.visible = false
 
 
 func _on_dialogue_ended() -> void:
 	if npc._speaking:
 		npc.set_speaking(false)
+		if _prompt_before and npc._prompt != null:
+			npc._prompt.visible = npc._player_nearby and npc.has_interaction() and not npc._dead
+		_prompt_before = false
 
 
 ## El director li demana d'anar a un punt per conversar amb un altre NPC.

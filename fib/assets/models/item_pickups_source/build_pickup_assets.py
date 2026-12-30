@@ -19,7 +19,8 @@ import bmesh
 from math import radians, sin, cos, pi, tau
 from mathutils import Vector, Matrix, Euler
 
-MANSION_SRC = r"F:\FIB\fib\assets\models\mansion_hero_source"
+MODELS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MANSION_SRC = os.path.join(MODELS, "mansion_hero_source")
 if MANSION_SRC not in sys.path:
     sys.path.insert(0, MANSION_SRC)
 import mansion_builder_lib as L
@@ -28,7 +29,6 @@ from mansion_builder_lib import (
     join, finish_asset,
 )
 
-MODELS = r"F:\FIB\fib\assets\models"
 OUT = os.path.join(MODELS, "item_pickups")
 os.makedirs(OUT, exist_ok=True)
 L.ROOT = OUT

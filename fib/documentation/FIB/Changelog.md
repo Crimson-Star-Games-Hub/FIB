@@ -29,6 +29,21 @@ Regles:
 
 ---
 
+
+## [2026-12-30] Diàleg amb càmera al personatge, inventari en 3D i icones noves
+
+- **Canviat (diàleg):** el panell és a la part baixa i la càmera s'acosta a qui parla. Abans el modal del centre tapava el personatge.
+- **Canviat (inventari):** pantalla més gran, amb l'objecte seleccionat en 3D; es pot girar amb el ratolí. Els textos secundaris ja no són daurat fosc sobre negre.
+- **Afegit (models):** 22 objectes que eren un paquet genèric tenen model propi (farmaciola, benes, remei, Tiza, munició, cartutxos, bateria, ferro, ferralla, cargols, caixa d'eines, pólvora, plàstic, cuir, ració, llet, ous, formatge, verdures, ràdio, nucli de Sentinella i Sant Crist). També es veuen així a terra.
+- **Canviat (icones):** les 87 icones que venien de tres paquets diferents ara es dibuixen dels models, com les de les armes reals. Els paquets antics continuen a `assets/Icons/`, però els objectes ja no els fan servir.
+- **Arreglat:** els ajustos de qualitat posaven la boira del món als aparadors de la interfície i els objectes i el retrat del personatge sortien rentats de color. El retrat ja no talla el cap.
+- **Arreglat:** els avisos emergents pugen a dalt quan hi ha una pantalla oberta; el rètol «Parlar [E]» s'amaga mentre es parla; el peu de l'inventari deia «VAINE».
+- **Assets:** `assets/models/item_pickups/` (22 GLB, 3,4 MB) i `assets/Icons/Items/` (87 PNG), fets per al projecte.
+- **Fitxers afectats:** `scripts/dialogue_camera.gd`, `item_model.gd`, `item_preview.gd`, `item_supply_palettes.gd` (nous); `dialogue_screen.gd`, `npc_interaction.gd`, `inventory_screen.gd`, `menu_style.gd`, `character_preview.gd`, `item_db.gd`, `clothing_library.gd`, `item_pickup_assets.gd`, `item_pickup_visuals.gd`, `game_settings.gd`, `day_night.gd`, `sky_weather.gd`, `hud.gd`, `loading_screen.gd`, `loot_screen.gd`, `quick_loot.gd`, `shop_screen.gd`, `crafting_screen.gd`; `tools/render_item_icons.gd`; `assets/models/item_pickups_source/`; `tests/test_dialogue_inventory_view.gd` i tres suites adaptades.
+- **Proves:** 1598 de 1598 en verd.
+- **Reutilitzat:** `MenuStyle`, `HeroWeaponLibrary`, `ItemPickupVisuals`, `CharacterMaterialLibrary` i el patró de `CharacterPreview`.
+- **Mecàniques tocades:** diàleg i inventari ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] El joc passa a dir-se Codename Iberia; estil comú, menú en 3D i HUD nou
 
 - **Canviat (nom):** el projecte, la finestra, el títol del menú, els crèdits i l'executable exportat diuen «Codename Iberia». Les carpetes, el repositori i els perfils de veu (`FIB <Nom>`) conserven el nom antic perquè hi ha rutes i eines que en depenen.

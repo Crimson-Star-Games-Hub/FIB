@@ -133,8 +133,8 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 - [x] `Theme` únic amb dues fonts lliures (titular art decó i text llegible) en lloc dels estils repetits per codi.
 - [x] Menú principal amb escena 3D en viu; corregir els elements que trepitgen el marc.
 - [x] HUD mínim que apareix quan cal; ajuda de tecles només contextual.
-- [ ] Diàleg a la part inferior amb la càmera enquadrant el personatge.
-- [ ] Inventari amb model 3D de l'objecte i una sola família d'icones.
+- [x] Diàleg a la part inferior amb la càmera enquadrant el personatge.
+- [x] Inventari amb model 3D de l'objecte i una sola família d'icones.
 
 ### Fase 7 — Resta de zones
 
