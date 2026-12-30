@@ -65,6 +65,12 @@ const BACKDROP_TREES := [
 	[&"oak", Vector3(35.0, 0.0, 51.5), 1.20, 0.7],
 	[&"pine", Vector3(36.0, 0.0, 35.0), 1.22, 3.0],
 	[&"cypress", Vector3(39.0, 0.0, 27.5), 1.10, 1.4],
+	# Darrere del revolt del camí, passada la sortida.
+	[&"pine", Vector3(18.6, 0.0, 86.0), 1.52, 0.8],
+	[&"oak", Vector3(15.4, 0.0, 95.0), 1.44, 2.2],
+	[&"pine", Vector3(8.8, 0.0, 103.0), 1.56, 3.7],
+	[&"pine", Vector3(0.6, 0.0, 109.5), 1.50, 5.4],
+	[&"oak", Vector3(-8.0, 0.0, 114.6), 1.42, 1.0],
 ]
 
 ## Matolls del sotabosc de la cala: [posició, escala, gir].

@@ -35,7 +35,7 @@ static func spawn(parent: Node, id: String, pos: Vector3, scale := 1.0,
 	node.rotation = Vector3(tilt.x, yaw, tilt.z)
 	node.position = Vector3(pos.x, pos.y - authored.position.y * scale, pos.z)
 	if collide:
-		_add_collision(node, authored, scale)
+		_add_collision(node, authored)
 	return node
 
 
@@ -56,16 +56,16 @@ static func _scene(id: String) -> PackedScene:
 
 ## Col·lisió de caixa que cobreix l'AABB del model (suficient per a rocs: el
 ## jugador no els ha de poder travessar, no cal una malla convexa exacta).
-static func _add_collision(node: Node3D, authored: AABB, scale: float) -> void:
+static func _add_collision(node: Node3D, authored: AABB) -> void:
 	var body := StaticBody3D.new()
 	body.name = "Collider"
 	node.add_child(body)
 	var shape := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	var center := authored.get_center()
-	box.size = authored.size * scale
+	# El cos penja del model, que ja porta l'escala: aquí va la mida original.
+	box.size = authored.size
 	shape.shape = box
-	shape.position = center * scale
+	shape.position = authored.get_center()
 	body.add_child(shape)
 
 
