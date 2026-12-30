@@ -131,6 +131,7 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 	# superfícies) també han de complir la política d'ombres.
 	apply_shadow_policy(root)
 	apply_small_prop_range(root)
+	ShadowProxy.apply(root)
 	return made
 
 
@@ -302,10 +303,15 @@ static func _try_batch_mesh(mi: MeshInstance3D, buckets: Dictionary,
 static func is_heavy_mesh(mesh: Mesh) -> bool:
 	if not mesh is ArrayMesh:
 		return false
+	return triangle_count(mesh) > HEAVY_MESH_TRIS
+
+
+## Triangles de totes les superfícies.
+static func triangle_count(mesh: Mesh) -> int:
 	var tris := 0
 	for s in range(mesh.get_surface_count()):
 		tris += _surface_tri_count(mesh, s)
-	return tris > HEAVY_MESH_TRIS
+	return tris
 
 
 static func _surface_tri_count(mesh: Mesh, surface: int) -> int:

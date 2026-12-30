@@ -29,6 +29,24 @@ Regles:
 
 ---
 
+## [2026-12-30] Optimització de la qualitat Mitjà: retrats i ombres
+
+- **Què:** més FPS a totes les zones sense canviar cap model ni la imatge.
+	- **Retrats 3D:** el de l'inventari i el de la pantalla del personatge es dibuixaven a cada fotograma encara que estiguessin tancats. Ara només es dibuixen quan es veuen.
+	- **Ombres:** les peces estàtiques de més de 1.500 triangles fan ombra amb una silueta simplificada d'una sola superfície (error màxim de 2 cm). A la mansió, aquestes peces passen de 910.000 a 138.000 triangles d'ombra; al camp, d'1.169.000 a 89.000.
+- **Rendiment (Mitjà, 1600×900, aquest portàtil, abans i ara alternats a la mateixa execució):** camp 76 → 98 FPS, El Raso 73 → 92, hospital 93 → 114, mansió 49 → 58. Els draw calls baixen entre un 27 % i un 48 %.
+- **Cost:** crear les siluetes allarga la càrrega de cada zona entre 0,4 i 1,1 segons.
+- **Pendent de saber:** a la mansió, el que més pesa ara són les 108 llums. Les de les altres sales costen uns 1,4 ms, però il·luminen el que es veu per les portes i s'han deixat.
+- **Per què:** la mansió i el camp eren les zones més lentes a Mitjà.
+- **Fitxers afectats:**
+	- `scripts/shadow_proxy.gd` — nou (`ShadowProxy`).
+	- `scripts/static_batcher.gd` — crida `ShadowProxy` després de fusionar; `triangle_count()` compartit.
+	- `scripts/character_preview.gd` — s'atura quan el panell no es veu.
+	- `tests/test_shadow_proxy.gd` — 3 proves.
+- **Reutilitzat:** `StaticBatcher` (criteris d'ombra i peces dinàmiques), `SurfaceTool`.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, rendiment)
+
+
 ## [2026-12-30] Fase 4 gràfica: camp dels Vàndalos refet
 
 - **Què:** els 19 models del camp són nous, n'hi ha 4 més i el terreny és una sola superfície. Es mantenen la planta, la porta, els NPC, el botí i les missions.

@@ -103,7 +103,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - Autoloads `GameState`, `GameSettings`, `QuestManager`, `DialogueManager`, `LoadingScreen` → estat global, configuració, missions, diàlegs i càrrega.
    - `MapScreen` (constant `MAPS`), `SceneTransitions` (`scene_transitions.gd`), `WorldBuilder`/`SacredBuilder` (`world_builder.gd`/`sacred_builder.gd`), `art_deco_builder.gd`, `prop_dresser.gd` i `scenes/post_process.tscn` → mapa, transicions, construcció del món, decoració i post-processat.
    - `HeroMaterialLibrary`/`BrutalistMaterialLibrary`/`RasoMaterialLibrary` + `hero_pbr.gdshader`, `MansionAssets`/`BrutalistAssets`/`RasoAssets`, `HospitalShell`/`HospitalProps`, `ClavegueramShell`/`ClavegueramProps` i `BunkerShell`/`BunkerProps` → kits hero fets a Blender, materials PBR i arquitectura/props dels interiors i exteriors Brutalista/Racionalistes.
-   - `StaticBatcher` → fusió de peces estàtiques; els nodes que canvien de visibilitat durant la partida s'han de marcar amb `StaticBatcher.DYNAMIC_META`.
+   - `StaticBatcher` → fusió de peces estàtiques; els nodes que canvien de visibilitat durant la partida s'han de marcar amb `StaticBatcher.DYNAMIC_META`. `ShadowProxy` → ombra simplificada de les peces pesants (la crida `StaticBatcher`).
    - `RasoGasolinera`, `raso_world.gd` i els mòduls del Motel (`motel_world.gd`, `motel_props.gd`, `motel_room_props.gd`) → mercat de la vella gasolinera i interior del Motel.
 5. **Documenta la reutilització.** Quan aprofitis una peça existent, indica-ho a l'entrada del changelog.
 

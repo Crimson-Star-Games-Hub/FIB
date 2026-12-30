@@ -44,7 +44,8 @@ func _ready() -> void:
 	_viewport.name = "PreviewViewport"
 	_viewport.own_world_3d = true
 	_viewport.transparent_bg = true
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	visibility_changed.connect(_update_rendering)
+	_update_rendering()
 	_viewport.msaa_3d = Viewport.MSAA_2X
 	_viewport.size = Vector2i(360, 480)
 	add_child(_viewport)
@@ -52,6 +53,13 @@ func _ready() -> void:
 	_build_character()
 	GameState.equipment_changed.connect(_on_equipment_changed)
 	refresh_from_state()
+
+
+## Tancat no es dibuixa: cada retrat costava més d'un mil·lisegon per fotograma.
+## (`UPDATE_WHEN_PARENT_VISIBLE` no serveix: mira el viewport pare, no el panell.)
+func _update_rendering() -> void:
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS \
+		if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 
 
 func _build_stage() -> void:
