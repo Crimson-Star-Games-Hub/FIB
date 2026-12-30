@@ -29,6 +29,21 @@ Regles:
 
 ---
 
+## [2026-12-30] El joc passa a dir-se Codename Iberia; estil comú, menú en 3D i HUD nou
+
+- **Canviat (nom):** el projecte, la finestra, el títol del menú, els crèdits i l'executable exportat diuen «Codename Iberia». Les carpetes, el repositori i els perfils de veu (`FIB <Nom>`) conserven el nom antic perquè hi ha rutes i eines que en depenen.
+- **Partides:** Godot anomena la carpeta de dades segons el projecte. S'ha fixat a l'antiga (`Godot/app_userdata/FIB`) perquè no es perdi cap partida ni opció.
+- **Afegit (estil):** tema global amb dues fonts lliures, Limelight als títols i Barlow al text.
+- **Afegit (menú):** el fons és el vestíbul de la mansió abandonada, en 3D. 120 FPS a Mitjà i 1080p al portàtil (Intel Arc 140T).
+- **Canviat (HUD):** cada bloc surt quan canvia o quan cal. Acció nova `show_hud` (`V`) i opció «HUD sempre visible».
+- **Assets externs:** `assets/fonts/`, de github.com/google/fonts, llicència OFL (textos inclosos): `Limelight-Regular.ttf` (132 KB), `Barlow-Regular.ttf` (104 KB), `Barlow-Medium.ttf` (104 KB) i `Barlow-SemiBold.ttf` (108 KB). Els SVG d'`assets/ui/` són propis.
+- **Fitxers afectats:** `project.godot`, `export_presets.cfg`; `scripts/main_menu.gd`, `menu_backdrop.gd`, `menu_style.gd`, `ui_theme.gd`, `hud.gd`, `hud_layout.gd`, `hud_visibility.gd`, `hud_crosshair.gd`, `zone_title_overlay.gd`, `options_menu.gd`, `accessibility.gd`, `accessibility_options.gd`, `control_bindings.gd`, `loading_screen.gd`; `tools/build_ui_theme.gd`; `tests/test_ui_style.gd` (nova), `test_magazine.gd` i `test_stealth.gd`.
+- **Proves:** 1.591 de 1.591 en verd, ja sobre el `main` amb les armes noves; captures revisades del menú, El Raso, l'hospital, la mansió i el diàleg.
+- **Esborrat:** el subtítol «PLAÇA DEL SILENCI» del menú, a petició de l'usuari.
+- **Pendent:** redisseny del diàleg i de l'inventari.
+- **Reutilitzat:** `MenuStyle`, `MansionAssets`, `AmbientLife`, `StaminaBar`, `StealthIndicator`.
+- **Mecàniques tocades:** HUD, controls i menú ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] El passadís d'urgències ja no surt cremat
 
 - **Què:** els cinc fluorescents del passadís de l'hospital baixen de 4,6 a 1,4 (`CORRIDOR_LAMP_ENERGY`). Els de les sales no canvien (`ROOM_LAMP_ENERGY`).

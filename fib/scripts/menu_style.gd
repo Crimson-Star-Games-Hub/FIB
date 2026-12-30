@@ -7,6 +7,17 @@ const GOLD_DIM := Color(0.55, 0.43, 0.16)
 const INK := Color(0.04, 0.04, 0.05)
 const PANEL_BG := Color(0.06, 0.055, 0.05, 0.95)
 const TEXT := Color(0.9, 0.85, 0.75)
+## Text d.un element triat o amb el ratolí a sobre.
+const BRIGHT := Color(1.0, 0.95, 0.82)
+
+## Limelight només per a títols: en cos petit no es llegeix. La resta, Barlow.
+const TITLE_FONT := preload("res://assets/fonts/Limelight-Regular.ttf")
+const TEXT_FONT := preload("res://assets/fonts/Barlow-Medium.ttf")
+const STRONG_FONT := preload("res://assets/fonts/Barlow-SemiBold.ttf")
+const TITLE_MIN_SIZE := 26
+## Cantells tallats en diagonal, com el metall d'una placa art déco.
+const PANEL_CUT := 12
+const BUTTON_CUT := 7
 
 ## Equivalències perquè les cerques ignorin accents i diacrítics.
 const SEARCH_FOLD := {
@@ -35,6 +46,8 @@ static func label(text: String, size: int, color: Color) -> Label:
 	l.add_theme_color_override("font_color", color)
 	l.add_theme_color_override("font_outline_color", INK)
 	l.add_theme_constant_override("outline_size", 3)
+	if size >= TITLE_MIN_SIZE:
+		l.add_theme_font_override("font", TITLE_FONT)
 	if GameSettings.access[&"high_contrast"]:
 		Accessibility.apply_contrast(l, true)
 	return l
@@ -61,70 +74,102 @@ static func spacer(height: int) -> Control:
 	return c
 
 
-## StyleBox d'un panell art decó (fons fosc, vora daurada).
-static func panel_style(border: Color = GOLD) -> StyleBoxFlat:
+## Caixa amb els cantells tallats: la base de panells, botons i camps.
+static func box(bg: Color, border: Color, width: int, cut: int, margin: Vector2) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color.BLACK if GameSettings.access[&"high_contrast"] else PANEL_BG
+	s.bg_color = bg
 	s.border_color = border
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(4)
-	s.content_margin_left = 22
-	s.content_margin_right = 22
-	s.content_margin_top = 18
-	s.content_margin_bottom = 18
+	s.set_border_width_all(width)
+	s.set_corner_radius_all(cut)
+	s.corner_detail = 1
+	s.content_margin_left = margin.x
+	s.content_margin_right = margin.x
+	s.content_margin_top = margin.y
+	s.content_margin_bottom = margin.y
+	return s
+
+
+## StyleBox d'un panell art decó (fons fosc, vora daurada i ombra).
+static func panel_style(border: Color = GOLD) -> StyleBoxFlat:
+	var s := box(Color.BLACK if GameSettings.access[&"high_contrast"] else PANEL_BG,
+		border, 1, PANEL_CUT, Vector2(24, 20))
+	s.shadow_color = Color(0, 0, 0, 0.55)
+	s.shadow_size = 18
 	return s
 
 
 ## StyleBox d'un botó art decó (estat normal).
 static func button_normal() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.10, 0.09, 0.08, 0.95)
-	s.border_color = GOLD_DIM
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(4)
-	s.content_margin_left = 18
-	s.content_margin_right = 18
-	s.content_margin_top = 10
-	s.content_margin_bottom = 10
-	return s
+	return box(Color(0.10, 0.09, 0.075, 0.92), GOLD_DIM, 1, BUTTON_CUT, Vector2(18, 10))
 
 
 ## StyleBox d'un botó art decó (hover / focus).
 static func button_highlight() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.16, 0.14, 0.10, 1.0)
-	s.border_color = GOLD
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(4)
-	s.content_margin_left = 18
-	s.content_margin_right = 18
-	s.content_margin_top = 10
-	s.content_margin_bottom = 10
-	return s
+	return box(Color(0.23, 0.18, 0.085, 1.0), GOLD, 1, BUTTON_CUT, Vector2(18, 10))
 
 
 ## StyleBox d'un botó de tria marcat: fons daurat i text fosc perquè la
 ## selecció destaqui d'un cop d'ull entre les opcions esmorteïdes.
 static func button_selected(hover := false) -> StyleBoxFlat:
-	var s := button_highlight()
-	s.bg_color = Color(0.93, 0.78, 0.42) if hover else GOLD
-	s.border_color = Color(1.0, 0.94, 0.78)
-	s.set_border_width_all(3)
-	return s
+	return box(Color(0.93, 0.78, 0.42) if hover else GOLD, Color(1.0, 0.94, 0.78),
+		1, BUTTON_CUT, Vector2(18, 10))
 
 
 ## StyleBox d'un botó art decó (desactivat).
 static func button_disabled() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.06, 0.055, 0.05, 0.9)
-	s.border_color = GOLD_DIM.darkened(0.4)
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(4)
-	s.content_margin_left = 18
-	s.content_margin_right = 18
-	s.content_margin_top = 10
-	s.content_margin_bottom = 10
-	return s
+	return box(Color(0.06, 0.055, 0.05, 0.8), GOLD_DIM.darkened(0.5), 1, BUTTON_CUT, Vector2(18, 10))
+
+
+## Opció d'un menú a pantalla completa: només text i, en triar-la, una faixa
+## daurada que s'esvaeix cap a la dreta amb un filet a l'esquerra.
+static func style_menu_entry(btn: Button, base_size: int = 28) -> void:
+	style_button(btn, base_size)
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.add_theme_font_override("font", STRONG_FONT)
+	btn.add_theme_color_override("font_color", TEXT)
+	btn.add_theme_color_override("font_focus_color", BRIGHT)
+	btn.add_theme_color_override("font_disabled_color", Color(TEXT, 0.34))
+	btn.add_theme_color_override("font_outline_color", Color(INK, 0.8))
+	btn.add_theme_constant_override("outline_size", 4)
+	var rest := StyleBoxEmpty.new()
+	rest.content_margin_left = 22
+	rest.content_margin_right = 22
+	rest.content_margin_top = 8
+	rest.content_margin_bottom = 8
+	btn.add_theme_stylebox_override("normal", rest)
+	btn.add_theme_stylebox_override("disabled", rest)
+	var lit := StyleBoxTexture.new()
+	lit.texture = _entry_glow()
+	lit.content_margin_left = 34
+	lit.content_margin_right = 10
+	lit.content_margin_top = 8
+	lit.content_margin_bottom = 8
+	for state in ["hover", "pressed", "focus"]:
+		btn.add_theme_stylebox_override(state, lit)
+
+
+static func _entry_glow() -> GradientTexture2D:
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.012, 0.0121, 1.0])
+	ramp.colors = PackedColorArray([GOLD, GOLD, Color(GOLD, 0.34), Color(GOLD, 0.0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = ramp
+	tex.width = 256
+	tex.height = 4
+	return tex
+
+
+## Barra fina (vida, experiència, resistència) sobre un fons fosc.
+static func bar(size: Vector2, color: Color) -> ProgressBar:
+	var b := ProgressBar.new()
+	b.custom_minimum_size = size
+	b.show_percentage = false
+	b.step = 0.0
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_theme_stylebox_override("background",
+		box(Color(0.02, 0.02, 0.02, 0.62), Color(INK, 0.75), 1, 0, Vector2.ZERO))
+	b.add_theme_stylebox_override("fill", box(color, color, 0, 0, Vector2.ZERO))
+	return b
 
 
 ## Aplica l'estil art decó a un Button (normal/hover/focus/pressed/disabled).
@@ -142,7 +187,7 @@ static func style_button(btn: Button, base_size: int = 20, dimmed := false) -> v
 		btn.add_theme_color_override("font_pressed_color", GOLD_DIM)
 	else:
 		btn.add_theme_color_override("font_color", GOLD)
-		btn.add_theme_color_override("font_hover_color", Color(1.0, 0.95, 0.82))
+		btn.add_theme_color_override("font_hover_color", BRIGHT)
 		btn.add_theme_color_override("font_focus_color", GOLD)
 		btn.add_theme_color_override("font_pressed_color", INK)
 	btn.add_theme_stylebox_override("normal", button_normal())
@@ -174,20 +219,12 @@ static func style_choice_button(btn: Button, base_size: int = 20, selected := fa
 static func style_compact_button(btn: Button, base_size: int = 12) -> void:
 	btn.add_theme_font_size_override("font_size", base_size)
 	btn.add_theme_color_override("font_color", GOLD)
-	btn.add_theme_color_override("font_hover_color", Color(1.0, 0.95, 0.82))
+	btn.add_theme_color_override("font_hover_color", BRIGHT)
 	btn.add_theme_color_override("font_disabled_color", GOLD_DIM.darkened(0.35))
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.10, 0.09, 0.08, 0.95)
-	normal.border_color = GOLD_DIM
-	normal.set_border_width_all(1)
-	normal.set_corner_radius_all(3)
-	normal.content_margin_left = 4
-	normal.content_margin_right = 4
-	normal.content_margin_top = 1
+	var normal := box(Color(0.10, 0.09, 0.075, 0.92), GOLD_DIM, 1, 4, Vector2(4, 1))
 	normal.content_margin_bottom = 2
-	var hover := normal.duplicate()
-	hover.bg_color = Color(0.16, 0.14, 0.10, 1.0)
-	hover.border_color = GOLD
+	var hover := box(Color(0.23, 0.18, 0.085, 1.0), GOLD, 1, 4, Vector2(4, 1))
+	hover.content_margin_bottom = 2
 	var disabled := normal.duplicate()
 	disabled.border_color = GOLD_DIM.darkened(0.45)
 	btn.add_theme_stylebox_override("normal", normal)

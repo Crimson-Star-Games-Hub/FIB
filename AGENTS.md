@@ -1,4 +1,4 @@
-# Instruccions del projecte FIB
+# Instruccions del projecte Codename Iberia (abans FIB)
 
 Projecte de joc en Godot 4.6 (GDScript) situat a `fib/`. Estètica art decó negre i daurat, post-apocalíptica.
 
@@ -96,7 +96,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
   - `FurnitureMaterialLibrary` (`MAT_Fn*`) i `assets/models/furniture_source/` (`furn_lib.py`) → materials i generador dels mobles de les cases i de l'equipament de l'hospital, de l'església, l'ajuntament, el motel, el mercat i les fàbriques.
   - `ChurchFinishes`, `TownHallFinishes`, `MotelFinishes`, `MansionFinishes`, `FactoryFinishes`, `pilot_room_kit.py` i `pilot_deco_kit.py` (art déco) → acabats i peces d'obra (folres, arrambadors, cornises, sostres) dels interiors d'El Raso i de la mansió. `pilot_catacumbes_inside.py` hi afegeix voltes i arcs de dovelles (`vault`, `stones`, `portal`) i `furn_bones.py`, ossos i calaveres. `PlatjaTerrain` + `GroundMaterial` (`ground_blend.gdshader`: vora mullada, roderes, sorra desaturada) → terrenys naturals; `CoastMaterialLibrary`, `pilot_coast.py` i `pilot_ship.py` → obra de costa i vaixell. `GroundMesh.patch()` → malla i col·lisió de terreny per funció d'alçada; `furn_camp.py` → troncs, xapa, draps, cordes i pneumàtics.
   - `CasaRasoFinishes` → acabats de les cases, material de rajoles (`tiles()` amb `interior_tiles.gdshader`) i vidre de finestra segons l'hora; `HospitalFinishes` → pintura, sòcol, terres, cel ras de plaques i cortines de l'hospital.
-   - `MenuStyle` → estils d'interfície 2D i menús, amb etiquetes, separadors i espais.
+   - `MenuStyle` → estils d'interfície 2D i menús, amb etiquetes, separadors i espais. `UiTheme` → tema global (Barlow i Limelight); si es toca, cal regenerar-lo amb `tools/build_ui_theme.gd`. `MenuBackdrop` → fons 3D del menú. `HudLayout`, `HudVisibility` i `HudCrosshair` → blocs del HUD, quan es veuen i punt de mira.
    - `Combat`, `Health`, `CharacterStats`, `Attribute` → balanç, mal, salut i atributs.
    - `Perception` (estats, con de visió), `NoiseEvents` (sorolls), `Stamina` (resistència), `ShotModel` (dispersió i perdigons) i `PlayerAttack` → sigil i combat del jugador; la percepció dels NPCs és a `npc_awareness.gd`.
    - `Faction`, `FactionRelations` (`GameState.relations`) i `CharacterScreen` → faccions, relacions -100..+100 i pantalla del personatge (C).

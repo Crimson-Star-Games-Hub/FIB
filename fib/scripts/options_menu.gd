@@ -144,7 +144,12 @@ func _build_panel() -> void:
 	var vbox := VBoxContainer.new()
 	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vbox.add_theme_constant_override("separation", 10)
-	scroll.add_child(vbox)
+	# La barra de desplaçament no ha de tocar els controls de la dreta.
+	var inset := MarginContainer.new()
+	inset.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inset.add_theme_constant_override("margin_right", 18)
+	inset.add_child(vbox)
+	scroll.add_child(inset)
 
 	var title := MenuStyle.label("OPCIONS", 28, MenuStyle.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -425,6 +430,9 @@ func _section_title(text: String) -> Label:
 func _make_check(parent: Control, label_text: String) -> CheckButton:
 	var check := CheckButton.new()
 	check.text = label_text
+	# Alineat amb la resta de files: sense el marge interior del botó.
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		check.add_theme_stylebox_override(state, StyleBoxEmpty.new())
 	check.add_theme_color_override("font_color", MenuStyle.TEXT)
 	check.add_theme_font_size_override("font_size", 17)
 	check.toggled.connect(func(_value: bool) -> void: _play_ui("click"))

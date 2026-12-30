@@ -242,8 +242,8 @@ func test_stealth_indicator_reports_visibility() -> void:
 	npc.free()
 	player.free()
 
-	var hud := _read_text(HUD_SCRIPT)
-	assert_contains(hud, "stealth_indicator.gd", "El HUD ha de crear l'indicador furtiu")
+	var hud := _read_text(HUD_SCRIPT) + _read_text("res://scripts/hud_layout.gd")
+	assert_contains(hud, "StealthIndicator.new()", "El HUD ha de crear l'indicador furtiu")
 	assert_contains(hud, "_stealth_label", "El HUD ha de desar l'indicador furtiu")
 	# I els mètodes que consulta han d'existir de debò a gossos i NPCs.
 	for method in ["is_in_combat", "is_alerted"]:

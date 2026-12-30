@@ -23,7 +23,6 @@ const FEEDBACK_STYLES := {
 	"warning": {"icon": "!", "color": Color(0.92, 0.58, 0.32), "duration": 2.4},
 }
 const CheatMenuScript := preload("res://scripts/cheat_menu.gd")
-const StealthIndicatorScript := preload("res://scripts/stealth_indicator.gd")
 const DamageIndicatorScript := preload("res://scripts/damage_indicator.gd")
 const NoteReaderScript := preload("res://scripts/note_reader.gd")
 const SuccessionRegistryScript := preload("res://scripts/succession_registry.gd")
@@ -35,19 +34,18 @@ const ProvincialMapDataScript := preload("res://scripts/provincial_map_data.gd")
 const ZoneTitleScript := preload("res://scripts/zone_title_overlay.gd")
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 
-const HINT_KEYBOARD := "Esc: pausa · I: inventari · J: missions · M: mapa · C: personatge · E: interactuar · H: curar · 1/2: arma · R: recarregar · G: llançar Quitapenas · Ctrl: ajupir · Botó dret: bloquejar/apuntar · Bloq Maj: llanterna"
+const HINT_KEYBOARD := "V: tot el HUD · Esc: pausa · I: inventari · J: missions · M: mapa · C: personatge · E: interactuar · H: curar · 1/2: arma · R: recarregar · G: llançar Quitapenas · Ctrl: ajupir · Botó dret: bloquejar/apuntar · Bloq Maj: llanterna"
 const HINT_GAMEPAD := "Start: pausa · Back: inventari · RB: missions · LB: mapa · Y: interactuar · X: recarregar · A: saltar · B: ajupir · RT: atacar · LT: bloquejar/apuntar · L3: esprintar · R3: llançar · Creu: curar/armes/llanterna"
-## Amplària i posició de la columna central del tracker de missió. El text
-## s'ajusta en diverses línies dins d'aquesta amplària per no tapar els
-## panells laterals (equip a l'esquerra, Vaines i pistes a la dreta).
-const QUEST_TRACKER_WIDTH := 500.0
 ## Segons entre la mort i les opcions de mort: deixa acabar la caiguda.
 const DEATH_FALL_TIME := 2.2
+## Segons que es queda a la vista la missió quan canvia, i l'ajuda en començar.
+const QUEST_TIME := 12.0
+const HELP_TIME := 18.0
+const HINT_PER_LINE := 7
 ## Espera curta quan una escena s'obre amb el jugador ja mort.
 const DEATH_REOPEN_TIME := 0.6
 ## Acció del botó PERSONATGE NOU de les opcions de mort.
 const DEATH_ACTION_NEW := "personatge_nou"
-const QUEST_TRACKER_TOP := 46.0
 
 var _level_label: Label
 var _hp_label: Label
@@ -57,7 +55,7 @@ var _points_label: Label
 var _vaines_label: Label
 var _weight_label: Label
 var _equip_label: Label
-## Bales del carregador de l'arma de foc equipada (`12 / 12`). Amagat quan
+## Bales del carregador i de la motxilla (`12 | 40`). Amagat quan
 ## l'arma no fa servir carregador.
 var _ammo_label: Label
 ## Resum de la protecció que aporta la roba (top, baix i armadura) equipada.
@@ -101,7 +99,12 @@ var _waypoint_tick := 0.0
 var _map_discovery_tick := 0.0
 ## Recepta fixada al banc de fabricació (estat persistent a GameState).
 var _pinned_label: Label
-var _hit_marker: ColorRect
+## Punt de mira i marca d'impacte.
+var _crosshair: HudCrosshair
+## Què es veu i quan.
+var _view: HudVisibility
+var _life_box: VBoxContainer
+var _help_box: VBoxContainer
 var _feedback: Label
 var _feedback_icon: Label
 var _feedback_kind := "system"
@@ -123,9 +126,9 @@ var _vision_material: ShaderMaterial
 var _xp_box: VBoxContainer
 var _money_box: VBoxContainer
 var _equip_box: VBoxContainer
-var _name_label: Label
 ## Rellotge del món (dia i hora) a la cantonada inferior dreta.
 var _clock_label: Label
+var _last_day_part := "?"
 ## Indicador discret de la llanterna encesa, a sobre del rellotge.
 var _flashlight_label: Label
 ## Estat temporal de la Tiza (eufòria o baixada) i temps restant.
@@ -135,6 +138,8 @@ var _last_tiza_phase: int = TizaEffectsScript.Phase.NONE
 var _stealth_label: Label
 ## Text d'ajuda de controls; en build de release no mostra les tecles de prova.
 var _hint_label: Label
+## L'ajuda de tecles surt sola un cop per sessió; després, amb `show_hud`.
+static var _help_seen := false
 ## Diàleg de mort: carregar l'última partida o crear un personatge nou.
 var _death_dialog: ConfirmationDialog
 ## Segons que falten per obrir les opcions de mort (negatiu = no en marxa).
@@ -161,6 +166,7 @@ func _ready() -> void:
 	_build_hud()
 	_zone_title = ZoneTitleScript.new()
 	add_child(_zone_title)
+	_view.add_block(&"zone", [_zone_title._box], func() -> bool: return true)
 	_inventory = InventoryScreen.new()
 	_inventory.closed.connect(_on_inventory_closed)
 	_inventory.note_requested.connect(_on_inventory_note_requested)
@@ -219,6 +225,9 @@ func _ready() -> void:
 		ControlBindings.device_changed.connect(_on_device_changed)
 	_refresh_all()
 	_refresh_hint_label()
+	if not _help_seen:
+		_help_seen = true
+		_view.wake(&"help", HELP_TIME)
 	_warn_recovered_save()
 
 
@@ -919,18 +928,21 @@ func _refresh_quest_tracker() -> void:
 	if _quest_label == null:
 		return
 	_refresh_deadline_hint()
+	_wake_if_changed(_quest_label, _quest_text(), &"quest", QUEST_TIME)
+
+
+func _quest_text() -> String:
 	var qid: StringName = QuestManager.get_active_quest()
 	if qid.is_empty():
 		# Si una missió ja està resolta però la recompensa no s'ha cobrat,
 		# el HUD recorda amb qui cal parlar per rebre-la.
 		var unclaimed: Array = QuestManager.get_pending_rewards()
-		_quest_label.text = ""
-		if not unclaimed.is_empty():
-			var giver: String = QuestManager.reward_giver_name(unclaimed[0])
-			_quest_label.text = "RECOMPENSA PENDENT" if giver.is_empty() \
-				else "RECOMPENSA PENDENT: parla amb %s" % giver
-		return
-	var line := "MISSIÓ: " + QuestManager.quest_name(qid)
+		if unclaimed.is_empty():
+			return ""
+		var giver: String = QuestManager.reward_giver_name(unclaimed[0])
+		return "RECOMPENSA PENDENT" if giver.is_empty() \
+			else "RECOMPENSA PENDENT: parla amb %s" % giver
+	var line := QuestManager.quest_name(qid).to_upper()
 	var objs := QuestManager.get_objectives(qid)
 	var visible: Array = []
 	for obj in objs:
@@ -959,16 +971,15 @@ func _refresh_quest_tracker() -> void:
 				part += " (%d/%d)" % [prog, req]
 			parts.append(part)
 		if not parts.is_empty():
-			line += "  ·  " + "  ·  ".join(parts)
+			line += "\n·  " + "\n·  ".join(parts)
 	elif not pending.is_empty():
 		var first: Dictionary = pending[0] as Dictionary
 		var oid := String(first.get("id", ""))
-		line += "  ·  " + String(first.get("description", "")) + " (%d/%d)" % [
+		line += "\n·  " + String(first.get("description", "")) + " (%d/%d)" % [
 			QuestManager.objective_progress(qid, oid),
 			QuestManager.objective_required(qid, oid),
 		]
-	_quest_label.text = line
-	_refresh_deadline_hint()
+	return line
 
 
 ## Mostra una pista contextual del termini de la missió activa, sense l'hora
@@ -1049,7 +1060,12 @@ func _refresh_hint_label() -> void:
 	var text := HINT_GAMEPAD if ControlBindings.is_gamepad() else HINT_KEYBOARD
 	if _debug_keys_enabled():
 		text += " · F1: trampes · F9: XP · F10: mal · F11: cura"
-	_hint_label.text = text
+	# Línies de tantes tecles com `HINT_PER_LINE`: el salt no parteix cap parella.
+	var keys := text.split(" · ")
+	var lines: Array[String] = []
+	for i in range(0, keys.size(), HINT_PER_LINE):
+		lines.append(" · ".join(keys.slice(i, i + HINT_PER_LINE)))
+	_hint_label.text = "\n".join(lines)
 
 
 func _on_pinned_recipe_changed(_recipe_id: StringName) -> void:
@@ -1068,9 +1084,9 @@ func _refresh_pinned_recipe() -> void:
 	var out := Crafting.recipe_output(recipe_id)
 	var summary := Crafting.recipe_status_summary(recipe_id)
 	_pinned_label.visible = true
-	_pinned_label.text = "★ RECEPTA: %s · %s" % [
+	_wake_if_changed(_pinned_label, "★ RECEPTA: %s · %s" % [
 		out.display_name if out != null else String(recipe_id), summary,
-	]
+	], &"quest")
 	_pinned_label.add_theme_color_override(
 		"font_color", GOOD if summary == "A punt" else GOLD_DIM
 	)
@@ -1079,255 +1095,8 @@ func _refresh_pinned_recipe() -> void:
 # --- Construcció de la interfície -------------------------------------------
 
 func _build_hud() -> void:
-	# Marc inferior esquerre: salut.
-	var hp_box := _vbox()
-	hp_box.position = Vector2(24, -110)
-	hp_box.anchor_left = 0.0
-	hp_box.anchor_top = 1.0
-	hp_box.anchor_right = 0.0
-	hp_box.anchor_bottom = 1.0
-	add_child(hp_box)
-
-	_hp_label = MenuStyle.label("PV 100 / 100", 20, GOLD)
-	hp_box.add_child(_hp_label)
-	_hp_bar = _make_bar(320, 22)
-	hp_box.add_child(_hp_bar)
-	hp_box.add_child(StaminaBar.new())
-
-	# Marc inferior central: nivell i XP.
-	var xp_box := _vbox()
-	xp_box.anchor_left = 0.5
-	xp_box.anchor_top = 1.0
-	xp_box.anchor_right = 0.5
-	xp_box.anchor_bottom = 1.0
-	xp_box.position = Vector2(-160, -110)
-	xp_box.custom_minimum_size = Vector2(320, 0)
-	add_child(xp_box)
-	xp_box.visible = not GameState.first_mission
-	_xp_box = xp_box
-	_level_label = MenuStyle.label("NIVELL 1", 18, GOLD)
-	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	xp_box.add_child(_level_label)
-	_name_label = MenuStyle.label("", 13, GOLD_DIM)
-	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_label.visible = not GameState.first_mission
-	xp_box.add_child(_name_label)
-	_xp_bar = _make_bar(320, 12)
-	xp_box.add_child(_xp_bar)
-
-	# Panell superior central: punts disponibles.
-	_points_label = MenuStyle.label("", 20, GOLD)
-	_points_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_points_label.anchor_left = 0.5
-	_points_label.anchor_top = 0.0
-	_points_label.anchor_right = 0.5
-	_points_label.anchor_bottom = 0.0
-	_points_label.position = Vector2(-200, 16)
-	_points_label.custom_minimum_size = Vector2(400, 0)
-	add_child(_points_label)
-	_points_label.visible = not GameState.first_mission
-	# Tracker de la missió activa (sota els punts disponibles). És una columna
-	# centrada d'amplària fixa amb ajust de línia: així diverses passes
-	# opcionals llargues no s'eixamplen fins als panells laterals del HUD.
-	_quest_box = _vbox()
-	_quest_box.name = "TrackerMissio"
-	_quest_box.anchor_left = 0.5
-	_quest_box.anchor_top = 0.0
-	_quest_box.anchor_right = 0.5
-	_quest_box.anchor_bottom = 0.0
-	_quest_box.position = Vector2(-QUEST_TRACKER_WIDTH * 0.5, QUEST_TRACKER_TOP)
-	_quest_box.custom_minimum_size = Vector2(QUEST_TRACKER_WIDTH, 0)
-	_quest_box.size = Vector2(QUEST_TRACKER_WIDTH, 0)
-	_quest_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_quest_box.add_theme_constant_override("separation", 2)
-	add_child(_quest_box)
-	_quest_label = MenuStyle.label("", 15, GOLD_DIM)
-	_quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_quest_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_quest_box.add_child(_quest_label)
-	_waypoint_label = MenuStyle.label("", 14, GOLD)
-	_waypoint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_waypoint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_waypoint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_quest_box.add_child(_waypoint_label)
-	_deadline_label = MenuStyle.label("", 13, GOLD_DIM)
-	_deadline_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_deadline_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_deadline_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_quest_box.add_child(_deadline_label)
-
-	# Marc superior dret: Vaines (moneda) i pes carregat.
-	var money_box := _vbox()
-	money_box.anchor_left = 1.0
-	money_box.anchor_top = 0.0
-	money_box.anchor_right = 1.0
-	money_box.anchor_bottom = 0.0
-	money_box.position = Vector2(-224, 16)
-	money_box.custom_minimum_size = Vector2(208, 0)
-	add_child(money_box)
-	money_box.visible = not GameState.first_mission
-	_money_box = money_box
-	_vaines_label = MenuStyle.label("⟡ 0 VAINES", 20, GOLD)
-	_vaines_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	money_box.add_child(_vaines_label)
-	_weight_label = MenuStyle.label("PES 0 / 0", 13, GOLD_DIM)
-	_weight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	money_box.add_child(_weight_label)
-
-	# Marc superior esquerre: arma/armadura equipada.
-	var equip_box := _vbox()
-	equip_box.anchor_left = 0.0
-	equip_box.anchor_top = 0.0
-	equip_box.anchor_right = 0.0
-	equip_box.anchor_bottom = 0.0
-	equip_box.position = Vector2(24, 16)
-	equip_box.custom_minimum_size = Vector2(240, 0)
-	add_child(equip_box)
-	equip_box.visible = not GameState.first_mission
-	_equip_box = equip_box
-	var equip_title := MenuStyle.label("EQUIPAT", 13, GOLD_DIM)
-	equip_box.add_child(equip_title)
-	_equip_label = MenuStyle.label("— cap arma —", 17, GOLD)
-	equip_box.add_child(_equip_label)
-	_ammo_label = MenuStyle.label("", 16, GOLD_DIM)
-	_ammo_label.visible = false
-	equip_box.add_child(_ammo_label)
-	_protection_label = MenuStyle.label("", 12, GOLD_DIM)
-	_protection_label.visible = false
-	equip_box.add_child(_protection_label)
-	_pinned_label = MenuStyle.label("", 13, GOLD_DIM)
-	_pinned_label.visible = false
-	equip_box.add_child(_pinned_label)
-
-	# Missatge de retroacció (centre) amb la seva icona de tipus a l'esquerra.
-	_feedback_icon = MenuStyle.label("", 22, GOLD)
-	_feedback_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_feedback_icon.anchor_left = 0.5
-	_feedback_icon.anchor_top = 0.5
-	_feedback_icon.anchor_right = 0.5
-	_feedback_icon.anchor_bottom = 0.5
-	_feedback_icon.position = Vector2(-206, -120)
-	_feedback_icon.custom_minimum_size = Vector2(44, 0)
-	_feedback_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_feedback_icon)
-	_feedback = MenuStyle.label("", 22, GOLD)
-	_feedback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_feedback.anchor_left = 0.5
-	_feedback.anchor_top = 0.5
-	_feedback.anchor_right = 0.5
-	_feedback.anchor_bottom = 0.5
-	_feedback.position = Vector2(-150, -120)
-	_feedback.custom_minimum_size = Vector2(300, 0)
-	add_child(_feedback)
-
-	# Punt de mira.
-	# Cal que ignori el ratolí: amb el cursor capturat Godot el fixa al centre
-	# exacte de la pantalla, i un ColorRect amb MOUSE_FILTER_STOP consumiria tots
-	# els esdeveniments de moviment i blocaria la mirada de la càmera.
-	var cross := ColorRect.new()
-	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	cross.color = GOLD
-	cross.anchor_left = 0.5
-	cross.anchor_top = 0.5
-	cross.anchor_right = 0.5
-	cross.anchor_bottom = 0.5
-	cross.position = Vector2(-2, -2)
-	cross.size = Vector2(4, 4)
-	add_child(cross)
-
-	# Estat furtiu sota el punt de mira: només apareix ajupit i indica si algun
-	# NPC et té a la vista o si passes desapercebut.
-	_stealth_label = StealthIndicatorScript.new()
-	_stealth_label.anchor_left = 0.5
-	_stealth_label.anchor_top = 0.5
-	_stealth_label.anchor_right = 0.5
-	_stealth_label.anchor_bottom = 0.5
-	_stealth_label.position = Vector2(-100, 18)
-	_stealth_label.custom_minimum_size = Vector2(200, 0)
-	add_child(_stealth_label)
-
-	# Marcador d'impacte (creu daurada) al centre, invisible fins que fas mal.
-	_hit_marker = ColorRect.new()
-	_hit_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hit_marker.color = Color(1.0, 0.9, 0.6)
-	_hit_marker.anchor_left = 0.5
-	_hit_marker.anchor_top = 0.5
-	_hit_marker.anchor_right = 0.5
-	_hit_marker.anchor_bottom = 0.5
-	_hit_marker.position = Vector2(-8, -8)
-	_hit_marker.size = Vector2(16, 16)
-	_hit_marker.modulate.a = 0.0
-	add_child(_hit_marker)
-
-	# Ajuda discreta dins del joc. Les tecles de prova només surten en builds de
-	# desenvolupament: en release el jugador no ha de veure F1/F7/F9/F10/F11.
-	# El text canvia entre teclat i comandament segons el dispositiu actiu.
-	_hint_label = MenuStyle.label("", 13, GOLD_DIM)
-	_hint_label.name = "AjudaControls"
-	_hint_label.anchor_left = 0.0
-	_hint_label.anchor_top = 1.0
-	_hint_label.anchor_right = 0.0
-	_hint_label.anchor_bottom = 1.0
-	_hint_label.position = Vector2(24, -24)
-	_hint_label.custom_minimum_size = Vector2(1100, 0)
-	add_child(_hint_label)
+	HudLayout.build(self)
 	_refresh_hint_label()
-
-	# Rellotge del món: dia i hora del cicle de dia i nit.
-	_clock_label = MenuStyle.label("DIA 1 · 08:00", 15, GOLD_DIM)
-	_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_clock_label.anchor_left = 1.0
-	_clock_label.anchor_top = 1.0
-	_clock_label.anchor_right = 1.0
-	_clock_label.anchor_bottom = 1.0
-	_clock_label.position = Vector2(-210, -26)
-	_clock_label.custom_minimum_size = Vector2(186, 0)
-	_clock_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_clock_label)
-
-	# Indicador discret de la llanterna encesa (sobre el rellotge). Substitueix
-	# el missatge invasiu que sortia al centre en encendre-la o apagar-la.
-	_flashlight_label = MenuStyle.label("◉ LLANTERNA", 13, GOLD)
-	_flashlight_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_flashlight_label.anchor_left = 1.0
-	_flashlight_label.anchor_top = 1.0
-	_flashlight_label.anchor_right = 1.0
-	_flashlight_label.anchor_bottom = 1.0
-	_flashlight_label.position = Vector2(-210, -50)
-	_flashlight_label.custom_minimum_size = Vector2(186, 0)
-	_flashlight_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_flashlight_label.visible = GameState.flashlight_on
-	add_child(_flashlight_label)
-
-	# Estat de la Tiza (eufòria o baixada) amb el temps que queda, a sobre de
-	# l'indicador de la llanterna. Només es veu mentre l'efecte és actiu.
-	_tiza_label = MenuStyle.label("", 13, GOLD)
-	_tiza_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_tiza_label.anchor_left = 1.0
-	_tiza_label.anchor_top = 1.0
-	_tiza_label.anchor_right = 1.0
-	_tiza_label.anchor_bottom = 1.0
-	_tiza_label.position = Vector2(-210, -74)
-	_tiza_label.custom_minimum_size = Vector2(186, 0)
-	_tiza_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tiza_label.visible = false
-	add_child(_tiza_label)
-
-	# Subtítols de diàleg ambiental (brot del virus): comentaris dels NPC que
-	# apareixen com a text a la part baixa de la pantalla.
-	_subtitle = MenuStyle.label("", 16, Color(0.95, 0.9, 0.8))
-	_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_subtitle.anchor_left = 0.5
-	_subtitle.anchor_top = 1.0
-	_subtitle.anchor_right = 0.5
-	_subtitle.anchor_bottom = 1.0
-	_subtitle.position = Vector2(-340, -150)
-	_subtitle.custom_minimum_size = Vector2(680, 0)
-	_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_subtitle.modulate.a = 0.0
-	add_child(_subtitle)
 	add_child(SoundCues.new())
 	GameSettings.settings_changed.connect(_apply_accessibility)
 	_apply_accessibility.call_deferred()
@@ -1531,12 +1300,17 @@ func _on_clock_hour_changed(hour: int, day: int) -> void:
 		clock = get_node_or_null("/root/DayNight")
 	var suffix := " · NIT" if clock != null and clock.is_night() else ""
 	_clock_label.text = "DIA %d · %02d:00%s" % [day, hour, suffix]
+	# L'hora només s'ensenya sola quan es fa de nit o de dia.
+	if suffix != _last_day_part:
+		_last_day_part = suffix
+		_view.wake(&"clock")
 
 
 ## L'indicador de la llanterna només és visible mentre està encesa.
 func _on_flashlight_changed(on: bool) -> void:
 	if _flashlight_label != null:
 		_flashlight_label.visible = on
+		_view.wake(&"clock", 2.5)
 
 
 # --- Actualització -----------------------------------------------------------
@@ -1545,7 +1319,6 @@ func _refresh_all() -> void:
 	_on_health(GameState.health.current_hp(), GameState.health.max_hp())
 	_on_xp(GameState.stats.xp, GameState.stats.xp_to_next_level())
 	_level_label.text = "NIVELL %d" % GameState.stats.level
-	_name_label.text = _character_caption()
 	_on_points(GameState.stats.unspent_points)
 	_on_vaines(GameState.inventory.vaines)
 	_on_inventory()
@@ -1560,21 +1333,17 @@ func _refresh_all() -> void:
 		_on_clock_hour_changed(int(floor(clock.time_of_day)), clock.day)
 
 
-## Text del personatge actual per al HUD: "NOM · HOME/DONA".
-func _character_caption() -> String:
-	if GameState.character_name.is_empty():
-		return ""
-	return "%s · %s" % [GameState.character_name.to_upper(), GameState.gender_display().to_upper()]
-
-
 func _on_health(current: float, maximum: float) -> void:
-	_hp_label.text = "PV %d / %d" % [roundi(current), roundi(maximum)]
+	_hp_label.text = "%d" % roundi(current)
 	_hp_bar.max_value = maximum
 	_hp_bar.value = current
 	# La barra de PV passa a vermell quan la salut és baixa.
 	var ratio := current / maximum if maximum > 0.0 else 1.0
 	var low := ratio <= 0.3
-	_hp_bar.modulate = Color(0.9, 0.25, 0.2) if low else Color(1, 1, 1)
+	var tint := Color(1.0, 0.32, 0.26) if low else Color.WHITE
+	_hp_bar.modulate = tint
+	_hp_label.modulate = tint
+	_view.wake(&"life")
 	_low_health_strength = clampf((0.4 - ratio) / 0.4, 0.0, 1.0) * 0.72
 
 
@@ -1597,6 +1366,7 @@ func _on_xp(xp: int, xp_to_next: int) -> void:
 	_xp_bar.value = xp
 	if _xp_ready and xp > _last_xp:
 		_feedback_text("+%d XP" % (xp - _last_xp), "xp")
+		_view.wake(&"level")
 	_last_xp = xp
 	_xp_ready = true
 
@@ -1654,6 +1424,7 @@ func _on_attribute(attr: StringName, _new_value: int) -> void:
 
 func _on_vaines(amount: int) -> void:
 	_vaines_label.text = "⟡ %d VAINES" % amount
+	_view.wake(&"money")
 
 
 func _on_inventory() -> void:
@@ -1679,7 +1450,7 @@ func _on_equipment(_slot: StringName, _id: StringName) -> void:
 		parts.append(weapon_text)
 	if armor != null:
 		parts.append(armor.display_name)
-	_equip_label.text = "  ·  ".join(parts) if not parts.is_empty() else "— cap arma —"
+	_wake_if_changed(_equip_label, "  ·  ".join(parts), &"weapon")
 	var armor_defs := GameState.equipped_armor_defs()
 	_protection_label.visible = not armor_defs.is_empty()
 	_protection_label.text = "PROTECCIÓ · %s" % Armor.combined_protection_text(armor_defs)
@@ -1688,13 +1459,10 @@ func _on_equipment(_slot: StringName, _id: StringName) -> void:
 
 func _on_combat_hit(_target: Node, damage_applied: float, critical: bool = false,
 		sneak: bool = false) -> void:
-	# Marcador d'impacte: flaix al punt de mira + quantitat de mal. Els crítics
-	# surten amb un flaix més gran i daurat, i el text ho diu explícitament.
+	# Marca al punt de mira i quantitat de mal. Els crítics surten més grans i
+	# daurats, i el text ho diu explícitament.
 	_play_ui("crit" if critical else "hit")
-	_hit_marker.modulate = Color(1.0, 0.78, 0.25) if critical else Color(1, 1, 1)
-	_hit_marker.size = Vector2(18, 18) if critical else Vector2(10, 10)
-	var tw := create_tween()
-	tw.tween_property(_hit_marker, "modulate:a", 0.0, 0.35)
+	_crosshair.show_hit(critical)
 	if sneak:
 		_feedback_text("PER SORPRESA −%d" % roundi(damage_applied), "damage")
 	elif critical:
@@ -1745,26 +1513,36 @@ func _on_quitapenas_impact(outcome: int, _material_id: StringName, on_enemy: boo
 		audio.call("play_impact", material, player.global_position)
 
 
-## Mostra les bales de l'arma de foc equipada i les que queden a la motxilla
-## (`BALES 12 / 12  ·  40`), o amaga el
-## marc si l'arma no fa servir carregador (cos a cos, llançables).
+## Bales del carregador i, a continuació, les de la motxilla (`12 | 40`). El
+## bloc s'amaga amb les armes que no fan servir carregador.
 func _refresh_ammo() -> void:
 	if _ammo_label == null:
 		return
 	var weapon := GameState.equipped_weapon()
-	if weapon == null or not weapon.has_magazine():
-		_ammo_label.visible = false
+	_ammo_label.visible = weapon != null and weapon.has_magazine()
+	if not _ammo_label.visible:
 		return
 	var current := GameState.rounds_in_magazine(weapon)
-	_ammo_label.visible = true
-	if _reloading:
-		_ammo_label.text = "RECARREGANT…  %s" % weapon.magazine_text(current)
-		_ammo_label.modulate = Color(1.0, 1.0, 1.0, 0.6)
-	else:
-		_ammo_label.text = "%s  %s  ·  %d" % [
-			"CÀRREGA" if weapon.damage_type == Attribute.VOLTAGE else "BALES",
-			weapon.magazine_text(current), GameState.spare_rounds(weapon)]
-		_ammo_label.modulate = Color(1, 1, 1) if current > 0 else Color(1.0, 0.45, 0.4)
+	_wake_if_changed(_ammo_label, "RECARREGANT…" if _reloading
+		else "%d  |  %d" % [current, GameState.spare_rounds(weapon)], &"weapon")
+	_ammo_label.modulate = Color.WHITE if current > 0 or _reloading else Color(1.0, 0.45, 0.4)
+
+
+## L'arma no s'amaga mentre s'apunta, es recarrega o queden poques bales.
+func _weapon_needs_eyes() -> bool:
+	var weapon := GameState.equipped_weapon()
+	if weapon == null or not weapon.has_magazine():
+		return false
+	return _reloading or Input.is_action_pressed("aim") \
+		or GameState.rounds_in_magazine(weapon) <= weapon.magazine_size * HudLayout.LOW_AMMO
+
+
+## Canvia el text d'una etiqueta i, si és nou, ensenya el seu bloc.
+func _wake_if_changed(label: Label, text: String, block: StringName, time := HudVisibility.DEFAULT_TIME) -> void:
+	if label.text == text:
+		return
+	label.text = text
+	_view.wake(block, time)
 
 
 ## Un cop cos a cos ha estat aturat pel bloqueig: retroacció breu al centre.
@@ -1896,12 +1674,6 @@ func _feedback_next() -> void:
 	_show_feedback_message(text, kind)
 
 
-func _vbox() -> VBoxContainer:
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	return v
-
-
 ## So d'interfície a través de l'autoload, sense dependre'n a les proves.
 func _play_ui(kind: StringName, volume_offset_db := 0.0) -> void:
 	if not is_inside_tree():
@@ -1913,17 +1685,3 @@ func _play_ui(kind: StringName, volume_offset_db := 0.0) -> void:
 	if audio != null:
 		audio.call("play_ui", kind, volume_offset_db)
 
-
-func _make_bar(width: int, height: int) -> ProgressBar:
-	var b := ProgressBar.new()
-	b.custom_minimum_size = Vector2(width, height)
-	b.show_percentage = false
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.02, 0.02, 0.02, 0.85)
-	bg.border_color = GOLD_DIM
-	bg.set_border_width_all(1)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = GOLD
-	b.add_theme_stylebox_override("background", bg)
-	b.add_theme_stylebox_override("fill", fill)
-	return b
