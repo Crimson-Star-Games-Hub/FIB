@@ -930,7 +930,7 @@ func test_gritty_skulls_walls_cage_cloths_and_gate_mesh() -> void:
 
 
 func test_cloth_sways_in_the_wind() -> void:
-	var shader_text := _read_text(HERO_SHADER)
+	var shader_text := _read_text("res://shaders/hero_pbr_body.gdshaderinc")
 	assert_contains(shader_text, "sway_mode == 3", "El shader ha de tenir un mode d'oneig per a les teles del camp")
 	assert_contains(shader_text, "camp_wp", "L'oneig de les teles ha de dependre de la posició de món (lots fusionats)")
 	assert_contains(shader_text, "VERTEX.y += lift * sway_strength * 0.35 * weight",

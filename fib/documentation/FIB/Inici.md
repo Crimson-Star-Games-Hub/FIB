@@ -15,6 +15,7 @@ Vault de documentació del joc **FIB** (Godot 4.6, estètica art decó negre i d
 - [[TO DO]] — llista permanent de coses pendents demanades per a més endavant.
 - [[Projecte GOTY]] — pla per consolidar el joc abans d'afegir-hi coses: errors, coherència i profunditat de les mecàniques, per fases.
 - [[Pla de qualitat i polit]] — roadmap de millores, QoL, rendiment i polit per fases.
+- [[Pla gràfic realista i optimitzat]] — proposta per fases (2026-12-29) de rendiment, materials, il·luminació, assets i interfície, amb mesures reals i pressupostos.
 - [[Assets Brutalistes de l'Hospital]] — catàleg, materials i arquitectura Brutalista/Racionalista de l'Hospital Central (interior i exterior).
 - [[Assets Brutalistes de les cases]] — catàleg, materials i interior Brutalista de les cases dels veïns d'El Raso.
 - [[Assets Brutalistes de l'Església]] — catàleg, materials i interior Brutalista/Racionalista de l'església de El Raso.
@@ -45,6 +46,7 @@ Vault de documentació del joc **FIB** (Godot 4.6, estètica art decó negre i d
 - [[Guia de diàlegs i lore]] — cronologia, regla contra el lore dump, canon d'El Raso i checklist per escriure diàlegs.
 - [[Lore del Joc]] — els tres grans poders d'Ibèria i el rerefons polític del món.
 - [[Assets hero de la mansió]] — catàleg, pipeline Blender, materials i convencions dels 30 assets Art Deco de la mansió.
+- [[Armes reals]] — les quinze armes basades en models reals: estadístiques, modificacions i on viu cada peça.
 - [[Assets hero de la Fase C]] — catàleg, convencions i integració del tier hero de la Fase C: 7 armes, terminal de l'Inhibidor, llar, teles amb plecs, variants de trons i caixes, HeroDressing, portes HERO i banc de fabricació.
 - [[Personatges modulars (Fase E)]] - personatges modulars realistes amb MakeHuman/MPFB2 + Blender (53 ossos, 12 tons de pell amb rostre masculí/femení, variants envellides amb arrugues, cicatrius, 6 formes de cara, 17 pentinats, 2 barbes, roba interior i 23 malles de roba intercanviables amb cobertura `Hide_*`, 35 objectes amb tints, trama de teixit i protecció d'armadura), perfils de rol i gènere (`CharacterStyleLibrary`), roba al cadàver, `ClothingLibrary`, `ModularCharacter`, animacions procedurals (`CharacterAnimator`: parlar, apuntar, cops, rebre mal i morir), combat armat dels NPCs (`NpcWeaponLibrary`/`NpcCombat`), `CharacterPreview`, `ZonePalette` i unificació d'armes/NPCs.
 - [[Gossos mutants del clavegueram]] — model realista i animat dels gossos mutants (Tripo Studio + Blender: 38 ossos, 6 animacions Idle/Walk/Run/Attack/Hit/Death, textures PBR incrustades), integració amb `MutantDog`/`Enemy` i cadàvers persistents.

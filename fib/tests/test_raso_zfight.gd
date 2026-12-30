@@ -8,7 +8,7 @@ extends McpTestSuite
 ## Els GLB hero de Blender (cases, ajuntament, fàbriques, motel, església,
 ## escombraries, runa, cotxes...) i els models de porta tenen solapaments
 ## interns propis del model; queden pendents d'una reexportació de Blender i
-## s'exclouen aquí perquè aquesta prova vigila només la geometria de codi.
+## s'exclouen aquí (igual que els personatges modulars) perquè aquesta prova vigila només la geometria de codi.
 
 const RASO_SCENE := "res://scenes/raso.tscn"
 const GUARD := preload("res://scripts/zfight_guard.gd")
@@ -24,6 +24,7 @@ func _hide_non_code_nodes(node: Node) -> void:
 		var node_name := String(n3.name)
 		var skip := n3.has_meta("fib_asset") or node_name.begins_with("Hero_") \
 			or node_name == "PickupModel" \
+			or n3 is ModularCharacter \
 			or (n3.get_script() != null and (node_name.begins_with("Porta")
 				or node_name == "BancFabricacio" or node_name == "TapaClavegueram"))
 		if skip:
@@ -49,7 +50,8 @@ func test_raso_code_geometry_has_no_coplanar_conflicts_between_materials() -> vo
 	assert_true(world != null, "Falta el node World a raso.tscn")
 	if world == null:
 		return
-	_hide_non_code_nodes(world)
+	# Tota l'escena: els veïns pengen de `NPCSpawner`, fora de `World`.
+	_hide_non_code_nodes(scene)
 	var conflicts: Array = GUARD.find_conflicts(scene, {
 		"ignore_same_material": true,
 		# Les persones es mouen: aquí només es comprova geometria fixa.
@@ -64,6 +66,19 @@ func test_raso_code_geometry_has_no_coplanar_conflicts_between_materials() -> vo
 	assert_eq(conflicts.size(), 0,
 		"Hi ha geometries de codi d'El Raso amb cares coplanars entre materials (%d; primer: %s)" % [
 			conflicts.size(), first])
+
+
+func test_townspeople_do_not_share_market_spot() -> void:
+	# Dos veïns al mateix punt es dibuixen l'un dins l'altre.
+	var text := FileAccess.get_file_as_string("res://scripts/raso_community.gd")
+	var regex := RegEx.create_from_string(
+		"MARKET_MORNING_HOURS, \"position\": Vector3\\(([^)]*)\\)")
+	var seen: Dictionary = {}
+	for found in regex.search_all(text):
+		var spot := found.get_string(1)
+		assert_false(seen.has(spot), "Dos veïns comparteixen el punt del mercat (%s)" % spot)
+		seen[spot] = true
+	assert_true(seen.size() >= 10, "Calen els veïns del mercat")
 
 
 func test_hero_glb_assets_have_no_coplanar_conflicts_between_materials() -> void:

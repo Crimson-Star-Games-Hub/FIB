@@ -173,7 +173,8 @@ pause={
 
 [rendering]
 
-rendering_device/driver.windows="d3d12"
+rendering_device/driver.windows="vulkan"
+occlusion_culling/use_occlusion_culling=true
 lights_and_shadows/directional_shadow/size=2048
 textures/default_filters/anisotropic_filtering_level=3
 anti_aliasing/quality/msaa_3d=2

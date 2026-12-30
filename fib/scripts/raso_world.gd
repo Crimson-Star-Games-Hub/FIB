@@ -53,6 +53,9 @@ const PROMENADE_SCRIPT := preload("res://scripts/raso_promenade.gd")
 const STREET_DETAILS_SCRIPT := preload("res://scripts/raso_street_details.gd")
 const TOWN_HALL_FLAG_SCRIPT := preload("res://scripts/town_hall_flag.gd")
 const TOWN_HALL_PORCH_SCRIPT := preload("res://scripts/raso_town_hall_porch.gd")
+const PILOT := preload("res://scripts/raso_pilot_zone.gd")
+const YARDS_SCRIPT := preload("res://scripts/raso_yards.gd")
+const FACADE_DRESSER := preload("res://scripts/raso_facade_dresser.gd")
 const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
 const ROAD_BUILDER := preload("res://scripts/raso_road_builder.gd")
 const RASO_DAILY_LIFE_SCRIPT := preload("res://scripts/raso_daily_life.gd")
@@ -92,7 +95,7 @@ const FACTORY_DOOR_PROMPTS := [
 ]
 
 # Tapa de clavegueram del Carrer Major.
-const MANHOLE_POSITION := Vector3(2.5, 0.16, 58.0)
+const MANHOLE_POSITION := Vector3(2.5, 0.06, 58.0)
 
 # Rètol de benvinguda al poble, al final del Carrer Major i davant del polígon.
 # El tauler va muntat sobre dos pals dins de la seva amplada perquè no quedi
@@ -250,7 +253,6 @@ const MOTEL_POOL_GATE_HALF := 0.8
 const MOTEL_POOL_GATE_Z := -1.0
 
 # Paleta mediterrània pobra i desgastada.
-const SAND := Color(0.42, 0.36, 0.25)
 const ASPHALT := Color(0.13, 0.13, 0.14)
 const SIDEWALK := Color(0.38, 0.34, 0.27)
 const PLAZA_A := Color(0.46, 0.42, 0.33)
@@ -274,11 +276,9 @@ const RED := Color(0.55, 0.18, 0.13)
 
 var _mats: Dictionary = {}
 var _daily_life: Node3D
-var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	_rng.seed = 20261102
 	# Vida diària: fanals de nit, finestres i fum de les cases, rellotge i
 	# campana. Viu sota un node amb script perquè StaticBatcher no el fusioni.
 	_daily_life = RASO_DAILY_LIFE_SCRIPT.new()
@@ -309,6 +309,7 @@ func _ready() -> void:
 	_build_street_furniture()
 	_build_lights()
 	PERIMETER_SCRIPT.new(self).build()
+	YARDS_SCRIPT.new(self).build(self)
 	_build_bounds()
 	preload("res://scripts/static_batcher.gd").bake_deferred(self)
 
@@ -332,13 +333,10 @@ func register_market_stall(open_node: Node3D, closed_node: Node3D) -> void:
 # ============================================================================
 
 func _create_materials() -> void:
-	_mats["sand"] = MaterialFactory.make_material(SAND, 0.96, 0.0, 0.8, 7.0, 201)
 	# Tot l'asfalt d'El Raso (carrers, pàrquing, fàbriques i bosc) comparteix
 	# el mateix material PBR amb triplanar de món: una sola textura i cap costura.
 	_mats["asphalt"] = ROAD_BUILDER.asphalt_material()
 	_mats["sidewalk"] = MaterialFactory.make_material(SIDEWALK, 0.92, 0.0, 0.6, 4.0, 203)
-	_mats["plaza_a"] = MaterialFactory.make_material(PLAZA_A, 0.88, 0.0, 0.5, 3.0, 204)
-	_mats["plaza_b"] = MaterialFactory.make_material(PLAZA_B, 0.9, 0.0, 0.5, 3.0, 205)
 	_mats["plaster_a"] = MaterialFactory.make_material(PLASTER_A, 0.9, 0.0, 0.7, 3.0, 206)
 	_mats["plaster_b"] = MaterialFactory.make_material(PLASTER_B, 0.92, 0.0, 0.7, 3.0, 207)
 	_mats["plaster_c"] = MaterialFactory.make_material(PLASTER_C, 0.92, 0.0, 0.7, 3.0, 208)
@@ -351,8 +349,6 @@ func _create_materials() -> void:
 	_mats["glass"] = MaterialFactory.make_glass(Color(0.3, 0.4, 0.4, 0.4), 215)
 	_mats["dark"] = MaterialFactory.make_material(DARK, 0.85, 0.0, 0.3, 2.0, 216)
 	_mats["white"] = MaterialFactory.make_material(WHITE, 0.85, 0.0, 0.5, 3.0, 217)
-	_mats["green"] = MaterialFactory.make_material(GREEN, 0.95, 0.0, 0.6, 3.0, 218)
-	_mats["green_dry"] = MaterialFactory.make_material(GREEN_DRY, 0.95, 0.0, 0.5, 4.0, 219)
 	_mats["blue"] = MaterialFactory.make_material(BLUE, 0.85, 0.0, 0.5, 3.0, 220)
 	_mats["red"] = MaterialFactory.make_material(RED, 0.8, 0.0, 0.4, 3.0, 221)
 	_mats["emissive"] = _emissive_material(Color(1.0, 0.72, 0.38), 2.4)
@@ -366,7 +362,7 @@ func _create_materials() -> void:
 	b_conc_light.albedo_color = Color(0.64, 0.63, 0.58)
 	_mats["brut_concrete_light"] = b_conc_light
 	var b_steel := PBR_LIBRARY.make(&"steel")
-	b_steel.albedo_color = Color(0.24, 0.26, 0.28)
+	b_steel.albedo_color = PBR_LIBRARY.tint_for(&"steel", Color(0.24, 0.26, 0.28))
 	_mats["brut_steel"] = b_steel
 	_mats["brut_rust"] = PBR_LIBRARY.make(&"rust")
 	_mats["brut_glass"] = MaterialFactory.make_glass(Color(0.20, 0.28, 0.28, 0.65), 223)
@@ -388,7 +384,6 @@ func _create_materials() -> void:
 	# Vora de pedra del paviment de vianants, més fosca que les llosanes.
 	var b_edge := PBR_LIBRARY.make(&"concrete")
 	b_edge.albedo_color = Color(0.31, 0.29, 0.25)
-	_mats["paving_edge"] = b_edge
 
 
 func _emissive_material(color: Color, energy: float) -> StandardMaterial3D:
@@ -475,28 +470,7 @@ func _build_ground() -> void:
 	add_child(ground)
 	# Terreny amb desnivells: carenes perimetrals i turons d'edificis.
 	TERRAIN_SCRIPT.new(self).build(ground)
-	# Taques de terra sec i pedres grans (seguint el relleu: s'inclinen amb la
-	# normal del terreny perquè en les rampes no aixequin cap vora). No es
-	# posen damunt del camí de grava de la platja: quedarien com a rectangles
-	# clars sobre la cinta i trencarien la continuïtat del camí.
-	var path_half_clear := BEACH_GATE_SCRIPT.PATH_SHOULDER_WIDTH * 0.5 + 2.0
-	for i in range(70):
-		var size := Vector3(_rng.randf_range(0.3, 1.6), 0.04, _rng.randf_range(0.3, 1.6))
-		var x := _rng.randf_range(-78.0, 78.0)
-		var z := _rng.randf_range(-88.0, 78.0)
-		if x > BEACH_GATE_SCRIPT.PATH_START_X - 2.0 \
-				and x < BEACH_GATE_SCRIPT.PATH_WALKABLE_END_X \
-				and absf(z - BEACH_GATE_SCRIPT.PATH_Z) < path_half_clear:
-			continue
-		# Les taques de sorra tampoc no poden quedar damunt del passeig de
-		# llosanes ni de l'asfalt del carrer.
-		if PROMENADE_SCRIPT.contains_point(x, z, 0.9):
-			continue
-		if absf(x) < 8.2 and z >= MAIN_STREET_START_Z - 0.5 and z <= ROAD_Z1 + 0.5:
-			continue
-		var yaw := _rng.randf_range(0.0, TAU)
-		_sloped_box(size, Vector3(x, TERRAIN_SCRIPT.height(x, z) + 0.03, z),
-			_mat("sand"), _ground_basis(x, z, yaw), ground)
+	# La grava, les roderes i l'herba trepitjada les dibuixa el shader del terreny.
 
 
 func _build_roads() -> void:
@@ -510,15 +484,8 @@ func _build_roads() -> void:
 	# passeig `PasseigPeatonal`. Els antics carrers transversals (Z −31 i
 	# Z 32), que travessaven cases, l'església, el mercat i la casa ranchera,
 	# ja no existeixen com a carretera.
-	_road_follow(roads, Vector3(0, 0, MAIN_STREET_ROAD_START_Z), Vector3(0, 0, ROAD_Z1), 15.0, 0.04, _mat("asphalt"), 12)
-	for z in range(int(MAIN_STREET_START_Z) + 4, int(ROAD_Z1) - 2, 9):
-		_ground_decal(Vector3(0.3, 0.012, 2.6), Vector3(0.0, 0.0, float(z)), _mat("white"), 0.0, roads)
-	# Esquerdes i pedres a l'asfalt del Carrer Major sud.
-	for i in range(18):
-		var x := _rng.randf_range(-7.0, 7.0)
-		var z := _rng.randf_range(MAIN_STREET_START_Z + 2.0, ROAD_Z1 - 2.0)
-		_ground_decal(Vector3(_rng.randf_range(0.15, 0.5), 0.012, _rng.randf_range(0.6, 2.2)),
-			Vector3(x, 0.0, z), _mat("dark"), _rng.randf_range(0, TAU), roads, 0.070)
+	_road_follow(roads, Vector3(0, 0, MAIN_STREET_ROAD_START_Z), Vector3(0, 0, ROAD_Z1), 15.0, 0.04, PILOT.street_asphalt(), 12)
+	# Les marques, els pedaços i les esquerdes els dibuixa el shader.
 
 	# Passeig peatonal del pàrquing de l'Hospital fins a la Plaça Major.
 	PROMENADE_SCRIPT.new(self).build(roads)
@@ -742,30 +709,10 @@ func _build_plaza() -> void:
 	var plaza := Node3D.new()
 	plaza.name = "PlacaMajor"
 	add_child(plaza)
-	# Esplanada de formigó: llosa base de formigó fosc i graella de lloses grans
-	# de formigó vist (algunes falten o estan desnivellades).
-	_mesh_box(Vector3(68.0, 0.08, 52.0), Vector3(0, 0.045, -4.0), _mat("brut_concrete_dark"), Vector3.ZERO, plaza)
-	# Les llosanes cobreixen tota la llosa base (X −34..34, Z −30..22) amb la
-	# graella centrada a la font; així la vora nord de la plaça enllaça
-	# exactament amb el passeig peatonal de l'hospital, sense una franja de
-	# formigó fosc al davant de les façanes de l'església i l'Ajuntament.
-	var step := 4.0
-	for ix in range(17):
-		for iz in range(13):
-			if (ix * 7 + iz * 11) % 23 == 0:
-				continue
-			var x := -34.0 + step * 0.5 + float(ix) * step
-			var z := -30.0 + step * 0.5 + float(iz) * step
-			var mat := _mat("brut_concrete_light") if (ix + iz) % 2 == 0 else _mat("brut_concrete")
-			var rot := Vector3.ZERO
-			if (ix * 5 + iz * 7) % 29 == 0:
-				rot = Vector3(deg_to_rad(1.0), 0.0, deg_to_rad(-0.8))
-			_mesh_box(Vector3(step - 0.14, 0.035, step - 0.14), Vector3(x, 0.095, z), mat, rot, plaza)
-	# Rotonda central de llambordins de formigó.
-	_mesh_cylinder(7.6, 0.035, Vector3(0, 0.10, -4.0), _mat("brut_concrete_dark"), Vector3.ZERO, plaza)
-	_mesh_cylinder(6.4, 0.05, Vector3(0, 0.11, -4.0), _mat("brut_concrete_light"), Vector3.ZERO, plaza)
-	# Font seca brutalista (peça hero de Blender: brocal, tassa, monòlit i canonades).
-	_hero("fountain", Vector3(0.0, 0.13, -4.0), 0.0, 1.0, true, plaza)
+	# Paviment de lloses petites i rotonda de llambordins (X −34..34, Z −30..22).
+	PILOT.build_plaza_floor(self, plaza)
+	# Font seca de pedra: pica rodona, dues tasses amb gallons i pinya.
+	_hero(PILOT.asset_for("fountain"), Vector3(0.0, 0.11, -4.0), 0.0, 1.0, true, plaza)
 	# Rètol de la plaça sobre un pal de formigó.
 	_mesh_box(Vector3(0.22, 3.2, 0.22), Vector3(-13.0, 1.6, -24.0), _mat("brut_concrete_dark"), Vector3.ZERO, plaza)
 	_add_sign("PLAZA MAYOR", Vector3(-13.0, 3.3, -24.0), 0.0, 30, Color(0.88, 0.84, 0.72))
@@ -1092,7 +1039,7 @@ func _build_town_hall() -> void:
 	var cx := 19.0
 	var cz := -42.0
 	var gy := TERRAIN_SCRIPT.height(cx, cz)
-	_hero("town_hall", Vector3(cx, gy, cz), 0.0, 1.0, false, hall)
+	PILOT.paint_walls(_hero("town_hall", Vector3(cx, gy, cz), 0.0, 1.0, false, hall), PILOT.HOUSE_WALLS[0])
 	# Bandera gran i esquinçada onejant al pal del terrat (asset a part perquè
 	# el vèrtex shader no es fusioni amb l'edifici estàtic).
 	const FLAG_LOCAL := Vector3(-9.13, 20.2, 8.6)
@@ -1432,27 +1379,14 @@ func _build_factories() -> void:
 	])
 	var esplanade_pieces := Geometry2D.clip_polygons(esplanade, clip_poly)
 	ROAD_BUILDER.build_slab_polygons(district, "EsplanadaIndustrial", esplanade_pieces,
-		0.055, 0.0, _mat("brut_concrete_dark"))
+		0.055, 0.0, PILOT.paving(&"pads"))
 	var apron := PackedVector2Array([
 		Vector2(-69.0, 72.0), Vector2(69.0, 72.0),
 		Vector2(69.0, 80.0), Vector2(-69.0, 80.0),
 	])
 	var apron_pieces := Geometry2D.clip_polygons(apron, clip_poly)
 	ROAD_BUILDER.build_slab_polygons(district, "LlosanaPoligon", apron_pieces,
-		0.053, 0.003, _mat("brut_concrete"))
-	for x in range(-60, 61, 12):
-		if x == int(FACTORY_LINK_AXIS_X):
-			continue  # el passadís de la carretera travessa l'esplanada
-		_mesh_box(Vector3(0.14, 0.03, 23.0), Vector3(float(x), 0.066, 92.0),
-			_mat("brut_steel"), Vector3.ZERO, district)
-	# Esquerdes a la llosana de formigó (fora de l'asfalt).
-	for i in range(18):
-		var cx := _rng.randf_range(-68.0, 68.0)
-		var cz := 77.0 + _rng.randf_range(-3.5, 3.5)
-		if absf(cx) < 8.0 or Geometry2D.is_point_in_polygon(Vector2(cx, cz), link_poly):
-			continue
-		_mesh_box(Vector3(_rng.randf_range(0.6, 2.4), 0.012, _rng.randf_range(0.12, 0.4)),
-			Vector3(cx, 0.0605, cz), _mat("dark"), Vector3(0, _rng.randf_range(0, TAU), 0), district)
+		0.053, 0.003, PILOT.paving(&"pads"))
 
 	# Fanals de l'esplanada (alguns morts).
 	for spec in [
@@ -1472,7 +1406,7 @@ func _build_factories() -> void:
 	_build_dumpster(Vector3(-12.0, 0.0, 76.5), district)
 	_build_car(Vector3(-20.0, 0.0, 68.0), PI * 0.5, false, district)
 	_build_car(Vector3(-28.0, 0.0, 66.0), PI * 0.5, true, district)
-	for pos in [Vector3(-23.0, 0.0, 99.0), Vector3(72.0, 0.0, 98.0),
+	for pos in [Vector3(-20.5, 0.0, 98.0), Vector3(72.0, 0.0, 98.0),
 			Vector3(-63.0, 0.0, 82.0), Vector3(63.0, 0.0, 86.0)]:
 		_build_dead_tree(pos, district)
 	_rubble_pile(Vector3(-36.0, 0.0, 75.5), 3.0, 14, district)
@@ -1491,7 +1425,8 @@ func _build_factory(center: Vector3, index: int, parent: Node3D) -> void:
 
 	var front_z := -FACTORY_D * 0.5
 	var ruined := index == 2
-	_hero("factory_ruined" if ruined else "factory", Vector3.ZERO, 180.0, 1.0, false, factory)
+	PILOT.paint_walls(_hero("factory_ruined" if ruined else "factory", Vector3.ZERO, 180.0, 1.0,
+		false, factory), PILOT.FACTORY_WALL)
 	_collision_box(Vector3(FACTORY_W, FACTORY_H, FACTORY_D), Vector3(0.0, FACTORY_H * 0.5, 0.0), factory)
 	RASO_WEAR.new(self).dress_factory(factory, index, front_z, ruined)
 
@@ -1607,13 +1542,7 @@ func _build_manhole() -> void:
 	add_child(sewer)
 	var pos := MANHOLE_POSITION
 
-	# Closca de formigó, anell de ferro i forat fosc sota la tapa.
-	_mesh_box(Vector3(2.8, 0.04, 2.8), pos + Vector3(0.0, 0.01, 0.0),
-		_mat("sidewalk"), Vector3.ZERO, sewer)
-	_mesh_cylinder(0.98, 0.12, pos + Vector3(0.0, 0.06, 0.0), _mat("rust"),
-		Vector3.ZERO, sewer)
-	_mesh_cylinder(0.8, 0.06, pos + Vector3(0.0, 0.11, 0.0), _mat("dark"),
-		Vector3.ZERO, sewer)
+	PILOT.build_manhole_frame(self, sewer, pos)
 
 	var hatch = MANHOLE_SCRIPT.new()
 	hatch.name = "TapaClavegueram"
@@ -1691,9 +1620,11 @@ func _build_house(center: Vector3, w: float, d: float, floors: int, yaw: float,
 	parent.add_child(house)
 	var h := 3.6 * float(floors)
 	var asset := "house_2f" if floors >= 2 else "house_1f"
-	_hero(asset, Vector3.ZERO, 0.0, 1.0, false, house)
+	PILOT.paint_walls(_hero(asset, Vector3.ZERO, 0.0, 1.0, false, house),
+		PILOT.HOUSE_WALLS[palette % PILOT.HOUSE_WALLS.size()])
 	_collision_box(Vector3(w, h + 0.2, d), Vector3(0, (h + 0.2) * 0.5, 0), house)
 	RASO_WEAR.new(self).dress_house(house, palette, ruined, h)
+	FACADE_DRESSER.new(self).dress_house(house, floors, ruined)
 	# Façana: porta (les cases dels veïns tenen interior de veritat; la resta
 	# són portes tapiades amb taulons, sense prompt ni text) i finestres ja
 	# modelades al GLB. Les cases habitades encenen les finestres i el fum.
@@ -1834,22 +1765,9 @@ func _build_ruins() -> void:
 	# Mur caigut i solars buits (lleugerament enfonsats perquè les peces
 	# inclinades no aixequin cap cantonada del terra).
 	_broken_wall(_g(Vector3(-58.0, 0.0, 10.0)), 14.0, 0.0, ruins)
-	_broken_wall(_g(Vector3(58.0, 0.0, 62.0)), 12.0, PI * 0.5, ruins)
-	_broken_wall(_g(Vector3(62.0, 0.0, 66.0)), 10.0, 0.0, ruins)
-	# Vegetació seca i mates, inclinades amb el terreny (fora del paviment
-	# del passeig peatonal).
-	var occupied := _prop_rects()
-	for i in range(30):
-		var x := _rng.randf_range(-76.0, 76.0)
-		var z := _rng.randf_range(-86.0, 76.0)
-		var size := Vector3(_rng.randf_range(0.5, 1.4), _rng.randf_range(0.25, 0.7), _rng.randf_range(0.5, 1.4))
-		if PROMENADE_SCRIPT.contains_point(x, z, 0.8):
-			continue
-		var yaw := _rng.randf_range(0.0, TAU)
-		if occupied.any(func(r: Rect2) -> bool: return r.has_point(Vector2(x, z))):
-			continue
-		_sloped_box(size, Vector3(x, TERRAIN_SCRIPT.height(x, z) + size.y * 0.5 - 0.05, z),
-			_mat("green_dry"), _ground_basis(x, z, yaw), ruins)
+	# Aquestes dues fan cantonada: l'una s'acaba on comença l'altra.
+	_broken_wall(_g(Vector3(58.0, 0.0, 59.3)), 14.0, PI * 0.5, ruins)
+	_broken_wall(_g(Vector3(62.8, 0.0, 66.0)), 9.2, 0.0, ruins)
 	# Cartell de benvinguda al poble: tauler i pals de formigó amb tirants
 	# d'acer (peça hero RB_WelcomeSign). Els pals queden dins de l'amplada del
 	# tauler (WELCOME_SIGN_POST_X) i el rètol s'enganxa a la cara nord.
@@ -1859,20 +1777,6 @@ func _build_ruins() -> void:
 	_add_sign("EL RASO",
 		_g(WELCOME_SIGN_CENTER + Vector3(0.0, 0.0, -WELCOME_SIGN_SIZE.z * 0.5 - 0.06)),
 		PI, 54, Color(0.94, 0.88, 0.72))
-
-
-## Planta dels edificis i props ja posats, amb un marge perquè cap mata no hi entri.
-func _prop_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = []
-	for node in find_children("*", "Node3D", true, false):
-		if not node.has_meta(&"fib_asset"):
-			continue
-		var box := AABB()
-		for mesh in node.find_children("*", "MeshInstance3D", true, false):
-			var part: AABB = mesh.global_transform * mesh.get_aabb()
-			box = part if box.size == Vector3.ZERO else box.merge(part)
-		rects.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z).grow(1.0))
-	return rects
 
 
 ## Col·lisió explícita del rètol de benvinguda: pals, blocs baixos i tauler
@@ -1899,14 +1803,7 @@ func _broken_wall(pos: Vector3, length: float, yaw: float, parent: Node3D) -> vo
 	root.position = pos
 	root.rotation.y = yaw
 	parent.add_child(root)
-	var segments := int(length / 1.4)
-	for i in range(segments):
-		var h := 0.6 + float((i * 5) % 5) * 0.55
-		var x := -length * 0.5 + 0.7 + float(i) * 1.4
-		# Els blocs s'enfonsen 0,16 m: la inclinació màxima no aixeca cap
-		# aresta per sobre del terra.
-		_mesh_box(Vector3(1.25, h + 0.16, 0.45), Vector3(x, h * 0.5 - 0.08, 0), _mat("plaster_b"),
-			Vector3(0, 0, deg_to_rad(-4.0 + float(i % 3) * 4.0)), root)
+	PILOT.build_ruin_wall(self, root, length)
 
 
 func _rubble_pile(center: Vector3, radius: float, count: int, parent: Node3D) -> void:
@@ -1922,7 +1819,8 @@ func _rubble_pile(center: Vector3, radius: float, count: int, parent: Node3D) ->
 		scale_f *= 0.85
 	local.y -= 0.07 * scale_f
 	var yaw := float((int(absf(center.x * 7.0 + center.z * 13.0))) % 360)
-	_hero("rubble", local, yaw, scale_f, false, parent)
+	scale_f *= PILOT.RUBBLE_SCALE
+	_hero(PILOT.asset_for("rubble"), local, yaw, scale_f, false, parent)
 
 
 # ============================================================================
@@ -1950,11 +1848,12 @@ func _build_street_furniture() -> void:
 	_build_car(_g(Vector3(4.0, 0.0, 66.0)), -0.2, false, furniture)
 	_build_car(_g(Vector3(-3.0, 0.0, 8.0)), 1.1, true, furniture)
 	_build_car(_g(Vector3(-4.0, 0.0, 60.0)), 0.4, true, furniture)
+	FACADE_DRESSER.new(self).build_cables(furniture)
 	# Contenidors i brossa.
 	for pos in [Vector3(29.0, 0.0, 46.0), Vector3(-10.0, 0.0, 30.0)]:
 		_build_dumpster(_g(pos), furniture)
 	# Parada d'autobús.
-	_build_bus_stop(_g(Vector3(-10.5, 0.0, 52.0)), furniture)
+	_build_bus_stop(PILOT.BUS_STOP_POSITION, furniture)
 	# Arbres morts aïllats.
 	for pos in [Vector3(-16.0, 0.0, 34.0), Vector3(18.0, 0.0, -56.0), Vector3(56.0, 0.0, 24.0)]:
 		_build_dead_tree(_g(pos), furniture)
@@ -1962,14 +1861,16 @@ func _build_street_furniture() -> void:
 
 func _build_street_lamp(pos: Vector3, broken: bool, parent: Node3D) -> void:
 	# Fanal racionalista de formigó i acer amb braç volat (peça hero).
-	var lamp_node := _hero("street_lamp", pos, 0.0, 1.0, false, parent)
+	# El braç mira sempre cap al mig del carrer.
+	var yaw := 180.0 if pos.x > 0.0 else 0.0
+	var lamp_node := _hero(PILOT.asset_for("street_lamp"), pos, yaw, 1.0, false, parent)
 	_collision_box(Vector3(0.42, 5.0, 0.42), pos + Vector3(0.0, 2.5, 0.0), parent)
 	if broken:
 		if lamp_node != null:
 			_dim_asset_emissive(lamp_node, _mat("metal"))
 		return
 	var lamp := OmniLight3D.new()
-	lamp.position = pos + Vector3(1.0, 4.9, 0)
+	lamp.position = pos + PILOT.LAMP_LIGHT_OFFSET.rotated(Vector3.UP, deg_to_rad(yaw))
 	lamp.light_color = Color(1.0, 0.78, 0.48)
 	lamp.light_energy = 2.6
 	lamp.omni_range = 13.0
@@ -1996,20 +1897,21 @@ func _dim_asset_emissive(node: Node, mat: Material) -> void:
 
 
 func _build_power_pole(pos: Vector3, parent: Node3D) -> void:
-	# Pal de formigó amb creuetes d'acer, aïlladors i transformador.
-	_hero("power_pole", pos, 0.0, 1.0, false, parent)
+	# Pal de fusta amb creuetes, aïlladors i transformador.
+	_hero(PILOT.asset_for("power_pole"), pos, 0.0, 1.0, false, parent)
 	_collision_box(Vector3(0.42, 8.0, 0.42), pos + Vector3(0.0, 4.0, 0.0), parent)
 
 
 func _build_bench(pos: Vector3, yaw: float, parent: Node3D) -> void:
 	# Banc de formigó i fustes de fusta (peça hero amb col·lisió).
-	_hero("bench", pos, rad_to_deg(yaw), 1.0, true, parent)
+	_hero(PILOT.asset_for("bench"), pos, rad_to_deg(yaw), 1.0, true, parent)
 
 
 func _build_dead_tree(pos: Vector3, parent: Node3D) -> void:
-	# Arbre mort amb branques retorçades (peça hero RB_DeadTree).
+	# Arbre mort: alzina o olivera, segons el lloc.
+	var tree := PILOT.dead_tree_for(pos)
 	var yaw := float(int(absf(pos.x * 5.0 + pos.z * 11.0)) % 360)
-	_hero("dead_tree", pos, yaw, 0.9 + float(int(absf(pos.z * 3.0)) % 3) * 0.06, false, parent)
+	_hero(String(tree[0]), pos, yaw, float(tree[1]), false, parent)
 
 
 func _build_car(pos: Vector3, yaw: float, wrecked: bool, parent: Node3D) -> Node3D:
@@ -2021,7 +1923,10 @@ func _build_car(pos: Vector3, yaw: float, wrecked: bool, parent: Node3D) -> Node
 	var car := Node3D.new()
 	car.transform = Transform3D(_ground_basis(pos.x, pos.z, yaw), pos)
 	parent.add_child(car)
-	_hero("car_wreck" if wrecked else "car", Vector3.ZERO, 0.0, 1.0, false, car)
+	var asset := PILOT.asset_for("car_wreck" if wrecked else "car")
+	var model := _hero(asset, Vector3.ZERO, 0.0, 1.0, false, car)
+	if model != null:
+		PILOT.paint_car(model, car.global_position)
 	var body := StaticBody3D.new()
 	body.name = "ColisioCotxe"
 	body.position = Vector3(0.0, 0.78, 0.0)
@@ -2037,9 +1942,9 @@ func _build_dumpster(pos: Vector3, parent: Node3D) -> void:
 
 
 func _build_bus_stop(pos: Vector3, parent: Node3D) -> void:
-	# Marquesina d'autobús racionalista amb banc integrat (RB_BusStop).
-	_hero("bus_stop", pos, 0.0, 1.0, false, parent)
-	_collision_box(Vector3(3.9, 1.95, 0.32), pos + Vector3(0.0, 1.15, 0.78), parent)
+	# Marquesina d'autobús amb banc integrat (RB_BusShelter), d'esquena a la casa.
+	_hero("bus_shelter", pos, PILOT.BUS_STOP_YAW, 1.0, false, parent)
+	_collision_box(Vector3(0.45, 1.95, 3.9), pos + Vector3(-0.62, 1.15, 0.0), parent)
 
 
 func _build_crate(pos: Vector3, parent: Node3D) -> void:

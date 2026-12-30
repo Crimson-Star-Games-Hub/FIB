@@ -28,7 +28,7 @@ func _create_materials() -> void:
 	mats["mud"] = PBR.make(&"camp_mud")
 	mats["soil"] = PBR.make(&"camp_forest_soil")
 	var rough := PBR.make(&"wood")
-	rough.albedo_color = Color(0.54, 0.40, 0.26)
+	rough.albedo_color = PBR.tint_for(&"wood", Color(0.54, 0.40, 0.26))
 	mats["wood_rough"] = rough
 	mats["tarp_red"] = HeroMaterialLibrary.get_material("MAT_VandalRed")
 	mats["tarp_olive"] = HeroMaterialLibrary.get_material("MAT_TarpPatch")

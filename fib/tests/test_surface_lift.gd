@@ -17,26 +17,31 @@ func test_trims_win_over_their_base() -> void:
 	assert_gt(wood, concrete, "La fusta ha de quedar davant del formigó")
 
 
-func test_same_material_keeps_its_place() -> void:
-	assert_eq(SurfaceLift.amount(SurfaceLift.Family.WOOD, "MAT_Wood"),
-		SurfaceLift.amount(SurfaceLift.Family.WOOD, "MAT_Wood"),
-		"Un material no pot canviar de lloc d'una càrrega a l'altra")
+## Parelles d'una mateixa peça que coincidien segons l'ordre de càrrega.
+func test_known_pairs_never_share_a_family() -> void:
+	for pair in [["MAT_Paper", "MAT_HazardYellow"], ["MAT_FactoryBrick", "MAT_ConcreteDark"]]:
+		assert_gt(SurfaceLift.family_of(pair[0]), SurfaceLift.family_of(pair[1]),
+			"%s ha de quedar davant de %s" % pair)
 
 
-func test_world_materials_are_all_different() -> void:
-	var seen := []
-	for i in SurfaceLift.ORDERS:
-		var lift := SurfaceLift.of(MaterialFactory.make_material(Color(0.3, 0.3, 0.3)))
-		for other in seen:
-			assert_gt(absf(lift - float(other)), SurfaceLift.MIN_SEPARATION,
-				"Dos materials seguits del mateix món no poden coincidir")
-		seen.append(lift)
+func test_lift_is_imperceptible() -> void:
+	var most := SurfaceLift.amount(SurfaceLift.Family.PAPER)
+	assert_gt(0.002, most * 5.0, "A 5 m no pot avançar més de 2 mm")
+	assert_gt(0.005, most * 20.0, "A 20 m no pot tapar un text separat 5 mm de la placa")
 
 
-func test_shape_is_untouched() -> void:
-	var mat := MaterialFactory.make_metal(Color(0.5, 0.5, 0.5))
-	assert_false(mat.grow, "Inflar la malla obre escletxes a les arestes")
-	assert_true(mat.use_z_clip_scale, "La separació ha de ser només de profunditat")
-	assert_gt(0.001, 1.0 - mat.z_clip_scale, "Ha de ser imperceptible")
-	var glass := MaterialFactory.make_glass(Color(0.5, 0.5, 0.5, 0.4))
-	assert_false(glass.use_z_clip_scale, "El vidre ja té el seu propi ordre de pintat")
+## `z_clip_scale` creix amb el quadrat de la distància: travessava parets i rètols.
+func test_no_material_uses_z_clip_scale() -> void:
+	for mat in [MaterialFactory.make_metal(Color(0.5, 0.5, 0.5)),
+			MaterialFactory.make_gold(Color(0.8, 0.6, 0.3)), PbrMaterialLibrary.make(&"wood")]:
+		assert_false(mat.use_z_clip_scale, "Els materials estàndard no s'avancen")
+		assert_false(mat.grow, "Inflar la malla obre escletxes a les arestes")
+	var code := FileAccess.get_file_as_string("res://shaders/hero_pbr_body.gdshaderinc")
+	assert_false(code.contains("Z_CLIP_SCALE ="), "L'ombrejador ha d'avançar en proporció a la distància")
+
+
+## La qualitat Baix canvia d'ombrejador: la separació hi ha de ser igualment.
+func test_both_hero_shaders_support_the_lift() -> void:
+	for path in [PbrShaderMaterial.SHADER_PATH, PbrShaderMaterial.SIMPLE_SHADER_PATH]:
+		var names := (load(path) as Shader).get_shader_uniform_list().map(func(u): return u.name)
+		assert_true(String(SurfaceLift.SHADER_PARAM) in names, "%s no separa les superfícies" % path)

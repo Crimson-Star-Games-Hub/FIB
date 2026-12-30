@@ -113,6 +113,6 @@ func test_generated_streets_and_promenade_have_no_material_conflicts() -> void:
 		"exclude_names": ["Bancs"],
 		"max_conflicts": 12,
 	})
-	var first: Dictionary = conflicts[0] if not conflicts.is_empty() else {}
+	var first: Variant = conflicts[0] if not conflicts.is_empty() else {}
 	assert_eq(conflicts.size(), 0,
 		"Hi ha cares coplanars entre materials diferents als carrers o al passeig: %s" % str(first))

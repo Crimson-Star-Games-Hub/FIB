@@ -21,11 +21,11 @@ ambient_light_color = Color(0.66, 0.58, 0.48, 1)
 ambient_light_energy = 1.12
 ambient_light_sky_contribution = 0.48
 tonemap_mode = 3
-tonemap_exposure = 1.18
+tonemap_exposure = 1.1
 tonemap_white = 6.0
 adjustment_enabled = true
 adjustment_contrast = 1.05
-adjustment_saturation = 0.88
+adjustment_saturation = 0.94
 glow_enabled = true
 glow_levels/1 = true
 glow_levels/2 = true
@@ -104,6 +104,7 @@ zone = "caos_casco"
 
 [node name="SkyWeather" type="Node3D" parent="."]
 script = ExtResource("12_weather")
+open_air = true
 climate_enabled = true
 auto_weather = true
 weather_zone = "casco"

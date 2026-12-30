@@ -16,6 +16,7 @@ const FLUTE_SEGMENTS := 96
 ## redondegen a mil·límetres perquè les mides calculades (x1 - x0, etc.)
 ## coincideixin encara que arribin amb soroll de coma flotant.
 const CACHE_SCALE := 1000.0
+const SOLID_BOX_META := &"solid_box_size"
 static var _bevel_cache: Dictionary = {}
 static var _fluted_cache: Dictionary = {}
 static var _cylinder_cache: Dictionary = {}
@@ -209,6 +210,8 @@ static func beveled_box(size: Vector3, bevel := DEFAULT_BEVEL) -> Mesh:
 
 	st.generate_tangents()
 	var mesh := st.commit()
+	# `StaticOccluder` hi llegeix la mida per tractar-la com una caixa massissa.
+	mesh.set_meta(SOLID_BOX_META, s)
 	_bevel_cache[key] = mesh
 	return mesh
 

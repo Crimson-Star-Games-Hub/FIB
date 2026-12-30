@@ -13,8 +13,23 @@ const WEAPON_RADIUS := {
 	&"pistola_casolana": 32.0,
 	&"escopeta_rovell": 40.0,
 	&"arc_voltage": 16.0,
+	&"glock_17": 28.0,
+	&"colt_1911": 32.0,
+	&"colt_python": 38.0,
+	&"uzi": 30.0,
+	&"mp5": 28.0,
+	&"ak47": 42.0,
+	&"m4a1": 40.0,
+	&"cetme_c": 46.0,
+	&"mauser_m43": 48.0,
+	&"dragunov_svd": 46.0,
+	&"winchester_94": 42.0,
+	&"remington_870": 42.0,
+	&"taser_x26": 10.0,
 }
 const RANGED_RADIUS := 28.0
+## Part del radi que queda amb cada millora.
+const MOD_RADIUS := {&"silenciador": 0.4}
 ## Un cop de bat o de puny gairebé no se sent.
 const MELEE_RADIUS := 4.0
 ## Fracció del radi que travessa una paret o una porta tancada.
@@ -29,7 +44,10 @@ static func radius_for(weapon: ItemDef) -> float:
 		return MELEE_RADIUS
 	if weapon.throwable:
 		return 0.0
-	return float(WEAPON_RADIUS.get(MagazineStore.model_of(weapon), RANGED_RADIUS))
+	var radius := float(WEAPON_RADIUS.get(MagazineStore.model_of(weapon), RANGED_RADIUS))
+	for mod in weapon.mods:
+		radius *= float(MOD_RADIUS.get(mod, 1.0))
+	return radius
 
 
 ## Fa sentir un soroll a tothom que hi sigui a l'abast. `source` és el cos que

@@ -135,10 +135,10 @@ func _add_ribbon(parent: Node3D, node_name: String, pts: Array[Vector2], width: 
 			_ribbon_tri(st, tri[0], tri[1], tri[2])
 		if with_sides:
 			var drop := Vector3(0.0, top_offset - PATH_BOTTOM_OFFSET, 0.0)
+			# Les normals ja van posades: recalcular-les barrejaria dalt i costats.
 			for tri in [[a0, b0 - drop, b0], [a0, a0 - drop, b0 - drop],
 					[a1, b1 - drop, b1], [a1, a1 - drop, b1 - drop]]:
 				_side_tri(st, tri[0], tri[1], tri[2])
-	st.generate_normals()
 	st.generate_tangents()
 	var mesh := st.commit()
 	var mi := MeshInstance3D.new()
@@ -173,7 +173,6 @@ func _add_ruts(parent: Node3D, pts: Array[Vector2]) -> void:
 			var b1 := right_pts[i + 1]
 			for tri in [[a0, b1, b0], [a0, a1, b1]]:
 				_ribbon_tri(st, tri[0], tri[1], tri[2])
-	st.generate_normals()
 	st.generate_tangents()
 	var mesh := st.commit()
 	var mi := MeshInstance3D.new()
@@ -192,7 +191,7 @@ func _ribbon_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 
 
 func _side_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
-	var n := (b - a).cross(c - a).normalized()
+	var n := (c - a).cross(b - a).normalized()
 	for p in [a, b, c]:
 		st.set_normal(n)
 		st.set_uv(Vector2(p.x + p.z, p.y) * 0.3)
@@ -208,7 +207,7 @@ func _build_portal(root: Node3D) -> void:
 	gate.name = "Porta"
 	root.add_child(gate)
 	var wood_dark := PBR_LIBRARY.make(&"wood")
-	wood_dark.albedo_color = Color(0.16, 0.10, 0.06)
+	wood_dark.albedo_color = PBR_LIBRARY.tint_for(&"wood", Color(0.16, 0.10, 0.06))
 	# Parell de pals grossos de palissada flanquejant el camí (nord i sud).
 	for sz: float in [-1.0, 1.0]:
 		var pz: float = GATE_Z + sz * GATE_POST_OFFSET

@@ -8,6 +8,7 @@ extends RefCounted
 
 const DEFS := {
 	"MAT_RanchPlaster": {
+		"layer": "bricks023", "layer_amount": 0.22, "layer_tint": Color(0.56, 0.31, 0.21), "layer_scale": 0.62,
 		"folder": "paintedplaster017", "tint": Color(0.86, 0.78, 0.62), "roughness": 0.82,
 		"metallic": 0.0, "uv_scale": 0.5, "normal": 0.85, "rough_tex_mix": 0.72,
 		"edge_color": Color(0.94, 0.88, 0.75), "edge_roughness": 0.76, "edge_metallic": 0.0,

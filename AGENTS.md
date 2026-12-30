@@ -91,7 +91,8 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
 3. **Amplia, no reinventis.** Afegeix paràmetres o modes a la peça existent quan sigui raonable; només crea'n una de nova si la reutilització faria la peça existent massa complexa o trencaria altres usos. En aquest cas, deixa un comentari breu al codi explicant per què.
 4. **Peces de referència** (consulta-les sempre que vingui al cas i amplia aquesta llista quan n'hi hagi de noves):
    - `MaterialFactory` → tots els materials PBR.
-  - `ZfightGuard` → detecció de cares coplanars/z-fighting; `SurfaceLift` → separació de profunditat de cada material (tota biblioteca de materials nova hi ha de passar); `RasoStreetDetails` → vores, voreres i passos d'aigua.
+  - `ZfightGuard` → detecció de cares coplanars/z-fighting; `SurfaceLift` → separació de profunditat dels materials `hero_pbr` (tota biblioteca que en faci hi ha de passar; mai `z_clip_scale`, que travessa parets); `RasoStreetDetails` → vores, voreres i passos d'aigua.
+  - `RasoPilotZone` → models, parets i terres nous d'El Raso (paviments amb `paving.gdshader`, cotxes i façanes de colors); `RasoYards` → herba dels solars; `RasoFacadeDresser` → marcs, persianes, baixants i cables de les cases.
    - `MenuStyle` → estils d'interfície 2D i menús, amb etiquetes, separadors i espais.
    - `Combat`, `Health`, `CharacterStats`, `Attribute` → balanç, mal, salut i atributs.
    - `Perception` (estats, con de visió), `NoiseEvents` (sorolls), `Stamina` (resistència), `ShotModel` (dispersió i perdigons) i `PlayerAttack` → sigil i combat del jugador; la percepció dels NPCs és a `npc_awareness.gd`.
@@ -102,6 +103,8 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `Sentinel`/`sentinel_spawner.gd` → màquines enemigues; `raso_government.gd` → què canvia segons qui governa; encàrrecs secundaris a `fib/quests/` (`start_on_item`, `fail_on_flags`; als diàlegs, `take_item` i `reward_pending`); `StaticBatcher.KEEP_META` → peces que han de canviar de material en joc.
    - `Origin` → origens de personatge, avantatges inicials i missió de l'origen.
    - `Inventory`, `ItemDB`, `ItemDef`, `ItemPickup`, `LootContainer` → objectes, inventari i botí.
+   - `WeaponCatalog`, `WeaponModCatalog` → armes basades en armes reals: estadístiques, modificacions i desmuntatge en taules.
+   - `FirstPersonArms` + `build_weapon_grips.py` → mans del jugador a cada arma; tota arma nova hi necessita la seva postura. `FirstPersonReload` + `weapon_magazines.py` → carregador, munició i tambor de la recàrrega. `WeaponMechanism` → corredora, forrellat i altres peces mòbils. `SpentCasings` → beines.
    - `NPC`, `Enemy`, `Door`, `QuestTrigger` → base per a personatges i interactius nous (hereta'n en lloc de reescriure'ls).
    - `npc_factory.gd` i `npc_roster_spawner.gd` → tots els NPCs es creen amb una fitxa; cap altre script no fa `NPC.new()`. Guia: `fib/documentation/FIB/Afegir un NPC nou.md`. `npc_lod.gd` → freqüència segons la distància.
    - `npc_routine.gd`, `npc_seat.gd`, `npc_hostility.gd`, `npc_companion.gd`, `npc_fear.gd`, `npc_body.gd`, `npc_corpse.gd` i `npc_interaction.gd` → comportament dels NPCs per mòduls; `npc.gd` només té l'estat compartit, el bucle principal i l'API pública. No s'hi torna a afegir comportament.
@@ -128,6 +131,8 @@ Sempre que es generi codi, una escena o un material nou, cal complir aquests est
 3. **Post-processat retro/liminal.** Cada escena 3D ha de tenir el `WorldEnvironment` amb boira horitzontal (`fog_enabled`, i si és possible `volumetric_fog_enabled`), glow suau (`glow_enabled`, `glow_intensity` ≤ 0.5, `glow_bloom` ≤ 0.1, `glow_hdr_threshold` ≥ 1.0) i la instància `fib/scenes/post_process.tscn`, que aporta la vinyeta fosca dels marges. La vinyeta va en una `CanvasLayer` per sota del HUD.
 
 En crear una escena 3D nova, copia aquesta configuració de `scenes/main.tscn` / `scenes/game.tscn` / `scenes/raso.tscn` i afegeix-hi el node `PostProcess`.
+
+4. **Exteriors.** El node `SkyWeather` hi porta `open_air = true`: el sol, l'ambient i la boira surten d'`OutdoorLight` (`fib/scripts/outdoor_light.gd`) segons l'hora. Els valors de l'`Environment` hi queden sense efecte; s'ajusten a les constants d'aquell fitxer, no escena per escena.
 
 ## Creació d'animals i criatures (obligatori)
 

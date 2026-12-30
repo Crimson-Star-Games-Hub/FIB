@@ -59,9 +59,7 @@ func _building_rects() -> Array:
 
 
 func _is_asphalt(mi: MeshInstance3D) -> bool:
-	var mat := mi.material_override as StandardMaterial3D
-	return mat != null and mat.albedo_texture != null \
-		and mat.albedo_texture.resource_path.contains("asphalt026c")
+	return mi.material_override in [RasoRoadBuilder.asphalt_material(), RasoPilotZone.street_asphalt()]
 
 
 func _collect_asphalt(node: Node, out: Array[MeshInstance3D]) -> void:
@@ -305,8 +303,12 @@ func test_sidewalks_curbs_and_water_passes() -> void:
 		var mi := roads.get_node_or_null(node_name) as MeshInstance3D
 		assert_true(mi != null, "Falta la peça '%s' de l'enllaç oest" % node_name)
 		if mi != null:
-			var mat := mi.material_override as StandardMaterial3D
-			assert_true(mat != null and mat.cull_mode == BaseMaterial3D.CULL_DISABLED,
+			var two_sided := false
+			if mi.material_override is ShaderMaterial:
+				two_sided = (mi.material_override as ShaderMaterial).shader.code.contains("cull_disabled")
+			elif mi.material_override is StandardMaterial3D:
+				two_sided = (mi.material_override as StandardMaterial3D).cull_mode == BaseMaterial3D.CULL_DISABLED
+			assert_true(two_sided,
 				"'%s' ha de ser visible pels dos costats de la cinta" % node_name)
 			var top := mi.mesh.get_aabb().end.y
 			if node_name.begins_with("Vorera"):

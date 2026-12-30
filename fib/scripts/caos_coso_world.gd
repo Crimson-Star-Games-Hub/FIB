@@ -63,9 +63,8 @@ func _build_terrain() -> void:
 		"half_x": 17.0, "z0": -17.0, "z1": 17.0, "grid_step": 2.0,
 		"node_name": "TerraCoso", "collision_name": "ColisioTerraCoso",
 		"rects": [[-17.0, -17.0, 17.0, 17.0]],
-		"surface_a": {"id": "camp_clearing", "tint": Color(0.47, 0.37, 0.24), "roughness": 0.96},
-		"surface_b": {"id": "stone", "tint": Color(0.3, 0.27, 0.23), "roughness": 0.9},
-		"uv_a": Vector3.ONE * 0.22, "uv_b": Vector3.ONE * 0.26,
+		"layer_a": {"folder": "ground080", "tint": Color(0.55, 0.44, 0.30), "scale": 0.45, "roughness": 0.96},
+		"layer_b": {"folder": "concrete036", "tint": Color(0.33, 0.30, 0.26), "scale": 0.5},
 	})
 
 

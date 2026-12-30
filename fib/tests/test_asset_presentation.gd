@@ -6,7 +6,7 @@ extends McpTestSuite
 const HDRI_ROOT := "res://assets/materials/hdri/"
 const CAPTURES_DIR := "res://assets/Backgrounds/Captures"
 const CAPTURE_TOOL := "res://tools/capture_backgrounds.gd"
-const SHADER_PATH := "res://shaders/hero_pbr.gdshader"
+const SHADER_PATH := "res://shaders/hero_pbr_body.gdshaderinc"
 const DAY_NIGHT_PATH := "res://scripts/day_night.gd"
 const LOADING_SCREEN_PATH := "res://scripts/loading_screen.gd"
 

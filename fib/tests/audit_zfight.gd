@@ -293,7 +293,7 @@ func _short_tag(tri: Array) -> String:
 
 func _is_visible(a: Array, b: Array) -> bool:
 	return String(a[8]) != String(b[8]) and not bool(a[14]) \
-		and absf(float(a[13]) - float(b[13])) < SurfaceLift.MIN_SEPARATION
+		and absf(float(a[13]) - float(b[13])) < SurfaceLift.FAMILY_STEP * 0.5
 
 
 func _tri_overlap(a: Array, b: Array) -> Vector2:

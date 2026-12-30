@@ -304,6 +304,7 @@ const DEFS := {
 		"variation": 0.24, "clearcoat": 0.0,
 	},
 	"MAT_BrickRaw": {
+		"layer": "plaster003", "layer_amount": 0.35, "layer_tint": Color(0.68, 0.62, 0.52), "layer_scale": 0.45,
 		"folder": "bricks023", "tint": Color(0.56, 0.29, 0.19), "roughness": 0.9,
 		"metallic": 0.0, "uv_scale": 0.7, "normal": 1.3, "rough_tex_mix": 0.82,
 		"edge_color": Color(0.66, 0.46, 0.34), "edge_roughness": 0.88, "edge_metallic": 0.0,
@@ -446,6 +447,7 @@ const DEFS := {
 		"variation": 0.16, "clearcoat": 0.20, "clearcoat_roughness": 0.16,
 	},
 	"MAT_ChurchPlaster": {
+		"layer": "bricks023", "layer_amount": 0.1, "layer_tint": Color(0.56, 0.31, 0.21), "layer_scale": 0.62,
 		"folder": "plaster003", "tint": Color(0.55, 0.51, 0.42), "roughness": 0.90,
 		"metallic": 0.0, "uv_scale": 0.45, "normal": 1.10, "rough_tex_mix": 0.80,
 		"edge_color": Color(0.48, 0.44, 0.36), "edge_roughness": 0.85, "edge_metallic": 0.0,
@@ -918,17 +920,8 @@ static func _make_material(mat_name: String) -> Material:
 			frosted.clearcoat = 0.3
 			return frosted
 		"MAT_GlassWindow":
-			var win := StandardMaterial3D.new()
+			var win := GlassMaterial.window(Color(0.12, 0.15, 0.16))
 			win.resource_name = mat_name
-			win.albedo_color = Color(0.045, 0.07, 0.08, 1.0)
-			win.roughness = 0.12
-			win.metallic = 0.45
-			win.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
-			win.clearcoat_enabled = true
-			win.clearcoat = 0.5
-			win.clearcoat_roughness = 0.1
-			win.rim_enabled = true
-			win.rim = 0.25
 			return win
 		"MAT_ScreenGreen":
 			var scr := StandardMaterial3D.new()
@@ -1087,17 +1080,8 @@ static func _make_material(mat_name: String) -> Material:
 			ember.emission_energy_multiplier = 1.6
 			return ember
 		"MAT_GlassDirty":
-			var glass := StandardMaterial3D.new()
+			var glass := GlassMaterial.make(Color(0.24, 0.31, 0.29, 0.42), 0.7)
 			glass.resource_name = mat_name
-			glass.albedo_color = Color(0.11, 0.155, 0.14, 0.55)
-			glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			glass.roughness = 0.12
-			glass.metallic = 0.25
-			glass.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
-			glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-			glass.clearcoat_enabled = true
-			glass.clearcoat = 0.5
-			glass.clearcoat_roughness = 0.08
 			return glass
 		"MAT_DrugGlass":
 			# Vidre d'ampolla i xeringa del laboratori: translúcid i verdós.

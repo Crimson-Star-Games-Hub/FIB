@@ -10,36 +10,32 @@ extends RefCounted
 const TERRAIN_SCRIPT := preload("res://scripts/raso_terrain.gd")
 const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
 
+const ASPHALT_SHADER := preload("res://shaders/road_asphalt.gdshader")
+const ASPHALT_SET := "asphalt026c"
+
 const ROAD_TOP_OFFSET := 0.06
 const SHOULDER_TOP_OFFSET := 0.042
 const ROAD_BOTTOM_OFFSET := -0.015
 const UV_SCALE := 0.14
 const PAINT_OFFSET := 0.003
 
-static var _asphalt_material: StandardMaterial3D
+static var _asphalt_material: ShaderMaterial
 static var _gravel_material: StandardMaterial3D
 
 
-## Material únic d'asfalt per a totes les carreteres d'El Raso. Reaprofita
-## l'asfalt PBR del bosc (`forest_asphalt`) i el passa a triplanar de món
-## perquè les caixes de carrer i les cintes del bosc no tinguin costures.
+## Material únic d'asfalt per a totes les carreteres: `road_asphalt.gdshader`,
+## en coordenades de món perquè les caixes de carrer i les cintes del bosc no
+## tinguin costures. `SkyWeather` en mulla els bassals quan plou.
 static func asphalt_material() -> Material:
 	if _asphalt_material == null:
-		var base := PBR_LIBRARY.make(&"forest_asphalt")
-		var mat := base.duplicate() as StandardMaterial3D
-		if mat != null:
-			mat.resource_name = "MAT_RasoRoadAsphalt"
-			mat.albedo_color = Color(0.022, 0.024, 0.027)
-			mat.uv1_world_triplanar = true
-			mat.uv1_triplanar_sharpness = 1.0
-			mat.uv1_scale = Vector3.ONE * UV_SCALE
-			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-			# Asfalt mat: sense lluentor especular que, amb el sol baix, feia
-			# que unes orientacions semblessin de formigó i d'altres fosques.
-			mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-			_asphalt_material = mat
-		else:
-			_asphalt_material = base
+		var mat := ShaderMaterial.new()
+		mat.resource_name = "MAT_RasoRoadAsphalt"
+		mat.shader = ASPHALT_SHADER
+		mat.set_shader_parameter("albedo_tex", PbrShaderMaterial.load_tex(ASPHALT_SET, "color"))
+		mat.set_shader_parameter("normal_tex", PbrShaderMaterial.load_tex(ASPHALT_SET, "normal"))
+		mat.set_shader_parameter("orm_tex", PbrShaderMaterial.load_tex(ASPHALT_SET, "orm"))
+		mat.set_shader_parameter("street_detail", 1.0)
+		_asphalt_material = mat
 	return _asphalt_material
 
 

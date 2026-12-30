@@ -321,3 +321,24 @@ func test_worlds_batch_static_geometry() -> void:
 		var text := FileAccess.get_file_as_string(path)
 		assert_contains(text, "apply_shadow_policy(self)",
 			"%s ha d'aplicar la política d'ombres als props" % path)
+
+
+## Una malla sense índexs (les caixes bisellades) fusionada amb una d'indexada
+## ha de conservar tots els triangles: abans desapareixia del dibuix.
+func test_batch_keeps_meshes_without_indices() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node3D.new()
+	tree.root.add_child(world)
+	var material := MaterialFactory.make_stone(Color(0.5, 0.5, 0.5))
+	var expected := 0
+	for mesh in [MeshFactory.box(Vector3(1.0, 1.0, 1.0)), MeshFactory.beveled_box(Vector3(1.0, 2.0, 1.0), 0.02)]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = material
+		world.add_child(mi)
+		expected += StaticBatcher._surface_tri_count(mesh, 0)
+	assert_eq(StaticBatcher.bake(world), 1, "Les dues peces han de quedar en un sol lot")
+	var merged := world.get_node("StaticBatch0") as MeshInstance3D
+	assert_eq(StaticBatcher._surface_tri_count(merged.mesh, 0), expected,
+		"El lot ha de conservar els triangles de totes les peces")
+	world.queue_free()

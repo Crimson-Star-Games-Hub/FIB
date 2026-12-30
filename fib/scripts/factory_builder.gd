@@ -73,10 +73,10 @@ func _create_materials() -> void:
 	mats["iron"] = MaterialFactory.make_metal(IRON, 0.62, 1410)
 	mats["dark"] = MaterialFactory.make_material(DARK, 0.86, 0.0, 0.35, 1.5, 1411)
 	var wood := PBR.make(&"plywood")
-	wood.albedo_color = WOOD
+	wood.albedo_color = PBR.tint_for(&"plywood", WOOD)
 	mats["wood"] = wood
 	var wood_dark := PBR.make(&"church_oak")
-	wood_dark.albedo_color = WOOD_DARK
+	wood_dark.albedo_color = PBR.tint_for(&"church_oak", WOOD_DARK)
 	mats["wood_dark"] = wood_dark
 	mats["glass"] = MaterialFactory.make_glass(GLASS, 1414)
 	var glass_clear := MaterialFactory.make_glass(Color(0.28, 0.36, 0.37, 0.36), 1435)

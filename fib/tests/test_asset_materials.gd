@@ -5,7 +5,7 @@ extends McpTestSuite
 
 const SETS_ROOT := "res://assets/materials/ambientcg/"
 const DECALS_ROOT := "res://assets/materials/decals/"
-const SHADER_PATH := "res://shaders/hero_pbr.gdshader"
+const SHADER_PATH := "res://shaders/hero_pbr_body.gdshaderinc"
 const PBR_BUILDER_PATH := "res://scripts/pbr_shader_material.gd"
 const DECAL_PASS_PATH := "res://scripts/decal_pass.gd"
 

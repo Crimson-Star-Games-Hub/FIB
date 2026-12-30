@@ -36,10 +36,10 @@ func _add_casco_materials() -> void:
 	terracotta.roughness = 0.9
 	mats["terracotta"] = terracotta
 	var iron := PBR.make(&"rust")
-	iron.albedo_color = Color(0.2, 0.16, 0.12)
+	iron.albedo_color = PBR.tint_for(&"rust", Color(0.2, 0.16, 0.12))
 	mats["wrought_iron"] = iron
 	var bronze := PBR.make(&"gold")
-	bronze.albedo_color = Color(0.42, 0.32, 0.16)
+	bronze.albedo_color = PBR.tint_for(&"gold", Color(0.42, 0.32, 0.16))
 	mats["old_bronze"] = bronze
 
 

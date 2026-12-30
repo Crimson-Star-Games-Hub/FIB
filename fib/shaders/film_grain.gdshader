@@ -3,7 +3,7 @@ render_mode blend_mix, unshaded;
 // Gra de pel·lícula molt subtil per sobre de la imatge 3D. No llegeix la
 // pantalla: només pinta soroll translúcid, així no afegeix una còpia de framebuffer.
 
-uniform float strength : hint_range(0.0, 0.12) = 0.035;
+uniform float strength : hint_range(0.0, 0.12) = 0.016;
 uniform float scale = 1.6;
 
 float hash(vec2 p) {

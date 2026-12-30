@@ -12,6 +12,7 @@ const TEX_ROOT := "res://assets/materials/ambientcg/"
 ## Materials PBR propis del kit industrial.
 const DEFS := {
 	"MAT_FactoryBrick": {
+		"layer": "plaster003", "layer_amount": 0.18, "layer_tint": Color(0.60, 0.56, 0.48), "layer_scale": 0.45,
 		"folder": "bricks023", "tint": Color(0.52, 0.30, 0.21), "roughness": 0.92,
 		"metallic": 0.0, "uv_scale": 0.55, "normal": 1.4, "rough_tex_mix": 0.82,
 		"edge_color": Color(0.62, 0.40, 0.29), "edge_roughness": 0.86, "edge_metallic": 0.0,
@@ -19,6 +20,7 @@ const DEFS := {
 		"variation": 0.22, "clearcoat": 0.0,
 	},
 	"MAT_FactoryBrickDark": {
+		"layer": "plaster003", "layer_amount": 0.14, "layer_tint": Color(0.42, 0.39, 0.34), "layer_scale": 0.45,
 		"folder": "bricks023", "tint": Color(0.34, 0.18, 0.13), "roughness": 0.94,
 		"metallic": 0.0, "uv_scale": 0.58, "normal": 1.5, "rough_tex_mix": 0.85,
 		"edge_color": Color(0.46, 0.28, 0.20), "edge_roughness": 0.88, "edge_metallic": 0.0,

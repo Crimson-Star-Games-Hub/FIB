@@ -21,6 +21,34 @@ const PROFILES := {
 		"near": 7.0, "far": 24.0, "min_mult": 0.15, "recoil": 4.0},
 	&"arc_voltage": {"spread": 1.2, "aimed": 0.2, "pellets": 1,
 		"near": 14.0, "far": 32.0, "min_mult": 0.4, "recoil": 0.5},
+	# Armes de `WeaponCatalog`. Els fusells arriben més lluny; els automàtics tenen poc
+	# retrocés per tret perquè se suma a cada bala.
+	&"glock_17": {"spread": 2.0, "aimed": 0.35, "pellets": 1,
+		"near": 18.0, "far": 48.0, "min_mult": 0.4, "recoil": 0.9},
+	&"colt_1911": {"spread": 2.2, "aimed": 0.35, "pellets": 1,
+		"near": 18.0, "far": 48.0, "min_mult": 0.4, "recoil": 1.5},
+	&"colt_python": {"spread": 1.9, "aimed": 0.25, "pellets": 1,
+		"near": 22.0, "far": 60.0, "min_mult": 0.45, "recoil": 2.6},
+	&"uzi": {"spread": 3.4, "aimed": 1.3, "pellets": 1,
+		"near": 12.0, "far": 38.0, "min_mult": 0.3, "recoil": 0.55},
+	&"mp5": {"spread": 2.6, "aimed": 0.7, "pellets": 1,
+		"near": 16.0, "far": 46.0, "min_mult": 0.35, "recoil": 0.45},
+	&"ak47": {"spread": 2.6, "aimed": 0.6, "pellets": 1,
+		"near": 35.0, "far": 90.0, "min_mult": 0.5, "recoil": 0.9},
+	&"m4a1": {"spread": 2.2, "aimed": 0.4, "pellets": 1,
+		"near": 38.0, "far": 95.0, "min_mult": 0.5, "recoil": 0.65},
+	&"cetme_c": {"spread": 2.7, "aimed": 0.5, "pellets": 1,
+		"near": 42.0, "far": 110.0, "min_mult": 0.55, "recoil": 1.3},
+	&"mauser_m43": {"spread": 2.6, "aimed": 0.08, "pellets": 1,
+		"near": 60.0, "far": 140.0, "min_mult": 0.7, "recoil": 3.0},
+	&"dragunov_svd": {"spread": 3.0, "aimed": 0.06, "pellets": 1,
+		"near": 60.0, "far": 150.0, "min_mult": 0.7, "recoil": 2.2},
+	&"winchester_94": {"spread": 2.3, "aimed": 0.25, "pellets": 1,
+		"near": 30.0, "far": 80.0, "min_mult": 0.5, "recoil": 2.2},
+	&"remington_870": {"spread": 4.6, "aimed": 3.0, "pellets": 8,
+		"near": 8.0, "far": 28.0, "min_mult": 0.15, "recoil": 3.8},
+	&"taser_x26": {"spread": 1.6, "aimed": 0.4, "pellets": 1,
+		"near": 7.0, "far": 14.0, "min_mult": 0.2, "recoil": 0.3},
 }
 const DEFAULT_PROFILE := &"pistola_plom"
 ## Cos a cos no hi ha ni dispersió ni caiguda.
@@ -34,7 +62,10 @@ const CROUCH_MULT := 0.7
 const STILL_SPEED := 0.5
 const RUN_SPEED := 6.5
 ## Efecte de les millores del banc sobre la dispersió.
-const MOD_SPREAD := {&"mira_pistola": 0.7, &"canon_allargat": 0.8, &"canon_retallat": 1.25}
+const MOD_SPREAD := {
+	&"mira_pistola": 0.7, &"canon_allargat": 0.8, &"canon_retallat": 1.25,
+	&"mira_punt_vermell": 0.7, &"mira_telescopica": 0.6,
+}
 
 
 static func profile(weapon: ItemDef) -> Dictionary:

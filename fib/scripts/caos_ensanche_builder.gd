@@ -26,7 +26,7 @@ func _add_ensanche_materials() -> void:
 	conc_pale.roughness = 0.86
 	mats["concrete_pale"] = conc_pale
 	var steel := PBR.make(&"steel")
-	steel.albedo_color = Color(0.34, 0.36, 0.39)
+	steel.albedo_color = PBR.tint_for(&"steel", Color(0.34, 0.36, 0.39))
 	mats["steel_cold"] = steel
 	# Art Deco: marbre negre, marbre clar, llautó, laca i teles.
 	var black_marble := PBR.make(&"marble")
@@ -38,7 +38,7 @@ func _add_ensanche_materials() -> void:
 	light_marble.roughness = 0.36
 	mats["deco_marble_light"] = light_marble
 	var gold := PBR.make(&"gold")
-	gold.albedo_color = Color(0.9, 0.69, 0.29)
+	gold.albedo_color = PBR.tint_for(&"gold", Color(0.9, 0.69, 0.29))
 	gold.roughness = 0.25
 	mats["deco_gold"] = gold
 	mats["deco_gold_glow"] = PBR.make_emissive(&"gold", Color(0.98, 0.74, 0.32), 1.35)

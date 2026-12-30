@@ -4,6 +4,7 @@ extends McpTestSuite
 ## DirectionalLight3D, SDFGI desactivat i eines d'auditoria/benchmark.
 
 const BENCHMARK_PATH := "res://tools/benchmark.gd"
+const GPU_BENCHMARK_PATH := "res://tools/benchmark_gpu.gd"
 const AUDIT_PATH := "res://tools/audit_assets.gd"
 const EXPORT_PRESET_PATH := "res://export_presets.cfg"
 var _save_autosave := true
@@ -39,7 +40,13 @@ func test_quality_presets_are_ordered() -> void:
 	assert_false(bool(high.ssil), "Alt no ha de pagar SSIL (reservat a Ultra)")
 	assert_true(bool(ultra.ssil), "Ultra ha d'activar SSIL")
 	assert_eq(int(high.msaa_3d), 0, "Alt ha d'usar TAA sense MSAA redundant")
-	assert_true(bool(high.use_taa), "Alt ha d'activar TAA")
+	for preset in [low, medium, high]:
+		assert_eq(int(preset.upscaler), GameSettings.UPSCALER_FSR2,
+			"%s ha d'escalar amb FSR2" % preset.name)
+		assert_false(bool(preset.use_taa), "%s: l'FSR2 no es pot combinar amb TAA" % preset.name)
+	assert_true(bool(ultra.use_taa), "Ultra va a resolució nativa i necessita TAA")
+	assert_true(float(low.mesh_lod_threshold) > float(high.mesh_lod_threshold),
+		"Baix ha de reduir abans el detall de les malles")
 	assert_eq(int(medium.msaa_3d), 0, "Mitjà no ha de pagar MSAA amb FXAA")
 	assert_true(bool(high.ssr), "Alt ha d'activar SSR per a terres molls i marbre (Fase F)")
 	assert_true(bool(ultra.ssr), "Ultra ha d'activar SSR")
@@ -111,6 +118,41 @@ func test_quality_applies_and_forces_sdfgi_off() -> void:
 	root.free()
 
 
+func test_first_run_preset_depends_on_gpu() -> void:
+	assert_eq(GameSettings.recommended_quality_preset(
+		RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU), GameSettings.QUALITY_MEDIUM,
+		"Una gràfica integrada ha de començar a Mitjà")
+	assert_eq(GameSettings.recommended_quality_preset(
+		RenderingDevice.DEVICE_TYPE_DISCRETE_GPU), GameSettings.DEFAULT_QUALITY_PRESET,
+		"Una gràfica dedicada ha de començar al valor per defecte")
+
+
+func test_windows_uses_vulkan() -> void:
+	# Amb D3D12 les fulles amb retall alfa pengen la GPU a les Intel Arc.
+	assert_eq(String(ProjectSettings.get_setting(
+		"rendering/rendering_device/driver.windows")), "vulkan",
+		"Windows ha d'usar Vulkan (la platja penja la GPU amb D3D12)")
+
+
+func test_foliage_and_character_textures_are_compressed() -> void:
+	for root_dir in ["res://assets/models/raso_forest/textures",
+			"res://assets/models/characters/skins/male",
+			"res://assets/models/characters/skins/female",
+			"res://assets/models/characters/skins/hair"]:
+		var checked := 0
+		for file in DirAccess.get_files_at(root_dir):
+			if not file.ends_with(".import"):
+				continue
+			var cfg := ConfigFile.new()
+			assert_eq(cfg.load(root_dir + "/" + file), OK)
+			assert_eq(int(cfg.get_value("params", "compress/mode", 0)), 2,
+				"%s ha d'usar compressió de VRAM" % file)
+			assert_true(bool(cfg.get_value("params", "mipmaps/generate", false)),
+				"%s ha de tenir mipmaps" % file)
+			checked += 1
+		assert_true(checked > 0, "%s ha de tenir textures" % root_dir)
+
+
 func test_sdfgi_is_disabled_in_static_worlds() -> void:
 	for path in ["res://scenes/game.tscn", "res://scenes/ajuntament.tscn"]:
 		var text := FileAccess.get_file_as_string(path)
@@ -125,6 +167,7 @@ func test_performance_tools_exist() -> void:
 	assert_true(FileAccess.file_exists(BENCHMARK_PATH), "ha d'existir tools/benchmark.gd")
 	assert_true(FileAccess.file_exists(AUDIT_PATH), "ha d'existir tools/audit_assets.gd")
 	assert_true(load(BENCHMARK_PATH) != null, "benchmark.gd ha de compilar")
+	assert_true(load(GPU_BENCHMARK_PATH) != null, "benchmark_gpu.gd ha de compilar")
 	assert_true(load(AUDIT_PATH) != null, "audit_assets.gd ha de compilar")
 
 

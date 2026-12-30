@@ -28,6 +28,11 @@ const UPPER_FLOOR_Y := MotelLayout.UPPER_FLOOR_Y
 const UPPER_FLOOR_H := MotelLayout.UPPER_FLOOR_H
 const UPPER_BALCONY_DOOR_Z := MotelLayout.UPPER_BALCONY_DOOR_Z
 
+const LOBBY_LAMP_ENERGY := 4.0
+const ROOM_LAMP_ENERGY := 1.8
+const SCONCE_ENERGY := 2.6
+const SCONCE_RANGE := 7.5
+
 ## Panys de paret plena del passadís per als aplics (`x`, `side`: +1 sud,
 ## -1 nord). Queden centrats entre portes i rètols, mai damunt d'un cartell
 ## ni d'un tauló d'anuncis.
@@ -297,7 +302,7 @@ func build_lights(root: Node, base_y: float = 0.0, ceiling_h: float = FLOOR_H,
 		_hero("ceiling_lamp", Vector3(-11.5, FLOOR_H - 0.02, 0.0), 0.0, 1.0, false, root)
 		_hero("ceiling_lamp", Vector3(-12.0, FLOOR_H - 0.02, 5.0), 0.0, 1.0, false, root)
 		_add_light(Vector3(-11.5, 3.2, 0.0), Color(1.0, 0.72, 0.42), 3.0, 15.0, root)
-		_add_light(Vector3(-12.0, 2.9, 5.0), Color(1.0, 0.62, 0.34), 1.1, 12.0, root)
+		_add_light(Vector3(-12.0, 2.9, 5.0), Color(1.0, 0.72, 0.42), LOBBY_LAMP_ENERGY, 12.0, root)
 		for sz in [-8.5, 8.5]:
 			_add_wall_sconce(Vector3(X0 + 0.18, 2.4, sz), PI * 0.5, root)
 		# Neó vermell sobre el taulell de recepció (tub emissor + llum).
@@ -320,7 +325,7 @@ func build_lights(root: Node, base_y: float = 0.0, ceiling_h: float = FLOOR_H,
 		_hero("ceiling_lamp", Vector3(cx, base_y + ceiling_h - 0.02, cz),
 			0.0, 1.0, false, root)
 		_add_light(Vector3(cx, base_y + ceiling_h - 0.78, cz),
-			Color(1.0, 0.63, 0.36), 0.85, 9.0, root, num == 3)
+			Color(1.0, 0.63, 0.36), ROOM_LAMP_ENERGY, 9.0, root, num == 3)
 	if base_y == 0.0:
 		# Llum vermella intermitent extra a l'habitació d'en Jonatan (el llum
 		# de sostre ja és al bucle de les habitacions: no se n'ha de duplicar).
@@ -331,4 +336,4 @@ func _add_wall_sconce(pos: Vector3, yaw: float, parent: Node) -> void:
 	# Aplic industrial de paret (peça hero RB_MotelWallSconce) amb llum real.
 	var lamp := _hero("sconce", pos, rad_to_deg(yaw), 1.0, false, parent)
 	if lamp != null:
-		_add_light(Vector3(0.0, 0.12, 0.40), Color(1.0, 0.68, 0.36), 1.1, 6.5, lamp)
+		_add_light(Vector3(0.0, 0.12, 0.40), Color(1.0, 0.68, 0.36), SCONCE_ENERGY, SCONCE_RANGE, lamp)

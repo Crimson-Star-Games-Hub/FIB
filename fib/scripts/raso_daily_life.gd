@@ -446,7 +446,7 @@ func build_town_hall_clock(hall_origin: Vector3) -> void:
 
 	var ink_mat := PBR_LIBRARY.make(&"steel")
 	ink_mat = ink_mat.duplicate()
-	ink_mat.albedo_color = Color(0.09, 0.09, 0.1)
+	ink_mat.albedo_color = PBR_LIBRARY.tint_for(&"steel", Color(0.09, 0.09, 0.1))
 	ink_mat.roughness = 0.6
 	for i in range(12):
 		var a := TAU * float(i) / 12.0

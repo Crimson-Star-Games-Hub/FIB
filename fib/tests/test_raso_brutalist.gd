@@ -43,6 +43,7 @@ const RASO_MATERIALS := [
 	"MAT_MotelSignMaroon", "MAT_MotelSignYellow", "MAT_MotelSignCream",
 	"MAT_TrashBagBlack", "MAT_TrashBagDusty", "MAT_TrashBagGreen",
 ]
+const PILOT_EXTRAS: Array[StringName] = [&"dead_tree_oak", &"dead_tree_olive", &"ruin_wall"]
 const SPECIAL_MATERIALS := ["MAT_NeonRed", "MAT_NeonCyan", "MAT_LampWarm"]
 
 
@@ -570,6 +571,8 @@ func test_raso_assets_performance_budget() -> void:
 	# Revisió de rendiment dels GLB multi-superfície: pressupost de triangles i
 	# superfícies per asset i del conjunt (cada superfície és un draw call).
 	var total_tris := 0
+	var pilot_tris := 0
+	var pilot_surfaces := 0
 	var total_surfaces := 0
 	var total_meshes := 0
 	var heaviest := ""
@@ -592,14 +595,22 @@ func test_raso_assets_performance_budget() -> void:
 		assert_gt(asset_surfaces, 0, "%s ha de tenir superfícies" % alias)
 		assert_true(asset_tris <= 15000, "%s té massa triangles (%d)" % [alias, asset_tris])
 		assert_true(asset_surfaces <= 18, "%s té massa superfícies (%d)" % [alias, asset_surfaces])
-		total_tris += asset_tris
-		total_surfaces += asset_surfaces
+		# Els recanvis de la zona pilot ocupen el lloc d'un model vell: tenen
+		# pressupost propi i no se sumen al del kit.
+		if RasoPilotZone.REPLACEMENTS.values().has(String(alias)) or alias in PILOT_EXTRAS:
+			pilot_tris += asset_tris
+			pilot_surfaces += asset_surfaces
+		else:
+			total_tris += asset_tris
+			total_surfaces += asset_surfaces
 		total_meshes += meshes.size()
 		if asset_tris > heaviest_tris:
 			heaviest_tris = asset_tris
 			heaviest = String(alias)
 		inst.free()
 	assert_true(total_tris <= 160000, "El kit sencer té massa triangles (%d)" % total_tris)
+	assert_true(pilot_tris <= 90000, "Els recanvis de la zona pilot tenen massa triangles (%d)" % pilot_tris)
+	assert_true(pilot_surfaces <= 90, "Els recanvis de la zona pilot tenen massa superfícies (%d)" % pilot_surfaces)
 	assert_true(total_surfaces <= 420, "El kit sencer té massa superfícies/draw calls (%d)" % total_surfaces)
 	assert_eq(total_meshes, RasoAssets.MODELS.size(), "Cada GLB ha de ser una sola MeshInstance3D")
 	assert_true(heaviest != "", "Hi ha d'haver un asset més pesat identificat (%s, %d tris)" % [heaviest, heaviest_tris])
@@ -708,7 +719,7 @@ func test_town_hall_flag_is_big_tattered_and_wave_ready() -> void:
 
 
 func test_town_hall_flag_animates_with_shader_mode_4() -> void:
-	var shader := FileAccess.get_file_as_string("res://shaders/hero_pbr.gdshader")
+	var shader := FileAccess.get_file_as_string("res://shaders/hero_pbr_body.gdshaderinc")
 	assert_contains(shader, "else if (sway_mode == 4)", "El shader ha de tenir el mode 4 de bandera")
 	assert_contains(shader, "uniform float sway_length", "El mode 4 ha de ancorar la bandera al pal")
 	var script = load("res://scripts/town_hall_flag.gd")
@@ -1024,7 +1035,7 @@ func test_raso_exterior_grounded_and_bins_clear_of_cars() -> void:
 	assert_true(hospital != null, "L'hospital ha d'existir")
 	if hospital != null:
 		var piles: Array = []
-		_collect_named_wrappers(hospital, "Hero_RB_RubblePile", piles)
+		_collect_named_wrappers(hospital, "Hero_RB_RubbleChunks", piles)
 		assert_eq(piles.size(), 2, "L'hospital ha de tenir dues piles de runa")
 		for pile in piles:
 			var pz: float = (pile as Node3D).global_position.z
@@ -1153,7 +1164,7 @@ func _collect_world_props(node: Node, bins: Array, bags: Array, dumpsters: Array
 					bags.append(n3)
 				"Hero_RB_Dumpster":
 					dumpsters.append(n3)
-				"Hero_RB_CarSedan", "Hero_RB_CarWreck":
+				"Hero_RB_CarSedan", "Hero_RB_CarWreck", "Hero_RB_CarSaloon", "Hero_RB_CarSaloonWreck":
 					cars.append(n3)
 		if nm == "CoronacioTrencada":
 			crowns.append(n3)

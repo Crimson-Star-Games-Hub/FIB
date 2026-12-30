@@ -95,6 +95,9 @@ func test_forest_assets_exist_and_are_game_ready() -> void:
 		assert_true(tex_res != null, "No es pot carregar la textura %s" % tpath)
 	for leaf in ["RF_PineNeedles_Albedo.png", "RF_OakLeaves_Albedo.png", "RF_CypressTwigs_Albedo.png"]:
 		var img := (load("res://assets/models/raso_forest/textures/" + leaf) as Texture2D).get_image()
+		# `detect_alpha()` no entén el format BPTC: cal descomprimir abans.
+		if img != null and img.is_compressed():
+			img.decompress()
 		assert_true(img != null and img.detect_alpha() != Image.ALPHA_NONE,
 			"%s ha de portar canal alfa per retallar les fulles" % leaf)
 
@@ -236,21 +239,21 @@ func test_forest_dense_realistic_instancing_and_materials() -> void:
 			if not checked_materials.has(checked_key):
 				checked_materials[checked_key] = true
 				var bark := mm.mesh.surface_get_material(0) as StandardMaterial3D
-				var leaves := mm.mesh.surface_get_material(1) as StandardMaterial3D
+				var leaves := mm.mesh.surface_get_material(1) as ShaderMaterial
 				assert_true(bark != null and bark.albedo_texture != null and bark.normal_enabled,
 					"%s: l'escorça ha de ser PBR amb textura i normal" % nm)
 				assert_true(bark != null and bark.roughness_texture != null and bark.ao_enabled,
 					"%s: l'escorça ha de tenir ORM (rugositat i AO)" % nm)
-				assert_true(leaves != null and leaves.albedo_texture != null,
-					"%s: el fullatge ha de tenir textura alfa" % nm)
+				assert_true(leaves != null and leaves.shader == RasoForest.LEAF_SHADER,
+					"%s: el fullatge ha de fer servir foliage.gdshader" % nm)
 				if leaves != null:
-					assert_eq(leaves.transparency, BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR,
-						"%s: el fullatge ha de retallar-se amb alpha scissor" % nm)
-					assert_eq(leaves.cull_mode, BaseMaterial3D.CULL_DISABLED,
-						"%s: les targetes de fulles han de ser de doble cara" % nm)
-					assert_true(leaves.vertex_color_use_as_albedo,
-						"%s: el fullatge ha d'acceptar variació de color per instància" % nm)
-					assert_false(leaves.normal_enabled,
+					assert_true(leaves.get_shader_parameter("albedo_tex") is Texture2D,
+						"%s: el fullatge ha de tenir textura alfa" % nm)
+					var code := leaves.shader.code
+					assert_contains(code, "cull_disabled", "Les targetes han de ser de doble cara")
+					assert_contains(code, "discard", "El fullatge s'ha de retallar")
+					assert_contains(code, "FRONT_FACING", "Les normals no s'han de girar al darrere")
+					assert_false(code.contains("hint_normal"),
 						"%s: el fullatge no ha de pagar normal map (rendiment del bosc)" % nm)
 			match suffix:
 				"Proper":
@@ -289,7 +292,7 @@ func test_forest_dense_realistic_instancing_and_materials() -> void:
 			bush_tris[suffix] = int(bush_tris[suffix]) + mesh_tris * mm.instance_count
 			if suffix == "Proper":
 				bush_total += mm.instance_count
-			assert_true(mm.mesh.surface_get_material(1) is StandardMaterial3D,
+			assert_true(mm.mesh.surface_get_material(1) is ShaderMaterial,
 				"Els matolls han de portar material de fullatge")
 			assert_eq(mmi.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
 				"Els matolls no han de projectar ombra")
@@ -521,12 +524,9 @@ func test_forest_surrounds_town_and_road_splits_it() -> void:
 	for mesh_node in [asphalt, south_asphalt]:
 		if mesh_node == null:
 			continue
-		var m := (mesh_node as MeshInstance3D).material_override as StandardMaterial3D
-		assert_true(m != null and m.albedo_texture != null
-			and m.albedo_texture.resource_path.contains("asphalt026c"),
+		var m := (mesh_node as MeshInstance3D).material_override
+		assert_true(m == RasoRoadBuilder.asphalt_material(),
 			"Les carreteres del bosc han de portar l'asfalt PBR unificat")
-		assert_true(m != null and m.uv1_world_triplanar,
-			"L'asfalt unificat ha de fer servir triplanar de món per no tenir costures")
 
 
 func test_terrain_and_road_materials_and_ribbons() -> void:
@@ -549,16 +549,26 @@ func test_terrain_and_road_materials_and_ribbons() -> void:
 	var terr_mi := inst.get_node_or_null("World/Terra/Terreny") as MeshInstance3D
 	assert_true(terr_mi != null, "La malla de terreny ha d'existir abans del fusionat")
 	if terr_mi != null:
-		assert_eq(terr_mi.mesh.get_surface_count(), 2,
-			"El terreny ha de tenir sorra interior i terra de bosc exterior")
-		var sand := terr_mi.mesh.surface_get_material(0) as StandardMaterial3D
-		var forest_mat := terr_mi.mesh.surface_get_material(1) as StandardMaterial3D
-		assert_true(forest_mat != null and forest_mat.albedo_texture != null
-			and forest_mat.albedo_texture.resource_path.contains("ground054"),
-			"La corona exterior del terreny ha de portar el material PBR de terra de bosc")
-		assert_true(sand != null and (sand.albedo_texture == null
-			or not sand.albedo_texture.resource_path.contains("ground054")),
-			"El centre del poble ha de conservar la sorra")
+		var ground := terr_mi.mesh.surface_get_material(0) as ShaderMaterial
+		assert_true(ground != null and ground.shader == GroundMaterial.SHADER,
+			"El terreny ha de barrejar les capes amb ground_blend")
+		if ground != null:
+			assert_contains((ground.get_shader_parameter("albedo_a") as Texture2D).resource_path,
+				"ground080", "El centre del poble ha de ser terra seca")
+			assert_contains((ground.get_shader_parameter("albedo_b") as Texture2D).resource_path,
+				"ground054", "La corona exterior ha de ser terra de bosc")
+		# El color de vèrtex decideix la capa: dins el poble A, a la vora B.
+		var arrays := terr_mi.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+		assert_eq(colors.size(), points.size(), "Tots els vèrtexs han de tenir màscara")
+		var wrong := 0
+		for i in points.size():
+			var centre := absf(points[i].x) < 60.0 and absf(points[i].z) < 80.0
+			var rim := absf(points[i].x) > 86.0
+			if (centre and colors[i].r < 0.5) or (rim and colors[i].r > 0.5):
+				wrong += 1
+		assert_eq(wrong, 0, "La màscara ha de seguir el límit del poble")
 	var asphalt := inst.get_node_or_null("World/Perimetre/AsfaltDelBosc") as MeshInstance3D
 	var south_asphalt := inst.get_node_or_null("World/Perimetre/AsfaltDelSud") as MeshInstance3D
 	var sh_l := inst.get_node_or_null("World/Perimetre/VoralOest") as MeshInstance3D
@@ -569,12 +579,11 @@ func test_terrain_and_road_materials_and_ribbons() -> void:
 		and sh_sl != null and sh_sr != null,
 		"Les calçades i els vorals del nord i del sud han de ser cintes contínues")
 	if asphalt != null:
-		var amat := asphalt.material_override as StandardMaterial3D
-		assert_true(amat != null and amat.albedo_texture != null
-			and amat.albedo_texture.resource_path.contains("asphalt026c"),
+		var amat := asphalt.material_override as ShaderMaterial
+		assert_true(amat != null and amat.get_shader_parameter("albedo_tex") is Texture2D,
 			"L'asfalt del bosc ha de ser PBR")
-		assert_true(amat != null and amat.uv1_world_triplanar,
-			"L'asfalt del bosc ha de ser triplanar de món per enllaçar amb els carrers")
+		assert_true(amat != null and amat.shader.code.contains("world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz"),
+			"L'asfalt del bosc ha de projectar-se en espai de món per enllaçar amb els carrers")
 		var abox := asphalt.mesh.get_aabb()
 		assert_true(abox.position.z <= -194.0 and abox.end.z >= -62.6,
 			"La calçada del nord ha de recórrer tot el trajecte fins al creuament del poble (Z %.1f..%.1f)" % [
@@ -588,9 +597,7 @@ func test_terrain_and_road_materials_and_ribbons() -> void:
 			for c in road.get_children():
 				if c is MeshInstance3D:
 					var mi := c as MeshInstance3D
-					var rmat := mi.material_override as StandardMaterial3D
-					assert_true(rmat == null or rmat.albedo_texture == null
-						or not rmat.albedo_texture.resource_path.contains("asphalt026c"),
+					assert_true(mi.material_override != RasoRoadBuilder.asphalt_material(),
 						"Els trams d'asfalt no poden ser caixes superposades (z-fighting)")
 	# Enllaç oest i branca de les fàbriques: calçades contínues amb el mateix material.
 	var oest := inst.get_node_or_null("World/Carreteres/AsfaltEnllacOest") as MeshInstance3D
@@ -598,9 +605,8 @@ func test_terrain_and_road_materials_and_ribbons() -> void:
 	assert_true(oest != null and fabrica != null,
 		"Falten els enllaços viaris oest i de les fàbriques")
 	if oest != null:
-		var omat := oest.material_override as StandardMaterial3D
-		assert_true(omat != null and omat.albedo_texture != null
-			and omat.albedo_texture.resource_path.contains("asphalt026c") and omat.uv1_world_triplanar,
+		var omat := oest.material_override
+		assert_true(omat == RasoRoadBuilder.asphalt_material(),
 			"L'enllaç oest ha de fer servir l'asfalt PBR unificat")
 		if asphalt != null:
 			assert_true(omat == asphalt.material_override,
@@ -611,9 +617,8 @@ func test_terrain_and_road_materials_and_ribbons() -> void:
 			"L'enllaç oest ha d'anar de la carretera del nord fins al Carrer Major (X %.1f..%.1f, Z %.1f..%.1f)" % [
 				oa.position.x, oa.end.x, oa.position.z, oa.end.z])
 	if fabrica != null:
-		var fmat := fabrica.material_override as StandardMaterial3D
-		assert_true(fmat != null and fmat.albedo_texture != null
-			and fmat.albedo_texture.resource_path.contains("asphalt026c") and fmat.uv1_world_triplanar,
+		var fmat := fabrica.material_override
+		assert_true(fmat == RasoRoadBuilder.asphalt_material(),
 			"La branca de les fàbriques ha de fer servir l'asfalt PBR unificat")
 		if asphalt != null:
 			assert_true(fmat == asphalt.material_override,

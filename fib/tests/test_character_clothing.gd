@@ -229,13 +229,14 @@ func test_modular_character_wears_new_clothes_with_coverage_for_both_genders() -
 		var garment := _find_mesh(ch.garment_node(ModularCharacter.SLOT_TOP), "Garment")
 		assert_true(garment != null)
 		if garment != null:
-			var mat := garment.get_surface_override_material(0) as StandardMaterial3D
+			var mat := garment.get_surface_override_material(0) as ShaderMaterial
 			assert_true(mat != null, "La roba nova ha de portar material tintat")
 			if mat != null:
-				assert_true(mat.albedo_texture != null and mat.normal_texture != null,
+				assert_true(mat.get_shader_parameter("albedo_tex") != null and mat.get_shader_parameter("normal_tex") != null,
 					"La roba nova ha de conservar textura i normals")
-				assert_true(mat.rim_enabled and mat.rim > 0.0,
-					"El teixit ha de tenir un rim suau de sheen")
+				assert_true(mat.get_shader_parameter("weave_tex") != null
+					and float(mat.get_shader_parameter("weave_scale")) > 1.0,
+					"El teixit fi ha d'anar repetit a mida real")
 		# Canviar a una altra peça nova actualitza la cobertura i la malla.
 		ch.set_top_item(&"jersei_brut")
 		ch.set_bottom_item(&"texans_gastats")
@@ -266,20 +267,19 @@ func test_cloth_and_leather_materials_have_richer_finish() -> void:
 	assert_true(gmi != null)
 	if gmi != null:
 		var src := gmi.mesh.surface_get_material(0)
-		var cloth_mat := CharacterMaterialLibrary.tint_garment(src, Color.WHITE, &"cloth") as StandardMaterial3D
-		var leather_mat := CharacterMaterialLibrary.tint_garment(src, Color.WHITE, &"leather") as StandardMaterial3D
+		var cloth_mat := CharacterMaterialLibrary.tint_garment(src, Color.WHITE, &"cloth") as ShaderMaterial
+		var leather_mat := CharacterMaterialLibrary.tint_garment(src, Color.WHITE, &"leather") as ShaderMaterial
 		assert_true(cloth_mat != null and leather_mat != null)
 		if cloth_mat != null and leather_mat != null:
-			assert_true(cloth_mat.rim_enabled and cloth_mat.rim > 0.0,
-				"El teixit ha de tenir rim suau")
-			assert_true(cloth_mat.normal_scale > 1.0,
-				"El teixit ha d'augmentar el relleu del mapa de normals")
-			assert_true(leather_mat.rim_enabled and leather_mat.rim > cloth_mat.rim,
-				"El cuir ha de tenir més brillantor de vora que el teixit")
-			assert_true(leather_mat.clearcoat_enabled and leather_mat.clearcoat > 0.0,
+			assert_true(float(cloth_mat.get_shader_parameter("sheen")) > 0.0,
+				"El teixit ha de tenir una mica de borrissol a la vora")
+			assert_true(cloth_mat.get_shader_parameter("weave_tex") != leather_mat.get_shader_parameter("weave_tex"),
+				"Teixit i cuir han de tenir un relleu fi diferent")
+			assert_true(float(leather_mat.get_shader_parameter("coat")) > 0.0,
 				"El cuir ha de portar una capa de clearcoat")
-			assert_true(leather_mat.roughness < cloth_mat.roughness and leather_mat.roughness < 0.7)
-			assert_true(cloth_mat.albedo_color.is_equal_approx(Color.WHITE))
+			assert_true(float(leather_mat.get_shader_parameter("roughness")) < 0.7
+				and float(cloth_mat.get_shader_parameter("roughness")) > 0.7)
+			assert_true((cloth_mat.get_shader_parameter("tint") as Color).is_equal_approx(Color.WHITE))
 	inst.free()
 
 

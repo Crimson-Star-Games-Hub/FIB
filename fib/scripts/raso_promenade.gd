@@ -71,10 +71,13 @@ const PAVING_GRID_Z1 := 42
 ## com `_road_follow`). A 0,025 m la base queda a `terreny + 0,045`, 1,5 cm
 ## per sota de les llosanes (les juntes mostren el formigó fosc).
 const BASE_THICKNESS := 0.025
+## La base queda un dit endins perquè el seu costat no coincideixi amb les lloses.
+const BASE_INSET := 0.012
 ## Cara superior de les llosanes: `terreny + 0,06`, enrasada amb l'asfalt del
 ## pàrquing de l'Hospital.
 const TILE_TOP_OFFSET := 0.06
-const TILE_THICKNESS := 0.045
+## Prou prima perquè el costat de la llosa no trepitgi el de la base.
+const TILE_THICKNESS := 0.033
 const TILE_SIZE_X := 1.0
 const TILE_SIZE_Z := 2.0
 const TILE_GAP := 0.08
@@ -170,9 +173,9 @@ func _build_base(root: Node3D) -> void:
 		var z0 := float(rect[2])
 		var z1 := float(rect[3])
 		var cx := (x0 + x1) * 0.5
-		var width := x1 - x0
+		var width := x1 - x0 - BASE_INSET * 2.0
 		var segments := maxi(2, int(ceil((z1 - z0) / 1.0)))
-		_w._road_follow(root, Vector3(cx, 0.0, z0), Vector3(cx, 0.0, z1),
+		_w._road_follow(root, Vector3(cx, 0.0, z0 + BASE_INSET), Vector3(cx, 0.0, z1 - BASE_INSET),
 			width, BASE_THICKNESS, mat, segments)
 
 
@@ -189,67 +192,40 @@ func _build_tiles(root: Node3D) -> void:
 	var tiles := Node3D.new()
 	tiles.name = "Llosanes"
 	root.add_child(tiles)
-	var light: Material = _w._mat("brut_concrete_light")
-	var mid: Material = _w._mat("brut_concrete")
-	var dark: Material = _w._mat("brut_concrete_dark")
-	var edge: Material = _w._mat("paving_edge")
+	var slabs := RasoPilotZone.paving(&"slabs")
+	var setts := RasoPilotZone.paving(&"setts")
 	var x_start := PAVING_GRID_X0
 	var x_end := PAVING_GRID_X1
 	var z_start := PAVING_GRID_Z0
 	var z_end := PAVING_GRID_Z1
-	var ix := 0
 	for x0 in range(x_start, x_end):
-		var iz := 0
 		for z0 in range(z_start, z_end, 2):
 			var x1 := float(x0) + TILE_SIZE_X
 			var z1 := float(z0) + TILE_SIZE_Z
 			if _cell_inside(float(x0), x1, float(z0), z1):
 				var cx := float(x0) + TILE_SIZE_X * 0.5
 				var cz := float(z0) + TILE_SIZE_Z * 0.5
+				# Les lloses petites les dibuixa el shader; la vora és de llambordins.
 				if _is_border_cell(float(x0), x1, float(z0), z1):
-					# Vora de pedra contínua, a nivell fix: emmarca el passeig.
-					_place_tile(tiles, cx, cz, 0.0, edge, 0.0)
+					_place_tile(tiles, cx, cz, setts, RasoPilotZone.BORDER_GAP)
 				else:
-					var h := _tile_hash(ix, iz)
-					# Paviment més orgànic que un tauler d'escacs: la majoria
-					# de llosanes són mitjanes, amb peces clares i fosques
-					# escampades, algun forat i lleugeres inclinacions i
-					# desnivells que fan el pas menys pla.
-					if h % 100 >= 5:
-						var mat := mid
-						var r := h % 100
-						if r < 12:
-							mat = dark
-						elif r < 34:
-							mat = light
-						var yaw_i := int((h / 7) % (TILE_YAW_RANGE * 2 + 1)) - TILE_YAW_RANGE
-						var yaw := deg_to_rad(float(yaw_i) * TILE_YAW_STEP_DEG)
-						var lift_i := int((h / 97) % (TILE_LIFT_RANGE * 2 + 1)) - TILE_LIFT_RANGE
-						var lift := float(lift_i) * TILE_LIFT_STEP
-						_place_tile(tiles, cx, cz, yaw, mat, lift)
-			iz += 1
-		ix += 1
+					_place_tile(tiles, cx, cz, slabs, 0.0)
 
 
-static func _tile_hash(ix: int, iz: int) -> int:
-	return absi((ix * 73856093) ^ (iz * 19349663))
-
-
-func _place_tile(parent: Node3D, cx: float, cz: float, yaw: float, mat: Material,
-		lift := 0.0) -> void:
+func _place_tile(parent: Node3D, cx: float, cz: float, mat: Material, gap: float) -> void:
 	var up := ROAD_BUILDER.terrain_normal(cx, cz)
-	var fwd := Vector3(sin(yaw), 0.0, cos(yaw))
+	var fwd := Vector3.BACK
 	fwd = fwd - up * fwd.dot(up)
 	if fwd.length_squared() < 0.0001:
 		fwd = Vector3(0.0, 0.0, 1.0)
 	fwd = fwd.normalized()
 	var right := up.cross(fwd).normalized()
 	fwd = right.cross(up).normalized()
-	var top := Vector3(cx, TERRAIN_SCRIPT.height(cx, cz), cz) + up * (TILE_TOP_OFFSET + lift)
+	var top := Vector3(cx, TERRAIN_SCRIPT.height(cx, cz), cz) + up * TILE_TOP_OFFSET
 	var origin := top - up * (TILE_THICKNESS * 0.5)
 	var mi := MeshInstance3D.new()
-	mi.mesh = MeshFactory.box(Vector3(TILE_SIZE_X - TILE_GAP, TILE_THICKNESS,
-		TILE_SIZE_Z - TILE_GAP))
+	mi.mesh = MeshFactory.box(Vector3(TILE_SIZE_X - gap, TILE_THICKNESS,
+		TILE_SIZE_Z - gap))
 	mi.material_override = mat
 	mi.transform = Transform3D(Basis(right, up, fwd), origin)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

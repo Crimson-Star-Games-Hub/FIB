@@ -187,7 +187,10 @@ func test_casa_materials_present() -> void:
 			assert_true((m as ShaderMaterial).get_shader_parameter("albedo_tex") != null, "'%s' sense albedo" % mat_name)
 	for mat_name in CASA_SPECIALS:
 		var m2 := HeroMaterialLibrary.get_material(mat_name)
-		assert_true(m2 is StandardMaterial3D, "'%s' ha de ser StandardMaterial3D" % mat_name)
+		if String(mat_name).begins_with("MAT_Glass"):
+			assert_true(m2 is ShaderMaterial, "'%s' ha de ser de GlassMaterial" % mat_name)
+		else:
+			assert_true(m2 is StandardMaterial3D, "'%s' ha de ser StandardMaterial3D" % mat_name)
 	for id in [&"concrete", &"concrete_dark", &"paint_white", &"paint_green", &"plywood", &"rust", &"steel"]:
 		assert_true(PbrMaterialLibrary.has_textures(id), "Falta la textura PBR '%s'" % id)
 

@@ -22,11 +22,11 @@ ambient_light_color = Color(0.56, 0.6, 0.64, 1)
 ambient_light_energy = 1.05
 ambient_light_sky_contribution = 0.5
 tonemap_mode = 3
-tonemap_exposure = 1.12
+tonemap_exposure = 1.1
 tonemap_white = 6.0
 adjustment_enabled = true
 adjustment_contrast = 1.06
-adjustment_saturation = 0.84
+adjustment_saturation = 0.94
 glow_enabled = true
 glow_levels/1 = true
 glow_levels/2 = true
@@ -105,6 +105,7 @@ zone = "caos_ensanche"
 
 [node name="SkyWeather" type="Node3D" parent="."]
 script = ExtResource("12_weather")
+open_air = true
 climate_enabled = true
 auto_weather = true
 weather_zone = "ensanche"

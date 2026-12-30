@@ -38,6 +38,418 @@ Regles:
 	- `documentation/FIB/Pla de Ciudad Caos.md`, `Inici.md`, `TO DO.md` — enllaços i pendent.
 - **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no cal)
 
+## [2026-12-30] La fase 6 del Projecte GOTY, integrada a la branca gràfica
+
+- **Què:** s'hi ha unit `main` amb la fase 6 (parpelleig, encavalcaments, flotants i accessibilitat).
+	- **Arreglat, `SurfaceLift`:** avançava les superfícies 26 cm a 5 m i 5 m a 20 m, en lloc de mil·límetres. Els rètols desapareixien i es veien peces a través de les parets. Ara la separació és proporcional a la distància (1 mm a 5 m) i només s'aplica als materials `hero_pbr`.
+	- Ja no hi ha torns dins de cada família: eren massa fins per a la targeta gràfica. El paper té família pròpia i el maó passa davant del formigó.
+	- L'auditoria d'encavalcaments coneix els marcs, persianes, baixants, cables i murs caiguts nous d'El Raso.
+- **Per què:** les dues branques canviaven els mateixos materials i llocs.
+- **Conflictes resolts:** a El Raso queden l'arbre i els murs de la branca gràfica i l'herba de `RasoYards`; les aranyes de l'Embaixada, a l'alçada de `main` i sense ombra.
+- **Fitxers afectats:** `scripts/surface_lift.gd`, `material_factory.gd`, `pbr_material_library.gd`, `raso_world.gd`, `caos_embajada_world.gd`, `shaders/hero_pbr_body.gdshaderinc`, `tests/test_surface_lift.gd`, `tests/audit_overlaps_all.gd`, `tests/audit_zfight.gd`
+- **Proves:** 1.546 correctes, 0 fallades. Auditories: 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines sobre cartells. Queden 9.691 cares amb risc de parpelleig ([[TO DO]]); el 0 de la fase 6 comptava la separació que travessava parets.
+- **Mecàniques tocades:** cap de nova
+
+## [2026-12-30] Les proves tornen a passar a GitHub
+
+- **Què:** la prova del bosc descomprimeix la textura abans de mirar-ne l'alfa, i el workflow ensenya la sortida del bloc que falla.
+	- 76 textures (pells i bosc) tenien el `.import` a mig actualitzar: demanaven compressió de vídeo, però apuntaven a la versió sense comprimir. S'han reimportat.
+- **Per què:** `Image.detect_alpha()` no entén el format BPTC. A GitHub, que importa de zero, la prova fallava; als ordinadors amb la importació vella, no.
+- **Fitxers afectats:** `tests/test_raso_forest.gd`, `.github/workflows/tests.yml`, `.import` de `assets/models/characters/skins/` i `assets/models/raso_forest/textures/`
+- **Proves:** 1.528 correctes, 0 fallades.
+- **Mecàniques tocades:** cap
+
+## [2026-12-30] Les armes noves encaixen amb el combat del Projecte GOTY
+
+- **Què:** la branca gràfica i d'armes s'ha unit amb `main` (fases 0-5 del Projecte GOTY).
+	- Les tretze armes de foc noves tenen la seva dispersió, abast i retrocés (`ShotModel.PROFILES`) i el seu soroll (`NoiseEvents.WEAPON_RADIUS`). Gasten munició de la motxilla.
+	- El silenciador apaga el tret i les mires en redueixen la dispersió.
+	- Les millores d'aquestes armes demanen 20, 30 o 40 d'habilitat en lloc de 25, 50 o 75, amb els mateixos trams que la resta.
+	- Obrir un menú atura també la mà que recarrega.
+- **Per què:** sense perfil propi, un Mauser hauria disparat i sonat com la pistola de Plom.
+- **Conflictes resolts:** els llocs dels veïns al mercat són els de `main`; la llum i el maó de l'Almacén, els de la fase gràfica.
+- **Fitxers afectats:** `scripts/shot_model.gd`, `noise_events.gd`, `weapon_mod_catalog.gd`, `first_person_arms.gd`, `weapon_viewmodel.gd`, `player.gd`, `raso_community.gd`, `caos_almacen_world.gd`, `tools/weapon_showroom.gd` i proves
+- **Proves:** 1.528 correctes, 0 fallades.
+- **Mecàniques tocades:** armes i millores ([[Mecàniques del joc]] i [[Armes reals]] s'han actualitzat: sí)
+
+## [2026-12-30] El primer tret ja no fa cap estirada
+
+- **Què:** `SpentCasings` prepara el terra del voltant del jugador mentre camina, una malla cada vegada i en un fil a part. En entrar a cada escena ja carrega i dibuixa les beines.
+- **Per què:** la preparació es feia abans que l'escena acabés de fusionar els terres i no trobava res. El primer tret en llegia una cinquantena de cop i allargava un fotograma fins a uns 80 ms.
+- **Mesurat:** el fotograma més llarg del primer tret passa de 80 ms a 17-34 ms, segons l'escena (el normal en són 17): com a molt se'n perd un.
+- **Arreglat també:** tancar una escena amb una malla a mig preparar podia fer petar el joc.
+- **Fitxers afectats:** `scripts/spent_casings.gd`, `tests/test_spent_casings.gd`
+- **Proves:** 1.334 correctes, 0 fallades.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no cal)
+
+## [2026-12-30] Beines que salten a cada tret
+
+- **Què:**
+	- Cada tret expulsa una beina de 9 mm, de fusell o de postes, segons l'arma. Cau, rebota i es queda 25 segons a terra (48 com a molt).
+	- El Colt Python i l'escopeta de Rovell les deixen caure en obrir-se per recarregar.
+- **Per què:** els mecanismes ja s'obrien, però no en sortia res.
+- **Detalls:**
+	- El terra que es veu és fins a uns centímetres per sobre de la col·lisió (rajoles, catifes, asfalt), i les beines hi quedaven enterrades. Ara cadascuna busca la superfície visible.
+	- Els models i el terra es preparen en entrar a l'escena i en un fil a part. Queda una estirada única d'uns 30-80 ms al primer tret.
+- **Reutilització:** generador i textures de `HE_Municio.glb`; `FirstPersonReload.ammo_piece()` serveix la munició i les beines. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/spent_casings.gd` (nou) — finestres d'expulsió, vol i repòs
+	- `scripts/weapon_mechanism.gd`, `scripts/first_person_reload.gd`, `scripts/first_person_arms.gd`, `scripts/weapon_viewmodel.gd` — moment en què surt cada beina
+	- `assets/models/hero_extra_source/weapon_magazines.py`, `assets/models/hero_extra/HE_Municio.glb` i les seves textures
+	- `tools/weapon_showroom.gd` — les captures aturen també les beines
+	- `tests/test_spent_casings.gd` (nou)
+- **Proves:** 1.332 correctes, 0 fallades.
+- **Mecàniques tocades:** només l'aspecte dels trets ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Mecanismes de les armes en moviment
+
+- **Què:**
+	- Catorze armes de foc mouen la corredora, el forrellat, el martell, la palanca o la bomba a cada tret.
+	- Al Mauser, el Winchester i la Remington la mà acciona el mecanisme abans del tret següent.
+	- Sis armes es queden obertes amb l'última bala i cinc s'armen a mà si es recarreguen buides.
+	- L'escopeta de Rovell bascula els canons i rep un cartutx a cadascun. Se n'han tornat a coure les textures perquè la recambra era massissa.
+- **Per què:** les peces estaven quietes i els cartutxos desapareixien en tocar l'arma.
+- **Reutilització:** partició de GLB de `weapon_magazines.py`, pinça de `build_weapon_grips.py` i munició de `HE_Municio.glb`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/weapon_mechanism.gd` (nou) — peces, recorreguts i cicle de cada arma
+	- `scripts/first_person_reload.gd`, `scripts/first_person_arms.gd`, `scripts/weapon_viewmodel.gd` — la mà segueix el mecanisme
+	- `assets/models/hero_extra_source/` — `weapon_magazines.py`, `build_weapons.py`, `build_weapon_grips.py`
+	- `assets/models/hero_extra/` — quinze armes partides, textures de l'escopeta i `weapon_grips.json`
+	- `tools/weapon_showroom.gd` — vistes `tretNN` i `buidaNN`
+	- `tests/test_weapon_mechanism.gd` (nou), `test_weapon_models.gd`, `test_first_person_arms.gd`
+- **Proves:** 1.325 correctes, 0 fallades.
+- **Mecàniques tocades:** arma visible i recàrrega, només en l'aspecte: ni la cadència ni els temps canvien ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Carregadors i munició a la mà en recarregar
+
+- **Què:**
+	- El carregador de deu armes és una peça a part: la mà esquerra el treu, l'abaixa i en posa un altre.
+	- Les sis armes sense carregador extraïble reben munició solta: cartutxos, una pinta (Mauser) o un carregador ràpid (Colt Python, que obre el tambor).
+	- Les armes curtes pugen cap al centre de la vista mentre es recarreguen, perquè es vegi el puny.
+	- `weapon_grips.json` s'ha refet sencer: era anterior a l'última versió dels braços i no coincidia amb el generador.
+- **Per què:** la mà feia el gest buida.
+- **Reutilització:** els GLB s'han partit sense tornar a coure textures; la munició fa servir els materials i les eines de `weapon_lib.py`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/first_person_reload.gd` (nou) — moviment de la mà, carregador, munició i tambor
+	- `scripts/first_person_arms.gd`, `scripts/weapon_viewmodel.gd`, `scripts/hero_weapon_library.gd` — hi deleguen la recàrrega
+	- `assets/models/hero_extra_source/weapon_magazines.py` (nou), `weapon_lib.py`, `build_weapons.py`, `build_weapon_grips.py` — peces mòbils i postures de pinça
+	- `assets/models/hero_extra/` — onze armes partides, `HE_Municio.glb` amb les seves textures i `weapon_grips.json`
+	- `tests/test_first_person_reload.gd` (nou), `test_first_person_arms.gd`, `test_weapon_models.gd`
+- **Proves:** 1.316 correctes, 0 fallades.
+- **Mecàniques tocades:** recàrrega, només en l'aspecte: els temps no canvien ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Mans i braços en primera persona
+
+- **Què:**
+	- Les 22 armes es veuen agafades pel jugador, amb el seu gènere, to de pell i les mànigues de la roba que porta.
+	- Cada arma té una postura pròpia, calculada a Blender tancant els dits sobre la malla real.
+	- L'índex prem el gallet i la mà esquerra fa el gest de la recàrrega.
+	- L'arma s'inclina en recarregar, en lloc de baixar fora de la vista.
+	- Les armes cos a cos es porten una mica més amunt perquè es vegi la mà, i les de culata recta s'apunten més lluny.
+- **Per què:** les armes suraven soles a la pantalla; era el que en quedava a la fase 5 del [[Pla gràfic realista i optimitzat]].
+- **Pendent:** la mà no porta cap carregador en recarregar ([[TO DO]]).
+- **Reutilització:** cos, pells, roba i shape keys dels personatges modulars, `CharacterMaterialLibrary` i les taules de `ModularCharacter`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/first_person_arms.gd` — braços, colzes, mànigues i recàrrega
+	- `scripts/weapon_viewmodel.gd` — crea els braços i ajusta les postures; els models de reserva passen a `scripts/weapon_procedural_models.gd`
+	- `assets/models/characters/fp_arms_*.glb`, `assets/models/hero_extra/weapon_grips.json` — models i postures
+	- `assets/models/characters_source/build_fp_arms.py`, `assets/models/hero_extra_source/build_weapon_grips.py` — generadors
+	- `tools/weapon_showroom.gd` — opcions de roba, pell, gènere i recàrrega
+	- `tests/test_first_person_arms.gd` (nou), `test_weapon_models.gd`, `test_asset_phase_c.gd`, `test_asset_phase_e.gd`
+- **Proves:** 1.309 correctes, 0 fallades. Els braços tenen un pressupost propi de 5 MB: les bases i la roba ja freguen els 100 MB del seu.
+- **Mecàniques tocades:** arma visible, només en l'aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Quinze armes noves basades en armes reals
+
+- **Què:**
+	- **Quinze armes:** Glock 17, Colt 1911, Colt Python, Uzi, MP5, AK-47, M4A1, CETME C, Mauser M43, Dragunov SVD, Winchester 94, Remington 870, matxet, katana i Taser X26. Cadascuna té model i textures pròpies, icona, so d'atac, estadístiques, modificacions i materials de desmuntatge ([[Armes reals]]); les dotze de foc tenen també so de recàrrega.
+	- **Onze modificacions noves**, que ara també poden canviar el carregador, la cadència i la recàrrega. La mira, el canó allargat i el canó retallat s'apliquen a més armes.
+	- **Foc automàtic:** la Uzi, l'MP5, l'AK-47, l'M4A1 i el CETME continuen disparant mentre es manté el botó.
+	- Les armes amb culata s'apunten més a prop, i les fulles es porten girades perquè no se'n vegi només el cantell.
+	- Consell nou a la pantalla de càrrega.
+- **Arreglat:** la llum de farciment del viewmodel cremava les culates, que queden molt a prop de la càmera; ara cau més suaument.
+- **Per què:** ampliar l'arsenal per anar-lo repartint més endavant. **Encara no surten a cap botiga, botí ni NPC**, només al menú de trampes ([[TO DO]]).
+- **Reutilització:** `weapon_lib.py` i el sistema de cuita de les set armes, `HeroWeaponLibrary`, `ItemDef`, les taules de `Crafting` i les gravacions de `assets/Sounds/Guns/`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/weapon_catalog.gd`, `scripts/weapon_mod_catalog.gd` — taules noves d'armes i modificacions
+	- `scripts/item_def.gd`, `item_db.gd`, `crafting.gd`, `crafting_screen.gd`, `player.gd` — camp `automatic`, consulta del catàleg, efectes nous de les modificacions i foc automàtic
+	- `scripts/weapon_viewmodel.gd`, `hero_weapon_library.gd`, `weapon_sound_library.gd`, `item_pickup.gd`, `loading_screen.gd` — postures, models, sons, armes a terra i consell
+	- `assets/models/hero_extra/` — 15 GLB i les seves textures (25 MB); `assets/Icons/Weapons/`; `assets/Sounds/Guns/Reals/`
+	- `assets/models/hero_extra_source/` — `weapon_parts.py`, `weapons_pistols.py`, `weapons_rifles.py`, `weapons_blades.py`, `build_weapon_icons.py` i materials nous
+	- `tools/make_weapon_sounds.py` — muntatge dels sons
+	- `tests/test_weapon_catalog.gd` (nou) i les proves que comptaven set armes o exigien que tota millora apugés el mal
+- **Proves:** 1.302 correctes, 0 fallades. El foc automàtic s'ha comprovat amb el jugador a l'hospital: els trets surten a la cadència de cada arma i s'aturen amb el carregador buit.
+- **Mecàniques tocades:** foc automàtic i modificacions ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Fase 5 gràfica: les set armes refetes a Blender
+
+- **Què:**
+	- **Models nous** per a la pistola de plom, la pistola casolana, l'escopeta rovellada, la barra de ferro, el bat de violència, l'arc de voltatge i la Quitapenas (de 9.870 a 42.128 triangles).
+	- **Textures pròpies** per arma, cuites a 2048 px: el desgast segueix les arestes i la brutícia els racons. Abans totes compartien els materials de l'escenari.
+	- Una sola malla i un sol material per arma.
+	- El bat ara és un bat de fusta reparat (abans, una porra) i l'escopeta és retallada.
+	- La Quitapenas llançada, clavada i a terra fa servir el mateix model que a la mà.
+- **Arreglat:**
+	- Empunyadures, culates i guardes que suraven separades de l'arma.
+	- La Quitapenas en repòs quedava dreta al mig de la vista; ara es porta al costat.
+	- La llum de farciment cremava les fustes clares (de 2,0 a 0,6).
+	- Les armes recollibles no feien ombra a terra.
+- **Per què:** les armes ocupen la pantalla tota l'estona i eren a la fase 5 del [[Pla gràfic realista i optimitzat]]. Les mans queden per a més endavant ([[TO DO]]).
+- **Reutilització:** es conserven `HeroWeaponLibrary` i `WeaponModelLibrary`, amb la mateixa orientació i origen; s'esborren la Quitapenas procedural i els set constructors antics.
+- **Fitxers afectats:**
+	- `assets/models/hero_extra/HE_*.glb` (7) i `assets/models/hero_extra/weapon_textures/` — models i textures
+	- `assets/models/hero_extra_source/build_weapons.py`, `weapon_lib.py`, `weapon_materials.py` — generador nou; `build_hero_extras.py` ja no fa armes
+	- `scripts/hero_weapon_library.gd`, `weapon_model_library.gd`, `hero_extra_assets.gd`, `npc_weapon_library.gd`, `item_pickup.gd`, `quitapenas.gd`, `weapon_viewmodel.gd` — material cuit, versió amb ombra i postura
+	- `tools/weapon_showroom.gd` — captures de les armes, soles o dins d'una escena
+	- `tests/test_weapon_models.gd`, `tests/test_asset_phase_c.gd` — textures, triangles i ombres
+- **Proves:** 1.294 correctes, 0 fallades. `test_loot_screen` peta en tancar Godot, després de passar; ja passava amb els scripts anteriors.
+- **Mecàniques tocades:** cap canvi de dany ni de balanç; només aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Fase 4 gràfica: tot El Raso
+
+- **Què:**
+	- **Models nous** (Blender, fets per codi): alzina i olivera mortes, font de pedra amb dues tasses, pal elèctric de fusta i tàpia de totxo en ruïnes. Substitueixen els arbres, la font, els pals i els murs caiguts d'abans.
+	- **Cases, Ajuntament i botiga del mercat:** arrebossat crema, ocre o rosat que deixa veure el totxo on ha caigut. Les fàbriques queden de totxo amb restes d'arrebossat. Totes les cases tenen marcs, persianes, baixants i aparells d'aire.
+	- **Terra:** els solars barregen terra, grava i herba seca trepitjada, en lloc d'una sorra groga uniforme. El passeig del nord, les voreres de l'enllaç oest, el polígon i el mercat fan servir els paviments nous, i tots els carrers tenen pedaços i esquerdes segellades.
+	- **Herba** als junts, a tocar dels murs i pels solars (`RasoYards`), en lloc dels blocs verds.
+	- Cotxes, runa, fanals, bancs i marquesines nous a tot el poble.
+- **Arreglat:**
+	- A la calçada de la porta de Ciudad Caos hi faltava la meitat dels triangles.
+	- La grava del camí del Camp dels Vàndals sortia estirada, com si fossin taulons.
+	- Un arbre mort era dins d'una xemeneia i dues tàpies es creuaven a la cantonada.
+- **Per què:** ampliar a tot el poble el mètode de la zona pilot del [[Pla gràfic realista i optimitzat]].
+- **Abast:** només l'escena d'El Raso. Ciudad Caos i el Camp dels Vàndals segueixen amb els models d'abans.
+- **Rendiment (Mitjà, 1080p, gràfica integrada):** uns 10,4 ms de GPU a la plaça i 10,2 al carrer. Comparat amb una vista que no ha canviat, igual que amb la zona pilot (plaça ×1,05 → ×1,02, carrer ×1,04 → ×1,01; dins el marge). No s'ha provat amb una GPU dedicada.
+- **Reutilitzat:** `RasoPilotZone`, `RasoFacadeDresser`, `ChunkedMultiMesh`, `HE_Weeds` i textures d'ambientCG que ja hi eren. Cap asset extern nou.
+- **Fitxers afectats:**
+	- Nous: `fib/scripts/raso_yards.gd`; `RB_DeadTreeOak`, `RB_DeadTreeOlive`, `RB_FountainStone`, `RB_PowerPoleWood` i `RB_RuinWall` a `fib/assets/models/raso_brutalist/`; `raso_brutalist_source/pilot_street.py`.
+	- Canviats: `fib/scripts/raso_world.gd`, `raso_pilot_zone.gd`, `raso_promenade.gd`, `raso_street_details.gd`, `raso_facade_dresser.gd`, `raso_road_builder.gd`, `raso_terrain.gd`, `raso_gasolinera.gd`, `raso_caos_gate.gd`, `raso_vandal_gate.gd`, `raso_assets.gd`, `raso_material_library.gd`, `pbr_shader_material.gd`; shaders `paving`, `road_asphalt`, `ground_blend` i `hero_pbr_body`; `build_raso_pilot.py`; cinc suites de tests.
+- **Proves:** 1.292, totes correctes. `test_panic_wander_moves` fallava a vegades per atzar (mirava on acabava l'NPC, que pot tornar al punt de sortida); ara mira fins on s'ha allunyat. Auditoria de llums i rètols: 0 conflictes.
+- **Mecàniques tocades:** cap; les tàpies noves tenen col·lisió ([[Mecàniques del joc]] actualitzat: sí, la descripció del poble)
+
+## [2026-12-30] Peces bisellades que desapareixien
+
+- **Què:** `StaticBatcher` indexa les malles sense índexs abans de fusionar-les. Fins ara es perdien quan compartien lot amb malles que sí que en tenien.
+- **Per què:** a la mansió no es dibuixaven 246 peces de 1.816: la segona fulla ornamentada de les portes, els cassetons del sostre, marcs de quadres i les línies daurades del terra.
+- **Abast:** revisades les 23 escenes; només hi perdia peces la mansió. Comparades sis vistes abans i després, i les peces que tornen són al seu lloc.
+- **Fitxers afectats:**
+	- `fib/scripts/static_batcher.gd` — `_indexed_source()`.
+	- `fib/tests/test_performance.gd` — un lot mixt ha de conservar tots els triangles.
+- **Mecàniques tocades:** cap
+
+## [2026-12-29] Fase 4 gràfica: zona pilot de la plaça i el Carrer Major
+
+- **Què:**
+	- **Models nous** (Blender, fets per codi): cotxe sencer i sinistrat, pila de runa, fanal, banc, marquesina d'autobús, marc de la tapa del clavegueram, persiana, baixant i aparell d'aire. Cotxes en cinc colors, segons on són.
+	- **Terra:** la plaça passa de lloses de 4 m a lloses de 60 × 40 cm amb faixes, juntes, esquerdes i peces que falten; rotonda i vores de llambordins; voreres de panot de 20 cm. Tot ho dibuixa un shader sobre una malla plana. El Carrer Major té pedaços, esquerdes segellades, pas de vianants i pintura gastada, en lloc de les tires negres.
+	- **Façanes:** les vuit cases que donen a la zona tenen marcs amb fondària, persianes encallades, baixants i aparells d'aire als costats. Cables entre els pals i cap a les cases.
+	- Herbes a les vores, en lloc dels blocs verds. La marquesina ara mira al carrer i els fanals tenen el braç cap al mig.
+- **Per què:** primera zona de la fase 4 del [[Pla gràfic realista i optimitzat]]; ha de servir de patró per a la resta.
+- **Abast:** només dins de `RasoPilotZone.ZONES`. La resta d'El Raso i Ciudad Caos segueixen amb els models d'abans.
+- **Rendiment (Mitjà, 1080p, gràfica integrada):** uns 12 ms de GPU a la plaça i al carrer amb el portàtil fred. Comparat amb una vista que no ha canviat, la plaça queda igual (×1,06 → ×1,05) i el carrer puja un 4 %. Amb el portàtil calent, la mateixa escena, vella o nova, pot passar de 16 ms. Uns 350 *draw calls* més.
+- **Reutilitzat:** `RasoAssets`, `RasoMaterialLibrary`, `RasoRoadBuilder`, `HeroExtraAssets` (herbes), textures d'ambientCG que ja hi eren i `mansion_builder_lib.py`.
+- **Error trobat i no arreglat:** `StaticBatcher` perd les caixes de `MeshFactory.beveled_box` quan les fusiona amb malles amb índexs. Apuntat a [[TO DO]].
+- **Fitxers afectats:**
+	- Nous: `fib/scripts/raso_pilot_zone.gd`, `raso_facade_dresser.gd`; `fib/shaders/paving.gdshader`, `car_paint.gdshader`; `fib/assets/models/raso_brutalist/RB_*.glb` (10); `fib/assets/models/raso_brutalist_source/build_raso_pilot.py`, `pilot_car.py`, `pilot_props.py`; `fib/tests/test_raso_pilot_zone.gd`.
+	- Canviats: `fib/scripts/raso_world.gd`, `raso_promenade.gd`, `raso_street_details.gd`, `raso_assets.gd`, `raso_material_library.gd`, `sky_weather.gd`; `fib/shaders/road_asphalt.gdshader`; tests de carrers, passeig i kit d'El Raso.
+- **Mecàniques tocades:** cap; el maleter dels cotxes i la tapa són on eren ([[Mecàniques del joc]] actualitzat: sí, la descripció de la plaça).
+
+## [2026-12-29] Interiors més clars: Embaixada, motel i Almacén
+
+- **Què:**
+	- **Embaixada:** les llanternes de les quatre columnes ara fan llum (abans només brillaven). Aranyes i aplics més forts, i el focus de l'escriptori il·lumina l'Embajadora de cara. Les aranyes ja no fan ombra sobre la seva pròpia llum. Marbre i sostre menys negres, només en aquest interior.
+	- **Motel:** més força als aplics, al segon llum del vestíbul i als de les habitacions. L'ambient torna al valor d'abans de la fase 3 (0,96).
+	- **Almacén:** els quatre llums fan el doble de força i el maó és més clar que el de l'exterior.
+- **Per què:** després de la fase 3 costava veure el terra, els mobles i les parets.
+- **Rendiment:** quatre llums nous sense ombra a l'Embaixada; els altres dos no en guanyen cap.
+- **Fitxers afectats:** `fib/scripts/caos_embajada_world.gd`, `caos_almacen_world.gd`, `motel_props.gd`; `fib/scenes/motel.tscn`; `fib/tests/test_outdoor_light.gd` (una prova més).
+- **Proves:** 1283 correctes de 1283.
+- **Mecàniques tocades:** cap
+
+## [2026-12-29] Fase 3 gràfica: sol i cel segons l'hora, interiors amb forma
+
+- **Què:**
+	- **Exteriors:** el sol surt per l'est, es pon per l'oest i canvia de color i de força amb l'hora; de nit el relleva la lluna. El cel barreja els HDRI de dia, capvespre i nit, amb el sol del cel al mateix lloc que el que fa ombra. Abans a les 11 del matí hi havia una posta de sol i el sol no es movia mai.
+	- **Vel marró:** fora. L'ambient surt del cel, el terra rebota llum i la calitja segueix el color de l'hora, també a les pantalles de boira del perímetre i al mar de la platja.
+	- **Ombres:** a l'aire lliure arriben 2,2 cops més lluny (77 m a Mitjà, abans 35).
+	- **Interiors:** els llums de farciment (13 m o més, sense ombra) cauen amb la distància com una làmpada, i l'ambient baixa a la meitat. No canvia a les catacumbes, el búnker, el clavegueram, l'Embaixada, l'Almacén ni El Coso; al motel baixa un quart.
+	- **Imatge:** vinyeta de 0,62 a 0,30 i gra de 0,035 a 0,016. Exposició única de 1,1 als exteriors.
+	- **Arreglat:** la tempesta buidava el cel de núvols en lloc de tapar-lo (el llindar anava al revés).
+	- **Arreglat:** el cel animat refeia tots els reflexos a cada fotograma. Ara ho fa per parts (`PROCESS_MODE_INCREMENTAL`, 256 px).
+- **AgX i ACES:** comparats en sis vistes. AgX no guanya prou per recalibrar-ho tot; es queda ACES.
+- **Rendiment (1080p, Mitjà, GPU integrada, ms de GPU, abans → ara):** plaça 23,1 → 13,4; carrer 22,4 → 10,7; bosc 21,7 → 11,7; mansió 26,2 → 14,5; hospital 21,6 → 13,2; platja 21,7 → 9,9; església 10,6 → 11,3 (dins el marge de la mesura).
+- **Reutilització:** `DayNight`, `SkyWeather`, `SkyLibrary` i els tres HDRI que ja hi havia. Cap asset nou.
+- **Fitxers afectats:**
+	- `fib/scripts/outdoor_light.gd`, `interior_light.gd` — nous.
+	- `fib/scripts/day_night.gd`, `sky_weather.gd`, `game_settings.gd`, `raso_perimeter.gd`, `platja_naufragi_world.gd`.
+	- `fib/shaders/sky_weather.gdshader`, `vignette.gdshader`, `film_grain.gdshader`; `fib/scenes/post_process.tscn` i les escenes de zona.
+	- `fib/tests/test_outdoor_light.gd` — nou, set proves.
+- **Proves:** 1282 correctes de 1282.
+- **Mecàniques tocades:** cicle de dia i nit ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-29] Barbes noves, formes de cara arreglades i neteja de textures
+
+- **Què:**
+	- **Barbes:** la curta i la plena, refetes amb el generador i l'atles dels pentinats: una base pintada sobre la pell i blens curts a sobre. Deixen lliures els llavis i l'orella, i segueixen les sis formes de cara.
+	- **Arreglat:** les formes de cara no es veien mai en un personatge vestit, perquè `_update_body_coverage()` posava a zero totes les shape keys del cos i no només les `Hide_*`. Canvia l'aspecte de tots els personatges que en tenen una d'assignada.
+	- **Canviat:** les formes de cara s'apliquen a mitja força (`FACE_SHAPE_STRENGTH = 0.5`); senceres semblaven caricatures.
+	- **Esborrat:** 19 mapes de normals sense ús (els 17 dels pentinats antics i els 2 de les barbes antigues) i el paràmetre `frayed_edge` del shader.
+- **Per què:** les barbes de MakeHuman semblaven fulles al costat dels pentinats nous.
+- **Rendiment (1080p, Mitjà, GPU integrada):** cinc homes de prop, 4,58 ms sense barba i 4,70 amb barba plena.
+- **Mida:** 48 GLB, 99,6 MB (límit 100). Barba curta, 3.188 triangles; plena, 3.782.
+- **Reutilització:** `groom.py`, `build_hair.py`, l'atles `hair_cards` i les shape keys `Face*` del cos. Cap asset nou.
+- **Fitxers afectats:**
+	- `fib/assets/models/characters_source/hair/beard_styles.py` — nou. `build_hair.py`, `groom.py`, `generate_hair_normals.py` — adaptats.
+	- `fib/assets/models/characters/base_male.glb`, `skins/hair/` — barbes noves i mapes esborrats.
+	- `fib/scripts/modular_character.gd`, `character_material_library.gd`, `fib/shaders/character_hair.gdshader`.
+	- `fib/tests/test_hair_cards.gd` — dues proves més. `test_character_appearance.gd` — comprova la forma de cara amb el personatge vestit.
+- **Proves:** 1275 correctes de 1275. Una de les sis parts cau en tancar Godot, amb tots els resultats ja donats; ja passava abans.
+- **Mecàniques tocades:** aspecte dels personatges ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-29] Fase 2 gràfica, cinquena part: pentinats nous, guix i maó, material lleuger
+
+- **Què:**
+	- **Pentinats:** els 17 de cada gènere, refets de zero amb blens generats per codi. Cada ble surt del crani, cau per gravetat i no travessa el cap, les orelles ni les espatlles. Hi ha casquet pintat a l'arrel, to per ble i brillantor que segueix el pentinat. Les barbes i les celles no s'han tocat.
+	- **Guix i maó:** les parets de maó porten restes de guix i les de guix deixen veure maó, amb la vora escrostonada (El Raso, mansió, fàbriques, ranxo i església).
+	- **Material lleuger:** a Baix, `hero_pbr` passa a una variant amb menys lectures de textura. El canvi és immediat des de les opcions.
+	- **Arreglat:** les parets grans amb la capa nova sortien gairebé negres perquè la màscara de desgast només té dades a les cantonades.
+- **Per què:** tancar la Fase 2. Els pentinats de MakeHuman eren closques amb una textura cadascuna.
+- **Rendiment (1080p, GPU integrada):** cinc personatges de prop a Mitjà, 5,75–5,85 ms (abans 5,15–5,20). La capa de guix no té cost apreciable a El Raso. El material lleuger estalvia un 5 % a la mansió i res a El Raso. Es va provar d'alleugerir-lo també per distància dins del mateix shader i no guanyava res: s'ha descartat.
+- **Mida:** 48 GLB, 99,4 MB (límit 100). De 4.400 a 18.500 triangles per pentinat femení.
+- **Reutilització:** esquelet i materials dels GLB base, `character_hair.gdshader`, `PbrShaderMaterial` i els sets de guix i maó que ja hi havia. Assets nous: `hair_cards.png` i `hair_cards_n.png` (1024², generats pel projecte, sense llicència externa).
+- **Fitxers afectats:**
+	- `fib/assets/models/characters_source/hair/` — generador nou (`build_hair.py`, `groom.py`, `hair_styles.py`, `hair_atlas.py`).
+	- `fib/assets/models/characters/base_{female,male}.glb`, `skins/hair/hair_cards*.png` — pentinats i atles.
+	- `fib/shaders/hero_pbr_body.gdshaderinc`, `hero_pbr_simple.gdshader` — nous; `hero_pbr.gdshader` ara només inclou el cos comú. `character_hair.gdshader` — llegeix les dades per ble.
+	- `fib/scripts/pbr_shader_material.gd`, `game_settings.gd`, `sky_weather.gd` — segona capa i canvi de variant.
+	- `fib/scripts/{hero,raso,factory,ranch}_material_library.gd` — parets amb guix i maó.
+	- `fib/scripts/character_material_library.gd`, `modular_character.gd` — atles compartit i `HAIR_LOD_BIAS`, perquè el cabell no perdi volum de lluny.
+	- `fib/tests/test_hair_cards.gd` — nou. `test_material_calibration.gd` — dues proves més. Vuit suites més llegeixen el fitxer nou del shader o l'atles.
+- **Pendent:** els 17 mapes de normals dels pentinats antics (`skins/hair/hair_*_n.png`, menys `hair_cards_n`) ja no els fa servir ningú; no s'han esborrat.
+- **Proves:** 1273 correctes de 1273. Una de les sis parts cau en tancar Godot, amb tots els resultats ja donats; ja passava abans.
+- **Mecàniques tocades:** cap de jugabilitat ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-29] Fase 2 gràfica, quarta part: pell, ulls, cabell i roba
+
+- **Què:**
+	- **Pell:** dispersió subsuperficial aproximada dins de la funció de llum, porus, llavis més humits i cada to amb la reflectància d'una pell real.
+	- **Ulls:** l'iris ja no és vermell. Hi ha sis colors, triats segons la pell, el cabell i la forma de la cara (no és una opció nova).
+	- **Cabell, barba i celles:** colors reals, brins marcats, brillantor travessada al pentinat i barbes amb la vora desfeta.
+	- **Roba:** un teixit fi a mida real sobre la textura del GLB; el cuir té el seu.
+	- **Boca:** la cavitat interior travessava la galta de les dones i hi feia una marca fosca; ara s'encongeix i només en queda una ratlla molt tènue.
+- **Per què:** les pells clares reflectien fins a un 56 % de la llum i semblaven cera; la textura `brown_eye` és vermella; el cabell feia cinc lectures sense mipmaps per píxel; la trama de la roba era massa gruixuda.
+- **Rendiment:** cinc personatges en primer pla, 1080p, Mitjà, GPU integrada, tres passades intercalades: 5,18–5,61 ms abans, 5,15–5,20 ms ara. La dispersió de pantalla de Godot no s'activa: no funciona a `CharacterPreview`.
+- **Reutilització:** textures de MakeHuman, `fabric030` i `leather037` d'ambientCG i el soroll de `MaterialFactory`. Cap asset nou.
+- **Fitxers afectats:**
+	- `fib/shaders/character_skin.gdshader`, `character_hair.gdshader` — reescrits. `character_eye.gdshader`, `character_cloth.gdshader` — nous.
+	- `fib/scripts/character_material_library.gd` — materials nous, `EYE_TONES`, `eye_tone_for`, `uv_density_of`.
+	- `fib/scripts/modular_character.gd`, `material_factory.gd` — color d'ulls, densitat de la roba i relleu de porus.
+	- `fib/tools/character_showroom.gd` — aparador de personatges per comparar captures.
+	- `fib/tests/test_character_appearance.gd`, `test_character_clothing.gd`, `test_asset_phase_e.gd` — adaptats i dues proves noves.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: sí, materials dels personatges)
+
+## [2026-12-29] Fase 2 gràfica, tercera part: fusta, metall, vidre, arbres i fulles
+
+- **Què:**
+	- **Fusta:** el color és el del `tint` i ja no surt gairebé negra. La veta segueix cada tauló, pota, porta o moble.
+	- **Metall:** l'or, l'acer i el llautó tenen el color i la brillantor declarats. Els metalls pintats són pintura amb vores de metall, i la xapa escrostonada ensenya rovell de debò.
+	- **Vidre:** reflex sencer encara que sigui transparent, pols a taques i regalims, ones de vidre vell i sense copiar la pantalla per a la refracció.
+	- **Arbres:** fulles sense reflexos blancs, amb translucidesa, to propi per arbre i vent suau. Escorça a mida real.
+- **Per què:** les textures de fusta i metall ja són fosques i es multiplicaven per tints foscos. La veta era sempre horitzontal. A les fulles, el motor girava la normal de les cares del darrere: miraven al revés de la càmera i el reflex rasant les blanquejava. `RF_OakBark` és l'atles d'una soca escanejada i repetit ensenyava les costures.
+- **Rendiment:** 1080p, Mitjà, GPU integrada, abans → ara: mansió 24,6 → 25,4 ms, hospital 22,2 → 21,6, església 10,1 → 10,5, Arrabal 19,9 → 20,1 (una altra passada va donar 22,7), carrer d'El Raso 23,2 → 22,2, bosc 22,1 → 22,2. Dins del soroll de mesura. Orientar la veta afegeix 0,35 s a la càrrega d'El Raso i menys de 0,1 s a l'església.
+- **Reutilització:** `TextureCalibration`, `PbrShaderMaterial`, `StaticBatcher`, `MeshFactory` i les textures existents. Cap asset nou; `RF_OakBark` es conserva però ja no es fa servir.
+- **Fitxers afectats:**
+	- `fib/scripts/wood_grain.gd`, `fib/scripts/glass_material.gd` — mòduls nous.
+	- `fib/shaders/glass.gdshader`, `glass_window.gdshader`, `glass_common.gdshaderinc`, `foliage.gdshader` — shaders nous.
+	- `fib/shaders/hero_pbr.gdshader` — veta per UV (una projecció en lloc de tres), metall pintat i xapa escrostonada.
+	- `fib/scripts/texture_calibration.gd`, `pbr_shader_material.gd`, `pbr_material_library.gd`, `material_factory.gd`, `hero_material_library.gd` — calibratge de color, `tint_for` i vidres.
+	- `fib/scripts/static_batcher.gd`, `prop_dresser.gd`, `hero_dressing.gd`, `sky_weather.gd`, `zfight_guard.gd` — apliquen la veta i reconeixen el vidre nou.
+	- `fib/scripts/raso_forest.gd` — fulles i escorça, també al Camp dels Vàndalos i a la Platja.
+	- Builders de zona (ajuntament, mansió, església, hospital, catacumbes, camp, cases, fàbriques, El Raso i Ciudad Caos) — colors passats per `tint_for` i tipus del vidre.
+	- `fib/tools/material_showroom.gd` — grups `fusta`, `metall` i `vidre`.
+	- `fib/tests/` — proves noves a `test_material_calibration.gd` i vuit suites adaptades als materials nous.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: sí, fullatge del bosc)
+
+## [2026-12-29] Fase 2 gràfica, segona part: terrenys d'El Raso i Ciudad Caos
+
+- **Què:** shader de terreny compartit amb dues capes PBR en espai món. El Raso passa de sorra taronja llisa a terra seca amb relleu, que es barreja amb la terra del bosc. A Ciudad Caos: formigó amb juntes a El Ensanche i La Estación, enllosat a El Casco Viejo, asfalt a El Arrabal i sorra a El Coso. Tots es mullen i fan bassals quan plou.
+- **Per què:** la terra d'El Raso era soroll procedural d'un sol to i el formigó de Ciudad Caos semblava neu. Cada capa era una superfície a part i la vora seguia la quadrícula de la malla.
+- **Rendiment:** 1080p, Mitjà, GPU integrada: El Ensanche 19,7 ms (abans 20,5) i carrer d'El Raso 22,3 ms (abans 22,9). Són passades separades: la diferència és dins del soroll de mesura.
+- **Arreglat:** `test_zfight_guard.gd` no compilava des de l'import inicial i no s'executava mai. En reparar-lo, el test del detector fallava perquè només separava les caixes en alçada i els costats seguien coplanars.
+- **Reutilització:** `PbrShaderMaterial.load_tex`, `TextureCalibration`, `weather_wetness` de `SkyWeather` i textures ambientCG que ja hi eren. Cap asset nou.
+- **Fitxers afectats:**
+	- `fib/shaders/ground_blend.gdshader`, `fib/scripts/ground_material.gd` — shader i constructor nous.
+	- `fib/scripts/caos_district_terrain.gd` i els terrenys d'Arrabal, Casco, Ensanche, Estación i Coso — una superfície amb màscara de vèrtex; `layer_a`/`layer_b` substitueixen `surface_a`/`surface_b`.
+	- `fib/scripts/raso_terrain.gd`, `fib/scripts/raso_world.gd` — terra seca, també a les taques de sorra.
+	- `fib/scripts/sky_weather.gd` — el terreny entra a `WET_SHADERS`.
+	- `fib/tools/benchmark_gpu.gd` — vistes d'Arrabal, Casco, Estación i Coso.
+	- `fib/tests/test_material_calibration.gd`, `test_raso_forest.gd`, `test_zfight_guard.gd` — proves noves, adaptades i reparades.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: sí, secció del terreny)
+
+## [2026-12-29] Fase 2 gràfica, primera part: guix, asfalt i rajoles
+
+- **Què:** parets i formigons mats en lloc de semblar paper d'alumini; asfalt nou amb gra a mida real, clivelles i bassals que surten quan plou; rajoles de l'hospital amb textura de rajola; pintura verda llisa; `hero_pbr` amb menys lectures de textura.
+- **Per què:** `PbrMaterialLibrary` ignorava la `roughness` declarada i es quedava amb la de la textura (0,51 en lloc de 0,9), amb el relleu del `concrete034` massa fort. L'asfalt s'estirava a 7 m per rajola. La pintura verda feia servir guix escrostonat amb maó, que tenyit semblava camuflatge. Les peces fetes per codi, sense màscara de desgast, sortien tan brutes i gastades com és possible.
+- **Rendiment:** `hero_pbr` alternant versió antiga i nova (1080p, Mitjà): El Raso −0,6 ms (3 %), església −0,7 ms (7 %), motel −0,7 ms (8 %).
+- **Reutilització:** `PbrShaderMaterial.load_tex`, `RasoRoadBuilder.asphalt_material` (ara també a la calçada cap a Ciudad Caos) i `weather_wetness` de `SkyWeather`.
+- **Fitxers afectats:**
+	- `fib/scripts/texture_calibration.gd` — mòdul nou: rugositat mitjana i guany de relleu per textura.
+	- `fib/shaders/road_asphalt.gdshader` — shader nou.
+	- `fib/shaders/hero_pbr.gdshader` — triplanar que se salta les projeccions sense pes i màscara neutra si falta `COLOR`.
+	- `fib/scripts/pbr_material_library.gd`, `fib/scripts/pbr_shader_material.gd` — calibratge, `paint_green` i `vinyl_tile`.
+	- `fib/scripts/raso_road_builder.gd`, `fib/scripts/raso_caos_gate.gd`, `fib/scripts/sky_weather.gd`, `fib/scripts/hospital_shell.gd` — ús dels materials nous.
+	- `fib/tools/material_showroom.gd` — sala de mostra de materials.
+	- `fib/tests/test_material_calibration.gd` — suite nova; `test_raso_forest.gd`, `test_raso_roads.gd` i `test_raso_promenade.gd` reconeixen l'asfalt nou.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no)
+- **Proves:** 1255 proves, 1255 correctes, 0 fallades (un dels sis grups continua fent *segfault* en tancar Godot).
+
+## [2026-12-29] Final de la fase 1 gràfica: llums, props llunyans, escalat i exportació
+
+- **Què:** pressupost de llums per preset (distància d'esvaïment i màxim de llums amb ombra; la llanterna no compta), props de menys d'1 m i detalls de la cara amagats de lluny, opció **Escalat (FSR2)** a VÍDEO i exportació provada.
+- **Per què:** tancar els pendents de la fase 1 de [[Pla gràfic realista i optimitzat]].
+- **Resultat:** a la mansió, a 1080p i Mitjà, el pressupost de llums treu entre 1,6 i 2,5 ms de GPU i un 20–26 % dels *draw calls*. A El Raso no canvia res.
+- **Exportació:** el paquet (1,36 GB) carrega platja, El Raso i mansió. El shader baker **no fa res amb `--headless`** i no avisa: cal exportar amb finestra (108 fitxers de shaders). No s'ha creat cap `.exe`, perquè en aquest PC no hi ha les plantilles d'exportació.
+- **Reutilització:** `StaticBatcher.has_visibility_range`, `GameSettings._apply_upscaler`, `OptionsMenu._make_option_row`.
+- **Fitxers afectats:**
+	- `fib/scripts/light_budget.gd` — mòdul nou.
+	- `fib/scripts/game_settings.gd` — `light_distance`, `max_shadow_lights` i `upscale_mode`.
+	- `fib/scripts/options_menu.gd` — selector d'escalat.
+	- `fib/scripts/static_batcher.gd` — `apply_small_prop_range()`.
+	- `fib/scripts/modular_character.gd` — pestanyes, celles i ulls amb distància màxima.
+	- `fib/tests/test_light_budget.gd` — suite nova.
+	- `fib/tests/test_dialogue_narration.gd` — tanca el diàleg en acabar; deixava el modal obert i podia fer fallar les suites d'NPC i recàrrega segons l'ordre.
+- **Mecàniques tocades:** opcions de vídeo ([[Mecàniques del joc]] s'ha actualitzat: sí)
+- **Proves:** 1249 proves, 1249 correctes, 0 fallades, tant en un sol procés com en sis grups (un grup continua fent *segfault* en tancar Godot, com abans). El guany del shader baker en el temps de càrrega no queda demostrat: 6,2–19,3 s amb precompilació i 7,2–9,5 s sense. Durant aquestes proves la GPU de la platja ha oscil·lat entre 23 i 63 ms amb el mateix contingut; causa no establerta.
+
+## [2026-12-29] Fases 0 i 1 del pla gràfic: crash de la platja i rendiment
+
+- **Què:** arreglat el crash de GPU de la platja (Windows passa de D3D12 a Vulkan); FSR2 a Baix, Mitjà i Alt; LOD als lots estàtics; malles pesants fora de la fusió; oclusors automàtics als interiors; 95 textures de bosc, pell i cabell amb compressió de VRAM i mipmaps; preset inicial segons la gràfica; shader baker a l'exportació; eina de benchmark de GPU. També s'ha arreglat que onze veïns es repartissin només cinc punts del mercat al matí i es dibuixessin l'un dins l'altre.
+- **Per què:** el joc es penjava a la platja en una Intel Arc i anava a 15–33 FPS. L'objectiu és un PC de joc de gamma mitjana-baixa i, si pot ser, també un portàtil amb gràfica integrada.
+- **Fitxers afectats:**
+	- `fib/project.godot` — Vulkan a Windows i oclusió activada.
+	- `fib/scripts/game_settings.gd` — FSR2, LOD, SSAO i ombres per preset; preset inicial recomanat.
+	- `fib/scripts/static_batcher.gd` — LOD dels lots, `HEAVY_MESH_TRIS` i oclusors.
+	- `fib/scripts/static_occluder.gd` — mòdul nou.
+	- `fib/scripts/mesh_factory.gd` — metacamp amb la mida de les caixes bisellades.
+	- `fib/scripts/raso_community.gd` — cada veí té un punt propi al mercat, sobre el camí que ja recorria.
+	- `fib/export_presets.cfg` — shader baker.
+	- `fib/assets/models/raso_forest/textures/*.import`, `fib/assets/models/characters/skins/**/*.import` — compressió i mipmaps.
+	- `fib/tools/benchmark_gpu.gd` — eina nova.
+	- `fib/tests/test_static_occluder.gd` (nou), `fib/tests/test_phase4_performance.gd`, `fib/tests/test_raso_zfight.gd` (punts únics; els personatges queden fora del control de geometria de codi).
+- **Reutilització:** els oclusors aprofiten el recorregut de `StaticBatcher` i les caixes de `MeshFactory`.
+- **Mecàniques tocades:** presets de qualitat ([[Mecàniques del joc]] s'ha actualitzat: sí).
+- **Proves:** 1241 proves, 1241 correctes, 0 fallades (en sis processos paral·lels). Un dels grups fa *segfault* en tancar Godot després de passar-ho tot; amb el codi anterior també passa. Platja: 5 de 5 execucions estables del cas mínim i quatre presets a 1080p.
+- **Pendent:** l'exportació amb shader baker i el rendiment en una GPU dedicada no s'han provat.
+
+## [2026-12-29] Pla gràfic realista i optimitzat (proposta, sense codi)
+
+- **Què:** auditoria visual i de rendiment a 1080p en una Intel Arc 140T, i pla per fases a [[Pla gràfic realista i optimitzat]]. S'hi documenta un crash de GPU a la platja lligat al bosc, encara sense arreglar.
+- **Per què:** l'usuari vol passar a una qualitat gràfica realista i alhora molt optimitzada.
+- **Fitxers afectats:**
+	- `fib/documentation/FIB/Pla gràfic realista i optimitzat.md` — pàgina nova.
+	- `fib/documentation/FIB/Inici.md` — enllaç a la pàgina nova.
+- **Mecàniques tocades:** no ([[Mecàniques del joc]] no s'ha actualitzat: cap canvi de joc).
+
 ## [2026-12-30] Projecte GOTY, fase 6: poliment final
 
 - **Què:** els punts de la fase 6 de [[Projecte GOTY]].
