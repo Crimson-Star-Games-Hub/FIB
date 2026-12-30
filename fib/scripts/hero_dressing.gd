@@ -27,8 +27,8 @@ const DECOR_SKIP_LAYER := 1 << 1
 ## Configuració per zona: comptes de cada tipus de prop.
 const ZONE_CONFIG := {
 	"mansion": {
-		"seed": 3101, "papers": 5, "cables": 1, "weeds": 0, "tarps": 1, "drapes": 3,
-		"panels": 1, "hearth_room": "Vestíbul", "hearth_attempts": 18,
+		"seed": 3101, "papers": 1, "cables": 0, "weeds": 0, "tarps": 0, "drapes": 0,
+		"panels": 0, "hearth_room": "Vestíbul", "hearth_attempts": 18,
 	},
 	"hospital": {
 		"seed": 3102, "papers": 7, "cables": 3, "weeds": 0, "tarps": 0, "drapes": 2, "panels": 0,

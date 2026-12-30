@@ -141,18 +141,29 @@ def put_file(folder, slot, rgb, size=S):
     im.save()
 
 
-for n, (folder, fn, rough) in enumerate((("paperovals", ovals, .84), ("paperstripes", stripes, .86), ("paperflora", flora, .84), ("carpetmotel", carpet, .96))):
-    rng = np.random.default_rng(70 + n)
-    rgb, height = fn(rng)
-    if fn is not carpet:
-        # Fibra del paper i envelliment suau, també periòdics
-        fibre = rng.random((S, S))
-        fibre = (fibre + np.roll(fibre, 1, 1) + np.roll(fibre, 2, 1) + np.roll(fibre, 3, 1)) / 4
-        rgb = rgb * (.86 + .13 * grain(rng, 6) + .05 * grain(rng, 24) + .10 * (fibre - .5))[..., None]
-        height = height * 2.0 + fibre * 1.2
-    gy, gx = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) / 2, (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / 2
-    nm = np.dstack([-gx * .5, gy * .5, np.ones_like(height)])
-    put_file(folder, "color", rgb)
-    put_file(folder, "normal", nm / np.linalg.norm(nm, axis=2, keepdims=True) * .5 + .5)
-    put_file(folder, "orm", np.broadcast_to(C(1, rough, 0), (64, 64, 3)), 64)
-print("PINTAT")
+def paint(items, seed, flat=()):
+    """Pinta cada conjunt [carpeta, dibuix, rugositat]; `flat` no porta fibra de paper."""
+    for n, (folder, fn, rough) in enumerate(items):
+        rng = np.random.default_rng(seed + n)
+        rgb, height, *gold = fn(rng)
+        if fn not in flat:
+            # Fibra del paper i envelliment suau, també periòdics
+            fibre = rng.random((S, S))
+            fibre = (fibre + np.roll(fibre, 1, 1) + np.roll(fibre, 2, 1) + np.roll(fibre, 3, 1)) / 4
+            rgb = rgb * (.86 + .13 * grain(rng, 6) + .05 * grain(rng, 24) + .10 * (fibre - .5))[..., None]
+            height = height * 2.0 + fibre * 1.2
+        gy, gx = (np.roll(height, -1, 0) - np.roll(height, 1, 0)) / 2, (np.roll(height, -1, 1) - np.roll(height, 1, 1)) / 2
+        nm = np.dstack([-gx * .5, gy * .5, np.ones_like(height)])
+        put_file(folder, "color", rgb)
+        put_file(folder, "normal", nm / np.linalg.norm(nm, axis=2, keepdims=True) * .5 + .5)
+        if gold:
+            # La purpurina: metall i més llisa que el paper
+            m = gold[0]
+            put_file(folder, "orm", np.dstack([np.ones_like(m), rough + (.38 - rough) * m, m * .85]))
+        else:
+            put_file(folder, "orm", np.broadcast_to(C(1, rough, 0), (64, 64, 3)), 64)
+    print("PINTAT")
+
+
+if __name__ == "__main__":
+    paint((("paperovals", ovals, .84), ("paperstripes", stripes, .86), ("paperflora", flora, .84), ("carpetmotel", carpet, .96)), 70, (carpet,))

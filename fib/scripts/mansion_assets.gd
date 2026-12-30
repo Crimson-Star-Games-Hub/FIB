@@ -47,6 +47,15 @@ const MODELS := {
 	&"wardrobe": "AD_Wardrobe",
 	&"streetlamp": "AD_StreetLamp",
 	&"gate_pillar": "AD_GatePillar",
+	&"piano": "AD_GrandPiano",
+	&"shell_hall": "AD_MansionHall",
+	&"shell_stairs": "AD_MansionStairs",
+	&"shell_banquet": "AD_MansionBanquet",
+	&"shell_ballroom": "AD_MansionBallroom",
+	&"shell_service": "AD_MansionService",
+	&"shell_gallery": "AD_MansionGallery",
+	&"shell_suites_west": "AD_MansionSuitesWest",
+	&"shell_suites_east": "AD_MansionSuitesEast",
 }
 
 ## Fase C: variants d'aspecte per als props repetits. L'àlies no canvia; cada

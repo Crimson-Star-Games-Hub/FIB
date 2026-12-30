@@ -29,6 +29,28 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: mansió de la introducció refeta
+
+- **Què:** interior de la mansió refet en art déco negre i daurat. La planta, les portes, el botí, la missió i els recorreguts dels convidats són els mateixos.
+	- **Obra:** plafons de noguera, marbres, cornises, cassetons, papers pintats de la casa, vidrieres amb ventall, cortines de vellut, terres de marbre amb medalló i parquet d'espiga, cuina de rajola blanca i escala amb catifa.
+	- **Mobles i llums:** els 30 models refets amb la mateixa mida i un de nou, el piano de cua. Set racons de conversa omplen les sales grans.
+- **Arreglat:** una cornisa daurada de la façana travessava la cuina; dues ampolles flotaven; quatre armaris estaven plantats al mig de les sales i ara són contra la paret; la llum vermella dels aldarulls travessava les parets; textos amb caràcters malmesos a dos scripts.
+- **Fitxers afectats:**
+	- `assets/models/raso_brutalist_source/pilot_{mansion_inside,deco_kit}.py`, `assets/models/furniture_source/furn_deco{,_home}.py` i `paint_mansion.py` — generadors (obra pròpia).
+	- `assets/models/mansion_hero/` — 8 models d'obra nous, piano i 30 mobles regenerats.
+	- `assets/materials/ambientcg/{paperfans,paperscales,paperlilies,metrotile}/`, `assets/materials/furniture/rug_deco_color.jpg` — obra pròpia.
+	- `scripts/mansion_{shell,finishes,lounges}.gd`, `shaders/{deco_marble,parquet}.gdshader` — nous.
+	- `scripts/art_deco_builder.gd` (de 1.289 a 969 línies), `scripts/prop_dresser.gd`, `scripts/{hero_dressing,decal_pass,mansion_assets,furniture_material_library}.gd`.
+	- `scripts/art_deco_vestibule.gd` — esborrat: el substitueix `MansionShell`.
+	- `assets/lighting/voxel_gi/mansion.res` — il·luminació cuita de nou.
+	- `tests/test_{curtain_decor,visual_quality}.gd` — miren la construcció nova.
+- **Reutilitzat:** `CasaRasoFinishes`, `FurnitureMaterialLibrary`, `furn_lib.py`, `pilot_room_kit.py` i `WorldBuilder.solid()`.
+- **Rendiment (1080p, Intel Arc 140T integrada):** qualitat baixa, de 95 a 99 FPS; mitjana, de 73 a 64 FPS.
+- **Proves:** 1.318, totes correctes. Auditories de llums, cortines i encavalcaments sense casos nous.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, la descripció de la mansió). El mapa no canvia.
+- **Per què:** és la primera escena que es veu i era de les que tenien pitjor nivell. Segueix el [[Pla gràfic realista i optimitzat]].
+
+
 ## [2026-12-30] Fase 4 gràfica: interiors de l'església, l'ajuntament i el motel, i mercat
 
 - **Què:** refets per dins l'església, l'Ajuntament i el motel, i el gènere del mercat de la gasolinera. La planta, les portes, el botí, les missions, els NPC i els rètols són els mateixos.

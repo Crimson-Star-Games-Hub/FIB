@@ -64,7 +64,7 @@ func test_main_scene_uses_new_visual_pipeline() -> void:
 	assert_contains(builder, "PbrMaterialLibraryScript", "El builder ha d'usar la biblioteca PBR")
 	assert_contains(builder, "MeshFactoryScript", "El builder ha d'usar les malles amb bisell")
 	assert_false(builder.contains("CSGBox3D"), "El vestíbul no ha de dependre de CSG per a les caixes")
-	assert_contains(builder, "ArtDecoVestibuleScript", "Els detalls han de viure al mòdul del vestíbul")
+	assert_contains(builder, "MansionShell.new().build(self)", "La closca i els acabats han de viure al seu mòdul")
 
 
 func test_texture_import_flags_are_correct_for_normal_maps() -> void:

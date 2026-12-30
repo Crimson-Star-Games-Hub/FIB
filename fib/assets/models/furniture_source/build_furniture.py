@@ -48,12 +48,14 @@ import furn_town  # noqa: E402
 import furn_motel  # noqa: E402
 import furn_market  # noqa: E402
 import furn_stalls  # noqa: E402
+import furn_deco  # noqa: E402
+import furn_deco_home  # noqa: E402
 
 ASSETS = {}
-for _mod in (furn_home, furn_home_kitchen, furn_home_small, furn_ward, furn_theatre, furn_storage, furn_fixtures, furn_church, furn_town, furn_motel, furn_market, furn_stalls):
+for _mod in (furn_home, furn_home_kitchen, furn_home_small, furn_ward, furn_theatre, furn_storage, furn_fixtures, furn_church, furn_town, furn_motel, furn_market, furn_stalls, furn_deco, furn_deco_home):
     ASSETS.update(_mod.ASSETS)
 
-FOLDERS = {"CB_": "casa_brutalist", "BH_": "hospital_brutalist", "CH_": "church_brutalist", "AH_": "ajuntament_brutalist", "RB_": "raso_brutalist", "HE_": "hero_extra"}
+FOLDERS = {"CB_": "casa_brutalist", "BH_": "hospital_brutalist", "CH_": "church_brutalist", "AH_": "ajuntament_brutalist", "RB_": "raso_brutalist", "HE_": "hero_extra", "AD_": "mansion_hero"}
 
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
 for asset in wanted:

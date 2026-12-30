@@ -19,9 +19,9 @@ extends Node3D
 ## Configuració per zona. `damp`, `moss`, `rust` i `oil` són pesos 0..1.
 const ZONE_CONFIG := {
 	"mansion": {
-		"seed": 1101, "wall_h": 5.2, "walls": 20, "floors": 9,
-		"posters": ["poster_voluntarios"], "graffiti": 0, "blood": 0,
-		"oil": 0.2, "damp": 0.5, "moss": 0.25, "rust": 0.1,
+		"seed": 1101, "wall_h": 5.2, "walls": 2, "floors": 3,
+		"posters": [], "graffiti": 0, "blood": 0,
+		"oil": 0.0, "damp": 0.25, "moss": 0.0, "rust": 0.0,
 	},
 	"hospital": {
 		"seed": 1102, "wall_h": 6.2, "walls": 26, "floors": 12,

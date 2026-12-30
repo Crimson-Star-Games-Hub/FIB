@@ -13,6 +13,13 @@ const CLOTH := {"edge_strength": 0.18, "edge_roughness": 0.95, "streak": 0.0, "g
 const BARE := {"edge_strength": 0.35, "edge_metallic": 1.0, "edge_roughness": 0.3, "streak": 0.15, "rust": 0.12}
 
 const ROWS := {
+	"VelvetGreen": ["fabric030", Color(0.055, 0.165, 0.115), 0.92, 0.0, 2.6, 0.5, CLOTH, Color(0.13, 0.27, 0.20)],
+	"VelvetGold": ["fabric030", Color(0.47, 0.315, 0.115), 0.92, 0.0, 2.6, 0.5, CLOTH, Color(0.60, 0.44, 0.21)],
+	"VelvetRed": ["fabric030", Color(0.235, 0.040, 0.045), 0.92, 0.0, 2.6, 0.5, CLOTH, Color(0.36, 0.10, 0.10)],
+	"Burl": ["wood066", Color(0.40, 0.225, 0.105), 0.30, 0.0, 1.3, 0.2, {"edge_strength": 0.3, "edge_roughness": 0.4, "streak": 0.0, "grime_amount": 0.4, "variation": 0.25, "clearcoat": 0.4}, Color(0.52, 0.33, 0.17)],
+	"Lacquer": ["plaster001", Color(0.022, 0.020, 0.020), 0.13, 0.0, 0.5, 0.04, {"edge_strength": 0.2, "streak": 0.0, "grime_amount": 0.3, "clearcoat": 0.5}, Color(0.12, 0.09, 0.06)],
+	"MarbleBlack": ["marble016", Color(0.34, 0.325, 0.31), 0.24, 0.0, 0.55, 0.12, {"edge_strength": 0.25, "streak": 0.0, "grime_amount": 0.3, "clearcoat": 0.35}, Color(0.24, 0.22, 0.20)],
+	"BronzeDark": ["metal009", Color(0.115, 0.085, 0.055), 0.42, 0.85, 0.9, 0.3, BARE, Color(0.42, 0.30, 0.16)],
 	"Walnut": ["wood051", Color(0.27, 0.155, 0.09), 0.42, 0.0, 0.9, 0.35, WOOD_EDGE, Color(0.42, 0.27, 0.16)],
 	"Oak": ["wood060", Color(0.44, 0.29, 0.165), 0.5, 0.0, 0.9, 0.4, WOOD_EDGE, Color(0.55, 0.40, 0.26)],
 	"Teak": ["wood060", Color(0.345, 0.225, 0.125), 0.46, 0.0, 0.9, 0.35, WOOD_EDGE, Color(0.54, 0.35, 0.19)],
@@ -123,7 +130,7 @@ const GLASS := {
 ## Teles i catifa pintades amb UV pròpies (`paint_textures.py`).
 const PAINTED_ROOT := "res://assets/materials/furniture/"
 const PAINTED := {"PaintingA": "painting_a", "PaintingB": "painting_b", "PaintingC": "painting_c", "Rug": "rug",
-	"MapPlan": "map_plan", "RugHall": "rug_hall", "PortraitA": "portrait_a", "PortraitB": "portrait_b"}
+	"MapPlan": "map_plan", "RugHall": "rug_hall", "RugDeco": "rug_deco", "PortraitA": "portrait_a", "PortraitB": "portrait_b"}
 ## Llums petites: color i intensitat.
 const GLOW := {
 	"Trace": [Color(0.35, 1.0, 0.55), 1.6], "PilotRed": [Color(1.0, 0.16, 0.08), 1.6], "PilotAmber": [Color(1.0, 0.55, 0.12), 1.4],
@@ -132,6 +139,7 @@ const GLOW := {
 
 ## Vidres de llum encesos: color, claror i intensitat.
 const GLASS_LAMPS := {
+	"Alabaster": [Color(0.86, 0.74, 0.54), Color(1.0, 0.72, 0.40), 1.35],
 	"Globe": [Color(0.82, 0.77, 0.66), Color(1.0, 0.80, 0.54), 1.15],
 	"GlassShade": [Color(0.03, 0.17, 0.08), Color(0.10, 0.42, 0.16), 0.55],
 	"Bulb": [Color(0.9, 0.85, 0.7), Color(1.0, 0.78, 0.48), 3.0],
@@ -166,10 +174,10 @@ static func make(mat_name: String) -> Material:
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		var base: String = PAINTED_ROOT + PAINTED[key]
 		mat.albedo_texture = load(base + "_color.jpg")
-		mat.roughness = 0.95 if key in ["Rug", "RugHall", "MapPlan"] else 0.42
+		mat.roughness = 0.95 if key in ["Rug", "RugHall", "RugDeco", "MapPlan"] else 0.42
 		mat.normal_enabled = true
 		mat.normal_scale = 0.5
-		mat.normal_texture = PbrShaderMaterial.load_tex("fabric019", "normal") if key in ["Rug", "RugHall", "MapPlan"] else load(base + "_normal.jpg")
+		mat.normal_texture = PbrShaderMaterial.load_tex("fabric019", "normal") if key in ["Rug", "RugHall", "RugDeco", "MapPlan"] else load(base + "_normal.jpg")
 	elif key == "Mirror":
 		mat.albedo_color = Color(0.66, 0.68, 0.66)
 		mat.metallic = 0.6
