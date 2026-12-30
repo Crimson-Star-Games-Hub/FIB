@@ -102,6 +102,9 @@ Regles:
 - [ ] **Fase 3 · provar el balanç jugant** — Falta jugar-hi a mà: punts de recerca, preu de la multa, ±20 % de preus, cura en dormir i sostre dels donatius.
 - [ ] **Fase 3 · multa a la resta de faccions** — Jesuïtes, Barons, Tecnat, Horda i Terra Lliure no tenen ningú que cobri la multa: només obliden amb favors o amb el temps.
 - [ ] **Fase 4 · provar el balanç jugant** — Falta jugar-hi a mà: ritme de pujada de nivell, trams de les receptes, cura del menjar, baixada de preus, dificultat i contingut dels panys, i preu de repartir els talents.
+- [ ] **Combat i animacions · revisar els textos** — Els crits de `combat_barks.gd` i els tres consells de càrrega nous els ha escrit la IA. També són sense doblar.
+- [ ] **Combat i animacions · provar el balanç jugant** — Falta jugar-hi a mà: temps d'esquiva, quants ataquen alhora, munició i recàrrega dels NPCs, i gossos que s'avisen entre ells.
+- [ ] **Animacions · cara** — Els models no tenen formes per moure la boca ni parpellejar; caldria afegir-les a Blender.
 - [ ] **Fase 4 · revisar els textos** — Noms i descripcions dels 11 talents avançats (`talent.gd`) i avisos nous de l'inventari i dels panys: els ha escrit la IA.
 - [x] **Voltage · un enemic que en faci** — *Fet el 2026-12-30: la sentinella.* — Continua sense haver-hi cap enemic del món principal que faci mal de Voltage, i la resistència i l'Aïllament serveixen de poc.
 

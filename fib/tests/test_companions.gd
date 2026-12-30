@@ -183,6 +183,9 @@ func test_companion_follows_catches_up_and_fights() -> void:
 	ally._hostility.npc_attack_timer = 0.0
 	ally.attack_damage = 12.0
 	ally._companion._companion_combat_tick(enemy, 0.016)
+	assert_eq(enemy.health.current_hp(), hp_before, "El cop s'ha de veure venir abans de fer mal")
+	for i in range(80):
+		ally._companion._companion_combat_tick(enemy, 0.016)
 	assert_true(enemy.health.current_hp() < hp_before,
 		"L'acompanyant ha de fer mal a l'hostil amb el seu atac")
 	_free_npc(tree, ally)

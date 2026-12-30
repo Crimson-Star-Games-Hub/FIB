@@ -1590,6 +1590,11 @@ func show_subtitle(speaker: String, text: String, duration: float = 4.0) -> void
 	_subtitle_tween.tween_property(_subtitle, "modulate:a", 0.0, 0.6)
 
 
+## Cert mentre encara es llegeix un subtítol.
+func is_subtitle_visible() -> bool:
+	return _subtitle != null and not _subtitle.text.is_empty() and _subtitle.modulate.a > 0.5
+
+
 ## Amaga immediatament el subtítol ambiental (abans d'obrir una caixa de
 ## decisió o d'una rèplica sense text).
 func clear_subtitle() -> void:

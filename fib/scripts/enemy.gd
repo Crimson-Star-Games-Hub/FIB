@@ -140,6 +140,8 @@ const STEP_SUPPORT_GAP := 0.08
 ## el collider: el bigoti pot detectar la cara de lluny en un atac diagonal,
 ## però no s'ha de pujar fins que el cos hi és a punt d'entrar.
 const STEP_CONTACT_PROBE := 0.08
+## Cosinus mínim entre on mira i on ets per poder atacar.
+const ATTACK_FACING := 0.5
 
 var _player: Node3D
 var _excluded_player: Node3D
@@ -578,6 +580,8 @@ func _find_and_attack_player(delta: float) -> void:
 		attack_dist *= CROUCH_AGGRO_MULT
 	var engaged := chase_speed > 0.0 or dist <= attack_dist
 	_advance_intimidation(delta, engaged)
+	if chase_speed > 0.0 and _fight_own_way(delta, desired, dist, close_height):
+		return
 	# Els enemics amb `chase_speed` persegueixen el jugador esquivant caixes,
 	# parets i cantonades. Els sentinelles (velocitat 0) es queden quiets i
 	# només ataquen quan el tenen a l'abast.
@@ -637,16 +641,61 @@ func _find_and_attack_player(delta: float) -> void:
 			_nav.update_stuck(delta, before, wanted)
 	# Mira cap al jugador (o cap on camina si està rodejant).
 	if facing.length_squared() > 0.0001 and dist > 0.1:
-		look_at(global_position + facing, Vector3.UP)
+		_face(facing, delta)
 	# Ataca si és a l'abast i el temporitzador ho permet. Els sentinelles
 	# estàtics redueixen el seu abast d'atac si el jugador va ajupit.
 	# Cal línia lliure fins al jugador: una porta de vidre tancada, una paret
 	# o un moble al mig aturen la mossegada/cop encara que la distància
 	# horitzontal sigui dins l'abast.
 	if dist <= attack_dist and close_height and _attack_timer <= 0.0 \
-			and has_line_of_sight_to_player():
+			and faces(desired, dist, ATTACK_FACING) and has_line_of_sight_to_player():
 		_attack_timer = attack_cooldown
-		_deal_damage_to_player()
+		_begin_attack()
+
+
+## Ganxo per als enemics amb una manera pròpia de moure's en combat. Cert si ja
+## s'han mogut aquest tic.
+func _fight_own_way(_delta: float, _desired: Vector3, _dist: float, _level: bool) -> bool:
+	return false
+
+
+## Comença un atac. Qui l'anuncia amb una animació fa el mal més tard.
+func _begin_attack() -> void:
+	connect_attack()
+
+
+## L'atac arriba al jugador.
+func connect_attack() -> void:
+	_deal_damage_to_player()
+
+
+## Gira cap a `dir`. De cop; els animals ho fan a poc a poc.
+func _face(dir: Vector3, _delta: float) -> void:
+	look_at(global_position + dir, Vector3.UP)
+
+
+func turn_towards(dir: Vector3, amount: float) -> void:
+	rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), minf(1.0, amount))
+
+
+## Cert si té `dir` al davant (o el blanc tan a sobre que tant hi fa).
+func faces(dir: Vector3, dist: float, min_dot: float) -> bool:
+	return dist < 0.5 or dir.dot(-global_basis.z) > min_dot
+
+
+## Es mou un tic en línia recta, amb terra i encallament.
+func slide(dir: Vector3, speed: float, delta: float) -> void:
+	velocity = Vector3(dir.x * speed, 0.0, dir.z * speed)
+	move_and_slide()
+	_settle_on_ground(delta)
+
+
+func navigation() -> ChaseNavigation:
+	return _nav
+
+
+func sync_navigation() -> void:
+	_sync_nav()
 
 
 ## Cert si la diferència d'alçada amb el jugador deixa connectar el cop. Un
@@ -803,7 +852,7 @@ func _walk_to(target: Vector3, speed: float, stop: float, delta: float) -> bool:
 	_settle_on_ground(delta)
 	_nav.update_stuck(delta, before, wanted)
 	if facing.length_squared() > 0.0001:
-		look_at(global_position + facing, Vector3.UP)
+		_face(facing, delta)
 	return false
 
 
