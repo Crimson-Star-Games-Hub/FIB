@@ -45,7 +45,7 @@ func test_shell_fixes_sense_cares_coplanars() -> void:
 		assert_contains(bunker, marker, "BunkerShell ha de mantenir '%s'" % marker)
 
 	var sewer := FileAccess.get_file_as_string("res://scripts/clavegueram_shell.gd")
-	for marker in ["func wall_box", "face_sign * 0.026", "CEIL_H - 0.14, z_beam"]:
+	for marker in ["func wall_box", "PAVE_LIFT", "CV_GalleryRoom"]:
 		assert_contains(sewer, marker, "ClavegueramShell ha de mantenir '%s'" % marker)
 
 	var crypt := FileAccess.get_file_as_string("res://scripts/catacumbes_shell.gd")

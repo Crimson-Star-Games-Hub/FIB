@@ -11,6 +11,7 @@ import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "mansion_hero_source"))
+sys.path.append(os.path.join(HERE, "..", "furniture_source"))
 import mansion_builder_lib as L  # noqa: E402
 
 L.ROOT = os.path.normpath(os.path.join(HERE, "..", "raso_brutalist"))
@@ -82,6 +83,7 @@ import pilot_factory_inside  # noqa: E402
 import pilot_catacumbes_inside  # noqa: E402
 import pilot_ship  # noqa: E402
 import pilot_coast  # noqa: E402
+import pilot_sewer_inside  # noqa: E402
 
 ASSETS = {
     "RB_CarSaloon": lambda: pilot_car.build("RB_CarSaloon"),
@@ -106,8 +108,10 @@ ASSETS.update(pilot_factory_inside.ASSETS)
 ASSETS.update(pilot_catacumbes_inside.ASSETS)
 ASSETS.update(pilot_ship.ASSETS)
 ASSETS.update(pilot_coast.ASSETS)
+ASSETS.update(pilot_sewer_inside.ASSETS)
 
-FOLDERS = {"AD_": "mansion_hero", "FB_": "factories_brutalist", "CT_": "catacumbes_brutalist", "PB_": "platja_brutalist"}
+FOLDERS = {"AD_": "mansion_hero", "FB_": "factories_brutalist", "CT_": "catacumbes_brutalist", "PB_": "platja_brutalist",
+           "CV_": "clavegueram_brutalist", "BK_": "bunker_brutalist"}
 
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
 _defaults = (L.AO_MIN_VALUE, L.RESOLVE_COPLANAR_DEFAULT)

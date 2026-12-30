@@ -1,7 +1,7 @@
 extends Node3D
 ## Clavegueram de El Raso amb estètica **Brutalista/Racionalista**: enginyeria
-## civil de formigó vist (bigues, pilastres, sòcols pintats, juntes, canonades
-## vistes) i equipament hero fet a Blender (`BrutalistAssets`).
+## civil de formigó encofrat (pòrtics, voreres, canal, canonades vistes) i
+## equipament, tot fet a Blender (`ClavegueramShell`, `BrutalistAssets`).
 ##
 ## Conserva la topologia de joc: galeria principal nord-sud (X −5..+5,
 ## Z −30..+32), galeria de bombes a l'est (X +5..+26, Z −4..+4) amb el túnel
@@ -28,7 +28,7 @@ var _flicker_base: Array = []
 
 
 func _ready() -> void:
-	_shell = ClavegueramShellScript.new(self, _flicker_lights, _flicker_base)
+	_shell = ClavegueramShellScript.new(self)
 	_props = ClavegueramPropsScript.new(self, _shell, _flicker_lights, _flicker_base)
 	_chambers = ClavegueramChambersScript.new(self, _shell)
 	_encounters = ClavegueramEncountersScript.new(self, _shell, _props)
@@ -86,9 +86,7 @@ func _build_vent_door(east: Node3D) -> void:
 	vent_door.width = 1.8
 	vent_door.height = 2.4
 	vent_door.position = Vector3(0.0, 1.2, 20.7)
-	vent_door.panel_material = _shell.metal_mat
 	vent_door.metal_door = true
-	vent_door.handle_material = _shell.rust_mat
 	vent_door.scene_path = SceneTransitionsScript.scene_path("bunker")
 	vent_door.transition_title = "BÚNKER SECRET"
 	vent_door.arrival_id = &"bunker_from_clavegueram"
