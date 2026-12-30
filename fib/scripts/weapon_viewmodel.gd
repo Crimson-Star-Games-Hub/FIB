@@ -74,6 +74,13 @@ const SPRINT_POS_OFFSET := Vector3(0.02, -0.14, 0.06)
 const SPRINT_ROT_OFFSET := Vector3(-0.28, 0.06, 0.04)
 ## Recàrrega: l'arma puja el morro i ensenya el carregador a la mà esquerra.
 const RELOAD_DOWN_POS := Vector3(-0.05, 0.01, 0.02)
+## Les armes curtes, a més, s'acosten al centre: si no, el carregador, que surt pel
+## puny, quedaria per sota de la vista.
+const RELOAD_COMPACT_POS := Vector3(-0.09, 0.11, -0.03)
+const COMPACT_IDS: Array[StringName] = [
+	&"pistola_plom", &"pistola_casolana", &"glock_17", &"colt_1911", &"colt_python",
+	&"uzi", &"taser_x26",
+]
 const RELOAD_DOWN_ROT := Vector3(0.20, 0.26, -0.42)
 ## Capa de render reservada al model en primera persona. La llanterna del
 ## jugador l'exclou perquè no quedi enlluernada per la seva pròpia llum, que
@@ -97,6 +104,7 @@ var _sway_time := 0.0
 var _rest_pos := MELEE_REST_POS
 var _rest_rot := MELEE_REST_ROT
 var _aim_pos := AIM_POS
+var _reload_pos := RELOAD_DOWN_POS
 ## Cert mentre el jugador manté el bloqueig amb una arma cos a cos.
 var _blocking := false
 ## Cert mentre el jugador apunta amb una arma de foc (ADS).
@@ -221,6 +229,7 @@ func refresh() -> void:
 	_aim_pos = AIM_POS_OVERRIDES.get(
 		model_id, AIM_POS_STOCK if STOCKED_IDS.has(model_id) else AIM_POS
 	)
+	_reload_pos = RELOAD_COMPACT_POS if COMPACT_IDS.has(model_id) else RELOAD_DOWN_POS
 	_model.position = _rest_pos
 	_model.rotation = _rest_rot
 	_model.scale = Vector3.ONE * (THROW_MODEL_SCALE if _throwable else MELEE_SCALE if melee else 1.0)
@@ -240,7 +249,7 @@ func refresh() -> void:
 		_model.position = BLOCK_POS
 		_model.rotation = BLOCK_ROT
 	_arms.refresh_look()
-	_arms.set_weapon(model_id)
+	_arms.set_weapon(model_id, hero_model)
 	_apply_viewmodel_layer()
 
 
@@ -281,7 +290,7 @@ func play_reload(duration: float) -> void:
 		_reload_tween.kill()
 	var base_pos := _posture_pos()
 	var base_rot := _posture_rot()
-	var down_pos := base_pos + RELOAD_DOWN_POS
+	var down_pos := base_pos + _reload_pos
 	var down_rot := base_rot + RELOAD_DOWN_ROT
 	_arms.play_reload(duration)
 	_reload_tween = create_tween()

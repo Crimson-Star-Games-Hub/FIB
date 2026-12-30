@@ -70,6 +70,11 @@ pròpia, sense textures externes.
 - Les quinze armes de [[Armes reals]] (de 5.640 a 33.664 triangles) segueixen el
   mateix sistema, amb peces comunes a `weapon_parts.py`. Les seves icones surten del
   model amb `build_weapon_icons.py -- <arma>`.
+- **Peces mòbils:** `weapon_magazines.py` marca el carregador (`Magazine`) o el tambor
+  (`Cylinder`), que surten com a malla a part amb el mateix material i textures. Amb
+  `--split=1` es parteix un GLB ja cuit sense tornar a coure res.
+- **Munició solta:** `HE_Municio.glb` (cartutx de 9 mm, .30-30, de postes, carregador ràpid
+  i pinta del Mauser), 11.180 triangles i textures de 1024 px. Es refà amb `municio --size=1024`.
 - Regenerar: `blender -b --factory-startup --python build_weapons.py -- <arma>`;
   amb `--preview=CARPETA` només en fa una vista prèvia.
 - Captures al motor: `tools/weapon_showroom.gd` (soles o, amb `--escena=hospital`,

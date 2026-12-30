@@ -6,7 +6,7 @@ extends Node3D
 ## de pell i les mànigues de la peça de roba equipada. Les postures de les mans
 ## venen fetes de Blender (`weapon_grips.json`, de `build_weapon_grips.py`): per a cada
 ## arma, on va el canell i com es plega cada dit. Aquí només es resolen el colze i
-## l'espatlla, i el moviment de la recàrrega i del gallet.
+## l'espatlla, i el moviment del gallet; la recàrrega la porta `FirstPersonReload`.
 
 const ARMS_PATH := "res://assets/models/characters/fp_arms_%s.glb"
 const GRIPS_PATH := "res://assets/models/hero_extra/weapon_grips.json"
@@ -31,14 +31,6 @@ const FOREARM_TWIST := 0.6
 const UPPER_CUT := 0.04
 ## Lloc del braç que no es fa servir: molt per sota i darrere de la càmera.
 const HIDDEN := Vector3(0.0, -4.0, 4.0)
-## On va la mà esquerra a buscar el carregador nou (espai de la càmera).
-const POUCH := Vector3(-0.16, -0.62, -0.26)
-## Moments de la recàrrega (fracció de la durada): agafar, treure, tornar, posar.
-const RELOAD_GRAB := 0.16
-const RELOAD_OUT := 0.36
-const RELOAD_BACK := 0.48
-const RELOAD_IN := 0.76
-const RELOAD_TAP := 0.84
 const TRIGGER_TIME := 0.10
 const BIG_AABB := AABB(Vector3(-2, -2, -2), Vector3(4, 4, 4))
 
@@ -46,6 +38,7 @@ static var _grips: Dictionary = {}
 ## Mànigues retallades de cada peça: el retall només es fa la primera vegada.
 static var _sleeves: Dictionary = {}
 
+var _root: Node
 var _skeleton: Skeleton3D
 var _body: MeshInstance3D
 var _sleeve: MeshInstance3D
@@ -54,12 +47,12 @@ var _grip: Dictionary = {}
 var _bones: Dictionary = {}
 ## Cert mentre la mà del costat té on agafar-se.
 var _active := {"r": false, "l": false}
-var _reload_time := -1.0
-var _reload_duration := 1.0
+var _reload: FirstPersonReload
+var _finger_weight := 0.0
 var _trigger := 0.0
 
 
-## Taula de postures: id de l'arma → {right, left, mag, pull}.
+## Taula de postures: id de l'arma → {right, left, mag o load, pull}.
 static func grips() -> Dictionary:
 	if _grips.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(GRIPS_PATH))
@@ -97,17 +90,17 @@ func refresh_look() -> void:
 
 
 func _load_arms(gender: StringName) -> void:
-	for child in get_children():
-		remove_child(child)
-		child.queue_free()
+	if _root != null:
+		_root.queue_free()
+		_root = null
 	_skeleton = null
 	_gender = gender
 	var scene := load(ARMS_PATH % gender) as PackedScene
 	if scene == null:
 		return
-	var root := scene.instantiate()
-	add_child(root)
-	_skeleton = root.find_children("*", "Skeleton3D", true, false)[0]
+	_root = scene.instantiate()
+	add_child(_root)
+	_skeleton = _root.find_children("*", "Skeleton3D", true, false)[0]
 	_body = _skeleton.find_children("*", "MeshInstance3D", true, false)[0]
 	_body.custom_aabb = BIG_AABB
 	_body.lod_bias = HeroWeaponLibrary.VIEWMODEL_LOD_BIAS
@@ -219,10 +212,16 @@ static func _cut_arms(target: ArrayMesh, source: MeshInstance3D, surface: int) -
 	return true
 
 
-## Tria la postura de les mans per a l'arma. Sense postura, s'amaguen.
-func set_weapon(model_id: StringName) -> void:
+## Tria la postura de les mans per a l'arma. Sense postura, s'amaguen. `model` és
+## l'arma mateixa: la recàrrega en mou el carregador.
+func set_weapon(model_id: StringName, model: Node3D = null) -> void:
 	_grip = grips().get(model_id, {})
-	_reload_time = -1.0
+	if _reload == null:
+		_reload = FirstPersonReload.new()
+		_reload.name = "Reload"
+		add_child(_reload)
+	_reload.setup(model_id, _grip, model)
+	_finger_weight = 0.0
 	_trigger = 0.0
 	_active = {"r": _grip.has("right"), "l": _grip.has("left")}
 	visible = _active["r"]
@@ -236,15 +235,15 @@ func set_weapon(model_id: StringName) -> void:
 			_pose_fingers(side, hand["fingers"])
 
 
-## Mou la mà esquerra cap al carregador, avall a buscar-ne un i de tornada.
+## Mou la mà esquerra per canviar el carregador o posar munició.
 func play_reload(duration: float) -> void:
-	if _grip.has("mag"):
-		_reload_time = 0.0
-		_reload_duration = maxf(duration, 0.1)
+	if _reload != null:
+		_reload.start(duration)
 
 
 func cancel_reload() -> void:
-	_reload_time = -1.0
+	if _reload != null:
+		_reload.stop()
 
 
 func pull_trigger() -> void:
@@ -252,45 +251,25 @@ func pull_trigger() -> void:
 
 
 func is_reloading() -> bool:
-	return _reload_time >= 0.0
+	return _reload != null and _reload.is_running()
 
 
 ## Enganxa les mans a l'arma, que és a `weapon` (espai d'aquest node, sense escala).
 func follow(weapon: Transform3D, delta: float) -> void:
 	if _skeleton == null or not visible:
 		return
-	if _reload_time >= 0.0:
-		_reload_time += delta / _reload_duration
-		if _reload_time >= 1.0:
-			_reload_time = -1.0
+	_reload.advance(delta)
 	if _trigger > 0.0 and _grip.has("pull"):
 		_trigger = maxf(0.0, _trigger - delta / TRIGGER_TIME)
 		_pose_trigger(_trigger)
-	_solve_arm("r", weapon * _hand_transform(_grip["right"]))
+	_solve_arm("r", weapon * hand_transform(_grip["right"]))
 	if _active["l"]:
-		_solve_arm("l", _left_target(weapon))
+		_blend_left_fingers(_reload.finger_weight())
+		_solve_arm("l", _reload.hand_target(weapon, weapon * hand_transform(_grip["left"])))
 
 
-static func _hand_transform(hand: Dictionary) -> Transform3D:
+static func hand_transform(hand: Dictionary) -> Transform3D:
 	return Transform3D(Basis(hand["rot"] as Quaternion), hand["pos"])
-
-
-func _left_target(weapon: Transform3D) -> Transform3D:
-	var hold := weapon * _hand_transform(_grip["left"])
-	if _reload_time < 0.0:
-		return hold
-	var mag := weapon * _hand_transform(_grip["mag"])
-	var pouch := Transform3D(mag.basis, POUCH)
-	var t := _reload_time
-	if t < RELOAD_GRAB:
-		return hold.interpolate_with(mag, smoothstep(0.0, RELOAD_GRAB, t))
-	if t < RELOAD_BACK:
-		return mag.interpolate_with(pouch, smoothstep(RELOAD_GRAB, RELOAD_OUT, t))
-	if t < RELOAD_TAP:
-		var push := weapon.basis.y * 0.015 * smoothstep(RELOAD_IN, RELOAD_TAP, t)
-		var back := pouch.interpolate_with(mag, smoothstep(RELOAD_BACK, RELOAD_IN, t))
-		return back.translated(push)
-	return mag.interpolate_with(hold, smoothstep(RELOAD_TAP, 1.0, t))
 
 
 ## Col·loca espatlla, colze i canell perquè la mà quedi a `hand` (la seva base és
@@ -355,6 +334,19 @@ func _pose_finger(bone: String, parent_turn: Quaternion, turn: Quaternion) -> vo
 	var rest := _skeleton.get_bone_global_rest(index).basis
 	var local := (Basis(parent_turn) * parent).inverse() * (Basis(turn) * rest)
 	_skeleton.set_bone_pose_rotation(index, local.get_rotation_quaternion())
+
+
+## Dits de la mà esquerra entre la postura normal (0) i la de recarregar (1).
+func _blend_left_fingers(weight: float) -> void:
+	if is_equal_approx(weight, _finger_weight):
+		return
+	_finger_weight = weight
+	var from: Dictionary = _grip["left"]["fingers"]
+	var to := _reload.fingers()
+	var mixed := {}
+	for bone in FINGER_BONES:
+		mixed[bone] = (from[bone] as Quaternion).slerp(to[bone], weight)
+	_pose_fingers("l", mixed)
 
 
 ## Índex entre la postura de repòs (0) i el gallet premut (1).

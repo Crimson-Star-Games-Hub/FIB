@@ -106,7 +106,8 @@ Regles:
 
 - [x] **Gràfics · peces bisellades que desapareixen** — **Fet el 2026-12-30:** només afectava la mansió (246 peces). `StaticBatcher` barreja malles amb índexs i sense, i les caixes de `MeshFactory.beveled_box` (sense índexs) es perden. Cal indexar-les i després repassar totes les escenes, perquè hi poden aparèixer peces que ara no es veuen. Trobat a la zona pilot el 2026-12-29.
 - [x] **Armes · mans en primera persona** — Fet el 2026-12-30: braços del cos modular, amb pell i mànigues del jugador, i una postura per arma ([[Personatges modulars (Fase E)]]).
-- [ ] **Armes · carregador a la mà en recarregar** — la mà esquerra fa el gest de treure i posar el carregador, però no en porta cap: el carregador forma part de la malla de l'arma i no se'n separa. Cal exportar-lo a part per a cada arma de foc.
+- [x] **Armes · carregador a la mà en recarregar** — Fet el 2026-12-30: carregador separat a deu armes, munició solta a sis i tambor que s'obre al Colt Python ([[Assets hero de la Fase C]]).
+- [ ] **Armes · mecanismes de la recàrrega** — la corredora, el forrellat i la palanca no es mouen, i els canons de l'escopeta de Rovell no basculen: el cartutx hi desapareix en tocar l'arma.
 - [ ] **Armes reals · repartir-les pel món** — les quinze de [[Armes reals]] no surten a cap botiga, botí, recepta ni NPC. Cal decidir on i quan s'aconsegueix cadascuna, i revisar-ne el preu i el mal amb partides reals.
 - [ ] **Proves · `test_loot_screen` peta en tancar Godot** — les proves passen, però el procés acaba amb una violació de segment (codi 139) en sortir. Ja passava abans de les armes noves; cal trobar quin recurs s'allibera malament.
 - [ ] **Gràfics · fotogrametria CC0** — roca, runa i troncs de la fase 4 del [[Pla gràfic realista i optimitzat]]; cal triar-ne els models i donar permís per descarregar-los.

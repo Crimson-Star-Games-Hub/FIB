@@ -19,6 +19,7 @@ from weapon_materials import make_material, output_mode
 
 SMOOTH_ANGLE = math.radians(38.0)
 PARTS = []
+PIECES = []   # noms de les peces mòbils, per ordre (0 = cos de l'arma)
 
 
 # --- Escena i objectes -------------------------------------------------------
@@ -26,6 +27,7 @@ PARTS = []
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     PARTS.clear()
+    PIECES.clear()
 
 
 def _object(name, bm, mat, bevel=0.0, segs=2, limit=30.0):
@@ -435,6 +437,13 @@ def finish(name):
         bm.free()
         me.shade_smooth()
         me.set_sharp_from_angle(angle=SMOOTH_ANGLE)
+        # Les peces mòbils (`obj["piece"]`) s'exporten com a objecte a part.
+        if "piece" in obj:
+            if obj["piece"] not in PIECES:
+                PIECES.append(obj["piece"])
+            attr = me.attributes.new("piece", "INT", "FACE")
+            for d in attr.data:
+                d.value = PIECES.index(obj["piece"]) + 1
     bpy.ops.object.select_all(action="DESELECT")
     for obj in PARTS:
         obj.select_set(True)
@@ -516,15 +525,46 @@ def bake(obj, out_dir, size, emissive=False):
         img.save(quality=95)
 
 
-def export(obj, path):
+def separate(obj):
+    """Un objecte per peça mòbil. Les peces són illes: les normals no canvien."""
+    attr = obj.data.attributes.get("piece")
+    if attr is None:
+        return [obj]
+    values = {d.value for d in attr.data}
+    out = []
+    for value in sorted(values):
+        part = obj.copy()
+        part.data = obj.data.copy()
+        bpy.context.scene.collection.objects.link(part)
+        bm = bmesh.new()
+        bm.from_mesh(part.data)
+        layer = bm.faces.layers.int["piece"]
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[layer] != value], context="FACES")
+        bm.to_mesh(part.data)
+        bm.free()
+        part.data.attributes.remove(part.data.attributes["piece"])
+        out.append((value, part))
+    name = obj.name
+    bpy.data.objects.remove(obj)
+    for value, part in out:
+        part.name = part.data.name = name if value == 0 else PIECES[value - 1]
+    return [part for _v, part in out]
+
+
+def export(obj, path, prepare=None):
     """Un sol material amb nom propi: les textures les hi posa Godot."""
     me = obj.data
     me.materials.clear()
-    me.materials.append(bpy.data.materials.new("MAT_Weapon_" + obj.name))
+    mat_name = "MAT_Weapon_" + obj.name   # en partir un GLB cuit ja hi és
+    me.materials.append(bpy.data.materials.get(mat_name) or bpy.data.materials.new(mat_name))
     for poly in me.polygons:
         poly.material_index = 0
+    parts = separate(obj)
+    if prepare:
+        prepare(parts)
     bpy.ops.object.select_all(action="DESELECT")
-    obj.select_set(True)
+    for part in parts:
+        part.select_set(True)
     bpy.ops.export_scene.gltf(
         filepath=path, export_format="GLB", use_selection=True, export_yup=True,
         export_apply=False, export_normals=True, export_tangents=True, export_texcoords=True,

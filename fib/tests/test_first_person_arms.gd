@@ -48,7 +48,7 @@ func test_every_weapon_has_a_grip() -> void:
 			"El canell de '%s' ha de ser a tocar de l'empunyadura" % id)
 		var def := ItemDB.by_id(id)
 		if def.magazine_size > 0:
-			assert_true(grip.has("left") and grip.has("mag"),
+			assert_true(grip.has("left") and (grip.has("mag") or grip.has("load")),
 				"'%s' es recarrega: cal mà esquerra i punt de càrrega" % id)
 
 

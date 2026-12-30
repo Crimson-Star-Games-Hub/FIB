@@ -79,6 +79,23 @@ GRIPS = {
     "katana": club("Katana", .185, .070, spin=0.85),
 }
 
+# Armes sense carregador extraïble: la mà hi porta la munició entre el polze i
+# l'índex. Peça de HE_Municio, on entra a l'arma, per on s'agafa la peça i el seu
+# mig gruix, cap on van els dits i cap on mira el palmell.
+# La mà ve sempre de l'esquerra i de sota: per dalt, el braç taparia l'arma.
+BELOW = ((.25, .65, .72), (.75, -.60, .28))
+SIDE = ((.45, .55, .70), (.80, -.55, -.10))
+LOADS = {
+    "pistola_casolana": ("Cartutx9", (.004, .022, .066), (0, 0, 0), .0049, *SIDE),
+    "escopeta_rovell": ("CartutxPostes", (-.010, .050, .078), (0, -.008, 0), .0098, *SIDE),
+    "mauser_m43": ("Pinta", (.0, .030, .105), (0, -.004, .012), .0058, *SIDE),
+    "winchester_94": ("Cartutx3030", (.010, .085, .022), (0, -.010, 0), .0056, *BELOW),
+    "remington_870": ("CartutxPostes", (.0, .105, .016), (0, -.012, 0), .0098, *BELOW),
+    "colt_python": ("CarregadorRapid", (-.0370, -.008, .0320), (0, -.0295, 0), .0080, *BELOW),
+}
+# Cartutx del Taser: és un carregador, però petit i es treu amb la mateixa pinça.
+TASER_HOLD = (None, None, (0, .110, .039), .0165, *BELOW)
+
 
 def unit(v):
     v = np.asarray(v, float)
@@ -441,6 +458,34 @@ def solve_magazine(row, hand, tree):
     return solve(hand, tree, f, a, n, c, lambda p: c + np.array([-.020, .010, .040]))
 
 
+def solve_load(spec, hand, tree):
+    """Pinça de la mà esquerra sobre una peça de munició centrada a l'origen."""
+    _piece, _at, hold, r, f, n = spec
+    hold, f = np.array(hold, float), unit(f)
+    n = unit(np.asarray(n, float) - f * np.dot(n, f))
+    a = np.cross(n, f)
+    hand.delta = {b: np.eye(3) for b in hand.bones}
+    place = Placement(hand, f, a, n, hold - f * .048 - n * .040 - a * .012)
+    x = aim_index(hand, place, tree, hold + n * r)
+    for finger, more in (("middle", 1.12), ("ring", 1.25), ("pinky", 1.35)):
+        hand.bend(finger, [rot(hand.axes[finger], min(t * more + .10, lim)) for t, lim in zip(x, CURL_LIMITS)])
+    place_thumb(hand, place, tree, hold - n * (r + .007))
+    return place
+
+
+def ammo_trees():
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.ops.import_scene.gltf(filepath=os.path.join(WEAPONS_DIR, "HE_Municio.glb"))
+    out, raw = {}, {}
+    for o in list(bpy.context.selected_objects):
+        if o.type == "MESH":
+            raw[o.name] = ([np.array(o.matrix_world @ v.co) for v in o.data.vertices],
+                           [list(p.vertices) for p in o.data.polygons])
+            out[o.name] = tree_of(raw[o.name])
+        bpy.data.objects.remove(o)
+    return out, raw
+
+
 def godot_quat(r):
     from mathutils import Matrix
     q = Matrix((C @ r @ C.T).tolist()).to_quaternion()
@@ -506,6 +551,7 @@ def main():
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE")
     right, left = Hand(arms, rig, "r"), Hand(arms, rig, "l")
     arms.hide_render = True
+    trees, ammo = ammo_trees()
     data = {}
     for key in ids:
         row = GRIPS[key]
@@ -526,7 +572,15 @@ def main():
             q = solve_left(row, left, tree, right, p, [mesh])
             entry["left"] = record(left, q)
             hands.append((left, q))
-        if row["mag"]:
+        if key in LOADS:   # munició solta: la postura és respecte de la peça
+            spec = LOADS[key]
+            q = solve_load(spec, left, trees[spec[0]])
+            entry["load"] = record(left, q) | {"piece": spec[0], "at": godot_vec(spec[1])}
+            if folder:
+                preview(key + "_load", folder, ammo[spec[0]], [(left, q)])
+        elif key == "taser_x26":
+            entry["mag"] = record(left, solve_load(TASER_HOLD, left, tree))
+        elif row["mag"]:
             entry["mag"] = record(left, solve_magazine(row, left, tree))
         data[key] = entry
         print("[grips]", key, flush=True)

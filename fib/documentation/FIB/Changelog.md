@@ -29,6 +29,24 @@ Regles:
 
 ---
 
+## [2026-12-30] Carregadors i munició a la mà en recarregar
+
+- **Què:**
+	- El carregador de deu armes és una peça a part: la mà esquerra el treu, l'abaixa i en posa un altre.
+	- Les sis armes sense carregador extraïble reben munició solta: cartutxos, una pinta (Mauser) o un carregador ràpid (Colt Python, que obre el tambor).
+	- Les armes curtes pugen cap al centre de la vista mentre es recarreguen, perquè es vegi el puny.
+	- `weapon_grips.json` s'ha refet sencer: era anterior a l'última versió dels braços i no coincidia amb el generador.
+- **Per què:** la mà feia el gest buida.
+- **Reutilització:** els GLB s'han partit sense tornar a coure textures; la munició fa servir els materials i les eines de `weapon_lib.py`. Cap asset extern nou.
+- **Fitxers afectats:**
+	- `scripts/first_person_reload.gd` (nou) — moviment de la mà, carregador, munició i tambor
+	- `scripts/first_person_arms.gd`, `scripts/weapon_viewmodel.gd`, `scripts/hero_weapon_library.gd` — hi deleguen la recàrrega
+	- `assets/models/hero_extra_source/weapon_magazines.py` (nou), `weapon_lib.py`, `build_weapons.py`, `build_weapon_grips.py` — peces mòbils i postures de pinça
+	- `assets/models/hero_extra/` — onze armes partides, `HE_Municio.glb` amb les seves textures i `weapon_grips.json`
+	- `tests/test_first_person_reload.gd` (nou), `test_first_person_arms.gd`, `test_weapon_models.gd`
+- **Proves:** 1.316 correctes, 0 fallades.
+- **Mecàniques tocades:** recàrrega, només en l'aspecte: els temps no canvien ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Mans i braços en primera persona
 
 - **Què:**

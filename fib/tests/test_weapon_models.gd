@@ -15,6 +15,8 @@ const HERO_SRC_PATH := "res://assets/models/hero_extra_source/build_weapons.py"
 ## Pressupost d'un prop principal del pla gràfic, amb marge per a l'arc.
 const MIN_TRIS := 5000
 const MAX_TRIS := 45000
+## Peces que la recàrrega mou (`FirstPersonReload`).
+const MOVING_PARTS := ["Magazine", "Cylinder"]
 
 
 func suite_name() -> String:
@@ -219,8 +221,8 @@ func _collect_aabb(node: Node, parent_xf: Transform3D) -> AABB:
 	return acc
 
 
-## Cada arma té UV i textures pròpies en un sol material: una crida de dibuix i
-## el desgast on toca. També val per al pickup (`HeroExtraAssets`).
+## Cada arma té UV i textures pròpies en un sol material: el desgast on toca i una
+## crida de dibuix (dues si el carregador o el tambor és una peça a part). També val per al pickup (`HeroExtraAssets`).
 func test_weapons_use_their_own_baked_textures() -> void:
 	for id in Lib.model_ids():
 		for model: Node3D in [Lib.make(id), HeroLib.make(Lib.model_path(id).get_file().get_basename())]:
@@ -228,13 +230,19 @@ func test_weapons_use_their_own_baked_textures() -> void:
 			if model == null:
 				continue
 			var meshes := _collect_meshes_list(model)
-			assert_eq(meshes.size(), 1, "'%s' ha de ser una sola malla" % id)
-			var mi: MeshInstance3D = meshes[0]
-			assert_eq(mi.mesh.get_surface_count(), 1, "'%s' ha de tenir una sola superfície" % id)
-			var arrays := mi.mesh.surface_get_arrays(0)
-			assert_true(arrays[Mesh.ARRAY_TEX_UV] != null, "'%s' ha de tenir UV" % id)
-			assert_true(arrays[Mesh.ARRAY_TANGENT] != null, "'%s' ha de tenir tangents" % id)
-			var tris: int = (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+			var bodies := meshes.filter(func(m: Node) -> bool: return not MOVING_PARTS.has(String(m.name)))
+			assert_eq(bodies.size(), 1, "'%s' ha de tenir un sol cos" % id)
+			assert_true(meshes.size() <= 2, "'%s' ha de tenir com a molt una peça mòbil" % id)
+			var mi: MeshInstance3D = bodies[0]
+			var tris := 0
+			for part: MeshInstance3D in meshes:
+				assert_eq(part.mesh.get_surface_count(), 1, "'%s' ha de tenir una superfície per peça" % id)
+				assert_eq(part.get_surface_override_material(0), mi.get_surface_override_material(0),
+					"Les peces de '%s' comparteixen material" % id)
+				var arrays := part.mesh.surface_get_arrays(0)
+				assert_true(arrays[Mesh.ARRAY_TEX_UV] != null, "'%s' ha de tenir UV" % id)
+				assert_true(arrays[Mesh.ARRAY_TANGENT] != null, "'%s' ha de tenir tangents" % id)
+				tris += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 			assert_true(tris >= MIN_TRIS and tris <= MAX_TRIS,
 				"'%s' ha de respectar el pressupost de triangles (%d)" % [id, tris])
 			var mat := mi.get_surface_override_material(0) as ORMMaterial3D

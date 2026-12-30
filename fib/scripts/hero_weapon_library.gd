@@ -95,7 +95,7 @@ static func weapon_material(mat_name: String) -> Material:
 	return mat
 
 
-static func _apply_materials(node: Node) -> void:
+static func apply_materials(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -109,7 +109,7 @@ static func _apply_materials(node: Node) -> void:
 				if mat != null:
 					mi.set_surface_override_material(i, mat)
 	for child in node.get_children():
-		_apply_materials(child)
+		apply_materials(child)
 
 
 ## Crea el model hero de l'arma (ja orientat canònicament). Null si no en té.
@@ -123,7 +123,7 @@ static func make(id: StringName) -> Node3D:
 	var model := scene.instantiate() as Node3D
 	if model == null:
 		return null
-	_apply_materials(model)
+	apply_materials(model)
 	var wrapper := Node3D.new()
 	wrapper.name = "HeroWeaponModel"
 	wrapper.add_child(model)

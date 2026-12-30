@@ -8,6 +8,7 @@ Aquí hi ha les set armes originals; les basades en armes reals són a
 
   --preview=DIR   només desa renders de revisió (sense coure ni exportar)
   --size=2048     mida de les textures cuites
+  --split=1       separa el carregador d'un GLB ja cuit, sense tornar a coure
 
 Sortides, relatives a aquest fitxer:
   ../hero_extra/HE_*.glb                    malla amb un sol material
@@ -27,6 +28,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import weapon_lib as W
+import weapon_magazines as M
 import weapons_blades
 import weapons_pistols
 import weapons_rifles
@@ -828,6 +830,7 @@ WEAPONS = {
     "remington_870": (weapons_rifles.remington_870, "HE_Remington870", False, False),
     "matxet": (weapons_blades.matxet, "HE_Matxet", True, False),
     "katana": (weapons_blades.katana, "HE_Katana", True, False),
+    "municio": (M.ammo, "HE_Municio", False, False),
 }
 
 
@@ -835,6 +838,7 @@ def run(key, opts):
     fn, name, tall, emissive = WEAPONS[key]
     W.reset()
     fn()
+    M.tag(key)
     obj = W.finish(name)
     print("[arma] %s: %d triangles, %s" % (name, len(obj.data.polygons),
                                            tuple(round(d, 3) for d in obj.dimensions)))
@@ -847,10 +851,20 @@ def run(key, opts):
             W.preview(obj, os.path.join(opts["preview"], "%s_%s.png" % (key, tag)), view, up=up,
                       zoom=float(opts.get("zoom", 1)))
         return
+    path = os.path.join(OUT, name + ".glb")
+
+    def prepare(parts):
+        for part in parts:
+            if part.name == M.MAGAZINE:
+                M.add_hidden_body(key, part)
+
+    if "split" in opts:
+        W.export(M.split(key, path), path, prepare)
+        return
     size = int(opts.get("size", 2048))
     W.unwrap(obj, size)
     W.bake(obj, TEXTURES, size, emissive)
-    W.export(obj, os.path.join(OUT, name + ".glb"))
+    W.export(obj, path, prepare)
     print("[arma] %s exportada" % name)
 
 
