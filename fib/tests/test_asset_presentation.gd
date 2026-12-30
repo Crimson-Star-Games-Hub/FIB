@@ -125,8 +125,10 @@ func test_glb_has_baked_vertex_ao() -> void:
 		var mi := _find_mesh(inst)
 		assert_true(mi != null, "%s ha de tenir una malla" % glb)
 		if mi != null and mi.mesh != null and mi.mesh.get_surface_count() > 0:
-			var arrays := mi.mesh.surface_get_arrays(0)
-			var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+			# Totes les superfícies: quina és la primera depèn de l'ordre dels materials.
+			var colors := PackedColorArray()
+			for s in mi.mesh.get_surface_count():
+				colors.append_array(mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_COLOR])
 			assert_gt(colors.size(), 0, "%s ha de portar color de vèrtex amb AO" % glb)
 			var min_ao := 1.0
 			var avg_ao := 0.0

@@ -104,6 +104,14 @@ def cut(target, tools):
         bpy.data.objects.remove(tool, do_unlink=True)
 
 
+def one_material(o):
+    """Després d'un tall, les cares noves duen el material del tallador: hi torna el de la peça."""
+    for poly in o.data.polygons:
+        poly.material_index = 0
+    while len(o.data.materials) > 1:
+        o.data.materials.pop(index=len(o.data.materials) - 1)
+
+
 def cutter(size, loc, rot=(0, 0, 0)):
     return box(size, loc, rot, mat_name=PAINT, bevel=0.0)
 

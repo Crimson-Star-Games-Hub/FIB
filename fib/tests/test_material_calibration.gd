@@ -124,7 +124,7 @@ func test_wood_and_metal_tints_are_the_visible_colour() -> void:
 
 
 func test_painted_metal_is_not_half_metal() -> void:
-	assert_eq(HeroMaterialLibrary.get_material("MAT_ContainerBlue").get_shader_parameter("painted"), true)
+	assert_eq(HeroMaterialLibrary.get_material("MAT_FuelBlue").get_shader_parameter("painted"), true)
 	assert_eq(HeroMaterialLibrary.get_material("MAT_Steel").get_shader_parameter("painted"), false)
 	assert_eq(HeroMaterialLibrary.get_material("MAT_CampIron").get_shader_parameter("painted"), false)
 

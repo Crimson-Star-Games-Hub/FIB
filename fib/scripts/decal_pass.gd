@@ -85,9 +85,9 @@ const ZONE_CONFIG := {
 		"floor_kinds": ["oil_stain", "oil_stain", "crack", "crack", "damp_stain", "blood_stain"],
 	},
 	"platja": {
-		"seed": 1202, "exterior": true, "floors": 12,
+		"seed": 1202, "exterior": true, "floors": 3,
 		"floor_rects": [[-18.0, -8.0, 22.0, 15.0]],
-		"floor_kinds": ["oil_stain", "damp_stain", "blood_stain", "moss_patch"],
+		"floor_kinds": ["oil_stain"],
 	},
 	"camp_vandals": {
 		"seed": 1203, "exterior": true, "floors": 18,

@@ -13,6 +13,7 @@ from pilot_facade import building, finish
 from pilot_props import tube
 
 PAINT, IRON, RUST, DARK = "MAT_YardPaint", "MAT_Iron", "MAT_Rust", "MAT_Charcoal"
+PLATE = "MAT_FrameWhite"
 WOOD, OLD_WOOD = "MAT_ShutterWood", "MAT_PoleWood"
 
 
@@ -162,7 +163,7 @@ def container():
             p.append(bar3((-hx - 0.10, y + dy, 1.16), (-hx - 0.10, y + dy + 0.30 * (1 if dy < 0 else -1), 1.13), 0.022, 0.03, IRON, 0.003))
         for z in (0.40, 1.0, 1.62, 2.22):
             p.append(cylinder(0.026, 0.13, (-hx - 0.03, s * 1.04, z), mat_name=RUST, segments=8))
-    p.append(box((0.012, 0.42, 0.26), (-hx - 0.048, 0.52, 1.80), mat_name="MAT_FrameWhite", bevel=0.0))
+    p.append(box((0.012, 0.42, 0.26), (-hx - 0.048, 0.52, 1.80), mat_name=PLATE, bevel=0.0))
     return finish(p, "RB_ContainerBox")
 
 

@@ -69,7 +69,7 @@ const ZONE_CONFIG := {
 	},
 	"platja": {
 		"seed": 3202, "exterior": true, "floor_rects": [[-18.0, -8.0, 22.0, 15.0]],
-		"papers": 3, "cables": 0, "weeds": 7, "tarps": 1, "drapes": 0, "panels": 0,
+		"papers": 3, "cables": 0, "weeds": 7, "tarps": 0, "drapes": 0, "panels": 0,
 	},
 	"camp_vandals": {
 		"seed": 3203, "exterior": true,

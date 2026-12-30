@@ -25,9 +25,9 @@ static func make(layer_a: Dictionary, layer_b: Dictionary, options: Dictionary =
 
 static func _set_layer(mat: ShaderMaterial, suffix: String, layer: Dictionary) -> void:
 	var folder := String(layer.get("folder", "ground080"))
-	mat.set_shader_parameter("albedo_" + suffix, PbrShaderMaterial.load_tex(folder, "color"))
-	mat.set_shader_parameter("normal_" + suffix, PbrShaderMaterial.load_tex(folder, "normal"))
-	mat.set_shader_parameter("orm_" + suffix, PbrShaderMaterial.load_tex(folder, "orm"))
+	mat.set_shader_parameter("albedo_" + suffix, _texture(folder, "color"))
+	mat.set_shader_parameter("normal_" + suffix, _texture(folder, "normal"))
+	mat.set_shader_parameter("orm_" + suffix, _texture(folder, "orm"))
 	var tint := (layer.get("tint", Color.WHITE) as Color).srgb_to_linear()
 	mat.set_shader_parameter("tint_" + suffix,
 		Vector3(tint.r, tint.g, tint.b) * float(layer.get("gain", 1.0)))
@@ -36,3 +36,12 @@ static func _set_layer(mat: ShaderMaterial, suffix: String, layer: Dictionary) -
 		CALIBRATION.roughness_gain(folder, float(layer.get("roughness", 0.93))))
 	mat.set_shader_parameter("normal_gain_" + suffix,
 		float(layer.get("normal", 1.0)) * CALIBRATION.normal_gain(folder))
+
+
+## Set d'AmbientCG o, si és una sorra escanejada de Poly Haven, el seu equivalent.
+static func _texture(folder: String, slot: String) -> Texture2D:
+	var scanned := "res://assets/polyhaven/%s/textures/%s_%s_2k.jpg" % [folder, folder,
+		{"color": "diff", "normal": "nor_gl", "orm": "arm"}[slot]]
+	if ResourceLoader.exists(scanned):
+		return load(scanned) as Texture2D
+	return PbrShaderMaterial.load_tex(folder, slot)

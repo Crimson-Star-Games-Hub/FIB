@@ -369,3 +369,41 @@ func test_cliffs_use_scanned_rock_models() -> void:
 	for id in ["rock_face_01", "boulder_01", "rock_07"]:
 		assert_true(ResourceLoader.exists("res://assets/polyhaven/%s/%s.gltf" % [id, id]),
 			"Falta l'asset escanejat %s" % id)
+
+
+func test_terrain_follows_the_path_and_sinks_under_the_sea() -> void:
+	for p: Vector3 in PlatjaTerrain.PATH_POINTS:
+		if p.z > 14.0:
+			assert_true(absf(PlatjaTerrain.height(p.x, p.z) - p.y) < 0.12,
+				"El terreny ha de seguir la cota del camí a z %.0f" % p.z)
+	assert_true(absf(PlatjaTerrain.height(0.0, 0.0)) < 0.15, "El centre de la cala ha de ser pla")
+	assert_true(PlatjaTerrain.height(0.0, -12.0) > -0.32, "La platja ha de quedar fora de l'aigua")
+	assert_true(PlatjaTerrain.height(0.0, -26.0) < -0.7, "La sorra s'ha d'enfonsar sota el mar")
+	assert_true(PlatjaTerrain.height(31.8, 8.8) > 0.4, "Hi ha d'haver dunes a les vores")
+	# Cap graó que el jugador no pugui pujar a la zona de pas.
+	var steepest := 0.0
+	for iz in range(-20, 76, 2):
+		var center := PlatjaTerrain.path_at(maxf(float(iz), 10.0)).x
+		for ix in range(-3, 4):
+			var x := center + float(ix)
+			steepest = maxf(steepest, absf(PlatjaTerrain.height(x + 0.5, iz) - PlatjaTerrain.height(x, iz)) / 0.5)
+	assert_true(steepest < 0.6, "Pendent màxim massa fort: %.2f" % steepest)
+
+
+func test_terrain_is_one_blended_mesh_with_collision() -> void:
+	var holder := Node3D.new()
+	Engine.get_main_loop().root.add_child(holder)
+	track(holder)
+	var root := PlatjaTerrain.new().build(holder)
+	var cove := root.get_node("SorraDeLaCala") as MeshInstance3D
+	var mat := cove.mesh.surface_get_material(0) as ShaderMaterial
+	assert_true(mat != null and mat.shader == GroundMaterial.SHADER, "Ha d'usar ground_blend")
+	assert_gt(float(mat.get_shader_parameter("shore_amount")), 0.5, "La vora ha de quedar molla")
+	for slot in ["albedo_a", "normal_a", "orm_a", "albedo_b", "normal_b", "orm_b"]:
+		assert_true(mat.get_shader_parameter(slot) is Texture2D, "Falta la textura %s" % slot)
+	assert_eq(root.get_node("ColisioTerra").get_child_count(), 4, "Cada tros ha de tenir col·lisió")
+	var tris := 0
+	for child in root.get_children():
+		if child is MeshInstance3D:
+			tris += (child as MeshInstance3D).mesh.surface_get_array_index_len(0) / 3
+	assert_true(tris < 60000, "Terreny massa pesat: %d triangles" % tris)

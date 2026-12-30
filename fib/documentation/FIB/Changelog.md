@@ -29,6 +29,29 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: Platja del Naufragi refeta
+
+- **Què:** la cala té un terreny de debò i gairebé tots els models són nous. Es mantenen el camí, les posicions, la fita i les transicions.
+	- **Terreny:** una sola malla per al camí, la sorra i el fons, amb dunes, sorra apilada al voltant del buc, grava amb roderes i vora mullada. Abans eren caixes i cintes amb vores rectes.
+	- **Mar:** l'escuma depèn de la fondària real i ressegueix la costa, les roques i els pilots; ones petites amb mapa de normals.
+	- **Vaixell:** folre de planxes abonyegades, obra viva, àncores, grues de gelosia i una bretxa oberta amb les quadernes a la vista (abans, un plafó de porta).
+	- **Obra:** far i casa de la confraria emblanquinats, amb carreus i teula; embarcador de fusta; mur de paredat.
+	- **Restes:** caixes, bidons, toldilla, bot, boia, troncs, posidònia, herba i contenidors.
+- **Arreglat:** els bassals eren discos plans que quedaven enlaire sobre les dunes; ara els fa el material del terreny. La taca d'humitat i les de sang de la decoració automàtica ja no surten a la sorra.
+- **Rendiment:** 161 FPS a Baix i 90 a Mitjà, 1600×900, en aquest portàtil.
+- **Per què:** fase 4 del pla gràfic.
+- **Fitxers afectats:**
+	- `scripts/platja_terrain.gd`, `scripts/coast_material_library.gd` — nous.
+	- `scripts/platja_{naufragi_world,shell,dresser,forest,builder}.gd`, `scripts/naufragi_builder.gd` — els props reposen sobre el relleu; sense caixes de terra.
+	- `shaders/ground_blend.gdshader`, `scripts/ground_material.gd` — vora mullada, terra trepitjat i sorres de Poly Haven, tot opcional.
+	- `shaders/sea_water.gdshader`, `scripts/hero_material_library.gd` — escuma, ones i pintura que salta sobre rovell.
+	- `assets/models/raso_brutalist_source/pilot_{ship,coast}.py`, `assets/models/furniture_source/furn_beach.py` — generadors (obra pròpia); `assets/models/platja_brutalist/` — 27 models refets.
+	- `scripts/{hero_dressing,decal_pass}.gd`, `scenes/platja_naufragi.tscn` — decoració automàtica i bassals.
+	- `tests/test_{platja_naufragi,platja_brutalist,material_calibration,asset_presentation}.gd` — relleu nou, mides, i mitjana d'AO de totes les superfícies.
+- **Reutilitzat:** `pilot_facade.py`, `pilot_roof.py`, `pilot_yard.container`, `furn_lib.py`, `ground_blend.gdshader`, `PbrShaderMaterial`.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, l'aspecte)
+
+
 ## [2026-12-30] Fase 4 gràfica: catacumbes refetes
 
 - **Què:** les catacumbes ja no són de formigó: ara tenen voltes de maó, arcs i pilastres de carreus, murs de calç i enllosat amb làpides. La planta, el botí i les posicions són els mateixos.

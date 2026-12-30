@@ -160,7 +160,7 @@ func _tree_transform(x: float, z: float, scale_f: float, yaw: float) -> Transfor
 	basis = basis * Basis.from_euler(Vector3(
 		deg_to_rad(_rng.randf_range(-2.0, 2.0)), 0.0,
 		deg_to_rad(_rng.randf_range(-2.0, 2.0))))
-	return Transform3D(basis, Vector3(x, 0.0, z))
+	return Transform3D(basis, Vector3(x, PlatjaTerrain.rest(x, z, 0.3) if z < 14.0 else 0.0, z))
 
 
 func _add_tree_entry(entries: Dictionary, species: StringName, xf: Transform3D) -> void:
@@ -178,7 +178,7 @@ func _add_trunk_collider(parent: Node3D, xf: Transform3D) -> void:
 	body.collision_mask = 0
 	parent.add_child(body)
 	var radius := clampf(0.23 * xf.basis.get_scale().x, 0.2, 0.42)
-	body.position = Vector3(xf.origin.x, 1.5, xf.origin.z)
+	body.position = Vector3(xf.origin.x, xf.origin.y + 1.5, xf.origin.z)
 	var shape := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
 	cyl.radius = radius
@@ -198,6 +198,7 @@ func _build_bushes(forest: Node3D) -> void:
 	var entries: Array = []
 	for spec in COVE_BUSHES:
 		var pos: Vector3 = spec[0]
+		pos.y += PlatjaTerrain.rest(pos.x, pos.z, 0.3)
 		var sc := float(spec[1])
 		var basis := Basis.from_euler(Vector3(0.0, deg_to_rad(float(spec[2])), 0.0)) \
 			.scaled(Vector3.ONE * sc)
