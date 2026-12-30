@@ -2,7 +2,7 @@ extends RefCounted
 ## Penya-segats i muntanyes perimetrals de la **Platja del Naufragi**.
 ##
 ## Tot el relleu que tanca la cala, el congost del camí, el promontori del far
-## i el fons del camí es construeix amb els **rocs escanejats de Poly Haven**
+## i el revolt on es perd el camí es construeix amb els **rocs escanejats de Poly Haven**
 ## (`rock_model.gd`: cares de penya-segat `rock_face_01` i blocs `rock_07` /
 ## `boulder_01`), apilats en filades superposades i escalonades perquè formin
 ## una serralada contínua. Cada filada té alçada, fondària, gir i escala
@@ -79,26 +79,30 @@ const GORGE_UPPER_RECESS := 2.8
 const GORGE_UPPER_EXTRA_RECESS := Vector2(0.0, 0.7)
 const GORGE_UPPER_HEIGHT_JITTER := 0.36
 const GORGE_UPPER_YAW_JITTER := 0.17
-const BACK_LOWER_Y := -0.3
-const BACK_LOWER_SCALE := Vector2(2.7, 3.3)
-const BACK_LOWER_SPACING := 0.67
-const BACK_LOWER_RECESS := Vector2(0.0, 0.8)
-const BACK_LOWER_HEIGHT_JITTER := 0.32
-const BACK_LOWER_YAW_JITTER := 0.14
-const BACK_UPPER_Y := 0.75
-const BACK_UPPER_SCALE := Vector2(2.6, 3.2)
-const BACK_UPPER_SPACING := 0.72
-const BACK_UPPER_RECESS := 2.6
-const BACK_UPPER_EXTRA_RECESS := Vector2(0.0, 1.2)
-const BACK_UPPER_HEIGHT_JITTER := 0.38
-const BACK_UPPER_YAW_JITTER := 0.18
-const BACK_CREST_Y := 2.0
-const BACK_CREST_SCALE := Vector2(2.4, 3.0)
-const BACK_CREST_SPACING := 0.88
-const BACK_CREST_RECESS := 5.8
-const BACK_CREST_EXTRA_RECESS := Vector2(0.0, 1.2)
-const BACK_CREST_HEIGHT_JITTER := 0.45
-const BACK_CREST_YAW_JITTER := 0.22
+## Parets del revolt passada la sortida (x, z). Van encadenades amb el camí a la
+## dreta, i s'encavalquen perquè entre roca i roca no es vegi el cel.
+const BEYOND_WALLS := [
+	# Paret de fora, de la sortida cap a ponent.
+	[Vector2(4.8, 74.0), Vector2(2.9, 85.7)],
+	[Vector2(3.4, 84.0), Vector2(-2.5, 93.0)],
+	[Vector2(-1.0, 91.5), Vector2(-10.0, 98.3)],
+	[Vector2(-8.0, 97.4), Vector2(-21.0, 101.3)],
+	[Vector2(-18.0, 100.6), Vector2(-42.0, 101.6)],
+	[Vector2(-28.0, 101.4), Vector2(-42.0, 102.0)],
+	# Fons.
+	[Vector2(-40.0, 104.0), Vector2(-40.0, 90.0)],
+	# Paret de dins, de tornada.
+	[Vector2(-42.0, 91.9), Vector2(-19.0, 91.4)],
+	[Vector2(-22.0, 92.0), Vector2(-12.6, 88.6)],
+	[Vector2(-14.4, 89.8), Vector2(-7.4, 84.8)],
+	[Vector2(-8.6, 86.4), Vector2(-4.9, 77.0)],
+]
+## Filades de cada paret: [cap enfora, cota, escala mínima i màxima, to].
+const BEYOND_ROWS := [
+	[0.0, 0.6, Vector2(2.4, 2.95), TINT_LOW],
+	[2.8, 2.2, Vector2(2.35, 2.95), TINT_MID],
+	[6.2, 3.8, Vector2(2.4, 3.0), TINT_HIGH],
+]
 
 const FACE_TILT_JITTER := 0.012
 
@@ -114,7 +118,7 @@ func _init(builder) -> void:
 
 ## Munta tots els penya-segats sota un node `PenyaSegats` i els retorna.
 func build(parent: Node3D, path_points: Array, path_half_width: float,
-		lighthouse_pos: Vector3, back_wall_z: float) -> Node3D:
+		lighthouse_pos: Vector3) -> Node3D:
 	var cliffs := Node3D.new()
 	cliffs.name = "PenyaSegats"
 	parent.add_child(cliffs)
@@ -122,7 +126,7 @@ func build(parent: Node3D, path_points: Array, path_half_width: float,
 	_build_south(cliffs)
 	_build_gorge(cliffs, path_points, path_half_width)
 	_build_promontory(cliffs, lighthouse_pos)
-	_build_back_talus(cliffs, back_wall_z)
+	_build_beyond(cliffs)
 	return cliffs
 
 
@@ -282,34 +286,27 @@ func _build_promontory(parent: Node3D, lighthouse_pos: Vector3) -> void:
 
 
 # ============================================================================
-#  Tancament posterior del camí (darrere del portal de sortida)
+#  Revolt del camí passada la sortida
 # ============================================================================
 
-func _build_back_talus(parent: Node3D, back_wall_z: float) -> void:
-	var line_z := minf(back_wall_z - 2.0, 81.0)
-	var inward := Vector3(0.0, 0.0, -1.0)
-	var half := 28.0
-	_row_line(parent, Vector3(-half, BACK_LOWER_Y, line_z),
-		Vector3(half, BACK_LOWER_Y, line_z), inward,
-		BACK_LOWER_SCALE.x, BACK_LOWER_SCALE.y, TINT_LOW, BACK_LOWER_SPACING,
-		BACK_LOWER_RECESS, BACK_LOWER_HEIGHT_JITTER, BACK_LOWER_YAW_JITTER)
-	_row_line(parent, Vector3(-half, BACK_UPPER_Y, line_z + BACK_UPPER_RECESS),
-		Vector3(half, BACK_UPPER_Y, line_z + BACK_UPPER_RECESS), inward,
-		BACK_UPPER_SCALE.x, BACK_UPPER_SCALE.y, TINT_MID, BACK_UPPER_SPACING,
-		BACK_UPPER_EXTRA_RECESS, BACK_UPPER_HEIGHT_JITTER, BACK_UPPER_YAW_JITTER)
-	_row_line(parent, Vector3(-half + 3.0, BACK_CREST_Y, line_z + BACK_CREST_RECESS),
-		Vector3(half - 3.0, BACK_CREST_Y, line_z + BACK_CREST_RECESS), inward,
-		BACK_CREST_SCALE.x, BACK_CREST_SCALE.y, TINT_HIGH, BACK_CREST_SPACING,
-		BACK_CREST_EXTRA_RECESS, BACK_CREST_HEIGHT_JITTER, BACK_CREST_YAW_JITTER)
-	# Rocs que tanquen les cantonades del darrere del portal.
-	for spec in [
-		[Vector3(-7.0, -0.2, line_z - 1.2), 13.0, 30.0],
-		[Vector3(7.2, -0.2, line_z - 1.1), 12.0, 200.0],
-		[Vector3(-12.5, -0.4, line_z - 0.6), 16.0, 110.0],
-		[Vector3(12.8, -0.4, line_z - 0.5), 15.0, 300.0],
-	]:
-		_spawn_small_rock(parent, spec[0], float(spec[1]), deg_to_rad(float(spec[2])),
-			TINT_LOW, true)
+## El congost no s'acaba al punt de sortida: segueix i gira, i són les parets
+## del revolt les que en tapen el final. Cada paret és una línia recta amb tres
+## filades esglaonades cap enfora; l'última creua el camí i el tanca.
+func _build_beyond(parent: Node3D) -> void:
+	for wall: Array in BEYOND_WALLS:
+		var a: Vector2 = wall[0]
+		var b: Vector2 = wall[1]
+		var dir := (b - a).normalized()
+		var normal := Vector2(-dir.y, dir.x)
+		var inward := Vector3(normal.x, 0.0, normal.y)
+		for row: Array in BEYOND_ROWS:
+			var back: float = row[0]
+			var scales: Vector2 = row[2]
+			_row_line(parent,
+				Vector3(a.x, row[1], a.y) - inward * back,
+				Vector3(b.x, row[1], b.y) - inward * back, inward,
+				scales.x, scales.y, row[3], GORGE_UPPER_SPACING,
+				GORGE_LOWER_RECESS, GORGE_LOWER_HEIGHT_JITTER, GORGE_LOWER_YAW_JITTER)
 
 
 # ============================================================================

@@ -26,6 +26,7 @@ const SCENES := [
 	["fàbrica hierros", "res://scenes/fabrica_hierros.tscn"],
 	["fàbrica tèxtils", "res://scenes/fabrica_textiles.tscn"],
 	["platja", "res://scenes/platja_naufragi.tscn"],
+	["camp dels Vàndalos", "res://scenes/camp_vandals.tscn"],
 	["Ciudad Caos · El Arrabal", "res://scenes/caos_arrabal.tscn"],
 	["Ciudad Caos · El Casco Viejo", "res://scenes/caos_casco.tscn"],
 	["Ciudad Caos · Hospital de la Caridad", "res://scenes/caos_caridad.tscn"],

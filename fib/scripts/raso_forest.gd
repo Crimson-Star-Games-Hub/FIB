@@ -43,15 +43,15 @@ const FOREST_EDGE_Y := -0.01
 ## Objectiu d'arbres a la corona propera (fins a `NEAR_DEPTH` m de la vora) i a
 ## la resta del bosc fins a la boira. Es reparteixen amb mostreig aleatori i
 ## distància mínima per evitar files de graella.
-const NEAR_TREES_TARGET := 820
+const NEAR_TREES_TARGET := 1700
 const OUTER_TREES_TARGET := 860
 const NEAR_DEPTH := 36.0
 const NEAR_MIN_DISTANCE := 2.05
 const OUTER_MIN_DISTANCE := 2.75
 ## Només els arbres a tocar del poble projecten ombra direccional.
 const NEAR_SHADOW_DEPTH := 21.0
-const BUSH_TARGET := 1900
-const BUSH_DEPTH := 58.0
+const BUSH_TARGET := 3100
+const BUSH_DEPTH := 40.0
 ## Nombre de peus morts (RB_DeadTree) escampats pel bosc.
 const DEAD_TREE_COUNT := 22
 
@@ -111,19 +111,13 @@ const ROAD_RIBBON_STEP := 2.5
 const ROAD_DASH_PERIOD := 12.0
 const ROAD_DASH_LEN := 3.2
 
-# --- Camí de la Platja del Naufragi ------------------------------------
-const GATE_Z := -31.0
-const GATE_PATH_CLEAR := 6.5
-## El camí de grava continua fins a la pantalla de boira: el bosc li deixa
-## lliure el passadís fins al final del bosc (X 160), no només fins al poble.
-const GATE_PATH_OUTER_X := 160.0
-
-# --- Portal de ponent: camí de terra cap al Camp dels Vàndalos -----------
-## El bosc deixa un passadís lliure a ponent del poble (x < -INNER_X) a
-## l'altura del camí de terra que surt de la vora de l'esplanada.
+# --- Portal de ponent (Camp dels Vàndalos) -------------------------------
+## Els passadissos dels camins de sortida surten de `RasoExits.corridor()`;
+## aquí només hi ha el tram recte de la porta de ponent.
+const GATE_Z := RasoExits.BEACH_Z
 const VANDAL_GATE_Z := 64.5
 const VANDAL_GATE_CLEAR := 6.6
-const VANDAL_GATE_OUTER_X := 112.0
+const VANDAL_GATE_STRAIGHT_X := 106.0
 
 var _w: Node3D
 var _rng := RandomNumberGenerator.new()
@@ -452,7 +446,8 @@ func _build_forest(parent: Node3D) -> void:
 
 func _rect_distance(x: float, z: float) -> float:
 	# Distància al rectangle interior [-INNER_X, INNER_X] x [INNER_Z0, INNER_Z1].
-	var dx := maxf(maxf(INNER_X - x, x - INNER_X), 0.0)
+	# `absf(x)`: abans la corona densa només sortia a llevant.
+	var dx := maxf(absf(x) - INNER_X, 0.0)
 	var az0 := INNER_Z0 - z
 	var az1 := z - INNER_Z1
 	var dz := maxf(maxf(az0, az1), 0.0)
@@ -486,10 +481,9 @@ func _road_clear(x: float, z: float, clearance: float) -> bool:
 	return false
 
 func _gate_clear(x: float, z: float) -> bool:
-	if x > INNER_X and x < GATE_PATH_OUTER_X and absf(z - GATE_Z) < GATE_PATH_CLEAR:
+	if RasoExits.corridor(x, z):
 		return true
-	# Passadís del camí de terra cap al Camp dels Vàndalos (ponent).
-	return x < -INNER_X and x > -VANDAL_GATE_OUTER_X \
+	return x < -INNER_X and x > -VANDAL_GATE_STRAIGHT_X \
 		and absf(z - VANDAL_GATE_Z) < VANDAL_GATE_CLEAR
 
 

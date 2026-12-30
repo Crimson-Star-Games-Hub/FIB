@@ -16,6 +16,7 @@ const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const CAMP_ASSETS := preload("res://scripts/camp_assets.gd")
 const TERRAIN_SCRIPT := preload("res://scripts/raso_terrain.gd")
+const ROCK_MODEL := preload("res://scripts/rock_model.gd")
 
 const PATH_POINTS := [
 	Vector2(-11.0, 66.7), Vector2(-22.0, 67.2), Vector2(-34.0, 67.2),
@@ -80,7 +81,8 @@ func _dense_path() -> Array[Vector2]:
 		for k in range(steps):
 			var t := float(k) / float(steps)
 			out.append(a.lerp(b, t))
-	out.append(PATH_POINTS[PATH_POINTS.size() - 1])
+	# Passada la porta, el camí segueix bosc endins i es perd en un revolt.
+	out.append_array(RasoExits.curve(RasoExits.WEST))
 	return out
 
 
@@ -102,11 +104,10 @@ func _build_track(root: Node3D) -> void:
 		var dir := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
 		var side := Vector2(-dir.y, dir.x) * (1.0 if (i / 5) % 2 == 0 else -1.0)
 		var q := p + side * _rng.randf_range(2.1, 2.7)
-		var size := Vector3(_rng.randf_range(0.28, 0.62), _rng.randf_range(0.14, 0.26),
-			_rng.randf_range(0.26, 0.55))
-		_w._mesh_box(size, Vector3(q.x, TERRAIN_SCRIPT.ground_y(q.x, q.y) + size.y * 0.34, q.y),
-			PBR_LIBRARY.make(&"concrete_dark"), Vector3(_rng.randf_range(-0.2, 0.2),
-			_rng.randf_range(0.0, TAU), _rng.randf_range(-0.2, 0.2)), track)
+		ROCK_MODEL.spawn(track, "boulder_01",
+			Vector3(q.x, TERRAIN_SCRIPT.ground_y(q.x, q.y) - 0.03, q.y),
+			_rng.randf_range(0.14, 0.3), _rng.randf_range(0.0, TAU), Vector3.ZERO, false,
+			Color(0.80, 0.75, 0.68))
 
 
 func _add_ribbon(parent: Node3D, node_name: String, pts: Array[Vector2], width: float,
@@ -151,36 +152,13 @@ func _add_ribbon(parent: Node3D, node_name: String, pts: Array[Vector2], width: 
 
 ## Dues roderes de fang paral·leles que marquen el camí de terra des del poble.
 func _add_ruts(parent: Node3D, pts: Array[Vector2]) -> void:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var half_w := RUT_WIDTH * 0.5
 	for side: float in [-1.0, 1.0]:
-		var left_pts: Array[Vector3] = []
-		var right_pts: Array[Vector3] = []
+		var centers: Array[Vector3] = []
 		for i in range(pts.size()):
-			var p: Vector2 = pts[i]
 			var dir := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
-			var perp := Vector2(-dir.y, dir.x) * side
-			var c := p + perp * RUT_LATERAL
-			var l := c + perp * half_w
-			var r := c - perp * half_w
-			left_pts.append(Vector3(l.x, TERRAIN_SCRIPT.ground_y(l.x, l.y) + RUT_TOP_OFFSET, l.y))
-			right_pts.append(Vector3(r.x, TERRAIN_SCRIPT.ground_y(r.x, r.y) + RUT_TOP_OFFSET, r.y))
-		for i in range(pts.size() - 1):
-			var a0 := left_pts[i]
-			var a1 := right_pts[i]
-			var b0 := left_pts[i + 1]
-			var b1 := right_pts[i + 1]
-			for tri in [[a0, b1, b0], [a0, a1, b1]]:
-				_ribbon_tri(st, tri[0], tri[1], tri[2])
-	st.generate_tangents()
-	var mesh := st.commit()
-	var mi := MeshInstance3D.new()
-	mi.name = "RoderesDelCami"
-	mi.mesh = mesh
-	mi.material_override = PBR_LIBRARY.make(&"camp_mud")
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
+			var c := pts[i] + Vector2(-dir.y, dir.x) * side * RUT_LATERAL
+			centers.append(Vector3(c.x, TERRAIN_SCRIPT.ground_y(c.x, c.y) + RUT_TOP_OFFSET, c.y))
+		MudMarks.rut(parent, "RoderesDelCami%d" % int(side + 2.0), centers, RUT_WIDTH)
 
 
 func _ribbon_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
@@ -271,20 +249,13 @@ func _add_post_collider(parent: Node3D, pos: Vector3, radius: float, height: flo
 # ============================================================================
 
 func _build_puddles(root: Node3D) -> void:
-	var mud: Material = PBR_LIBRARY.make(&"camp_mud")
 	for i in range(PUDDLES.size()):
 		var spec: Array = PUDDLES[i]
 		var x := float(spec[0])
 		var z := float(spec[1])
-		var mi := MeshInstance3D.new()
-		mi.name = "BassaFang%d" % i
-		mi.mesh = MeshFactory.cylinder(1.0, 0.012, 14)
-		mi.material_override = mud
-		mi.position = Vector3(x, TERRAIN_SCRIPT.ground_y(x, z) + 0.060 + 0.001 * float(i), z)
-		mi.scale = Vector3(float(spec[2]), 1.0, float(spec[3]))
-		mi.rotation.y = _rng.randf_range(0.0, TAU)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(mi)
+		MudMarks.patch(root, "BassaFang%d" % i,
+			Vector3(x, TERRAIN_SCRIPT.ground_y(x, z) + 0.060 + 0.001 * float(i), z),
+			Vector2(float(spec[2]), float(spec[3])), _rng.randf_range(-0.3, 0.3))
 
 
 func _build_exit_trigger(root: Node3D) -> void:

@@ -29,6 +29,18 @@ Regles:
 
 ---
 
+## [2026-12-30] Un sol joc de models d'objectes, en fusionar Codename Iberia amb la fase 4
+
+- **Per què:** dues branques havien fet alhora models per als mateixos objectes de l'inventari.
+- **Es conserva de la fase 4:** els 44 models de `furn_pickups*.py`, un per a cada objecte, amb els materials dels mobles.
+- **Es conserva de Codename Iberia:** l'inventari en 3D (`ItemModel`, `ItemPreview`) i les icones dibuixades dels models.
+- **Canviat:** 42 icones d'`assets/Icons/Items/`, dibuixades de nou perquè siguin l'objecte que es veu a terra i en 3D.
+- **Esborrat:** els 22 models de provisions de Codename Iberia, `scripts/item_supply_palettes.gd` i `assets/models/item_pickups_source/`.
+- **Fitxers afectats:** els anteriors, `AGENTS.md` i aquest changelog. `item_pickup_assets.gd`, `item_pickup_visuals.gd` i `test_pickup_assets.gd` queden com a la fase 4.
+- **Proves:** 1649 de 1649 en verd; icones revisades una per una. No s'ha jugat a mà.
+- **Reutilitzat:** `tools/render_item_icons.gd`.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
+
 ## [2026-12-30] Una sola mirada i uns sols peus, en fusionar les animacions noves
 
 - **Per què:** dues branques havien fet alhora la mirada i els peus dels NPCs. Juntes, el cap i les cames s'haurien mogut dues vegades.
@@ -99,6 +111,48 @@ Regles:
 - **Pendent:** redisseny del diàleg i de l'inventari.
 - **Reutilitzat:** `MenuStyle`, `MansionAssets`, `AmbientLife`, `StaminaBar`, `StealthIndicator`.
 - **Mecàniques tocades:** HUD, controls i menú ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Clavegueram, búnker, objectes solts i camins entre zones
+
+- **Què:**
+	- **Clavegueram i búnker:** les dotze sales surten senceres de Blender (formigó encofrat, pòrtics, conduccions, desguassos i l'esfondrament del ramal oest). També són nous l'equipament, l'Inhibidor, les portes de seguretat, l'aigua, els rètols i les restes. La planta, les mides i les col·lisions no canvien. Llum indirecta recuita.
+	- **Objectes solts:** 44 models; cada objecte de l'inventari té el seu. Les etiquetes i els papers surten d'un full imprès propi. S'han esborrat el generador antic (`item_pickups_source/`) i `PK_LiquorBottle.glb`, que ja no feia servir ningú.
+	- **Camins entre zones:** els camins a la platja, al Camp dels Vàndalos i a Ciudad Caos continuen passada la sortida i es perden en un revolt, i igual per l'altra banda a la platja i al camp. De Ciudad Caos només s'ha tocat el tram que és a El Raso.
+	- **Arreglat, bosc d'El Raso:** la corona densa només es plantava a llevant, per un signe a `_rect_distance()`. Ara envolta tot el poble.
+	- **Arreglat, platja:** la col·lisió de les roques s'escalava dos cops i una paret invisible tancava el camí entre Z 24 i Z 62.
+	- **Arreglat, vora del món:** el terra de fora d'El Raso tenia un altre color que el terreny i se'n veia la ratlla. Les taques de fang ja no tenen la vora retallada.
+	- Les auditories de parpelleig, rètols i cortines no miraven el camp, i la de parpelleig tampoc la platja ni les cases. Ara hi són.
+- **Per què:** era el que faltava de la fase 4 del [[Pla gràfic realista i optimitzat]] i un pendent de [[TO DO]].
+- **Fitxers afectats:**
+	- Clavegueram: `scripts/sewer_finishes.gd` (nou), `clavegueram_shell.gd`, `clavegueram_props.gd`, `clavegueram_chambers.gd`, `clavegueram_corpses.gd`, `clavegueram_encounters.gd`, `clavegueram_world.gd`, `shaders/sewer_water.gdshader` (nou), `CV_*.glb`
+	- Búnker: `scripts/bunker_finishes.gd` (nou), `bunker_shell.gd`, `bunker_props.gd`, `bunker_world.gd`, `bunker_security_door.gd`, `BK_*.glb`
+	- Objectes: `scripts/item_pickup_visuals.gd`, `item_pickup_assets.gd`, `furniture_material_library.gd`, `tools/paint_item_prints.gd` (nou), `PK_*.glb`
+	- Camins: `scripts/raso_exits.gd` i `mud_marks.gd` (nous), `raso_beach_gate.gd`, `raso_vandal_gate.gd`, `raso_caos_gate.gd`, `raso_forest.gd`, `raso_terrain.gd`, `raso_perimeter.gd`, `camp_terrain.gd`, `camp_forest.gd`, `platja_terrain.gd`, `platja_cliffs.gd`, `platja_forest.gd`, `platja_naufragi_world.gd`, `rock_model.gd`
+	- Generadors: `furniture_source/furn_sewer.py`, `furn_bunker*.py`, `furn_pickups*.py`; `raso_brutalist_source/pilot_sewer_inside.py`, `pilot_bunker_inside.py`, `pilot_concrete_kit.py`
+	- Proves: `tests/test_zone_paths.gd` (nova), `test_platja_naufragi.gd`, `test_pickup_assets.gd`, `test_notes_and_dogs.gd`, `test_zfight_audit.gd`, `audit_zfight.gd`, `audit_light_signs_all.gd`, `audit_curtains_posters_all.gd`
+- **Reutilitzat:** el kit de mobles (`furn_lib.py`, `MAT_Fn*`), `GroundMesh`, `ChunkedMultiMesh`, les roques escanejades i els arbres d'El Raso.
+- **Proves:** 1.589 correctes, 0 fallades. Auditories de les nou escenes tocades: 0 parpellejos visibles, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines sobre cartells.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
+
+## [2026-12-30] L'església, en penombra
+
+- **Què:** baixen els llums que omplen l'església: penjats de 3,0 a 0,7, claraboia de 2,0 a 0,9, capella d'1,9 a 0,8, sagristia de 2,5 a 1,0 i ambient de 0,725 a 0,5. L'altar, les espelmes, els aplics i els vitralls no canvien.
+- **Per què:** petició de l'usuari. En fixar la il·luminació global havia quedat sempre en la versió clara (0,49 de mitjana a la nau; ara, 0,27).
+- **Fitxers afectats:** `scripts/church_shell.gd`, `scenes/esglesia.tscn`, `tests/test_outdoor_light.gd`
+- **Proves:** 1.584 correctes, 0 fallades. Captures de totes les sales de dia i de nit.
+- **Mecàniques tocades:** cap
+
+## [2026-12-30] Interiors sense zones cremades i amb la mateixa llum cada cop
+
+- **Què:**
+	- **Hospital:** tots els fluorescents a 1,4 (0,5 els tres de la sala d'espera) i els llums vermells d'emergència a 1,2, perquè accentuïn sense tenyir la sala.
+	- **Ajuntament i motel:** els llums de sala, a la meitat (`LAMP_GAIN`); a l'Ajuntament, també l'ambient, d'1,5 a 0,9.
+	- **Arreglat:** la claror d'un interior canviava segons d'on es venia (el passadís del motel, de 0,18 a 0,45). `LightBudget` tria ara els 28 llums de més pes per a la il·luminació global i `requeue_gi()` els posa els primers.
+- **Per què:** a la sala d'espera hi havia un 67 % de la imatge cremada, i del 28 al 35 % en altres sales. El `VoxelGI` de Godot només agafa uns 32 llums, per ordre d'arribada: l'hospital en té 40 i el motel, 62.
+- **Fitxers afectats:** `scripts/hospital_shell.gd`, `ajuntament_shell.gd`, `motel_builder.gd`, `light_budget.gd`, `game_settings.gd`, `scenes/ajuntament.tscn`, `tests/test_light_budget.gd`, `test_outdoor_light.gd`
+- **Reutilitzat:** `LightBudget`, `WorldBuilder.add_light()`.
+- **Proves:** 1.583 correctes, 0 fallades. Mesurades totes les sales dels interiors: cap no passa del 6 % d'imatge cremada.
+- **Mecàniques tocades:** cap (il·luminació; [[Mecàniques del joc]] actualitzat: sí)
 
 ## [2026-12-30] Canell recte en canviar el carregador
 

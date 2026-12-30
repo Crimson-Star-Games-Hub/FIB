@@ -1,28 +1,22 @@
 @tool
 extends McpTestSuite
-## Proves dels pickups d'objectes amb models HERO de Blender: registre de GLB,
-## paletes de materials per objecte, construcció visual dels pickups i crowbar
-## HERO per a la barra de ferro.
+## Proves dels objectes solts: un model propi per a cada objecte, materials de
+## les biblioteques comunes, base a terra, pressupost de triangles i crowbar HERO
+## per a la barra de ferro.
 
 const PICKUP_PATH := "res://scripts/item_pickup.gd"
 const VISUALS_PATH := "res://scripts/item_pickup_visuals.gd"
-const ASSETS_PATH := "res://scripts/item_pickup_assets.gd"
-const BUILDER_PATH := "res://assets/models/item_pickups_source/build_pickup_assets.py"
+const BUILDER_PATHS: Array[String] = ["res://assets/models/furniture_source/furn_pickups.py",
+	"res://assets/models/furniture_source/furn_pickups_gear.py", "res://assets/models/furniture_source/furn_pickups_papers.py"]
+const PRINTS_PATH := "res://assets/materials/furniture/item_prints_color.jpg"
 const Assets := preload("res://scripts/item_pickup_assets.gd")
 const Visuals := preload("res://scripts/item_pickup_visuals.gd")
 const HeroAssets := preload("res://scripts/hero_extra_assets.gd")
 
-const EXPECTED_ASSETS: Array[String] = [
-	"wine_bottle", "beer_bottle", "champagne_bottle", "liquor_bottle",
-	"caviar_tin", "meat_plate", "chocolate_box", "empty_bottle",
-	"crushed_can", "wet_paper", "contract_note", "paper_note",
-	"coin_pile", "dirty_rag", "dead_battery", "broken_cup",
-	"generic_parcel",
-	"first_aid", "bandage", "remedy", "chalk", "ammo_box", "shells",
-	"battery", "scrap_iron", "scrap_mix", "screws", "toolbox", "powder",
-	"plastic", "leather", "ration", "milk", "eggs", "cheese", "vegetables",
-	"radio", "sentinel_core", "crucifix",
-]
+## Triangles màxims d'un objecte petit que es veu de prop.
+const MAX_TRIS := 21000
+## Objectes amb model propi fora d'`ItemPickupVisuals` (vegeu `ItemPickup`).
+const OWN_MODEL: Array[StringName] = [&"reliquiari", &"quitapenas"]
 
 
 func suite_name() -> String:
@@ -79,59 +73,74 @@ func _surface_material_names(node: Node) -> Array[String]:
 	return names
 
 
-func test_pickup_assets_are_registered_and_exist() -> void:
-	assert_eq(Assets.MODELS.size(), EXPECTED_ASSETS.size(),
-		"ItemPickupAssets ha de registrar tots els models de pickup")
-	for key in EXPECTED_ASSETS:
-		assert_true(Assets.MODELS.has(StringName(key)), "Falta l'asset de pickup '%s'" % key)
+func _triangles(node: Node) -> int:
+	var meshes: Array = []
+	_collect_meshes(node, meshes)
+	var total := 0
+	for raw in meshes:
+		var mesh: Mesh = (raw as MeshInstance3D).mesh
+		for s in mesh.get_surface_count():
+			var arrays := mesh.surface_get_arrays(s)
+			total += (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	return total
+
+
+func test_every_pickup_model_exists_and_rests_on_the_ground() -> void:
+	var builder := ""
+	for path in BUILDER_PATHS:
+		builder += _read_text(path)
+	assert_true(ResourceLoader.exists(PRINTS_PATH), "Falta el full d'etiquetes i papers impresos")
+	for raw_key in Assets.MODELS:
+		var key := String(raw_key)
+		assert_contains(builder, "\"%s\"" % Assets.MODELS[raw_key],
+			"El generador ha de crear '%s'" % Assets.MODELS[raw_key])
 		assert_true(Assets.has_asset(key), "Falta el GLB de pickup '%s'" % key)
 		var model := Assets.make(key)
 		assert_true(model != null, "El model '%s' s'ha de poder instanciar" % key)
 		if model == null:
 			continue
-		var meshes: Array = []
-		_collect_meshes(model, meshes)
-		assert_gt(meshes.size(), 0, "'%s' ha de tenir malles" % key)
-		var names := _surface_material_names(model)
-		assert_gt(names.size(), 0, "'%s' ha de tenir materials de rol" % key)
-		for mat_name in names:
-			assert_true(mat_name.begins_with("MAT_Pickup"),
-				"'%s' ha de fer servir només materials MAT_Pickup* (té %s)" % [key, mat_name])
-			assert_true(Visuals.ROLES.has(mat_name),
-				"El material '%s' de '%s' ha d'estar a Visuals.ROLES" % [mat_name, key])
 		var aabb := _model_aabb(model)
 		assert_gt(aabb.size.length(), 0.05, "'%s' ha de tenir una mida real" % key)
 		assert_true(aabb.position.y >= -0.025 and aabb.position.y <= 0.06,
 			"'%s' ha de reposar a terra (base y=%.3f)" % [key, aabb.position.y])
+		assert_true(_triangles(model) <= MAX_TRIS, "'%s' té massa triangles (%d)" % [key, _triangles(model)])
 		model.free()
 
 
-func test_every_item_id_maps_to_an_asset_and_its_palette_covers_all_roles() -> void:
-	var sources := _read_text(ASSETS_PATH)
-	assert_contains(_read_text(BUILDER_PATH), "PICKUP ASSETS FET",
-		"El guió de Blender dels pickups ha de ser el generador")
-	assert_contains(sources, "PK_WineBottle", "Falta el model de l'ampolla de vi")
-	var checked_items := 0
+func test_every_pickup_surface_gets_a_library_material() -> void:
+	for raw_key in Assets.MODELS:
+		var parent := Node3D.new()
+		var model := Assets.make(String(raw_key))
+		parent.add_child(model)
+		BrutalistAssets.apply_brutalist_materials(model)
+		for mat_name in _surface_material_names(model):
+			assert_true(mat_name.begins_with("MAT_"), "'%s' té un material sense biblioteca (%s)" % [raw_key, mat_name])
+		var meshes: Array = []
+		_collect_meshes(model, meshes)
+		for raw in meshes:
+			var mi: MeshInstance3D = raw
+			for s in mi.mesh.get_surface_count():
+				assert_true(mi.get_surface_override_material(s) != null,
+					"A '%s' li falta el material de '%s'" % [raw_key, mi.mesh.surface_get_material(s).resource_name])
+		assert_false(ZfightGuard.has_conflicts(parent), "'%s' té cares coplanars que parpellegen" % raw_key)
+		parent.free()
+
+
+func test_every_inventory_item_has_its_own_model() -> void:
+	var used := {}
 	for raw_id in Visuals.ITEM_ASSETS:
-		var item_id: StringName = raw_id
-		var asset := Visuals.asset_for(item_id)
-		assert_true(Assets.MODELS.has(asset),
-			"L'objecte '%s' apunta a un asset inexistent '%s'" % [item_id, asset])
-		var palette: Dictionary = Visuals.palette_for(item_id)
-		var model := Assets.make(String(asset))
-		assert_true(model != null, "No s'ha pogut carregar '%s'" % asset)
-		if model != null:
-			for mat_name in _surface_material_names(model):
-				assert_true(palette.has(mat_name),
-					"La paleta de '%s' no defineix el rol '%s'" % [item_id, mat_name])
-			model.free()
-		checked_items += 1
-	assert_gt(checked_items, 20, "Hi ha d'haver tots els objectes amb paleta pròpia")
-	for extra in [&"paper_contrasenya", &"racio", &"objecte_desconegut"]:
-		var palette_extra: Dictionary = Visuals.palette_for(extra)
-		assert_true(palette_extra.size() >= Visuals.ROLES.size(),
-			"La paleta de '%s' ha de cobrir tots els rols" % extra)
-	assert_true(Assets.MODELS.has(Visuals.asset_for(&"objecte_desconegut")),
+		var asset := Visuals.asset_for(raw_id)
+		assert_true(Assets.MODELS.has(asset), "L'objecte '%s' apunta a un asset inexistent '%s'" % [raw_id, asset])
+		used[asset] = true
+	assert_gt(used.size(), 38, "Cada objecte ha de tenir la seva forma")
+	for def in ItemDB.all():
+		if def.category == ItemDef.Category.WEAPON or OWN_MODEL.has(def.id) or WeaponCatalog.has(def.id):
+			continue
+		assert_true(Visuals.asset_for(def.id) != Visuals.FALLBACK_ASSET,
+			"'%s' cau al farcell genèric: li cal un model" % def.id)
+	for id in ClothingLibrary.item_ids():
+		assert_eq(Visuals.asset_for(id), Visuals.CLOTHING_ASSET, "'%s' ha de ser roba plegada" % id)
+	assert_eq(Visuals.asset_for(&"objecte_desconegut"), Visuals.FALLBACK_ASSET,
 		"Els objectes desconeguts han de caure al paquet genèric")
 
 
@@ -165,7 +174,7 @@ func test_item_pickups_build_from_blender_models_not_procedural_meshes() -> void
 	assert_gt(tested, 20, "S'han de provar tots els pickups del món")
 
 
-func test_wine_palette_overrides_glass_transparency() -> void:
+func test_wine_bottle_glass_is_transparent() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or not tree.root.is_inside_tree():
 		skip("No hi ha SceneTree disponible")
@@ -184,9 +193,7 @@ func test_wine_palette_overrides_glass_transparency() -> void:
 			var mi: MeshInstance3D = raw
 			for s in range(mi.mesh.get_surface_count()):
 				var mat := mi.get_surface_override_material(s) as StandardMaterial3D
-				if mat == null:
-					continue
-				if mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA \
+				if mat != null and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
 						and mat.albedo_color.a < 0.95:
 					glass_ok = true
 		assert_true(glass_ok, "El vidre del vi negre ha de ser transparent")

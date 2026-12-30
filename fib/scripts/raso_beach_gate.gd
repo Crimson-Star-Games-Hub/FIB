@@ -37,11 +37,12 @@ const SIGN_PLANK_GAP := 0.015
 ## Camí de vianants de grava des de la vora est de la plaça fins a la boira.
 const PATH_START_X := 34.0
 ## El camí continua bosc endins fins a la pantalla de boira (X 160) perquè es
-## vegi que segueix cap a la platja molt després del punt de transició.
+## vegi que segueix cap a la platja molt després del punt de transició, i fa un
+## revolt (`RasoExits.beach_z`) perquè els arbres en tapin el final.
 const PATH_END_X := 159.0
 ## Tram amb col·lisió jugable (arriba fins a la paret invisible de X 82).
 const PATH_WALKABLE_END_X := 84.0
-const PATH_Z := -31.0
+const PATH_Z := RasoExits.BEACH_Z
 const PATH_WIDTH := 7.0
 const PATH_SHOULDER_WIDTH := 9.4
 ## Cotes de la cara superior respecte del terra (grava i vorals), i fons de
@@ -126,8 +127,8 @@ func _add_ribbon(parent: Node3D, node_name: String, width: float, top_offset: fl
 		var x := lerpf(PATH_START_X, PATH_END_X, float(i) / float(steps))
 		var half := width * 0.5 + wobble * (sin(x * freq_a + phase) \
 			+ 0.5 * sin(x * freq_b + phase * 2.3))
-		var zl := PATH_Z + half
-		var zr := PATH_Z - half
+		var zl := RasoExits.beach_z(x) + half
+		var zr := RasoExits.beach_z(x) - half
 		var yl := TERRAIN_SCRIPT.ground_y(x, zl)
 		var yr := TERRAIN_SCRIPT.ground_y(x, zr)
 		left_top.append(Vector3(x, yl + top_offset, zl))

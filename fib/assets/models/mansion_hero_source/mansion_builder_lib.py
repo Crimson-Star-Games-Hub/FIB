@@ -546,6 +546,9 @@ def sunburst(center_x, center_z, y, r_inner, r_long, r_short, rays=13,
     return parts
 
 
+FACING = "cap_on_mira"
+
+
 def join(parts, name, apply_transforms=True, triangulate_ngons=True):
     parts = [p for p in parts if p is not None]
     if not parts:
@@ -575,6 +578,15 @@ def join(parts, name, apply_transforms=True, triangulate_ngons=True):
     if ngons:
         bmesh.ops.triangulate(bm, faces=ngons)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # Les làmines obertes no tenen ni dins ni fora: les que porten l'atribut
+    # `FACING` (vector per cara) diuen cap on han de mirar.
+    facing = bm.faces.layers.float_vector.get(FACING)
+    if facing is not None:
+        for f in bm.faces:
+            f.normal_update()
+            if f.normal.dot(f[facing]) < 0.0:
+                f.normal_flip()
+        bm.faces.layers.float_vector.remove(facing)
     bm.to_mesh(obj.data)
     bm.free()
     obj.data.update()
