@@ -704,7 +704,7 @@ func is_aiming() -> bool:
 
 
 func _head_bob(delta: float, direction: Vector3) -> void:
-	if not GameSettings.head_bob:
+	if not GameSettings.bob_enabled():
 		camera.position.y = lerpf(camera.position.y, _cam_base_y, minf(1.0, delta * 8.0))
 		return
 	if direction and is_on_floor():
@@ -718,7 +718,7 @@ func _head_bob(delta: float, direction: Vector3) -> void:
 ## opcions (0 = desactivat).
 func _update_shake(delta: float) -> void:
 	_trauma = maxf(0.0, _trauma - delta * 1.9)
-	var strength := GameSettings.screen_shake
+	var strength := GameSettings.shake_strength()
 	if _trauma <= 0.0 or strength <= 0.0:
 		camera.h_offset = lerpf(camera.h_offset, 0.0, minf(1.0, delta * 14.0))
 		camera.v_offset = lerpf(camera.v_offset, 0.0, minf(1.0, delta * 14.0))

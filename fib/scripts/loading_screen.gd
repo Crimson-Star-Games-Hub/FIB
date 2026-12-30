@@ -117,6 +117,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"TIZA · La Dosi de Tiza de l'inventari [I] et dona una eufòria de tres minuts (moviment, atac cos a cos i recàrrega); després arriba la baixada. Tornar-ne a prendre cancel·la la baixada.",
 	"SENTINELLES · Carreguen abans de disparar: un bon cop mentre l'ull s'encén els talla la descàrrega. Si no hi arribes, amaga't.",
 	"GOVERN · Després de la Successió, els preus d'El Raso depenen de qui mana. Llegeix el ban de la plaça.",
+	"ACCESSIBILITAT · A les opcions pots triar la dificultat, la mida dels subtítols, el contrast i avisos visuals dels sons importants.",
 ]
 
 ## Temps mínim que la pantalla roman visible (perquè no passi en un flaix).

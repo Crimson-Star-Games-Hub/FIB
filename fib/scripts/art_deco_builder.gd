@@ -298,7 +298,7 @@ func _frieze_z(x: float, z0: float, z1: float, y: float) -> void:
 ## la coordenada central del mur; `side` Ã©s +1 si la sala Ã©s al costat positiu
 ## de l'eix i -1 si al negatiu; `along` i `height` sÃ³n les altres coordenades.
 func _wall_point(axis: String, wall_pos: float, side: float, along: float, height: float) -> Vector3:
-	var face := wall_pos + side * 0.7  # 0.5 de mig gruix + 0.2 de marge
+	var face := wall_pos + side * (WALL_T * 0.5 + 0.02)  # el dors de la peça toca la paret
 	if axis == "x":
 		return Vector3(face, height, along)
 	return Vector3(along, height, face)
@@ -641,11 +641,11 @@ func _build_central_hall() -> void:
 	_build_chandelier(Vector3(0.0, 0.0, 16.0), C1)
 
 	# Aplics que emmarquen l'escala i l'entrada sud.
-	_build_wall_sconce(Vector3(-7.0, 3.4, VZ0 + 0.7), 0.0)
-	_build_wall_sconce(Vector3(7.0, 3.4, VZ0 + 0.7), 0.0)
+	_build_wall_sconce(Vector3(-7.0, 3.4, VZ0 + 0.57), 0.0)
+	_build_wall_sconce(Vector3(7.0, 3.4, VZ0 + 0.57), 0.0)
 	# Allunyats de les columnes de la cantonada sud (x = Â±11).
-	_build_wall_sconce(Vector3(-12.85, 3.2, VZ1 - 0.7), PI)
-	_build_wall_sconce(Vector3(12.85, 3.2, VZ1 - 0.7), PI)
+	_build_wall_sconce(Vector3(-12.85, 3.2, VZ1 - 0.52), PI)
+	_build_wall_sconce(Vector3(12.85, 3.2, VZ1 - 0.52), PI)
 
 	# La llum principal del vestÃ­bul viu a `_place_lights()` (amb ombres); no
 	# n'hi ha d'haver una segona sense ombres al mateix punt.
@@ -705,7 +705,7 @@ func _build_banquet_hall() -> void:
 	_build_wall_sconce(_wall_point("x", XW, 1.0, 15.0, 3.2), PI * 0.5)
 	_build_wall_sconce(_wall_point("x", -14.0, -1.0, 7.0, 3.2), -PI * 0.5)  # mur est (vestÃ­bul)
 	_build_wall_sconce(_wall_point("x", -14.0, -1.0, 20.0, 3.2), -PI * 0.5)
-	_build_wall_art(_wall_point("z", VZ0, 1.0, -18.0, 4.5), _wall_yaw("z", 1.0))   # mur nord
+	_build_wall_art(_wall_point("z", VZ0 + 0.18, 1.0, -18.0, 4.5), _wall_yaw("z", 1.0))   # mur nord
 	_build_wall_art(_wall_point("z", ZS, -1.0, -17.0, 4.5), _wall_yaw("z", -1.0)) # mur sud (paret sÃ²lida, fora de la finestra)
 
 	# Llum de farciment
@@ -733,7 +733,7 @@ func _build_ballroom() -> void:
 	_build_wall_sconce(_wall_point("x", 14.0, 1.0, 20.0, 3.2), PI * 0.5)
 	_build_wall_sconce(_wall_point("x", XE, -1.0, 5.0, 3.2), -PI * 0.5)     # mur est
 	_build_wall_sconce(_wall_point("x", XE, -1.0, 15.0, 3.2), -PI * 0.5)
-	_build_wall_art(_wall_point("z", VZ0, 1.0, 18.0, 4.5), _wall_yaw("z", 1.0))   # mur nord
+	_build_wall_art(_wall_point("z", VZ0 + 0.18, 1.0, 18.0, 4.5), _wall_yaw("z", 1.0))   # mur nord
 	_build_wall_art(_wall_point("z", ZS, -1.0, 31.0, 4.5), _wall_yaw("z", -1.0)) # mur sud (paret sÃ²lida, fora de la finestra)
 	for c in [Vector3(18.0, 0.0, 4.0), Vector3(18.0, 0.0, 14.0), Vector3(30.0, 0.0, 4.0), Vector3(30.0, 0.0, 14.0)]:
 		_build_column(c, 5.5)
@@ -845,9 +845,9 @@ func _build_guest_rooms() -> void:
 func _build_interactables() -> void:
 	# Luxes col.locats en llocs amb sentit (banquet, cuina, rebost, despatx).
 	# Banquet: 2 vi blanc i 2 vi negre al llarg de cada taula, centrats (fora de les espelmes).
-	_place_pickup(&"vi_blanc", 1, Vector3(-20.2, 0.92, -3.0))
+	_place_pickup(&"vi_blanc", 1, Vector3(-20.2, 0.92, -0.75))
 	_place_pickup(&"vi_blanc", 1, Vector3(-20.2, 0.92, 5.25))
-	_place_pickup(&"vi_negre", 1, Vector3(-21.8, 0.92, -3.0))
+	_place_pickup(&"vi_negre", 1, Vector3(-21.8, 0.92, -0.75))
 	_place_pickup(&"vi_negre", 1, Vector3(-21.8, 0.92, 5.25))
 	_place_pickup(&"champagne", 1, Vector3(-20.2, 0.92, 2.75))
 	_place_pickup(&"champagne", 1, Vector3(-21.8, 0.92, 7.75))
@@ -874,7 +874,7 @@ func _build_interactables() -> void:
 	_place_pickup(&"vi_blanc", 2, Vector3(9.0, 0.02, -18.8))
 
 	# Despatx privat.
-	_place_pickup(&"whiskey", 1, Vector3(-20.0, F1 + 0.85, -28.0))
+	_place_pickup(&"whiskey", 1, Vector3(-24.4, F1 + 0.85, -28.3))
 	_place_pickup(&"cognac", 1, Vector3(-8.0, F1 + 1.9, -14.0))
 
 	# Habitacions de convidats.

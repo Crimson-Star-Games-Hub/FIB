@@ -216,7 +216,7 @@ func _build_props() -> void:
 	# Aranyes de sostre.
 	for spec in [["AranyaEmbajadaA", 4.2], ["AranyaEmbajadaB", -2.2]]:
 		var chandelier: Node3D = _b.mansion("chandelier",
-			Vector3(0.0, 6.86, float(spec[1])), 0.0, 1.0, false, spec[0], props)
+			Vector3(0.0, 6.98, float(spec[1])), 0.0, 1.0, false, spec[0], props)
 		# La llum surt de dins: si fes ombra, es taparia ella mateixa.
 		for mesh in chandelier.find_children("*", "GeometryInstance3D", true, false):
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -249,7 +249,7 @@ func _build_props() -> void:
 	_b.mansion("planter", Vector3(8.9, 0.0, 8.3), 0.0, 1.0, true,
 		"PlantaEmbajadaB", props)
 	# Petits detalls daurats sobre la consola i l'escriptori.
-	_b.mansion("books", Vector3(10.9, 1.02, -4.2), 25.0, 1.0, false,
+	_b.mansion("books", Vector3(10.9, 0.83, -4.2), 25.0, 1.0, false,
 		"LlibresEmbajada", props)
 
 

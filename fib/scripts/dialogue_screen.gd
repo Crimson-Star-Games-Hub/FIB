@@ -21,6 +21,12 @@ const CHOICE_HOVER := Color(0.22, 0.18, 0.09, 0.95)
 ## Colors BBCode del requisit d'un speech check segons si es superarà o no.
 const CHECK_PASS_BBCODE := "#7de28f"
 const CHECK_FAIL_BBCODE := "#ff6b64"
+## Els mateixos amb el mode daltonisme: blau i taronja, que no es confonen.
+const CHECK_PASS_CB := "#6db8ff"
+const CHECK_FAIL_CB := "#ffa53d"
+## La marca diu el resultat encara que no es distingeixi cap color.
+const CHECK_PASS_MARK := "✓"
+const CHECK_FAIL_MARK := "✗"
 
 # Velocitat del revelat del text (caràcters per segon) i pauses dramàtiques
 # que s'apliquen després de cada signe de puntuació.
@@ -679,16 +685,19 @@ func _add_check_label(btn: Button, number: int, text: String, passes: bool) -> v
 	rtl.add_theme_color_override("default_color", TEXT_SOFT)
 	rtl.add_theme_color_override("font_outline_color", INK)
 	rtl.add_theme_constant_override("outline_size", 3)
-	rtl.text = format_check_label(number, text, passes)
+	rtl.text = format_check_label(number, text, passes, GameSettings.access[&"colorblind"])
 	margin.add_child(rtl)
 
 
 ## Retorna el text BBCode d'una opció amb el bloc de requisit `[ ... ]` pintat
 ## en verd si es superarà o en vermell si fallarà. Sense bloc de requisit, es
 ## tenyeix tota l'opció (per exemple, un check de Vaines).
-static func format_check_label(number: int, text: String, passes: bool) -> String:
+static func format_check_label(number: int, text: String, passes: bool,
+		colorblind := false) -> String:
 	var color := CHECK_PASS_BBCODE if passes else CHECK_FAIL_BBCODE
-	var prefix := "  %d.  " % number
+	if colorblind:
+		color = CHECK_PASS_CB if passes else CHECK_FAIL_CB
+	var prefix := "  %d.  %s " % [number, CHECK_PASS_MARK if passes else CHECK_FAIL_MARK]
 	var open := text.find("[")
 	var close := text.find("]", open + 1)
 	if open >= 0 and close > open:

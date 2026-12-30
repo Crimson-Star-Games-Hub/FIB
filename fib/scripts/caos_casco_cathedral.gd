@@ -203,7 +203,7 @@ func _build_palacio(root: Node3D) -> void:
 			Vector3.ZERO, fac)
 	# Portal central tancat (fosc) i finestres d'arc a les dues plantes.
 	_b.add_arched_opening(fac, 0.0, 0.9, 2.6, 4.2, stone_dark, dark, 0.28)
-	_b.add_sign("PALACIO EPISCOPAL", Vector3(0.0, 5.1, 0.95), 0.0, 26,
+	_b.add_sign("PALACIO EPISCOPAL", Vector3(0.0, 5.1, 0.73), 0.0, 26,
 		Color(0.92, 0.84, 0.64), fac)
 	for wx: float in [-6.8, 6.8]:
 		_b.add_arched_opening(fac, wx, 1.5, 1.4, 3.1, stone_dark, dark, 0.2)

@@ -181,7 +181,8 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	# Balanceig subtil de repòs perquè l'arma no quedi estàtica a la pantalla.
-	_sway_time += delta
+	if not GameSettings.access[&"reduced_motion"]:
+		_sway_time += delta
 	_sway.position = Vector3(
 		sin(_sway_time * 1.2) * 0.004,
 		sin(_sway_time * 1.9) * 0.004,

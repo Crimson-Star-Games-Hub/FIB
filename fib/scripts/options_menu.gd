@@ -47,6 +47,7 @@ var _sprint_toggle_check: CheckButton
 var _crouch_toggle_check: CheckButton
 var _aim_toggle_check: CheckButton
 var _block_toggle_check: CheckButton
+var _accessibility: AccessibilityOptions
 var _radio_button: Button
 var _controls_button: Button
 var _panel: PanelContainer
@@ -390,6 +391,9 @@ func _build_panel() -> void:
 	)
 
 	vbox.add_child(_gold_line())
+	_accessibility = AccessibilityOptions.new()
+	vbox.add_child(_accessibility)
+	vbox.add_child(_gold_line())
 
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -542,6 +546,7 @@ func _sync_from_settings() -> void:
 	_crouch_toggle_check.set_pressed_no_signal(GameSettings.crouch_toggle)
 	_aim_toggle_check.set_pressed_no_signal(GameSettings.aim_toggle)
 	_block_toggle_check.set_pressed_no_signal(GameSettings.block_toggle)
+	_accessibility.sync()
 	_sync_radio_station()
 
 func _on_station_option_selected(index: int) -> void:

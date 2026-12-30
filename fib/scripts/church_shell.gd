@@ -477,8 +477,8 @@ func build_details() -> void:
 			Vector3(0, float(spec[2]), 0), d)
 	# Taques d'humitat a la llosana i a les parets.
 	for spec in [
-		[Vector3(-17.0, 5.19, -6.0), Vector3(2.2, 0.02, 1.6)],
-		[Vector3(17.0, 5.19, 8.0), Vector3(1.8, 0.02, 2.2)],
+		[Vector3(-10.0, 5.175, -6.0), Vector3(2.2, 0.02, 1.6)],
+		[Vector3(10.0, 5.175, 8.0), Vector3(1.8, 0.02, 2.2)],
 		[Vector3(0.0, 10.58, -10.4), Vector3(1.6, 0.02, 2.2)],
 	]:
 		var hpos: Vector3 = spec[0]

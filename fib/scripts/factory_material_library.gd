@@ -158,6 +158,7 @@ static func get_material(mat_name: String) -> Material:
 	if made != null:
 		if String(made.resource_name).is_empty():
 			made.resource_name = mat_name
+		SurfaceLift.apply_named(made, mat_name)
 		_cache[mat_name] = made
 	return made
 

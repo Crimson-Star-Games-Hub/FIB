@@ -92,7 +92,7 @@ func _build_fish_tables(parent: Node3D) -> void:
 	# Caixes de peix amb gel i peixos sobre les taules (tauler a 0,94 m).
 	var crate_specs := [
 		[-8.9, 0.94, 4.55, 6.0], [-6.55, 0.94, 4.55, -8.0],
-		[4.7, 0.94, 4.55, 12.0], [6.6, 0.94, 4.55, -5.0],
+		[3.7, 0.94, 4.55, 12.0], [6.6, 0.94, 4.55, -5.0],
 	]
 	for spec in crate_specs:
 		_hero(root, "fish_crate", Vector3(float(spec[0]), float(spec[1]), float(spec[2])),

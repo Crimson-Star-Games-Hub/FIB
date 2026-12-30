@@ -51,8 +51,10 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	for i in range(2):
+		if not is_inside_tree():
+			return
+		await get_tree().physics_frame
 	if not is_inside_tree():
 		return
 	var world := get_world_3d()

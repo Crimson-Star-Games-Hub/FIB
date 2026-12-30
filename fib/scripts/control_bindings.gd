@@ -13,6 +13,10 @@ signal device_changed(device: StringName)
 
 const CONFIG_PATH := "user://controls.cfg"
 const SECTION := "controls"
+## Perfils de controls: cada un té la seva secció al mateix fitxer. El primer
+## conserva el nom antic perquè els controls ja desats continuïn valent.
+const PROFILES := 3
+const META_SECTION := "perfil"
 
 const DEVICE_KEYBOARD := &"keyboard"
 const DEVICE_GAMEPAD := &"gamepad"
@@ -155,6 +159,8 @@ var auto_save := true
 var current_device: StringName = DEVICE_KEYBOARD
 ## Overrides de l'usuari: action (String) -> {kind (String) -> spec (Dictionary)}.
 var _overrides: Dictionary = {}
+## Perfil actiu (0 a PROFILES - 1).
+var profile := 0
 
 
 func _ready() -> void:
@@ -346,27 +352,55 @@ func reset_all() -> void:
 	bindings_changed.emit()
 
 
+## Canvia de perfil; el que hi havia queda desat tal com estava.
+func set_profile(index: int) -> void:
+	if auto_save:
+		save_overrides()
+	profile = clampi(index, 0, PROFILES - 1)
+	_load_section(config_path)
+	if auto_save:
+		save_overrides()
+
+
+func _section() -> String:
+	return SECTION if profile == 0 else "%s_%d" % [SECTION, profile + 1]
+
+
 func save_overrides(path: String = "") -> Error:
 	var target := path if not path.is_empty() else config_path
 	var cfg := ConfigFile.new()
+	# Els altres perfils viuen al mateix fitxer: no s'han de perdre.
+	cfg.load(target)
+	if cfg.has_section(_section()):
+		cfg.erase_section(_section())
+	cfg.set_value(META_SECTION, "actiu", profile)
 	for action_key in _overrides.keys():
 		var entry: Dictionary = _overrides[action_key]
 		for kind in entry.keys():
-			cfg.set_value(SECTION, "%s_%s" % [String(action_key), String(kind)], entry[kind])
+			cfg.set_value(_section(), "%s_%s" % [String(action_key), String(kind)], entry[kind])
 	return cfg.save(target)
 
 
 func load_overrides(path: String = "") -> Error:
 	var target := path if not path.is_empty() else config_path
 	var cfg := ConfigFile.new()
+	if cfg.load(target) == OK:
+		profile = clampi(int(cfg.get_value(META_SECTION, "actiu", 0)), 0, PROFILES - 1)
+	return _load_section(target)
+
+
+## Llegeix els controls del perfil actiu.
+func _load_section(target: String) -> Error:
+	var cfg := ConfigFile.new()
 	var err := cfg.load(target)
 	if err != OK:
 		_overrides.clear()
 		apply_to_input_map()
+		bindings_changed.emit()
 		return err
 	_overrides.clear()
-	if cfg.has_section(SECTION):
-		for action_name in cfg.get_section_keys(SECTION):
+	if cfg.has_section(_section()):
+		for action_name in cfg.get_section_keys(_section()):
 			var key := String(action_name)
 			var split := key.rfind("_")
 			if split <= 0:
@@ -375,7 +409,7 @@ func load_overrides(path: String = "") -> Error:
 			var kind := key.substr(split + 1)
 			if kind != "kb" and kind != "pad":
 				continue
-			var raw: Variant = cfg.get_value(SECTION, action_name, null)
+			var raw: Variant = cfg.get_value(_section(), action_name, null)
 			if not (raw is Dictionary):
 				continue
 			var spec: Dictionary = {}

@@ -412,8 +412,8 @@ func build_wall_details() -> void:
 		for seg in [Vector2(-8.0, 4.0), Vector2(8.0, 20.0)]:
 			_wall_face_x(float(side) * GALLERY_HALF, seg.x, seg.y, -float(side),
 				GALLERY_H, root)
-		# Pilastres encastades cada 4 m.
-		for z in [-6.0, -2.0, 2.0, 10.0, 14.0, 18.0]:
+		# Pilastres encastades entre nínxol i nínxol (`CatacumbesProps.build_niches`).
+		for z in [-4.25, -0.75, 2.6, 10.0, 13.5, 16.5]:
 			mesh_box(Vector3(0.19, GALLERY_H - 0.004, 0.40),
 				Vector3(float(side) * (GALLERY_HALF - 0.085), 0.004 + (GALLERY_H - 0.004) * 0.5, z),
 				_concrete_light_mat, Vector3.ZERO, root)
@@ -455,7 +455,7 @@ func build_wall_details() -> void:
 		for k in range(4):
 			mesh_box(Vector3(0.18, 0.24, 0.06), Vector3(-2.96, 3.7, z + float(k) * 2.6),
 				_iron_mat, Vector3.ZERO, root)
-	mesh_box(Vector3(0.16, 0.20, 7.0), Vector3(12.93, 2.85, 6.0), _steel_dark_mat, Vector3.ZERO, root)
+	mesh_box(Vector3(0.16, 0.20, 7.0), Vector3(12.93, 3.12, 6.0), _steel_dark_mat, Vector3.ZERO, root)
 	mesh_box(Vector3(0.18, 0.18, 12.4), Vector3(0.0, 4.55, -14.0), _iron_mat, Vector3.ZERO, root)
 
 

@@ -11,6 +11,8 @@ const RECOIL_RETURN := 0.6
 const RECOIL_RECOVERY := 7.0
 const RECOIL_MIN_SPEED := 0.03
 const MAX_PITCH := 1.4
+## Alçada del cos on apunta l'assistència.
+const AIM_HEIGHT := 0.9
 
 var _player: CharacterBody3D
 var _camera: Camera3D
@@ -31,12 +33,13 @@ func perform(weapon: ItemDef, power_mult: float = 1.0) -> bool:
 	var exclude := _excluded()
 	var count := ShotModel.pellets(weapon)
 	var spread := _spread(weapon)
+	var basis := _aim_basis(weapon, space, exclude)
 	# Els perdigons que toquen el mateix cos se sumen en un sol cop: un sol
 	# número al HUD, un sol crític i una sola resistència.
 	var shares := {}
 	var places := {}
 	for i in range(count):
-		var dir := ShotModel.deviate(_camera.global_transform.basis, spread, randf(), randf())
+		var dir := ShotModel.deviate(basis, spread, randf(), randf())
 		var query := PhysicsRayQueryParameters3D.create(
 			from, from + dir * Combat.attack_range(weapon), HIT_MASK, exclude)
 		var hit := space.intersect_ray(query)
@@ -52,6 +55,31 @@ func perform(weapon: ItemDef, power_mult: float = 1.0) -> bool:
 		_damage(target, weapon, places[target], shares[target] * power_mult)
 	_kick(ShotModel.recoil(weapon))
 	return not shares.is_empty()
+
+
+## Cap a on surt el tret. Amb l'assistència d'apuntat, cap a l'enemic visible més
+## centrat dins del con; mai cap a un NPC que no t'ha fet res.
+func _aim_basis(weapon: ItemDef, space: PhysicsDirectSpaceState3D, exclude: Array[RID]) -> Basis:
+	var view := _camera.global_transform
+	if not GameSettings.access[&"aim_assist"] or Combat.is_melee(weapon):
+		return view.basis
+	var best := INF
+	var goal := Vector3.ZERO
+	for node in _player.get_tree().get_nodes_in_group("enemies") + _player.get_tree().get_nodes_in_group("npcs"):
+		var body := node as CollisionObject3D
+		if body == null or (body is NPC and not (body as NPC).is_hostile()):
+			continue
+		var where := body.global_position + Vector3.UP * AIM_HEIGHT
+		var angle := (-view.basis.z).angle_to(where - view.origin)
+		if angle >= best or not Accessibility.in_aim_cone(view, where) \
+				or view.origin.distance_to(where) > Combat.attack_range(weapon):
+			continue
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(
+			view.origin, where, HIT_MASK, exclude))
+		if hit.get("collider") == body:
+			best = angle
+			goal = where
+	return view.basis if best == INF else Basis.looking_at(goal - view.origin)
 
 
 ## Torna a poc a poc la vista on era després del retrocés.
@@ -99,7 +127,8 @@ func _damage(target: Object, weapon: ItemDef, where: Vector3, share: float) -> v
 		weapon, GameState.stats, GameState.attack_talent_multiplier(dtype), critical) * share
 	if sneak:
 		power *= Combat.sneak_multiplier(weapon, GameState.stats)
-	power *= talent_power(dtype, sneak, _player.global_position.distance_to(where))
+	power *= talent_power(dtype, sneak, _player.global_position.distance_to(where)) \
+		* GameSettings.damage_mult("dealt")
 	var applied: float = target.take_damage(dtype, power)
 	GameState.combat_hit.emit(target, applied, critical, sneak)
 	GameState.digestion.interrupt()

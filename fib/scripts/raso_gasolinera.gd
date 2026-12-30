@@ -63,8 +63,8 @@ func build(market: Node3D) -> void:
 	for spec in [
 		[Vector3(32.2, 0.0, 35.4), 20.0],
 		[Vector3(35.6, 0.0, 37.4), -12.0],
-		[Vector3(45.7, 0.0, 36.95), 14.0],
-		[Vector3(45.3, 0.0, 44.6), 28.0],
+		[Vector3(45.7, 0.0, 36.1), 14.0],
+		[Vector3(43.9, 0.0, 42.8), 28.0],
 	]:
 		_w._hero("produce_crate", spec[0], float(spec[1]), 1.0, true, market)
 	# Parades de mercat sota la marquesina i al costat de la botiga. Cada parada

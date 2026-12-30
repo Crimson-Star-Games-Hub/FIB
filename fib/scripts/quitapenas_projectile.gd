@@ -211,6 +211,7 @@ func _damage_target(victim: Node) -> void:
 		and PlayerAttack.is_sneak_attack(get_tree().get_first_node_in_group("player"), victim)
 	if sneak:
 		power *= Combat.sneak_multiplier(weapon, GameState.stats)
+	power *= GameSettings.damage_mult("dealt")
 	var applied: float = victim.take_damage(dtype, power)
 	GameState.combat_hit.emit(victim, applied, critical, sneak)
 
