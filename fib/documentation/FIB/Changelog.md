@@ -51,6 +51,54 @@ Regles:
 - **Proves:** 1.589 correctes, 0 fallades. Auditories de les nou escenes tocades: 0 parpellejos visibles, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines sobre cartells.
 - **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
 
+## [2026-12-30] Canell recte en canviar el carregador
+
+- **Què:** la mà esquerra agafa el carregador amb els dits endavant i cap amunt, i l'avantbraç hi arriba de baix. Amb els fusells, l'MP5, l'Uzi i l'Arc Voltage, el canell passa de doblegar-se 61-70 graus a 30 com a màxim mentre el porta; amb les pistoles, de 51 a 30.
+- **Per què:** el generador posava aquesta mà amb els dits cap enfora i l'avantbraç hi venia de través.
+- **Reutilització:** el mateix generador de postures i el mateix càlcul del braç, amb una espatlla pròpia per a la recàrrega.
+- **Fitxers afectats:**
+	- `scripts/first_person_arms.gd` — espatlla i colze `reload`, que entren i surten amb el gest
+	- `assets/models/hero_extra_source/build_weapon_grips.py` — `MAG_YAW` i `MAG_SKEW`
+	- `assets/models/hero_extra/weapon_grips.json` — postura `mag` de deu armes
+	- `tests/test_first_person_arms.gd` — el límit durant la recàrrega baixa de 75 a 50 graus i es comprova a totes les armes que es recarreguen
+- **Mecàniques tocades:** cap; només és visual ([[Mecàniques del joc]] s'ha actualitzat: no)
+
+## [2026-12-30] Canells i colzes naturals en primera persona
+
+- **Què:**
+	- **Mà de suport de les pistoles:** embolcalla l'empunyadura amb els dits endavant, en línia amb l'avantbraç. Apuntant, el canell esquerre passa de doblegar-se 91-97 graus a 24-30.
+	- **Mà del guardamà:** l'agafa més en diagonal. De 45-47 graus a 25-28.
+	- **Mà dreta:** el colze busca la línia de la mà. Apuntant amb fusell passa de 102-117 graus a 63-67.
+	- **Colze:** el gir de l'avantbraç es reparteix amb el braç. Abans es concentrava al colze i, amb les armes llargues, s'hi veia un plec.
+- **Per què:** apuntant amb algunes armes, el canell esquerre semblava trencat.
+- **Reutilització:** el mateix generador de postures; només se n'han refet les mans esquerres d'aquestes armes.
+- **Fitxers afectats:**
+	- `scripts/first_person_arms.gd` — espatlles, colzes i repartiment del gir
+	- `assets/models/hero_extra_source/build_weapon_grips.py` — `SUPPORT_YAW`, `SUPPORT_SKEW` i `FORE_SKEW`
+	- `assets/models/hero_extra/weapon_grips.json` — mà esquerra de disset armes
+	- `tests/test_first_person_arms.gd` — límit de flexió dels canells a totes les armes, en repòs, apuntant i recarregant, i gir del colze
+- **Mecàniques tocades:** cap; només és visual ([[Mecàniques del joc]] s'ha actualitzat: no)
+
+## [2026-12-30] Animacions noves i enemics que lluiten en grup
+
+- **Què:**
+	- **Moviment:** els passos segueixen la velocitat real. Els personatges caminen, corren, reculen, van de costat, giren al lloc i coixegen si estan ferits. Miren qui parla i qui passa, i adapten els peus als esglaons.
+	- **Cops:** puny, cop de dalt, escombrada i ganivetada tenen preparació, impacte i retorn. El mal arriba a l'impacte: es poden esquivar, i un cop fort els talla.
+	- **Armes de foc:** mans ben posades a l'arma, recàrrega visible i carregador limitat. Apunten abans de disparar, canvien de lloc i recarreguen a cobert.
+	- **Grup:** dos ataquen i la resta rodeja (`combat_director.gd`). S'avisen entre ells i, si et perden, busquen cap on corries. Crits curts en subtítol.
+	- **Por:** ensurt abans de fugir, encongits quan s'amaguen i mans enlaire si els encanones de prop.
+	- **Morir:** caiguda amb física a prop i postura de cadàver plana de lluny. Abans el cos surava i quedava en flexió.
+	- **Gossos:** salten abans de mossegar, se'n van de costat i es tornen. Giren de mica en mica, et segueixen amb el cap i s'inclinen a les corbes.
+	- **Acompanyants:** un a cada costat, caminen o corren segons la distància i s'ajupen amb tu.
+	- **Arreglat:** la punta del ganivet dels NPCs estava girada i semblava un martell.
+- **Per què:** petició de millorar les animacions, sobretot dels NPCs, i la seva IA.
+- **Reutilització:** `ChaseNavigation`, `Perception`, `SoundCues`, `WeaponAudio` i els clips `Idle`/`Walk` de sempre. NPCs hostils i acompanyants, que tenien el combat duplicat, ara comparteixen `npc_tactics.gd`.
+- **Fitxers afectats:**
+	- Nous: `scripts/character_gait.gd`, `character_motion.gd`, `character_attack_poses.gd`, `character_action_poses.gd`, `character_body_poses.gd`, `character_grip.gd`, `limb_ik.gd`, `human_ragdoll.gd`, `npc_tactics.gd`, `npc_presence.gd`, `combat_director.gd`, `combat_barks.gd`, `dog_pack.gd`, `dog_look.gd`, `tools/animation_showroom.gd`, `tests/test_combat_ai.gd`
+	- Canviats: `scripts/character_animator.gd` (de 1.005 a 806 línies), `npc.gd` i els seus mòduls, `npc_weapon_library.gd`, `enemy.gd`, `mutant_dog.gd`, `mutant_dog_model.gd`, `hud.gd`, `loading_screen.gd`
+- **Proves:** 1.594 correctes, 0 fallades (12 de noves). Tres proves antigues canvien: dues esperaven el mal d'un cop a l'instant i ara esperen l'impacte; la del cadàver comprova que cap membre quedi alçat. Revisat amb captures i a l'Ajuntament i el camp dels Vàndalos (17-18 ms per fotograma). El balanç no s'ha jugat a mà ([[TO DO]]).
+- **Mecàniques tocades:** combat dels NPCs, gossos, acompanyants, percepció, pànic i mort ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] El passadís d'urgències ja no surt cremat
 
 - **Què:** els cinc fluorescents del passadís de l'hospital baixen de 4,6 a 1,4 (`CORRIDOR_LAMP_ENERGY`). Els de les sales no canvien (`ROOM_LAMP_ENERGY`).

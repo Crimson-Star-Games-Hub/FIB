@@ -37,6 +37,9 @@ const RUN_SPEED_REF := 3.2
 ## Límit del ritme de la cursa: per sobre, les potes es veuen accelerades.
 const RUN_RHYTHM_MAX := 1.9
 const LOOP_BLEND := 0.16
+## Gir (rad/s) a partir del qual mou les potes encara que no avanci.
+const TURN_STEP_RATE := 1.4
+const DogLook := preload("res://scripts/dog_look.gd")
 const ACTION_BLEND := 0.07
 
 var _model: Node3D
@@ -48,6 +51,7 @@ var _dead := false
 var _alerted := false
 var _current_loop: StringName = &""
 var _one_shot: StringName = &""
+var _look: DogLook
 
 
 func _ready() -> void:
@@ -73,6 +77,10 @@ func setup() -> void:
 	_animation_player = _find_animation_player(_model)
 	_skeleton = _find_skeleton(_model)
 	_collect_meshes(_model)
+	if _skeleton != null:
+		_look = DogLook.new()
+		_look.name = "Mirada"
+		_skeleton.add_child(_look)
 	for mi in _mesh_instances:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		_prepare_materials(mi)
@@ -162,15 +170,26 @@ func has_all_animations() -> bool:
 # --- Control d'animacions ----------------------------------------------------
 
 ## Actualitza l'animació de desplaçament segons la velocitat horitzontal real.
-func update_locomotion(speed: float) -> void:
+func update_locomotion(speed: float, yaw_rate := 0.0) -> void:
+	if _look != null:
+		_look.yaw_rate = yaw_rate
+		_look.hold = not _one_shot.is_empty()
 	if _dead or _animation_player == null or not _one_shot.is_empty():
 		return
+	if absf(yaw_rate) > TURN_STEP_RATE:
+		speed = maxf(speed, WALK_SPEED_MIN)
 	if speed >= RUN_SPEED_MIN:
 		_play_loop(ANIM_RUN, clampf(speed / RUN_SPEED_REF, 0.75, RUN_RHYTHM_MAX))
 	elif speed >= WALK_SPEED_MIN:
 		_play_loop(ANIM_WALK, clampf(speed / 1.8, 0.7, 1.25))
 	else:
 		_play_loop(ANIM_IDLE, _idle_speed())
+
+
+## Punt del món que segueix amb el cap, o null.
+func look_at_point(point: Variant) -> void:
+	if _look != null:
+		_look.target = point
 
 
 func _idle_speed() -> float:
@@ -199,8 +218,10 @@ func play_hit() -> void:
 func play_death() -> void:
 	if _animation_player == null or not _animation_player.has_animation(String(ANIM_DEATH)):
 		_dead = true
+		_stop_looking()
 		return
 	_dead = true
+	_stop_looking()
 	_one_shot = ANIM_DEATH
 	_current_loop = &""
 	_animation_player.speed_scale = 1.0
@@ -211,7 +232,13 @@ func play_death() -> void:
 ## Deixa el cadàver directament en la pose final de `Death` (carregar escena).
 func show_death_pose() -> void:
 	_dead = true
+	_stop_looking()
 	_hold_death_pose()
+
+
+func _stop_looking() -> void:
+	if _look != null:
+		_look.active = false
 
 
 func _hold_death_pose() -> void:
