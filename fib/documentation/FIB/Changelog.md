@@ -29,6 +29,15 @@ Regles:
 
 ---
 
+## [2026-12-30] Pla de Ciudad Caos 2.0
+
+- **Què:** proposta de redisseny visual de Ciudad Caos a partir de la Múrcia contemporània, amb blocs populars brutalistes i enclavaments Art Déco. Només documentació: no canvia cap escena ni cap script.
+- **Per què:** la ciutat actual són edificis solts sobre sorra i no es reconeix com a Múrcia. El pla gràfic només en preveia millorar materials i llum.
+- **Fitxers afectats:**
+	- `documentation/FIB/Pla de Ciudad Caos 2.0.md` — nou: referències, regles, districtes, producció i fases.
+	- `documentation/FIB/Pla de Ciudad Caos.md`, `Inici.md`, `TO DO.md` — enllaços i pendent.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no cal)
+
 ## [2026-12-30] Projecte GOTY, fase 6: poliment final
 
 - **Què:** els punts de la fase 6 de [[Projecte GOTY]].
