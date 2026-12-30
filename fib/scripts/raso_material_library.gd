@@ -617,7 +617,12 @@ const STAINED := {
 
 ## Noms genèrics dels models que cada edifici canvia pel seu color.
 const ALIASES := {"MAT_HouseJoinery": "MAT_JoineryGreen", "MAT_DoorPaint": "MAT_JoineryBrown",
-	"MAT_YardPaint": "MAT_YardGreen"}
+	"MAT_YardPaint": "MAT_YardGreen",
+	# Closca de les cases: `CasaRasoFinishes` hi posa els acabats de cada veí
+	"MAT_InnerWall": "MAT_TownWallCream", "MAT_InnerVault": "MAT_TownWallWhite", "MAT_InnerDado": "MAT_JoineryGreen",
+	"MAT_InnerTrim": "MAT_JoineryBrown", "MAT_InnerFrame": "MAT_JoineryBrown", "MAT_InnerBeam": "MAT_PoleWood",
+	"MAT_InnerKitchenTile": "MAT_HospitalTile", "MAT_InnerWindow": "MAT_GlassWindow",
+	"MAT_InnerSoot": "MAT_Charcoal", "MAT_InnerHearthBrick": "MAT_RuinBrick"}
 
 const SPECIALS := ["MAT_NeonRed", "MAT_NeonCyan", "MAT_LampWarm"]
 

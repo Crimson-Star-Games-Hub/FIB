@@ -31,7 +31,7 @@ const ZONE_CONFIG := {
 		"panels": 1, "hearth_room": "Vestíbul", "hearth_attempts": 18,
 	},
 	"hospital": {
-		"seed": 3102, "papers": 7, "cables": 3, "weeds": 0, "tarps": 1, "drapes": 2, "panels": 0,
+		"seed": 3102, "papers": 7, "cables": 3, "weeds": 0, "tarps": 0, "drapes": 2, "panels": 0,
 	},
 	"esglesia": {
 		"seed": 3103, "papers": 2, "cables": 0, "weeds": 2, "tarps": 0, "drapes": 3, "panels": 1,
@@ -43,7 +43,7 @@ const ZONE_CONFIG := {
 		"seed": 3105, "papers": 3, "cables": 1, "weeds": 0, "tarps": 1, "drapes": 2, "panels": 0,
 	},
 	"casa_raso": {
-		"seed": 3106, "papers": 3, "cables": 1, "weeds": 1, "tarps": 1, "drapes": 1, "panels": 0,
+		"seed": 3106, "papers": 3, "cables": 1, "weeds": 0, "tarps": 0, "drapes": 1, "panels": 0,
 	},
 	"catacumbes": {
 		"seed": 3107, "papers": 1, "cables": 0, "weeds": 0, "tarps": 1, "drapes": 1, "panels": 1,

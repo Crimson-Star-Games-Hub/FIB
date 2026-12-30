@@ -29,6 +29,29 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: interiors de les cases i de l'hospital
+
+- **Què:** refets per dins les sis cases dels veïns i l'Hospital Central. La planta, les portes, el botí, les missions i els rètols són els mateixos.
+	- **Cases:** ara semblen cases de poble i no blocs de formigó. Calç que salta fins al totxo, sòcol pintat o enrajolat, bigues de fusta amb revoltons, llar de foc amb brases, finestres de fusta i mosaic hidràulic. Cada veí té els seus colors i el seu dibuix de terra.
+	- **Hospital:** pintura que es pela sobre un sòcol de rajola verda, terratzo a les sales i vinil a escacs al passadís, cel ras de plaques (algunes caigudes) amb fluorescents encastats, portes batents pintades, cortines de roba amb plecs i runa modelada.
+	- **Rajoles:** `interior_tiles.gdshader` les dibuixa sobre una sola làmina, amb juntes, desgast, peces trencades i bassals. Substitueix centenars de caixes.
+- **Arreglat:**
+	- L'armari de les cases tapava la finestra de l'est; ara és entre la finestra i la llar.
+	- Dos bidons de l'hospital es trepitjaven.
+	- `test_map_exploration.gd` deixava `GameState` sense senyals i, segons l'ordre d'execució, feia fallar una prova de la botiga.
+- **Esborrat:** les taques i bassals plans en forma de disc, les fletxes grogues del terra, els reglets d'encofrat i els pegats de paret de l'hospital; els conductes i el sostre de formigó de les cases. Els models vells es conserven.
+- **Reutilitzat:** `RasoAssets`, `RasoMaterialLibrary`, `PbrShaderMaterial`, `MaterialFactory`, `MeshFactory`, `RB_DoorClinic` i `RB_RubbleChunks`.
+- **Rendiment:** l'hospital costa el mateix a la GPU que abans (10,5 ms al passadís, a 1080p amb la gràfica integrada). La closca de les cases té 5.308 triangles; el seu cost no s'ha comparat amb l'anterior.
+- **Per què:** els interiors havien quedat molt per sota dels exteriors nous. Segueix el [[Pla gràfic realista i optimitzat]].
+- **Fitxers afectats:**
+	- `scripts/casa_raso_finishes.gd`, `scripts/hospital_finishes.gd`, `shaders/interior_tiles.gdshader` — nous.
+	- `assets/models/raso_brutalist/RB_HouseInterior.glb` i `raso_brutalist_source/pilot_interiors.py` — closca nova de les cases (obra pròpia, 0,44 MB).
+	- `scripts/casa_raso_{shell,builder,world,layout}.gd`, `scripts/hospital_{shell,core,doors,ground_floor,props}.gd` — construcció amb els acabats nous.
+	- `scripts/raso_assets.gd`, `scripts/raso_material_library.gd`, `scripts/hero_dressing.gd`, `scripts/decal_pass.gd` — registre i decoració.
+	- `tests/test_raso_interiors.gd` (nou), `tests/test_{casa_brutalist,hospital,hospital_brutalist,map_exploration}.gd`, `tests/audit_overlaps_all.gd` (entén les closques d'una sola peça).
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, la descripció dels interiors). El mapa no canvia.
+- **Tests:** 1.313, tots correctes. `test_loot_screen.gd` fa petar Godot en tancar-se, després de donar el resultat; ja passava abans d'aquests canvis.
+
 ## [2026-12-30] Fase 4 gràfica: mercat, contenidors i totxo d'El Raso
 
 - **Què:** repàs de tot l'exterior d'El Raso per refer el que desentonava al costat dels edificis nous.

@@ -42,6 +42,11 @@ for _name, _color, _rough, _metal in (
         ("MAT_HouseJoinery", (0.04, 0.12, 0.11, 1), 0.7, 0.0), ("MAT_DoorPaint", (0.09, 0.04, 0.02, 1), 0.7, 0.0), ("MAT_CivicBrick", (0.3, 0.13, 0.08, 1), 0.9, 0.0), ("MAT_SheetRusty", (0.18, 0.11, 0.07, 1), 0.8, 0.3), ("MAT_CanvasTarp", (0.4, 0.36, 0.28, 1), 0.9, 0.0),
         ("MAT_YardPaint", (0.05, 0.1, 0.06, 1), 0.7, 0.3), ("MAT_AwningCream", (0.5, 0.45, 0.35, 1), 0.95, 0.0), ("MAT_AwningGreen", (0.12, 0.22, 0.17, 1), 0.95, 0.0), ("MAT_SackCloth", (0.3, 0.23, 0.14, 1), 0.95, 0.0), ("MAT_ColdLight", (0.8, 0.85, 0.85, 1), 0.3, 0.0), ("MAT_GlassDirty", (0.05, 0.07, 0.05, 1), 0.2, 0.0),
         ("MAT_FruitRed", (0.35, 0.03, 0.01, 1), 0.4, 0.0), ("MAT_FruitGreen", (0.12, 0.2, 0.05, 1), 0.6, 0.0), ("MAT_FruitOrange", (0.5, 0.17, 0.02, 1), 0.5, 0.0), ("MAT_FruitEarth", (0.2, 0.13, 0.07, 1), 0.9, 0.0),
+        ("MAT_InnerWall", (0.55, 0.5, 0.4, 1), 0.92, 0.0), ("MAT_InnerDado", (0.2, 0.28, 0.24, 1), 0.5, 0.0),
+        ("MAT_InnerTrim", (0.15, 0.08, 0.05, 1), 0.7, 0.0), ("MAT_InnerKitchenTile", (0.6, 0.58, 0.5, 1), 0.3, 0.0),
+        ("MAT_InnerBeam", (0.1, 0.065, 0.04, 1), 0.85, 0.0), ("MAT_InnerVault", (0.6, 0.56, 0.47, 1), 0.92, 0.0),
+        ("MAT_InnerFrame", (0.14, 0.09, 0.05, 1), 0.7, 0.0), ("MAT_InnerWindow", (0.5, 0.6, 0.65, 1), 0.2, 0.0),
+        ("MAT_InnerSoot", (0.02, 0.018, 0.015, 1), 0.95, 0.0), ("MAT_InnerHearthBrick", (0.2, 0.09, 0.055, 1), 0.9, 0.0),
         ("MAT_PaintRedFaded", (0.22, 0.02, 0.012, 1), 0.56, 0.0)):
     L.MATERIALS[_name] = (_color, _rough, _metal)
 
@@ -56,6 +61,7 @@ import pilot_town_hall  # noqa: E402
 import pilot_street  # noqa: E402
 import pilot_yard  # noqa: E402
 import pilot_market  # noqa: E402
+import pilot_interiors  # noqa: E402
 
 ASSETS = {
     "RB_CarSaloon": lambda: pilot_car.build("RB_CarSaloon"),
@@ -71,6 +77,7 @@ ASSETS.update(pilot_factories.ASSETS)
 ASSETS.update(pilot_town_hall.ASSETS)
 ASSETS.update(pilot_yard.ASSETS)
 ASSETS.update(pilot_market.ASSETS)
+ASSETS.update(pilot_interiors.ASSETS)
 
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
 _defaults = (L.AO_MIN_VALUE, L.RESOLVE_COPLANAR_DEFAULT)

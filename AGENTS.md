@@ -91,6 +91,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `MaterialFactory` → tots els materials PBR.
   - `ZfightGuard` → detecció de cares coplanars/z-fighting; `RasoStreetDetails` → vores, voreres i passos d'aigua.
   - `RasoPilotZone` → models, parets i terres nous d'El Raso (paviments amb `paving.gdshader`, cotxes, façanes de colors i `paint_yard()` per als contenidors); `RasoYards` → herba dels solars; `RasoHouses` → tipus, colors, col·lisions i portes de les cases; `RasoFacadeDresser` → cables elèctrics.
+  - `CasaRasoFinishes` → acabats de les cases, material de rajoles (`tiles()` amb `interior_tiles.gdshader`) i vidre de finestra segons l'hora; `HospitalFinishes` → pintura, sòcol, terres, cel ras de plaques i cortines de l'hospital.
    - `MenuStyle` → estils d'interfície 2D i menús.
    - `Combat`, `Health`, `CharacterStats`, `Attribute` → balanç, mal, salut i atributs.
    - `Faction`, `FactionRelations` (`GameState.relations`) i `CharacterScreen` → faccions, relacions -100..+100 i pantalla del personatge (C).

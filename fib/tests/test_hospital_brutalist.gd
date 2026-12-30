@@ -65,7 +65,7 @@ func test_hospital_scene_uses_brutalist_builder_without_packs() -> void:
 	assert_contains(world_text, "HospitalPropsScript", "game_world ha de delegar el mobiliari a HospitalProps")
 	var shell_text := FileAccess.get_file_as_string("res://scripts/hospital_shell.gd")
 	assert_false(shell_text.contains("make_gold"), "HospitalShell no ha de crear or Art Deco")
-	assert_contains(shell_text, "formigó", "L'arquitectura ha de ser de formigó vist")
+	assert_contains(shell_text, "HospitalFinishes", "Els acabats han de sortir de HospitalFinishes")
 	var raso_text := FileAccess.get_file_as_string("res://scripts/raso_world.gd")
 	assert_contains(raso_text, "HOSPITAL_FACADE.build", "El món ha de delegar la façana a HospitalFacade")
 	var facade_text := FileAccess.get_file_as_string("res://scripts/hospital_facade.gd")
@@ -164,10 +164,7 @@ func test_hospital_materials_and_shader_present() -> void:
 
 
 func test_hospital_second_pass_detail_and_exterior() -> void:
-	# Interior: humitats, formigó escrostonat, bassalls i equipament extra
-	var shell_text := FileAccess.get_file_as_string("res://scripts/hospital_shell.gd")
-	for expected in ["puddle_pool", "wear_patch", "damp_streak", "mold_patch", "blood_pool"]:
-		assert_contains(shell_text, expected, "HospitalShell ha de tenir '%s'" % expected)
+	# Interior: equipament extra (els acabats, a test_raso_interiors.gd)
 	var props_text := FileAccess.get_file_as_string("res://scripts/hospital_props.gd")
 	for expected in ["instrument_trolley", "defib_cart", "privacy_screen", "locker",
 			"drum", "pallet", "suction", "gas_panel", "caution_sign"]:

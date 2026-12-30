@@ -42,7 +42,7 @@ static func _build_consulta_wall(shell: HospitalShell, root: Node3D) -> void:
 	shell.mesh_box(Vector3(0.54, 0.14, (CONSULTA_DOOR_Z1 - CONSULTA_DOOR_Z0) + 0.08),
 		Vector3(CONSULTA_WALL_X, HospitalShell.DOOR_HEIGHT - 0.03,
 			(CONSULTA_DOOR_Z0 + CONSULTA_DOOR_Z1) * 0.5),
-		shell._steel_dark_mat, Vector3.ZERO, part)
+		shell._frame_mat, Vector3.ZERO, part)
 
 
 static func _build_consulta(shell: HospitalShell, root: Node3D) -> void:

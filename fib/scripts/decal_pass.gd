@@ -45,9 +45,9 @@ const ZONE_CONFIG := {
 		"oil": 0.3, "damp": 0.8, "moss": 0.5, "rust": 0.3,
 	},
 	"casa_raso": {
-		"seed": 1106, "wall_h": 2.95, "walls": 12, "floors": 6,
+		"seed": 1106, "wall_h": 2.95, "walls": 12, "floors": 3,
 		"posters": ["poster_mercado"], "graffiti": 0, "blood": 0,
-		"oil": 0.1, "damp": 0.7, "moss": 0.4, "rust": 0.0,
+		"oil": 0.0, "damp": 0.3, "moss": 0.0, "rust": 0.0,
 	},
 	"catacumbes": {
 		"seed": 1107, "wall_h": 3.2, "walls": 18, "floors": 9,

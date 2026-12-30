@@ -279,14 +279,14 @@ func test_hospital_interior_doors_open_and_close() -> void:
 		assert_false(door._open, "Les portes interiors han de començar tancades")
 		assert_true(door._col_shape != null and not door._col_shape.disabled,
 			"Una porta tancada ha de bloquejar el pas (%s)" % door.name)
-		assert_eq(String(door._resolve_door_style()), "grand",
+		assert_true(bool(door._style_is_double(door._resolve_door_style())),
 			"Les portes amples de l'hospital han de ser dobles HERO (%s)" % door.name)
 		assert_true(door.width > 2.4 and door.width < 4.8,
 			"L'amplada de la porta ha de cabre dins el marc (%s: %.2f)" % [door.name, door.width])
 		assert_true(door.height <= HospitalShell.DOOR_HEIGHT - 0.10,
 			"L'alçada de la porta ha de quedar sota la llinda (%s: %.2f)" % [door.name, door.height])
-		assert_true(door.panel_material != null and door.handle_material != null,
-			"La porta ha de dur els acabats de l'hospital (%s)" % door.name)
+		assert_eq(String(door.door_style), "raso_clinic",
+			"La porta ha de ser la batent de clínica pintada (%s)" % door.name)
 	var store := root.get_node_or_null("PortaMagatzemOest") as Door
 	assert_true(store != null, "Falta la porta del magatzem oest")
 	if store != null:

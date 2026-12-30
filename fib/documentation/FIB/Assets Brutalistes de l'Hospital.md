@@ -15,7 +15,7 @@ Kit **Brutalista/Racionalista** de l'Hospital Central, fet a Blender per substit
   - `build_hospital_assets.py` — constructor paramètric; reutilitza `mansion_builder_lib.py` (bisells dirigits, torns, barres, màscares de vèrtex, exportació GLB i validació).
 - **Carregador:** `fib/scripts/mansion_assets.gd` (`MansionAssets.HOSPITAL_MODELS` i `spawn_hospital()`).
 - **Materials:** `fib/scripts/hero_material_library.gd` + `fib/shaders/hero_pbr.gdshader` (materials `MAT_*` nous) i `fib/scripts/pbr_material_library.gd` (`concrete`, `concrete_dark`, `paint_white`, `paint_green`, `plywood`, `rust` per a l'arquitectura procedural).
-- **Interior:** `fib/scripts/hospital_shell.gd` (arquitectura, sostre, finestres, senyalització i llums) i `fib/scripts/hospital_props.gd` (mobiliari i equipament); `fib/scripts/game_world.gd` els orquestra.
+- **Interior:** `fib/scripts/hospital_shell.gd` (arquitectura, finestres, senyalització i llums), `fib/scripts/hospital_finishes.gd` (des del 2026-12-30: pintura dels murs, sòcol de rajola, terratzo i vinil, cel ras de plaques i cortines amb plecs) i `fib/scripts/hospital_props.gd` (mobiliari i equipament); `fib/scripts/game_world.gd` els orquestra. Les portes són `RB_DoorClinic`.
 - **Exterior:** `_build_hospital_general()` i `_build_hospital_parking_wall()` dins `fib/scripts/raso_world.gd` (El Raso) i el mòdul `fib/scripts/hospital_exterior.gd` (`HospitalExterior.build_north_east()`) per a les façanes nord/est, el moll de càrrega i l'equip de coberta.
 - **Fusionat:** `fib/scripts/static_batcher.gd` ara separa les malles multi-superfície (GLB hero) per material quan totes les superfícies són opaques.
 

@@ -131,6 +131,9 @@ func _collect_props(node: Node, out: Array) -> void:
 func _collect_structural(node: Node, out: Array) -> void:
 	if _is_excluded(node):
 		return
+	if node.has_meta(&"fib_envelope"):
+		_collect_envelope(node.get_parent(), out)
+		return
 	if node is Node3D and node.has_meta(&"fib_asset"):
 		return
 	if node is MeshInstance3D:
@@ -139,6 +142,15 @@ func _collect_structural(node: Node, out: Array) -> void:
 			out.append([mi.global_transform * mi.get_aabb(), str(mi.get_path()).replace("/root/", "")])
 	for child in node.get_children():
 		_collect_structural(child, out)
+
+
+## Una closca sencera (parets o cel ras en una sola malla) té un AABB que ocupa
+## tota la sala: s'hi comproven les caixes de col·lisió que l'acompanyen.
+func _collect_envelope(parent: Node, out: Array) -> void:
+	for col in parent.find_children("*", "CollisionShape3D", true, false):
+		var box := (col as CollisionShape3D).shape as BoxShape3D
+		if box != null:
+			out.append([(col as Node3D).global_transform * AABB(-box.size * 0.5, box.size), str(col.get_path()).replace("/root/", "")])
 
 
 func _subtree_aabb(node: Node) -> AABB:
