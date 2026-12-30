@@ -1,0 +1,259 @@
+{
+	"RV_ShopWindow": {
+		"familia": "arquitectura",
+		"descripcio": "Aparador de botiga de fusta verda amb maniquins i barrets, 3 m; base a z = 0",
+		"muntatge": "paret",
+		"etiquetes": [
+			"botiga",
+			"carrer",
+			"façana"
+		],
+		"mida": [
+			3.1,
+			2.956,
+			0.688
+		],
+		"triangles": 6060
+	},
+	"RV_ShopWindowBroken": {
+		"familia": "arquitectura",
+		"descripcio": "Aparador rebentat amb vidres a terra, 3 m; base a z = 0",
+		"muntatge": "paret",
+		"etiquetes": [
+			"botiga",
+			"carrer",
+			"façana",
+			"trencat"
+		],
+		"mida": [
+			3.1,
+			2.956,
+			1.172
+		],
+		"triangles": 3168
+	},
+	"RV_ShopWindowBoarded": {
+		"familia": "arquitectura",
+		"descripcio": "Aparador tapiat amb taulons i xapa, 3 m; base a z = 0",
+		"muntatge": "paret",
+		"etiquetes": [
+			"botiga",
+			"carrer",
+			"façana",
+			"trencat"
+		],
+		"mida": [
+			3.174,
+			2.956,
+			0.773
+		],
+		"triangles": 4208
+	},
+	"RV_GlassMarquee": {
+		"familia": "arquitectura",
+		"descripcio": "Marquesina de vidre i ferro en ventall, 2,8 m; z = 0 a la trobada amb la paret, a uns 2,8 m de terra",
+		"muntatge": "paret",
+		"etiquetes": [
+			"hotel",
+			"teatre",
+			"façana",
+			"art déco"
+		],
+		"mida": [
+			2.92,
+			1.569,
+			1.368
+		],
+		"triangles": 5724
+	},
+	"RV_AwningOpen": {
+		"familia": "arquitectura",
+		"descripcio": "Tendal de lona ratllada obert, 3 m; z = 0 al corró, a uns 2,9 m de terra",
+		"muntatge": "paret",
+		"etiquetes": [
+			"botiga",
+			"bar",
+			"mercat",
+			"façana"
+		],
+		"mida": [
+			3.187,
+			1.124,
+			1.277
+		],
+		"triangles": 4396
+	},
+	"RV_AwningTorn": {
+		"familia": "arquitectura",
+		"descripcio": "Tendal de lona ratllada estripat, 3 m; z = 0 al corró, a uns 2,9 m de terra",
+		"muntatge": "paret",
+		"etiquetes": [
+			"botiga",
+			"bar",
+			"mercat",
+			"façana",
+			"trencat"
+		],
+		"mida": [
+			3.187,
+			1.393,
+			1.29
+		],
+		"triangles": 4228
+	},
+	"RV_BalconyPlants": {
+		"familia": "arquitectura",
+		"descripcio": "Balcó de ferro amb geranis i mènsules, 2,2 x 0,8 m; z = 0 al terra del balcó",
+		"muntatge": "paret",
+		"etiquetes": [
+			"casa",
+			"carrer",
+			"façana",
+			"balcó"
+		],
+		"mida": [
+			2.371,
+			1.662,
+			1.224
+		],
+		"triangles": 9212
+	},
+	"RV_Mirador": {
+		"familia": "arquitectura",
+		"descripcio": "Mirador de fusta blanca tancat, 2,1 m; z = 0 al terra, la mènsula baixa 0,55 m",
+		"muntatge": "paret",
+		"etiquetes": [
+			"casa",
+			"carrer",
+			"façana",
+			"balcó"
+		],
+		"mida": [
+			2.34,
+			3.455,
+			1.078
+		],
+		"triangles": 3996
+	},
+	"RV_WindowAlicantina": {
+		"familia": "arquitectura",
+		"descripcio": "Finestra amb persiana alacantina de cordill mig oberta, 1,1 x 1,5 m; z = 0 al centre",
+		"muntatge": "paret",
+		"etiquetes": [
+			"casa",
+			"carrer",
+			"façana",
+			"finestra"
+		],
+		"mida": [
+			1.46,
+			1.822,
+			0.395
+		],
+		"triangles": 1704
+	},
+	"RV_WindowRound": {
+		"familia": "arquitectura",
+		"descripcio": "Ull de bou de pedra amb fulla basculant, 1,3 m; z = 0 al centre",
+		"muntatge": "paret",
+		"etiquetes": [
+			"vaixell",
+			"teatre",
+			"façana",
+			"art déco",
+			"finestra"
+		],
+		"mida": [
+			1.46,
+			1.46,
+			0.141
+		],
+		"triangles": 4380
+	},
+	"RV_WindowIndustrial": {
+		"familia": "arquitectura",
+		"descripcio": "Finestral d'acer de quadres amb vidres trencats, 2,6 x 1,9 m; z = 0 al centre",
+		"muntatge": "paret",
+		"etiquetes": [
+			"fàbrica",
+			"magatzem",
+			"façana",
+			"finestra"
+		],
+		"mida": [
+			2.72,
+			1.958,
+			0.383
+		],
+		"triangles": 1104
+	},
+	"RV_CeramicLattice": {
+		"familia": "arquitectura",
+		"descripcio": "Gelosia ceràmica; mòdul d'1 x 1 m que es repeteix en X i en alçada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"pati",
+			"platja",
+			"façana"
+		],
+		"mida": [
+			1.0,
+			1.0,
+			0.095
+		],
+		"triangles": 9232
+	},
+	"RV_GrilleAndaluz": {
+		"familia": "arquitectura",
+		"descripcio": "Reixa volada andalusa amb teuladeta, finestra i gerani, 1,3 x 1,9 m; z = 0 al centre",
+		"muntatge": "paret",
+		"etiquetes": [
+			"casa",
+			"carrer",
+			"façana",
+			"finestra"
+		],
+		"mida": [
+			1.5,
+			2.363,
+			0.377
+		],
+		"triangles": 6240
+	},
+	"RV_GlassBlocks": {
+		"familia": "arquitectura",
+		"descripcio": "Panell de vidre pavès; mòdul d'1 x 2 m que es repeteix en X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"hospital",
+			"lavabo",
+			"art déco"
+		],
+		"mida": [
+			1.0,
+			2.0,
+			0.097
+		],
+		"triangles": 7872
+	},
+	"RV_BlankSign": {
+		"familia": "arquitectura",
+		"descripcio": "Rètol déco de façana sense text, amb bombetes, 2,6 m; z = 0 al centre",
+		"muntatge": "paret",
+		"etiquetes": [
+			"botiga",
+			"teatre",
+			"bar",
+			"façana",
+			"art déco"
+		],
+		"mida": [
+			2.624,
+			0.975,
+			0.214
+		],
+		"triangles": 3312
+	}
+}

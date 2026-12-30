@@ -1,0 +1,240 @@
+{
+	"RV_TrashBags": {
+		"familia": "runa",
+		"descripcio": "Bosses d'escombraries en munt, una de rebentada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"brutícia",
+			"carrer",
+			"interior",
+			"abandonat"
+		],
+		"mida": [
+			1.928,
+			0.687,
+			1.327
+		],
+		"triangles": 6683
+	},
+	"RV_TrashHeap": {
+		"familia": "runa",
+		"descripcio": "Munt de deixalles barrejades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"brutícia",
+			"carrer",
+			"interior",
+			"abandonat",
+			"abocador"
+		],
+		"mida": [
+			1.971,
+			0.764,
+			1.609
+		],
+		"triangles": 10814
+	},
+	"RV_CardboardFlat": {
+		"familia": "runa",
+		"descripcio": "Cartrons desplegats i aplanats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"brutícia",
+			"carrer",
+			"interior",
+			"abandonat",
+			"magatzem"
+		],
+		"mida": [
+			1.285,
+			0.177,
+			1.033
+		],
+		"triangles": 2580
+	},
+	"RV_NewspapersScattered": {
+		"familia": "runa",
+		"descripcio": "Diaris vells escampats i un feix lligat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"brutícia",
+			"carrer",
+			"interior",
+			"abandonat",
+			"casa"
+		],
+		"mida": [
+			1.393,
+			0.135,
+			1.354
+		],
+		"triangles": 6770
+	},
+	"RV_PapersScattered": {
+		"familia": "runa",
+		"descripcio": "Documents i carpetes escampats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"brutícia",
+			"oficina",
+			"ajuntament",
+			"hospital"
+		],
+		"mida": [
+			1.751,
+			0.225,
+			1.192
+		],
+		"triangles": 3152
+	},
+	"RV_CansBottles": {
+		"familia": "runa",
+		"descripcio": "Llaunes i ampolles escampades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"brutícia",
+			"carrer",
+			"interior",
+			"abandonat",
+			"campament"
+		],
+		"mida": [
+			1.297,
+			0.27,
+			1.17
+		],
+		"triangles": 5692
+	},
+	"RV_FurniturePile": {
+		"familia": "runa",
+		"descripcio": "Mobles apilats com una barricada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"barricada",
+			"casa",
+			"motel",
+			"abandonat"
+		],
+		"mida": [
+			2.351,
+			1.338,
+			1.391
+		],
+		"triangles": 8874
+	},
+	"RV_ChairBroken": {
+		"familia": "runa",
+		"descripcio": "Cadira tombada i trencada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"motel",
+			"abandonat"
+		],
+		"mida": [
+			0.87,
+			0.439,
+			1.208
+		],
+		"triangles": 4112
+	},
+	"RV_TableSplit": {
+		"familia": "runa",
+		"descripcio": "Taula partida pel mig amb vaixella trencada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"motel",
+			"abandonat"
+		],
+		"mida": [
+			1.994,
+			0.604,
+			1.228
+		],
+		"triangles": 4529
+	},
+	"RV_ShelfCollapsed": {
+		"familia": "runa",
+		"descripcio": "Prestatgeria caiguda sobre els llibres",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"biblioteca",
+			"ajuntament",
+			"abandonat"
+		],
+		"mida": [
+			2.042,
+			0.477,
+			2.435
+		],
+		"triangles": 3734
+	},
+	"RV_MattressRotten": {
+		"familia": "runa",
+		"descripcio": "Matalàs podrit amb les molles a l'aire",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"motel",
+			"campament",
+			"abandonat"
+		],
+		"mida": [
+			1.14,
+			0.326,
+			1.996
+		],
+		"triangles": 6612
+	},
+	"RV_TVBurst": {
+		"familia": "runa",
+		"descripcio": "Televisor antic rebentat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"motel",
+			"abandonat"
+		],
+		"mida": [
+			1.052,
+			0.869,
+			1.408
+		],
+		"triangles": 3588
+	},
+	"RV_BurntClothCart": {
+		"familia": "runa",
+		"descripcio": "Carro de roba cremat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"motel",
+			"abandonat"
+		],
+		"mida": [
+			1.424,
+			0.819,
+			1.163
+		],
+		"triangles": 6576
+	},
+	"RV_CampfireDead": {
+		"familia": "runa",
+		"descripcio": "Foguera apagada amb cendra i tions",
+		"muntatge": "terra",
+		"etiquetes": [
+			"campament",
+			"bosc",
+			"platja",
+			"carrer"
+		],
+		"mida": [
+			1.328,
+			0.232,
+			1.209
+		],
+		"triangles": 5869
+	}
+}

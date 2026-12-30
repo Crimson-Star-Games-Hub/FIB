@@ -1,0 +1,133 @@
+{
+	"RV_CinemaSeats": {
+		"familia": "espectacle",
+		"descripcio": "Fila de quatre butaques de cinema",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cinema",
+			"teatre"
+		],
+		"mida": [
+			2.308,
+			0.983,
+			0.624
+		],
+		"triangles": 10680
+	},
+	"RV_CinemaSeatsBroken": {
+		"familia": "espectacle",
+		"descripcio": "Fila de quatre butaques destrossada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cinema",
+			"teatre",
+			"deixalleria"
+		],
+		"mida": [
+			2.308,
+			0.983,
+			1.092
+		],
+		"triangles": 11462
+	},
+	"RV_FilmProjector35": {
+		"familia": "espectacle",
+		"descripcio": "Projector de cinema de 35 mm",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cinema",
+			"teatre",
+			"magatzem"
+		],
+		"mida": [
+			0.62,
+			1.855,
+			1.16
+		],
+		"triangles": 7632
+	},
+	"RV_FilmCans": {
+		"familia": "espectacle",
+		"descripcio": "Llaunes de pel·lícula, una d'oberta",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cinema",
+			"teatre",
+			"arxiu"
+		],
+		"mida": [
+			0.593,
+			0.342,
+			0.78
+		],
+		"triangles": 4876
+	},
+	"RV_StageCurtain": {
+		"familia": "espectacle",
+		"descripcio": "Teló de vellut de quatre metres amb barra (z = 0 a terra, la barra a 3,1 m)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cinema",
+			"teatre",
+			"mansió"
+		],
+		"mida": [
+			4.51,
+			3.162,
+			0.375
+		],
+		"triangles": 14076
+	},
+	"RV_UprightPiano": {
+		"familia": "espectacle",
+		"descripcio": "Piano vertical negre amb candelers i partitura",
+		"muntatge": "terra",
+		"etiquetes": [
+			"música",
+			"casa",
+			"bar",
+			"mansió",
+			"teatre"
+		],
+		"mida": [
+			1.49,
+			1.286,
+			0.687
+		],
+		"triangles": 10356
+	},
+	"RV_UprightPianoBroken": {
+		"familia": "espectacle",
+		"descripcio": "Piano vertical desmuntat, amb l'arpa a la vista",
+		"muntatge": "terra",
+		"etiquetes": [
+			"música",
+			"casa",
+			"bar",
+			"deixalleria"
+		],
+		"mida": [
+			1.534,
+			1.623,
+			0.75
+		],
+		"triangles": 10532
+	},
+	"RV_ChamberOrgan": {
+		"familia": "espectacle",
+		"descripcio": "Orgue petit de tubs",
+		"muntatge": "terra",
+		"etiquetes": [
+			"música",
+			"església",
+			"teatre",
+			"mansió"
+		],
+		"mida": [
+			1.574,
+			2.616,
+			0.964
+		],
+		"triangles": 14024
+	}
+}

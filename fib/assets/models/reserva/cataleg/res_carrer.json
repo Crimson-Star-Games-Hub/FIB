@@ -1,0 +1,200 @@
+{
+	"RV_PhoneBooth": {
+		"familia": "carrer",
+		"descripcio": "Cabina telefònica granat amb la porta entreoberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"estació",
+			"telèfon"
+		],
+		"mida": [
+			1.04,
+			2.552,
+			1.331
+		],
+		"triangles": 9076
+	},
+	"RV_PhoneBoothBroken": {
+		"familia": "carrer",
+		"descripcio": "Cabina telefònica rebentada, amb l'auricular penjant",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"ruïna",
+			"telèfon"
+		],
+		"mida": [
+			1.144,
+			2.561,
+			1.724
+		],
+		"triangles": 9590
+	},
+	"RV_LetterBoxPillar": {
+		"familia": "carrer",
+		"descripcio": "Bústia de correus de columna, de fosa groga",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"correus"
+		],
+		"mida": [
+			0.608,
+			1.681,
+			0.605
+		],
+		"triangles": 3622
+	},
+	"RV_NewsKiosk": {
+		"familia": "carrer",
+		"descripcio": "Quiosc de premsa de xapa verda amb diaris i revistes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"botiga",
+			"passeig"
+		],
+		"mida": [
+			2.62,
+			2.835,
+			2.436
+		],
+		"triangles": 13540
+	},
+	"RV_PosterColumn": {
+		"familia": "carrer",
+		"descripcio": "Columna anunciadora amb cartells i cúpula de coure",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"teatre",
+			"passeig"
+		],
+		"mida": [
+			1.692,
+			4.13,
+			1.692
+		],
+		"triangles": 7036
+	},
+	"RV_TrafficLight": {
+		"familia": "carrer",
+		"descripcio": "Semàfor de peu amb llum de vianants",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"cruïlla",
+			"ciutat"
+		],
+		"mida": [
+			0.525,
+			3.5,
+			0.755
+		],
+		"triangles": 4580
+	},
+	"RV_TrafficLightFallen": {
+		"familia": "carrer",
+		"descripcio": "Semàfor tombat amb la soca trencada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"cruïlla",
+			"ruïna"
+		],
+		"mida": [
+			3.188,
+			0.677,
+			1.219
+		],
+		"triangles": 4616
+	},
+	"RV_ParkingMeter": {
+		"familia": "carrer",
+		"descripcio": "Parquímetre de monedes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"aparcament",
+			"ciutat"
+		],
+		"mida": [
+			0.19,
+			1.467,
+			0.19
+		],
+		"triangles": 1624
+	},
+	"RV_FireHydrant": {
+		"familia": "carrer",
+		"descripcio": "Boca d'incendis vermella de columna",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"fàbrica",
+			"aigua"
+		],
+		"mida": [
+			0.476,
+			0.86,
+			0.403
+		],
+		"triangles": 4948
+	},
+	"RV_BollardIron": {
+		"familia": "carrer",
+		"descripcio": "Bolard de fosa amb canyes i anell de llautó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"port"
+		],
+		"mida": [
+			0.25,
+			1.032,
+			0.25
+		],
+		"triangles": 2348
+	},
+	"RV_PostsChained": {
+		"familia": "carrer",
+		"descripcio": "Dues pilones de pedra amb cadena",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"església",
+			"port"
+		],
+		"mida": [
+			2.216,
+			0.826,
+			0.313
+		],
+		"triangles": 2656
+	},
+	"RV_CrowdBarrier": {
+		"familia": "carrer",
+		"descripcio": "Tanca de vianants galvanitzada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"obres",
+			"control",
+			"campament"
+		],
+		"mida": [
+			2.34,
+			1.099,
+			0.6
+		],
+		"triangles": 2252
+	}
+}

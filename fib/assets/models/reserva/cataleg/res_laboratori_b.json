@@ -1,0 +1,253 @@
+{
+	"RV_CryoDewar": {
+		"familia": "medic",
+		"descripcio": "Termo de nitrogen líquid amb canastrons, destapat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"bunker"
+		],
+		"mida": [
+			0.728,
+			1.049,
+			0.615
+		],
+		"triangles": 7442
+	},
+	"RV_ContainmentTank": {
+		"familia": "medic",
+		"descripcio": "Tanc de contenció amb espècimen en líquid",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"bunker",
+			"terror"
+		],
+		"mida": [
+			1.262,
+			2.368,
+			1.306
+		],
+		"triangles": 14164
+	},
+	"RV_ContainmentTankBroken": {
+		"familia": "medic",
+		"descripcio": "Tanc de contenció rebentat des de dins",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"bunker",
+			"terror"
+		],
+		"mida": [
+			2.183,
+			2.368,
+			2.054
+		],
+		"triangles": 11704
+	},
+	"RV_CryoPod": {
+		"familia": "medic",
+		"descripcio": "Càpsula criogènica buida amb finestra i corretges",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"bunker"
+		],
+		"mida": [
+			1.13,
+			2.267,
+			1.346
+		],
+		"triangles": 11396
+	},
+	"RV_SpecimenJars": {
+		"familia": "medic",
+		"descripcio": "Pots d'espècimens en formol",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"laboratori",
+			"hospital",
+			"terror"
+		],
+		"mida": [
+			0.473,
+			0.291,
+			0.245
+		],
+		"triangles": 8296
+	},
+	"RV_SpecimenShelf": {
+		"familia": "medic",
+		"descripcio": "Vitrina amb pots d'espècimens en formol",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"hospital",
+			"museu",
+			"terror"
+		],
+		"mida": [
+			1.207,
+			1.965,
+			0.873
+		],
+		"triangles": 13888
+	},
+	"RV_AnimalCages": {
+		"familia": "medic",
+		"descripcio": "Torre de gàbies d'animals d'experiment",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"bunker",
+			"terror"
+		],
+		"mida": [
+			1.15,
+			1.912,
+			1.014
+		],
+		"triangles": 11576
+	},
+	"RV_GloveBox": {
+		"familia": "medic",
+		"descripcio": "Cambra de guants amb esclusa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"bunker"
+		],
+		"mida": [
+			1.547,
+			1.76,
+			0.814
+		],
+		"triangles": 7638
+	},
+	"RV_EmergencyShower": {
+		"familia": "medic",
+		"descripcio": "Dutxa d'emergència amb rentaulls",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"fàbrica",
+			"bunker"
+		],
+		"mida": [
+			0.486,
+			2.389,
+			0.762
+		],
+		"triangles": 4186
+	},
+	"RV_GasCylinderRack": {
+		"familia": "medic",
+		"descripcio": "Bombones de gasos en suport amb cadena",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"hospital",
+			"fàbrica"
+		],
+		"mida": [
+			0.92,
+			1.507,
+			0.473
+		],
+		"triangles": 11572
+	},
+	"RV_BiohazardBin": {
+		"familia": "medic",
+		"descripcio": "Contenidor de residus biològics ple",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"hospital"
+		],
+		"mida": [
+			0.538,
+			1.084,
+			0.553
+		],
+		"triangles": 5850
+	},
+	"RV_HazmatSuit": {
+		"familia": "medic",
+		"descripcio": "Vestit de protecció penjat; z = 0 al terra",
+		"muntatge": "paret",
+		"etiquetes": [
+			"laboratori",
+			"bunker",
+			"fàbrica"
+		],
+		"mida": [
+			0.681,
+			2.02,
+			0.332
+		],
+		"triangles": 12310
+	},
+	"RV_FormulaBoard": {
+		"familia": "medic",
+		"descripcio": "Pissarra giratòria amb fórmules d'una mostra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"escola",
+			"bunker"
+		],
+		"mida": [
+			1.908,
+			1.83,
+			0.701
+		],
+		"triangles": 4150
+	},
+	"RV_VanDeGraaff": {
+		"familia": "medic",
+		"descripcio": "Generador Van de Graaff",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"escola"
+		],
+		"mida": [
+			0.85,
+			1.67,
+			0.559
+		],
+		"triangles": 6148
+	},
+	"RV_TeslaCoil": {
+		"familia": "medic",
+		"descripcio": "Bobina Tesla amb toroide",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"bunker"
+		],
+		"mida": [
+			0.9,
+			1.828,
+			0.78
+		],
+		"triangles": 14560
+	},
+	"RV_ControlConsole": {
+		"familia": "medic",
+		"descripcio": "Consola de control amb rellotges i pilots",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"bunker",
+			"fàbrica"
+		],
+		"mida": [
+			1.868,
+			1.376,
+			0.822
+		],
+		"triangles": 14480
+	}
+}

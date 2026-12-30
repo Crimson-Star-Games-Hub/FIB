@@ -1,0 +1,267 @@
+{
+	"RV_SchoolDeskDouble": {
+		"familia": "institucional",
+		"descripcio": "Pupitre doble de fusta amb banc i una tapa oberta (l'alumne seu a +Y)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"escola",
+			"casa"
+		],
+		"mida": [
+			1.1,
+			0.802,
+			0.855
+		],
+		"triangles": 3260
+	},
+	"RV_SchoolDeskSingle": {
+		"familia": "institucional",
+		"descripcio": "Pupitre individual de tub amb seient unit (l'alumne seu a +Y)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"escola"
+		],
+		"mida": [
+			0.6,
+			0.861,
+			0.952
+		],
+		"triangles": 3492
+	},
+	"RV_TeacherDesk": {
+		"familia": "institucional",
+		"descripcio": "Taula de mestre amb llibres, exercicis i campaneta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"escola",
+			"oficina"
+		],
+		"mida": [
+			1.5,
+			1.02,
+			0.793
+		],
+		"triangles": 4740
+	},
+	"RV_BlackboardWall": {
+		"familia": "institucional",
+		"descripcio": "Pissarra de paret escrita, amb guixos (z = 0 al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"escola",
+			"ajuntament",
+			"búnker"
+		],
+		"mida": [
+			2.3,
+			1.212,
+			0.099
+		],
+		"triangles": 802
+	},
+	"RV_BlackboardEasel": {
+		"familia": "institucional",
+		"descripcio": "Pissarra de peu sobre cavallet",
+		"muntatge": "terra",
+		"etiquetes": [
+			"escola",
+			"bar",
+			"campament"
+		],
+		"mida": [
+			1.18,
+			1.76,
+			0.671
+		],
+		"triangles": 1134
+	},
+	"RV_GlobeSchool": {
+		"familia": "institucional",
+		"descripcio": "Globus terraqüi escolar amb meridià de llautó",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"escola",
+			"oficina",
+			"casa",
+			"mansió"
+		],
+		"mida": [
+			0.318,
+			0.442,
+			0.299
+		],
+		"triangles": 2540
+	},
+	"RV_Abacus": {
+		"familia": "institucional",
+		"descripcio": "Àbac escolar amb boles de colors",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"escola",
+			"casa"
+		],
+		"mida": [
+			0.594,
+			0.523,
+			0.2
+		],
+		"triangles": 8792
+	},
+	"RV_AnatomySkeleton": {
+		"familia": "institucional",
+		"descripcio": "Esquelet d'anatomia penjat del seu peu",
+		"muntatge": "terra",
+		"etiquetes": [
+			"escola",
+			"hospital",
+			"laboratori"
+		],
+		"mida": [
+			0.557,
+			1.81,
+			0.572
+		],
+		"triangles": 13854
+	},
+	"RV_SchoolBookshelf": {
+		"familia": "institucional",
+		"descripcio": "Prestatgeria baixa de llibres escolars",
+		"muntatge": "terra",
+		"etiquetes": [
+			"escola",
+			"biblioteca",
+			"casa"
+		],
+		"mida": [
+			1.1,
+			1.159,
+			0.3
+		],
+		"triangles": 7140
+	},
+	"RV_ChildCoatRack": {
+		"familia": "institucional",
+		"descripcio": "Penjador infantil amb noms, bata i motxilla (z = 0 al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"escola",
+			"casa"
+		],
+		"mida": [
+			1.5,
+			0.804,
+			0.168
+		],
+		"triangles": 7945
+	},
+	"RV_VaultingBox": {
+		"familia": "institucional",
+		"descripcio": "Plint de gimnàs amb coixí de cuir",
+		"muntatge": "terra",
+		"etiquetes": [
+			"escola",
+			"gimnàs"
+		],
+		"mida": [
+			1.419,
+			0.993,
+			0.619
+		],
+		"triangles": 2936
+	},
+	"RV_GymMats": {
+		"familia": "institucional",
+		"descripcio": "Matalassos de gimnàs, un estès i un plegat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"escola",
+			"gimnàs",
+			"refugi"
+		],
+		"mida": [
+			1.908,
+			0.261,
+			1.077
+		],
+		"triangles": 4168
+	},
+	"RV_WallBars": {
+		"familia": "institucional",
+		"descripcio": "Espatlleres de gimnàs amb un barrot trencat (z = 0 a terra)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"escola",
+			"gimnàs"
+		],
+		"mida": [
+			1.84,
+			2.45,
+			0.182
+		],
+		"triangles": 3004
+	},
+	"RV_GunLocker": {
+		"familia": "institucional",
+		"descripcio": "Taquilla d'armes amb porta de reixa entreoberta i fusells",
+		"muntatge": "terra",
+		"etiquetes": [
+			"comissaria",
+			"presó",
+			"búnker"
+		],
+		"mida": [
+			0.922,
+			1.949,
+			0.771
+		],
+		"triangles": 6859
+	},
+	"RV_PrisonMessTable": {
+		"familia": "institucional",
+		"descripcio": "Taula de menjador de presó amb tamborets units i safates",
+		"muntatge": "terra",
+		"etiquetes": [
+			"presó",
+			"búnker",
+			"fàbrica"
+		],
+		"mida": [
+			1.3,
+			0.823,
+			1.558
+		],
+		"triangles": 5500
+	},
+	"RV_Pillory": {
+		"familia": "institucional",
+		"descripcio": "Cep de fusta de peu, amb el tauló aixecat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"presó",
+			"plaça",
+			"catacumbes"
+		],
+		"mida": [
+			1.12,
+			1.866,
+			0.84
+		],
+		"triangles": 2224
+	},
+	"RV_CameraSurveillance": {
+		"familia": "institucional",
+		"descripcio": "Càmera de vigilància antiga amb braç (z = 0 a la placa)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"presó",
+			"banc",
+			"búnker"
+		],
+		"mida": [
+			0.21,
+			0.326,
+			0.448
+		],
+		"triangles": 3256
+	}
+}

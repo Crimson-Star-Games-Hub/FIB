@@ -1,0 +1,225 @@
+{
+	"RV_DecoCocktailCabinet": {
+		"familia": "artdeco",
+		"descripcio": "Moble bar de còctels obert, amb interior de mirall, ampolles i copes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"saló",
+			"bar",
+			"hotel",
+			"mansió"
+		],
+		"mida": [
+			1.511,
+			1.763,
+			0.928
+		],
+		"triangles": 14044
+	},
+	"RV_DecoBarCart": {
+		"familia": "artdeco",
+		"descripcio": "Carret de begudes de cèrcols daurats amb vidre fumat, gelera i coctelera",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"saló",
+			"bar",
+			"hotel",
+			"mansió"
+		],
+		"mida": [
+			0.914,
+			1.013,
+			0.53
+		],
+		"triangles": 11902
+	},
+	"RV_DecoChaise": {
+		"familia": "artdeco",
+		"descripcio": "Chaise longue de vellut amb respatller de canals i base de lacat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"saló",
+			"dormitori",
+			"mansió"
+		],
+		"mida": [
+			1.806,
+			0.752,
+			0.722
+		],
+		"triangles": 12332
+	},
+	"RV_DecoCuruleBench": {
+		"familia": "artdeco",
+		"descripcio": "Banqueta curul d'arcs de llautó, entapissada amb corrons",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"rebedor",
+			"dormitori",
+			"mansió"
+		],
+		"mida": [
+			1.018,
+			0.609,
+			0.479
+		],
+		"triangles": 5236
+	},
+	"RV_DecoBarStool": {
+		"familia": "artdeco",
+		"descripcio": "Tamboret de bar entapissat amb respatller de canals i anella per als peus",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"bar",
+			"casino",
+			"hotel"
+		],
+		"mida": [
+			0.442,
+			0.969,
+			0.447
+		],
+		"triangles": 7964
+	},
+	"RV_DecoPouf": {
+		"familia": "artdeco",
+		"descripcio": "Puf rodó de canals verticals amb serrell daurat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"dormitori",
+			"vestidor",
+			"saló"
+		],
+		"mida": [
+			0.483,
+			0.414,
+			0.484
+		],
+		"triangles": 7548
+	},
+	"RV_DecoMarbleTable": {
+		"familia": "artdeco",
+		"descripcio": "Taula rodona de marbre negre amb estrella de llautó encastada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"saló",
+			"vestíbul",
+			"hotel"
+		],
+		"mida": [
+			1.11,
+			0.742,
+			1.11
+		],
+		"triangles": 7532
+	},
+	"RV_DecoSmokerTable": {
+		"familia": "artdeco",
+		"descripcio": "Tauleta de fumador amb cigarrera oberta, cendrer i encenedor",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"saló",
+			"despatx",
+			"casino"
+		],
+		"mida": [
+			0.452,
+			0.79,
+			0.452
+		],
+		"triangles": 7192
+	},
+	"RV_DecoAshtrayStand": {
+		"familia": "artdeco",
+		"descripcio": "Cendrer de peu amb nansa d'arc i plat de jade",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"vestíbul",
+			"casino",
+			"hotel"
+		],
+		"mida": [
+			0.261,
+			0.798,
+			0.261
+		],
+		"triangles": 3552
+	},
+	"RV_DecoFoldingScreen": {
+		"familia": "artdeco",
+		"descripcio": "Biombo lacat de tres fulles amb ventalls i sol daurat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"dormitori",
+			"vestidor",
+			"saló"
+		],
+		"mida": [
+			1.536,
+			1.969,
+			0.379
+		],
+		"triangles": 12492
+	},
+	"RV_DecoSunMirror": {
+		"familia": "artdeco",
+		"descripcio": "Mirall de sol de raigs daurats, z = 0 al centre",
+		"muntatge": "paret",
+		"etiquetes": [
+			"art déco",
+			"rebedor",
+			"saló",
+			"mansió"
+		],
+		"mida": [
+			1.227,
+			1.226,
+			0.038
+		],
+		"triangles": 3056
+	},
+	"RV_DecoHallConsole": {
+		"familia": "artdeco",
+		"descripcio": "Consola de mitja lluna amb mirall esglaonat; el darrere va contra la paret (y = 0)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"rebedor",
+			"vestíbul",
+			"mansió"
+		],
+		"mida": [
+			1.119,
+			2.014,
+			0.393
+		],
+		"triangles": 7624
+	},
+	"RV_DecoLightColumn": {
+		"familia": "artdeco",
+		"descripcio": "Columna baixa lluminosa d'alabastre i aletes daurades, amb sobre per a un gerro",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"vestíbul",
+			"casino",
+			"teatre"
+		],
+		"mida": [
+			0.473,
+			1.065,
+			0.473
+		],
+		"triangles": 6208
+	}
+}

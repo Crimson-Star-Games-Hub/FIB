@@ -1,0 +1,88 @@
+{
+	"RV_PickupOld": {
+		"familia": "vehicles",
+		"descripcio": "Pick-up dels seixanta amb la caixa buida",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"camp",
+			"carretera",
+			"vehicle"
+		],
+		"mida": [
+			2.15,
+			1.729,
+			5.135
+		],
+		"triangles": 22916
+	},
+	"RV_PickupLoaded": {
+		"familia": "vehicles",
+		"descripcio": "Pick-up amb la portella abatuda, bidons, sacs, roda i taulons",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"carretera",
+			"vàndals",
+			"botí",
+			"vehicle"
+		],
+		"mida": [
+			2.15,
+			1.729,
+			5.358
+		],
+		"triangles": 27090
+	},
+	"RV_TruckWoodBed": {
+		"familia": "vehicles",
+		"descripcio": "Camioneta dels cinquanta amb caixa de fusta i baranes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"mercat",
+			"poble",
+			"vehicle"
+		],
+		"mida": [
+			2.245,
+			1.911,
+			5.533
+		],
+		"triangles": 25739
+	},
+	"RV_TruckHay": {
+		"familia": "vehicles",
+		"descripcio": "Camioneta de caixa de fusta carregada de bales de palla",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"ramaderia",
+			"vehicle"
+		],
+		"mida": [
+			2.245,
+			1.911,
+			5.533
+		],
+		"triangles": 28783
+	},
+	"RV_TruckBox": {
+		"familia": "vehicles",
+		"descripcio": "Camió petit de mudances amb la persiana mig oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"fàbrica",
+			"botí",
+			"vehicle"
+		],
+		"mida": [
+			2.45,
+			2.74,
+			5.453
+		],
+		"triangles": 26632
+	}
+}

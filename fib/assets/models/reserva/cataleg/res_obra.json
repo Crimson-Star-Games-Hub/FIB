@@ -1,0 +1,337 @@
+{
+	"RV_CementMixer": {
+		"familia": "industria",
+		"descripcio": "Formigonera de tambor basculant",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"carrer",
+			"exterior"
+		],
+		"mida": [
+			1.12,
+			1.378,
+			1.109
+		],
+		"triangles": 8192
+	},
+	"RV_ScaffoldModule": {
+		"familia": "industria",
+		"descripcio": "Mòdul de bastida de 2,4 m amb taulons; s'apila cada 2 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"carrer",
+			"exterior",
+			"façana"
+		],
+		"mida": [
+			2.783,
+			2.12,
+			1.081
+		],
+		"triangles": 2876
+	},
+	"RV_SteelProps": {
+		"familia": "industria",
+		"descripcio": "Puntals telescòpics sota una sopanda (2,8 m)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"ruïna",
+			"soterrani"
+		],
+		"mida": [
+			2.75,
+			2.837,
+			1.565
+		],
+		"triangles": 4176
+	},
+	"RV_LadderWood": {
+		"familia": "industria",
+		"descripcio": "Escala de fusta de dues fulles amb un graó trencat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"casa",
+			"taller",
+			"magatzem"
+		],
+		"mida": [
+			0.54,
+			2.181,
+			0.951
+		],
+		"triangles": 2086
+	},
+	"RV_LadderAluminium": {
+		"familia": "industria",
+		"descripcio": "Escala d'alumini de dos trams per recolzar a la paret",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"façana",
+			"magatzem"
+		],
+		"mida": [
+			0.48,
+			3.818,
+			1.116
+		],
+		"triangles": 1488
+	},
+	"RV_TrestlePlanks": {
+		"familia": "industria",
+		"descripcio": "Cavallets amb taulons, xerrac i pot de pintura",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"taller",
+			"campament"
+		],
+		"mida": [
+			2.572,
+			1.135,
+			0.92
+		],
+		"triangles": 1460
+	},
+	"RV_BrickPallet": {
+		"familia": "industria",
+		"descripcio": "Palet de maons fleixat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"exterior"
+		],
+		"mida": [
+			1.458,
+			0.68,
+			1.269
+		],
+		"triangles": 5244
+	},
+	"RV_BrickPile": {
+		"familia": "industria",
+		"descripcio": "Pila de maons solta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"ruïna",
+			"exterior"
+		],
+		"mida": [
+			1.424,
+			0.289,
+			0.943
+		],
+		"triangles": 5748
+	},
+	"RV_CementSacks": {
+		"familia": "industria",
+		"descripcio": "Sacs de ciment en un palet, un d'obert, i una pala",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"magatzem"
+		],
+		"mida": [
+			1.811,
+			0.677,
+			1.96
+		],
+		"triangles": 10530
+	},
+	"RV_GirderStack": {
+		"familia": "industria",
+		"descripcio": "Pila de bigues d'acer sobre dorments",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"fàbrica",
+			"exterior"
+		],
+		"mida": [
+			4.002,
+			0.686,
+			1.295
+		],
+		"triangles": 1860
+	},
+	"RV_SitePipeStack": {
+		"familia": "industria",
+		"descripcio": "Pila de tubs de fibrociment i d'acer",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"clavegueram",
+			"exterior"
+		],
+		"mida": [
+			3.218,
+			0.925,
+			2.116
+		],
+		"triangles": 2568
+	},
+	"RV_PlankStack": {
+		"familia": "industria",
+		"descripcio": "Pila de taulons d'encofrar",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"magatzem",
+			"exterior"
+		],
+		"mida": [
+			2.841,
+			0.461,
+			1.138
+		],
+		"triangles": 1436
+	},
+	"RV_MortarBarrow": {
+		"familia": "industria",
+		"descripcio": "Carretó amb morter endurit i pala",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"exterior",
+			"jardí"
+		],
+		"mida": [
+			0.642,
+			1.575,
+			1.751
+		],
+		"triangles": 3650
+	},
+	"RV_PulleyBucket": {
+		"familia": "industria",
+		"descripcio": "Politja amb corda i cubell penjant (2,5 m)",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"obra",
+			"pou",
+			"campament",
+			"façana"
+		],
+		"mida": [
+			0.395,
+			2.455,
+			0.316
+		],
+		"triangles": 3882
+	},
+	"RV_Jackhammer": {
+		"familia": "industria",
+		"descripcio": "Martell pneumàtic clavat en un bloc, amb la mànega",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"carrer"
+		],
+		"mida": [
+			0.922,
+			1.001,
+			0.898
+		],
+		"triangles": 2868
+	},
+	"RV_PlateCompactor": {
+		"familia": "industria",
+		"descripcio": "Safata vibradora de gasolina",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"carrer"
+		],
+		"mida": [
+			0.43,
+			0.94,
+			1.049
+		],
+		"triangles": 2684
+	},
+	"RV_RubbleSacks": {
+		"familia": "industria",
+		"descripcio": "Sacs de runa plens, un de rebentat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"ruïna",
+			"carrer"
+		],
+		"mida": [
+			1.649,
+			0.568,
+			1.028
+		],
+		"triangles": 3924
+	},
+	"RV_SiteHut": {
+		"familia": "industria",
+		"descripcio": "Caseta d'obra de xapa amb porta entreoberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"exterior",
+			"campament"
+		],
+		"mida": [
+			3.6,
+			2.769,
+			2.757
+		],
+		"triangles": 4406
+	},
+	"RV_PortableToilet": {
+		"familia": "industria",
+		"descripcio": "Vàter portàtil d'obra amb la porta entreoberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"exterior",
+			"carrer"
+		],
+		"mida": [
+			1.2,
+			2.51,
+			1.746
+		],
+		"triangles": 2270
+	},
+	"RV_RubbleChute": {
+		"familia": "industria",
+		"descripcio": "Baixant de runa de trams encadenats (4,7 m)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"façana",
+			"ruïna"
+		],
+		"mida": [
+			1.652,
+			4.777,
+			1.354
+		],
+		"triangles": 11998
+	},
+	"RV_SiteCrane": {
+		"familia": "industria",
+		"descripcio": "Grueta d'obra amb cabrestant i cubell",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"terrat",
+			"exterior"
+		],
+		"mida": [
+			0.96,
+			2.86,
+			3.006
+		],
+		"triangles": 9062
+	}
+}

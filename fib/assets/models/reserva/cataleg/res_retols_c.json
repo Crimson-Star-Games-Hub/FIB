@@ -1,0 +1,144 @@
+{
+	"RV_HouseNumberEnamel": {
+		"familia": "retols",
+		"descripcio": "Número de casa 7, oval esmaltat",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"casa"
+		],
+		"mida": [
+			0.184,
+			0.224,
+			0.023
+		],
+		"triangles": 696
+	},
+	"RV_HouseNumberTile": {
+		"familia": "retols",
+		"descripcio": "Número de casa 23, rajola",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"casa"
+		],
+		"mida": [
+			0.16,
+			0.16,
+			0.017
+		],
+		"triangles": 1124
+	},
+	"RV_HouseNumberBrass": {
+		"familia": "retols",
+		"descripcio": "Número de casa 114, xifres déco de llautó",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"casa",
+			"déco"
+		],
+		"mida": [
+			0.274,
+			0.143,
+			0.019
+		],
+		"triangles": 552
+	},
+	"RV_StreetPlaqueMayor": {
+		"familia": "retols",
+		"descripcio": "Placa de carrer de ceràmica: CALLE MAYOR",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"senyalització"
+		],
+		"mida": [
+			0.612,
+			0.312,
+			0.023
+		],
+		"triangles": 1840
+	},
+	"RV_StreetPlaqueGloria": {
+		"familia": "retols",
+		"descripcio": "Placa de carrer de ceràmica: PLAZA DE LA GLORIA",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"senyalització"
+		],
+		"mida": [
+			0.612,
+			0.312,
+			0.023
+		],
+		"triangles": 3432
+	},
+	"RV_StreetPlaqueMar": {
+		"familia": "retols",
+		"descripcio": "Placa de carrer de ceràmica: CALLE DEL MAR",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"senyalització"
+		],
+		"mida": [
+			0.612,
+			0.312,
+			0.023
+		],
+		"triangles": 1920
+	},
+	"RV_StreetPlaqueSal": {
+		"familia": "retols",
+		"descripcio": "Placa de carrer de ceràmica: PASEO DE LA SAL",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"senyalització"
+		],
+		"mida": [
+			0.612,
+			0.312,
+			0.023
+		],
+		"triangles": 3328
+	},
+	"RV_StreetPlaqueAzahar": {
+		"familia": "retols",
+		"descripcio": "Placa de carrer de ceràmica: CALLEJÓN DEL AZAHAR",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"senyalització"
+		],
+		"mida": [
+			0.612,
+			0.312,
+			0.023
+		],
+		"triangles": 2452
+	},
+	"RV_StreetPlaqueHuerta": {
+		"familia": "retols",
+		"descripcio": "Placa de carrer de ceràmica: AVENIDA DE LA HUERTA",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"senyalització"
+		],
+		"mida": [
+			0.612,
+			0.312,
+			0.023
+		],
+		"triangles": 3896
+	}
+}

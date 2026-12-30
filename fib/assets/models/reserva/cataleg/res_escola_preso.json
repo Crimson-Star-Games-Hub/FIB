@@ -1,0 +1,159 @@
+{
+	"RV_PrisonBunk": {
+		"familia": "institucional",
+		"descripcio": "Llitera de presó abatible penjada de cadenes (z = 0 a terra)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"presó",
+			"comissaria",
+			"búnker"
+		],
+		"mida": [
+			1.938,
+			1.645,
+			0.778
+		],
+		"triangles": 13892
+	},
+	"RV_CellBars": {
+		"familia": "institucional",
+		"descripcio": "Tram fix de reixa de cel·la de 2 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"presó",
+			"comissaria",
+			"ajuntament"
+		],
+		"mida": [
+			2.0,
+			2.3,
+			0.12
+		],
+		"triangles": 3576
+	},
+	"RV_CellDoor": {
+		"familia": "institucional",
+		"descripcio": "Porta de reixa de cel·la mig oberta, amb passaplats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"presó",
+			"comissaria",
+			"ajuntament"
+		],
+		"mida": [
+			1.2,
+			2.302,
+			0.705
+		],
+		"triangles": 4444
+	},
+	"RV_CellToilet": {
+		"familia": "institucional",
+		"descripcio": "Vàter i lavabo d'acer d'una peça (z = 0 a terra)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"presó",
+			"comissaria"
+		],
+		"mida": [
+			0.38,
+			1.156,
+			0.671
+		],
+		"triangles": 2804
+	},
+	"RV_InterrogationTable": {
+		"familia": "institucional",
+		"descripcio": "Taula d'interrogatori amb argolla, manilles i llum",
+		"muntatge": "terra",
+		"etiquetes": [
+			"presó",
+			"comissaria",
+			"búnker"
+		],
+		"mida": [
+			1.4,
+			1.239,
+			0.745
+		],
+		"triangles": 7208
+	},
+	"RV_Handcuffs": {
+		"familia": "institucional",
+		"descripcio": "Manilles amb la clau",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"presó",
+			"comissaria"
+		],
+		"mida": [
+			0.221,
+			0.014,
+			0.156
+		],
+		"triangles": 2020
+	},
+	"RV_ShacklesWall": {
+		"familia": "institucional",
+		"descripcio": "Grillons de paret amb cadena (z = 0 a la placa)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"presó",
+			"catacumbes",
+			"soterrani"
+		],
+		"mida": [
+			0.446,
+			0.781,
+			0.088
+		],
+		"triangles": 3764
+	},
+	"RV_BallAndChain": {
+		"familia": "institucional",
+		"descripcio": "Bola de presidiari amb cadena i grilló",
+		"muntatge": "terra",
+		"etiquetes": [
+			"presó",
+			"catacumbes",
+			"museu"
+		],
+		"mida": [
+			0.734,
+			0.231,
+			0.257
+		],
+		"triangles": 2828
+	},
+	"RV_RestraintChair": {
+		"familia": "institucional",
+		"descripcio": "Cadira de contenció amb corretges",
+		"muntatge": "terra",
+		"etiquetes": [
+			"presó",
+			"hospital",
+			"búnker"
+		],
+		"mida": [
+			0.7,
+			1.28,
+			0.881
+		],
+		"triangles": 4324
+	},
+	"RV_ElectricChair": {
+		"familia": "institucional",
+		"descripcio": "Cadira elèctrica amb casc i cables",
+		"muntatge": "terra",
+		"etiquetes": [
+			"presó",
+			"búnker"
+		],
+		"mida": [
+			0.845,
+			1.697,
+			0.981
+		],
+		"triangles": 7130
+	}
+}

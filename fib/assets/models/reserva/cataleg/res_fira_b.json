@@ -1,0 +1,85 @@
+{
+	"RV_ShootingGallery": {
+		"familia": "espectacle",
+		"descripcio": "Barraca de tir amb ànecs, dianes i carrabines",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"platja",
+			"plaça"
+		],
+		"mida": [
+			2.96,
+			3.172,
+			1.962
+		],
+		"triangles": 14160
+	},
+	"RV_CottonCandyCart": {
+		"familia": "espectacle",
+		"descripcio": "Carretó de cotó de sucre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"platja",
+			"plaça",
+			"mercat"
+		],
+		"mida": [
+			1.362,
+			2.243,
+			1.201
+		],
+		"triangles": 7262
+	},
+	"RV_TicketBooth": {
+		"familia": "espectacle",
+		"descripcio": "Taquilla de fira octogonal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"plaça",
+			"circ",
+			"teatre"
+		],
+		"mida": [
+			1.8,
+			3.23,
+			1.861
+		],
+		"triangles": 10258
+	},
+	"RV_StrengthTester": {
+		"familia": "espectacle",
+		"descripcio": "Màquina de força amb campana i martell",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"platja",
+			"bar"
+		],
+		"mida": [
+			1.101,
+			3.617,
+			0.74
+		],
+		"triangles": 3608
+	},
+	"RV_FortuneTeller": {
+		"familia": "espectacle",
+		"descripcio": "Vitrina de l'endevina amb figura i bola de vidre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"mansió",
+			"bar",
+			"misteri"
+		],
+		"mida": [
+			0.8,
+			2.297,
+			0.742
+		],
+		"triangles": 13836
+	}
+}

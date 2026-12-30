@@ -1,0 +1,179 @@
+{
+	"RV_CasinoBarStraight": {
+		"familia": "artdeco",
+		"descripcio": "Mòdul recte de barra de bar de 2 m; el client és a -Y i encaixa per x = ±1",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"bar",
+			"hotel",
+			"modular"
+		],
+		"mida": [
+			2.003,
+			1.296,
+			0.686
+		],
+		"triangles": 10176
+	},
+	"RV_CasinoBarCorner": {
+		"familia": "artdeco",
+		"descripcio": "Cantonada corba de la barra: enllaça un tram a -X i un altre a +Y",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"bar",
+			"hotel",
+			"modular"
+		],
+		"mida": [
+			0.978,
+			1.072,
+			0.978
+		],
+		"triangles": 6390
+	},
+	"RV_CasinoBackBar": {
+		"familia": "artdeco",
+		"descripcio": "Ampoller il·luminat de mirall esglaonat; va contra la paret (y = 0)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"bar",
+			"hotel"
+		],
+		"mida": [
+			2.06,
+			2.414,
+			0.501
+		],
+		"triangles": 14776
+	},
+	"RV_CasinoJukebox": {
+		"familia": "artdeco",
+		"descripcio": "Gramola d'arc amb tubs de llum i discos a la vista",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"bar",
+			"hotel",
+			"música"
+		],
+		"mida": [
+			0.905,
+			1.535,
+			0.646
+		],
+		"triangles": 9622
+	},
+	"RV_CasinoCashRegister": {
+		"familia": "artdeco",
+		"descripcio": "Caixa registradora daurada amb el calaix obert",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"bar",
+			"hotel",
+			"botiga"
+		],
+		"mida": [
+			0.523,
+			0.58,
+			0.535
+		],
+		"triangles": 9024
+	},
+	"RV_CasinoRopePosts": {
+		"familia": "artdeco",
+		"descripcio": "Dos pals daurats amb cordó de vellut",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"teatre",
+			"museu",
+			"hotel"
+		],
+		"mida": [
+			1.721,
+			1.02,
+			0.321
+		],
+		"triangles": 6860
+	},
+	"RV_CasinoCloakroom": {
+		"familia": "artdeco",
+		"descripcio": "Taquilla de guarda-roba amb abrics i barrets",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"teatre",
+			"hotel",
+			"vestíbul"
+		],
+		"mida": [
+			2.246,
+			2.663,
+			0.843
+		],
+		"triangles": 14144
+	},
+	"RV_CasinoPhoneBooth": {
+		"familia": "artdeco",
+		"descripcio": "Cabina telefònica interior amb porta plegable mig oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"hotel",
+			"estació",
+			"vestíbul"
+		],
+		"mida": [
+			1.056,
+			2.395,
+			1.313
+		],
+		"triangles": 13308
+	},
+	"RV_CasinoLiftGate": {
+		"familia": "artdeco",
+		"descripcio": "Portal d'ascensor amb reixa daurada mig oberta i indicador de pisos",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"hotel",
+			"ajuntament",
+			"vestíbul"
+		],
+		"mida": [
+			2.14,
+			2.87,
+			0.36
+		],
+		"triangles": 8820
+	},
+	"RV_CasinoFortuneWheel": {
+		"familia": "artdeco",
+		"descripcio": "Roda de la fortuna vertical",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"fira"
+		],
+		"mida": [
+			1.428,
+			2.235,
+			0.52
+		],
+		"triangles": 8492
+	}
+}

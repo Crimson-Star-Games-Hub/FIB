@@ -1,0 +1,202 @@
+{
+	"RV_Rowboat": {
+		"familia": "mar",
+		"descripcio": "Bot de rems dret, amb rems, galleda i cap (flotació a uns 0,18 m)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"port",
+			"llac",
+			"embarcacions"
+		],
+		"mida": [
+			1.39,
+			0.761,
+			3.612
+		],
+		"triangles": 10674
+	},
+	"RV_RowboatBeached": {
+		"familia": "mar",
+		"descripcio": "Bot de rems escorat sobre la sorra amb un rem a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"port",
+			"embarcacions"
+		],
+		"mida": [
+			1.928,
+			0.928,
+			4.178
+		],
+		"triangles": 9120
+	},
+	"RV_RowboatOverturned": {
+		"familia": "mar",
+		"descripcio": "Bot capgirat amb el folre foradat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"port",
+			"embarcacions",
+			"ruïna"
+		],
+		"mida": [
+			1.836,
+			0.852,
+			3.61
+		],
+		"triangles": 7040
+	},
+	"RV_BoatSkeleton": {
+		"familia": "mar",
+		"descripcio": "Esquelet d'una barca vella mig enterrat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"port",
+			"embarcacions",
+			"ruïna"
+		],
+		"mida": [
+			1.659,
+			1.141,
+			4.927
+		],
+		"triangles": 4216
+	},
+	"RV_Llagut": {
+		"familia": "mar",
+		"descripcio": "Llagut de pesca amb pal, antena i vela llatina aferrada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"embarcacions",
+			"pesca"
+		],
+		"mida": [
+			2.237,
+			4.39,
+			6.741
+		],
+		"triangles": 14482
+	},
+	"RV_FishingBoat": {
+		"familia": "mar",
+		"descripcio": "Barca de pesca a motor amb cabina, halador i pneumàtics",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"embarcacions",
+			"pesca"
+		],
+		"mida": [
+			3.081,
+			4.995,
+			8.21
+		],
+		"triangles": 14732
+	},
+	"RV_RunaboutMahogany": {
+		"familia": "mar",
+		"descripcio": "Llanxa de caoba dels anys 50 sobre bressol",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"hangar",
+			"mansió",
+			"embarcacions"
+		],
+		"mida": [
+			1.95,
+			1.817,
+			5.648
+		],
+		"triangles": 14482
+	},
+	"RV_InflatableBoat": {
+		"familia": "mar",
+		"descripcio": "Llanxa pneumàtica mig desinflada amb motor",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"port",
+			"embarcacions",
+			"militar"
+		],
+		"mida": [
+			1.707,
+			1.026,
+			3.496
+		],
+		"triangles": 7860
+	},
+	"RV_PedalBoat": {
+		"familia": "mar",
+		"descripcio": "Patí de pedals de dos flotadors",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"embarcacions",
+			"oci"
+		],
+		"mida": [
+			1.62,
+			1.179,
+			3.12
+		],
+		"triangles": 9736
+	},
+	"RV_Canoe": {
+		"familia": "mar",
+		"descripcio": "Canoa de lona i fusta amb pala",
+		"muntatge": "terra",
+		"etiquetes": [
+			"llac",
+			"platja",
+			"campament",
+			"embarcacions"
+		],
+		"mida": [
+			0.894,
+			0.614,
+			4.721
+		],
+		"triangles": 9408
+	},
+	"RV_SailboatAground": {
+		"familia": "mar",
+		"descripcio": "Veler petit encallat i escorat, amb la major esquinçada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"embarcacions",
+			"ruïna"
+		],
+		"mida": [
+			6.444,
+			4.851,
+			6.3
+		],
+		"triangles": 11656
+	},
+	"RV_BoatUnderConstruction": {
+		"familia": "mar",
+		"descripcio": "Buc a mig folrar sobre picadors, amb puntals i cavallet",
+		"muntatge": "terra",
+		"etiquetes": [
+			"drassana",
+			"port",
+			"taller",
+			"embarcacions"
+		],
+		"mida": [
+			4.057,
+			1.69,
+			5.148
+		],
+		"triangles": 13288
+	}
+}

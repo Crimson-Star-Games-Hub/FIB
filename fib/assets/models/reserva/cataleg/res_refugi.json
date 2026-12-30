@@ -1,0 +1,153 @@
+{
+	"RV_TarpShack": {
+		"familia": "refugi",
+		"descripcio": "Cabana de lones, palets i xapa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"campament",
+			"exterior",
+			"habitatge"
+		],
+		"mida": [
+			3.048,
+			2.297,
+			2.716
+		],
+		"triangles": 14484
+	},
+	"RV_RidgeTent": {
+		"familia": "refugi",
+		"descripcio": "Tenda de campanya de lona de dos vessants",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"campament",
+			"bosc",
+			"exterior"
+		],
+		"mida": [
+			3.205,
+			1.733,
+			4.424
+		],
+		"triangles": 8412
+	},
+	"RV_TarpCanopy": {
+		"familia": "refugi",
+		"descripcio": "Tendal de lona amb pals, vents i fanal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"mercat",
+			"campament",
+			"exterior"
+		],
+		"mida": [
+			4.925,
+			2.456,
+			3.966
+		],
+		"triangles": 8520
+	},
+	"RV_PalletBed": {
+		"familia": "refugi",
+		"descripcio": "Llit de palets amb matalàs i manta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"habitatge",
+			"edifici"
+		],
+		"mida": [
+			1.688,
+			1.056,
+			2.529
+		],
+		"triangles": 12200
+	},
+	"RV_DrumStove": {
+		"familia": "refugi",
+		"descripcio": "Cuina de bidó amb olla i tub de fum",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"cuina",
+			"foc",
+			"taller"
+		],
+		"mida": [
+			0.912,
+			2.175,
+			0.894
+		],
+		"triangles": 4922
+	},
+	"RV_TripodCampfire": {
+		"familia": "refugi",
+		"descripcio": "Fogata amb trespeus i olla penjada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"campament",
+			"cuina",
+			"foc"
+		],
+		"mida": [
+			1.485,
+			1.775,
+			1.271
+		],
+		"triangles": 7132
+	},
+	"RV_RainCollector": {
+		"familia": "refugi",
+		"descripcio": "Recollidor de pluja amb embut de lona i bidó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"aigua",
+			"exterior",
+			"terrat"
+		],
+		"mida": [
+			1.637,
+			2.19,
+			1.636
+		],
+		"triangles": 7436
+	},
+	"RV_WaterFilter": {
+		"familia": "refugi",
+		"descripcio": "Filtre d'aigua casolà de sorra i carbó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"aigua",
+			"cuina"
+		],
+		"mida": [
+			0.64,
+			1.281,
+			0.452
+		],
+		"triangles": 5368
+	},
+	"RV_SolarStill": {
+		"familia": "refugi",
+		"descripcio": "Destil·lador solar amb vidre inclinat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"aigua",
+			"exterior",
+			"terrat"
+		],
+		"mida": [
+			1.375,
+			0.836,
+			0.98
+		],
+		"triangles": 2420
+	}
+}

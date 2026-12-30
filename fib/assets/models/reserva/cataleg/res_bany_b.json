@@ -1,0 +1,190 @@
+{
+	"RV_MedicineCabinetMirror": {
+		"familia": "mobiliari",
+		"descripcio": "Armariet de farmaciola amb mirall, obert i amb flascons (z = 0 al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"bany",
+			"casa",
+			"motel",
+			"hospital"
+		],
+		"mida": [
+			0.614,
+			0.852,
+			0.527
+		],
+		"triangles": 6136
+	},
+	"RV_GasWaterHeater": {
+		"familia": "mobiliari",
+		"descripcio": "Escalfador de gas de paret amb tub de fums (z = 0 al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"bany",
+			"cuina",
+			"casa",
+			"gas"
+		],
+		"mida": [
+			0.37,
+			1.287,
+			0.203
+		],
+		"triangles": 5924
+	},
+	"RV_ElectricWaterHeater": {
+		"familia": "mobiliari",
+		"descripcio": "Termo elèctric de paret amb termòmetre (z = 0 al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"bany",
+			"cuina",
+			"casa",
+			"motel"
+		],
+		"mida": [
+			0.442,
+			1.04,
+			0.452
+		],
+		"triangles": 6112
+	},
+	"RV_TowelRailSwing": {
+		"familia": "mobiliari",
+		"descripcio": "Tovalloler de tres braços giratoris amb tovalloles (z = 0 al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"bany",
+			"cuina",
+			"casa",
+			"motel"
+		],
+		"mida": [
+			0.689,
+			0.65,
+			0.473
+		],
+		"triangles": 4392
+	},
+	"RV_PedalBin": {
+		"familia": "mobiliari",
+		"descripcio": "Paperera de pedal mig oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bany",
+			"casa",
+			"hospital",
+			"motel"
+		],
+		"mida": [
+			0.272,
+			0.596,
+			0.339
+		],
+		"triangles": 4016
+	},
+	"RV_WashstandIron": {
+		"familia": "mobiliari",
+		"descripcio": "Rentamans de ferro amb palangana, gerro i mirallet",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bany",
+			"dormitori",
+			"casa",
+			"poble",
+			"refugi"
+		],
+		"mida": [
+			0.556,
+			1.356,
+			0.518
+		],
+		"triangles": 10664
+	},
+	"RV_LaundrySinkStone": {
+		"familia": "mobiliari",
+		"descripcio": "Safareig de pedra amb fregador i roba en remull",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bugaderia",
+			"pati",
+			"casa",
+			"poble"
+		],
+		"mida": [
+			1.16,
+			1.045,
+			0.672
+		],
+		"triangles": 10724
+	},
+	"RV_WasherWringer": {
+		"familia": "mobiliari",
+		"descripcio": "Rentadora antiga de cuba amb escorredor de corrons",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bugaderia",
+			"casa",
+			"poble"
+		],
+		"mida": [
+			0.58,
+			1.177,
+			0.872
+		],
+		"triangles": 13152
+	},
+	"RV_WasherSeventies": {
+		"familia": "mobiliari",
+		"descripcio": "Rentadora dels setanta amb la porta oberta i roba",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bugaderia",
+			"casa",
+			"motel",
+			"cuina"
+		],
+		"mida": [
+			0.672,
+			1.074,
+			0.998
+		],
+		"triangles": 9752
+	},
+	"RV_MopBucket": {
+		"familia": "mobiliari",
+		"descripcio": "Cubell de zinc amb escorredor i pal de fregar",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bany",
+			"casa",
+			"hospital",
+			"motel",
+			"neteja"
+		],
+		"mida": [
+			0.526,
+			1.335,
+			0.747
+		],
+		"triangles": 7328
+	},
+	"RV_ToiletAccessories": {
+		"familia": "mobiliari",
+		"descripcio": "Escombreta, desembussador i portarotlles de peu",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bany",
+			"motel",
+			"casa",
+			"neteja"
+		],
+		"mida": [
+			0.478,
+			0.607,
+			0.266
+		],
+		"triangles": 4084
+	}
+}

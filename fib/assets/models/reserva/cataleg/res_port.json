@@ -1,0 +1,209 @@
+{
+	"RV_MooringBollard": {
+		"familia": "mar",
+		"descripcio": "Noray de fosa amb amarra donada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"moll"
+		],
+		"mida": [
+			1.257,
+			0.49,
+			0.777
+		],
+		"triangles": 3976
+	},
+	"RV_MooringBitts": {
+		"familia": "mar",
+		"descripcio": "Bita doble amb corda en vuit",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"moll",
+			"vaixell"
+		],
+		"mida": [
+			1.473,
+			0.5,
+			0.617
+		],
+		"triangles": 4016
+	},
+	"RV_FishBox": {
+		"familia": "mar",
+		"descripcio": "Caixa de fusta amb peix i sal",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"port",
+			"mercat",
+			"pesca",
+			"menjar"
+		],
+		"mida": [
+			0.56,
+			0.163,
+			0.36
+		],
+		"triangles": 2996
+	},
+	"RV_FishBoxStack": {
+		"familia": "mar",
+		"descripcio": "Piles de caixes de peix, una de caiguda",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"mercat",
+			"pesca"
+		],
+		"mida": [
+			1.561,
+			0.91,
+			0.986
+		],
+		"triangles": 8940
+	},
+	"RV_LobsterPots": {
+		"familia": "mar",
+		"descripcio": "Nanses de vímet apilades amb corda i suros",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"pesca"
+		],
+		"mida": [
+			1.368,
+			0.594,
+			1.145
+		],
+		"triangles": 14476
+	},
+	"RV_NetHeap": {
+		"familia": "mar",
+		"descripcio": "Xarxa amuntegada amb corda de suros",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"pesca"
+		],
+		"mida": [
+			1.807,
+			0.516,
+			1.631
+		],
+		"triangles": 14402
+	},
+	"RV_NetDrying": {
+		"familia": "mar",
+		"descripcio": "Xarxa estesa en pals, amb un estrip",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"pesca"
+		],
+		"mida": [
+			3.657,
+			2.124,
+			1.275
+		],
+		"triangles": 14302
+	},
+	"RV_AnchorLarge": {
+		"familia": "mar",
+		"descripcio": "Àncora d'almirallat amb cep de fusta i cadena",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"museu"
+		],
+		"mida": [
+			1.953,
+			0.459,
+			2.986
+		],
+		"triangles": 2692
+	},
+	"RV_AnchorGrapnel": {
+		"familia": "mar",
+		"descripcio": "Ruixó de quatre ungles amb corda",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"embarcacions"
+		],
+		"mida": [
+			0.705,
+			0.4,
+			0.958
+		],
+		"triangles": 3406
+	},
+	"RV_ChainHeap": {
+		"familia": "mar",
+		"descripcio": "Munt de cadena d'àncora",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"drassana",
+			"vaixell"
+		],
+		"mida": [
+			1.764,
+			0.269,
+			1.031
+		],
+		"triangles": 14400
+	},
+	"RV_BellBuoy": {
+		"familia": "mar",
+		"descripcio": "Boia de canal verda amb campana i llum, decantada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"mar"
+		],
+		"mida": [
+			2.003,
+			2.664,
+			1.737
+		],
+		"triangles": 4380
+	},
+	"RV_HarborBeacon": {
+		"familia": "mar",
+		"descripcio": "Far petit de bocana (5,7 m) amb balcó i llanterna",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"escullera"
+		],
+		"mida": [
+			2.2,
+			5.745,
+			2.58
+		],
+		"triangles": 9256
+	},
+	"RV_QuayLamp": {
+		"familia": "mar",
+		"descripcio": "Fanal de moll amb pantalla esmaltada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"moll",
+			"platja"
+		],
+		"mida": [
+			0.49,
+			3.286,
+			1.217
+		],
+		"triangles": 4608
+	}
+}
