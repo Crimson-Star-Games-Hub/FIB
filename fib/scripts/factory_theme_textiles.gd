@@ -73,7 +73,7 @@ func _build_spool_store(parent: Node3D) -> void:
 	# Cistelles de retalls a la cantonada sud-oest i prestatgeria de bobines
 	# tombada de costat amb les bobines i les teles escampades.
 	BRUTALIST.spawn_clavegueram(root, "crate", Vector3(-13.2, 0.0, -3.9), 8.0, 1.0, true)
-	BRUTALIST.spawn_clavegueram(root, "crate", Vector3(-10.6, 0.0, -3.6), -14.0, 0.9, true)
+	BRUTALIST.spawn_clavegueram(root, "crate", Vector3(-10.95, 0.0, -3.7), -14.0, 0.9, true)
 	_hero(root, "spool_rack_tipped", Vector3(-12.8, 0.0, -1.85), 90.0, true)
 
 

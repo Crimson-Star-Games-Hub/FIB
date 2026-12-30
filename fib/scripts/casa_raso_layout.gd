@@ -44,7 +44,7 @@ const RUG_POS := Vector3(-3.65, 0.0, 2.6)
 const COUCH_POS := Vector3(-6.66, 0.0, 1.55)
 const KITCHEN_POS := Vector3(-6.75, 0.0, -3.88)
 const BED_POS := Vector3(5.75, 0.0, -5.08)
-const WARDROBE_POS := Vector3(6.76, 0.0, -1.45)
+const WARDROBE_POS := Vector3(6.63, 0.0, -1.45)
 const CRATE_POS := Vector3(-2.4, 0.0, -5.35)
 
 ## Dins del menjador, davant de la porta, per rebre el jugador.
