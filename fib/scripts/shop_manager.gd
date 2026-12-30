@@ -22,6 +22,8 @@ signal stock_changed(vendor_id: StringName)
 #   display_name → nom visible a la botiga.
 #   faction      → facció del venedor: la relació mou els preus i, si és dolenta,
 #                  no ven res. Opcional: el mercat negre no fa preguntes.
+#   special      → { id_objecte: {count, min} }: només ho treu a qui té prou
+#                  Mercat negre el dia que omple la botiga.
 #   catalog      → { id_objecte: quantitat } (el que ven i quant n'hi ha).
 #   overrides    → { id_objecte: { buy_mult, sell_mult, note } } preus especials
 #                  opcionals. buy_mult/sell_mult són multiplicadors que s'apliquen
@@ -32,6 +34,10 @@ const VENDORS := {
 	"gasolinera": {
 		"faction": &"raso",
 		"display_name": "Joaquín · mercat de la gasolinera",
+		"special": {
+			"kit_primers_auxilis": {"count": 1, "min": 10},
+			"quitapenas": {"count": 2, "min": 20},
+		},
 		"catalog": {
 			"banda_medicinal": 2,
 			"bateria": 3,
@@ -159,6 +165,9 @@ const VENDORS := {
 	"barones": {
 		"faction": &"barons_de_jerez",
 		"display_name": "El Cambista · Casa de Canvi de los Barons",
+		"special": {
+			"escopeta_rovell": {"count": 1, "min": 20},
+		},
 		"catalog": {
 			"champagne": 1,
 			"cognac": 2,
@@ -184,6 +193,9 @@ const VENDORS := {
 	"tecnat": {
 		"faction": &"tecnat_al_andalus",
 		"display_name": "Ingeniera Salma · Delegació del Tecnat",
+		"special": {
+			"arc_voltage": {"count": 1, "min": 30},
+		},
 		"catalog": {
 			"radio_alt_rang": 1,
 			"bateria": 4,
@@ -228,6 +240,11 @@ const VENDORS := {
 	# La Estación (Ciudad Caos): mercat negre de La Sombra.
 	"estacion": {
 		"display_name": "La Sombra · mercado negro de La Estación",
+		"special": {
+			"pistola_plom": {"count": 1, "min": 10},
+			"quitapenas": {"count": 3, "min": 20},
+			"jaqueta_militar": {"count": 1, "min": 30},
+		},
 		"catalog": {
 			"banda_medicinal": 2,
 			"kit_primers_auxilis": 1,
@@ -315,6 +332,10 @@ func _fill_vendor_stock(vendor_id: String) -> void:
 	var entry: Dictionary = {}
 	for item_id in catalog.keys():
 		entry[String(item_id)] = int(catalog[item_id])
+	var special: Dictionary = def.get("special", {})
+	for item_id in special.keys():
+		if mercat_negre() >= int(special[item_id]["min"]):
+			entry[String(item_id)] = int(entry.get(String(item_id), 0)) + int(special[item_id]["count"])
 	stock[vendor_id] = entry
 
 
@@ -431,7 +452,8 @@ func _full_sell_price(vendor_id: StringName, def: ItemDef, durability: float) ->
 	var price := maxi(0, roundi(float(base) * mult * condition_factor(def, durability)))
 	var cheapest := buy_price(vendor_id, item_id, durability)
 	for other in VENDORS:
-		if (VENDORS[other]["catalog"] as Dictionary).has(String(item_id)):
+		if (VENDORS[other]["catalog"] as Dictionary).has(String(item_id)) \
+				or (VENDORS[other].get("special", {}) as Dictionary).has(String(item_id)):
 			cheapest = mini(cheapest, buy_price(StringName(other), item_id, durability))
 	return Market.cap_sell_price(price, cheapest, def.base_value)
 

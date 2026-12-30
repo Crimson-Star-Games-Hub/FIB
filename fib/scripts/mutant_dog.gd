@@ -36,9 +36,23 @@ func setup(
 	super.setup(p_name, max_hp, p_attack_damage, p_attack_type, p_xp, 0, resistances)
 
 
+## Supervivència que cal per esquarterar-lo, i per treure'n el doble de carn.
+const BUTCHER_MIN := 10
+const BUTCHER_GOOD := 25
+
 ## Un gos mutant deixa sobretot cuir i ferralla, no el botí humà genèric.
 func corpse_loot_table() -> Array:
 	return [&"cuir", &"ferralla", &"ferro_vell"]
+
+
+## Qui sap de criatures en treu carn aprofitable, sempre.
+func corpse_sure_loot() -> Array:
+	var gs := _game_state()
+	var survival := int(gs.call("get_attribute", Attribute.SUPERVIVENCIA)) if gs != null else 0
+	if survival < BUTCHER_MIN:
+		return []
+	return [{"id": &"filets", "count": 2 if survival >= BUTCHER_GOOD else 1},
+		{"id": &"cuir", "count": 1}]
 
 
 func _ready() -> void:

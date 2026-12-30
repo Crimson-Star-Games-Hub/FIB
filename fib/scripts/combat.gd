@@ -56,6 +56,9 @@ const AMMO_BY_DAMAGE := {
 ## Trets que dona cada unitat de munició (1 si no hi surt): una bateria en dona
 ## uns quants.
 const ROUNDS_PER_AMMO := {&"bateria": 4}
+## Cada punt de Voltage, un 1 % de trets que no gasten càrrega.
+const FREE_SHOT_PER_VOLTAGE := 0.01
+const FREE_SHOT_MAX := 0.5
 
 
 ## Objecte que cal portar per recarregar aquesta arma (&"" si no en gasta).
@@ -71,6 +74,13 @@ static func ammo_id(weapon: ItemDef) -> StringName:
 ## Trets que dona una unitat de la munició d'aquesta arma.
 static func rounds_per_ammo(weapon: ItemDef) -> int:
 	return int(ROUNDS_PER_AMMO.get(ammo_id(weapon), 1))
+
+
+## Probabilitat que un tret d'arc no gasti càrrega: qui en sap l'aprofita més.
+static func free_shot_chance(weapon: ItemDef, voltage: int) -> float:
+	if ammo_id(weapon) != &"bateria":
+		return 0.0
+	return minf(FREE_SHOT_MAX, float(voltage) * FREE_SHOT_PER_VOLTAGE)
 
 
 ## Cert si l'arma es juga cos a cos (tipus de mal Violència).

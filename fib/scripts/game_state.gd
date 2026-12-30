@@ -1788,6 +1788,8 @@ func consume_round(def: ItemDef) -> bool:
 	var current := rounds_in_magazine(def)
 	if current <= 0:
 		return false
+	if randf() < Combat.free_shot_chance(def, get_attribute(Attribute.VOLTAGE)):
+		return true
 	_magazines.set_rounds(def, _magazine_uid(def), current - 1)
 	emit_ammo_state(def)
 	return true

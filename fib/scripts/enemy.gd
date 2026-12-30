@@ -406,10 +406,7 @@ func effective_aggro_range() -> float:
 	var range := aggro_range
 	var gs := _game_state()
 	if _player_is_crouching():
-		range *= CROUCH_AGGRO_MULT
-		if gs != null and gs.has_method("has_talent") \
-				and bool(gs.call("has_talent", Talent.PAS_SILENCIOS)):
-			range *= Talent.CROUCH_DETECTION_MULT
+		range *= CROUCH_AGGRO_MULT * Perception.crouch_sight_factor(gs)
 	if gs != null and bool(gs.get("flashlight_on")):
 		range *= FLASHLIGHT_AGGRO_MULT
 	return range
@@ -440,6 +437,11 @@ func corpse_loot_table() -> Array:
 	return ItemDB.loot_pool()
 
 
+## Botí que surt sempre, a més del de la taula.
+func corpse_sure_loot() -> Array:
+	return []
+
+
 ## Construeix i configura el `CorpseLoot` d'aquest enemic. Els enemics amb
 ## `persistent_id` conserven el botí del cadàver entre escenes.
 func _spawn_corpse_loot() -> void:
@@ -451,6 +453,8 @@ func _spawn_corpse_loot() -> void:
 		corpse_loot_table(), CORPSE_LOOT_MIN_ITEMS, CORPSE_LOOT_MAX_ITEMS,
 		CORPSE_LOOT_COUNT_MIN, CORPSE_LOOT_COUNT_MAX, CORPSE_LOOT_EMPTY_CHANCE
 	)
+	entries.append_array(corpse_sure_loot())
+	LootContainer._merge_entries(entries)
 	if vaines_reward > 0:
 		entries.append({"id": ItemDB.VAINES_ITEM_ID, "count": vaines_reward})
 	var loot := CorpseLoot.new()

@@ -40,6 +40,9 @@ const LOOK_SWEEP := 80.0
 const LOOK_SWEEP_SPEED := 1.7
 
 # --- Soroll de les passes -----------------------------------------------------
+## Ajupit, cada punt d'Astúcia escurça un 0,5 % l'abast amb què et veuen.
+const ASTUCIA_SIGHT_PER_POINT := 0.005
+const ASTUCIA_SIGHT_MIN := 0.7
 const NOISE_CROUCHED := 0.32
 const NOISE_SLOW := 0.65
 const NOISE_WALK := 1.0
@@ -141,6 +144,18 @@ static func notices(body: Node3D, target: Vector3, crouched: bool) -> bool:
 	if forward.length_squared() < 0.0001:
 		return true
 	return forward.angle_to(to) <= deg_to_rad(VIEW_HALF_ANGLE)
+
+
+## Fins on es deixa veure qui va ajupit, segons l'Astúcia i el talent Pas
+## silenciós (1 = com tothom).
+static func crouch_sight_factor(gs: Node) -> float:
+	if gs == null or not gs.has_method("get_attribute"):
+		return 1.0
+	var factor := maxf(ASTUCIA_SIGHT_MIN,
+		1.0 - float(gs.call("get_attribute", Attribute.ASTUCIA)) * ASTUCIA_SIGHT_PER_POINT)
+	if bool(gs.call("has_talent", Talent.PAS_SILENCIOS)):
+		factor *= Talent.CROUCH_DETECTION_MULT
+	return factor
 
 
 ## Factor de soroll de les passes del jugador [0..1,25]: quiet no en fa, ajupit

@@ -313,7 +313,9 @@ func test_no_vendor_pays_more_than_another_asks() -> void:
 	for skill in [0, 30, 100]:
 		GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, skill)
 		for seller in ShopManager.VENDORS:
-			for item_id in ShopManager.VENDORS[seller]["catalog"]:
+			var goods: Array = ShopManager.VENDORS[seller]["catalog"].keys() \
+				+ ShopManager.VENDORS[seller].get("special", {}).keys()
+			for item_id in goods:
 				var cost: int = ShopManager.buy_price(StringName(seller), StringName(item_id))
 				for buyer in ShopManager.VENDORS:
 					var income: int = ShopManager.sell_price(StringName(buyer), StringName(item_id))
@@ -334,3 +336,18 @@ func test_selling_a_lot_lowers_the_price_until_tomorrow() -> void:
 	assert_true(ShopManager.sell_price(VENDOR, &"quitapenas") < first)
 	ShopManager.reset_all_stock()
 	assert_eq(ShopManager.sell_price(VENDOR, &"quitapenas"), first, "L'endemà torna a pagar igual")
+
+
+## Qui coneix el Mercat negre veu mercaderia que els altres no.
+func test_black_market_shows_special_goods() -> void:
+	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 0)
+	ShopManager.reset_all_stock()
+	assert_eq(ShopManager.stock_of(&"estacion", &"pistola_plom"), 0)
+	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 30)
+	ShopManager.reset_all_stock()
+	for vendor_id in ShopManager.VENDORS:
+		for item_id in ShopManager.VENDORS[vendor_id].get("special", {}):
+			assert_true(ItemDB.by_id(StringName(item_id)) != null, "Existeix %s" % item_id)
+			assert_gt(ShopManager.stock_of(StringName(vendor_id), StringName(item_id)), 0, item_id)
+	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 0)
+	ShopManager.reset_all_stock()
