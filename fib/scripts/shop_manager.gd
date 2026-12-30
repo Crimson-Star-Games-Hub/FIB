@@ -22,6 +22,8 @@ signal stock_changed(vendor_id: StringName)
 #   display_name → nom visible a la botiga.
 #   faction      → facció del venedor: la relació mou els preus i, si és dolenta,
 #                  no ven res. Opcional: el mercat negre no fa preguntes.
+#   special      → { id_objecte: {count, min} }: només ho treu a qui té prou
+#                  Mercat negre el dia que omple la botiga.
 #   catalog      → { id_objecte: quantitat } (el que ven i quant n'hi ha).
 #   overrides    → { id_objecte: { buy_mult, sell_mult, note } } preus especials
 #                  opcionals. buy_mult/sell_mult són multiplicadors que s'apliquen
@@ -32,6 +34,10 @@ const VENDORS := {
 	"gasolinera": {
 		"faction": &"raso",
 		"display_name": "Joaquín · mercat de la gasolinera",
+		"special": {
+			"kit_primers_auxilis": {"count": 1, "min": 10},
+			"quitapenas": {"count": 2, "min": 20},
+		},
 		"catalog": {
 			"banda_medicinal": 2,
 			"bateria": 3,
@@ -159,6 +165,9 @@ const VENDORS := {
 	"barones": {
 		"faction": &"barons_de_jerez",
 		"display_name": "El Cambista · Casa de Canvi de los Barons",
+		"special": {
+			"escopeta_rovell": {"count": 1, "min": 20},
+		},
 		"catalog": {
 			"champagne": 1,
 			"cognac": 2,
@@ -184,6 +193,9 @@ const VENDORS := {
 	"tecnat": {
 		"faction": &"tecnat_al_andalus",
 		"display_name": "Ingeniera Salma · Delegació del Tecnat",
+		"special": {
+			"arc_voltage": {"count": 1, "min": 30},
+		},
 		"catalog": {
 			"radio_alt_rang": 1,
 			"bateria": 4,
@@ -228,6 +240,11 @@ const VENDORS := {
 	# La Estación (Ciudad Caos): mercat negre de La Sombra.
 	"estacion": {
 		"display_name": "La Sombra · mercado negro de La Estación",
+		"special": {
+			"pistola_plom": {"count": 1, "min": 10},
+			"quitapenas": {"count": 3, "min": 20},
+			"jaqueta_militar": {"count": 1, "min": 30},
+		},
 		"catalog": {
 			"banda_medicinal": 2,
 			"kit_primers_auxilis": 1,
@@ -253,6 +270,10 @@ const VENDORS := {
 	},
 }
 
+## Com més n'hi vens el mateix dia, menys en paga: el que baixa el preu per cada
+## 100 Vaines de valor venudes del mateix objecte, i fins on pot baixar.
+const GLUT_PER_100_VALUE := 0.15
+const GLUT_MIN := 0.5
 ## Fracció del preu que conserva una arma trencada del tot; una de sencera val el
 ## 100 % i entremig puja en proporció a la durabilitat.
 const MIN_CONDITION_PRICE := 0.2
@@ -263,6 +284,8 @@ var stock: Dictionary = {}
 ## de la més gastada a la més sencera: { vendor_id: { item_id: [float] } }. Són
 ## part de `stock`; les unitats que no hi surten són noves.
 var worn_stock: Dictionary = {}
+## Unitats que el jugador ha venut avui: { vendor_id: { item_id: count } }.
+var sold_today: Dictionary = {}
 ## Últim dia de joc en què s'ha fet el reset de l'estoc.
 var last_reset_day := -1
 
@@ -298,6 +321,7 @@ func current_day() -> int:
 func reset_all_stock() -> void:
 	stock.clear()
 	worn_stock.clear()
+	sold_today.clear()
 	for vendor_id in VENDORS.keys():
 		_fill_vendor_stock(String(vendor_id))
 
@@ -308,6 +332,10 @@ func _fill_vendor_stock(vendor_id: String) -> void:
 	var entry: Dictionary = {}
 	for item_id in catalog.keys():
 		entry[String(item_id)] = int(catalog[item_id])
+	var special: Dictionary = def.get("special", {})
+	for item_id in special.keys():
+		if mercat_negre() >= int(special[item_id]["min"]):
+			entry[String(item_id)] = int(entry.get(String(item_id), 0)) + int(special[item_id]["count"])
 	stock[vendor_id] = entry
 
 
@@ -394,17 +422,43 @@ func buy_price(vendor_id: StringName, item_id: StringName, durability: float = -
 
 
 ## Preu que et paguen per vendre un objecte a aquest venedor (0 si no val res).
-## El límit respecte del preu de compra és a `Market.cap_sell_price`.
+## El límit respecte del preu de compra és a `Market.cap_sell_price`: el mira a
+## tots els venedors, perquè portar-ne d'un a l'altre no sigui un negoci segur.
 func sell_price(vendor_id: StringName, item_id: StringName, durability: float = -1.0) -> int:
 	var def := ItemDB.by_id(item_id)
 	if def == null:
 		return 0
+	return _after_glut(_full_sell_price(vendor_id, def, durability), def,
+		sold_units(vendor_id, item_id))
+
+
+## Unitats d'aquest objecte que el jugador li ha venut avui.
+func sold_units(vendor_id: StringName, item_id: StringName) -> int:
+	return int((sold_today.get(String(vendor_id), {}) as Dictionary).get(String(item_id), 0))
+
+
+func _after_glut(price: int, def: ItemDef, sold: int) -> int:
+	if price <= 0:
+		return 0
+	var gs := _game_state()
+	if gs != null and gs.has_talent(Talent.CONTACTES):
+		return price
+	var drop := GLUT_PER_100_VALUE * float(def.base_value * sold) / 100.0
+	return maxi(1, roundi(float(price) * maxf(GLUT_MIN, 1.0 - drop)))
+
+
+func _full_sell_price(vendor_id: StringName, def: ItemDef, durability: float) -> int:
+	var item_id := def.id
 	var base := Market.sell_price(def.base_value, mercat_negre(), market_sell_multiplier())
 	var mult: float = override(vendor_id, item_id).get("sell_mult", 1.0) \
 		* (1.0 + Faction.price_shift(vendor_faction(vendor_id)))
 	var price := maxi(0, roundi(float(base) * mult * condition_factor(def, durability)))
-	return Market.cap_sell_price(
-		price, buy_price(vendor_id, item_id, durability), def.base_value)
+	var cheapest := buy_price(vendor_id, item_id, durability)
+	for other in VENDORS:
+		if (VENDORS[other]["catalog"] as Dictionary).has(String(item_id)) \
+				or (VENDORS[other].get("special", {}) as Dictionary).has(String(item_id)):
+			cheapest = mini(cheapest, buy_price(StringName(other), item_id, durability))
+	return Market.cap_sell_price(price, cheapest, def.base_value)
 
 
 ## Durabilitat de les unitats usades que té el venedor (la més gastada primer).
@@ -426,12 +480,19 @@ func buy_total(vendor_id: StringName, item_id: StringName, count: int) -> int:
 func sell_total(vendor_id: StringName, item_id: StringName, count: int) -> int:
 	var def := ItemDB.by_id(item_id)
 	var gs := _game_state()
-	if def == null or gs == null or not def.is_durable():
-		return sell_price(vendor_id, item_id) * count
+	if def == null or gs == null:
+		return 0
 	var total := 0
+	var sold := sold_units(vendor_id, item_id)
+	if not def.is_durable():
+		var full := _full_sell_price(vendor_id, def, -1.0)
+		for i in range(count):
+			total += _after_glut(full, def, sold + i)
+		return total
 	var units: Array = gs.inventory.sale_order(def.id, gs.equipped_weapon_uid())
 	for i in range(mini(count, units.size())):
-		total += sell_price(vendor_id, item_id, float(units[i].durability))
+		total += _after_glut(
+			_full_sell_price(vendor_id, def, float(units[i].durability)), def, sold + i)
 	return total
 
 
@@ -525,6 +586,8 @@ func sell_to_vendor(vendor_id: StringName, item_id: StringName, count: int = 1) 
 	else:
 		gs.inventory.remove_item(def.id, count)
 	gs.inventory.add_vaines(income)
+	var sales: Dictionary = sold_today.get_or_add(String(vendor_id), {})
+	sales[String(item_id)] = int(sales.get(String(item_id), 0)) + count
 	_change_stock(vendor_id, item_id, count)
 	return true
 

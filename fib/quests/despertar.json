@@ -11,9 +11,9 @@
     {"flag": "alcalde_sortida_pendent", "value": true}
   ],
   "objectives": [
-    {"id": "parlar_amb_alcalde", "description": "Parla amb l'Alcalde a l'ajuntament", "type": "flag", "target": "parlar_amb_alcalde", "value": true},
-    {"id": "activar_inhibidor", "description": "Activa l'Inhibidor al búnker", "type": "flag", "target": "tt_inhib_dialeg", "value": true, "show_if": {"flag": "parlar_amb_alcalde", "value": true}},
-    {"id": "tornar_alcalde", "description": "Torna a parlar amb l'Alcalde", "type": "flag", "target": "tt_inhib_ja_parlat", "value": true, "show_if": {"flag": "tt_inhib_dialeg", "value": true}}
+    {"id": "parlar_amb_alcalde", "xp": 100, "description": "Parla amb l'Alcalde a l'ajuntament", "type": "flag", "target": "parlar_amb_alcalde", "value": true},
+    {"id": "activar_inhibidor", "xp": 300, "description": "Activa l'Inhibidor al búnker", "type": "flag", "target": "tt_inhib_dialeg", "value": true, "show_if": {"flag": "parlar_amb_alcalde", "value": true}},
+    {"id": "tornar_alcalde", "xp": 200, "description": "Torna a parlar amb l'Alcalde", "type": "flag", "target": "tt_inhib_ja_parlat", "value": true, "show_if": {"flag": "tt_inhib_dialeg", "value": true}}
   ],
   "rewards": {"xp": 0, "vaines": 0}
 }

@@ -7,7 +7,7 @@ class_name Talent
 ## que es compleixi el mínim de l'habilitat.
 ##
 ## Els talents bàsics són l'arrel de cada branca: costen 1 punt i requereixen
-## `min_ability = 0`. Més endavant s'hi afegiran talents de 10, 25, 50, 75 i 100.
+## `min_ability = 0`. Cada branca en té un segon que demana habilitat.
 ## Els efectes concrets viuen als sistemes que els apliquen (combat, salut,
 ## durabilitat, detecció, diàleg i mercat); aquest fitxer només és el registre.
 
@@ -25,17 +25,36 @@ const VEU_FERMA := &"veu_ferma"
 const PAS_SILENCIOS := &"pas_silencios"
 const REGATEIG := &"regateig"
 
+const SOLDADURA_FINA := &"soldadura_fina"
+const MA_RAPIDA := &"ma_rapida"
+const BONA_BENA := &"bona_bena"
+const ESTOMAC_DE_FERRO := &"estomac_de_ferro"
+const POLS_FERM := &"pols_ferm"
+const ALE_LLARG := &"ale_llarg"
+const A_CREMAROBA := &"a_cremaroba"
+const CONDENSADOR := &"condensador"
+const PRESENCIA := &"presencia"
+const COP_A_L_OMBRA := &"cop_a_l_ombra"
+const CONTACTES := &"contactes"
+
 ## Talents bàsics: l'arrel de cada branca, costen 1 punt i no exigeixen un
-## mínim d'habilitat. Els talents avançats futurs (mínims 10, 25, 50, 75 i 100)
-## s'afegiran a `ALL`, no pas aquí.
+## mínim d'habilitat. La creació de personatge només ofereix aquests.
 const BASIC: Array[StringName] = [
 	AILLAMENT, MANTENIMENT, ULTIM_ALE, PELL_DURA,
 	TIRADOR, GUARDIA_FERMA, POLVORA_BRUTA, SOBRECARREGA,
 	VEU_FERMA, PAS_SILENCIOS, REGATEIG,
 ]
 
+## Segon talent de cada habilitat: demana `ADVANCED_MIN` punts en aquella
+## habilitat, però no pas haver après el bàsic.
+const ADVANCED: Array[StringName] = [
+	SOLDADURA_FINA, MA_RAPIDA, BONA_BENA, ESTOMAC_DE_FERRO,
+	POLS_FERM, ALE_LLARG, A_CREMAROBA, CONDENSADOR,
+	PRESENCIA, COP_A_L_OMBRA, CONTACTES,
+]
+
 ## Tots els talents, en ordre de visualització (per perícia, combat i social).
-const ALL: Array[StringName] = BASIC
+const ALL: Array[StringName] = BASIC + ADVANCED
 
 # --- Balanç dels efectes ------------------------------------------------------
 
@@ -57,6 +76,21 @@ const AUTHORITY_DIALOGUE_BONUS := 10
 ## Preus amb Regateig: comprar més barat i vendre més car.
 const MARKET_BUY_MULT := 0.95
 const MARKET_SELL_MULT := 1.05
+
+const ADVANCED_MIN := 15
+const EXTRA_CRAFTED := 1
+const RELOAD_TIME_MULT := 0.8
+const HEAL_MULT := 1.25
+const FOOD_MULT := 1.5
+const SPREAD_MULT := 0.7
+const HEAVY_COST_MULT := 0.6
+const POINT_BLANK_RANGE := 5.0
+const POINT_BLANK_MULT := 1.2
+const FREE_SHOT_BONUS := 0.2
+const INTIMIDATION_BONUS := 0.15
+const SNEAK_MULT := 1.25
+## Preu de tornar a repartir els talents, en Vaines per nivell.
+const RESPEC_COST_PER_LEVEL := 40
 
 ## Talent ofensiu que millora cada tipus de mal. La Violència no hi és perquè
 ## el seu talent bàsic és defensiu (Guàrdia ferma).
@@ -151,6 +185,83 @@ const DEFS := {
 		"cost": 1,
 		"name": "Regateig",
 		"description": "Compres un 5% més barat i vens un 5% més car.",
+	},
+	SOLDADURA_FINA: {
+		"ability": Attribute.ELECTRONICA,
+		"min_ability": ADVANCED_MIN,
+		"cost": 1,
+		"name": "Soldadura fina",
+		"description": "Cada recepta d'Electrònica et dona una unitat més.",
+	},
+	MA_RAPIDA: {
+		"ability": Attribute.MECANICA,
+		"min_ability": ADVANCED_MIN,
+		"cost": 1,
+		"name": "Mà ràpida",
+		"description": "Recarregues un 25% més de pressa.",
+	},
+	BONA_BENA: {
+		"ability": Attribute.MEDICINA,
+		"min_ability": ADVANCED_MIN,
+		"cost": 1,
+		"name": "Bona bena",
+		"description": "Les benes, els remeis i els kits et curen un 25% més.",
+	},
+	ESTOMAC_DE_FERRO: {
+		"ability": Attribute.SUPERVIVENCIA,
+		"min_ability": ADVANCED_MIN,
+		"cost": 1,
+		"name": "Estómac de ferro",
+		"description": "El menjar et cura un 50% més.",
+	},
+	POLS_FERM: {
+		"ability": Attribute.PLOM,
+		"min_ability": ADVANCED_MIN,
+		"cost": 1,
+		"name": "Pols ferm",
+		"description": "Les armes de Plom es desvien un 30% menys.",
+	},
+	ALE_LLARG: {
+		"ability": Attribute.VIOLENCIA,
+		"min_ability": ADVANCED_MIN,
+		"cost": 1,
+		"name": "Alè llarg",
+		"description": "Els cops forts gasten un 40% menys de resistència.",
+	},
+	A_CREMAROBA: {
+		"ability": Attribute.ROVELL,
+		"min_ability": ADVANCED_MIN,
+		"cost": 1,
+		"name": "A cremaroba",
+		"description": "+20% de mal amb armes de Rovell a menys de 5 metres.",
+	},
+	CONDENSADOR: {
+		"ability": Attribute.VOLTAGE,
+		"min_ability": ADVANCED_MIN,
+		"cost": 1,
+		"name": "Condensador",
+		"description": "Un 20% més de trets que no gasten càrrega.",
+	},
+	PRESENCIA: {
+		"ability": Attribute.AUTORITAT,
+		"min_ability": ADVANCED_MIN,
+		"cost": 1,
+		"name": "Presència",
+		"description": "+15% de probabilitat d'intimidar.",
+	},
+	COP_A_L_OMBRA: {
+		"ability": Attribute.ASTUCIA,
+		"min_ability": ADVANCED_MIN,
+		"cost": 1,
+		"name": "Cop a l'ombra",
+		"description": "Els atacs per sorpresa fan un 25% més de mal.",
+	},
+	CONTACTES: {
+		"ability": Attribute.MERCAT_NEGRE,
+		"min_ability": ADVANCED_MIN,
+		"cost": 1,
+		"name": "Contactes",
+		"description": "Els preus no baixen encara que venguis molt d'una cosa.",
 	},
 }
 

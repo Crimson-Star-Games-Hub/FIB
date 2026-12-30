@@ -309,6 +309,9 @@ func _primary_action() -> void:
 			_flash_header("+%.0f PV" % healed)
 		elif def.id == &"tiza":
 			_flash_header("EUFÒRIA")
+	elif def.is_food():
+		var coming := GameState.eat(def)
+		_flash_header("+%.0f PV A POC A POC" % coming if coming > 0.0 else "ARA NO TENS GANA")
 	# El inventari canvia (consumeix), així que _on_contents ja refresca.
 
 
@@ -945,8 +948,11 @@ func _update_details() -> void:
 		if not equipped_armor.is_empty():
 			lines.append("Total equipat: %s" % Armor.combined_protection_text(equipped_armor))
 	if def.is_consumable() and def.heal_amount > 0.0:
-		var heal_total := def.heal_amount * (1.0 + float(GameState.get_attribute(Attribute.MEDICINA)) * 0.01)
+		var heal_total := def.heal_amount * (1.0 + float(GameState.get_attribute(Attribute.MEDICINA)) * 0.01) \
+			* GameState.healing_talent_multiplier()
 		lines.append("Cura: %.0f PV (amb Medicina)" % heal_total)
+	if def.is_food():
+		lines.append("Cura: %.0f PV a poc a poc, fora de combat (amb Supervivència)" % GameState.food_heal(def))
 	if def.id == &"tiza":
 		lines.append("Eufòria temporal: més moviment, atac cos a cos i recàrrega.")
 		lines.append("Després arriba la baixada: el cos va més lent i la vista es torna borrosa a estones.")
@@ -966,6 +972,9 @@ func _update_details() -> void:
 	elif def.is_consumable():
 		_action_btn.visible = true
 		_action_btn.text = "Usar"
+	elif def.is_food():
+		_action_btn.visible = true
+		_action_btn.text = "Menjar"
 	else:
 		_action_btn.visible = false
 

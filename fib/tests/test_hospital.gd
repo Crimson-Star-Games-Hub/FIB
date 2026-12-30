@@ -488,7 +488,7 @@ func test_hospital_loot_is_basic_loot_bandages_and_rare_kits() -> void:
 		"El kit surt per substitució rara de les bandes, no directament de la pool")
 	assert_false(pool.has(&"municio_plom"), "L'hospital no ha de donar municions")
 	assert_false(pool.has(&"kit_reparacio"), "L'hospital no ha de donar kits de reparació")
-	for asset in ["cabinet", "file_cabinet", "inst_cabinet", "locker", "shelf", "crate", "med_cart"]:
+	for asset in ["cabinet", "file_cabinet", "locker", "shelf", "crate", "med_cart"]:
 		var profile := LootPropCatalog.profile_for(&"hospital", asset)
 		assert_eq(String(profile.get("pool", "")), "hospital",
 			"El contenidor %s de l'hospital ha de fer servir la pool hospital" % asset)

@@ -180,12 +180,8 @@ func effective_sight_range() -> float:
 	if _player_is_invisible():
 		return 0.0
 	if player_is_crouching():
-		var range := NPC.FACTION_SIGHT_RANGE * NPC.CROUCH_SIGHT_MULT
-		var gs := npc._game_state()
-		if gs != null and gs.has_method("has_talent") \
-				and bool(gs.call("has_talent", Talent.PAS_SILENCIOS)):
-			range *= Talent.CROUCH_DETECTION_MULT
-		return range
+		return NPC.FACTION_SIGHT_RANGE * NPC.CROUCH_SIGHT_MULT \
+			* Perception.crouch_sight_factor(npc._game_state())
 	return NPC.FACTION_SIGHT_RANGE
 
 

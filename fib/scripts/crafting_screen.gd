@@ -353,6 +353,8 @@ func _build_ui() -> void:
 		["TOTES LES HABILITATS", &""],
 		["MECÀNICA", Attribute.MECANICA],
 		["ELECTRÒNICA", Attribute.ELECTRONICA],
+		["MEDICINA", Attribute.MEDICINA],
+		["SUPERVIVÈNCIA", Attribute.SUPERVIVENCIA],
 	]:
 		_skill_filter_option.add_item(String(entry[0]))
 		_skill_filter_option.set_item_metadata(
@@ -960,9 +962,10 @@ func _update_tabs() -> void:
 
 
 func _update_skills() -> void:
-	_skill_label.text = "%s   ·   %s   ·   %s" % [
+	_skill_label.text = "%s   ·   %s   ·   %s   ·   %s" % [
 		Crafting.skill_tier_summary(Attribute.MECANICA),
 		Crafting.skill_tier_summary(Attribute.ELECTRONICA),
+		Crafting.skill_tier_summary(Attribute.MEDICINA),
 		Crafting.skill_tier_summary(Attribute.SUPERVIVENCIA),
 	]
 

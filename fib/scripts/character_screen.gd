@@ -432,6 +432,9 @@ func _build_talents_page() -> VBoxContainer:
 	_talents_panel = TalentPanelScript.new()
 	_talents_panel.name = "PanellTalents"
 	_talents_panel.learn_requested.connect(_on_learn_talent)
+	_talents_panel.respec_requested.connect(func() -> void:
+		if GameState.respec_talents():
+			_refresh())
 	page.add_child(_talents_panel)
 	# Aliasos perquè la resta de la pantalla i les proves hi accedeixin igual.
 	_talent_buttons = _talents_panel.talent_buttons

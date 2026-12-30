@@ -384,7 +384,9 @@ func sale_order(id: StringName, equipped_uid: int = 0) -> Array:
 	var units: Array = []
 	for stack in stacks():
 		if (stack.def as ItemDef).id == id:
-			units.append(stack)
+			# Una entrada per unitat: les Quitapenas s'apilen i tenen desgast.
+			for i in range(int(stack.count)):
+				units.append(stack)
 	units.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var a_equipped := int(a.uid) == equipped_uid
 		if a_equipped != (int(b.uid) == equipped_uid):

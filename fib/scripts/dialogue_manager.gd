@@ -401,6 +401,8 @@ func resolve_choice(choice: Dictionary, apply_effects_now: bool = true) -> Dicti
 		effects = choice.get("fail_effects", choice.get("failure_effects", choice.get("failEffects", [])))
 		next = choice.get("next_fail", choice.get("next_failure", choice.get("fail_next", choice.get("next", null))))
 	if apply_effects_now:
+		if check != null and success:
+			effects = effects + [_check_xp_effect(check, choice)]
 		_apply_effects(effects)
 		# Les regles `next_if` es resolen després dels efectes perquè puguin
 		# consultar els flags que la mateixa resposta acaba de canviar.
@@ -411,6 +413,15 @@ func resolve_choice(choice: Dictionary, apply_effects_now: bool = true) -> Dicti
 		"effects": effects,
 		"next": next,
 		"action": String(choice.get("action", "")),
+	}
+
+
+## Convèncer algú també ensenya: experiència d'un sol cop per cada control superat.
+func _check_xp_effect(check: Variant, choice: Dictionary) -> Dictionary:
+	return {
+		"xp": XpRewards.for_check(check),
+		"once": "xp_check_%s_%s_%s" % [current_npc_id, current_node_id,
+			String(choice.get("label", "")).md5_text().left(8)],
 	}
 
 

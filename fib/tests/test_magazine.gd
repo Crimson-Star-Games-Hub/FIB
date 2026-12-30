@@ -337,6 +337,7 @@ func test_there_is_enough_ammo_in_the_world() -> void:
 
 
 func test_the_arc_spends_batteries() -> void:
+	GameState.stats.set_attribute(Attribute.VOLTAGE, 0)
 	var player = preload("res://scripts/player.gd").new()
 	var arc := ItemDB.arc_voltage()
 	GameState.inventory.add_item(arc, 1)

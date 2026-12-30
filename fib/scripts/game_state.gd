@@ -48,6 +48,8 @@ signal pinned_recipe_changed(recipe_id: StringName)
 signal provincial_location_discovered(location_id: StringName)
 
 # --- Efectes de la Tiza -------------------------------------------------------
+## Segons de vista borrosa de cada copa.
+const ALCOHOL_SECONDS := 4.0
 const TizaEffectsScript := preload("res://scripts/tiza_effects.gd")
 const ProvincialMapDataScript := preload("res://scripts/provincial_map_data.gd")
 const MapDataScript := preload("res://scripts/map_data.gd")
@@ -111,6 +113,8 @@ var _equipped_uid: Dictionary = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLO
 var _magazines := MagazineStore.new()
 ## Fases, temporitzadors i multiplicadors de la Dosi de Tiza.
 var _tiza_effects = TizaEffectsScript.new()
+## Menjar que encara fa efecte.
+var digestion := Digestion.new()
 ## Propietaris dels modals oberts (pantalles, diàlegs i transicions). L'últim
 ## que s'hi afegeix és el que té el focus; el joc només es desbloqueja quan la
 ## pila queda buida. Així inventari, botiga, diàleg i càrrega no es poden
@@ -250,6 +254,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	advance_tiza_effects(delta)
+	digestion.tick(delta, health)
 
 
 ## Crea de zero les estadístiques, la salut i l'inventari i els connecta.
@@ -268,6 +273,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	_equipped_uid = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLOT_BOTTOM: 0}
 	_magazines.clear()
 	_tiza_effects.reset()
+	digestion.reset()
 	learned_talents.clear()
 	_last_stand_day = -1
 	flashlight_on = false
@@ -416,7 +422,9 @@ func _connect_signals() -> void:
 	)
 	stats.attribute_changed.connect(_on_attribute_changed)
 	health.hp_changed.connect(func(cur: float, mx: float) -> void: health_changed.emit(cur, mx))
-	health.damaged.connect(func(amt: float, t: StringName) -> void: damaged.emit(amt, t))
+	health.damaged.connect(func(amt: float, t: StringName) -> void:
+		digestion.interrupt()
+		damaged.emit(amt, t))
 	health.healed.connect(func(amt: float) -> void: healed.emit(amt))
 	health.died.connect(func() -> void: died.emit())
 	inventory.contents_changed.connect(func() -> void: inventory_changed.emit())
@@ -498,8 +506,12 @@ func has_visited_zone(zone_key: String) -> bool:
 
 ## Marca una zona com a visitada perquè el títol emergent no torni a sortir.
 func mark_zone_visited(zone_key: String) -> void:
-	if not zone_key.is_empty():
-		visited_zones[zone_key] = true
+	if zone_key.is_empty() or has_visited_zone(zone_key):
+		return
+	visited_zones[zone_key] = true
+	# La introducció és d'un altre personatge.
+	if XpRewards.is_discovery(zone_key) and not first_mission:
+		gain_xp(XpRewards.DISCOVERY)
 
 
 ## Cert si una sala o zona del mapa local ja s'ha explorat en aquesta partida.
@@ -926,6 +938,7 @@ func to_save_data() -> Dictionary:
 		"equipment_uids": equipment_uids,
 		"magazines": _magazines.to_save_data(),
 		"drugs": _tiza_effects.to_save_data(),
+		"digestion": digestion.pending,
 		"relations": relation_values,
 		"variants": _collect_item_variants(),
 		"world": {
@@ -1031,6 +1044,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	_magazines.restore(data.get("magazines", {}), inventory)
 	var drugs: Dictionary = data.get("drugs", {})
 	_tiza_effects.restore_from_save_data(drugs)
+	digestion.pending = float(data.get("digestion", 0.0))
 
 	var world: Dictionary = data.get("world", {})
 	dead_enemies.clear()
@@ -1213,6 +1227,30 @@ func learn_talent(talent_id: StringName) -> bool:
 	learned_talents.append(talent_id)
 	_sync_talent_max_hp()
 	talent_learned.emit(talent_id)
+	return true
+
+
+## Vaines que costa tornar a repartir els talents.
+func respec_cost() -> int:
+	return stats.level * Talent.RESPEC_COST_PER_LEVEL
+
+
+## Cert si es poden tornar a repartir ara: cal tenir-ne, poder-ho pagar i no
+## estar en perill.
+func can_respec_talents() -> bool:
+	return not learned_talents.is_empty() and inventory.vaines >= respec_cost() \
+		and Rest.is_safe(get_tree())
+
+
+## Desaprèn tots els talents, en torna els punts i cobra les Vaines.
+func respec_talents() -> bool:
+	if not can_respec_talents() or not inventory.spend_vaines(respec_cost()):
+		return false
+	for talent_id in learned_talents:
+		stats.talent_points += Talent.cost(talent_id)
+	learned_talents.clear()
+	_sync_talent_max_hp()
+	talent_points_changed.emit(stats.talent_points)
 	return true
 
 
@@ -1774,9 +1812,18 @@ func consume_round(def: ItemDef) -> bool:
 	var current := rounds_in_magazine(def)
 	if current <= 0:
 		return false
+	if randf() < free_shot_chance(def):
+		return true
 	_magazines.set_rounds(def, _magazine_uid(def), current - 1)
 	emit_ammo_state(def)
 	return true
+
+
+func free_shot_chance(def: ItemDef) -> float:
+	var chance := Combat.free_shot_chance(def, get_attribute(Attribute.VOLTAGE))
+	if Combat.ammo_id(def) == &"bateria" and has_talent(Talent.CONDENSADOR):
+		chance += Talent.FREE_SHOT_BONUS
+	return chance
 
 
 ## Omple el carregador d'una arma sense gastar munició (trampes i proves).
@@ -1901,6 +1948,34 @@ func use_item(id_or_def) -> float:
 	return apply_consumable_effect(def)
 
 
+## Menja (o beu) un aliment: cura a poc a poc fora de combat. Qui no té cap ferida
+## no el malgasta, però beure alcohol sempre es pot. Retorna els PV que donarà.
+func eat(id_or_def) -> float:
+	var def := _resolve_def(id_or_def)
+	if def == null or not def.is_food() or health.is_dead() or not inventory.has_item(def.id):
+		return 0.0
+	var alcohol := _is_alcohol(def.id)
+	var missing := health.max_hp() - health.current_hp() - digestion.pending
+	if missing < 1.0 and not alcohol:
+		return 0.0
+	inventory.remove_item(def.id, 1)
+	var amount := food_heal(def)
+	digestion.pending += amount
+	if alcohol:
+		alcohol_consumed.emit(ALCOHOL_SECONDS)
+	return amount
+
+
+## PV que li dóna un aliment a aquest personatge.
+func food_heal(def: ItemDef) -> float:
+	return Digestion.heal_for(def, get_attribute(Attribute.SUPERVIVENCIA)) \
+		* (Talent.FOOD_MULT if has_talent(Talent.ESTOMAC_DE_FERRO) else 1.0)
+
+
+func healing_talent_multiplier() -> float:
+	return Talent.HEAL_MULT if has_talent(Talent.BONA_BENA) else 1.0
+
+
 ## Aplica l'efecte d'un consumible sense tocar l'inventari (ho fan servir
 ## `use_item` i els consumibles que es prenen directament del món). Retorna
 ## els PV curats.
@@ -1909,11 +1984,11 @@ func apply_consumable_effect(def: ItemDef) -> float:
 		return 0.0
 	var healed := 0.0
 	if def.heal_amount > 0.0:
-		healed = heal(def.heal_amount)
+		healed = heal(def.heal_amount * healing_talent_multiplier())
 	if def.id == &"tiza":
 		use_tiza()
 	if _is_alcohol(def.id):
-		alcohol_consumed.emit(4.0)
+		alcohol_consumed.emit(ALCOHOL_SECONDS)
 	return healed
 
 

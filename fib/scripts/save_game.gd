@@ -315,6 +315,7 @@ func build_save_data() -> Dictionary:
 		"shop": {
 			"stock": ShopManager.stock.duplicate(true),
 			"worn_stock": ShopManager.worn_stock.duplicate(true),
+			"sold_today": ShopManager.sold_today.duplicate(true),
 			"last_reset_day": ShopManager.last_reset_day,
 		},
 		"clock": {
@@ -456,6 +457,7 @@ func _restore_data(data: Dictionary) -> bool:
 	var shop: Dictionary = data.get("shop", {})
 	ShopManager.stock = shop.get("stock", {}).duplicate(true)
 	ShopManager.worn_stock = shop.get("worn_stock", {}).duplicate(true)
+	ShopManager.sold_today = shop.get("sold_today", {}).duplicate(true)
 	ShopManager.last_reset_day = int(shop.get("last_reset_day", -1))
 
 	var alert := get_node_or_null("/root/FactionAlert")

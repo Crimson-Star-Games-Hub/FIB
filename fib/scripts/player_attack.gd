@@ -76,7 +76,10 @@ func _kick(angle: float) -> void:
 
 func _spread(weapon: ItemDef) -> float:
 	var flat := Vector2(_player.velocity.x, _player.velocity.z).length()
-	return ShotModel.spread(weapon, flat, _player.is_aiming(), _player.is_crouching())
+	var angle := ShotModel.spread(weapon, flat, _player.is_aiming(), _player.is_crouching())
+	if Combat.damage_type(weapon) == Attribute.PLOM and GameState.has_talent(Talent.POLS_FERM):
+		angle *= Talent.SPREAD_MULT
+	return angle
 
 
 ## Els acompanyants no reben foc amic ni tapen el raig del jugador.
@@ -96,8 +99,10 @@ func _damage(target: Object, weapon: ItemDef, where: Vector3, share: float) -> v
 		weapon, GameState.stats, GameState.attack_talent_multiplier(dtype), critical) * share
 	if sneak:
 		power *= Combat.sneak_multiplier(weapon, GameState.stats)
+	power *= talent_power(dtype, sneak, _player.global_position.distance_to(where))
 	var applied: float = target.take_damage(dtype, power)
 	GameState.combat_hit.emit(target, applied, critical, sneak)
+	GameState.digestion.interrupt()
 	if applied <= 0.0:
 		return
 	_player.add_trauma(0.12 if Combat.is_melee(weapon) else 0.06)
@@ -105,6 +110,17 @@ func _damage(target: Object, weapon: ItemDef, where: Vector3, share: float) -> v
 	var audio := _player.get_node_or_null("/root/AudioDirector")
 	if audio != null:
 		audio.call("play_impact", material, where)
+
+
+## Mal extra dels talents que depenen de com és l'atac i no només de l'arma.
+static func talent_power(dtype: StringName, sneak: bool, distance: float) -> float:
+	var power := 1.0
+	if sneak and GameState.has_talent(Talent.COP_A_L_OMBRA):
+		power *= Talent.SNEAK_MULT
+	if dtype == Attribute.ROVELL and distance <= Talent.POINT_BLANK_RANGE \
+			and GameState.has_talent(Talent.A_CREMAROBA):
+		power *= Talent.POINT_BLANK_MULT
+	return power
 
 
 ## Cert si `attacker` va ajupit i la víctima no se l'espera.

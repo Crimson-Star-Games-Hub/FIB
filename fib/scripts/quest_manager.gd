@@ -78,6 +78,9 @@ var _deadline_pending: Dictionary = {}
 ## apareixen "teletransportats" a l'inventari.
 var _pending_rewards: Dictionary = {}
 var _claimed_rewards: Dictionary = {}  # id -> true (per no pagar dues vegades)
+## Objectius que ja han donat la seva experiència ("missió/objectiu" -> true): un
+## objectiu d'objectes o de Vaines pot desfer-se i tornar-se a complir.
+var _xp_paid: Dictionary = {}
 ## Últim llindar d'avís de termini emès per missió (5, 3 o 1 dies restants).
 var _deadline_warned_stage: Dictionary = {}
 const SUCCESSION_ALERT_DAYS: Array[int] = [5, 3, 1]
@@ -106,6 +109,7 @@ func load_quests(dir_path: String = QUEST_DIR) -> int:
 	_pending_rewards.clear()
 	_claimed_rewards.clear()
 	_deadline_warned_stage.clear()
+	_xp_paid.clear()
 	var count := 0
 	var dir := DirAccess.open(dir_path)
 	if dir == null:
@@ -478,6 +482,7 @@ func reset_quests() -> void:
 	_pending_rewards.clear()
 	_claimed_rewards.clear()
 	_deadline_warned_stage.clear()
+	_xp_paid.clear()
 	quest_log_changed.emit()
 
 
@@ -521,6 +526,7 @@ func to_save_data() -> Dictionary:
 		"deadline_pending": deadline_pending,
 		"pending_rewards": pending_rewards,
 		"claimed_rewards": claimed_rewards,
+		"xp_paid": _xp_paid.keys(),
 		"tracked": String(_tracked),
 	}
 
@@ -567,6 +573,9 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	var claimed_rewards: Dictionary = data.get("claimed_rewards", {})
 	for key in claimed_rewards.keys():
 		_claimed_rewards[StringName(String(key))] = true
+	_xp_paid.clear()
+	for key in data.get("xp_paid", []):
+		_xp_paid[String(key)] = true
 	# La seguida: la desada o, en partides antigues, l'única que hi havia activa.
 	var tracked := StringName(String(data.get("tracked", "")))
 	if not data.has("tracked"):
@@ -1292,6 +1301,8 @@ func _set_progress(quest_id: StringName, objective_id: String, value: int, silen
 	if previous == clamped:
 		return
 	prog[objective_id] = clamped
+	if clamped >= required:
+		_pay_objective_xp(quest_id, objective_id)
 	if silent:
 		return
 	objective_progress_changed.emit(quest_id, objective_id, clamped, required)
@@ -1300,6 +1311,21 @@ func _set_progress(quest_id: StringName, objective_id: String, value: int, silen
 		_emit_succession_objective_notice(objective_id)
 	quest_log_changed.emit()
 	_check_completion(quest_id)
+
+
+## Experiència (`xp`) d'un objectiu, un sol cop. A diferència de les Vaines i els
+## objectes, no l'ha d'entregar ningú: per això no espera `claim_reward`.
+func _pay_objective_xp(quest_id: StringName, objective_id: String) -> void:
+	var key := "%s/%s" % [quest_id, objective_id]
+	if _xp_paid.has(key):
+		return
+	for obj in _objectives(quest_id):
+		if String(obj.get("id", "")) != objective_id or int(obj.get("xp", 0)) <= 0:
+			continue
+		var gs := _game_state()
+		if gs != null:
+			_xp_paid[key] = true
+			gs.gain_xp(int(obj["xp"]))
 
 
 ## Avís contextual en completar una fita important de Successió. Els objectius
