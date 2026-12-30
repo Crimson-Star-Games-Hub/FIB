@@ -107,7 +107,7 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 
 ### Fase 4 — Zona pilot: plaça i carrer major d'El Raso
 
-- [x] *(Als costats de les cases; el davant ja tenia balcó i marcs. L'Ajuntament només ha canviat de paret; l'església, l'hospital i el motel s'han refet després, el mateix 2026-12-30.)* Façanes modulars amb gruix real: marcs, ampits, persianes, canalons, cables i balcons.
+- [x] *(Als costats de les cases; el davant ja tenia balcó i marcs. L'església, l'hospital, el motel, l'Ajuntament, les fàbriques, les cases i les portes s'han refet després, el mateix 2026-12-30.)* Façanes modulars amb gruix real: marcs, ampits, persianes, canalons, cables i balcons.
 - [x] Terra: vorades, panots de mida real, asfalt apedaçat i runa que assenti els objectes.
 - [x] *(Les herbes són les que ja teníem.)* Props principals refets (cotxe, fanal, banc, parada, tapa) i vegetació nova.
 - [ ] *(Pendent: cal permís per descarregar-la. La runa és de Blender.)* Fotogrametria CC0 per a roca, runa i troncs; Blender per a la resta.

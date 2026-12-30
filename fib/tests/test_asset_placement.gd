@@ -119,26 +119,24 @@ func test_motel_casa_and_mansion_fixes() -> void:
 
 
 func test_town_hall_facade_clock_is_not_split_by_a_rib() -> void:
-	var builder := _read("res://assets/models/raso_brutalist_source/build_raso_assets.py")
-	assert_contains(builder, "box((0.34, 0.85, 6.4), (x, fy - 0.42, 10.0)",
-		"El brise-soleil central de l'Ajuntament s'ha d'aturar sota el rellotge perquè no el travessi")
-	assert_contains(builder, "mat_name=\"MAT_SignWhite\"",
-		"El rellotge de la façana de l'Ajuntament ha de conservar l'esfera blanca")
-	var glb := load("res://assets/models/raso_brutalist/RB_TownHall.glb") as PackedScene
-	assert_true(glb != null, "Ha de carregar RB_TownHall.glb")
-	if glb == null:
-		return
-	var inst := glb.instantiate()
-	var found_face := false
-	for node in _all_nodes(inst):
-		if node is MeshInstance3D and node.mesh != null:
-			var mesh := (node as MeshInstance3D).mesh
-			for s in range(mesh.get_surface_count()):
-				var mat := mesh.surface_get_material(s)
-				if mat != null and String(mat.resource_name) == "MAT_SignWhite":
-					found_face = true
-	inst.free()
-	assert_true(found_face, "El GLB de l'Ajuntament ha de tenir l'esfera del rellotge a la façana")
+	# Cap peça de la façana pot sortir per davant de l'esfera, on giren les agulles.
+	var hall := RasoAssets.make("town_hall")
+	var mi := hall.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var dial_front := -INF
+	var other_front := -INF
+	for s in range(mi.mesh.get_surface_count()):
+		var is_dial := String(mi.mesh.surface_get_material(s).resource_name) == "MAT_SignWhite"
+		for v in mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			if v.z < 9.0 or Vector2(v.x, v.y - 14.45).length() > 1.0:
+				continue
+			if is_dial:
+				dial_front = maxf(dial_front, v.z)
+			else:
+				other_front = maxf(other_front, v.z)
+	hall.free()
+	assert_true(dial_front > 10.0 and dial_front < 10.39,
+		"L'esfera ha de quedar just darrere de les agulles (z=%.2f)" % dial_front)
+	assert_true(other_front < dial_front, "Una peça de la façana travessa el rellotge (z=%.2f)" % other_front)
 
 
 func _all_nodes(node: Node) -> Array:
@@ -173,8 +171,6 @@ func test_factories_and_other_zones_avoid_overlaps() -> void:
 	assert_contains(catacumbes, "Vector3(-4.0, 0.0, 5.4)",
 		"L'urna no pot quedar dins la runa de la cripta")
 	var raso := _read("res://scripts/raso_world.gd")
-	assert_contains(raso, "_rubble_pile(Vector3(3.3, 0.0, 7.4), 1.2, 8, house)",
-		"La runa de les cases esfondrades ha d'anar a la façana, no dins la casa")
 	assert_contains(raso, "var chimney_x := 17.2",
 		"Les xemeneies de les fàbriques han de quedar fora del volum de la nau")
 	assert_contains(raso, "Vector3(45.0, 0.0, 22.0)",

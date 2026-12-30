@@ -84,14 +84,10 @@ func test_zone_is_dressed_and_old_props_are_gone() -> void:
 	if inst == null:
 		skip("No hi ha SceneTree disponible")
 		return
-	var facades := inst.find_children("DetallsFacana", "", true, false)
-	assert_eq(facades.size(), HOUSES, "Cases vestides: %d" % facades.size())
-	for facade in facades:
-		for child in facade.get_children():
-			if child is MeshInstance3D and (child as MeshInstance3D).mesh is ArrayMesh:
-				var arrays := (child as MeshInstance3D).mesh.surface_get_arrays(0)
-				assert_true(arrays[Mesh.ARRAY_INDEX] != null,
-					"Una malla sense índexs desapareix en fusionar-se")
+	var houses := 0
+	for node in inst.find_children("*", "Node3D", true, false):
+		houses += 1 if node.has_meta("house_kind") else 0
+	assert_eq(houses, HOUSES, "Cases del poble: %d" % houses)
 	for raw in inst.find_children("Hero_RB_*", "Node3D", true, false):
 		var node := raw as Node3D
 		for old in OLD_PROPS:

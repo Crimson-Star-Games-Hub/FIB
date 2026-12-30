@@ -71,11 +71,11 @@ func test_exterior_doors_lead_inside() -> void:
 	var text := _read_text(RASO_WORLD)
 	assert_contains(text, "_build_factory_door", "Falta la porta funcional de les naus")
 	assert_contains(text, "FACTORY_DOOR_STEP_H", "La porta exterior ha de tenir un graó propi")
-	assert_contains(text, "front_z - 0.27", "La porta exterior ha d'anar per davant de la cimentació")
-	assert_contains(text, "_mat(\"brut_steel\")", "El panell exterior ha de ser acer PBR")
-	assert_contains(text, "_mat(\"brut_rust\")", "La ferramenta exterior ha de ser rovell PBR")
+	assert_contains(text, "front_z - 0.31", "La porta exterior ha d'anar per davant de la cimentació")
+	assert_contains(text, "&\"raso_steel\"", "La porta exterior ha de ser la de planxa gastada")
+	assert_contains(text, "MAT_SheetRusty", "El panell exterior ha de ser xapa PBR")
 	assert_contains(_read_text(FACTORY_WORLD), "door.panel_material = _mat(\"steel\")",
-		"El panell interior ha de fer servir el mateix acer PBR que l'exterior")
+		"El panell interior ha de ser d'acer PBR")
 	assert_contains(text, "SceneTransitionsScript.scene_path(scene_id)",
 		"La porta ha de carregar l'escena registrada a SceneTransitions")
 	assert_contains(text, "Entrar a Conserves del Mar [E]", "Falta el prompt de conserves")

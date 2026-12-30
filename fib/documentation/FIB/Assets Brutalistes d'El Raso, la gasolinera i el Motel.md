@@ -31,13 +31,13 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 | Àlies | GLB | Mides aprox. (Godot X × Y × Z, m) | Ús |
 | --- | --- | --- | --- |
 | `church` | `RB_Church.glb` | 17,4 × 22,8 × 22,3 | Església de postguerra: nau arrebossada a dues aigües, contraforts, gelosia en creu amb vidre de colors, porxo i campanar de totxo amb campana |
-| `town_hall` | `RB_TownHall.glb` | 22,5 × 21,4 × 23,1 | Ajuntament de 4 plantes: cos baix de totxo, cos alt de formigó amb brise-soleil, rellotge de formigó, porxo i nucli d'escales |
+| `town_hall` | `RB_TownHall.glb` | 22,5 × 21,4 × 23,2 | Ajuntament de 4 plantes de totxo: arcs de pedra, torre del rellotge, balcó sobre el porxo i torre d'escales amb gelosia de formigó |
 | `town_hall_flag` | `RB_TownHallFlag.glb` | 3,9 × 2,3 × 0,02 | Bandera gran de l'Ajuntament (franges vermella-groga-vermella) amb vol esquinçat, forat i esquerda, tela subdividida i materials `MAT_TownFlagRed`/`MAT_TownFlagYellow`; oneja amb `sway_mode = 4` del shader `hero_pbr` |
-| `house_2f` | `RB_HouseBlock2F.glb` | 10,2 × 10,0 × 11,7 | Habitatge racionalista de 2 plantes: marc de formigó, totxo, terrassa plana, balcó corregut amb porta practicable i barana d'acer que tanca el davant i les dues testeres, i brise-soleil |
-| `house_1f` | `RB_HouseBlock1F.glb` | 10,2 × 5,5 × 11,1 | Habitatge racionalista d'1 planta amb coberta plana, muret i dipòsit |
-| `factory` | `RB_FactoryHall.glb` | 30,4 × 14,4 × 21,8 | Nau industrial de totxo i formigó amb teulada en dent de serra, claraboies, moll de càrrega, oficines i banda de rètol |
-| `factory_ruined` | `RB_FactoryHallRuined.glb` | 30,4 × 14,4 × 21,8 | Variant amb una dent de serra esfondrada i blocs trencats |
-| `chimney` | `RB_Chimney.glb` | 3,9 × 18,9 × 3,9 | Xemeneia de totxo amb franges de formigó i balisa vermella |
+| `house_2f` | `RB_HouseBlock2F.glb` | 10,2 × 10,0 × 11,7 | Habitatge racionalista de 2 plantes: marc de formigó, totxo, terrassa plana, balcó corregut amb porta practicable i barana d'acer que tanca el davant i les dues testeres, i brise-soleil **(ja no es veu a El Raso; el fan servir Ciudad Caos o el Camp dels Vàndals)** |
+| `house_1f` | `RB_HouseBlock1F.glb` | 10,2 × 5,5 × 11,1 | Habitatge racionalista d'1 planta amb coberta plana, muret i dipòsit **(ja no es veu a El Raso; el fan servir Ciudad Caos o el Camp dels Vàndals)** |
+| `factory` | `RB_FactoryHall.glb` | 30,4 × 14,4 × 21,8 | Nau industrial de totxo i formigó amb teulada en dent de serra, claraboies, moll de càrrega, oficines i banda de rètol **(ja no es veu a El Raso; el fan servir Ciudad Caos o el Camp dels Vàndals)** |
+| `factory_ruined` | `RB_FactoryHallRuined.glb` | 30,4 × 14,4 × 21,8 | Variant amb una dent de serra esfondrada i blocs trencats **(ja no es veu a El Raso; el fan servir Ciudad Caos o el Camp dels Vàndals)** |
+| `chimney` | `RB_Chimney.glb` | 3,9 × 18,9 × 3,9 | Xemeneia de totxo amb franges de formigó i balisa vermella **(ja no es veu a El Raso; el fan servir Ciudad Caos o el Camp dels Vàndals)** |
 | `gas_canopy` | `RB_GasCanopy.glb` | 20,8 × 5,7 × 16,0 | Marquesina brutalista amb llosa de cassetons, quatre columnes, faixa vermella i lluminàries lineals |
 | `fuel_pump` | `RB_FuelPump.glb` | 1,35 × 2,1 × 0,95 | Sortidor racionalista amb illot, finestreta, comandaments, mànega i broquet |
 | `gas_shop` | `RB_GasShop.glb` | 12,9 × 5,3 × 10,3 | Botiga/taller de totxo i formigó amb aparador, persiana de servei, rètol pintat i climatitzadors |
@@ -97,9 +97,9 @@ Kit **Brutalista/Racionalista** fet a **Blender** per a l'exterior d'El Raso, la
 ## Exterior d'El Raso (`raso_world.gd`)
 
 - **Església:** `RB_Church` amb nau arrebossada a dues aigües, teulada de teula, contraforts, vidrieres laterals, gelosia de formigó en creu, porxo en voladís i campanar oest de 19 m amb la cambra de la campana oberta. Es mantenen `PortaEsglesia`, l'arribada `esglesia_from_raso` i el mapa.
-- **Ajuntament:** `RB_TownHall` de quatre plantes amb cos baix de totxo, cos alt de formigó i brise-soleil, rellotge de formigó, porxo amb columnes, màstil i nucli d'escales. El brise-soleil central s'atura sota el rellotge perquè la pilastra no li passi pel mig. La bandera és `RB_TownHallFlag`, un hero a part (3,94 × 2,27 m, origen al pal) amb tela subdividida esquinçada (vol inferior irregular, forat i esquerda), franges vermella-groga-vermella i materials `MAT_TownFlagRed`/`MAT_TownFlagYellow` amb brutícia i escorrenties; `raso_world.gd` la instancia dalt del pal amb `TOWN_HALL_FLAG_SCRIPT` (`town_hall_flag.gd`) perquè no quedi fusionada per `StaticBatcher`, i `hero_pbr.gdshader` l'oneja amb `sway_mode = 4` ancorat al pal. Es mantenen la porta, el control d'armes del sergent (`alcalde_atacat`), `ajuntament_entry_from_raso` i el mapa. Les dues columnes del porxo (`sx = ±2,55`, z local +12,40) tenen col·lisió pròpia a `RasoTownHallPorch` (`scripts/raso_town_hall_porch.gd`): fust de 0,62 × 4,60 × 0,62 m i basament de 0,86 × 0,28 × 0,86 m, perquè sobresurten de la caixa de col·lisió de l'edifici.
-- **Cases:** `RB_HouseBlock2F` / `RB_HouseBlock1F` amb marc de formigó, totxo, terrassa plana i balcó; les de dues plantes tenen porta practicable al balcó i barana d'acer que envolta el davant i les dues testeres fins a la façana; les trencades reben blocs de coronació recolzats dins el muret de la terrassa (no penjant ni sortint de l'amplada) i runa, i el mapa no canvia.
-- **Fàbriques:** `RB_FactoryHall` / `RB_FactoryHallRuined` girades 180° (façana nord amb oficines, moll i rètol), `RB_Chimney` i moll de càrrega de formigó; es mantenen `_build_factory_door`, `FACTORY_*`, les portes a les tres fàbriques i el mapa.
+- **Ajuntament:** `RB_TownHall`, quatre plantes de totxo amb trencaaigües i arcs de pedra. El rellotge (agulles), la bandera i la porta es munten a Godot.
+- **Cases:** sis tipus `RB_Casa*` i la seva versió emmirallada, muntats per `RasoHouses`.
+- **Fàbriques:** `RB_FactoryCannery`, `RB_FactoryFoundry` i `RB_FactoryMill` girades 180°, amb la xemeneia `RB_FactoryStack` i el moll de càrrega de formigó.
 - **Plaça Major:** esplanada de lloses, rotonda de llambordins, `RB_FountainStone`, bancs `RB_BenchIron`, arbres morts `RB_DeadTreeOak`/`RB_DeadTreeOlive`, rètol de formigó i la brossa/botí de `PlazaLootDresser` (que continua fent servir `_build_car`; les papereres, contenidors i bosses són `RB_TrashBin`, `RB_Dumpster` i `RB_TrashBag` saquejables via `LootPropCatalog`, i els maleters són invisibles dins dels cotxes de Blender).
 - **Mobiliari i runes:** fanals, pals elèctrics, cotxes, contenidors, parada d'autobús, barrils, caixes, contenidors marítims, runa i arbres morts surten de `RasoAssets`; el rètol de benvinguda és `RB_WelcomeSign` (es conserven `WELCOME_SIGN_*` i el text `-WELCOME_SIGN_SIZE.z * 0.5 - 0.06`). Els cotxes i les peces de terra s'inclinen amb la normal del terreny o s'hi enfonsen, i la brossa de la plaça no coincideix amb cap cotxe.
 - **Fora els packs:** `raso.tscn` ja no porta `PackPropDresser` i `PackPropTables.for_zone(&"raso")` retorna buit.
@@ -156,6 +156,36 @@ Peces pròpies, fetes per codi amb `raso_brutalist_source/build_raso_pilot.py` (
 | `RB_ManholeFrame` | `manhole_frame` | 672 |
 
 `RasoPilotZone.REPLACEMENTS` diu quin model vell substitueix cada un. Els arbres els tria `dead_tree_for()` segons el lloc i les tàpies les munta `build_ruin_wall()`. El color de cada paret surt de `HOUSE_WALLS` i `FACTORY_WALL`. Els models vells es conserven perquè els fan servir Ciudad Caos i el Camp dels Vàndals.
+
+## Cases, fàbriques i portes: com es generen
+
+Tots són fets per codi amb Blender (obra pròpia, sense models de tercers; textures CC0 ja incloses al projecte). Es generen amb `build_raso_pilot.py` i surten a `fib/assets/models/raso_brutalist/`.
+
+| Model | Triangles | MB | Què és |
+|---|---|---|---|
+| `RB_CasaBalco` | 10.812 | 0,7 | Dues plantes amb balcó, cos baix amb terrat i pati |
+| `RB_CasaParra` | 10.442 | 0,6 | Una planta, teulada desigual, parra i banc |
+| `RB_CasaPorxo` | 12.820 | 0,8 | Tester al carrer i porxo d'arcs amb terrassa |
+| `RB_CasaPati` | 13.032 | 0,9 | Pati tancat i miranda al darrere |
+| `RB_CasaRuinaBaixa` | 9.988 | 0,6 | Una planta amb mitja teulada ensorrada |
+| `RB_CasaRuinaAlta` | 11.996 | 0,8 | Dues plantes amb la cantonada caiguda |
+| `RB_FactoryCannery` | 13.084 | 0,9 | Conserves: dents de serra |
+| `RB_FactoryFoundry` | 12.644 | 0,9 | Hierros: nau amb llanterna |
+| `RB_FactoryMill` | 18.966 | 1,2 | Textiles: mig ensorrada |
+| `RB_FactoryStack` | 2.448 | 0,1 | Xemeneia rodona |
+| `RB_TownHall` | 23.130 | 1,6 | Ajuntament |
+| `RB_DoorPanelled` | 2.412 | 0,2 | Porta de casa amb quarterons |
+| `RB_DoorPlank` | 3.280 | 0,2 | Porta de taulons de les cases tancades |
+| `RB_DoorBoards` | 604 | 0,0 | Taulons clavats al davant |
+| `RB_DoorTall` | 4.956 | 0,4 | Ajuntament i motel |
+| `RB_DoorChurch` | 5.324 | 0,3 | Església |
+| `RB_DoorClinic` | 4.056 | 0,3 | Hospital |
+| `RB_DoorSteel` | 4.408 | 0,3 | Fàbriques |
+
+- **Generadors** (`raso_brutalist_source/`): `pilot_houses.py`, `pilot_roof.py` (teules, carener, careners laterals i xemeneies), `pilot_factories.py`, `pilot_town_hall.py` i `pilot_doors.py`.
+- **Colors:** el totxo `MAT_BrickRaw` i la fusteria `MAT_HouseJoinery` de cada casa es canvien a Godot; a les portes, `MAT_DoorPaint`.
+- **Si es mou un volum o una finestra** d'una casa, cal canviar també `LAYOUTS` a `raso_houses.gd` (ho comprova `test_raso_houses.gd`).
+- **Pressupost:** 15.000 triangles per model; l'Ajuntament i la fàbrica ensorrada, fins a 24.000.
 
 ## Edificis grans: com es generen
 

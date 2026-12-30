@@ -12,6 +12,18 @@ const MODELS := {
 	&"church": "RB_Church",
 	&"town_hall": "RB_TownHall",
 	&"town_hall_flag": "RB_TownHallFlag",
+	# Portes i naus d'El Raso; les cases les tria `RasoHouses` pel nom del GLB
+	&"door_panelled": "RB_DoorPanelled",
+	&"door_plank": "RB_DoorPlank",
+	&"door_boards": "RB_DoorBoards",
+	&"door_tall": "RB_DoorTall",
+	&"door_church": "RB_DoorChurch",
+	&"door_clinic": "RB_DoorClinic",
+	&"door_steel": "RB_DoorSteel",
+	&"factory_cannery": "RB_FactoryCannery",
+	&"factory_foundry": "RB_FactoryFoundry",
+	&"factory_mill": "RB_FactoryMill",
+	&"factory_stack": "RB_FactoryStack",
 	&"house_2f": "RB_HouseBlock2F",
 	&"house_1f": "RB_HouseBlock1F",
 	&"factory": "RB_FactoryHall",
@@ -110,20 +122,24 @@ static func _load_scene(path: String) -> PackedScene:
 	return ps
 
 
+## Crea el model amb els materials del kit, sense afegir-lo a cap node.
+static func make(asset: String) -> Node3D:
+	var ps := _load_scene(path_for(asset))
+	var inst := ps.instantiate() as Node3D if ps != null else null
+	if inst != null:
+		apply_materials(inst)
+	return inst
+
+
 ## Instancia un asset del kit d'El Raso. `pos` és l'origen autoritzat (base o
 ## punt de muntatge). `collide`: true afegeix col·lisió automàtica des de l'AABB.
 static func spawn(parent: Node, asset: String, pos: Vector3, yaw_deg: float = 0.0,
 		scale_f: float = 1.0, collide: bool = false, node_name: String = "") -> Node3D:
-	var path := path_for(asset)
-	var ps := _load_scene(path)
-	if ps == null:
-		return null
-	var inst := ps.instantiate() as Node3D
+	var inst := make(asset)
 	if inst == null:
 		return null
 	var display_name := String(MODELS.get(StringName(asset), StringName(asset)))
 	inst.name = node_name if node_name != "" else "Hero_" + display_name
-	_apply_materials(inst)
 	var wrapper := Node3D.new()
 	wrapper.name = inst.name
 	parent.add_child(wrapper)
@@ -144,7 +160,7 @@ static func spawn(parent: Node, asset: String, pos: Vector3, yaw_deg: float = 0.
 
 
 ## Recorre l'arbre i substitueix cada material MAT_* pel material del kit.
-static func _apply_materials(node: Node) -> void:
+static func apply_materials(node: Node) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if mi.mesh != null:
@@ -159,4 +175,4 @@ static func _apply_materials(node: Node) -> void:
 				if mat != null:
 					mi.set_surface_override_material(i, mat)
 	for child in node.get_children():
-		_apply_materials(child)
+		apply_materials(child)

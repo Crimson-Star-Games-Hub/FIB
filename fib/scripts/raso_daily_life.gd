@@ -160,7 +160,7 @@ func light_count() -> int:
 ## o `generic:<clau>` (casa d'un habitant genèric). Les cases buides o en ruïna
 ## no es registren.
 func register_house(center: Vector3, yaw: float, floors: int,
-		resident_key: StringName) -> void:
+		resident_key: StringName, layout := {}) -> void:
 	if resident_key == &"":
 		return
 	var root := Node3D.new()
@@ -169,7 +169,7 @@ func register_house(center: Vector3, yaw: float, floors: int,
 	root.rotation.y = yaw
 	add_child(root)
 
-	var windows_spec: Array = WINDOWS_2F if floors >= 2 else WINDOWS_1F
+	var windows_spec: Array = layout.get("windows", WINDOWS_2F if floors >= 2 else WINDOWS_1F)
 	var mat := StandardMaterial3D.new()
 	mat.resource_name = "MAT_RasoWindowGlow"
 	mat.albedo_color = Color(0.22, 0.15, 0.07, 1.0)
@@ -185,14 +185,15 @@ func register_house(center: Vector3, yaw: float, floors: int,
 		var mi := MeshInstance3D.new()
 		mi.name = "FinestraEncesa"
 		mi.mesh = quad
-		mi.position = Vector3(float(spec[0]), float(spec[1]), WINDOW_Z)
+		mi.position = Vector3(float(spec[0]), float(spec[1]),
+			float(spec[4]) if spec.size() > 4 else WINDOW_Z)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.visible = false
 		root.add_child(mi)
 		windows.append(mi)
 
 	var smoke := _make_chimney_smoke()
-	smoke.position = CHIMNEY_2F if floors >= 2 else CHIMNEY_1F
+	smoke.position = layout.get("smoke", CHIMNEY_2F if floors >= 2 else CHIMNEY_1F)
 	root.add_child(smoke)
 
 	_houses.append({

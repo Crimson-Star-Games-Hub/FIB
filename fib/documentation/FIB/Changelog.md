@@ -29,6 +29,29 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: cases, ajuntament, fàbriques i portes d'El Raso
+
+- **Què:**
+	- **Cases:** les quinze cases deixen de ser blocs de sostre pla. Hi ha sis tipus (balcó, parra, porxo d'arcs, pati amb miranda i dues de mig ensorrades), amb versió emmirallada, teulades de teula, xemeneies, patis i fusteria de colors. No hi ha dues cases veïnes iguals.
+	- **Ajuntament** (`RB_TownHall`, model refet): quatre plantes de totxo amb arcs de pedra a baix, torre del rellotge, balcó sobre el porxo i torre d'escales amb gelosia de formigó.
+	- **Fàbriques:** cada una té el seu model. Conserves, amb dents de serra a la façana; Hierros, amb nau alta, llanterna i dues naus laterals; Textiles, mig ensorrada. La xemeneia és rodona i de totxo.
+	- **Portes:** set models gastats (quarterons, taulons, taulons clavats, doble fulla d'edifici públic, església, hospital i planxa) amb pintura saltada, pedaços i ferramenta. Els fan servir totes les portes exteriors del poble, tret de la tapa del clavegueram.
+- **Arreglat:**
+	- El portal modelat de les fàbriques era a l'altra banda de la façana que la porta de debò.
+	- La paret de les plantes altes de l'Ajuntament es veia gairebé negra a l'ombra.
+- **Esborrat:** a `raso_world.gd`, la construcció antiga de cases i les funcions sense ús de finestres i teulades; a `raso_wear.gd`, els pegats plans de cases, ajuntament i fàbriques; a `raso_facade_dresser.gd`, els marcs afegits a les cases (es queda només amb els cables), i el generador antic de l'Ajuntament.
+- **Es manté:** posició, propietari i interior de cada casa, les escenes que carreguen les portes, el rellotge, la bandera i les col·lisions grans de l'Ajuntament i les fàbriques. Els models vells de casa i nau es conserven perquè els fan servir Ciudad Caos i el Camp dels Vàndals.
+- **Per què:** les cases semblaven fetes de cubs, i les portes, massa netes. Segueix el [[Pla gràfic realista i optimitzat]].
+- **Abast:** només l'exterior d'El Raso.
+- **Reutilitzat:** `RasoAssets`, `RasoMaterialLibrary`, `Door`, `HouseDoor`, `HouseRegistry`, `RasoDailyLife` i els ajudants de `pilot_facade.py` i `pilot_props.py`.
+- **Rendiment (720p, gràfica integrada), respecte d'una vista de referència, abans → ara:** cases ×1,03 → ×0,90, fàbriques ×0,81 → ×0,73, Ajuntament ×0,85 → ×0,84, Carrer Major ×0,88 → ×0,92 (dins del marge d'error). No s'ha provat en una gràfica dedicada.
+- **Fitxers afectats:**
+	- `fib/scripts/raso_houses.gd` (nou), `raso_world.gd`, `raso_pilot_zone.gd`, `raso_daily_life.gd`, `raso_facade_dresser.gd`, `raso_wear.gd`, `raso_assets.gd`, `raso_material_library.gd`, `raso_town_hall_porch.gd`, `house_registry.gd`, `door.gd`, `door_double_leaves.gd`
+	- `fib/assets/models/raso_brutalist_source/pilot_houses.py`, `pilot_roof.py`, `pilot_doors.py`, `pilot_factories.py`, `pilot_town_hall.py` (nous), `pilot_facade.py`, `build_raso_pilot.py`, `build_raso_assets.py`
+	- `fib/assets/models/raso_brutalist/`: `RB_Casa*.glb`, `RB_Door*.glb`, `RB_Factory{Cannery,Foundry,Mill,Stack}.glb` (nous), `RB_TownHall.glb`
+	- `fib/tests/test_raso_houses.gd` (nou), `test_raso_brutalist.gd`, `test_raso_daily_life.gd`, `test_raso_habitants.gd`, `test_raso_pilot_zone.gd`, `test_casa_raso.gd`, `test_factories.gd`, `test_asset_placement.gd`
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: sí, la descripció de cases, ajuntament, fàbriques i portes)
+
 ## [2026-12-30] Fase 4 gràfica: hospital, església i motel d'El Raso
 
 - **Què:**

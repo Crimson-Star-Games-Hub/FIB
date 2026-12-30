@@ -29,7 +29,6 @@ const REPLACEMENTS := {
 const DEAD_TREES: Array = [["dead_tree_oak", 1.18], ["dead_tree_olive", 1.30]]
 ## Color de l'arrebossat de cada casa (el material `MAT_BrickRaw` del model).
 const HOUSE_WALLS: Array[String] = ["MAT_TownWallCream", "MAT_TownWallOchre", "MAT_TownWallRose"]
-const FACTORY_WALL := "MAT_TownWallBrick"
 ## Tàpies en ruïnes: llargada del tram modelat i mida de la col·lisió.
 const RUIN_WALL_LENGTH := 4.6
 const RUIN_WALL_COLLIDER := Vector3(4.6, 1.5, 0.35)
@@ -74,6 +73,16 @@ static func dead_tree_for(pos: Vector3) -> Array:
 ## Canvia el totxo d'un edifici pel mur `wall`.
 static func paint_walls(building: Node3D, wall: String) -> void:
 	_swap_material(building, "MAT_BrickRaw", RasoMaterialLibrary.get_material(wall))
+
+
+## Canvia la fusta pintada (porticons, marcs, bigues vistes) d'una casa.
+static func paint_joinery(building: Node3D, joinery: Material) -> void:
+	_swap_material(building, "MAT_HouseJoinery", joinery)
+
+
+## Canvia la pintura d'una fulla de porta que no és una `Door`.
+static func paint_door(leaf: Node3D, paint: Material) -> void:
+	_swap_material(leaf, "MAT_DoorPaint", paint)
 
 
 static func _swap_material(model: Node3D, from: String, to: Material) -> void:

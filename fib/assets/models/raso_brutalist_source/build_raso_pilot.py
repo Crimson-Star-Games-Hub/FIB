@@ -39,6 +39,7 @@ for _name, _color, _rough, _metal in (
         ("MAT_StainedBlue", (0.01, 0.02, 0.07, 1), 0.2, 0.0), ("MAT_StainedAmber", (0.12, 0.04, 0.005, 1), 0.2, 0.0),
         ("MAT_PaintRed", (0.4, 0.02, 0.015, 1), 0.5, 0.0), ("MAT_TowerBrick", (0.25, 0.12, 0.08, 1), 0.92, 0.0), ("MAT_ChurchBronze", (0.35, 0.15, 0.03, 1), 0.4, 0.94),
         ("MAT_BoardConcrete", (0.28, 0.25, 0.19, 1), 0.88, 0.0), ("MAT_AsphaltRoof", (0.02, 0.02, 0.02, 1), 0.92, 0.0),
+        ("MAT_HouseJoinery", (0.04, 0.12, 0.11, 1), 0.7, 0.0), ("MAT_DoorPaint", (0.09, 0.04, 0.02, 1), 0.7, 0.0), ("MAT_CivicBrick", (0.3, 0.13, 0.08, 1), 0.9, 0.0), ("MAT_SheetRusty", (0.18, 0.11, 0.07, 1), 0.8, 0.3), ("MAT_CanvasTarp", (0.4, 0.36, 0.28, 1), 0.9, 0.0),
         ("MAT_PaintRedFaded", (0.22, 0.02, 0.012, 1), 0.56, 0.0)):
     L.MATERIALS[_name] = (_color, _rough, _metal)
 
@@ -46,6 +47,10 @@ import pilot_car  # noqa: E402
 import pilot_props  # noqa: E402
 import pilot_buildings  # noqa: E402
 import pilot_hospital  # noqa: E402
+import pilot_houses  # noqa: E402
+import pilot_doors  # noqa: E402
+import pilot_factories  # noqa: E402
+import pilot_town_hall  # noqa: E402
 import pilot_street  # noqa: E402
 
 ASSETS = {
@@ -56,6 +61,10 @@ ASSETS.update(pilot_props.ASSETS)
 ASSETS.update(pilot_street.ASSETS)
 ASSETS.update(pilot_buildings.ASSETS)
 ASSETS.update(pilot_hospital.ASSETS)
+ASSETS.update(pilot_houses.ASSETS)
+ASSETS.update(pilot_doors.ASSETS)
+ASSETS.update(pilot_factories.ASSETS)
+ASSETS.update(pilot_town_hall.ASSETS)
 
 wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else list(ASSETS)
 _defaults = (L.AO_MIN_VALUE, L.RESOLVE_COPLANAR_DEFAULT)

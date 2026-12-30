@@ -226,6 +226,70 @@ const DEFS := {
 		"grime_color": Color(0.10, 0.075, 0.05), "grime_amount": 0.7,
 		"variation": 0.22, "clearcoat": 0.0,
 	},
+	"MAT_TownWallWhite": {
+		"layer": "plaster001", "streak_noise": true, "layer_amount": 0.83, "layer_tint": Color(0.82, 0.79, 0.71), "layer_scale": 0.40,
+		"folder": "bricks023", "tint": Color(0.60, 0.42, 0.33), "roughness": 0.92,
+		"metallic": 0.0, "uv_scale": 0.70, "normal": 1.2, "rough_tex_mix": 0.8,
+		"edge_color": Color(0.64, 0.56, 0.46), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.10, 0.08, 0.055), "grime_amount": 0.7,
+		"variation": 0.2, "clearcoat": 0.0,
+	},
+	# Fusta pintada de portes, marcs i porticons: la pintura salta i surt la fusta.
+	"MAT_JoineryGreen": {
+		"layer": "paintedplaster017", "streak_noise": true, "layer_amount": 0.66, "layer_tint": Color(0.20, 0.33, 0.24), "layer_scale": 1.1,
+		"folder": "wood060", "tint": Color(0.46, 0.36, 0.26), "roughness": 0.8,
+		"metallic": 0.0, "uv_scale": 1.2, "normal": 1.1, "rough_tex_mix": 0.75,
+		"edge_color": Color(0.44, 0.35, 0.26), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.06, 0.05, 0.035), "grime_amount": 0.85,
+		"variation": 0.24, "clearcoat": 0.0,
+	},
+	"MAT_JoineryBlue": {
+		"layer": "paintedplaster017", "streak_noise": true, "layer_amount": 0.66, "layer_tint": Color(0.20, 0.33, 0.42), "layer_scale": 1.1,
+		"folder": "wood060", "tint": Color(0.46, 0.36, 0.26), "roughness": 0.8,
+		"metallic": 0.0, "uv_scale": 1.2, "normal": 1.1, "rough_tex_mix": 0.75,
+		"edge_color": Color(0.44, 0.35, 0.26), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.06, 0.05, 0.035), "grime_amount": 0.85,
+		"variation": 0.24, "clearcoat": 0.0,
+	},
+	"MAT_JoineryBrown": {
+		"layer": "paintedplaster017", "streak_noise": true, "layer_amount": 0.66, "layer_tint": Color(0.31, 0.18, 0.11), "layer_scale": 1.1,
+		"folder": "wood060", "tint": Color(0.46, 0.36, 0.26), "roughness": 0.8,
+		"metallic": 0.0, "uv_scale": 1.2, "normal": 1.1, "rough_tex_mix": 0.75,
+		"edge_color": Color(0.44, 0.35, 0.26), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.06, 0.05, 0.035), "grime_amount": 0.85,
+		"variation": 0.24, "clearcoat": 0.0,
+	},
+	"MAT_JoineryRed": {
+		"layer": "paintedplaster017", "streak_noise": true, "layer_amount": 0.66, "layer_tint": Color(0.42, 0.15, 0.11), "layer_scale": 1.1,
+		"folder": "wood060", "tint": Color(0.46, 0.36, 0.26), "roughness": 0.8,
+		"metallic": 0.0, "uv_scale": 1.2, "normal": 1.1, "rough_tex_mix": 0.75,
+		"edge_color": Color(0.44, 0.35, 0.26), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.06, 0.05, 0.035), "grime_amount": 0.85,
+		"variation": 0.24, "clearcoat": 0.0,
+	},
+	"MAT_JoineryCream": {
+		"layer": "paintedplaster017", "streak_noise": true, "layer_amount": 0.66, "layer_tint": Color(0.68, 0.62, 0.50), "layer_scale": 1.1,
+		"folder": "wood060", "tint": Color(0.46, 0.36, 0.26), "roughness": 0.8,
+		"metallic": 0.0, "uv_scale": 1.2, "normal": 1.1, "rough_tex_mix": 0.75,
+		"edge_color": Color(0.44, 0.35, 0.26), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.06, 0.05, 0.035), "grime_amount": 0.85,
+		"variation": 0.24, "clearcoat": 0.0,
+	},
+	"MAT_CivicBrick": {
+		"streak_noise": true, "folder": "bricks023", "tint": Color(0.56, 0.40, 0.32), "roughness": 0.9,
+		"metallic": 0.0, "uv_scale": 0.60, "normal": 0.5, "rough_tex_mix": 0.8,
+		"edge_color": Color(0.66, 0.50, 0.40), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"grime_color": Color(0.10, 0.08, 0.06), "grime_amount": 0.75,
+		"variation": 0.26, "clearcoat": 0.0,
+	},
+	"MAT_SheetRusty": {
+		"layer": "metal053c", "streak_noise": true, "layer_amount": 0.52, "layer_tint": Color(0.62, 0.68, 0.63), "layer_scale": 0.7,
+		"folder": "rust009", "tint": Color(0.44, 0.35, 0.30), "roughness": 0.82,
+		"metallic": 0.15, "uv_scale": 0.8, "normal": 0.8, "rough_tex_mix": 0.7,
+		"edge_color": Color(0.40, 0.27, 0.19), "edge_roughness": 0.85, "edge_metallic": 0.2,
+		"grime_color": Color(0.07, 0.045, 0.03), "grime_amount": 0.8,
+		"variation": 0.28, "clearcoat": 0.0,
+	},
 	"MAT_ChurchWall": {
 		"layer": "plaster001", "streak_noise": true, "layer_amount": 0.86, "layer_tint": Color(0.80, 0.76, 0.67), "layer_scale": 0.4,
 		"folder": "bricks023", "tint": Color(0.60, 0.38, 0.29), "roughness": 0.92,
@@ -294,7 +358,7 @@ const DEFS := {
 		"variation": 0.18, "clearcoat": 0.0,
 	},
 	"MAT_RoofTile": {
-		"streak_noise": true, "folder": "plaster003", "tint": Color(0.50, 0.25, 0.15), "roughness": 0.9,
+		"streak_noise": true, "folder": "plaster003", "tint": Color(0.43, 0.235, 0.15), "roughness": 0.9,
 		"metallic": 0.0, "uv_scale": 0.8, "normal": 1.2, "rough_tex_mix": 0.7,
 		"edge_color": Color(0.58, 0.38, 0.26), "edge_roughness": 0.9, "edge_metallic": 0.0,
 		"grime_color": Color(0.09, 0.075, 0.05), "grime_amount": 0.8,
@@ -469,6 +533,9 @@ const STAINED := {
 	"MAT_StainedAmber": Color(0.36, 0.20, 0.05),
 }
 
+## Noms genèrics dels models que cada edifici canvia pel seu color.
+const ALIASES := {"MAT_HouseJoinery": "MAT_JoineryGreen", "MAT_DoorPaint": "MAT_JoineryBrown"}
+
 const SPECIALS := ["MAT_NeonRed", "MAT_NeonCyan", "MAT_LampWarm"]
 
 static var _shader: Shader
@@ -476,6 +543,7 @@ static var _cache: Dictionary = {}
 
 
 static func get_material(mat_name: String) -> Material:
+	mat_name = String(ALIASES.get(mat_name, mat_name))
 	if _cache.has(mat_name):
 		return _cache[mat_name]
 	var made: Material = null

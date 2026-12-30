@@ -114,14 +114,15 @@ func test_spawner_homes_point_at_registry_doors() -> void:
 
 
 func test_exterior_builds_owned_house_doors() -> void:
-	var text := _read_text(RASO_WORLD)
+	# Les cases de l'exterior es construeixen a `raso_houses.gd`.
+	var text := _read_text("res://scripts/raso_houses.gd")
 	assert_contains(text, "HOUSE_DOOR_SCRIPT", "El món ha de fer servir portes amb propietari")
 	assert_contains(text, "HOUSE_DOOR_SCRIPT.new()", "Les cases dels veïns han de tenir porta funcional")
-	assert_contains(text, "_build_owned_house_door", "Hi ha d'haver un constructor de porta de casa")
+	assert_contains(text, "_owned_door", "Hi ha d'haver un constructor de porta de casa")
 	assert_contains(text, "HouseRegistry.get_house", "El món ha de llegir el registre de cases")
-	assert_contains(text, "SceneTransitionsScript.scene_path(\"casa_raso\")",
+	assert_contains(text, "SceneTransitions.scene_path(\"casa_raso\")",
 		"La porta ha de carregar l'escena reutilitzable")
-	assert_contains(text, "_build_sealed_house_door",
+	assert_contains(text, "_sealed_door",
 		"Les cases sense interior han de tenir la porta tapiada amb taulons")
 	assert_false(text.contains("interior encara no"),
 		"No hi ha d'haver cap missatge emergent d'interior no accessible")
@@ -130,7 +131,7 @@ func test_exterior_builds_owned_house_doors() -> void:
 	assert_true(not text.contains("spec.get(\"plate\""),
 		"Les cases dels veïns no han de portar cap rètol amb el nom a la façana")
 	for raw_id in HouseRegistry.house_ids():
-		assert_contains(text, "\"%s\"" % String(raw_id),
+		assert_contains(text, "&\"%s\", " % String(raw_id),
 			"Falta la casa '%s' a la construcció del barri" % String(raw_id))
 
 

@@ -3,8 +3,11 @@
 Cada façana té un nom ('s' = davant, -Y; 'n', 'e', 'w') i coordenades pròpies:
 `u` al llarg de la paret, `o` cap enfora des de l'eix de l'edifici i `z` alçada.
 """
+from math import cos, pi, sin
+
 import bmesh
 import bpy
+from mathutils import Matrix
 
 import mansion_builder_lib as L
 from mansion_builder_lib import bar3, box
@@ -85,14 +88,14 @@ def _lines(lo, hi, marks):
     return out
 
 
-def wall(face, u0, u1, z0, z1, o0, o1, mat, holes=(), top=None, bevel=0.014):
+def wall(face, u0, u1, z0, z1, o0, o1, mat, holes=(), top=None, bevel=0.014, marks=(0.0,)):
     """Mur massís entre `o0` (dins) i `o1` (fora) amb forats [u, z, ample, alt].
 
-    `top(u)` aixeca la filera de dalt (frontons). La graella segueix els forats i
+    `top(u)` aixeca la filera de dalt (frontons); `marks` hi posa els trencalls. La graella segueix els forats i
     així l'oclusió i el desgast del vèrtex queden arran de cada obertura.
     """
     spans = [(u - w / 2, u + w / 2, z - h / 2, z + h / 2) for u, z, w, h in holes]
-    us = _lines(u0, u1, [v for s in spans for v in s[:2]] + ([0.0] if top else []))
+    us = _lines(u0, u1, [v for s in spans for v in s[:2]] + (list(marks) if top else []))
     zs = _lines(z0, z1, [v for s in spans for v in s[2:]])
     bm, verts = bmesh.new(), {}
 
@@ -179,3 +182,45 @@ def railing(p, a, b, z, mat="MAT_Steel", height=0.98, gap=0.2, post=2.0):
     for i in range(1, n):
         if abs((i / n * posts) % 1.0) > 0.03:
             p.append(bar3(at(i / n, 0.10), at(i / n, height), 0.016, 0.016, mat, 0.0))
+
+
+def flat(face, points, o0, o1, mat, name="Plafo"):
+    """Peça plana de contorn lliure [(u, z)] entre els plans `o0` i `o1`."""
+    return loft([[place(face, u, o, z) for u, z in points] for o in (o0, o1)], name, mat)
+
+
+def arch(p, face, u, z_spring, w, rise, o0, o1, mat, steps=7):
+    """Tanca els carcanyols d'un forat perquè acabi en arc."""
+    for s in (-1, 1):
+        pts = [(u + s * w / 2 * cos(pi / 2 * i / steps), z_spring + rise * sin(pi / 2 * i / steps)) for i in range(steps + 1)]
+        p.append(flat(face, pts + [(u + s * w / 2, z_spring + rise)], o0, o1, mat, "Arc"))
+
+
+def grille(p, face, u, o, z, w, h, mat="MAT_Iron", gap=0.13):
+    """Reixa de forja encastada davant d'una finestra."""
+    n = max(2, round(w / gap))
+    for i in range(n + 1):
+        p.append(fbox(face, u - w / 2 + w * i / n, o, z, 0.018, 0.018, h, mat, 0.0))
+    for t in (-0.42, 0.0, 0.42):
+        p.append(fbox(face, u, o + 0.004, z + h * t, w + 0.06, 0.012, 0.03, mat, 0.0))
+
+
+def shutters(p, face, u, o, z, w, h, mat, open_l=True, open_r=True):
+    """Porticons de llibret oberts contra la paret (els que falten, falten)."""
+    for s, here in ((-1, open_l), (1, open_r)):
+        if not here:
+            continue
+        half = w / 2
+        cu = u + s * (w / 2 + half / 2 + 0.05)
+        p.append(fbox(face, cu, o + 0.03, z, half, 0.035, h, mat, 0.006))
+        p.append(blind(face, cu, o + 0.046, z + h / 2 - 0.09, half - 0.14, h - 0.18, mat, 0.11))
+
+
+def mirror(parts):
+    """Reflecteix l'edifici d'esquerra a dreta."""
+    bpy.context.view_layer.update()
+    for part in parts:
+        part.data.transform(Matrix.Scale(-1.0, 4, (1, 0, 0)) @ part.matrix_world)
+        part.matrix_world.identity()
+        part.data.flip_normals()
+    return parts

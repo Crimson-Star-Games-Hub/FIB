@@ -43,6 +43,13 @@ const RASO_MATERIALS := [
 	"MAT_MotelSignMaroon", "MAT_MotelSignYellow", "MAT_MotelSignCream",
 	"MAT_TrashBagBlack", "MAT_TrashBagDusty", "MAT_TrashBagGreen",
 ]
+## Edificis únics de l'escena, amb més detall que un moble o una casa.
+const CIVIC_BUILDINGS: Array[StringName] = [&"town_hall", &"factory_mill"]
+const CIVIC_MAX_TRIS := 24000
+## Portes i fàbriques d'El Raso: substitueixen models vells, amb pressupost propi.
+const STREET_PIECES: Array[StringName] = [&"town_hall", &"door_panelled", &"door_plank", &"door_boards",
+	&"door_tall", &"door_church", &"door_clinic", &"door_steel", &"factory_cannery",
+	&"factory_foundry", &"factory_mill", &"factory_stack"]
 const PILOT_EXTRAS: Array[StringName] = [&"dead_tree_oak", &"dead_tree_olive", &"ruin_wall",
 	&"hospital_tower", &"hospital_porch", &"hospital_sign", &"hospital_hood"]
 const SPECIAL_MATERIALS := ["MAT_NeonRed", "MAT_NeonCyan", "MAT_LampWarm"]
@@ -87,14 +94,11 @@ func test_scenes_use_brutalist_kit_without_packs() -> void:
 	assert_contains(world_text, "_hero(\"motel_block\"", "El motel exterior ha de ser un hero de Blender")
 	assert_contains(world_text, "\"fountain\"", "La font de la plaça ha de ser un hero de Blender")
 	assert_contains(world_text, "\"welcome_sign\"", "El rètol de benvinguda ha de ser un hero")
-	assert_false(world_text.contains("_gable_roof(house"), "Les cases ja no han de ser a dues aigües")
+	assert_contains(world_text, "RASO_HOUSES.new(self).build(", "Les cases surten de raso_houses.gd")
 	# Segona passada: desgast per edifici, decoració del mercat i extras del Motel.
-	assert_contains(world_text, "RASO_WEAR", "Els edificis han de rebre el desgast de RasoWear")
-	assert_contains(world_text, "raso_wear.gd", "El mòdul de desgast ha d'existir")
 	var wear_text := FileAccess.get_file_as_string("res://scripts/raso_wear.gd")
 	for expected in ["damp_patch", "peel_paint_teal", "peel_paint_ochre", "repair_plate",
-			"repair_mortar", "dress_town_hall", "dress_house",
-			"dress_factory", "dress_gasolinera"]:
+			"repair_mortar", "dress_gasolinera"]:
 		assert_contains(wear_text, expected, "RasoWear ha de contenir '%s'" % expected)
 	var gas_text := FileAccess.get_file_as_string("res://scripts/raso_gasolinera.gd")
 	for expected in ["gas_canopy", "fuel_pump", "gas_shop", "gas_totem", "market_stall",
@@ -382,31 +386,6 @@ func test_town_hall_porch_columns_have_collision() -> void:
 			"La col·lisió de la columna %s ha de ser al porxo, davant la façana" % side)
 
 
-func test_house_wear_overlays_fit_on_facade() -> void:
-	var rec := OverlayRecorder.new()
-	var house := Node3D.new()
-	rec.add_child(house)
-	RasoWear.new(rec).dress_house(house, 1, true, 3.6)
-	assert_gt(rec.calls.size(), 4, "La casa d'una planta ha de rebre les superposicions de desgast")
-	for entry in rec.calls:
-		var p: Vector3 = entry["pos"]
-		assert_true(p.y < 3.6, "%s no pot quedar per sobre del sostre d'una planta (y=%.2f)" % [entry["asset"], p.y])
-		assert_true(absf(p.z - RasoWear.HOUSE_FACADE_Z) < 0.02,
-			"%s s'ha de muntar a la façana (z=%.2f)" % [entry["asset"], p.z])
-	rec.free()
-	var rec2 := OverlayRecorder.new()
-	var house2 := Node3D.new()
-	rec2.add_child(house2)
-	RasoWear.new(rec2).dress_house(house2, 1, false, 7.2)
-	var plate_found := false
-	for entry in rec2.calls:
-		if entry["asset"] == "repair_plate":
-			plate_found = true
-			assert_true(float(entry["pos"].y) > 6.5, "A dues plantes la xapa ha de seguir a la part alta")
-	assert_true(plate_found, "La paleta 1 ha de portar la xapa de reparació")
-	rec2.free()
-
-
 func test_house_rooftop_fixtures_rest_on_roof_deck() -> void:
 	# Els equips de coberta (unitat d'aire i dipòsit) han de recolzar sobre el
 	# paviment de la terrassa, no quedar flotant per sobre.
@@ -573,6 +552,8 @@ func test_raso_assets_performance_budget() -> void:
 	# superfícies per asset i del conjunt (cada superfície és un draw call).
 	var total_tris := 0
 	var pilot_tris := 0
+	var street_tris := 0
+	var street_surfaces := 0
 	var pilot_surfaces := 0
 	var total_surfaces := 0
 	var total_meshes := 0
@@ -594,13 +575,16 @@ func test_raso_assets_performance_budget() -> void:
 				else:
 					asset_tris += int((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3)
 		assert_gt(asset_surfaces, 0, "%s ha de tenir superfícies" % alias)
-		assert_true(asset_tris <= 15000, "%s té massa triangles (%d)" % [alias, asset_tris])
+		assert_true(asset_tris <= (CIVIC_MAX_TRIS if alias in CIVIC_BUILDINGS else 15000), "%s té massa triangles (%d)" % [alias, asset_tris])
 		assert_true(asset_surfaces <= 18, "%s té massa superfícies (%d)" % [alias, asset_surfaces])
 		# Els recanvis de la zona pilot ocupen el lloc d'un model vell: tenen
 		# pressupost propi i no se sumen al del kit.
 		if RasoPilotZone.REPLACEMENTS.values().has(String(alias)) or alias in PILOT_EXTRAS:
 			pilot_tris += asset_tris
 			pilot_surfaces += asset_surfaces
+		elif alias in STREET_PIECES:
+			street_tris += asset_tris
+			street_surfaces += asset_surfaces
 		else:
 			total_tris += asset_tris
 			total_surfaces += asset_surfaces
@@ -612,6 +596,8 @@ func test_raso_assets_performance_budget() -> void:
 	assert_true(total_tris <= 160000, "El kit sencer té massa triangles (%d)" % total_tris)
 	assert_true(pilot_tris <= 100000, "Els recanvis de la zona pilot tenen massa triangles (%d)" % pilot_tris)
 	assert_true(pilot_surfaces <= 115, "Els recanvis de la zona pilot tenen massa superfícies (%d)" % pilot_surfaces)
+	assert_true(street_tris <= 100000, "Ajuntament, fàbriques i portes tenen massa triangles (%d)" % street_tris)
+	assert_true(street_surfaces <= 125, "Ajuntament, fàbriques i portes tenen massa superfícies (%d)" % street_surfaces)
 	assert_true(total_surfaces <= 420, "El kit sencer té massa superfícies/draw calls (%d)" % total_surfaces)
 	assert_eq(total_meshes, RasoAssets.MODELS.size(), "Cada GLB ha de ser una sola MeshInstance3D")
 	assert_true(heaviest != "", "Hi ha d'haver un asset més pesat identificat (%s, %d tris)" % [heaviest, heaviest_tris])
@@ -798,9 +784,9 @@ func test_gasolinera_and_motel_world_build_without_errors() -> void:
 		var hero_count := _count_asset_nodes(inst)
 		assert_gt(hero_count, 10, "%s ha d'instanciar assets hero de RasoAssets" % path)
 		if path.contains("raso"):
-			assert_gt(_count_named(inst, "Hero_RB_DampPatch"), 4, "El Raso ha de tenir humitats repartides")
-			assert_gt(_count_named(inst, "Hero_RB_PeelPaintTeal"), 1, "El Raso ha de tenir pintura escrostonada")
-			assert_gt(_count_named(inst, "Hero_RB_RepairMortar"), 2, "El Raso ha de tenir reparacions de formigó")
+			assert_gt(_count_named(inst, "Hero_RB_DampPatch"), 2, "La gasolinera ha de tenir humitats")
+			assert_gt(_count_named(inst, "Hero_RB_PeelPaintTeal"), 0, "La gasolinera ha de tenir pintura escrostonada")
+			assert_gt(_count_named(inst, "Hero_RB_RepairMortar"), 0, "La gasolinera ha de tenir reparacions de formigó")
 			assert_gt(_count_named(inst, "Hero_RB_MarketShelf"), 1, "El mercat ha de tenir prestatgeries")
 			assert_gt(_count_named(inst, "Hero_RB_ProduceCrate"), 2, "El mercat ha de tenir caixes de gèneres")
 		else:
@@ -972,8 +958,7 @@ func test_raso_exterior_grounded_and_bins_clear_of_cars() -> void:
 	var bags: Array = []
 	var dumpsters: Array = []
 	var cars: Array = []
-	var crowns: Array = []
-	_collect_world_props(inst, bins, bags, dumpsters, cars, crowns)
+	_collect_world_props(inst, bins, bags, dumpsters, cars)
 	assert_gt(bins.size(), 3, "La plaça ha de tenir papereres")
 	assert_gt(cars.size(), 5, "El Raso ha de tenir cotxes abandonats")
 	# Cap paperera, bossa o contenidor dins l'empremta d'un cotxe.
@@ -1012,25 +997,6 @@ func test_raso_exterior_grounded_and_bins_clear_of_cars() -> void:
 		assert_true(absf(parking_car.global_position.y - ground_y) < 0.05,
 			"El cotxe del pàrquing ha d'estar a la cota del terreny pla (%.2f vs %.2f)" % [
 				parking_car.global_position.y, ground_y])
-	# Els blocs de coronació de les cases ruïnoses recolzen dins el muret i
-	# no surten de l'amplada de la casa.
-	assert_gt(crowns.size(), 2, "Hi ha d'haver cases ruïnoses amb coronació trencada")
-	for crown in crowns:
-		var cnode := crown as Node3D
-		var house := cnode.get_parent() as Node3D
-		var floors := int(house.get_meta("floors", 1))
-		var h := 3.6 * float(floors)
-		for child in cnode.get_children():
-			if not (child is MeshInstance3D):
-				continue
-			var block := child as MeshInstance3D
-			var local := house.to_local(block.global_position)
-			var half_h := block.mesh.get_aabb().size.y * 0.5
-			var bottom := local.y - half_h
-			assert_true(absf(local.x) + 0.8 <= 4.6,
-				"Bloc de coronació fora de l'amplada de la casa (x=%.2f)" % local.x)
-			assert_true(bottom >= h + 0.55 and bottom <= h + 0.95,
-				"Bloc de coronació flotant o despenjat (base %.2f, mur %.2f)" % [bottom, h])
 	# La runa de l'hospital queda davant el mur del pàrquing, amb la base visible.
 	var hospital := inst.get_node_or_null("World/HospitalGeneral") as Node3D
 	assert_true(hospital != null, "L'hospital ha d'existir")
@@ -1153,7 +1119,7 @@ func _is_wrapper(node: Node3D) -> bool:
 
 
 func _collect_world_props(node: Node, bins: Array, bags: Array, dumpsters: Array,
-		cars: Array, crowns: Array) -> void:
+		cars: Array) -> void:
 	if node is Node3D:
 		var n3 := node as Node3D
 		var nm := String(n3.name)
@@ -1167,10 +1133,8 @@ func _collect_world_props(node: Node, bins: Array, bags: Array, dumpsters: Array
 					dumpsters.append(n3)
 				"Hero_RB_CarSedan", "Hero_RB_CarWreck", "Hero_RB_CarSaloon", "Hero_RB_CarSaloonWreck":
 					cars.append(n3)
-		if nm == "CoronacioTrencada":
-			crowns.append(n3)
 	for c in node.get_children():
-		_collect_world_props(c, bins, bags, dumpsters, cars, crowns)
+		_collect_world_props(c, bins, bags, dumpsters, cars)
 
 
 func _collect_named_wrappers(node: Node, target: String, out: Array) -> void:

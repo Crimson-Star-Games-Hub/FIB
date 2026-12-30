@@ -152,78 +152,6 @@ def _steps(parts, x, y_front, z_top, width, count=3, rise=0.16, depth=0.42):
 # ===========================================================================
 #  2. AJUNTAMENT BRUTALISTA (4 plantes)
 # ===========================================================================
-def rb_town_hall():
-    p = []
-    # Cos baix de totxo i cos alt de formigó, amb franges de forjat.
-    p.append(box((21.6, 19.6, 7.2), (0, 0, 3.6), mat_name="MAT_BrickRaw", bevel=0.03, segs=1))
-    p.append(box((21.6, 19.6, 8.8), (0, 0, 11.6), mat_name="MAT_ConcreteRaw", bevel=0.03, segs=1))
-    for z, h in ((0.4, 0.8), (3.6, 0.30), (7.2, 0.42), (10.4, 0.30), (13.6, 0.30), (16.0, 0.42)):
-        p.append(box((22.5, 20.5, h), (0, 0, z), mat_name="MAT_ConcreteDark", bevel=0.025, segs=1))
-    # Façana sud: 4 plantes de finestres amb brise-soleil verticals
-    fy = -9.85
-    for floor in range(4):
-        z = 2.25 + float(floor) * 3.5
-        if floor == 0:
-            xs = (-8.4, -4.9, 4.9, 8.4)
-        else:
-            xs = (-8.4, -4.9, -1.6, 1.6, 4.9, 8.4)
-        for x in xs:
-            _win(p, x, fy, z, 1.55, 1.85, 0.0, "MAT_Steel")
-        if floor > 0:
-            p.append(box((20.8, 0.55, 0.16), (0, fy - 0.28, z - 1.18), mat_name="MAT_ConcreteLight" if "MAT_ConcreteLight" in L.MATERIALS else "MAT_ConcreteRaw", bevel=0.015, segs=1))
-    # Brise-soleil verticals: el central s'atura sota el rellotge perquè la
-    # pilastra no li passi pel mig i la esfera quedi sencera.
-    for x in (-10.2, -6.65, -3.25, 0.0, 3.25, 6.65, 10.2):
-        if abs(x) < 0.001:
-            p.append(box((0.34, 0.85, 6.4), (x, fy - 0.42, 10.0),
-                         mat_name="MAT_BoardConcrete", bevel=0.02, segs=1))
-        else:
-            p.append(box((0.34, 0.85, 9.4), (x, fy - 0.42, 11.5),
-                         mat_name="MAT_BoardConcrete", bevel=0.02, segs=1))
-    # Portalada amb porxo massís i columnes
-    p.append(box((3.9, 0.42, 4.5), (0, fy - 0.14, 2.25), mat_name="MAT_Charcoal", bevel=0.015, segs=1))
-    p.append(box((7.0, 3.0, 0.52), (0, fy - 1.45, 4.85), mat_name="MAT_BoardConcrete", bevel=0.025, segs=1))
-    for sx in (-2.55, 2.55):
-        p.append(box((0.62, 0.62, 4.6), (sx, fy - 2.55, 2.3), mat_name="MAT_ConcreteRaw", bevel=0.03, segs=1))
-        p.append(box((0.86, 0.86, 0.28), (sx, fy - 2.55, 0.14), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    # El replà superior dels graons arriba fins al portal perquè la porta
-    # interactiva hi recolzi sense que cap graó li tapi la part de baix.
-    _steps(p, 0, fy - 0.30, 0.0, 5.6, 3, 0.16, 0.42)
-    # Rellotge de formigó i màstil
-    p.append(cylinder(1.12, 0.30, (0, fy - 0.22, 14.45), (pi * 0.5, 0, 0), "MAT_ConcreteDark", segments=36, bevel=0.03))
-    p.append(cylinder(0.92, 0.10, (0, fy - 0.41, 14.45), (pi * 0.5, 0, 0), "MAT_SignWhite", segments=32))
-    p.append(box((0.07, 0.05, 0.72), (0.0, fy - 0.48, 14.70), mat_name="MAT_Charcoal", bevel=0.005, segs=1))
-    p.append(box((0.52, 0.05, 0.07), (0.20, fy - 0.48, 14.45), mat_name="MAT_Charcoal", bevel=0.005, segs=1))
-    for i in range(12):
-        a = tau * float(i) / 12.0
-        p.append(box((0.05, 0.04, 0.14), (sin(a) * 0.80, fy - 0.47, 14.45 + cos(a) * 0.80),
-                     rot=(0, a, 0), mat_name="MAT_ConcreteDark", bevel=0.004, segs=1))
-    # Nucli d'escales amb fenedures verticals a l'extrem est
-    p.append(box((3.0, 4.6, 17.2), (9.5, -7.0, 8.6), mat_name="MAT_BoardConcrete", bevel=0.03, segs=1))
-    for z in (4.2, 8.4, 12.6, 15.6):
-        p.append(box((0.55, 0.24, 1.9), (9.5, -9.36, z), mat_name="MAT_Charcoal", bevel=0.01, segs=1))
-        p.append(box((0.34, 0.12, 1.6), (9.5, -9.46, z), mat_name="MAT_GlassWindow", bevel=0.006, segs=1))
-    # Coberta: muret, caseta de màquines i màstil de bandera
-    for spec in [((21.8, 0.35, 0.75), (0, 9.9, 16.35)), ((21.8, 0.35, 0.75), (0, -9.9, 16.35)),
-                 ((0.35, 20.0, 0.75), (-10.9, 0, 16.35)), ((0.35, 20.0, 0.75), (10.9, 0, 16.35))]:
-        p.append(box(spec[0], spec[1], mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    p.append(box((4.6, 3.4, 1.7), (-5.6, 4.2, 17.0), mat_name="MAT_BoardConcrete", bevel=0.025, segs=1))
-    p.append(box((5.1, 3.9, 0.22), (-5.6, 4.2, 17.95), mat_name="MAT_ConcreteDark", bevel=0.02, segs=1))
-    p.append(cylinder(0.07, 5.0, (-9.2, -8.6, 18.9), mat_name="MAT_Steel", segments=12))
-    # La bandera ja no és un parell de caixes rígides: és un asset propi
-    # (`RB_TownHallFlag`) amb tela subdividida, esquinçada i animada pel vent.
-    # Finestres laterals (est i oest) i taques
-    for sx, yaw_side in ((-10.86, 1), (10.86, -1)):
-        for z in (2.25, 5.75, 9.25, 12.75):
-            for y in (-5.5, 0.0, 5.5):
-                p.append(box((0.12, 1.35, 1.65), (sx, y, z), mat_name="MAT_GlassWindow", bevel=0.006, segs=1))
-                p.append(box((0.18, 1.65, 0.16), (sx + yaw_side * 0.02, y, z - 0.94), mat_name="MAT_ConcreteDark", bevel=0.01, segs=1))
-    for spec in [((2.6, 0.06, 2.0), (6.3, fy - 0.05, 12.3)), ((1.8, 0.06, 1.4), (-7.4, fy - 0.05, 4.6)),
-                 ((2.0, 0.06, 1.8), (2.0, fy - 0.05, 8.6))]:
-        p.append(box(spec[0], spec[1], mat_name="MAT_ConcreteDark", bevel=0.005, segs=1))
-    return finish_asset(p, "RB_TownHall")
-
-
 # ===========================================================================
 #  2b. BANDERA DE L'AJUNTAMENT (tela esquinçada i onejant)
 # ===========================================================================
@@ -2423,7 +2351,6 @@ def rb_trash_bag():
 
 
 BUILDERS = [
-    ("RB_TownHall", rb_town_hall),
     ("RB_TownHallFlag", rb_town_hall_flag),
     ("RB_HouseBlock2F", rb_house_2f),
     ("RB_HouseBlock1F", rb_house_1f),

@@ -232,12 +232,14 @@ func test_sealed_house_doors_and_daily_life_hooks_in_world() -> void:
 	assert_false(text.contains("_door_placeholder"),
 		"Les cases ja no han de fer servir portes placeholder")
 	for marker in [
-		"_build_sealed_house_door", "raso_daily_life.gd", "VidaDiaria",
-		"_daily_life.register_house", "_daily_life.build_town_hall_clock",
+		"raso_daily_life.gd", "VidaDiaria", "_daily_life.build_town_hall_clock",
 		"_daily_life.build_church_bell", "_register_night_light",
-		"generic:oest_nord", "generic:sud_lluny",
 	]:
 		assert_contains(text, marker, "Falta '%s' a raso_world.gd" % marker)
+	var houses := _read_text("res://scripts/raso_houses.gd")
+	for marker in ["_sealed_door", "_daily_life.register_house", "generic:oest_nord",
+			"generic:sud_lluny"]:
+		assert_contains(houses, marker, "Falta '%s' a raso_houses.gd" % marker)
 
 
 func test_raso_scene_has_daily_life_runtime() -> void:

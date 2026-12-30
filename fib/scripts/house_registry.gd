@@ -178,13 +178,10 @@ const GENERIC_HOMES := {
 }
 
 ## Casa genèrica sense interior que s'afegeix al barri sud perquè els
-## habitants genèrics tinguin prou cases on dormir.
+## habitants genèrics tinguin prou cases on dormir. La construeix `RasoHouses`.
 const EXTRA_GENERIC_HOUSE := {
 	"center": Vector3(-42.0, 0.0, 57.0),
 	"yaw": PI,
-	"floors": 1,
-	"palette": 2,
-	"ruined": false,
 }
 
 ## Diàlegs comuns d'intrusió. Els de suborn tenen el preu fixat al text i a

@@ -16,7 +16,7 @@ Kit **Brutalista/Racionalista** de l'Ajuntament de El Raso, fet a Blender per su
 - **Carregador:** `fib/scripts/mansion_assets.gd` (`MansionAssets.AJUNTAMENT_MODELS` i `spawn_ajuntament()`).
 - **Materials:** `fib/scripts/hero_material_library.gd` + `fib/shaders/hero_pbr.gdshader` (materials `MAT_Civic*` i `MAT_WarmLight`/`MAT_ScreenAmber`) i `fib/scripts/pbr_material_library.gd` (materials PBR per a l'arquitectura procedural).
 - **Interior:** `fib/scripts/ajuntament_shell.gd` (`AjuntamentShell`, arquitectura) i `fib/scripts/ajuntament_props.gd` (`AjuntamentProps`, mobiliari); `fib/scripts/ajuntament_world.gd` els orquestra.
-- **Exterior:** l'edifici civic d'El Raso es va refent en paral·lel amb el kit Brutalista d'El Raso (`RB_TownHall` a `fib/assets/models/raso_brutalist/`).
+- **Exterior:** `RB_TownHall` (`fib/assets/models/raso_brutalist/`), quatre plantes de totxo amb torre del rellotge, refet el 2026-12-30.
 
 ## Convencions
 

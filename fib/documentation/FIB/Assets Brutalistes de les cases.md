@@ -16,7 +16,7 @@ Kit **Brutalista/Racionalista** de les **sis cases dels veïns d'El Raso** (Reme
 - **Carregador:** `fib/scripts/mansion_assets.gd` (`MansionAssets.CASA_ROOT`, `CASA_MODELS`, `casa_path_for()` i `spawn_casa()`).
 - **Materials:** `fib/scripts/hero_material_library.gd` + `fib/shaders/hero_pbr.gdshader` (materials `MAT_*` compartits amb l'hospital i set de nous: `MAT_FormicaCream`, `MAT_FormicaOchre`, `MAT_LeafGreen`, `MAT_BallOrange`, `MAT_Cardboard`, `MAT_Mold`, `MAT_BrickRaw`) i `fib/scripts/pbr_material_library.gd` per a l'arquitectura procedural.
 - **Interior Brutalista:** `fib/scripts/casa_raso_shell.gd` (arquitectura, terrazzo, sostre amb serveis, finestres, detalls, danys de paret i llums), `fib/scripts/casa_raso_builder.gd` (materials PBR de la paleta de cada casa), `fib/scripts/casa_raso_world.gd` (orquestrador prim), `fib/scripts/casa_raso_props.gd` (mobiliari, variants gastades i botí) i `fib/scripts/casa_raso_wear.gd` (perfils de desgast de cada casa).
-- **Exterior:** els blocs de cases d'El Raso es generen amb les peces Brutalistes `RB_HouseBlock2F` / `RB_HouseBlock1F` de `assets/models/raso_brutalist/` des de `raso_world.gd` (`_build_house`).
+- **Exterior:** des del 2026-12-30 les cases d'El Raso són els sis tipus `RB_Casa*` que munta `RasoHouses` (vegeu [[Assets Brutalistes d'El Raso, la gasolinera i el Motel]]). El que es diu més avall de `RB_HouseBlock*` descriu els blocs anteriors, que segueixen a Ciudad Caos.
 
 ## Convencions
 

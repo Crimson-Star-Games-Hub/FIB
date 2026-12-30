@@ -33,7 +33,7 @@ const BOUND_Z1 := 104.0
 const TERRAIN_NORMAL_EPS := 0.6
 
 const DOOR_SCRIPT := preload("res://scripts/door.gd")
-const HOUSE_DOOR_SCRIPT := preload("res://scripts/house_door.gd")
+const RASO_HOUSES := preload("res://scripts/raso_houses.gd")
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const MANHOLE_SCRIPT := preload("res://scripts/manhole_door.gd")
 const PLAZA_LOOT_DRESSER := preload("res://scripts/plaza_loot_dresser.gd")
@@ -47,7 +47,6 @@ const HOSPITAL_FACADE := preload("res://scripts/hospital_facade.gd")
 const HOSPITAL_EXTERIOR := preload("res://scripts/hospital_exterior.gd")
 const MANSION_ASSETS := preload("res://scripts/mansion_assets.gd")
 const RASO_ASSETS := preload("res://scripts/raso_assets.gd")
-const RASO_WEAR := preload("res://scripts/raso_wear.gd")
 const GASOLINERA_SCRIPT := preload("res://scripts/raso_gasolinera.gd")
 const RANCH_SCRIPT := preload("res://scripts/raso_ranch.gd")
 const PROMENADE_SCRIPT := preload("res://scripts/raso_promenade.gd")
@@ -75,6 +74,8 @@ const FACTORY_DOOR_H := 2.8
 const FACTORY_DOOR_STEP_H := 0.16
 const FACTORY_PORTAL_W := 2.2
 const FACTORY_PORTAL_H := 3.0
+## Model de cada nau: dents de serra, nau amb llanterna i fàbrica ensorrada.
+const FACTORY_ASSETS := ["factory_cannery", "factory_foundry", "factory_mill"]
 const FACTORY_NAMES := [
 	"CONSERVAS DEL MAR",
 	"HIERROS DEL MAR",
@@ -771,7 +772,8 @@ func _build_hospital_general() -> void:
 	door.width = 3.0
 	door.height = 3.2
 	# El fons fosc de l'obertura és a front_z + 0.14: la porta hi va al davant.
-	door.position = Vector3(cx, 1.6, front_z + 0.24)
+	door.position = Vector3(cx, 1.6, front_z + 0.27)
+	door.door_style = &"raso_clinic"
 	door.scene_path = "res://scenes/game.tscn"
 	door.transition_title = "HOSPITAL CENTRAL"
 	door.arrival_flag = &"hospital_entry_from_raso"
@@ -893,8 +895,9 @@ func _build_church() -> void:
 	church_door.height = 3.3
 	# El fons fosc del portal és a front_z + 0.24; la porta ha de quedar per
 	# davant seu (el gruix del panell és 0.12) perquè no quedi encastada.
-	church_door.position = Vector3(cx, ENTRANCE_STEPS_HEIGHT + 1.65, front_z + 0.31)
-	church_door.panel_material = _mat("wood")
+	church_door.position = Vector3(cx, ENTRANCE_STEPS_HEIGHT + 1.65, front_z + 0.33)
+	church_door.door_style = &"raso_church"
+	church_door.panel_material = RasoMaterialLibrary.get_material("MAT_PoleWood")
 	church_door.scene_path = SceneTransitionsScript.scene_path("esglesia")
 	church_door.transition_title = "ESGLÉSIA DE EL RASO"
 	church_door.arrival_id = &"esglesia_from_raso"
@@ -910,9 +913,9 @@ func _build_church() -> void:
 # ============================================================================
 
 func _build_town_hall() -> void:
-	# Ajuntament Brutalista de 4 plantes: cos baix de totxo, cos alt de formigó
-	# amb brise-soleil, rellotge de formigó, portal amb porxo massís i nucli
-	# d'escales (peça hero RB_TownHall; el rètol i la porta són funcionals).
+	# Ajuntament de 4 plantes de totxo amb arcs de pedra a baix, torre del
+	# rellotge, balcó de discursos sobre el porxo i torre d'escales amb gelosia
+	# de formigó (peça hero RB_TownHall; la porta i les agulles són funcionals).
 	var hall := Node3D.new()
 	hall.name = "Ajuntament"
 	add_child(hall)
@@ -922,7 +925,7 @@ func _build_town_hall() -> void:
 	var cx := 19.0
 	var cz := -42.0
 	var gy := TERRAIN_SCRIPT.height(cx, cz)
-	PILOT.paint_walls(_hero("town_hall", Vector3(cx, gy, cz), 0.0, 1.0, false, hall), PILOT.HOUSE_WALLS[0])
+	_hero("town_hall", Vector3(cx, gy, cz), 0.0, 1.0, false, hall)
 	# Bandera gran i esquinçada onejant al pal del terrat (asset a part perquè
 	# el vèrtex shader no es fusioni amb l'edifici estàtic).
 	const FLAG_LOCAL := Vector3(-9.13, 20.2, 8.6)
@@ -937,7 +940,6 @@ func _build_town_hall() -> void:
 	# Les dues columnes del porxo sobresurten del volum de l'edifici: calen
 	# col·lisions pròpies perquè el jugador no les pugui travessar.
 	TOWN_HALL_PORCH_SCRIPT.build_colliders(self, hall, cx, cz)
-	RASO_WEAR.new(self).dress_town_hall(hall, cx, cz, gy)
 	var front_z := cz + d * 0.5
 	var town_door = DOOR_SCRIPT.new()
 	town_door.name = "PortaAjuntament"
@@ -945,8 +947,8 @@ func _build_town_hall() -> void:
 	town_door.height = 2.8
 	# El fons fosc del portal acaba a front_z + 0.20: la porta es col·loca
 	# just al davant, recolzada sobre el replà dels graons.
-	town_door.position = Vector3(cx, ENTRANCE_STEPS_HEIGHT + 1.4, front_z + 0.27)
-	town_door.panel_material = _mat("wood")
+	town_door.position = Vector3(cx, ENTRANCE_STEPS_HEIGHT + 1.4, front_z + 0.32)
+	town_door.door_style = &"raso_tall"
 	town_door.scene_path = "res://scenes/ajuntament.tscn"
 	town_door.transition_title = "AJUNTAMENT DE EL RASO"
 	town_door.arrival_flag = &"ajuntament_entry_from_raso"
@@ -1067,6 +1069,8 @@ func _build_motel() -> void:
 	motel_door.name = "PortaMotelPlantaBaixa"
 	motel_door.width = 1.8
 	motel_door.height = 2.6
+	motel_door.door_style = &"raso_tall"
+	motel_door.panel_material = RasoMaterialLibrary.get_material("MAT_JoineryGreen")
 	motel_door.position = Vector3(front_x - MOTEL_DOOR_STANDOFF, 1.3, cz + 2.0)
 	motel_door.rotation.y = PI * 0.5
 	motel_door.prompt_text = "Entrar al motel [E]"
@@ -1084,6 +1088,8 @@ func _build_motel() -> void:
 	upper_door.name = "PortaMotelPlantaAlta"
 	upper_door.width = 1.2
 	upper_door.height = 2.3
+	upper_door.door_style = &"raso_panelled"
+	upper_door.panel_material = RasoMaterialLibrary.get_material("MAT_JoineryGreen")
 	upper_door.position = Vector3(front_x - MOTEL_DOOR_STANDOFF,
 		MOTEL_BALCONY_TOP_Y + 1.15, cz + MOTEL_UPPER_DOOR_LOCAL_X)
 	upper_door.rotation.y = PI * 0.5
@@ -1296,10 +1302,8 @@ func _build_factories() -> void:
 
 
 func _build_factory(center: Vector3, index: int, parent: Node3D) -> void:
-	# Nau industrial Brutalista/Racionalista: cos de totxo amb pòrtics de formigó,
-	# teulada en dent de serra amb claraboies, moll de càrrega i xemeneia.
-	# La malla és una peça hero de Blender (RB_FactoryHall / Ruined) girada 180°
-	# perquè la façana principal (finestres d'oficines i moll) miri al nord.
+	# Nau industrial de totxo amb moll de càrrega. Cada fàbrica té el seu model
+	# (`FACTORY_ASSETS`), girat 180° perquè la façana principal miri al nord.
 	var factory := Node3D.new()
 	factory.name = "Fabrica%d" % (index + 1)
 	factory.position = center
@@ -1307,10 +1311,8 @@ func _build_factory(center: Vector3, index: int, parent: Node3D) -> void:
 
 	var front_z := -FACTORY_D * 0.5
 	var ruined := index == 2
-	PILOT.paint_walls(_hero("factory_ruined" if ruined else "factory", Vector3.ZERO, 180.0, 1.0,
-		false, factory), PILOT.FACTORY_WALL)
+	_hero(FACTORY_ASSETS[index], Vector3.ZERO, 180.0, 1.0, false, factory)
 	_collision_box(Vector3(FACTORY_W, FACTORY_H, FACTORY_D), Vector3(0.0, FACTORY_H * 0.5, 0.0), factory)
-	RASO_WEAR.new(self).dress_factory(factory, index, front_z, ruined)
 
 	# Moll de càrrega de formigó amb graons (estructura funcional del món).
 	_solid_box(Vector3(9.2, 1.0, 2.4), Vector3(0.0, 0.5, front_z - 1.25),
@@ -1338,9 +1340,9 @@ func _build_factory(center: Vector3, index: int, parent: Node3D) -> void:
 	_add_sign(FACTORY_NAMES[index], center + Vector3(0.0, 10.2, front_z - 0.34),
 		PI, 30, Color(0.9, 0.86, 0.76))
 
-	# Xemeneia de totxo amb franges de formigó i balisa vermella, fora de la nau.
+	# Xemeneia rodona de totxo amb cèrcols i balisa vermella, fora de la nau.
 	var chimney_x := 17.2
-	_hero("chimney", Vector3(chimney_x, 0.0, FACTORY_D * 0.25), 0.0, 1.0, false, factory)
+	_hero("factory_stack", Vector3(chimney_x, 0.0, FACTORY_D * 0.25), 0.0, 1.0, false, factory)
 	_collision_box(Vector3(3.2, 18.8, 3.2), Vector3(chimney_x, 9.4, FACTORY_D * 0.25), factory)
 	var chimney_light := OmniLight3D.new()
 	chimney_light.position = Vector3(chimney_x, 18.9, FACTORY_D * 0.25)
@@ -1386,54 +1388,16 @@ func _build_factory_door(factory: Node3D, index: int, front_z: float) -> void:
 	door.width = FACTORY_DOOR_W
 	door.height = FACTORY_DOOR_H
 	door.position = Vector3(FACTORY_DOOR_X,
-		FACTORY_DOOR_STEP_H + FACTORY_DOOR_H * 0.5, front_z - 0.27)
+		FACTORY_DOOR_STEP_H + FACTORY_DOOR_H * 0.5, front_z - 0.31)
 	door.rotation.y = PI
-	door.panel_material = _mat("brut_steel")
+	door.door_style = &"raso_steel"
+	door.panel_material = RasoMaterialLibrary.get_material("MAT_SheetRusty")
 	door.metal_door = true
-	door.handle_material = _mat("brut_rust")
 	door.scene_path = SceneTransitionsScript.scene_path(scene_id)
 	door.transition_title = FACTORY_NAMES[index]
 	door.arrival_id = StringName(scene_id + "_from_raso")
 	door.prompt_text = FACTORY_DOOR_PROMPTS[index]
 	factory.add_child(door)
-
-
-func _window_facing(parent: Node3D, pos: Vector3, yaw: float, size: Vector2,
-		balcony: bool) -> void:
-	var root := Node3D.new()
-	root.position = pos
-	root.rotation.y = yaw
-	parent.add_child(root)
-	_window(root, Vector3.ZERO, size, balcony)
-
-
-func _sawtooth_roof(parent: Node3D, w: float, d: float, base_y: float,
-		ruined: bool) -> void:
-	var bays := 5
-	var bay_w := w / float(bays)
-	var angle := deg_to_rad(18.0)
-	var panel_len := bay_w / cos(angle)
-	var rise := bay_w * tan(angle)
-	for i in range(bays):
-		var x := -w * 0.5 + bay_w * (float(i) + 0.5)
-		if ruined and i == 3:
-			# Forat a la teulada: només queden les bigues.
-			for z in [-d * 0.3, 0.0, d * 0.3]:
-				_mesh_box(Vector3(bay_w, 0.16, 0.2), Vector3(x, base_y + 0.2, z),
-					_mat("wood"), Vector3.ZERO, parent)
-			continue
-		_mesh_box(Vector3(panel_len + 0.06, 0.18, d + 0.8),
-			Vector3(x, base_y + rise * 0.5, 0.0),
-			_mat("roof_dark") if i % 2 == 0 else _mat("roof"),
-			Vector3(0.0, 0.0, angle), parent)
-		# Claraboia vertical al costat alt del dent de serra.
-		var high_x := x + bay_w * 0.5 - 0.06
-		_mesh_box(Vector3(0.1, rise * 0.72, d + 0.5),
-			Vector3(high_x, base_y + rise * 0.55, 0.0), _mat("glass"),
-			Vector3.ZERO, parent)
-		_mesh_box(Vector3(0.16, rise * 0.82, 0.14),
-			Vector3(high_x, base_y + rise * 0.55, -d * 0.5), _mat("metal"),
-			Vector3.ZERO, parent)
 
 
 func _build_barrel(pos: Vector3, parent: Node3D) -> void:
@@ -1483,187 +1447,12 @@ func _build_manhole() -> void:
 # ============================================================================
 
 func _build_houses() -> void:
+	# Quinze cases de poble de sis tipus: models, solars, colors, col·lisions i
+	# portes són a `raso_houses.gd`.
 	var houses := Node3D.new()
 	houses.name = "Cases"
 	add_child(houses)
-	# Barri oest: cases adossades, façana cap al carrer (est). Les tres cases
-	# centrals són de la Remedios, en Roque i en Gabriel (`house_registry.gd`);
-	# les dues dels extrems són llits d'habitants genèrics.
-	var west_ids: Array[StringName] = [&"", &"roque", &"remedios", &"gabriel", &"", &""]
-	var west_residents: Array[StringName] = [
-		&"generic:oest_nord", &"roque", &"remedios", &"gabriel", &"", &"generic:oest_sud"]
-	for i in range(6):
-		var z := -24.0 + float(i) * 12.0
-		var ruined := i == 1 or i == 4
-		_build_house(Vector3(-44.0, 0.0, z), 10.0, 10.0, 2 if i % 2 == 0 else 1,
-			PI * 0.5, i % 3, ruined, houses, west_ids[i], west_residents[i])
-	# Barri sud: cases davant del Carrer Major. La Pilar i en Toño hi tenen casa.
-	var south_ids: Array[StringName] = [&"", &"pilar", &"tono", &""]
-	var south_residents: Array[StringName] = [
-		&"generic:sud_oest", &"pilar", &"tono", &"generic:sud_est"]
-	for i in range(4):
-		var x := -30.0 if i == 0 else (-18.0 if i == 1 else (18.0 if i == 2 else 30.0))
-		var ruined := i == 2
-		_build_house(Vector3(x, 0.0, 57.0), 10.0, 10.0, 2 if i % 2 == 0 else 1,
-			PI, (i + 1) % 3, ruined, houses, south_ids[i], south_residents[i])
-	# Barri est, al sud del mercat. La casa del Joaquín és la primera.
-	var east_ids: Array[StringName] = [&"joaquin", &""]
-	var east_residents: Array[StringName] = [&"joaquin", &""]
-	for i in range(2):
-		_build_house(Vector3(44.0, 0.0, 56.0 + float(i) * 12.0), 10.0, 10.0, 2,
-			-PI * 0.5, (i + 2) % 3, i == 1, houses, east_ids[i], east_residents[i])
-	# Dues cases aïllades a prop de l'hospital: la de l'est allotja un habitant
-	# genèric; la de l'oest està en ruïna i no té ningú.
-	# La casa aïllada de l'oest queda a 7 m de la carretera de l'Hospital
-	# (X −70), amb marge suficient perquè el vial passi net.
-	_build_house(Vector3(-54.0, 0.0, -44.0), 10.0, 10.0, 1, PI * 0.5, 1, true, houses)
-	_build_house(Vector3(42.0, 0.0, -52.0), 10.0, 10.0, 2, -PI * 0.5, 0, false, houses,
-		&"", &"generic:aillada_est")
-	# Casa genèrica addicional del barri sud: dona llit a un dels habitants
-	# genèrics del poble (`HouseRegistry.GENERIC_HOMES` / `RasoCommunity`).
-	var extra := HouseRegistry.EXTRA_GENERIC_HOUSE
-	_build_house(extra.get("center", Vector3(-42.0, 0.0, 57.0)), 10.0, 10.0,
-		int(extra.get("floors", 1)), float(extra.get("yaw", PI)),
-		int(extra.get("palette", 2)), bool(extra.get("ruined", false)), houses,
-		&"", &"generic:sud_lluny")
-
-
-func _build_house(center: Vector3, w: float, d: float, floors: int, yaw: float,
-		palette: int, ruined: bool, parent: Node3D, house_id: StringName = &"",
-		resident_key: StringName = &"") -> void:
-	# Habitatge racionalista: estructura de formigó, tancaments de totxo,
-	# coberta plana amb muret i terrassa (peces hero RB_HouseBlock2F / 1F).
-	var house := Node3D.new()
-	house.position = center
-	house.rotation.y = yaw
-	house.set_meta("floors", floors)
-	parent.add_child(house)
-	var h := 3.6 * float(floors)
-	var asset := "house_2f" if floors >= 2 else "house_1f"
-	PILOT.paint_walls(_hero(asset, Vector3.ZERO, 0.0, 1.0, false, house),
-		PILOT.HOUSE_WALLS[palette % PILOT.HOUSE_WALLS.size()])
-	_collision_box(Vector3(w, h + 0.2, d), Vector3(0, (h + 0.2) * 0.5, 0), house)
-	RASO_WEAR.new(self).dress_house(house, palette, ruined, h)
-	FACADE_DRESSER.new(self).dress_house(house, floors, ruined)
-	# Façana: porta (les cases dels veïns tenen interior de veritat; la resta
-	# són portes tapiades amb taulons, sense prompt ni text) i finestres ja
-	# modelades al GLB. Les cases habitades encenen les finestres i el fum.
-	var front_z := d * 0.5
-	if house_id != &"":
-		_build_owned_house_door(house, house_id, front_z)
-	else:
-		_build_sealed_house_door(house, front_z)
-	if _daily_life != null and resident_key != &"" and not ruined:
-		_daily_life.register_house(center, yaw, floors, resident_key)
-	if ruined:
-		_broken_top(house, w, d, h)
-		# Placa de forjat caiguda i runa a la façana.
-		_mesh_box(Vector3(w * 0.55, 0.22, d * 0.45), Vector3(-w * 0.16, h * 0.72, 0.4),
-			_mat("brut_board"), Vector3(deg_to_rad(10.0), 0.0, deg_to_rad(8.0)), house)
-		_rubble_pile(Vector3(3.3, 0.0, 7.4), 1.2, 8, house)
-
-
-## Porta funcional d'una casa propietat d'un veí. Carrega l'interior
-## reutilitzable de `scenes/casa_raso.tscn`. No posa cap rètol a la façana:
-## les cases dels veïns es reconeixen per la porta funcional i pel diàleg.
-func _build_owned_house_door(house: Node3D, house_id: StringName, front_z: float) -> void:
-	var spec := HouseRegistry.get_house(house_id)
-	var door := HOUSE_DOOR_SCRIPT.new()
-	door.name = "PortaCasa"
-	door.house_id = house_id
-	door.owner_name = String(spec.get("owner", ""))
-	door.width = 1.5
-	door.height = 2.4
-	door.position = Vector3(0.0, 1.2, front_z + 0.14)
-	door.scene_path = SceneTransitionsScript.scene_path("casa_raso")
-	door.transition_title = String(spec.get("title", "CASA DE EL RASO"))
-	door.arrival_id = &"casa_raso"
-	door.prompt_text = String(spec.get("prompt", "Entrar a la casa [E]"))
-	door.panel_material = _mat("wood")
-	door.handle_material = _mat("metal")
-	house.add_child(door)
-
-
-## Porta tapiada amb taulons creuats de les cases sense interior: comunica
-## visualment que no s'hi pot entrar, sense prompt ni missatge emergent.
-func _build_sealed_house_door(house: Node3D, front_z: float) -> void:
-	var root := Node3D.new()
-	root.name = "PortaTapiada"
-	house.add_child(root)
-	var plank_mat := _mat("wood")
-	var z_base := front_z + 0.13
-	for i in range(4):
-		var y := 0.52 + float(i) * 0.56
-		var tilt := deg_to_rad(-4.0 + float((i * 3) % 3) * 4.0)
-		_mesh_box(Vector3(1.92 - float(i % 2) * 0.22, 0.16, 0.05),
-			Vector3(0.0, y, z_base + float(i) * 0.014), plank_mat,
-			Vector3(0.0, 0.0, tilt), root)
-	_mesh_box(Vector3(2.08, 0.18, 0.05), Vector3(0.0, 1.35, z_base + 0.07),
-		plank_mat, Vector3(0.0, 0.0, deg_to_rad(50.0)), root)
-
-
-# ============================================================================
-#  Detalls de façana i teulades
-# ============================================================================
-
-func _window(parent: Node3D, pos: Vector3, size: Vector2, balcony: bool) -> void:
-	_mesh_box(Vector3(size.x + 0.3, size.y + 0.3, 0.08), pos, _mat("white"), Vector3.ZERO, parent)
-	_mesh_box(Vector3(size.x, size.y, 0.12), pos + Vector3(0, 0, 0.04), _mat("glass"), Vector3.ZERO, parent)
-	_mesh_box(Vector3(0.06, size.y, 0.05), pos + Vector3(0, 0, 0.11), _mat("wood"), Vector3.ZERO, parent)
-	_mesh_box(Vector3(size.x + 0.45, 0.1, 0.28), pos + Vector3(0, -size.y * 0.5 - 0.08, 0.1), _mat("white"), Vector3.ZERO, parent)
-	# Persiana de fusta mig caiguda.
-	_mesh_box(Vector3(size.x + 0.1, 0.25, 0.06), pos + Vector3(0, size.y * 0.5 - 0.15, 0.12),
-		_mat("wood"), Vector3(0, 0, deg_to_rad(-7.0)), parent)
-	if balcony:
-		_mesh_box(Vector3(size.x + 0.8, 0.14, 0.7), pos + Vector3(0, -size.y * 0.5 - 0.2, 0.4), _mat("sidewalk"), Vector3.ZERO, parent)
-		for i in range(4):
-			var bx := -size.x * 0.5 - 0.2 + float(i) * (size.x + 0.4) / 3.0
-			_mesh_box(Vector3(0.05, 0.9, 0.05), pos + Vector3(bx, -size.y * 0.5 + 0.3, 0.7), _mat("metal"), Vector3.ZERO, parent)
-		_mesh_box(Vector3(size.x + 0.7, 0.06, 0.06), pos + Vector3(0, -size.y * 0.5 + 0.75, 0.7), _mat("metal"), Vector3.ZERO, parent)
-
-
-func _gable_roof(parent: Node3D, w: float, d: float, base_y: float, ruined: bool) -> void:
-	var angle := deg_to_rad(27.0)
-	var panel_len := (w * 0.5) / cos(angle)
-	var rise := (w * 0.5) * tan(angle)
-	var panel_size := Vector3(panel_len, 0.22, d + 0.8)
-	if ruined:
-		# Només queda mitja teulada i bigues a la vista.
-		_mesh_box(panel_size, Vector3(-w * 0.25, base_y + rise * 0.5, 0),
-			_mat("roof"), Vector3(0, 0, angle), parent)
-		for z in [-d * 0.3, 0.0, d * 0.3]:
-			_mesh_box(Vector3(w, 0.14, 0.16), Vector3(0, base_y + 0.1, z), _mat("wood"), Vector3.ZERO, parent)
-	else:
-		_mesh_box(panel_size, Vector3(-w * 0.25, base_y + rise * 0.5, 0),
-			_mat("roof"), Vector3(0, 0, angle), parent)
-		_mesh_box(panel_size, Vector3(w * 0.25, base_y + rise * 0.5, 0),
-			_mat("roof"), Vector3(0, 0, -angle), parent)
-		_mesh_box(Vector3(0.35, 0.3, d + 1.0), Vector3(0, base_y + rise + 0.12, 0),
-			_mat("roof_dark"), Vector3.ZERO, parent)
-
-
-func _broken_top(parent: Node3D, w: float, d: float, h: float) -> void:
-	# Coronació trencada: els blocs recolzen dins el muret de la terrassa
-	# (no pengen a la façana ni surten de l'amplada de la casa, que abans els
-	# feia semblar peces flotant al buit).
-	var crown := Node3D.new()
-	crown.name = "CoronacioTrencada"
-	parent.add_child(crown)
-	var parapet_top := h + 0.91
-	var embed := 0.19
-	var base_y := parapet_top - embed
-	var count := 5
-	var usable := w - 1.8
-	var block_w := 1.35
-	for i in range(count):
-		var x := -usable * 0.5 + usable * (float(i) + 0.5) / float(count)
-		var extra := 0.28 + float((i * 7) % 4) * 0.16
-		var block_h := extra + embed
-		var mat := _mat("brut_concrete") if i % 3 != 0 else _mat("brut_brick")
-		var tilt := deg_to_rad(-4.0 + float((i * 5) % 4) * 2.5)
-		_mesh_box(Vector3(block_w, block_h, 0.46),
-			Vector3(x, base_y + block_h * 0.5, d * 0.5 - 0.08), mat,
-			Vector3(0, 0, tilt), crown)
+	RASO_HOUSES.new(self).build(houses)
 
 
 # ============================================================================
