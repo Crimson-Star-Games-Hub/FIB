@@ -948,11 +948,11 @@ func _update_details() -> void:
 		if not equipped_armor.is_empty():
 			lines.append("Total equipat: %s" % Armor.combined_protection_text(equipped_armor))
 	if def.is_consumable() and def.heal_amount > 0.0:
-		var heal_total := def.heal_amount * (1.0 + float(GameState.get_attribute(Attribute.MEDICINA)) * 0.01)
+		var heal_total := def.heal_amount * (1.0 + float(GameState.get_attribute(Attribute.MEDICINA)) * 0.01) \
+			* GameState.healing_talent_multiplier()
 		lines.append("Cura: %.0f PV (amb Medicina)" % heal_total)
 	if def.is_food():
-		lines.append("Cura: %.0f PV a poc a poc, fora de combat (amb Supervivència)" % Digestion.heal_for(
-			def, GameState.get_attribute(Attribute.SUPERVIVENCIA)))
+		lines.append("Cura: %.0f PV a poc a poc, fora de combat (amb Supervivència)" % GameState.food_heal(def))
 	if def.id == &"tiza":
 		lines.append("Eufòria temporal: més moviment, atac cos a cos i recàrrega.")
 		lines.append("Després arriba la baixada: el cos va més lent i la vista es torna borrosa a estones.")

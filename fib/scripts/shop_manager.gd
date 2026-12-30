@@ -437,9 +437,12 @@ func sold_units(vendor_id: StringName, item_id: StringName) -> int:
 	return int((sold_today.get(String(vendor_id), {}) as Dictionary).get(String(item_id), 0))
 
 
-static func _after_glut(price: int, def: ItemDef, sold: int) -> int:
+func _after_glut(price: int, def: ItemDef, sold: int) -> int:
 	if price <= 0:
 		return 0
+	var gs := _game_state()
+	if gs != null and gs.has_talent(Talent.CONTACTES):
+		return price
 	var drop := GLUT_PER_100_VALUE * float(def.base_value * sold) / 100.0
 	return maxi(1, roundi(float(price) * maxf(GLUT_MIN, 1.0 - drop)))
 

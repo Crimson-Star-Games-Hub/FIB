@@ -441,9 +441,18 @@ func _attack_cooldown_for(weapon: ItemDef) -> float:
 	return cooldown
 
 
+## Resistència que costa un cop fort.
+static func heavy_cost() -> float:
+	return Stamina.HEAVY_COST \
+		* (Talent.HEAVY_COST_MULT if GameState.has_talent(Talent.ALE_LLARG) else 1.0)
+
+
 ## Durada de la recàrrega d'una arma de foc, escurçada per la Tiza.
 func _reload_duration_for(weapon: ItemDef) -> float:
-	return maxf(0.1, weapon.reload_time / maxf(0.1, GameState.tiza_reload_speed_multiplier()))
+	var time := weapon.reload_time / maxf(0.1, GameState.tiza_reload_speed_multiplier())
+	if GameState.has_talent(Talent.MA_RAPIDA):
+		time *= Talent.RELOAD_TIME_MULT
+	return maxf(0.1, time)
 
 
 ## Detecta si davant del jugador hi ha un esglaó pujable (obstacle baix a
@@ -860,8 +869,8 @@ func _update_heavy_attack(delta: float) -> void:
 
 
 func _heavy_attack(weapon: ItemDef) -> void:
-	if GameState.stamina.current < Stamina.HEAVY_COST \
-			or GameState.stamina.spend(Stamina.HEAVY_COST) <= 0.0:
+	var cost := heavy_cost()
+	if GameState.stamina.current < cost or GameState.stamina.spend(cost) <= 0.0:
 		return
 	_attack_timer = _attack_cooldown_for(weapon) * Combat.HEAVY_COOLDOWN_MULT
 	if _viewmodel != null:

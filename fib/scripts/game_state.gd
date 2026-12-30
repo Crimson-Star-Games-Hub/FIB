@@ -1230,6 +1230,30 @@ func learn_talent(talent_id: StringName) -> bool:
 	return true
 
 
+## Vaines que costa tornar a repartir els talents.
+func respec_cost() -> int:
+	return stats.level * Talent.RESPEC_COST_PER_LEVEL
+
+
+## Cert si es poden tornar a repartir ara: cal tenir-ne, poder-ho pagar i no
+## estar en perill.
+func can_respec_talents() -> bool:
+	return not learned_talents.is_empty() and inventory.vaines >= respec_cost() \
+		and Rest.is_safe(get_tree())
+
+
+## Desaprèn tots els talents, en torna els punts i cobra les Vaines.
+func respec_talents() -> bool:
+	if not can_respec_talents() or not inventory.spend_vaines(respec_cost()):
+		return false
+	for talent_id in learned_talents:
+		stats.talent_points += Talent.cost(talent_id)
+	learned_talents.clear()
+	_sync_talent_max_hp()
+	talent_points_changed.emit(stats.talent_points)
+	return true
+
+
 ## Valor d'un atribut per als controls de diàleg. Veu ferma suma 10 punts
 ## efectius d'Autoritat només aquí, sense modificar l'atribut real.
 func get_dialogue_attribute(attr: StringName) -> int:
@@ -1788,11 +1812,18 @@ func consume_round(def: ItemDef) -> bool:
 	var current := rounds_in_magazine(def)
 	if current <= 0:
 		return false
-	if randf() < Combat.free_shot_chance(def, get_attribute(Attribute.VOLTAGE)):
+	if randf() < free_shot_chance(def):
 		return true
 	_magazines.set_rounds(def, _magazine_uid(def), current - 1)
 	emit_ammo_state(def)
 	return true
+
+
+func free_shot_chance(def: ItemDef) -> float:
+	var chance := Combat.free_shot_chance(def, get_attribute(Attribute.VOLTAGE))
+	if Combat.ammo_id(def) == &"bateria" and has_talent(Talent.CONDENSADOR):
+		chance += Talent.FREE_SHOT_BONUS
+	return chance
 
 
 ## Omple el carregador d'una arma sense gastar munició (trampes i proves).
@@ -1928,11 +1959,21 @@ func eat(id_or_def) -> float:
 	if missing < 1.0 and not alcohol:
 		return 0.0
 	inventory.remove_item(def.id, 1)
-	var amount := Digestion.heal_for(def, get_attribute(Attribute.SUPERVIVENCIA))
+	var amount := food_heal(def)
 	digestion.pending += amount
 	if alcohol:
 		alcohol_consumed.emit(ALCOHOL_SECONDS)
 	return amount
+
+
+## PV que li dóna un aliment a aquest personatge.
+func food_heal(def: ItemDef) -> float:
+	return Digestion.heal_for(def, get_attribute(Attribute.SUPERVIVENCIA)) \
+		* (Talent.FOOD_MULT if has_talent(Talent.ESTOMAC_DE_FERRO) else 1.0)
+
+
+func healing_talent_multiplier() -> float:
+	return Talent.HEAL_MULT if has_talent(Talent.BONA_BENA) else 1.0
 
 
 ## Aplica l'efecte d'un consumible sense tocar l'inventari (ho fan servir
@@ -1943,7 +1984,7 @@ func apply_consumable_effect(def: ItemDef) -> float:
 		return 0.0
 	var healed := 0.0
 	if def.heal_amount > 0.0:
-		healed = heal(def.heal_amount)
+		healed = heal(def.heal_amount * healing_talent_multiplier())
 	if def.id == &"tiza":
 		use_tiza()
 	if _is_alcohol(def.id):

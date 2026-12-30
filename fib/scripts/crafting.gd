@@ -291,7 +291,11 @@ static func recipe_output(id: StringName) -> ItemDef:
 
 
 static func recipe_output_count(id: StringName) -> int:
-	return maxi(1, int(recipe(id).get("count", 1)))
+	var count := maxi(1, int(recipe(id).get("count", 1)))
+	if StringName(recipe(id).get("skill", &"")) == Attribute.ELECTRONICA \
+			and GameState.has_talent(Talent.SOLDADURA_FINA):
+		count += Talent.EXTRA_CRAFTED
+	return count
 
 
 ## Habilitat que cal per fer una arma segons el seu tipus de mal. Les armes de
