@@ -71,6 +71,8 @@ func _dog_xp() -> int:
 	for zone in load("res://scripts/mutant_dog_spawner.gd").ZONES.values():
 		for dog in zone:
 			total += 35 if dog["rabid"] else 25
+	for zone in load("res://scripts/sentinel_spawner.gd").ZONES.values():
+		total += zone.size() * Sentinel.XP
 	return total
 
 

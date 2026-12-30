@@ -38,7 +38,7 @@ const SCENES := [
 ]
 const EXCLUDE_NAMES := [
 	"Player", "HUD", "PostProcess", "NPCs", "NPCSpawner", "GossosMutants",
-	"MutantDogSpawner", "WeaponViewmodel", "Sunlight", "Moonlight",
+	"MutantDogSpawner", "Sentinelles", "WeaponViewmodel", "Sunlight", "Moonlight",
 	"DroneFlyby", "DecalPass", "HeroDressing", "AmbientLife", "ArrabalSpawner",
 	"CascoSpawner", "EnsancheSpawner", "EstacionSpawner",
 ]
@@ -230,7 +230,7 @@ func _side_clear(space: PhysicsDirectSpaceState3D, door: Node, xf: Transform3D,
 				var n: Node = collider
 				var dynamic := false
 				while n != null:
-					if String(n.name) in ["Player", "NPCs", "GossosMutants", "MutantDogSpawner"]:
+					if String(n.name) in ["Player", "NPCs", "GossosMutants", "MutantDogSpawner", "Sentinelles"]:
 						dynamic = true
 						break
 					n = n.get_parent()
@@ -281,7 +281,7 @@ func _check_hospital_gaps(space: PhysicsDirectSpaceState3D) -> int:
 					var n: Node = collider
 					var ignored := false
 					while n != null:
-						if String(n.name) in ["Player", "NPCs", "GossosMutants", "MutantDogSpawner"]:
+						if String(n.name) in ["Player", "NPCs", "GossosMutants", "MutantDogSpawner", "Sentinelles"]:
 							ignored = true
 							break
 						# Les portes interactives es poden obrir; el seu propi test

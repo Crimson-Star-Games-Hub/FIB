@@ -11,7 +11,6 @@ const ITEM_DB := "res://scripts/item_db.gd"
 const ITEM_PICKUP := "res://scripts/item_pickup.gd"
 const LOOT_SCREEN := "res://scripts/loot_screen.gd"
 const AJUNTAMENT_SPAWNER := "res://scripts/ajuntament_spawner.gd"
-const ENEMY_SPAWNER := "res://scripts/enemy_spawner.gd"
 const DOG_SPAWNER := "res://scripts/mutant_dog_spawner.gd"
 
 
@@ -137,10 +136,10 @@ func test_enemy_death_moves_vaines_to_corpse_without_direct_payment() -> void:
 	if corpse != null:
 		assert_eq(_vaines_in_entries(corpse.loot_entries()), 9,
 			"El cadàver ha de portar les 9 Vaines com a objecte")
-	var spawner_src := _read_text(ENEMY_SPAWNER)
-	# Les sentinelles normals també han de dur quantitats petites (4-15).
-	for v in [6, 8, 10, 12, 4]:
-		assert_contains(spawner_src, ", %d]," % v, "Les Vaines de les sentinelles han de ser 4-15")
+	# Una màquina no porta diners: només el que se'n pot desballestar.
+	var sentinel := Sentinel.new()
+	assert_eq(sentinel.vaines_reward, 0)
+	sentinel.free()
 
 
 func test_taking_vaines_from_corpse_adds_to_balance_directly() -> void:
