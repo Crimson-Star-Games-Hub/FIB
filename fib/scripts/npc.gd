@@ -30,6 +30,7 @@ signal died(npc: Node)
 
 const GRAVITY := 20.0
 const NpcLodScript := preload("res://scripts/npc_lod.gd")
+const NpcAttentionScript := preload("res://scripts/npc_attention.gd")
 const NpcRoutineScript := preload("res://scripts/npc_routine.gd")
 const NpcHostilityScript := preload("res://scripts/npc_hostility.gd")
 const NpcCompanionScript := preload("res://scripts/npc_companion.gd")
@@ -350,6 +351,7 @@ var _fear := NpcFearScript.new(self)
 var _body := NpcBodyScript.new(self)
 var _corpse := NpcCorpseScript.new(self)
 var _interaction := NpcInteractionScript.new(self)
+var _attention := NpcAttentionScript.new(self)
 
 ## Freqüència d'actualització segons la distància a la càmera.
 var _lod := NpcLodScript.new(get_instance_id() % 60)
@@ -470,6 +472,7 @@ func _apply_anarchy_hostility() -> void:
 ## converses ambientals per alternar qui parla i qui escolta).
 func set_speaking(on: bool) -> void:
 	_speaking = on and not _dead
+	_attention.speaking_changed(_speaking)
 	if _animator != null:
 		_animator.set_talking(_speaking)
 
@@ -634,6 +637,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = -0.5
 	_body.update_name_label(delta)
+	_attention.tick(delta)
 	# La frase d'aproximació pot necessitar que el jugador acabi de pujar un
 	# tram d'escala: es comprova cada fotograma mentre és dins l'àrea, no només
 	# en entrar-hi (quan encara pot ser a la planta de sota).
@@ -961,6 +965,16 @@ func apply_push(dir: Vector3, strength: float = 1.0) -> void:
 ## Personatge modular (per inspeccionar la roba o l'esquelet en proves).
 func modular_character() -> ModularCharacter:
 	return _character
+
+
+func presence() -> CharacterPresence:
+	return _character.presence() if _character != null else null
+
+
+## On té els ulls, perquè els altres el mirin a la cara.
+func eye_position() -> Vector3:
+	var here := presence()
+	return here.eye_position() if here != null else global_position + Vector3.UP * 1.6
 
 
 ## Cadàver saquejable d'aquest NPC (null fins que no mor).

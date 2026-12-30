@@ -412,6 +412,11 @@ func _weapon_offset(mode: StringName) -> Transform3D:
 	return Transform3D(Basis.IDENTITY, Vector3(0.0, 0.07, 0.0))
 
 
+## Torna a posar l'arma a la mà quan una altra capa ha mogut el cos.
+func refresh_weapon() -> void:
+	_update_weapon_transform()
+
+
 func _update_weapon_transform() -> void:
 	if _weapon_node == null or _skeleton == null:
 		return

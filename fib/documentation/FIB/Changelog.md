@@ -30,6 +30,19 @@ Regles:
 ---
 
 
+## [2026-12-30] Peus al terra, mirada i boca amb la veu
+
+- **Arreglat:** a El Raso els personatges tenien els peus enterrats entre 6 i 11 cm (4 cm a l'hospital), perquè la col·lisió és per sota del paviment visible. Ara s'aixequen fins al terra que es veu, a qualsevol distància.
+- **Afegit (peus):** cada peu s'ajusta al graó, la vorera o el pendent, i el genoll es plega el que cal.
+- **Afegit (mirada):** qui parla mira als ulls, els altres miren qui parla, i els NPCs donen un cop d'ull al jugador quan passa a prop.
+- **Canviat (boca):** amb veu gravada, la boca segueix el so i para quan para la veu. Sense veu, segueix la durada de la frase com fins ara.
+- **Rendiment:** uns 0,06 ms per personatge a menys de 14 m; més lluny no es calcula. El Raso a Mitjà i 1600×900: 97 FPS en aquest portàtil.
+- **Fitxers afectats:** nous `scripts/character_presence.gd`, `character_feet.gd`, `character_gaze.gd`, `pose_layer.gd`, `ground_probe.gd`, `voice_mouth.gd`, `npc_attention.gd`; canviats `modular_character.gd`, `character_animator.gd`, `character_face.gd`, `npc.gd`, `npc_body.gd`, `npc_interaction.gd`, `dialogue_screen.gd` i `shaders/character_eye.gdshader`.
+- **Proves:** 1625 de 1625 en verd. Nova `test_character_presence.gd`.
+- **Reutilitzat:** `VisibleMeshes`, `CharacterFace` i `CharacterAnimator`.
+- **Mecàniques tocades:** diàleg i NPCs, només en l'aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+
 ## [2026-12-30] Cares amb expressió, impactes per superfície, sang i fum
 
 - **Afegit (cares):** tothom parpelleja i mou la boca mentre parla; les barbes segueixen la mandíbula.

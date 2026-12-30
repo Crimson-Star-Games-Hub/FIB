@@ -123,7 +123,7 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 
 ### Fase 5 — Personatges, armes i efectes
 
-- [ ] *(Parcial: materials de cara, ulls i roba, els 17 pentinats i les 2 barbes, fets a la Fase 2; pell, parpelleig i boca, el 2026-12-30. Falta la IK de peus i mirada.)* Cara, ulls i cabell; roba sense clipping; peus i mirada amb IK.
+- [x] *(Fase 2 i 2026-12-30: pell, parpelleig, boca amb la veu, mirada i peus al terra.)* Cara, ulls i cabell; roba sense clipping; peus i mirada amb IK.
 - [x] Armes en primera persona amb textures pròpies i més detall: les set refetes a Blender el 2026-12-30 ([[Assets hero de la Fase C]]).
 - [x] Mans en primera persona agafant l'arma, amb animació de recàrrega: fetes el 2026-12-30 ([[Personatges modulars (Fase E)]]).
 - [x] *(2026-12-30.)* Impactes per superfície, fum, espurnes, sang i pols.

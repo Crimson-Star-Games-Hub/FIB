@@ -490,6 +490,7 @@ func _play_voice_line(node: Dictionary) -> void:
 		return
 	_voice.stream = stream
 	_voice.play()
+	VoiceMouth.follow(_voice)
 
 
 ## Atura la veu: en saltar el text, en tancar el diàleg i en passar de paràgraf.

@@ -49,6 +49,7 @@ func _on_dialogue_started(npc_id: StringName, npc_name: String) -> void:
 	var matches := (not npc.dialogue_id.is_empty() and npc_id == npc.dialogue_id) \
 		or (not npc.display_name.is_empty() and npc_name == npc.display_name)
 	if matches:
+		npc._attention.in_dialogue = true
 		npc.set_speaking(true)
 		# Mentre es parla, el rètol «Parlar [E]» fa nosa davant de la cara.
 		_prompt_before = npc._prompt != null and npc._prompt.visible
@@ -56,8 +57,11 @@ func _on_dialogue_started(npc_id: StringName, npc_name: String) -> void:
 			npc._prompt.visible = false
 
 
-## Parla el temps que duraria la frase i després espera la resposta.
+## Parla el temps que duraria la frase i després espera la resposta. Si la frase té
+## veu gravada, `NpcAttention` ho allarga o ho talla perquè duri el mateix.
 func _on_dialogue_updated(node: Dictionary, _available: Array) -> void:
+	if npc.presence() != null:
+		npc.presence().voiced = false
 	if npc._speaking and not npc._dead and npc._animator != null:
 		npc._animator.play_talk_burst(talk_time(String(node.get("text", ""))))
 
@@ -67,6 +71,7 @@ static func talk_time(text: String) -> float:
 
 
 func _on_dialogue_ended() -> void:
+	npc._attention.in_dialogue = false
 	if npc._speaking:
 		npc.set_speaking(false)
 		if _prompt_before and npc._prompt != null:

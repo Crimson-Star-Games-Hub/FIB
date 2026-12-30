@@ -18,6 +18,9 @@ const DOUBLE_GAP := 0.12
 ## Obertura màxima de la boca en parlar i rapidesa amb què segueix la síl·laba.
 const MOUTH_OPEN := 0.62
 const MOUTH_SPEED := 9.0
+## Obertura i rapidesa quan segueix una veu gravada.
+const VOICE_OPEN := 0.8
+const VOICE_SPEED := 14.0
 ## Parpelles d'un mort: mig tancades.
 const DEAD_LIDS := 0.72
 ## Per sota d'això el canvi no es veu i no s'escriu.
@@ -50,14 +53,18 @@ func has_expressions() -> bool:
 	return not _targets[BLINK].is_empty() and not _targets[TALK].is_empty()
 
 
-func update(delta: float, talking: bool, dead: bool = false) -> void:
+## `voice` és l'obertura que dona la veu gravada (0 a 1), o negatiu si no n'hi ha.
+func update(delta: float, talking: bool, dead: bool = false, voice: float = -1.0) -> void:
 	_time += delta
 	if dead:
 		_write(BLINK, DEAD_LIDS)
 		_write(TALK, 0.0)
 		return
 	_write(BLINK, _advance_blink(delta))
-	_mouth = move_toward(_mouth, mouth_at(_time) if talking else 0.0, MOUTH_SPEED * delta)
+	if voice >= 0.0:
+		_mouth = move_toward(_mouth, voice * VOICE_OPEN, VOICE_SPEED * delta)
+	else:
+		_mouth = move_toward(_mouth, mouth_at(_time) if talking else 0.0, MOUTH_SPEED * delta)
 	_write(TALK, _mouth)
 
 

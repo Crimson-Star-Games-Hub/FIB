@@ -66,6 +66,7 @@ func animate(delta: float) -> void:
 	var want := 1.0 if h_speed > 0.15 else 0.0
 	npc._routine.sync_daily_pose(want > 0.5)
 	var pose_drop: float = npc._animator.pose_vertical_offset() if npc._animator != null else 0.0
+	pose_drop += npc._attention.ground_lift(delta)
 	# Personatges amb clips incrustats (p. ex. l'hostaler nou): usem
 	# l'AnimationPlayer en lloc de la marxa procedural.
 	if animation_player != null:
@@ -196,6 +197,7 @@ func _setup_animator() -> void:
 	npc._animator = CharacterAnimatorScript.new()
 	npc._npc_combat = NpcCombatScript.new()
 	npc._character.set_animator(npc._animator)
+	npc._character.presence().set_body(npc)
 	npc._npc_combat.setup(npc, npc._animator)
 	if npc.combat_weapon == &"" and npc.use_default_weapon and not npc.spawn_as_corpse:
 		npc.combat_weapon = NpcWeaponLibraryScript.default_for(npc.model_id, npc.dialogue_id)

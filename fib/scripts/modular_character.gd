@@ -76,6 +76,8 @@ var _built := false
 var _pose_step := 1
 ## Parpelleig i boca.
 var _face: CharacterFace
+## Peus al terra i mirada.
+var _presence: CharacterPresence
 var _pose_tick := 0
 var _pose_acc := 0.0
 
@@ -109,12 +111,21 @@ func _process(delta: float) -> void:
 		_pose_acc = 0.0
 		if _animation_player != null:
 			_animation_player.advance(delta)
+	if _presence != null:
+		_presence.restore()
 	if _animator != null and _skeleton != null:
 		_animator.advance(delta)
 		_animator.apply_to(_skeleton)
-	if _face != null and _pose_step == 1:
-		_face.update(delta, _animator != null and _animator.is_talking(),
-			_animator != null and _animator.is_dead())
+	if _pose_step > 1:
+		return
+	var dead: bool = _animator != null and _animator.is_dead()
+	if _presence != null and not dead:
+		_presence.apply(delta)
+		if _animator != null:
+			_animator.refresh_weapon()
+	if _face != null:
+		_face.update(delta, _animator != null and _animator.is_talking(), dead,
+			VoiceMouth.level() if _presence != null and _presence.voiced else -1.0)
 
 
 ## Refresca la postura només cada `step` fotogrames, amb el temps acumulat: el
@@ -190,6 +201,8 @@ func setup(opts: Dictionary = {}) -> void:
 	_apply_base_materials(_base_root)
 	_apply_detail_ranges()
 	_face = CharacterFace.new(_base_root, get_instance_id())
+	if _skeleton != null:
+		_presence = CharacterPresence.new(_skeleton, _base_root)
 	_apply_face_shape()
 	_apply_hair_visibility()
 	_apply_beard_visibility()
@@ -239,9 +252,15 @@ func animator():
 	return _animator
 
 
+func presence() -> CharacterPresence:
+	return _presence
+
+
 ## Torna a aplicar la pose procedural immediatament (per a cadàvers
 ## reconstruïts o proves que no esperen un fotograma).
 func refresh_pose_now() -> void:
+	if _presence != null:
+		_presence.restore()
 	if _animator != null and _skeleton != null:
 		_animator.apply_to(_skeleton)
 
@@ -381,6 +400,7 @@ func _clear_all() -> void:
 		_base_root.queue_free()
 	_base_root = null
 	_skeleton = null
+	_presence = null
 	_animation_player = null
 	_built = false
 
