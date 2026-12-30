@@ -18,7 +18,15 @@ const EYE_GLOW_RANGE := 2.1
 ## Alçada de la barra de salut sobre el llom del gos (~0,94 m d'alçada).
 const DOG_BAR_HEIGHT := 1.22
 
+const DogPack := preload("res://scripts/dog_pack.gd")
+## Rapidesa de gir (part que en recupera per segon).
+const TURN_SPEED := 11.0
+## Alçada del jugador que mira.
+const LOOK_HEIGHT := 1.3
+
 var _dog_model: MutantDogModel
+var _pack := DogPack.new(self)
+var _last_yaw := 0.0
 var _eye_glow: OmniLight3D
 
 
@@ -136,6 +144,8 @@ func _build_health_bar() -> void:
 ## el `Death` posterior ja fa tota la caiguda.
 func _on_damaged(applied: float, dtype: StringName) -> void:
 	super._on_damaged(applied, dtype)
+	if health != null and not _pack.on_hit(applied, health.max_hp()):
+		return
 	if _dog_model != null and health != null and health.current_hp() > 0.0:
 		_dog_model.play_hit()
 
@@ -145,20 +155,57 @@ func _play_hurt_sound() -> void:
 	AudioDirector.play_dog_hurt(global_position)
 
 
-## En atacar el gos mossega: reprodueix `Attack` i el rugit del clip de so.
-func _deal_damage_to_player() -> void:
+## Salta i rugeix; el mal arriba quan tanca la boca (`dog_pack.gd`).
+func _begin_attack() -> void:
+	_show_attack()
+	_pack.begin_bite()
+
+
+func _show_attack() -> void:
 	if _dog_model != null and not _dead:
 		_dog_model.play_attack()
 	AudioDirector.play_dog_attack(global_position)
+
+
+## En atacar el gos mossega: reprodueix `Attack` i el rugit del clip de so, si
+## el salt no els ha fet sentir ja.
+func _deal_damage_to_player() -> void:
+	if _dog_model == null or _dog_model.current_animation() != MutantDogModel.ANIM_ATTACK:
+		_show_attack()
 	super._deal_damage_to_player()
 
 
+func _fight_own_way(delta: float, desired: Vector3, dist: float, level: bool) -> bool:
+	return _pack.tick(delta, _player, desired, dist, level)
+
+
+func _face(dir: Vector3, delta: float) -> void:
+	turn_towards(dir, TURN_SPEED * delta)
+
+
 func _physics_process(delta: float) -> void:
+	var was_fighting := is_in_combat()
 	super._physics_process(delta)
+	if not is_in_combat():
+		_pack.leave()
+	elif not was_fighting and _player != null:
+		_pack.call_others(_player.global_position)
 	if _dog_model != null and not _dead:
 		var speed := Vector2(velocity.x, velocity.z).length()
-		_dog_model.update_locomotion(speed)
+		var yaw_rate := wrapf(rotation.y - _last_yaw, -PI, PI) / maxf(delta, 0.001)
+		_last_yaw = rotation.y
+		_dog_model.update_locomotion(speed, yaw_rate)
+		_dog_model.look_at_point(_look_point())
 		_update_eye_glow()
+
+
+## Punt que mira: a tu quan et persegueix, o d'on ve el soroll.
+func _look_point() -> Variant:
+	if is_in_combat() and is_instance_valid(_player):
+		return _player.global_position + Vector3.UP * LOOK_HEIGHT
+	if is_alerted() and not _perception.arrived:
+		return _perception.last_known + Vector3.UP * 0.8
+	return null
 
 
 ## El model animat ja té el seu propi feedback de colp (`Hit`); no cal canviar

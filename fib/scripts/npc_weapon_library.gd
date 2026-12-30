@@ -125,11 +125,11 @@ static func _build_knife() -> Node3D:
 	root.add_child(blade)
 	var tip := MeshInstance3D.new()
 	var tip_mesh := PrismMesh.new()
-	tip_mesh.size = Vector3(0.012, 0.06, 0.045)
+	tip_mesh.size = Vector3(0.045, 0.07, 0.012)
 	tip.mesh = tip_mesh
 	tip.material_override = steel
-	tip.position = Vector3(0.0, 0.34, 0.0)
-	tip.rotation.z = PI * 0.5
+	tip.position = Vector3(0.0, 0.345, 0.0)
+	tip.rotation.y = PI * 0.5
 	root.add_child(tip)
 	var guard := MeshInstance3D.new()
 	var guard_mesh := BoxMesh.new()

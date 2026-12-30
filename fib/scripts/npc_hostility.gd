@@ -88,6 +88,7 @@ func react_to_hit(damage_type: StringName, applied: float) -> void:
 				from_dir = local.normalized()
 	var strength := clampf(0.6 + applied / 18.0, 0.6, 1.5)
 	npc._animator.play_hit(damage_type, from_dir, strength)
+	npc._tactics.on_hit(applied)
 
 
 ## Canvia l'arma de combat en calent (per exemple el ganivet d'en Jonatan) i
@@ -218,6 +219,7 @@ func calm_from_faction() -> void:
 	npc.velocity.x = 0.0
 	npc.velocity.z = 0.0
 	npc.collision_layer = 1
+	npc._tactics.disengage()
 	sync_combat_equipment()
 	npc.patrol_route = patrol_route_saved.duplicate()
 	npc._patrol_i = 0
@@ -232,9 +234,8 @@ func calm_from_faction() -> void:
 			and not npc._fleeing)
 
 
-## Persecució i atac contra el jugador o un acompanyant proper. L'NPC s'atura a
-## `attack_range` i ataca cada `attack_cooldown` segons; si el blanc s'allunya,
-## el persegueix rodejant obstacles amb `ChaseNavigation`.
+## Tria blanc i hi lluita. Com s'hi acosta i quan colpeja ho decideix
+## `npc_tactics.gd`; si l'ha perdut de vista, el busca `npc_awareness.gd`.
 func hostile_tick(delta: float) -> void:
 	if npc._dead:
 		return
@@ -247,6 +248,7 @@ func hostile_tick(delta: float) -> void:
 	var target := combat_target
 	if target == null or not is_instance_valid(target) or _target_is_dead(target):
 		npc._advance_intimidation(delta, false)
+		npc._tactics.disengage()
 		npc.velocity.x = 0.0
 		npc.velocity.z = 0.0
 		return
@@ -255,44 +257,10 @@ func hostile_tick(delta: float) -> void:
 		npc._player = target
 		if not npc._awareness.pursue_tick(delta, target):
 			npc._advance_intimidation(delta, false)
+			npc._tactics.disengage()
 			return
 	npc._advance_intimidation(delta, target_is_player)
-	var to: Vector3 = target.global_position - npc.global_position
-	to.y = 0.0
-	var dist := to.length()
-	var desired: Vector3 = to / dist if dist > 0.001 else Vector3.FORWARD
-	var ranged: bool = npc._npc_combat != null and npc._npc_combat.is_ranged(npc.combat_weapon)
-	var reach := npc.attack_range
-	if npc._npc_combat != null:
-		reach = npc._npc_combat.attack_reach(npc.attack_range, npc.ranged_attack_range, npc.combat_weapon)
-	var clear_shot := has_clear_shot_to(target)
-	var vertical_ok := true
-	if not ranged:
-		vertical_ok = absf(target.global_position.y - npc.global_position.y) <= MELEE_HEIGHT_TOLERANCE
-	var can_strike := clear_shot and vertical_ok
-	var should_move := dist > reach or not vertical_ok
-	if not clear_shot and dist > 0.5:
-		should_move = true
-	if should_move:
-		# Ruta evitant obstacles (llits, caixes, parets...): el mateix ventall
-		# de bigotis que fan servir els gossos mutants.
-		sync_nav(target)
-		var move_dir := npc._nav.direction(desired, delta)
-		npc.velocity.x = move_dir.x * npc.chase_speed
-		npc.velocity.z = move_dir.z * npc.chase_speed
-		# Mentre rodeja mira cap on camina; en línia recta, mira el blanc.
-		if absf(desired.angle_to(move_dir)) > deg_to_rad(45.0):
-			desired = move_dir
-	else:
-		npc.velocity.x = 0.0
-		npc.velocity.z = 0.0
-		npc._nav.reset()
-		if npc_attack_timer <= 0.0 and can_strike:
-			npc_attack_timer = npc.attack_cooldown
-			perform_combat_attack(target)
-	if dist > 0.05:
-		var yaw := atan2(-desired.x, -desired.z)
-		npc.rotation.y = lerp_angle(npc.rotation.y, yaw, minf(1.0, delta * 8.0))
+	npc._tactics.fight(target, delta)
 
 
 ## Tria el blanc hostil: el jugador o l'acompanyant viu més proper del mateix
@@ -342,7 +310,8 @@ func _target_is_dead(target: Node3D) -> bool:
 
 
 ## Executa un atac segons l'arma equipada: puny (braços), arma cos a cos
-## (brandament) o arma a distància (tret amb traça i possible fallada).
+## (brandament) o arma a distància (tret amb traça i possible fallada). El mal del
+## tret és immediat; el del cop arriba quan l'animació connecta (`npc_tactics.gd`).
 func perform_combat_attack(target: Node3D = null) -> void:
 	var aim := target
 	if aim == null or not is_instance_valid(aim):
@@ -360,12 +329,18 @@ func perform_combat_attack(target: Node3D = null) -> void:
 		npc._npc_combat.play_attack(npc.combat_weapon, target_pos, hit)
 	elif npc._animator != null:
 		npc._animator.play_attack(NpcWeaponLibraryScript.attack_animation_for(npc.combat_weapon))
-	if ranged and not hit:
-		return
-	if aim == null or not is_instance_valid(aim) or aim.is_in_group("player"):
+	if not ranged:
+		npc._tactics.begin_strike(aim)
+	elif hit:
+		deal_damage(aim)
+
+
+## Mal de l'arma actual contra `who` (sense blanc, el jugador).
+func deal_damage(who: Node3D) -> void:
+	if who == null or not is_instance_valid(who) or who.is_in_group("player"):
 		_deal_damage_to_player()
 	else:
-		_deal_damage_to_npc_target(aim)
+		_deal_damage_to_npc_target(who)
 
 
 ## Aplica el mal de l'atac actual amb el tipus de mal de l'arma (Plom, Rovell,
@@ -403,25 +378,23 @@ func _deal_damage_to_npc_target(target: Node3D) -> void:
 ## Cert si el raig des dels ulls de l'NPC fins al pit del blanc no queda tallat
 ## per parets, mobles o altres personatges.
 func has_clear_shot_to(target: Node3D) -> bool:
-	if target == null or not is_instance_valid(target):
+	if target == null or not is_instance_valid(target) or not npc.is_inside_tree():
 		return false
-	if not npc.is_inside_tree():
-		return false
-	var space := npc.get_world_3d().direct_space_state
-	if space == null:
-		return true
+	return shot_blocker(target) == null
+
+
+## El que tapa el tret cap al blanc (paret, moble o company), o null.
+func shot_blocker(target: Node3D) -> Node:
 	var from := npc.global_position + Vector3(0.0, SIGHT_EYE_HEIGHT, 0.0)
 	var to := target.global_position + Vector3(0.0, _target_height(target), 0.0)
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
 	query.exclude = [npc.get_rid()]
-	var hit := space.intersect_ray(query)
-	if hit.is_empty():
-		return true
-	var collider = hit.get("collider")
-	if collider == target:
-		return true
-	return target.is_in_group("player") and collider is Node \
-		and (collider as Node).is_in_group("player")
+	var blocker := npc.get_world_3d().direct_space_state.intersect_ray(query) \
+		.get("collider") as Node
+	if blocker == target or (blocker != null and target.is_in_group("player")
+			and blocker.is_in_group("player")):
+		return null
+	return blocker
 
 
 ## Cert si el raig fins al pit del jugador no queda tallat (compatibilitat).

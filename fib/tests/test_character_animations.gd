@@ -297,9 +297,11 @@ func test_npc_take_damage_reacts_and_death_animates() -> void:
 	for i in range(80):
 		npc.modular_character()._process(1.0 / 60.0)
 	assert_true(animator.death_progress() >= 1.0, "L'animació de mort ha d'acabar")
-	var hand_dead: Vector3 = npc.modular_character().skeleton().get_bone_global_pose(
-		_bone(npc.modular_character().skeleton(), "hand_r")).origin
-	assert_true(hand_dead.y < 1.2, "La pose final ha de tenir els braços caiguts")
+	# Ajagut, cap membre no pot quedar alçat ni travessar el terra: tots han de
+	# ser al pla del cos (l'eix Z de l'esquelet és el que mira a terra).
+	for limb in ["hand_l", "hand_r", "foot_l", "foot_r", "calf_l", "calf_r"]:
+		var end: Vector3 = skel.get_bone_global_pose(_bone(skel, limb)).origin
+		assert_true(absf(end.z) < 0.25, "%s ha de quedar pla a terra (%.2f)" % [limb, end.z])
 	_free_npc(npc)
 
 

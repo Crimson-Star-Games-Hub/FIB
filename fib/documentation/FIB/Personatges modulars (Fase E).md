@@ -106,7 +106,7 @@ Sistema de personatges modulars realistes i roba intercanviable amb **base human
 ## Braços en primera persona
 
 - **Models:** `assets/models/characters/fp_arms_{male,female}.glb` (2 MB cadascun) són els braços retallats de les bases, subdividits, amb el mateix esquelet, UV i `Hide_top_*`. Els genera `characters_source/build_fp_arms.py`; cal tornar-lo a passar si canvien les bases.
-- **Postures:** `hero_extra_source/build_weapon_grips.py` acosta el palmell a l'empunyadura de cada arma i plega cada dit fins que toca la malla. Desa `hero_extra/weapon_grips.json`. En afegir una arma o canviar-ne l'empunyadura, s'hi posa la fila a `GRIPS` i es torna a passar (un minut totes; `--preview=DIR` en desa imatges).
+- **Postures:** `hero_extra_source/build_weapon_grips.py` acosta el palmell a l'empunyadura de cada arma i plega cada dit fins que toca la malla. Desa `hero_extra/weapon_grips.json`. En afegir una arma o canviar-ne l'empunyadura, s'hi posa la fila a `GRIPS` i es torna a passar (un minut totes; `--preview=DIR` en desa imatges). `test_first_person_arms.gd` comprova que cap canell no quedi massa doblegat, tampoc recarregant: si falla amb una arma nova, cal girar-ne la mà al generador o moure l'espatlla a `FirstPersonArms`.
 - **Al joc:** `FirstPersonArms` resol colze i espatlla, retalla les mànigues de la peça equipada (la primera vegada que es posa costa entre 50 i 160 ms, amb l'inventari obert) i mou el gallet; `FirstPersonReload` porta la recàrrega. Costa uns 10 µs per fotograma.
 - **Captures:** `tools/weapon_showroom.gd` accepta `--roba`, `--pell` i `--genere`, i les vistes `recarrega20`..`recarrega90`.
 

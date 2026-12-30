@@ -1003,7 +1003,9 @@ func test_upper_floor_npc_cannot_attack_through_floor() -> void:
 	npc._hostility._combat_target_timer = 0.0
 	npc._hostility.npc_attack_timer = 0.0
 	var hp_before_hit := gs.health.current_hp()
-	npc._hostility.hostile_tick(0.016)
+	# El cop s'anuncia: el mal arriba quan l'animació connecta.
+	for i in range(80):
+		npc._hostility.hostile_tick(0.016)
 	assert_true(gs.health.current_hp() < hp_before_hit,
 		"A la mateixa planta i a l'abast, l'atac del guàrdia ha de fer mal")
 
