@@ -59,9 +59,11 @@ import furn_beach  # noqa: E402
 import furn_camp  # noqa: E402
 import furn_camp_life  # noqa: E402
 import furn_sewer  # noqa: E402
+import furn_bunker  # noqa: E402
+import furn_bunker_machine  # noqa: E402
 
 ASSETS = {}
-for _mod in (furn_home, furn_home_kitchen, furn_home_small, furn_ward, furn_theatre, furn_storage, furn_fixtures, furn_church, furn_town, furn_motel, furn_market, furn_stalls, furn_deco, furn_deco_home, furn_plant, furn_plant_food, furn_plant_iron, furn_plant_cloth, furn_crypt, furn_beach, furn_camp, furn_camp_life, furn_sewer):
+for _mod in (furn_home, furn_home_kitchen, furn_home_small, furn_ward, furn_theatre, furn_storage, furn_fixtures, furn_church, furn_town, furn_motel, furn_market, furn_stalls, furn_deco, furn_deco_home, furn_plant, furn_plant_food, furn_plant_iron, furn_plant_cloth, furn_crypt, furn_beach, furn_camp, furn_camp_life, furn_sewer, furn_bunker, furn_bunker_machine):
     ASSETS.update(_mod.ASSETS)
 
 FOLDERS = {"CB_": "casa_brutalist", "BH_": "hospital_brutalist", "CH_": "church_brutalist", "AH_": "ajuntament_brutalist", "RB_": "raso_brutalist", "HE_": "hero_extra", "AD_": "mansion_hero", "FB_": "factories_brutalist", "CT_": "catacumbes_brutalist", "PB_": "platja_brutalist", "CV_": "camp_vandals", "BK_": "bunker_brutalist"}

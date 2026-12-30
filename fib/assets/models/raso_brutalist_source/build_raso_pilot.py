@@ -84,6 +84,7 @@ import pilot_catacumbes_inside  # noqa: E402
 import pilot_ship  # noqa: E402
 import pilot_coast  # noqa: E402
 import pilot_sewer_inside  # noqa: E402
+import pilot_bunker_inside  # noqa: E402
 
 ASSETS = {
     "RB_CarSaloon": lambda: pilot_car.build("RB_CarSaloon"),
@@ -109,6 +110,7 @@ ASSETS.update(pilot_catacumbes_inside.ASSETS)
 ASSETS.update(pilot_ship.ASSETS)
 ASSETS.update(pilot_coast.ASSETS)
 ASSETS.update(pilot_sewer_inside.ASSETS)
+ASSETS.update(pilot_bunker_inside.ASSETS)
 
 FOLDERS = {"AD_": "mansion_hero", "FB_": "factories_brutalist", "CT_": "catacumbes_brutalist", "PB_": "platja_brutalist",
            "CV_": "clavegueram_brutalist", "BK_": "bunker_brutalist"}

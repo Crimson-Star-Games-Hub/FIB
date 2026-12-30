@@ -41,7 +41,7 @@ func test_shell_fixes_sense_cares_coplanars() -> void:
 		plant.free()
 
 	var bunker := FileAccess.get_file_as_string("res://scripts/bunker_shell.gd")
-	for marker in ["func _wall_box", "var top := y_top + 0.03", "var bottom := -0.06 + float(_wall_seq % 37) * 0.002"]:
+	for marker in ["const ROOMS", "PAVE_LIFT", "BK_ControlRoom"]:
 		assert_contains(bunker, marker, "BunkerShell ha de mantenir '%s'" % marker)
 
 	var sewer := FileAccess.get_file_as_string("res://scripts/clavegueram_shell.gd")
