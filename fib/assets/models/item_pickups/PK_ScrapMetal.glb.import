@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bsr46h7o1tr00"
-path="res://.godot/imported/PK_LiquorBottle.glb-ade72004111fad9dedd8dcf2b4bcd913.scn"
+uid="uid://c1x7ysoxjdv8h"
+path="res://.godot/imported/PK_ScrapMetal.glb-1a1bda38f6f9e3df4b3e97b0cef38d73.scn"
 
 [deps]
 
-source_file="res://assets/models/item_pickups/PK_LiquorBottle.glb"
-dest_files=["res://.godot/imported/PK_LiquorBottle.glb-ade72004111fad9dedd8dcf2b4bcd913.scn"]
+source_file="res://assets/models/item_pickups/PK_ScrapMetal.glb"
+dest_files=["res://.godot/imported/PK_ScrapMetal.glb-1a1bda38f6f9e3df4b3e97b0cef38d73.scn"]
 
 [params]
 

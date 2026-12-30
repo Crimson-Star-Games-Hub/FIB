@@ -118,6 +118,16 @@ const ROWS := {
 	"PlasterCast": ["plaster001", Color(0.66, 0.59, 0.47), 0.7, 0.0, 1.6, 0.4, {"edge_strength": 0.35, "streak": 0.05, "grime_amount": 0.8}, Color(0.76, 0.70, 0.58)],
 	"RetableRed": ["plaster001", Color(0.27, 0.055, 0.04), 0.6, 0.0, 0.8, 0.4, {"edge_strength": 0.2, "streak": 0.1, "grime_amount": 0.6}, Color(0.4, 0.2, 0.12)],
 	"RetableBlue": ["plaster001", Color(0.07, 0.13, 0.23), 0.6, 0.0, 0.8, 0.4, {"edge_strength": 0.2, "streak": 0.1, "grime_amount": 0.6}, Color(0.3, 0.3, 0.28)],
+	"Meat": ["plaster001", Color(0.30, 0.055, 0.045), 0.34, 0.0, 3.0, 0.7, {"edge_strength": 0.1, "streak": 0.0}, Color(0.40, 0.16, 0.12)],
+	"Cheese": ["plaster001", Color(0.70, 0.52, 0.22), 0.55, 0.0, 3.0, 0.35, {"edge_strength": 0.15, "streak": 0.0}, Color(0.74, 0.60, 0.34)],
+	"Rind": ["plaster001", Color(0.40, 0.25, 0.10), 0.72, 0.0, 3.0, 0.9, {"edge_strength": 0.25, "streak": 0.0}, Color(0.52, 0.38, 0.2)],
+	"Cabbage": ["plaster001", Color(0.30, 0.42, 0.17), 0.52, 0.0, 3.0, 0.5, {"edge_strength": 0.35, "streak": 0.0}, Color(0.52, 0.60, 0.36)],
+	"Choc": ["plaster001", Color(0.105, 0.048, 0.026), 0.36, 0.0, 3.0, 0.25, {"edge_strength": 0.25, "streak": 0.0}, Color(0.20, 0.11, 0.07)],
+	"Carrot": ["plaster001", Color(0.62, 0.23, 0.05), 0.55, 0.0, 4.0, 0.7, {"edge_strength": 0.1, "streak": 0.0}, Color(0.60, 0.34, 0.14)],
+	"Tomato": ["plaster001", Color(0.50, 0.065, 0.035), 0.24, 0.0, 2.0, 0.1, {"edge_strength": 0.05, "streak": 0.0}, Color(0.5, 0.2, 0.1)],
+	"Egg": ["plaster001", Color(0.63, 0.43, 0.29), 0.60, 0.0, 4.0, 0.2, {"edge_strength": 0.05, "streak": 0.0}, Color(0.66, 0.5, 0.38)],
+	"Spirit": ["plaster001", Color(0.40, 0.16, 0.035), 0.10, 0.0, 1.0, 0.0, {"edge_strength": 0.0, "streak": 0.0, "grime_amount": 0.0}, Color(0.4, 0.16, 0.035)],
+	"Coin": ["brass048a", Color(0.68, 0.51, 0.22), 0.38, 0.55, 6.0, 0.3, {"edge_strength": 0.3, "streak": 0.0, "grime_amount": 0.25}, Color(0.86, 0.68, 0.36)],
 	"Shadow": ["plaster001", Color(0.02, 0.018, 0.015), 0.95, 0.0, 1.0, 0.1, {"edge_strength": 0.0, "streak": 0.0}, Color(0.02, 0.02, 0.02)],
 }
 ## Color lineal mitjà de les teles, cuirs i cartró: sense dividir-hi, el vellut
@@ -132,13 +142,15 @@ const MEAN := {
 const GLASS := {
 	"GlassClear": Color(0.70, 0.76, 0.74, 0.22), "GlassGreen": Color(0.10, 0.20, 0.09, 0.72),
 	"GlassAmber": Color(0.32, 0.15, 0.04, 0.72), "GlassDirty": Color(0.42, 0.44, 0.38, 0.42),
-	"GlassWater": Color(0.38, 0.55, 0.60, 0.45),
+	"GlassWater": Color(0.38, 0.55, 0.60, 0.45), "GlassSpirit": Color(0.40, 0.19, 0.035, 0.82), "GlassWine": Color(0.52, 0.51, 0.27, 0.50),
 	"Fluid": Color(0.62, 0.60, 0.42, 0.55),
 }
 ## Teles i catifa pintades amb UV pròpies (`paint_textures.py`).
 const PAINTED_ROOT := "res://assets/materials/furniture/"
 const PAINTED := {"PaintingA": "painting_a", "PaintingB": "painting_b", "PaintingC": "painting_c", "Rug": "rug",
-	"MapPlan": "map_plan", "RugHall": "rug_hall", "RugDeco": "rug_deco", "PortraitA": "portrait_a", "PortraitB": "portrait_b"}
+	"MapPlan": "map_plan", "RugHall": "rug_hall", "RugDeco": "rug_deco", "PortraitA": "portrait_a", "PortraitB": "portrait_b", "Prints": "item_prints"}
+## Làmines mates (paper i teixit): sense vernís ni pinzellada.
+const PAINTED_MATTE := ["Rug", "RugHall", "RugDeco", "MapPlan", "Prints"]
 ## Llums petites: color i intensitat.
 const GLOW := {
 	"Trace": [Color(0.35, 1.0, 0.55), 1.6], "PilotRed": [Color(1.0, 0.16, 0.08), 1.6], "PilotAmber": [Color(1.0, 0.55, 0.12), 1.4],
@@ -182,10 +194,10 @@ static func make(mat_name: String) -> Material:
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 		var base: String = PAINTED_ROOT + PAINTED[key]
 		mat.albedo_texture = load(base + "_color.jpg")
-		mat.roughness = 0.95 if key in ["Rug", "RugHall", "RugDeco", "MapPlan"] else 0.42
+		mat.roughness = 0.95 if key in PAINTED_MATTE else 0.42
 		mat.normal_enabled = true
-		mat.normal_scale = 0.5
-		mat.normal_texture = PbrShaderMaterial.load_tex("fabric019", "normal") if key in ["Rug", "RugHall", "RugDeco", "MapPlan"] else load(base + "_normal.jpg")
+		mat.normal_scale = 0.12 if key == "Prints" else 0.5
+		mat.normal_texture = PbrShaderMaterial.load_tex("fabric019", "normal") if key in PAINTED_MATTE else load(base + "_normal.jpg")
 	elif key == "Mirror":
 		mat.albedo_color = Color(0.66, 0.68, 0.66)
 		mat.metallic = 0.6
