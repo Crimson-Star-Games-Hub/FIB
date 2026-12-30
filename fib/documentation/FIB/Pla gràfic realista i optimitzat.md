@@ -118,6 +118,7 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 - [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 103, 89 i 105 FPS en aquest portàtil.)* Interiors de les tres fàbriques: obra, acabats, llum de dia i maquinària.
 - [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 123 FPS en aquest portàtil.)* Catacumbes: voltes, arcs, nínxols excavats, ossos i sarcòfags.
 - [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 90 FPS en aquest portàtil.)* Platja del Naufragi: terreny continu amb dunes, vora mullada, escuma, vaixell, far, casa de la confraria, embarcador i restes.
+- [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 73 FPS en aquest portàtil.)* Camp dels Vàndalos: terreny continu amb roderes, 23 models, foc nou i col·lisions del tugurio arreglades.
 - **Fet quan:** aprovis les captures i la zona compleixi el pressupost.
 
 ### Fase 5 — Personatges, armes i efectes

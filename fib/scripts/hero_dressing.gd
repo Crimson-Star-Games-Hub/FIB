@@ -74,7 +74,7 @@ const ZONE_CONFIG := {
 	"camp_vandals": {
 		"seed": 3203, "exterior": true,
 		"floor_rects": [[-9.0, -21.0, 7.0, -12.0], [-18.0, -25.0, 16.0, -14.0]],
-		"papers": 3, "cables": 0, "weeds": 3, "tarps": 0, "drapes": 0, "panels": 0,
+		"papers": 0, "cables": 0, "weeds": 3, "tarps": 0, "drapes": 0, "panels": 0,
 	},
 	"caos_arrabal": {
 		"seed": 3204, "exterior": true,

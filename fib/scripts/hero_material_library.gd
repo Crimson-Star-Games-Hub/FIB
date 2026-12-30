@@ -668,15 +668,10 @@ const DEFS := {
 	},
 	# Paleta del Camp dels Vàndalos (fusta, ferralla, roba i droga).
 	"MAT_ScrapCorrugated": {
-		"folder": "corrugatedsteel009", "tint": Color(0.34, 0.325, 0.295), "roughness": 0.64,
-		"metallic": 0.55, "uv_scale": 1.55, "normal": 2.1, "rough_tex_mix": 0.88,
-		"use_metal_tex": true,
-		"edge_color": Color(0.60, 0.54, 0.45), "edge_roughness": 0.46, "edge_metallic": 0.68,
-		"grime_color": Color(0.036, 0.024, 0.015), "grime_amount": 0.94,
-		"rust": 0.88, "rust_color": Color(0.29, 0.11, 0.04),
-		"variation": 0.34, "clearcoat": 0.0,
-		"detail": 0.45, "detail_normal": 0.58, "macro": 0.32,
-		"streak": 0.66, "streak_color": Color(0.045, 0.034, 0.024),
+		"layer": "plaster001", "layer_amount": 0.60, "layer_tint": Color(0.40, 0.40, 0.385), "layer_scale": 0.55, "layer_roughness": 0.52,
+		"folder": "rust009", "tint": Color(0.44, 0.30, 0.215), "roughness": 0.86, "metallic": 0.15, "uv_scale": 1.0, "normal": 1.5,
+		"edge_strength": 0.4, "edge_color": Color(0.25, 0.135, 0.075), "edge_roughness": 0.86, "streak_noise": true, "streak": 0.7,
+		"streak_color": Color(0.20, 0.10, 0.05), "grime_color": Color(0.09, 0.055, 0.035), "grime_amount": 0.75, "variation": 0.25, "low_damp": 0.3,
 	},
 	"MAT_CampIron": {
 		"folder": "metal053c", "tint": Color(0.13, 0.105, 0.088), "roughness": 0.72,
@@ -689,16 +684,18 @@ const DEFS := {
 		"detail": 0.48, "detail_normal": 0.66, "macro": 0.34,
 	},
 	"MAT_CampBark": {
-		"folder": "wood051", "tint": Color(0.34, 0.28, 0.20), "roughness": 0.96,
-		"metallic": 0.0, "uv_scale": 0.86, "normal": 2.35, "rough_tex_mix": 0.92,
-		"edge_color": Color(0.42, 0.36, 0.28), "edge_roughness": 0.90, "edge_metallic": 0.0,
-		"grime_color": Color(0.018, 0.015, 0.012), "grime_amount": 0.97,
+		"edge_strength": 0.3,
+		"folder": "wood051", "tint": Color(0.265, 0.220, 0.165), "roughness": 0.96,
+		"metallic": 0.0, "uv_scale": 1.1, "normal": 2.35, "rough_tex_mix": 0.92,
+		"edge_color": Color(0.31, 0.265, 0.205), "edge_roughness": 0.90, "edge_metallic": 0.0,
+		"grime_color": Color(0.018, 0.015, 0.012), "grime_amount": 0.85,
 		"detail": 0.55, "detail_normal": 0.72, "macro": 0.38, "macro_scale": 0.37,
 		"variation": 0.36, "clearcoat": 0.0,
 		"streak": 0.72, "streak_color": Color(0.022, 0.020, 0.016),
 		"low_damp": 0.46, "low_damp_height": 1.05,
 	},
 	"MAT_CampHorn": {
+		"edge_strength": 0.4,
 		"folder": "plaster007", "tint": Color(0.28, 0.23, 0.17), "roughness": 0.54,
 		"metallic": 0.0, "uv_scale": 1.9, "normal": 1.45, "rough_tex_mix": 0.84,
 		"edge_color": Color(0.58, 0.50, 0.37), "edge_roughness": 0.42, "edge_metallic": 0.0,
@@ -712,20 +709,22 @@ const DEFS := {
 	# baixa i brutícia a les vores. Els vells MAT_VandalRed/MAT_Tarp* queden
 	# per compatibilitat, però el kit nou fa servir aquests.
 	"MAT_CampWood": {
-		"folder": "wood066", "tint": Color(0.37, 0.285, 0.195), "roughness": 0.92,
+		"edge_strength": 0.35,
+		"folder": "wood066", "tint": Color(0.345, 0.285, 0.212), "roughness": 0.92,
 		"metallic": 0.0, "uv_scale": 0.90, "normal": 1.95, "rough_tex_mix": 0.90,
-		"edge_color": Color(0.60, 0.48, 0.34), "edge_roughness": 0.84, "edge_metallic": 0.0,
-		"grime_color": Color(0.04, 0.03, 0.02), "grime_amount": 0.92,
+		"edge_color": Color(0.40, 0.335, 0.255), "edge_roughness": 0.84, "edge_metallic": 0.0,
+		"grime_color": Color(0.04, 0.03, 0.02), "grime_amount": 0.75,
 		"detail": 0.46, "detail_normal": 0.60, "macro": 0.32, "macro_scale": 0.31,
 		"variation": 0.28, "clearcoat": 0.0,
 		"streak": 0.62, "streak_color": Color(0.038, 0.032, 0.024),
 		"low_damp": 0.42, "low_damp_height": 1.05,
 	},
 	"MAT_CampWoodDark": {
-		"folder": "wood051", "tint": Color(0.20, 0.152, 0.102), "roughness": 0.94,
+		"edge_strength": 0.35,
+		"folder": "wood051", "tint": Color(0.215, 0.170, 0.122), "roughness": 0.94,
 		"metallic": 0.0, "uv_scale": 1.0, "normal": 2.05, "rough_tex_mix": 0.90,
-		"edge_color": Color(0.36, 0.28, 0.19), "edge_roughness": 0.86, "edge_metallic": 0.0,
-		"grime_color": Color(0.022, 0.017, 0.012), "grime_amount": 0.95,
+		"edge_color": Color(0.29, 0.235, 0.17), "edge_roughness": 0.86, "edge_metallic": 0.0,
+		"grime_color": Color(0.022, 0.017, 0.012), "grime_amount": 0.8,
 		"detail": 0.48, "detail_normal": 0.62, "macro": 0.34, "macro_scale": 0.33,
 		"variation": 0.30, "clearcoat": 0.0,
 		"streak": 0.66, "streak_color": Color(0.025, 0.021, 0.016),
@@ -756,9 +755,9 @@ const DEFS := {
 		"variation": 0.24, "clearcoat": 0.0,
 	},
 	"MAT_CampClothRed": {
-		"folder": "fabric030", "tint": Color(0.40, 0.050, 0.032), "roughness": 0.94,
+		"folder": "fabric030", "tint": Color(0.27, 0.046, 0.034), "roughness": 0.94,
 		"metallic": 0.0, "uv_scale": 2.9, "normal": 1.55, "rough_tex_mix": 0.88,
-		"edge_color": Color(0.48, 0.14, 0.085), "edge_roughness": 0.92, "edge_metallic": 0.0,
+		"edge_color": Color(0.31, 0.10, 0.07), "edge_roughness": 0.92, "edge_metallic": 0.0,
 		"grime_color": Color(0.035, 0.016, 0.011), "grime_amount": 0.88,
 		"detail": 0.44, "detail_normal": 0.55, "macro": 0.26,
 		"variation": 0.28, "clearcoat": 0.0,
@@ -781,17 +780,18 @@ const DEFS := {
 		"variation": 0.22, "clearcoat": 0.0,
 	},
 	"MAT_VandalRed": {
-		"folder": "fabric030", "tint": Color(0.42, 0.055, 0.042), "roughness": 0.88,
-		"metallic": 0.0, "uv_scale": 1.5, "normal": 0.9, "rough_tex_mix": 0.82,
-		"edge_color": Color(0.50, 0.12, 0.075), "edge_roughness": 0.9, "edge_metallic": 0.0,
+		"folder": "fabric030", "tint": Color(0.25, 0.048, 0.036), "roughness": 0.88,
+		"metallic": 0.0, "uv_scale": 2.6, "normal": 1.3, "rough_tex_mix": 0.82,
+		"edge_color": Color(0.29, 0.085, 0.06), "edge_roughness": 0.9, "edge_metallic": 0.0,
 		"grime_color": Color(0.045, 0.018, 0.013), "grime_amount": 0.74,
 		"variation": 0.2, "clearcoat": 0.0,
 	},
 	"MAT_VandalBone": {
-		"folder": "plaster007", "tint": Color(0.60, 0.53, 0.39), "roughness": 0.74,
+		"edge_strength": 0.35,
+		"folder": "plaster007", "tint": Color(0.66, 0.595, 0.455), "roughness": 0.74,
 		"metallic": 0.0, "uv_scale": 2.15, "normal": 1.65, "rough_tex_mix": 0.86,
-		"edge_color": Color(0.78, 0.71, 0.55), "edge_roughness": 0.68, "edge_metallic": 0.0,
-		"grime_color": Color(0.055, 0.038, 0.020), "grime_amount": 0.96,
+		"edge_color": Color(0.72, 0.66, 0.52), "edge_roughness": 0.68, "edge_metallic": 0.0,
+		"grime_color": Color(0.055, 0.038, 0.020), "grime_amount": 0.72,
 		"detail": 0.55, "detail_normal": 0.68, "macro": 0.36, "macro_scale": 0.42,
 		"variation": 0.34, "clearcoat": 0.0,
 		"streak": 0.58, "streak_color": Color(0.075, 0.052, 0.028),
@@ -884,6 +884,8 @@ static func _make_material(mat_name: String) -> Material:
 		return FurnitureMaterialLibrary.make(mat_name)
 	if CoastMaterialLibrary.has_material(mat_name):
 		return CoastMaterialLibrary.make(mat_name)
+	if CampMaterialLibrary.has_material(mat_name):
+		return CampMaterialLibrary.make(mat_name)
 	match mat_name:
 		"MAT_Glow":
 			var glow := StandardMaterial3D.new()

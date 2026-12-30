@@ -192,63 +192,12 @@ func build(parent: Node3D) -> Node3D:
 	body.name = "ColisioTerra"
 	root.add_child(body)
 	var mat := GroundMaterial.make(SAND, GRAVEL, OPTIONS)
-	_patch(root, body, "SorraDeLaCala", COVE, mat)
-	_patch(root, body, "CamiDelCongost", GORGE, mat)
+	GroundMesh.patch(root, body, "SorraDeLaCala", COVE, CELL, mat, height, _color)
+	GroundMesh.patch(root, body, "CamiDelCongost", GORGE, CELL, mat, height, _color)
 	# Darrere dels penya-segats i mar endins: pla i de poques cares.
 	_plane(root, body, "SorraDelFons", Rect2(-FAR_HALF_X, -8.0, FAR_HALF_X * 2.0, FAR_Z1 + 8.0), -0.22, mat)
 	_plane(root, body, "FonsMari", Rect2(-300.0, -330.0, 600.0, 320.0), SEABED_Y, mat)
 	return root
-
-
-func _patch(root: Node3D, body: StaticBody3D, node_name: String, area: Rect2, mat: Material) -> void:
-	var cols := int(round(area.size.x / CELL))
-	var rows := int(round(area.size.y / CELL))
-	var w := cols + 1
-	var verts := PackedVector3Array()
-	var normals := PackedVector3Array()
-	var colors := PackedColorArray()
-	verts.resize(w * (rows + 1))
-	normals.resize(verts.size())
-	colors.resize(verts.size())
-	for iz in range(rows + 1):
-		var z := area.position.y + float(iz) * CELL
-		for ix in range(w):
-			var x := area.position.x + float(ix) * CELL
-			verts[iz * w + ix] = Vector3(x, height(x, z), z)
-			colors[iz * w + ix] = _color(x, z)
-	for iz in range(rows + 1):
-		for ix in range(w):
-			var edge := ix == 0 or ix == cols or iz == 0 or iz == rows
-			var v := verts[iz * w + ix]
-			var left := height(v.x - CELL, v.z) if edge else verts[iz * w + ix - 1].y
-			var right := height(v.x + CELL, v.z) if edge else verts[iz * w + ix + 1].y
-			var back := height(v.x, v.z - CELL) if edge else verts[(iz - 1) * w + ix].y
-			var front := height(v.x, v.z + CELL) if edge else verts[(iz + 1) * w + ix].y
-			normals[iz * w + ix] = Vector3(left - right, CELL * 2.0, back - front).normalized()
-	var index := PackedInt32Array()
-	index.resize(cols * rows * 6)
-	var faces := PackedVector3Array()
-	faces.resize(index.size())
-	var k := 0
-	for iz in range(rows):
-		for ix in range(cols):
-			var a := iz * w + ix
-			for i: int in [a, a + 1, a + w + 1, a, a + w + 1, a + w]:
-				index[k] = i
-				faces[k] = verts[i]
-				k += 1
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = index
-	_add_mesh(root, node_name, arrays, mat)
-	var shape := ConcavePolygonShape3D.new()
-	shape.set_faces(faces)
-	var col := CollisionShape3D.new()
-	col.shape = shape
-	body.add_child(col)
 
 
 func _plane(root: Node3D, body: StaticBody3D, node_name: String, area: Rect2, y: float, mat: Material) -> void:
@@ -260,21 +209,10 @@ func _plane(root: Node3D, body: StaticBody3D, node_name: String, area: Rect2, y:
 	arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
 	arrays[Mesh.ARRAY_COLOR] = PackedColorArray([Color(1, 0, 0), Color(1, 0, 0), Color(1, 0, 0), Color(1, 0, 0)])
 	arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
-	_add_mesh(root, node_name, arrays, mat)
+	GroundMesh.add_mesh(root, node_name, arrays, mat)
 	var box := BoxShape3D.new()
 	box.size = Vector3(area.size.x, 0.4, area.size.y)
 	var col := CollisionShape3D.new()
 	col.shape = box
 	col.position = Vector3(area.get_center().x, y - 0.2, area.get_center().y)
 	body.add_child(col)
-
-
-func _add_mesh(root: Node3D, node_name: String, arrays: Array, mat: Material) -> void:
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	mesh.surface_set_material(0, mat)
-	var mi := MeshInstance3D.new()
-	mi.name = node_name
-	mi.mesh = mesh
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(mi)

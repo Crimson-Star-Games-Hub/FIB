@@ -29,6 +29,33 @@ Regles:
 
 ---
 
+## [2026-12-30] Fase 4 gràfica: camp dels Vàndalos refet
+
+- **Què:** els 19 models del camp són nous, n'hi ha 4 més i el terreny és una sola superfície. Es mantenen la planta, la porta, els NPC, el botí i les missions.
+	- **Terreny:** bosc, clariana i camí es fonen amb una vora gradual, i les roderes són relleu. Abans eren dues superfícies amb un tall sec i una cinta de grava a sobre.
+	- **Perímetre:** palissada de troncs lligats amb corda, barricades de xapa pintada, filferro, torre de guaita i una llinda de troncs a la porta.
+	- **Interior:** tenda militar de lona, tugurio de xapa amb lleixes i llitera, alambí d'aram, taula de laboratori, foguera, clos de pneumàtics, gàbia amb esquelet, bastida de trofeus i ferralla.
+	- **Nous:** `CV_GateBeam` (llinda), `CV_LogSeat` (seients), `CV_Dais` (tarima amb catifa i tron) i `CV_PoleLamp` (fanal vermell); substitueixen caixes i cilindres fets per codi.
+	- **Foc:** les flames són un sol pla amb foc de soroll en lloc de cinc gotes de malla. També es veu a la platja i a Ciudad Caos.
+- **Arreglat:**
+	- Les col·lisions del tugurio estaven mirallades: l'entrada quedava tapada i la paret del darrere es travessava.
+	- L'auditoria d'encavalcaments no incloïa el camp; ara sí.
+	- Els bassals i les taques d'humitat amb vora d'oval ja no hi són.
+- **Rendiment:** 129 FPS a Baix i 73 a Mitjà, 1600×900, en aquest portàtil. El kit passa de 170.000 a uns 300.000 triangles.
+- **Per què:** fase 4 del pla gràfic. Amb el camp queden fetes totes les zones demanades; falta Ciudad Caos.
+- **Fitxers afectats:**
+	- `assets/models/furniture_source/furn_camp.py`, `furn_camp_life.py` — generadors nous (obra pròpia); `furn_bones.py` i `build_furniture.py` — opcions i registre.
+	- `assets/models/camp_vandals/` — 23 models.
+	- `scripts/ground_mesh.gd` — nou: malla de terreny per funció d'alçada, compartida amb `platja_terrain.gd`.
+	- `scripts/camp_material_library.gd` — nou: pedra i fusta cremada.
+	- `scripts/camp_{terrain,interior,perimeter,dresser,builder,assets,flame}.gd`, `shaders/camp_flame.gdshader`.
+	- `scripts/hero_material_library.gd` — fustes, teles i xapa del camp menys saturades.
+	- `scripts/{decal_pass,hero_dressing}.gd` — menys taques i sense papers al camp; `scripts/caos_coso_world.gd` — flama centrada a la torxa.
+	- `tests/test_camp_vandals.gd` — terreny, foc, models i una prova nova de les parets del tugurio; `tests/audit_overlaps_all.gd`; `tests/test_asset_materials.gd` — ja no exigeix la textura de xapa ondulada, que ara és geometria.
+- **Reutilitzat:** `furn_lib.py`, `furn_bones.py`, `furn_beach.barrel`, `ground_blend.gdshader`, `GroundMaterial`, `PbrShaderMaterial`.
+- **Mecàniques tocades:** cap de nova; ara es pot entrar al tugurio ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+
 ## [2026-12-30] Fase 4 gràfica: Platja del Naufragi refeta
 
 - **Què:** la cala té un terreny de debò i gairebé tots els models són nous. Es mantenen el camí, les posicions, la fita i les transicions.

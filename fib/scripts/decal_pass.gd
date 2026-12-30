@@ -90,10 +90,9 @@ const ZONE_CONFIG := {
 		"floor_kinds": ["oil_stain"],
 	},
 	"camp_vandals": {
-		"seed": 1203, "exterior": true, "floors": 18,
+		"seed": 1203, "exterior": true, "floors": 4,
 		"floor_rects": [[-18.0, -27.0, 18.0, 8.0], [-8.0, 16.0, 8.0, 50.0]],
-		"floor_kinds": ["oil_stain", "damp_stain", "blood_stain", "moss_patch",
-			"crack", "blood_stain", "damp_stain"],
+		"floor_kinds": ["oil_stain"],
 	},
 	"caos_arrabal": {
 		"seed": 1204, "exterior": true, "floors": 26,

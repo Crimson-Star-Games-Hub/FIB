@@ -276,9 +276,9 @@ func _build_props_and_torches() -> void:
 		var p := Vector3(float(spec[0]), 0.0, float(spec[1]))
 		var yaw := float(spec[2])
 		_b.camp("torch_post", p, yaw, 1.0, false, "TorxaCoso%d" % i, node)
-		CAMP_FIRE.add_light(node, p + Vector3(0.1, 3.0, 0.04), Color(1.0, 0.56, 0.26),
+		CAMP_FIRE.add_light(node, p + Vector3(0.0, 3.0, 0.0), Color(1.0, 0.56, 0.26),
 			3.3, 16.0, i == 0, false, float(i) * 0.9, "LlumTorxaCoso%d" % i)
-		CAMP_FIRE.add_flame(node, p + Vector3(0.1, 2.73, -0.03), 1.0,
+		CAMP_FIRE.add_flame(node, p + Vector3(0.0, 2.76, 0.0), 1.0,
 			float(i) * 1.3, "FlamaTorxaCoso%d" % i)
 	# Gàbia penjant i presoner al costat.
 	_b.camp("hanging_cage", CAGE_POS, 15.0, 1.0, false, "GabiaCoso", node)

@@ -133,8 +133,9 @@ func test_all_library_folders_have_orm_and_variety() -> void:
 			max_folder, 100.0 * float(max_count) / float(max(total, 1))])
 	assert_false(all_folders.has("plaster001") and int(all_folders["plaster001"]) > total / 4,
 		"plaster001 ja no pot ser el set de gairebé tot")
+	# `corrugatedsteel009` ja no cal: la xapa ondulada és geometria.
 	for must in ["concrete034", "concrete036", "metal009", "metal053c", "terrazzo005",
-			"paintedplaster017", "corrugatedsteel009", "ground080", "fabric019", "wood051"]:
+			"paintedplaster017", "ground080", "fabric019", "wood051"]:
 		assert_true(all_folders.has(must), "Cap material no fa servir el set nou '%s'" % must)
 
 

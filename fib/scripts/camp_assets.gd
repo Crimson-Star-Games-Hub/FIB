@@ -45,6 +45,10 @@ const MODELS := {
 	&"pit_ring": "CV_PitRing",
 	&"hanging_cage": "CV_HangingCage",
 	&"scrap_pile": "CV_ScrapPile",
+	&"gate_beam": "CV_GateBeam",
+	&"log_seat": "CV_LogSeat",
+	&"pole_lamp": "CV_PoleLamp",
+	&"dais": "CV_Dais",
 }
 
 static var _scene_cache: Dictionary = {}

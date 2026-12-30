@@ -14,6 +14,7 @@ blender --background --python build_furniture.py -- CB_Bed BH_Stool
 - `furn_plant.py` (mecànica comuna, oficina i moll), `furn_plant_food.py`, `furn_plant_iron.py` i `furn_plant_cloth.py`: les tres fàbriques (`FB_*`).
 - `furn_crypt.py` i `furn_bones.py`: catacumbes (`CT_*`); els ossos es poden reutilitzar en qualsevol escena.
 - `furn_beach.py`: restes i natura de la Platja del Naufragi (`PB_*`).
+- `furn_camp.py` i `furn_camp_life.py`: perímetre i vida del Camp dels Vàndalos (`CV_*`).
 - Les figures es fan amb els cossos de `assets/models/characters/` (MakeHuman, CC0).
 - `paint_town.py`: plànol, catifa i retrats de l'ajuntament. `paint_motel.py`: papers pintats i moqueta del motel (`assets/materials/ambientcg/paper*` i `carpetmotel`). Tot obra pròpia.
 - `paint_textures.py`: pinta els tres quadres i la catifa de `assets/materials/furniture/` (7 JPG, 0,6 MB, obra pròpia).

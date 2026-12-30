@@ -15,7 +15,8 @@ import mansion_builder_lib as L
 from furn_lib import add, group, pipe
 from pilot_car import loft
 
-BONE, CAVITY = "MAT_CryptBone", "MAT_CryptCavity"
+BONE, CAVITY, TEETH = "MAT_CryptBone", "MAT_CryptCavity", "MAT_CryptBone"
+DETAIL = 0.20  # fracció de cares que es conserva de la calavera
 CENTRE = Vector((0, -0.02, 0.09))
 
 
@@ -81,7 +82,7 @@ def _build_skull():
     obj = bpy.data.objects.new("Calavera", me)
     bpy.context.scene.collection.objects.link(obj)
     mod = obj.modifiers.new("D", "DECIMATE")
-    mod.ratio = 0.20
+    mod.ratio = DETAIL
     L._apply_mods(obj)
     L._shade(obj, 70.0)
     return obj
@@ -109,7 +110,7 @@ def skull(loc, yaw=0.0, tilt=0.0, roll=0.0, jaw=False, seed=0, scale=1.0):
             if rng.random() < 0.22:
                 continue
             h = rng.uniform(0.010, 0.014)
-            o = L.box((0.0068, 0.0065, h), (0.0285 * sin(a * 1.1), -0.064 - 0.027 * cos(a * 1.1), 0.0145 - h / 2 + 0.006), (0, 0, a * 0.9), mat_name=BONE, bevel=0.0, segs=1)
+            o = L.box((0.0068, 0.0065, h), (0.0285 * sin(a * 1.1), -0.064 - 0.027 * cos(a * 1.1), 0.0145 - h / 2 + 0.006), (0, 0, a * 0.9), mat_name=TEETH, bevel=0.0, segs=1)
             add(o)
         if jaw:
             for s in (-1, 1):
