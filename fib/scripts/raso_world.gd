@@ -292,6 +292,7 @@ func _ready() -> void:
 	_build_ground()
 	_build_roads()
 	_build_plaza()
+	preload("res://scripts/raso_government.gd").build_notice(self)
 	_build_hospital_general()
 	_build_church()
 	_build_town_hall()

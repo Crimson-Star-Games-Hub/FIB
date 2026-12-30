@@ -1,0 +1,14 @@
+{
+  "id": "contracte_ga",
+  "name": "Contracte GA 01502",
+  "description": "Algú paga 500 vaines per destruir la màquina del búnker. A El Raso hi ha qui no t'ho perdonaria mai.",
+  "auto_start": false,
+  "start_on_item": "nota_contracte",
+  "fail_on_flags": ["alcalde_guardia_enviat"],
+  "objectives": [
+    {"id": "destruir", "xp": 200, "description": "Rebenta l'Inhibidor del búnker", "type": "flag", "target": "inhibidor_destruit", "value": true}
+  ],
+  "rewards": {"xp": 0, "vaines": 500},
+  "reward_giver": "ensanche_cambista",
+  "reward_giver_name": "El Cambista, a l'Ensanche de Ciudad Caos"
+}

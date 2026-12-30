@@ -6,6 +6,7 @@ extends RefCounted
 ## material PBR de `BrutalistMaterialLibrary` (que alhora delega a
 ## `HeroMaterialLibrary` pels noms compartits) i afegeix col·lisió opcional.
 
+const BURNT_DARKENING := 0.8
 const CLAVEGUERAM_ROOT := "res://assets/models/clavegueram_brutalist/"
 const BUNKER_ROOT := "res://assets/models/bunker_brutalist/"
 
@@ -178,6 +179,25 @@ static func _collect_meshes(node: Node, out: Array[MeshInstance3D]) -> void:
 ## duplicat (per poder encendre'l/apagar-lo sense afectar altres assets).
 static func duplicate_named_material(root: Node, mat_name: String) -> StandardMaterial3D:
 	return isolate_named_material(root, mat_name)
+
+
+## Apaga i ennegreix una peça: cap superfície no emet llum. Duplica els
+## materials perquè la resta d'instàncies no canviïn.
+static func burn_out(root: Node) -> void:
+	var meshes: Array[MeshInstance3D] = []
+	_collect_meshes(root, meshes)
+	var burnt := {}
+	for mi in meshes:
+		for i in range(mi.mesh.get_surface_count()):
+			var mat := mi.get_active_material(i) as BaseMaterial3D
+			if mat == null or not mat.emission_enabled:
+				continue
+			if not burnt.has(mat):
+				var dup := mat.duplicate() as BaseMaterial3D
+				dup.emission_enabled = false
+				dup.albedo_color = mat.albedo_color.darkened(BURNT_DARKENING)
+				burnt[mat] = dup
+			mi.set_surface_override_material(i, burnt[mat])
 
 
 ## Duplica el material `mat_name` una sola vegada i el assigna a totes les

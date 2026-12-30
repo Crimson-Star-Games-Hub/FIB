@@ -34,7 +34,7 @@ const SCENES := [
 ]
 const EXCLUDE_NAMES := [
 	"Player", "HUD", "PostProcess", "NPCs", "NPCSpawner", "GossosMutants",
-	"MutantDogSpawner", "WeaponViewmodel", "Sunlight", "Moonlight",
+	"MutantDogSpawner", "Sentinelles", "WeaponViewmodel", "Sunlight", "Moonlight",
 	"ArrabalSpawner", "CascoSpawner", "EnsancheSpawner", "EstacionSpawner", "DroneFlyby",
 ]
 const PLANE_EPS := 0.0006

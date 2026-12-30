@@ -31,6 +31,7 @@ extends "res://scripts/npc_roster_spawner.gd"
 ## queda a l'escena i no tornen a aparèixer vius. Els que també surten a
 ## l'església (Pilar i els fidels) comparteixen el mateix id amb aquell spawner.
 
+const GovernmentScript := preload("res://scripts/raso_government.gd")
 const CommunityScript := preload("res://scripts/raso_community.gd")
 const RanchScript := preload("res://scripts/raso_ranch.gd")
 ## Facció comuna de tots els NPC del poble.
@@ -132,6 +133,7 @@ func roster() -> Array:
 	var paco := PACO.duplicate()
 	paco["schedule"] = CommunityScript.work_routine_for("Paco")
 	out.append(paco)
+	out.append_array(GovernmentScript.roster())
 	return out
 
 

@@ -3,6 +3,7 @@
   "display_name": "Alcalde",
   "start_node": "primer",
   "condition_start": [
+	{"condition": {"flag": "inhibidor_destruit", "value": true}, "node": "inhibidor_destruit"},
 	{"condition": {"flag": "alcalde_guardia_enviat", "value": true}, "node": "massa_tard"},
 	{"condition": {"all": [{"flag": "alcalde_drons_pendent", "value": true}, {"flag": "tt_inhib_dialeg", "value": false}]}, "node": "drons_preguntes_no_actiu"},
 	{"condition": {"all": [{"flag": "alcalde_drons_pendent", "value": true}, {"flag": "tt_inhib_dialeg", "value": true}]}, "node": "drons_preguntes_actiu"},
@@ -398,6 +399,13 @@
 	"post": {
 	  "speaker": "Alcalde",
 	  "text": "Ja t'he dit tot el que sé. No tinc res més a dir-te.",
+	  "choices": [
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"inhibidor_destruit": {
+	  "speaker": "Alcalde",
+	  "text": "Sé què has fet allà baix. Fora d'aquí, i no tornis.",
 	  "choices": [
 		{"label": "Adéu.", "next": null}
 	  ]

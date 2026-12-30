@@ -120,6 +120,10 @@ func interact() -> void:
 
 
 func _interact() -> void:
+	var state := _dialogue_manager()
+	if state != null and bool(state.get_flag("inhibidor_destruit", false)):
+		_show("No respon. A l'altra banda ja no queda res per encendre.")
+		return
 	if _activated:
 		_show("L'Inhibidor ja està en marxa.")
 		return

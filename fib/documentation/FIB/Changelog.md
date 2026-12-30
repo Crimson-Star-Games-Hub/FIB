@@ -29,6 +29,31 @@ Regles:
 
 ---
 
+## [2026-12-30] Projecte GOTY, fase 5: omplir el que ja està construït
+
+- **Què:** els 7 punts de la fase 5 de [[Projecte GOTY]], sense cap zona nova.
+	- **5.1 Sentinella:** torna l'enemic que hi havia escrit i no es feia servir. Carrega i descarrega Voltage de lluny; n'hi ha tres a Hierros del Mar i una a l'Almacén.
+	- **5.2 Fàbriques:** Hierros té les màquines, Conserves té gent, botiga i un encàrrec, i Textiles té un amagatall dels Vàndalos.
+	- **5.3 Platja i catacumbes:** l'Impermeable del Naufragi i el Reliquiari dels màrtirs, que es pot tornar o vendre.
+	- **5.4 Ciudad Caos:** un encàrrec a El Arrabal, El Casco Viejo, El Ensanche i La Estación.
+	- **5.5 Orígens:** cada missió d'origen té tancament i recompensa.
+	- **5.6 Contracte GA 01502:** es pot rebentar l'Inhibidor i cobrar les 500 vaines, a canvi de l'enemistat permanent de l'Alcalde.
+	- **5.7 Successió:** segons qui governa canvien els preus, la vigilància i el ban de la plaça.
+	- **Arreglat:** en encendre l'Inhibidor, el verd no es veia fins que tornaves a entrar al búnker, perquè la màquina quedava fusionada amb la sala.
+- **Per què:** hi havia llocs acabats on no hi havia res a fer, i missions que s'acabaven sense res.
+- **Reutilització:** les missions fan servir el sistema de recompenses que ja hi havia (`claim_quest_reward`); la gent nova surt de fitxes de `npc_roster_spawner.gd`; els panys són `SkillLock`; el sabotatge hereta d'`InhibitorTerminal`. A `QuestManager` i `DialogueManager` només s'hi afegeixen `start_on_item`, `fail_on_flags`, `take_item` i `reward_pending`.
+- **Fitxers afectats:**
+	- `scripts/sentinel.gd`, `scripts/conserves_spawner.gd`, `scripts/factory_rewards.gd`, `scripts/inhibitor_sabotage.gd`, `scripts/raso_government.gd` — nous
+	- `scripts/enemy_spawner.gd` → `scripts/sentinel_spawner.gd` — reanomenat
+	- `quests/` — set missions noves i recompensa a les quatre d'`origens/`
+	- `dialogues/` — tres fitxers nous i nodes afegits a onze
+	- `scripts/quest_manager.gd`, `scripts/dialogue_manager.gd`, `scripts/quest_waypoints.gd`, `scripts/shop_manager.gd`, `scripts/crime_log.gd`, `scripts/item_db.gd`, `scripts/clothing_library.gd`, `scripts/item_pickup.gd`
+	- `scripts/bunker_world.gd`, `scripts/bunker_props.gd`, `scripts/inhibitor_terminal.gd`, `scripts/brutalist_assets.gd`, `scripts/static_batcher.gd` — Inhibidor
+	- `scripts/factory_world.gd`, `scripts/platja_shell.gd`, `scripts/platja_dresser.gd`, `scripts/catacumbes_props.gd`, `scripts/raso_world.gd`, `scripts/raso_npc_spawner.gd`, `scenes/fabrica_*.tscn`, `scenes/caos_almacen.tscn`
+	- `tests/` — noves `test_sentinel` i `test_side_content`
+- **Proves:** 1.432 de 1.432 en verd, i les escenes tocades arrenquen sense errors. L'auditoria d'encavalcaments dona les mateixes xifres que abans; la de llums i rètols (El Raso i búnker) i la de cortines (El Raso), 0. No s'ha jugat a mà.
+- **Mecàniques tocades:** enemics, missions, botigues, crims, objectes i El Raso després de la Successió ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Projecte GOTY, fase 4: que cada punt valgui la pena
 
 - **Què:** els 8 punts de la fase 4 de [[Projecte GOTY]] i un error de la botiga.

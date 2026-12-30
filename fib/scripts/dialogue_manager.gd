@@ -570,6 +570,11 @@ func _eval_condition(cond: Variant, ignore_attr := false) -> bool:
 		if value < int(rel.get("min", Faction.MIN_RELATION)) \
 				or value > int(rel.get("max", Faction.MAX_RELATION)):
 			return false
+	# Missió acabada que encara no s'ha cobrat.
+	if c.has("reward_pending"):
+		var qm := _quest_manager()
+		if qm == null or not qm.has_pending_reward(StringName(String(c["reward_pending"]))):
+			return false
 	if c.has("can_rest") and Rest.is_safe(get_tree()) != bool(c["can_rest"]):
 		return false
 	# Ubicació on es parla (id de la fitxa de `LocationRegistry`).
@@ -711,6 +716,9 @@ func _apply_effects(effects: Variant) -> void:
 			var def := ItemDB.by_id(item_id)
 			if def != null:
 				_append_reward(rewards, ItemPickup.give_or_drop(gs, def, cnt))
+		if eff.has("take_item") and gs != null:
+			# El jugador lliura un objecte. L'opció ha de demanar que el tingui.
+			gs.remove_item(StringName(String(eff["take_item"])), int(eff.get("count", 1)))
 		if eff.has("flag"):
 			set_flag(String(eff["flag"]), eff.get("value", true))
 		if eff.has("start_quest"):

@@ -1,0 +1,29 @@
+{
+  "npc_id": "raso_govern",
+  "drone_topic": "ignorant",
+  "display_name": "Gent del govern",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Gent del govern",
+      "text": "Circula.",
+      "text_variants": [
+        {"condition": {"flag": "govern_raso", "value": "carlos"}, "text": "En Carlos vol la plaça tranquil·la i els comptes clars. Si has de vendre res, el dècim va a part."},
+        {"condition": {"flag": "govern_raso", "value": "andres"}, "text": "Hi ha olla per a tothom que vingui. Un plat al dia, que som molts."},
+        {"condition": {"flag": "govern_raso", "value": "garcia"}, "text": "A mi m'ha tocat aquest mes. Votem, ens queixem i algú acaba fent la ronda. Avui sóc jo."},
+        {"condition": {"flag": "govern_raso", "value": "vandalo"}, "text": "Fa quatre dies m'amagava al bosc i ara vigilo la plaça. No em miris així, que a mi també em fa estrany."}
+      ],
+      "choices": [
+        {"label": "Un plat de sopa, sisplau.", "condition": {"all": [{"flag": "govern_raso", "value": "andres"}, {"daily": "sopa_parroquia"}]}, "effects": [{"daily": "sopa_parroquia"}, {"heal": 30}], "next": "sopa"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "sopa": {
+      "speaker": "Voluntària de la parròquia",
+      "text": "Bufa, que crema. I torna'm el plat.",
+      "choices": [
+        {"label": "Gràcies.", "next": null}
+      ]
+    }
+  }
+}

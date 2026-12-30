@@ -8,6 +8,7 @@
       "speaker": "Hermana Ángeles",
       "text": "Passa, passa. Aquí encara hi ha aigua neta i mans per curar. No preguntis com aguantem; ja ho veuràs.",
       "choices": [
+        {"label": "M'envia la Tomasa, de l'Arrabal.", "condition": {"all": [{"flag": "tomasa_encarrec", "value": true}, {"flag": "tomasa_remeis", "value": false}]}, "next": "tomasa"},
         {"label": "Què tens per vendre?", "next": "comerc"},
         {"label": "Em pots curar les ferides? [20 Vaines]", "condition": {"vaines": 20}, "next": "curar"},
         {"label": "Vull deixar una almoina per als malalts [10 Vaines]", "condition": {"all": [{"vaines": 10}, {"daily": "donatiu_jesuites"}, {"relation": {"faction": "jesuites", "max": 49}}]}, "effects": [{"spend_vaines": 10}, {"daily": "donatiu_jesuites"}, {"faction_relation": {"faction": "jesuites", "delta": 5, "cap": 50}}], "next": "almoina"},
@@ -45,6 +46,38 @@
       "choices": [
         {"label": "Què tens per vendre?", "next": "comerc"},
         {"label": "Vull deixar una almoina per als malalts [10 Vaines]", "condition": {"all": [{"vaines": 10}, {"daily": "donatiu_jesuites"}, {"relation": {"faction": "jesuites", "max": 49}}]}, "effects": [{"spend_vaines": 10}, {"daily": "donatiu_jesuites"}, {"faction_relation": {"faction": "jesuites", "delta": 5, "cap": 50}}], "next": "almoina"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "tomasa": {
+      "speaker": "Hermana Ángeles",
+      "text": "La Tomasa. Encara aguanta, doncs. Li puc omplir una bossa, però he de reposar el que en surti: trenta Vaines.",
+      "choices": [
+        {"label": "Aquí els tens. [30 Vaines]", "condition": {"vaines": 30}, "effects": [{"spend_vaines": 30}, {"flag": "tomasa_remeis", "value": true}, {"faction_relation": {"faction": "jesuites", "delta": 3}}], "next": "tomasa_fet"},
+        {"label": "[ Eloqüència 25 ] A l'Arrabal no en tenen trenta entre tots.", "condition": {"flag": "tomasa_regateig", "value": false}, "check": {"attr": "eloquencia", "min": 25}, "effects": [{"flag": "tomasa_regateig", "value": true}], "next": "tomasa_gratis", "next_fail": "tomasa_no"},
+        {"label": "Ja tornaré.", "next": null}
+      ]
+    },
+    "tomasa_gratis": {
+      "speaker": "Hermana Ángeles",
+      "text": "Ja ho sé que no. Emporta-t'ho, i digue-li que mengi alguna cosa ella també.",
+      "effects": [{"flag": "tomasa_remeis", "value": true}],
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "tomasa_no": {
+      "speaker": "Hermana Ángeles",
+      "text": "Els d'aquí dins tampoc no en tenen. Trenta, i em sap greu.",
+      "choices": [
+        {"label": "Aquí els tens. [30 Vaines]", "condition": {"vaines": 30}, "effects": [{"spend_vaines": 30}, {"flag": "tomasa_remeis", "value": true}], "next": "tomasa_fet"},
+        {"label": "Ja tornaré.", "next": null}
+      ]
+    },
+    "tomasa_fet": {
+      "speaker": "Hermana Ángeles",
+      "text": "Embenats, iode i dues ampolles que no has de sacsejar. Ves per carrers amb gent.",
+      "choices": [
         {"label": "Adéu.", "next": null}
       ]
     }

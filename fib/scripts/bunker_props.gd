@@ -195,6 +195,8 @@ func build_control_room_dressing() -> void:
 	_world.add_child(root)
 	# Màquina de l'Inhibidor (asset hero principal).
 	inhibitor_machine = _hero(root, "inhibitor", Vector3(0.0, 0.0, -25.4), 0.0, 1.0, true)
+	if inhibitor_machine != null:
+		inhibitor_machine.set_meta(StaticBatcher.KEEP_META, true)
 	# Quatre consoles d'operador i cadires.
 	_hero(root, "console", Vector3(-10.5, 0.0, -15.0), 0.0, 1.0, true)
 	_hero(root, "console", Vector3(10.5, 0.0, -15.0), 0.0, 1.0, true)

@@ -61,12 +61,20 @@
       "speaker": "Pescador",
       "text": "A la cala encara se'n pesca una mica, però surt més car que una bala. Si vols menjar, busca llaunes: almenys no et miraran amb els ulls buits.",
       "choices": [
+        {"label": "I a la cala, no hi queda res més?", "next": "cala"},
         {"label": "Adéu.", "next": null}
       ]
     },
     "poble": {
       "speaker": "Pescador",
       "text": "L'alcalde diu que tot està sota control. L'alcalde diu moltes coses. Jo només sé que l'Ajuntament té més llum que la resta del poble, i això no és normal.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "cala": {
+      "speaker": "Pescador",
+      "text": "Al costat del bot salvavides hi ha una caixa de mariner que ni la mar no s'ha volgut endur. Els saquejadors hi tenen el foc a tocar, i jo ja no corro com abans.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

@@ -208,12 +208,9 @@ func test_return_transitions_are_declared() -> void:
 		assert_true(outside.z < 80.0, "La sortida ha de quedar fora de la façana")
 
 
-func test_interiors_have_no_npcs_yet() -> void:
-	# Decisió de la sessió: construir els interiors sense NPCs. Quan s'hi
-	# afegeixin, aquesta prova s'haurà d'actualitzar amb el nou spawner.
-	for path in FACTORY_SCENES.values():
-		var text := _read_text(path)
-		assert_false(text.contains("npc_spawner"),
-			"%s no ha de tenir cap spawner d'NPCs encara" % path)
-		assert_false(text.contains("[node name=\"NPCs\""),
-			"%s no ha de tenir cap node d'NPCs encara" % path)
+func test_each_factory_has_its_own_reason() -> void:
+	# Hierros té màquines, Conserves té gent i Textiles té un amagatall.
+	for id in FACTORY_SCENES:
+		var text := _read_text(FACTORY_SCENES[id])
+		assert_eq(text.contains("conserves_spawner"), String(id).contains("conserves"), String(id))
+		assert_eq(text.contains("sentinel_spawner"), String(id).contains("hierros"), String(id))

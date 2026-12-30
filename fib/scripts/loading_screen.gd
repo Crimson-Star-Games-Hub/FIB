@@ -114,6 +114,8 @@ const MECHANIC_TIPS: Array[String] = [
 	"NOTES · Les notes que trobes es llegeixen en agafar-les; des de l'inventari [I] les pots tornar a obrir.",
 	"VAINES · Les Vaines són als cadàvers dels humans (4-15; l'Alcalde 250): escorcolla'ls [E] i se sumen al saldo. Els gossos no en porten.",
 	"TIZA · La Dosi de Tiza de l'inventari [I] et dona una eufòria de tres minuts (moviment, atac cos a cos i recàrrega); després arriba la baixada. Tornar-ne a prendre cancel·la la baixada.",
+	"SENTINELLES · Carreguen abans de disparar: un bon cop mentre l'ull s'encén els talla la descàrrega. Si no hi arribes, amaga't.",
+	"GOVERN · Després de la Successió, els preus d'El Raso depenen de qui mana. Llegeix el ban de la plaça.",
 ]
 
 ## Temps mínim que la pantalla roman visible (perquè no passi en un flaix).
