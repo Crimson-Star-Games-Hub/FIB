@@ -44,7 +44,8 @@ func _ready() -> void:
 	_viewport.name = "PreviewViewport"
 	_viewport.own_world_3d = true
 	_viewport.transparent_bg = true
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	# Amb el panell tancat no s'ha de dibuixar: són 160.000 triangles per fotograma.
+	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_PARENT_VISIBLE
 	_viewport.msaa_3d = Viewport.MSAA_2X
 	_viewport.size = Vector2i(360, 480)
 	add_child(_viewport)

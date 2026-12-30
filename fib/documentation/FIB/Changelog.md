@@ -29,6 +29,24 @@ Regles:
 
 ---
 
+## [2026-12-30] Ciudad Caos 2.0: menys crides de dibuix a les avingudes
+
+- **Què:** El Ensanche i El Arrabal es dibuixen amb gairebé la meitat de crides, amb el mateix aspecte.
+	- **Ombres conjuntes:** les peces fixes d'un districte projecten l'ombra amb una sola malla invisible per cel·la de 16 m, en lloc d'una per material. Fulles, personatges i peces amb script continuen fent la seva.
+	- **Focs i focus:** la foguera del mercat i el focus de l'obra deixen de fer ombra a partir de 20 m. Cada un tornava a dibuixar gairebé tot el barri.
+	- **Previsualització del personatge:** només es dibuixa quan el panell és obert. Abans es dibuixava sempre, també amb el panell tancat, a tot el joc.
+- **Per què:** les avingudes passaven del límit de 1.000 crides del nivell Mitjà ([[TO DO]]).
+- **Reutilitza:** `StaticBatcher` (lots, malles pesants i metadades) i l'esvaïment de llums per distància que ja respecta `LightBudget`.
+- **Fitxers afectats:**
+	- `scripts/shadow_proxy.gd` — nou: `ShadowProxy.build_deferred()` i `limit_light()`.
+	- `scripts/caos_arrabal_world.gd`, `caos_ensanche_world.gd` — ajunten les ombres després de fusionar.
+	- `scripts/caos_arrabal_market.gd`, `caos_ensanche_plaza.gd` — límit d'ombra de la foguera i del focus.
+	- `scripts/character_preview.gd` — es dibuixa només si és visible.
+	- `tests/test_shadow_proxy.gd` — nou: cinc proves.
+- **Verificació:** 1.571 proves correctes. A Ciudad Caos, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines amb cartells; `audit_zfight` es queda a les mateixes 1.420 cares visibles. Les captures d'abans i de després coincideixen, de dia i de nit.
+- **Rendiment (Mitjà, 1280×720), crides abans → ara:** avinguda d'El Arrabal 1.205 → 771, avinguda d'El Ensanche 1.188 → 652 i la seva plaça 995 → 657. Triangles: 1,90 → 1,35 M, 1,83 → 1,22 M i 1,80 → 1,72 M. En passades alternades, la millor de cada versió puja de 83 a 104 FPS a El Arrabal i de 100 a 106 a la plaça; amb altres programes oberts la mesura balla molt.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, apartat de crides de dibuix)
+
 ## [2026-12-30] Ciudad Caos 2.0, fase 3: El Arrabal acabat
 
 - **Què:** El Arrabal passa dels volums grisos als acabats definitius, amb les mides aprovades.

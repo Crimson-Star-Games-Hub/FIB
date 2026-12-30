@@ -100,7 +100,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `CrimeWatch` (testimonis) i `CrimeLog` (`GameState.crimes`) → recerca, multa i perdó de cada facció; `ActorMemory` → ferides i lloc dels vius persistents; `Rest`/`RestBed` → dormir.
    - `Accessibility` (`GameSettings.access`), `AccessibilityOptions` i `SoundCues.notify()` → accessibilitat, dificultat i avisos visuals; tot so important nou ha d'avisar amb `SoundCues`, i cap informació no pot dependre només del color.
    - `XpRewards` → experiència que no ve de lluitar; `SkillLock` → panys amb habilitat (`_locked()` a `LootPropCatalog`); `Digestion` (`GameState.digestion`) → menjar que cura a poc a poc.
-   - `Sentinel`/`sentinel_spawner.gd` → màquines enemigues; `raso_government.gd` → què canvia segons qui governa; encàrrecs secundaris a `fib/quests/` (`start_on_item`, `fail_on_flags`; als diàlegs, `take_item` i `reward_pending`); `StaticBatcher.KEEP_META` → peces que han de canviar de material en joc.
+   - `Sentinel`/`sentinel_spawner.gd` → màquines enemigues; `raso_government.gd` → què canvia segons qui governa; encàrrecs secundaris a `fib/quests/` (`start_on_item`, `fail_on_flags`; als diàlegs, `take_item` i `reward_pending`); `StaticBatcher.KEEP_META` → peces que han de canviar de material en joc; `ShadowProxy` → ombres de tot un districte en poques malles, després de fusionar.
    - `Origin` → origens de personatge, avantatges inicials i missió de l'origen.
    - `Inventory`, `ItemDB`, `ItemDef`, `ItemPickup`, `LootContainer` → objectes, inventari i botí.
    - `WeaponCatalog`, `WeaponModCatalog` → armes basades en armes reals: estadístiques, modificacions i desmuntatge en taules.

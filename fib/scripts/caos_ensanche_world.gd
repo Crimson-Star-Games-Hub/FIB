@@ -24,6 +24,7 @@ const EMBAJADA_SCRIPT := preload("res://scripts/caos_ensanche_embajada_ext.gd")
 const BARRIOS_SCRIPT := preload("res://scripts/caos_ensanche_barrios.gd")
 const BLOCKS_SCRIPT := preload("res://scripts/caos_ensanche_blocks.gd")
 const QUEST_TRIGGER := preload("res://scripts/quest_trigger.gd")
+const ShadowProxyScript := preload("res://scripts/shadow_proxy.gd")
 const StaticBatcherScript := preload("res://scripts/static_batcher.gd")
 
 const BOUND_HALF_X := 44.0
@@ -44,6 +45,7 @@ func _ready() -> void:
 	_build_embassy_trigger()
 	_apply_night_lights()
 	StaticBatcherScript.bake_deferred(self)
+	ShadowProxyScript.build_deferred(self, ["HeroDressing"])
 
 
 func _build_embassy_trigger() -> void:
