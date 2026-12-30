@@ -307,6 +307,7 @@ var _retro_mat: ShaderMaterial
 var _save_pending := false
 var _save_countdown := 0.0
 var _quality_apply_queued := false
+const GI_REQUEUE_FRAMES := 10
 var _last_quality_scene: Node = null
 
 
@@ -703,6 +704,16 @@ func _on_tree_changed() -> void:
 func _apply_quality_deferred() -> void:
 	_quality_apply_queued = false
 	_apply_quality()
+	_requeue_gi_later(get_tree().current_scene)
+
+
+## Els llums de la il·luminació global es posen en ordre quan l'escena ja s'ha
+## dibuixat uns fotogrames (encara sota la pantalla de càrrega).
+func _requeue_gi_later(scene: Node) -> void:
+	for i in GI_REQUEUE_FRAMES:
+		await get_tree().process_frame
+	if is_instance_valid(scene) and scene.is_inside_tree():
+		LIGHT_BUDGET.requeue_gi(scene)
 
 
 ## Aplica el preset de qualitat al viewport i a l'escena actual. També es pot

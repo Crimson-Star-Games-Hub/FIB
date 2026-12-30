@@ -46,6 +46,9 @@ const GLOBES := [
 	[Vector2(5.0, 6.5), 2.0], [Vector2(6.5, 0.0), 1.9], [Vector2(-4.45, 1.9), 1.7],
 ]
 const GLOBE_DROP := 1.02
+## Part de la força dels llums que arriba a la sala: sencers, sumats entre
+## plantes, rentaven parets i sostres.
+const LAMP_GAIN := 0.5
 const WARM := Color(1.0, 0.88, 0.70)
 
 var _world: Node3D
@@ -357,7 +360,7 @@ func _omni(pos: Vector3, color: Color, energy: float, reach: float, parent: Node
 	var light := OmniLight3D.new()
 	light.position = pos
 	light.light_color = color
-	light.light_energy = energy
+	light.light_energy = energy * LAMP_GAIN
 	light.omni_range = reach
 	light.shadow_enabled = false
 	parent.add_child(light)
