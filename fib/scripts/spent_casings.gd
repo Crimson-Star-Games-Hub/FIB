@@ -28,8 +28,18 @@ const MAX_LIFT := 0.12
 const WORLD_LAYER := 1
 ## Fins on es preparen, en sortir la beina, els terres de sota.
 const PREPARE_DEPTH := 2.5
-## Fotogrames de física que s'espera, en entrar a una escena, per preparar-ne el terra.
-const WARM_UP_FRAMES := 5
+## Cada quant es miren els terres on és el jugador per tenir-los a punt abans de disparar.
+## Cada vegada es mira un punt: sota seu i als costats, on cauen les beines.
+const SCAN_TIME := 0.15
+const SCAN_POINTS: Array[Vector3] = [
+	Vector3.ZERO, Vector3(1.2, 0.0, 0.0), Vector3(-1.2, 0.0, 0.0),
+	Vector3(0.0, 0.0, 1.2), Vector3(0.0, 0.0, -1.2),
+]
+## En entrar a una escena es dibuixa una beina de cada, minúscula, davant de la vista:
+## així el primer tret no ha d'esperar la targeta gràfica.
+const PREVIEW_TIME := 0.5
+const PREVIEW_SCALE := 0.01
+const PREVIEW_AT := Vector3(0.0, 0.0, -0.6)
 
 ## Per a cada arma: peça, escala, finestra d'expulsió i velocitat, en espai de l'arma
 ## (+X dreta, +Y amunt, -Z endavant).
@@ -67,10 +77,15 @@ static var _pieces: Dictionary = {}
 var body: CollisionObject3D
 ## Cada beina: node, velocity, axis, radius, ground, lift, unsure, age, rest_age, from, flat.
 var _casings: Array[Dictionary] = []
-## Malla → triangles ja preparats, i malla → tasca que els prepara.
+## Malla → triangles ja preparats.
 var _triangles: Dictionary = {}
-var _tasks: Dictionary = {}
-var _warm_up := WARM_UP_FRAMES
+## Malles que esperen torn, i la que s'està preparant amb la seva tasca. Van d'una en una:
+## cada lectura atura un instant la targeta gràfica i totes alhora es notarien.
+var _queue: Array[Mesh] = []
+var _working: Mesh
+var _task := -1
+var _scan := 0.0
+var _scan_point := 0
 
 
 func _ready() -> void:
@@ -79,6 +94,8 @@ func _ready() -> void:
 	# Es carrega tot en entrar a l'escena: si no, el primer tret faria una batzegada.
 	for id in PORTS:
 		_piece(PORTS[id][0])
+	if get_parent() is Camera3D:
+		_preview.call_deferred()
 
 
 static func _piece(piece: String) -> Array:
@@ -94,6 +111,28 @@ static func _piece(piece: String) -> Array:
 	return _pieces[piece]
 
 
+func _preview() -> void:
+	if not is_inside_tree():
+		return
+	for piece in _pieces:
+		var node := _make(piece)
+		get_parent().add_child(node)
+		node.position = PREVIEW_AT
+		node.scale = Vector3.ONE * PREVIEW_SCALE
+		get_tree().create_timer(PREVIEW_TIME).timeout.connect(node.queue_free)
+
+
+## Una beina nova, amb la malla i els materials compartits.
+static func _make(piece: String) -> MeshInstance3D:
+	var source := _piece(piece)
+	var node := MeshInstance3D.new()
+	node.mesh = source[0]
+	for i in range(node.mesh.get_surface_count()):
+		node.set_surface_override_material(i, source[1][i])
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return node
+
+
 func count() -> int:
 	return _casings.size()
 
@@ -104,19 +143,14 @@ func eject(id: StringName, frame: Transform3D, eye: Vector3, index := 0) -> void
 	if not PORTS.has(id):
 		return
 	var port: Array = PORTS[id]
-	var source := _piece(port[0])
-	if source.is_empty():
+	if _piece(port[0]).is_empty():
 		return
 	if _casings.size() >= MAX_CASINGS:
 		_remove(0)
 	var place: Vector3 = port[2]
 	if CHAMBERS.has(id):
 		place += CHAMBERS[id][index % (CHAMBERS[id] as Array).size()]
-	var node := MeshInstance3D.new()
-	node.mesh = source[0]
-	for i in range(node.mesh.get_surface_count()):
-		node.set_surface_override_material(i, source[1][i])
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var node := _make(port[0])
 	add_child(node)
 	var basis := frame.basis.orthonormalized()
 	node.global_transform = Transform3D(basis.scaled(Vector3.ONE * float(port[1])), frame * place)
@@ -137,13 +171,13 @@ func eject(id: StringName, frame: Transform3D, eye: Vector3, index := 0) -> void
 
 
 func _physics_process(delta: float) -> void:
-	if _warm_up > 0:
-		_warm_up -= 1
-		if _warm_up == 0 and is_instance_valid(body):
-			var at := body.global_position + Vector3.UP
-			_prepare(_meshes_between(at, at + Vector3.DOWN * PREPARE_DEPTH))
-	if not _tasks.is_empty():
-		_collect_tasks()
+	_scan -= delta
+	if _scan <= 0.0 and is_instance_valid(body):
+		_scan = SCAN_TIME
+		_scan_point = (_scan_point + 1) % SCAN_POINTS.size()
+		var at := body.global_position + Vector3.UP + SCAN_POINTS[_scan_point]
+		_prepare(_meshes_between(at, at + Vector3.DOWN * PREPARE_DEPTH))
+	_work()
 	for i in range(_casings.size() - 1, -1, -1):
 		var casing := _casings[i]
 		casing["age"] += delta
@@ -224,23 +258,38 @@ func _meshes_between(from: Vector3, to: Vector3) -> Array[MeshInstance3D]:
 	return out
 
 
-## Construeix en un fil a part els triangles de les malles que encara no en tenen:
-## les dels terres són grans i, al fil principal, el primer tret faria una batzegada.
-func _prepare(instances: Array[MeshInstance3D]) -> void:
+## Posa a la cua les malles que encara no tenen triangles; les urgents, al davant.
+func _prepare(instances: Array[MeshInstance3D], urgent := false) -> void:
 	for instance in instances:
 		var mesh := instance.mesh
-		if _triangles.has(mesh) or _tasks.has(mesh):
+		if _triangles.has(mesh) or mesh == _working:
 			continue
-		_tasks[mesh] = WorkerThreadPool.add_task(mesh.generate_triangle_mesh, false, "Terra de les beines")
+		if urgent:
+			_queue.erase(mesh)
+			_queue.push_front(mesh)
+		elif not _queue.has(mesh):
+			_queue.append(mesh)
 
 
-func _collect_tasks() -> void:
-	for mesh: Mesh in _tasks.keys():
-		if WorkerThreadPool.is_task_completed(_tasks[mesh]):
-			WorkerThreadPool.wait_for_task_completion(_tasks[mesh])
-			_tasks.erase(mesh)
-			# `Mesh` es guarda el resultat: aquí ja no costa res.
-			_triangles[mesh] = mesh.generate_triangle_mesh()
+## Construeix en un fil a part els triangles de la malla següent de la cua: les dels
+## terres són grans i, al fil principal, farien una batzegada.
+func _work() -> void:
+	if _working != null:
+		if not WorkerThreadPool.is_task_completed(_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_task)
+		# `Mesh` es guarda el resultat: aquí ja no costa res.
+		_triangles[_working] = _working.generate_triangle_mesh()
+		_working = null
+	if not _queue.is_empty():
+		_working = _queue.pop_front()
+		_task = WorkerThreadPool.add_task(_build.bind(_working), false, "Terra de les beines")
+
+
+## Rep la malla com a argument perquè la tasca la mantingui viva encara que l'escena
+## es tanqui a mig fer.
+static func _build(mesh: Mesh) -> void:
+	mesh.generate_triangle_mesh()
 
 
 ## Quant sobresurt el terra que es veu per damunt de la col·lisió en aquest punt, o
@@ -249,7 +298,7 @@ func _visible_lift(at: Vector3) -> float:
 	var top := at + Vector3.UP * MAX_LIFT
 	var lift := 0.0
 	var instances := _meshes_between(top, at)
-	_prepare(instances)
+	_prepare(instances, true)
 	for instance in instances:
 		if not _triangles.has(instance.mesh):
 			return -1.0

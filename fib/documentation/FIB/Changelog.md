@@ -29,6 +29,16 @@ Regles:
 
 ---
 
+## [2026-12-30] El primer tret ja no fa cap estirada
+
+- **Què:** `SpentCasings` prepara el terra del voltant del jugador mentre camina, una malla cada vegada i en un fil a part. En entrar a cada escena ja carrega i dibuixa les beines.
+- **Per què:** la preparació es feia abans que l'escena acabés de fusionar els terres i no trobava res. El primer tret en llegia una cinquantena de cop i allargava un fotograma fins a uns 80 ms.
+- **Mesurat:** a El Raso, l'Ajuntament i el clavegueram el primer tret ja no es nota (17-18 ms). A l'hospital queda en 24 ms i al motel en 33 ms, un sol fotograma.
+- **Arreglat també:** tancar una escena amb una malla a mig preparar podia fer petar el joc.
+- **Fitxers afectats:** `scripts/spent_casings.gd`, `tests/test_spent_casings.gd`
+- **Proves:** 1.334 correctes, 0 fallades.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no cal)
+
 ## [2026-12-30] Beines que salten a cada tret
 
 - **Què:**

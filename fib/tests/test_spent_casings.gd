@@ -156,3 +156,53 @@ func test_casings_are_capped() -> void:
 		casings.eject(&"uzi", Transform3D(Basis.IDENTITY, FAR), FAR)
 	assert_eq(casings.count(), Casings.MAX_CASINGS, "No se n'acumulen més del límit")
 	casings.free()
+
+
+## El terra de sota el jugador es prepara sol, abans de cap tret, i d'una malla en una.
+func test_floor_is_prepared_before_the_first_shot() -> void:
+	var player := CharacterBody3D.new()
+	_root().add_child(player)
+	player.global_position = FAR
+	var tiles: Array[MeshInstance3D] = []
+	for i in range(3):
+		var tile := MeshInstance3D.new()
+		tile.mesh = BoxMesh.new()
+		tile.custom_aabb = AABB(Vector3(-3.0, -0.1, -3.0), Vector3(6.0, 0.2, 6.0))
+		_root().add_child(tile)
+		tile.global_position = FAR
+		tile.force_update_transform()
+		tiles.append(tile)
+	var casings := Casings.new()
+	casings.body = player
+	_root().add_child(casings)
+	casings.set_physics_process(false)
+	casings._physics_process(0.01)
+	assert_eq(casings._queue.size(), 2, "N'hi ha d'haver una en marxa i dues que esperen")
+	for i in range(200):
+		casings._physics_process(0.0)
+		if casings._triangles.size() == 3:
+			break
+		# El fil demana les dades al servidor de render, que al joc l'atén a cada fotograma.
+		RenderingServer.force_sync()
+		OS.delay_msec(5)
+	for tile in tiles:
+		assert_true(casings._triangles.has(tile.mesh), "El terra ha d'estar a punt")
+	for node: Node in [casings, player] + tiles:
+		node.free()
+
+
+## Tancar l'escena amb una malla a mig preparar no pot fer petar el joc.
+func test_leaving_while_the_floor_is_being_prepared() -> void:
+	for i in range(20):
+		var tile := MeshInstance3D.new()
+		tile.mesh = BoxMesh.new()
+		var casings := Casings.new()
+		_root().add_child(casings)
+		casings._prepare([tile] as Array[MeshInstance3D])
+		casings._work()
+		casings.free()
+		tile.free()
+	RenderingServer.force_sync()
+	OS.delay_msec(50)
+	RenderingServer.force_sync()
+	assert_true(true, "No ha petat")
