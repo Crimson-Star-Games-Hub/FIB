@@ -119,6 +119,9 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 - [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 123 FPS en aquest portàtil.)* Catacumbes: voltes, arcs, nínxols excavats, ossos i sarcòfags.
 - [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 90 FPS en aquest portàtil.)* Platja del Naufragi: terreny continu amb dunes, vora mullada, escuma, vaixell, far, casa de la confraria, embarcador i restes.
 - [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 73 FPS en aquest portàtil.)* Camp dels Vàndalos: terreny continu amb roderes, 23 models, foc nou i col·lisions del tugurio arreglades.
+- [x] *(2026-12-30. Es manté la planta.)* Clavegueram i búnker: sales de formigó encofrat, equipament, aigua, restes, Inhibidor i portes blindades.
+- [x] *(2026-12-30)* Objectes solts: un model propi per a cada objecte de l'inventari.
+- [x] *(2026-12-30)* Camins entre El Raso, la platja, el camp i Ciudad Caos: continuen passada la sortida i es perden en un revolt. A Ciudad Caos només s'ha tocat el tram d'El Raso.
 - **Fet quan:** aprovis les captures i la zona compleixi el pressupost.
 
 ### Fase 5 — Personatges, armes i efectes
