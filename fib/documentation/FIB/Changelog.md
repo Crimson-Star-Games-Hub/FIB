@@ -29,6 +29,14 @@ Regles:
 
 ---
 
+## [2026-12-30] L'església, en penombra
+
+- **Què:** baixen els llums que omplen l'església: penjats de 3,0 a 0,7, claraboia de 2,0 a 0,9, capella d'1,9 a 0,8, sagristia de 2,5 a 1,0 i ambient de 0,725 a 0,5. L'altar, les espelmes, els aplics i els vitralls no canvien.
+- **Per què:** petició de l'usuari. En fixar la il·luminació global havia quedat sempre en la versió clara (0,49 de mitjana a la nau; ara, 0,27).
+- **Fitxers afectats:** `scripts/church_shell.gd`, `scenes/esglesia.tscn`, `tests/test_outdoor_light.gd`
+- **Proves:** 1.584 correctes, 0 fallades. Captures de totes les sales de dia i de nit.
+- **Mecàniques tocades:** cap
+
 ## [2026-12-30] Interiors sense zones cremades i amb la mateixa llum cada cop
 
 - **Què:**

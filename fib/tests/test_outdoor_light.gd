@@ -144,3 +144,23 @@ func test_hospital_corridor_lamps_do_not_burn_out() -> void:
 	for energy in corridor:
 		total += energy
 	assert_true(total <= MAX_CORRIDOR_ENERGY, "Massa llum al passadís: %.1f" % total)
+
+
+## L'església és en penombra: l'altar ha de manar sobre els llums que omplen la nau.
+func test_church_altar_outshines_the_nave() -> void:
+	var world := Node3D.new()
+	track(world)
+	(Engine.get_main_loop() as SceneTree).root.add_child(world)
+	var shell = load("res://scripts/church_shell.gd").new(world, [], [])
+	shell.build_lights()
+	InteriorLight.apply(world)
+	var nave := 0.0
+	var altar := 0.0
+	for node in world.find_children("*", "Light3D", true, false):
+		var light := node as Light3D
+		if light is OmniLight3D and (light as OmniLight3D).omni_range >= InteriorLight.FILL_MIN_RANGE:
+			nave = maxf(nave, light.light_energy)
+		elif light is SpotLight3D and light.shadow_enabled:
+			altar = light.light_energy
+	assert_gt(nave, 0.0, "La nau ha de tenir llums penjats")
+	assert_gt(altar, nave * 2.0, "L'altar ha de destacar sobre la nau")
