@@ -57,6 +57,13 @@ func build_room(room: Dictionary, root: Node, base_y: float = 0.0, upper: bool =
 	var room_root := Node3D.new()
 	room_root.name = "Habitacio%d" % num
 	root.add_child(room_root)
+	var window_y := base_y + (WINDOW_Y_UPPER if upper else WINDOW_Y)
+	var window := _build_window(Vector3(cx, window_y, z_out), side, room_root)
+	var radiator := _hero("motel_radiator", Vector3(cx - 0.08, base_y, z_out - side * 0.17),
+		0.0, 1.0, true, room_root)
+	if num == MotelLayout.BUILD_ROOM:
+		MotelBuildRoom.build(room, room_root, [window, radiator])
+		return
 
 	# Llit de matrimoni amb el cobrellit del color de l'habitació.
 	var bed := _hero("bed", Vector3(cx - 0.45, base_y, bed_z), bed_yaw, 1.0, true, room_root)
@@ -72,12 +79,8 @@ func build_room(room: Dictionary, root: Node, base_y: float = 0.0, upper: bool =
 		bed_yaw, 1.0, true, room_root)
 	if stand != null:
 		_add_light(Vector3(-0.13, 1.15, 0.10), Color(1.0, 0.72, 0.42), 2.0, 7.0, stand, num == 3)
-	var window_y := base_y + (WINDOW_Y_UPPER if upper else WINDOW_Y)
-	_build_window(Vector3(cx, window_y, z_out), side, room_root)
 	if variant in ["desk", "wardrobe"]:
 		MANSION_ASSETS.spawn_casa(room_root, "rug", Vector3(cx - 0.2, base_y, (z_in + z_out) * 0.5 - side * 0.4), 90.0)
-	_hero("motel_radiator", Vector3(cx - 0.08, base_y, z_out - side * 0.17),
-		0.0, 1.0, true, room_root)
 
 	# Quadre a la paret lateral (alterna el costat segons l'habitació) i, a
 	# l'altre costat, el racó de lectura.
@@ -118,7 +121,7 @@ func _luggage_rack(x0: float, z_in: float, side: float, base_y: float, parent: N
 		0.0 if side > 0.0 else 180.0, 1.0, false, parent)
 
 
-func _build_window(pos: Vector3, side: float, parent: Node) -> void:
+func _build_window(pos: Vector3, side: float, parent: Node) -> Node3D:
 	# L'origen de RB_MotelWindow és la cara de la paret i les cortines miren cap
 	# a +Z local: es gira segons el costat de l'habitació.
 	var window := _hero("window", pos, 180.0 if side > 0.0 else 0.0, 1.0, false, parent)
@@ -126,6 +129,7 @@ func _build_window(pos: Vector3, side: float, parent: Node) -> void:
 	CasaRasoFinishes.apply(window, {"MAT_InnerWindow": b.mat("window")})
 	_add_light(pos + Vector3(0.0, 0.1, -side * 0.6), MotelBuilder.window_color(),
 		MotelBuilder.window_energy(0.8), 6.0, parent)
+	return window
 
 
 ## L'habitació d'en Jonatan: taula amb ampolles i cartes, cadira trencada i

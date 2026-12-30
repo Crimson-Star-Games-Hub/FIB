@@ -51,6 +51,9 @@ const ROOMS: Array = [
 	{"num": 6, "x0": 8.0, "x1": 15.0, "side": -1, "color": Color(0.27, 0.10, 0.26), "variant": "broken"},
 ]
 
+## Habitació on el jugador pot construir (vegeu `MotelBuildRoom`).
+const BUILD_ROOM := 6
+
 ## Habitacions de la planta alta (7..12), amb la mateixa planta que les de
 ## baix però una combinació pròpia de colors i variants.
 const UPPER_ROOMS: Array = [
