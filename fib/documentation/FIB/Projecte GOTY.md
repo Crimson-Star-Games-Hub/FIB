@@ -249,10 +249,10 @@ Contingut, però **només en llocs que ja existeixen**.
 
 ## 7. Seguiment
 
-- [ ] Fase 0 — Terreny ferm
-- [ ] Fase 1 — Res no pot trencar una partida
-- [ ] Fase 2 — Combat i sigil amb decisions
+- [x] Fase 0 — Terreny ferm
+- [x] Fase 1 — Res no pot trencar una partida
+- [x] Fase 2 — Combat i sigil amb decisions
 - [x] Fase 3 — Un món que se n'adona
 - [x] Fase 4 — Que cada punt valgui la pena
 - [x] Fase 5 — Omplir el que ja està construït
-- [ ] Fase 6 — Poliment final
+- [x] Fase 6 — Poliment final
