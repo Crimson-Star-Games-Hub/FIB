@@ -8,9 +8,13 @@ extends "res://scripts/district_world.gd"
 ##   ARRIBADA := [x, y, z, gir]                      on apareix el jugador (gir 0 = mira al nord)
 ##   HORA     := 17.0                                hora del dia de les captures
 ##   TERRES   := [[x0, x1, z0, z1, dalt, material, baix, material_costats], ...]
-##   PECES    := [["GRX_Carmen", x, y, z, gir], ...] sisè camp opcional: {"pinta": {}, "colors": n, "fons": true}
+##   PECES    := [["GRX_Carmen", x, y, z, gir], ...] sisè camp opcional, amb qualsevol de:
+##               {"pinta": {material: material}, "colors": n, "fons": true, "clavada": true}
+##               fons: sense col·lisió ni comprovacions · clavada: ha d'entrar uns centímetres dins la terra
 ##   TIRES    := [["GRX_MuroTapial", x, y, z, gir, quantes, pas], ...]  la peça es repeteix cap a la seva dreta;
 ##               si `pas` és [dx, dy, dz], en aquesta direcció del món. Vuitè camp: opcions, com a PECES
+##   RODES    := [["MZ_BordeCrater", centre x, y, z, radi, quantes, primera, última, gir], ...]  peces en cercle:
+##               la 0 és al sud i es compta cap a l'est; miren enfora, o endins amb gir 180
 ##   AIGUA    := [[x0, x1, z0, z1, y, "mar" o material], ...]
 ##   FONS     := {"terra": material, "forat": [x0, x1, z0, z1], "serra": {...}, "barri": {...}}   barri: maqueta_far.gd
 ##   VISTES   := {"nom": [càmera x, y, z, mira x, y, z]}               captures
@@ -34,7 +38,7 @@ const LAMP_FADE := 34.0
 ## Fusiona les malles i les ombres. Les comprovacions ho apaguen per llegir cada peça.
 @export var fusiona := true
 
-## Peces posades: [{nom, node, fons}]. Ho llegeixen les comprovacions i les captures.
+## Peces posades: [{nom, node, fons, clavada}]. Ho llegeixen les comprovacions i les captures.
 var posades: Array[Dictionary] = []
 
 
@@ -51,6 +55,8 @@ func _ready() -> void:
 		_posa(row[0], Vector3(row[1], row[2], row[3]), row[4], row[5] if row.size() > 5 else {})
 	for row: Array in taula("TIRES", []):
 		_tira(row)
+	for row: Array in taula("RODES", []):
+		_roda(row)
 	_fons(taula("FONS", {}))
 	var limits: Array = taula("LIMITS", [])
 	if not limits.is_empty():
@@ -76,7 +82,7 @@ func _posa(nom: String, pos: Vector3, gir: float, opcions: Dictionary) -> void:
 		CityKit.paint(node, opcions["pinta"])
 	if opcions.has("colors"):
 		CityKit.vary(node, opcions["colors"])
-	posades.append({"nom": nom, "node": node, "fons": fons})
+	posades.append({"nom": nom, "node": node, "fons": fons, "clavada": opcions.get("clavada", false)})
 	if not fons and not nom.begins_with("RV_"):
 		_llum(node, nom)
 
@@ -91,6 +97,14 @@ func _tira(row: Array) -> void:
 	for i in int(row[5]):
 		_posa(row[0], Vector3(row[1], row[2], row[3]) + pas * i, row[4],
 			row[7] if row.size() > 7 else {})
+
+
+## Reparteix una peça en cercle; `primera` i `última` deixen un tram obert.
+func _roda(row: Array) -> void:
+	for i in range(int(row[6]), int(row[7]) + 1):
+		var angle := 360.0 / float(row[5]) * i
+		var out := Vector3(0, 0, row[4]).rotated(Vector3.UP, deg_to_rad(angle))
+		_posa(row[0], Vector3(row[1], row[2], row[3]) + out, angle + float(row[8]), row[9] if row.size() > 9 else {})
 
 
 ## Una llum de nit sense ombra al primer punt de llum de la peça.

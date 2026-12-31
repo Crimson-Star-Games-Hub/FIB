@@ -77,7 +77,7 @@ func _tag(p: Dictionary) -> String:
 
 
 func _names(world: Node) -> void:
-	for key: String in ["PECES", "TIRES"]:
+	for key: String in ["PECES", "TIRES", "RODES"]:
 		for row: Array in world.call("taula", key, []):
 			if not String(row[0]).begins_with("RV_") and not CityKit.catalog().has(row[0]):
 				_bad("FALTA", row[0])
@@ -108,7 +108,7 @@ func _ground(world: Node, placed: Array) -> void:
 					continue
 				if g[4] <= foot + BURIED:
 					under = maxf(under, g[4])
-				elif g[4] > y + BURIED and g[6] < c.y + box["half"].y and g[4] > c.y:
+				elif not p["clavada"] and g[4] > y + BURIED and g[6] < c.y + box["half"].y and g[4] > c.y:
 					_bad("ENTERRADA", "%s sota el terra de cota %.2f" % [_tag(p), g[4]])
 					under = y
 					break
@@ -199,7 +199,7 @@ func _doors(world: Node3D, placed: Array) -> void:
 	nav.cell_height = 0.1
 	nav.agent_radius = 0.4
 	nav.agent_height = 1.8
-	nav.agent_max_climb = 0.5
+	nav.agent_max_climb = 0.6  # STEP_UP_HEIGHT del jugador
 	nav.agent_max_slope = 46.0
 	var lim: Array = world.call("taula", "LIMITS", [60.0, -60.0, 60.0])
 	nav.filter_baking_aabb = AABB(Vector3(-lim[0], -12, lim[1]), Vector3(lim[0] * 2.0, 40, lim[2] - lim[1]))

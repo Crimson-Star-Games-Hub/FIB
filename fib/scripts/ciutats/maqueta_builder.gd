@@ -2,6 +2,13 @@ extends RefCounted
 ## Terres, aigua i col·lisions de les maquetes. El fa servir `maqueta_world.gd`.
 
 const SEA_SHADER := preload("res://shaders/sea_water.gdshader")
+## Aigua d'albufera: verda, gairebé quieta i sota un cel de dia (el shader ve d'una posta de sol).
+const LAGOON := {
+	"deep_color": Color(0.035, 0.060, 0.050), "shallow_color": Color(0.115, 0.150, 0.105),
+	"scatter_color": Color(0.070, 0.110, 0.075), "sky_color": Color(0.36, 0.43, 0.46),
+	"foam_color": Color(0.50, 0.52, 0.46), "wave_amp": 0.02, "wave_speed": 0.3, "normal_strength": 1.8,
+	"roughness_v": 0.12, "absorption": 3.2, "caustic_strength": 0.08,
+}
 const PBR := preload("res://scripts/pbr_material_library.gd")
 ## Llosa de dalt de cada terra: gruix i vol sobre els costats, perquè no comparteixin pla.
 const CAP := 0.08
@@ -101,4 +108,6 @@ func _sea_material() -> ShaderMaterial:
 		ripple.bump_strength = 6.0
 		ripple.noise = noise
 		_sea.set_shader_parameter("ripple_tex", ripple)
+		for key: String in LAGOON:
+			_sea.set_shader_parameter(key, LAGOON[key])
 	return _sea
