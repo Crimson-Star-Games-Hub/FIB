@@ -18,6 +18,8 @@ func setup() -> void:
 func teardown() -> void:
 	DialogueManager.end_dialogue()
 	GameState.start_new_character("Prova fonts", GameState.GENDER_MALE, {})
+	DialogueManager.flags.clear()
+	QuestManager.load_quests()
 
 
 func _json(path: String) -> Dictionary:

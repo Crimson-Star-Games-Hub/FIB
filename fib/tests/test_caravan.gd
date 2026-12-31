@@ -22,6 +22,9 @@ func teardown() -> void:
 	DayNight.day = 1
 	DayNight.set_time(8.0)
 	GameState.start_new_character("Prova caravana", GameState.GENDER_MALE, {})
+	# La Successió que venç pel camí deixa en Carlos governant i en Javier mort.
+	DialogueManager.flags.clear()
+	QuestManager.load_quests()
 
 
 func test_numbers_follow_the_distance() -> void:
