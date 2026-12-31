@@ -124,7 +124,6 @@ const PECES := [
 
 const TIRES := [
 	# Cresta de banyes i foc a les cornises
-	["HOR_RemateChatarra", 10.4, 33.6, 3.0, -90, 3, [0, 0, 4], {"fons": true}],
 	["HOR_RemateChatarra", -10.6, 16.9, -2.6, 90, 2, [0, 0, 3.9], {"fons": true}],
 	# Terra vitrificat dins del cràter: el fons pla fa 32 × 32 m
 	["MZ_SueloVitrificado", -12, 0, -48, 0, 4, [8, 0, 0]],
