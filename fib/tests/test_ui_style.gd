@@ -83,7 +83,7 @@ func test_low_life_does_not_hide() -> void:
 	assert_true(_hud._view.wants(&"life"), "Amb poca vida la barra es queda")
 
 
-func test_open_screen_hides_everything_and_key_shows_it() -> void:
+func test_open_screen_hides_all_but_life_and_key_shows_it() -> void:
 	_let_fade()
 	Input.action_press(&"show_hud")
 	assert_true(_hud._view.wants(&"weapon"), "Mantenir la tecla ho ensenya tot")
@@ -91,6 +91,11 @@ func test_open_screen_hides_everything_and_key_shows_it() -> void:
 	_hud._view._process(0.1)
 	assert_false(_hud._view.wants(&"aim"), "Amb una pantalla oberta no surt res")
 	assert_eq(_hud._crosshair.modulate.a, 0.0, "Ni el punt de mira")
+	assert_true(_hud._view.wants(&"life"), "La vida es queda visible amb una pantalla oberta")
+	_hud._view._process(0.2)
+	assert_gt(_hud._life_box.modulate.a, 0.0, "I no s'esvaeix sota l'inventari")
+	assert_gt(_hud._life_box.get_index(), _hud._inventory.get_index(),
+		"La barra de vida va per sobre del fosc de l'inventari")
 
 
 func test_always_visible_option() -> void:
