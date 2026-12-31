@@ -23,8 +23,10 @@ const KITS := {
 		"tec_barri", "tec_ciencia", "tec_maquines", "tec_obra", "tec_transport"]},
 	"SCO_": {"root": "res://assets/models/ciutats/sco/", "modules": [
 		"sco_carrer", "sco_comerc"]},
-	"GRX_": {"root": "res://assets/models/ciutats/grx/", "modules": []},
-	"VLC_": {"root": "res://assets/models/ciutats/vlc/", "modules": []},
+	"GRX_": {"root": "res://assets/models/ciutats/grx/", "modules": [
+		"grx_albaicin", "grx_carlesv", "grx_consell", "grx_coves", "grx_fites", "grx_fites2", "grx_muralla", "grx_palau"]},
+	"VLC_": {"root": "res://assets/models/ciutats/vlc/", "modules": [
+		"vlc_aigua", "vlc_cabanyal", "vlc_fites", "vlc_fites2", "vlc_marques", "vlc_port", "vlc_vaixell"]},
 	"MZ_": {"root": "res://assets/models/ciutats/mz/", "modules": []},
 	"ZGZ_": {"root": "res://assets/models/ciutats/zgz/", "modules": []},
 	"BCN_": {"root": "res://assets/models/ciutats/bcn/", "modules": []},

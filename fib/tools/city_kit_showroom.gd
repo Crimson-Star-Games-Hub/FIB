@@ -8,6 +8,7 @@ extends SceneTree
 ##
 ## `--caixes` pinta les col·lisions. `--vista` canvia les dues vistes per una de sola.
 ## `--colors` reparteix les combinacions de color. `--rapid` se salta l'informe.
+## `--peces=A+B+C` munta les peces al mateix origen, com les fites partides en trossos.
 ## `--conjunt=nom` posa totes les peces juntes, en files, en una sola làmina.
 ## També escriu els triangles, els materials que falten i les cares que parpellegen.
 
@@ -130,6 +131,15 @@ func _shoot_group(stage: Node3D, viewports: Array[SubViewport], views: Array, wa
 
 
 func _load_model(asset: String) -> Node3D:
+	if asset.contains("+"):
+		var whole := Node3D.new()
+		for part in asset.split("+"):
+			var piece := _load_model(part)
+			if piece == null:
+				print("FALTA ", part)
+			else:
+				whole.add_child(piece)
+		return whole
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	if doc.append_from_file(ProjectSettings.globalize_path(KIT.path_for(asset)), state) != OK:
