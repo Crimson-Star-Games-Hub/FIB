@@ -1,14 +1,15 @@
 class_name CheatTravel
 extends VBoxContainer
 ## Bloc «Llocs i viatges» del menú de trampes: viatge lliure des del mapa, descobrir tots els llocs, saltar a
-## qualsevol escena, tenir qualsevol vehicle aquí mateix amb el dipòsit ple, engegar el tren i triar què passarà
-## al pròxim viatge.
+## qualsevol escena, tenir qualsevol vehicle aquí mateix amb el dipòsit ple, engegar el tren, trobar l'Alcalde a
+## Granada i triar què passarà al pròxim viatge.
 
 ## Text per a la línia d'estat del menú.
 signal said(text: String)
 ## S'està a punt de canviar d'escena: el menú s'ha de tancar.
 signal leaving
 
+const GranadaSpawner := preload("res://scripts/granada_spawner.gd")
 const Registry := preload("res://scripts/locations/location_registry.gd")
 ## Distància (m) del jugador a què apareix el cotxe.
 const CAR_DISTANCE := 3.6
@@ -43,6 +44,7 @@ func _ready() -> void:
 		_vehicles.set_item_metadata(_vehicles.item_count - 1, id)
 	_action(third, "VEHICLE AQUÍ, PLE", _on_car)
 	_action(third, "ENGEGAR EL TREN", _on_train)
+	_action(third, "L'ALCALDE A GRANADA", _on_mayor)
 	_events = _picker(_row())
 	_events.add_item("Pròxim viatge: el que toqui per sorteig")
 	for id: String in TravelEvents.all():
@@ -114,6 +116,13 @@ func _on_train() -> void:
 	DialogueManager.set_flag(TrainLine.RUNNING, true)
 	GameState.discover_provincial_location(&"puerto_hundido")
 	said.emit("El tren ja va: s'hi puja a La Estación (Ciudad Caos) i a Puerto Hundido")
+
+
+## Posa l'Alcalde a Granada sense fer-lo marxar d'El Raso (això obriria la Successió).
+func _on_mayor() -> void:
+	DialogueManager.set_flag(GranadaSpawner.FORCED_FLAG, true)
+	GameState.discover_provincial_location(&"granada")
+	said.emit("L'Alcalde seu davant del Consell, a dalt de tot de Granada")
 
 
 ## Porta el vehicle triat davant del jugador, encara que no el tingui.

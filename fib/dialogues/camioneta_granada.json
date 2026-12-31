@@ -64,6 +64,9 @@
     "arrenca": {
       "speaker": "narrador",
       "text": "Tus, escup una fulla i es queda ronronejant. Al carrer s'obre una finestra i es torna a tancar.",
+      "text_variants": [
+        {"condition": {"all": [{"flag": "camioneta_permis", "value": false}, {"flag": "granada_manuela_mort", "value": false}]}, "text": "Tus, escup una fulla i es queda ronronejant. Al taulell del repartiment, una dona deixa caure un sac i es queda mirant cap aquí."}
+      ],
       "choices": [
         {"label": "Baixar el capó.", "next": null}
       ]

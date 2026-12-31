@@ -15,8 +15,17 @@
         {"label": "Què hi ha sota la lona?", "condition": {"all": [{"flag": "cotxe_claus", "value": false}, {"flag": "cotxe_encarrec", "value": false}]}, "next": "lona"},
         {"label": "El cotxe ja ho té tot.", "condition": {"all": [{"flag": "cotxe_bateria", "value": true}, {"flag": "cotxe_corretja", "value": true}, {"flag": "cotxe_combustible", "value": true}, {"flag": "cotxe_claus", "value": false}]}, "effects": [{"flag": "cotxe_claus", "value": true}, {"give_vehicle": "utilitari"}], "next": "claus"},
         {"label": "Què li falta, al cotxe?", "condition": {"all": [{"flag": "cotxe_encarrec", "value": true}, {"flag": "cotxe_claus", "value": false}, {"any": [{"flag": "cotxe_bateria", "value": false}, {"flag": "cotxe_corretja", "value": false}, {"flag": "cotxe_combustible", "value": false}]}]}, "next": "peces"},
+        {"label": "Tens lloc per a uns tarongers?", "condition": {"all": [{"flag": "granada_llavors_encarrec"}, {"flag": "llavors_entregades", "value": false}]}, "next": "llavors"},
         {"label": "Vius sol, aquí?", "next": "sol"},
         {"label": "Adéu.", "next": null}
+      ]
+    },
+    "llavors": {
+      "speaker": "Paco",
+      "text": "Onze pinyols dins d'un pa. He vist coses més mal embolicades.\n\nDarrere del cobert hi toca el sol i la vaca no hi arriba. Trigaran anys, eh? Jo ja sóc aquí igualment.",
+      "choices": [
+        {"label": "Són teus.", "effects": [{"flag": "llavors_entregades"}, {"flag": "llavors_desti", "value": "paco"}], "next": null},
+        {"label": "Encara m'ho penso.", "next": null}
       ]
     },
     "lona": {

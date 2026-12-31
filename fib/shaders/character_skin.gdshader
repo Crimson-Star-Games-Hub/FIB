@@ -35,6 +35,8 @@ instance uniform float stubble : hint_range(0.0, 1.0) = 0.0;
 instance uniform float dirt : hint_range(0.0, 1.0) = 0.0;
 instance uniform float freckles : hint_range(0.0, 1.0) = 0.0;
 instance uniform float blotch_offset = 0.0;
+// Pell de Ghoul: gris de cuir vell, clapes fosques i relleu esquerdat.
+instance uniform float decay : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 soft_normal;
 
@@ -42,6 +44,9 @@ varying vec3 soft_normal;
 const vec2 MOUTH_UV_MIN = vec2(0.772, 0.855);
 const float MOUTH_DARK = 0.22;
 const vec3 DIRT_COLOR = vec3(0.115, 0.085, 0.060);
+const vec3 DECAY_TINT = vec3(1.00, 0.93, 0.74);
+const vec3 DECAY_DARK = vec3(0.090, 0.050, 0.038);
+const float DECAY_RELIEF = 1.5;
 
 // Punts rodons repartits a l'atzar, de mides i intensitats diferents.
 float spots(vec2 p) {
@@ -93,6 +98,19 @@ void fragment() {
 	// Brutícia i suor seca, sobretot on la pell fa plec.
 	float grime = dirt * clamp(smoothstep(0.42, 0.75, broad * 0.6 + small * 0.4) + (1.0 - zone.r) * 0.9, 0.0, 1.0);
 	base = mix(base, DIRT_COLOR, grime * 0.55);
+
+	if (decay > 0.0) {
+		// Dues escales de clapa: grans de pell morta i petites d'esquerda.
+		float patches = smoothstep(0.50, 0.62, broad * 0.6 + small * 0.4);
+		float crack = texture(blotch_tex, UV * 34.0 + shift * 2.0).r;
+		vec3 dead = vec3(dot(base, vec3(0.35, 0.50, 0.15))) * DECAY_TINT * (0.72 + crack * 0.45);
+		dead = mix(dead, DECAY_DARK, patches * 0.60 + smoothstep(0.55, 0.70, crack) * 0.25);
+		base = mix(base, dead * mix(0.45, 1.0, zone.r), decay);
+		vec2 slope = vec2(texture(blotch_tex, UV * 34.0 + shift * 2.0 + vec2(0.012, 0.0)).r,
+			texture(blotch_tex, UV * 34.0 + shift * 2.0 + vec2(0.0, 0.012)).r) - crack;
+		NORMAL_MAP = vec3(n.xy + slope * DECAY_RELIEF * decay, n.z);
+		NORMAL_MAP_DEPTH = mix(normal_strength, 1.0, decay);
+	}
 
 	// Interior de la boca: hi arriba poca llum.
 	if (UV.x > MOUTH_UV_MIN.x && UV.y > MOUTH_UV_MIN.y) {

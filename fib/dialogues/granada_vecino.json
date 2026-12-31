@@ -1,0 +1,100 @@
+{
+  "npc_id": "granada_vecino",
+  "drone_topic": "ignorant",
+  "display_name": "Veí de Granada",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Veí de Granada",
+      "text": "Bon dia. Avui no hi ha queixes. Ahir tampoc.",
+      "text_variants": [
+        {
+          "condition": {
+            "night": true
+          },
+          "text": "Bona nit. Encara tinc deu minuts d'estar al carrer i els penso fer servir tots."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Busco un home que ve d'El Raso.",
+          "condition": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "flag": "alcalde_marxat"
+                  },
+                  {
+                    "flag": "granada_alcalde_trampa"
+                  }
+                ]
+              },
+              {
+                "flag": "alcalde_mort",
+                "value": false
+              }
+            ]
+          },
+          "next": "home"
+        },
+        {
+          "label": "I si en tinguessis una?",
+          "next": "queixa"
+        },
+        {
+          "label": "Què fas tot el dia?",
+          "next": "dia"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "home": {
+      "speaker": "Veí de Granada",
+      "text": "De fora només en veig arribar amb la caravana. I se'n tornen, normalment.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "granada_alcalde_mort"
+          },
+          "text": "N'he sentit parlar en passat."
+        },
+        {
+          "condition": {
+            "flag": "granada_alcalde_hi_es"
+          },
+          "text": "El foraster de la jaqueta blava? A dalt, amb la senyora Angustias. Li fa fer de coixí."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        }
+      ]
+    },
+    "queixa": {
+      "speaker": "Veí de Granada",
+      "text": "Se'n demana el full, s'omple i te'l guarden. Jo en tinc quatre de guardades. Em fa companyia pensar-hi.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        }
+      ]
+    },
+    "dia": {
+      "speaker": "Veí de Granada",
+      "text": "Camino fins allà i torno. Fan falta dues hores si et pares a saludar.\n\nAbans cosia sabates. Un dia van arribar les sabates fetes.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        }
+      ]
+    }
+  }
+}

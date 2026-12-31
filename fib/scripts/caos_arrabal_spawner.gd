@@ -6,6 +6,9 @@ extends "res://scripts/npc_roster_spawner.gd"
 ## curts en català (vegeu `dialogues/arrabal_*.json`).
 
 
+const GranadaSpawner := preload("res://scripts/granada_spawner.gd")
+
+
 func persistent_prefix() -> String:
 	return "arrabal"
 
@@ -15,7 +18,7 @@ func defaults() -> Dictionary:
 
 
 func roster() -> Array:
-	return [
+	var out: Array = [
 		{
 			"id": "Mateo", "display_name": "Mateo",
 			"model_id": &"arrabal_mercader", "dialogue_id": &"arrabal_mercader",
@@ -60,3 +63,6 @@ func roster() -> Array:
 			"patrol_speed": 0.8, "patrol_wait": 1.8,
 		},
 	]
+	if bool(DialogueManager.get_flag(GranadaSpawner.CURRO_LEAVES_FLAG, false)):
+		out.append(GranadaSpawner.curro(Vector3(9.4, 0.05, 20.4), PI * 0.5))
+	return out

@@ -50,6 +50,10 @@ var portals: Array = []
 ## Parada de la caravana (`Caravan`), només a les capitals: `position` i `yaw` del traginer i `look`, la
 ## llavor del seu aspecte. El camió és una peça del món.
 var caravan: Dictionary = {}
+## Spawner amb la gent del lloc (hereta de `npc_roster_spawner.gd`), a les ciutats que es munten amb una
+## taula: no el posa l'escena perquè s'hi pot arribar caminant des del districte del costat. Amb
+## `place` = `id`, també s'hi senten converses de `converses_npc.json`.
+var people := ""
 ## Parada del tren (`TrainLine`): `position` i `yaw` del cotxe, i `arrival`, on baixa el jugador. Amb
 ## `trestle`, de quina a quina X (local) va el pont de fusta que porta la via.
 var train: Dictionary = {}

@@ -91,6 +91,8 @@ func test_each_scene_only_hears_its_own_conversations() -> void:
 		if id.begins_with("successio_") or id.begins_with("raso_"):
 			assert_eq(String(conv.get("place", "")), "raso", id)
 			raso += 1
+		elif id.begins_with("granada_"):
+			assert_eq(String(conv.get("place", "")), "granada", id)
 		else:
 			assert_false(conv.has("place"), "%s és de la mansió" % id)
 	assert_gt(raso, 6)

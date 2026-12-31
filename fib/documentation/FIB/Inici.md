@@ -34,7 +34,7 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 - [[Disseny de la mansió]] — plànol espacial de la mansió de dues plantes (primera missió).
 - [[Disseny de NPCs i missió El Banquet]] — NPCs, diàlegs i estructura de la missió del banquet.
 - [[Construcció]] — el mode de construcció: controls, costos, catàleg i com afegir una peça o una zona nova.
-- [[Pla de viatges i vehicles]] — fases 1 a 5 fetes (El Raso obert, descoberta de capitals, caravana, sis vehicles, tren, el viatge animat amb esdeveniments i set escenes de carretera, amb l'ós); la 6, Granada amb gent, és proposta.
+- [[Pla de viatges i vehicles]] — les sis fases fetes (El Raso obert, descoberta de capitals, caravana, sis vehicles, tren, el viatge animat amb esdeveniments i set escenes de carretera, amb l'ós, i Granada amb gent).
 - [[Ós mutant]] — model, pelatge, moviments i combat de l'ós de la carretera.
 - [[Escriure esdeveniments de viatge]] — com s'escriu un esdeveniment del camí: un fitxer JSON amb textos, respostes, controls i efectes, com fer que porti a una escena de carretera i com provar-lo.
 - [[Disseny del Motel]] — plànol de l'interior del Motel, NPCs i les quatre resolucions del rescat.

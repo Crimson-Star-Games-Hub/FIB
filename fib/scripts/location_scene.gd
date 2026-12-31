@@ -10,6 +10,7 @@ extends Node3D
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
 const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
+const ConversationDirector := preload("res://scripts/npc_conversation_director.gd")
 
 
 func _enter_tree() -> void:
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_build_caravan()
 	_build_vehicles()
 	_build_train()
+	_build_people()
 	_after_arrival(arrival_id, arrived)
 
 
@@ -43,6 +45,7 @@ func arriba_caminant() -> void:
 	_build_caravan()
 	_build_vehicles()
 	_build_train()
+	_build_people()
 	_after_arrival(arrival_id, true)
 
 
@@ -78,6 +81,21 @@ func _build_train() -> void:
 		var car := TrainCar.new()
 		car.setup(def.train)
 		add_child(car)
+
+
+## La gent de la ciutat i les seves converses de fons, si la fitxa diu qui n'hi ha.
+func _build_people() -> void:
+	var def := LocationRegistryScript.by_scene(scene_file_path)
+	if def == null or def.people.is_empty():
+		return
+	var spawner := Node3D.new()
+	spawner.name = "Gent"
+	spawner.set_script(load(def.people))
+	add_child(spawner)
+	var chatter := ConversationDirector.new()
+	chatter.name = "Converses"
+	chatter.place = def.id
+	add_child(chatter)
 
 
 ## Vehicles del jugador que són aparcats aquí.

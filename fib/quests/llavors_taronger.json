@@ -1,0 +1,32 @@
+{
+  "id": "llavors_taronger",
+  "name": "Onze pinyols",
+  "description": "La Manuela, del repartiment de Granada, vol que els pinyols del seu pare siguin a terra lluny del Tecnat.",
+  "auto_start": false,
+  "start_on_flag": "granada_llavors_encarrec",
+  "fail_on_flags": [
+    "granada_manuela_mort"
+  ],
+  "objectives": [
+    {
+      "id": "plantar",
+      "xp": 80,
+      "description": "Porta'ls a qui els pugui plantar: en Paco, a El Raso, o La Tomasa, a El Arrabal",
+      "type": "flag",
+      "target": "llavors_entregades",
+      "value": true
+    }
+  ],
+  "rewards": {
+    "xp": 80,
+    "vaines": 90,
+    "items": [
+      {
+        "id": "racio",
+        "count": 3
+      }
+    ]
+  },
+  "reward_giver": "granada_manuela",
+  "reward_giver_name": "Manuela, al repartiment de Granada"
+}

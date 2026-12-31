@@ -1,0 +1,26 @@
+{
+  "id": "torn_granada",
+  "name": "El número 4.112",
+  "description": "L'Alcalde fa cua davant del Consell del Tecnat, a Granada. Té el 4.112 i van pel 37.",
+  "auto_start": false,
+  "start_on_flag": "granada_torn_encarrec",
+  "fail_on_flags": [
+    "granada_alcalde_mort"
+  ],
+  "objectives": [
+    {
+      "id": "torn",
+      "xp": 80,
+      "description": "Fes que el rebin: parla amb Doña Angustias, que té el 38, o amb la registradora Subh",
+      "type": "flag",
+      "target": "granada_torn_fet",
+      "value": true
+    }
+  ],
+  "rewards": {
+    "xp": 80,
+    "vaines": 150
+  },
+  "reward_giver": "granada_alcalde",
+  "reward_giver_name": "Alcalde, a dalt de tot de Granada"
+}

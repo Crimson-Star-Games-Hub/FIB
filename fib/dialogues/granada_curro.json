@@ -1,0 +1,148 @@
+{
+  "npc_id": "granada_curro",
+  "drone_topic": "ignorant",
+  "display_name": "Curro",
+  "start_node": "inici",
+  "condition_start": [
+    {
+      "condition": {
+        "scene": "caos_arrabal"
+      },
+      "node": "arrabal"
+    }
+  ],
+  "nodes": {
+    "inici": {
+      "speaker": "Curro",
+      "text": "Tu ets de fora. Portes fang a les botes i no l'has netejat. Hòstia, quina enveja.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "granada_curro_decidit"
+          },
+          "text": "Xxt. Demà, amb la caravana. Tinc dues camises i un formatge."
+        },
+        {
+          "condition": {
+            "flag": "granada_curro_queda"
+          },
+          "text": "M'ho he pensat. Aquí hi ha dutxa. M'odio una mica, però net."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Què en vols saber?",
+          "condition": {
+            "all": [
+              {
+                "flag": "granada_curro_decidit",
+                "value": false
+              },
+              {
+                "flag": "granada_curro_queda",
+                "value": false
+              }
+            ]
+          },
+          "next": "fora"
+        },
+        {
+          "label": "Tu no hi has sortit mai?",
+          "next": "mai"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "mai": {
+      "speaker": "Curro",
+      "text": "Fins a La Vega, un cop, amb el col·legi. Vam veure una tanca. Era una bona tanca.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        }
+      ]
+    },
+    "fora": {
+      "speaker": "Curro",
+      "text": "És veritat que allà fora ningú no et dóna de menjar? Ni un paper? Res?",
+      "choices": [
+        {
+          "label": "Ningú. I tampoc et diuen a quina hora has de dormir.",
+          "effects": [
+            {
+              "flag": "granada_curro_decidit"
+            }
+          ],
+          "next": "marxa"
+        },
+        {
+          "label": "Ningú. Queda't, que aquí arribaràs a vell.",
+          "effects": [
+            {
+              "flag": "granada_curro_queda"
+            }
+          ],
+          "next": "queda"
+        },
+        {
+          "label": "Pensa-t'ho bé abans.",
+          "next": null
+        }
+      ]
+    },
+    "marxa": {
+      "speaker": "Curro",
+      "text": "Ho sabia. Ho sabia!\n\nOn va la gent que no sap fer res? A Ciudad Caos? Doncs a Ciudad Caos. Sé doblegar roba i callar. Alguna cosa sortirà.",
+      "choices": [
+        {
+          "label": "Vigila qui et diu amic.",
+          "next": null
+        }
+      ]
+    },
+    "queda": {
+      "speaker": "Curro",
+      "text": "Això diu la meva mare. Tu, però, amb aquestes botes, no t'has quedat enlloc.\n\nVal. Val. Em quedo.",
+      "choices": [
+        {
+          "label": "Fas bé.",
+          "next": null
+        }
+      ]
+    },
+    "arrabal": {
+      "speaker": "Curro",
+      "text": "Tu! M'han robat les sabates el primer dia. El segon me les van tornar a vendre.\n\nEl peix és salat, no hi ha llum i ahir em vaig ficar al llit a les tres. A les tres!",
+      "effects": [
+        {
+          "xp": 40,
+          "once": "curro_retrobat"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Tornaries a Granada?",
+          "next": "arrabal_tornar"
+        },
+        {
+          "label": "Cuida't, Curro.",
+          "next": null
+        }
+      ]
+    },
+    "arrabal_tornar": {
+      "speaker": "Curro",
+      "text": "Hi penso quan plou. Després para de ploure.",
+      "choices": [
+        {
+          "label": "Fins aviat.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

@@ -68,7 +68,11 @@
     },
     "camioneta": {
       "speaker": "Traginer",
-      "text": "D'un que venia taronges. Va entrar a un carrer amb la mà a la butxaca i va sortir per un altre amb els peus per davant. Ningú no l'ha reclamada, i mira que aquí ho reclamen tot.\n\nSi l'engegues, és teva.",
+      "text": "D'un que venia taronges i ja no en ven. La filla és aquí al costat, al repartiment. La Manuela.\n\nJo hi parlaria abans d'obrir-li el capó. Aquell motor se sent des del taulell.",
+      "text_variants": [
+        {"condition": {"flag": "granada_manuela_mort"}, "text": "D'un que venia taronges i ja no en ven. La filla tampoc no hi és. Si l'engegues, és teva."},
+        {"condition": {"flag": "camioneta_permis"}, "text": "Teva, em sembla. La Manuela ja m'ho ha dit. Al motor no li ha dit res ningú."}
+      ],
       "choices": [
         {"label": "Hi faré un cop d'ull.", "next": null}
       ]

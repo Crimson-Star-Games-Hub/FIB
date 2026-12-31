@@ -68,6 +68,10 @@ var face_shape: int = 0
 var face_traits: int = 0
 var build: int = 0
 var dirt := 0.0
+## Pell de Ghoul, de 0 (cap) a 1.
+var ghoul := 0.0
+## Desgast màxim de la roba: 1 deixa el de cada peça i 0 la porta com nova.
+var wear := 1.0
 var age: int = 1
 var scar: int = 0
 var outfit_zone: String = ""
@@ -165,7 +169,8 @@ static func cached_scene(path: String) -> PackedScene:
 ## `hair_tone`, `beard_style` (`CharacterStyleLibrary.BEARD_NAMES`), `beard_tone` (per
 ## defecte el mateix que `hair_tone`), `face_shape` (`CharacterStyleLibrary.FACE_SHAPES`),
 ## `face_traits` (llavor dels trets, 0 = neutra), `build` (`CharacterBuild.NAMES`),
-## `dirt` (brutícia de la pell, 0..1),
+## `dirt` (brutícia de la pell, 0..1), `ghoul` (pell i ulls de Ghoul, 0..1),
+## `wear` (desgast màxim de la roba, 0..1),
 ## `age` (0 jove, 1 adult, 2 gran), `scar` (0 cap, 1 galta, 2 cella, 3 barbeta),
 ## `top`, `bottom`, `zone`, `armor`, `head`, `face` (`GearLibrary`).
 func setup(opts: Dictionary = {}) -> void:
@@ -182,6 +187,8 @@ func setup(opts: Dictionary = {}) -> void:
 	face_shape = CharacterStyleLibrary.sanitize_face_shape(int(opts.get("face_shape", face_shape)))
 	face_traits = maxi(int(opts.get("face_traits", face_traits)), 0)
 	dirt = clampf(float(opts.get("dirt", dirt)), 0.0, 1.0)
+	ghoul = clampf(float(opts.get("ghoul", ghoul)), 0.0, 1.0)
+	wear = clampf(float(opts.get("wear", wear)), 0.0, 1.0)
 	build = CharacterBuild.sanitize(int(opts.get("build", build)))
 	age = CharacterStyleLibrary.sanitize_age(int(opts.get("age", age)))
 	scar = CharacterStyleLibrary.sanitize_scar(int(opts.get("scar", scar)))
@@ -215,7 +222,7 @@ func setup(opts: Dictionary = {}) -> void:
 	CharacterLooks.apply_detail_ranges(meshes)
 	CharacterLooks.apply_face(meshes, face_shape, face_traits, age, FACE_SHAPE_STRENGTH)
 	CharacterLooks.apply_skin(meshes, {"traits": face_traits, "gender": gender, "beard_style": beard_style,
-		"skin_tone": skin_tone, "age": age, "dirt": dirt})
+		"skin_tone": skin_tone, "age": age, "dirt": dirt, "ghoul": ghoul})
 	CharacterLooks.apply_hair(meshes, hair_style)
 	CharacterLooks.apply_beard(meshes, beard_style)
 	CharacterBuild.apply(meshes, _skeleton, build)
@@ -399,7 +406,7 @@ func _set_garment(slot: StringName, item_id: StringName) -> StringName:
 	# reben el tint de zona; la resta es barreja amb l'accent de la zona.
 	if not outfit_zone.is_empty() and not color.is_equal_approx(Color.WHITE):
 		color = ZonePalette.outfit_tint(outfit_zone, color)
-	_apply_garment_materials(inst, color, mesh_key, def.outfit_finish, ClothingLibrary.wear_of(item_id))
+	_apply_garment_materials(inst, color, mesh_key, def.outfit_finish, minf(ClothingLibrary.wear_of(item_id), wear))
 	_attach_to_body_skeleton(inst)
 	return item_id
 
@@ -449,7 +456,7 @@ func _apply_base_materials(node: Node) -> void:
 					src = mi.mesh.surface_get_material(i)
 				var mat := CharacterMaterialLibrary.base_material_for_role(
 					role, src, skin_tone, hair_tone, gender, age, beard_tone, scar,
-					CharacterMaterialLibrary.eye_tone_for(skin_tone, hair_tone, face_shape))
+					CharacterMaterialLibrary.GHOUL_EYE if ghoul > 0.0 else CharacterMaterialLibrary.eye_tone_for(skin_tone, hair_tone, face_shape))
 				if role == "Shoes" and mat is BaseMaterial3D:
 					mat = CharacterWardrobe.shoe_material(mat, face_traits, dirt)
 				if mat != null:

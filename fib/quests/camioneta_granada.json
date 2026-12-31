@@ -1,7 +1,7 @@
 {
   "id": "camioneta_granada",
   "name": "Fulles de taronger",
-  "description": "Al carrer major de Granada hi ha una camioneta que ningú no reclama. El motor és sencer.",
+  "description": "Al carrer major de Granada hi ha una camioneta aturada, amb fulles de taronger a la caixa. El motor és sencer.",
   "auto_start": false,
   "start_on_flag": "camioneta_vista",
   "objectives": [

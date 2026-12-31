@@ -4,7 +4,7 @@ tags: [pla, mecanica, mapa, vehicles]
 
 # Pla de viatges i vehicles
 
-Proposta del 2026-12-31. **Les fases 1 a 4 ja són fetes**: El Raso obert, fonts per descobrir les capitals, caravana, el primer cotxe, el viatge animat amb esdeveniments i les primeres escenes de carretera. L'estat real és a [[Mecàniques del joc]]; la resta és proposta.
+Proposta del 2026-12-31. **Les sis fases són fetes.** L'estat real és a [[Mecàniques del joc]]; el que queda per provar o decidir, a [[TO DO]].
 
 Dins d'una província es va a peu. Per anar a una altra cal un vehicle, combustible i racions. El viatge no és instantani: es veu avançar pel mapa i hi poden passar coses.
 
@@ -66,11 +66,11 @@ La posició, els litres i la càrrega de cada vehicle són persistents. **El cot
 | Utilitari | `RV_CarMini60` | 30 L | 10 L/100 km | 300 km | 60 kg | Missió d'El Raso |
 | Moto amb sidecar | `RV_MotorcycleSidecar` | 18 L | 5 | 360 km | 40 kg | La Encarna, a El Arrabal: «Vuit mesos de retard» |
 | Berlina oficial | `RV_CarLimoDeco` | 80 L | 20 | 400 km | 120 kg | Qui governi El Raso en acabar la Successió, a la plaça |
-| Pick-up | `RV_PickupOld` | 60 L | 15 | 400 km | 250 kg | Abandonada a Granada: «Fulles de taronger» |
+| Pick-up | `RV_PickupOld` | 60 L | 15 | 400 km | 250 kg | A Granada, del pare de la Manuela: «Fulles de taronger» |
 | Furgoneta | `RV_VanDelivery` | 70 L | 16 | 435 km | 450 kg | El traginer d'El Arrabal: «Tres albarans» |
 | Camió militar | `RV_TruckMilitary` | 150 L | 30 | 500 km | 900 kg | Abandonat a M-Zero: «El botó vermell» |
 
-**Tots sis són fets.** Granada i M-Zero encara no tenen gent, així que de moment la camioneta i el camió no són de ningú: a la fase 6 haurien de tenir amo.
+**Tots sis són fets.** La camioneta era del pare de la Manuela, que dona la corretja si se li fa un encàrrec. M-Zero encara no té gent, i el camió no és de ningú.
 
 El jugador carrega uns 100 kg, així que fins i tot l'utilitari es nota. L'abast s'allarga portant combustible al maleter, que ocupa pes: aquesta és la decisió de cada viatge.
 
@@ -237,9 +237,9 @@ Cada fase és un pull request i deixa el joc jugable.
 | **3. El viatge viu** (feta) | Pantalla de viatge animada · 15 esdeveniments de text | M | Cap viatge entre províncies és instantani |
 | **4. La carretera** (feta) | Escena base · bandits, gossos i comboi · escorta de caravana | L | Es pot desar, morir i carregar enmig d'una escena sense perdre el viatge |
 | **5. Més món** (feta) | Ós · supermercat i gasolinera · tren i la seva missió · la resta de vehicles | L | Hi ha sis vehicles i set escenes, i el tren va i torna de Puerto Hundido |
-| **6. Granada amb gent** | L'Alcalde, alguns veïns i un encàrrec | M | Seguir l'Alcalde porta a algun lloc |
+| **6. Granada amb gent** (feta) | L'Alcalde, alguns veïns i un encàrrec | M | Seguir l'Alcalde porta a algun lloc |
 
-La **fase 1 va primera** perquè desfà el bloqueig i no depèn de res. La **fase 6 es pot avançar** a la 3: les cinc capitals ja es caminen, però són buides, i sense gent el viatge no té premi.
+La **fase 1 va primera** perquè desfà el bloqueig i no depèn de res. De les cinc capitals, només Granada té gent: a les altres quatre, de moment, hi ha un traginer.
 
 ### Proves
 
@@ -249,6 +249,7 @@ La **fase 1 va primera** perquè desfà el bloqueig i no depèn de res. La **fas
 - `test_no_atrapat.gd`: des de qualsevol capital, sense Vaines, combustible ni racions, sempre es pot tornar. De moment ho fa `test_caravan.gd`, que també cobreix preus i hores.
 - `test_carretera.gd`: les set escenes són transitables, els morts es recorden, el viatge es desa i es reprèn, i el camió es pot salvar o perdre.
 - `test_vehicles_missions.gd` i `test_tren.gd`: com s'aconsegueix cada vehicle, on s'aparquen, la missió del tren, el bitllet i les parades.
+- `test_granada_gent.gd`: quan hi arriba l'Alcalde, les vies per fer-lo rebre, els pinyols de la Manuela i en Curro.
 - `test_mutant_bear.gd`: el model de l'ós, el seu costat cec i les seves decisions.
 - `test_travel_events.gd`: tots els JSON són vàlids, cada resposta porta a algun lloc i el sorteig desat no canvia.
 - Ampliar `test_ciudad_caos.gd` i `test_provincial_map.gd`, que avui comproven el bloqueig i els costos antics.
@@ -268,7 +269,8 @@ La **fase 1 va primera** perquè desfà el bloqueig i no depèn de res. La **fas
 | Anar a Ciudad Caos sense la Successió | **Decidit** per l'usuari |
 | Sense conduir: el cotxe és un punt de viatge | **Decidit** per l'usuari |
 | Caravana per no quedar atrapat | Proposat |
-| Granada mínima dins del pla, i a la resta només un venedor | Proposat |
+| Granada mínima dins del pla, i a la resta només un venedor | Fet: dotze persones i dos encàrrecs |
+| Què li ha dit l'Alcalde al Consell i què ve després | **Obert**: és la trama principal i la decideix l'usuari |
 | La IA escriu esborranys dels textos i l'usuari els revisa | Proposat |
 | En Paco dona el primer cotxe | Fet. El seu diàleg és un esborrany de la IA: l'ha de revisar l'usuari |
 | La carretera a peu cap a Ciudad Caos costa racions i hores | Fet: 2 racions i 6 hores |

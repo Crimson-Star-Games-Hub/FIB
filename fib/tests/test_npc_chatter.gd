@@ -9,6 +9,8 @@ const VALID_IDS := [
 	"vip_magnat", "vip_directora", "guarda_vip", "guarda_despatx",
 	"guarda", "cambrer", "cuiner", "mutant", "mercader", "viatger",
 	"innkeeper",
+	"granada_alcalde", "granada_angustias", "granada_vecina", "granada_vecino",
+	"granada_curro", "granada_guarda", "granada_registradora",
 ]
 
 
