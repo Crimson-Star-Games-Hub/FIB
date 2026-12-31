@@ -180,7 +180,9 @@ func test_floor_is_prepared_before_the_first_shot() -> void:
 	assert_eq(casings._visible._queue.size(), 2, "N'hi ha d'haver una en marxa i dues que esperen")
 	for i in range(200):
 		casings._physics_process(0.0)
-		if casings._visible._triangles.size() == 3:
+		# La memòria de triangles és de tot el joc: comptar-ne tres podia incloure
+		# malles d'una altra prova i plegar abans d'hora.
+		if tiles.all(func(tile: MeshInstance3D) -> bool: return casings._visible.is_ready(tile.mesh)):
 			break
 		# El fil demana les dades al servidor de render, que al joc l'atén a cada fotograma.
 		RenderingServer.force_sync()

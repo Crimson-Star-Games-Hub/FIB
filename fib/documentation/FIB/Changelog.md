@@ -56,9 +56,9 @@ Regles:
 	- `assets/models/characters_source/` — `cloth/`, `gear/`, `face_shapes.py`, `skin_bake.py`, `refine_body.py`, `glb_edit.py`, `hair/brow_styles.py` i `hair/hair_styles_extra.py` (nous); `add_face_expressions.py` fa servir `glb_edit.py`; esborrat `add_face_shapes.py`, substituït per `face_shapes.py`
 	- `assets/Icons/Items/` — icones noves i refetes; `scripts/item_model.gd` i `item_pickup_visuals.gd` hi afegeixen l'equipament
 	- `tools/character_showroom.gd`
-	- `tests/test_character_gear.gd` i `test_garment_legs.gd` (nous), `test_pickup_assets.gd`, `test_hair_cards.gd`, `test_asset_phase_e.gd`, `test_armor.gd`, `test_character_appearance.gd`, `test_first_person_arms.gd` i `test_raso_habitants.gd`
+	- `tests/test_character_gear.gd` i `test_garment_legs.gd` (nous), `test_pickup_assets.gd`, `test_spent_casings.gd`, `test_hair_cards.gd`, `test_asset_phase_e.gd`, `test_armor.gd`, `test_character_appearance.gd`, `test_first_person_arms.gd` i `test_raso_habitants.gd`
 	- `AGENTS.md`, `Inici.md`, `Personatges modulars (Fase E).md` i `characters_source/README.md`
-- **Proves:** bateria completa amb `main` unit, 1.723 de 1.724. L'única fallada és `spent_casings` («El terra ha d'estar a punt»), aliena i ja documentada: sola passa 9/9. Captures de cares, roba, armadures i NPCs a l'escena real d'El Raso.
+- **Proves:** bateria completa amb `main` unit, 1.724 de 1.724. Inclou l'arranjament de la prova de `spent_casings` que fallava en execució completa («El terra ha d'estar a punt»): comptava malles preparades per altres proves, perquè la memòria de `VisibleMeshes` és compartida. Captures de cares, roba, armadures i NPCs a l'escena real d'El Raso.
 - **Mecàniques tocades:** equipament, armadures, creació de personatge, botí i botigues ([[Mecàniques del joc]] s'ha actualitzat: sí)
 
 ## [2026-12-31] El Changelog ja no conflicta entre PRs (`merge=union`)
