@@ -155,6 +155,7 @@ static func make(asset: String) -> Node3D:
 	var inst := ps.instantiate() as Node3D if ps != null else null
 	if inst != null:
 		apply_materials(inst)
+		AnimatedScreens.attach(inst)
 	return inst
 
 

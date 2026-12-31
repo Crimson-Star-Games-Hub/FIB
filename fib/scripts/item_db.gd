@@ -464,6 +464,27 @@ static func paper_contrasenya() -> ItemDef:
 	))
 
 
+## Ganzúa: es gasta quan es trenca forçant una porta (`LockPickScreen`).
+static func ganzua() -> ItemDef:
+	return ItemDef.create(
+		&"ganzua", "Ganzúa", ItemDef.Category.MISC,
+		0.02, 6, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
+		"Dos ferrets doblegats per forçar panys. Es trenquen si s'hi va amb presses.",
+		ItemModel.icon(&"ganzua")
+	)
+
+
+## Clau d'una habitació del Motel (`MotelLocks`).
+static func clau_motel(room: int) -> ItemDef:
+	var id := StringName("clau_motel_%d" % room)
+	return ItemDef.create(
+		id, "Clau de l'habitació %d" % room, ItemDef.Category.MISC,
+		0.05, 0, 1, &"", 0.0, 0.0,
+		"Clau del Motel amb el clauer de llautó. Obre l'habitació %d." % room,
+		ItemModel.icon(id)
+	)
+
+
 ## Llibreta de registre de l'Almacén de la Estación: llista de lots, presoners
 ## i destinacions. És una nota llegible amb `NoteReader`.
 ## Ull d'una sentinella: el que en vol el Tecnat.
@@ -571,6 +592,7 @@ static func all() -> Array[ItemDef]:
 		llet(), ous(), formatge(), verdures(),
 		radio_alt_rang(), paper_contrasenya(), registre_estacion(), nota_contracte(), tiza(), vaines(),
 		nucli_sentinella(), reliquiari(),
+		ganzua(), clau_motel(3), clau_motel(6),
 	]
 	out.append_array(WeaponCatalog.all())
 	out.append_array(ClothingLibrary.all_defs())
@@ -585,7 +607,7 @@ static func loot_pool() -> Array[StringName]:
 	return [
 		&"ferralla", &"cargols", &"plastic", &"cuir", &"ferro_vell",
 		&"kit_reparacio", &"polvora", &"municio_plom", &"municio_escopeta",
-		&"bateria", &"banda_medicinal",
+		&"bateria", &"banda_medicinal", &"ganzua",
 	]
 
 
@@ -594,7 +616,7 @@ static func loot_pool() -> Array[StringName]:
 static func basic_loot_pool() -> Array[StringName]:
 	return [
 		&"ferralla", &"cargols", &"plastic", &"cuir", &"ferro_vell",
-		&"drap_brut", &"paper_vell", &"bateria",
+		&"drap_brut", &"paper_vell", &"bateria", &"ganzua",
 	]
 
 ## Pool de botí de l'Hospital General: el botí bàsic més bandes medicinals.

@@ -56,6 +56,7 @@ static func make(id: String, swap: Dictionary = {}) -> Node3D:
 	var inst := (_scenes[id] as PackedScene).instantiate() as Node3D
 	inst.name = id
 	apply_materials(inst, swap)
+	AnimatedScreens.attach(inst)
 	return inst
 
 

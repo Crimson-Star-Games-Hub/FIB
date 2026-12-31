@@ -413,6 +413,7 @@ static func _spawn_from(parent: Node, path: String, display_name: String, pos: V
 		return null
 	inst.name = node_name if node_name != "" else "Hero_" + display_name
 	_apply_hero_materials(inst)
+	AnimatedScreens.attach(inst)
 	# L'envolcall evita que l'AABB local inclogui el transform del node.
 	var wrapper := Node3D.new()
 	wrapper.name = inst.name

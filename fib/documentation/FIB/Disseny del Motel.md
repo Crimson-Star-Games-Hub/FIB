@@ -30,17 +30,29 @@ Coordenades del món: **X −18..+15**, **Z −14..+14**. La planta baixa té al
 - **Replà de la planta alta:** sobre l'antiga recepció; catifa, butaca, televisor, planta, tauló d'anuncis, aplics i llums, cinc finestres interiors a la paret oest i la porta única del balcó (Z = 10), que enllaça amb l'escala exterior i el balcó de `raso.tscn`.
 - **Passadissos:** catifa fosca amb rivets d'acer, regles, aplics, bigues, serveis exposats i rètols **HABITACIÓN 1..12**; a la planta alta el rètol **PLANTA ALTA** marca l'obertura del replà.
 - **Habitació 6:** la primera zona de construcció ([[Construcció]]). Era una de les dues destrossades; ara el llit, el matalàs, la cadira trencada i la resta són peces que el jugador pot moure o desmuntar (`scripts/motel_build_room.gd`).
-- **Habitacions:** sis per planta (1–6 a baix, 7–12 a dalt). Llit, tauleta de nit amb llum, finestra amb cortines, quadre, catifa i llum de sostre. Les variants afegeixen escriptori, armari de botí saquejable (`RB_MotelWardrobe`) o restes trencades. L'habitació 3 té ampolles, papers, taula, cadira bolcada, mirall trencat i una taca fosca al terra; la seva porta té `lock_flag = "motel_encarrec_acceptat"`.
+- **Habitacions:** sis per planta (1–6 a baix, 7–12 a dalt). Llit, tauleta de nit amb llum, finestra amb cortines, quadre, catifa i llum de sostre. Les variants afegeixen escriptori, armari de botí saquejable (`RB_MotelWardrobe`) o restes trencades. L'habitació 3 té ampolles, papers, taula, cadira bolcada, mirall trencat i una taca fosca al terra; la seva porta només s'obre amb la clau de l'Elías.
+- **Portes tancades (`scripts/locks/motel_locks.gd`):** totes les habitacions i la porta del balcó tenen pany. Només la 3 i la 6 tenen clau; la resta es forcen amb Mecànica i ganzúes. La 3 no es pot forçar, perquè en Jonatan és a dins.
+
+	| Mecànica | Portes |
+	| --- | --- |
+	| 5 | 1, 4, 7 i balcó |
+	| 10 | 2, 8 i 9 |
+	| 15 | 5 i 10 |
+	| 20 | 6 (o amb clau) i 11 |
+	| 25 | 12 |
+	| només clau | 3 |
+
 
 ## Personatges
 
 - **Elías** (`elias`, `dialogues/elias.json`): proxeneta extravagant i amo del motel, darrere del taulell. Preocupat per la María. Inicia la missió i decideix el to de la conversa final segons com s'hagi resolt.
+	- **Claus:** dona la de la 3 amb l'encàrrec. Lloga la 6 per 20 Vaines, o la regala un cop cobrada la recompensa. Si mor abans, les claus són al seu cadàver. Les frases noves encara no tenen veu gravada.
 - **Jonatan** (`jonatan`, `dialogues/jonatan.json`): client borratxo atrinxerat a l'habitació 3 amb una pistola. El seu diàleg és sempre erràtic, lunàtic i ple de canvis de to.
 - **María** (`maria`, `dialogues/maria_motel.json`): la "noia estrella" d'en Elías, retinguda. Després del rescat apareix a la recepció i dona les gràcies.
 
 ## Missió: El rescat del Motel
 
-Fitxer: `quests/motel/rescat_motel.json` (`id = rescat_motel`, `auto_start = false`). L'inicia el diàleg de l'Elías amb `start_quest` i el flag `motel_encarrec_acceptat`, que també desbloqueja la porta de l'habitació 3.
+Fitxer: `quests/motel/rescat_motel.json` (`id = rescat_motel`, `auto_start = false`). L'inicia el diàleg de l'Elías amb `start_quest` i el flag `motel_encarrec_acceptat`, i amb la clau de l'habitació 3 (`clau_motel_3`).
 
 - **Objectiu 1:** parlar amb l'Elías (`motel_encarrec_acceptat`).
 - **Objectiu 2:** resoldre el segrest (`motel_resolt`).

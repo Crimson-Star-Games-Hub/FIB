@@ -47,6 +47,7 @@ const VENDORS := {
 			"cervesa": 4,
 			"ferralla": 5,
 			"cargols": 8,
+			"ganzua": 6,
 			"polvora": 4,
 			"ferro_vell": 3,
 			"kit_reparacio": 2,

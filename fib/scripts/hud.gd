@@ -81,6 +81,9 @@ var _shop: ShopScreen
 var _loot: LootScreen
 var _quick_loot = null
 var _crafting: CraftingScreen
+var _lock_pick: LockPickScreen
+## Què s'ha de fer si el pany que s'està forçant cedeix.
+var _on_lock_opened := Callable()
 var _terminal: TerminalScreen
 var _pause: PauseMenu
 var _quests: QuestScreen
@@ -195,6 +198,9 @@ func _ready() -> void:
 	_crafting = CraftingScreen.new()
 	_crafting.closed.connect(_on_crafting_closed)
 	add_child(_crafting)
+	_lock_pick = LockPickScreen.new()
+	_lock_pick.finished.connect(_on_lock_pick_finished)
+	add_child(_lock_pick)
 	_terminal = TerminalScreen.new()
 	_terminal.closed.connect(_on_terminal_closed)
 	add_child(_terminal)
@@ -432,15 +438,19 @@ func _quick_swap_weapon(slot: int) -> void:
 
 ## Obre una pantalla modal si no n'hi ha cap altra oberta. Retorna cert si
 ## s'ha obert. Totes les pantalles del HUD passen per aquí perquè no es puguin
-## apilar (inventari sobre botiga, etc.).
-func _open_modal(owner: StringName, screen) -> bool:
+## apilar (inventari sobre botiga, etc.). `opener` és per a les que necessiten
+## saber què obren; si no n'hi ha, es crida `open()`.
+func _open_modal(owner: StringName, screen, opener := Callable()) -> bool:
 	if screen == null or GameState.modal_open:
 		return false
 	if _quick_loot != null and _quick_loot.is_open():
 		_quick_loot.close(false)
 	GameState.push_modal(owner)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	screen.open()
+	if opener.is_valid():
+		opener.call()
+	else:
+		screen.open()
 	return true
 
 
@@ -716,6 +726,21 @@ func open_crafting() -> void:
 
 func _on_crafting_closed() -> void:
 	_close_modal(&"crafting", _crafting)
+	SaveGame.request_autosave(0.5)
+
+
+## Obre el minijoc de forçar un pany. `on_opened` es crida si cedeix.
+func open_lock_pick(lock: DoorLock, on_opened: Callable) -> bool:
+	if not _open_modal(&"lock_pick", _lock_pick, _lock_pick.open_for.bind(lock)):
+		return false
+	_on_lock_opened = on_opened
+	return true
+
+
+func _on_lock_pick_finished(opened: bool) -> void:
+	_close_modal(&"lock_pick", _lock_pick)
+	if opened and _on_lock_opened.is_valid():
+		_on_lock_opened.call()
 	SaveGame.request_autosave(0.5)
 
 

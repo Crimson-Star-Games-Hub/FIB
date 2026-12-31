@@ -17,6 +17,7 @@
       "choices": [
         {"label": "Qui ets tu?", "next": "presentacio"},
         {"label": "Què et passa?", "next": "problema"},
+        {"label": "Busco habitació.", "condition": {"lacks_item": "clau_motel_6"}, "next": "habitacio"},
         {"label": "No tinc temps per a això.", "next": "comiat"}
       ]
     },
@@ -34,7 +35,7 @@
       "choices": [
         {"label": "Me n'encarrego.", "next": "tracte", "effects": [
           {"start_quest": "rescat_motel"},
-          {"flag": "motel_encarrec_acceptat", "value": true}
+          {"flag": "motel_encarrec_acceptat", "value": true}, {"item": "clau_motel_3"}
         ]},
         {"label": "Quant pagues exactament?", "next": "paga"},
         {"label": "Per què no hi vas tu?", "next": "por"},
@@ -77,7 +78,9 @@
       "text": "L'habitació 3 és al fons del passadís, a la dreta. Encara no hi has entrat? La María no es rescatarà sola, i en Jonatan no es matarà sol.\n\nBé, potser sí. Però no comptis amb això.",
       "choices": [
         {"label": "Hi vaig.", "next": null},
-        {"label": "Recorda'm el tracte.", "next": "recordar"}
+        {"label": "Recorda'm el tracte.", "next": "recordar"},
+        {"label": "No tinc la clau.", "condition": {"lacks_item": "clau_motel_3"}, "next": "clau_perduda"},
+        {"label": "Busco habitació.", "condition": {"lacks_item": "clau_motel_6"}, "next": "habitacio"}
       ]
     },
     "agraiment": {
@@ -148,7 +151,49 @@
       "speaker": "Elías",
       "text": "Ja t'he pagat el que et devia: trenta vaines i la dosi de Tiza. No tornem a parlar del tema.\n\nLa María està bé i el motel segueix dret. Per a mi, ja n'hi prou.",
       "choices": [
+        {"label": "I una habitació per a mi?", "condition": {"lacks_item": "clau_motel_6"}, "next": "habitacio_regal"},
         {"label": "Fins aviat.", "next": null}
+      ]
+    },
+    "clau_perduda": {
+      "speaker": "Elías",
+      "text": "Com que no tens la clau? Les claus no es perden! Es perden els clients, es perden els modals, es perd la paciència...\n\nTé. Aquesta era la meva. Ara ja no puc entrar a l'habitació 3, però tampoc no hi pensava entrar.",
+      "effects": [{"item": "clau_motel_3"}],
+      "choices": [
+        {"label": "Hi vaig.", "next": null}
+      ]
+    },
+    "habitacio": {
+      "speaker": "Elías",
+      "text": "Una habitació! Ho has dit! T'he sentit!\n\nTinc la sis. Està destrossada, el matalàs és a terra i la cadira té opinions. Però per vint vaines la clau és teva, i les parets també. Fes-hi el que vulguis: mou, clava, construeix. Si queda bonica, diré que ha estat idea meva.\n\nLes altres són tancades. No en trobo les claus. No en parlem.",
+      "choices": [
+        {"label": "Me la quedo. [20 Vaines]", "condition": {"vaines": 20}, "effects": [{"spend_vaines": 20}, {"item": "clau_motel_6"}], "next": "habitacio_clau"},
+        {"label": "Què els ha passat, a les claus?", "next": "claus"},
+        {"label": "M'ho pensaré.", "next": null}
+      ]
+    },
+    "claus": {
+      "speaker": "Elías",
+      "text": "Un client se les va endur. O una clienta. O me les vaig empassar, que va ser una nit molt llarga.\n\nSi tens traça amb els panys, mira de no fer soroll. I si trenques res, jo no t'he vist.",
+      "choices": [
+        {"label": "Torna a l'habitació sis.", "condition": {"lacks_item": "clau_motel_6"}, "next": "habitacio"},
+        {"label": "Entesos.", "next": null}
+      ]
+    },
+    "habitacio_clau": {
+      "speaker": "Elías",
+      "text": "Vint vaines! De les bones! Té, la clau de la sis. Al fons del passadís, a l'esquerra.\n\nL'esmorzar no hi entra. L'esmorzar no existeix.",
+      "choices": [
+        {"label": "Perfecte.", "next": null}
+      ]
+    },
+    "habitacio_regal": {
+      "speaker": "Elías",
+      "text": "Per a tu? Després del que has fet? La sis! La clau, de franc! No ho diguis a ningú, que tinc una reputació.\n\nEstà destrossada, això sí. Arregla-la, mou els mobles, construeix-hi un palau. És al fons del passadís, a l'esquerra.",
+      "effects": [{"item": "clau_motel_6"}],
+      "choices": [
+        {"label": "Gràcies, Elías.", "next": null},
+        {"label": "I les altres habitacions?", "next": "claus"}
       ]
     },
     "comiat": {

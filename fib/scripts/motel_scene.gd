@@ -31,6 +31,7 @@ func _before_arrival() -> void:
 
 
 func _after_arrival(_arrival_id: StringName, _arrived: bool) -> void:
+	MotelLocks.open_what_was_already_used()
 	_bind()
 
 

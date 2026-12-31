@@ -54,6 +54,8 @@ func _ready() -> void:
 		# recepció: si el pànic per atacar en Jonatan el fes amagar, el jugador es
 		# quedaria sense prompt ni diàleg per cobrar-la.
 		"panic_immune": true,
+		# Si mor, les claus que encara no havia donat són al seu cadàver.
+		"carried_items": _keys_left(),
 	})
 
 	if not jonatan_mort:
@@ -85,6 +87,16 @@ func _ready() -> void:
 		"proximity_speaker": "María", "proximity_max_height_diff": 1.8,
 		"persistent_id": &"motel_maria", "death_flag": &"motel_maria_morta",
 	})
+
+
+## Claus que l'Elías encara té: les que el jugador no porta ni ha fet servir.
+func _keys_left() -> Array:
+	var out: Array = []
+	for num in [3, MotelLayout.BUILD_ROOM]:
+		var lock := MotelLocks.for_room(num)
+		if lock.is_closed() and not lock.has_key():
+			out.append(lock.key_item)
+	return out
 
 
 ## Actualitza la frase de proximitat de la María quan queda alliberada: ja no

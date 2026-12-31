@@ -16,11 +16,18 @@ const CHECK_BASE := 15
 const CHECK_PER_POINT := 3
 ## Obrir un pany o un terminal amb una habilitat.
 const LOCK := 40
+## Forçar el pany d'una porta: base, més un punt per cada nivell que demana.
+const DOOR_BASE := 5
 
 
 ## Experiència per superar un `check` de diàleg, segons el que demana.
 static func for_check(check: Variant) -> int:
 	return CHECK_BASE + CHECK_PER_POINT * hardest_minimum(check)
+
+
+## Experiència per forçar una porta, segons la Mecànica que demana.
+static func for_door(level: int) -> int:
+	return DOOR_BASE + level
 
 
 ## Mínim més alt que demana un `check`, també dins d'`any` i `all`.
