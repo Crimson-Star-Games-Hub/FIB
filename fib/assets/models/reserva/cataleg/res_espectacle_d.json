@@ -1,0 +1,162 @@
+{
+	"RV_Marionettes": {
+		"familia": "espectacle",
+		"descripcio": "Dues titelles de fils en un penjador",
+		"muntatge": "paret",
+		"etiquetes": [
+			"teatre",
+			"infantil",
+			"misteri",
+			"mansió"
+		],
+		"mida": [
+			0.86,
+			0.894,
+			0.235
+		],
+		"triangles": 12380
+	},
+	"RV_PuppetTheatre": {
+		"familia": "espectacle",
+		"descripcio": "Teatret de titelles amb dos titelles de guant",
+		"muntatge": "terra",
+		"etiquetes": [
+			"teatre",
+			"fira",
+			"infantil"
+		],
+		"mida": [
+			1.24,
+			2.118,
+			0.72
+		],
+		"triangles": 14800
+	},
+	"RV_CostumeRack": {
+		"familia": "espectacle",
+		"descripcio": "Penja-robes de vestuari ple, amb rodes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"teatre",
+			"camerino",
+			"botiga"
+		],
+		"mida": [
+			1.605,
+			1.725,
+			0.624
+		],
+		"triangles": 14356
+	},
+	"RV_DressingTable": {
+		"familia": "espectacle",
+		"descripcio": "Tocador de camerino amb mirall de bombetes i perruca",
+		"muntatge": "terra",
+		"etiquetes": [
+			"teatre",
+			"camerino",
+			"motel",
+			"mansió"
+		],
+		"mida": [
+			1.24,
+			1.57,
+			0.947
+		],
+		"triangles": 11412
+	},
+	"RV_ProcessionFloat": {
+		"familia": "espectacle",
+		"descripcio": "Pas de processó amb creu, flors i candelers",
+		"muntatge": "terra",
+		"etiquetes": [
+			"setmana santa",
+			"església",
+			"festa",
+			"monument"
+		],
+		"mida": [
+			1.64,
+			3.408,
+			3.97
+		],
+		"triangles": 14864
+	},
+	"RV_BrotherhoodBanner": {
+		"familia": "espectacle",
+		"descripcio": "Estendard de confraria brodat, amb peu",
+		"muntatge": "terra",
+		"etiquetes": [
+			"setmana santa",
+			"església"
+		],
+		"mida": [
+			0.964,
+			2.735,
+			0.417
+		],
+		"triangles": 11492
+	},
+	"RV_GuideCross": {
+		"familia": "espectacle",
+		"descripcio": "Creu de guia de plata, amb peu",
+		"muntatge": "terra",
+		"etiquetes": [
+			"setmana santa",
+			"església"
+		],
+		"mida": [
+			0.596,
+			2.528,
+			0.397
+		],
+		"triangles": 3936
+	},
+	"RV_ProcessionLantern": {
+		"familia": "espectacle",
+		"descripcio": "Fanal processional de vara, amb peu",
+		"muntatge": "terra",
+		"etiquetes": [
+			"setmana santa",
+			"església"
+		],
+		"mida": [
+			0.36,
+			2.241,
+			0.36
+		],
+		"triangles": 2524
+	},
+	"RV_NazarenoHood": {
+		"familia": "espectacle",
+		"descripcio": "Caputxa de natzarè sobre bust",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"setmana santa",
+			"església",
+			"misteri"
+		],
+		"mida": [
+			0.457,
+			1.121,
+			0.294
+		],
+		"triangles": 7014
+	},
+	"RV_ProcessionCrown": {
+		"familia": "espectacle",
+		"descripcio": "Corona processional sobre coixí",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"setmana santa",
+			"església",
+			"tresor"
+		],
+		"mida": [
+			0.451,
+			0.497,
+			0.412
+		],
+		"triangles": 9984
+	}
+}

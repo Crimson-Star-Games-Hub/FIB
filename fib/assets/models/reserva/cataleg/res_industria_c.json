@@ -1,0 +1,152 @@
+{
+	"RV_VentDuct": {
+		"familia": "industria",
+		"descripcio": "Conducte de ventilació rectangular de 2 m amb reixeta, eix X",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"fàbrica",
+			"búnker",
+			"hospital",
+			"soterrani"
+		],
+		"mida": [
+			2.0,
+			0.693,
+			0.84
+		],
+		"triangles": 1408
+	},
+	"RV_ToolCabinetOpen": {
+		"familia": "industria",
+		"descripcio": "Armari d'eines obert, amb un calaix estirat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"taller",
+			"fàbrica",
+			"búnker"
+		],
+		"mida": [
+			1.293,
+			1.852,
+			0.977
+		],
+		"triangles": 8996
+	},
+	"RV_ToolBoard": {
+		"familia": "industria",
+		"descripcio": "Tauler d'eines de paret amb prestatgeta",
+		"muntatge": "paret",
+		"etiquetes": [
+			"taller",
+			"fàbrica",
+			"garatge"
+		],
+		"mida": [
+			1.66,
+			0.969,
+			0.18
+		],
+		"triangles": 7548
+	},
+	"RV_ExtractorFan": {
+		"familia": "industria",
+		"descripcio": "Extractor industrial amb reixa i motor",
+		"muntatge": "paret",
+		"etiquetes": [
+			"fàbrica",
+			"taller",
+			"cuina",
+			"búnker"
+		],
+		"mida": [
+			0.77,
+			0.77,
+			0.275
+		],
+		"triangles": 2860
+	},
+	"RV_Siren": {
+		"familia": "industria",
+		"descripcio": "Sirena de motor sobre suport",
+		"muntatge": "paret",
+		"etiquetes": [
+			"fàbrica",
+			"búnker",
+			"poble",
+			"exterior"
+		],
+		"mida": [
+			0.41,
+			0.442,
+			0.445
+		],
+		"triangles": 1944
+	},
+	"RV_TimeClock": {
+		"familia": "industria",
+		"descripcio": "Rellotge de fitxar amb caseller de targetes",
+		"muntatge": "paret",
+		"etiquetes": [
+			"fàbrica",
+			"oficina",
+			"ajuntament"
+		],
+		"mida": [
+			0.96,
+			0.836,
+			0.323
+		],
+		"triangles": 2226
+	},
+	"RV_DishAntenna": {
+		"familia": "industria",
+		"descripcio": "Antena parabòlica de 2,6 m sobre pedestal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"terrat",
+			"búnker",
+			"militar"
+		],
+		"mida": [
+			2.636,
+			3.501,
+			1.972
+		],
+		"triangles": 5624
+	},
+	"RV_PowerPylon": {
+		"familia": "industria",
+		"descripcio": "Torre elèctrica de gelosia (8,6 m) amb aïlladors",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"carretera",
+			"camp",
+			"energia"
+		],
+		"mida": [
+			3.264,
+			8.611,
+			1.98
+		],
+		"triangles": 8774
+	},
+	"RV_PlatformTrolley": {
+		"familia": "industria",
+		"descripcio": "Carro de plataforma amb sacs i caixa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"magatzem",
+			"moll",
+			"fàbrica",
+			"mercat"
+		],
+		"mida": [
+			0.715,
+			1.076,
+			1.361
+		],
+		"triangles": 10876
+	}
+}

@@ -1,0 +1,285 @@
+{
+	"RV_ChandelierDecoLarge": {
+		"familia": "llums",
+		"descripcio": "Aranya déco gran de quatre tambors esglaonats",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"mansió",
+			"vestíbul",
+			"saló",
+			"teatre",
+			"déco",
+			"encès"
+		],
+		"mida": [
+			1.34,
+			2.3,
+			1.34
+		],
+		"triangles": 7792
+	},
+	"RV_ChandelierDecoMedium": {
+		"familia": "llums",
+		"descripcio": "Aranya déco mitjana amb sis tubs de vidre",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"mansió",
+			"hotel",
+			"menjador",
+			"déco",
+			"encès"
+		],
+		"mida": [
+			0.944,
+			1.16,
+			0.831
+		],
+		"triangles": 9756
+	},
+	"RV_ChandelierCrystal": {
+		"familia": "llums",
+		"descripcio": "Aranya de cristall de vuit braços amb garlandes",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"mansió",
+			"saló",
+			"església",
+			"teatre",
+			"encès"
+		],
+		"mida": [
+			0.978,
+			1.223,
+			0.976
+		],
+		"triangles": 14252
+	},
+	"RV_ChandelierIronCandles": {
+		"familia": "llums",
+		"descripcio": "Corona de ferro forjat amb espelmes",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"taverna",
+			"església",
+			"masia",
+			"catacumbes",
+			"encès"
+		],
+		"mida": [
+			1.168,
+			1.169,
+			1.166
+		],
+		"triangles": 14224
+	},
+	"RV_CeilingDecoStepped": {
+		"familia": "llums",
+		"descripcio": "Plafó déco esglaonat amb raigs de llautó",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"mansió",
+			"hotel",
+			"passadís",
+			"déco",
+			"encès"
+		],
+		"mida": [
+			0.72,
+			0.245,
+			0.72
+		],
+		"triangles": 4608
+	},
+	"RV_CeilingOpalBowl": {
+		"familia": "llums",
+		"descripcio": "Plafó de vidre opal amb tres cargols",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"casa",
+			"escola",
+			"hospital",
+			"passadís",
+			"encès"
+		],
+		"mida": [
+			0.4,
+			0.252,
+			0.4
+		],
+		"triangles": 2992
+	},
+	"RV_PendantGlobeCluster": {
+		"familia": "llums",
+		"descripcio": "Raïm de cinc globus d'opal",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"casa",
+			"bar",
+			"hotel",
+			"anys 60",
+			"encès"
+		],
+		"mida": [
+			0.57,
+			1.43,
+			0.499
+		],
+		"triangles": 5120
+	},
+	"RV_PendantTulips": {
+		"familia": "llums",
+		"descripcio": "Llum de tres tulipes de vidre",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"menjador",
+			"encès"
+		],
+		"mida": [
+			0.783,
+			0.693,
+			0.767
+		],
+		"triangles": 9664
+	},
+	"RV_PendantBilliard": {
+		"familia": "llums",
+		"descripcio": "Llum de billar de tres campanes de llautó",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"bar",
+			"casino",
+			"sala de jocs",
+			"encès"
+		],
+		"mida": [
+			1.49,
+			0.95,
+			0.364
+		],
+		"triangles": 14200
+	},
+	"RV_PendantWicker": {
+		"familia": "llums",
+		"descripcio": "Campana de vímet amb la vora desfeta",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"casa",
+			"platja",
+			"xiringuito",
+			"encès"
+		],
+		"mida": [
+			0.488,
+			0.987,
+			0.501
+		],
+		"triangles": 8424
+	},
+	"RV_PendantCounterweight": {
+		"familia": "llums",
+		"descripcio": "Llum de menjador amb politges i contrapès",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"casa",
+			"menjador",
+			"encès"
+		],
+		"mida": [
+			0.536,
+			1.353,
+			0.536
+		],
+		"triangles": 8628
+	},
+	"RV_FluorescentTwin": {
+		"familia": "llums",
+		"descripcio": "Fluorescent doble industrial amb un tub cremat",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"fàbrica",
+			"taller",
+			"garatge",
+			"botiga",
+			"encès"
+		],
+		"mida": [
+			1.26,
+			0.9,
+			0.33
+		],
+		"triangles": 4076
+	},
+	"RV_BareBulb": {
+		"familia": "llums",
+		"descripcio": "Bombeta nua amb cable trenat i cordó",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"casa",
+			"soterrani",
+			"celler",
+			"refugi",
+			"encès"
+		],
+		"mida": [
+			0.11,
+			1.005,
+			0.076
+		],
+		"triangles": 2560
+	},
+	"RV_BulbGarland": {
+		"familia": "llums",
+		"descripcio": "Garlanda de revetlla amb bombetes i banderoles",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"carrer",
+			"fira",
+			"mercat",
+			"terrat",
+			"encès"
+		],
+		"mida": [
+			3.55,
+			0.603,
+			0.066
+		],
+		"triangles": 7324
+	},
+	"RV_PaperLantern": {
+		"familia": "llums",
+		"descripcio": "Fanalet de paper amb borla i un estrip",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"fira",
+			"bar",
+			"dormitori",
+			"encès"
+		],
+		"mida": [
+			0.42,
+			0.997,
+			0.413
+		],
+		"triangles": 6904
+	},
+	"RV_PendantSputnik": {
+		"familia": "llums",
+		"descripcio": "Llum d'estrella atòmica dels seixanta",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"bar",
+			"cinema",
+			"hotel",
+			"anys 60",
+			"encès"
+		],
+		"mida": [
+			0.719,
+			0.971,
+			0.71
+		],
+		"triangles": 4624
+	}
+}

@@ -1,0 +1,384 @@
+{
+	"RV_PosterFeria": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: gran fira d'El Raso",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"fira"
+		],
+		"mida": [
+			0.657,
+			0.958,
+			0.092
+		],
+		"triangles": 228
+	},
+	"RV_PosterFramedFeria": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: gran fira d'El Raso",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"fira"
+		],
+		"mida": [
+			0.69,
+			1.037,
+			0.037
+		],
+		"triangles": 188
+	},
+	"RV_PosterCirco": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: circ Maximino",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"circ",
+			"fira"
+		],
+		"mida": [
+			0.6,
+			0.9,
+			0.085
+		],
+		"triangles": 312
+	},
+	"RV_PosterFramedCirco": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: circ Maximino",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"circ",
+			"fira"
+		],
+		"mida": [
+			0.712,
+			1.048,
+			0.046
+		],
+		"triangles": 276
+	},
+	"RV_PosterCine": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: pel·lícula «La sombra del puerto»",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"cinema"
+		],
+		"mida": [
+			0.657,
+			0.958,
+			0.095
+		],
+		"triangles": 228
+	},
+	"RV_PosterFramedCine": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: pel·lícula «La sombra del puerto»",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"cinema"
+		],
+		"mida": [
+			0.64,
+			0.932,
+			0.034
+		],
+		"triangles": 696
+	},
+	"RV_PosterVermut": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: vermut Don Hilario",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"bar"
+		],
+		"mida": [
+			0.6,
+			0.9,
+			0.067
+		],
+		"triangles": 312
+	},
+	"RV_PosterFramedVermut": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: vermut Don Hilario",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"bar"
+		],
+		"mida": [
+			0.69,
+			1.037,
+			0.037
+		],
+		"triangles": 188
+	},
+	"RV_PosterVacuna": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: campanya de vacunació",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"hospital",
+			"escola"
+		],
+		"mida": [
+			0.657,
+			0.958,
+			0.085
+		],
+		"triangles": 228
+	},
+	"RV_PosterFramedVacuna": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: campanya de vacunació",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"hospital",
+			"escola"
+		],
+		"mida": [
+			0.712,
+			1.048,
+			0.046
+		],
+		"triangles": 276
+	},
+	"RV_PosterToros": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: corrida de toros",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"bar",
+			"plaça"
+		],
+		"mida": [
+			0.6,
+			0.9,
+			0.103
+		],
+		"triangles": 372
+	},
+	"RV_PosterFramedToros": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: corrida de toros",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"bar",
+			"plaça"
+		],
+		"mida": [
+			0.64,
+			0.932,
+			0.034
+		],
+		"triangles": 696
+	},
+	"RV_PosterBallet": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: ballet del Teatro Gloria",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"teatre"
+		],
+		"mida": [
+			0.657,
+			0.958,
+			0.092
+		],
+		"triangles": 228
+	},
+	"RV_PosterFramedBallet": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: ballet del Teatro Gloria",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"teatre"
+		],
+		"mida": [
+			0.69,
+			1.037,
+			0.037
+		],
+		"triangles": 188
+	},
+	"RV_PosterTren": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: tren Levante Expreso",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"estació"
+		],
+		"mida": [
+			0.6,
+			0.9,
+			0.085
+		],
+		"triangles": 312
+	},
+	"RV_PosterFramedTren": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: tren Levante Expreso",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"estació"
+		],
+		"mida": [
+			0.712,
+			1.048,
+			0.046
+		],
+		"triangles": 276
+	},
+	"RV_PosterBalneario": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: balneari del Mar Menor",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"platja",
+			"motel"
+		],
+		"mida": [
+			0.657,
+			0.958,
+			0.095
+		],
+		"triangles": 228
+	},
+	"RV_PosterFramedBalneario": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: balneari del Mar Menor",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"platja",
+			"motel"
+		],
+		"mida": [
+			0.64,
+			0.932,
+			0.034
+		],
+		"triangles": 696
+	},
+	"RV_PosterAlcalde": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: propaganda de l'Alcalde",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"ajuntament",
+			"propaganda"
+		],
+		"mida": [
+			0.6,
+			0.9,
+			0.067
+		],
+		"triangles": 312
+	},
+	"RV_PosterFramedAlcalde": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: propaganda de l'Alcalde",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"ajuntament",
+			"propaganda"
+		],
+		"mida": [
+			0.69,
+			1.037,
+			0.037
+		],
+		"triangles": 188
+	},
+	"RV_PosterAereo": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: festival aeri de l'aeroclub",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"aeròdrom"
+		],
+		"mida": [
+			0.657,
+			0.958,
+			0.085
+		],
+		"triangles": 228
+	},
+	"RV_PosterFramedAereo": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: festival aeri de l'aeroclub",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"aeròdrom"
+		],
+		"mida": [
+			0.712,
+			1.048,
+			0.046
+		],
+		"triangles": 276
+	},
+	"RV_PosterNaranjas": {
+		"familia": "retols",
+		"descripcio": "Cartell de paper amb les puntes corbades: taronges de l'horta",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"mercat"
+		],
+		"mida": [
+			0.6,
+			0.9,
+			0.103
+		],
+		"triangles": 372
+	},
+	"RV_PosterFramedNaranjas": {
+		"familia": "retols",
+		"descripcio": "Cartell emmarcat: taronges de l'horta",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cartell",
+			"quadre",
+			"mercat"
+		],
+		"mida": [
+			0.64,
+			0.932,
+			0.034
+		],
+		"triangles": 696
+	}
+}

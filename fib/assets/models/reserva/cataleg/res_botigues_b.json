@@ -1,0 +1,278 @@
+{
+	"RV_BarberChair": {
+		"familia": "comerc",
+		"descripcio": "Cadira de barber de porcellana i cuir amb reposapeus",
+		"muntatge": "terra",
+		"etiquetes": [
+			"barberia",
+			"perruqueria"
+		],
+		"mida": [
+			0.713,
+			1.326,
+			1.039
+		],
+		"triangles": 8796
+	},
+	"RV_HairVanity": {
+		"familia": "comerc",
+		"descripcio": "Tocador de perruqueria amb mirall rodó, aplics i estris",
+		"muntatge": "terra",
+		"etiquetes": [
+			"perruqueria",
+			"barberia",
+			"teatre",
+			"hotel"
+		],
+		"mida": [
+			1.15,
+			1.645,
+			0.564
+		],
+		"triangles": 8364
+	},
+	"RV_HoodDryer": {
+		"familia": "comerc",
+		"descripcio": "Assecador de casc sobre columna, amb butaca",
+		"muntatge": "terra",
+		"etiquetes": [
+			"perruqueria"
+		],
+		"mida": [
+			0.624,
+			1.555,
+			0.992
+		],
+		"triangles": 10172
+	},
+	"RV_PharmacyCounter": {
+		"familia": "comerc",
+		"descripcio": "Taulell de farmàcia amb calaixets, pots de ceràmica, morter i balança",
+		"muntatge": "terra",
+		"etiquetes": [
+			"farmàcia",
+			"herbolari",
+			"laboratori"
+		],
+		"mida": [
+			1.96,
+			1.31,
+			0.745
+		],
+		"triangles": 13708
+	},
+	"RV_DressForm": {
+		"familia": "comerc",
+		"descripcio": "Maniquí de costura entelat amb cinta mètrica",
+		"muntatge": "terra",
+		"etiquetes": [
+			"merceria",
+			"sastreria",
+			"teatre",
+			"casa"
+		],
+		"mida": [
+			0.486,
+			1.689,
+			0.461
+		],
+		"triangles": 4242
+	},
+	"RV_ClothesRail": {
+		"familia": "comerc",
+		"descripcio": "Burra de roba amb rodes, amb abrics, camises i vestits",
+		"muntatge": "terra",
+		"etiquetes": [
+			"botiga de roba",
+			"sastreria",
+			"teatre"
+		],
+		"mida": [
+			1.502,
+			1.691,
+			0.588
+		],
+		"triangles": 9004
+	},
+	"RV_FabricRack": {
+		"familia": "comerc",
+		"descripcio": "Moble de merceria amb rotlles de tela i un retall estès",
+		"muntatge": "terra",
+		"etiquetes": [
+			"merceria",
+			"sastreria",
+			"botiga"
+		],
+		"mida": [
+			1.5,
+			1.515,
+			0.573
+		],
+		"triangles": 11336
+	},
+	"RV_NewsRack": {
+		"familia": "comerc",
+		"descripcio": "Expositor de diaris i revistes de filferro",
+		"muntatge": "terra",
+		"etiquetes": [
+			"quiosc",
+			"estació",
+			"botiga",
+			"carrer"
+		],
+		"mida": [
+			0.859,
+			1.562,
+			0.518
+		],
+		"triangles": 7390
+	},
+	"RV_PostcardRack": {
+		"familia": "comerc",
+		"descripcio": "Expositor giratori de postals",
+		"muntatge": "terra",
+		"etiquetes": [
+			"quiosc",
+			"hotel",
+			"botiga",
+			"platja"
+		],
+		"mida": [
+			0.382,
+			1.791,
+			0.382
+		],
+		"triangles": 10106
+	},
+	"RV_PersonScale": {
+		"familia": "comerc",
+		"descripcio": "Bàscula de persones de ferro colat amb esfera",
+		"muntatge": "terra",
+		"etiquetes": [
+			"farmàcia",
+			"estació",
+			"carrer"
+		],
+		"mida": [
+			0.49,
+			1.7,
+			0.61
+		],
+		"triangles": 6348
+	},
+	"RV_ChestnutRoaster": {
+		"familia": "comerc",
+		"descripcio": "Torradora de castanyes de carrer amb paperines",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"mercat",
+			"plaça",
+			"fira"
+		],
+		"mida": [
+			0.767,
+			1.616,
+			0.994
+		],
+		"triangles": 10522
+	},
+	"RV_GumballMachine": {
+		"familia": "comerc",
+		"descripcio": "Màquina de xiclets de peu amb globus de vidre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"botiga",
+			"bar",
+			"fira",
+			"estació"
+		],
+		"mida": [
+			0.344,
+			1.312,
+			0.344
+		],
+		"triangles": 12470
+	},
+	"RV_IceCreamCart": {
+		"familia": "comerc",
+		"descripcio": "Carretó de gelats amb tendal de ratlles",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"platja",
+			"plaça",
+			"fira"
+		],
+		"mida": [
+			1.457,
+			2.117,
+			0.852
+		],
+		"triangles": 10664
+	},
+	"RV_JewelCaseBroken": {
+		"familia": "comerc",
+		"descripcio": "Aparador de joieria esbotzat, amb busts i alguna joia",
+		"muntatge": "terra",
+		"etiquetes": [
+			"joieria",
+			"botiga",
+			"banc"
+		],
+		"mida": [
+			1.1,
+			1.12,
+			0.707
+		],
+		"triangles": 6540
+	},
+	"RV_BottleCrates": {
+		"familia": "comerc",
+		"descripcio": "Pila de caixes d'ampolles de gasosa i cervesa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"magatzem",
+			"botiga",
+			"carrer"
+		],
+		"mida": [
+			0.935,
+			0.774,
+			0.432
+		],
+		"triangles": 6968
+	},
+	"RV_GrainSacks": {
+		"familia": "comerc",
+		"descripcio": "Sacs de llegums oberts amb pala i preus",
+		"muntatge": "terra",
+		"etiquetes": [
+			"colmado",
+			"mercat",
+			"magatzem"
+		],
+		"mida": [
+			0.874,
+			0.617,
+			0.703
+		],
+		"triangles": 12224
+	},
+	"RV_ShoppingBaskets": {
+		"familia": "comerc",
+		"descripcio": "Pila de cistells de compra de filferro",
+		"muntatge": "terra",
+		"etiquetes": [
+			"supermercat",
+			"botiga"
+		],
+		"mida": [
+			0.442,
+			0.575,
+			0.34
+		],
+		"triangles": 13472
+	}
+}

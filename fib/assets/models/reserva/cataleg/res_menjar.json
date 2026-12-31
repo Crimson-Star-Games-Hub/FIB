@@ -1,0 +1,334 @@
+{
+	"RV_HamStand": {
+		"familia": "cuina",
+		"descripcio": "Pernil encetat al suport, amb ganivet i plat de talls",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"mercat",
+			"mansió"
+		],
+		"mida": [
+			0.633,
+			0.392,
+			0.404
+		],
+		"triangles": 5884
+	},
+	"RV_ChorizoString": {
+		"familia": "cuina",
+		"descripcio": "Ristra de xoriços penjada d'un ganxo (z = 0 al ganxo)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cuina",
+			"carnisseria",
+			"mercat",
+			"rebost"
+		],
+		"mida": [
+			0.162,
+			0.751,
+			0.098
+		],
+		"triangles": 5500
+	},
+	"RV_GarlicBraid": {
+		"familia": "cuina",
+		"descripcio": "Ristra d'alls trenada (z = 0 al ganxo)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cuina",
+			"mercat",
+			"rebost",
+			"poble"
+		],
+		"mida": [
+			0.132,
+			0.737,
+			0.121
+		],
+		"triangles": 5868
+	},
+	"RV_PepperString": {
+		"familia": "cuina",
+		"descripcio": "Enfilall de nyores i bitxos secs (z = 0 al ganxo)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cuina",
+			"mercat",
+			"rebost",
+			"poble"
+		],
+		"mida": [
+			0.127,
+			0.703,
+			0.135
+		],
+		"triangles": 3794
+	},
+	"RV_CheeseCut": {
+		"familia": "cuina",
+		"descripcio": "Formatge curat amb una falca tallada i ganivet",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"mercat"
+		],
+		"mida": [
+			0.36,
+			0.103,
+			0.267
+		],
+		"triangles": 4226
+	},
+	"RV_BreadLoafCut": {
+		"familia": "cuina",
+		"descripcio": "Pa de pagès encetat amb llesques i ganivet",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"forn",
+			"bar"
+		],
+		"mida": [
+			0.42,
+			0.14,
+			0.24
+		],
+		"triangles": 2450
+	},
+	"RV_BreadBasket": {
+		"familia": "cuina",
+		"descripcio": "Cistell de pa amb drap, barres i panets",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"forn",
+			"mercat",
+			"menjador"
+		],
+		"mida": [
+			0.486,
+			0.18,
+			0.319
+		],
+		"triangles": 12964
+	},
+	"RV_PastryTray": {
+		"familia": "cuina",
+		"descripcio": "Safata de pastissos, croissants i banyes de crema",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"forn",
+			"bar",
+			"cuina",
+			"mansió"
+		],
+		"mida": [
+			0.468,
+			0.055,
+			0.328
+		],
+		"triangles": 10524
+	},
+	"RV_EggBasket": {
+		"familia": "cuina",
+		"descripcio": "Cistell de filferro amb ous sobre palla",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"mercat",
+			"ranxo"
+		],
+		"mida": [
+			0.277,
+			0.253,
+			0.267
+		],
+		"triangles": 7116
+	},
+	"RV_OrangeCrate": {
+		"familia": "cuina",
+		"descripcio": "Caixa de taronges, algunes en paper de seda",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mercat",
+			"cuina",
+			"camp",
+			"botiga"
+		],
+		"mida": [
+			0.607,
+			0.17,
+			0.313
+		],
+		"triangles": 8316
+	},
+	"RV_WatermelonCut": {
+		"familia": "cuina",
+		"descripcio": "Síndria partida amb un tall i ganivet",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"mercat",
+			"platja",
+			"camp"
+		],
+		"mida": [
+			0.56,
+			0.255,
+			0.32
+		],
+		"triangles": 9260
+	},
+	"RV_FishPlate": {
+		"familia": "cuina",
+		"descripcio": "Peix sencer en plata ovalada amb llimona",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"platja",
+			"menjador"
+		],
+		"mida": [
+			0.41,
+			0.043,
+			0.26
+		],
+		"triangles": 4880
+	},
+	"RV_FlourSack": {
+		"familia": "cuina",
+		"descripcio": "Sac de farina obert amb paleta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"rebost",
+			"forn",
+			"mercat",
+			"fàbrica"
+		],
+		"mida": [
+			0.474,
+			0.533,
+			0.489
+		],
+		"triangles": 2792
+	},
+	"RV_ChickpeaSack": {
+		"familia": "cuina",
+		"descripcio": "Sac de cigrons obert amb mesura de fusta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"rebost",
+			"mercat",
+			"botiga"
+		],
+		"mida": [
+			0.452,
+			0.462,
+			0.424
+		],
+		"triangles": 11820
+	},
+	"RV_MilkChurn": {
+		"familia": "cuina",
+		"descripcio": "Lletera d'alumini amb tapa encadenada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ranxo",
+			"rebost",
+			"mercat",
+			"camp"
+		],
+		"mida": [
+			0.403,
+			0.707,
+			0.322
+		],
+		"triangles": 3956
+	},
+	"RV_StewPot": {
+		"familia": "cuina",
+		"descripcio": "Olla d'estofat amb cullerot i la tapa al costat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"campament",
+			"bar"
+		],
+		"mida": [
+			0.639,
+			0.275,
+			0.34
+		],
+		"triangles": 7380
+	},
+	"RV_RationKit": {
+		"familia": "cuina",
+		"descripcio": "Ració militar desplegada amb fogonet",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"búnker",
+			"campament",
+			"militar"
+		],
+		"mida": [
+			0.441,
+			0.121,
+			0.337
+		],
+		"triangles": 6912
+	},
+	"RV_ComboPlate": {
+		"familia": "cuina",
+		"descripcio": "Plat combinat amb ous, patates i llonganissa",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"bar",
+			"motel",
+			"cuina"
+		],
+		"mida": [
+			0.493,
+			0.051,
+			0.318
+		],
+		"triangles": 6602
+	},
+	"RV_SaladBowl": {
+		"familia": "cuina",
+		"descripcio": "Amanida en bol de fusta amb setrilleres",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"menjador"
+		],
+		"mida": [
+			0.405,
+			0.157,
+			0.277
+		],
+		"triangles": 12918
+	},
+	"RV_SoupBowl": {
+		"familia": "cuina",
+		"descripcio": "Escudella de cigrons amb cullera i llesca de pa",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"campament",
+			"església"
+		],
+		"mida": [
+			0.394,
+			0.071,
+			0.198
+		],
+		"triangles": 4248
+	}
+}

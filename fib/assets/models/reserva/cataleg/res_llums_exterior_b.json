@@ -1,0 +1,209 @@
+{
+	"RV_KeroseneLamp": {
+		"familia": "llums",
+		"descripcio": "Quinqué de vidre facetat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"masia",
+			"refugi",
+			"encès"
+		],
+		"mida": [
+			0.14,
+			0.395,
+			0.14
+		],
+		"triangles": 3600
+	},
+	"RV_HurricaneLantern": {
+		"familia": "llums",
+		"descripcio": "Fanal de tempesta amb la nansa tombada",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"campament",
+			"granja",
+			"vaixell",
+			"refugi",
+			"encès"
+		],
+		"mida": [
+			0.206,
+			0.308,
+			0.22
+		],
+		"triangles": 5132
+	},
+	"RV_RoadWorkLamp": {
+		"familia": "llums",
+		"descripcio": "Llum d'obra de querosè de vidre vermell",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"carretera",
+			"via de tren",
+			"encès"
+		],
+		"mida": [
+			0.258,
+			0.377,
+			0.178
+		],
+		"triangles": 5564
+	},
+	"RV_MinerLamp": {
+		"familia": "llums",
+		"descripcio": "Llum de seguretat de miner",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"mina",
+			"túnel",
+			"clavegueram",
+			"encès"
+		],
+		"mida": [
+			0.084,
+			0.347,
+			0.084
+		],
+		"triangles": 3304
+	},
+	"RV_CarbideLamp": {
+		"familia": "llums",
+		"descripcio": "Llum de carbur amb reflector",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"mina",
+			"cova",
+			"catacumbes",
+			"encès"
+		],
+		"mida": [
+			0.14,
+			0.279,
+			0.15
+		],
+		"triangles": 4256
+	},
+	"RV_BigFlashlight": {
+		"familia": "llums",
+		"descripcio": "Llanterna gran de pila quadrada",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"refugi",
+			"búnker",
+			"encès"
+		],
+		"mida": [
+			0.185,
+			0.191,
+			0.208
+		],
+		"triangles": 4490
+	},
+	"RV_RotatingBeacon": {
+		"familia": "llums",
+		"descripcio": "Llum giratori taronja amb peu magnètic",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"obra",
+			"fàbrica",
+			"cotxe",
+			"apagat"
+		],
+		"mida": [
+			0.214,
+			0.149,
+			0.224
+		],
+		"triangles": 4746
+	},
+	"RV_FilmSpotlight": {
+		"familia": "llums",
+		"descripcio": "Projector de cinema amb viseres i trípode",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cinema",
+			"teatre",
+			"plató",
+			"encès"
+		],
+		"mida": [
+			0.842,
+			1.881,
+			0.737
+		],
+		"triangles": 5924
+	},
+	"RV_WallTorch": {
+		"familia": "llums",
+		"descripcio": "Torxa de paret encesa en suport de ferro",
+		"muntatge": "paret",
+		"etiquetes": [
+			"catacumbes",
+			"cova",
+			"castell",
+			"encès"
+		],
+		"mida": [
+			0.148,
+			0.816,
+			0.232
+		],
+		"triangles": 3268
+	},
+	"RV_TallBrazier": {
+		"familia": "llums",
+		"descripcio": "Braser alt de ferro forjat encès",
+		"muntatge": "terra",
+		"etiquetes": [
+			"catacumbes",
+			"campament",
+			"pati",
+			"encès"
+		],
+		"mida": [
+			0.682,
+			1.488,
+			0.643
+		],
+		"triangles": 7494
+	},
+	"RV_BarrelFire": {
+		"familia": "llums",
+		"descripcio": "Bidó amb foc i fusta mig cremada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"campament",
+			"carrer",
+			"mercat",
+			"vàndals",
+			"encès"
+		],
+		"mida": [
+			0.604,
+			1.173,
+			0.604
+		],
+		"triangles": 8286
+	},
+	"RV_RoadFlares": {
+		"familia": "llums",
+		"descripcio": "Bengala encesa i dues de recanvi",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carretera",
+			"túnel",
+			"obra",
+			"encès"
+		],
+		"mida": [
+			0.342,
+			0.031,
+			0.22
+		],
+		"triangles": 1780
+	}
+}

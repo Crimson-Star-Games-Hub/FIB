@@ -1,0 +1,196 @@
+{
+	"RV_DieselGenset": {
+		"familia": "industria",
+		"descripcio": "Grup electrogen dièsel amb radiador i quadre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"búnker",
+			"hospital",
+			"obra",
+			"energia"
+		],
+		"mida": [
+			2.24,
+			1.844,
+			0.788
+		],
+		"triangles": 14356
+	},
+	"RV_PortableGenerator": {
+		"familia": "industria",
+		"descripcio": "Generador portàtil de gasolina en bastidor de tub",
+		"muntatge": "terra",
+		"etiquetes": [
+			"campament",
+			"obra",
+			"mercat",
+			"energia"
+		],
+		"mida": [
+			0.687,
+			0.55,
+			0.494
+		],
+		"triangles": 5068
+	},
+	"RV_TransformerLarge": {
+		"familia": "industria",
+		"descripcio": "Transformador d'oli de subestació amb radiadors i borns",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"carrer",
+			"energia"
+		],
+		"mida": [
+			1.772,
+			2.3,
+			1.56
+		],
+		"triangles": 13778
+	},
+	"RV_SwitchboardMarble": {
+		"familia": "industria",
+		"descripcio": "Quadre elèctric art déco de marbre amb ganivetes i instruments",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"mansió",
+			"búnker",
+			"energia"
+		],
+		"mida": [
+			2.34,
+			2.41,
+			0.7
+		],
+		"triangles": 14488
+	},
+	"RV_MetalLathe": {
+		"familia": "industria",
+		"descripcio": "Torn mecànic paral·lel amb una peça muntada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"taller"
+		],
+		"mida": [
+			2.145,
+			1.684,
+			0.64
+		],
+		"triangles": 7664
+	},
+	"RV_DrillPress": {
+		"familia": "industria",
+		"descripcio": "Trepant de columna amb mordassa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"taller"
+		],
+		"mida": [
+			0.48,
+			1.845,
+			0.774
+		],
+		"triangles": 5060
+	},
+	"RV_MillingMachine": {
+		"familia": "industria",
+		"descripcio": "Fresadora vertical de torreta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"taller"
+		],
+		"mida": [
+			1.39,
+			2.012,
+			1.133
+		],
+		"triangles": 6204
+	},
+	"RV_BandSaw": {
+		"familia": "industria",
+		"descripcio": "Serra de cinta amb la caixa de dalt oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"taller"
+		],
+		"mida": [
+			0.99,
+			2.12,
+			1.215
+		],
+		"triangles": 6008
+	},
+	"RV_WeldingCart": {
+		"familia": "industria",
+		"descripcio": "Equip d'oxiacetilè amb dues bombones i carretó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"taller",
+			"obra",
+			"gas"
+		],
+		"mida": [
+			0.631,
+			1.455,
+			0.6
+		],
+		"triangles": 10696
+	},
+	"RV_AirCompressor": {
+		"familia": "industria",
+		"descripcio": "Compressor d'aire de pistons amb rodes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"taller",
+			"obra",
+			"fàbrica"
+		],
+		"mida": [
+			1.273,
+			0.968,
+			0.749
+		],
+		"triangles": 13348
+	},
+	"RV_TurbineDynamo": {
+		"familia": "industria",
+		"descripcio": "Turbina de vapor amb dinamo oberta (peça gran)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"búnker",
+			"energia"
+		],
+		"mida": [
+			3.4,
+			2.061,
+			1.4
+		],
+		"triangles": 14722
+	},
+	"RV_CentrifugalPump": {
+		"familia": "industria",
+		"descripcio": "Bomba centrífuga amb motor elèctric",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"clavegueram",
+			"búnker",
+			"aigua"
+		],
+		"mida": [
+			1.344,
+			0.784,
+			0.626
+		],
+		"triangles": 7868
+	}
+}

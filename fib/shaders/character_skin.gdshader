@@ -5,10 +5,14 @@ render_mode cull_back;
 // suau), sense la passada de pantalla de Godot: no costa gairebé res i funciona
 // a les finestres amb fons transparent (`CharacterPreview`).
 // La cicatriu és una capa RGBA opcional en el mateix espai UV que la pell.
+// Els colors de vèrtex (`characters_source/skin_bake.py`) diuen on hi ha ombra
+// (R), greix (G), sang (B) i barba (A): sense aquestes diferències de brillantor
+// i de color entre zones, la pell sembla de cera.
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D pore_tex : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D blotch_tex : filter_linear_mipmap, repeat_enable;
 uniform bool use_scar = false;
 uniform sampler2D scar_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D scar_normal_tex : hint_normal, filter_linear_mipmap, repeat_disable;
@@ -16,30 +20,44 @@ uniform sampler2D scar_normal_tex : hint_normal, filter_linear_mipmap, repeat_di
 uniform vec3 mean = vec3(0.6, 0.38, 0.26);
 uniform vec3 target = vec3(0.5, 0.3, 0.2);
 uniform float contrast = 1.25;
-// Sang sota la pell a galtes, nas, orelles i barbeta.
-uniform float flush = 0.55;
 uniform float normal_strength = 0.55;
-uniform float pore_strength = 0.35;
-uniform float pore_scale = 18.0;
+uniform float pore_strength = 0.55;
+uniform float pore_scale = 26.0;
 uniform float roughness = 0.52;
 uniform float specular_f0 = 0.028;
 uniform float scatter = 1.0;
+// Correcció del color de cada to (els blancs de les fotos tiren a rosa).
+
+// Propis de cada persona: comparteixen material.
+// 0 a les malles sense colors de vèrtex (braços en primera persona).
+instance uniform float zones = 1.0;
+instance uniform float stubble : hint_range(0.0, 1.0) = 0.0;
+instance uniform float dirt : hint_range(0.0, 1.0) = 0.0;
+instance uniform float freckles : hint_range(0.0, 1.0) = 0.0;
+instance uniform float blotch_offset = 0.0;
 
 varying vec3 soft_normal;
 
 // Illa UV de l'interior de la boca: hi arriba poca llum.
 const vec2 MOUTH_UV_MIN = vec2(0.772, 0.855);
 const float MOUTH_DARK = 0.22;
+const vec3 DIRT_COLOR = vec3(0.115, 0.085, 0.060);
 
-float spot(vec2 uv, vec2 at, vec2 size) {
-	vec2 d = (uv - at) / size;
-	return exp(-dot(d, d));
+// Punts rodons repartits a l'atzar, de mides i intensitats diferents.
+float spots(vec2 p) {
+	vec2 cell = floor(p);
+	vec3 h = fract(sin(vec3(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)), dot(cell, vec2(419.2, 371.9)))) * 43758.5453);
+	float size = 0.10 + 0.20 * h.z;
+	return (1.0 - smoothstep(size * 0.5, size, distance(fract(p), 0.3 + 0.4 * h.xy))) * step(0.45, h.z) * h.x;
 }
 
 void fragment() {
+	vec4 zone = mix(vec4(1.0, 0.40, 0.0, 0.0), COLOR, zones);
 	vec3 base = texture(albedo_tex, UV).rgb;
 	vec3 n = texture(normal_tex, UV).rgb;
-	vec2 pore = texture(pore_tex, UV * pore_scale).rg - 0.5;
+	vec3 pore = texture(pore_tex, UV * pore_scale).rgb;
+	vec2 fine = texture(pore_tex, UV * pore_scale * 3.7).rg - 0.5;
+	vec2 relief = (pore.rg - 0.5) + fine * 0.6;
 	base = target * pow(base / mean, vec3(contrast));
 	float scar = 0.0;
 	if (use_scar) {
@@ -49,25 +67,46 @@ void fragment() {
 		n = mix(n, texture(scar_normal_tex, UV).rgb, scar);
 	}
 	float lips = smoothstep(1.35, 1.75, base.r / max(base.g, 0.004) * target.g / target.r);
-	// La cara és simètrica a la textura respecte de v = 0.517.
-	vec2 face = vec2(UV.x, abs(UV.y - 0.517));
-	float nose = spot(face, vec2(0.877, 0.0), vec2(0.014, 0.016));
-	float blood = 0.8 * nose + 0.75 * spot(face, vec2(0.882, 0.062), vec2(0.022, 0.028))
-		+ spot(face, vec2(0.846, 0.141), vec2(0.022, 0.022)) + 0.35 * spot(face, vec2(0.937, 0.0), vec2(0.014, 0.022));
-	float blotch = texture(pore_tex, UV * 0.9).r - 0.5;
-	blood = clamp(blood + blotch * 0.35, 0.0, 1.0) * flush * scatter * (1.0 - lips);
-	base *= mix(vec3(1.0), vec3(1.04, 0.74, 0.72), blood);
-	if (UV.x > MOUTH_UV_MIN.x && UV.y > MOUTH_UV_MIN.y) {
-		base *= MOUTH_DARK;
-	}
-	n.xy += pore * pore_strength * (1.0 - lips * 0.6);
+	n.xy += relief * pore_strength * (1.0 - lips * 0.5);
 	soft_normal = NORMAL;
 	NORMAL_MAP = n;
 	NORMAL_MAP_DEPTH = normal_strength;
-	ALBEDO = clamp(base, 0.0, 0.9);
-	ROUGHNESS = clamp(roughness - lips * 0.16 - nose * 0.08 - scar * 0.08 + length(pore) * 0.25, 0.2, 1.0);
+
+	// Clapes: sang a flor de pell en unes zones, groc i gris en d'altres.
+	vec2 shift = vec2(blotch_offset, blotch_offset * 0.37);
+	float broad = texture(blotch_tex, UV * 3.1 + shift).r;
+	float small = texture(blotch_tex, UV * 13.0 + shift).r;
+	float mottle = broad * 0.6 + small * 0.4 - 0.5;
+	base *= 1.0 + mottle * 0.22;
+	float blood = (zone.b * (0.55 + small * 0.4) + max(mottle, 0.0) * 0.30) * mix(0.55, 1.0, scatter);
+	base *= mix(vec3(1.0), vec3(1.05, 0.82, 0.72), clamp(blood, 0.0, 1.0));
+	base *= mix(vec3(1.0), vec3(0.97, 0.98, 0.90), clamp(-mottle * 1.6, 0.0, 1.0));
+	// Pigues: taques petites al nas i a les galtes.
+	if (freckles > 0.0) {
+		float speck = max(spots(UV * 150.0), spots(UV * 235.0 + 7.3) * 0.7);
+		base *= mix(vec3(1.0), vec3(0.70, 0.56, 0.44), speck * freckles * clamp(zone.b * 1.6, 0.0, 1.0));
+	}
+	// Ombra de barba afaitada.
+	float hairs = 0.55 + 0.9 * clamp(0.5 - fine.x - fine.y, 0.0, 1.0);
+	float beard = clamp(zone.a * stubble * hairs, 0.0, 1.0);
+	base = mix(base, base * vec3(0.42, 0.40, 0.39), beard * 0.85);
+	// Brutícia i suor seca, sobretot on la pell fa plec.
+	float grime = dirt * clamp(smoothstep(0.42, 0.75, broad * 0.6 + small * 0.4) + (1.0 - zone.r) * 0.9, 0.0, 1.0);
+	base = mix(base, DIRT_COLOR, grime * 0.55);
+
+	// Interior de la boca: hi arriba poca llum.
+	if (UV.x > MOUTH_UV_MIN.x && UV.y > MOUTH_UV_MIN.y) {
+		base *= MOUTH_DARK;
+	}
+	float cavity = mix(0.45, 1.0, zone.r);
+	ALBEDO = min(base * mix(vec3(0.66, 0.50, 0.46), vec3(1.0), smoothstep(0.10, 0.75, zone.r)), vec3(0.9));
+	float rough = roughness + 0.17 - zone.g * 0.15 - lips * 0.12 - scar * 0.08;
+	rough += (small - 0.5) * 0.12 + length(relief) * 0.22 + beard * 0.12 + grime * 0.15;
+	ROUGHNESS = clamp(rough, 0.24, 1.0);
 	METALLIC = 0.0;
-	SPECULAR = 0.35;
+	SPECULAR = 0.30 * cavity;
+	AO = zone.r;
+	AO_LIGHT_AFFECT = 0.35;
 }
 
 float lobe(float nh, float nl, float nv, float rough) {
@@ -82,8 +121,8 @@ void light() {
 	vec3 lit = LIGHT_COLOR * ATTENUATION;
 	float sharp = dot(NORMAL, LIGHT);
 	float soft = dot(normalize(soft_normal), LIGHT);
-	vec3 wrap = vec3(0.24, 0.08, 0.04) * scatter;
-	vec3 nl3 = mix(vec3(sharp), vec3(soft), vec3(0.55, 0.28, 0.15) * scatter);
+	vec3 wrap = vec3(0.16, 0.055, 0.03) * scatter;
+	vec3 nl3 = mix(vec3(sharp), vec3(soft), vec3(0.55, 0.22, 0.10) * scatter);
 	DIFFUSE_LIGHT += clamp((nl3 + wrap) / ((1.0 + wrap) * (1.0 + wrap)), 0.0, 1.0) * lit / PI;
 	float nl = clamp(sharp, 0.0, 1.0);
 	vec3 h = normalize(LIGHT + VIEW);
@@ -91,6 +130,6 @@ void light() {
 	float nv = clamp(dot(NORMAL, VIEW), 0.02, 1.0);
 	float fresnel = specular_f0 + (1.0 - specular_f0) * pow(1.0 - clamp(dot(h, VIEW), 0.0, 1.0), 5.0);
 	// Dos lòbuls: la pell és mat amb una capa fina de greix.
-	float spec = mix(lobe(nh, nl, nv, min(ROUGHNESS * 1.25, 1.0)), lobe(nh, nl, nv, ROUGHNESS * 0.72), 0.35);
+	float spec = mix(lobe(nh, nl, nv, min(ROUGHNESS * 1.25, 1.0)), lobe(nh, nl, nv, ROUGHNESS * 0.78), 0.22);
 	SPECULAR_LIGHT += vec3(spec * fresnel * nl) * lit * SPECULAR_AMOUNT;
 }

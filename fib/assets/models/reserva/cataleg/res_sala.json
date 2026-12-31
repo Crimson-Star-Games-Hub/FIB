@@ -1,0 +1,259 @@
+{
+	"RV_SofaCorduroy": {
+		"familia": "mobiliari",
+		"descripcio": "Sofà baix de tres places de pana ampla dels setanta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"pis"
+		],
+		"mida": [
+			2.322,
+			0.826,
+			1.008
+		],
+		"triangles": 13976
+	},
+	"RV_SofaCorner": {
+		"familia": "mobiliari",
+		"descripcio": "Sofà cantoner entapissat amb coixins i tapet de ganxet",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"pis"
+		],
+		"mida": [
+			2.503,
+			0.919,
+			2.052
+		],
+		"triangles": 10144
+	},
+	"RV_SofaWicker": {
+		"familia": "mobiliari",
+		"descripcio": "Sofà de vímet de dues places amb coixins de lona",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"porxo",
+			"pati",
+			"platja"
+		],
+		"mida": [
+			1.53,
+			0.899,
+			0.786
+		],
+		"triangles": 14700
+	},
+	"RV_SofaCrochet": {
+		"familia": "mobiliari",
+		"descripcio": "Sofà clàssic de vellut amb serrell i manta de quadres de ganxet",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló"
+		],
+		"mida": [
+			2.009,
+			0.977,
+			1.06
+		],
+		"triangles": 12920
+	},
+	"RV_SofaBurnt": {
+		"familia": "mobiliari",
+		"descripcio": "Sofà cremat amb el bastidor i les molles a la vista",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"casa",
+			"carrer",
+			"incendi"
+		],
+		"mida": [
+			1.98,
+			0.877,
+			0.846
+		],
+		"triangles": 14278
+	},
+	"RV_ArmchairWing": {
+		"familia": "mobiliari",
+		"descripcio": "Butaca orellera de cuir amb capitoné i tatxes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"despatx"
+		],
+		"mida": [
+			0.817,
+			1.142,
+			0.84
+		],
+		"triangles": 9868
+	},
+	"RV_ArmchairWood": {
+		"familia": "mobiliari",
+		"descripcio": "Butaca de braços de teca i coixins de pana",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"despatx",
+			"sala d'espera"
+		],
+		"mida": [
+			0.773,
+			0.885,
+			0.932
+		],
+		"triangles": 4076
+	},
+	"RV_ArmchairPeacock": {
+		"familia": "mobiliari",
+		"descripcio": "Butaca de vímet de gran respatller rodó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"porxo",
+			"motel"
+		],
+		"mida": [
+			1.101,
+			1.571,
+			0.89
+		],
+		"triangles": 14626
+	},
+	"RV_RockingChair": {
+		"familia": "mobiliari",
+		"descripcio": "Balancí de fusta corbada i reixeta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"porxo",
+			"dormitori"
+		],
+		"mida": [
+			0.622,
+			1.197,
+			1.292
+		],
+		"triangles": 13864
+	},
+	"RV_PoufLeather": {
+		"familia": "mobiliari",
+		"descripcio": "Puf marroquí de cuir cosit amb estrella daurada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló"
+		],
+		"mida": [
+			0.56,
+			0.323,
+			0.544
+		],
+		"triangles": 4624
+	},
+	"RV_ChairPainted": {
+		"familia": "mobiliari",
+		"descripcio": "Cadira de boga pintada amb flors",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"cuina",
+			"pati",
+			"taverna"
+		],
+		"mida": [
+			0.451,
+			1.017,
+			0.483
+		],
+		"triangles": 6076
+	},
+	"RV_ChairSewingLow": {
+		"familia": "mobiliari",
+		"descripcio": "Cadira baixa de cosir amb coixí i mitja a mig fer",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"dormitori"
+		],
+		"mida": [
+			0.456,
+			0.828,
+			0.474
+		],
+		"triangles": 4036
+	},
+	"RV_ChairFolding": {
+		"familia": "mobiliari",
+		"descripcio": "Cadira plegable de llistons blaus",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"terrassa",
+			"festa",
+			"platja"
+		],
+		"mida": [
+			0.448,
+			0.851,
+			0.514
+		],
+		"triangles": 1748
+	},
+	"RV_StoolThreeLeg": {
+		"familia": "mobiliari",
+		"descripcio": "Tamboret rodó de tres potes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"cuina",
+			"taller",
+			"corral"
+		],
+		"mida": [
+			0.37,
+			0.485,
+			0.377
+		],
+		"triangles": 1512
+	},
+	"RV_HallBench": {
+		"familia": "mobiliari",
+		"descripcio": "Banc-arca castellà de rebedor amb boina i guants",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"rebedor",
+			"ajuntament",
+			"església"
+		],
+		"mida": [
+			1.31,
+			1.233,
+			0.521
+		],
+		"triangles": 8860
+	}
+}

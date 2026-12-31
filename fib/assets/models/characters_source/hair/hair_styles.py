@@ -1,4 +1,4 @@
-"""Els 17 pentinats del joc, descrits com a pintes, llargades i gruixos.
+"""Els 17 primers pentinats del joc (la resta, a `hair_styles_extra.py`), descrits com a pintes, llargades i gruixos.
 
 L'ordre i els noms són els de `CharacterStyleLibrary.HAIR_NODE_NAMES`.
 """
@@ -32,8 +32,9 @@ def _toward(target):
     return lambda p, _t: target - p
 
 
-def _wave(pts, outs, amp, freq, phase, start=0.15):
-    """Ondulació lateral i cap enfora, en fase entre blens veïns."""
+def _wave(pts, outs, amp, freq, phase, start=0.15, level=None):
+    """Ondulació lateral i cap enfora, en fase entre blens veïns. Amb `level`, la
+    fase surt de l'alçada i tots els blens fan la mateixa franja."""
     n = len(pts)
     dist = 0.0
     res = []
@@ -43,14 +44,14 @@ def _wave(pts, outs, amp, freq, phase, start=0.15):
         tan = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
         side = tan.cross(outs[i])
         k = smooth(start, start + 0.35, i / max(n - 1, 1)) * amp
-        a = dist * freq * 2.0 * math.pi + phase
+        a = (dist if level is None else level - p.y) * freq * 2.0 * math.pi + phase
         res.append(p + side * (math.sin(a) * k) + outs[i] * ((math.cos(a) * 0.5 + 0.5) * k * 0.8))
     return res
 
 
 def _strands(g, count, length, flow, thick, width, segs, *, keep=None, wave=None, hug=0.0, lift=0.35,
              stop=None, face_open=0.0, stiffness=0.55, messy=0.05, taper=0.7, end_gap=1.0, flyaways=0.05,
-             margin=0.5, root_dark=0.55, edge=(3, 4)):
+             margin=0.5, root_dark=0.55, edge=(3, 4), bands=False):
     """Pentina una zona del crani. `length`, `thick`: funcions de (az, el)."""
     rng = g.rng
     for az, el, p, n in g.roots(count, keep, margin):
@@ -70,8 +71,8 @@ def _strands(g, count, length, flow, thick, width, segs, *, keep=None, wave=None
             continue
         if wave:
             amp, freq = wave
-            phase = p.x * 38.0 + p.y * 22.0 + float(rng.normal(0.0, 0.38))
-            pts = _wave(pts, outs, amp * float(rng.uniform(0.7, 1.2)), freq, phase)
+            phase = 0.0 if bands else p.x * 38.0 + p.y * 22.0 + float(rng.normal(0.0, 0.38))
+            pts = _wave(pts, outs, amp * float(rng.uniform(0.7, 1.2)), freq, phase, level=g.head.top if bands else None)
         column = 5 if fly else g.column(depth)
         wide = width * float(rng.uniform(0.75, 1.25))
         # A la vora els blens són prims i clars: cap arrel no dibuixa un esglaó.
@@ -89,7 +90,8 @@ def _hairline_fringe(g, flow, length=0.016, count=230, thick=0.0015):
             continue
         pts, outs = g.grow(p, n, length * float(g.rng.uniform(0.6, 1.4)), 3, flow(p, az, el),
                            lambda t: 0.0006 + thick * t, lift=0.15, hug=0.7)
-        g.card(pts, outs, 0.009, int(g.rng.choice([3, 4, 5])), 0.65, root_dark=0.75, taper=0.9, v_range=(0.0, 1.0))
+        g.card(pts, outs, 0.009, int(g.rng.choice([3, 4, 5])), 0.65, root_dark=0.75, taper=0.9,
+               v_range=(0.0 if length > 0.012 else 0.62, 1.0))   # Curts: només la punta del ble.
 
 
 def _buzz(g, keep=None, length=0.007, count=700, dark=0.72):
@@ -100,7 +102,7 @@ def _buzz(g, keep=None, length=0.007, count=700, dark=0.72):
         pts, outs = g.grow(p, n, length * float(g.rng.uniform(0.7, 1.4)), 2, lambda q, t, c=comb: c,
                            lambda t: 0.0006 + 0.0016 * t, lift=0.5)
         g.card(pts, outs, 0.007, int(g.rng.choice([4, 5])), 0.38, root_dark=1.0, taper=1.0, soft=0.0, curve=0.1,
-               roll=float(g.rng.normal(0, 0.4)))
+               roll=float(g.rng.normal(0, 0.4)), v_range=(0.55, 0.98))
 
 
 def _swept_edge(part):
@@ -404,11 +406,3 @@ STYLES = [
     ("HairBraid", braid), ("HairSwept", swept), ("HairCrest", crest), ("HairUndercut", undercut), ("HairUpdo", updo),
     ("HairWavyBob", wavy_bob), ("HairBangsBob", bangs_bob), ("HairBraidBun", braid_bun), ("HairHazel", long_wavy),
 ]
-
-
-def build(head, name):
-    index = [n for n, _ in STYLES].index(name)
-    groom = Groom(head, 100 + index)
-    head.cover_ears = False
-    STYLES[index][1](groom)
-    return groom.arrays()

@@ -1,0 +1,191 @@
+{
+	"RV_GarageShutter": {
+		"familia": "arquitectura",
+		"descripcio": "Persiana metàl·lica de garatge tancada, 2,6 x 2,4 m de buit; va contra la paret, base a z = 0",
+		"muntatge": "paret",
+		"etiquetes": [
+			"garatge",
+			"botiga",
+			"carrer",
+			"porta"
+		],
+		"mida": [
+			2.87,
+			2.771,
+			0.356
+		],
+		"triangles": 4866
+	},
+	"RV_GarageShutterHalf": {
+		"familia": "arquitectura",
+		"descripcio": "Persiana metàl·lica de garatge encallada a mitja alçada, 2,6 m; base a z = 0",
+		"muntatge": "paret",
+		"etiquetes": [
+			"garatge",
+			"botiga",
+			"carrer",
+			"porta"
+		],
+		"mida": [
+			2.87,
+			2.771,
+			0.356
+		],
+		"triangles": 2878
+	},
+	"RV_CoachDoors": {
+		"familia": "arquitectura",
+		"descripcio": "Portalada de cotxeres amb carreus i portella oberta (1,0 x 2,1 m de pas); fa 3,6 m d'ample",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"ranxo",
+			"casa",
+			"cotxeres",
+			"porta"
+		],
+		"mida": [
+			3.635,
+			3.207,
+			1.124
+		],
+		"triangles": 6512
+	},
+	"RV_StableDoor": {
+		"familia": "arquitectura",
+		"descripcio": "Porta d'estable partida, amb mitja fulla de dalt oberta; buit d'1,1 x 2,2 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ranxo",
+			"estable",
+			"camp",
+			"porta"
+		],
+		"mida": [
+			1.873,
+			2.412,
+			1.106
+		],
+		"triangles": 3392
+	},
+	"RV_IronGrilleDoor": {
+		"familia": "arquitectura",
+		"descripcio": "Porta de ferro de portal amb reixa, vidre i montant de raigs, entreoberta 24°; marc d'1,04 x 2,2 m amb travesser de 7 cm a baix",
+		"muntatge": "terra",
+		"etiquetes": [
+			"portal",
+			"carrer",
+			"art déco",
+			"porta"
+		],
+		"mida": [
+			1.18,
+			2.742,
+			0.546
+		],
+		"triangles": 1920
+	},
+	"RV_ShopGlassDoor": {
+		"familia": "arquitectura",
+		"descripcio": "Porta de botiga de fusta i vidre, oberta 35°; marc d'1,0 x 2,16 m amb travesser de 7 cm a baix",
+		"muntatge": "terra",
+		"etiquetes": [
+			"botiga",
+			"carrer",
+			"bar",
+			"porta"
+		],
+		"mida": [
+			1.18,
+			2.71,
+			0.663
+		],
+		"triangles": 1954
+	},
+	"RV_RevolvingDoor": {
+		"familia": "arquitectura",
+		"descripcio": "Porta giratòria déco amb les ales plegades: 1,1 m de pas per banda en direcció Y",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hotel",
+			"teatre",
+			"banc",
+			"art déco",
+			"porta"
+		],
+		"mida": [
+			3.062,
+			2.81,
+			3.062
+		],
+		"triangles": 10696
+	},
+	"RV_VaultDoor": {
+		"familia": "arquitectura",
+		"descripcio": "Porta blindada rodona de cambra cuirassada, oberta; passera d'1,1 m i 2,2 m d'alçada lliure",
+		"muntatge": "terra",
+		"etiquetes": [
+			"banc",
+			"búnker",
+			"art déco",
+			"porta"
+		],
+		"mida": [
+			4.011,
+			2.86,
+			3.469
+		],
+		"triangles": 13896
+	},
+	"RV_ShipDoor": {
+		"familia": "arquitectura",
+		"descripcio": "Porta estanca de vaixell amb volant, oberta; buit d'1,06 x 2,16 m amb graó de 10 cm",
+		"muntatge": "terra",
+		"etiquetes": [
+			"vaixell",
+			"búnker",
+			"submarí",
+			"porta"
+		],
+		"mida": [
+			1.66,
+			2.57,
+			1.25
+		],
+		"triangles": 5452
+	},
+	"RV_WarehouseSlidingDoor": {
+		"familia": "arquitectura",
+		"descripcio": "Porta corredissa de magatzem penjada del carril (4,5 m), oberta cap a -X; base a z = 0",
+		"muntatge": "paret",
+		"etiquetes": [
+			"fàbrica",
+			"magatzem",
+			"port",
+			"porta"
+		],
+		"mida": [
+			4.56,
+			2.96,
+			0.282
+		],
+		"triangles": 5236
+	},
+	"RV_CellarHatch": {
+		"familia": "arquitectura",
+		"descripcio": "Trapa inclinada de soterrani amb una fulla oberta; el darrere (y = 0) va contra la paret",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"ranxo",
+			"soterrani",
+			"porta"
+		],
+		"mida": [
+			1.711,
+			1.175,
+			1.47
+		],
+		"triangles": 2088
+	}
+}

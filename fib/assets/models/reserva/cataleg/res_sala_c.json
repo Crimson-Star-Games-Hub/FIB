@@ -1,0 +1,177 @@
+{
+	"RV_FireplaceTile": {
+		"familia": "mobiliari",
+		"descripcio": "Xemeneia de rajola pintada amb repisa de biga, morillos i troncs cremats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"masia",
+			"mansió"
+		],
+		"mida": [
+			1.58,
+			1.439,
+			0.642
+		],
+		"triangles": 6912
+	},
+	"RV_StoveIronPot": {
+		"familia": "mobiliari",
+		"descripcio": "Estufa de llenya de fosa amb tub, bullidor i galleda de carbó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"masia",
+			"taller",
+			"estació"
+		],
+		"mida": [
+			0.829,
+			2.3,
+			0.8
+		],
+		"triangles": 11754
+	},
+	"RV_StoveButane": {
+		"familia": "mobiliari",
+		"descripcio": "Estufa de butà amb plaques ceràmiques i bombona al darrere",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"pis",
+			"bar",
+			"gas"
+		],
+		"mida": [
+			0.452,
+			0.811,
+			0.458
+		],
+		"triangles": 6544
+	},
+	"RV_GrandfatherClock": {
+		"familia": "mobiliari",
+		"descripcio": "Rellotge de peu de noguera amb pèndol i peses",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"mansió",
+			"ajuntament",
+			"rebedor"
+		],
+		"mida": [
+			0.5,
+			2.037,
+			0.291
+		],
+		"triangles": 5878
+	},
+	"RV_CoatStand": {
+		"familia": "mobiliari",
+		"descripcio": "Penja-robes de peu amb dos abrics, bufanda i barret",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"rebedor",
+			"despatx",
+			"bar"
+		],
+		"mida": [
+			0.743,
+			1.944,
+			0.608
+		],
+		"triangles": 14940
+	},
+	"RV_UmbrellaStand": {
+		"familia": "mobiliari",
+		"descripcio": "Paraigüer de llautó amb tres paraigües i un bastó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"rebedor",
+			"mansió"
+		],
+		"mida": [
+			0.274,
+			0.972,
+			0.274
+		],
+		"triangles": 11352
+	},
+	"RV_SewingMachineTreadle": {
+		"familia": "mobiliari",
+		"descripcio": "Màquina de cosir de pedal amb peus de fosa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"sastreria",
+			"dormitori"
+		],
+		"mida": [
+			0.88,
+			1.079,
+			0.461
+		],
+		"triangles": 12184
+	},
+	"RV_FoldingScreen": {
+		"familia": "mobiliari",
+		"descripcio": "Biombo lacat de quatre fulles amb grues pintades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"mansió",
+			"teatre"
+		],
+		"mida": [
+			1.684,
+			1.752,
+			0.208
+		],
+		"triangles": 4144
+	},
+	"RV_BirdCageStand": {
+		"familia": "mobiliari",
+		"descripcio": "Gàbia d'ocell de llautó amb peu i la porteta oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"porxo",
+			"mansió"
+		],
+		"mida": [
+			0.388,
+			1.767,
+			0.58
+		],
+		"triangles": 9766
+	},
+	"RV_CradleRocking": {
+		"familia": "mobiliari",
+		"descripcio": "Bressol-balancí amb capota de lli i vànova de ganxet",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori"
+		],
+		"mida": [
+			0.874,
+			0.879,
+			0.717
+		],
+		"triangles": 12368
+	}
+}

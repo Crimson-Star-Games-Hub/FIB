@@ -1,0 +1,53 @@
+{
+	"RV_CarMini60": {
+		"familia": "vehicles",
+		"descripcio": "Utilitari rodó dels anys seixanta amb el motor al darrere",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"cotxe",
+			"garatge"
+		],
+		"mida": [
+			1.437,
+			1.375,
+			3.431
+		],
+		"triangles": 29496
+	},
+	"RV_CarHatch80": {
+		"familia": "vehicles",
+		"descripcio": "Compacte de dos volums dels vuitanta amb portó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"cotxe",
+			"aparcament"
+		],
+		"mida": [
+			1.774,
+			1.385,
+			3.866
+		],
+		"triangles": 28469
+	},
+	"RV_CarEstate": {
+		"familia": "vehicles",
+		"descripcio": "Familiar carregat: baca amb maletes i portó obert",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"cotxe",
+			"fugida"
+		],
+		"mida": [
+			1.789,
+			1.895,
+			5.02
+		],
+		"triangles": 29452
+	}
+}

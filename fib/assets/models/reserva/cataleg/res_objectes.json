@@ -1,0 +1,327 @@
+{
+	"RV_AlarmClock": {
+		"familia": "objectes",
+		"descripcio": "Rellotge despertador de campanes",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"calaix",
+			"boti",
+			"dormitori"
+		],
+		"mida": [
+			0.105,
+			0.161,
+			0.059
+		],
+		"triangles": 2954
+	},
+	"RV_PocketWatch": {
+		"familia": "objectes",
+		"descripcio": "Rellotge de butxaca obert amb cadena",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"calaix",
+			"boti",
+			"mansio",
+			"valuos"
+		],
+		"mida": [
+			0.119,
+			0.044,
+			0.113
+		],
+		"triangles": 3790
+	},
+	"RV_Glasses": {
+		"familia": "objectes",
+		"descripcio": "Ulleres rodones sobre la gamussa",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"calaix",
+			"boti",
+			"despatx"
+		],
+		"mida": [
+			0.155,
+			0.055,
+			0.139
+		],
+		"triangles": 3742
+	},
+	"RV_PipeAshtray": {
+		"familia": "objectes",
+		"descripcio": "Cendrer de vidre fumat amb pipa",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"bar",
+			"despatx",
+			"mansio"
+		],
+		"mida": [
+			0.217,
+			0.058,
+			0.174
+		],
+		"triangles": 3096
+	},
+	"RV_LighterFlip": {
+		"familia": "objectes",
+		"descripcio": "Encenedor de tapa oberta",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"calaix",
+			"boti",
+			"bar"
+		],
+		"mida": [
+			0.07,
+			0.067,
+			0.022
+		],
+		"triangles": 1628
+	},
+	"RV_TobaccoPack": {
+		"familia": "objectes",
+		"descripcio": "Paquet de tabac obert",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"calaix",
+			"boti",
+			"bar"
+		],
+		"mida": [
+			0.102,
+			0.024,
+			0.11
+		],
+		"triangles": 1452
+	},
+	"RV_LettersSealed": {
+		"familia": "objectes",
+		"descripcio": "Carta desplegada i sobre lacrat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"calaix",
+			"boti",
+			"despatx",
+			"pista"
+		],
+		"mida": [
+			0.314,
+			0.017,
+			0.262
+		],
+		"triangles": 1102
+	},
+	"RV_BookOpen": {
+		"familia": "objectes",
+		"descripcio": "Llibre obert amb punt de vellut",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"despatx",
+			"escola",
+			"mansio"
+		],
+		"mida": [
+			0.292,
+			0.08,
+			0.262
+		],
+		"triangles": 628
+	},
+	"RV_BookStackOld": {
+		"familia": "objectes",
+		"descripcio": "Pila torta de llibres vells",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"despatx",
+			"escola",
+			"mansio"
+		],
+		"mida": [
+			0.283,
+			0.271,
+			0.223
+		],
+		"triangles": 996
+	},
+	"RV_NewspaperFolded": {
+		"familia": "objectes",
+		"descripcio": "Diari plegat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"bar",
+			"carrer",
+			"pista"
+		],
+		"mida": [
+			0.304,
+			0.025,
+			0.215
+		],
+		"triangles": 2128
+	},
+	"RV_MapFolded": {
+		"familia": "objectes",
+		"descripcio": "Mapa de carreteres mig desplegat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"despatx",
+			"cotxe",
+			"campament",
+			"pista"
+		],
+		"mida": [
+			0.491,
+			0.025,
+			0.374
+		],
+		"triangles": 664
+	},
+	"RV_PhotoAlbum": {
+		"familia": "objectes",
+		"descripcio": "Àlbum de fotos obert",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"mansio",
+			"record"
+		],
+		"mida": [
+			0.434,
+			0.022,
+			0.278
+		],
+		"triangles": 1304
+	},
+	"RV_PhotoFrameWoman": {
+		"familia": "objectes",
+		"descripcio": "Marc de llautó amb un retrat de dona",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"mansio",
+			"record"
+		],
+		"mida": [
+			0.135,
+			0.173,
+			0.077
+		],
+		"triangles": 662
+	},
+	"RV_PhotoFrameFamily": {
+		"familia": "objectes",
+		"descripcio": "Marc de noguera amb foto de família",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"menjador",
+			"record"
+		],
+		"mida": [
+			0.215,
+			0.156,
+			0.072
+		],
+		"triangles": 662
+	},
+	"RV_JewelBox": {
+		"familia": "objectes",
+		"descripcio": "Joier obert amb anells i collaret de perles",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"mansio",
+			"dormitori",
+			"valuos",
+			"boti"
+		],
+		"mida": [
+			0.192,
+			0.192,
+			0.204
+		],
+		"triangles": 7820
+	},
+	"RV_MoneyCoins": {
+		"familia": "objectes",
+		"descripcio": "Bitllets i monedes antics",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"calaix",
+			"boti",
+			"valuos",
+			"bar"
+		],
+		"mida": [
+			0.244,
+			0.025,
+			0.173
+		],
+		"triangles": 4202
+	},
+	"RV_PlayingCards": {
+		"familia": "objectes",
+		"descripcio": "Baralla espanyola amb ventall de cartes",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"bar",
+			"campament",
+			"casa",
+			"joc"
+		],
+		"mida": [
+			0.29,
+			0.018,
+			0.211
+		],
+		"triangles": 1028
+	},
+	"RV_ChessGame": {
+		"familia": "objectes",
+		"descripcio": "Tauler d'escacs a mitja partida",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"mansio",
+			"bar",
+			"despatx",
+			"joc"
+		],
+		"mida": [
+			0.411,
+			0.099,
+			0.36
+		],
+		"triangles": 5998
+	},
+	"RV_DominoDice": {
+		"familia": "objectes",
+		"descripcio": "Dòmino, daus i gobelet de cuir",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"bar",
+			"campament",
+			"casa",
+			"joc"
+		],
+		"mida": [
+			0.259,
+			0.073,
+			0.212
+		],
+		"triangles": 3208
+	}
+}

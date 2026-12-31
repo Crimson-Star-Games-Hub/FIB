@@ -1,0 +1,184 @@
+{
+	"RV_SandbagWall": {
+		"familia": "refugi",
+		"descripcio": "Mur recte de sacs terrers, a mitja alçada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"defensa",
+			"carrer",
+			"militar"
+		],
+		"mida": [
+			2.855,
+			0.9,
+			0.825
+		],
+		"triangles": 9328
+	},
+	"RV_SandbagCurve": {
+		"familia": "refugi",
+		"descripcio": "Mur corbat de sacs terrers",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"defensa",
+			"carrer",
+			"militar"
+		],
+		"mida": [
+			2.916,
+			0.895,
+			1.063
+		],
+		"triangles": 9152
+	},
+	"RV_SandbagLoophole": {
+		"familia": "refugi",
+		"descripcio": "Parapet alt de sacs amb espitllera de fusta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"defensa",
+			"militar"
+		],
+		"mida": [
+			2.032,
+			1.387,
+			0.689
+		],
+		"triangles": 10592
+	},
+	"RV_BarricadeFurniture": {
+		"familia": "refugi",
+		"descripcio": "Barricada de mobles amuntegats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"defensa",
+			"carrer",
+			"casa",
+			"edifici"
+		],
+		"mida": [
+			3.803,
+			2.137,
+			1.598
+		],
+		"triangles": 5880
+	},
+	"RV_BarricadeTyres": {
+		"familia": "refugi",
+		"descripcio": "Barricada de pneumàtics amb estaques i filferro",
+		"muntatge": "terra",
+		"etiquetes": [
+			"defensa",
+			"carrer",
+			"carretera"
+		],
+		"mida": [
+			3.212,
+			1.697,
+			1.326
+		],
+		"triangles": 14336
+	},
+	"RV_BarricadeDoors": {
+		"familia": "refugi",
+		"descripcio": "Barricada de portes i taulons apuntalats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"defensa",
+			"carrer",
+			"edifici"
+		],
+		"mida": [
+			3.423,
+			2.088,
+			1.667
+		],
+		"triangles": 4522
+	},
+	"RV_TankTrap": {
+		"familia": "refugi",
+		"descripcio": "Eriçó antitanc de bigues soldades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"defensa",
+			"carretera",
+			"militar",
+			"platja"
+		],
+		"mida": [
+			1.602,
+			1.283,
+			1.648
+		],
+		"triangles": 4184
+	},
+	"RV_JerseyBarrier": {
+		"familia": "refugi",
+		"descripcio": "Bloc de formigó de carretera amb filferro",
+		"muntatge": "terra",
+		"etiquetes": [
+			"defensa",
+			"carretera",
+			"control"
+		],
+		"mida": [
+			2.4,
+			1.324,
+			0.62
+		],
+		"triangles": 2242
+	},
+	"RV_ChevalDeFrise": {
+		"familia": "refugi",
+		"descripcio": "Cavall de fris amb filferro punxós",
+		"muntatge": "terra",
+		"etiquetes": [
+			"defensa",
+			"carretera",
+			"refugi"
+		],
+		"mida": [
+			2.909,
+			1.292,
+			1.299
+		],
+		"triangles": 4368
+	},
+	"RV_NailTrap": {
+		"familia": "refugi",
+		"descripcio": "Trampa de taulons amb claus i fulles",
+		"muntatge": "terra",
+		"etiquetes": [
+			"trampa",
+			"defensa",
+			"bosc",
+			"edifici"
+		],
+		"mida": [
+			1.276,
+			0.127,
+			0.841
+		],
+		"triangles": 3372
+	},
+	"RV_CanTripwire": {
+		"familia": "refugi",
+		"descripcio": "Corda d'alarma amb llaunes penjades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"trampa",
+			"defensa",
+			"refugi",
+			"bosc"
+		],
+		"mida": [
+			2.522,
+			0.868,
+			0.256
+		],
+		"triangles": 4276
+	}
+}

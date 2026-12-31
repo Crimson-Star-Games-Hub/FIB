@@ -1,0 +1,240 @@
+{
+	"RV_Beehive": {
+		"familia": "natura",
+		"descripcio": "Rusc de caixes de fusta amb abelles",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"hort",
+			"camp",
+			"ranxo"
+		],
+		"mida": [
+			0.709,
+			1.076,
+			0.792
+		],
+		"triangles": 5648
+	},
+	"RV_WellPulley": {
+		"familia": "natura",
+		"descripcio": "Pou de brocal rodó amb corriola i galleda",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"plaça",
+			"pati",
+			"ranxo"
+		],
+		"mida": [
+			1.743,
+			2.359,
+			1.58
+		],
+		"triangles": 11892
+	},
+	"RV_GardenFountain": {
+		"familia": "natura",
+		"descripcio": "Font de jardí de dues copes amb verdet i nenúfars",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"jardí",
+			"plaça",
+			"mansió"
+		],
+		"mida": [
+			1.997,
+			1.558,
+			2.003
+		],
+		"triangles": 11694
+	},
+	"RV_BirdBath": {
+		"familia": "natura",
+		"descripcio": "Abeurador d'ocells de pedra amb un ocell de ferro",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"jardí",
+			"cementiri",
+			"mansió"
+		],
+		"mida": [
+			0.593,
+			0.882,
+			0.593
+		],
+		"triangles": 3708
+	},
+	"RV_GardenGnome": {
+		"familia": "natura",
+		"descripcio": "Follet de jardí amb fanalet",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"jardí",
+			"casa",
+			"botí"
+		],
+		"mida": [
+			0.357,
+			0.619,
+			0.316
+		],
+		"triangles": 6174
+	},
+	"RV_GardenStatue": {
+		"familia": "natura",
+		"descripcio": "Estàtua de dona amb gerra, sobre pedestal amb heura",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"jardí",
+			"mansió",
+			"cementiri"
+		],
+		"mida": [
+			0.624,
+			1.994,
+			0.588
+		],
+		"triangles": 10738
+	},
+	"RV_BigNest": {
+		"familia": "natura",
+		"descripcio": "Niu gran de branques amb tres ous",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"teulada",
+			"església",
+			"ruïnes"
+		],
+		"mida": [
+			1.192,
+			0.344,
+			1.229
+		],
+		"triangles": 8060
+	},
+	"RV_HedgeStraight": {
+		"familia": "natura",
+		"descripcio": "Bardissa retallada, tram de dos metres amb un esvoranc",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"jardí",
+			"carrer",
+			"mansió"
+		],
+		"mida": [
+			2.301,
+			1.41,
+			0.881
+		],
+		"triangles": 13556
+	},
+	"RV_HedgeCorner": {
+		"familia": "natura",
+		"descripcio": "Bardissa retallada, cantonada amb bola",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"jardí",
+			"carrer",
+			"mansió"
+		],
+		"mida": [
+			1.483,
+			1.752,
+			1.509
+		],
+		"triangles": 12292
+	},
+	"RV_RoseArch": {
+		"familia": "natura",
+		"descripcio": "Arc de ferro amb rosers; s'hi passa per sota",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"jardí",
+			"mansió",
+			"cementiri"
+		],
+		"mida": [
+			1.811,
+			2.444,
+			0.84
+		],
+		"triangles": 14736
+	},
+	"RV_TomatoBed": {
+		"familia": "natura",
+		"descripcio": "Cavalló d'hort amb barraca de canyes i tomaqueres",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"hort",
+			"ranxo",
+			"casa"
+		],
+		"mida": [
+			2.431,
+			1.869,
+			1.044
+		],
+		"triangles": 14670
+	},
+	"RV_CompostBin": {
+		"familia": "natura",
+		"descripcio": "Compostador de taulons amb forca clavada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"hort",
+			"jardí",
+			"ranxo"
+		],
+		"mida": [
+			1.308,
+			1.555,
+			1.113
+		],
+		"triangles": 8604
+	},
+	"RV_FirewoodStack": {
+		"familia": "natura",
+		"descripcio": "Pila de llenya amb piló i destral",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"ranxo",
+			"campament",
+			"casa"
+		],
+		"mida": [
+			2.207,
+			0.941,
+			1.344
+		],
+		"triangles": 4932
+	},
+	"RV_ScarecrowCoat": {
+		"familia": "natura",
+		"descripcio": "Espantaocells amb americana, barret de palla i un corb",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"hort",
+			"camp",
+			"ranxo"
+		],
+		"mida": [
+			1.659,
+			1.772,
+			0.468
+		],
+		"triangles": 7468
+	}
+}

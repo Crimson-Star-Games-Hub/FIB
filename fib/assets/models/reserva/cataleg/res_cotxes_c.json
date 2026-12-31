@@ -1,0 +1,70 @@
+{
+	"RV_CarBurnt": {
+		"familia": "vehicles",
+		"descripcio": "Berlina cremada fins a la xapa, sense gomes ni vidres",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"ruïna",
+			"cotxe",
+			"barricada"
+		],
+		"mida": [
+			2.394,
+			1.309,
+			4.493
+		],
+		"triangles": 28464
+	},
+	"RV_CarStripped": {
+		"familia": "vehicles",
+		"descripcio": "Compacte desballestat sobre maons, sense rodes ni porta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"poble",
+			"cotxe",
+			"garatge"
+		],
+		"mida": [
+			3.075,
+			1.55,
+			3.866
+		],
+		"triangles": 29446
+	},
+	"RV_CarCovered": {
+		"familia": "vehicles",
+		"descripcio": "Cotxe tapat amb una lona lligada amb cordes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"garatge",
+			"pati",
+			"cotxe",
+			"mansió"
+		],
+		"mida": [
+			2.207,
+			1.503,
+			4.524
+		],
+		"triangles": 17848
+	},
+	"RV_CarOverturned": {
+		"familia": "vehicles",
+		"descripcio": "Berlina bolcada de costat amb el baix a la vista",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carretera",
+			"ruïna",
+			"cotxe",
+			"barricada"
+		],
+		"mida": [
+			1.575,
+			1.686,
+			4.508
+		],
+		"triangles": 29460
+	}
+}

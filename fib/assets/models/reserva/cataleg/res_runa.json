@@ -1,0 +1,315 @@
+{
+	"RV_RubbleSmall": {
+		"familia": "runa",
+		"descripcio": "Munt de runa petit",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			1.245,
+			0.328,
+			1.082
+		],
+		"triangles": 2087
+	},
+	"RV_RubbleMedium": {
+		"familia": "runa",
+		"descripcio": "Munt de runa mitjà amb llosa armada i biga",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			2.309,
+			0.856,
+			1.754
+		],
+		"triangles": 4217
+	},
+	"RV_RubbleLarge": {
+		"familia": "runa",
+		"descripcio": "Munt de runa gran amb forjat, bigues i ferros",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			3.984,
+			1.867,
+			3.091
+		],
+		"triangles": 7579
+	},
+	"RV_RubbleCorner": {
+		"familia": "runa",
+		"descripcio": "Munt de runa de cantonada (parets a x = -0,8 i al fons, z = -0,8 a Godot)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			1.514,
+			1.417,
+			1.541
+		],
+		"triangles": 4214
+	},
+	"RV_RubbleWall": {
+		"familia": "runa",
+		"descripcio": "Munt de runa recolzat a paret (darrere pla a l'origen, base a terra)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			2.585,
+			1.443,
+			0.966
+		],
+		"triangles": 3325
+	},
+	"RV_RubbleRamp": {
+		"familia": "runa",
+		"descripcio": "Rampa de runa transitable fins a 1,1 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc",
+			"accés"
+		],
+		"mida": [
+			2.744,
+			1.17,
+			3.718
+		],
+		"triangles": 6679
+	},
+	"RV_SlabFallen": {
+		"familia": "runa",
+		"descripcio": "Llosa de forjat caiguda amb biguetes i armadura",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			2.983,
+			1.237,
+			2.839
+		],
+		"triangles": 5997
+	},
+	"RV_BeamsCrossed": {
+		"familia": "runa",
+		"descripcio": "Bigues de fusta i formigó caigudes i creuades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			3.322,
+			0.978,
+			2.387
+		],
+		"triangles": 2900
+	},
+	"RV_SteelBeamBent": {
+		"familia": "runa",
+		"descripcio": "Biga d'acer en I vinclada i torta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc",
+			"fàbrica"
+		],
+		"mida": [
+			3.115,
+			0.988,
+			0.763
+		],
+		"triangles": 1411
+	},
+	"RV_ColumnBroken": {
+		"familia": "runa",
+		"descripcio": "Pilar déco trencat amb els ferros a l'aire i el fust a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc",
+			"mansió",
+			"ajuntament"
+		],
+		"mida": [
+			2.298,
+			1.553,
+			1.667
+		],
+		"triangles": 4683
+	},
+	"RV_LathCeilingFallen": {
+		"familia": "runa",
+		"descripcio": "Sostre d'escaiola ensorrat, amb llates i mig rosetó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"mansió",
+			"casa",
+			"motel"
+		],
+		"mida": [
+			2.832,
+			0.498,
+			2.115
+		],
+		"triangles": 7525
+	},
+	"RV_CeilingTilesHanging": {
+		"familia": "runa",
+		"descripcio": "Cel ras de plaques vençut, penjant dels perfils",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"ruïna",
+			"hospital",
+			"ajuntament",
+			"oficina"
+		],
+		"mida": [
+			2.425,
+			0.997,
+			1.824
+		],
+		"triangles": 2864
+	},
+	"RV_WallBrokenStraight": {
+		"familia": "runa",
+		"descripcio": "Tram de mur de maó enderrocat en diagonal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			2.753,
+			2.39,
+			1.25
+		],
+		"triangles": 5040
+	},
+	"RV_WallBrokenHole": {
+		"familia": "runa",
+		"descripcio": "Mur de maó amb un forat per on es pot passar",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc",
+			"accés"
+		],
+		"mida": [
+			3.025,
+			2.601,
+			1.104
+		],
+		"triangles": 7104
+	},
+	"RV_WallBrokenCorner": {
+		"familia": "runa",
+		"descripcio": "Cantonada de murs enderrocada amb runa al racó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			2.017,
+			2.25,
+			2.26
+		],
+		"triangles": 7383
+	},
+	"RV_WallHoleEdge": {
+		"familia": "runa",
+		"descripcio": "Vora de maons per posar al voltant d'un forat de paret (centre buit; z = 0 al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			2.042,
+			2.379,
+			0.157
+		],
+		"triangles": 2564
+	},
+	"RV_BrickHeap": {
+		"familia": "runa",
+		"descripcio": "Munt de maons",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc",
+			"obra"
+		],
+		"mida": [
+			1.675,
+			0.517,
+			1.451
+		],
+		"triangles": 3011
+	},
+	"RV_RoofTileHeap": {
+		"familia": "runa",
+		"descripcio": "Munt de teules àrabs trencades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc",
+			"poble"
+		],
+		"mida": [
+			1.765,
+			0.539,
+			1.383
+		],
+		"triangles": 9768
+	}
+}

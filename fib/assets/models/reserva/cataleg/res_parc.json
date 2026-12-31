@@ -1,0 +1,228 @@
+{
+	"RV_ParkSwings": {
+		"familia": "carrer",
+		"descripcio": "Gronxador doble de tub blau",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"escola",
+			"jocs"
+		],
+		"mida": [
+			4.244,
+			2.46,
+			2.053
+		],
+		"triangles": 13836
+	},
+	"RV_ParkSwingsBroken": {
+		"familia": "carrer",
+		"descripcio": "Gronxador doble amb una cadena trencada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"escola",
+			"jocs",
+			"ruïna"
+		],
+		"mida": [
+			4.244,
+			2.46,
+			2.053
+		],
+		"triangles": 12244
+	},
+	"RV_ParkSlide": {
+		"familia": "carrer",
+		"descripcio": "Tobogan de xapa amb escala",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"escola",
+			"jocs"
+		],
+		"mida": [
+			1.04,
+			2.531,
+			4.162
+		],
+		"triangles": 5248
+	},
+	"RV_ParkSeesaw": {
+		"familia": "carrer",
+		"descripcio": "Balancí de tauló vermell",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"escola",
+			"jocs"
+		],
+		"mida": [
+			0.66,
+			1.216,
+			3.235
+		],
+		"triangles": 2496
+	},
+	"RV_ParkCarousel": {
+		"familia": "carrer",
+		"descripcio": "Carrusel de plat giratori",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"escola",
+			"jocs"
+		],
+		"mida": [
+			2.224,
+			0.937,
+			2.266
+		],
+		"triangles": 4148
+	},
+	"RV_ParkIgloo": {
+		"familia": "carrer",
+		"descripcio": "Iglú de barres de colors",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"escola",
+			"jocs"
+		],
+		"mida": [
+			3.16,
+			1.536,
+			2.966
+		],
+		"triangles": 7884
+	},
+	"RV_ParkSpringHorse": {
+		"familia": "carrer",
+		"descripcio": "Cavallet de molla",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"escola",
+			"jocs"
+		],
+		"mida": [
+			0.6,
+			1.153,
+			1.064
+		],
+		"triangles": 3690
+	},
+	"RV_ParkSandbox": {
+		"familia": "carrer",
+		"descripcio": "Sorral de troncs amb galleda i pala",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"escola",
+			"jocs"
+		],
+		"mida": [
+			2.525,
+			0.495,
+			2.4
+		],
+		"triangles": 5612
+	},
+	"RV_ParkChessTable": {
+		"familia": "carrer",
+		"descripcio": "Taula d'escacs de pedra amb tamborets",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"plaça",
+			"jocs"
+		],
+		"mida": [
+			2.116,
+			0.869,
+			2.116
+		],
+		"triangles": 4856
+	},
+	"RV_ParkPicnicTable": {
+		"familia": "carrer",
+		"descripcio": "Taula de pícnic amb un banc trencat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"bosc",
+			"platja"
+		],
+		"mida": [
+			1.86,
+			1.055,
+			2.087
+		],
+		"triangles": 2784
+	},
+	"RV_ParkPergola": {
+		"familia": "carrer",
+		"descripcio": "Pèrgola de maó i bigues amb parra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"jardí",
+			"mansió",
+			"pati"
+		],
+		"mida": [
+			3.703,
+			2.63,
+			2.731
+		],
+		"triangles": 14464
+	},
+	"RV_ParkFootballGoal": {
+		"familia": "carrer",
+		"descripcio": "Porteria de futbol amb la xarxa esparracada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"escola",
+			"esport"
+		],
+		"mida": [
+			3.18,
+			2.04,
+			1.054
+		],
+		"triangles": 4930
+	},
+	"RV_ParkBasketHoop": {
+		"familia": "carrer",
+		"descripcio": "Cistella de carrer amb xarxa de cadena",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"escola",
+			"esport"
+		],
+		"mida": [
+			1.8,
+			3.951,
+			1.874
+		],
+		"triangles": 12508
+	},
+	"RV_ParkGate": {
+		"familia": "carrer",
+		"descripcio": "Porta de parc amb pilars, arc i fulles de ferro",
+		"muntatge": "terra",
+		"etiquetes": [
+			"parc",
+			"jardí",
+			"cementiri"
+		],
+		"mida": [
+			4.23,
+			3.493,
+			1.462
+		],
+		"triangles": 14228
+	}
+}

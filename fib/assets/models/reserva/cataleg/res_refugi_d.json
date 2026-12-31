@@ -1,0 +1,52 @@
+{
+	"RV_SurvivorShelf": {
+		"familia": "refugi",
+		"descripcio": "Estanteria de provisions de supervivent",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"magatzem",
+			"casa",
+			"búnker"
+		],
+		"mida": [
+			1.284,
+			1.92,
+			0.504
+		],
+		"triangles": 12724
+	},
+	"RV_AmmoWorkshop": {
+		"familia": "refugi",
+		"descripcio": "Taller de recàrrega de munició",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"taller",
+			"militar",
+			"búnker"
+		],
+		"mida": [
+			1.361,
+			1.52,
+			0.73
+		],
+		"triangles": 8120
+	},
+	"RV_RepairBench": {
+		"familia": "refugi",
+		"descripcio": "Banc de reparació amb eines i cargol de banc",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"taller",
+			"garatge"
+		],
+		"mida": [
+			1.562,
+			1.62,
+			0.809
+		],
+		"triangles": 8948
+	}
+}

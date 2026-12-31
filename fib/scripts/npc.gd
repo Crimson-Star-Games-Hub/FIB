@@ -338,6 +338,8 @@ var drops_weapon := false
 ## buida, es tria de manera determinista segons el rol i la zona.
 var top_item: StringName = &""
 var bottom_item: StringName = &""
+## Armadura, barret i màscara que porta (ranura -> id de `GearLibrary`).
+var gear_items: Dictionary = {}
 var _character: ModularCharacter = null
 
 # --- Mòduls ---------------------------------------------------------------------
@@ -530,10 +532,10 @@ func is_active_companion() -> bool:
 	return is_companion and not _dead
 
 
-## Protecció d'armadura que aporta la roba que porta posada l'NPC (peces de
-## dalt i de baix), amb la mateixa taula i límit del 40 % que el jugador.
+## Protecció que aporta el que porta posat l'NPC (roba, armadura, casc i
+## màscara), amb la mateixa taula i límit del 40 % que el jugador.
 func armor_protection_percent(damage_type: StringName) -> int:
-	return Armor.combined_ids_percent([top_item, bottom_item], damage_type)
+	return Armor.combined_ids_percent([top_item, bottom_item] + gear_items.values(), damage_type)
 
 
 ## Rep mal del jugador. Si encara no era hostil, s'hi torna i, si pertany a una

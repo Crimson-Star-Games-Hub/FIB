@@ -1,0 +1,237 @@
+{
+	"RV_PalmTall": {
+		"familia": "natura",
+		"descripcio": "Palmera datilera alta amb faldó de palmes seques i dàtils",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"platja",
+			"plaça",
+			"passeig"
+		],
+		"mida": [
+			5.28,
+			8.874,
+			5.181
+		],
+		"triangles": 13880
+	},
+	"RV_PalmYoung": {
+		"familia": "natura",
+		"descripcio": "Palmera jove de tronc curt i palmes fins a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"platja",
+			"jardí",
+			"passeig"
+		],
+		"mida": [
+			4.553,
+			2.685,
+			4.343
+		],
+		"triangles": 9220
+	},
+	"RV_PalmDead": {
+		"familia": "natura",
+		"descripcio": "Palmera seca, amb el cor podrit i quatre palmes penjant",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"platja",
+			"carrer",
+			"ruïnes"
+		],
+		"mida": [
+			1.924,
+			5.964,
+			1.763
+		],
+		"triangles": 3014
+	},
+	"RV_OrangeTree": {
+		"familia": "natura",
+		"descripcio": "Taronger carregat de taronges, amb alguna a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"hort",
+			"plaça",
+			"jardí"
+		],
+		"mida": [
+			3.128,
+			3.256,
+			2.812
+		],
+		"triangles": 14158
+	},
+	"RV_LemonTree": {
+		"familia": "natura",
+		"descripcio": "Llimoner de dos peus amb llimones",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"hort",
+			"pati",
+			"jardí"
+		],
+		"mida": [
+			2.625,
+			2.955,
+			2.505
+		],
+		"triangles": 12980
+	},
+	"RV_AlmondTreeBloom": {
+		"familia": "natura",
+		"descripcio": "Ametller florit, de branca fosca",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"hort"
+		],
+		"mida": [
+			3.349,
+			4.083,
+			3.203
+		],
+		"triangles": 13888
+	},
+	"RV_OliveTreeOld": {
+		"familia": "natura",
+		"descripcio": "Olivera vella de soca retorçada i partida en dos cossos",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"plaça",
+			"església"
+		],
+		"mida": [
+			3.773,
+			3.284,
+			2.855
+		],
+		"triangles": 14382
+	},
+	"RV_FigTree": {
+		"familia": "natura",
+		"descripcio": "Figuera de diversos peus grisos, amb fulla gran i figues",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"hort",
+			"ruïnes",
+			"pati"
+		],
+		"mida": [
+			3.291,
+			2.862,
+			3.289
+		],
+		"triangles": 14096
+	},
+	"RV_CarobTree": {
+		"familia": "natura",
+		"descripcio": "Garrofer de copa ampla i baixa amb garrofes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"ranxo"
+		],
+		"mida": [
+			4.511,
+			3.462,
+			4.286
+		],
+		"triangles": 13468
+	},
+	"RV_CypressSlim": {
+		"familia": "natura",
+		"descripcio": "Xiprer prim i alt",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"església",
+			"cementiri",
+			"jardí"
+		],
+		"mida": [
+			1.16,
+			5.797,
+			1.181
+		],
+		"triangles": 10956
+	},
+	"RV_CypressBroad": {
+		"familia": "natura",
+		"descripcio": "Xiprer baix i ample, una mica vinclat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"cementiri",
+			"jardí",
+			"carrer"
+		],
+		"mida": [
+			1.366,
+			3.807,
+			1.402
+		],
+		"triangles": 10356
+	},
+	"RV_Eucalyptus": {
+		"familia": "natura",
+		"descripcio": "Eucaliptus alt amb l'escorça a tires",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"carretera",
+			"camp",
+			"rambla"
+		],
+		"mida": [
+			4.4,
+			8.714,
+			4.287
+		],
+		"triangles": 12304
+	},
+	"RV_Tamarisk": {
+		"familia": "natura",
+		"descripcio": "Tamariu tort pel vent, amb plomalls rosats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"platja",
+			"rambla"
+		],
+		"mida": [
+			3.736,
+			2.982,
+			2.709
+		],
+		"triangles": 13320
+	},
+	"RV_DeadOrchardTree": {
+		"familia": "natura",
+		"descripcio": "Fruiter mort, tot brancatge pelat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"hort",
+			"camp",
+			"ruïnes"
+		],
+		"mida": [
+			3.636,
+			4.236,
+			3.55
+		],
+		"triangles": 11816
+	}
+}

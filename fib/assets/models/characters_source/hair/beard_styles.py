@@ -1,4 +1,4 @@
-"""Les dues barbes del joc: on creixen, cap on es pentinen i com són de llargues.
+"""Les barbes del joc: on creixen, cap on es pentinen i com són de llargues.
 
 L'ordre i els noms són els de `CharacterStyleLibrary.BEARD_NODE_NAMES`. Tot es
 mesura en metres des del cim del cap (`d`), perquè la cara no té una altra
@@ -52,7 +52,7 @@ def _jaw(head):
                      & (v[:, :, 2].min(axis=1) > 0.02)]
 
 
-def _roots(g, count, margin):
+def _roots(g, count, margin, keep=None):
     """Punts repartits sobre la pell de la barba: (punt, normal)."""
     head, rng = g.head, g.rng
     v = head.verts[_jaw(head)]
@@ -65,7 +65,7 @@ def _roots(g, count, margin):
         a, b, c = v[min(int(np.searchsorted(cum, rng.random())), len(v) - 1)]
         r, s = math.sqrt(rng.random()), rng.random()
         p = Vector(a * (1 - r) + b * (r * (1 - s)) + c * (r * s))
-        if inside_beard(head, p) < margin or not _outside(head, p):
+        if inside_beard(head, p) < margin or (keep and not keep(p)) or not _outside(head, p):
             continue
         if any((p - q[0]).length < spacing for q in out[-60:]):
             continue
@@ -82,15 +82,15 @@ def _comb(head, p):
     return Vector((-p.x * 3.0, -1.0, 0.35)), False
 
 
-def _grow(g, count, length, thick, width, segs, columns, *, messy=0.16, margin=0.0006, dark=0.75, moustache=1.0):
+def _grow(g, count, length, thick, width, segs, columns, *, messy=0.16, margin=0.0006, dark=0.75, moustache=1.0, keep=None, lip_max=0.013):
     head, rng = g.head, g.rng
-    for p, n in _roots(g, count, margin):
+    for p, n in _roots(g, count, margin, keep):
         comb, lip = _comb(head, p)
         depth = float(rng.random())
         inner = smooth(0.0, 0.012, inside_beard(head, p))
         long = length(head.top - p.y, p) * (0.45 + 0.55 * inner) * float(rng.uniform(0.75, 1.2))
         if lip:
-            long = min(long, 0.013) * moustache
+            long = min(long, lip_max) * moustache
         if n.y < -0.55:
             # Sota la barbeta el pèl és curt i va endavant: només dona gruix.
             long = min(long, 0.011)
@@ -109,7 +109,7 @@ def _grow(g, count, length, thick, width, segs, columns, *, messy=0.16, margin=0
                root_dark=dark, taper=0.75, soft=0.35, curve=0.30)
 
 
-def _shell(g, dark, density=1.0):
+def _shell(g, dark, density=1.0, keep=None):
     """La pell mateixa, repetida un pèl per sobre i pintada amb el casquet."""
     head = g.head
     tris = _jaw(head)
@@ -121,7 +121,7 @@ def _shell(g, dark, density=1.0):
     for tri in tris:
         corners = [Vector(head.verts[i]) for i in tri]
         inner = [inside_beard(head, c) + SHELL_MARGIN for c in corners]
-        if max(inner) <= 0.0 or not _outside(head, sum(corners, Vector()) / 3.0):
+        if max(inner) <= 0.0 or (keep and not keep(sum(corners, Vector()) / 3.0)) or not _outside(head, sum(corners, Vector()) / 3.0):
             continue
         base = len(g.pos)
         for i, c, m in zip(tri, corners, inner):
@@ -153,7 +153,56 @@ def full(g):
     _grow(g, 420, length, 0.0095, 0.0115, 3, [2, 3, 3, 4], messy=0.10, dark=0.88)
 
 
-BEARDS = [("BeardScruffy", scruffy), ("BeardFull", full)]
+def _lip(head):
+    """Zona del bigoti."""
+    return lambda p: head.top - p.y < MOUTH[0] + 0.002 and abs(p.x) < 0.036 and p.z > 0.115
+
+
+def _goatee(head):
+    """Zona de la pera: mentó i la mosca de sota el llavi."""
+    return lambda p: head.top - p.y > MOUTH[0] - 0.004 and abs(p.x) < 0.024 + 0.10 * max(head.top - p.y - 0.205, 0.0) and p.z > 0.085
+
+
+def moustache(g):
+    """Bigoti gros amb les puntes caigudes, i la resta afaitada."""
+    head = g.head
+    _shell(g, 0.62, 0.8, _lip(head))
+    _grow(g, 330, lambda d, p: 0.024, 0.0060, 0.0085, 4, [1, 2, 3], messy=0.06, dark=0.75, keep=_lip(head), lip_max=0.024)
+    _grow(g, 230, lambda d, p: 0.020, 0.0095, 0.0080, 4, [2, 3, 4], messy=0.09, dark=0.85, keep=_lip(head), lip_max=0.021)
+
+
+def goatee(g):
+    head = g.head
+    lip, chin = _lip(head), _goatee(head)
+    both = lambda p: lip(p) or chin(p)
+    _shell(g, 0.70, 0.9, both)
+    length = lambda d, p: 0.012 + 0.024 * smooth(0.196, 0.222, d) * smooth(0.030, 0.006, abs(p.x))
+    _grow(g, 400, length, 0.0060, 0.0100, 4, [1, 2, 3], messy=0.07, dark=0.78, keep=both)
+    _grow(g, 260, length, 0.0100, 0.0095, 4, [2, 3, 4], messy=0.10, dark=0.86, keep=both)
+
+
+def long_beard(g):
+    """Fins al pit, de qui fa anys que no troba cap barber."""
+    def length(d, p):
+        chin = smooth(0.070, 0.012, abs(p.x)) * smooth(0.185, 0.220, d)
+        return 0.014 + 0.026 * smooth(0.150, 0.212, d) + 0.075 * chin
+    _shell(g, 0.66)
+    _grow(g, 440, length, 0.0080, 0.0150, 7, [0, 1, 2], messy=0.07, dark=0.66, moustache=1.3)
+    _grow(g, 420, length, 0.0170, 0.0135, 7, [1, 2, 3, 4], messy=0.11, dark=0.82, moustache=1.3)
+
+
+def mutton(g):
+    """Patilles amples unides al bigoti, amb el mentó net."""
+    head, lip = g.head, _lip(g.head)
+    keep = lambda p: lip(p) or abs(p.x) > 0.034
+    length = lambda d, p: 0.013 + 0.012 * smooth(0.140, 0.200, d)
+    _shell(g, 0.70, 0.95, keep)
+    _grow(g, 430, length, 0.0065, 0.0120, 3, [1, 2, 3], messy=0.09, dark=0.78, keep=keep)
+    _grow(g, 330, length, 0.0115, 0.0110, 3, [2, 3, 4], messy=0.13, dark=0.86, keep=keep)
+
+
+BEARDS = [("BeardScruffy", scruffy), ("BeardFull", full), ("BeardMoustache", moustache), ("BeardGoatee", goatee),
+          ("BeardLong", long_beard), ("BeardMutton", mutton)]
 
 
 def build(head, name):

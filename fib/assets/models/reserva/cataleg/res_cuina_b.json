@@ -1,0 +1,359 @@
+{
+	"RV_CoffeeGrinder": {
+		"familia": "cuina",
+		"descripcio": "Molinet de cafè de caixa amb maneta",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"casa"
+		],
+		"mida": [
+			0.212,
+			0.245,
+			0.188
+		],
+		"triangles": 1628
+	},
+	"RV_MokaPot": {
+		"familia": "cuina",
+		"descripcio": "Cafetera italiana d'alumini",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"campament",
+			"casa"
+		],
+		"mida": [
+			0.167,
+			0.209,
+			0.1
+		],
+		"triangles": 1060
+	},
+	"RV_StandMixer": {
+		"familia": "cuina",
+		"descripcio": "Batedora planetària dels cinquanta amb bol",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"pastisseria",
+			"casa"
+		],
+		"mida": [
+			0.278,
+			0.354,
+			0.47
+		],
+		"triangles": 5378
+	},
+	"RV_KitchenScale": {
+		"familia": "cuina",
+		"descripcio": "Bàscula de cuina d'esfera amb pomes",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"botiga",
+			"mercat"
+		],
+		"mida": [
+			0.244,
+			0.284,
+			0.244
+		],
+		"triangles": 3712
+	},
+	"RV_PressureCooker": {
+		"familia": "cuina",
+		"descripcio": "Olla exprés d'alumini amb pont de cargol",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"casa"
+		],
+		"mida": [
+			0.292,
+			0.242,
+			0.478
+		],
+		"triangles": 2832
+	},
+	"RV_PaellaTrivet": {
+		"familia": "cuina",
+		"descripcio": "Paella gran amb arròs sobre trespeus i cremador de gas",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"poble",
+			"platja",
+			"festa",
+			"campament"
+		],
+		"mida": [
+			0.823,
+			0.735,
+			0.832
+		],
+		"triangles": 10640
+	},
+	"RV_HangingPans": {
+		"familia": "cuina",
+		"descripcio": "Barra de paret amb paelles, cassó i estris (z = 0 a la barra)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"mansió"
+		],
+		"mida": [
+			1.031,
+			0.5,
+			0.087
+		],
+		"triangles": 6502
+	},
+	"RV_DishDrainer": {
+		"familia": "cuina",
+		"descripcio": "Escorreplats de filferro amb plats, gots i coberts",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"casa"
+		],
+		"mida": [
+			0.468,
+			0.261,
+			0.348
+		],
+		"triangles": 6500
+	},
+	"RV_Cantir": {
+		"familia": "cuina",
+		"descripcio": "Càntir blanc amb nansa de pont i galet",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"poble",
+			"casa"
+		],
+		"mida": [
+			0.252,
+			0.281,
+			0.228
+		],
+		"triangles": 4072
+	},
+	"RV_Botijo": {
+		"familia": "cuina",
+		"descripcio": "Botijo de fang vermell sobre el seu plat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"poble",
+			"camp"
+		],
+		"mida": [
+			0.25,
+			0.311,
+			0.25
+		],
+		"triangles": 4368
+	},
+	"RV_DemijohnWicker": {
+		"familia": "cuina",
+		"descripcio": "Garrafa de vidre folrada de vímet",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"celler",
+			"rebost",
+			"poble"
+		],
+		"mida": [
+			0.436,
+			0.487,
+			0.37
+		],
+		"triangles": 9014
+	},
+	"RV_Porron": {
+		"familia": "cuina",
+		"descripcio": "Porró de vidre amb vi negre",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"poble"
+		],
+		"mida": [
+			0.252,
+			0.234,
+			0.149
+		],
+		"triangles": 2148
+	},
+	"RV_MortarPestle": {
+		"familia": "cuina",
+		"descripcio": "Morter de ceràmica amb mà de fusta, allioli i alls",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"poble",
+			"farmàcia"
+		],
+		"mida": [
+			0.251,
+			0.174,
+			0.169
+		],
+		"triangles": 4248
+	},
+	"RV_MeatGrinder": {
+		"familia": "cuina",
+		"descripcio": "Picadora de carn manual cargolada a un banc, amb plat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"carnisseria"
+		],
+		"mida": [
+			0.3,
+			0.384,
+			0.423
+		],
+		"triangles": 7192
+	},
+	"RV_KnifeBlock": {
+		"familia": "cuina",
+		"descripcio": "Bloc de ganivets amb xaira i tisores",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"bar"
+		],
+		"mida": [
+			0.249,
+			0.311,
+			0.214
+		],
+		"triangles": 2660
+	},
+	"RV_DirtyDishes": {
+		"familia": "cuina",
+		"descripcio": "Pila de plats i tasses bruts",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"motel",
+			"abandonat"
+		],
+		"mida": [
+			0.627,
+			0.26,
+			0.286
+		],
+		"triangles": 8622
+	},
+	"RV_PlaceSetting": {
+		"familia": "cuina",
+		"descripcio": "Servei parat amb plats, coberts, tovalló i copa",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"menjador",
+			"mansió",
+			"bar",
+			"motel"
+		],
+		"mida": [
+			0.478,
+			0.173,
+			0.366
+		],
+		"triangles": 7598
+	},
+	"RV_TeaKettle": {
+		"familia": "cuina",
+		"descripcio": "Tetera d'esmalt vermell escantonada",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"casa",
+			"campament"
+		],
+		"mida": [
+			0.294,
+			0.24,
+			0.225
+		],
+		"triangles": 3272
+	},
+	"RV_ThermosFlask": {
+		"familia": "cuina",
+		"descripcio": "Termos de quadres amb el got ple",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"oficina",
+			"campament",
+			"fàbrica"
+		],
+		"mida": [
+			0.216,
+			0.287,
+			0.114
+		],
+		"triangles": 2604
+	},
+	"RV_TinStack": {
+		"familia": "cuina",
+		"descripcio": "Llaunes apilades, una oberta amb cullera",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"rebost",
+			"búnker",
+			"botiga"
+		],
+		"mida": [
+			0.52,
+			0.331,
+			0.257
+		],
+		"triangles": 9108
+	},
+	"RV_PreserveJars": {
+		"familia": "cuina",
+		"descripcio": "Pots de conserva casolana i mel",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"rebost",
+			"mercat"
+		],
+		"mida": [
+			0.334,
+			0.165,
+			0.204
+		],
+		"triangles": 3864
+	},
+	"RV_CanisterSet": {
+		"familia": "cuina",
+		"descripcio": "Joc de pots d'esmalt en escala",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"casa",
+			"botiga"
+		],
+		"mida": [
+			0.434,
+			0.213,
+			0.128
+		],
+		"triangles": 3704
+	}
+}

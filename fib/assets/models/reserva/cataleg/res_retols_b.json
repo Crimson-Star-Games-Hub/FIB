@@ -1,0 +1,302 @@
+{
+	"RV_SignMercado": {
+		"familia": "retols",
+		"descripcio": "MERCADO: arc de ferro forjat amb lletres daurades i cistell de fruita",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"mercat"
+		],
+		"mida": [
+			2.606,
+			1.438,
+			0.346
+		],
+		"triangles": 6940
+	},
+	"RV_SignPanaderia": {
+		"familia": "retols",
+		"descripcio": "PANADERÍA: tauler crema amb espigues i pa",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"forn",
+			"menjar"
+		],
+		"mida": [
+			2.324,
+			0.624,
+			0.102
+		],
+		"triangles": 13534
+	},
+	"RV_SignCarniceria": {
+		"familia": "retols",
+		"descripcio": "CARNICERÍA: xapa granat amb cap de bou",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"carnisseria",
+			"mercat"
+		],
+		"mida": [
+			2.908,
+			0.688,
+			0.267
+		],
+		"triangles": 5230
+	},
+	"RV_SignPescaderia": {
+		"familia": "retols",
+		"descripcio": "PESCADERÍA: tauler blau amb onades i peix de zinc",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"peixateria",
+			"port",
+			"mercat"
+		],
+		"mida": [
+			2.76,
+			0.502,
+			0.149
+		],
+		"triangles": 4140
+	},
+	"RV_SignPeluqueria": {
+		"familia": "retols",
+		"descripcio": "PELUQUERÍA amb tisores i pal de barber",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"barberia"
+		],
+		"mida": [
+			2.469,
+			0.686,
+			0.197
+		],
+		"triangles": 11152
+	},
+	"RV_BarberPole": {
+		"familia": "retols",
+		"descripcio": "Pal de barber de paret amb globus",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"barberia"
+		],
+		"mida": [
+			0.168,
+			0.857,
+			0.246
+		],
+		"triangles": 3128
+	},
+	"RV_SignUltramarinos": {
+		"familia": "retols",
+		"descripcio": "ULTRAMARINOS: façana de fusta verda amb cornisa i mènsules",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"colmado",
+			"menjar"
+		],
+		"mida": [
+			3.2,
+			0.642,
+			0.172
+		],
+		"triangles": 7720
+	},
+	"RV_SignFerreteria": {
+		"familia": "retols",
+		"descripcio": "FERRETERÍA: lletres de ferro amb clau, martell i clau fixa",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"ferreteria",
+			"taller"
+		],
+		"mida": [
+			2.774,
+			0.547,
+			0.108
+		],
+		"triangles": 3892
+	},
+	"RV_SignZapateria": {
+		"familia": "retols",
+		"descripcio": "ZAPATERÍA: mènsula de forja amb oval i sabata penjada",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"sabateria"
+		],
+		"mida": [
+			0.176,
+			0.747,
+			0.912
+		],
+		"triangles": 6982
+	},
+	"RV_SignRelojeria": {
+		"familia": "retols",
+		"descripcio": "RELOJERÍA: rellotge de dues cares en mènsula",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"rellotgeria",
+			"plaça"
+		],
+		"mida": [
+			0.188,
+			0.83,
+			0.792
+		],
+		"triangles": 11484
+	},
+	"RV_SignOptica": {
+		"familia": "retols",
+		"descripcio": "ÓPTICA: ulleres gegants penjades d'una mènsula",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"òptica"
+		],
+		"mida": [
+			0.167,
+			0.843,
+			1.032
+		],
+		"triangles": 5076
+	},
+	"RV_SignTaller": {
+		"familia": "retols",
+		"descripcio": "TALLER: planxa groga amb roda dentada i clau",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"taller",
+			"garatge",
+			"indústria"
+		],
+		"mida": [
+			2.3,
+			0.56,
+			0.091
+		],
+		"triangles": 4560
+	},
+	"RV_SignFarmacia": {
+		"familia": "retols",
+		"descripcio": "FARMACIA: vidre negre déco amb copa i serp",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"farmàcia",
+			"déco"
+		],
+		"mida": [
+			2.52,
+			0.5,
+			0.168
+		],
+		"triangles": 4930
+	},
+	"RV_SignCorreos": {
+		"familia": "retols",
+		"descripcio": "CORREOS: escut oval amb corneta de llautó",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"edifici públic",
+			"correus"
+		],
+		"mida": [
+			1.197,
+			0.944,
+			0.144
+		],
+		"triangles": 5752
+	},
+	"RV_SignPolicia": {
+		"familia": "retols",
+		"descripcio": "POLICÍA: caixa de llum en bandera",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"edifici públic",
+			"policia"
+		],
+		"mida": [
+			0.218,
+			0.468,
+			0.89
+		],
+		"triangles": 3492
+	},
+	"RV_SignEscuela": {
+		"familia": "retols",
+		"descripcio": "ESCUELA: placa de pedra amb llibre obert",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"edifici públic",
+			"escola"
+		],
+		"mida": [
+			1.96,
+			0.73,
+			0.121
+		],
+		"triangles": 3066
+	},
+	"RV_SignEstacion": {
+		"familia": "retols",
+		"descripcio": "ESTACIÓN: tauler esmaltat de dues cares en mènsula",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"edifici públic",
+			"estació",
+			"ferrocarril"
+		],
+		"mida": [
+			0.08,
+			0.604,
+			1.672
+		],
+		"triangles": 4436
+	}
+}

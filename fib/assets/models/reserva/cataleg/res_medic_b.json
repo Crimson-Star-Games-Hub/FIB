@@ -1,0 +1,224 @@
+{
+	"RV_MedicalScale": {
+		"familia": "medic",
+		"descripcio": "Bàscula mèdica amb tallímetre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"consulta",
+			"hospital",
+			"escola"
+		],
+		"mida": [
+			0.443,
+			2.06,
+			0.57
+		],
+		"triangles": 3844
+	},
+	"RV_EyeChart": {
+		"familia": "medic",
+		"descripcio": "Optotip de paret amb llum de llautó i punter",
+		"muntatge": "paret",
+		"etiquetes": [
+			"consulta",
+			"hospital",
+			"escola"
+		],
+		"mida": [
+			0.481,
+			1.01,
+			0.194
+		],
+		"triangles": 1298
+	},
+	"RV_BabyCot": {
+		"familia": "medic",
+		"descripcio": "Bressol de nounats amb manta remenada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"maternitat"
+		],
+		"mida": [
+			0.732,
+			1.032,
+			0.548
+		],
+		"triangles": 9268
+	},
+	"RV_BabyIncubator": {
+		"familia": "medic",
+		"descripcio": "Incubadora de nadons amb cúpula de vidre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"maternitat",
+			"laboratori"
+		],
+		"mida": [
+			0.92,
+			1.271,
+			0.669
+		],
+		"triangles": 9016
+	},
+	"RV_Crutches": {
+		"familia": "medic",
+		"descripcio": "Parell de crosses de fusta recolzades; z = 0 al terra",
+		"muntatge": "paret",
+		"etiquetes": [
+			"hospital",
+			"casa",
+			"consulta"
+		],
+		"mida": [
+			0.422,
+			1.269,
+			0.21
+		],
+		"triangles": 2608
+	},
+	"RV_ProstheticLeg": {
+		"familia": "medic",
+		"descripcio": "Cama ortopèdica de fusta i cuir",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"casa",
+			"taller"
+		],
+		"mida": [
+			0.196,
+			0.722,
+			0.282
+		],
+		"triangles": 5972
+	},
+	"RV_ProstheticArm": {
+		"familia": "medic",
+		"descripcio": "Braç ortopèdic amb mà articulada",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"hospital",
+			"casa",
+			"taller"
+		],
+		"mida": [
+			0.746,
+			0.094,
+			0.247
+		],
+		"triangles": 6096
+	},
+	"RV_DoctorBag": {
+		"familia": "medic",
+		"descripcio": "Maletí de metge obert amb fonendoscopi",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"consulta",
+			"casa",
+			"hospital"
+		],
+		"mida": [
+			0.452,
+			0.282,
+			0.343
+		],
+		"triangles": 8004
+	},
+	"RV_FirstAidCabinet": {
+		"familia": "medic",
+		"descripcio": "Farmaciola de paret oberta",
+		"muntatge": "paret",
+		"etiquetes": [
+			"hospital",
+			"fàbrica",
+			"casa",
+			"bunker"
+		],
+		"mida": [
+			0.537,
+			0.58,
+			0.554
+		],
+		"triangles": 3508
+	},
+	"RV_BloodPressureKit": {
+		"familia": "medic",
+		"descripcio": "Tensiòmetre de mercuri amb braçal",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"consulta",
+			"hospital"
+		],
+		"mida": [
+			0.559,
+			0.392,
+			0.369
+		],
+		"triangles": 3296
+	},
+	"RV_SyringeBox": {
+		"familia": "medic",
+		"descripcio": "Estoig de xeringues de vidre i vials",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"hospital",
+			"laboratori",
+			"refugi"
+		],
+		"mida": [
+			0.41,
+			0.178,
+			0.258
+		],
+		"triangles": 2896
+	},
+	"RV_FieldStretcher": {
+		"familia": "medic",
+		"descripcio": "Llitera de campanya de lona",
+		"muntatge": "terra",
+		"etiquetes": [
+			"campament",
+			"hospital",
+			"bunker"
+		],
+		"mida": [
+			0.591,
+			0.271,
+			2.245
+		],
+		"triangles": 7960
+	},
+	"RV_QuarantineCurtain": {
+		"familia": "medic",
+		"descripcio": "Cortina de plàstic de quarantena amb marc",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"laboratori",
+			"bunker"
+		],
+		"mida": [
+			2.036,
+			2.2,
+			0.843
+		],
+		"triangles": 13422
+	},
+	"RV_LaundryCart": {
+		"familia": "medic",
+		"descripcio": "Carro de bugada ple de llençols",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"motel"
+		],
+		"mida": [
+			0.961,
+			1.063,
+			0.673
+		],
+		"triangles": 13540
+	}
+}

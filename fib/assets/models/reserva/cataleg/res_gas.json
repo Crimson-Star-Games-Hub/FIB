@@ -1,0 +1,36 @@
+{
+	"RV_ButaneOrange": {
+		"familia": "vida",
+		"descripcio": "Bombona de butà taronja",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"cuina",
+			"carrer",
+			"gas"
+		],
+		"mida": [
+			0.307,
+			0.572,
+			0.307
+		],
+		"triangles": 1744
+	},
+	"RV_ButaneStove": {
+		"familia": "vida",
+		"descripcio": "Bombona blava amb fogó de càmping",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"campament",
+			"cuina",
+			"gas"
+		],
+		"mida": [
+			0.944,
+			0.59,
+			0.473
+		],
+		"triangles": 3756
+	}
+}

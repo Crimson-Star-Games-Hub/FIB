@@ -1,0 +1,263 @@
+{
+	"RV_CafeTableMarble": {
+		"familia": "comerc",
+		"descripcio": "Vetllador de marbre i ferro colat amb cafè servit",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"cafeteria",
+			"hotel",
+			"terrassa"
+		],
+		"mida": [
+			0.622,
+			0.799,
+			0.622
+		],
+		"triangles": 4712
+	},
+	"RV_TerraceTableFolding": {
+		"familia": "comerc",
+		"descripcio": "Taula de terrassa plegable de llistons",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"terrassa",
+			"pati",
+			"platja"
+		],
+		"mida": [
+			0.7,
+			0.733,
+			0.693
+		],
+		"triangles": 1780
+	},
+	"RV_TerraceChairWoven": {
+		"familia": "comerc",
+		"descripcio": "Cadira de terrassa d'alumini i cinta trenada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"terrassa",
+			"platja"
+		],
+		"mida": [
+			0.564,
+			0.891,
+			0.582
+		],
+		"triangles": 7500
+	},
+	"RV_BarStoolChrome": {
+		"familia": "comerc",
+		"descripcio": "Tamboret de barra cromat amb seient de vinil",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"cafeteria",
+			"casino"
+		],
+		"mida": [
+			0.42,
+			0.805,
+			0.42
+		],
+		"triangles": 4284
+	},
+	"RV_BentwoodChair": {
+		"familia": "comerc",
+		"descripcio": "Cadira de cafè de fusta corbada amb reixeta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"cafeteria",
+			"teatre"
+		],
+		"mida": [
+			0.44,
+			0.939,
+			0.497
+		],
+		"triangles": 4336
+	},
+	"RV_BentwoodChairFallen": {
+		"familia": "comerc",
+		"descripcio": "Cadira de cafè de fusta corbada, tombada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"cafeteria",
+			"teatre"
+		],
+		"mida": [
+			0.44,
+			0.471,
+			0.952
+		],
+		"triangles": 4336
+	},
+	"RV_TerraceParasolOpen": {
+		"familia": "comerc",
+		"descripcio": "Ombrel·la de terrassa oberta amb base de ciment",
+		"muntatge": "terra",
+		"etiquetes": [
+			"terrassa",
+			"platja",
+			"pati",
+			"carrer"
+		],
+		"mida": [
+			2.735,
+			2.602,
+			2.735
+		],
+		"triangles": 5880
+	},
+	"RV_TerraceParasolShut": {
+		"familia": "comerc",
+		"descripcio": "Ombrel·la de terrassa plegada i lligada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"terrassa",
+			"platja",
+			"pati",
+			"magatzem"
+		],
+		"mida": [
+			0.59,
+			2.58,
+			0.59
+		],
+		"triangles": 2244
+	},
+	"RV_Foosball": {
+		"familia": "comerc",
+		"descripcio": "Futbolí de bar amb vuit barres",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"recreatius",
+			"refugi"
+		],
+		"mida": [
+			1.416,
+			0.994,
+			1.242
+		],
+		"triangles": 12848
+	},
+	"RV_Pinball": {
+		"familia": "comerc",
+		"descripcio": "Màquina del milió «Viaje Lunar» amb el cap il·luminat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"recreatius",
+			"fira"
+		],
+		"mida": [
+			0.688,
+			1.642,
+			1.402
+		],
+		"triangles": 7660
+	},
+	"RV_DartboardCabinet": {
+		"familia": "comerc",
+		"descripcio": "Diana en armariet amb portes de pissarra i dards (centre a z = 0)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"bar",
+			"recreatius",
+			"refugi"
+		],
+		"mida": [
+			0.8,
+			0.54,
+			0.339
+		],
+		"triangles": 3294
+	},
+	"RV_DominoTable": {
+		"familia": "comerc",
+		"descripcio": "Taula de bar amb una partida de dòmino",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"casino",
+			"refugi"
+		],
+		"mida": [
+			0.824,
+			1.042,
+			0.824
+		],
+		"triangles": 5588
+	},
+	"RV_CigaretteMachine": {
+		"familia": "comerc",
+		"descripcio": "Màquina de tabac de tiradors",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"motel",
+			"estació"
+		],
+		"mida": [
+			0.792,
+			1.525,
+			0.505
+		],
+		"triangles": 5168
+	},
+	"RV_MenuBoard": {
+		"familia": "comerc",
+		"descripcio": "Cavallet de carrer amb el menú a guix",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"carrer",
+			"terrassa"
+		],
+		"mida": [
+			0.636,
+			1.131,
+			0.498
+		],
+		"triangles": 1972
+	},
+	"RV_PedestalFan": {
+		"familia": "comerc",
+		"descripcio": "Ventilador de peu dels anys cinquanta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"oficina",
+			"hotel",
+			"casa"
+		],
+		"mida": [
+			0.582,
+			1.406,
+			0.443
+		],
+		"triangles": 8964
+	},
+	"RV_TableServiceSet": {
+		"familia": "comerc",
+		"descripcio": "Servei de taula: setrilleres, tovalloner, saler i cendrer",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"bar",
+			"cafeteria",
+			"cuina"
+		],
+		"mida": [
+			0.361,
+			0.233,
+			0.221
+		],
+		"triangles": 4190
+	}
+}

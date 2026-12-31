@@ -1,0 +1,87 @@
+{
+	"RV_FieldShower": {
+		"familia": "refugi",
+		"descripcio": "Dutxa de campanya amb bidó elevat i cortines",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"higiene",
+			"exterior",
+			"campament"
+		],
+		"mida": [
+			1.312,
+			2.834,
+			1.693
+		],
+		"triangles": 11128
+	},
+	"RV_Latrine": {
+		"familia": "refugi",
+		"descripcio": "Latrina de fusta amb la porta oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"higiene",
+			"exterior",
+			"campament",
+			"granja"
+		],
+		"mida": [
+			1.317,
+			2.41,
+			1.799
+		],
+		"triangles": 6056
+	},
+	"RV_Memorial": {
+		"familia": "refugi",
+		"descripcio": "Memorial amb creu, casc, retrats i espelmes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"memorial",
+			"cementiri",
+			"exterior"
+		],
+		"mida": [
+			1.438,
+			1.734,
+			0.864
+		],
+		"triangles": 13900
+	},
+	"RV_ShiftBoard": {
+		"familia": "refugi",
+		"descripcio": "Pissarra de torns de guàrdia sobre cavallet",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"militar",
+			"oficina"
+		],
+		"mida": [
+			1.34,
+			1.784,
+			0.624
+		],
+		"triangles": 1666
+	},
+	"RV_CrateSeats": {
+		"familia": "refugi",
+		"descripcio": "Seients de caixes al voltant d'una bobina amb joc",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"campament",
+			"descans",
+			"taller"
+		],
+		"mida": [
+			2.287,
+			0.923,
+			2.219
+		],
+		"triangles": 10140
+	}
+}

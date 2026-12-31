@@ -1,0 +1,282 @@
+{
+	"RV_CoalRange": {
+		"familia": "cuina",
+		"descripcio": "Cuina econòmica de ferro colat amb tub, dipòsit d'aigua i bullidor",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"casa",
+			"ferro",
+			"carbó",
+			"poble"
+		],
+		"mida": [
+			1.104,
+			2.15,
+			0.697
+		],
+		"triangles": 12296
+	},
+	"RV_CoalRangeEnamel": {
+		"familia": "cuina",
+		"descripcio": "Cuina econòmica esmaltada amb la llar oberta i llenya",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"casa",
+			"llenya"
+		],
+		"mida": [
+			1.104,
+			2.15,
+			0.827
+		],
+		"triangles": 12004
+	},
+	"RV_GasRange60s": {
+		"familia": "cuina",
+		"descripcio": "Fogons de gas dels seixanta amb la tapa aixecada i drap penjat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"casa",
+			"motel",
+			"gas"
+		],
+		"mida": [
+			0.644,
+			1.391,
+			0.677
+		],
+		"triangles": 8744
+	},
+	"RV_GasRange60sOpen": {
+		"familia": "cuina",
+		"descripcio": "Fogons de gas amb el forn obert i un rostit oblidat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"casa",
+			"abandonat"
+		],
+		"mida": [
+			0.644,
+			1.391,
+			0.979
+		],
+		"triangles": 8464
+	},
+	"RV_FridgeFifties": {
+		"familia": "cuina",
+		"descripcio": "Nevera arrodonida dels cinquanta, tancada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"casa",
+			"motel",
+			"bar"
+		],
+		"mida": [
+			0.719,
+			1.505,
+			0.697
+		],
+		"triangles": 3140
+	},
+	"RV_FridgeFiftiesOpen": {
+		"familia": "cuina",
+		"descripcio": "Nevera arrodonida oberta, amb menjar a les lleixes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"casa",
+			"menjar"
+		],
+		"mida": [
+			0.955,
+			1.505,
+			1.252
+		],
+		"triangles": 13228
+	},
+	"RV_IceBox": {
+		"familia": "cuina",
+		"descripcio": "Nevera de gel de roure i zinc amb un bloc de gel",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"mansió",
+			"botiga"
+		],
+		"mida": [
+			0.93,
+			1.3,
+			0.865
+		],
+		"triangles": 5734
+	},
+	"RV_MarbleSink": {
+		"familia": "cuina",
+		"descripcio": "Pica de marbre amb arrambador de rajoles i cortineta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"poble",
+			"casa"
+		],
+		"mida": [
+			1.222,
+			1.314,
+			0.571
+		],
+		"triangles": 8214
+	},
+	"RV_KitchenDresser": {
+		"familia": "cuina",
+		"descripcio": "Aparador de cuina pintat amb plater i tasses penjades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"casa",
+			"menjador",
+			"poble"
+		],
+		"mida": [
+			1.26,
+			2.032,
+			0.868
+		],
+		"triangles": 14804
+	},
+	"RV_MeatSafe": {
+		"familia": "cuina",
+		"descripcio": "Alacena fresquera de tela metàl·lica amb provisions",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"rebost",
+			"poble"
+		],
+		"mida": [
+			0.84,
+			1.56,
+			0.765
+		],
+		"triangles": 13388
+	},
+	"RV_PantryShelf": {
+		"familia": "cuina",
+		"descripcio": "Prestatge de rebost ple de conserves, llaunes i sacs",
+		"muntatge": "terra",
+		"etiquetes": [
+			"rebost",
+			"cuina",
+			"botiga",
+			"búnker"
+		],
+		"mida": [
+			1.05,
+			2.003,
+			0.368
+		],
+		"triangles": 14646
+	},
+	"RV_FormicaTable": {
+		"familia": "cuina",
+		"descripcio": "Taula de cuina de fòrmica amb cantell d'alumini i calaix",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"motel",
+			"casa"
+		],
+		"mida": [
+			1.2,
+			0.75,
+			0.75
+		],
+		"triangles": 1828
+	},
+	"RV_TubeChair": {
+		"familia": "cuina",
+		"descripcio": "Cadira de cuina de tub cromat i vinil verd",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"motel"
+		],
+		"mida": [
+			0.421,
+			0.876,
+			0.492
+		],
+		"triangles": 4884
+	},
+	"RV_TubeChairWorn": {
+		"familia": "cuina",
+		"descripcio": "Cadira de tub amb el seient estripat i apedaçat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"abandonat"
+		],
+		"mida": [
+			0.421,
+			0.876,
+			0.492
+		],
+		"triangles": 5396
+	},
+	"RV_KitchenStool": {
+		"familia": "cuina",
+		"descripcio": "Tamboret rodó de cuina amb anella",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"bar",
+			"taller"
+		],
+		"mida": [
+			0.355,
+			0.647,
+			0.355
+		],
+		"triangles": 2768
+	},
+	"RV_ButcherBlock": {
+		"familia": "cuina",
+		"descripcio": "Piló de carnisser gastat amb destral i ganivets",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cuina",
+			"carnisseria",
+			"mercat"
+		],
+		"mida": [
+			0.775,
+			0.979,
+			0.578
+		],
+		"triangles": 10938
+	},
+	"RV_PlateRack": {
+		"familia": "cuina",
+		"descripcio": "Escorreplats de paret de fusta amb plats i tasses (z = 0 a la base)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cuina",
+			"casa",
+			"poble"
+		],
+		"mida": [
+			0.86,
+			0.66,
+			0.27
+		],
+		"triangles": 7072
+	}
+}

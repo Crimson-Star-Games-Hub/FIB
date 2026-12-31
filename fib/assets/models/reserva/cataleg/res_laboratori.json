@@ -1,0 +1,218 @@
+{
+	"RV_LabBench": {
+		"familia": "medic",
+		"descripcio": "Taula de laboratori amb pica, calaixos i prestatge de reactius",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"hospital",
+			"bunker"
+		],
+		"mida": [
+			1.96,
+			1.664,
+			0.911
+		],
+		"triangles": 12300
+	},
+	"RV_Microscope": {
+		"familia": "medic",
+		"descripcio": "Microscopi òptic de llautó i laca negra",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"laboratori",
+			"hospital",
+			"escola"
+		],
+		"mida": [
+			0.132,
+			0.389,
+			0.259
+		],
+		"triangles": 4308
+	},
+	"RV_ElectronMicroscope": {
+		"familia": "medic",
+		"descripcio": "Microscopi electrònic de columna amb consola",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"bunker"
+		],
+		"mida": [
+			1.9,
+			2.191,
+			0.833
+		],
+		"triangles": 14952
+	},
+	"RV_Centrifuge": {
+		"familia": "medic",
+		"descripcio": "Centrifugadora de taula oberta amb tubs",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"laboratori",
+			"hospital"
+		],
+		"mida": [
+			0.485,
+			0.724,
+			0.579
+		],
+		"triangles": 4446
+	},
+	"RV_FumeHood": {
+		"familia": "medic",
+		"descripcio": "Campana d'extracció de gasos amb guillotina",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"bunker",
+			"hospital"
+		],
+		"mida": [
+			1.56,
+			2.62,
+			0.803
+		],
+		"triangles": 8772
+	},
+	"RV_LabIncubator": {
+		"familia": "medic",
+		"descripcio": "Estufa de cultius amb plaques de Petri, porta oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"hospital"
+		],
+		"mida": [
+			0.961,
+			1.18,
+			1.144
+		],
+		"triangles": 9956
+	},
+	"RV_Autoclave": {
+		"familia": "medic",
+		"descripcio": "Autoclau horitzontal de vapor amb porta de volant",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"hospital",
+			"quiròfan"
+		],
+		"mida": [
+			0.993,
+			1.458,
+			1.636
+		],
+		"triangles": 10248
+	},
+	"RV_DistillationSet": {
+		"familia": "medic",
+		"descripcio": "Muntatge de destil·lació de vidre",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"laboratori",
+			"alquímia"
+		],
+		"mida": [
+			0.813,
+			0.66,
+			0.538
+		],
+		"triangles": 4948
+	},
+	"RV_TestTubeRack": {
+		"familia": "medic",
+		"descripcio": "Gradeta de fusta amb tubs de mostres",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"laboratori",
+			"hospital"
+		],
+		"mida": [
+			0.31,
+			0.169,
+			0.187
+		],
+		"triangles": 6104
+	},
+	"RV_LabGlassware": {
+		"familia": "medic",
+		"descripcio": "Conjunt de matrassos, vasos, proveta i Petri",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"laboratori",
+			"escola"
+		],
+		"mida": [
+			0.546,
+			0.253,
+			0.333
+		],
+		"triangles": 4108
+	},
+	"RV_BunsenBurner": {
+		"familia": "medic",
+		"descripcio": "Bec Bunsen amb trípode i vas",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"laboratori",
+			"escola"
+		],
+		"mida": [
+			0.462,
+			0.313,
+			0.238
+		],
+		"triangles": 2724
+	},
+	"RV_AnalyticalBalance": {
+		"familia": "medic",
+		"descripcio": "Balança analítica de precisió amb urna de vidre",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"laboratori",
+			"farmàcia"
+		],
+		"mida": [
+			0.504,
+			0.647,
+			0.321
+		],
+		"triangles": 3936
+	},
+	"RV_Oscilloscope": {
+		"familia": "medic",
+		"descripcio": "Oscil·loscopi de vàlvules amb traç encès",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"laboratori",
+			"bunker",
+			"taller"
+		],
+		"mida": [
+			0.501,
+			0.427,
+			0.547
+		],
+		"triangles": 4288
+	},
+	"RV_SampleFridge": {
+		"familia": "medic",
+		"descripcio": "Nevera de mostres oberta amb vials",
+		"muntatge": "terra",
+		"etiquetes": [
+			"laboratori",
+			"hospital",
+			"bunker"
+		],
+		"mida": [
+			1.108,
+			1.742,
+			1.312
+		],
+		"triangles": 10920
+	}
+}
