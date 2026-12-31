@@ -33,7 +33,8 @@ const CANDLE_COLOR := Color(1.0, 0.62, 0.28)
 const FLICKER := preload("res://scripts/flickering_omni.gd")
 const POST_PROCESS := preload("res://scenes/post_process.tscn")
 
-var _pending: Array[String] = []
+## Models llegits, guardats fins que `MansionAssets` els hagi fet servir.
+var _loaded: Array[Resource] = []
 var _camera: Camera3D
 var _time := 0.0
 var _look := Vector2.ZERO
@@ -42,28 +43,21 @@ var _built := false
 
 func _ready() -> void:
 	name = "Vestibul"
+	# D'un en un: vegeu `FeinaAPart.llegeix()`.
 	for alias in SHELL + PROPS:
-		_request(MansionAssets.path_for(alias))
-
-
-func _request(path: String) -> void:
-	if ResourceLoader.exists(path) and ResourceLoader.load_threaded_request(path) == OK:
-		_pending.append(path)
+		var path := MansionAssets.path_for(alias)
+		if ResourceLoader.exists(path):
+			_loaded.append(await FeinaAPart.llegeix(get_tree(), path))
+			if _built or not is_inside_tree():
+				return
+	build()
 
 
 func _process(delta: float) -> void:
 	if not _built:
-		_wait_for_models()
 		return
 	_time += delta
 	_move_camera(delta)
-
-
-func _wait_for_models() -> void:
-	for path in _pending:
-		if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			return
-	build()
 
 
 ## Munta el vestíbul. Les proves el criden directament, sense esperar el fil.
@@ -71,13 +65,9 @@ func build() -> void:
 	if _built:
 		return
 	_built = true
-	# Es recullen aquí perquè `MansionAssets` els trobi ja a la memòria.
-	var loaded: Array[Resource] = []
-	for path in _pending:
-		loaded.append(ResourceLoader.load_threaded_get(path))
-	_pending.clear()
 	_build_shell()
 	_build_props()
+	_loaded.clear()
 	_build_lights()
 	_build_camera()
 	add_child(POST_PROCESS.instantiate())

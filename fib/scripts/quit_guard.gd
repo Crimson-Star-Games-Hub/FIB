@@ -31,6 +31,11 @@ func _ready() -> void:
 	add_child(_dialog)
 
 
+## En sortir del joc, cap tasca de fons no es pot quedar a mitges.
+func _exit_tree() -> void:
+	FeinaAPart.acaba_tot()
+
+
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_WM_CLOSE_REQUEST:
 		return

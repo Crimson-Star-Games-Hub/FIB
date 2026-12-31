@@ -199,6 +199,8 @@ func change_scene_to(path: String, title: String = "") -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_pick_background()
 	_tip.text = _pick_tip()
+	FeinaAPart.en_pausa = true
+	FeinaAPart.acaba_lectura()
 	var err := ResourceLoader.load_threaded_request(path, "PackedScene")
 	if err != OK:
 		# Fallback: si la càrrega en fil no arrenca, canviem directament.
@@ -261,6 +263,7 @@ func _finish_direct() -> void:
 
 
 func _hide_after_change() -> void:
+	FeinaAPart.en_pausa = false
 	# Deixem que l'escena nova arrenqui i només després obrim la cortina,
 	# esvaint-la a poc a poc perquè el canvi no sigui un tall sec.
 	await get_tree().process_frame

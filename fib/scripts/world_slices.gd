@@ -112,7 +112,7 @@ func _start_merge(bucket: Dictionary, to_root: Transform3D) -> Dictionary:
 		parts.append([_read["%d|%d" % [(item["mesh"] as Mesh).get_instance_id(), item["surface"]]], recenter * to_root * item["xform"]])
 	var out: Dictionary = {}
 	var tris: int = bucket["tris"]
-	return {"bucket": bucket, "out": out, "id": WorkerThreadPool.add_task(func() -> void: _merge(parts, tris, out))}
+	return {"bucket": bucket, "out": out, "id": FeinaAPart.comenca(func() -> void: _merge(parts, tris, out))}
 
 
 ## Fora del fil principal.
@@ -133,9 +133,9 @@ func _harvest(jobs: Array[Dictionary]) -> void:
 	var found := false
 	for i in range(jobs.size() - 1, -1, -1):
 		var job := jobs[i]
-		if not WorkerThreadPool.is_task_completed(job["id"]):
+		if not FeinaAPart.acabada(job["id"]):
 			continue
-		WorkerThreadPool.wait_for_task_completion(job["id"])
+		FeinaAPart.recull(job["id"])
 		jobs.remove_at(i)
 		found = true
 		var arrays: Array = job["out"]["arrays"]

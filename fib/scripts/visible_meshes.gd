@@ -59,8 +59,8 @@ static func clear_cache() -> void:
 	_triangles.clear()
 	_last_prune_msec = 0
 	if _working != null:
-		if _task >= 0 and WorkerThreadPool.is_task_completed(_task):
-			WorkerThreadPool.wait_for_task_completion(_task)
+		if _task >= 0 and FeinaAPart.acabada(_task):
+			FeinaAPart.recull(_task)
 			_working = null
 			_task = -1
 			_discard_working = false
@@ -132,9 +132,9 @@ func prepare(instances: Array[MeshInstance3D], urgent := false) -> void:
 func work() -> void:
 	_prune()
 	if _working != null:
-		if not WorkerThreadPool.is_task_completed(_task):
+		if not FeinaAPart.acabada(_task):
 			return
-		WorkerThreadPool.wait_for_task_completion(_task)
+		FeinaAPart.recull(_task)
 		var done := _working
 		_working = null
 		_task = -1
@@ -144,7 +144,7 @@ func work() -> void:
 		_discard_working = false
 	if not _queue.is_empty():
 		_working = _queue.pop_front()
-		_task = WorkerThreadPool.add_task(_build.bind(_working), false, "Triangles visibles")
+		_task = FeinaAPart.comenca(_build.bind(_working), "Triangles visibles")
 
 
 ## Rep la malla com a argument perquè la tasca la mantingui viva encara que l'escena

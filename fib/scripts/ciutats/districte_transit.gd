@@ -8,6 +8,7 @@ extends Node
 const NODE_NAME := "DistricteTransit"
 const REGISTRY := preload("res://scripts/locations/location_registry.gd")
 const UNIO := preload("res://scripts/ciutats/districte_unio.gd")
+const DESGAST := preload("res://scripts/ciutats/ciutat_desgast_dades.gd")
 ## Nodes que passen d'una escena a l'altra.
 const CARRIED: Array[String] = ["Player", "HUD"]
 const FREE_PER_FRAME := 40
@@ -82,17 +83,15 @@ func _munta_sencer(id: String) -> void:
 	var path: String = REGISTRY.by_id(id).scene
 	var paths := [path]
 	for asset: String in _pieces(id):
-		var file := CityKit.path_for(asset)
+		var file := ReservaAssets.path_for(asset) if asset.begins_with("RV_") else CityKit.path_for(asset)
 		if file != "" and not ResourceLoader.has_cached(file):
 			paths.append(file)
-	for p: String in paths:
-		ResourceLoader.load_threaded_request(p)
 	var packed: PackedScene
 	var held: Array[Resource] = []
 	for p: String in paths:
-		while ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-			await get_tree().process_frame
-		var res := ResourceLoader.load_threaded_get(p)
+		var res := await FeinaAPart.llegeix(get_tree(), p)
+		if _id != id:
+			return
 		if res != null:
 			held.append(res)
 		if p == path:
@@ -146,7 +145,10 @@ func _materials(models: Array[Resource]) -> void:
 						continue
 					seen[mat.resource_name] = true
 					var start := Time.get_ticks_usec()
-					CityMaterialLibrary.get_material(mat.resource_name)
+					if model.resource_path.begins_with(ReservaAssets.ROOT):
+						ReservaMaterialLibrary.get_material(mat.resource_name)
+					else:
+						CityMaterialLibrary.get_material(mat.resource_name)
 					if Time.get_ticks_usec() - start > MATERIAL_USEC:
 						await get_tree().process_frame
 
@@ -167,8 +169,11 @@ func _pieces(id: String) -> Dictionary:
 	var data := UNIO.table(id)
 	for key: String in ["PECES", "TIRES", "RODES"]:
 		for row: Array in data.get(key, []):
-			if not String(row[0]).begins_with("RV_"):
-				names[row[0]] = true
+			names[row[0]] = true
+	# La runa i la brossa del desgast es reparteixen al final: han d'estar llegides com la resta.
+	if DESGAST.CIUTATS.has(id):
+		for row: Array in DESGAST.PECES:
+			names[row[0]] = true
 	return names
 
 
