@@ -7,6 +7,8 @@ extends RefCounted
 const ASSETS := preload("res://scripts/brutalist_assets.gd")
 const LOOT_CONTAINER := preload("res://scripts/loot_container.gd")
 const FLOOR_H := 3.4
+## Alçada de la pantalla de les consoles, que és on s'han de mirar.
+const CONSOLE_SCREEN_HEIGHT := 0.95
 
 var _world: Node3D
 var _flicker_lights: Array
@@ -183,10 +185,14 @@ func build_control_room_dressing() -> void:
 	if inhibitor_machine != null:
 		inhibitor_machine.set_meta(StaticBatcher.KEEP_META, true)
 	# Quatre consoles d'operador i cadires.
-	_hero(root, "console", Vector3(-10.5, 0.0, -15.0), 0.0, 1.0, true)
-	_hero(root, "console", Vector3(10.5, 0.0, -15.0), 0.0, 1.0, true)
-	_hero(root, "console", Vector3(-9.0, 0.0, -22.0), 90.0, 1.0, true)
-	_hero(root, "console", Vector3(9.0, 0.0, -22.0), -90.0, 1.0, true)
+	var consoles := [
+		[Vector3(-10.5, 0.0, -15.0), 0.0], [Vector3(10.5, 0.0, -15.0), 0.0],
+		[Vector3(-9.0, 0.0, -22.0), 90.0], [Vector3(9.0, 0.0, -22.0), -90.0],
+	]
+	for i in consoles.size():
+		_hero(root, "console", consoles[i][0], consoles[i][1], 1.0, true)
+		ComputerTerminal.attach(root, "bunker_consola_%d" % (i + 1),
+			consoles[i][0] + Vector3(0.0, CONSOLE_SCREEN_HEIGHT, 0.0), consoles[i][1])
 	_hero(root, "operator_chair", Vector3(-10.5, 0.0, -13.75), 180.0, 1.0, true)
 	_hero(root, "operator_chair", Vector3(10.5, 0.0, -13.75), 180.0, 1.0, true)
 	_hero(root, "operator_chair", Vector3(-7.7, 0.0, -22.0), -90.0, 1.0, true)

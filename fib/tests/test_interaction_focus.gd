@@ -14,7 +14,7 @@ const INTERACTABLE_SCRIPTS := [
 	"bunker_security_door.gd",
 	"crafting_bench.gd",
 	"drawer_unit.gd",
-	"inhibitor_terminal.gd",
+	"computer_terminal.gd",
 	"item_pickup.gd",
 	"loot_container.gd",
 	"npc.gd",

@@ -81,6 +81,7 @@ var _shop: ShopScreen
 var _loot: LootScreen
 var _quick_loot = null
 var _crafting: CraftingScreen
+var _terminal: TerminalScreen
 var _pause: PauseMenu
 var _quests: QuestScreen
 var _map: MapScreen
@@ -194,6 +195,9 @@ func _ready() -> void:
 	_crafting = CraftingScreen.new()
 	_crafting.closed.connect(_on_crafting_closed)
 	add_child(_crafting)
+	_terminal = TerminalScreen.new()
+	_terminal.closed.connect(_on_terminal_closed)
+	add_child(_terminal)
 	_pause = PauseMenu.new()
 	add_child(_pause)
 	_quests = QuestScreen.new()
@@ -712,6 +716,21 @@ func open_crafting() -> void:
 
 func _on_crafting_closed() -> void:
 	_close_modal(&"crafting", _crafting)
+	SaveGame.request_autosave(0.5)
+
+
+# --- Ordinadors ----------------------------------------------------------------
+
+## Obre la pantalla retro d'un ordinador (la crida `ComputerTerminal`).
+func open_terminal(terminal: ComputerTerminal) -> bool:
+	if _terminal == null or GameState.modal_open:
+		return false
+	_terminal.set_terminal(terminal)
+	return _open_modal(&"terminal", _terminal)
+
+
+func _on_terminal_closed() -> void:
+	_close_modal(&"terminal", _terminal)
 	SaveGame.request_autosave(0.5)
 
 
