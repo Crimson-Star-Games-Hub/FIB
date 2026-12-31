@@ -6,9 +6,23 @@ tags: [guia, ciutats, maquetes, opencode]
 
 Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode amb DeepSeek**). Tot el que cal és al repositori. **No s'ha de modelar res:** les 259 peces estan fetes i una ciutat és només una taula que diu on va cada una.
 
-**Les cinc ciutats ja tenen la maqueta del districte principal:** Granada, Puerto Hundido, M-Zero, Zaragoza i Barcelona. El que queda és a la secció 8: fer-les jugables, una per una, i afegir-hi districtes.
+**Les cinc ciutats ja estan muntades, en tretze districtes.** El que queda és a la secció 8: fer-les jugables, una per una.
 
-Exemples per copiar: Granada (terrasses i rampes), Puerto Hundido (aigua i passeres), M-Zero (peces en cercle), Zaragoza (riu entre dues ribes altes) i Barcelona (cruïlla amb voreres i metro).
+| Ciutat | Id | Districte | Serveix d'exemple de |
+| --- | --- | --- | --- |
+| Granada | `granada` | La Alhambra i el Albaicín | terrasses i rampes |
+| | `granada_vega` | La Vega | camps, fileres i fita de fons sobre un turó |
+| | `granada_sacromonte` | El Sacromonte | sala i galeria dins d'un turó |
+| Puerto Hundido | `puerto_hundido` | El Cabanyal i La Isla | aigua i passeres |
+| | `puerto_hundido_cauce` | El Cauce | riu ample amb un banc de fang |
+| | `puerto_hundido_dique` | El Dique | port, vaixell i passeres llargues |
+| M-Zero | `m_zero` | La Vía de los Trofeos i la Zona Cero | avinguda i peces en cercle |
+| | `m_zero_monumental` | La Monumental i Los Corrales | plaça de toros sencera |
+| Zaragoza | `zaragoza` | La Ribera i el Foro | riu entre dues ribes altes |
+| | `zaragoza_aljaferia` | La Aljafería | fossat amb pont i quadrícula |
+| Barcelona | `barcelona` | L'Eixample | cruïlla amb voreres, metro i pati d'illa |
+| | `barcelona_vella` | La Ciutat Vella | carrerons coberts i mercat |
+| | `barcelona_port` | El Port | molls, espigó i vaixells amarrats |
 
 ## 1. Començar amb OpenCode
 
@@ -64,7 +78,7 @@ Una ciutat està bé quan diu `DEFECTES 0` i `run_tests.bat maquetes` surt en ve
 ## 5. Fer una ciutat pas a pas
 
 1. **Copieu** `maqueta_granada.gd` i `granada.tscn` amb el nom nou, i a l'escena canvieu la ruta de l'script.
-2. **Dibuixeu-la abans en paraules** al comentari de dalt: quina franja de z és cada cosa. Llegiu la ciutat a [[Pla dels kits de ciutats]], secció 6.
+2. **Dibuixeu-la abans en paraules** al comentari de dalt: quina franja de z és cada cosa. Llegiu la ciutat a [[Pla dels kits de ciutats]], secció 6. **Copieu la taula que s'hi assembli més** (la llista és a dalt).
 3. **`TERRES`**: una caixa per a cada tros de terra pla: `[x0, x1, z0, z1, dalt, material, baix, material_costats]`. Una terrassa alta és una caixa que comença a -0,5. Si dues es toquen, que no tinguin la mateixa cota. On hi hagi un forat (metro, cràter, riu) no hi poseu terra.
 4. **L'eix**: el carrer principal, amb la fita al final. És el que es veu en arribar.
 5. **Fites**, després **edificis en filera**, després **mobiliari**. Passeu el comprovador cada 10 o 15 peces, no al final.
@@ -131,25 +145,16 @@ Després, en sessions a part: NPCs ([[Afegir un NPC nou]]), so (`soundscape` de 
 ### 8.2. Muntar un districte nou
 
 > Llegeix `AGENTS.md` i `fib/documentation/FIB/Guia per muntar les ciutats.md`. Munta la maqueta del districte **\<districte\>** de **\<ciutat\>**, amb l'id `<id>`.
-> 1. Mira la fila d'aquest districte a la secció 8.3 i la ciutat a `Pla dels kits de ciutats.md`, secció 6.
-> 2. Copia la taula que diu la columna «Copieu» i canvia-la. Fes servir només peces del catàleg i comprova'n la petjada i les portes abans de posar-les.
+> 1. Mira la secció 8.3 i la ciutat a `Pla dels kits de ciutats.md`, secció 6.
+> 2. Copia la taula del districte que s'hi assembli més i canvia-la. Fes servir només peces del catàleg i comprova'n la petjada i les portes abans de posar-les.
 > 3. Executa `maqueta.bat <id>` cada 10 o 15 peces. No acabis fins que digui `DEFECTES 0`.
 > 4. Executa `run_tests.bat maquetes`, escriu el changelog i fes commit.
 > No modelis res, no toquis cap altre script i no inventis noms de peces. Quan acabis, digues-me quines captures he de mirar.
 
-### 8.3. Districtes que falten
+### 8.3. El que encara no té maqueta
 
-| Districte | Id | Copieu | Idea | Peces clau |
-| --- | --- | --- | --- | --- |
-| La Vega (Granada) | `granada_vega` | Granada | Camp pla amb sèquies i hivernacles; la muralla, de fons | `GRX_Acequia…`, `GRX_Cipres`, `TEC_…` |
-| El Sacromonte (Granada) | `granada_sacromonte` | Granada | Vessant amb tres terrasses de coves | `GRX_…Cueva…`, `GRX_CalleEscaleras`, `TEC_…` |
-| El Cauce (Puerto Hundido) | `puerto_hundido_cauce` | Puerto Hundido | Museu blanc mig enfonsat i campament de la Horda | `VLC_MuseuCostelles`, `HOR_…` |
-| El Dique (Puerto Hundido) | `puerto_hundido_dique` | Puerto Hundido | Vaixell, grues i bombes de la CdE | `VLC_Vaixell…`, `VLC_GruaCaiguda`, `CDE_Bombeig` |
-| La Monumental (M-Zero) | `m_zero_monumental` | M-Zero | Plaça de toros sencera, sala del tron sota les grades | `MZ_PlazaFachada`, `MZ_PlazaGradas`, `MZ_SalaTrono` |
-| La Aljafería (Zaragoza) | `zaragoza_aljaferia` | Zaragoza | Caserna i entrada dels Salvatges, molt ordenada | `ZGZ_Aljaferia`, `ZGZ_PatiFormacio`, `CDE_Barraco` |
-| La Ciutat Vella (Barcelona) | `barcelona_vella` | Barcelona | Carrerons gòtics, Santa Maria i mercat del Born | `BCN_CarreroGotic`, `BCN_SantaMariaMar`, `BCN_MercatBorn`, `SCO_…` |
-| El Port (Barcelona) | `barcelona_port` | Barcelona | Moll amb Colom, magatzems i gavarres | `BCN_ColumnaNavegant`, `BCN_MagatzemPort`, `SCO_Gabarra` |
-
+- **Montjuïc (Barcelona):** guarnició petita de la CdE amb antena i dipòsit. No hi ha cap peça de castell: s'ha de fer només amb `CDE_`. Copieu `zaragoza_aljaferia` amb les terrasses de `granada_sacromonte`. Id: `barcelona_montjuic`.
+- **Interiors amb peces ja fetes i sense lloc:** hemicicle de l'Assemblea (`ZGZ_Hemicicle` quatre cops, girats 45°, i `ZGZ_Estrada`), sala de columnes de la Llotja (`VLC_SalaLlotja`, trams de 6 × 6 m) i túnel de metro (`MZ_TunelMetro`). Van en una escena pròpia, com els altres interiors del joc.
 
 ### 8.4. Errors típics d'una IA en aquesta feina
 

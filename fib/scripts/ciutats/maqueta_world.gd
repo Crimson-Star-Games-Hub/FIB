@@ -14,7 +14,7 @@ extends "res://scripts/district_world.gd"
 ##   TIRES    := [["GRX_MuroTapial", x, y, z, gir, quantes, pas], ...]  la peça es repeteix cap a la seva dreta;
 ##               si `pas` és [dx, dy, dz], en aquesta direcció del món. Vuitè camp: opcions, com a PECES
 ##   RODES    := [["MZ_BordeCrater", centre x, y, z, radi, quantes, primera, última, gir], ...]  peces en cercle:
-##               la 0 és al sud i es compta cap a l'est; miren enfora, o endins amb gir 180
+##               la 0 és al sud i es compta cap a l'est; miren enfora, o endins amb gir 180. Desè camp: opcions, i {"desfasa": graus}
 ##   AIGUA    := [[x0, x1, z0, z1, y, "mar" o material], ...]
 ##   FONS     := {"terra": material, "forat": [x0, x1, z0, z1], "y": 0.0, "serra": {...}, "barri": {...}}   barri: maqueta_far.gd
 ##   VISTES   := {"nom": [càmera x, y, z, mira x, y, z]}               captures
@@ -101,10 +101,11 @@ func _tira(row: Array) -> void:
 
 ## Reparteix una peça en cercle; `primera` i `última` deixen un tram obert.
 func _roda(row: Array) -> void:
+	var opcions: Dictionary = row[9] if row.size() > 9 else {}
 	for i in range(int(row[6]), int(row[7]) + 1):
-		var angle := 360.0 / float(row[5]) * i
+		var angle := 360.0 / float(row[5]) * i + float(opcions.get("desfasa", 0.0))
 		var out := Vector3(0, 0, row[4]).rotated(Vector3.UP, deg_to_rad(angle))
-		_posa(row[0], Vector3(row[1], row[2], row[3]) + out, angle + float(row[8]), row[9] if row.size() > 9 else {})
+		_posa(row[0], Vector3(row[1], row[2], row[3]) + out, angle + float(row[8]), opcions)
 
 
 ## Una llum de nit sense ombra al primer punt de llum de la peça.
