@@ -1,0 +1,292 @@
+{
+	"RV_EngineStand": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Motor de quatre cilindres en un cavallet de taller amb safata d'oli",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"fàbrica"
+		],
+		"mida": [
+			1.008,
+			1.229,
+			0.785
+		],
+		"triangles": 15716
+	},
+	"RV_TyreStack": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Pila de cinc pneumàtics amb una llanda i un de recolzat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"carrer",
+			"campament"
+		],
+		"mida": [
+			0.683,
+			0.88,
+			0.935
+		],
+		"triangles": 13488
+	},
+	"RV_TyreFlat": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Pneumàtic estirat amb terra i fulles seques a dins",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"carrer",
+			"camp"
+		],
+		"mida": [
+			0.639,
+			0.181,
+			0.621
+		],
+		"triangles": 4664
+	},
+	"RV_TyreUpright": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Roda de cotxe dreta i falcada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"carrer"
+		],
+		"mida": [
+			0.211,
+			0.635,
+			0.63
+		],
+		"triangles": 6036
+	},
+	"RV_CarDoorLoose": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Porta de cotxe solta, inclinada per recolzar a la paret del darrere (+Y)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"carrer"
+		],
+		"mida": [
+			1.111,
+			1.002,
+			0.287
+		],
+		"triangles": 5820
+	},
+	"RV_CarHoodLeaning": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Capó vermell inclinat per recolzar a la paret del darrere (+Y)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"carrer"
+		],
+		"mida": [
+			1.311,
+			1.039,
+			0.45
+		],
+		"triangles": 6488
+	},
+	"RV_CarSeatLoose": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Butaca de cotxe solta amb les guies i l'escuma sortida",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"campament",
+			"casa"
+		],
+		"mida": [
+			0.587,
+			0.992,
+			0.644
+		],
+		"triangles": 7848
+	},
+	"RV_CarBenchSofa": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Seient del darrere d'un cotxe fet servir de sofà sobre palets",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"campament",
+			"casa",
+			"vàndals"
+		],
+		"mida": [
+			1.742,
+			0.892,
+			0.812
+		],
+		"triangles": 13494
+	},
+	"RV_CarBattery": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Bateria de cotxe amb borns, taps i nansa",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"electricitat"
+		],
+		"mida": [
+			0.302,
+			0.266,
+			0.231
+		],
+		"triangles": 3006
+	},
+	"RV_RimPile": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Llandes apilades i una de recolzada, amb cargols per terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller"
+		],
+		"mida": [
+			0.733,
+			0.575,
+			0.654
+		],
+		"triangles": 9486
+	},
+	"RV_TrolleyJack": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Gat hidràulic de carretó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller"
+		],
+		"mida": [
+			0.286,
+			0.895,
+			1.21
+		],
+		"triangles": 5144
+	},
+	"RV_ExhaustMuffler": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Tub d'escapament sencer amb silenciador, a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller"
+		],
+		"mida": [
+			0.353,
+			0.344,
+			1.967
+		],
+		"triangles": 4288
+	},
+	"RV_CarRadiator": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Radiador de coure amb maniguets, inclinat cap enrere",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller"
+		],
+		"mida": [
+			0.596,
+			0.569,
+			0.379
+		],
+		"triangles": 5484
+	},
+	"RV_ChassisBare": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Xassís nu amb eixos, ballestes i cardan, sobre cavallets",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"fàbrica"
+		],
+		"mida": [
+			1.442,
+			1.233,
+			3.77
+		],
+		"triangles": 17682
+	},
+	"RV_ToolTrolley": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Carro d'eines de mecànic amb calaixos oberts",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"fàbrica"
+		],
+		"mida": [
+			0.776,
+			1.009,
+			0.669
+		],
+		"triangles": 9584
+	},
+	"RV_InspectionRamp": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Pont de revisió de ferro amb rampes per pujar-hi un cotxe",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"benzinera"
+		],
+		"mida": [
+			2.03,
+			0.814,
+			4.544
+		],
+		"triangles": 10824
+	},
+	"RV_OilDispenser": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Sortidor manual d'oli amb got de vidre i maneta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"desballestament",
+			"garatge",
+			"taller",
+			"benzinera"
+		],
+		"mida": [
+			0.705,
+			1.218,
+			0.459
+		],
+		"triangles": 9220
+	}
+}

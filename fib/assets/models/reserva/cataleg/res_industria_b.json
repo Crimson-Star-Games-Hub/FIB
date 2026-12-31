@@ -1,0 +1,305 @@
+{
+	"RV_BoilerVertical": {
+		"familia": "industria",
+		"descripcio": "Caldera vertical reblada amb el fogar obert",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"hospital",
+			"motel",
+			"búnker",
+			"vapor"
+		],
+		"mida": [
+			1.12,
+			3.096,
+			1.506
+		],
+		"triangles": 9672
+	},
+	"RV_BoilerLancashire": {
+		"familia": "industria",
+		"descripcio": "Caldera de vapor horitzontal de dos fogars sobre bressol de maó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"hospital",
+			"vapor"
+		],
+		"mida": [
+			2.33,
+			3.185,
+			3.84
+		],
+		"triangles": 14604
+	},
+	"RV_WaterTower": {
+		"familia": "industria",
+		"descripcio": "Dipòsit d'aigua elevat amb torre de gelosia i escala (8,6 m)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"fàbrica",
+			"poble",
+			"campament",
+			"aigua"
+		],
+		"mida": [
+			3.64,
+			8.62,
+			3.64
+		],
+		"triangles": 7660
+	},
+	"RV_StorageTankLadder": {
+		"familia": "industria",
+		"descripcio": "Dipòsit cilíndric amb escala de gàbia, barana i boca d'home",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"fàbrica",
+			"port",
+			"aigua"
+		],
+		"mida": [
+			2.965,
+			4.553,
+			3.392
+		],
+		"triangles": 8664
+	},
+	"RV_GateValve": {
+		"familia": "industria",
+		"descripcio": "Vàlvula de comporta gran de volant, eix a 50 cm",
+		"muntatge": "terra",
+		"etiquetes": [
+			"canonades",
+			"fàbrica",
+			"clavegueram",
+			"aigua"
+		],
+		"mida": [
+			0.63,
+			1.73,
+			0.484
+		],
+		"triangles": 4544
+	},
+	"RV_PipeStraight": {
+		"familia": "industria",
+		"descripcio": "Canonada modular: tram recte de 2 m, eix X a 50 cm",
+		"muntatge": "terra",
+		"etiquetes": [
+			"canonades",
+			"fàbrica",
+			"clavegueram",
+			"búnker"
+		],
+		"mida": [
+			2.03,
+			0.492,
+			0.456
+		],
+		"triangles": 2336
+	},
+	"RV_PipeElbow": {
+		"familia": "industria",
+		"descripcio": "Canonada modular: colze pla, boques a x = -0,6 i davant a 0,6",
+		"muntatge": "terra",
+		"etiquetes": [
+			"canonades",
+			"fàbrica",
+			"clavegueram",
+			"búnker"
+		],
+		"mida": [
+			0.843,
+			0.456,
+			0.843
+		],
+		"triangles": 3024
+	},
+	"RV_PipeTee": {
+		"familia": "industria",
+		"descripcio": "Canonada modular: T amb manòmetre, boques a 0,6 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"canonades",
+			"fàbrica",
+			"clavegueram",
+			"búnker"
+		],
+		"mida": [
+			1.23,
+			0.585,
+			0.843
+		],
+		"triangles": 2520
+	},
+	"RV_PipeSupport": {
+		"familia": "industria",
+		"descripcio": "Canonada modular: suport amb abraçadora, eix a 50 cm",
+		"muntatge": "terra",
+		"etiquetes": [
+			"canonades",
+			"fàbrica",
+			"clavegueram",
+			"búnker"
+		],
+		"mida": [
+			0.16,
+			0.672,
+			0.56
+		],
+		"triangles": 548
+	},
+	"RV_CableReelLarge": {
+		"familia": "industria",
+		"descripcio": "Bobina gran de fusta amb cable elèctric",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"obra",
+			"exterior",
+			"energia"
+		],
+		"mida": [
+			1.05,
+			1.438,
+			1.803
+		],
+		"triangles": 9316
+	},
+	"RV_CableReelSmall": {
+		"familia": "industria",
+		"descripcio": "Bobina petita amb cable taronja",
+		"muntatge": "terra",
+		"etiquetes": [
+			"taller",
+			"obra",
+			"energia"
+		],
+		"mida": [
+			0.775,
+			0.678,
+			1.033
+		],
+		"triangles": 8636
+	},
+	"RV_HoistTripod": {
+		"familia": "industria",
+		"descripcio": "Polipast de cadena sobre trípode amb un bloc de motor penjat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"taller",
+			"fàbrica",
+			"obra"
+		],
+		"mida": [
+			1.989,
+			2.605,
+			1.742
+		],
+		"triangles": 14450
+	},
+	"RV_PalletJack": {
+		"familia": "industria",
+		"descripcio": "Transpaleta manual",
+		"muntatge": "terra",
+		"etiquetes": [
+			"magatzem",
+			"fàbrica",
+			"mercat",
+			"moll"
+		],
+		"mida": [
+			0.55,
+			1.2,
+			1.677
+		],
+		"triangles": 3472
+	},
+	"RV_DrumCluster": {
+		"familia": "industria",
+		"descripcio": "Bidons apilats en un palet, un de tombat i un d'obert",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"moll",
+			"campament",
+			"exterior"
+		],
+		"mida": [
+			2.268,
+			1.909,
+			2.07
+		],
+		"triangles": 11380
+	},
+	"RV_WasteSkip": {
+		"familia": "industria",
+		"descripcio": "Contenidor de runa ple",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"carrer",
+			"exterior",
+			"fàbrica"
+		],
+		"mida": [
+			3.235,
+			1.632,
+			1.9
+		],
+		"triangles": 3164
+	},
+	"RV_Hopper": {
+		"familia": "industria",
+		"descripcio": "Tremuja de xapa amb comporta de palanca",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"obra",
+			"exterior"
+		],
+		"mida": [
+			1.82,
+			3.07,
+			1.82
+		],
+		"triangles": 4384
+	},
+	"RV_SackConveyor": {
+		"familia": "industria",
+		"descripcio": "Cinta transportadora inclinada amb sacs",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"moll",
+			"magatzem"
+		],
+		"mida": [
+			3.468,
+			1.622,
+			1.037
+		],
+		"triangles": 8852
+	},
+	"RV_IndustrialShelfLoaded": {
+		"familia": "industria",
+		"descripcio": "Prestatgeria industrial plena de material",
+		"muntatge": "terra",
+		"etiquetes": [
+			"magatzem",
+			"fàbrica",
+			"taller",
+			"búnker"
+		],
+		"mida": [
+			2.2,
+			2.377,
+			0.66
+		],
+		"triangles": 14614
+	}
+}

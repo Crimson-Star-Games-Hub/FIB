@@ -1,0 +1,171 @@
+{
+	"RV_PotGeranium": {
+		"familia": "natura",
+		"descripcio": "Test de fang amb plat i gerani vermell",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"pati",
+			"balcó",
+			"jardí"
+		],
+		"mida": [
+			0.43,
+			0.559,
+			0.406
+		],
+		"triangles": 6184
+	},
+	"RV_PotGroup": {
+		"familia": "natura",
+		"descripcio": "Tres testos amb aspidistra, gerani i cintes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"pati",
+			"casa",
+			"jardí"
+		],
+		"mida": [
+			1.23,
+			0.874,
+			0.963
+		],
+		"triangles": 7364
+	},
+	"RV_PotBroken": {
+		"familia": "natura",
+		"descripcio": "Test trencat amb la terra escampada i la planta seca",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"pati",
+			"ruïnes",
+			"jardí"
+		],
+		"mida": [
+			0.576,
+			0.432,
+			0.671
+		],
+		"triangles": 2688
+	},
+	"RV_WindowBox": {
+		"familia": "natura",
+		"descripcio": "Jardinera de finestra amb geranis (z = 0 al fons de la caixa)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"exterior",
+			"façana",
+			"balcó"
+		],
+		"mida": [
+			1.031,
+			0.615,
+			0.452
+		],
+		"triangles": 14052
+	},
+	"RV_WashtubWater": {
+		"familia": "natura",
+		"descripcio": "Cossi de zinc amb aigua i fulles",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"pati",
+			"hort",
+			"ranxo"
+		],
+		"mida": [
+			0.924,
+			0.332,
+			0.634
+		],
+		"triangles": 5784
+	},
+	"RV_WateringCan": {
+		"familia": "natura",
+		"descripcio": "Regadora de zinc amb rosa de llautó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"hort",
+			"jardí",
+			"magatzem"
+		],
+		"mida": [
+			0.208,
+			0.349,
+			0.6
+		],
+		"triangles": 3512
+	},
+	"RV_WheelbarrowSoil": {
+		"familia": "natura",
+		"descripcio": "Carretó amb terra i una pala clavada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"hort",
+			"jardí",
+			"obra"
+		],
+		"mida": [
+			0.661,
+			1.317,
+			1.786
+		],
+		"triangles": 6404
+	},
+	"RV_GardenToolsLeaning": {
+		"familia": "natura",
+		"descripcio": "Pala, forca, rasclet i aixada recolzats a la paret (base a z = 0)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"exterior",
+			"hort",
+			"magatzem",
+			"ranxo"
+		],
+		"mida": [
+			1.26,
+			1.522,
+			0.29
+		],
+		"triangles": 4478
+	},
+	"RV_GardenHoseWall": {
+		"familia": "natura",
+		"descripcio": "Mànega enrotllada en un suport de paret",
+		"muntatge": "paret",
+		"etiquetes": [
+			"exterior",
+			"jardí",
+			"garatge",
+			"pati"
+		],
+		"mida": [
+			0.401,
+			0.726,
+			0.197
+		],
+		"triangles": 3060
+	},
+	"RV_GardenBenchIron": {
+		"familia": "natura",
+		"descripcio": "Banc de jardí de foneria amb un llistó partit",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"jardí",
+			"plaça",
+			"cementiri"
+		],
+		"mida": [
+			1.441,
+			0.909,
+			0.715
+		],
+		"triangles": 9152
+	}
+}

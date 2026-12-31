@@ -1,0 +1,209 @@
+{
+	"RV_Mimeograph": {
+		"familia": "institucional",
+		"descripcio": "Multicopista de tambor amb safates i còpies",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"oficina",
+			"escola",
+			"premsa"
+		],
+		"mida": [
+			0.52,
+			0.37,
+			0.932
+		],
+		"triangles": 3337
+	},
+	"RV_StampSet": {
+		"familia": "institucional",
+		"descripcio": "Carrusel de tampons amb coixinet de tinta",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"oficina",
+			"correus",
+			"ajuntament"
+		],
+		"mida": [
+			0.3,
+			0.186,
+			0.206
+		],
+		"triangles": 3620
+	},
+	"RV_LetterTrays": {
+		"familia": "institucional",
+		"descripcio": "Safates de filferro de dos pisos amb papers",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"oficina",
+			"correus"
+		],
+		"mida": [
+			0.285,
+			0.184,
+			0.346
+		],
+		"triangles": 3028
+	},
+	"RV_PaperShredder": {
+		"familia": "institucional",
+		"descripcio": "Destructora de papers sobre cubell ple de tires",
+		"muntatge": "terra",
+		"etiquetes": [
+			"oficina",
+			"búnker",
+			"banc"
+		],
+		"mida": [
+			0.424,
+			0.845,
+			0.381
+		],
+		"triangles": 4440
+	},
+	"RV_WasteBinFull": {
+		"familia": "institucional",
+		"descripcio": "Paperera de xapa plena a vessar",
+		"muntatge": "terra",
+		"etiquetes": [
+			"oficina",
+			"escola",
+			"casa"
+		],
+		"mida": [
+			0.6,
+			0.619,
+			0.641
+		],
+		"triangles": 4022
+	},
+	"RV_PostWindow": {
+		"familia": "institucional",
+		"descripcio": "Finestreta de correus amb reixa de llautó (z = 0 a la base)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"correus",
+			"banc",
+			"estació"
+		],
+		"mida": [
+			1.16,
+			1.901,
+			0.357
+		],
+		"triangles": 5234
+	},
+	"RV_MailPigeonholes": {
+		"familia": "institucional",
+		"descripcio": "Casellers de correu amb cartes, sobre potes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"correus",
+			"hotel",
+			"ajuntament"
+		],
+		"mida": [
+			1.27,
+			1.892,
+			0.327
+		],
+		"triangles": 3764
+	},
+	"RV_MailSack": {
+		"familia": "institucional",
+		"descripcio": "Sac de correu ple de cartes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"correus",
+			"estació",
+			"magatzem"
+		],
+		"mida": [
+			0.796,
+			0.792,
+			0.729
+		],
+		"triangles": 5426
+	},
+	"RV_ParcelScale": {
+		"familia": "institucional",
+		"descripcio": "Bàscula de paquets amb esfera i un paquet a sobre",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"correus",
+			"botiga",
+			"magatzem"
+		],
+		"mida": [
+			0.42,
+			0.654,
+			0.45
+		],
+		"triangles": 4793
+	},
+	"RV_ParcelsTied": {
+		"familia": "institucional",
+		"descripcio": "Paquets lligats amb cordill, apilats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"correus",
+			"magatzem",
+			"estació"
+		],
+		"mida": [
+			0.944,
+			0.544,
+			0.707
+		],
+		"triangles": 4832
+	},
+	"RV_MapFramed": {
+		"familia": "institucional",
+		"descripcio": "Mapa físic d'Espanya emmarcat (z = 0 al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"oficina",
+			"escola",
+			"ajuntament",
+			"búnker"
+		],
+		"mida": [
+			1.36,
+			1.04,
+			0.049
+		],
+		"triangles": 422
+	},
+	"RV_MapRoller": {
+		"familia": "institucional",
+		"descripcio": "Mapa escolar enrotllable penjat d'un clau (z = 0 a dalt)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"escola",
+			"oficina"
+		],
+		"mida": [
+			1.36,
+			1.144,
+			0.058
+		],
+		"triangles": 1536
+	},
+	"RV_DetectiveBoard": {
+		"familia": "institucional",
+		"descripcio": "Tauler de suro amb fotos i fils vermells (z = 0 al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"comissaria",
+			"oficina",
+			"amagatall"
+		],
+		"mida": [
+			1.5,
+			0.98,
+			0.045
+		],
+		"triangles": 2410
+	}
+}

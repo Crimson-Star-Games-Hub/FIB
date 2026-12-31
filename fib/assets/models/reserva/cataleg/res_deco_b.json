@@ -1,0 +1,241 @@
+{
+	"RV_DecoGramophone": {
+		"familia": "artdeco",
+		"descripcio": "Gramòfon de trompa de pètals amb disc i manovella",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"saló",
+			"mansió",
+			"música"
+		],
+		"mida": [
+			0.55,
+			0.817,
+			0.478
+		],
+		"triangles": 10872
+	},
+	"RV_DecoCathedralRadio": {
+		"familia": "artdeco",
+		"descripcio": "Ràdio de capella d'arc apuntat amb traceria i dial encès",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"saló",
+			"cuina",
+			"casa",
+			"música"
+		],
+		"mida": [
+			0.4,
+			0.52,
+			0.328
+		],
+		"triangles": 4650
+	},
+	"RV_DecoDeskFan": {
+		"familia": "artdeco",
+		"descripcio": "Ventilador de taula amb gàbia de raigs i peu esglaonat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"despatx",
+			"hotel",
+			"bar"
+		],
+		"mida": [
+			0.35,
+			0.471,
+			0.231
+		],
+		"triangles": 8016
+	},
+	"RV_DecoMantelClock": {
+		"familia": "artdeco",
+		"descripcio": "Rellotge de sobretaula esglaonat com un gratacel",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"saló",
+			"despatx",
+			"llar de foc"
+		],
+		"mida": [
+			0.404,
+			0.411,
+			0.142
+		],
+		"triangles": 4052
+	},
+	"RV_DecoTelephone": {
+		"familia": "artdeco",
+		"descripcio": "Telèfon de disc de baquelita amb cordó enrotllat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"despatx",
+			"recepció",
+			"hotel"
+		],
+		"mida": [
+			0.282,
+			0.193,
+			0.2
+		],
+		"triangles": 8868
+	},
+	"RV_DecoTypewriter": {
+		"familia": "artdeco",
+		"descripcio": "Màquina d'escriure daurada amb un full a mig escriure",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"despatx",
+			"ajuntament",
+			"redacció"
+		],
+		"mida": [
+			0.395,
+			0.335,
+			0.392
+		],
+		"triangles": 10780
+	},
+	"RV_DecoGlobeBar": {
+		"familia": "artdeco",
+		"descripcio": "Globus terraqüi bar obert, amb ampolles i gots",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"despatx",
+			"biblioteca",
+			"mansió"
+		],
+		"mida": [
+			0.648,
+			1.163,
+			0.945
+		],
+		"triangles": 8916
+	},
+	"RV_DecoDeskGlobe": {
+		"familia": "artdeco",
+		"descripcio": "Globus terraqüi de despatx amb meridià daurat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"despatx",
+			"biblioteca",
+			"escola"
+		],
+		"mida": [
+			0.28,
+			0.395,
+			0.26
+		],
+		"triangles": 3056
+	},
+	"RV_DecoFernPedestal": {
+		"familia": "artdeco",
+		"descripcio": "Pedestal esglaonat de marbre verd amb falguera",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"vestíbul",
+			"saló",
+			"hivernacle"
+		],
+		"mida": [
+			0.999,
+			1.48,
+			0.881
+		],
+		"triangles": 14396
+	},
+	"RV_DecoFeatherVase": {
+		"familia": "artdeco",
+		"descripcio": "Gerro alt lacat amb plomes d'estruç",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"vestíbul",
+			"teatre",
+			"dormitori"
+		],
+		"mida": [
+			0.694,
+			1.412,
+			0.652
+		],
+		"triangles": 11684
+	},
+	"RV_DecoEnamelVase": {
+		"familia": "artdeco",
+		"descripcio": "Gerro gran esmaltat amb escates de filet daurat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"saló",
+			"vestíbul",
+			"mansió"
+		],
+		"mida": [
+			0.438,
+			0.528,
+			0.388
+		],
+		"triangles": 13784
+	},
+	"RV_DecoUmbrellaStand": {
+		"familia": "artdeco",
+		"descripcio": "Porta-paraigües vuitavat amb dos paraigües i un bastó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"rebedor",
+			"hotel",
+			"despatx"
+		],
+		"mida": [
+			0.312,
+			1.0,
+			0.312
+		],
+		"triangles": 8792
+	},
+	"RV_DecoGownMannequin": {
+		"familia": "artdeco",
+		"descripcio": "Maniquí amb vestit de gala de seda, perles i estola",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"vestidor",
+			"teatre",
+			"botiga"
+		],
+		"mida": [
+			0.813,
+			1.641,
+			0.84
+		],
+		"triangles": 14676
+	},
+	"RV_DecoRolledRug": {
+		"familia": "artdeco",
+		"descripcio": "Catifa enrotllada i lligada amb cordes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"magatzem",
+			"golfes",
+			"mansió"
+		],
+		"mida": [
+			2.164,
+			0.265,
+			0.4
+		],
+		"triangles": 10300
+	}
+}

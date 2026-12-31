@@ -1,0 +1,119 @@
+{
+	"RV_ChamberPot": {
+		"familia": "mobiliari",
+		"descripcio": "Orinal de porcellana amb la tapa recolzada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"hospital"
+		],
+		"mida": [
+			0.425,
+			0.241,
+			0.277
+		],
+		"triangles": 3240
+	},
+	"RV_IroningBoard": {
+		"familia": "mobiliari",
+		"descripcio": "Taula de planxar de fusta amb camisa i planxa elèctrica",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"bugaderia",
+			"motel"
+		],
+		"mida": [
+			1.325,
+			0.998,
+			0.52
+		],
+		"triangles": 5206
+	},
+	"RV_LaundryBasket": {
+		"familia": "mobiliari",
+		"descripcio": "Cistell de vímet ple de roba bruta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"bugaderia",
+			"bany",
+			"motel"
+		],
+		"mida": [
+			0.58,
+			0.434,
+			0.434
+		],
+		"triangles": 10124
+	},
+	"RV_ClothesHorse": {
+		"familia": "mobiliari",
+		"descripcio": "Estenedor plegable de fusta amb roba estesa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"bugaderia",
+			"terrat",
+			"campament"
+		],
+		"mida": [
+			0.84,
+			1.226,
+			0.625
+		],
+		"triangles": 6264
+	},
+	"RV_RockingHorse": {
+		"familia": "mobiliari",
+		"descripcio": "Cavallet balancí de fusta pintada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"infantil",
+			"golfes",
+			"joguina"
+		],
+		"mida": [
+			0.302,
+			0.961,
+			1.12
+		],
+		"triangles": 11006
+	},
+	"RV_PorcelainDoll": {
+		"familia": "mobiliari",
+		"descripcio": "Nina de porcellana asseguda, sense un ull",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"infantil",
+			"golfes",
+			"joguina"
+		],
+		"mida": [
+			0.208,
+			0.331,
+			0.286
+		],
+		"triangles": 8138
+	},
+	"RV_DollHouse": {
+		"familia": "mobiliari",
+		"descripcio": "Casa de nines oberta amb mobles petits",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"infantil",
+			"golfes",
+			"joguina"
+		],
+		"mida": [
+			0.813,
+			0.854,
+			0.702
+		],
+		"triangles": 7960
+	}
+}

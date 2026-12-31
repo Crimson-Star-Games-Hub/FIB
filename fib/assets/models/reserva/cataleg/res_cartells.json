@@ -1,0 +1,534 @@
+{
+	"RV_SignStop": {
+		"familia": "retols",
+		"descripcio": "Senyal de STOP en pal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.758,
+			2.463,
+			0.26
+		],
+		"triangles": 1192
+	},
+	"RV_SignStopBent": {
+		"familia": "retols",
+		"descripcio": "Senyal de STOP amb el pal doblegat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			1.024,
+			2.333,
+			0.441
+		],
+		"triangles": 1604
+	},
+	"RV_SignYield": {
+		"familia": "retols",
+		"descripcio": "Ceda el paso en pal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.84,
+			2.463,
+			0.26
+		],
+		"triangles": 1504
+	},
+	"RV_SignYieldBent": {
+		"familia": "retols",
+		"descripcio": "Ceda el paso amb el pal vinclat cap endavant",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.807,
+			2.307,
+			0.905
+		],
+		"triangles": 1700
+	},
+	"RV_SignNoEntry": {
+		"familia": "retols",
+		"descripcio": "Direcció prohibida en pal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.66,
+			2.463,
+			0.26
+		],
+		"triangles": 976
+	},
+	"RV_SignNoParking": {
+		"familia": "retols",
+		"descripcio": "Prohibit aparcar en pal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.66,
+			2.313,
+			0.26
+		],
+		"triangles": 928
+	},
+	"RV_SignSpeed40": {
+		"familia": "retols",
+		"descripcio": "Límit de 40 en pal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.66,
+			2.463,
+			0.26
+		],
+		"triangles": 1164
+	},
+	"RV_SignSpeed40Bent": {
+		"familia": "retols",
+		"descripcio": "Límit de 40 amb el pal tort i forats de bala",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.706,
+			2.36,
+			0.642
+		],
+		"triangles": 1576
+	},
+	"RV_SignKeepStraight": {
+		"familia": "retols",
+		"descripcio": "Direcció obligatòria recta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.66,
+			2.463,
+			0.26
+		],
+		"triangles": 940
+	},
+	"RV_SignKeepRight": {
+		"familia": "retols",
+		"descripcio": "Pas obligatori per la dreta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.66,
+			2.463,
+			0.26
+		],
+		"triangles": 940
+	},
+	"RV_SignDanger": {
+		"familia": "retols",
+		"descripcio": "Perill en pal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.775,
+			2.482,
+			0.26
+		],
+		"triangles": 784
+	},
+	"RV_SignDangerBent": {
+		"familia": "retols",
+		"descripcio": "Perill amb el pal mig tombat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			1.305,
+			2.159,
+			0.26
+		],
+		"triangles": 980
+	},
+	"RV_SignCurve": {
+		"familia": "retols",
+		"descripcio": "Perill, corba a la dreta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.775,
+			2.482,
+			0.26
+		],
+		"triangles": 764
+	},
+	"RV_SignRailCrossing": {
+		"familia": "retols",
+		"descripcio": "Pas a nivell sense barreres",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització",
+			"ferrocarril"
+		],
+		"mida": [
+			0.775,
+			2.482,
+			0.26
+		],
+		"triangles": 1020
+	},
+	"RV_SignCrosswalk": {
+		"familia": "retols",
+		"descripcio": "Pas de vianants en pal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.6,
+			2.463,
+			0.26
+		],
+		"triangles": 956
+	},
+	"RV_SignStationPost": {
+		"familia": "retols",
+		"descripcio": "Indicador d'estació en pal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització",
+			"ferrocarril"
+		],
+		"mida": [
+			0.6,
+			2.463,
+			0.26
+		],
+		"triangles": 1620
+	},
+	"RV_SignHospitalPost": {
+		"familia": "retols",
+		"descripcio": "Indicador d'hospital en pal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització",
+			"hospital"
+		],
+		"mida": [
+			0.6,
+			2.463,
+			0.26
+		],
+		"triangles": 1344
+	},
+	"RV_RoadArrowMurcia": {
+		"familia": "retols",
+		"descripcio": "Fletxa de carretera MURCIA 32 sobre pals de fusta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			1.55,
+			1.765,
+			0.119
+		],
+		"triangles": 1084
+	},
+	"RV_RoadSignFork": {
+		"familia": "retols",
+		"descripcio": "Cruïlla amb tres fletxes de carretera, una de despenjada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			2.14,
+			3.125,
+			0.798
+		],
+		"triangles": 3544
+	},
+	"RV_RoadTownEntry": {
+		"familia": "retols",
+		"descripcio": "Entrada de poble EL RASO",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			1.6,
+			2.03,
+			0.253
+		],
+		"triangles": 2628
+	},
+	"RV_Milestone": {
+		"familia": "retols",
+		"descripcio": "Fita quilomètrica de pedra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			0.612,
+			0.715,
+			0.422
+		],
+		"triangles": 2536
+	},
+	"RV_CityDirections": {
+		"familia": "retols",
+		"descripcio": "Panell direccional de ciutat amb quatre fletxes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"senyalització"
+		],
+		"mida": [
+			1.48,
+			2.65,
+			0.217
+		],
+		"triangles": 5772
+	},
+	"RV_BillboardMarMenor": {
+		"familia": "retols",
+		"descripcio": "Tanca publicitària de 6 m: Mar Menor",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització",
+			"platja"
+		],
+		"mida": [
+			6.2,
+			5.009,
+			2.972
+		],
+		"triangles": 3848
+	},
+	"RV_BillboardVermut": {
+		"familia": "retols",
+		"descripcio": "Tanca publicitària de 6 m: vermut",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"senyalització"
+		],
+		"mida": [
+			6.2,
+			5.009,
+			2.972
+		],
+		"triangles": 3848
+	},
+	"RV_SignWoodPrivate": {
+		"familia": "retols",
+		"descripcio": "Cartell de fusta clavat: propiedad privada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"ranxo",
+			"bosc"
+		],
+		"mida": [
+			0.775,
+			1.431,
+			0.108
+		],
+		"triangles": 4196
+	},
+	"RV_SignHandAgua": {
+		"familia": "retols",
+		"descripcio": "Senyal casolà AGUA amb garrafa penjada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"campament",
+			"camp",
+			"supervivents"
+		],
+		"mida": [
+			0.851,
+			1.32,
+			0.197
+		],
+		"triangles": 1920
+	},
+	"RV_SignHandTrueque": {
+		"familia": "retols",
+		"descripcio": "Senyal casolà TRUEQUE pintat en una porta de cotxe",
+		"muntatge": "terra",
+		"etiquetes": [
+			"campament",
+			"mercat",
+			"supervivents"
+		],
+		"mida": [
+			1.151,
+			1.293,
+			0.163
+		],
+		"triangles": 5776
+	},
+	"RV_SignHandRefugio": {
+		"familia": "retols",
+		"descripcio": "Senyal casolà REFUGIO de posts, penjat amb filferro",
+		"muntatge": "paret",
+		"etiquetes": [
+			"campament",
+			"supervivents"
+		],
+		"mida": [
+			1.06,
+			0.647,
+			0.058
+		],
+		"triangles": 4572
+	},
+	"RV_CampingTotem": {
+		"familia": "retols",
+		"descripcio": "Tòtem de càmping amb teuladeta i fletxes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"càmping",
+			"platja",
+			"bosc"
+		],
+		"mida": [
+			1.76,
+			2.735,
+			0.605
+		],
+		"triangles": 9520
+	},
+	"RV_SidewalkBoard": {
+		"familia": "retols",
+		"descripcio": "Pissarra plegable de vorera amb el menú",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"bar",
+			"restaurant"
+		],
+		"mida": [
+			0.62,
+			1.101,
+			0.491
+		],
+		"triangles": 13340
+	},
+	"RV_NoticeBoardWall": {
+		"familia": "retols",
+		"descripcio": "Tauler d'anuncis de suro amb papers",
+		"muntatge": "paret",
+		"etiquetes": [
+			"ajuntament",
+			"escola",
+			"motel",
+			"oficina"
+		],
+		"mida": [
+			1.36,
+			1.058,
+			0.079
+		],
+		"triangles": 5004
+	},
+	"RV_NoticeBoardPost": {
+		"familia": "retols",
+		"descripcio": "Tauler d'anuncis de carrer amb teuladeta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"càmping"
+		],
+		"mida": [
+			1.884,
+			2.258,
+			0.601
+		],
+		"triangles": 5608
+	},
+	"RV_AdColumnDeco": {
+		"familia": "retols",
+		"descripcio": "Columna anunciadora déco amb quatre cartells",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"déco"
+		],
+		"mida": [
+			1.4,
+			3.62,
+			1.4
+		],
+		"triangles": 5776
+	}
+}

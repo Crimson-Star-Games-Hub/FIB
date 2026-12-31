@@ -1,0 +1,437 @@
+{
+	"RV_PierSection": {
+		"familia": "mar",
+		"descripcio": "Tram de passera de fusta de 3 m (al llarg de Z, coberta a 1,10 m)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"llac",
+			"moll"
+		],
+		"mida": [
+			1.95,
+			1.52,
+			3.0
+		],
+		"triangles": 6004
+	},
+	"RV_PierEnd": {
+		"familia": "mar",
+		"descripcio": "Final de passera amb escala de bany i amarra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"llac",
+			"moll"
+		],
+		"mida": [
+			1.95,
+			1.94,
+			3.182
+		],
+		"triangles": 9294
+	},
+	"RV_ShipHelm": {
+		"familia": "mar",
+		"descripcio": "Roda de timó en pedestal de fusta i llautó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"vaixell",
+			"museu",
+			"mansió"
+		],
+		"mida": [
+			1.093,
+			1.647,
+			0.523
+		],
+		"triangles": 5320
+	},
+	"RV_FishCleaningTable": {
+		"familia": "mar",
+		"descripcio": "Taula de netejar peix amb pica, peixos i galleda",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"mercat",
+			"pesca"
+		],
+		"mida": [
+			1.643,
+			1.106,
+			0.715
+		],
+		"triangles": 4180
+	},
+	"RV_HarborScale": {
+		"familia": "mar",
+		"descripcio": "Bàscula de plataforma amb pes corredor",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"mercat",
+			"fàbrica",
+			"magatzem"
+		],
+		"mida": [
+			0.829,
+			1.424,
+			0.98
+		],
+		"triangles": 4036
+	},
+	"RV_Capstan": {
+		"familia": "mar",
+		"descripcio": "Cabrestant de varada amb barres i cable",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"drassana"
+		],
+		"mida": [
+			2.956,
+			1.0,
+			2.821
+		],
+		"triangles": 10296
+	},
+	"RV_QuayCrane": {
+		"familia": "mar",
+		"descripcio": "Grua de moll petita de fosa amb ganxo",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"moll",
+			"fàbrica"
+		],
+		"mida": [
+			1.1,
+			3.527,
+			2.61
+		],
+		"triangles": 8576
+	},
+	"RV_BoatTrolley": {
+		"familia": "mar",
+		"descripcio": "Carro de varada de quatre rodes amb bressols",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"drassana"
+		],
+		"mida": [
+			1.62,
+			0.875,
+			4.168
+		],
+		"triangles": 6704
+	},
+	"RV_FishermanHut": {
+		"familia": "mar",
+		"descripcio": "Caseta de pescador amb porta mig oberta, buida per dins",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"pesca",
+			"caseta"
+		],
+		"mida": [
+			3.013,
+			3.26,
+			2.906
+		],
+		"triangles": 14118
+	},
+	"RV_BeachHutBlue": {
+		"familia": "mar",
+		"descripcio": "Barraca de bany ratllada blava, tancada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"caseta"
+		],
+		"mida": [
+			1.867,
+			2.85,
+			2.655
+		],
+		"triangles": 14374
+	},
+	"RV_BeachHutRed": {
+		"familia": "mar",
+		"descripcio": "Barraca de bany ratllada vermella, oberta, amb banc i tovallola",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"caseta"
+		],
+		"mida": [
+			1.867,
+			2.85,
+			2.655
+		],
+		"triangles": 14982
+	},
+	"RV_LifeguardTower": {
+		"familia": "mar",
+		"descripcio": "Cadira alta de socorrista amb tendal i salvavides",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"piscina"
+		],
+		"mida": [
+			1.671,
+			4.408,
+			1.544
+		],
+		"triangles": 9516
+	},
+	"RV_SunLounger": {
+		"familia": "mar",
+		"descripcio": "Gandula de fusta amb rodes i tovallola",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"piscina",
+			"hotel",
+			"jardí"
+		],
+		"mida": [
+			0.766,
+			0.837,
+			1.95
+		],
+		"triangles": 5624
+	},
+	"RV_DeckChairBlue": {
+		"familia": "mar",
+		"descripcio": "Hamaca plegable de lona blava",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"piscina",
+			"vaixell",
+			"jardí"
+		],
+		"mida": [
+			0.646,
+			0.916,
+			1.163
+		],
+		"triangles": 2832
+	},
+	"RV_DeckChairRed": {
+		"familia": "mar",
+		"descripcio": "Hamaca plegable de lona vermella",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"piscina",
+			"vaixell",
+			"jardí"
+		],
+		"mida": [
+			0.646,
+			0.916,
+			1.163
+		],
+		"triangles": 2832
+	},
+	"RV_BeachUmbrella": {
+		"familia": "mar",
+		"descripcio": "Ombrel·la de platja inclinada en un munt de sorra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"piscina"
+		],
+		"mida": [
+			2.072,
+			2.245,
+			2.035
+		],
+		"triangles": 4514
+	},
+	"RV_StrawParasol": {
+		"familia": "mar",
+		"descripcio": "Para-sol de palla amb prestatge rodó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"xiringuito",
+			"hotel"
+		],
+		"mida": [
+			2.829,
+			2.863,
+			2.762
+		],
+		"triangles": 6308
+	},
+	"RV_BeachShower": {
+		"familia": "mar",
+		"descripcio": "Dutxa de platja amb plataforma i carxofa de coure",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"piscina",
+			"campament"
+		],
+		"mida": [
+			0.98,
+			2.44,
+			0.98
+		],
+		"triangles": 3082
+	},
+	"RV_ChiringuitoTable": {
+		"familia": "mar",
+		"descripcio": "Taula de xiringuito amb ampolla i dos tamborets",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"xiringuito",
+			"bar"
+		],
+		"mida": [
+			1.77,
+			1.107,
+			0.978
+		],
+		"triangles": 3312
+	},
+	"RV_MusselPile": {
+		"familia": "mar",
+		"descripcio": "Pilar de moll cobert de musclos i algues",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"mar"
+		],
+		"mida": [
+			0.42,
+			1.815,
+			0.421
+		],
+		"triangles": 14500
+	},
+	"RV_WhaleSkeleton": {
+		"familia": "mar",
+		"descripcio": "Ossada de balena mig enterrada (9 m)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"museu",
+			"natura"
+		],
+		"mida": [
+			2.999,
+			1.189,
+			9.061
+		],
+		"triangles": 14748
+	},
+	"RV_MutantJellyfish": {
+		"familia": "mar",
+		"descripcio": "Medusa mutant varada amb tentacles",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"mar",
+			"mutant"
+		],
+		"mida": [
+			2.526,
+			0.382,
+			2.502
+		],
+		"triangles": 14486
+	},
+	"RV_MutantFish": {
+		"familia": "mar",
+		"descripcio": "Peix abissal mutant varat, amb esquer lluminós",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"mar",
+			"mutant"
+		],
+		"mida": [
+			2.109,
+			0.593,
+			0.96
+		],
+		"triangles": 6134
+	},
+	"RV_Seashells": {
+		"familia": "mar",
+		"descripcio": "Petxines, cargols, estrella i eriçó",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"platja",
+			"decoració"
+		],
+		"mida": [
+			0.509,
+			0.103,
+			0.441
+		],
+		"triangles": 11128
+	},
+	"RV_DriftwoodRoot": {
+		"familia": "mar",
+		"descripcio": "Soca de deriva amb les arrels enlaire",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"natura",
+			"llac"
+		],
+		"mida": [
+			1.8,
+			1.321,
+			1.489
+		],
+		"triangles": 4562
+	},
+	"RV_MessageBottle": {
+		"familia": "mar",
+		"descripcio": "Ampolla amb un paper enrotllat a dins",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"platja",
+			"decoració"
+		],
+		"mida": [
+			0.297,
+			0.08,
+			0.147
+		],
+		"triangles": 948
+	},
+	"RV_SeaChest": {
+		"familia": "mar",
+		"descripcio": "Cofre de mariner mig obert amb manta i mapa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"vaixell",
+			"mansió",
+			"platja"
+		],
+		"mida": [
+			0.976,
+			0.713,
+			0.526
+		],
+		"triangles": 7220
+	}
+}

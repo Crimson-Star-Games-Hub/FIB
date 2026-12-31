@@ -1,0 +1,156 @@
+{
+	"RV_BathtubClawfoot": {
+		"familia": "mobiliari",
+		"descripcio": "Banyera de fosa amb potes d'urpa, aixetes de peu i post",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"bany",
+			"mansio",
+			"motel"
+		],
+		"mida": [
+			1.716,
+			0.881,
+			0.956
+		],
+		"triangles": 9980
+	},
+	"RV_BathtubZinc": {
+		"familia": "mobiliari",
+		"descripcio": "Banyera de zinc portàtil amb galleda i raspall",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"bany",
+			"poble",
+			"refugi",
+			"bugaderia"
+		],
+		"mida": [
+			1.496,
+			0.407,
+			0.698
+		],
+		"triangles": 6356
+	},
+	"RV_ShowerCurtain": {
+		"familia": "mobiliari",
+		"descripcio": "Plat de dutxa amb muntant de coure i cortina de cèrcol (paret a +Y)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bany",
+			"motel",
+			"casa",
+			"hospital"
+		],
+		"mida": [
+			0.84,
+			2.151,
+			0.844
+		],
+		"triangles": 10832
+	},
+	"RV_SinkPedestal": {
+		"familia": "mobiliari",
+		"descripcio": "Lavabo de peu dels anys trenta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bany",
+			"casa",
+			"motel",
+			"mansio"
+		],
+		"mida": [
+			0.6,
+			0.973,
+			0.462
+		],
+		"triangles": 6262
+	},
+	"RV_SinkCabinet": {
+		"familia": "mobiliari",
+		"descripcio": "Lavabo amb moble de fòrmica i una porta oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bany",
+			"casa",
+			"motel"
+		],
+		"mida": [
+			0.959,
+			0.945,
+			0.818
+		],
+		"triangles": 5536
+	},
+	"RV_ToiletHighCistern": {
+		"familia": "mobiliari",
+		"descripcio": "Vàter amb cisterna alta i cadena (paret a +Y)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bany",
+			"casa",
+			"poble",
+			"ajuntament"
+		],
+		"mida": [
+			0.561,
+			2.119,
+			0.623
+		],
+		"triangles": 8960
+	},
+	"RV_ToiletBroken": {
+		"familia": "mobiliari",
+		"descripcio": "Vàter de motxilla esberlat amb trossos per terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bany",
+			"motel",
+			"abandonat",
+			"hospital"
+		],
+		"mida": [
+			0.853,
+			0.733,
+			0.883
+		],
+		"triangles": 3312
+	},
+	"RV_Bidet": {
+		"familia": "mobiliari",
+		"descripcio": "Bidet de pisa amb dues aixetes i tovalloleta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bany",
+			"casa",
+			"motel",
+			"mansio"
+		],
+		"mida": [
+			0.459,
+			0.448,
+			0.57
+		],
+		"triangles": 4052
+	},
+	"RV_UrinalWall": {
+		"familia": "mobiliari",
+		"descripcio": "Urinari mural amb fluxor (z = 0 al centre de la placa)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"bany",
+			"bar",
+			"ajuntament",
+			"fabrica",
+			"teatre"
+		],
+		"mida": [
+			0.392,
+			1.043,
+			0.314
+		],
+		"triangles": 4152
+	}
+}

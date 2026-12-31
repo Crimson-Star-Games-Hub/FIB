@@ -1,0 +1,118 @@
+{
+	"RV_FestivalBighead": {
+		"familia": "espectacle",
+		"descripcio": "Capgròs de festa sobre cavallet",
+		"muntatge": "terra",
+		"etiquetes": [
+			"festa",
+			"ajuntament",
+			"església",
+			"teatre"
+		],
+		"mida": [
+			0.714,
+			1.518,
+			0.936
+		],
+		"triangles": 9300
+	},
+	"RV_ProcessionGiant": {
+		"familia": "espectacle",
+		"descripcio": "Gegant de processó amb corona i ceptre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"festa",
+			"ajuntament",
+			"església",
+			"teatre"
+		],
+		"mida": [
+			1.603,
+			3.325,
+			1.378
+		],
+		"triangles": 14422
+	},
+	"RV_FallaFigure": {
+		"familia": "espectacle",
+		"descripcio": "Ninot de falla: polític amb puro sobre una caixa forta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"festa",
+			"plaça",
+			"ajuntament",
+			"deixalleria"
+		],
+		"mida": [
+			1.112,
+			2.182,
+			0.978
+		],
+		"triangles": 13143
+	},
+	"RV_FireworkMortars": {
+		"familia": "espectacle",
+		"descripcio": "Bateria de morters de focs d'artifici",
+		"muntatge": "terra",
+		"etiquetes": [
+			"festa",
+			"plaça",
+			"magatzem",
+			"platja"
+		],
+		"mida": [
+			1.487,
+			0.936,
+			0.778
+		],
+		"triangles": 6770
+	},
+	"RV_FireworkWheel": {
+		"familia": "espectacle",
+		"descripcio": "Roda de foc sobre pal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"festa",
+			"plaça",
+			"platja"
+		],
+		"mida": [
+			1.181,
+			2.322,
+			1.1
+		],
+		"triangles": 6220
+	},
+	"RV_CarnivalMask": {
+		"familia": "espectacle",
+		"descripcio": "Màscara amb plomes al seu peu",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"festa",
+			"teatre",
+			"mansió"
+		],
+		"mida": [
+			0.298,
+			0.479,
+			0.134
+		],
+		"triangles": 8822
+	},
+	"RV_GiantTeddy": {
+		"familia": "espectacle",
+		"descripcio": "Ós de peluix gran de tómbola",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"casa",
+			"infantil"
+		],
+		"mida": [
+			0.873,
+			1.011,
+			0.879
+		],
+		"triangles": 9308
+	}
+}

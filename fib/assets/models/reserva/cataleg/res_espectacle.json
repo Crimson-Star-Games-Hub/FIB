@@ -1,0 +1,152 @@
+{
+	"RV_SpanishGuitar": {
+		"familia": "espectacle",
+		"descripcio": "Guitarra espanyola tombada, amb una corda trencada",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"música",
+			"casa",
+			"bar",
+			"campament"
+		],
+		"mida": [
+			0.376,
+			0.135,
+			1.004
+		],
+		"triangles": 7014
+	},
+	"RV_GuitarOnStand": {
+		"familia": "espectacle",
+		"descripcio": "Guitarra espanyola en suport",
+		"muntatge": "terra",
+		"etiquetes": [
+			"música",
+			"casa",
+			"bar",
+			"teatre"
+		],
+		"mida": [
+			0.414,
+			1.094,
+			0.491
+		],
+		"triangles": 8494
+	},
+	"RV_ViolinCase": {
+		"familia": "espectacle",
+		"descripcio": "Violí en estoig obert amb arquet",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"música",
+			"teatre",
+			"mansió"
+		],
+		"mida": [
+			0.814,
+			0.331,
+			0.413
+		],
+		"triangles": 9344
+	},
+	"RV_DoubleBass": {
+		"familia": "espectacle",
+		"descripcio": "Contrabaix al seu suport",
+		"muntatge": "terra",
+		"etiquetes": [
+			"música",
+			"teatre",
+			"bar",
+			"mansió"
+		],
+		"mida": [
+			0.634,
+			1.937,
+			0.679
+		],
+		"triangles": 7608
+	},
+	"RV_Accordion": {
+		"familia": "espectacle",
+		"descripcio": "Acordió mig desplegat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"música",
+			"bar",
+			"festa",
+			"casa"
+		],
+		"mida": [
+			0.687,
+			0.425,
+			0.395
+		],
+		"triangles": 11632
+	},
+	"RV_Trumpet": {
+		"familia": "espectacle",
+		"descripcio": "Trompeta",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"música",
+			"teatre",
+			"festa"
+		],
+		"mida": [
+			0.572,
+			0.125,
+			0.271
+		],
+		"triangles": 4032
+	},
+	"RV_SaxophoneStand": {
+		"familia": "espectacle",
+		"descripcio": "Saxo en suport",
+		"muntatge": "terra",
+		"etiquetes": [
+			"música",
+			"teatre",
+			"bar",
+			"mansió"
+		],
+		"mida": [
+			0.386,
+			0.831,
+			0.447
+		],
+		"triangles": 7204
+	},
+	"RV_DrumKit": {
+		"familia": "espectacle",
+		"descripcio": "Bateria de ball amb tamboret (el músic seu a +Y)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"música",
+			"teatre",
+			"bar"
+		],
+		"mida": [
+			1.53,
+			1.226,
+			1.494
+		],
+		"triangles": 14290
+	},
+	"RV_ProcessionDrum": {
+		"familia": "espectacle",
+		"descripcio": "Tambor de processó amb baquetes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"música",
+			"església",
+			"setmana santa",
+			"festa"
+		],
+		"mida": [
+			0.487,
+			0.372,
+			0.615
+		],
+		"triangles": 3988
+	}
+}

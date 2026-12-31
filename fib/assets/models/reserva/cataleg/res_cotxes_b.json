@@ -1,0 +1,87 @@
+{
+	"RV_CarCoupe70": {
+		"familia": "vehicles",
+		"descripcio": "Cupè esportiu dels setanta amb franges al capó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"garatge",
+			"cotxe",
+			"platja"
+		],
+		"mida": [
+			1.743,
+			1.24,
+			4.354
+		],
+		"triangles": 29485
+	},
+	"RV_CarLimoDeco": {
+		"familia": "vehicles",
+		"descripcio": "Berlina oficial negra art déco amb estreps i banderins",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mansió",
+			"ambaixada",
+			"cotxe",
+			"art déco"
+		],
+		"mida": [
+			1.963,
+			1.716,
+			5.421
+		],
+		"triangles": 29461
+	},
+	"RV_CarTaxi": {
+		"familia": "vehicles",
+		"descripcio": "Taxi negre amb franja groga i llum al sostre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"motel",
+			"hospital",
+			"cotxe"
+		],
+		"mida": [
+			1.667,
+			1.561,
+			4.506
+		],
+		"triangles": 29474
+	},
+	"RV_CarPatrol": {
+		"familia": "vehicles",
+		"descripcio": "Cotxe patrulla antic amb sirena, focus i reixa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"comissaria",
+			"ajuntament",
+			"cotxe"
+		],
+		"mida": [
+			1.674,
+			1.962,
+			4.543
+		],
+		"triangles": 29463
+	},
+	"RV_CarCabrio50": {
+		"familia": "vehicles",
+		"descripcio": "Descapotable dels cinquanta amb la capota plegada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"motel",
+			"mansió",
+			"cotxe"
+		],
+		"mida": [
+			2.159,
+			1.25,
+			4.376
+		],
+		"triangles": 29497
+	}
+}

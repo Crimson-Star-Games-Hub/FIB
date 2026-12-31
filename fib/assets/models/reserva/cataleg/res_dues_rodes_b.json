@@ -1,0 +1,57 @@
+{
+	"RV_MotorcycleClassic": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Moto clàssica de carretera, monocilíndrica",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"garatge",
+			"moto",
+			"benzinera"
+		],
+		"mida": [
+			0.717,
+			1.091,
+			2.119
+		],
+		"triangles": 23944
+	},
+	"RV_MotorcycleSidecar": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Moto oliva amb sidecar a la dreta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"garatge",
+			"moto",
+			"militar"
+		],
+		"mida": [
+			1.542,
+			1.2,
+			2.127
+		],
+		"triangles": 28396
+	},
+	"RV_MotorcycleWasteland": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Moto tot terreny de supervivent, amb bidó, alforja i manta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"garatge",
+			"moto",
+			"campament",
+			"vàndals"
+		],
+		"mida": [
+			0.821,
+			1.356,
+			2.057
+		],
+		"triangles": 27402
+	}
+}

@@ -1,0 +1,137 @@
+{
+	"RV_DresserOpenDrawer": {
+		"familia": "mobiliari",
+		"descripcio": "Còmoda de noguera amb sobre de marbre i un calaix obert amb roba",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"mansio"
+		],
+		"mida": [
+			1.15,
+			0.979,
+			0.782
+		],
+		"triangles": 9788
+	},
+	"RV_ChestTallDrawers": {
+		"familia": "mobiliari",
+		"descripcio": "Calaixera alta de roure amb retrat i capsa de barret",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori"
+		],
+		"mida": [
+			0.74,
+			1.591,
+			0.651
+		],
+		"triangles": 8084
+	},
+	"RV_WardrobeMoonMirror": {
+		"familia": "mobiliari",
+		"descripcio": "Armari de lluna déco amb mirall rodó i maleta a sobre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"mansio",
+			"deco"
+		],
+		"mida": [
+			1.504,
+			2.101,
+			0.663
+		],
+		"triangles": 6032
+	},
+	"RV_WardrobeOpenClothes": {
+		"familia": "mobiliari",
+		"descripcio": "Armari obert amb roba penjada, barret i sabates",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"mansio",
+			"poble"
+		],
+		"mida": [
+			1.472,
+			2.15,
+			1.137
+		],
+		"triangles": 14306
+	},
+	"RV_VanityTriptych": {
+		"familia": "mobiliari",
+		"descripcio": "Tocador déco amb mirall tríptic i tamboret",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"mansio",
+			"deco",
+			"teatre"
+		],
+		"mida": [
+			1.236,
+			1.485,
+			1.046
+		],
+		"triangles": 9324
+	},
+	"RV_TravelTrunk": {
+		"familia": "mobiliari",
+		"descripcio": "Bagul de viatge de tapa bombada, mig obert",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"golfes",
+			"magatzem",
+			"motel"
+		],
+		"mida": [
+			1.009,
+			0.834,
+			0.59
+		],
+		"triangles": 8528
+	},
+	"RV_BlanketChest": {
+		"familia": "mobiliari",
+		"descripcio": "Cofre de peus de llit amb arcs tallats i mantes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"mansio",
+			"esglesia"
+		],
+		"mida": [
+			1.21,
+			0.798,
+			0.53
+		],
+		"triangles": 11820
+	},
+	"RV_ValetStand": {
+		"familia": "mobiliari",
+		"descripcio": "Galant de nit amb americana, pantalons i sabates",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"mansio",
+			"motel"
+		],
+		"mida": [
+			0.574,
+			1.189,
+			0.454
+		],
+		"triangles": 5124
+	}
+}

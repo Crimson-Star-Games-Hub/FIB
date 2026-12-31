@@ -1,0 +1,82 @@
+{
+	"RV_BusCity": {
+		"familia": "vehicles",
+		"descripcio": "Autobús de línia arrodonit dels cinquanta, amb seients i la porta del davant oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"estació",
+			"transport"
+		],
+		"mida": [
+			2.855,
+			3.016,
+			9.27
+		],
+		"triangles": 28074
+	},
+	"RV_BusWreck": {
+		"familia": "vehicles",
+		"descripcio": "Autobús abandonat, sense rodes ni vidres, enfonsat i amb la porta a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"afores",
+			"runa",
+			"transport"
+		],
+		"mida": [
+			3.609,
+			2.729,
+			9.834
+		],
+		"triangles": 23744
+	},
+	"RV_AmbulanceOld": {
+		"familia": "vehicles",
+		"descripcio": "Ambulància antiga amb llitera, llum blau i vidres glaçats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"carrer"
+		],
+		"mida": [
+			2.172,
+			2.181,
+			5.021
+		],
+		"triangles": 23708
+	},
+	"RV_TruckMilitary": {
+		"familia": "vehicles",
+		"descripcio": "Camió militar de tres eixos amb lona i càrrega",
+		"muntatge": "terra",
+		"etiquetes": [
+			"búnker",
+			"militar",
+			"carretera"
+		],
+		"mida": [
+			2.475,
+			2.786,
+			7.006
+		],
+		"triangles": 29928
+	},
+	"RV_FireEngine": {
+		"familia": "vehicles",
+		"descripcio": "Camió de bombers antic amb escala, campana i debanador",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ajuntament",
+			"carrer",
+			"bombers"
+		],
+		"mida": [
+			2.493,
+			2.447,
+			7.016
+		],
+		"triangles": 29920
+	}
+}

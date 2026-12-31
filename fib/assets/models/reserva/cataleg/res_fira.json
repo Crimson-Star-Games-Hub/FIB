@@ -1,0 +1,101 @@
+{
+	"RV_CarouselHorse": {
+		"familia": "espectacle",
+		"descripcio": "Cavallet de carrusel al galop, amb barra i peu",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"platja",
+			"botiga",
+			"parc"
+		],
+		"mida": [
+			0.62,
+			2.185,
+			1.641
+		],
+		"triangles": 14744
+	},
+	"RV_CarouselHorseRearing": {
+		"familia": "espectacle",
+		"descripcio": "Cavallet de carrusel encabritat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"platja",
+			"mansió"
+		],
+		"mida": [
+			0.62,
+			2.185,
+			1.337
+		],
+		"triangles": 14744
+	},
+	"RV_Carousel": {
+		"familia": "espectacle",
+		"descripcio": "Carrusel abandonat de sis metres, amb la lona estripada i un cavallet caigut",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"platja",
+			"plaça",
+			"monument"
+		],
+		"mida": [
+			6.06,
+			4.87,
+			6.06
+		],
+		"triangles": 13562
+	},
+	"RV_FerrisCabin": {
+		"familia": "espectacle",
+		"descripcio": "Cabina de sínia solta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"deixalleria",
+			"platja"
+		],
+		"mida": [
+			1.32,
+			1.625,
+			1.32
+		],
+		"triangles": 2640
+	},
+	"RV_FerrisWheel": {
+		"familia": "espectacle",
+		"descripcio": "Sínia petita sencera, amb una cabina de menys",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"platja",
+			"plaça",
+			"monument"
+		],
+		"mida": [
+			5.699,
+			6.335,
+			2.9
+		],
+		"triangles": 10752
+	},
+	"RV_BumperCar": {
+		"familia": "espectacle",
+		"descripcio": "Cotxe de xoc amb perxa (davant cap a -Y)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"platja",
+			"deixalleria"
+		],
+		"mida": [
+			1.232,
+			2.497,
+			1.744
+		],
+		"triangles": 6102
+	}
+}

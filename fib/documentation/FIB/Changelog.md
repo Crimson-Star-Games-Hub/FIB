@@ -116,6 +116,24 @@ Regles:
 - **Reutilitzat:** els mòduls `pilot_*.py` d'El Raso, `furn_lib.py`, `mansion_builder_lib.py`, `PbrShaderMaterial`, `RasoMaterialLibrary`, `SurfaceLift`, `ZfightGuard` i les textures d'AmbientCG que ja hi eren. Cap textura nova.
 - **Proves:** 1.766 correctes, 0 fallades, un cop unit amb `main`. Auditoria del kit: 0 parpellejos a les 177 peces. Captures revisades de totes. Pendent: recórrer les escales i rampes amb el jugador i mesurar el rendiment quan es munti una zona.
 - **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
+## [2026-12-30] Kit de reserva: 1.170 peces noves per a zones futures
+
+- **Què:** un kit de models guardats i **sense col·locar enlloc**, per agafar-ne quan es facin zones noves.
+	- 1.170 peces en 20 famílies: mobles, bany i cuina, cotxes, furgonetes, camions, motos i recanvis, carrer i parc, bars i botigues, art déco i casino, llums, rètols i cartells, portes i façanes, refugi i defensa, indústria i obra, escola, oficina i presó, laboratori, fira i teatre, port i platja, plantes, runa i objectes petits.
+	- `ReservaAssets.spawn()` les posa, `find()` les busca per família o etiqueta i l'últim paràmetre en canvia els colors.
+	- Eines: `reserva_check.gd` (límits i cares coplanars), `reserva_showroom.gd` (fotos amb els materials del joc) i `reserva_catalog.gd` (genera la pàgina del catàleg).
+- **Per què:** tenir material fet per avançat quan calgui decorar llocs nous.
+- **Reutilització:** les peces surten dels ajudants de `furniture_source/furn_lib.py` i `pilot_car.py`; els materials, de `FurnitureMaterialLibrary._surface()` i `car_paint.gdshader`, amb les textures d'ambientCG que ja hi havia. Col·lisions amb `PropCollision`.
+- **Fitxers afectats:**
+	- `assets/models/reserva/` — models i fitxes (388 MB)
+	- `assets/models/reserva_source/` — generadors de Blender i `README.md`
+	- `assets/materials/reserva/` — 80 textures impreses pròpies (7 MB)
+	- `scripts/reserva_assets.gd`, `scripts/reserva_material_library.gd`, `tools/reserva_*.gd`, `tests/test_reserva_assets.gd`
+	- `AGENTS.md`, [[Assets de reserva]], [[Catàleg dels assets de reserva]], [[Inici]], [[TO DO]]
+- **Llicència:** obra pròpia. Només el bust i l'estàtua del carrer parteixen dels cossos CC0 de MakeHuman que el joc ja feia servir.
+- **Pendent:** els textos i noms dels rètols són inventats i s'han de validar ([[TO DO]]). Cap peça s'ha provat dins d'una escena del joc.
+- **Proves:** suite sencera, 1.587 proves i 0 fallades (5 de noves a `test_reserva_assets.gd`). Totes les peces passen els límits de triangles i materials i no tenen cares coplanars visibles. Les auditories de col·locació no s'han passat perquè no s'ha posat res a cap escena
+- **Mecàniques tocades:** cap
 
 ## [2026-12-30] Ciudad Caos 2.0, fase 6: so, mapes i rendiment
 

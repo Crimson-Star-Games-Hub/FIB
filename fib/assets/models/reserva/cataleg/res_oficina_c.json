@@ -1,0 +1,148 @@
+{
+	"RV_SlideProjector": {
+		"familia": "institucional",
+		"descripcio": "Projector de diapositives de carro rodó",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"escola",
+			"oficina",
+			"museu"
+		],
+		"mida": [
+			0.285,
+			0.175,
+			0.443
+		],
+		"triangles": 3596
+	},
+	"RV_FilmProjector16": {
+		"familia": "institucional",
+		"descripcio": "Projector de cinema de 16 mm amb bobines",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cinema",
+			"escola",
+			"teatre",
+			"búnker"
+		],
+		"mida": [
+			0.322,
+			0.708,
+			0.721
+		],
+		"triangles": 7768
+	},
+	"RV_ProjectionScreen": {
+		"familia": "institucional",
+		"descripcio": "Pantalla de projecció amb trípode",
+		"muntatge": "terra",
+		"etiquetes": [
+			"escola",
+			"oficina",
+			"cinema"
+		],
+		"mida": [
+			1.636,
+			2.27,
+			0.657
+		],
+		"triangles": 2624
+	},
+	"RV_TapeRecorder": {
+		"familia": "institucional",
+		"descripcio": "Gravadora de cinta en maleta amb micròfon",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"oficina",
+			"comissaria",
+			"ràdio",
+			"búnker"
+		],
+		"mida": [
+			0.585,
+			0.463,
+			0.498
+		],
+		"triangles": 7996
+	},
+	"RV_MainframeTape": {
+		"familia": "institucional",
+		"descripcio": "Armari de cintes d'ordinador dels 70",
+		"muntatge": "terra",
+		"etiquetes": [
+			"búnker",
+			"oficina",
+			"laboratori"
+		],
+		"mida": [
+			0.72,
+			1.819,
+			0.755
+		],
+		"triangles": 9919
+	},
+	"RV_MainframeCPU": {
+		"familia": "institucional",
+		"descripcio": "Unitat central d'ordinador amb una porta oberta i cables",
+		"muntatge": "terra",
+		"etiquetes": [
+			"búnker",
+			"oficina",
+			"laboratori"
+		],
+		"mida": [
+			1.279,
+			1.819,
+			1.158
+		],
+		"triangles": 13920
+	},
+	"RV_TerminalGreen": {
+		"familia": "institucional",
+		"descripcio": "Terminal d'ordinador amb pantalla verda encesa",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"búnker",
+			"oficina",
+			"laboratori"
+		],
+		"mida": [
+			0.45,
+			0.385,
+			0.642
+		],
+		"triangles": 3988
+	},
+	"RV_CommandConsole": {
+		"familia": "institucional",
+		"descripcio": "Consola de comandament en angle amb pantalles i palanques",
+		"muntatge": "terra",
+		"etiquetes": [
+			"búnker",
+			"central",
+			"vaixell"
+		],
+		"mida": [
+			2.533,
+			1.212,
+			0.997
+		],
+		"triangles": 13542
+	},
+	"RV_CardPunch": {
+		"familia": "institucional",
+		"descripcio": "Perforadora de targetes amb teclat i tremuges",
+		"muntatge": "terra",
+		"etiquetes": [
+			"búnker",
+			"oficina",
+			"ajuntament"
+		],
+		"mida": [
+			1.05,
+			1.195,
+			0.66
+		],
+		"triangles": 6276
+	}
+}

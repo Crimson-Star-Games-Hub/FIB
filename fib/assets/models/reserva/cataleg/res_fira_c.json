@@ -1,0 +1,131 @@
+{
+	"RV_CircusTent": {
+		"familia": "espectacle",
+		"descripcio": "Vela petita de circ, de sis metres, amb pista",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"circ",
+			"platja",
+			"monument"
+		],
+		"mida": [
+			7.501,
+			5.34,
+			7.495
+		],
+		"triangles": 7832
+	},
+	"RV_CircusCannon": {
+		"familia": "espectacle",
+		"descripcio": "Canó de l'home bala",
+		"muntatge": "terra",
+		"etiquetes": [
+			"circ",
+			"fira",
+			"deixalleria"
+		],
+		"mida": [
+			1.377,
+			2.32,
+			2.789
+		],
+		"triangles": 9256
+	},
+	"RV_CircusCageWagon": {
+		"familia": "espectacle",
+		"descripcio": "Gàbia de feres amb rodes i porta oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"circ",
+			"fira",
+			"campament"
+		],
+		"mida": [
+			3.54,
+			2.785,
+			2.342
+		],
+		"triangles": 14664
+	},
+	"RV_ElephantPedestal": {
+		"familia": "espectacle",
+		"descripcio": "Pedestal d'elefant",
+		"muntatge": "terra",
+		"etiquetes": [
+			"circ",
+			"fira"
+		],
+		"mida": [
+			1.394,
+			0.643,
+			1.394
+		],
+		"triangles": 5160
+	},
+	"RV_CircusBall": {
+		"familia": "espectacle",
+		"descripcio": "Pilota gran d'equilibris",
+		"muntatge": "terra",
+		"etiquetes": [
+			"circ",
+			"fira",
+			"platja"
+		],
+		"mida": [
+			0.854,
+			0.837,
+			0.854
+		],
+		"triangles": 3144
+	},
+	"RV_Unicycle": {
+		"familia": "espectacle",
+		"descripcio": "Monocicle al seu suport",
+		"muntatge": "terra",
+		"etiquetes": [
+			"circ",
+			"fira",
+			"casa"
+		],
+		"mida": [
+			0.572,
+			0.957,
+			0.612
+		],
+		"triangles": 3580
+	},
+	"RV_BuntingGarland": {
+		"familia": "espectacle",
+		"descripcio": "Garlanda de quatre metres amb banderoles i bombetes (z = 0 als ganxos)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"fira",
+			"plaça",
+			"bar",
+			"festa"
+		],
+		"mida": [
+			4.06,
+			0.926,
+			0.139
+		],
+		"triangles": 5070
+	},
+	"RV_BalloonBunch": {
+		"familia": "espectacle",
+		"descripcio": "Manat de globus lligats a un pes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"festa",
+			"platja"
+		],
+		"mida": [
+			0.759,
+			2.293,
+			0.575
+		],
+		"triangles": 5032
+	}
+}

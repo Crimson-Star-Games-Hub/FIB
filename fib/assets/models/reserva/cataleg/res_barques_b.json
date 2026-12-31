@@ -1,0 +1,133 @@
+{
+	"RV_MiniSubmarine": {
+		"familia": "mar",
+		"descripcio": "Minisubmarí groc reblat, amb torreta, braç i focus",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"laboratori",
+			"embarcacions"
+		],
+		"mida": [
+			1.724,
+			2.832,
+			4.305
+		],
+		"triangles": 14484
+	},
+	"RV_DivingSuit": {
+		"familia": "mar",
+		"descripcio": "Escafandre clàssic complet en un suport",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"museu",
+			"mansió",
+			"bus"
+		],
+		"mida": [
+			0.86,
+			1.961,
+			0.66
+		],
+		"triangles": 14786
+	},
+	"RV_DivingHelmet": {
+		"familia": "mar",
+		"descripcio": "Casc de bus de coure amb mànega",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"port",
+			"museu",
+			"mansió",
+			"bus"
+		],
+		"mida": [
+			0.611,
+			0.504,
+			0.471
+		],
+		"triangles": 7088
+	},
+	"RV_Oar": {
+		"familia": "mar",
+		"descripcio": "Rem solt a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"port",
+			"embarcacions"
+		],
+		"mida": [
+			0.147,
+			0.076,
+			2.5
+		],
+		"triangles": 924
+	},
+	"RV_OarRack": {
+		"familia": "mar",
+		"descripcio": "Suport de paret amb dos rems i una pala (z = 0 al terra)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"port",
+			"caseta",
+			"embarcacions"
+		],
+		"mida": [
+			0.78,
+			2.401,
+			0.142
+		],
+		"triangles": 4196
+	},
+	"RV_OutboardStand": {
+		"familia": "mar",
+		"descripcio": "Motor forabord en un cavallet amb dipòsit",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"taller",
+			"embarcacions"
+		],
+		"mida": [
+			0.56,
+			1.405,
+			0.931
+		],
+		"triangles": 3728
+	},
+	"RV_LifeJackets": {
+		"familia": "mar",
+		"descripcio": "Penjador amb tres armilles de suro (z = 0 a la barra)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"port",
+			"vaixell",
+			"caseta"
+		],
+		"mida": [
+			1.42,
+			0.68,
+			0.243
+		],
+		"triangles": 13102
+	},
+	"RV_LifeRingPost": {
+		"familia": "mar",
+		"descripcio": "Pal amb salvavides, teuladet i corda",
+		"muntatge": "terra",
+		"etiquetes": [
+			"port",
+			"platja",
+			"piscina"
+		],
+		"mida": [
+			0.892,
+			2.066,
+			0.456
+		],
+		"triangles": 4994
+	}
+}

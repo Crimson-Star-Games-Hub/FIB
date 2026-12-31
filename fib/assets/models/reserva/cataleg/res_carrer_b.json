@@ -1,0 +1,182 @@
+{
+	"RV_RoadworksBarrier": {
+		"familia": "carrer",
+		"descripcio": "Tanca d'obres a franges amb fanal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"obres",
+			"control"
+		],
+		"mida": [
+			2.0,
+			1.066,
+			0.632
+		],
+		"triangles": 1876
+	},
+	"RV_TrafficCones": {
+		"familia": "carrer",
+		"descripcio": "Cons de carretera i balisa amb llum",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"obres",
+			"control"
+		],
+		"mida": [
+			1.387,
+			1.151,
+			0.835
+		],
+		"triangles": 3972
+	},
+	"RV_RoadTrench": {
+		"familia": "carrer",
+		"descripcio": "Plataforma d'obra amb rasa, canonada, munt de terra i pala (0,42 m d'alt)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"obres",
+			"clavegueram"
+		],
+		"mida": [
+			3.0,
+			1.806,
+			2.2
+		],
+		"triangles": 7432
+	},
+	"RV_ElectricCabinet": {
+		"familia": "carrer",
+		"descripcio": "Armari elèctric amb una porta oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"fàbrica",
+			"electricitat"
+		],
+		"mida": [
+			1.16,
+			1.489,
+			0.889
+		],
+		"triangles": 5460
+	},
+	"RV_PoleTransformer": {
+		"familia": "carrer",
+		"descripcio": "Transformador de pal amb aïlladors, de 7,2 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"camp",
+			"electricitat"
+		],
+		"mida": [
+			1.8,
+			7.2,
+			1.092
+		],
+		"triangles": 5964
+	},
+	"RV_ManholeOpen": {
+		"familia": "carrer",
+		"descripcio": "Boca de claveguera amb la tapa aixecada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"clavegueram"
+		],
+		"mida": [
+			1.392,
+			0.2,
+			1.241
+		],
+		"triangles": 4396
+	},
+	"RV_StormDrain": {
+		"familia": "carrer",
+		"descripcio": "Embornal de vorada amb reixa i fulles",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"clavegueram",
+			"aigua"
+		],
+		"mida": [
+			1.55,
+			0.24,
+			0.855
+		],
+		"triangles": 2804
+	},
+	"RV_PlanterConcrete": {
+		"familia": "carrer",
+		"descripcio": "Jardinera de formigó escantellada amb mates",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"parc",
+			"jardí"
+		],
+		"mida": [
+			1.26,
+			0.996,
+			0.704
+		],
+		"triangles": 7116
+	},
+	"RV_PlanterIronUrn": {
+		"familia": "carrer",
+		"descripcio": "Jardinera de ferro en copa amb geranis",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"parc",
+			"jardí",
+			"mansió"
+		],
+		"mida": [
+			0.94,
+			1.334,
+			0.75
+		],
+		"triangles": 10714
+	},
+	"RV_DrinkingFountain": {
+		"familia": "carrer",
+		"descripcio": "Font pública de ferro amb dues aixetes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"parc",
+			"aigua"
+		],
+		"mida": [
+			0.92,
+			1.645,
+			0.982
+		],
+		"triangles": 5808
+	},
+	"RV_StoneTrough": {
+		"familia": "carrer",
+		"descripcio": "Abeurador de pedra amb frontó i broc",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"camp",
+			"aigua"
+		],
+		"mida": [
+			2.36,
+			1.633,
+			1.262
+		],
+		"triangles": 3928
+	}
+}

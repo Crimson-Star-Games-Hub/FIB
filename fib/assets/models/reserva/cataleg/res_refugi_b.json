@@ -1,0 +1,103 @@
+{
+	"RV_BikeGenerator": {
+		"familia": "refugi",
+		"descripcio": "Generador de bicicleta amb dinamo i bateries",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"energia",
+			"taller",
+			"gimnàs"
+		],
+		"mida": [
+			1.926,
+			1.022,
+			0.886
+		],
+		"triangles": 5136
+	},
+	"RV_SolarPanels": {
+		"familia": "refugi",
+		"descripcio": "Dues plaques solars recuperades sobre bastiment",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"energia",
+			"terrat",
+			"exterior"
+		],
+		"mida": [
+			1.662,
+			1.375,
+			1.51
+		],
+		"triangles": 3910
+	},
+	"RV_WindTurbine": {
+		"familia": "refugi",
+		"descripcio": "Aerogenerador casolà amb tensors",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"energia",
+			"terrat",
+			"exterior"
+		],
+		"mida": [
+			2.813,
+			5.509,
+			2.805
+		],
+		"triangles": 2422
+	},
+	"RV_RadioStation": {
+		"familia": "refugi",
+		"descripcio": "Estació de ràdio casolana amb antena de quadre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"ràdio",
+			"taller",
+			"militar"
+		],
+		"mida": [
+			1.523,
+			2.558,
+			0.768
+		],
+		"triangles": 8184
+	},
+	"RV_MapTable": {
+		"familia": "refugi",
+		"descripcio": "Taula de comandament amb plànol de la zona",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"militar",
+			"oficina",
+			"missió"
+		],
+		"mida": [
+			1.612,
+			1.052,
+			1.093
+		],
+		"triangles": 5344
+	},
+	"RV_BarterCounter": {
+		"familia": "refugi",
+		"descripcio": "Taulell d'intercanvi amb balança i tendal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"mercat",
+			"botiga"
+		],
+		"mida": [
+			2.288,
+			2.229,
+			1.168
+		],
+		"triangles": 12820
+	}
+}

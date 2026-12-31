@@ -1,0 +1,70 @@
+{
+	"RV_CrateGarden": {
+		"familia": "refugi",
+		"descripcio": "Hort en caixes amb tomaqueres i enciams",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"hort",
+			"exterior",
+			"terrat"
+		],
+		"mida": [
+			1.831,
+			1.423,
+			0.992
+		],
+		"triangles": 14352
+	},
+	"RV_BathtubGarden": {
+		"familia": "refugi",
+		"descripcio": "Banyera de ferro convertida en hort",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"hort",
+			"exterior",
+			"pati"
+		],
+		"mida": [
+			1.833,
+			1.273,
+			0.887
+		],
+		"triangles": 9168
+	},
+	"RV_WindowGreenhouse": {
+		"familia": "refugi",
+		"descripcio": "Hivernacle petit fet de finestres velles",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"hort",
+			"exterior",
+			"pati"
+		],
+		"mida": [
+			1.666,
+			1.8,
+			1.615
+		],
+		"triangles": 11200
+	},
+	"RV_ChickenCoop": {
+		"familia": "refugi",
+		"descripcio": "Galliner amb rampa, ponedor i corral",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"corral",
+			"exterior",
+			"granja"
+		],
+		"mida": [
+			2.778,
+			1.605,
+			1.915
+		],
+		"triangles": 8524
+	}
+}

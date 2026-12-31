@@ -1,0 +1,391 @@
+{
+	"RV_SuitcaseLeather": {
+		"familia": "objectes",
+		"descripcio": "Maleta de cuir dreta amb adhesius d'hotel",
+		"muntatge": "terra",
+		"etiquetes": [
+			"estacio",
+			"motel",
+			"dormitori",
+			"viatge"
+		],
+		"mida": [
+			0.569,
+			0.433,
+			0.179
+		],
+		"triangles": 5074
+	},
+	"RV_SuitcaseOpen": {
+		"familia": "objectes",
+		"descripcio": "Maleta de cuir oberta amb roba",
+		"muntatge": "terra",
+		"etiquetes": [
+			"estacio",
+			"motel",
+			"dormitori",
+			"viatge",
+			"boti"
+		],
+		"mida": [
+			0.569,
+			0.472,
+			0.509
+		],
+		"triangles": 10262
+	},
+	"RV_SuitcaseCardboard": {
+		"familia": "objectes",
+		"descripcio": "Maleta de cartró lligada amb corda",
+		"muntatge": "terra",
+		"etiquetes": [
+			"estacio",
+			"motel",
+			"dormitori",
+			"viatge",
+			"refugi"
+		],
+		"mida": [
+			0.525,
+			0.383,
+			0.187
+		],
+		"triangles": 5406
+	},
+	"RV_SuitcaseStack": {
+		"familia": "objectes",
+		"descripcio": "Pila de maletes amb capsa de barrets",
+		"muntatge": "terra",
+		"etiquetes": [
+			"estacio",
+			"motel",
+			"dormitori",
+			"viatge"
+		],
+		"mida": [
+			0.643,
+			0.672,
+			0.484
+		],
+		"triangles": 13776
+	},
+	"RV_TrunkSmall": {
+		"familia": "objectes",
+		"descripcio": "Bagul petit de tapa corba",
+		"muntatge": "terra",
+		"etiquetes": [
+			"dormitori",
+			"mansio",
+			"golfes",
+			"boti"
+		],
+		"mida": [
+			0.669,
+			0.365,
+			0.385
+		],
+		"triangles": 5096
+	},
+	"RV_RucksackArmy": {
+		"familia": "objectes",
+		"descripcio": "Motxilla militar amb manta enrotllada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"militar",
+			"campament",
+			"boti"
+		],
+		"mida": [
+			0.4,
+			0.532,
+			0.31
+		],
+		"triangles": 5880
+	},
+	"RV_RucksackHiking": {
+		"familia": "objectes",
+		"descripcio": "Motxilla d'excursió amb cantimplora",
+		"muntatge": "terra",
+		"etiquetes": [
+			"campament",
+			"bosc",
+			"refugi",
+			"boti"
+		],
+		"mida": [
+			0.362,
+			0.536,
+			0.337
+		],
+		"triangles": 4620
+	},
+	"RV_HandbagLady": {
+		"familia": "objectes",
+		"descripcio": "Bossa de mà amb tanca de boleta",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"dormitori",
+			"motel",
+			"mansio",
+			"boti"
+		],
+		"mida": [
+			0.26,
+			0.276,
+			0.114
+		],
+		"triangles": 3768
+	},
+	"RV_DuffelBag": {
+		"familia": "objectes",
+		"descripcio": "Sac de lona mariner tombat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"vaixell",
+			"platja",
+			"campament",
+			"boti"
+		],
+		"mida": [
+			0.661,
+			0.28,
+			0.381
+		],
+		"triangles": 2816
+	},
+	"RV_WickerBasketCloth": {
+		"familia": "objectes",
+		"descripcio": "Cistell de vímet amb drap de quadres",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"cuina",
+			"mercat",
+			"camp",
+			"casa"
+		],
+		"mida": [
+			0.413,
+			0.339,
+			0.313
+		],
+		"triangles": 10184
+	},
+	"RV_SafeSmall": {
+		"familia": "objectes",
+		"descripcio": "Caixa forta petita tancada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"despatx",
+			"mansio",
+			"ajuntament",
+			"valuos"
+		],
+		"mida": [
+			0.371,
+			0.372,
+			0.383
+		],
+		"triangles": 2648
+	},
+	"RV_SafeSmallOpen": {
+		"familia": "objectes",
+		"descripcio": "Caixa forta petita oberta amb diners",
+		"muntatge": "terra",
+		"etiquetes": [
+			"despatx",
+			"mansio",
+			"ajuntament",
+			"valuos"
+		],
+		"mida": [
+			0.497,
+			0.372,
+			0.636
+		],
+		"triangles": 5612
+	},
+	"RV_AmmoBoxOpen": {
+		"familia": "objectes",
+		"descripcio": "Caixa de munició oberta amb la cinta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"militar",
+			"campament",
+			"boti",
+			"bunker"
+		],
+		"mida": [
+			0.38,
+			0.463,
+			0.256
+		],
+		"triangles": 9806
+	},
+	"RV_CrateStraw": {
+		"familia": "objectes",
+		"descripcio": "Caixa de fusta amb palla i ampolles",
+		"muntatge": "terra",
+		"etiquetes": [
+			"magatzem",
+			"mercat",
+			"vaixell",
+			"boti"
+		],
+		"mida": [
+			0.46,
+			0.335,
+			0.404
+		],
+		"triangles": 5908
+	},
+	"RV_MedicineBox": {
+		"familia": "objectes",
+		"descripcio": "Farmaciola oberta amb flascons i benes",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"hospital",
+			"bunker",
+			"bany",
+			"boti"
+		],
+		"mida": [
+			0.304,
+			0.28,
+			0.291
+		],
+		"triangles": 5732
+	},
+	"RV_MoneyBriefcase": {
+		"familia": "objectes",
+		"descripcio": "Maletí obert ple de bitllets",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"despatx",
+			"motel",
+			"mansio",
+			"valuos"
+		],
+		"mida": [
+			0.422,
+			0.359,
+			0.463
+		],
+		"triangles": 5678
+	},
+	"RV_Canteen": {
+		"familia": "objectes",
+		"descripcio": "Cantimplora de feltre amb corretja",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"militar",
+			"campament",
+			"boti"
+		],
+		"mida": [
+			0.265,
+			0.229,
+			0.166
+		],
+		"triangles": 2864
+	},
+	"RV_CoinPouch": {
+		"familia": "objectes",
+		"descripcio": "Saquet de monedes d'or",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"boti",
+			"valuos",
+			"mansio"
+		],
+		"mida": [
+			0.171,
+			0.083,
+			0.108
+		],
+		"triangles": 4560
+	},
+	"RV_HatFedora": {
+		"familia": "objectes",
+		"descripcio": "Barret de feltre amb cinta",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"bar",
+			"mansio",
+			"motel"
+		],
+		"mida": [
+			0.271,
+			0.114,
+			0.325
+		],
+		"triangles": 2216
+	},
+	"RV_ShoesOld": {
+		"familia": "objectes",
+		"descripcio": "Parell de sabates velles",
+		"muntatge": "terra",
+		"etiquetes": [
+			"dormitori",
+			"motel",
+			"casa"
+		],
+		"mida": [
+			0.265,
+			0.102,
+			0.309
+		],
+		"triangles": 4236
+	},
+	"RV_BootsArmy": {
+		"familia": "objectes",
+		"descripcio": "Botes militars gastades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"militar",
+			"campament",
+			"boti",
+			"refugi"
+		],
+		"mida": [
+			0.227,
+			0.257,
+			0.31
+		],
+		"triangles": 6020
+	},
+	"RV_BlanketsFolded": {
+		"familia": "objectes",
+		"descripcio": "Pila de mantes plegades",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"dormitori",
+			"refugi",
+			"hospital",
+			"motel"
+		],
+		"mida": [
+			0.473,
+			0.218,
+			0.369
+		],
+		"triangles": 2418
+	},
+	"RV_UmbrellaClosed": {
+		"familia": "objectes",
+		"descripcio": "Paraigua plegat, estirat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"rebedor",
+			"mansio",
+			"carrer"
+		],
+		"mida": [
+			0.984,
+			0.081,
+			0.137
+		],
+		"triangles": 2414
+	}
+}

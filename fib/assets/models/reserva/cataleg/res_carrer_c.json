@@ -1,0 +1,204 @@
+{
+	"RV_Bandstand": {
+		"familia": "carrer",
+		"descripcio": "Templet de música octogonal amb cúpula de zinc (6 m de diàmetre)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"plaça",
+			"parc",
+			"passeig",
+			"música"
+		],
+		"mida": [
+			5.702,
+			5.96,
+			6.581
+		],
+		"triangles": 14856
+	},
+	"RV_StreetClock": {
+		"familia": "carrer",
+		"descripcio": "Rellotge de carrer de dues esferes sobre columna",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"estació",
+			"passeig"
+		],
+		"mida": [
+			0.74,
+			4.12,
+			0.62
+		],
+		"triangles": 5576
+	},
+	"RV_BikeRack": {
+		"familia": "carrer",
+		"descripcio": "Aparcament de bicicletes amb una bici sense roda",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"plaça",
+			"escola"
+		],
+		"mida": [
+			2.21,
+			0.87,
+			1.417
+		],
+		"triangles": 5888
+	},
+	"RV_GuardHut": {
+		"familia": "carrer",
+		"descripcio": "Garita de vigilant de fusta amb mitja porta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"control",
+			"carrer",
+			"fàbrica",
+			"campament"
+		],
+		"mida": [
+			1.679,
+			2.96,
+			2.371
+		],
+		"triangles": 6192
+	},
+	"RV_BoomGate": {
+		"familia": "carrer",
+		"descripcio": "Barrera aixecable de control amb contrapès",
+		"muntatge": "terra",
+		"etiquetes": [
+			"control",
+			"carrer",
+			"fàbrica",
+			"frontera"
+		],
+		"mida": [
+			4.86,
+			1.824,
+			0.5
+		],
+		"triangles": 1988
+	},
+	"RV_StreetTicketBooth": {
+		"familia": "carrer",
+		"descripcio": "Taquilla art déco amb finestreta de reixa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"teatre",
+			"cinema",
+			"estació",
+			"fira"
+		],
+		"mida": [
+			1.8,
+			2.53,
+			1.52
+		],
+		"triangles": 5794
+	},
+	"RV_StoneBenchCurved": {
+		"familia": "carrer",
+		"descripcio": "Banc de pedra corbat amb respatller",
+		"muntatge": "terra",
+		"etiquetes": [
+			"plaça",
+			"parc",
+			"jardí",
+			"mansió"
+		],
+		"mida": [
+			2.202,
+			0.933,
+			0.676
+		],
+		"triangles": 2292
+	},
+	"RV_BenchCollapsed": {
+		"familia": "carrer",
+		"descripcio": "Banc de ferro i llistons mig enfonsat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"parc",
+			"ruïna"
+		],
+		"mida": [
+			2.327,
+			0.919,
+			1.347
+		],
+		"triangles": 5376
+	},
+	"RV_BustBronze": {
+		"familia": "carrer",
+		"descripcio": "Bust commemoratiu de bronze sobre pedestal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"plaça",
+			"parc",
+			"ajuntament",
+			"mansió"
+		],
+		"mida": [
+			0.86,
+			2.052,
+			0.86
+		],
+		"triangles": 14254
+	},
+	"RV_StatueTorch": {
+		"familia": "carrer",
+		"descripcio": "Estàtua de bronze amb torxa sobre pedestal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"plaça",
+			"ajuntament",
+			"parc",
+			"mansió"
+		],
+		"mida": [
+			1.4,
+			3.885,
+			1.4
+		],
+		"triangles": 14584
+	},
+	"RV_WaysideCross": {
+		"familia": "carrer",
+		"descripcio": "Creu de terme de pedra amb graons",
+		"muntatge": "terra",
+		"etiquetes": [
+			"poble",
+			"camí",
+			"església",
+			"cementiri"
+		],
+		"mida": [
+			2.187,
+			4.454,
+			2.078
+		],
+		"triangles": 3984
+	},
+	"RV_SpeakerTower": {
+		"familia": "carrer",
+		"descripcio": "Torre de megafonia amb quatre botzines",
+		"muntatge": "terra",
+		"etiquetes": [
+			"plaça",
+			"control",
+			"campament",
+			"ajuntament"
+		],
+		"mida": [
+			1.499,
+			7.9,
+			1.484
+		],
+		"triangles": 7040
+	}
+}

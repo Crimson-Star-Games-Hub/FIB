@@ -1,0 +1,192 @@
+{
+	"RV_WallUnitBar": {
+		"familia": "mobiliari",
+		"descripcio": "Moble bar de paret amb vitrina, televisor, bar obert i enciclopèdia",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"pis"
+		],
+		"mida": [
+			2.66,
+			2.175,
+			0.723
+		],
+		"triangles": 15000
+	},
+	"RV_TvValve": {
+		"familia": "mobiliari",
+		"descripcio": "Televisor de vàlvules amb potes, tapet, toro i flamenca",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"bar"
+		],
+		"mida": [
+			0.95,
+			1.341,
+			0.566
+		],
+		"triangles": 9464
+	},
+	"RV_TvValveSmashed": {
+		"familia": "mobiliari",
+		"descripcio": "Televisor de vàlvules amb el tub rebentat i vidres a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"ruïna"
+		],
+		"mida": [
+			1.128,
+			1.062,
+			1.069
+		],
+		"triangles": 5416
+	},
+	"RV_Radiogram": {
+		"familia": "mobiliari",
+		"descripcio": "Moble-ràdio amb tocadiscos, tapa oberta i discos",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"mansió"
+		],
+		"mida": [
+			1.24,
+			1.171,
+			0.532
+		],
+		"triangles": 5284
+	},
+	"RV_RecordPlayerCase": {
+		"familia": "mobiliari",
+		"descripcio": "Tocadiscos portàtil de maleta amb fundes",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"dormitori",
+			"motel"
+		],
+		"mida": [
+			0.681,
+			0.39,
+			0.377
+		],
+		"triangles": 5212
+	},
+	"RV_TableCamilla": {
+		"familia": "mobiliari",
+		"descripcio": "Taula camilla amb faldilles, tapet i braser de coure",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló"
+		],
+		"mida": [
+			1.197,
+			1.028,
+			1.094
+		],
+		"triangles": 13784
+	},
+	"RV_CoffeeTableTile": {
+		"familia": "mobiliari",
+		"descripcio": "Taula de centre de rajoles amb peus de forja",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"pati",
+			"porxo"
+		],
+		"mida": [
+			0.87,
+			0.471,
+			0.67
+		],
+		"triangles": 6650
+	},
+	"RV_NestTables": {
+		"familia": "mobiliari",
+		"descripcio": "Tauleta niu de tres peces amb gerro de cards",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"mansió"
+		],
+		"mida": [
+			0.624,
+			1.123,
+			0.743
+		],
+		"triangles": 7550
+	},
+	"RV_Secretaire": {
+		"familia": "mobiliari",
+		"descripcio": "Escriptori de secreter obert amb cartes i tinter",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"despatx",
+			"mansió",
+			"ajuntament"
+		],
+		"mida": [
+			0.848,
+			1.114,
+			0.821
+		],
+		"triangles": 5066
+	},
+	"RV_BookcaseFull": {
+		"familia": "mobiliari",
+		"descripcio": "Llibreria alta plena de llibres i records",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"sala",
+			"saló",
+			"despatx",
+			"biblioteca",
+			"mansió"
+		],
+		"mida": [
+			1.06,
+			2.017,
+			0.339
+		],
+		"triangles": 8972
+	},
+	"RV_BookcaseFallen": {
+		"familia": "mobiliari",
+		"descripcio": "Llibreria bolcada amb els llibres escampats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"biblioteca",
+			"ruïna",
+			"despatx"
+		],
+		"mida": [
+			1.909,
+			0.964,
+			0.945
+		],
+		"triangles": 4192
+	}
+}

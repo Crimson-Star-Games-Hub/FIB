@@ -1,0 +1,116 @@
+{
+	"RV_TractorOld": {
+		"familia": "vehicles",
+		"descripcio": "Tractor agrícola antic amb motor a la vista i seient de xapa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"granja",
+			"camp",
+			"ranxo"
+		],
+		"mida": [
+			1.905,
+			1.989,
+			3.393
+		],
+		"triangles": 17558
+	},
+	"RV_FarmTrailer": {
+		"familia": "vehicles",
+		"descripcio": "Remolc agrícola de fusta amb bales de palla i una forca",
+		"muntatge": "terra",
+		"etiquetes": [
+			"granja",
+			"camp",
+			"ranxo"
+		],
+		"mida": [
+			2.133,
+			2.488,
+			4.695
+		],
+		"triangles": 13424
+	},
+	"RV_CaravanRound": {
+		"familia": "vehicles",
+		"descripcio": "Caravana petita arrodonida amb cortines i tendal enrotllat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"càmping",
+			"platja",
+			"motel",
+			"campament"
+		],
+		"mida": [
+			2.235,
+			2.427,
+			4.557
+		],
+		"triangles": 15622
+	},
+	"RV_WaterTrailer": {
+		"familia": "vehicles",
+		"descripcio": "Remolc cisterna d'aigua potable amb aixetes i mànega",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"camp",
+			"militar",
+			"aigua"
+		],
+		"mida": [
+			2.166,
+			2.166,
+			4.556
+		],
+		"triangles": 12992
+	},
+	"RV_MineCart": {
+		"familia": "vehicles",
+		"descripcio": "Vagoneta de mina carregada sobre un tram de via",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mina",
+			"estació",
+			"túnel"
+		],
+		"mida": [
+			1.105,
+			1.46,
+			2.5
+		],
+		"triangles": 10818
+	},
+	"RV_TramOld": {
+		"familia": "vehicles",
+		"descripcio": "Tramvia antic de dos eixos amb plataformes, llanternó i tròlei",
+		"muntatge": "terra",
+		"etiquetes": [
+			"estació",
+			"cotxeres",
+			"carrer"
+		],
+		"mida": [
+			2.46,
+			3.747,
+			7.175
+		],
+		"triangles": 24871
+	},
+	"RV_Forklift": {
+		"familia": "vehicles",
+		"descripcio": "Carretó elevador amb un palet de sacs",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"magatzem",
+			"port"
+		],
+		"mida": [
+			1.126,
+			2.218,
+			3.218
+		],
+		"triangles": 19392
+	}
+}

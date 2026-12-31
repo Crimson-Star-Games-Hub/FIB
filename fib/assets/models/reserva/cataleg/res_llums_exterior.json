@@ -1,0 +1,208 @@
+{
+	"RV_LampPostThreeGlobes": {
+		"familia": "llums",
+		"descripcio": "Fanal de ferro fos de tres globus",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"passeig",
+			"plaça",
+			"encès"
+		],
+		"mida": [
+			1.4,
+			3.501,
+			0.48
+		],
+		"triangles": 10836
+	},
+	"RV_WallLanternArm": {
+		"familia": "llums",
+		"descripcio": "Fanal de façana amb palomilla de voluta",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"masia",
+			"encès"
+		],
+		"mida": [
+			0.366,
+			0.806,
+			0.759
+		],
+		"triangles": 2892
+	},
+	"RV_SteppedLightPylon": {
+		"familia": "llums",
+		"descripcio": "Pilona de llum déco esglaonada amb aletes de vidre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"plaça",
+			"teatre",
+			"ajuntament",
+			"déco",
+			"encès"
+		],
+		"mida": [
+			0.74,
+			3.36,
+			0.74
+		],
+		"triangles": 6592
+	},
+	"RV_ConcreteLampPost60s": {
+		"familia": "llums",
+		"descripcio": "Farola de formigó dels seixanta amb cap d'alumini",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carretera",
+			"carrer",
+			"polígon",
+			"encès"
+		],
+		"mida": [
+			0.46,
+			6.887,
+			2.062
+		],
+		"triangles": 2028
+	},
+	"RV_LampPostBent": {
+		"familia": "llums",
+		"descripcio": "Farola vinclada amb el cap penjant del cable",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"carretera",
+			"ruïna",
+			"apagat"
+		],
+		"mida": [
+			2.632,
+			2.746,
+			0.481
+		],
+		"triangles": 4404
+	},
+	"RV_FloodlightTower": {
+		"familia": "llums",
+		"descripcio": "Torre petita de focus d'estadi, dos encesos",
+		"muntatge": "terra",
+		"etiquetes": [
+			"estadi",
+			"camp",
+			"presó",
+			"port",
+			"encès"
+		],
+		"mida": [
+			1.32,
+			5.88,
+			1.1
+		],
+		"triangles": 9404
+	},
+	"RV_Searchlight": {
+		"familia": "llums",
+		"descripcio": "Projector antiaeri sobre carretó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"búnker",
+			"militar",
+			"port",
+			"encès"
+		],
+		"mida": [
+			1.247,
+			1.656,
+			1.925
+		],
+		"triangles": 8962
+	},
+	"RV_RailSignalLight": {
+		"familia": "llums",
+		"descripcio": "Senyal de tren de tres llums, en vermell",
+		"muntatge": "terra",
+		"etiquetes": [
+			"via de tren",
+			"estació",
+			"encès"
+		],
+		"mida": [
+			0.5,
+			3.693,
+			0.974
+		],
+		"triangles": 3938
+	},
+	"RV_GasWallLamp": {
+		"familia": "llums",
+		"descripcio": "Llum de gas de paret amb braç articulat",
+		"muntatge": "paret",
+		"etiquetes": [
+			"casa",
+			"carreró",
+			"taverna",
+			"encès"
+		],
+		"mida": [
+			0.214,
+			0.276,
+			0.328
+		],
+		"triangles": 3562
+	},
+	"RV_GardenPathLight": {
+		"familia": "llums",
+		"descripcio": "Fanalet de camí de jardí amb lamel·les",
+		"muntatge": "terra",
+		"etiquetes": [
+			"jardí",
+			"motel",
+			"parc",
+			"encès"
+		],
+		"mida": [
+			0.298,
+			0.634,
+			0.298
+		],
+		"triangles": 2512
+	},
+	"RV_ShipPassageLight": {
+		"familia": "llums",
+		"descripcio": "Llum estanc de vaixell de llautó amb gàbia",
+		"muntatge": "paret",
+		"etiquetes": [
+			"vaixell",
+			"port",
+			"far",
+			"encès"
+		],
+		"mida": [
+			0.178,
+			0.372,
+			0.202
+		],
+		"triangles": 4588
+	},
+	"RV_EmergencyTwinSpot": {
+		"familia": "llums",
+		"descripcio": "Llum d'emergència de bateria amb dos focus",
+		"muntatge": "paret",
+		"etiquetes": [
+			"hospital",
+			"fàbrica",
+			"metro",
+			"cinema",
+			"encès"
+		],
+		"mida": [
+			0.328,
+			0.385,
+			0.119
+		],
+		"triangles": 2120
+	}
+}
