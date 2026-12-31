@@ -9,6 +9,8 @@ const NODE_NAME := "DistricteTransit"
 const REGISTRY := preload("res://scripts/locations/location_registry.gd")
 const UNIO := preload("res://scripts/ciutats/districte_unio.gd")
 const DESGAST := preload("res://scripts/ciutats/ciutat_desgast_dades.gd")
+## Escena base de les ciutats, sense el jugador ni el HUD.
+const LLOC := preload("res://scenes/maquetes/maqueta_lloc.tscn")
 ## Nodes que passen d'una escena a l'altra.
 const CARRIED: Array[String] = ["Player", "HUD"]
 const FREE_PER_FRAME := 40
@@ -153,14 +155,21 @@ func _materials(models: Array[Resource]) -> void:
 						await get_tree().process_frame
 
 
-## Escena nova sense el jugador ni el HUD: hi aniran els d'ara.
+## Escena del lloc sense el jugador ni el HUD: hi aniran els d'ara, i crear-ne uns de nous només per
+## llençar-los costava 80 ms. Surt de `maqueta_lloc.tscn` amb els valors que hi canvia l'escena del lloc.
 func _shell(packed: PackedScene) -> Node3D:
-	var scene := packed.instantiate() as Node3D
-	for item in CARRIED:
-		var node := scene.get_node_or_null(item)
-		if node != null:
-			scene.remove_child(node)
-			node.free()
+	var scene := LLOC.instantiate() as Node3D
+	var state := packed.get_state()
+	for n in state.get_node_count():
+		var path := state.get_node_path(n)
+		var node := scene.get_node_or_null(path)
+		if node == null:
+			node = ClassDB.instantiate(state.get_node_type(n))
+			node.name = state.get_node_name(n)
+			scene.get_node(state.get_node_path(n, true)).add_child(node)
+		for k in state.get_node_property_count(n):
+			node.set(state.get_node_property_name(n, k), state.get_node_property_value(n, k))
+	scene.name = state.get_node_name(0)
 	return scene
 
 
