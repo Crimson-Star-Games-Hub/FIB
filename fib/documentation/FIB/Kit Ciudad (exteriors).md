@@ -4,7 +4,7 @@ tags: [assets, blender, exteriors, ciudad-caos]
 
 # Kit Ciudad (exteriors)
 
-177 models d'exterior (71 MB) per muntar zones noves: edificis sencers, ruïnes, mòduls, carrer, vehicles, trens, horta, carretera i control de pas. Pensat per a [[Pla de Ciudad Caos]] i el que vingui després.
+177 models d'exterior (71 MB) per muntar zones noves: edificis sencers, ruïnes, mòduls, carrer, vehicles, trens, horta, carretera i control de pas. Pensat per a zones futures. Els edificis de Ciudad Caos no surten d'aquí, sinó de les taules de [[Pla de Ciudad Caos 2.0]]; el mobiliari, els vehicles i la vegetació també hi poden servir.
 
 **Encara no hi ha cap peça col·locada a cap escena del joc.** És un magatzem: cada zona n'agafa el que necessita.
 

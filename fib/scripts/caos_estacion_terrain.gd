@@ -1,7 +1,7 @@
 extends RefCounted
-## Terreny de **La Estación (Ciudad Caos)**: formigó fosc i sutge a l'andana, el
-## pas de vianants, el pati sud i els accessos, i terra i grava bruta a la resta
-## del pati de vies. Reutilitza `caos_district_terrain.gd`.
+## Terreny de **La Estación (Ciudad Caos)**: formigó gastat a l'andana, el
+## pati sud i els accessos, i terra seca a la resta. Els paviments acabats els posa a
+## sobre `caos_estacion_street.gd`. Reutilitza `caos_district_terrain.gd`.
 
 const DISTRICT_TERRAIN := preload("res://scripts/caos_district_terrain.gd")
 
@@ -26,7 +26,7 @@ func build(parent: Node3D) -> void:
 		"half_x": HALF_X, "z0": Z0, "z1": Z1, "grid_step": GRID_STEP,
 		"node_name": "TerrenyEstacion", "collision_name": "ColisioTerrenyEstacion",
 		"rects": CONCRETE_RECTS,
-		"layer_a": {"folder": "concrete036", "tint": Color(0.33, 0.33, 0.33), "scale": 0.4, "roughness": 0.92},
-		"layer_b": {"folder": "ground080", "tint": Color(0.25, 0.25, 0.24), "scale": 0.42, "normal": 0.75},
+		"layer_a": {"folder": "concrete036", "tint": Color(0.47, 0.42, 0.35), "scale": 0.6, "roughness": 0.88},
+		"layer_b": {"folder": "ground080", "tint": Color(0.43, 0.38, 0.31), "scale": 0.42, "normal": 0.75},
 		"options": {"joint_size": 3.0},
 	})

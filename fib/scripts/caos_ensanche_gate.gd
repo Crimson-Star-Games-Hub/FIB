@@ -69,7 +69,7 @@ func _build_west_portal(root: Node3D) -> void:
 			Vector3(PORTAL_X - 2.0, 0.55, side * 7.0), steel, Vector3.ZERO, root)
 	# Runa fora del pas.
 	_b.raso("rubble", Vector3(-37.2, 0.0, 7.4), 20.0, 0.85, false, "RunaPortalEnsanche", root)
-	_b.raso("rubble", Vector3(-37.4, 0.0, -7.6), -25.0, 0.85, false, "RunaPortalEnsanche2", root)
+	_b.raso("rubble", Vector3(-37.4, 0.0, -6.6), -25.0, 0.85, false, "RunaPortalEnsanche2", root)
 
 
 func _build_estacion_blockade(root: Node3D) -> void:
@@ -91,12 +91,10 @@ func _build_estacion_blockade(root: Node3D) -> void:
 		_b.add_collision_box(node, Vector3(1.3, 5.5, 1.3),
 			Vector3(px, 2.75, ESTACION_Z), 0.0, "ColisioPilarEstacionEnsanche")
 		# Tanca baixa de ferro a banda i banda de l'arc.
-		for i in range(4):
-			var fx := side * (6.6 + float(i) * 1.7)
-			_b.add_mesh_cylinder(0.055, 1.5, Vector3(fx, 0.75, ESTACION_Z),
-				_b.mat("steel_cold"), Vector3.ZERO, node)
-		_b.add_mesh_box(Vector3(5.8, 0.1, 0.1),
-			Vector3(side * 8.9, 1.45, ESTACION_Z), _b.mat("steel_cold"),
+		_b.add_mesh_cylinder(0.055, 1.5, Vector3(side * 6.6, 0.75, ESTACION_Z),
+			_b.mat("steel_cold"), Vector3.ZERO, node)
+		_b.add_mesh_box(Vector3(2.7, 0.1, 0.1),
+			Vector3(side * 7.3, 1.45, ESTACION_Z), _b.mat("steel_cold"),
 			Vector3.ZERO, node)
 	_b.add_mesh_box(Vector3(12.0, 1.0, 1.3), Vector3(0.0, 5.75, ESTACION_Z),
 		concrete, Vector3.ZERO, node)

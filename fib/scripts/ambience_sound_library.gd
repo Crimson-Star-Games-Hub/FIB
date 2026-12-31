@@ -52,6 +52,11 @@ const POS_RADIO_WINDOW_LOOP := HUB_AUDIO_DIR + "hub_radio_window.wav"
 const POS_WIRES_LOOP := HUB_AUDIO_DIR + "hub_wind_wires.wav"
 const POS_BIRDS_LOOP := HUB_AUDIO_DIR + "hub_birds.wav"
 
+## --- Ciudad Caos (sons propis generats amb `make_caos_sounds.gd`) ---
+const CAOS_AUDIO_DIR := AMBIENCE_DIR + "caos/"
+const CITY_DAY_BED := CAOS_AUDIO_DIR + "caos_city_day.wav"
+const CITY_NIGHT_BED := CAOS_AUDIO_DIR + "caos_city_night.wav"
+
 ## Registre únic àlies -> ruta dels bucles posicionals d'ambient (Fase D).
 const POSITIONAL_LOOPS := {
 	&"water": POS_WATER_LOOP,
@@ -68,6 +73,49 @@ const POSITIONAL_LOOPS := {
 	&"radio": POS_RADIO_WINDOW_LOOP,
 	&"wires": POS_WIRES_LOOP,
 	&"birds": POS_BIRDS_LOOP,
+	&"generator": CAOS_AUDIO_DIR + "caos_generator.wav",
+	&"fountain": CAOS_AUDIO_DIR + "caos_fountain.wav",
+	&"crowd": CAOS_AUDIO_DIR + "caos_crowd.wav",
+	&"pigeons": CAOS_AUDIO_DIR + "caos_pigeons.wav",
+}
+
+## Sons solts d'ambient (`ZoneAudio.calls`): àlies -> variants.
+const CALLS := {
+	&"bell": [CAOS_AUDIO_DIR + "caos_bell.wav"],
+	&"dog": [AMBIENCE_DIR + "dragon-studio-dog-howl-636728.mp3"],
+	&"raven": [SFX_ROOT + "15_nature_weather/raven_48kHz_16bit_2.06s_02_s29.wav"],
+	&"hammer": [
+		SFX_ROOT + "20_tools_household/metal_hammer_hit_48kHz_16bit_1.62s_01_s32.wav",
+		SFX_ROOT + "20_tools_household/metal_hammer_hit_48kHz_16bit_1.47s_02_s32.wav",
+	],
+	&"iron": [
+		SFX_ROOT + "11_doors_locks/creak_48kHz_16bit_0.65s_01_s14.wav",
+		SFX_ROOT + "11_doors_locks/creak_48kHz_16bit_0.83s_02_s14.wav",
+	],
+	&"sheet": [
+		SFX_ROOT + "10_impacts_materials/metal_heavy_48kHz_16bit_0.36s_02_s12.wav",
+		SFX_ROOT + "10_impacts_materials/impact_metal_light_48kHz_16bit_0.35s_01_s12.wav",
+	],
+	&"cloth": [
+		SFX_ROOT + "03_movement_cloth_gear/cloth_48kHz_16bit_1.55s_01_s26.wav",
+		SFX_ROOT + "03_movement_cloth_gear/cloth_48kHz_16bit_1.75s_03_s26.wav",
+	],
+	&"plates": [
+		SFX_ROOT + "20_tools_household/impact_plate_light_48kHz_16bit_0.54s_01_s12.wav",
+		SFX_ROOT + "20_tools_household/impact_plate_light_48kHz_16bit_0.65s_02_s12.wav",
+	],
+	&"cough": [
+		SFX_ROOT + "09_human_nonverbal/cough_48kHz_16bit_1.07s_01_s27.wav",
+		SFX_ROOT + "09_human_nonverbal/cough_48kHz_16bit_1.38s_02_s27.wav",
+	],
+	&"chain": [
+		SFX_ROOT + "03_movement_cloth_gear/chainmail_48kHz_16bit_0.51s_01_s35.wav",
+		SFX_ROOT + "03_movement_cloth_gear/chainmail_48kHz_16bit_0.54s_02_s35.wav",
+	],
+	&"drop": [
+		SFX_ROOT + "14_water_mud_slime/water_drop_48kHz_16bit_0.39s_02_s32.wav",
+		SFX_ROOT + "14_water_mud_slime/water_drop_48kHz_16bit_0.59s_03_s32.wav",
+	],
 }
 
 static var _streams: Dictionary = {}
@@ -131,6 +179,14 @@ static func positional_loop_stream(key: StringName) -> AudioStream:
 ## Ruta registrada d'un bucle posicional (per proves i documentació).
 static func positional_loop_path(key: StringName) -> String:
 	return String(POSITIONAL_LOOPS.get(key, ""))
+
+
+## Una variant a l'atzar d'un so solt de `CALLS`.
+static func call_stream(key: StringName, rng: RandomNumberGenerator) -> AudioStream:
+	var paths: Array = CALLS.get(key, [])
+	if paths.is_empty():
+		return null
+	return stream_for_path(String(paths[rng.randi_range(0, paths.size() - 1)]))
 
 
 ## Carrega (i recorda) un flux d'àudio. Retorna `null` si la ruta és buida o

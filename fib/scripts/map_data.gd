@@ -42,6 +42,16 @@ static func map_definition(map_id: String) -> Dictionary:
 	return MAPS.get(map_id, MAPS[DEFAULT_MAP])
 
 
+## Edificis on no s'entra (`[x0, x1, z0, z1]`), convertits en rectangles.
+static func blocks_for_map(map_id: String, floor: int) -> Array:
+	var out: Array = []
+	if floor != 0:
+		return out
+	for b: Array in map_definition(map_id).get("blocks", []):
+		out.append({"x0": b[0], "x1": b[1], "z0": b[2], "z1": b[3]})
+	return out
+
+
 static func map_id_for_scene(scene_path: String) -> String:
 	var def := LocationRegistryScript.by_scene(scene_path)
 	return def.id if def != null else DEFAULT_MAP

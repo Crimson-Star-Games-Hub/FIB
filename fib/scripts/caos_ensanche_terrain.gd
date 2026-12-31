@@ -14,12 +14,14 @@ const GRID_STEP := 2.0
 const CONCRETE_RECTS := [
 	[-44.0, -5.0, -18.0, 5.0],     # Avinguda de ponent (porta del Casco)
 	[-18.0, -16.0, 18.0, 16.0],    # Plaza de la Reconstrucción
+	[-44.0, -9.0, -18.0, 9.0],     # calçada i voreres de l'avinguda
+	[-42.0, -34.0, -12.0, -20.0],  # jardí de La Colonia
 	[-10.0, -28.0, 10.0, -16.0],   # Paseo de l'Embaixada
-	[-5.0, 16.0, 5.0, 46.0],       # Avinguda sud (cap a l'Estació)
+	[-9.0, 16.0, 9.0, 48.0],       # Avinguda sud (cap a l'Estació)
 	[18.0, -22.0, 26.0, -14.0],    # accés a la Delegació del Tecnat
 	[18.0, -2.0, 24.0, 12.0],      # accés a la Casa de Canvi
 	[18.0, -20.0, 44.0, 20.0],     # esplanada est
-	[-44.0, 8.0, -18.0, 20.0],     # carreró sud-oest
+	[-44.0, 20.0, 44.0, 26.0],     # carrer dels blocs populars
 ]
 
 

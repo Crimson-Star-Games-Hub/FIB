@@ -24,7 +24,19 @@ func _ready() -> void:
 		var def := LocationRegistryScript.by_scene(scene_file_path)
 		arrival_id = def.default_arrival if def != null else &""
 		SceneTransitionsScript.place_player(self, arrival_id)
+	_build_soundscape()
 	_after_arrival(arrival_id, arrived)
+
+
+## So propi del lloc, si la fitxa en porta.
+func _build_soundscape() -> void:
+	var def := LocationRegistryScript.by_scene(scene_file_path)
+	if def == null or def.soundscape.is_empty():
+		return
+	var audio := ZoneAudio.new()
+	audio.name = "SoDeLaZona"
+	audio.setup(def.soundscape)
+	add_child(audio)
 
 
 ## Feina pròpia de l'escena abans de col·locar el jugador.

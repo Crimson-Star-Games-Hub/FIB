@@ -160,7 +160,7 @@ func test_casings_are_capped() -> void:
 
 ## El terra de sota el jugador es prepara sol, abans de cap tret, i d'una malla en una.
 func test_floor_is_prepared_before_the_first_shot() -> void:
-	# La memòria de triangles és compartida: es treu el que hi hagin deixat altres suites.
+	# Els triangles són compartits: altres proves n'hi poden haver deixat.
 	VisibleMeshes.clear_cache()
 	var player := CharacterBody3D.new()
 	_root().add_child(player)

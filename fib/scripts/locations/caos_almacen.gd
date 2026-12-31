@@ -17,6 +17,8 @@ func _init() -> void:
 	ambience = &"interior"
 	provincial = &"ciudad_caos"
 	default_arrival = &"caos_almacen_from_estacion"
+	# L'edifici del carrer queda explorat en ser a dins.
+	visit_zones = [{"map": "caos_estacion", "room": "Almacén de la Estación"}]
 
 	map = {
 		"name": "Almacén de la Estación",
