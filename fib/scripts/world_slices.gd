@@ -57,7 +57,9 @@ static func finish(root: Node3D, pause: Callable) -> void:
 	root.set_meta(StaticBatcher.BATCH_META, true)
 	root.set_meta(DistrictShadows.JOIN_META, true)
 	await work._merge_all()
+	if FeinaAPart.tancant: return
 	await work._shadows()
+	if FeinaAPart.tancant: return
 
 
 func _merge_all() -> void:
@@ -66,21 +68,28 @@ func _merge_all() -> void:
 	for child in _root.get_children():
 		StaticBatcher._collect_one(child, buckets, StaticBatcher.DEFAULT_CHUNK_SIZE, to_root)
 		await _pause.call()
+		if FeinaAPart.tancant: return
 	StaticBatcher._consolidate_small_materials(buckets, StaticBatcher.SMALL_MATERIAL_TRIS)
 	await _pause.call()
+	if FeinaAPart.tancant: return
 	StaticBatcher.StaticOccluderScript.build(_root, StaticBatcher._occluder_pieces(buckets))
 	await _pause.call()
+	if FeinaAPart.tancant: return
 	for key in buckets:
 		for item: Dictionary in buckets[key]["items"]:
 			await _source(item["mesh"], item["surface"])
+			if FeinaAPart.tancant: return
 	var jobs: Array[Dictionary] = []
 	for key in buckets:
 		while jobs.size() >= MAX_JOBS:
 			await _harvest(jobs)
+			if FeinaAPart.tancant: return
 		jobs.append(_start_merge(buckets[key], to_root))
 	while not jobs.is_empty():
 		await _harvest(jobs)
+		if FeinaAPart.tancant: return
 	await _free_sources(buckets)
+	if FeinaAPart.tancant: return
 
 
 ## Superfície de `mesh`, llegida una sola vegada i sempre amb índexs.
@@ -100,7 +109,8 @@ func _source(mesh: Mesh, surface: int) -> Lectura:
 			_first = false
 			_read_start = Time.get_ticks_usec()
 		elif Time.get_ticks_usec() - _read_start > READ_MS * 1000.0:
-			await _tree.process_frame
+			await FeinaAPart.tic(_tree)
+			if FeinaAPart.tancant: return null
 			_first = true
 	return _read[key]
 
@@ -153,8 +163,10 @@ func _harvest(jobs: Array[Dictionary]) -> void:
 		known.arrays = arrays
 		_read["%d|0" % out.mesh.get_instance_id()] = known
 		await _pause.call()
+		if FeinaAPart.tancant: return
 	if not found:
-		await _tree.process_frame
+		await FeinaAPart.tic(_tree)
+		if FeinaAPart.tancant: return
 
 
 static func _mesh_of(arrays: Array) -> ArrayMesh:
@@ -173,12 +185,15 @@ func _free_sources(buckets: Dictionary) -> void:
 				count += 1
 				if count % FREE_PER_PAUSE == 0:
 					await _pause.call()
+					if FeinaAPart.tancant: return
 	for child in _root.get_children():
 		WoodGrain.apply_to_loose(child)
 		StaticBatcher.apply_shadow_policy(child)
 		await _pause.call()
+		if FeinaAPart.tancant: return
 	StaticBatcher.apply_small_prop_range(_root)
 	await _pause.call()
+	if FeinaAPart.tancant: return
 
 
 func _shadows() -> void:
@@ -191,17 +206,20 @@ func _shadows() -> void:
 		var single := DistrictShadows.is_single(mi)
 		for s in mi.mesh.get_surface_count():
 			var source := await _source(mi.mesh, s)
+			if FeinaAPart.tancant: return
 			parts.append([source, to_local * mi.global_transform, DistrictShadows.kind_of(mi.get_active_material(s)), single])
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_read.clear()
 	var cells: Dictionary = {}
 	await FeinaAPart.fes(_tree, func() -> void: _shade(parts, cells))
+	if FeinaAPart.tancant: return
 	var holder := Node3D.new()
 	holder.name = DistrictShadows.NODE_NAME
 	_root.add_child(holder)
 	for key: Vector3i in cells:
 		DistrictShadows.add_cell(holder, _mesh_of(cells[key]), key)
 		await _pause.call()
+		if FeinaAPart.tancant: return
 
 
 ## Fora del fil principal: triangles de cada cel·la, ja amb índexs.

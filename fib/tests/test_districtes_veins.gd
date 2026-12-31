@@ -100,3 +100,46 @@ func test_the_shell_matches_the_scene() -> void:
 		whole.free()
 		shell.free()
 	transit.free()
+
+
+## Allunyar-se d'una porta i tornar-hi de seguida muntava el districte dos cops, i es podia creuar cap al
+## segon encara a mig fer.
+func test_coming_back_does_not_build_twice() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var transit: Node = (load("res://scripts/ciutats/districte_transit.gd") as GDScript).new()
+	tree.root.add_child(transit)
+	transit.set("_id", "zaragoza")
+	transit.set("_working", true)
+	transit.call("_munta", "zaragoza")
+	transit.set("_done", true)
+	transit.set("_working", false)
+	FeinaAPart._bat()
+	assert_false(transit.get("_working"), "El primer muntatge ja és a punt: no se n'ha de començar un altre")
+	transit.set("_id", "")
+	transit.free()
+
+
+## Entrant primer al metro, la ciutat del costat sortia buida: l'escena base s'havia llegit a mig compilar.
+func test_the_base_scene_keeps_its_world_script() -> void:
+	assert_false("preload(\"res://scenes/" in FileAccess.get_file_as_string("res://scripts/ciutats/districte_transit.gd"), "Cap escena amb `preload` aquí: es carregaria en cercle")
+	var base := (load("res://scenes/maquetes/maqueta_lloc.tscn") as PackedScene).instantiate()
+	assert_true(base.get_node("World").get_script() != null, "El món ha de portar el seu script")
+	base.free()
+
+
+## Si el món que es deixa s'allibera de seguida, el que es munta després no es pot donar per acabat.
+func test_a_freed_world_is_not_taken_for_ready() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var transit: Node = (load("res://scripts/ciutats/districte_transit.gd") as GDScript).new()
+	tree.root.add_child(transit)
+	var world := Node3D.new()
+	world.name = "World"
+	var leaving: Array[Node] = [world]
+	transit.call("_guarda", leaving, "zaragoza", SceneTransitions.scene_path("zaragoza"))
+	transit.set("_world", null)
+	world.free()
+	for i in 4:
+		FeinaAPart._bat()
+	assert_false(transit.get("_done"), "No hi ha cap món a punt")
+	transit.set("_id", "")
+	transit.free()

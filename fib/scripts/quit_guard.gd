@@ -33,7 +33,7 @@ func _ready() -> void:
 
 ## En sortir del joc, cap tasca de fons no es pot quedar a mitges.
 func _exit_tree() -> void:
-	FeinaAPart.acaba_tot()
+	FeinaAPart.tanca()
 
 
 func _notification(what: int) -> void:

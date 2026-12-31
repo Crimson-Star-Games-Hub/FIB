@@ -48,7 +48,7 @@ func _ready() -> void:
 		var path := MansionAssets.path_for(alias)
 		if ResourceLoader.exists(path):
 			_loaded.append(await FeinaAPart.llegeix(get_tree(), path))
-			if _built or not is_inside_tree():
+			if _built or FeinaAPart.tancant or not is_inside_tree():
 				return
 	build()
 

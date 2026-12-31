@@ -9,8 +9,9 @@ const NODE_NAME := "DistricteTransit"
 const REGISTRY := preload("res://scripts/locations/location_registry.gd")
 const UNIO := preload("res://scripts/ciutats/districte_unio.gd")
 const DESGAST := preload("res://scripts/ciutats/ciutat_desgast_dades.gd")
-## Escena base de les ciutats, sense el jugador ni el HUD.
-const LLOC := preload("res://scenes/maquetes/maqueta_lloc.tscn")
+## Escena base de les ciutats, sense el jugador ni el HUD. No pot ser cap `preload`: `maqueta_world.gd` acaba
+## carregant aquest script, i si l'escena es llegeix mentre ell es compila, el món hi queda sense script.
+const LLOC := "res://scenes/maquetes/maqueta_lloc.tscn"
 ## Nodes que passen d'una escena a l'altra.
 const CARRIED: Array[String] = ["Player", "HUD"]
 const FREE_PER_FRAME := 40
@@ -31,9 +32,13 @@ var _scene: Node3D
 var _world: Node3D
 var _view: SubViewport
 var _done := false
+## Món que s'està muntant: fins que no acaba, només el pot alliberar `_munta_sencer`.
+var _building: Node3D
 var _working := false
 ## Models que es van carregant en un altre fil: guardats, no es tornen a llegir del disc.
 var _held: Array[Resource] = []
+## El que queda de l'escena que s'acaba de deixar: s'esborra a poc a poc.
+var _leaving: Array[Node] = []
 
 
 static func of(tree: SceneTree) -> Node:
@@ -73,9 +78,14 @@ func prepara(id: String, distance: float) -> void:
 ## joc, i el desgast dels materials és compartit entre tots els que es munten.
 func _munta(id: String) -> void:
 	while _working:
-		await get_tree().process_frame
+		await FeinaAPart.tic(get_tree())
+		if FeinaAPart.tancant:
+			return
 		if _id != id:
 			return
+	# Si te n'has allunyat i hi has tornat de seguida, el primer muntatge ja l'ha deixat a punt.
+	if _done:
+		return
 	_working = true
 	await _munta_sencer(id)
 	_working = false
@@ -92,7 +102,7 @@ func _munta_sencer(id: String) -> void:
 	var held: Array[Resource] = []
 	for p: String in paths:
 		var res := await FeinaAPart.llegeix(get_tree(), p)
-		if _id != id:
+		if _id != id or FeinaAPart.tancant:
 			return
 		if res != null:
 			held.append(res)
@@ -103,6 +113,8 @@ func _munta_sencer(id: String) -> void:
 	_held.assign(held)
 	await _sons(id)
 	await _materials(held)
+	if FeinaAPart.tancant:
+		return
 	_scene = _shell(packed)
 	_world = _scene.get_node("World")
 	_scene.remove_child(_world)
@@ -114,9 +126,13 @@ func _munta_sencer(id: String) -> void:
 	add_child(_view)
 	_world.set("per_trams", true)
 	var building := _world
+	_building = building
 	_view.add_child(building)
-	if not bool(building.get("muntat")):
-		await building.acabat
+	while not bool(building.get("muntat")):
+		await FeinaAPart.tic(get_tree())
+		if FeinaAPart.tancant:
+			return
+	_building = null
 	if _id == id and _world == building:
 		_done = true
 	else:
@@ -127,7 +143,9 @@ func _munta_sencer(id: String) -> void:
 func _sons(id: String) -> void:
 	for spec: Array in (REGISTRY.by_id(id).soundscape as Dictionary).get("loops", []):
 		AmbienceSoundLibrary.positional_loop_stream(StringName(spec[0]))
-		await get_tree().process_frame
+		await FeinaAPart.tic(get_tree())
+		if FeinaAPart.tancant:
+			return
 
 
 ## Materials dels models, d'un en un: la primera peça que en fes servir uns quants de nous carregaria
@@ -152,13 +170,15 @@ func _materials(models: Array[Resource]) -> void:
 					else:
 						CityMaterialLibrary.get_material(mat.resource_name)
 					if Time.get_ticks_usec() - start > MATERIAL_USEC:
-						await get_tree().process_frame
+						await FeinaAPart.tic(get_tree())
+						if FeinaAPart.tancant:
+							return
 
 
 ## Escena del lloc sense el jugador ni el HUD: hi aniran els d'ara, i crear-ne uns de nous només per
 ## llençar-los costava 80 ms. Surt de `maqueta_lloc.tscn` amb els valors que hi canvia l'escena del lloc.
 func _shell(packed: PackedScene) -> Node3D:
-	var scene := LLOC.instantiate() as Node3D
+	var scene := (load(LLOC) as PackedScene).instantiate() as Node3D
 	var state := packed.get_state()
 	for n in state.get_node_count():
 		var path := state.get_node_path(n)
@@ -248,13 +268,22 @@ func _guarda(leaving: Array[Node], id: String, path: String) -> void:
 		if node.name == &"World":
 			_world = node as Node3D
 	var world := _world
-	await get_tree().process_frame
-	await get_tree().process_frame
+	_leaving = leaving
+	await FeinaAPart.tic(get_tree())
+	if FeinaAPart.tancant:
+		return
+	await FeinaAPart.tic(get_tree())
+	if FeinaAPart.tancant:
+		return
 	for node in leaving:
 		if node != world:
 			node.free()
-			await get_tree().process_frame
-	if _world != world:
+			await FeinaAPart.tic(get_tree())
+			if FeinaAPart.tancant:
+				return
+	_leaving = []
+	# Un món ja alliberat compta com a igual que `null`: cal mirar primer si encara hi és.
+	if not is_instance_valid(world) or _world != world:
 		return
 	_scene = _shell(load(path) as PackedScene)
 	var empty := _scene.get_node("World")
@@ -271,7 +300,7 @@ func _oblida() -> void:
 		_scene.free()
 	_scene = null
 	# Si encara es munta, l'allibera `_munta_sencer` en acabar.
-	if is_instance_valid(_world) and bool(_world.get("muntat")):
+	if is_instance_valid(_world) and _world != _building:
 		_buida(_world)
 	_world = null
 	if is_instance_valid(_view):
@@ -287,7 +316,9 @@ func _buida(world: Node3D) -> void:
 		world.get_child(world.get_child_count() - 1).free()
 		count += 1
 		if count % FREE_PER_FRAME == 0:
-			await get_tree().process_frame
+			await FeinaAPart.tic(get_tree())
+			if FeinaAPart.tancant:
+				return
 	if is_instance_valid(world):
 		world.free()
 	if view is SubViewport and is_instance_valid(view):
@@ -295,7 +326,11 @@ func _buida(world: Node3D) -> void:
 
 
 func _exit_tree() -> void:
+	for node: Variant in _leaving:
+		if is_instance_valid(node) and node != _world:
+			node.free()
 	if is_instance_valid(_scene) and not _scene.is_inside_tree():
 		_scene.free()
-	if is_instance_valid(_world) and not _world.is_inside_tree():
+	# Un món a mig muntar penja de `_view` i s'esborra amb ella, quan la seva feina ja ha plegat.
+	if is_instance_valid(_world) and _world.get_parent() == null:
 		_world.free()

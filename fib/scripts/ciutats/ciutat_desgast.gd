@@ -78,9 +78,12 @@ static func finish_in_slices(world: Node3D, pause: Callable) -> void:
 		# El catàleg es llegeix el primer cop que es demana: millor ara que des de l'altre fil.
 		_size("RV_")
 		await pause.call()
+		if FeinaAPart.tancant: return
 		var items: Array[Dictionary] = []
 		await FeinaAPart.fes(world.get_tree(), func() -> void: items.assign(work.pla(id)))
+		if FeinaAPart.tancant: return
 		await work._build(items, pause)
+		if FeinaAPart.tancant: return
 	CityMaterialLibrary.decay = 0.0
 
 
@@ -361,6 +364,7 @@ func _build(items: Array[Dictionary], pause := Callable()) -> void:
 		_multi(root, nom, groups[nom])
 		if pause.is_valid():
 			await pause.call()
+			if FeinaAPart.tancant: return
 
 
 func _solid(body: StaticBody3D, item: Dictionary) -> void:

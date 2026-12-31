@@ -42,7 +42,8 @@ static func build_deferred(world: Node3D, siblings: Array[String] = []) -> void:
 	world.set_meta(JOIN_META, true)
 	var tree := world.get_tree()
 	for i in WAIT_FRAMES:
-		await tree.process_frame
+		await FeinaAPart.tic(tree)
+		if FeinaAPart.tancant: return
 		if not is_instance_valid(world) or not world.is_inside_tree():
 			return
 	var roots: Array[Node] = [world]

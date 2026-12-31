@@ -5,20 +5,56 @@ extends RefCounted
 ## `work` no pot tocar cap node, ni crear ni llegir malles del `RenderingServer`: només dades. El resultat
 ## es deixa en un `Array` o un `Dictionary` capturat, que no es pot fer servir fins que `fes` torna.
 ##
-## Tota tasca de fons del joc s'ha de començar aquí: en sortir, `QuitGuard` crida `acaba_tot()`. Si el
+## Tota tasca de fons del joc s'ha de començar aquí: en sortir, `QuitGuard` crida `tanca()`. Si el
 ## motor es desmunta amb una tasca en marxa, el joc peta o es queda penjat.
+##
+## Una corrutina que n'espera una altra tampoc no pot quedar a mitges en sortir: es retenen mútuament, i els
+## models que tenien agafats s'alliberen quan ja no hi ha motor gràfic. Per això esperen `tic()` en lloc de
+## `process_frame`, i en tornar miren `tancant` i pleguen.
+
+## Un tic per fotograma, i els que calguin de cop en sortir del joc.
+class Rellotge extends RefCounted:
+	signal tic
+
+
+## Voltes que es donen com a molt en sortir; una corrutina que pleguï bé en necessita una o dues.
+const MAX_TICS := 20
 
 static var _en_marxa: Array[int] = []
 ## Fitxer que s'està llegint. N'hi ha un com a molt: vegeu `llegeix()`.
 static var _llegint := ""
 ## La pantalla de càrrega llegeix una escena sencera: mentrestant, aquí no es comença res.
 static var en_pausa := false
+## El joc s'està tancant: qui ho vegi ha de plegar sense començar res més.
+static var tancant := false
+static var _rellotge := Rellotge.new()
+
+
+## Per esperar un fotograma: `await FeinaAPart.tic(get_tree())`.
+static func tic(tree: SceneTree) -> Signal:
+	if not tree.process_frame.is_connected(_bat):
+		tree.process_frame.connect(_bat)
+	return _rellotge.tic
+
+
+static func _bat() -> void:
+	_rellotge.tic.emit()
+
+
+## En sortir del joc: acaba les tasques i fa plegar tothom qui esperava un fotograma.
+static func tanca() -> void:
+	tancant = true
+	acaba_tot()
+	for i in MAX_TICS:
+		if _rellotge.tic.get_connections().is_empty():
+			return
+		_bat()
 
 
 static func fes(tree: SceneTree, work: Callable) -> void:
 	var id := comenca(work)
 	while not acabada(id):
-		await tree.process_frame
+		await tic(tree)
 	recull(id)
 
 
@@ -26,15 +62,17 @@ static func fes(tree: SceneTree, work: Callable) -> void:
 ## uns quants `load_threaded_request()` alhora, Godot 4.6 crea materials des de diversos fils, corromp la
 ## memòria i el joc peta més tard, en qualsevol altre lloc (o en sortir).
 static func llegeix(tree: SceneTree, path: String) -> Resource:
-	while _llegint != "" or en_pausa:
-		await tree.process_frame
+	while (_llegint != "" or en_pausa) and not tancant:
+		await tic(tree)
+	if tancant:
+		return null
 	if ResourceLoader.has_cached(path):
 		return load(path)
 	if ResourceLoader.load_threaded_request(path) != OK:
 		return null
 	_llegint = path
 	while _llegint == path and ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		await tree.process_frame
+		await tic(tree)
 	if _llegint != path:
 		return null
 	_llegint = ""

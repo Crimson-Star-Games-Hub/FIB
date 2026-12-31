@@ -105,6 +105,7 @@ func _munta_masses() -> void:
 		if a_part:
 			var shapes: Array = []
 			await FeinaAPart.fes(get_tree(), func() -> void: shapes.assign(FAR.shape_masses(_masses, cfg)))
+			if FeinaAPart.tancant: return
 			FAR.place(self, cfg, shapes, "Masses")
 		else:
 			FAR.masses(self, _masses, cfg)

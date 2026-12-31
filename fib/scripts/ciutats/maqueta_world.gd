@@ -79,6 +79,7 @@ func _ready() -> void:
 	for row: Array in taula("TERRES", []):
 		_b.terra(row)
 		if per_trams: await _respira()
+		if FeinaAPart.tancant: return
 	for row: Array in taula("FILERES", []):
 		_b.filera(row)
 	for row: Array in taula("LLUMS", []):
@@ -88,18 +89,24 @@ func _ready() -> void:
 	for row: Array in taula("PECES", []):
 		_posa(row[0], Vector3(row[1], row[2], row[3]), row[4], row[5] if row.size() > 5 else {})
 		if per_trams: await _respira()
+		if FeinaAPart.tancant: return
 	for row: Array in taula("TIRES", []):
 		_tira(row)
 		if per_trams: await _respira()
+		if FeinaAPart.tancant: return
 	for row: Array in taula("RODES", []):
 		_roda(row)
 		if per_trams: await _respira()
+		if FeinaAPart.tancant: return
 	for row: Array in taula("SORTIDES", []):
 		_sortida(row)
 	await _fons(taula("FONS", {}))
+	if FeinaAPart.tancant: return
 	if fusiona:
 		if per_trams: await _respira()
+		if FeinaAPart.tancant: return
 		await _veins()
+		if FeinaAPart.tancant: return
 	_descobreix(taula("DESCOBREIX", &""))
 	_sol(taula("SOL", []))
 	var limits: Array = taula("LIMITS", [])
@@ -107,11 +114,13 @@ func _ready() -> void:
 		_build_bounds(limits[0], limits[1], limits[2], BOUND_HEIGHT)
 	if per_trams:
 		await DESGAST.finish_in_slices(self, _respira)
+		if FeinaAPart.tancant: return
 	else:
 		DESGAST.finish(self)
 	_apply_night_lights()
 	if fusiona and per_trams:
 		await SLICES.finish(self, _respira)
+		if FeinaAPart.tancant: return
 	elif fusiona:
 		BATCHER.bake_deferred(self)
 		SHADOWS.build_deferred(self)
@@ -124,7 +133,8 @@ func _respira() -> void:
 	if not per_trams:
 		return
 	if Time.get_ticks_usec() - _slice_start > SLICE_MS * 1000.0:
-		await get_tree().process_frame
+		await FeinaAPart.tic(get_tree())
+		if FeinaAPart.tancant: return
 		_slice_start = Time.get_ticks_usec()
 
 
@@ -153,7 +163,9 @@ func _veins() -> void:
 		add_child(other)
 		for task: Callable in other.call("tasques"):
 			await task.call()
+			if FeinaAPart.tancant: return
 			if per_trams: await _respira()
+			if FeinaAPart.tancant: return
 		order += 1
 
 
@@ -282,8 +294,10 @@ func _fons(cfg: Dictionary) -> void:
 		if per_trams:
 			var shapes: Array = []
 			await FeinaAPart.fes(get_tree(), func() -> void: shapes.assign(FAR.shape(barri, forat)))
+			if FeinaAPart.tancant: return
 			FAR.place(self, barri, shapes, "Ciutat")
 			await _respira()
+			if FeinaAPart.tancant: return
 		else:
 			FAR.build(self, barri, forat)
 	if cfg.has("serra"):
@@ -299,8 +313,10 @@ func _fons(cfg: Dictionary) -> void:
 		if per_trams:
 			var arrays: Array = []
 			await FeinaAPart.fes(get_tree(), func() -> void: arrays.assign(HORTA.sierra_arrays(radi, 80.0, height, arc)))
+			if FeinaAPart.tancant: return
 			HORTA.place_sierra(root, haze, arrays)
 			await _respira()
+			if FeinaAPart.tancant: return
 		else:
 			HORTA.sierra(root, haze, radi, 80.0, height, arc)
 
