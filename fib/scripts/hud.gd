@@ -84,6 +84,7 @@ var _crafting: CraftingScreen
 var _lock_pick: LockPickScreen
 ## Què s'ha de fer si el pany que s'està forçant cedeix.
 var _on_lock_opened := Callable()
+var _terminal: TerminalScreen
 var _pause: PauseMenu
 var _quests: QuestScreen
 var _map: MapScreen
@@ -200,6 +201,9 @@ func _ready() -> void:
 	_lock_pick = LockPickScreen.new()
 	_lock_pick.finished.connect(_on_lock_pick_finished)
 	add_child(_lock_pick)
+	_terminal = TerminalScreen.new()
+	_terminal.closed.connect(_on_terminal_closed)
+	add_child(_terminal)
 	_pause = PauseMenu.new()
 	add_child(_pause)
 	_quests = QuestScreen.new()
@@ -737,6 +741,21 @@ func _on_lock_pick_finished(opened: bool) -> void:
 	_close_modal(&"lock_pick", _lock_pick)
 	if opened and _on_lock_opened.is_valid():
 		_on_lock_opened.call()
+	SaveGame.request_autosave(0.5)
+
+
+# --- Ordinadors ----------------------------------------------------------------
+
+## Obre la pantalla retro d'un ordinador (la crida `ComputerTerminal`).
+func open_terminal(terminal: ComputerTerminal) -> bool:
+	if _terminal == null or GameState.modal_open:
+		return false
+	_terminal.set_terminal(terminal)
+	return _open_modal(&"terminal", _terminal)
+
+
+func _on_terminal_closed() -> void:
+	_close_modal(&"terminal", _terminal)
 	SaveGame.request_autosave(0.5)
 
 

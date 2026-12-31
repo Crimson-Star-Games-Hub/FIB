@@ -1,0 +1,8 @@
+{
+	"title": "SALA DE CONTROL",
+	"options": [
+		{"label": "Estat de l'Inhibidor", "action": "estat"},
+		{"label": "Encendre l'Inhibidor", "action": "encendre", "condition": {"flag": "tt_inhib_dialeg", "value": false}},
+		{"label": "Arxius", "options": []}
+	]
+}
