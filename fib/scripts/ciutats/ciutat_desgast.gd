@@ -361,7 +361,7 @@ func _build(items: Array[Dictionary], pause := Callable()) -> void:
 		if item["topa"]:
 			_solid(solids, item)
 	for nom: String in groups:
-		_multi(root, nom, groups[nom])
+		multi(root, nom, groups[nom])
 		if pause.is_valid():
 			await pause.call()
 			if FeinaAPart.tancant: return
@@ -378,13 +378,16 @@ func _solid(body: StaticBody3D, item: Dictionary) -> void:
 	body.add_child(shape)
 
 
-func _multi(root: Node3D, nom: String, entries: Array) -> void:
+## Moltes còpies d'una mateixa peça: `entries` és `[Transform3D, Color]` de cadascuna. `see` és fins a on es
+## veu; sense dir-ho, surt de la mida. També el fa servir `road_world.gd` per a les mates i els arbres.
+static func multi(root: Node3D, nom: String, entries: Array, see := 0.0) -> void:
 	var model := ReservaAssets.make(nom) if nom.begins_with("RV_") else CityKit.make(nom)
 	if model == null:
 		return
 	var size := _size(nom)
 	var longest := maxf(size.x, maxf(size.y, size.z))
-	var see := SEE_SMALL if size.y < 0.4 else (SEE_MEDIUM if longest < 3.0 else SEE_LARGE)
+	if see <= 0.0:
+		see = SEE_SMALL if size.y < 0.4 else (SEE_MEDIUM if longest < 3.0 else SEE_LARGE)
 	var n := 0
 	for raw in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := raw as MeshInstance3D

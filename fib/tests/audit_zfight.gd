@@ -17,6 +17,7 @@ extends SceneTree
 ## Sortida: una línia per escena amb el recompte i els grups principals.
 
 const SCENES := [
+	["Carretera", "res://scenes/carretera.tscn"],
 	["mansion", "res://scenes/main.tscn"],
 	["hospital", "res://scenes/game.tscn"],
 	["El Raso", "res://scenes/raso.tscn"],

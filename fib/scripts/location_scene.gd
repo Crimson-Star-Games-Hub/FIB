@@ -16,6 +16,7 @@ func _enter_tree() -> void:
 	GameState.first_mission = false
 	GameState.modal_open = false
 	GameState.road.travelling = false
+	GameState.road.journey = null
 
 
 func _ready() -> void:

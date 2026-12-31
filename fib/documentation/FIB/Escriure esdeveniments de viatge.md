@@ -37,6 +37,7 @@ Un esdeveniment del camí és **un fitxer JSON** a `fib/travel_events/`. El nom 
 | `provinces` | Opcional. Províncies on pot passar. La primera meitat del camí és de la de sortida i la segona, de la d'arribada |
 | `hours` | Opcional. `[de, fins]`, per exemple `[20, 5]` per a la nit |
 | `condition` | Opcional. Qualsevol condició dels diàlegs (flag, relació, objecte...). Per a la nit fes servir `hours`, no `night` |
+| `escort` | Opcional. `true`: només surt anant d'escorta amb la caravana, i sempre primer |
 | `nodes` | Els textos. Sempre es comença per `inici` |
 
 ## El node
@@ -56,6 +57,21 @@ Un esdeveniment del camí és **un fitxer JSON** a `fib/travel_events/`. El nom 
 | `chance` | De 0 a 1. Com un control, però decideix la sort. El botó hi posa «arriscat» |
 | `next` | On porta. `null` és seguir el camí |
 
+## Portar a una escena de carretera
+
+Una resposta amb `scene` deixa el viatge a mitges i obre `scenes/carretera.tscn` amb la taula `scripts/travel/road/carretera_<scene>.gd`. El botó hi afegeix «(a la carretera)».
+
+| Camp | A quin node es continua |
+|---|---|
+| `next` | La carretera ha quedat lliure |
+| `next_pass` | A peu: s'ha arribat a l'altre cap sense deixar-la lliure |
+| `next_turn` | S'ha fet mitja volta. **Obligatori**; el que costa són els `effects` d'aquell node, i el panell ja ho diu |
+| `next_fail` | S'ha perdut el camió de l'escorta |
+
+Si en falta un, es fa servir `next`. En cotxe i a peu el preu és diferent: escriu dues respostes amb `modes`.
+
+Les taules disponibles són `bandits`, `gossos`, `comboi` i `escorta`. Per fer-ne una de nova, copia'n una: les posicions són metres a la dreta de l'eix i al llarg de la carretera (`RoadTerrain`), i el que tenen en comú és a `carretera_base.gd`. Per veure-la des de l'editor, obre l'escena, tria-la al camp `place` i prem F6.
+
 ## Efectes
 
 Propis del camí:
@@ -71,7 +87,7 @@ També serveixen els dels diàlegs: `vaines`, `spend_vaines`, `take_item`, `heal
 
 ## Regles
 
-- **Sempre hi ha d'haver una resposta que no demani res**: ni Vaines, ni objectes, ni litres. Pot costar hores.
+- **Sempre hi ha d'haver una resposta que no demani res**: ni Vaines, ni objectes, ni litres, ni lluitar. Pot costar hores.
 - **Fallar ha de costar alguna cosa** i ha de portar a un text diferent.
 - Dos paràgrafs curts com a molt, i res que assenyali si el jugador és home o dona.
 - Els controls van de **12 a 20**.
@@ -79,6 +95,7 @@ També serveixen els dels diàlegs: `vaines`, `spend_vaines`, `take_item`, `heal
 ## Provar-lo
 
 1. `run_tests.bat travel_events` comprova que tot porta a algun lloc i que ningú no s'hi queda encallat.
-2. Al joc, al menú de trampes [F1], tria'l a **«Pròxim viatge»** i viatja on vulguis.
+2. `run_tests.bat carretera` comprova les escenes: peces encavalcades, passos tapats i enemics dins d'una paret.
+3. Al joc, al menú de trampes [F1], tria'l a **«Pròxim viatge»** i viatja on vulguis.
 
 Codi: `travel_events.gd` (sorteig, respostes i efectes), `journey.gd` (el viatge en curs), `road_log.gd` (el que es desa) i `travel_screen.gd` (la pantalla), a `fib/scripts/travel/`.

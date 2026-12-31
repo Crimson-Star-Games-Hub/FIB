@@ -1,10 +1,11 @@
 @tool
 extends McpTestSuite
-## Viatge viu: els quinze esdeveniments estan ben escrits i sempre tenen una sortida gratuïta, el sorteig no
+## Viatge viu: els esdeveniments estan ben escrits i sempre tenen una sortida gratuïta, el sorteig no
 ## canvia en carregar partida, els efectes es noten i la pantalla de viatge arriba fins a la destinació.
 
 const PDATA := preload("res://scripts/provincial_map_data.gd")
 const CAR := VehicleCatalog.UTILITARI
+const ROAD_TABLE := "res://scripts/travel/road/carretera_%s.gd"
 const MODES := [Journey.WALK, Journey.VEHICLE, Journey.CARAVAN]
 ## Efectes dels nodes i les respostes que entén `TravelEvents` o `DialogueManager`.
 const EFFECTS := ["hours", "litres", "wound", "item", "count", "take_item", "spend_vaines", "vaines", "xp", "once",
@@ -96,12 +97,15 @@ func test_every_answer_leads_somewhere() -> void:
 				assert_false(String(node.get("texts", {}).get(mode, node.get("text", ""))).is_empty(), "%s/%s: sense text (%s)" % [id, node_id, mode])
 			for choice: Dictionary in node.get("choices", []):
 				assert_true(choice.has("next"), "%s: «%s» no diu on porta" % [id, choice["label"]])
-				for key in ["next", "next_fail"]:
+				for key in Journey.EXITS:
 					if choice.get(key) != null:
 						assert_true(nodes.has(choice[key]), "%s: el node «%s» no existeix" % [id, choice[key]])
 						reached[choice[key]] = true
 				if choice.has("check") or choice.has("chance"):
 					assert_true(choice.has("next_fail") and choice["next_fail"] != choice["next"], "%s: fallar ha de portar a un altre lloc" % id)
+				if choice.has("scene"):
+					assert_true(ResourceLoader.exists(ROAD_TABLE % choice["scene"]), "%s: no hi ha la carretera «%s»" % [id, choice["scene"]])
+					assert_true(choice.has("next_turn"), "%s: a la carretera sempre s'ha de poder fer mitja volta" % id)
 				if choice.has("check"):
 					assert_true(StringName(choice["check"]["attr"]) in Attribute.ALL, "%s: atribut desconegut" % id)
 		assert_eq(reached.size(), nodes.size(), "%s: hi ha nodes on no s'arriba mai" % id)
@@ -120,7 +124,8 @@ func test_nobody_gets_stuck() -> void:
 			for node: Dictionary in event["nodes"].values():
 				var options := TravelEvents.choices(node, journey)
 				if node.has("choices"):
-					assert_true(options.any(func(o: Dictionary) -> bool: return o["missing"] == ""), "%s (%s): sense cap resposta possible" % [id, kind])
+					assert_true(options.any(func(o: Dictionary) -> bool: return o["missing"] == "" and not o["choice"].has("scene")),
+						"%s (%s): cal una resposta que no demani res ni obligui a lluitar" % [id, kind])
 
 
 ## Sigui on sigui i a l'hora que sigui, sempre hi ha més d'un esdeveniment que encaixa.
@@ -207,6 +212,11 @@ func test_walking_takes_hours() -> void:
 	var before: float = DayNight.total_hours()
 	var journey := Journey.start(&"raso", &"ciudad_caos", TravelInfo.WALK)
 	assert_true(journey.hours > 5.0 and journey.hours < 8.0, "%.1f hores" % journey.hours)
+	assert_true(absf(DayNight.total_hours() - before) < 0.01, "En sortir encara no n'ha passat cap")
+	journey.advance(0.5)
+	assert_true(absf(DayNight.total_hours() - before - journey.hours * 0.5) < 0.01)
+	assert_true(absf(journey.total_hours_at(1.0) - before - journey.hours) < 0.01)
+	journey.advance(1.0)
 	assert_true(absf(DayNight.total_hours() - before - journey.hours) < 0.01)
 	assert_eq(journey.rations, 2)
 
@@ -292,9 +302,9 @@ func test_screen_stops_at_events_and_arrives() -> void:
 	while arrivals.is_empty() and seconds < 30.0:
 		if screen.is_stopped():
 			answered += 1
-			for i in screen._actions.size():
-				if not (screen._choices.get_child(i) as Button).disabled:
-					screen._actions[i].call()
+			for i in screen._panel._actions.size():
+				if not (screen._panel._choices.get_child(i) as Button).disabled:
+					screen._panel._actions[i].call()
 					break
 		else:
 			screen._process(0.1)
@@ -314,8 +324,8 @@ func test_reduced_motion_shows_a_summary() -> void:
 	screen.open_for(journey)
 	screen._reach()
 	assert_true(screen.is_stopped(), "Ha de sortir el resum")
-	assert_contains(screen._text.text, "Granada")
-	screen._actions[0].call()
+	assert_contains(screen._panel._text.text, "Granada")
+	screen._panel._actions[0].call()
 	assert_eq(arrivals, [journey])
 
 

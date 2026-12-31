@@ -46,6 +46,13 @@ func begin_combat() -> void:
 	senses.enter_combat(player.global_position if player != null and player.is_inside_tree() else _post)
 
 
+## Es queda vigilant on és, sense saber encara que hi ha ningú.
+func take_post() -> void:
+	investigating = false
+	_post = npc.global_position if npc.is_inside_tree() else npc.position
+	senses.reset()
+
+
 ## Cert si té el jugador a la vista: raig lliure i, si no està ja en combat,
 ## dins del con de visió.
 func sees_player() -> bool:
@@ -92,12 +99,12 @@ func pursue_tick(delta: float, player: Node3D) -> bool:
 ## Els companys del mateix bàndol que et busquen o fan guàrdia a prop venen cap
 ## aquí. No ho saben tot: venen al lloc on t'ha vist, i allà et busquen.
 func call_for_help(where: Vector3) -> void:
-	if npc.faction == &"" or not npc.is_inside_tree():
+	if (npc.faction == &"" and npc.colla == &"") or not npc.is_inside_tree():
 		return
 	var called := false
 	for node in npc.get_tree().get_nodes_in_group("npcs"):
 		var ally := node as NPC
-		if ally == null or ally == npc or ally.faction != npc.faction \
+		if ally == null or ally == npc or ally.faction != npc.faction or ally.colla != npc.colla \
 				or ally.global_position.distance_to(npc.global_position) > CALL_RANGE \
 				or ally.is_in_combat():
 			continue

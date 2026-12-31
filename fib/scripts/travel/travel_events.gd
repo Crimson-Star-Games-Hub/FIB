@@ -49,9 +49,12 @@ static func draw(journey: Journey) -> Array[Dictionary]:
 	if road.forced != "" and spans.is_empty():
 		spans = ONE_STOP
 	var out: Array[Dictionary] = []
+	# Qui va d'escorta no se n'escapa: la primera parada és sempre l'atac al camió.
+	if journey.escort and spans.is_empty():
+		spans = ONE_STOP
 	for i in spans.size():
 		var at := dice.randf_range(spans[i].x, spans[i].y)
-		var id := road.forced if i == 0 and road.forced != "" else _pick(journey, at, dice, out)
+		var id := road.forced if i == 0 and road.forced != "" else _pick(journey, at, dice, out, journey.escort and i == 0)
 		if id != "":
 			out.append({"at": at, "id": id})
 	road.close_draw(out.map(func(stop: Dictionary) -> String: return stop["id"]))
@@ -64,10 +67,11 @@ static func _spans(journey: Journey, dice: RandomNumberGenerator) -> Array:
 	return TWO_STOPS if dice.randf() < SECOND_CHANCE else ONE_STOP
 
 
-## Un dels que encaixen i encara no han sortit. Quan ja han sortit tots, es torna a començar.
-static func _pick(journey: Journey, at: float, dice: RandomNumberGenerator, taken: Array[Dictionary]) -> String:
+## Un dels que encaixen i encara no han sortit. Quan ja han sortit tots, es torna a començar. Els d'escorta
+## (`"escort": true`) només surten quan es demanen.
+static func _pick(journey: Journey, at: float, dice: RandomNumberGenerator, taken: Array[Dictionary], escort := false) -> String:
 	var fitting := all().keys().filter(func(id: String) -> bool:
-		return fits(all()[id], journey, at) and not taken.any(func(stop: Dictionary) -> bool: return stop["id"] == id))
+		return bool(all()[id].get("escort", false)) == escort and fits(all()[id], journey, at) and not taken.any(func(stop: Dictionary) -> bool: return stop["id"] == id))
 	var fresh := fitting.filter(func(id: String) -> bool: return not GameState.road.is_seen(id))
 	if fresh.is_empty():
 		GameState.road.forget(fitting)
@@ -77,7 +81,7 @@ static func _pick(journey: Journey, at: float, dice: RandomNumberGenerator, take
 
 ## Cert si un esdeveniment pot passar en aquell punt del camí: mitjà, província, hora i condició.
 static func fits(event: Dictionary, journey: Journey, at: float) -> bool:
-	if not journey.kind() in event["modes"]:
+	if not journey.kind() in event["modes"] or (event.get("escort", false) and not journey.escort):
 		return false
 	if event.has("provinces") and not String(journey.province_at(at)) in event["provinces"]:
 		return false
@@ -114,6 +118,8 @@ static func choice_label(choice: Dictionary) -> String:
 	var cost := PackedStringArray()
 	if choice.has("chance"):
 		cost.append("arriscat")
+	if choice.has("scene"):
+		cost.append("a la carretera")
 	for effect: Dictionary in choice.get("effects", []):
 		var line := _cost_text(effect)
 		if line != "":
@@ -146,7 +152,8 @@ static func missing(choice: Dictionary, journey: Journey) -> String:
 
 
 ## Tria una resposta: en paga el preu i en resol el control o la sort. Retorna `{next, lines}`: el node on
-## porta (buit si s'acaba aquí) i el que s'ha guanyat o perdut.
+## porta (buit si s'acaba aquí) i el que s'ha guanyat o perdut. Si la resposta té `scene`, on porta ho decideix
+## el que passi a la carretera (`Journey.enter_road()`).
 static func resolve(event_id: String, choice: Dictionary, journey: Journey) -> Dictionary:
 	var passed := true
 	var effects: Array = choice.get("effects", []).duplicate()

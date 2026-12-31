@@ -1,0 +1,21 @@
+{
+  "title": "Per això et porten",
+  "modes": ["caravana"],
+  "escort": true,
+  "nodes": {
+    "inici": {
+      "text": "Davant hi ha una paret de pneumàtics. El traginer frena, apaga el motor i et mira com qui mira un rebut.\n\n«El viatge és de franc», diu. «Això no.» Els dos guardes ja han baixat.",
+      "choices": [
+        {"label": "Baixar i defensar el camió.", "scene": "escorta", "next": "salvat", "next_turn": "recular", "next_fail": "cremat"},
+        {"label": "Convèncer-los que el camió va buit.", "check": {"attr": "astucia", "min": 17}, "next": "buit", "next_fail": "no_cola"},
+        {"label": "Amagar-te rere les rodes.", "next": "ajupit"}
+      ]
+    },
+    "salvat": {"text": "El traginer passa la mà pels forats de la caixa, un per un. «Aquest ja hi era», diu del més gros.\n\nEt fa lloc a la cabina. Al davant, que és on seuen els que paguen.", "effects": [{"item": "racio", "count": 2}, {"xp": 40, "once": "xp_escorta"}]},
+    "recular": {"text": "El camió recula a cegues amb la porta oberta i els trets picant a la planxa. Un guarda es queda pel camí.\n\nEl traginer troba una altra ruta. No et torna a dirigir la paraula.", "effects": [{"wound": 0.12}, {"hours": 8}]},
+    "cremat": {"text": "El que es pot salvar s'ho emporten ells. El que no, crema fins que es fa fosc.\n\nFas a peu el que queda de camí, amb el traginer deu passes al davant. No es gira ni una vegada.", "effects": [{"wound": 0.25}, {"hours": 24}]},
+    "buit": {"text": "Aixeques la lona del costat que ja s'ha venut. Hi ha dues caixes i molta ombra.\n\n«Venim de vendre-ho», expliques. Els de la barricada es miren amb cara d'haver matinat per a res."},
+    "no_cola": {"text": "Un aixeca l'altra lona. Hi ha un silenci curt. Els guardes ho arreglen com poden, i tu també, i tothom hi deixa alguna cosa.", "effects": [{"wound": 0.25}]},
+    "ajupit": {"text": "Els trets passen per sobre i per sota. Una roda esclata al costat de la teva orella i un tros de planxa et troba l'esquena.\n\nQuan tot calla, un dels guardes t'allarga la mà. L'altre fa veure que no t'ha vist.", "effects": [{"wound": 0.25}]}
+  }
+}

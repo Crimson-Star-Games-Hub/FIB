@@ -33,18 +33,24 @@ static func persistent_ids(for_zone: StringName) -> Array[StringName]:
 func _ready() -> void:
 	var ids := persistent_ids(zone)
 	for i in range(ids.size()):
-		var sentinel := Sentinel.new()
-		sentinel.name = "Sentinella%d" % i
-		sentinel.persistent_id = ids[i]
-		var record: Dictionary = GameState.get_dead_enemy(ids[i])
-		if record.is_empty():
-			var entry: Dictionary = ZONES[String(zone)][i]
-			for point in entry["patrol"]:
-				sentinel.patrol_points.append(point)
-			sentinel.position = sentinel.patrol_points[0]
-			sentinel.aggro_range = float(entry.get("sight", Sentinel.SIGHT_RANGE))
-		else:
-			sentinel.spawn_as_corpse = true
-			sentinel.position = record.get("position", Vector3.ZERO)
-			sentinel.rotation.y = float(record.get("yaw", 0.0))
-		add_child(sentinel)
+		spawn(self, ZONES[String(zone)][i], i, ids[i])
+
+
+## Posa a `parent` la sentinella d'una fitxa de `ZONES`, viva o morta segons la partida. També la fan servir
+## les escenes de carretera (`road_encounter.gd`).
+static func spawn(parent: Node3D, entry: Dictionary, index: int, id: StringName) -> Sentinel:
+	var sentinel := Sentinel.new()
+	sentinel.name = "Sentinella%d" % index
+	sentinel.persistent_id = id
+	var record: Dictionary = GameState.get_dead_enemy(id)
+	if record.is_empty():
+		for point in entry["patrol"]:
+			sentinel.patrol_points.append(point)
+		sentinel.position = sentinel.patrol_points[0]
+		sentinel.aggro_range = float(entry.get("sight", Sentinel.SIGHT_RANGE))
+	else:
+		sentinel.spawn_as_corpse = true
+		sentinel.position = record.get("position", Vector3.ZERO)
+		sentinel.rotation.y = float(record.get("yaw", 0.0))
+	parent.add_child(sentinel)
+	return sentinel

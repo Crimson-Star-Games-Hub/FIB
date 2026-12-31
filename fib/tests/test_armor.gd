@@ -20,7 +20,7 @@ class FakeArmoredNpc:
 	func _build_detection_area() -> void:
 		pass
 
-	func make_hostile() -> void:
+	func make_hostile(_unaware := false) -> void:
 		_hostile = true
 
 	func _alert_neutral_bystanders() -> void:

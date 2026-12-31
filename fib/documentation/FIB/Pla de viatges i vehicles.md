@@ -4,7 +4,7 @@ tags: [pla, mecanica, mapa, vehicles]
 
 # Pla de viatges i vehicles
 
-Proposta del 2026-12-31. **Les fases 1, 2 i 3 ja són fetes**: El Raso obert, fonts per descobrir les capitals, caravana, el primer cotxe i el viatge animat amb esdeveniments. L'estat real és a [[Mecàniques del joc]]; la resta és proposta.
+Proposta del 2026-12-31. **Les fases 1 a 4 ja són fetes**: El Raso obert, fonts per descobrir les capitals, caravana, el primer cotxe, el viatge animat amb esdeveniments i les primeres escenes de carretera. L'estat real és a [[Mecàniques del joc]]; la resta és proposta.
 
 Dins d'una província es va a peu. Per anar a una altra cal un vehicle, combustible i racions. El viatge no és instantani: es veu avançar pel mapa i hi poden passar coses.
 
@@ -178,9 +178,10 @@ Totes surten **d'una sola escena base i una taula de dades per lloc**, com les c
 
 | Escena | Enemics | Quan |
 |---|---|---|
-| Carretera tallada | Bandits amb barricada (`RV_CarBarrier`) | Primera tanda |
-| Gossos al voral | Bandada de gossos mutants | Primera tanda |
-| Comboi caigut | Sentinelles que encara vigilen la càrrega | Primera tanda |
+| Carretera tallada | Bandits amb barricada (`RV_CarBarrier`) | Feta |
+| Gossos al voral | Bandada de gossos mutants | Feta |
+| Comboi caigut | Sentinelles que encara vigilen la càrrega | Feta |
+| Escorta | Assaltants contra el camió de la caravana | Feta |
 | L'ós | Ós bru mutat menjant-se una vaca enmig de la carretera | Segona tanda |
 | Supermercat | Botí, i algú que ja hi viu | Segona tanda |
 | Gasolinera | Combustible, i qui la guarda | Segona tanda |
@@ -199,9 +200,9 @@ L'**ós** és l'única peça gran que falta modelar. Ha de seguir la norma de cr
 | `scripts/travel/parked_vehicle.gd` | El cotxe al món i el seu panell |
 | `scripts/travel/travel_screen.gd` | L'animació i els esdeveniments de text |
 | `scripts/travel/travel_events.gd` | Sorteig i condicions |
-| `scripts/travel/trip_state.gd` | El viatge en curs, que es desa amb la partida |
+| `scripts/travel/journey.gd` | El viatge en curs, que es desa amb la partida |
 | `travel_events/*.json` | Els textos |
-| `scenes/carretera.tscn` + `scripts/travel/carretera_<id>.gd` | Escena base i una taula per lloc |
+| `scenes/carretera.tscn` + `scripts/travel/road/carretera_<id>.gd` | Escena base i una taula per lloc |
 
 ### Peces que s'aprofiten
 
@@ -215,7 +216,7 @@ L'**ós** és l'única peça gran que falta modelar. Ha de seguir la norma de cr
 ### On va cada dada
 
 - El lloc d'aparcament és un camp nou, `parking`, a la fitxa de cada ubicació. Cap taula per lloc fora de les fitxes.
-- Els enemics de carretera no porten `persistent_id`: un viatge nou els torna a crear.
+- Els enemics de carretera porten ids `carretera_<n>`, que s'esborren en arribar a cada carretera: així es pot desar a mig combat i un viatge nou els torna a crear.
 
 ### Partides ja desades
 
@@ -232,7 +233,7 @@ Cada fase és un pull request i deixa el joc jugable.
 | **1. Obrir El Raso** (feta) | Barrera, Vigilante i epíleg · fonts per descobrir capitals · no caminar entre províncies · caravana bàsica | M | Es pot anar a Ciudad Caos el primer dia, i la Successió pot vèncer amb el jugador fora sense moure'l de lloc |
 | **2. El primer cotxe** (feta) | Vehicles, combustible, maleter, aparcament · missió d'en Paco · venedor de combustible a cada capital | L | Es va d'El Raso a Granada i es torna repostant, i el cotxe és sempre on toca |
 | **3. El viatge viu** (feta) | Pantalla de viatge animada · 15 esdeveniments de text | M | Cap viatge entre províncies és instantani |
-| **4. La carretera** | Escena base · bandits, gossos i comboi · escorta de caravana | L | Es pot desar, morir i carregar enmig d'una escena sense perdre el viatge |
+| **4. La carretera** (feta) | Escena base · bandits, gossos i comboi · escorta de caravana | L | Es pot desar, morir i carregar enmig d'una escena sense perdre el viatge |
 | **5. Més món** | Ós · supermercat i gasolinera · tren i la seva missió · la resta de vehicles | L | Hi ha tres vehicles i sis escenes |
 | **6. Granada amb gent** | L'Alcalde, alguns veïns i un encàrrec | M | Seguir l'Alcalde porta a algun lloc |
 
@@ -244,6 +245,7 @@ La **fase 1 va primera** perquè desfà el bloqueig i no depèn de res. La **fas
 - `test_travel_discovery.gd`: cada capital té dues fonts, i Granada, M-Zero i Puerto Hundido en tenen una a la província inicial.
 - `test_vehicles.gd`: el cotxe, els litres i el maleter sobreviuen a desar, carregar i viatjar amb caravana.
 - `test_no_atrapat.gd`: des de qualsevol capital, sense Vaines, combustible ni racions, sempre es pot tornar. De moment ho fa `test_caravan.gd`, que també cobreix preus i hores.
+- `test_carretera.gd`: les quatre escenes són transitables, els morts es recorden, el viatge es desa i es reprèn, i el camió es pot salvar o perdre.
 - `test_travel_events.gd`: tots els JSON són vàlids, cada resposta porta a algun lloc i el sorteig desat no canvia.
 - Ampliar `test_ciudad_caos.gd` i `test_provincial_map.gd`, que avui comproven el bloqueig i els costos antics.
 - Les auditories de col·locació, a cada escena nova.
@@ -266,4 +268,5 @@ La **fase 1 va primera** perquè desfà el bloqueig i no depèn de res. La **fas
 | La IA escriu esborranys dels textos i l'usuari els revisa | Proposat |
 | En Paco dona el primer cotxe | Fet. El seu diàleg és un esborrany de la IA: l'ha de revisar l'usuari |
 | La carretera a peu cap a Ciudad Caos costa racions i hores | Fet: 2 racions i 6 hores |
+| Amagar-se durant l'escorta costa un 25 % de salut; perdre el camió, 24 hores i un 25 % | Fet, per provar jugant |
 | La Successió manté els 7 dies encara que el jugador sigui fora | Proposat |

@@ -1,7 +1,11 @@
 class_name RoadLog
 extends RefCounted
 ## Memòria dels viatges (`GameState.road`): quina sort toca al pròxim i quins esdeveniments ja han sortit.
-## Es desa amb la partida, de manera que carregar-la i tornar a sortir no canvia què et toca.
+## Es desa amb la partida, de manera que carregar-la i tornar a sortir no canvia què et toca. També hi ha el
+## viatge en curs, que es pot desar mentre s'és a peu en una escena de carretera.
+
+## Principi dels ids persistents del que hi ha en una escena de carretera: enemics, caixes i cadàvers.
+const SITE := "carretera_"
 
 ## Sort de la partida. Cada viatge en treu la seva, amb el número de viatge.
 var _seed := 0
@@ -12,6 +16,8 @@ var _seen: Array[String] = []
 ## Cert des que es paga el viatge fins que s'arriba: entremig no es pot desar, perquè el vehicle ja és
 ## a la destinació i el jugador encara no.
 var travelling := false
+## Viatge en curs, o null. L'esborra la primera ubicació de veritat on s'arriba (`location_scene.gd`).
+var journey: Journey = null
 ## Esdeveniment que ha de sortir al pròxim viatge (trampa del menú F1). No es desa.
 var forced := ""
 
@@ -25,6 +31,7 @@ func clear() -> void:
 	_journeys = 0
 	_seen.clear()
 	travelling = false
+	journey = null
 	forced = ""
 
 
@@ -53,8 +60,19 @@ func close_draw(event_ids: Array) -> void:
 			_seen.append(id)
 
 
+## Oblida els morts, els ferits i les caixes de l'última escena de carretera: la pròxima és nova.
+func clear_site() -> void:
+	for memory: Dictionary in [GameState.dead_enemies, GameState.actor_states, GameState.looted_items]:
+		for id: String in memory.keys():
+			if id.begins_with(SITE):
+				memory.erase(id)
+
+
 func to_save_data() -> Dictionary:
-	return {"seed": _seed, "journeys": _journeys, "seen": _seen.duplicate()}
+	var out := {"seed": _seed, "journeys": _journeys, "seen": _seen.duplicate()}
+	if journey != null:
+		out["journey"] = journey.to_save_data()
+	return out
 
 
 func restore(data: Dictionary) -> void:
@@ -63,3 +81,5 @@ func restore(data: Dictionary) -> void:
 	_seed = int(data.get("seed", _seed))
 	_journeys = int(data.get("journeys", 0))
 	_seen.assign(data.get("seen", []))
+	if data.has("journey"):
+		journey = Journey.from_save_data(data["journey"])

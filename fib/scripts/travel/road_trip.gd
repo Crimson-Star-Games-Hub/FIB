@@ -51,7 +51,7 @@ static func evaluate(vehicle: StringName, to_id: StringName) -> Dictionary:
 	return out
 
 
-## Gasta els litres, les racions i les hores, aparca el vehicle a la destinació i deixa l'arribada a punt.
+## Gasta els litres i les racions (les hores les fa passar `Journey`), aparca el vehicle a la destinació i deixa l'arribada a punt.
 static func depart(vehicle: StringName, to_id: StringName) -> Dictionary:
 	var trip := evaluate(vehicle, to_id)
 	if not trip["ok"]:
@@ -67,9 +67,6 @@ static func depart(vehicle: StringName, to_id: StringName) -> Dictionary:
 	# D'on se surt sempre se sap tornar.
 	GameState.discover_provincial_location(from_id)
 	GameState.set_pending_arrival(trip["arrival"])
-	if trip["hours"] > 0.0:
-		Rest.pass_hours(trip["hours"])
-		QuestManager.check_deadlines()
 	return trip
 
 

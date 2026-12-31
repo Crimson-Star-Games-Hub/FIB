@@ -728,7 +728,7 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 	return result
 
 
-## Intenta fer un viatge ràpid. Si tot és correcte consumeix les racions (i salut, si en falten), fa passar les hores,
+## Intenta fer un viatge ràpid. Si tot és correcte consumeix les racions (i salut, si en falten; les hores les fa passar `Journey`),
 ## desa l'arribada pendent a `SceneTransitions` i retorna les dades perquè la
 ## interfície carregui l'escena. `from_id` buit usa l'escena actual.
 func try_fast_travel(to_id: StringName, from_id: StringName = &"") -> Dictionary:
@@ -745,8 +745,6 @@ func try_fast_travel(to_id: StringName, from_id: StringName = &"") -> Dictionary
 		return result
 	lose_health_travelling(float(result["health_loss"]))
 	set_pending_arrival(StringName(result.get("arrival", &"")))
-	Rest.pass_hours(result["hours"])
-	QuestManager.check_deadlines()
 	return result
 
 

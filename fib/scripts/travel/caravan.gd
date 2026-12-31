@@ -1,8 +1,8 @@
 class_name Caravan
 extends RefCounted
 ## Caravana: porta de capital a capital, a qualsevol que ja es conegui. Es paga amb Vaines i amb hores.
-## Qui no pot pagar hi va d'escorta: no costa diners, però hi arriba malferit. Així ningú no es queda
-## atrapat en una ciutat, perquè d'una província a una altra no s'hi va a peu.
+## Qui no pot pagar hi va d'escorta: no costa diners, però pel camí ataquen el camió (`carretera_escorta.gd`).
+## Així ningú no es queda atrapat en una ciutat, perquè d'una província a una altra no s'hi va a peu.
 ##
 ## Cada capital té la seva parada al camp `caravan` de la fitxa, i la porta un traginer amb el diàleg
 ## `caravana.json`. L'acció `open_caravan` obre el mapa global en mode caravana.
@@ -12,16 +12,12 @@ const PDATA := preload("res://scripts/provincial_map_data.gd")
 ## Va al pas de qui camina al costat del camió, comptant les parades de nit.
 const KM_PER_HOUR := 25.0
 const PRICE_PER_KM := 0.25
-## Part de la salut màxima que costa fer d'escorta.
-## TODO(fase 4 del pla de viatges): serà un combat a la carretera.
-const ESCORT_WOUND := 0.25
 
 
-## Què costa el viatge, sense gastar res: `ok`, `reason`, `km`, `hours`, `price`, `escort`,
-## `health_loss`, `late` (missions que venceran pel camí), `arrival`, `scene_path` i `title`.
+## Què costa el viatge, sense gastar res: `ok`, `reason`, `km`, `hours`, `price`, `escort`, `late` (missions que venceran pel camí), `arrival`, `scene_path` i `title`.
 static func evaluate(from_id: StringName, to_id: StringName) -> Dictionary:
 	var out := {"ok": false, "reason": "", "km": 0, "hours": 0.0, "price": 0, "escort": false,
-		"health_loss": 0.0, "late": [], "arrival": &"", "scene_path": "", "title": ""}
+		"late": [], "arrival": &"", "scene_path": "", "title": ""}
 	if not is_stop(from_id):
 		out["reason"] = "D'aquí no surt cap caravana."
 	elif not is_stop(to_id) or from_id == to_id:
@@ -37,8 +33,6 @@ static func evaluate(from_id: StringName, to_id: StringName) -> Dictionary:
 	out["hours"] = km / KM_PER_HOUR
 	out["price"] = ceili(km * PRICE_PER_KM)
 	out["escort"] = GameState.inventory.vaines < int(out["price"])
-	if out["escort"]:
-		out["health_loss"] = GameState.travel_wound(ESCORT_WOUND)
 	out["late"] = quests_lost_in(out["hours"])
 	out["arrival"] = PDATA.travel_arrival(from_id, to_id)
 	out["scene_path"] = SceneTransitions.scene_path(String(data["scene_id"]))
@@ -46,21 +40,16 @@ static func evaluate(from_id: StringName, to_id: StringName) -> Dictionary:
 	return out
 
 
-## Paga, fa passar les hores i deixa l'arribada a punt. La interfície carrega després `scene_path`.
+## Paga i deixa l'arribada a punt. Les hores les fa passar `Journey`, a mesura que s'avança.
 static func depart(from_id: StringName, to_id: StringName) -> Dictionary:
 	var trip := evaluate(from_id, to_id)
 	if not trip["ok"]:
 		return trip
-	if trip["escort"]:
-		GameState.lose_health_travelling(trip["health_loss"])
-	else:
+	if not trip["escort"]:
 		GameState.inventory.spend_vaines(trip["price"])
 	# D'on se surt sempre se sap tornar.
 	GameState.discover_provincial_location(from_id)
 	GameState.set_pending_arrival(trip["arrival"])
-	Rest.pass_hours(trip["hours"])
-	# El rellotge no avisa si les hores donen just la volta.
-	QuestManager.check_deadlines()
 	return trip
 
 

@@ -72,7 +72,9 @@ func test_a_trip_spends_litres_rations_and_hours() -> void:
 	var hours := DayNight.total_hours()
 	var hp := GameState.health.current_hp()
 	var rations := GameState.inventory.count_of(PDATA.RATION_ID)
-	var trip := RoadTrip.depart(CAR, &"granada")
+	var journey := Journey.start(&"raso", &"granada", CAR)
+	journey.advance(1.0)
+	var trip := journey.result
 	assert_true(bool(trip["ok"]), trip["reason"])
 	assert_eq(trip["km"], PDATA.distance_km(&"raso", &"granada"))
 	assert_true(absf(GameState.vehicles.litres(CAR) - (30.0 - trip["km"] * 0.1)) < 0.01)

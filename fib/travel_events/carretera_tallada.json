@@ -1,0 +1,29 @@
+{
+  "title": "Carretera tallada",
+  "modes": ["vehicle", "peu"],
+  "nodes": {
+    "inici": {
+      "texts": {
+        "vehicle": "Algú ha soldat planxes a un cotxe i l'ha deixat travessat d'una banda a l'altra. Al costat hi fumeja un foc, i quatre ombres que fan veure que no t'han sentit arribar.\n\nHan escrit el preu en un cartró. L'han apujat dues vegades.",
+        "peu": "Algú ha soldat planxes a un cotxe i l'ha deixat travessat d'una banda a l'altra. Des d'aquí veus un foc i quatre ombres al voltant.\n\nEncara no t'han vist. A l'esquerra de la carretera, un mur de pedra seca fa via cap al nord."
+      },
+      "choices": [
+        {"label": "Aturar el cotxe lluny i anar-hi.", "modes": ["vehicle"], "scene": "bandits", "next": "lliure", "next_turn": "recular"},
+        {"label": "Acostar-t'hi.", "modes": ["peu"], "scene": "bandits", "next": "lliure", "next_pass": "esquitllada", "next_turn": "recular_peu"},
+        {"label": "Pagar el peatge.", "effects": [{"spend_vaines": 35}], "next": "pagat"},
+        {"label": "Dir que darrere teu ve la Horda.", "check": {"attr": "astucia", "min": 15}, "next": "mentida", "next_fail": "riota"},
+        {"label": "Fer volta per una pista.", "modes": ["vehicle"], "effects": [{"hours": 2}, {"litres": -4}], "next": "pista"},
+        {"label": "Amagar-te i esperar que dormin.", "effects": [{"hours": 9}], "next": "dormen"}
+      ]
+    },
+    "lliure": {"text": "Empenys el cotxe de les planxes fins que cau a la cuneta. Fa el soroll d'una cuina sencera rodolant escales avall.\n\nDarrere teu, el foc es queda cremant per a ningú."},
+    "esquitllada": {"text": "Quan ja no se sent el foc, t'atures i escoltes. No ve ningú.\n\nAlgun dia algú els haurà de fer fora. Avui no has estat tu."},
+    "recular": {"text": "Gires amb els llums apagats i busques una pista que has vist fa una estona. N'hi havia una. No era una bona pista.", "effects": [{"hours": 3}, {"litres": -4}]},
+    "recular_peu": {"text": "Tornes enrere i fas la volta pels bancals. Cada marge és una mica més alt que l'anterior.", "effects": [{"hours": 3}]},
+    "pagat": {"text": "Una dona compta les Vaines amb el dit gros. «Bon viatge», diu, i ho diu de debò. És el que fa més ràbia."},
+    "mentida": {"text": "No els dius quants. Els dius que no els has pogut comptar.\n\nTarden menys a recollir que tu a tornar a arrencar a caminar. Han deixat el foc encès i mitja olla."},
+    "riota": {"text": "«La Horda?», diu el més gran. «La Horda som nosaltres els diumenges.» El riure s'acaba abans que els cops.", "effects": [{"wound": 0.18}, {"hours": 1}]},
+    "pista": {"text": "La pista va per on li sembla, però acaba tornant a l'asfalt. Pel retrovisor encara es veu el fum."},
+    "dormen": {"text": "Tarden molt a adormir-se. Un canta. Un altre li demana que calli i, al cap d'una estona, canta amb ell.\n\nPasses de matinada, a tres passes d'algú que ronca."}
+  }
+}

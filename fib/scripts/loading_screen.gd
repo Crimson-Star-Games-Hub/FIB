@@ -35,6 +35,8 @@ const MECHANIC_TIPS: Array[String] = [
 	"CAPITALS · Només pots viatjar a les ciutats de què has sentit a parlar: pregunta, escolta les converses i llegeix els papers.",
 	"VEHICLES · El cotxe és sempre on l'has deixat. Mira'l i prem [E] per viatjar, repostar o obrir el maleter.",
 	"PEL CAMÍ · Mentre viatges poden passar coses. Cada resposta diu què costa; [Espai] accelera el viatge.",
+	"A LA CARRETERA · A peu pots passar ajupit [Ctrl] sense lluitar. En cotxe, deixa el pas lliure i torna-hi, o fes mitja volta.",
+	"ESCORTA · Sense Vaines, la caravana et porta de franc, però hauràs de defensar el camió. Atura primer qui li dispara.",
 	"COMBUSTIBLE · Els traginers de cada capital en venen, i als cotxes espatllats d'El Raso se'n pot xuclar amb [E].",
 	"MARXA FORÇADA · Si et falten racions, també pots viatjar: ho pagues amb salut, però el camí no et matarà.",
 	"MAPA · Troba la fita de la platja, la porta del campament i la carretera de Ciudad Caos per poder-hi viatjar des del mapa provincial.",

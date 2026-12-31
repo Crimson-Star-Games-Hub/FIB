@@ -22,6 +22,11 @@ const NAV_BODY_HEIGHT := 1.8
 const NAV_BODY_RADIUS := 0.35
 ## Radi de cerca del blanc hostil del jugador o dels acompanyants.
 const HOSTILE_TARGET_SCAN_INTERVAL := 0.45
+## Grup de les coses que el jugador defensa (el camió d'una caravana): qui porta arma de foc hi dispara. Són
+## cossos amb `is_dead()` i `take_damage_from()`.
+const DEFENDED_GROUP := &"defended"
+## Compten com si fossin més a prop: és el que han vingut a buscar.
+const DEFENDED_PULL := 0.6
 
 var npc: NPC
 var npc_attack_timer := 0.0
@@ -38,7 +43,7 @@ func _init(owner_npc: NPC) -> void:
 
 ## Torna l'NPC hostil: deixa de patrullar, passa a la capa d'enemics (perquè
 ## el raycast del jugador el pugui encertar) i comença a perseguir-lo.
-func make_hostile() -> void:
+func make_hostile(unaware := false) -> void:
 	if npc._dead or npc._hostile or npc.is_companion:
 		return
 	if npc._away:
@@ -53,7 +58,10 @@ func make_hostile() -> void:
 	npc._flee_hidden = false
 	npc._nav.reset()
 	npc._hostile = true
-	npc._awareness.begin_combat()
+	if unaware:
+		npc._awareness.take_post()
+	else:
+		npc._awareness.begin_combat()
 	npc_attack_timer = 0.0
 	npc.reset_intimidation()
 	sync_combat_equipment()
@@ -289,6 +297,12 @@ func _select_hostile_target(delta: float) -> void:
 			if d < best_dist:
 				best_dist = d
 				best = ally
+		if npc._npc_combat != null and npc._npc_combat.is_ranged(npc.combat_weapon):
+			for node: Node3D in npc.get_tree().get_nodes_in_group(DEFENDED_GROUP):
+				var d := npc.global_position.distance_to(node.global_position) * DEFENDED_PULL
+				if d < best_dist and not _target_is_dead(node):
+					best_dist = d
+					best = node
 	combat_target = best
 
 

@@ -19,8 +19,11 @@ static func describe(from_id: StringName, to_id: StringName, mode := WALK) -> Di
 	if from_id == to_id:
 		_say(out, "Ets aquí. Tria una altra ubicació per viatjar.", "ETS AQUÍ")
 	elif GameState.cheat_free_travel and not VehicleCatalog.has(mode):
+		# També és la manera de sortir d'una escena de carretera mentre es fan proves.
 		_say(out, "Trampa activa: s'hi va de franc.", "VIATJAR GRATIS")
 		out["can_go"] = true
+	elif GameState.road.journey != null:
+		_say(out, "Ets a mig camí. Primer cal acabar aquest viatge.", "DE CAMÍ")
 	elif not GameState.is_provincial_location_discovered(to_id):
 		_say(out, ("Per descobrir. " + String(data.get("discover_hint", ""))).strip_edges(), "PER DESCOBRIR")
 	elif VehicleCatalog.has(mode):
@@ -82,8 +85,8 @@ static func _describe_caravan(out: Dictionary, from_id: StringName, to_id: Strin
 	out["can_go"] = true
 	var way := "%d km · %s de camí." % [trip["km"], hours_text(trip["hours"])]
 	if trip["escort"]:
-		_say(out, "%s El passatge val %d Vaines i no hi arribes: hi pots anar d'escorta, de franc, però hi arribaràs malferit." % [
-			way, trip["price"]], "ANAR D'ESCORTA · -%d DE SALUT" % ceili(trip["health_loss"]))
+		_say(out, "%s El passatge val %d Vaines i no hi arribes: hi pots anar d'escorta, de franc. Si pel camí ataquen el camió, et tocarà defensar-lo." % [
+			way, trip["price"]], "ANAR D'ESCORTA")
 	else:
 		_say(out, "%s Passatge: %d Vaines." % [way, trip["price"]], "PUJAR · %d VAINES" % trip["price"])
 	_describe_late(out, trip)

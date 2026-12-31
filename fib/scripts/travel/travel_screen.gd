@@ -5,6 +5,8 @@ extends Control
 ## d'un esdeveniment al següent i, en arribar, surt el resum.
 
 signal arrived(journey: Journey)
+## Una resposta porta a una escena de carretera (`journey.road`).
+signal road_entered(journey: Journey)
 
 const PDATA := preload("res://scripts/provincial_map_data.gd")
 
@@ -12,9 +14,7 @@ const PDATA := preload("res://scripts/provincial_map_data.gd")
 const SECONDS := Vector2(6.0, 10.0)
 const LONG_KM := 600.0
 const FAST := 4.0
-const PANEL_WIDTH := 860.0
 const STRIP_HEIGHT := 92.0
-const TEXT_SIZE := 21
 ## So de cada mitjà: bucle, to i volum (dB).
 const SOUNDS := {
 	Journey.VEHICLE: [&"generator", 1.45, -14.0],
@@ -24,21 +24,13 @@ const SOUNDS := {
 
 var _journey: Journey
 var _at := 0.0
-var _next_stop := 0
 var _fast := false
 var _event_id := ""
-## Què fa cada botó del panell, en ordre: també es trien amb els números.
-var _actions: Array[Callable] = []
 var _map: ProvincialMap
 var _marker: TravelMarker
 var _readouts: Dictionary = {}
 var _fast_button: Button
-var _shade: ColorRect
-var _panel: PanelContainer
-var _title: Label
-var _text: Label
-var _outcome: Label
-var _choices: VBoxContainer
+var _panel: ChoicePanel
 var _sound: AudioStreamPlayer
 
 
@@ -51,11 +43,11 @@ func _ready() -> void:
 
 func open_for(journey: Journey) -> void:
 	_journey = journey
-	_at = 0.0
-	_next_stop = 0
+	_at = journey.at
 	_fast = false
 	_panel.visible = false
-	_shade.visible = false
+	GameState.road.travelling = true
+	set_process(true)
 	var local := PDATA.same_province(journey.from, journey.to)
 	_map.by_road = journey.kind() != Journey.WALK
 	var known := {}
@@ -69,9 +61,15 @@ func open_for(journey: Journey) -> void:
 	visible = true
 	_refresh()
 	if GameSettings.access[&"reduced_motion"]:
-		_at = _target()
-		_refresh()
-		_reach.call_deferred()
+		_skip_ahead.call_deferred()
+
+
+## Continua un viatge que s'havia aturat a la carretera, pel node on ha portat el que hi ha passat.
+func resume(journey: Journey, exit: String) -> void:
+	var outcome := journey.leave_road(exit)
+	open_for(journey)
+	_event_id = outcome["event"]
+	_show_node(outcome["node"], PackedStringArray())
 
 
 func is_stopped() -> bool:
@@ -93,14 +91,23 @@ func _duration() -> float:
 
 ## Fins on s'avança ara: la pròxima parada, o la destinació.
 func _target() -> float:
-	return float(_journey.stops[_next_stop]["at"]) if _next_stop < _journey.stops.size() else 1.0
+	return float(_journey.stops[_journey.next_stop]["at"]) if _journey.next_stop < _journey.stops.size() else 1.0
+
+
+## Amb moviment reduït, directe fins a la pròxima parada.
+func _skip_ahead() -> void:
+	if not _panel.visible:
+		_at = _target()
+		_refresh()
+		_reach()
 
 
 ## S'ha arribat a la parada o a la destinació.
 func _reach() -> void:
-	if _next_stop < _journey.stops.size():
-		_event_id = _journey.stops[_next_stop]["id"]
-		_next_stop += 1
+	_journey.advance(_at)
+	if _journey.next_stop < _journey.stops.size():
+		_event_id = _journey.stops[_journey.next_stop]["id"]
+		_journey.next_stop += 1
 		_show_node(TravelEvents.START, PackedStringArray())
 	elif GameSettings.access[&"reduced_motion"]:
 		_show_summary()
@@ -123,17 +130,21 @@ func _show_node(node_id: String, lines: PackedStringArray) -> void:
 	_open_panel(String(event["title"]), TravelEvents.text(node, _journey), lines)
 	for option: Dictionary in TravelEvents.choices(node, _journey):
 		var free: bool = option["missing"] == ""
-		_add_choice(option["label"] if free else "%s · %s" % [option["label"].trim_suffix("."), option["missing"]],
+		_panel.add_choice(option["label"] if free else "%s · %s" % [option["label"].trim_suffix("."), option["missing"]],
 			_choose.bind(option["choice"]), free, option["check"])
-	if _actions.is_empty():
-		_add_choice("Continuar el camí.", _resume)
-	_focus_first()
+	if not _panel.has_choices():
+		_panel.add_choice("Continuar el camí.", _resume)
+	_panel.focus_first()
 	_refresh()
 
 
 func _choose(choice: Dictionary) -> void:
 	var outcome := TravelEvents.resolve(_event_id, choice, _journey)
-	if outcome["next"] != "":
+	if choice.has("scene"):
+		_journey.enter_road(_event_id, choice)
+		set_process(false)
+		road_entered.emit(_journey)
+	elif outcome["next"] != "":
 		_show_node(outcome["next"], outcome["lines"])
 	else:
 		_resume()
@@ -141,14 +152,11 @@ func _choose(choice: Dictionary) -> void:
 
 func _resume() -> void:
 	_panel.visible = false
-	_shade.visible = false
 	_sound.stream_paused = false
 	_fast = false
 	_refresh()
 	if GameSettings.access[&"reduced_motion"]:
-		_at = _target()
-		_refresh()
-		_reach()
+		_skip_ahead()
 
 
 func _show_summary() -> void:
@@ -160,41 +168,15 @@ func _show_summary() -> void:
 	if _journey.rations > 0:
 		lines.append("-" + TravelInfo.rations_text(_journey.rations))
 	_open_panel("ARRIBADA", "%d km després, arribes a %s." % [_journey.km, PDATA.display_name(_journey.to)], lines)
-	_add_choice("Entrar-hi.", func() -> void:
+	_panel.add_choice("Entrar-hi.", func() -> void:
 		_panel.visible = false
 		_finish())
-	_focus_first()
+	_panel.focus_first()
 
 
 func _open_panel(title: String, text: String, lines: PackedStringArray) -> void:
-	_title.text = title.to_upper()
-	_text.text = text
-	_outcome.text = "   ·   ".join(lines)
-	_outcome.visible = not lines.is_empty()
-	_actions.clear()
-	for child in _choices.get_children():
-		_choices.remove_child(child)
-		child.queue_free()
 	_sound.stream_paused = true
-	_shade.visible = true
-	_panel.visible = true
-
-
-func _add_choice(label: String, action: Callable, enabled := true, passes: Variant = null) -> void:
-	_actions.append(action)
-	var button := DialogueScreen.choice_button(_actions.size(), label, passes if enabled else null)
-	button.disabled = not enabled
-	button.add_theme_color_override("font_disabled_color", MenuStyle.TEXT_MUTED)
-	button.add_theme_stylebox_override("disabled", button.get_theme_stylebox("normal"))
-	button.pressed.connect(action)
-	_choices.add_child(button)
-
-
-func _focus_first() -> void:
-	for button: Button in _choices.get_children():
-		if not button.disabled:
-			button.grab_focus()
-			return
+	_panel.open(title, text, lines)
 
 
 # --- Entrada ---------------------------------------------------------------------
@@ -207,9 +189,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.pressed or event.is_echo():
 		return
 	if _panel.visible:
-		var index: int = (event as InputEventKey).keycode - KEY_1
-		if index >= 0 and index < _actions.size() and not (_choices.get_child(index) as Button).disabled:
-			_actions[index].call()
+		_panel.press_number(event)
 	elif event.is_action("ui_accept"):
 		_toggle_fast()
 
@@ -274,13 +254,9 @@ func _build() -> void:
 	_map.add_child(_marker)
 	_marker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_strip()
-	_shade = ColorRect.new()
-	_shade.color = Color(MenuStyle.INK, 0.55)
-	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_shade)
-	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_shade.offset_top = STRIP_HEIGHT
-	_build_panel()
+	_panel = ChoicePanel.new()
+	add_child(_panel)
+	_panel.offset_top = STRIP_HEIGHT
 	_sound = AudioStreamPlayer.new()
 	_sound.bus = &"Ambience"
 	add_child(_sound)
@@ -314,29 +290,3 @@ func _build_strip() -> void:
 	_fast_button.pressed.connect(_toggle_fast)
 	row.add_child(_fast_button)
 
-
-func _build_panel() -> void:
-	var center := CenterContainer.new()
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.offset_top = STRIP_HEIGHT
-	_panel = PanelContainer.new()
-	_panel.custom_minimum_size.x = PANEL_WIDTH
-	_panel.add_theme_stylebox_override("panel", MenuStyle.panel_style())
-	center.add_child(_panel)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 14)
-	_panel.add_child(column)
-	_title = MenuStyle.label("", 28, MenuStyle.GOLD)
-	column.add_child(_title)
-	column.add_child(MenuStyle.separator())
-	_text = MenuStyle.label("", TEXT_SIZE, MenuStyle.TEXT)
-	_outcome = MenuStyle.label("", 18, MenuStyle.GOLD)
-	for label: Label in [_text, _outcome]:
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.custom_minimum_size.x = PANEL_WIDTH - 60.0
-		column.add_child(label)
-	_choices = VBoxContainer.new()
-	_choices.add_theme_constant_override("separation", 8)
-	column.add_child(_choices)

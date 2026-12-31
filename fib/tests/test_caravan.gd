@@ -54,9 +54,12 @@ func test_paying_spends_vaines_and_hours_but_not_health() -> void:
 	GameState.inventory.add_vaines(400)
 	var hp := GameState.health.current_hp()
 	var before := DayNight.total_hours()
-	var trip := Caravan.depart(&"ciudad_caos", &"granada")
+	var journey := Journey.start(&"ciudad_caos", &"granada", TravelInfo.CARAVAN)
+	var trip := journey.result
 	assert_true(bool(trip["ok"]))
 	assert_false(bool(trip["escort"]))
+	assert_true(absf(DayNight.total_hours() - before) < 0.01, "En sortir encara no ha passat cap hora")
+	journey.advance(1.0)
 	assert_eq(GameState.inventory.vaines, 400 - int(trip["price"]))
 	assert_true(absf(DayNight.total_hours() - before - float(trip["hours"])) < 0.01, "Han de passar les hores del camí")
 	assert_true(GameState.health.current_hp() >= hp)
@@ -73,7 +76,6 @@ func test_nobody_gets_trapped_without_money() -> void:
 			GameState.discover_provincial_location(next)
 			var trip := Caravan.depart(here, next)
 			assert_true(bool(trip["ok"]) and bool(trip["escort"]), "Sense Vaines s'hi va d'escorta")
-			assert_gt(GameState.health.current_hp(), 0.0, "Fer d'escorta no mata")
 			here = next
 
 
@@ -165,7 +167,7 @@ func test_succession_can_expire_on_the_road() -> void:
 	GameState.inventory.add_vaines(400)
 	QuestManager.start_quest(&"successio")
 	QuestManager._deadlines[&"successio"] = DayNight.total_hours() + 2.0
-	Caravan.depart(&"ciudad_caos", &"granada")
+	Journey.start(&"ciudad_caos", &"granada", TravelInfo.CARAVAN).advance(1.0)
 	assert_false(QuestManager.is_active(&"successio"), "El termini ha vençut pel camí")
 	assert_ne(DialogueManager.pending_chronicle(), &"", "La crònica queda pendent de llegir")
 	assert_eq(GameState.take_pending_arrival(), &"fast_travel_granada", "Res no desvia el viatge")

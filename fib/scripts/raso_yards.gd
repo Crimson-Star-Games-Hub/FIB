@@ -66,7 +66,7 @@ func build(parent: Node3D) -> void:
 	root.name = "HerbaSolars"
 	parent.add_child(root)
 	ChunkedMultiMesh.build(root, "Herba", _entries(), CHUNK,
-		[{"mesh": _weed_mesh(), "suffix": "LOD0", "range_end": VISIBLE_RANGE}])
+		[{"mesh": weed_mesh(), "suffix": "LOD0", "range_end": VISIBLE_RANGE}])
 
 
 func _entries() -> Array:
@@ -135,8 +135,8 @@ func _read_blocked() -> void:
 
 
 ## Malla de la mata amb els materials posats a les superfícies: un `MultiMesh`
-## no admet materials per superfície al node.
-static func _weed_mesh() -> ArrayMesh:
+## no admet materials per superfície al node. També la fan servir les escenes de carretera.
+static func weed_mesh() -> ArrayMesh:
 	var model := HeroExtraAssets.make("weeds")
 	var source := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	var mesh := source.mesh.duplicate() as ArrayMesh

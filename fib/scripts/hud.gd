@@ -81,6 +81,7 @@ var _on_lock_opened := Callable()
 var _terminal: TerminalScreen
 var _vehicle: VehicleScreen
 var _travel: TravelScreen
+var _roadside: RoadsideScreen
 var _pause: PauseMenu
 var _quests: QuestScreen
 var _map: MapScreen
@@ -204,7 +205,13 @@ func _ready() -> void:
 	add_child(_vehicle)
 	_travel = TravelScreen.new()
 	_travel.arrived.connect(_on_journey_arrived)
+	_travel.road_entered.connect(_on_road_entered)
 	add_child(_travel)
+	_roadside = RoadsideScreen.new()
+	_roadside.closed.connect(_on_roadside_closed)
+	_roadside.left.connect(leave_road)
+	_roadside.trunk_requested.connect(_on_roadside_trunk)
+	add_child(_roadside)
 	_terminal = TerminalScreen.new()
 	_terminal.closed.connect(_on_terminal_closed)
 	add_child(_terminal)
@@ -607,6 +614,34 @@ func _on_journey_arrived(journey: Journey) -> void:
 	# Cap altra pantalla no s'ha d'obrir mentre es canvia d'escena.
 	GameState.modal_open = true
 	LoadingScreen.change_scene_to(String(journey.result["scene_path"]), String(journey.result["title"]))
+
+
+## Un esdeveniment del camí porta a una escena de carretera: es deixa el viatge a mitges i s'hi entra.
+func _on_road_entered(journey: Journey) -> void:
+	GameState.modal_open = true
+	LoadingScreen.change_scene_to(SceneTransitions.scene_path("carretera"),
+		String(TravelEvents.all()[journey.road["event"]]["title"]))
+
+
+## Panell de la vora de la carretera (`road_scene.gd`).
+func open_roadside(free: bool) -> void:
+	_open_modal(&"roadside", _roadside, _roadside.open_for.bind(free))
+
+
+func _on_roadside_closed() -> void:
+	_close_modal(&"roadside", _roadside)
+
+
+func _on_roadside_trunk(vehicle: StringName) -> void:
+	_on_roadside_closed()
+	open_loot(VehicleTrunk.new(vehicle))
+
+
+## Deixa l'escena de carretera i continua el viatge. `exit` és una de les sortides de `Journey.EXITS`.
+func leave_road(exit: String) -> void:
+	if _roadside.visible:
+		_on_roadside_closed()
+	_open_modal(&"travel", _travel, _travel.resume.bind(GameState.road.journey, exit))
 
 
 # --- Trampes (F1) -------------------------------------------------------------

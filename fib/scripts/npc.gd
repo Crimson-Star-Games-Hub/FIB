@@ -289,6 +289,8 @@ var faction: StringName = &""
 ## Cert si és un guàrdia de la facció: només aquests s'hi tornen hostils quan
 ## la facció està en alerta i tenen el jugador a la vista.
 var faction_guard := false
+## Colla de fora de tota facció (bandolers): els seus s'avisen entre ells, però ningú no els troba a faltar.
+var colla: StringName = &""
 ## Cert si aquest NPC queda fora del pànic d'agressions (`NpcPanic`): no fuig
 ## ni s'amaga, de manera que sempre es pot parlar amb ell. S'usa per a
 ## personatges essencials que estan en un lloc tancat, com l'Elías del Motel
@@ -1027,8 +1029,9 @@ func end_companion() -> void:
 
 # Combat
 
-func make_hostile() -> void:
-	_hostility.make_hostile()
+## `unaware`: és enemic però encara no sap que hi ets, i es queda al seu lloc fins que et vegi o et senti.
+func make_hostile(unaware := false) -> void:
+	_hostility.make_hostile(unaware)
 
 
 func make_hostile_from_faction() -> void:
