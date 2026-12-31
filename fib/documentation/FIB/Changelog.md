@@ -29,6 +29,33 @@ Regles:
 
 ---
 
+## [2026-12-31] Portes tancades: claus, ganzúes i minijoc del pany
+
+- **Què:**
+	- **Portes amb pany:** una `Door` pot demanar una clau o forçar-se amb Mecànica i ganzúes. Un cop oberta ho queda per sempre, i des de dins sempre s'obre.
+	- **Minijoc:** el bombí tallat pel mig, amb 3 a 6 pitons. Cada cop només en frega un; s'ha de trobar palpant, aixecar-lo a poc a poc i deixar-lo anar a la línia de tall. Passar-se'n fa caure l'últim fixat i desgasta la ganzúa.
+	- **Motel:** totes les habitacions i el balcó són tancats. Només tenen clau la 3 (en Jonatan), que no es pot forçar, i la 6 (la de construir), que també es força amb Mecànica 20.
+	- **Elías:** dona la clau de la 3 amb l'encàrrec i lloga la 6 per 20 Vaines, o la regala després del rescat. Si mor, les claus són al seu cadàver.
+	- **Hospital:** els magatzems est i oest també són tancats (Mecànica 5 i 10).
+	- **Ganzúes:** objecte nou al botí, a la botiga d'en Joaquín i a la taula de treball.
+	- **Arreglat:** el rètol de les portes quedava dins de la fulla i no es llegia. Ara surt al costat on és el jugador.
+- **Per què:** l'usuari volia portes que demanin clau o Mecànica, com al Fallout, amb un minijoc propi, i que la majoria no tinguin clau.
+- **Partides antigues:** la 3 queda oberta si el segrest ja està resolt, i la 6 si ja s'hi ha construït. Qui tenia l'encàrrec a mitges pot demanar la clau a l'Elías.
+- **Es queda igual:** l'entrada del Motel és oberta, perquè dona a la recepció. Les caixes fortes i els armaris amb pany no tenen minijoc.
+- **Pendent:** les frases noves de l'Elías no tenen veu gravada.
+- **Reutilització:** `SkillLock` (base de `DoorLock`), `MenuStyle`, `NoiseEvents`, `XpRewards`, els modals del HUD, els sons de panys que ja hi havia i els generadors `furn_pickups`.
+- **Fitxers afectats:**
+	- `scripts/locks/` — `door_lock.gd`, `lock_pick_puzzle.gd`, `lock_pick_view.gd`, `lock_pick_screen.gd` i `motel_locks.gd` (nous)
+	- `scripts/door.gd`, `hud.gd`, `game_state.gd`, `xp_rewards.gd` — pany, pantalla, desat i experiència
+	- `scripts/motel_props.gd`, `motel_scene.gd`, `motel_spawner.gd`, `motel_world.gd`, `raso_world.gd`, `hospital_doors.gd` — portes tancades
+	- `scripts/npc.gd`, `npc_corpse.gd`, `dialogue_manager.gd`, `dialogues/elias.json` — claus de l'Elías i condició `lacks_item`
+	- `scripts/item_db.gd`, `crafting.gd`, `shop_manager.gd`, `item_pickup_assets.gd`, `item_pickup_visuals.gd`, `loading_screen.gd`
+	- `assets/models/furniture_source/furn_pickups_locks.py` (nou), `build_furniture.py`, `assets/models/item_pickups/PK_LockPicks.glb`, `PK_MotelKey3.glb`, `PK_MotelKey6.glb` i les tres icones
+	- `tests/test_door_locks.gd` (nou), `test_motel.gd`, `test_hospital.gd`, `test_pickup_assets.gd`
+	- `AGENTS.md`, `Disseny del Motel.md`, `Construcció.md`, `Pickups d'objectes (Blender).md` i `furniture_source/README.md`
+- **Proves:** bateria completa, 1.800 de 1.800. Minijoc jugat de cap a peus a la porta 8 del Motel, amb captures.
+- **Mecàniques tocades:** portes, habilitats, missió del Motel, construcció, objectes, fabricació, botiga i diàlegs ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-31] Personatges: pell, cares, pentinats, roba i armadures
 
 - **Què:**

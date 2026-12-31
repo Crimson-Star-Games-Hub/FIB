@@ -299,7 +299,7 @@ func test_hospital_interior_doors_open_and_close() -> void:
 			"La porta de la consulta ha d'omplir el buit de 4 m menys el marc")
 	# Obrir la primera porta ha de desactivar el cos tancat, deixar el gir
 	# sense col·lisió i activar la de les fulles obertes en acabar.
-	var first := doors[0] as Door
+	var first := root.get_node("PortaRecuperacioCorredor") as Door
 	first._toggle()
 	assert_true(first._open, "La porta s'ha de poder obrir")
 	assert_true(first._col_shape.disabled, "En obrir-se la porta el pas ha de quedar lliure")

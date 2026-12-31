@@ -18,8 +18,8 @@ extends Node3D
 ## papers pintats, moqueta d'hotel, terratzo i opalina.
 ##
 ## L'**habitació 3** (ala sud, al fons) és la de la missió: en Jonatan hi reté la
-## María. La porta té `lock_flag = "motel_encarrec_acceptat"`: només s'obre quan
-## el jugador accepta l'encàrrec de l'Elías.
+## María. Totes les habitacions són tancades (`MotelLocks`): la 3 només s'obre amb
+## la clau que dona l'Elías amb l'encàrrec.
 ##
 ## Convenció: X cap a l'est, Z cap al sud, Y amunt. L'entrada és a l'oest
 ## (X = −18, Z = 0) i el passadís va cap a l'est.
@@ -67,6 +67,9 @@ func _ready() -> void:
 		_room_props.build_room(room, furniture)
 	for room in UPPER_ROOMS:
 		_room_props.build_room(room, furniture, UPPER_FLOOR_Y, true)
+	for room in ROOMS + UPPER_ROOMS:
+		var num := int(room["num"])
+		MotelLocks.stock_room(num, furniture.get_node("Habitacio%d" % num))
 	_room_props.build_jonatan_room_extra(furniture)
 	_props.build_doors(furniture)
 	_props.build_signs(furniture)

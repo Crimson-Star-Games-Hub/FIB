@@ -22,7 +22,7 @@ const BACKGROUND_FOLDERS: Array[String] = [
 
 ## Consells de mecàniques importants. Cada càrrega en mostra un a l'atzar.
 const MECHANIC_TIPS: Array[String] = [
-	"CONSTRUCCIÓ · A l'habitació 6 del Motel pots construir: prem [B], tria una peça amb [Q], gira-la amb la roda i posa-la amb el clic.",
+	"CONSTRUCCIÓ · A l'habitació 6 del Motel pots construir (l'Elías en té la clau): prem [B], tria una peça amb [Q], gira-la amb la roda i posa-la amb el clic.",
 	"CONSTRUCCIÓ · Desmunta els mobles que no vulguis amb [R] per recuperar-ne materials, o desa'ls al magatzem amb [G] per posar-los més tard de franc.",
 	"PORTES · Mira una porta i prem [E] per obrir-la o tancar-la.",
 	"INVENTARI · Prem [I] per obrir l'inventari per categories: les piles d'objectes no tenen límit de quantitat; les armes i armadures no s'apilen.",
@@ -74,6 +74,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"BLOCATGE · Amb una arma cos a cos, mantén el botó dret per aturar els cops que venen de cara; gasten resistència i els trets no es bloquegen.",
 	"ARMES · Equipa una arma des de l'inventari [I]: la veuràs a la mà i es mou en atacar.",
 	"SALUT · Les benes curen de cop, també enmig d'un combat. El menjar cura a poc a poc i només quan ningú no et pega.",
+	"PANYS · Per forçar una porta calen Mecànica i ganzúes. Busca el pitó que frega, aixeca'l amb [W] i deixa'l anar just a la línia.",
 	"PANYS · Algunes caixes fortes i armaris demanen Astúcia, Mecànica o Electrònica. En mirar-los veuràs quanta en cal.",
 	"EXPERIÈNCIA · No cal lluitar per pujar de nivell: també compten les missions, els llocs nous i convèncer la gent.",
 	"MOVIMENT · Shift per córrer i Espai per saltar.",

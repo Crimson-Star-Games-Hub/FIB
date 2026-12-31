@@ -209,6 +209,8 @@ func spawn_corpse_loot() -> void:
 		var rounds := randi_range(WEAPON_AMMO_MIN, WEAPON_AMMO_MAX)
 		entries.append({"id": ammo,
 			"count": ceili(float(rounds) / Combat.rounds_per_ammo(weapon))})
+	for id in npc.carried_items:
+		entries.append({"id": StringName(id), "count": 1})
 	# La roba que porta l'NPC també és botí: en agafar-la del cadàver, la peça
 	# desapareix del cos fins a deixar-lo en roba interior (estil Fallout).
 	# Els ids de la peça original es conserven per poder sincronitzar el model

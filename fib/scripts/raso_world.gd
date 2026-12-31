@@ -1093,6 +1093,7 @@ func _build_motel() -> void:
 	upper_door.scene_path = SceneTransitionsScript.scene_path("motel")
 	upper_door.transition_title = "MOTEL"
 	upper_door.arrival_id = &"motel_upper_from_raso"
+	upper_door.lock = MotelLocks.for_balcony()
 	motel.add_child(upper_door)
 	# Piscina buida i tancada, allunyada de la façana sud del bloc.
 	_build_empty_pool(MOTEL_POOL_POS, motel)

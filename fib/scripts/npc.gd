@@ -337,6 +337,8 @@ var drops_weapon := false
 ## Roba modular que porta posada l'NPC (ids de `ClothingLibrary`). Si es deixa
 ## buida, es tria de manera determinista segons el rol i la zona.
 var top_item: StringName = &""
+## Objectes que porta a sobre i que sempre es troben al seu cadàver.
+var carried_items: Array = []
 var bottom_item: StringName = &""
 ## Armadura, barret i màscara que porta (ranura -> id de `GearLibrary`).
 var gear_items: Dictionary = {}

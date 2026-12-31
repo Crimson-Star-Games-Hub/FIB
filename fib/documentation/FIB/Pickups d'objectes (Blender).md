@@ -21,6 +21,7 @@ blender --background --python build_furniture.py -- PK_Cognac PK_Cheese
 | `furn_pickups.py` | Begudes (vi negre i blanc, cervesa, champagne, cognac, whisky, vodka, ampolla buida) i menjar (caviar, filets, bombons, formatge, verdures, ous, lletera, ració) |
 | `furn_pickups_gear.py` | Medicina (bena, farmaciola, remei), munició i pólvora, bateries, nucli de sentinella, ferralla, cargols, cuir, guix i estris |
 | `furn_pickups_papers.py` | Papers, llibre de registre, contracte, monedes, ràdio, crucifix, roba plegada i paquet genèric |
+| `furn_pickups_locks.py` | Estoig de ganzúes i claus del Motel (3 i 6) |
 
 Van de 900 a 21.000 triangles; els més pesants són el crucifix, els cargols i les
 verdures.

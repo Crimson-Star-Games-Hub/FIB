@@ -62,6 +62,13 @@ const MAX_CRAFT_BATCH := 999
 # --- Receptes de creació -----------------------------------------------------
 
 const RECIPES := {
+	&"ganzua": {
+		"output": &"ganzua",
+		"count": 3,
+		"materials": {&"ferralla": 1, &"cargols": 1},
+		"skill": Attribute.MECANICA,
+		"skill_required": 10,
+	},
 	&"kit_reparacio": {
 		"output": &"kit_reparacio",
 		"count": 1,

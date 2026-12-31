@@ -17,6 +17,13 @@ const HOSPITAL_GROUND_FLOOR := preload("res://scripts/hospital_ground_floor.gd")
 const SIDE_CLEARANCE := 0.12
 ## La llinda baixa fins a 10 cm per sota de `DOOR_HEIGHT`; hi deixem 1 cm.
 const TOP_CLEARANCE := 0.11
+## Els dos magatzems són tancats i s'han de forçar: porta → [pany, nivell]. Les
+## dues portes del magatzem oest comparteixen el mateix pany.
+const LOCKS := {
+	"PortaMagatzemEst": [&"hospital_magatzem_est", DoorLock.EASY],
+	"PortaMagatzemOest": [&"hospital_magatzem_oest", DoorLock.MEDIUM],
+	"PortaMagatzemRecuperacio": [&"hospital_magatzem_oest", DoorLock.MEDIUM],
+}
 ## 2,80 - 0,11 = 2,69 m d'alçada útil de la fulla.
 const DOOR_HEIGHT_FIT := 2.69
 
@@ -85,6 +92,8 @@ static func _spawn(root: Node3D, shell: HospitalShell, door_name: String,
 	door.door_style = &"raso_clinic"
 	door.position = pos
 	door.rotation.y = yaw
+	if LOCKS.has(door_name):
+		door.lock = DoorLock.pickable(LOCKS[door_name][0], LOCKS[door_name][1])
 	root.add_child(door)
 	door.add_to_group(&"hospital_doors")
 	return door

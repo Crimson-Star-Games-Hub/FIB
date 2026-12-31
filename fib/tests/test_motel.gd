@@ -143,8 +143,7 @@ func test_motel_world_has_reception_corridor_and_six_rooms() -> void:
 	assert_contains(props_text, "build_corridor", "Falta el passadís")
 	assert_contains(props_text, "build_upper_landing", "Falta el replà de la planta alta")
 	assert_contains(props_text, "RECEPCIÓN", "Falta el rètol de la recepció")
-	assert_contains(props_text, "lock_flag = &\"motel_encarrec_acceptat\"",
-		"L'habitació 3 ha d'estar tancada fins a acceptar l'encàrrec")
+	assert_contains(props_text, "MotelLocks.for_room(num)", "Les habitacions han de tenir pany")
 	assert_contains(props_text, "scene_path(\"raso\")", "La porta ha de tornar a El Raso")
 	assert_contains(props_text, "raso_from_motel\"", "Falta l'arribada de tornada a El Raso")
 	assert_contains(props_text, "raso_from_motel_upper", "Falta la porta del balcó de la planta alta")

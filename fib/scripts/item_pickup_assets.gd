@@ -50,6 +50,9 @@ const MODELS := {
 	&"field_radio": "PK_FieldRadio",
 	&"sentinel_core": "PK_SentinelCore",
 	&"crucifix": "PK_Crucifix",
+	&"lock_picks": "PK_LockPicks",
+	&"motel_key_3": "PK_MotelKey3",
+	&"motel_key_6": "PK_MotelKey6",
 	&"folded_clothes": "PK_FoldedClothes",
 	&"generic_parcel": "PK_GenericParcel",
 }
