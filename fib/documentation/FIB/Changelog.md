@@ -31,21 +31,22 @@ Regles:
 
 ## [2026-12-31] Maquetes de les cinc ciutats futures i guia per continuar-les
 
-- **Què:** tretze districtes muntats amb els kits de ciutats, i l'eina per fer-ne més sense saber modelar ni programar.
-	- **Granada:** la Alhambra i el Albaicín, la Vega i el Sacromonte. **Puerto Hundido:** el Cabanyal i La Isla, el Cauce i el Dique. **M-Zero:** la Vía de los Trofeos amb la Zona Cero, i la Monumental amb Los Corrales. **Zaragoza:** la Ribera amb el Foro, i la Aljafería. **Barcelona:** l'Eixample, la Ciutat Vella i el Port.
+- **Què:** catorze districtes muntats amb els kits de ciutats, i l'eina per fer-ne més sense saber modelar ni programar.
+	- **Granada:** la Alhambra i el Albaicín, la Vega i el Sacromonte. **Puerto Hundido:** el Cabanyal i La Isla, el Cauce i el Dique. **M-Zero:** la Vía de los Trofeos amb la Zona Cero, i la Monumental amb Los Corrales. **Zaragoza:** la Ribera amb el Foro, i la Aljafería. **Barcelona:** l'Eixample, la Ciutat Vella, el Port i Montjuïc.
 	- Cada districte és una taula de dades: terres, peces, fileres, cercles, aigua, ciutat llunyana i punts de vista.
 	- `maqueta.bat <id>` comprova la taula i en fa captures. Troba peces que no existeixen, que floten, que queden enterrades, que es claven o que surten del límit, i portes on no s'arriba a peu.
 	- Pàgina nova [[Guia per muntar les ciutats]], amb encàrrecs per enganxar a OpenCode. El catàleg diu ara la petjada i les portes de cada peça.
 	- **Encara no són al joc:** són escenes soltes, sense NPCs, so ni viatge. Vegeu [[TO DO]].
 - **Per què:** l'usuari es queda sense Claude i va demanar començar per Granada, seguir fins on arribés el temps i deixar una guia perquè una altra IA acabés la resta.
 - **Fitxers afectats:**
-	- `scripts/ciutats/` — `maqueta_world.gd` (motor), `maqueta_builder.gd` (terres i aigua), `maqueta_far.gd` (ciutat llunyana), `maqueta_check.gd` (comprovador), `maqueta_scene.gd` i tretze taules `maqueta_<id>.gd`.
+	- `scripts/ciutats/` — `maqueta_world.gd` (motor), `maqueta_builder.gd` (terres i aigua), `maqueta_far.gd` (ciutat llunyana), `maqueta_check.gd` (comprovador), `maqueta_scene.gd` i catorze taules `maqueta_<id>.gd`.
 	- `scenes/maquetes/` — `maqueta_base.tscn` i una escena per districte.
 	- `tools/maqueta_foto.gd`, `tests/audit_maquetes.gd`, `tests/test_maquetes.gd` i `maqueta.bat`, a l'arrel.
 	- `tools/city_kit_catalog.gd` — columnes de petjada i portes; [[Catàleg dels kits de ciutats]] regenerat.
 	- `AGENTS.md`, [[Inici]], [[TO DO]] i [[Pla dels kits de ciutats]].
+	- `tests/audit_zfight.gd` (inclou les maquetes) i `HOR_Yurta` (el bagul de dins parpellejava amb la palla).
 - **Reutilització:** `CityKit`, `ReservaAssets`, `district_world.gd` (límits i llums de nit), `StaticBatcher`, `DistrictShadows`, `caos_horta.gd` (serra) i `sea_water.gdshader`.
-- **Proves:** @@PROVES@@
+- **Proves:** 1.789 de 1.789 en verd. `audit_maquetes`: 0 defectes als catorze districtes. `audit_zfight` a les maquetes: 0 visibles. `audit_city_kit`: 0 parpelleigs en 436 peces. Mirades les captures de tots els districtes.
 - **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: no)
 
 ## [2026-12-31] Repàs de les peces més fluixes dels kits de ciutats

@@ -6,7 +6,7 @@ tags: [guia, ciutats, maquetes, opencode]
 
 Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode amb DeepSeek**). Tot el que cal és al repositori. **No s'ha de modelar res:** les 259 peces estan fetes i una ciutat és només una taula que diu on va cada una.
 
-**Les cinc ciutats ja estan muntades, en tretze districtes.** El que queda és a la secció 8: fer-les jugables, una per una.
+**Les cinc ciutats ja estan muntades, en catorze districtes.** El que queda és a la secció 8: fer-les jugables, una per una.
 
 | Ciutat | Id | Districte | Serveix d'exemple de |
 | --- | --- | --- | --- |
@@ -23,6 +23,7 @@ Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode a
 | Barcelona | `barcelona` | L'Eixample | cruïlla amb voreres, metro i pati d'illa |
 | | `barcelona_vella` | La Ciutat Vella | carrerons coberts i mercat |
 | | `barcelona_port` | El Port | molls, espigó i vaixells amarrats |
+| | `barcelona_montjuic` | Montjuïc | castell fet només amb `TERRES`, i ciutat als peus d'una muntanya |
 
 ## 1. Començar amb OpenCode
 
@@ -153,7 +154,6 @@ Després, en sessions a part: NPCs ([[Afegir un NPC nou]]), so (`soundscape` de 
 
 ### 8.3. El que encara no té maqueta
 
-- **Montjuïc (Barcelona):** guarnició petita de la CdE amb antena i dipòsit. No hi ha cap peça de castell: s'ha de fer només amb `CDE_`. Copieu `zaragoza_aljaferia` amb les terrasses de `granada_sacromonte`. Id: `barcelona_montjuic`.
 - **Interiors amb peces ja fetes i sense lloc:** hemicicle de l'Assemblea (`ZGZ_Hemicicle` quatre cops, girats 45°, i `ZGZ_Estrada`), sala de columnes de la Llotja (`VLC_SalaLlotja`, trams de 6 × 6 m) i túnel de metro (`MZ_TunelMetro`). Van en una escena pròpia, com els altres interiors del joc.
 
 ### 8.4. Errors típics d'una IA en aquesta feina

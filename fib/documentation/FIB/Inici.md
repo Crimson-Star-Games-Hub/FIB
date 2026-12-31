@@ -37,7 +37,7 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 - [[Disseny del Motel]] — plànol de l'interior del Motel, NPCs i les quatre resolucions del rescat.
 - [[Pla dels kits de ciutats]] — proposta (2026-12-31) per deixar fets els assets 3D i el disseny de Granada, Puerto Hundido (València), M-Zero (Madrid), Zaragoza i Barcelona: capes de facció, peces, districtes, fases i decisions per confirmar.
 - [[Pla de Ciudad Caos]] — pla complet de Ciudad Caos: desbloqueig i viatge després de la Successió, quatre districtes en escenes separades, interiors, faccions, missions d'origen, estil arquitectònic i fases d'implementació.
-- [[Guia per muntar les ciutats]] — els tretze districtes muntats de les cinc ciutats futures, com se'n fa un amb una taula i un comprovador, i encàrrecs ja escrits per continuar amb OpenCode i DeepSeek.
+- [[Guia per muntar les ciutats]] — els catorze districtes muntats de les cinc ciutats futures, com se'n fa un amb una taula i un comprovador, i encàrrecs ja escrits per continuar amb OpenCode i DeepSeek.
 - [[Catàleg dels kits de ciutats]] — les 259 peces de les cinc ciutats futures i de les quatre faccions, amb mides, portes i com es col·loca cada una (la genera `tools/city_kit_catalog.gd`).
 - [[Pla de Ciudad Caos 2.0]] — redisseny visual, amb els quatre districtes acabats i la ciutat tancada (so, mapes i rendiment): la Múrcia contemporània com a base, blocs populars brutalistes, enclavaments Art Déco, riu Segura, referències, kit de façanes i fases.
 - [[El Arrabal (Ciudad Caos)]] — Fase 1 de Ciudad Caos: accés desbloquejat per l'epíleg de la Successió, carretera d'El Raso, escena d'El Arrabal (mercat, taller, barraques, posada), NPCs, botigues, mapa local i auditories.

@@ -66,7 +66,7 @@ func _run() -> void:
 	var filter := ""
 	if OS.get_cmdline_user_args().size() > 0:
 		filter = OS.get_cmdline_user_args()[0]
-	for entry in SCENES:
+	for entry in SCENES + _maquetes():
 		var label: String = entry[0]
 		var path: String = entry[1]
 		if filter != "" and not (path.contains(filter) or label.contains(filter)):
@@ -116,6 +116,15 @@ func _run() -> void:
 		await process_frame
 	print("=== TOTAL CONFLICTES COPLANARS: %d · VISIBLES: %d ===" % [_total, _visible])
 	quit(0)
+
+
+## Les maquetes de ciutat no són al joc, però han de complir el mateix.
+func _maquetes() -> Array:
+	var out := []
+	for file in DirAccess.get_files_at("res://scenes/maquetes"):
+		if file.ends_with(".tscn") and file != "maqueta_base.tscn":
+			out.append(["maqueta_" + file.get_basename(), "res://scenes/maquetes/" + file])
+	return out
 
 
 func _count_tris(planes: Dictionary) -> int:

@@ -174,7 +174,7 @@ const TIRES := [
 	# Façanes de la plaça
 	["BCN_FacanaRenda", -46, 0, -52, 180, 4, [8, 0, 0]],
 	["BCN_FacanaRenda", 18, 0, -52, 180, 5, [8, 0, 0]],
-	["CDE_TancaCua", -35.0, CARRER, 6.6, 0, 2, 2.0],
+	["CDE_TancaCua", -35.0, 0, 7.4, 0, 2, 2.0],
 ]
 
 const FONS := {

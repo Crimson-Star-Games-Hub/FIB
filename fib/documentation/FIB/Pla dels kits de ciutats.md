@@ -4,7 +4,7 @@ tags: [disseny, plan, ciutats, assets, blender]
 
 # Pla dels kits de ciutats
 
-> **Estat (2026-12-31):** proposta. No hi ha cap model fet ni cap canvi al joc.
+> **Estat (2026-12-31):** fets els 259 models i les maquetes de catorze districtes. Cap ciutat no és encara al joc: vegeu [[Guia per muntar les ciutats]] i [[TO DO]].
 > **Objectiu:** deixar fets els assets 3D i el disseny de Barcelona, Puerto Hundido, M-Zero, Zaragoza i Granada abans d'un període llarg sense Claude, de manera que després es puguin muntar les zones sense modelar res.
 
 ## 1. Resum
@@ -276,8 +276,8 @@ Una illa real fa [113,3 m de costat](https://www.slate.fr/story/209108/barcelone
 - [x] **0. Base comuna.** El generador i `CityKit` accepten diversos kits, i hi ha 18 textures pròpies. Falten la línia d'aigua i els estils de façana, que es faran amb les maquetes.
 - [x] **1. Capes de facció:** CdE, Tecnat, Sindicat i Horda (104 peces).
 - [x] **2. Els cinc kits de ciutat:** Granada (34), Puerto Hundido (33), M-Zero (30), Zaragoza (26) i Barcelona (32). Llista a [[Catàleg dels kits de ciutats]].
-- [ ] **3. Les cinc maquetes**, amb conjunts i volums grisos.
-- [ ] **4. Tancament.** Fitxes de ciutat, galeria, guia per muntar una zona sense Claude i una prova real: seguir la guia de cap a peus per activar una maqueta.
+- [x] **3. Les maquetes:** catorze districtes, el principal de cada ciutat i nou més.
+- [x] **4. Tancament:** guia i comprovador perquè una altra IA hi continuï. La prova real de fer jugable una maqueta seguint la guia **no s'ha fet**.
 
 **Per què aquest ordre:** l'usuari va decidir el 2026-12-31 fer primer tots els models i deixar les maquetes per al final, sense pilot de Granada. Si l'accés s'acaba abans d'hora, ja estarà fet el que no podria fer sense Claude.
 
