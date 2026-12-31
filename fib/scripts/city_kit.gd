@@ -32,7 +32,7 @@ const KITS := {
 	"ZGZ_": {"root": "res://assets/models/ciutats/zgz/", "modules": [
 		"zgz_ciutat", "zgz_civic", "zgz_fites", "zgz_interior", "zgz_pati", "zgz_pilar", "zgz_poligon", "zgz_riba", "zgz_riu"]},
 	"BCN_": {"root": "res://assets/models/ciutats/bcn/", "modules": [
-		"bcn_carrer", "bcn_eixample", "bcn_escates", "bcn_fites", "bcn_fites2", "bcn_illa", "bcn_interior",
+		"bcn_arbrat", "bcn_carrer", "bcn_eixample", "bcn_escates", "bcn_fites", "bcn_fites2", "bcn_illa", "bcn_interior",
 		"bcn_modernisme", "bcn_patis", "bcn_port", "bcn_portals", "bcn_vella"]},
 }
 const MODULES: Array[String] = [

@@ -97,9 +97,9 @@ def suport_alt():
         box((0.9, 0.08, 0.20), (0, y, H + 0.08), GREEND, 0.0)
     for face, k in (("s", 0.60), ("n", 0.60)):
         for u in (-0.26, 0.26):
-            for z in (1.02, 3.05):
+            for z in (1.02, 3.05) if face == "n" else (1.02, 2.12):
                 tie(face, u, 0.60 + 0.012 + 0.0105 * (3.62 - z) * 1.2, z, 0.035)
-    words("s", 0, 0.625, 2.72, "112", 0.42, GREEND, 0.045, 2)
+    words("s", -0.03, 0.625, 2.76, "112", 0.33, GREEND, 0.045, 2)
     inventory_plate("s", 0, 0.625, 2.40, "CE-3112", 0.075)
     # Baixant de purga amb vàlvula i escala de mà fins al cap
     pipe([(0.60, 0.28, 4.66), (0.60, 0.28, 0.62), (0.60, -0.55, 0.62), (0.60, -0.95, 0.62), (0.60, -0.95, 0.47)], 0.055, WATER, 0.12, 10)
@@ -117,7 +117,7 @@ def suport_alt():
     anchor("climb", (-0.95, 0, 0.42), -90, 0.42, 4.6)
 
 
-@asset("CDE_Bombeig", "Estació de bombeig", "edifici", "cde", budget=15500)
+@asset("CDE_Bombeig", "Estació de bombeig", "edifici", "cde", budget=16500)
 def bombeig():
     """Caseta de 8 × 4,6 m amb tres bombes al davant; el muntant de la dreta puja fins a la cota de l'aqüeducte (eix a z = 6,25, brida a x = 6,2)."""
     X, y0, y1, H = 4.0, 0.0, 4.6, 3.9

@@ -80,7 +80,10 @@ func _run() -> void:
 		if _args.has("caixes"):
 			_draw_solids(model, catalog.get(asset, {}))
 		var box := MansionAssets.local_aabb(model)
-		stage.get_node("Figura").position = Vector3(box.end.x + 0.6, 0.0, box.end.z + 0.3)
+		# Les peces que baixen sota el carrer (boques de metro) es miren amb el terra enretirat.
+		var ground := box.position.y if box.position.y < -0.3 else 0.0
+		stage.get_node("Terra").position.y = ground - 0.012
+		stage.get_node("Figura").position = Vector3(box.end.x + 0.6, ground, box.end.z + 0.3)
 		await _shoot(viewports, views, box, asset)
 		model.free()
 	quit(0)
@@ -244,6 +247,7 @@ func _light(stage: Node3D) -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(600, 600)
 	floor_mesh.mesh = plane
+	floor_mesh.name = "Terra"
 	floor_mesh.position.y = -0.012
 	floor_mesh.material_override = MATERIALS.get_material("MAT_Dust")
 	stage.add_child(floor_mesh)

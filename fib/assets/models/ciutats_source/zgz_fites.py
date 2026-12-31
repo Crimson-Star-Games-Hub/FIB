@@ -1,4 +1,8 @@
 """Zaragoza, fites de pedra i totxo: Aljafería, torre mudèjar i muralla romana; i la torre de l'aigua, que és nova."""
+from mathutils import noise
+
+from kit_natura import blades
+
 from zgz_parts import *  # noqa: F401,F403
 from zgz_parts import CORNICE, STRING
 
@@ -262,11 +266,11 @@ def torre_mudejar():
     solid((2 * R - 0.1, 2 * R - 0.1, 0.2), (0, 0, 21.45))
 
 
-@asset("ZGZ_MurallaRomana", "Muralla romana, llenç amb dues torrasses", "ruina", "zaragoza", budget=16000)
+@asset("ZGZ_MurallaRomana", "Muralla romana, llenç amb dues torrasses", "ruina", "zaragoza", budget=24000)
 def muralla_romana():
     """Tram de 16 m de carreu escantonat amb torrasses semicirculars a x = ±4 (es pot repetir cada 16 m); fins a 7,5 m d'alt."""
     rng = Random(4)
-    CORE, OLD = "MAT_KcRubblework", (ALAB, ALAB, "MAT_KcLimestone", "MAT_KcLimestone", "MAT_KcLimestoneDark")
+    CORE, OLD = "MAT_KcRubblework", (ALAB,) + ("MAT_KcLimestone",) * 7 + ("MAT_KcLimestoneDark",)
     T, R = 3.0, 2.35
     knots = [(-8, 5.2), (-6.6, 5.6), (-5.4, 6.9), (-2.6, 6.6), (-1.6, 5.0), (0.2, 4.4), (1.6, 4.9), (2.6, 6.2), (4.6, 7.3), (6.2, 6.4), (8, 5.2)]
 
@@ -275,12 +279,21 @@ def muralla_romana():
             if a <= u <= b:
                 return p + (q - p) * (u - a) / (b - a)
         return 5.2
-    us = [-8 + 0.4 * i for i in range(41)]
-    core = []
-    for u in us:
-        j = [rng.uniform(-0.28, 0.22) if abs(u) < 8 else -0.1 for _ in range(6)]
-        core.append([place("s", u, o, z) for o, z in ((0.0, 0.0), (0.0, top(u) - 0.35), (-0.35, top(u) - 0.1 + j[0]), (-0.95, top(u) + j[1]), (-1.5, top(u) - 0.05 + j[2]), (-2.1, top(u) - 0.15 + j[3]), (-2.6, top(u) - 0.35 + j[4]), (-T, top(u) - 0.9 + j[5]), (-T, 0.0))])
-    L._shade(add(loft(core, "Nucli", CORE)), 22.0)
+
+    def rough(x, y, k=1.0):
+        """Morter i còdols rentats per la pluja: tres escales de soroll."""
+        v = Vector((x, y, 3.1))
+        return k * (0.30 * noise.noise(v * 0.9) + 0.17 * noise.noise(v * 2.3) + 0.08 * noise.noise(v * 5.7))
+
+    def crest(u, y):
+        """Alçada del nucli desfet; `y` va de 0 (davant) a T (dors)."""
+        edge = min(1.0, (8 - abs(u)) / 0.6)
+        q = min(y, T - y)
+        return top(u) + 0.10 - 0.65 * max(0.0, 1 - q / 0.7) ** 2 - 0.28 * y / T + rough(u, y) * edge
+    us = [-8 + 0.25 * i for i in range(65)]
+    ys = [T * i / 13 for i in range(14)]
+    core = [[place("s", u, 0.0, 0.0)] + [place("s", u, -y, crest(u, y)) for y in ys] + [place("s", u, -T, 0.0)] for u in us]
+    L._shade(add(loft(core, "Nucli", CORE)), 55.0)
     ashlar(flat_fn("s", 0.03), -8, 8, 0, 7.0, OLD, 1.15, 0.58, 11, top=lambda u: top(u) - 0.05, out=(0.0, 0.14), gap=0.035, depth=0.4, skip=lambda u, z: abs(abs(u) - 4) < 2.2)
     ashlar(flat_fn("n", T + 0.02), -8, 8, 0, 6.6, OLD, 1.15, 0.58, 12, top=lambda u: top(u) - 0.9, out=(-0.02, 0.10), gap=0.035, skip=lambda u, z, r=Random(9): z > 1.8 and r.random() < 0.16)
     for x, h, seed in ((-4, 6.7, 5), (4, 7.1, 6)):
@@ -290,20 +303,38 @@ def muralla_romana():
         ashlar(round_fn(x, 0.2, R), -1.66 * R, 1.66 * R, 0, 7.4, OLD, 1.05, 0.58, seed, top=cap, out=(0.0, 0.12), gap=0.035, depth=0.4)
         solid((2 * R * 0.95, 1.7, h - 0.5), (x, -0.85, (h - 0.5) / 2))
         solid((R, 0.7, h - 0.5), (x, -R + 0.35 + 0.2, (h - 0.5) / 2))
-        # Coronament desfet
-        for i in range(9):
-            a = rng.uniform(-1.4, 1.4)
-            q = rng.uniform(0.3, R - 0.5)
-            add(chunk(rng, (0.7, 0.6, 0.4), ALAB, (x + q * sin(a), 0.2 - q * cos(a), h - 0.52), rough=0.03))
-        add(chunk(rng, (3.0, 2.4, 0.7), CORE, (x, -0.7, h - 0.68), rough=0.06))
-    for i in range(7):
-        u = -7 + 2.3 * i
-        add(chunk(rng, (0.9, 0.8, 0.45), ALAB, (u, rng.uniform(0.7, 1.6), top(u) - 0.12), rough=0.04))
-    for i in range(46):                                            # còdols del farciment, que afloren al cim i al dors
-        row = core[rng.randint(1, 39)]
-        p, q = row[rng.choice((2, 3, 4, 5)):][:2]
-        k = rng.uniform(0.20, 0.42)
-        add(chunk(rng, (k * 1.3, k, k * 0.8), OLD[i % 5], tuple((m + n) / 2 for m, n in zip(p, q)), rough=0.05))
+        # Coronament desfet: munt de morter arrodonit, amb pocs carreus solts
+        def mound(d, a, h=h, x=x):
+            return h - 0.62 + 0.42 * (1 - (d / R) ** 2) + rough(x + d * cos(a), d * sin(a)) * min(1.0, (R - d) / 0.4 + 0.15)
+        rings = [[(x + d * cos(a), 0.2 + d * sin(a), mound(d, a)) for a in [tau * k / 36 for k in range(36)]] for d in (R - 0.10, R - 0.35, 1.7, 1.35, 1.0, 0.65, 0.3, 0.04)]
+        L._shade(add(loft([[(p[0], p[1], h - 1.2) for p in rings[0]]] + rings, "Munt", CORE)), 55.0)
+        for i in range(4):
+            a, q = -1.1 + 0.75 * i + rng.uniform(-0.2, 0.2), rng.uniform(1.2, R - 0.55)
+            add(chunk(rng, (0.62, 0.50, 0.36), OLD[i], (x + q * sin(a), 0.2 - q * cos(a), mound(q, a - pi / 2) + 0.05), rough=0.03))
+        for i in range(34):
+            a, q, k = rng.uniform(0, tau), (R - 0.3) * rng.random() ** 0.5, rng.uniform(0.10, 0.21)
+            add(chunk(rng, (k * 1.05, k, k * 0.8), OLD[i % 9], (x + q * cos(a), 0.2 + q * sin(a), mound(q, a) - k * 0.05)))
+    for i in range(90):                                            # còdols del farciment, mig enterrats
+        u, y, k = rng.uniform(-7.7, 7.7), rng.uniform(0.35, T - 0.15), rng.uniform(0.10, 0.21)
+        add(chunk(rng, (k * 1.05, k, k * 0.8), OLD[i % 9], (u, y, crest(u, y) - k * 0.18)))
+    for i in range(5):
+        u, y = -6.8 + 3.1 * i, rng.uniform(0.9, 1.9)
+        add(chunk(rng, (0.66, 0.52, 0.36), OLD[i], (u, y, crest(u, y) + 0.05), rough=0.03))
+    tufts = []                                                     # herba seca arrelada al cim
+    for i in range(34):
+        if i % 3:
+            u, y = rng.uniform(-7.6, 7.6), rng.uniform(0.3, T - 0.3)
+            base = Vector((u, y, crest(u, y) - 0.02))
+        else:
+            x, h, a, d = (-4, 6.7, rng.uniform(pi, tau), rng.uniform(0.6, R - 0.4)) if i % 2 else (4, 7.1, rng.uniform(pi, tau), rng.uniform(0.6, R - 0.4))
+            base = Vector((x + d * cos(a), 0.2 + d * sin(a), h - 0.62 + 0.42 * (1 - (d / R) ** 2) + rough(x + d * cos(a), d * sin(a)) * min(1.0, (R - d) / 0.4 + 0.15) - 0.03))
+        for _ in range(9):
+            q, ln = rng.uniform(0, tau), rng.uniform(0.18, 0.46)
+            side, lean = Vector((-sin(q), cos(q), 0)) * 0.012, Vector((cos(q), sin(q), 0)) * ln * rng.uniform(0.15, 0.55)
+            mid = base + lean * 0.35 + Vector((0, 0, ln * 0.55))
+            tufts.append((base, mid - side, base + lean + Vector((0, 0, ln)), mid + side))
+    blades(tufts[::2], "MAT_KcDryLeaf")
+    blades(tufts[1::2], "MAT_KcLeafLight")
     # Sòcol modern i consolidació: faldó de formigó, pany refet amb la data, tirants i barana
     f("s", 0.15, 0.03, 3.05, 2.30, 0.26, 2.1, PATCH, 0.0)
     f("s", 0.15, 0.17, 3.55, 1.5, 0.02, 0.42, PATCH, 0.0)

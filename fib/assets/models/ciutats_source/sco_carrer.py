@@ -88,7 +88,7 @@ def garita():
     box((1.42, 1.42, 0.12), (0, 0, 0.06), "MAT_KcPlanks", 0.01)
     for face in "new":
         panelled(face, 0, w, 0.12, 1.24, 1.0, 2)
-        f(face, 0, w - 0.03, 1.74, 1.24, 0.03, 1.10, WOOD, 0.0) if face == "n" else None
+        f(face, 0, w - 0.03, 1.69, 1.24, 0.03, 1.20, WOOD, 0.0) if face == "n" else None
         if face != "n":
             f(face, 0, w - 0.03, 2.12, 1.24, 0.05, 0.10, WOOD, 0.0)
             f(face, 0, w - 0.03, 1.16, 1.24, 0.12, 0.05, WOOD, 0.008)

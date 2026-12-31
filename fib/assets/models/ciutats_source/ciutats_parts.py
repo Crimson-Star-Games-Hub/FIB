@@ -6,6 +6,12 @@ enfora des de l'origen i `z` és l'alçada.
 """
 from casco_parts import *  # noqa: F401,F403
 from casco_parts import CORNICE, STRING, L, P  # noqa: F401
+from casco_parts import text as _text
+
+
+def text(string, loc, height, mat, depth=0.02, rot=(pi / 2, 0, 0), align="CENTER", res=2, squeeze=1.0):
+    """Com `kit_lib.text`, però els rètols grossos porten corbes més fines: es llegeixen de prop i la O hi sortia hexagonal. `res=0` ho evita on no hi ha marge de triangles."""
+    return _text(string, loc, height, mat, depth, rot, align, max(res, 4) if height >= 0.26 and res else res, squeeze)
 
 BRASS, GOLD = "MAT_KcBrassPolished", "MAT_KcGoldDirty"
 
@@ -413,3 +419,30 @@ def cobbles_step(x0, x1, y0, y1, z, mat="MAT_KcCobble", edge="MAT_KcStoneAlabast
     """Graó ample empedrat amb la vora de pedra (carrers costeruts)."""
     add(L.box((x1 - x0, y1 - y0, rise), ((x0 + x1) / 2, (y0 + y1) / 2, z + rise / 2), mat_name=mat, bevel=0.0))
     add(L.box((x1 - x0 + 0.01, 0.20, rise + 0.02), ((x0 + x1) / 2, y0 + 0.09, z + rise / 2 + 0.012), mat_name=edge, bevel=0.02))
+
+
+# --- Fullatge -----------------------------------------------------------------------
+
+PLANE_LEAF = ((0.0, 0.0), (0.30, -0.52), (0.46, -0.20), (1.0, 0.0), (0.46, 0.20), (0.30, 0.52))
+OVAL_LEAF = ((0.0, 0.0), (0.28, -0.17), (0.68, -0.16), (1.0, 0.0), (0.68, 0.16), (0.28, 0.17))
+
+
+def leafage(points, seed, size, mats, droop=0.10, flat_=False, shape=PLANE_LEAF):
+    """Fulles de dues cares amb silueta pròpia (plàtan i parra, o ovalada), en una malla per material; cada punt és (posició, direcció)."""
+    rng = Random(seed)
+    meshes = {m: bmesh.new() for m in mats}
+    for p, d in points:
+        ln = rng.uniform(*size)
+        up = Vector((0, 0, 1)) if flat_ else Vector((rng.uniform(-.5, .5), rng.uniform(-.5, .5), 1))
+        d = (d + Vector((rng.gauss(0, .35), rng.gauss(0, .35), rng.gauss(0, .25))) * (0 if flat_ else 1)).normalized()
+        side = d.cross(up)
+        side = side.normalized() if side.length > 0.05 else Vector((1, 0, 0))
+        n = side.cross(d).normalized()
+        co = [p + d * u * ln + side * v * ln + n * (0.10 * abs(v) - 0.05 * u) * ln - Vector((0, 0, droop * u * u)) for u, v in shape]
+        bm = meshes[mats[rng.randrange(len(mats))]]
+        for back in (False, True):
+            vs = [bm.verts.new(q - n * (0.003 if back else 0.0)) for q in co]
+            for t in ((0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 5)):
+                bm.faces.new([vs[k] for k in (reversed(t) if back else t)])
+    for m, bm in meshes.items():
+        L._shade(add(new_object(bm, "Fulles", m)), 60.0)

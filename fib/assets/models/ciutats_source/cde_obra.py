@@ -200,7 +200,7 @@ def torre():
                 k = 1.25 - 0.0355 * (z - 0.33)
                 tie(face, u, k, z, 0.04)
     # Número i emblema; porta de servei
-    words("s", 0, 1.13, 3.95, "T-07", 0.62, GREEND, 0.05, 2)
+    words("s", 0, 1.13, 4.0, "T-07", 0.50, GREEND, 0.05, 2)
     f("s", 0, 1.13, 2.78, 1.5, 0.10, 0.10, CON, 0.01)
     steel_door("s", 0, 1.27, 0.9, 2.1, 0.02, None, depth=0.06)
     box((1.3, 0.55, 0.12), (0, -1.70, 0.06), CON, 0.015)

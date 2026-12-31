@@ -181,7 +181,7 @@ L'usuari vol afegir cinc ciutats més endavant i que els assets 3D i el disseny 
 - [x] **Ciutats · Fase 2, kits de ciutat** — Fet el 2026-12-31: Granada, Puerto Hundido, M-Zero, Zaragoza i Barcelona (155 peces). Vegeu [[Catàleg dels kits de ciutats]].
 - [ ] **Ciutats · Fase 3, maquetes** — districte principal de cada ciutat, conjunts i volums grisos de la resta. Inclou la línia d'aigua de les façanes de Puerto Hundido i els estils de façana de cada ciutat per a `caos_facade_materials.gd`.
 - [ ] **Ciutats · Fase 4, tancament** — fitxes de ciutat, galeria i guia per muntar una zona sense Claude.
-- [ ] **Ciutats · Peces per repassar** — les més fluixes: `BCN_PlatanMort`, `BCN_FontFigures` (les figures semblen monjos), `BCN_EntradaMetro` (sense escales), `MZ_SueloVitrificado` (es nota el patró si es repeteix) i `ZGZ_MurallaRomana` (cim facetat de prop).
+- [x] **Ciutats · Peces per repassar** — Fet el 2026-12-31: refets el plàtan, la font i la boca de metro de Barcelona, el terra vitrificat de M-Zero, la muralla romana de Zaragoza i el magraner de Granada, i corregits rètols, pneumàtics i peces que es travessaven.
 - [ ] **Sindicat Comercial de l'Onyer a `faction.gd`** — surt al lore però encara no és una facció del joc; cal quan Barcelona sigui jugable.
 
 ## Ciudad Caos (pla 2026-12-24)

@@ -29,6 +29,26 @@ Regles:
 
 ---
 
+## [2026-12-31] Repàs de les peces més fluixes dels kits de ciutats
+
+- **Què:** les 259 peces mirades una per una, de davant i de darrere, i corregides les que fallaven.
+	- **Refetes:** `BCN_PlatanMort` (fulles de plàtan de debò i escorça a clapes), `BCN_FontFigures` (quatre dones clàssiques en lloc de figures que semblaven monjos), `BCN_EntradaMetro` (setze graons que baixen fins a una porta de vagó), `MZ_SueloVitrificado` (bombolles irregulars, sense patró visible), `ZGZ_MurallaRomana` (cim de terra, còdols i herba) i `GRX_Granado` (branquillons, fulla ovalada i fruita penjada d'un peduncle).
+	- **Pneumàtics i rodes massissos:** `turn()` tapava amb un disc el forat de qualsevol anell tancat. Ara els deixa foradats. Refetes les 32 peces dels kits de ciutats i les 17 del Kit Ciudad (`KC_`) que en tenien.
+	- **Rètols:** «ZONA 4», «112» i «T-07» ja caben al seu lloc; «CA LA NURIETA» ja no queda darrere de la parra; «RIBERA N» es llegeix per les dues bandes. Les lletres grosses tenen les corbes més fines.
+	- **Coses que es travessaven:** la lona i el ràfec de `BCN_MercatPati`, i l'emblema de `SCO_TarimaSubasta`. Tapada l'escletxa del darrere de `SCO_Garita`. Fulles de parra noves a `VLC_Barraca`.
+- **Per què:** l'usuari va demanar repassar les peces més fluixes abans del PR.
+- **Fitxers afectats:**
+	- `assets/models/ciutats/`, `assets/models/ciudad_kit/` — GLB i catàlegs de les peces tocades.
+	- `assets/models/ciutats_source/` — `bcn_arbrat.py` nou (plàtan, font i metro, que eren a `bcn_carrer.py`); `leafage()` i `text()` a `ciutats_parts.py`; generadors de les peces corregides i `README.md`.
+	- `assets/models/furniture_source/furn_lib.py` — `turn()` fa anells foradats quan el perfil acaba on comença. Els mobles ja fets no s'han regenerat.
+	- `assets/materials/ambientcg/planebark/` — textura nova d'escorça, pintada per codi; `craterglass/` repintada, més fosca.
+	- `scripts/city_kit.gd`, `scripts/city_style_materials.gd` — mòdul `bcn_arbrat` i material `MAT_KcPlaneBark`.
+	- `tools/city_kit_showroom.gd` — el terra baixa quan una peça va per sota del carrer.
+	- [[Catàleg dels kits de ciutats]] i [[TO DO]].
+- **Reutilització:** `trunk()`, `blades()`, `bar3()` i el motor del Kit Ciudad; `leafage()` serveix ara per al plàtan, el magraner i la parra.
+- **Proves:** 1.787 de 1.787 en sis blocs; `audit_city_kit`: 0 parpelleigs en 436 peces.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: no)
+
 ## [2026-12-31] Models de les cinc ciutats futures i de les quatre faccions
 
 - **Què:** 259 models nous amb col·lisions, ancoratges i materials propis, repartits en nou kits: Confederació de l'Ebre (28), Segona Gran Horda (31), Tecnat d'Al-Andalus (33), Sindicat Comercial de l'Onyer (12), Granada (34), Puerto Hundido (33), M-Zero (30), Zaragoza (26) i Barcelona (32). Encara no surten a cap escena.

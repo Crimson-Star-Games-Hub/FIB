@@ -3,7 +3,7 @@ from zgz_parts import _raw
 from zgz_parts2 import *  # noqa: F401,F403
 
 
-@asset("ZGZ_PatiFormacio", "Pati de formació", "carrer", "zaragoza", budget=14000)
+@asset("ZGZ_PatiFormacio", "Pati de formació", "carrer", "zaragoza", budget=15500)
 def pati_formacio():
     """Esplanada de 14 × 14 m pintada: 48 llocs numerats, tarima amb megafonia, bandera i tauler. La tarima és al fons."""
     S = 7.0

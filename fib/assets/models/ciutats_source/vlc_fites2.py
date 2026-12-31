@@ -236,7 +236,7 @@ def mercat():
             solid((1.25, 1.3, 9.6) if face in "sn" else (1.3, 1.25, 9.6), place(face, u, o - 0.25, 4.8))
     f("s", 0, 7.95, 9.35, 5.6, 0.10, 0.75, P_BLUE, 0.0)
     f("s", 0, 7.97, 9.35, 5.35, 0.10, 0.56, P_WHITE, 0.0)
-    letters("s", 0, 8.03, 9.17, 0.36, "MERCAT  CENTRAL", P_GREEN)
+    letters("s", 0, 8.03, 9.17, 0.36, "MERCAT  CENTRAL", P_GREEN, res=0)
     f("s", 0, 7.80, 9.0, 3.2, 0.24, 0.35, IRONG, 0.0)
     # Cobertes de les naus: escates verdes i llanterna
     for s in (-1, 1):

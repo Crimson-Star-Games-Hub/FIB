@@ -298,27 +298,35 @@ def xiprer():
     solid((1.45, 1.45, 0.20), (0, 0, 0.10))
 
 
-@asset("GRX_Granado", "Magraner", "natura", "granada", prop=True, budget=6000)
+@asset("GRX_Granado", "Magraner", "natura", "granada", prop=True, budget=20000)
 def magraner():
     """Magraner de 3,4 m amb dos troncs torts, fruita vermella i algunes magranes obertes a terra."""
     rng = Random(21)
+    GBARK = "MAT_CampBark"
     tips = []
     for base_, bend, top in (((-0.08, 0, 0), (-0.22, 0.05, 0.6), (-0.42, 0.10, 1.35)), ((0.10, 0.05, 0), (0.22, -0.04, 0.55), (0.36, -0.12, 1.25))):
-        trunk([Vector(base_) - Vector((0, 0, 0.06)), Vector(bend), Vector(top)], [0.13, 0.095, 0.075], BARK, 8, 0.16, 3 + len(tips), 4)
+        trunk([Vector(base_) - Vector((0, 0, 0.06)), Vector(bend), Vector(top)], [0.13, 0.095, 0.075], GBARK, 8, 0.16, 3 + len(tips), 4)
         for k in range(4):
             a = tau * k / 4 + rng.uniform(-0.4, 0.4) + len(tips)
             e = Vector(top) + Vector((cos(a) * rng.uniform(0.55, 0.9), sin(a) * rng.uniform(0.55, 0.9), rng.uniform(0.55, 1.1)))
-            trunk([Vector(top) - Vector((0, 0, 0.08)), Vector(top).lerp(e, 0.5) + Vector((0, 0, 0.10)), e], [0.06, 0.042, 0.02], BARK, 6, 0.12, k, 2)
+            trunk([Vector(top) - Vector((0, 0, 0.08)), Vector(top).lerp(e, 0.5) + Vector((0, 0, 0.10)), e], [0.06, 0.042, 0.02], GBARK, 6, 0.12, k, 2)
             tips.append(e)
-    tips += [Vector((0, 0, 2.55)), Vector((-0.15, 0.2, 2.95)), Vector((0.5, 0.35, 2.4)), Vector((-0.6, -0.35, 2.3))]
-    pts = {LEAF: [], LEAF2: []}
-    for i, t in enumerate(tips):
-        r = rng.uniform(0.46, 0.62)
-        for _ in range(144):
-            v = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized()
-            pts[LEAF if rng.random() < 0.45 else LEAF2].append((t + Vector((v.x * r, v.y * r, v.z * r * 0.78)) * rng.uniform(0.30, 1.05), v))
-    for mat, rows in pts.items():
-        leaves(rows, mat, (0.15, 0.26), 4, 0.03, 0.62, 0.0, True)
+    for t in ((0, 0, 2.55), (-0.15, 0.2, 2.95), (0.5, 0.35, 2.4), (-0.6, -0.35, 2.3)):
+        t = Vector(t)
+        root = min((Vector((-0.42, 0.10, 1.28)), Vector((0.36, -0.12, 1.18))), key=lambda q: (q - t).length)
+        trunk([root, root.lerp(t, 0.5) + Vector((0.04, 0, 0.06)), t], [0.055, 0.036, 0.016], GBARK, 6, 0.12, len(tips), 2)
+        tips.append(t)
+    # Branquillons fins i, al llarg de cadascun, fulles petites i ovalades
+    rows = []
+    for t in tips:
+        for _ in range(12):
+            d = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0.15, 0.75))).normalized()
+            e = t + d * rng.uniform(0.36, 0.60) - Vector((0, 0, 0.06))
+            add(bar3(t, e, 0.012, 0.012, GBARK, 0.0))
+            for k in range(11):
+                q = t.lerp(e, 0.18 + 0.84 * k / 10)
+                rows.append((q, d * 0.7 + Vector((rng.gauss(0, 0.8), rng.gauss(0, 0.8), rng.gauss(0.1, 0.6)))))
+    leafage(rows, 4, (0.15, 0.25), (LEAF, LEAF2, LEAF2), 0.03, shape=OVAL_LEAF)
     red = "MAT_KcSignRed"
 
     def pome(p, r):
@@ -326,8 +334,10 @@ def magraner():
     for i in range(15):
         t = tips[i % len(tips)]
         a = rng.random() * tau
-        pome(t + Vector((cos(a) * 0.34, sin(a) * 0.34, -0.20 - 0.10 * rng.random())), rng.uniform(0.075, 0.10))
+        p, r = t + Vector((cos(a) * 0.34, sin(a) * 0.34, -0.20 - 0.10 * rng.random())), rng.uniform(0.055, 0.072)
+        pome(p, r)
+        add(bar3(t, p + Vector((0, 0, r * 0.9)), 0.012, 0.012, GBARK, 0.0))
     for x, y in ((0.7, -0.5), (-0.5, -0.75), (0.95, 0.3)):
-        pome(Vector((x, y, 0.13)), 0.085)
+        pome(Vector((x, y, 0.11)), 0.064)
     turn([(1.15, -0.02), (0.95, 0.05), (0.4, 0.10), (0, 0.12)], EARTH, (0, 0, 0), segs=14, angle=60)
     solid((0.55, 0.4, 1.5), (0, 0, 0.75))

@@ -296,7 +296,7 @@ def assemblea():
     inventory_plate("n", 1.33, Y1 + 0.17, B + 1.7, "CE-0001", 0.10)
 
 
-@asset("ZGZ_MagatzemRacions", "Magatzem de racions", "edifici", "zaragoza", budget=15000)
+@asset("ZGZ_MagatzemRacions", "Magatzem de racions", "edifici", "zaragoza", budget=16500)
 def magatzem_racions():
     """Magatzem de 18 × 11 m amb moll de càrrega a 1,1 m, tres portes numerades, finestreta de cartilles i dues sitges."""
     X, Y0, Y1, H, D = 7.0, -3.2, 5.5, 7.2, 1.10

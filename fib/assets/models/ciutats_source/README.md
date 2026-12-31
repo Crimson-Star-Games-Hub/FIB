@@ -40,17 +40,17 @@ godot --headless --path . --script res://tests/audit_city_kit.gd -- 0/1 TEC_    
 
 ## Ajudants
 
-- `ciutats_parts.py`: arcs de sis menes (`arch_panel`, `arch_band`), columnetes, estels i gelosies (`star_*`), merlets, cúpules, banyes i cranis, foc, banderes, emblemes de facció (`emblem_cde`, `emblem_tec`, `emblem_sco`; el de la Horda és `bull_skull`), plaques d'inventari i crosta de musclos.
+- `ciutats_parts.py`: arcs de sis menes (`arch_panel`, `arch_band`), columnetes, estels i gelosies (`star_*`), merlets, cúpules, banyes i cranis, foc, banderes, emblemes de facció (`emblem_cde`, `emblem_tec`, `emblem_sco`; el de la Horda és `bull_skull`), plaques d'inventari, crosta de musclos i fullatge (`leafage`, amb silueta de plàtan o parra, o ovalada).
 - `casco_parts.py`, `city_parts.py` i `kit_lib.py` (`../ciudad_kit_source/`): parets amb forats, finestres, balcons, motllures, cornises, portes, persianes, columnes, frontons, teulades, escales, runa, bastides i lletres.
 - `coplanar.py` (`../ciudad_kit_source/`): el crida el generador a cada peça, i separa 4 mm les cares de materials diferents que cauen al mateix pla. No cal fer res, però és millor modelar-les ja separades.
 
 ## Abans de picar-hi de cap: límits dels ajudants
 
 - `horn()` de `ciutats_parts` es torça si la corba passa per la vertical: feu servir la de `hor_parts.py`.
-- `turn()` tanca els perfils oberts amb una tapa: doneu gruix al perfil o tanqueu-lo vosaltres.
+- `turn()` tanca els perfils oberts amb una tapa. Per fer un anell foradat (pneumàtic, cèrcol), el perfil ha d'acabar al mateix punt on comença.
 - `solid()` i `anchor()` no segueixen `group()`: s'hi escriuen les coordenades finals.
 - Una làmina oberta (sense gruix) es pot veure del revés en unir les peces. Marqueu-la amb `L.FACING`, com fa `face_now()` a `vlc_parts.py`.
-- `text()` pren la z com a línia de base, no com a centre.
+- `text()` pren la z com a línia de base, no com a centre. A partir de 26 cm d'alçada fa corbes més fines; `res=0` ho evita si la peça va justa de triangles.
 - `boxes()` i `bars()` peten amb una llista buida, i `bars()` només accepta 3 o 4 costats.
 - `sheet()` amb ombrejat suau aplana les ones fines: a les teules, angle d'uns 15°.
 - El generador no avisa si una peça passa de 24 materials; ho comprova `test_city_kit.gd`.
@@ -68,4 +68,4 @@ Es col·loquen al mateix origen i gir, si no es diu una altra cosa. La resta de 
 | Carmen de l'Albaicín | `GRX_Carmen` + `GRX_CarmenJardin` |
 | Cràter de M-Zero | 16 `MZ_BordeCrater`, un cada 22,5°, amb `MZ_SueloVitrificado` a dins, girat de 90 en 90° |
 
-`MZ_TunelMetro` es fa a nivell de terra: s'ha d'enfonsar 5,6 m i cal obrir-hi el terreny. `BCN_VestibulModernista` i `BCN_PortalModernista` són interiors: per fora són caixes llises i han d'anar dins d'un edifici.
+`MZ_TunelMetro` es fa a nivell de terra: s'ha d'enfonsar 5,6 m i cal obrir-hi el terreny. `BCN_EntradaMetro` ja baixa sola fins a 3 m sota el carrer: necessita un forat de 3,1 × 6 m al terreny. `BCN_VestibulModernista` i `BCN_PortalModernista` són interiors: per fora són caixes llises i han d'anar dins d'un edifici.

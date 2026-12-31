@@ -108,7 +108,7 @@ def puerta_alcala():
             f(face, q * 3.65, o + 0.20, top + 1.35, 0.72, 0.05, 1.75, GRANITE, 0.01)
         yaw = 0 if face == "s" else pi
         for k, (line, hh) in enumerate(() if face == "n" else (("REGE CAROLO III", 0.40), ("ANNO", 0.28), ("MDCCLXXVIII", 0.36))):
-            text(line, place(face, 0, o + 0.09, top + 1.70 - 0.52 * k), hh, GOLD_, 0.05, (pi / 2, 0, yaw), res=1)
+            text(line, place(face, 0, o + 0.09, top + 1.70 - 0.52 * k), hh, GOLD_, 0.05, (pi / 2, 0, yaw), res=0)
     belt([(-AW, -D + 0.15), (AW, -D + 0.15), (AW, D - 0.15), (-AW, D - 0.15)], zA - 0.06, ((0.02, 0.0), (0.12, 0.08), (0.30, 0.14), (0.34, 0.26), (0.28, 0.32)), PALE)
     f("s", 0, 0, zA + 0.13, 2 * AW + 0.4, 2 * D, 0.26, PALE, 0.0)
     for face in "sn":

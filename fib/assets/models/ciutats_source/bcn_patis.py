@@ -129,7 +129,7 @@ def mercat():
     bars([[(-6, s * y, zat(y) + 0.04), (6, s * y, zat(y) + 0.04)] for s in (-1, 1) for y in (0.95, 2.4, 3.8)], 0.09, FERRO, 0.10)
     for s in (-1, 1):
         # Volada de fusta retallada al ràfec
-        boxes("s", [(-5.88 + 0.24 * i, s * 3.93, ze - 0.10 - 0.05 * (i % 2), 0.20, 0.03, 0.30 + 0.10 * (i % 2)) for i in range(50) if i % 9 != 4], JOINERY)
+        boxes("s", [(-5.88 + 0.24 * i, s * 3.93, ze - 0.185 - 0.05 * (i % 2), 0.20, 0.03, 0.30 + 0.10 * (i % 2)) for i in range(50) if i % 9 != 4], JOINERY)
         # Coberta a trossos: zinc, vidre brut, xapa i lona
         kinds = (("MAT_KcCorrugatedZinc", DARKG, SHEET, "MAT_KcCorrugatedZinc", DARKG), (DARKG, "MAT_KcCorrugatedZinc", "tela", SHEET, "MAT_KcCorrugatedZinc"))[s > 0]
 
@@ -139,7 +139,7 @@ def mercat():
             ang = atan2(slope, 1.0)
             ln = 3.35 / cos(ang)
             if m == "tela":
-                sheet(lambda u, v, c=c, s=s: Vector((c - 1.2 + 2.4 * u, s * (0.80 + 3.25 * v), zat(0.80 + 3.25 * v) + 0.12 - 0.12 * sin(pi * u) * sin(pi * min(1, v * 1.2)))), 7, 6, 0.012, "MAT_KcTarpOrange")
+                sheet(lambda u, v, c=c, s=s: Vector((c - 1.2 + 2.4 * u, s * (0.80 + 3.25 * v), zat(0.80 + 3.25 * v) + 0.17 - 0.05 * sin(pi * u) * sin(pi * min(1, v * 1.2)))), 7, 6, 0.012, "MAT_KcTarpOrange")
             elif m == DARKG:
                 with group((c, s * mid, zat(mid) + 0.12), (-s * ang, 0, 0)):
                     box((w - 0.05, ln, 0.02), (0, 0, 0), m, 0.0)

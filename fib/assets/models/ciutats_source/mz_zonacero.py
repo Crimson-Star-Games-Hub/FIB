@@ -1,4 +1,6 @@
 """M-Zero, Zona Cero: vora de cràter, terra vitrificat, torre fosa, façana amb ombres, bigues retorçades i túnel de metro obert."""
+import math
+
 from mathutils import noise
 
 from mz_parts import *  # noqa: F401,F403
@@ -122,18 +124,42 @@ def borde_crater():
                 solid((2 * half * r / 7 + 0.1, q1 - q0, zz), (r * sin(a), R - r * cos(a), zz / 2), degrees(a))
 
 
-@asset("MZ_SueloVitrificado", "Terra vitrificat, mòdul", "natura", "madrid", budget=7000)
+@asset("MZ_SueloVitrificado", "Terra vitrificat, mòdul", "natura", "madrid", budget=14000)
 def suelo_vitrificado():
-    """Mòdul de 8 × 8 m que casa pels quatre costats (vores a z = 0,04): asfalt fos amb ones, esquerdes, bombolles rebentades i restes incrustades."""
+    """Mòdul de 8 × 8 m que casa pels quatre costats (vores a z = 0,04): asfalt fos amb ones i esquerdes, bombolles senceres i rebentades, i restes incrustades."""
+    rng = Random(3)
+    # Bombolles: rebentades (clot amb llavi irregular) i senceres (cúpula); mida, forma i alçada a l'atzar
+    pops = []
+    for i in range(400):
+        x, y, r = rng.uniform(-3.2, 3.2), rng.uniform(-3.2, 3.2), rng.choice((0.16, 0.20, 0.26, 0.34, 0.46, 0.66)) * rng.uniform(0.85, 1.2)
+        if len(pops) < 17 and all((x - q[0]) ** 2 + (y - q[1]) ** 2 > (1.35 * (r + q[2])) ** 2 for q in pops):
+            pops.append((x, y, r, rng.random() < 0.62, rng.uniform(0, tau), rng.uniform(0.5, 1.0)))
+
+    def bubble(x, y):
+        out = 0.0
+        for bx, by, r, burst, a, k in pops:
+            dx, dy = x - bx, y - by
+            d = (dx * dx + dy * dy) ** 0.5
+            if d > r * 1.9:
+                continue
+            q = math.atan2(dy, dx)
+            t = d / (r * (1 + 0.16 * sin(2 * q + a) + 0.10 * sin(3 * q - 2 * a) + 0.05 * sin(5 * q + a)))
+            if burst:
+                lip = 1 + 0.75 * sin(q + a)
+                out += k * min(r, 0.42) * (0.27 * lip * math.exp(-((t - 1) / 0.24) ** 2) - 0.34 * max(0.0, 1 - t ** 4))
+            else:
+                out += k * r * 0.42 * max(0.0, 1 - t * t) ** 0.7
+        return out
+
     def h(x, y):
         e = min(1.0, max(0.0, min(4 - abs(x), 4 - abs(y)) / 1.3))
         e = e * e * (3 - 2 * e)
         r = (x * x + (y - 0.4) ** 2) ** 0.5
-        ripple = 0.055 * sin(r * 4.2 - 0.9 * lumps(x, y, 0.5, 5) * 3) * max(0.0, 1 - r / 5)
-        return 0.04 + e * (0.10 + 0.13 * lumps(x, y, 0.42, 8) + 0.05 * lumps(x, y, 1.6, 9) + ripple)
+        ripple = 0.03 * sin(r * 4.2 - 0.9 * lumps(x, y, 0.5, 5) * 3) * max(0.0, 1 - r / 5)
+        return 0.04 + e * (0.10 + 0.13 * lumps(x, y, 0.42, 8) + 0.05 * lumps(x, y, 1.6, 9) + ripple + bubble(x, y))
     bm = bmesh.new()
-    n = 32
-    vs = [[bm.verts.new((-4 + 8 * i / n, -4 + 8 * j / n, max(0.0, h(-4 + 8 * i / n, -4 + 8 * j / n)))) for i in range(n + 1)] for j in range(n + 1)]
+    n = 68
+    vs = [[bm.verts.new((-4 + 8 * i / n, -4 + 8 * j / n, max(0.022, h(-4 + 8 * i / n, -4 + 8 * j / n)))) for i in range(n + 1)] for j in range(n + 1)]
     for j in range(n):
         for i in range(n):
             q = (vs[j][i], vs[j][i + 1], vs[j + 1][i + 1], vs[j + 1][i])
@@ -147,26 +173,6 @@ def suelo_vitrificado():
     L._shade(obj, 40.0)
     f("s", 0, 0, 0.0, 7.98, 7.98, 0.03, ASPHALT, 0.0)
     solid((8, 8, 0.12), (0, 0, 0.02))
-    rng = Random(3)
-    # Bombolles rebentades
-    for x, y, r in ((-2.1, 1.5, 0.55), (1.6, -1.9, 0.42), (2.4, 1.9, 0.70), (-1.2, -2.2, 0.34), (0.3, 2.7, 0.30)):
-        z = h(x, y) - 0.05
-        turn([(r * 1.7, -0.04), (r * 1.35, 0.03), (r * 1.1, 0.10), (r, 0.12), (r * 0.90, 0.09), (r * 0.80, -0.01), (0, -0.03)], CRATER, (x, y, z + 0.03), (rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), 0), 14, angle=70)
-    # Esquerdes que brillen encara amb un to càlid al fons (dues, curtes) i esquerdes fosques
-    def crack(x, y, a, l, w, mat):
-        p, pts = Vector((x, y)), []
-        for _ in range(int(l / 0.3)):
-            pts.append(p.copy())
-            a += rng.uniform(-0.5, 0.5)
-            p += Vector((cos(a), sin(a))) * 0.3
-        rows = []
-        for i, q in enumerate(pts):
-            d = (pts[min(len(pts) - 1, i + 1)] - pts[max(0, i - 1)]).normalized()
-            s = Vector((-d.y, d.x)) * w * (0.25 + sin(pi * (i + 0.3) / len(pts)))
-            rows.append([(q.x - s.x, q.y - s.y, h(*(q - s)) + 0.007), (q.x + s.x, q.y + s.y, h(*(q + s)) + 0.007), (q.x, q.y, h(*q) - 0.03)])
-        add(loft(rows, "Esquerda", mat))
-    for x, y, a, l, m in ((-3.0, -0.6, 0.3, 3.0, DARK), (0.6, -0.4, 1.2, 2.7, DARK), (0.4, -0.3, -0.9, 2.4, DARK), (-0.4, 0.5, 2.5, 2.1, DARK), (2.2, -0.2, 0.2, 1.5, DARK)):
-        crack(x, y, a, l, 0.035, m)
     # Restes atrapades: un fanal ajagut, un volant, una roda i claus d'acer
     add(tube([(-3.1, -3.0, 0.16), (-1.6, -3.1, 0.20), (-0.2, -2.8, 0.18), (0.6, -2.6, 0.10)], 0.07, MELT, 4, 8))
     ring(0.20, 0.022, (1.1, 0.9, h(1.1, 0.9) + 0.05), DARK, (0.4, 0.2, 0), 14, 5)
@@ -174,9 +180,6 @@ def suelo_vitrificado():
     for i in range(9):
         x, y = rng.uniform(-3.3, 3.3), rng.uniform(-3.3, 3.3)
         shard(rng, x, y, h(x, y), rng.uniform(0.12, 0.30))
-    for i in range(5):
-        x, y = rng.uniform(-3, 3), rng.uniform(-3, 3)
-        ash_bed(x, y, rng.uniform(0.35, 0.8), 0.03 + max(0.0, h(x, y)) + 0.03, ASH, i)
 
 
 # --- Torre fosa -----------------------------------------------------------------------------------------

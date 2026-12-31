@@ -296,15 +296,15 @@ def crater_glass(rng):
     """Terra fos: vidre verd fosc amb bombolles, venes i crosta de cendra."""
     n1, n2 = grain(rng, 5), grain(rng, 14)
     flow = .5 + .5 * np.sin(TAU * (2 * X + 3 * Y) + 7 * n1 + 4 * n2)
-    img = base((.065, .125, .090)) * (.55 + .9 * flow)[..., None]
-    put(img, np.clip((flow - .72) * 3, 0, 1) * .6, (.22, .33, .20))
+    img = base((.050, .078, .062)) * (.55 + .9 * flow)[..., None]
+    put(img, np.clip((flow - .72) * 3, 0, 1) * .5, (.13, .185, .125))
     gap, _, _ = cells(rng, 7, .95)
     crack = soft(gap - .0022 - .003 * n2, .003)
     put(img, crack, (.012, .013, .012))
     bubble = soft(cells(rng, 44)[2] - .0045, .002) * (grain(rng, 20) > .5)
     put(img, bubble, (.018, .024, .020))
-    ash = np.clip((grain(rng, 8) * .6 + grain(rng, 31) * .4 - .56) * 6, 0, 1)
-    put(img, ash, (.25, .235, .21), .7 + .5 * grain(rng, 70))
+    ash = np.clip((grain(rng, 8) * .6 + grain(rng, 31) * .4 - .61) * 4, 0, 1)
+    put(img, ash, (.15, .142, .125), .7 + .5 * grain(rng, 70))
     h = flow * 9 - crack * 7 - bubble * 4 + ash * 2.5
     return img, h, .14 + .75 * ash + .3 * crack, 0 * h
 
@@ -435,9 +435,26 @@ def hydraulic(rng):
     return wear(img, rng, .28), -joint * 3, .48 + .3 * joint, 0 * r
 
 
+def plane_bark(rng):
+    """Escorça de plàtan que es pela a plaques: oliva, gris i crema, amb les vores alçades."""
+    def field(a, b, c):
+        g = .55 * grain(rng, a) + .30 * grain(rng, b) + .15 * grain(rng, c)
+        return (g - g.min()) / (g.max() - g.min())
+    img, h = base((.37, .34, .24)), np.zeros((S, S))
+    for color, cut, args in (((.50, .45, .33), .50, (5, 11, 23)), ((.30, .31, .20), .60, (6, 13, 29)), ((.70, .64, .47), .60, (5, 12, 27)), ((.78, .73, .58), .70, (7, 15, 31))):
+        f = field(*args)
+        m = np.clip((f - cut) / .012, 0, 1)
+        edge = np.clip(1 - np.abs(f - cut) / .018, 0, 1)
+        img = img * (1 - m[..., None]) + np.array(color) * m[..., None]
+        img = img * (1 - .30 * edge[..., None])
+        h = h - m * 1.6
+    fine = grain(rng, 60)
+    return img * (.90 + .16 * fine + .08 * grain(rng, 17))[..., None], h + fine * .5, .86 + .08 * fine, np.zeros((S, S))
+
+
 SETS = {f.__name__.replace("_", ""): f for f in (
     nasrid_star, nasrid_lace, nasrid_wave, yeseria, tapial, tec_solar, cabanyal_a, cabanyal_b, cabanyal_c, cabanyal_d,
-    mussels, crater_glass, mudejar, trencadis, panot, sgraffito, scale_roof, hydraulic)}
+    mussels, crater_glass, mudejar, trencadis, panot, sgraffito, scale_roof, hydraulic, plane_bark)}
 
 
 def importer(path, normal):

@@ -166,7 +166,8 @@ def pont_canonades():
     for x in (-6.0, 6.0):
         cyl(R + 0.006, 0.16, (x, PY, PZ), WATER, AXIS["x"], 26)
     n = len(P)
-    words("s", 4.0, 0.010, 0, "RIBERA N", 0.23, WHITE, 0.03)
+    for x in (-4.0, 4.0):                # a cada banda de la vàlvula: sempre se'n veu un entre tirants
+        words("s", x, 0.010, 0, "RIBERA N", 0.23, WHITE, 0.03)
 
     def onto(px, py, pz):
         a, d = pz / R, R - py

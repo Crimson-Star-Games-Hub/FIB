@@ -38,10 +38,29 @@ def cyl(r, h, loc, mat, rot=(0, 0, 0), segs=20, bevel=0.0):
     return add(L.cylinder(r, h, loc, rot, mat_name=mat, segments=segs, bevel=bevel))
 
 
+def _hoop(profile, mat, loc, rot, segs, angle):
+    """Anell de secció tancada: `L.lathe` n'hauria tapat el forat amb un disc (pneumàtics massissos)."""
+    bm = bmesh.new()
+    cols = [[bm.verts.new((r * cos(tau * i / segs), r * sin(tau * i / segs), z)) for r, z in profile] for i in range(segs)]
+    for a, b in zip(cols, cols[1:] + cols[:1]):
+        for j in range(len(profile)):
+            k = (j + 1) % len(profile)
+            bm.faces.new((a[j], b[j], b[k], a[k]))
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    obj = new_object(bm, "Anell", mat)
+    L._shade(obj, angle)
+    obj.location, obj.rotation_euler = loc, rot
+    return add(obj)
+
+
 def turn(profile, mat, loc=(0, 0, 0), rot=(0, 0, 0), segs=24, angle=40.0, smooth=0):
-    """Peça tornejada; amb `smooth` el perfil es corba entre punts."""
+    """Peça tornejada; amb `smooth` el perfil es corba entre punts. Un perfil que acaba on comença és un anell foradat."""
     if smooth:
         profile = [(max(0.0, q.x), q.y) for q in catmull([Vector((a, b, 0)) for a, b in profile], smooth)]
+    (r0, z0), (r1, z1) = profile[0], profile[-1]
+    if len(profile) > 3 and r0 > 1e-6 and abs(r0 - r1) < 1e-4 and abs(z0 - z1) < 1e-4:
+        return _hoop(profile[:-1], mat, loc, rot, segs, angle)
     return add(L.lathe(profile, mat_name=mat, segments=segs, loc=loc, rot=rot, angle=angle))
 
 

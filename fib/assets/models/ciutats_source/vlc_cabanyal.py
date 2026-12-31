@@ -541,11 +541,11 @@ def barraca():
         y = -5.3 + 0.44 * i
         pipe([(-2.65, y, zf + 2.44), (2.65, y, zf + 2.43)], 0.022, "MAT_KcThatch", 0, 5)
     rng, rows = Random(3), []
-    for i in range(170):
+    for i in range(150):
         p = Vector((rng.uniform(-2.5, 2.5), rng.uniform(-5.35, -2.75), zf + 2.46 + rng.uniform(-0.03, 0.10)))
         a = rng.random() * tau
-        rows.append(leaf_blade(p, Vector((cos(a), sin(a), rng.uniform(-0.2, 0.4))), rng.uniform(0.26, 0.42), rng.uniform(0.18, 0.28), 0.10))
-    blades(rows, "MAT_KcLeafLight")
+        rows.append((p, Vector((cos(a), sin(a), rng.uniform(-0.2, 0.4)))))
+    leafage(rows, 6, (0.17, 0.27), ("MAT_KcLeafLight",), 0.08)
     trunk([(2.25, -5.05, zf), (2.45, -5.15, zf + 1.2), (2.30, -5.0, zf + 2.4), (1.2, -4.4, zf + 2.47)], [0.055, 0.045, 0.035, 0.015], SLEEPER, 7, 0.1, 3, 4)
     box((1.5, 0.36, 0.06), (1.65, -2.95, zf + 0.45), PLANK, 0.006, segs=1)
     boxes([(1.65 + q * 0.6, -2.95, zf + 0.21, 0.07, 0.32, 0.42) for q in (-1, 1)], PLANK)
@@ -560,7 +560,7 @@ def barraca():
     with group((-3.45, 1.4, zf + 0.30), (0, radians(12), 0)):
         rowboat(0, 0, -0.30, 0.0, 3.6, 0.95, 0.40, W_CREAM, W_GREEN, True, 0.0, 2, 4)
     solid((1.0, 3.6, 0.5), (-3.45, 1.4, zf + 0.25))
-    letters("s", 0, 2.605, zf + 2.42, 0.15, "CA LA NURIETA", "MAT_KcStuccoBlue")
+    letters("s", -1.25, 2.605, zf + 2.78, 0.15, "CA LA NURIETA", "MAT_KcStuccoBlue")
     lantern_oil(0.75, -2.70, zf + 2.27, 0.10)
     pipe([(0.75, -2.58, zf + 2.27), (0.75, -2.72, zf + 2.28)], 0.012, IRON, 0, 5)
     anchor("door", (0, -2.6, zf), 0, 0.98, 2.1)

@@ -261,7 +261,9 @@ def tarima():
     add(bar3((-2.35, 1.35, h + 2.42), (2.35, 1.35, h + 2.42), 0.09, 0.09, WOOD, 0.0))
     sheet(lambda u, v: (-2.28 + 4.56 * u, 1.36 + 0.055 * sin(u * 92) * (0.4 + 0.6 * v), h + 2.40 - 2.34 * v), 96, 3, 0.012, STRIPE_A)
     scallops((-2.35, 1.27), (2.35, 1.27), h + 2.47, 13, 0.34)
-    emblem_sco("s", 0, -1.33, h + 1.55, 0.36, depth=0.05)
+    emblem_sco("s", 0, -1.285, h + 1.55, 0.36, depth=0.05)
+    for x in (-0.20, 0.20):
+        add(bar3((x, 1.262, h + 1.80), (x, 1.32, h + 2.42), 0.014, 0.014, BRASS, 0.0))
     # Faristol del subhastador i peanya de la peça
     with group((-1.45, -0.55, h)):
         panelled("s", 0, 0.27, 0.0, 0.70, 1.02, 1)

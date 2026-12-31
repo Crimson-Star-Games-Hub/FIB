@@ -41,6 +41,7 @@ const PATTERN := {
 	"SgraffitoGreen": ["sgraffito", Color(0.72, 1.0, 0.86), 0.9, 0.50, 1.2, 0.5],
 	"SgraffitoGrey": ["sgraffito", Color(0.74, 0.98, 1.22), 0.9, 0.50, 1.2, 0.5],
 	"Hydraulic": ["hydraulic", Color(1, 1, 1), 0.48, 1.25, 0.6, 0.4],
+	"PlaneBark": ["planebark", Color(1, 1, 1), 0.88, 0.45, 1.0, 0.25],
 	# Teula d'escata vidriada, per a cúpules de València, Zaragoza i Barcelona
 	"ScaleBlue": ["scaleroof", Color(0.10, 0.26, 0.52), 0.18, 0.75, 1.4, 0.4],
 	"ScaleGreen": ["scaleroof", Color(0.10, 0.36, 0.24), 0.18, 0.75, 1.4, 0.4],

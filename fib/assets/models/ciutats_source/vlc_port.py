@@ -119,7 +119,7 @@ def grua():
     thrift({ZINC: IRON, STEEL: IRON, "MAT_KcTarpBlue": "MAT_KcClothWhite", PLANK: DRIFT})
 
 
-@asset("VLC_Tinglado", "Tinglado modernista", "edifici", "valencia", budget=23000)
+@asset("VLC_Tinglado", "Tinglado modernista", "edifici", "valencia", budget=24000)
 def tinglado():
     """Nau oberta de 12 × 12 m amb el moll a 0,60 m; façanes ceràmiques a sud i a nord. Es poden encadenar per Y."""
     x0, x1, y0, y1, zf = -6.0, 6.0, -6.0, 6.0, DECK
