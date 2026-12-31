@@ -274,7 +274,7 @@ Una illa real fa [113,3 m de costat](https://www.slate.fr/story/209108/barcelone
 ### Fases
 
 - [x] **0. Base comuna.** El generador i `CityKit` accepten diversos kits, i hi ha 18 textures pròpies. Falten la línia d'aigua i els estils de façana, que es faran amb les maquetes.
-- [ ] **1. Capes de facció:** CdE (feta), Tecnat (fet), Sindicat (fet) i Horda.
+- [x] **1. Capes de facció:** CdE, Tecnat, Sindicat i Horda (104 peces).
 - [ ] **2. Els cinc kits de ciutat:** Granada, Puerto Hundido, M-Zero, Zaragoza i Barcelona.
 - [ ] **3. Les cinc maquetes**, amb conjunts i volums grisos.
 - [ ] **4. Tancament.** Fitxes de ciutat, galeria, guia per muntar una zona sense Claude i una prova real: seguir la guia de cap a peus per activar una maqueta.

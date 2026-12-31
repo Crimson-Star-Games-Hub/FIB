@@ -77,7 +77,8 @@ const PLAIN := {
 	"HordeAsh": ["plaster003", Color(0.20, 0.185, 0.17), 0.97, 0.60, 1.4, 0.6],
 	"HornBone": ["plaster001", Color(0.68, 0.59, 0.43), 0.60, 1.8, 0.7, 0.6],
 	"HornDark": ["plaster001", Color(0.16, 0.125, 0.10), 0.45, 1.8, 0.7, 0.4],
-	"Hide": ["leather027", Color(0.34, 0.21, 0.13), 0.85, 1.1, 1.2, 0.6],
+	"Hide": ["plaster003", Color(0.20, 0.115, 0.065), 0.85, 1.1, 1.1, 0.6],
+	"MeatRoasted": ["plaster001", Color(0.36, 0.145, 0.055), 0.40, 1.6, 1.0, 0.7],
 	"ArenaSand": ["ground080", Color(0.72, 0.52, 0.31), 0.97, 0.45, 1.0, 0.3],
 	"WaxCandle": ["plaster001", Color(0.78, 0.68, 0.50), 0.42, 1.2, 0.4, 0.3],
 	# Sindicat
@@ -122,6 +123,7 @@ const GLOW := {
 const GLASS := {
 	"GlassDome": [Color(0.55, 0.78, 0.76, 0.28), 0.06],
 	"GlassWaterTank": [Color(0.18, 0.52, 0.54, 0.62), 0.05],
+	"GlassWaterMurky": [Color(0.10, 0.115, 0.06, 0.93), 0.12],
 	"GlassFrost": [Color(0.80, 0.86, 0.84, 0.72), 0.45],
 	"GlassAmber": [Color(0.70, 0.42, 0.12, 0.55), 0.12],
 }

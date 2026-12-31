@@ -17,7 +17,8 @@ const KITS := {
 	"KC_": {"root": "res://assets/models/ciudad_kit/", "modules": MODULES},
 	"CDE_": {"root": "res://assets/models/ciutats/cde/", "modules": [
 		"cde_aigua", "cde_carrer", "cde_energia", "cde_obra", "cde_poder", "cde_vehicles", "cde_vivenda"]},
-	"HOR_": {"root": "res://assets/models/ciutats/hor/", "modules": []},
+	"HOR_": {"root": "res://assets/models/ciutats/hor/", "modules": [
+		"hor_campamento", "hor_matadores", "hor_obra", "hor_purgatorio", "hor_trofeus", "hor_vehiculos"]},
 	"TEC_": {"root": "res://assets/models/ciutats/tec/", "modules": [
 		"tec_barri", "tec_ciencia", "tec_maquines", "tec_obra", "tec_transport"]},
 	"SCO_": {"root": "res://assets/models/ciutats/sco/", "modules": [
