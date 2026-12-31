@@ -33,6 +33,7 @@ func _init() -> void:
 		_sala("Mercado Central", [-8.6, 8.6, 77.7, 102.3], "Mercado", "market", "Mercat de ferro, amb repartiment per torns.", {"icon": "market", "reach": 2.0}),
 	], MAP_BLOCKS)
 	default_arrival = &"fast_travel_zaragoza"
+	caravan = {"position": Vector3(54.5, 5.05, -79.0), "yaw": PI * 0.5, "look": 6102}
 	arrivals = {
 		"fast_travel_zaragoza": {"position": Vector3(46.0, 5.2, -80.0), "yaw": PI},
 		"zaragoza_from_aljaferia": {"position": Vector3(-60.0, 5.2, 62.0), "yaw": -PI * 0.5},

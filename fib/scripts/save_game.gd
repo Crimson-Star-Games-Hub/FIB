@@ -450,6 +450,7 @@ func _restore_data(data: Dictionary) -> bool:
 	# DayNight: en restaurar-los comprovem si ja ha vençut.
 	if DialogueManager.has_method("resolve_mayor_departure"):
 		DialogueManager.resolve_mayor_departure()
+	TravelDiscovery.migrate(DialogueManager.flags)
 
 	var quests: Dictionary = data.get("quests", {})
 	QuestManager.restore_from_save_data(quests)

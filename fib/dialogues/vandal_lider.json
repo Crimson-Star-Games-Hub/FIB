@@ -226,7 +226,7 @@
 		{"claim_quest_reward": "successio"}
 	  ],
 	  "choices": [
-		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "vandalo"}
+		{"label": "Que quedi escrit.", "action": "epilogue", "epilogue": "vandalo"}
 	  ]
 	},
 	"javier_post": {

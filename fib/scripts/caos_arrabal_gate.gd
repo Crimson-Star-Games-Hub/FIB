@@ -33,6 +33,8 @@ const TRIGGER_SIZE := Vector3(10.0, 4.0, 1.6)
 const TRIGGER_TITLE := "EL RASO"
 const TRIGGER_ARRIVAL := &"raso_from_ciudad_caos"
 const LANDMARK_POS := Vector3(0.0, 1.6, 38.2)
+## Camió de la caravana, a llevant de l'entrada: el traginer és al camp `caravan` de la fitxa.
+const CARAVAN_POS := Vector3(11.4, 0.0, 39.25)
 
 var _b
 
@@ -49,6 +51,7 @@ func build(parent: Node3D) -> void:
 	_build_wall(root)
 	_build_exit_trigger(root)
 	_build_landmark(root)
+	CityKit.spawn(root, "SCO_CamionCaravana", CARAVAN_POS, 180.0)
 
 
 func _build_arch(root: Node3D) -> void:

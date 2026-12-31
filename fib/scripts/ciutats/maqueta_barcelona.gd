@@ -53,6 +53,8 @@ const PECES := [
 	["CDE_Mur", -53.2, CARRER, -5.5, 90, {"clavada": true}],
 	["SCO_Garita", -5.4, CARRER, 66.7, 180],
 	["SCO_Garita", 5.4, CARRER, 66.7, 180],
+	# Parada de la caravana (`Caravan`): el traginer és al camp `caravan` de la fitxa
+	["SCO_CamionCaravana", 13.0, CARRER, 62.0, 180],
 	# --- L'eix: arc, metro, pont entre illes i temple -------------------------------
 	["BCN_ArcTriomf", 0, CARRER, 57.0, 0],
 	["BCN_MurCarrer", 14.2, 0, 57.0, 180],

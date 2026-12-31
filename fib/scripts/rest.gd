@@ -7,7 +7,7 @@ extends RefCounted
 ## Part de la salut màxima que torna una hora de son: vuit hores en llit de
 ## motel no arriben a curar-te del tot si estàs molt ferit.
 const HEAL_PER_HOUR := 0.08
-## Segons de joc que consumeix cada hora dormida (efectes de la Tiza...).
+## Segons de joc que consumeix cada hora (efectes de la Tiza...).
 const SECONDS_PER_HOUR := 60.0
 const FADE_SECONDS := 1.4
 
@@ -30,12 +30,17 @@ static func sleep_until(tree: SceneTree, hour: float) -> void:
 	if hours <= 0.0 or not is_safe(tree):
 		return
 	_fade(tree)
-	DayNight.skip_hours(hours)
-	GameState.advance_tiza_effects(hours * SECONDS_PER_HOUR)
+	pass_hours(hours)
 	var health: Health = GameState.health
-	GameState.digestion.tick(hours * SECONDS_PER_HOUR, health)
 	health.set_current_hp(health.current_hp() + health.max_hp() * HEAL_PER_HOUR * hours)
 	SaveGame.request_autosave()
+
+
+## Fa passar unes hores de cop, dormint o de viatge, amb tot el que hi va lligat.
+static func pass_hours(hours: float) -> void:
+	DayNight.skip_hours(hours)
+	GameState.advance_tiza_effects(hours * SECONDS_PER_HOUR)
+	GameState.digestion.tick(hours * SECONDS_PER_HOUR, GameState.health)
 
 
 static func _fade(tree: SceneTree) -> void:

@@ -47,6 +47,9 @@ var arrivals: Dictionary = {}
 var default_arrival: StringName = &""
 ## Portals que uneixen aquest lloc (costat `b`) amb un d'anterior (costat `a`).
 var portals: Array = []
+## Parada de la caravana (`Caravan`), només a les capitals: `position` i `yaw` del traginer i `look`, la
+## llavor del seu aspecte. El camió és una peça del món.
+var caravan: Dictionary = {}
 
 # --- Aspecte ------------------------------------------------------------------
 ## Paleta de 6 colors (`ZonePalette`) i noms alternatius de la zona.

@@ -110,7 +110,7 @@ func test_nodes_follow_script_order_and_navigate() -> void:
 	assert_true(screen.select_npc("raso_pescador"),
 		"S'ha de poder seleccionar el Pescador")
 	var expected := ["alcalde_marxat", "successio_opina", "greeting",
-		"passat", "comerc", "peix", "poble", "cala"]
+		"passat", "comerc", "peix", "costa", "poble", "cala"]
 	assert_eq(screen._node_ids.size(), expected.size(),
 		"El Pescador ha de tenir els nodes del fitxer")
 	for i in range(expected.size()):
@@ -120,7 +120,7 @@ func test_nodes_follow_script_order_and_navigate() -> void:
 	assert_eq(screen.current_node_id(), "alcalde_marxat",
 		"Ha de començar pel primer node del fitxer")
 	var first_text: String = screen.current_view_text()
-	assert_contains(first_text, "NODE 1 / 8", "Ha de mostrar la posició del node")
+	assert_contains(first_text, "NODE 1 / 9", "Ha de mostrar la posició del node")
 	assert_contains(first_text, "alcalde_marxat", "Ha de mostrar l'id del node")
 	assert_contains(first_text, "PESCADOR", "Ha de mostrar el parlant")
 	assert_contains(first_text, "Ara l'Ajuntament",
@@ -129,7 +129,7 @@ func test_nodes_follow_script_order_and_navigate() -> void:
 	assert_true(screen.step_node(1), "Ha de poder avançar al node següent")
 	assert_eq(screen.current_node_id(), "successio_opina",
 		"El segon node ha de ser el següent del fitxer")
-	assert_contains(screen.current_view_text(), "NODE 2 / 8",
+	assert_contains(screen.current_view_text(), "NODE 2 / 9",
 		"Ha d'actualitzar la posició en avançar")
 	assert_true(screen.step_node(-1), "Ha de poder tornar al node anterior")
 	assert_eq(screen.current_node_id(), "alcalde_marxat",

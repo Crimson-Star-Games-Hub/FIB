@@ -67,15 +67,9 @@ var _protection_label: Label
 var _reloading := false
 var _inventory: InventoryScreen
 var _note_reader = null
-## Epíleg pendent d'obrir quan es tanqui el modal actual (p. ex. si venç el
-## termini de Successió mentre el jugador té l'inventari o un diàleg obert).
-var _pending_epilogue: StringName = &""
 ## Cert quan el lector de notes s'ha obert des de l'inventari per tornar-hi
 ## en tancar-se.
 var _return_to_inventory_after_note := false
-## Cert mentre el document obert és l'epíleg de la Successió: en tancar-se,
-## el jugador marxa directament cap a Ciudad Caos.
-var _epilogue_travel_pending := false
 var _dialogue: DialogueScreen
 var _shop: ShopScreen
 var _loot: LootScreen
@@ -509,8 +503,6 @@ func open_note(title: String, body: String) -> bool:
 		return false
 	_return_to_inventory_after_note = false
 	_note_reader.set_document(title, body)
-	_note_reader.set_close_hint("")
-	_epilogue_travel_pending = false
 	return _open_modal(&"note", _note_reader)
 
 
@@ -525,30 +517,15 @@ func _on_inventory_note_requested(def: ItemDef) -> void:
 	if not _open_modal(&"note", _note_reader):
 		_return_to_inventory_after_note = false
 		_open_modal(&"inventory", _inventory)
+		return
+	TravelDiscovery.read_document(def)
 
 
 func _on_note_closed() -> void:
 	_close_modal(&"note", _note_reader)
-	if _epilogue_travel_pending:
-		_epilogue_travel_pending = false
-		_travel_to_ciudad_caos()
-		return
 	if _return_to_inventory_after_note:
 		_return_to_inventory_after_note = false
 		_open_modal(&"inventory", _inventory)
-
-
-## En tancar l'epíleg de la Successió, el jugador emprèn el camí cap a Ciudad
-## Caos amb l'arribada declarada a `SceneTransitions`.
-func _travel_to_ciudad_caos() -> void:
-	if not DialogueManager.get_flag("caos_desbloquejat", false):
-		return
-	var scene_path: String = SceneTransitionsScript.scene_path("caos_arrabal")
-	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):
-		return
-	GameState.set_pending_arrival(&"caos_arrabal_from_epilogue")
-	GameState.modal_open = true
-	LoadingScreen.change_scene_to(scene_path, "CIUDAD CAOS")
 
 
 # --- Missions ------------------------------------------------------------------
@@ -578,6 +555,11 @@ func open_travel_map() -> void:
 	_open_modal(&"map", _map, _map.open_travel)
 
 
+## Mapa global per triar destí, obert des del diàleg d'un traginer.
+func _open_caravan_map() -> void:
+	_open_modal(&"map", _map, _map.open_caravan)
+
+
 func _on_map_closed() -> void:
 	_close_modal(&"map", _map)
 
@@ -601,6 +583,8 @@ func _connect_shop() -> void:
 	if DialogueManager.has_signal("shop_requested") \
 			and not DialogueManager.shop_requested.is_connected(_on_shop_requested):
 		DialogueManager.shop_requested.connect(_on_shop_requested)
+	if not DialogueManager.caravan_requested.is_connected(_open_caravan_map):
+		DialogueManager.caravan_requested.connect(_open_caravan_map)
 
 
 # --- Epíleg de Successió ------------------------------------------------------
@@ -614,26 +598,23 @@ func _connect_epilogue() -> void:
 ## Un diàleg final de Successió (o el venciment del termini) demana mostrar la
 ## crònica del nou govern. S'obre amb el lector de documents quan no hi ha cap
 ## altre modal obert.
-func _on_epilogue_requested(epilogue_id: StringName) -> void:
-	if epilogue_id == &"":
-		return
-	_pending_epilogue = epilogue_id
+func _on_epilogue_requested(_epilogue_id: StringName) -> void:
 	_try_open_pending_epilogue()
 
 
+## La crònica pendent viu a `DialogueManager`: si el termini venç mentre el jugador viatja, l'obre el HUD
+## de l'escena on arriba.
 func _try_open_pending_epilogue() -> void:
-	if _pending_epilogue == &"":
+	var id := DialogueManager.pending_chronicle()
+	# En acabar de carregar, `LoadingScreen` buida la pila de modals: la nota quedaria oberta amb el joc en marxa.
+	if id == &"" or GameState.modal_open or LoadingScreen.is_loading():
 		return
-	var title: String = SuccessionRegistryScript.epilogue_title(_pending_epilogue)
-	var body: String = SuccessionRegistryScript.epilogue_full_body(
-		_pending_epilogue, DialogueManager.flags)
-	if title.is_empty():
-		_pending_epilogue = &""
-		return
-	if open_note(title, body):
-		_epilogue_travel_pending = true
-		_note_reader.set_close_hint("Tanca per marxar cap a Ciudad Caos")
-		_pending_epilogue = &""
+	var title: String = SuccessionRegistryScript.epilogue_title(id)
+	var here := GameState.current_provincial_location()
+	var away := here != &"" and here != ProvincialMapDataScript.LOCATION_RASO
+	var body: String = SuccessionRegistryScript.epilogue_full_body(id, DialogueManager.flags, away)
+	if title.is_empty() or open_note(title, body):
+		DialogueManager.clear_pending_chronicle()
 
 
 ## El diàleg d'un venedor demana obrir la botiga: el diàleg ja s'ha tancat i
@@ -1305,12 +1286,13 @@ func _maybe_show_succession_intro() -> void:
 	_play_ui("confirm")
 
 
-## Avís emergent quan es descobreix una ubicació del mapa provincial.
-func _on_provincial_location_discovered(location_id: StringName) -> void:
+## Avís emergent quan es descobreix una ubicació del mapa, i de qui s'ha après.
+func _on_provincial_location_discovered(location_id: StringName, source: String) -> void:
 	var location_name := ProvincialMapDataScript.display_name(location_id)
 	if location_name.is_empty():
 		return
-	_feedback_text("NOU LLOC AL MAPA: %s" % location_name.to_upper(), "quest")
+	var text := "NOU LLOC AL MAPA: %s" % location_name.to_upper()
+	_feedback_text(text if source.is_empty() else "%s · segons %s" % [text, source], "quest")
 
 
 func _connect_dialogue_rewards() -> void:

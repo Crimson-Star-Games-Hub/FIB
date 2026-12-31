@@ -92,6 +92,10 @@ var _prov_travel_button: Button
 var _prov_rations_label: Label
 var _prov_selected: StringName = &""
 var _prov_feedback := ""
+## Cert quan el mapa l'ha obert un traginer: les capitals de fora es fan amb caravana.
+var _by_caravan := false
+## Destí que ja s'ha avisat que farà vèncer alguna missió: el segon clic hi va.
+var _warned_target: StringName = &""
 
 
 func _ready() -> void:
@@ -167,10 +171,19 @@ func open_travel() -> void:
 	_set_view_mode("global")
 
 
+## Obre el mapa global per triar on porta la caravana.
+func open_caravan() -> void:
+	open()
+	_by_caravan = true
+	_set_view_mode("global")
+
+
 func open() -> void:
 	_active_map = _resolve_map_id()
 	_floor = _player_floor_for(_active_map)
 	_view_mode = "local"
+	_by_caravan = false
+	_warned_target = &""
 	_prov_feedback = ""
 	_prov_selected = &""
 	visible = true
@@ -959,80 +972,47 @@ func _refresh_provincial() -> void:
 		_prov_selected = current if ProvincialMapDataScript.has_location(current) \
 			else ProvincialMapDataScript.STARTING_LOCATION
 	_provincial_map.call("set_state", current, discovered, _prov_selected, _view_mode == "global")
-	_update_provincial_info(gs, current)
+	_update_provincial_info(current)
 
 
-func _update_provincial_info(gs: Node, current: StringName) -> void:
+func _update_provincial_info(current: StringName) -> void:
 	var data := ProvincialMapDataScript.location(_prov_selected)
-	var title_name := String(data.get("full_name", data.get("name", "")))
-	_prov_title.text = title_name.to_upper()
-	var ration_count := 0
-	if gs != null:
-		var inv = gs.get("inventory")
-		if inv != null and inv.has_method("count_of"):
-			ration_count = int(inv.call("count_of", ProvincialMapDataScript.RATION_ID))
-	_prov_rations_label.text = "RACIONS: %d" % ration_count
-
-	var discovered := false
-	if gs != null and gs.has_method("is_provincial_location_discovered"):
-		discovered = bool(gs.call("is_provincial_location_discovered", _prov_selected))
-	var can_go := false
-	var travel_text := "VIATJAR"
-	var lines := PackedStringArray()
-	lines.append(String(data.get("description", "")))
-	if current == _prov_selected and current != &"":
-		lines.append("Ets aquí. Tria una altra ubicació per viatjar.")
-		travel_text = "ETS AQUÍ"
-	elif not discovered:
-		var hint := String(data.get("discover_hint", ""))
-		lines.append(("Per descobrir. " + hint).strip_edges())
-		travel_text = "PER DESCOBRIR"
-	elif gs != null and gs.has_method("evaluate_fast_travel"):
-		var check: Dictionary = gs.call("evaluate_fast_travel", current, _prov_selected)
-		if bool(check.get("ok", false)):
-			can_go = true
-			var cost := int(check.get("cost", 0))
-			var cost_text := "1 ració" if cost == 1 else "%d racions" % cost
-			var missing := int(check.get("missing", 0))
-			travel_text = "VIATJAR · %s" % cost_text
-			if missing > 0:
-				travel_text = "MARXA FORÇADA · -%d DE SALUT" % ceili(float(check["health_loss"]))
-				lines.append("Des de %s: %s, i te'n falten %d. Hi pots anar igualment, però hi arribaràs malferit." % [
-					ProvincialMapDataScript.display_name(current), cost_text, missing])
-			else:
-				lines.append("Viatge des de %s · Cost: %s." % [
-					ProvincialMapDataScript.display_name(current), cost_text])
-		else:
-			lines.append(String(check.get("reason", "No es pot viatjar.")))
+	_prov_title.text = String(data.get("full_name", data.get("name", ""))).to_upper()
+	_prov_rations_label.text = "VAINES: %d" % GameState.inventory.vaines if _by_caravan \
+		else "RACIONS: %d" % GameState.inventory.count_of(ProvincialMapDataScript.RATION_ID)
+	var info := TravelInfo.describe(current, _prov_selected, _by_caravan)
+	var lines: PackedStringArray = info["lines"]
 	if not _prov_feedback.is_empty():
 		lines.append(_prov_feedback)
 	_prov_status.text = "\n".join(lines)
-	_prov_travel_button.text = travel_text
-	_prov_travel_button.disabled = not can_go
+	_prov_travel_button.text = "PUJAR-HI IGUALMENT" if _warned_target == _prov_selected else String(info["button"])
+	_prov_travel_button.disabled = not info["can_go"]
 
 
-## Executa el viatge seleccionat: GameState comprova i gasta les racions,
-## desa l'arribada pendent i aquí es carrega l'escena amb la pantalla de càrrega.
+## Executa el viatge seleccionat: GameState o la caravana el cobren i en desen l'arribada, i aquí es
+## carrega l'escena.
 func _on_travel_pressed() -> void:
 	if _view_mode == "local":
 		return
-	var gs := get_node_or_null("/root/GameState")
-	if gs == null:
+	var current := GameState.current_provincial_location()
+	var info := TravelInfo.describe(current, _prov_selected, _by_caravan)
+	if not info["can_go"]:
 		return
-	var current: StringName = &""
-	if gs.has_method("current_provincial_location"):
-		current = StringName(gs.call("current_provincial_location"))
-	var result: Dictionary = gs.call("try_fast_travel", _prov_selected, current)
-	if not bool(result.get("ok", false)):
-		_prov_feedback = String(result.get("reason", "No s'ha pogut iniciar el viatge."))
+	if info["late"] and _warned_target != _prov_selected:
+		_warned_target = _prov_selected
 		_refresh()
 		return
-	var scene_path := String(result.get("scene_path", ""))
-	var title := String(result.get("title", ""))
+	var result: Dictionary = GameState.try_fast_travel(_prov_selected, current) \
+		if ProvincialMapDataScript.same_province(current, _prov_selected) \
+		else Caravan.depart(current, _prov_selected)
+	if not result["ok"]:
+		_prov_feedback = String(result["reason"])
+		_refresh()
+		return
 	_close()
-	var loading := get_node_or_null("/root/LoadingScreen")
-	if loading != null and loading.has_method("change_scene_to") and not scene_path.is_empty():
-		loading.call("change_scene_to", scene_path, title)
+	# Cap altra pantalla no s'ha d'obrir mentre es canvia d'escena.
+	GameState.modal_open = true
+	LoadingScreen.change_scene_to(String(result["scene_path"]), String(result["title"]))
 
 
 ## Títol del mapa. Les cases comparteixen escena, així que el nom surt de la

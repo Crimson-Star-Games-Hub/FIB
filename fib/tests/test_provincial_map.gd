@@ -61,19 +61,14 @@ func _cost(from_id: StringName, to_id: StringName) -> int:
 
 func test_cost_grows_with_distance_and_needs_no_stopovers() -> void:
 	for row: Array in [[&"raso", &"naufragi", 1], [&"raso", &"camp_vandals", 1], [&"naufragi", &"camp_vandals", 2],
-			[&"raso", &"ciudad_caos", 2], [&"ciudad_caos", &"granada", 3], [&"ciudad_caos", &"zaragoza", 4], [&"zaragoza", &"m_zero", 3]]:
+			[&"raso", &"ciudad_caos", 2], [&"ciudad_caos", &"granada", -1], [&"zaragoza", &"m_zero", -1]]:
 		assert_eq(_cost(row[0], row[1]), row[2], "%s > %s" % [row[0], row[1]])
 	for from_id in ProvincialMapDataScript.ORDER:
 		assert_eq(_cost(from_id, from_id), 0)
 		for to_id in ProvincialMapDataScript.ORDER:
 			assert_eq(_cost(from_id, to_id), _cost(to_id, from_id), "Anar i tornar costa igual: %s, %s" % [from_id, to_id])
-			if from_id != to_id:
+			if from_id != to_id and ProvincialMapDataScript.same_province(from_id, to_id):
 				assert_gt(_cost(from_id, to_id), 0, "Cap viatge no és gratis")
-	assert_true(_cost(&"zaragoza", &"m_zero") < _cost(&"zaragoza", &"ciudad_caos") + _cost(&"ciudad_caos", &"m_zero"),
-		"De Zaragoza a M-Zero no s'ha de passar per Ciudad Caos")
-	assert_true(_cost(&"ciudad_caos", &"puerto_hundido") < _cost(&"ciudad_caos", &"zaragoza"))
-	assert_true(_cost(&"ciudad_caos", &"zaragoza") < _cost(&"granada", &"barcelona"), "Com més lluny, més car")
-	assert_true(_cost(&"raso", &"granada") > _cost(&"ciudad_caos", &"granada"), "Fora de la capital s'hi suma el tram local")
 	assert_eq(_cost(&"raso", &"inventat"), -1)
 
 
@@ -136,20 +131,33 @@ func test_fast_travel_spends_rations_and_sets_pending_arrival() -> void:
 
 func test_forced_march_costs_health_but_never_kills() -> void:
 	_new_character()
-	GameState.discover_provincial_location(&"barcelona")
+	GameState.discover_provincial_location(&"ciudad_caos")
 	GameState.force_add_item(ItemDB.racio(), 1)
 	var hp := GameState.health.current_hp()
-	var plan := GameState.evaluate_fast_travel(&"ciudad_caos", &"barcelona")
+	var plan := GameState.evaluate_fast_travel(&"raso", &"ciudad_caos")
 	assert_eq(int(plan["missing"]), int(plan["cost"]) - 1)
 	assert_gt(float(plan["health_loss"]), 0.0)
 	assert_eq(GameState.health.current_hp(), hp, "Mirar el viatge no gasta res")
-	assert_true(bool(GameState.try_fast_travel(&"barcelona", &"ciudad_caos")["ok"]))
+	assert_true(bool(GameState.try_fast_travel(&"ciudad_caos", &"raso")["ok"]))
 	assert_eq(GameState.inventory.count_of(&"racio"), 0, "Es gasten les racions que hi ha")
 	assert_true(GameState.health.current_hp() < hp, "Les que falten es paguen amb salut")
 	for i in 12:
-		assert_true(bool(GameState.try_fast_travel(&"barcelona", &"raso")["ok"]), "Sempre s'ha de poder marxar")
+		assert_true(bool(GameState.try_fast_travel(&"raso", &"ciudad_caos")["ok"]), "Sempre s'ha de poder marxar")
 	assert_gt(GameState.health.current_hp(), 0.0, "La marxa forçada no mata")
 	GameState.take_pending_arrival()
+	_new_character()
+
+
+func test_nobody_walks_to_another_province() -> void:
+	_new_character()
+	GameState.discover_provincial_location(&"granada")
+	GameState.force_add_item(ItemDB.racio(), 9)
+	for from_id: StringName in [&"raso", &"ciudad_caos"]:
+		var trip := GameState.try_fast_travel(&"granada", from_id)
+		assert_false(bool(trip["ok"]), "De %s a Granada no s'hi va a peu" % from_id)
+		assert_contains(String(trip["reason"]), "massa lluny")
+	assert_eq(GameState.inventory.count_of(&"racio"), 9)
+	assert_eq(GameState.pending_arrival, &"")
 	_new_character()
 
 
@@ -173,7 +181,7 @@ func test_only_one_path_is_drawn() -> void:
 	panel.size = Vector2(680, 430)
 	var known := {"raso": true, "ciudad_caos": true, "zaragoza": true, "m_zero": true}
 	panel.set_state(&"zaragoza", known, &"m_zero", true)
-	assert_eq(panel.travel_path(), {"from": &"zaragoza", "to": &"m_zero", "cost": 3})
+	assert_eq(panel.travel_path(), {"from": &"zaragoza", "to": &"m_zero", "label": "%d km" % ProvincialMapDataScript.distance_km(&"zaragoza", &"m_zero")})
 	panel._hovered_location = &"ciudad_caos"
 	assert_eq(panel.travel_path()["to"], &"ciudad_caos", "Mana el lloc que s'assenyala")
 	panel._hovered_location = &"granada"

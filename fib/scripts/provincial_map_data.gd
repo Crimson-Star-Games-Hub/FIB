@@ -1,7 +1,8 @@
 class_name ProvincialMapData
 extends RefCounted
-## Dades dels **mapes provincial i global**: províncies, llocs i cost de cada viatge en racions.
-## No hi ha rutes: des d'on ets es va directament a qualsevol lloc descobert.
+## Dades dels **mapes provincial i global**: províncies, llocs, distàncies i cost en racions d'anar a peu.
+## No hi ha rutes. Dins d'una província es va a peu a qualsevol lloc descobert; d'una a una altra, no
+## (`Caravan`).
 ##
 ## És l'única font de veritat per al mapa provincial (`MapScreen` /
 ## `ProvincialMap`), per a l'estat persistent de `GameState` i per al viatge
@@ -37,7 +38,7 @@ const ORDER: Array[StringName] = [
 ## Ubicació coneguda des del primer moment: El Raso és el nucli del joc.
 const STARTING_LOCATION := LOCATION_RASO
 
-## Cost dels viatges de llarg abast amb la moneda de viatge (`ItemDB.racio()`).
+## Moneda dels viatges a peu (`ItemDB.racio()`).
 const RATION_ID := &"racio"
 
 ## Províncies del mapa GLOBAL. Cada una té una ciutat al centre (`capital`), que és el node
@@ -100,7 +101,7 @@ const LOCATIONS := {
 		"travel_title": "CIUDAD CAOS",
 		"subtitle": "El Arrabal, la ciutat que no es va refer",
 		"description": "L'antiga Múrcia, en ruïnes i en mans de ningú. El Arrabal n'és la porta d'entrada.",
-		"discover_hint": "Arriba a El Arrabal després de la Successió.",
+		"discover_hint": "Segueix la carretera de llevant d'El Raso fins a El Arrabal.",
 		"scene_id": "caos_arrabal",
 		"map_id": "caos_arrabal",
 		"x": 0.47,
@@ -173,13 +174,14 @@ const LOCATIONS := {
 	},
 }
 
-## Cost d'un viatge: surt de la distància en línia recta, no d'una llista de rutes.
-## Racions fixes i per unitat de mapa entre dues capitals (alçada de la península = 1).
-const GLOBAL_BASE := 1.0
-const GLOBAL_RATE := 7.0
-## Racions per unitat de mapa dins d'una província, que és més llarga de nord a sud que el dibuix.
+## Els costos surten de la distància en línia recta, no d'una llista de rutes. A peu només es va d'un lloc
+## a un altre de la mateixa província, i es paga amb racions: tantes per unitat de mapa. Una província és
+## més llarga de nord a sud que el dibuix.
 const LOCAL_RATE := 3.0
 const LOCAL_STRETCH := 1.6
+## Quilòmetres per unitat del mapa global (alçada de la península = 1) i del d'una província.
+const KM_GLOBAL := 870.0
+const KM_LOCAL := 60.0
 
 ## Arribada de cada destinació, vingui d'on vingui. Totes són punts segurs fora dels passos.
 const ARRIVALS := {
@@ -212,25 +214,33 @@ static func display_name(location_id: StringName) -> String:
 	return String(location(location_id).get("name", ""))
 
 
-## Racions que costa anar d'un lloc a un altre, sempre pel camí directe; -1 si algun no existeix.
-## Entre províncies s'hi sumen els trams de cada lloc fins a la seva capital.
+## Racions que costa anar a peu d'un lloc a un altre; -1 si algun no existeix o és d'una altra província.
 static func travel_cost(from_id: StringName, to_id: StringName) -> int:
-	if not has_location(from_id) or not has_location(to_id):
+	if not has_location(from_id) or not same_province(from_id, to_id):
 		return -1
 	if from_id == to_id:
 		return 0
-	return maxi(1, roundi(_travel_rations(from_id, to_id)))
+	return maxi(1, roundi(_local_distance(from_id, to_id) * LOCAL_RATE))
 
 
-static func _travel_rations(from_id: StringName, to_id: StringName) -> float:
+## Quilòmetres entre dos llocs. Entre províncies s'hi sumen els trams de cada lloc fins a la seva capital.
+static func distance_km(from_id: StringName, to_id: StringName) -> int:
+	if same_province(from_id, to_id):
+		return roundi(_local_distance(from_id, to_id) * KM_LOCAL)
 	var from_province := province_of(from_id)
 	var to_province := province_of(to_id)
-	if from_province == to_province:
-		return _local_position(from_id).distance_to(_local_position(to_id)) * LOCAL_RATE
 	var road := _global_position(from_province).distance_to(_global_position(to_province))
-	var legs := _local_position(from_id).distance_to(_local_position(capital_of(from_province))) \
-		+ _local_position(to_id).distance_to(_local_position(capital_of(to_province)))
-	return GLOBAL_BASE + road * GLOBAL_RATE + legs * LOCAL_RATE
+	var legs := _local_distance(from_id, capital_of(from_province)) \
+		+ _local_distance(to_id, capital_of(to_province))
+	return roundi(road * KM_GLOBAL + legs * KM_LOCAL)
+
+
+static func same_province(from_id: StringName, to_id: StringName) -> bool:
+	return province_of(from_id) == province_of(to_id)
+
+
+static func _local_distance(from_id: StringName, to_id: StringName) -> float:
+	return _local_position(from_id).distance_to(_local_position(to_id))
 
 
 static func _local_position(location_id: StringName) -> Vector2:

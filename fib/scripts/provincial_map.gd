@@ -165,7 +165,7 @@ func _node_of(location_id: StringName) -> StringName:
 	return ProvincialMapDataScript.capital_of(ProvincialMapDataScript.province_of(location_id)) if _global else location_id
 
 
-## Camí que es dibuixa: `{from, to, cost}`, o buit si no n'hi ha cap. Mana el lloc que s'assenyala.
+## Camí que es dibuixa: `{from, to, label}`, o buit si no n'hi ha cap. Mana el lloc que s'assenyala.
 func travel_path() -> Dictionary:
 	if _current_location == &"":
 		return {}
@@ -174,7 +174,7 @@ func travel_path() -> Dictionary:
 		if target == &"" or target == from or not _is_discovered(target):
 			continue
 		if from in shown_locations() and target in shown_locations():
-			return {"from": from, "to": target, "cost": ProvincialMapDataScript.travel_cost(_current_location, target)}
+			return {"from": from, "to": target, "label": TravelInfo.path_label(_current_location, target)}
 	return {}
 
 
@@ -257,8 +257,7 @@ func _draw_path_badge(font: Font) -> void:
 	var path := travel_path()
 	if font == null or path.is_empty():
 		return
-	var cost := int(path["cost"])
-	var text := "1 ració" if cost == 1 else "%d racions" % cost
+	var text := String(path["label"])
 	var points := _path_points(path)
 	var pos := points[points.size() / 2]
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x

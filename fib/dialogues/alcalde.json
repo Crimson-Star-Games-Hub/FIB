@@ -323,6 +323,7 @@
 	"plans": {
 	  "speaker": "Alcalde",
 	  "text": "Hauré de completar la meva missió i arribar a Granada. No puc quedar-me aquí per sempre.\n\nEls drons són només l'inici. Tenen un arsenal molt més gros. Ara vindran els androides moderns, immunes als inhibidors. I hauré de posar-me en marxa un altre cop.\n\nHauré de buscar la forma d'anar cap al sud. Potser una caravana, potser vaig sol i intento no cridar l'atenció.\n\nTot hauria estat més fàcil amb un helicòpter. Però fa massa anys que no en queda cap en vol.\n\nJa ho pensaré. Necessito uns dies per avaluar la situació.",
+	  "effects": [{"discover_location": "granada"}],
 	  "choices": [
 		{"label": "Però si te'n vas, què li passarà al Raso?", "next": "plans_1"}
 	  ]
@@ -358,7 +359,7 @@
 	"comiat": {
 	  "speaker": "Alcalde",
 	  "text": "Això és tot el que sé. Jo he de preparar el meu viatge cap a Granada.\n\nA reveure. Els nostres camins es separaran un altre cop, però alguna cosa em diu que no serà l'últim cop que ens veurem.",
-	  "effects": [{"flag": "alcalde_sortida_pendent", "value": true}],
+	  "effects": [{"discover_location": "granada"}, {"flag": "alcalde_sortida_pendent", "value": true}],
 	  "choices": [
 		{"label": "Adéu.", "next": null}
 	  ]

@@ -493,6 +493,7 @@
     },
     {
       "id": "successio_rumor_carlos",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -508,6 +509,7 @@
     },
     {
       "id": "successio_rumor_rector",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -523,6 +525,7 @@
     },
     {
       "id": "successio_rumor_doctor",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -538,6 +541,7 @@
     },
     {
       "id": "successio_rumor_javier",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -553,6 +557,7 @@
     },
     {
       "id": "successio_pressa",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -569,6 +574,7 @@
     },
     {
       "id": "successio_ultim_dia",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -585,6 +591,7 @@
     },
     {
       "id": "successio_andres_guarda",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -602,6 +609,7 @@
     },
     {
       "id": "successio_garcia_carlos",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -616,6 +624,21 @@
         {"speaker": "b", "text": "En Carlos? Aquell home no seu amb ningú que no li apunti amb una pistola."},
         {"speaker": "a", "text": "Potser el Sargento li ha recordat qui té les armes de debò."},
         {"speaker": "b", "text": "O potser el metge és l'únic que encara cura les ferides d'El Raso."}
+      ]
+    },
+    {
+      "id": "raso_m_zero",
+      "place": "raso",
+      "a": "*",
+      "b": "*",
+      "weight": 3,
+      "condition": {"knows": "m_zero", "value": false},
+      "discovers": "m_zero",
+      "lines": [
+        {"speaker": "a", "text": "Ha passat un traginer que venia de M-Zero. Diu que la Horda hi torna a desfilar."},
+        {"speaker": "b", "text": "I això on para?"},
+        {"speaker": "a", "text": "Terra endins, molt amunt. L'antic Madrid. Hi tenen la capital, a la vora d'un forat."},
+        {"speaker": "b", "text": "Doncs que s'hi quedin. De gent que desfila, aquí ja n'hem tinguda prou."}
       ]
     }
   ]

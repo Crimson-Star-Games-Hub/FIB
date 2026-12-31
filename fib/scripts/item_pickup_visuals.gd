@@ -62,6 +62,8 @@ const ITEM_ASSETS := {
 	&"nota_contracte": &"contract_note",
 	&"paper_contrasenya": &"password_note",
 	&"registre_estacion": &"paper_note",
+	&"itinerari_alcalde": &"paper_note",
+	&"full_quadern_bord": &"wet_paper",
 	&"vaines": &"coin_pile",
 	&"radio_alt_rang": &"field_radio",
 	&"nucli_sentinella": &"sentinel_core",

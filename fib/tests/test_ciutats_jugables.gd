@@ -10,11 +10,11 @@ const IDS := [
 	"barcelona", "barcelona_vella", "barcelona_port", "barcelona_montjuic", "barcelona_metro",
 ]
 const INTERIORS := ["puerto_hundido_llotja", "m_zero_metro", "barcelona_metro"]
-## Ciutat: [des d'on s'hi va, racions, escena on hi ha la fita que la descobreix].
+## Ciutat: [des d'on s'hi va, escena on hi ha la fita que la descobreix].
 const TRIPS := {
-	&"puerto_hundido": [&"ciudad_caos", 2, "res://scripts/caos_estacion_world.gd"],
-	&"m_zero": [&"ciudad_caos", 4, "res://scripts/caos_estacion_world.gd"],
-	&"barcelona": [&"puerto_hundido", 3, "res://scripts/ciutats/maqueta_puerto_hundido_dique.gd"],
+	&"puerto_hundido": [&"ciudad_caos", "res://scripts/caos_estacion_world.gd"],
+	&"m_zero": [&"ciudad_caos", "res://scripts/caos_estacion_world.gd"],
+	&"barcelona": [&"puerto_hundido", "res://scripts/ciutats/maqueta_puerto_hundido_dique.gd"],
 }
 ## Metres entre una arribada i qualsevol pas: menys, i es tornaria a marxar sense voler.
 const MIN_FROM_EXIT := 2.5
@@ -81,12 +81,11 @@ func test_each_city_is_discovered_and_reached() -> void:
 		assert_false(GameState.is_provincial_location_discovered(city))
 		for known: StringName in [&"ciudad_caos", &"puerto_hundido", city]:
 			GameState.discover_provincial_location(known)
-		GameState.force_add_item(ItemDB.racio(), trip[1])
-		var result := GameState.try_fast_travel(city, trip[0])
+		GameState.inventory.add_vaines(500)
+		var result := Caravan.depart(trip[0], city)
 		assert_true(bool(result.get("ok", false)), "%s: no s'hi pot viatjar" % city)
-		assert_eq(int(result.get("cost", 0)), trip[1], String(city))
 		assert_eq(GameState.take_pending_arrival(), StringName("fast_travel_%s" % city))
-		assert_contains(FileAccess.get_file_as_string(trip[2]), String(city))
+		assert_contains(FileAccess.get_file_as_string(trip[1]), String(city))
 	GameState.start_new_character("Prova ciutats", GameState.GENDER_MALE, {})
 
 

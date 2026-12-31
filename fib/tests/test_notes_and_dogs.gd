@@ -291,3 +291,18 @@ class FakeHud extends Node:
 
 	func show_subtitle(_speaker: String, _text: String, _duration: float = 4.0) -> void:
 		subtitles += 1
+
+
+## Una crònica llarga ha de cabre al full, i el full a la pantalla.
+func test_long_documents_fit_the_paper() -> void:
+	var reader = NoteReaderScript.new()
+	Engine.get_main_loop().root.add_child(reader)
+	track(reader)
+	reader.set_document("Nota", "Curta.")
+	assert_eq(reader._paper.custom_minimum_size.y, NoteReaderScript.PAPER_SIZE.y)
+	assert_eq(reader._body_label.get_theme_font_size("font_size"), NoteReaderScript.BODY_FONT_SIZE)
+	reader.set_document("Crònica", "Ningú no va triar a temps, i en Carlos no va esperar cap cerimònia. ".repeat(40))
+	assert_true(reader._body_label.get_theme_font_size("font_size") < NoteReaderScript.BODY_FONT_SIZE
+		or reader._paper.custom_minimum_size.y > NoteReaderScript.PAPER_SIZE.y, "El text llarg no pot sortir del full")
+	reader.set_document("Nota", "Curta.")
+	assert_eq(reader._paper.custom_minimum_size.y, NoteReaderScript.PAPER_SIZE.y, "El full torna a la mida normal")

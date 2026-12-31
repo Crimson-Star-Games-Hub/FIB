@@ -60,34 +60,24 @@ func test_fase1_scripts_and_scene_follow_visual_standard() -> void:
 		assert_false(src.contains("change_scene_to_file"), "%s ha de passar per LoadingScreen" % path)
 
 
-func test_epilogue_unlocks_ciudad_caos_and_new_character_resets_it() -> void:
+func test_epilogue_waits_for_the_player_and_never_moves_them() -> void:
 	GameState.start_new_character("Prova Caos", GameState.GENDER_MALE, {})
-	assert_false(bool(DialogueManager.get_flag("caos_desbloquejat", false)),
-		"Un personatge nou no ha de tenir Ciudad Caos desbloquejada")
-	assert_false(SuccessionRegistryScript.can_travel_to_caos(DialogueManager.flags))
-	DialogueManager.request_epilogue(&"carlos")
-	assert_true(bool(DialogueManager.get_flag("caos_desbloquejat", false)),
-		"Mostrar l'epíleg de la Successió ha de desbloquejar Ciudad Caos")
-	assert_true(SuccessionRegistryScript.can_travel_to_caos(DialogueManager.flags))
-	# L'acció de diàleg epilogue també ho ha de fer.
-	DialogueManager.reset_caos_unlock()
-	assert_false(bool(DialogueManager.get_flag("caos_desbloquejat", false)))
+	assert_eq(DialogueManager.pending_chronicle(), &"", "Un personatge nou no té cap crònica pendent")
 	DialogueManager._handle_action("epilogue", {"epilogue": "andres"})
-	assert_true(bool(DialogueManager.get_flag("caos_desbloquejat", false)),
-		"L'acció epilogue ha d'activar caos_desbloquejat")
-	# Reiniciar personatge ho neteja.
+	assert_eq(DialogueManager.pending_chronicle(), &"andres", "La crònica es desa fins que el jugador la llegeix")
+	assert_eq(GameState.pending_arrival, &"", "L'epíleg no pot portar el jugador enlloc")
+	assert_false(_read_text(HUD_SCRIPT).contains("caos_arrabal"), "El HUD no viatja a Ciudad Caos")
+	DialogueManager.clear_pending_chronicle()
+	assert_eq(DialogueManager.pending_chronicle(), &"")
+	DialogueManager.request_epilogue(&"carlos")
 	GameState.start_new_character("Altre", GameState.GENDER_MALE, {})
-	assert_false(bool(DialogueManager.get_flag("caos_desbloquejat", false)),
-		"start_new_character ha de reiniciar el desbloqueig de Ciudad Caos")
-	# El HUD porta el viatge en tancar l'epíleg.
-	var hud := _read_text(HUD_SCRIPT)
-	for marker in ["_travel_to_ciudad_caos", "caos_arrabal_from_epilogue",
-			"MARXAR", "SceneTransitionsScript.scene_path(\"caos_arrabal\")"]:
-		if marker == "MARXAR":
-			assert_contains(_read_text("res://scripts/note_reader.gd") + hud, "Ciudad Caos",
-				"El lector de notes ha de poder indicar el viatge a Ciudad Caos")
-		else:
-			assert_contains(hud, marker, "Falta '%s' al HUD" % marker)
+	assert_eq(DialogueManager.pending_chronicle(), &"")
+
+
+func test_chronicle_read_away_from_home_says_so() -> void:
+	var here := String(SuccessionRegistryScript.epilogue_full_body(&"anarquia", {}))
+	var away := String(SuccessionRegistryScript.epilogue_full_body(&"anarquia", {}, true))
+	assert_true(away.length() > here.length(), "Lluny d'El Raso, la notícia ha d'arribar d'algú")
 
 
 func test_gate_and_transitions_are_wired() -> void:
@@ -95,13 +85,15 @@ func test_gate_and_transitions_are_wired() -> void:
 	for marker in ["raso_caos_gate.gd", "CAOS_GATE_SCRIPT.new(self).build()"]:
 		assert_contains(raso, marker, "El Raso ha de muntar la carretera de Ciudad Caos")
 	var gate := _read_text(RASO_CAOS_GATE)
-	for marker in ["required_flag = &\"caos_desbloquejat\"", "caos_arrabal_from_raso",
-			"\"CIUDAD CAOS\"", "\"CONTROL DE ACCESO\"", "caos_desbloquejat",
+	for marker in ["caos_arrabal_from_raso",
+			"\"CIUDAD CAOS\"", "\"CONTROL DE ACCESO\"",
 			"carretera", "barrera"]:
 		assert_contains(gate.to_lower(), marker.to_lower(),
 			"La carretera de Ciudad Caos ha de tenir '%s'" % marker)
+	for marker in ["required_flag", "caos_desbloquejat"]:
+		assert_false(gate.contains(marker), "S'hi ha de poder anar el primer dia, sense acabar la Successió")
 	assert_eq(String(SceneTransitionsScript.scene_path("caos_arrabal")), SCENE)
-	for arrival_id in [&"caos_arrabal_from_raso", &"caos_arrabal_from_epilogue",
+	for arrival_id in [&"caos_arrabal_from_raso",
 			&"fast_travel_caos", &"raso_from_ciudad_caos"]:
 		assert_true(SceneTransitionsScript.ARRIVALS.has(arrival_id),
 			"Falta l'arribada %s" % arrival_id)

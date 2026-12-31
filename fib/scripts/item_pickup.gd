@@ -441,6 +441,7 @@ func _feedback(text: String) -> void:
 ## agafar-los. Si cap modal no ho permet (per exemple en una prova sense HUD),
 ## el text queda com a subtítol per no perdre'l.
 func _read_note() -> void:
+	TravelDiscovery.read_document(_def)
 	var hud := get_tree().get_first_node_in_group("hud")
 	if hud == null:
 		return

@@ -84,6 +84,8 @@ const MAX_PROTECTION_PERCENT := 40
 ## `NoteReader` (en agafar-lo o des de l'inventari). El títol és `display_name`
 ## i el contingut és `description`.
 @export var readable: bool = false
+## Lloc del mapa que es descobreix en llegir-lo (`TravelDiscovery`). Buit si no en parla de cap.
+@export var discovers: StringName = &""
 
 # --- Moneda directa (Vaines) -------------------------------------------------
 ## Cert si l'objecte representa Vaines en mà: no ocupa lloc a l'inventari i,

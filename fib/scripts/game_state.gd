@@ -44,8 +44,8 @@ signal flashlight_changed(on: bool)
 signal damage_blocked(damage_type: StringName)
 ## Recepta fixada al HUD des del banc de fabricació (canvia en fixar-la o treure-la).
 signal pinned_recipe_changed(recipe_id: StringName)
-## S'ha descobert una ubicació del mapa provincial i s'han obert les seves rutes.
-signal provincial_location_discovered(location_id: StringName)
+## S'ha descobert una ubicació del mapa. `source`: qui n'ha parlat o quin paper ho deia (buit, s'hi ha arribat).
+signal provincial_location_discovered(location_id: StringName, source: String)
 
 # --- Efectes de la Tiza -------------------------------------------------------
 ## Segons de vista borrosa de cada copa.
@@ -399,14 +399,13 @@ func _reset_mayor_departure() -> void:
 		dm.call("reset_mayor_departure")
 
 
-## Una partida nova tanca el camí a Ciudad Caos fins que es torni a mostrar
-## l'epíleg de la Successió.
-func _reset_caos_unlock() -> void:
+## Una partida nova no pot heretar la crònica pendent d'una altra.
+func _reset_chronicle() -> void:
 	if not is_inside_tree():
 		return
 	var dm := get_node_or_null("/root/DialogueManager")
-	if dm != null and dm.has_method("reset_caos_unlock"):
-		dm.call("reset_caos_unlock")
+	if dm != null and dm.has_method("clear_pending_chronicle"):
+		dm.call("clear_pending_chronicle")
 
 
 ## Una partida nova també restaura l'estoc dels venedors al seu catàleg base.
@@ -634,13 +633,13 @@ func provincial_discovered_locations() -> Dictionary:
 
 ## Marca una ubicació com a descoberta: ja s'hi pot viatjar des d'on sigui.
 ## Retorna cert si la ubicació és nova.
-func discover_provincial_location(location_id: StringName) -> bool:
+func discover_provincial_location(location_id: StringName, source := "") -> bool:
 	if not ProvincialMapDataScript.has_location(location_id):
 		return false
 	if is_provincial_location_discovered(location_id):
 		return false
 	_provincial_locations[String(location_id)] = true
-	provincial_location_discovered.emit(location_id)
+	provincial_location_discovered.emit(location_id, source)
 	return true
 
 
@@ -663,7 +662,7 @@ const MARCH_HP_PER_RATION := 0.12
 const MARCH_MIN_HP := 0.10
 
 
-## Comprova un viatge ràpid sense gastar res. Retorna un diccionari amb `ok`, `cost` (racions del
+## Comprova un viatge a peu, que només pot ser dins d'una província, sense gastar res. Retorna un diccionari amb `ok`, `cost` (racions del
 ## camí), `rations` (les que es gastaran), `missing` (les que falten), `health_loss` (salut que
 ## costa la marxa forçada), `reason` i les dades de la destinació.
 func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
@@ -693,13 +692,14 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 	if not is_provincial_location_discovered(to_id):
 		result["reason"] = "Encara no has descobert %s." % target_name
 		return result
+	if not ProvincialMapDataScript.same_province(from_id, to_id):
+		result["reason"] = "%s és massa lluny per anar-hi a peu." % target_name
+		return result
 	var cost := provincial_travel_cost(from_id, to_id)
 	var owned: int = inventory.count_of(ProvincialMapDataScript.RATION_ID) if inventory != null else 0
 	var missing := maxi(0, cost - owned)
 	if missing > 0:
-		var left := maxf(minf(health.current_hp(), health.max_hp() * MARCH_MIN_HP),
-			health.current_hp() - health.max_hp() * MARCH_HP_PER_RATION * missing)
-		result["health_loss"] = health.current_hp() - left
+		result["health_loss"] = travel_wound(MARCH_HP_PER_RATION * missing)
 	result["rations"] = cost - missing
 	result["missing"] = missing
 	var data := ProvincialMapDataScript.location(to_id)
@@ -727,11 +727,22 @@ func try_fast_travel(to_id: StringName, from_id: StringName = &"") -> Dictionary
 		result["ok"] = false
 		result["reason"] = "No tens prou racions per pagar el viatge."
 		return result
-	if float(result["health_loss"]) > 0.0:
-		health.set_current_hp(health.current_hp() - float(result["health_loss"]))
-		health_changed.emit(health.current_hp(), health.max_hp())
+	lose_health_travelling(float(result["health_loss"]))
 	set_pending_arrival(StringName(result.get("arrival", &"")))
 	return result
+
+
+## Salut que costa un viatge dur, com a part de la màxima. Mai no mata.
+func travel_wound(part: float) -> float:
+	var hp := health.current_hp()
+	return hp - maxf(minf(hp, health.max_hp() * MARCH_MIN_HP), hp - health.max_hp() * part)
+
+
+func lose_health_travelling(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	health.set_current_hp(health.current_hp() - amount)
+	health_changed.emit(health.current_hp(), health.max_hp())
 
 
 # --- Cases de El Raso ---------------------------------------------------------
@@ -816,7 +827,7 @@ func start_new_character(
 	_reset_faction_alerts()
 	_reset_clock()
 	_reset_mayor_departure()
-	_reset_caos_unlock()
+	_reset_chronicle()
 	_reset_shops()
 	set_flashlight(false)
 
@@ -891,7 +902,7 @@ func start_intro_character() -> void:
 	_reset_faction_alerts()
 	_reset_clock()
 	_reset_mayor_departure()
-	_reset_caos_unlock()
+	_reset_chronicle()
 	_reset_shops()
 	set_flashlight(false)
 	_reset_character_state()

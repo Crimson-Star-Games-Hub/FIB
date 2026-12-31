@@ -31,6 +31,7 @@ func _init() -> void:
 		_sala("Zona Cero", [-24.0, 24.0, -68.0, -20.0], "Zona Cero", "plaza", "Cràter vitrificat on prediquen els penitents.", {"icon": "church"}),
 	], MAP_BLOCKS)
 	default_arrival = &"fast_travel_m_zero"
+	caravan = {"position": Vector3(11.0, 0.05, 58.0), "yaw": PI * 0.5, "look": 6104}
 	arrivals = {
 		"fast_travel_m_zero": {"position": Vector3(0.0, 0.2, 57.4), "yaw": 0.0},
 		"m_zero_from_monumental": {"position": Vector3(41.6, 0.2, 41.0), "yaw": PI * 0.5},

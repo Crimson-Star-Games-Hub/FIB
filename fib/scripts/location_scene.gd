@@ -9,6 +9,7 @@ extends Node3D
 
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
+const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
 
 
 func _enter_tree() -> void:
@@ -25,6 +26,7 @@ func _ready() -> void:
 		arrival_id = def.default_arrival if def != null else &""
 		SceneTransitionsScript.place_player(self, arrival_id)
 	_build_soundscape()
+	_build_caravan()
 	_after_arrival(arrival_id, arrived)
 
 
@@ -34,6 +36,7 @@ func arriba_caminant() -> void:
 	_before_arrival()
 	var arrival_id: StringName = GameState.take_pending_arrival()
 	_build_soundscape()
+	_build_caravan()
 	_after_arrival(arrival_id, true)
 
 
@@ -46,6 +49,20 @@ func _build_soundscape() -> void:
 	audio.name = "SoDeLaZona"
 	audio.setup(def.soundscape)
 	add_child(audio)
+
+
+## Traginer de la caravana, si aquí hi ha parada. No té `persistent_id`: si mor, un altre dia n'hi haurà
+## un altre, perquè sense caravana el jugador es quedaria tancat a la ciutat.
+func _build_caravan() -> void:
+	var def := LocationRegistryScript.by_scene(scene_file_path)
+	if def == null or def.caravan.is_empty():
+		return
+	NpcFactoryScript.spawn(self, {
+		"id": "Traginer", "display_name": "Traginer", "model_id": RasoCommunity.GENERIC_MODEL,
+		"style_profile": CharacterStyleLibrary.habitant_profile(int(def.caravan["look"])),
+		"dialogue_id": &"caravana", "sleeps_at_night": false, "detection_radius": 4.2,
+		"position": def.caravan["position"], "yaw": def.caravan["yaw"],
+	})
 
 
 ## Feina pròpia de l'escena abans de col·locar el jugador.

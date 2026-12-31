@@ -41,6 +41,7 @@ func _init() -> void:
 		_sala("Raíl de Cápsulas", [40.6, 46.5, -62.0, -15.0], false, "street", "Rail de càpsules de transport, arran de muralla."),
 	], MAP_BLOCKS)
 	default_arrival = &"fast_travel_granada"
+	caravan = {"position": Vector3(12.6, 0.05, 51.1), "yaw": PI, "look": 6101}
 	arrivals = {
 		"fast_travel_granada": {"position": Vector3(0.0, 0.2, 61.5), "yaw": 0.0},
 		"granada_from_vega": {"position": Vector3(-43.0, 0.2, 48.0), "yaw": -PI * 0.5},

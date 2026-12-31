@@ -14,6 +14,8 @@ Regles:
 
 ## Pendents
 
+- [ ] **Viatges i vehicles** — La fase 1 és feta: Ciudad Caos obert des del primer dia, capitals que es descobreixen parlant o llegint, cap viatge a peu entre províncies i caravana. Falten les fases 2 a 6 (cotxes, viatge animat amb esdeveniments, escenes de carretera, tren i Granada amb gent) i confirmar les decisions de [[Pla de viatges i vehicles]].
+- [ ] **Viatges · revisar els textos de la fase 1** — Els ha escrit o retocat la IA: el Vigilante de Carreteras (`caos_control.json`), el traginer (`caravana.json`), el Pescador (`costa`), una frase de l'Embajadora Clara (`cde`), la conversa `raso_m_zero`, els papers `itinerari_alcalde` i `full_quadern_bord` (`item_db.gd`), els finals dels epílegs i la frase de quan s'és lluny (`succession_registry.gd`). Són sense doblar.
 - [ ] **Ordinadors · escriure les entrades de lore** — La pantalla retro ja funciona, però les entrades les escriu l'usuari, no la IA. Falten la carpeta `Arxius` de l'Inhibidor, les quatre consoles del búnker i els vuit ordinadors de l'Ajuntament (`terminals/`); mentre un fitxer és buit, l'ordinador no es pot usar. Com fer-ho: [[Escriure als ordinadors]].
 - [ ] **Assets de reserva · col·locar-los** — hi ha 1.170 peces fetes i sense lloc ([[Assets de reserva]]). Es faran servir a zones futures; en posar-ne, cal passar-hi les auditories de col·locació.
 - [ ] **Assets de reserva · validar textos i iconografia** — rètols, cartells, diaris i pissarres porten noms i notícies inventats per IA. La llista és a [[Assets de reserva]]; els més delicats són el cartell de l'Alcalde, els diaris, el terminal verd i el mapa amb una «Cantera».

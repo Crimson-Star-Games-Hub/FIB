@@ -233,7 +233,7 @@ Contingut, però **només en llocs que ja existeixen**.
 - Zones, faccions o districtes nous.
 - Més talents abans d'arreglar l'experiència.
 - Gana, set o fred: el menjar ha de ser útil, no una obligació.
-- Multijugador, vehicles o construcció de base.
+- Multijugador. (La construcció ja és feta i els vehicles tenen pla propi: [[Pla de viatges i vehicles]].)
 - Més diàlegs escrits per IA.
 - Refer gràfics aquí: tenen el seu pla.
 

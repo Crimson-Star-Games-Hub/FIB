@@ -42,6 +42,8 @@ const PECES := [
 	# --- Passos cap als altres llocs ---
 	["HOR_ArcoCuernos", 0, 0, 61.0, 0],
 	["HOR_ArcoCuernos", 45.6, 0, 41.0, -90],
+	# Parada de la caravana (`Caravan`): el traginer és al camp `caravan` de la fitxa
+	["SCO_CamionCaravana", 13.5, 0, 57.4, 180],
 	# --- Plaza de la Independencia ------------------------------------------------
 	["MZ_PuertaAlcala", 0, 0, 47.6, 0],
 	["HOR_ToroChatarra", 0, VIA, 31.0, 0],

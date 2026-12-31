@@ -7,9 +7,15 @@ extends Control
 signal closed
 
 const PAPER_SIZE := Vector2(760, 620)
+## Un text llarg fa créixer el full fins a la pantalla; si encara no hi cap, s'escriu més petit.
+const PAPER_SCREEN_MARGIN := 24.0
+const PAPER_MARGINS := Vector2(176, 140)
+const BODY_FONT_SIZE := 23
+const MIN_BODY_FONT_SIZE := 14
+const BODY_LINE_SPACING := 9
 const INK := Color(0.13, 0.085, 0.05)
 const INK_SOFT := Color(0.22, 0.15, 0.09)
-const DEFAULT_CLOSE_HINT := "[Esc] o clic per tancar"
+const CLOSE_HINT := "[Esc] o clic per tancar"
 
 var _paper: PaperSheet
 var _title_label: Label
@@ -248,9 +254,9 @@ func _build_ui() -> void:
 	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vbox.add_child(rule)
 	_body_label = Label.new()
-	_body_label.add_theme_font_size_override("font_size", 23)
+	_body_label.add_theme_font_size_override("font_size", BODY_FONT_SIZE)
 	_body_label.add_theme_color_override("font_color", Color(0.15, 0.095, 0.055))
-	_body_label.add_theme_constant_override("line_spacing", 9)
+	_body_label.add_theme_constant_override("line_spacing", BODY_LINE_SPACING)
 	_body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_body_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_body_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -258,7 +264,7 @@ func _build_ui() -> void:
 	vbox.add_child(_body_label)
 	var hint := Label.new()
 	hint.name = "PistaTancar"
-	hint.text = DEFAULT_CLOSE_HINT
+	hint.text = CLOSE_HINT
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.add_theme_color_override("font_color", Color(0.30, 0.21, 0.12, 0.72))
@@ -287,20 +293,47 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 
-## Text de la pista de tancament (per defecte «[Esc] o clic per tancar»).
-func set_close_hint(text: String) -> void:
-	if _hint_label != null:
-		_hint_label.text = text if not text.is_empty() else DEFAULT_CLOSE_HINT
-
-
 ## Omple el document sense mostrar-lo (el fa servir també `open()`).
 func set_document(title: String, body: String) -> void:
 	if _title_label != null:
 		_title_label.text = title
 	if _body_label != null:
 		_body_label.text = body
+		_fit_paper()
 	if _paper != null:
 		_paper.queue_redraw()
+
+
+## Ajusta el full al text: primer l'allarga i després n'encongeix la lletra.
+func _fit_paper() -> void:
+	var width := PAPER_SIZE.x - PAPER_MARGINS.x
+	var limit := maxf(PAPER_SIZE.y, get_viewport_rect().size.y - PAPER_SCREEN_MARGIN)
+	var needed := 0.0
+	for font_size in range(BODY_FONT_SIZE, MIN_BODY_FONT_SIZE - 1, -1):
+		_body_label.add_theme_font_size_override("font_size", font_size)
+		needed = PAPER_MARGINS.y + _text_height(_title_label, width) + _text_height(_body_label, width) \
+			+ _fixed_height()
+		if needed <= limit:
+			break
+	_paper.custom_minimum_size.y = clampf(needed, PAPER_SIZE.y, limit)
+
+
+## Alçada de les altres peces del full: capçalera, ratlla, pista i separacions.
+func _fixed_height() -> float:
+	var box := _body_label.get_parent() as VBoxContainer
+	var out := float(box.get_theme_constant("separation") * (box.get_child_count() - 1))
+	for child: Control in box.get_children():
+		if child != _body_label and child != _title_label:
+			out += child.get_combined_minimum_size().y
+	return out
+
+
+static func _text_height(label: Label, width: float) -> float:
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var line := font.get_height(font_size)
+	var height := font.get_multiline_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size).y
+	return height + roundf(height / line) * label.get_theme_constant("line_spacing")
 
 
 func open() -> void:

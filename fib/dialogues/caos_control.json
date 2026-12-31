@@ -3,39 +3,36 @@
   "drone_topic": "ignorant",
   "display_name": "Vigilante de carreteres",
   "start_node": "inici",
-  "condition_start": [
-    {"condition": {"flag": "caos_desbloquejat", "value": true}, "node": "obert"}
-  ],
   "nodes": {
     "inici": {
       "speaker": "Vigilante",
-      "text": "Fins que El Raso no s'aclareixi, aquí no passa ningú. Ni cotxes, ni carros, ni gent a peu. Sóc clar, oi?",
+      "text": "Passa, passa. La barrera fa anys que no baixa: el motor se'l va endur algú d'aquí.",
       "choices": [
-        {"label": "Què espereu exactament?", "next": "detall"},
-        {"label": "Adéu.", "next": null}
-      ]
-    },
-    "detall": {
-      "speaker": "Vigilante",
-      "text": "Que algú mani de debò. Des que l'Alcalde va marxar, cadascú tira per la seva banda. No penso deixar que mitja ciutat entri aquí a aprofitar el desori.",
-      "text_variants": [
-        {"condition": {"flag": "alcalde_marxat", "value": false}, "text": "Que algú mani de debò. No penso deixar que mitja ciutat entri aquí a aprofitar el desori."}
-      ],
-      "choices": [
-        {"label": "Adéu.", "next": null}
-      ]
-    },
-    "obert": {
-      "speaker": "Vigilante",
-      "text": "Ja t'has decidit? Doncs la carretera de Múrcia és oberta. Passa el pòrtic i no miris enrere; allà ja no respon ningú de nosaltres.",
-      "choices": [
-        {"label": "Què m'hi trobaré?", "next": "pista"},
+        {"label": "On porta, aquesta carretera?", "next": "pista"},
+        {"label": "I si vull anar més enllà?", "next": "lluny"},
+        {"label": "Llavors, què vigiles?", "next": "feina"},
         {"label": "Adéu.", "next": null}
       ]
     },
     "pista": {
       "speaker": "Vigilante",
-      "text": "El primer que trobaràs és El Arrabal. Un mercat, una posada i prou. A partir d'allà cadascú es busca la vida, i qui et digui que mana a Ciudad Caos et menteix.",
+      "text": "A Ciudad Caos. El primer que trobaràs és El Arrabal: un mercat, una posada i prou. A partir d'allà cadascú es busca la vida, i qui et digui que hi mana et menteix.",
+      "choices": [
+        {"label": "I si vull anar més enllà?", "next": "lluny"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "lluny": {
+      "speaker": "Vigilante",
+      "text": "A peu? No. Passada la ciutat hi ha dies sencers sense aigua ni ombra. N'he vist sortir uns quants, amb la motxilla nova i tot.\n\nQui se'n va de debò s'apunta a la caravana. Para a El Arrabal, just entrar-hi.",
+      "choices": [
+        {"label": "On porta, aquesta carretera?", "next": "pista"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "feina": {
+      "speaker": "Vigilante",
+      "text": "Compto. Qui surt i qui torna. Els números no quadren mai, però ningú no m'ha demanat que els expliqui.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

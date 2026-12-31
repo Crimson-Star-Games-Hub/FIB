@@ -1,0 +1,35 @@
+{
+  "npc_id": "caravana",
+  "display_name": "Traginer",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Traginer",
+      "text": "Si vols pujar, hi ha un racó entre els sacs. Si només vols mirar, no toquis les cordes.",
+      "choices": [
+        {"label": "Vull anar a una altra ciutat.", "effects": [{"discover_location": "ciudad_caos"}], "action": "open_caravan"},
+        {"label": "Quant cobreu?", "next": "preu"},
+        {"label": "Quant s'hi triga?", "next": "cami"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "preu": {
+      "speaker": "Traginer",
+      "text": "Per quilòmetre, com tothom. Qui no pot pagar ve d'escorta: camina al costat del camió, porta l'arma a la mà i no dorm.\n\nHi arriben. Frescos, no.",
+      "choices": [
+        {"label": "Vull anar a una altra ciutat.", "effects": [{"discover_location": "ciudad_caos"}], "action": "open_caravan"},
+        {"label": "Quant s'hi triga?", "next": "cami"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "cami": {
+      "speaker": "Traginer",
+      "text": "El camió va al pas dels que caminen, i de nit parem. Mig dia si és a prop, més d'un si no.\n\nSi tens algú que t'espera, compta-hi les hores abans de pujar. Jo no giro cua.",
+      "choices": [
+        {"label": "Vull anar a una altra ciutat.", "effects": [{"discover_location": "ciudad_caos"}], "action": "open_caravan"},
+        {"label": "Quant cobreu?", "next": "preu"},
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

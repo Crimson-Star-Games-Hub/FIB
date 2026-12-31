@@ -538,6 +538,26 @@ static func nota_contracte() -> ItemDef:
 		ItemModel.icon(&"nota_contracte")
 	))
 
+
+## Camí dibuixat a mà que porta l'Alcalde a sobre: és com se sap de Granada si mor abans de dir-ho.
+static func itinerari_alcalde() -> ItemDef:
+	return _as_note(ItemDef.create(
+		&"itinerari_alcalde", "Itinerari de l'Alcalde", ItemDef.Category.MISC,
+		0.0, 0, 1, &"", 0.0, 0.0,
+		"Un full doblegat en quatre, gastat de tant obrir-lo.\n\nHi ha un camí dibuixat a mà que surt cap a ponent, amb tres pous marcats i un de ratllat. Al final, subratllat dues vegades: «Granada».",
+		ItemModel.icon(&"itinerari_alcalde")
+	), &"granada")
+
+
+## Full del quadern de bord del CSCL Europa, a la caixa de mariner de la Platja del Naufragi.
+static func full_quadern_bord() -> ItemDef:
+	return _as_note(ItemDef.create(
+		&"full_quadern_bord", "Full del quadern de bord", ItemDef.Category.MISC,
+		0.0, 0, 1, &"", 0.0, 0.0,
+		"Arrencat del quadern de bord del CSCL Europa. És de l'expedició de l'any passat.\n\n«Dia 19. Barcelona. Atraquem al moll de sempre. Aquí no governa ningú, i per això hi ha de tot: cada carrer cobra el seu dret de pas.\n\nDia 21. Falten dos homes a la llista. Diuen que s'hi queden. El capità no els ha fet buscar.»",
+		ItemModel.icon(&"full_quadern_bord")
+	), &"barcelona")
+
 ## Dosi de Tiza: metanfetamina barata que circula pel Motel de El Raso. En
 ## consumir-la dona una eufòria temporal (més moviment, atac cos a cos i
 ## recàrrega) seguida d'una baixada amb vista borrosa intermitent.
@@ -558,9 +578,11 @@ static func _as_food(def: ItemDef) -> ItemDef:
 	return def
 
 
-## Marca una definició com a nota o document llegible amb `NoteReader`.
-static func _as_note(def: ItemDef) -> ItemDef:
+## Marca una definició com a nota o document llegible amb `NoteReader`. `discovers` és el lloc del mapa
+## que es descobreix en llegir-lo.
+static func _as_note(def: ItemDef, discovers: StringName = &"") -> ItemDef:
 	def.readable = true
+	def.discovers = discovers
 	return def
 
 
@@ -590,7 +612,7 @@ static func all() -> Array[ItemDef]:
 		vi_blanc(), vi_negre(), cervesa(), caviar(), filets(), champagne(),
 		cognac(), whiskey(), vodka(), xocolates(), racio(),
 		llet(), ous(), formatge(), verdures(),
-		radio_alt_rang(), paper_contrasenya(), registre_estacion(), nota_contracte(), tiza(), vaines(),
+		radio_alt_rang(), paper_contrasenya(), registre_estacion(), nota_contracte(), itinerari_alcalde(), full_quadern_bord(), tiza(), vaines(),
 		nucli_sentinella(), reliquiari(),
 		ganzua(), clau_motel(3), clau_motel(6),
 	]
