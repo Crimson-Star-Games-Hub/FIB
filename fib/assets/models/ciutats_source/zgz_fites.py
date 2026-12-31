@@ -397,7 +397,7 @@ def torre_agua():
     solid((8.6, 12.4, 0.16), (0, 0, 0.26))
     turn([(2.0, 3.6), (3.0, 3.5), (3.6, 4.3), (3.6, 4.75), (3.2, 4.95), (2.0, 4.95)], CON, segs=36, angle=30)
     for i in range(6):
-        a = tau * i / 6 + pi / 6
+        a = tau * i / 6  # la porta (-Y) queda entre dos peus
         with group((0, 0, 0), (0, 0, a)):
             add(loft([[(x, y, z) for x, y in ((p, -t), (q, -t * 0.55), (q, t * 0.55), (p, t))] for p, q, t, z in ((2.2, 5.9, 0.34, 0.3), (2.2, 5.0, 0.32, 1.6), (2.2, 4.1, 0.30, 3.0), (2.2, 3.55, 0.28, 4.4))], "Peu", CON))
         d = Vector((cos(a), sin(a), 0))

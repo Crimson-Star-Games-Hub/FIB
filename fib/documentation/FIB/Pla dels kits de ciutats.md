@@ -17,7 +17,7 @@ tags: [disseny, plan, ciutats, assets, blender]
 | **Zaragoza** | Saragossa | Confederació de l'Ebre | Reconstruïda, austera i funcional: formigó, totxo i aigua canalitzada | 26 |
 | **Barcelona** | Barcelona | Ningú. Presència de la CdE i del Sindicat Comercial | L'Eixample partit en illes fortificades: cada illa és un poble | 32 |
 
-A més, **104 peces de facció** que serveixen per a qualsevol ciutat. Total: **255 peces**.
+A més, **104 peces de facció** que serveixen per a qualsevol ciutat. Total: **259 peces**, totes fetes (Granada en té 34 perquè quatre s'han partit en dues).
 
 ### Les tres decisions que aguanten el pla
 
@@ -275,7 +275,7 @@ Una illa real fa [113,3 m de costat](https://www.slate.fr/story/209108/barcelone
 
 - [x] **0. Base comuna.** El generador i `CityKit` accepten diversos kits, i hi ha 18 textures pròpies. Falten la línia d'aigua i els estils de façana, que es faran amb les maquetes.
 - [x] **1. Capes de facció:** CdE, Tecnat, Sindicat i Horda (104 peces).
-- [ ] **2. Els cinc kits de ciutat:** Granada, Puerto Hundido, M-Zero, Zaragoza i Barcelona.
+- [x] **2. Els cinc kits de ciutat:** Granada (34), Puerto Hundido (33), M-Zero (30), Zaragoza (26) i Barcelona (32). Llista a [[Catàleg dels kits de ciutats]].
 - [ ] **3. Les cinc maquetes**, amb conjunts i volums grisos.
 - [ ] **4. Tancament.** Fitxes de ciutat, galeria, guia per muntar una zona sense Claude i una prova real: seguir la guia de cap a peus per activar una maqueta.
 

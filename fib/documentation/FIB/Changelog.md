@@ -29,6 +29,28 @@ Regles:
 
 ---
 
+## [2026-12-31] Models de les cinc ciutats futures i de les quatre faccions
+
+- **Què:** 259 models nous amb col·lisions, ancoratges i materials propis, repartits en nou kits: Confederació de l'Ebre (28), Segona Gran Horda (31), Tecnat d'Al-Andalus (33), Sindicat Comercial de l'Onyer (12), Granada (34), Puerto Hundido (33), M-Zero (30), Zaragoza (26) i Barcelona (32). Encara no surten a cap escena.
+	- `CityKit` accepta diversos kits: cada prefix té la seva carpeta i el seu catàleg.
+	- 18 textures pintades per codi (azulejos, mudèjar, trencadís, panot, tàpia, esgrafiats...) i els seus materials.
+	- El generador separa sol les cares coplanars de materials diferents (`coplanar.py`). La sala de mostra fa servir el mateix criteri que l'auditoria: abans podia donar per bona una peça que parpellejava, segons l'ordre de càrrega.
+	- Les lletres dels rètols ja no perden la cara de davant ni tenen les O en rombe.
+	- Pàgina nova [[Catàleg dels kits de ciutats]], que es genera sola.
+- **Per què:** l'usuari no tindrà accés a Claude durant molt temps i va decidir fer primer tots els models i deixar les maquetes per al final.
+- **Fitxers afectats:**
+	- `assets/models/ciutats/<prefix>/` — GLB, `.import` i `catalog/*.json` dels nou kits (uns 177 MB).
+	- `assets/models/ciutats_source/` — generadors de cada kit, `ciutats_parts.py`, `paint_ciutats.py` i `README.md` (ordres, regles, límits dels ajudants i peces que van juntes).
+	- `assets/models/ciudad_kit_source/` — `coplanar.py` nou; `kit_lib.py` i `build_city_kit.py` per a diversos kits.
+	- `assets/models/raso_brutalist_source/pilot_facade.py` — pas opcional abans de tancar cada peça.
+	- `scripts/city_kit.gd`, `scripts/city_style_materials.gd`, `scripts/city_material_library.gd` — kits i materials nous.
+	- `tools/city_kit_showroom.gd`, `tools/city_kit_gallery.gd`, `tools/city_kit_catalog.gd` — captures (també de peces muntades juntes), galeria i pàgina del catàleg.
+	- `tests/test_city_kit.gd`, `tests/audit_city_kit.gd` — cobreixen tots els kits. `tests/test_asset_materials.gd` — el màxim de textures puja de 45 a 65 per les noves.
+	- `AGENTS.md`, [[Pla dels kits de ciutats]], [[Inici]] i [[TO DO]].
+- **Reutilització:** motor del Kit Ciudad (`kit_lib.py`, `city_parts.py`, `casco_parts.py`), `SurfaceLift`, `ZfightGuard` i les textures PBR del projecte. No s'ha baixat cap asset extern.
+- **Proves:** 1.787 proves en sis blocs. Van fallar `test_city_kit` (portes tapades a `ZGZ_TorreAgua` i, després, a `BCN_VestibulModernista`) i `test_asset_materials` (límit de textures). Un cop corregides, totes dues suites passen (16 de 16). `audit_city_kit`: 0 parpelleigs en 436 peces.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: no)
+
 ## [2026-12-31] Pla dels kits de ciutats (disseny, sense codi)
 
 - **Què:** pàgina nova [[Pla dels kits de ciutats]] amb el pla per fer els assets 3D i el disseny de Granada, Puerto Hundido (València), M-Zero (Madrid), Zaragoza i Barcelona: 255 peces repartides en cinc kits de ciutat i quatre capes de facció reutilitzables, districtes, paletes, lliurables, fases, temps estimat, riscos i decisions per confirmar. No s'ha fet cap model ni s'ha tocat cap escena o script.

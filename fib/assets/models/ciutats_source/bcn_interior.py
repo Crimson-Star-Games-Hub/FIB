@@ -108,10 +108,10 @@ def vestibul():
             add(tube([(2.66, y, 2.65), (2.66 + 0.26 * cos(a), y + 0.45 * sin(a), 3.15), (2.66 + (0.95 if cos(a) > 0 else 0.30) * abs(cos(a)) * (1 if cos(a) > 0 else -1), y + 1.0 * sin(a), Z1 - 0.26)], 0.11, MONT, 2, 7, 0.085))
         solid((0.5, 0.5, Z1 - 0.3), (2.66, y, (Z1 - 0.3) / 2))
     forja([(2.36, -4.38), (2.36, 3.14), (1.12, 3.14)][::-1], Z1, 1.0, 0.15, FERRO, 0.10, "flor", 0.75)
-    solid((0.1, 7.5, 1.0), (2.36, -0.6, Z1 + 0.5))
+    solid((0.06, 7.5, 1.0), (2.34, -0.6, Z1 + 0.5))
     solid((1.25, 0.1, 1.0), (1.72, 3.14, Z1 + 0.5))
     # Portes dels pisos, amb marc ondulat i número
-    for u, z, num in ((-2.4, 0.04, "BAIXOS"), (1.6, 0.04, ""), (-2.4, Z1, "1r 1a"), (1.6, Z1, "1r 2a")):
+    for u, z, num in ((-1.35, 0.04, "BAIXOS"), (1.6, 0.04, ""), (-1.35, Z1, "1r 1a"), (1.6, Z1, "1r 2a")):
         f("e", u, X - 0.03, z + 1.12, 1.05, 0.08, 2.24, "MAT_KcVarnishedWood", 0.0)
         boxes("e", [(u + q * 0.25, X - 0.08, z + h, 0.36, 0.04, k) for q in (-1, 1) for h, k in ((0.52, 0.72), (1.55, 1.0))], "MAT_KcVarnishedWood")
         bars([([place("e", u + 0.66 * a, X - 0.05, z + b) for a, b in ((-1, 0), (-0.94, 1.2), (-1.04, 2.0), (-0.7, 2.44), (0, 2.62), (0.7, 2.44), (1.04, 2.0), (0.94, 1.2), (1, 0))], (-1, 0, 0))], 0.20, PALE, 0.14, shade=50)
@@ -119,7 +119,7 @@ def vestibul():
         if num:
             f("e", u, X - 0.12, z + 2.50, 0.50, 0.03, 0.19, "MAT_KcMarbleWhite", 0.0)
             text(num, place("e", u, X - 0.145, z + 2.45), 0.10, FERRO, 0.02, (pi / 2, 0, -pi / 2), res=1)
-        anchor("door", place("e", u, X - 0.1, z), -90, 1.0, 2.2)
+        anchor("door", place("e", u, X, z), -90, 1.0, 2.2)
     # Ascensor: gàbia de forja, cabina de caoba encallada entre plantes i contrapès
     ex, ey, e = -1.35, 1.95, 0.72
     posts = [(ex + a * e, ey + b * e) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -158,7 +158,7 @@ def vestibul():
     solid((1.0, 1.95, 0.4), (-3.35, -3.4, 0.2))
     sacks((0.9, -4.0), (2.9, -4.0), 4, 0.04, 3, 0.05)
     solid((2.1, 0.4, 0.6), (1.9, -4.0, 0.33))
-    testos([(3.6, -0.55 - 0.0, 0.04, 0.22), (3.65, 3.9, Z1, 0.20), (2.75, -4.0, Z1, 0.18)], 3, 1.0)
+    testos([(3.6, 0.0, 0.04, 0.22), (3.65, 3.9, Z1, 0.20), (2.75, -4.0, Z1, 0.18)], 3, 1.0)
 
     sheet(lambda a, b: Vector((-0.75 + 1.5 * a, Y - 0.06 - 0.02 * sin(a * 9 + b * 3), 7.05 - 1.7 * b)), 9, 5, 0.012, "MAT_KcClothRed")
     f("s", 0, -Y + 0.07, 7.06, 1.7, 0.05, 0.05, BRASS, 0.0)
@@ -168,4 +168,4 @@ def vestibul():
         ring(0.195, 0.018, (x, y, zl + 0.24), FERRO, a=10, b=5)
         anchor("light", (x, y, zl - 0.1))
     anchor("npc", (0.6, -1.2, 0.05))
-    anchor("npc", (3.2, -1.0, Z1))
+    anchor("npc", (3.2, -2.9, Z1))
