@@ -637,24 +637,8 @@ func _build_choice_buttons(available: Array) -> void:
 	for i in range(available.size()):
 		var c: Dictionary = available[i]
 		var label_text: String = String(c.get("label", "…"))
-		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(0, 38)
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var check: Variant = dm.choice_check(c) if dm != null else null
-		if check != null and dm != null:
-			_add_check_label(btn, i + 1, label_text, dm.will_pass_check(check))
-		else:
-			btn.text = "  %d.  %s" % [i + 1, label_text]
-		btn.add_theme_font_size_override("font_size", 17)
-		btn.add_theme_color_override("font_color", TEXT_SOFT)
-		btn.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.8))
-		btn.add_theme_color_override("font_pressed_color", GOLD)
-		var plain := MenuStyle.box(Color(0.10, 0.095, 0.085, 0.72), Color(GOLD_DIM, 0.55), 1, 5, Vector2(12, 6))
-		var lit := MenuStyle.box(CHOICE_HOVER, GOLD, 1, 5, Vector2(12, 6))
-		for state in ["normal", "pressed"]:
-			btn.add_theme_stylebox_override(state, plain)
-		for state in ["hover", "focus"]:
-			btn.add_theme_stylebox_override(state, lit)
+		var btn := choice_button(i + 1, label_text, dm.will_pass_check(check) if check != null else null)
 		var idx := i
 		btn.pressed.connect(_select_choice.bind(idx))
 		# Invisibles fins que el text acabi de revelar-se.
@@ -664,9 +648,31 @@ func _build_choice_buttons(available: Array) -> void:
 		_choice_buttons.append(btn)
 
 
+## Botó d'una resposta. `passes`: si se'n superarà el control, o null si no en té cap.
+static func choice_button(number: int, text: String, passes: Variant = null) -> Button:
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(0, 38)
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	if passes != null:
+		_add_check_label(btn, number, text, passes)
+	else:
+		btn.text = "  %d.  %s" % [number, text]
+	btn.add_theme_font_size_override("font_size", 17)
+	btn.add_theme_color_override("font_color", TEXT_SOFT)
+	btn.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.8))
+	btn.add_theme_color_override("font_pressed_color", GOLD)
+	var plain := MenuStyle.box(Color(0.10, 0.095, 0.085, 0.72), Color(GOLD_DIM, 0.55), 1, 5, Vector2(12, 6))
+	var lit := MenuStyle.box(CHOICE_HOVER, GOLD, 1, 5, Vector2(12, 6))
+	for state in ["normal", "pressed"]:
+		btn.add_theme_stylebox_override(state, plain)
+	for state in ["hover", "focus"]:
+		btn.add_theme_stylebox_override(state, lit)
+	return btn
+
+
 ## Pinta el requisit d'un speech check en verd (èxit) o vermell (fallada)
 ## dins del botó, mitjançant un RichTextLabel amb BBCode.
-func _add_check_label(btn: Button, number: int, text: String, passes: bool) -> void:
+static func _add_check_label(btn: Button, number: int, text: String, passes: bool) -> void:
 	btn.text = ""
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

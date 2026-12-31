@@ -4,13 +4,12 @@ extends RefCounted
 ## de carretera amb pòrtic de formigó, garita i barrera.
 ##
 ## El pas és obert des del primer dia: la barrera és sempre alçada i s'hi va a peu cap a
-## `caos_arrabal` (arribada `caos_arrabal_from_raso`). La tornada des del districte
-## col·loca el jugador a l'oest del control (`raso_from_ciudad_caos`).
+## Ciudad Caos, amb el mateix cost que des del mapa. Qui en torna, o s'ho repensa a la porta, queda a
+## l'oest del control (`raso_from_ciudad_caos`).
 
 const EXIT_TRIGGER_SCRIPT := preload("res://scripts/scene_exit_trigger.gd")
 const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
 const HERO_MATERIALS := preload("res://scripts/hero_material_library.gd")
-const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const TERRAIN_SCRIPT := preload("res://scripts/raso_terrain.gd")
 
 const ROAD_Z := 76.0
@@ -45,8 +44,8 @@ const HUT_SIGN := "CONTROL DE ACCESO"
 
 const TRIGGER_X := 80.0
 const TRIGGER_SIZE := Vector3(1.8, 4.0, 6.4)
-const TRIGGER_TITLE := "CIUDAD CAOS"
-const TRIGGER_ARRIVAL := &"caos_arrabal_from_raso"
+const ROAD_TO := &"ciudad_caos"
+const TURN_BACK := &"raso_from_ciudad_caos"
 
 const PUDDLES := [
 	[71.4, 75.3, 1.05, 0.55], [74.6, 77.1, 1.2, 0.58], [77.8, 75.2, 0.9, 0.48],
@@ -264,9 +263,8 @@ func _build_puddles(root: Node3D) -> void:
 func _build_exit_trigger(root: Node3D) -> void:
 	var trigger = EXIT_TRIGGER_SCRIPT.new()
 	trigger.name = "SortidaCiutatCaos"
-	trigger.scene_path = SceneTransitionsScript.scene_path("caos_arrabal")
-	trigger.transition_title = TRIGGER_TITLE
-	trigger.arrival_id = TRIGGER_ARRIVAL
+	trigger.road_to = ROAD_TO
+	trigger.arrival_id = TURN_BACK
 	trigger.size = TRIGGER_SIZE
 	var y := float(TERRAIN_SCRIPT.ground_y(TRIGGER_X, ROAD_Z))
 	trigger.position = Vector3(TRIGGER_X, y + TRIGGER_SIZE.y * 0.5, ROAD_Z)

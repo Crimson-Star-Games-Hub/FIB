@@ -88,6 +88,8 @@ var building := BuildState.new()
 
 ## Vehicles del jugador: on són, litres i maleter.
 var vehicles := VehicleState.new()
+## Sort dels viatges i esdeveniments que ja han sortit.
+var road := RoadLog.new()
 
 ## Cert mentre es construeix: les mans són ocupades i no es pot atacar.
 var build_mode := false
@@ -284,6 +286,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	crimes.restore({})
 	building.clear()
 	vehicles.clear()
+	road.clear()
 	build_mode = false
 	stats = CharacterStats.new()
 	health = Health.new()
@@ -667,11 +670,13 @@ func provincial_travel_cost(from_id: StringName, to_id: StringName) -> int:
 ## com a mínim: viatjar amb gana no mata mai, i així ningú no es queda atrapat en una ciutat.
 const MARCH_HP_PER_RATION := 0.12
 const MARCH_MIN_HP := 0.10
+## Pas de qui va carregat i para a menjar.
+const WALK_KMH := 5.0
 
 
 ## Comprova un viatge a peu, que només pot ser dins d'una província, sense gastar res. Retorna un diccionari amb `ok`, `cost` (racions del
 ## camí), `rations` (les que es gastaran), `missing` (les que falten), `health_loss` (salut que
-## costa la marxa forçada), `reason` i les dades de la destinació.
+## costa la marxa forçada), `hours`, `late` (missions que venceran pel camí), `reason` i les dades de la destinació.
 func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 	var result := {
 		"ok": false,
@@ -681,6 +686,8 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 		"rations": 0,
 		"missing": 0,
 		"health_loss": 0.0,
+		"hours": 0.0,
+		"late": [],
 		"reason": "",
 		"arrival": &"",
 		"scene_path": "",
@@ -708,6 +715,8 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 	if missing > 0:
 		result["health_loss"] = travel_wound(MARCH_HP_PER_RATION * missing)
 	result["rations"] = cost - missing
+	result["hours"] = ProvincialMapDataScript.distance_km(from_id, to_id) / WALK_KMH
+	result["late"] = Caravan.quests_lost_in(result["hours"])
 	result["missing"] = missing
 	var data := ProvincialMapDataScript.location(to_id)
 	var arrival := ProvincialMapDataScript.travel_arrival(from_id, to_id)
@@ -719,7 +728,7 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 	return result
 
 
-## Intenta fer un viatge ràpid. Si tot és correcte consumeix les racions (i salut, si en falten),
+## Intenta fer un viatge ràpid. Si tot és correcte consumeix les racions (i salut, si en falten), fa passar les hores,
 ## desa l'arribada pendent a `SceneTransitions` i retorna les dades perquè la
 ## interfície carregui l'escena. `from_id` buit usa l'escena actual.
 func try_fast_travel(to_id: StringName, from_id: StringName = &"") -> Dictionary:
@@ -736,6 +745,8 @@ func try_fast_travel(to_id: StringName, from_id: StringName = &"") -> Dictionary
 		return result
 	lose_health_travelling(float(result["health_loss"]))
 	set_pending_arrival(StringName(result.get("arrival", &"")))
+	Rest.pass_hours(result["hours"])
+	QuestManager.check_deadlines()
 	return result
 
 
@@ -994,6 +1005,7 @@ func to_save_data() -> Dictionary:
 			"crimes": crimes.to_save_data(),
 			"building": building.to_save_data(),
 			"vehicles": vehicles.to_save_data(),
+			"road": road.to_save_data(),
 			"looted_items": looted_items.duplicate(true),
 			"barred_houses": barred_houses.duplicate(true),
 			"unlocked_doors": unlocked_doors.keys(),
@@ -1115,6 +1127,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	crimes.restore(world.get("crimes", {}))
 	building.restore(world.get("building", {}))
 	vehicles.restore(world.get("vehicles", {}))
+	road.restore(world.get("road", {}))
 	looted_items.clear()
 	var loot: Dictionary = world.get("looted_items", {})
 	for key in loot.keys():

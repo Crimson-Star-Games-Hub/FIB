@@ -85,7 +85,7 @@ func test_gate_and_transitions_are_wired() -> void:
 	for marker in ["raso_caos_gate.gd", "CAOS_GATE_SCRIPT.new(self).build()"]:
 		assert_contains(raso, marker, "El Raso ha de muntar la carretera de Ciudad Caos")
 	var gate := _read_text(RASO_CAOS_GATE)
-	for marker in ["caos_arrabal_from_raso",
+	for marker in ["raso_from_ciudad_caos",
 			"\"CIUDAD CAOS\"", "\"CONTROL DE ACCESO\"",
 			"carretera", "barrera"]:
 		assert_contains(gate.to_lower(), marker.to_lower(),

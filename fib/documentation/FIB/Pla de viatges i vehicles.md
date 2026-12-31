@@ -4,9 +4,9 @@ tags: [pla, mecanica, mapa, vehicles]
 
 # Pla de viatges i vehicles
 
-Proposta del 2026-12-31. **Les fases 1 i 2 ja són fetes**: El Raso obert, fonts per descobrir les capitals, caravana i el primer cotxe. L'estat real és a [[Mecàniques del joc]]; la resta és proposta.
+Proposta del 2026-12-31. **Les fases 1, 2 i 3 ja són fetes**: El Raso obert, fonts per descobrir les capitals, caravana, el primer cotxe i el viatge animat amb esdeveniments. L'estat real és a [[Mecàniques del joc]]; la resta és proposta.
 
-Dins d'una província es va a peu. Per anar a una altra cal un vehicle, combustible i racions. El viatge deixa de ser instantani: es veu avançar pel mapa i hi poden passar coses.
+Dins d'una província es va a peu. Per anar a una altra cal un vehicle, combustible i racions. El viatge no és instantani: es veu avançar pel mapa i hi poden passar coses.
 
 ## 1. El flux de la partida
 
@@ -96,7 +96,7 @@ Des d'El Raso cal sumar-hi 31 km. Amb l'utilitari ple s'arriba a Granada (261) i
 
 ## 3. Obrir El Raso
 
-**Fet a la fase 1.** El que segueix és el punt de partida. En queda la carretera a peu, que encara és gratuïta i passa a la fase 3.
+**Fet a la fase 1**, i la carretera a peu, a la fase 3. El que segueix és el punt de partida.
 
 Avui el pas a Ciudad Caos es tanca en tres llocs, i cal tocar-los tots tres:
 
@@ -142,6 +142,8 @@ Des del mapa (M) i des de les portes de camí de les ciutats es pot consultar to
 - El recorregut s'atura quan passa alguna cosa.
 
 ### Què hi pot passar
+
+**De moment només hi ha els de text**: són quinze i es descriuen a [[Escriure esdeveniments de viatge]]. Els pesos de la taula s'aplicaran quan hi hagi combats i llocs (fases 4 i 5).
 
 El sorteig es fa en sortir i **es desa amb el viatge**: carregar partida no canvia què et toca.
 
@@ -229,7 +231,7 @@ Cada fase és un pull request i deixa el joc jugable.
 |---|---|---|---|
 | **1. Obrir El Raso** (feta) | Barrera, Vigilante i epíleg · fonts per descobrir capitals · no caminar entre províncies · caravana bàsica | M | Es pot anar a Ciudad Caos el primer dia, i la Successió pot vèncer amb el jugador fora sense moure'l de lloc |
 | **2. El primer cotxe** (feta) | Vehicles, combustible, maleter, aparcament · missió d'en Paco · venedor de combustible a cada capital | L | Es va d'El Raso a Granada i es torna repostant, i el cotxe és sempre on toca |
-| **3. El viatge viu** | Pantalla de viatge animada · 15 esdeveniments de text | M | Cap viatge entre províncies és instantani |
+| **3. El viatge viu** (feta) | Pantalla de viatge animada · 15 esdeveniments de text | M | Cap viatge entre províncies és instantani |
 | **4. La carretera** | Escena base · bandits, gossos i comboi · escorta de caravana | L | Es pot desar, morir i carregar enmig d'una escena sense perdre el viatge |
 | **5. Més món** | Ós · supermercat i gasolinera · tren i la seva missió · la resta de vehicles | L | Hi ha tres vehicles i sis escenes |
 | **6. Granada amb gent** | L'Alcalde, alguns veïns i un encàrrec | M | Seguir l'Alcalde porta a algun lloc |
@@ -263,5 +265,5 @@ La **fase 1 va primera** perquè desfà el bloqueig i no depèn de res. La **fas
 | Granada mínima dins del pla, i a la resta només un venedor | Proposat |
 | La IA escriu esborranys dels textos i l'usuari els revisa | Proposat |
 | En Paco dona el primer cotxe | Fet. El seu diàleg és un esborrany de la IA: l'ha de revisar l'usuari |
-| La carretera a peu cap a Ciudad Caos costa racions i hores | Proposat |
+| La carretera a peu cap a Ciudad Caos costa racions i hores | Fet: 2 racions i 6 hores |
 | La Successió manté els 7 dies encara que el jugador sigui fora | Proposat |

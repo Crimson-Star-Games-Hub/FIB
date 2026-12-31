@@ -1,7 +1,7 @@
 class_name CheatTravel
 extends VBoxContainer
 ## Bloc «Llocs i viatges» del menú de trampes: viatge lliure des del mapa, descobrir tots els llocs, saltar a
-## qualsevol escena i tenir el cotxe aquí mateix amb el dipòsit ple.
+## qualsevol escena, tenir el cotxe aquí mateix amb el dipòsit ple i triar què passarà al pròxim viatge.
 
 ## Text per a la línia d'estat del menú.
 signal said(text: String)
@@ -14,6 +14,7 @@ const CAR_DISTANCE := 3.6
 
 var _free: CheckButton
 var _places: OptionButton
+var _events: OptionButton
 
 
 func _ready() -> void:
@@ -28,22 +29,27 @@ func _ready() -> void:
 	first.add_child(_free)
 	_action(first, "DESBLOQUEJAR TOTS ELS LLOCS", _on_discover_all)
 	var second := _row()
-	_places = OptionButton.new()
-	_places.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_places.clip_text = true
-	MenuStyle.style_button(_places, 15)
+	_places = _picker(second)
 	for def in FreeTravel.scenes():
 		_places.add_item(FreeTravel.scene_name(def))
 		_places.set_item_metadata(_places.item_count - 1, def.id)
-	second.add_child(_places)
 	_action(second, "ANAR-HI", _on_go)
 	_action(second, "COTXE AQUÍ, PLE", _on_car)
+	_events = _picker(_row())
+	_events.add_item("Pròxim viatge: el que toqui per sorteig")
+	for id: String in TravelEvents.all():
+		_events.add_item("Pròxim viatge: " + TravelEvents.title(id))
+		_events.set_item_metadata(_events.item_count - 1, id)
+	_events.item_selected.connect(_on_event)
 	sync()
 
 
 func sync() -> void:
 	if _free != null:
 		_free.set_pressed_no_signal(GameState.cheat_free_travel)
+		for i in _events.item_count:
+			if String(_events.get_item_metadata(i) if i > 0 else "") == GameState.road.forced:
+				_events.select(i)
 
 
 func _row() -> HBoxContainer:
@@ -51,6 +57,15 @@ func _row() -> HBoxContainer:
 	row.add_theme_constant_override("separation", 8)
 	add_child(row)
 	return row
+
+
+func _picker(row: Control) -> OptionButton:
+	var out := OptionButton.new()
+	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	out.clip_text = true
+	MenuStyle.style_button(out, 15)
+	row.add_child(out)
+	return out
 
 
 func _action(row: Control, text: String, action: Callable) -> void:
@@ -79,6 +94,11 @@ func _on_go() -> void:
 	leaving.emit()
 	GameState.modal_open = true
 	LoadingScreen.change_scene_to(String(trip["scene_path"]), String(trip["title"]))
+
+
+func _on_event(index: int) -> void:
+	GameState.road.forced = String(_events.get_item_metadata(index)) if index > 0 else ""
+	said.emit("Al pròxim viatge passarà el que toqui" if index == 0 else "Tria un destí al mapa [M] o amb el cotxe")
 
 
 ## Porta l'utilitari davant del jugador, encara que no el tingui.

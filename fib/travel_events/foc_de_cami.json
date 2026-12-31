@@ -1,0 +1,17 @@
+{
+  "title": "Un foc fora del camí",
+  "modes": ["vehicle", "peu", "caravana"],
+  "hours": [20, 5],
+  "nodes": {
+    "inici": {
+      "text": "Un foc petit, ben fet, i tres persones al voltant. Una aixeca la mà amb el palmell obert: ni arma ni pressa.\n\nA l'olla hi ha aigua, una ceba i molta voluntat.",
+      "choices": [
+        {"label": "Posar una ració a l'olla i seure.", "effects": [{"take_item": "racio"}, {"hours": 2}], "next": "sopar"},
+        {"label": "Seure-hi amb les mans buides.", "effects": [{"hours": 2}], "next": "foc"},
+        {"label": "Saludar i seguir.", "next": null}
+      ]
+    },
+    "sopar": {"text": "Amb la teva ració, l'aigua passa a ser sopa. Ningú no pregunta d'on vens. Quan t'aixeques, algú t'ha deixat les botes a prop de les brases i ja són seques.", "effects": [{"heal": 30}, {"xp": 15, "once": "xp_viatge_foc"}]},
+    "foc": {"text": "Et fan lloc. La sopa és clara i te'n toca mig bol. No et diuen res, però tothom ha vist que no portaves res.", "effects": [{"heal": 10}]}
+  }
+}

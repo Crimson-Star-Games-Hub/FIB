@@ -27,6 +27,8 @@ extends Control
 ## viatge ràpid: al global es trien ciutats i al provincial, els llocs d'una província.
 
 signal closed
+## Comença un viatge: el HUD obre `TravelScreen`.
+signal journey_started(journey: Journey)
 
 const PROVINCIAL_MAP_SCRIPT := preload("res://scripts/provincial_map.gd")
 const ProvincialMapDataScript := preload("res://scripts/provincial_map_data.gd")
@@ -169,6 +171,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func open_travel() -> void:
 	open()
 	_set_view_mode("global")
+
+
+## Obre el mapa provincial amb un destí triat: la carretera que hi va a peu costa el mateix que des d'aquí.
+func open_road(to_id: StringName) -> void:
+	open()
+	_set_view_mode("provincial")
+	_prov_selected = to_id
+	_refresh()
 
 
 ## Obre el mapa global per triar on porta la caravana.
@@ -999,7 +1009,7 @@ func _update_provincial_info(current: StringName) -> void:
 	_prov_travel_button.disabled = not info["can_go"]
 
 
-## Fa el viatge seleccionat (`TravelInfo.trip()`) i carrega l'escena.
+## Surt cap al lloc seleccionat. Abans desa la partida, perquè a mig camí no es pot.
 func _on_travel_pressed() -> void:
 	if _view_mode == "local":
 		return
@@ -1011,15 +1021,14 @@ func _on_travel_pressed() -> void:
 		_warned_target = _prov_selected
 		_refresh()
 		return
-	var result := TravelInfo.trip(current, _prov_selected, _mode)
-	if not result["ok"]:
-		_prov_feedback = String(result["reason"])
+	SaveGame.autosave_now(true)
+	var journey := Journey.start(current, _prov_selected, _mode)
+	if not journey.result["ok"]:
+		_prov_feedback = String(journey.result["reason"])
 		_refresh()
 		return
 	_close()
-	# Cap altra pantalla no s'ha d'obrir mentre es canvia d'escena.
-	GameState.modal_open = true
-	LoadingScreen.change_scene_to(String(result["scene_path"]), String(result["title"]))
+	journey_started.emit(journey)
 
 
 ## Títol del mapa. Les cases comparteixen escena, així que el nom surt de la

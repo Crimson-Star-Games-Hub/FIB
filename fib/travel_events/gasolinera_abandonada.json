@@ -1,0 +1,17 @@
+{
+  "title": "Una gasolinera buida",
+  "modes": ["vehicle"],
+  "nodes": {
+    "inici": {
+      "text": "La teulada s'ha ensorrat sobre els sortidors i la botiga la van buidar fa generacions. Però a terra hi ha una tapa de ferro, i la terra del voltant no fa olor de terra.\n\nAl fons d'aquests dipòsits, de vegades, encara queda alguna cosa.",
+      "choices": [
+        {"label": "Fer anar la bomba vella.", "check": {"attr": "mecanica", "min": 20}, "next": "bomba", "next_fail": "gasos"},
+        {"label": "Baixar-hi una galleda amb una corda.", "effects": [{"hours": 2}], "next": "galleda"},
+        {"label": "Passar de llarg.", "next": null}
+      ]
+    },
+    "bomba": {"text": "La bomba tus rovell, després aire i, al final, un raig fosc. Se'n podria treure més, però el mànec se't queda a la mà.", "effects": [{"litres": 8}]},
+    "gasos": {"text": "La tapa cedeix de cop i una bafarada t'omple els pulmons. Quan tornes a veure-hi clar, ets a gatameus a la cuneta i la bomba s'ha partit per la meitat.", "effects": [{"wound": 0.12}]},
+    "galleda": {"text": "Galleda a galleda, en surt més fang que combustible. El fas passar per un drap i alguna cosa en treus.", "effects": [{"litres": 3}]}
+  }
+}

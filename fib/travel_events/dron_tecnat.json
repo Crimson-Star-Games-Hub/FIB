@@ -1,0 +1,20 @@
+{
+  "title": "Una veu des de dalt",
+  "modes": ["vehicle", "caravana"],
+  "provinces": ["granada"],
+  "nodes": {
+    "inici": {
+      "text": "Un dron baixa fins a l'alçada dels teus ulls i s'hi queda, zumzejant. Fa olor de plàstic net.\n\n«Aturi's. Aquesta via pertany al Tecnat. Es procedirà a revisar la càrrega. Gràcies per la seva calma.» Ho diu dues vegades, amb exactament la mateixa veu.",
+      "choices": [
+        {"label": "Deixar-se revisar.", "effects": [{"hours": 2}], "next": "revisat"},
+        {"label": "Enviar-lo cap a un altre lloc.", "check": {"attr": "electronica", "min": 20}, "next": "desviat", "next_fail": "marcat"},
+        {"label": "Abatre'l i endur-te les peces.", "chance": 0.6, "next": "abatut", "next_fail": "descarrega"}
+      ]
+    },
+    "revisat": {"text": "Una llum blava recorre cada sac, cada costura i cada dent. «Càrrega irrellevant», conclou el dron.\n\nNo saps per què t'ofèn.", "effects": [{"faction_relation": {"faction": "tecnat_al_andalus", "delta": 3}}]},
+    "desviat": {"text": "Li tornes la seva pròpia ordre amb unes altres coordenades. El dron dubta un segon, et dona les gràcies per la calma i se'n va a revisar un camp d'oliveres."},
+    "marcat": {"text": "«Interferència registrada», diu la veu, sense enfadar-se gens. Et fa esperar fins que un segon dron arriba, et mira i se'n torna. Al Tecnat, algú té la teva cara.", "effects": [{"hours": 4}, {"faction_relation": {"faction": "tecnat_al_andalus", "delta": -6}}]},
+    "abatut": {"text": "Cau com una olla. La veu encara dona les gràcies des de dins de la carcassa fins que li arrenques la bateria.", "effects": [{"item": "bateria", "count": 2}, {"item": "ferralla"}, {"faction_relation": {"faction": "tecnat_al_andalus", "delta": -8}}]},
+    "descarrega": {"text": "El dron s'aparta amb una elegància insultant. La descàrrega que et torna et deixa de cara a la cuneta, amb gust de moneda a la boca. «Gràcies per la seva calma.»", "effects": [{"wound": 0.2}, {"faction_relation": {"faction": "tecnat_al_andalus", "delta": -8}}]}
+  }
+}

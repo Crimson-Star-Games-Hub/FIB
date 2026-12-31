@@ -1,0 +1,17 @@
+{
+  "title": "Un maleter obert",
+  "modes": ["vehicle", "peu", "caravana"],
+  "nodes": {
+    "inici": {
+      "text": "Hi ha un cotxe aturat al voral, amb el maleter obert i una sabata a terra. El motor encara és tebi.\n\nDes d'aquí es veu un sac a dins. És a dir: qui sigui que mira, volia que el veiessis.",
+      "choices": [
+        {"label": "Fixar-te primer en els matolls.", "check": {"attr": "astucia", "min": 16}, "next": "vist", "next_fail": "enganyat"},
+        {"label": "Agafar el sac corrents.", "chance": 0.5, "next": "sort", "next_fail": "enganyat"},
+        {"label": "Seguir el camí.", "next": null}
+      ]
+    },
+    "vist": {"text": "Dos parells de botes sota les mates. T'hi acostes per darrere, piques de mans i surten corrents sense mirar enrere.\n\nEl sac, al final, sí que era ple.", "effects": [{"item": "racio", "count": 2}, {"item": "municio_plom", "count": 8}]},
+    "sort": {"text": "Ningú no crida. Ningú no dispara. El sac pesa poc i el camí és buit.\n\nEl propietari de la sabata no apareix.", "effects": [{"item": "ferralla", "count": 2}, {"vaines": 12}]},
+    "enganyat": {"text": "El cop et ve per l'esquena. Quan t'aixeques, el sac, el cotxe i la sabata ja no hi són. T'han deixat amb vida, i això vol dir que tenien pressa.", "effects": [{"wound": 0.2}]}
+  }
+}

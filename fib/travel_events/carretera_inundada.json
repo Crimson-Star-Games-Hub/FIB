@@ -1,0 +1,21 @@
+{
+  "title": "La carretera entra a l'aigua",
+  "modes": ["vehicle", "caravana"],
+  "provinces": ["puerto_hundido"],
+  "nodes": {
+    "inici": {
+      "text": "L'asfalt baixa, es mulla i desapareix. Cent metres enllà torna a sortir de l'aigua com si res. Entremig sobresurten els sostres de tres cotxes.\n\nUn nen pesca assegut en un d'ells.",
+      "choices": [
+        {"label": "Llegir el corrent i buscar el gual.", "check": {"attr": "supervivencia", "min": 16}, "next": "gual", "next_fail": "clot"},
+        {"label": "Pagar el nen perquè et guiï.", "effects": [{"spend_vaines": 10}], "next": "guia"},
+        {"label": "Vorejar l'aigua.", "modes": ["vehicle"], "effects": [{"litres": -4}], "next": "vora"},
+        {"label": "Esperar que baixi l'aigua.", "effects": [{"hours": 6}], "next": "baixa"}
+      ]
+    },
+    "gual": {"text": "On l'aigua fa arrugues, hi ha terra. Avances amb les rodes mig cobertes i sense perdre de vista les arrugues.\n\nEl nen fa que sí amb el cap, com un professor."},
+    "clot": {"text": "Les arrugues mentien. El davant s'enfonsa, l'aigua entra fins als genolls i cal empènyer una bona estona amb el fang estirant cap avall.", "effects": [{"wound": 0.1}, {"hours": 3}]},
+    "guia": {"text": "Salta de sostre en sostre, assenyalant amb la canya. «A l'esquerra n'hi ha un que no es va aturar», explica. No preguntes què.", "effects": [{"xp": 10, "once": "xp_viatge_gual"}]},
+    "vora": {"text": "La vora és llarga, plena de canyes i de portes que ja no tanquen cap casa. Però és seca."},
+    "baixa": {"text": "L'aigua baixa a poc a poc i deixa a la vista la línia blanca, neta i brillant, com acabada de pintar."}
+  }
+}

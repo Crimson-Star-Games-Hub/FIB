@@ -15,6 +15,7 @@ const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
 func _enter_tree() -> void:
 	GameState.first_mission = false
 	GameState.modal_open = false
+	GameState.road.travelling = false
 
 
 func _ready() -> void:

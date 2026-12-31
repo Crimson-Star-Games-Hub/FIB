@@ -80,6 +80,7 @@ var _lock_pick: LockPickScreen
 var _on_lock_opened := Callable()
 var _terminal: TerminalScreen
 var _vehicle: VehicleScreen
+var _travel: TravelScreen
 var _pause: PauseMenu
 var _quests: QuestScreen
 var _map: MapScreen
@@ -201,6 +202,9 @@ func _ready() -> void:
 	_vehicle.map_requested.connect(open_vehicle_map)
 	_vehicle.trunk_requested.connect(func(vehicle: StringName) -> void: open_loot(VehicleTrunk.new(vehicle)))
 	add_child(_vehicle)
+	_travel = TravelScreen.new()
+	_travel.arrived.connect(_on_journey_arrived)
+	add_child(_travel)
 	_terminal = TerminalScreen.new()
 	_terminal.closed.connect(_on_terminal_closed)
 	add_child(_terminal)
@@ -211,6 +215,7 @@ func _ready() -> void:
 	add_child(_quests)
 	_map = MapScreen.new()
 	_map.closed.connect(_on_map_closed)
+	_map.journey_started.connect(_on_journey_started)
 	add_child(_map)
 	_character = CharacterScreen.new()
 	_character.closed.connect(_on_character_closed)
@@ -561,6 +566,11 @@ func open_travel_map() -> void:
 	_open_modal(&"map", _map, _map.open_travel)
 
 
+## Mapa provincial amb un destí ja triat: l'obre la carretera que hi porta a peu.
+func open_road_map(to_id: StringName) -> void:
+	_open_modal(&"map", _map, _map.open_road.bind(to_id))
+
+
 ## Mapa global per triar destí, obert des del diàleg d'un traginer.
 func _open_caravan_map() -> void:
 	_open_modal(&"map", _map, _map.open_caravan)
@@ -583,6 +593,20 @@ func _on_vehicle_closed() -> void:
 
 func _on_map_closed() -> void:
 	_close_modal(&"map", _map)
+
+
+func _on_journey_started(journey: Journey) -> void:
+	if journey.instant:
+		_on_journey_arrived(journey)
+	else:
+		_open_modal(&"travel", _travel, _travel.open_for.bind(journey))
+
+
+## La pantalla de viatge es queda a la vista fins que la tapa la de càrrega.
+func _on_journey_arrived(journey: Journey) -> void:
+	# Cap altra pantalla no s'ha d'obrir mentre es canvia d'escena.
+	GameState.modal_open = true
+	LoadingScreen.change_scene_to(String(journey.result["scene_path"]), String(journey.result["title"]))
 
 
 # --- Trampes (F1) -------------------------------------------------------------

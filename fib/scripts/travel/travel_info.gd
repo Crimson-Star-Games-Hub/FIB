@@ -61,10 +61,11 @@ static func _describe_walk(out: Dictionary, from_id: StringName, to_id: StringNa
 	var from_name := PDATA.display_name(from_id)
 	var cost := rations_text(check["cost"])
 	if int(check["missing"]) > 0:
-		_say(out, "Des de %s: %s, i te'n falten %d. Hi pots anar igualment, però hi arribaràs malferit." % [
-			from_name, cost, check["missing"]], "MARXA FORÇADA · -%d DE SALUT" % ceili(check["health_loss"]))
+		_say(out, "Des de %s: %s de camí i %s, i te'n falten %d. Hi pots anar igualment, però hi arribaràs malferit." % [
+			from_name, hours_text(check["hours"]), cost, check["missing"]], "MARXA FORÇADA · -%d DE SALUT" % ceili(check["health_loss"]))
 	else:
-		_say(out, "Viatge des de %s · Cost: %s." % [from_name, cost], "VIATJAR · %s" % cost)
+		_say(out, "Viatge des de %s · %s de camí · Cost: %s." % [from_name, hours_text(check["hours"]), cost], "VIATJAR · %s" % cost)
+	_describe_late(out, check)
 
 
 static func _describe_too_far(out: Dictionary, from_id: StringName, to_id: StringName) -> void:

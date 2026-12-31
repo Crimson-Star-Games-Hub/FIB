@@ -1,0 +1,20 @@
+{
+  "title": "Una maleta de cuir",
+  "modes": ["vehicle", "peu", "caravana"],
+  "nodes": {
+    "inici": {
+      "text": "Una dona amb sotana curta i sabates de soldat camina sola amb una maleta de cuir. En sentir-te, la posa a terra i s'hi asseu a sobre.\n\n«Porto medicines a un lloc que no li diré», t'avisa. «I tinc els peus desfets, això sí que l'hi dic.»",
+      "choices": [
+        {"label": "Fer-li un tros de camí.", "modes": ["vehicle", "caravana"], "effects": [{"hours": 1}], "next": "acompanyada"},
+        {"label": "Portar-li la maleta una estona.", "modes": ["peu"], "effects": [{"hours": 1}], "next": "acompanyada"},
+        {"label": "Pagar-li per una part de les medicines.", "effects": [{"spend_vaines": 30}], "next": "compra"},
+        {"label": "Quedar-te la maleta.", "next": "robada"},
+        {"label": "Desitjar-li bon camí.", "next": "comiat"}
+      ]
+    },
+    "acompanyada": {"text": "Et fa parar en un encreuament sense cap rètol. No mira enrere, però aixeca dos dits per damunt de l'espatlla, i tant pot ser una benedicció com un adeu.", "effects": [{"faction_relation": {"faction": "jesuites", "delta": 5}}, {"xp": 15, "once": "xp_viatge_jesuita"}]},
+    "compra": {"text": "Compta les Vaines, les reparteix en dues butxaques i obre la maleta només un pam. «Aquesta era per a algú. Faci-la servir bé.»", "effects": [{"item": "kit_primers_auxilis"}]},
+    "robada": {"text": "No s'hi torna. S'aixeca de la maleta, se n'aparta un pas i et mira la cara com qui aprèn un carrer.\n\n«Ja sabran quina cara fa», diu.", "effects": [{"item": "kit_primers_auxilis"}, {"item": "banda_medicinal", "count": 2}, {"faction_relation": {"faction": "jesuites", "delta": -15}}]},
+    "comiat": {"text": "«I vostè, bones sabates», respon, i es torna a posar dreta."}
+  }
+}

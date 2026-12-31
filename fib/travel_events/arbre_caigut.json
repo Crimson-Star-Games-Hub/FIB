@@ -1,0 +1,25 @@
+{
+  "title": "Un pi a la carretera",
+  "modes": ["vehicle", "caravana"],
+  "nodes": {
+    "inici": {
+      "texts": {
+        "vehicle": "Un pi travessa la carretera de cuneta a cuneta. Encara té les agulles verdes: fa poc que ha caigut.\n\nAl tronc no hi ha cap marca de destral. Això, almenys, és bona notícia.",
+        "caravana": "La caravana s'atura en sec. Un pi travessa la carretera de cuneta a cuneta.\n\nEl traginer mira el tronc, et mira els braços i torna a mirar el tronc."
+      },
+      "choices": [
+        {"label": "Apartar-lo a pes de braços.", "check": {"attr": "violencia", "min": 12}, "next": "apartat", "next_fail": "esquena"},
+        {"label": "Buscar un pas entre els arbres.", "check": {"attr": "supervivencia", "min": 12}, "next": "pas", "next_fail": "perduts"},
+        {"label": "Fer volta per una pista.", "modes": ["vehicle"], "effects": [{"litres": -3}], "next": "volta"},
+        {"label": "Tallar-lo a poc a poc entre tots.", "modes": ["caravana"], "effects": [{"hours": 3}], "next": "tallat"},
+        {"label": "Tallar-lo a poc a poc.", "modes": ["vehicle"], "effects": [{"hours": 4}], "next": "tallat"}
+      ]
+    },
+    "apartat": {"text": "El tronc rellisca un pam, després un altre, i al final roda cuneta avall. Et queden les mans plenes de resina i l'esquena sencera."},
+    "esquena": {"text": "El tronc es mou just quan l'esquena et fa un cruixit. La carretera queda lliure. Tu, no tant.", "effects": [{"wound": 0.1}]},
+    "pas": {"text": "Hi ha un tallafoc a cent passes, mig menjat per les mates. El terra aguanta i surts a l'altra banda sense cap esgarrapada."},
+    "perduts": {"text": "El tallafoc que has vist no porta enlloc. Quan tornes a trobar la carretera ja ha passat mig matí i continues a la mateixa banda del pi. Aquesta vegada, tocarà tallar-lo.", "effects": [{"hours": 5}]},
+    "volta": {"text": "La pista fa més revolts que camí, però torna a sortir a l'asfalt."},
+    "tallat": {"text": "Branca a branca, el pi es converteix en un munt de llenya a la cuneta. Algú se'n beneficiarà."}
+  }
+}

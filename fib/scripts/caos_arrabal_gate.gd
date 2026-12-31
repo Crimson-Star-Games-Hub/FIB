@@ -9,7 +9,6 @@ extends RefCounted
 
 const EXIT_TRIGGER_SCRIPT := preload("res://scripts/scene_exit_trigger.gd")
 const TRAVEL_LANDMARK_SCRIPT := preload("res://scripts/travel_landmark.gd")
-const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 
 const MATERIALS := preload("res://scripts/caos_facade_materials.gd")
 const MESH := preload("res://scripts/caos_facade_mesh.gd")
@@ -30,8 +29,8 @@ const WALL_HALF_X := 44.0
 const WALL_Z := 43.4
 const TRIGGER_Z := 45.2
 const TRIGGER_SIZE := Vector3(10.0, 4.0, 1.6)
-const TRIGGER_TITLE := "EL RASO"
-const TRIGGER_ARRIVAL := &"raso_from_ciudad_caos"
+const ROAD_TO := &"raso"
+const TURN_BACK := &"caos_arrabal_from_raso"
 const LANDMARK_POS := Vector3(0.0, 1.6, 38.2)
 ## Camió de la caravana, a llevant de l'entrada: el traginer és al camp `caravan` de la fitxa.
 const CARAVAN_POS := Vector3(11.4, 0.0, 39.25)
@@ -116,9 +115,8 @@ func _build_wall(root: Node3D) -> void:
 func _build_exit_trigger(root: Node3D) -> void:
 	var trigger = EXIT_TRIGGER_SCRIPT.new()
 	trigger.name = "SortidaElRaso"
-	trigger.scene_path = SceneTransitionsScript.scene_path("raso")
-	trigger.transition_title = TRIGGER_TITLE
-	trigger.arrival_id = TRIGGER_ARRIVAL
+	trigger.road_to = ROAD_TO
+	trigger.arrival_id = TURN_BACK
 	trigger.size = TRIGGER_SIZE
 	trigger.position = Vector3(0.0, TRIGGER_SIZE.y * 0.5, TRIGGER_Z)
 	root.add_child(trigger)

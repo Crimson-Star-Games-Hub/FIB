@@ -1,0 +1,18 @@
+{
+  "title": "Claus a l'asfalt",
+  "modes": ["vehicle"],
+  "nodes": {
+    "inici": {
+      "text": "El volant estira cap a la dreta i sents el batre de la goma contra l'asfalt. Algú ha escampat claus per tota la corba.\n\nNo es veu ningú. Potser s'han cansat d'esperar. Potser no.",
+      "choices": [
+        {"label": "Posar-hi un pedaç de cuir.", "effects": [{"take_item": "cuir"}], "next": "pedac"},
+        {"label": "Desmuntar la roda i arreglar-la de pressa.", "check": {"attr": "mecanica", "min": 16}, "next": "rapid", "next_fail": "lent"},
+        {"label": "Allunyar-te de la corba amb la roda plana.", "effects": [{"litres": -2}, {"hours": 2}], "next": "lluny"}
+      ]
+    },
+    "pedac": {"text": "El cuir s'enganxa a la goma calenta i aguanta. Abans d'arrencar, reculls un grapat de claus.", "effects": [{"item": "cargols", "count": 2}]},
+    "rapid": {"text": "Dos minuts per treure-la, cinc per tapar-la. Quan sents un xiulet des del bosc, ja tens el motor en marxa."},
+    "lent": {"text": "La clau rellisca i la roda no surt. Del bosc cau una pedra, i després una altra. Acabes la feina a la gatzoneta i amb un trau al front.", "effects": [{"wound": 0.15}, {"hours": 1}]},
+    "lluny": {"text": "Fas dos quilòmetres fent soroll de tren vell. En un lloc més obert, i amb temps, la roda queda prou bé."}
+  }
+}
