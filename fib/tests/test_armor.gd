@@ -62,7 +62,7 @@ func _near(a: float, b: float, eps: float = 0.001) -> bool:
 
 func test_all_clothing_defines_protection_for_all_four_damage_types() -> void:
 	var ids := ClothingLibrary.item_ids()
-	assert_eq(ids.size(), 37, "Tota la roba del catàleg ha de tenir definició")
+	assert_eq(ids.size(), 51, "Tota la roba del catàleg ha de tenir definició")
 	for id in ids:
 		var def := ItemDB.by_id(id)
 		assert_true(def != null, "La peça %s ha d'existir a l'ItemDB" % id)

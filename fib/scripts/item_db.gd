@@ -262,7 +262,8 @@ static func kit_primers_auxilis() -> ItemDef:
 	)
 
 ## Relíquia única que el Rector Andrés dona com a recompensa de Successió.
-## És l'única peça de la ranura d'armadura (`SLOT_ARMOR`) i protegeix una
+## Va a la ranura d'armadura (`SLOT_ARMOR`) i per tant no es pot dur amb cap
+## altra (`GearLibrary`): no es veu, no pesa gairebé res i protegeix una
 ## mica de tots quatre tipus de mal, amb aïllament elèctric.
 static func sant_crist_del_raso() -> ItemDef:
 	var prot := {
@@ -715,6 +716,7 @@ static func all() -> Array[ItemDef]:
 	]
 	out.append_array(WeaponCatalog.all())
 	out.append_array(ClothingLibrary.all_defs())
+	out.append_array(GearLibrary.all_defs())
 	return out
 
 

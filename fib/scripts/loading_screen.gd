@@ -45,6 +45,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"CADÀVERS · Després de matar algú, mira el cadàver i prem [E] per escorcollar-lo amb la llista ràpida; amb [Tab] hi pots deixar objectes.",
 	"ROBA · Els NPCs porten peces de dalt i de baix; en morir-les al cadàver les pots agafar [E] i posar-te-les o canviar-les des de l'inventari [I].",
 	"ARMADURES · La roba de dalt i de baix bloqueja un percentatge del mal (Plom, Violència, Rovell i Voltage); contra el Voltage cal aïllament elèctric.",
+	"EQUIPAMENT · A l'inventari [I] també pots posar-te armadura, casc i màscara: es veuen al personatge i cada peça frena un tipus de mal diferent.",
 	"PERSONATGE · A la pantalla [C] veus el teu personatge en 3D amb la roba de dalt i de baix que portis equipada.",
 	"APARENÇA · En crear un personatge pots triar edat, to de pell, forma de la cara, pentinat, barba, colors i cicatriu.",
 	"COMBAT · Clic esquerre per atacar; el dany depèn de l'arma i de l'atribut.",

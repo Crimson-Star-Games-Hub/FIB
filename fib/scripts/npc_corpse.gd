@@ -40,6 +40,8 @@ var _rest_rot := Vector3.ZERO
 var corpse_loot: CorpseLoot = null
 var corpse_top_id: StringName = &""
 var corpse_bottom_id: StringName = &""
+## Ranura -> id de l'armadura, el barret i la màscara que duia en morir.
+var corpse_gear: Dictionary = {}
 
 
 func _init(owner_npc: NPC) -> void:
@@ -212,6 +214,8 @@ func spawn_corpse_loot() -> void:
 		corpse_top_id = npc.top_item
 	if corpse_bottom_id.is_empty():
 		corpse_bottom_id = npc.bottom_item
+	for gear_id: StringName in corpse_gear.values():
+		entries.push_front({"id": gear_id, "count": 1})
 	if not corpse_bottom_id.is_empty() and ItemDB.by_id(corpse_bottom_id) != null:
 		entries.push_front({"id": corpse_bottom_id, "count": 1})
 	if not corpse_top_id.is_empty() and ItemDB.by_id(corpse_top_id) != null:
@@ -242,10 +246,12 @@ func _sync_corpse_clothing_to_loot() -> void:
 		return
 	var has_top := false
 	var has_bottom := false
+	var left: Array[StringName] = []
 	for raw in corpse_loot.loot_entries():
 		if not (raw is Dictionary):
 			continue
 		var id := StringName((raw as Dictionary).get("id", &""))
+		left.append(id)
 		if not corpse_top_id.is_empty() and id == corpse_top_id:
 			has_top = true
 		elif not corpse_bottom_id.is_empty() and id == corpse_bottom_id:
@@ -264,6 +270,19 @@ func _sync_corpse_clothing_to_loot() -> void:
 		elif not has_bottom and not npc.bottom_item.is_empty():
 			npc._character.remove_bottom()
 			npc.bottom_item = &""
+	for slot: StringName in corpse_gear:
+		_wear_gear(slot, left.has(corpse_gear[slot]))
+
+
+## Posa o treu del cos una peça d'equipament que duia en morir.
+func _wear_gear(slot: StringName, worn: bool) -> void:
+	if worn == npc.gear_items.has(slot):
+		return
+	npc._character.set_gear_item(slot, corpse_gear[slot] if worn else &"")
+	if worn:
+		npc.gear_items[slot] = corpse_gear[slot]
+	else:
+		npc.gear_items.erase(slot)
 
 
 func _on_corpse_item_taken(id: StringName, _count: int) -> void:
@@ -275,6 +294,8 @@ func _on_corpse_item_taken(id: StringName, _count: int) -> void:
 	if id == corpse_bottom_id:
 		npc._character.remove_bottom()
 		npc.bottom_item = &""
+	if corpse_gear.values().has(id):
+		_wear_gear(corpse_gear.find_key(id), false)
 
 
 func _on_corpse_item_put(id: StringName, _count: int) -> void:
@@ -286,6 +307,8 @@ func _on_corpse_item_put(id: StringName, _count: int) -> void:
 	elif id == corpse_bottom_id and npc.bottom_item.is_empty():
 		npc._character.set_bottom_item(id)
 		npc.bottom_item = id
+	elif corpse_gear.values().has(id):
+		_wear_gear(corpse_gear.find_key(id), true)
 
 
 ## Caiguda amb física, si hi ha qui la vegi de prop. Fals si no es pot.

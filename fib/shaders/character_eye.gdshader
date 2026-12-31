@@ -11,6 +11,13 @@ uniform float iris_radius = 0.113;
 uniform float pupil = 0.30;
 uniform float fiber_mean = 0.09;
 
+varying float lid;
+
+void vertex() {
+	// La parpella de dalt i les pestanyes fan ombra al terç superior del globus.
+	lid = smoothstep(0.02, 0.42, NORMAL.y);
+}
+
 void fragment() {
 	vec3 src = texture(source_tex, UV).rgb;
 	float r = min(distance(UV, center_a), distance(UV, center_b)) / iris_radius;
@@ -22,7 +29,7 @@ void fragment() {
 	// Blanc de l'ull: mai blanc pur, i més fosc cap a la parpella.
 	vec3 sclera = mix(vec3(dot(src, vec3(0.333))), src, 0.75) * vec3(0.66, 0.62, 0.59);
 	sclera *= 1.0 - 0.55 * smoothstep(1.25, 2.3, r);
-	ALBEDO = mix(iris, sclera, smoothstep(1.02 - soft, 1.10 + soft, r));
+	ALBEDO = mix(iris * 0.80, sclera, smoothstep(1.02 - soft, 1.10 + soft, r)) * (1.0 - 0.60 * lid);
 	ROUGHNESS = mix(0.06, 0.22, smoothstep(0.9, 1.3, r));
 	SPECULAR = 0.5;
 	METALLIC = 0.0;

@@ -23,6 +23,8 @@ const SLOT_MESH_MAP := {
 	&"top_sweater": "top_sweater", &"top_boho": "top_boho", &"top_suit": "top_suit",
 	&"top_fisherman": "top_fisherman", &"bottom_trousers_alt": "bottom_trousers_alt",
 	&"bottom_jeans_alt": "bottom_jeans_alt", &"bottom_shorts_jeans": "bottom_shorts_jeans",
+	&"top_tank": "top_tank", &"top_vest": "top_vest", &"top_hoodie": "top_hoodie", &"top_trench": "top_trench",
+	&"bottom_skirt": "bottom_skirt", &"bottom_overalls": "bottom_overalls", &"bottom_tucked": "bottom_tucked",
 }
 ## Peces reservades a rols concrets (no surten a l'atzar per als vianants).
 const RESTRICTED_ITEMS: Array[StringName] = [
@@ -36,12 +38,22 @@ const RESTRICTED_ITEMS: Array[StringName] = [
 const POST_APOCALYPTIC_TOPS: Array[StringName] = [
 	&"camiseta_estripada", &"camisa_estripada", &"abric_desgastat",
 	&"jaqueta_marro", &"jersei_rovell", &"jersei_brut", &"camisa_rustica",
+	&"tirants_blanca", &"armilla_encoixinada", &"dessuadora_grisa", &"dessuadora_granat", &"gavardina",
 ]
 const POST_APOCALYPTIC_BOTTOMS: Array[StringName] = [
 	&"texans_estripats", &"pantalons_feina", &"pantalons_oliva",
 	&"pantalons_curts", &"texans_negres", &"pantalons_bruts",
-	&"texans_gastats",
+	&"texans_gastats", &"granota_texana", &"granota_feina", &"pantalons_botes",
 ]
+## Peces que només surten a l'atzar per a dones (el jugador es pot posar el que vulgui).
+const FEMALE_BOTTOMS: Array[StringName] = [&"faldilla_llana", &"faldilla_fosca"]
+## Peces amples de cuixa: no caben sota l'abric estripat.
+const WIDE_BOTTOMS: Array[StringName] = [
+	&"granota_texana", &"granota_feina", &"pantalons_botes", &"pantalons_botes_negres",
+	&"faldilla_llana", &"faldilla_fosca", &"pantalons_feina", &"pantalons_oliva",
+]
+
+const WEAR_DEFAULT := 0.55
 
 ## Directori d'icones existents (packs 2D del projecte, no es dupliquen fitxers).
 const ICON_CLOTH := "res://assets/Icons/Doomsday Icons/Doomsday Icons/PatchworkCloth1.png"
@@ -282,6 +294,91 @@ const ITEMS := {
 		"desc": "Pantalons curts de texà, fins a mig cuixa. Lleugers per a la calor de la platja.",
 		"protection": {Attribute.PLOM: 0, Attribute.VIOLENCIA: 1, Attribute.ROVELL: 1, Attribute.VOLTAGE: 0},
 	},
+	# --- Peces fetes a partir del patró (`cloth/new_garments.py`) ---------------
+	&"tirants_blanca": {
+		"name": "Samarreta de tirants", "slot": SLOT_TOP, "mesh": &"top_tank",
+		"tint": Color(0.62, 0.60, 0.55), "value": 8, "weight": 0.20, "icon": ICON_CLOTH_B,
+		"desc": "Cotó prim i groguenc. Per treballar al sol o per no tenir res més.",
+		"protection": {Attribute.PLOM: 0, Attribute.VIOLENCIA: 0, Attribute.ROVELL: 1, Attribute.VOLTAGE: 0},
+	},
+	&"tirants_negra": {
+		"name": "Samarreta de tirants negra", "slot": SLOT_TOP, "mesh": &"top_tank",
+		"tint": Color(0.12, 0.12, 0.125), "value": 9, "weight": 0.20, "icon": ICON_CLOTH_B,
+		"desc": "De les que duen els que volen ensenyar els braços.",
+		"protection": {Attribute.PLOM: 0, Attribute.VIOLENCIA: 0, Attribute.ROVELL: 1, Attribute.VOLTAGE: 0},
+	},
+	&"armilla_encoixinada": {
+		"name": "Armilla encoixinada", "slot": SLOT_TOP, "mesh": &"top_vest",
+		"tint": Color(0.30, 0.31, 0.21), "value": 34, "weight": 0.70, "icon": ICON_CLOTH,
+		"desc": "Fileres de farciment i cremallera de metall. Abriga el cos i deixa els braços lliures.",
+		"protection": {Attribute.PLOM: 1, Attribute.VIOLENCIA: 3, Attribute.ROVELL: 4, Attribute.VOLTAGE: 1},
+	},
+	&"armilla_taronja": {
+		"name": "Armilla de rescat", "slot": SLOT_TOP, "mesh": &"top_vest",
+		"tint": Color(0.52, 0.21, 0.07), "value": 32, "weight": 0.70, "icon": ICON_CLOTH,
+		"desc": "Taronja cremat pel sol. Es veu de lluny, que era la gràcia.",
+		"protection": {Attribute.PLOM: 1, Attribute.VIOLENCIA: 3, Attribute.ROVELL: 4, Attribute.VOLTAGE: 1},
+	},
+	&"dessuadora_grisa": {
+		"name": "Dessuadora grisa", "slot": SLOT_TOP, "mesh": &"top_hoodie",
+		"tint": Color(0.36, 0.36, 0.35), "value": 24, "weight": 0.60, "icon": ICON_CLOTH_D,
+		"desc": "Amb caputxa i butxaca de cangur. Còmoda i amb més història que tu.",
+		"protection": {Attribute.PLOM: 1, Attribute.VIOLENCIA: 1, Attribute.ROVELL: 2, Attribute.VOLTAGE: 0},
+	},
+	&"dessuadora_granat": {
+		"name": "Dessuadora granat", "slot": SLOT_TOP, "mesh": &"top_hoodie",
+		"tint": Color(0.30, 0.09, 0.09), "value": 24, "weight": 0.60, "icon": ICON_CLOTH_D,
+		"desc": "Caputxa grossa i cordons nous fets de corda vella.",
+		"protection": {Attribute.PLOM: 1, Attribute.VIOLENCIA: 1, Attribute.ROVELL: 2, Attribute.VOLTAGE: 0},
+	},
+	&"gavardina": {
+		"name": "Gavardina", "slot": SLOT_TOP, "mesh": &"top_trench",
+		"tint": Color(0.42, 0.35, 0.24), "value": 62, "weight": 1.60, "icon": ICON_CLOTH,
+		"desc": "Tela encerada, botons de llautó i cinturó. Per caminar sota la pluja sense pressa.",
+		"protection": {Attribute.PLOM: 2, Attribute.VIOLENCIA: 3, Attribute.ROVELL: 5, Attribute.VOLTAGE: 1},
+	},
+	&"gavardina_negra": {
+		"name": "Gavardina negra", "slot": SLOT_TOP, "mesh": &"top_trench",
+		"tint": Color(0.11, 0.11, 0.12), "value": 66, "weight": 1.60, "icon": ICON_CLOTH,
+		"desc": "Negra i fins al genoll. Qui la porta no diu mai gaire cosa.",
+		"protection": {Attribute.PLOM: 2, Attribute.VIOLENCIA: 3, Attribute.ROVELL: 5, Attribute.VOLTAGE: 1},
+	},
+	&"faldilla_llana": {
+		"name": "Faldilla de llana", "slot": SLOT_BOTTOM, "mesh": &"bottom_skirt",
+		"tint": Color(0.32, 0.22, 0.17), "value": 20, "weight": 0.60, "icon": ICON_CLOTH,
+		"desc": "Llarga fins a mitja cama, amb cinturó i botes de cordons.",
+		"protection": {Attribute.PLOM: 0, Attribute.VIOLENCIA: 1, Attribute.ROVELL: 2, Attribute.VOLTAGE: 0},
+	},
+	&"faldilla_fosca": {
+		"name": "Faldilla fosca", "slot": SLOT_BOTTOM, "mesh": &"bottom_skirt",
+		"tint": Color(0.13, 0.14, 0.16), "value": 22, "weight": 0.60, "icon": ICON_CLOTH,
+		"desc": "Roba gruixuda i fosca, bona per a l'església i per a l'hort.",
+		"protection": {Attribute.PLOM: 0, Attribute.VIOLENCIA: 1, Attribute.ROVELL: 2, Attribute.VOLTAGE: 0},
+	},
+	&"granota_texana": {
+		"name": "Granota texana", "slot": SLOT_BOTTOM, "mesh": &"bottom_overalls",
+		"tint": Color(0.23, 0.29, 0.38), "value": 30, "weight": 0.80, "icon": ICON_CLOTH_B,
+		"desc": "Pitet, tirants i botons de llautó. Butxaques per a tot.",
+		"protection": {Attribute.PLOM: 1, Attribute.VIOLENCIA: 2, Attribute.ROVELL: 3, Attribute.VOLTAGE: 0},
+	},
+	&"granota_feina": {
+		"name": "Granota de feina", "slot": SLOT_BOTTOM, "mesh": &"bottom_overalls",
+		"tint": Color(0.34, 0.27, 0.18), "value": 30, "weight": 0.80, "icon": ICON_CLOTH_B,
+		"desc": "Lona marró apedaçada. Fa olor d'oli de motor.",
+		"protection": {Attribute.PLOM: 1, Attribute.VIOLENCIA: 2, Attribute.ROVELL: 3, Attribute.VOLTAGE: 0},
+	},
+	&"pantalons_botes": {
+		"name": "Pantalons amb botes", "slot": SLOT_BOTTOM, "mesh": &"bottom_tucked",
+		"tint": Color(0.31, 0.30, 0.20), "value": 44, "weight": 1.40, "icon": ICON_CLOTH_C,
+		"desc": "Camals ficats dins de botes altes i butxaques als costats.",
+		"protection": {Attribute.PLOM: 2, Attribute.VIOLENCIA: 4, Attribute.ROVELL: 5, Attribute.VOLTAGE: 1},
+	},
+	&"pantalons_botes_negres": {
+		"name": "Pantalons negres amb botes", "slot": SLOT_BOTTOM, "mesh": &"bottom_tucked",
+		"tint": Color(0.13, 0.13, 0.135), "value": 46, "weight": 1.40, "icon": ICON_CLOTH_C,
+		"desc": "Lona negra i botes de canya. Fets per córrer i per xutar portes.",
+		"protection": {Attribute.PLOM: 2, Attribute.VIOLENCIA: 4, Attribute.ROVELL: 5, Attribute.VOLTAGE: 1},
+	},
 }
 
 ## Aspecte fix per rol d'NPC (si no hi és, s'escull de manera determinista).
@@ -299,14 +396,14 @@ const ROLE_OUTFITS := {
 	"cambrer": [&"camiseta_blanca", &"pantalons_negres"],
 	"cuiner": [&"camiseta_blanca", &"pantalons_grisos"],
 	"capella": [&"americana_negra", &"pantalons_negres"],
-	"mecanic": [&"camiseta_verda", &"pantalons_feina"],
-	"obrer": [&"camiseta_verda", &"pantalons_feina"],
+	"mecanic": [&"tirants_blanca", &"granota_feina"],
+	"obrer": [&"camiseta_verda", &"granota_texana"],
 	"obrer_conserves": [&"camiseta_blanca", &"pantalons_feina"],
 	"obrer_textil": [&"camisa_estripada", &"pantalons_curts"],
 	"hostaler": [&"camisa_grisa", &"pantalons_negres"],
 	"mutant": [&"camiseta_estripada", &"texans_estripats"],
 	"captaire": [&"camisa_estripada", &"texans_estripats"],
-	"viatger": [&"abric_desgastat", &"texans_estripats"],
+	"viatger": [&"gavardina", &"pantalons_botes"],
 	"empresari": [&"jaqueta_vestir", &"pantalons_negres"],
 	# Paco, el pagès de la casa ranchera dels afores d'El Raso.
 	"raso_rancher": [&"camisa_grisa", &"pantalons_feina"],
@@ -357,7 +454,7 @@ static func all_defs() -> Array[ItemDef]:
 		var def := ItemDef.create(
 			id, String(spec["name"]), ItemDef.Category.ARMOR,
 			float(spec["weight"]), int(spec["value"]), 1, &"", 0.0, 0.0,
-			String(spec["desc"]), _load_icon(String(spec["icon"]))
+			String(spec["desc"]), _load_icon(id, String(spec["icon"]))
 		)
 		def.equip_slot = StringName(spec["slot"])
 		def.outfit_mesh = StringName(spec["mesh"])
@@ -370,9 +467,11 @@ static func all_defs() -> Array[ItemDef]:
 	return _defs_cache
 
 
-static func _load_icon(path: String) -> Texture2D:
-	if path.is_empty():
-		return null
+## Icona feta amb el model de la peça o, si encara no en té, la genèrica.
+static func _load_icon(id: StringName, path: String) -> Texture2D:
+	var own := GearLibrary.ICON_DIR % id
+	if ResourceLoader.exists(own):
+		return load(own) as Texture2D
 	if ResourceLoader.exists(path):
 		return load(path) as Texture2D
 	return null
@@ -405,7 +504,7 @@ static func _random_ids_for_slot(slot: StringName) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for k in ITEMS.keys():
 		var id := StringName(k)
-		if RESTRICTED_ITEMS.has(id):
+		if RESTRICTED_ITEMS.has(id) or FEMALE_BOTTOMS.has(id):
 			continue
 		var spec: Dictionary = ITEMS[k]
 		if StringName(spec["slot"]) == slot:
@@ -420,6 +519,12 @@ static func spec(id: StringName) -> Dictionary:
 static func mesh_for(id: StringName) -> StringName:
 	var s: Dictionary = spec(id)
 	return StringName(s.get("mesh", &""))
+
+
+## Quant de gastada i bruta és una peça (0 nova, 1 parracs). Per defecte, la roba
+## de fa un segle i mig no és mai nova; `wear` a la fitxa la corregeix.
+static func wear_of(id: StringName) -> float:
+	return float(spec(id).get("wear", WEAR_DEFAULT))
 
 
 static func tint_for(id: StringName) -> Color:

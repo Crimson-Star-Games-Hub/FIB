@@ -11,10 +11,8 @@ extends Node3D
 ## personatge en roba interior. Els NPCs i la previsualització del jugador fan servir aquest
 ## mateix node.
 
-## Els blens són targetes soltes: el LOD normal els esborraria massa aviat.
-const HAIR_LOD_BIAS := 2.5
-## Pes de la forma de cara: a 1,0 els trets semblen una caricatura.
-const FACE_SHAPE_STRENGTH := 0.5
+## Pes de la forma de cara triada.
+const FACE_SHAPE_STRENGTH := 0.9
 const BASE_MALE := "res://assets/models/characters/base_male.glb"
 const BASE_FEMALE := "res://assets/models/characters/base_female.glb"
 ## Desplaçament vertical de les malles del cos i la roba perquè les soles dels
@@ -47,10 +45,18 @@ const GARMENT_PATHS := {
 	&"bottom_trousers_alt": "bottom_trousers_alt.glb",
 	&"bottom_jeans_alt": "bottom_jeans_alt.glb",
 	&"bottom_shorts_jeans": "bottom_shorts_jeans.glb",
+	&"top_tank": "top_tank.glb",
+	&"top_vest": "top_vest.glb",
+	&"top_hoodie": "top_hoodie.glb",
+	&"top_trench": "top_trench.glb",
+	&"bottom_skirt": "bottom_skirt.glb",
+	&"bottom_overalls": "bottom_overalls.glb",
+	&"bottom_tucked": "bottom_tucked.glb",
 }
-const DETAIL_RANGES := {"Eyelashes": 10.0, "Eyebrows": 18.0, "Eyes": 28.0}
 const SLOT_TOP := &"top"
 const SLOT_BOTTOM := &"bottom"
+## Ranures d'equipament (`GearLibrary.SLOTS`): van per sobre de la roba.
+const GEAR_SLOTS: Array[StringName] = GearLibrary.SLOTS
 
 var gender: StringName = &"home"
 var skin_tone: int = 0
@@ -59,11 +65,16 @@ var hair_tone: int = 0
 var beard_style: int = 0
 var beard_tone: int = 0
 var face_shape: int = 0
+var face_traits: int = 0
+var build: int = 0
+var dirt := 0.0
 var age: int = 1
 var scar: int = 0
 var outfit_zone: String = ""
 var top_item: StringName = &""
 var bottom_item: StringName = &""
+## Ranura -> id de l'armadura, el barret i la màscara que es veuen.
+var gear: Dictionary = {}
 
 var _base_root: Node3D
 var _skeleton: Skeleton3D
@@ -127,7 +138,7 @@ func set_pose_step(step: int) -> void:
 			else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 
 
-static func _cached_scene(path: String) -> PackedScene:
+static func cached_scene(path: String) -> PackedScene:
 	var packed := _scene_cache.get(path) as PackedScene
 	if packed == null:
 		packed = load(path) as PackedScene
@@ -138,28 +149,32 @@ static func _cached_scene(path: String) -> PackedScene:
 
 ## Construeix el personatge amb el gènere, to de pell i cabell indicats.
 ## `opts`: `gender` (&"home"/&"dona"/&"male"/&"female"), `skin_tone`, `hair_style`,
-## `hair_tone`, `beard_style` (0 cap, 1 curta, 2 plena), `beard_tone` (per
+## `hair_tone`, `beard_style` (`CharacterStyleLibrary.BEARD_NAMES`), `beard_tone` (per
 ## defecte el mateix que `hair_tone`), `face_shape` (`CharacterStyleLibrary.FACE_SHAPES`),
+## `face_traits` (llavor dels trets, 0 = neutra), `build` (`CharacterBuild.NAMES`),
+## `dirt` (brutícia de la pell, 0..1),
 ## `age` (0 jove, 1 adult, 2 gran), `scar` (0 cap, 1 galta, 2 cella, 3 barbeta),
-## `top`, `bottom`, `zone`.
+## `top`, `bottom`, `zone`, `armor`, `head`, `face` (`GearLibrary`).
 func setup(opts: Dictionary = {}) -> void:
 	if _built:
 		_clear_all()
 	gender = _normalize_gender(str(opts.get("gender", gender)))
 	skin_tone = int(opts.get("skin_tone", skin_tone))
-	var hair_count := CharacterStyleLibrary.HAIR_NODE_NAMES.size()
-	hair_style = posmod(int(opts.get("hair_style", hair_style)), hair_count)
+	hair_style = CharacterStyleLibrary.sanitize_hair_style(int(opts.get("hair_style", hair_style)), gender)
 	hair_tone = int(opts.get("hair_tone", hair_tone))
-	beard_style = clampi(int(opts.get("beard_style", beard_style)), CharacterStyleLibrary.BEARD_NONE, CharacterStyleLibrary.BEARD_FULL)
+	beard_style = clampi(int(opts.get("beard_style", beard_style)), CharacterStyleLibrary.BEARD_NONE, CharacterStyleLibrary.BEARD_NODE_NAMES.size())
 	if gender == &"dona":
 		beard_style = CharacterStyleLibrary.BEARD_NONE
 	beard_tone = posmod(int(opts.get("beard_tone", hair_tone)), CharacterStyleLibrary.HAIR_TONE_NAMES.size())
 	face_shape = CharacterStyleLibrary.sanitize_face_shape(int(opts.get("face_shape", face_shape)))
+	face_traits = maxi(int(opts.get("face_traits", face_traits)), 0)
+	dirt = clampf(float(opts.get("dirt", dirt)), 0.0, 1.0)
+	build = CharacterBuild.sanitize(int(opts.get("build", build)))
 	age = CharacterStyleLibrary.sanitize_age(int(opts.get("age", age)))
 	scar = CharacterStyleLibrary.sanitize_scar(int(opts.get("scar", scar)))
 	outfit_zone = String(opts.get("zone", outfit_zone))
 	var path := BASE_FEMALE if gender == &"dona" else BASE_MALE
-	var packed := _cached_scene(path)
+	var packed := cached_scene(path)
 	if packed == null:
 		push_warning("ModularCharacter: no s'ha pogut carregar %s" % path)
 		return
@@ -183,10 +198,14 @@ func setup(opts: Dictionary = {}) -> void:
 	_set_underwear_visible("UnderwearTop", true)
 	_set_underwear_visible("UnderwearBottom", true)
 	_apply_base_materials(_base_root)
-	_apply_detail_ranges()
-	_apply_face_shape()
-	_apply_hair_visibility()
-	_apply_beard_visibility()
+	var meshes := _meshes_of(_base_root)
+	CharacterLooks.apply_detail_ranges(meshes)
+	CharacterLooks.apply_face(meshes, face_shape, face_traits, age, FACE_SHAPE_STRENGTH)
+	CharacterLooks.apply_skin(meshes, {"traits": face_traits, "gender": gender, "beard_style": beard_style,
+		"skin_tone": skin_tone, "age": age, "dirt": dirt})
+	CharacterLooks.apply_hair(meshes, hair_style)
+	CharacterLooks.apply_beard(meshes, beard_style)
+	CharacterBuild.apply(meshes, _skeleton, build)
 	_built = true
 	set_process(true)
 	if _animation_player != null and _animation_player.has_animation("Idle"):
@@ -203,6 +222,10 @@ func setup(opts: Dictionary = {}) -> void:
 		set_top_item(wanted_top)
 	if not wanted_bottom.is_empty():
 		set_bottom_item(wanted_bottom)
+	gear.clear()
+	for slot in GEAR_SLOTS:
+		if not StringName(opts.get(String(slot), &"")).is_empty():
+			set_gear_item(slot, StringName(opts[String(slot)]))
 
 
 func _normalize_gender(g: String) -> StringName:
@@ -253,34 +276,38 @@ func set_bottom_item(item_id: StringName) -> void:
 	_update_body_coverage()
 
 
-## Activa les shape keys `Hide_<peça>` del cos per a la roba que es porta:
-## així la pell sota la roba no traspassa mai el teixit en animar-se.
+## Posa una armadura, un barret o una màscara (buit per treure'l).
+func set_gear_item(slot: StringName, item_id: StringName) -> void:
+	if not _built or not slot in GEAR_SLOTS:
+		return
+	if _garments.has(slot):
+		(_garments[slot] as Node3D).queue_free()
+		_garments.erase(slot)
+	gear.erase(slot)
+	var inst := CharacterGear.instance_for(item_id, gender)
+	if inst != null:
+		inst.name = "Gear_" + String(slot)
+		inst.position.y = FOOT_GROUND_OFFSET
+		add_child(inst)
+		_garments[slot] = inst
+		gear[slot] = item_id
+		_attach_to_body_skeleton(inst)
+	var meshes := _meshes_of(_base_root)
+	var masked := CharacterGear.fit_head(meshes, gear, beard_style)
+	CharacterLooks.apply_face(meshes, face_shape, face_traits, age, FACE_SHAPE_STRENGTH, CharacterGear.MASKED_FACE if masked else 1.0)
+
+
+## Amaga la pell que tapa la roba (si no, travessaria el teixit en animar-se) i
+## posa la camisa per dins si la part de baix porta cinturó.
 func _update_body_coverage() -> void:
 	if _base_root == null:
 		return
-	var active: Dictionary = {}
-	if not top_item.is_empty():
-		var td := ItemDB.by_id(top_item)
-		if td != null and not td.outfit_mesh.is_empty():
-			active[String(td.outfit_mesh)] = true
-	if not bottom_item.is_empty():
-		var bd := ItemDB.by_id(bottom_item)
-		if bd != null and not bd.outfit_mesh.is_empty():
-			active[String(bd.outfit_mesh)] = true
-	for n in _find_all(_base_root):
-		if n is MeshInstance3D and String((n as Node).name) == "Body":
-			var mi := n as MeshInstance3D
-			var mesh := mi.mesh
-			if mesh == null:
-				continue
-			var count: int = mesh.get_blend_shape_count()
-			for i in range(count):
-				var shape_name: String = String(mesh.get_blend_shape_name(i))
-				# Les formes de cara també són shape keys del cos: no es toquen.
-				if not shape_name.begins_with("Hide_"):
-					continue
-				var key := shape_name.trim_prefix("Hide_")
-				mi.set_blend_shape_value(i, 1.0 if active.has(key) else 0.0)
+	var worn: Array[StringName] = []
+	for id in [top_item, bottom_item]:
+		var def := ItemDB.by_id(id) if not StringName(id).is_empty() else null
+		worn.append(def.outfit_mesh if def != null else &"")
+	CharacterWardrobe.cover_skin(_base_root.find_child("Body", true, false) as MeshInstance3D, worn)
+	CharacterWardrobe.layer(garment_node(SLOT_TOP), garment_node(SLOT_BOTTOM), worn[0], worn[1], _skeleton)
 
 
 ## La roba interior només es veu si no hi ha la peça exterior corresponent:
@@ -334,7 +361,7 @@ func _set_garment(slot: StringName, item_id: StringName) -> StringName:
 	var mesh_key := StringName(def.outfit_mesh)
 	if not GARMENT_PATHS.has(mesh_key):
 		return &""
-	var packed := _cached_scene(garment_path_for(mesh_key))
+	var packed := cached_scene(garment_path_for(mesh_key))
 	if packed == null:
 		return &""
 	var inst := packed.instantiate() as Node3D
@@ -350,7 +377,7 @@ func _set_garment(slot: StringName, item_id: StringName) -> StringName:
 	# reben el tint de zona; la resta es barreja amb l'accent de la zona.
 	if not outfit_zone.is_empty() and not color.is_equal_approx(Color.WHITE):
 		color = ZonePalette.outfit_tint(outfit_zone, color)
-	_apply_garment_materials(inst, color, mesh_key, def.outfit_finish)
+	_apply_garment_materials(inst, color, mesh_key, def.outfit_finish, ClothingLibrary.wear_of(item_id))
 	_attach_to_body_skeleton(inst)
 	return item_id
 
@@ -362,6 +389,16 @@ func _attach_to_body_skeleton(garment: Node) -> void:
 	for n in _find_all(garment):
 		if n is MeshInstance3D and (n as MeshInstance3D).skin != null:
 			(n as MeshInstance3D).skeleton = n.get_path_to(_skeleton)
+			(n as MeshInstance3D).lod_bias = CharacterWardrobe.CLOTH_LOD_BIAS
+	CharacterBuild.apply(_meshes_of(garment), _skeleton, build)
+
+
+func _meshes_of(node: Node) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	for n in _find_all(node):
+		if n is MeshInstance3D:
+			out.append(n)
+	return out
 
 
 func _clear_all() -> void:
@@ -390,64 +427,15 @@ func _apply_base_materials(node: Node) -> void:
 				var mat := CharacterMaterialLibrary.base_material_for_role(
 					role, src, skin_tone, hair_tone, gender, age, beard_tone, scar,
 					CharacterMaterialLibrary.eye_tone_for(skin_tone, hair_tone, face_shape))
+				if role == "Shoes" and mat is BaseMaterial3D:
+					mat = CharacterWardrobe.shoe_material(mat, face_traits, dirt)
 				if mat != null:
 					mi.set_surface_override_material(i, mat)
 	for child in node.get_children():
 		_apply_base_materials(child)
 
 
-## Celles, pestanyes i ulls no es distingeixen de lluny, i són tres malles amb
-## pell pròpia per personatge.
-func _apply_detail_ranges() -> void:
-	for n in _find_all(_base_root):
-		if n is MeshInstance3D and DETAIL_RANGES.has(String(n.name)):
-			(n as MeshInstance3D).visibility_range_end = DETAIL_RANGES[String(n.name)]
-			(n as MeshInstance3D).visibility_range_end_margin = 1.0
-
-
-## Activa la shape key de la forma de cara triada al cos i a les barbes.
-func _apply_face_shape() -> void:
-	if _base_root == null:
-		return
-	for n in _find_all(_base_root):
-		if not (n is MeshInstance3D):
-			continue
-		var mi := n as MeshInstance3D
-		var node_name := String((n as Node).name)
-		if node_name != "Body" and not CharacterStyleLibrary.BEARD_NODE_NAMES.has(node_name):
-			continue
-		var mesh := mi.mesh
-		if mesh == null:
-			continue
-		for i in range(mesh.get_blend_shape_count()):
-			var idx := CharacterStyleLibrary.FACE_NODE_NAMES.find(String(mesh.get_blend_shape_name(i)))
-			if idx >= 0:
-				mi.set_blend_shape_value(i, FACE_SHAPE_STRENGTH if idx == face_shape else 0.0)
-
-
-func _apply_hair_visibility() -> void:
-	for ch in _find_all(_base_root):
-		if ch is MeshInstance3D:
-			var idx := CharacterStyleLibrary.HAIR_NODE_NAMES.find(String((ch as Node).name))
-			if idx >= 0:
-				(ch as MeshInstance3D).visible = hair_style == idx
-				(ch as MeshInstance3D).lod_bias = HAIR_LOD_BIAS
-
-
-func _apply_beard_visibility() -> void:
-	for ch in _find_all(_base_root):
-		if ch is MeshInstance3D and CharacterStyleLibrary.BEARD_NODE_NAMES.has(String((ch as Node).name)):
-			var mi := ch as MeshInstance3D
-			mi.lod_bias = HAIR_LOD_BIAS
-			var visible := gender != &"dona" and beard_style != CharacterStyleLibrary.BEARD_NONE
-			if String((ch as Node).name) == "BeardScruffy":
-				visible = visible and beard_style == CharacterStyleLibrary.BEARD_SCRUFFY
-			else:
-				visible = visible and beard_style == CharacterStyleLibrary.BEARD_FULL
-			mi.visible = visible
-
-
-func _apply_garment_materials(node: Node, color: Color, mesh_key: StringName, finish: StringName) -> void:
+func _apply_garment_materials(node: Node, color: Color, mesh_key: StringName, finish: StringName, wear: float) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if mi.mesh != null:
@@ -456,11 +444,12 @@ func _apply_garment_materials(node: Node, color: Color, mesh_key: StringName, fi
 				if src == null:
 					src = mi.mesh.surface_get_material(i)
 				var mat := CharacterMaterialLibrary.tint_garment(src, color, finish,
-					CharacterMaterialLibrary.uv_density_of(mi.mesh))
+					CharacterMaterialLibrary.uv_density_of(mi.mesh), wear,
+					CharacterMaterialLibrary.has_vertex_data(mi.mesh))
 				if mat != null:
 					mi.set_surface_override_material(i, mat)
 	for child in node.get_children():
-		_apply_garment_materials(child, color, mesh_key, finish)
+		_apply_garment_materials(child, color, mesh_key, finish, wear)
 
 
 func _find_skeleton(node: Node) -> Skeleton3D:

@@ -387,7 +387,7 @@ func test_game_state_persists_appearance() -> void:
 	var data := gs.to_save_data()
 	var saved_char: Dictionary = data["character"]
 	for key in ["skin_tone", "hair_style", "hair_tone", "beard_style", "beard_tone",
-			"face_shape", "age", "scar"]:
+			"face_shape", "age", "scar", "face_traits", "build"]:
 		assert_true(saved_char.has(key), "El guardat ha de incloure %s" % key)
 
 	var gs2: GameState = load(GAME_STATE_SCRIPT).new()
@@ -409,7 +409,7 @@ func test_game_state_persists_appearance() -> void:
 		CharacterStyleLibrary.player_profile(GameState.GENDER_MALE, "Altre|"), GameState.GENDER_MALE)
 	var got := gs.character_appearance_profile()
 	for key in ["skin_tone", "hair_style", "hair_tone", "beard_style", "beard_tone",
-			"face_shape", "age", "scar"]:
+			"face_shape", "age", "scar", "face_traits", "build"]:
 		assert_eq(int(got[key]), int(expected[key]),
 			"El perfil per defecte del jugador ha de coincidir en %s" % key)
 

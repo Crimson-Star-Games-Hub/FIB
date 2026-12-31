@@ -164,28 +164,18 @@ func refresh_from_state() -> void:
 		bottom = GameState.equipped_id(GameState.SLOT_BOTTOM)
 	var pgender: StringName = CharacterStyleLibrary.normalize_gender(String(profile.get("gender", &"home")))
 	_update_camera(pgender)
-	var key := "%s|%d|%d|%d|%d|%d|%d|%d|%d|%s|%s" % [
-		String(pgender), int(profile.get("skin_tone", 0)),
-		int(profile.get("hair_style", 0)), int(profile.get("hair_tone", 0)),
-		int(profile.get("beard_style", 0)), int(profile.get("beard_tone", 0)),
-		int(profile.get("face_shape", 0)), int(profile.get("age", 1)),
-		int(profile.get("scar", 0)), String(top), String(bottom),
-	]
+	profile = profile.duplicate()
+	profile["gender"] = pgender
+	profile["top"] = top
+	profile["bottom"] = bottom
+	if _manual_profile.is_empty():
+		for slot in ModularCharacter.GEAR_SLOTS:
+			profile[String(slot)] = GameState.equipped_id(slot)
+	var look := CharacterVariety.setup_options(profile)
+	var key := str(look)
 	if key != _look_key or not _character._built:
 		_look_key = key
-		_character.setup({
-			"gender": pgender,
-			"skin_tone": int(profile.get("skin_tone", 0)),
-			"hair_style": int(profile.get("hair_style", 0)),
-			"hair_tone": int(profile.get("hair_tone", 0)),
-			"beard_style": int(profile.get("beard_style", 0)),
-			"beard_tone": int(profile.get("beard_tone", profile.get("hair_tone", 0))),
-			"face_shape": int(profile.get("face_shape", 0)),
-			"age": int(profile.get("age", 1)),
-			"scar": int(profile.get("scar", 0)),
-			"top": top,
-			"bottom": bottom,
-		})
+		_character.setup(look)
 	else:
 		_character.set_top_item(top)
 		_character.set_bottom_item(bottom)
@@ -198,6 +188,8 @@ func _on_equipment_changed(slot: StringName, _id: StringName) -> void:
 		_character.set_top_item(GameState.equipped_id(GameState.SLOT_TOP))
 	elif slot == GameState.SLOT_BOTTOM:
 		_character.set_bottom_item(GameState.equipped_id(GameState.SLOT_BOTTOM))
+	elif slot in ModularCharacter.GEAR_SLOTS:
+		_character.set_gear_item(slot, GameState.equipped_id(slot))
 
 
 ## Personatge modular intern (per a proves i diagnòstic).

@@ -1,13 +1,14 @@
-"""Genera els 17 pentinats i les 2 barbes i els posa als GLB dels personatges.
+"""Genera els pentinats, les barbes, les celles i les pestanyes dels GLB base.
 
 Ús (Blender només hi posa el Python, numpy i mathutils):
   blender -b --factory-startup --python hair/build_hair.py -- [opcions]
     --genere female|male   només un gènere
-    --estil HairBob        només un pentinat; admet "Beard*" (la resta de la malla no es toca)
+    --estil HairBob        només un pentinat; admet "Beard*" i llistes amb comes
     --atles                refà també les textures
 
 El cos, les cares, la roba i l'esquelet del GLB no es toquen: només se
-substitueixen les matrius dels nodes `Hair*` i `Beard*`.
+substitueixen les matrius dels nodes `Hair*`, `Beard*`, `Eyebrows` i `Eyelashes`.
+Després cal executar `face_shapes.py`, que hi posa les formes de cara.
 """
 import os
 import sys
@@ -16,7 +17,6 @@ from fnmatch import fnmatch
 
 import bpy
 import numpy as np
-from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
@@ -24,78 +24,27 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 sys.argv = [sys.argv[0]]
 
 import beard_styles  # noqa: E402
+import brow_styles  # noqa: E402
 import hair_atlas  # noqa: E402
 import hair_styles  # noqa: E402
-from groom import Head  # noqa: E402
-from postprocess_glb import load_glb, save_glb  # noqa: E402
+import hair_styles_extra  # noqa: E402
+from glb_edit import ARRAY, ELEMENT, add, compact, load_glb, read, save_glb  # noqa: E402
+from groom import Groom, Head  # noqa: E402
 
 CHARACTERS = os.path.normpath(os.path.join(HERE, "..", "..", "characters"))
 TEXTURES = os.path.join(CHARACTERS, "skins", "hair")
-WIDTH = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
-DTYPE = {5120: "i1", 5121: "u1", 5122: "<i2", 5123: "<u2", 5125: "<u4", 5126: "<f4"}
+ALL_STYLES = hair_styles.STYLES + hair_styles_extra.STYLES
+# Pentinats que només porta un gènere (els mateixos de `CharacterStyleLibrary`):
+# el GLB de l'altre no els carrega.
+ONLY_MALE = ("HairShort", "HairShortAlt", "HairMilitary", "HairSwept", "HairCrest", "HairUndercut", "HairShaved",
+             "HairBalding", "HairMullet", "HairCurtains", "HairSlickPart", "HairCurlyTop", "HairManBun", "HairRoughLong")
+BOTH = ("HairAfro", "HairDreads", "HairCornrows")
+# Vora dels barrets: alçada sota el cim al front i al clatell (metres).
+RIM_FRONT, RIM_BACK = 0.062, 0.104
 
 
 def option(name):
     return ARGS[ARGS.index(name) + 1] if name in ARGS else None
-
-
-def read(j, b, i):
-    a = j["accessors"][i]
-    view = j["bufferViews"][a["bufferView"]]
-    n = WIDTH[a["type"]]
-    start = view.get("byteOffset", 0) + a.get("byteOffset", 0)
-    return np.frombuffer(b, DTYPE[a["componentType"]], a["count"] * n, start).reshape(-1, n)
-
-
-def add(j, chunks, array, kind, component, target, normalized=False):
-    """Afegeix una matriu al final del bloc binari i en retorna l'accessor."""
-    raw = array.tobytes()
-    raw += b"\0" * (-len(raw) % 4)
-    offset = sum(len(c) for c in chunks)
-    chunks.append(raw)
-    j["bufferViews"].append({"buffer": 0, "byteOffset": offset, "byteLength": len(raw), "target": target})
-    acc = {"bufferView": len(j["bufferViews"]) - 1, "componentType": component, "count": len(array), "type": kind}
-    if component == 5121 and target == 34962 and kind == "VEC4" and normalized:
-        acc["normalized"] = True
-    if kind == "VEC3":
-        acc["min"] = [float(x) for x in array.min(axis=0)]
-        acc["max"] = [float(x) for x in array.max(axis=0)]
-    j["accessors"].append(acc)
-    return len(j["accessors"]) - 1
-
-
-def read_target(j, b, i):
-    """Desplaçaments d'una shape key, que pot ser espars."""
-    a = j["accessors"][i]
-    if "sparse" not in a:
-        return read(j, b, i).astype(np.float64)
-    out = np.zeros((a["count"], 3)) if "bufferView" not in a else read(j, b, i).astype(np.float64)
-    s = a["sparse"]
-
-    def part(spec, kind, width):
-        start = j["bufferViews"][spec["bufferView"]].get("byteOffset", 0) + spec.get("byteOffset", 0)
-        return np.frombuffer(b, kind, s["count"] * width, start)
-    out[part(s["indices"], DTYPE[s["indices"]["componentType"]], 1)] = part(s["values"], "<f4", 3).reshape(-1, 3)
-    return out
-
-
-def face_targets(j, b, head, org):
-    """Quant mou cada forma de cara la pell que hi ha a cada punt `org`."""
-    mesh = next(m for m in j["meshes"] if m["name"] == "Body")
-    names = mesh["extras"]["targetNames"]
-    near, weight = [], []
-    for p in org:
-        q, _n, i, _d = head.skin.find_nearest(Vector(p))
-        tri = head.tris[i]
-        a, c, d = (Vector(head.verts[k]) for k in tri)
-        area = [(c - q).cross(d - q).length, (d - q).cross(a - q).length, (a - q).cross(c - q).length]
-        near.append(tri)
-        weight.append(np.array(area) / max(sum(area), 1e-12))
-    near, weight = np.array(near), np.array(weight)[:, :, None]
-    for i, name in enumerate(names):
-        if name.startswith("Face"):
-            move = read_target(j, b, mesh["primitives"][0]["targets"][i]["POSITION"])
-            yield (move[near] * weight).sum(axis=1).astype(np.float32)
 
 
 def skin(j, pos, top):
@@ -123,79 +72,6 @@ def weld(pos, nrm, uv, col, idx, org):
     return pos[first], nrm[first], uv[first], col[first], idx.astype(np.uint16 if small else np.uint32), org[first]
 
 
-def compact(j, b):
-    """Treu les matrius i les imatges que ja no fa servir ningú."""
-    used_mat = {p["material"] for m in j["meshes"] for p in m["primitives"] if "material" in p}
-    tex_used, tex_map = set(), {}
-
-    def textures(o):
-        if isinstance(o, dict):
-            for k, v in o.items():
-                if k.endswith("Texture") and isinstance(v, dict) and "index" in v:
-                    yield v
-                yield from textures(v)
-        elif isinstance(o, list):
-            for v in o:
-                yield from textures(v)
-    for i in used_mat:
-        tex_used |= {t["index"] for t in textures(j["materials"][i])}
-    tex_map = {o: n for n, o in enumerate(sorted(tex_used))}
-    for t in textures(j["materials"]):
-        t["index"] = tex_map.get(t["index"], 0)
-    j["textures"] = [j["textures"][i] for i in sorted(tex_used)]
-    img = sorted({t["source"] for t in j["textures"]})
-    for t in j["textures"]:
-        t["source"] = img.index(t["source"])
-    j["images"] = [j["images"][i] for i in img]
-    acc = set()
-    for m in j["meshes"]:
-        for p in m["primitives"]:
-            acc |= set(p["attributes"].values()) | {p["indices"]}
-            for t in p.get("targets", []):
-                acc |= set(t.values())
-    for s in j["skins"]:
-        acc.add(s["inverseBindMatrices"])
-    for a in j.get("animations", []):
-        for s in a["samplers"]:
-            acc |= {s["input"], s["output"]}
-    acc = sorted(acc)
-    amap = {o: n for n, o in enumerate(acc)}
-    for m in j["meshes"]:
-        for p in m["primitives"]:
-            p["indices"] = amap[p["indices"]]
-            p["attributes"] = {k: amap[v] for k, v in p["attributes"].items()}
-            if "targets" in p:
-                p["targets"] = [{k: amap[v] for k, v in t.items()} for t in p["targets"]]
-    for s in j["skins"]:
-        s["inverseBindMatrices"] = amap[s["inverseBindMatrices"]]
-    for a in j.get("animations", []):
-        for s in a["samplers"]:
-            s["input"], s["output"] = amap[s["input"]], amap[s["output"]]
-    j["accessors"] = [j["accessors"][i] for i in acc]
-    holders = [a for a in j["accessors"] if "bufferView" in a] + [i for i in j["images"] if "bufferView" in i]
-    for a in j["accessors"]:
-        if "sparse" in a:
-            holders += [a["sparse"]["indices"], a["sparse"]["values"]]
-    views, out = {}, b""
-    parts, offset, new_views = [], 0, []
-    for h in holders:
-        i = h["bufferView"]
-        if i not in views:
-            v = dict(j["bufferViews"][i])
-            raw = b[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]
-            v["byteOffset"] = offset
-            raw += b"\0" * (-len(raw) % 4)
-            parts.append(raw)
-            offset += len(raw)
-            views[i] = len(new_views)
-            new_views.append(v)
-        h["bufferView"] = views[i]
-    j["bufferViews"] = new_views
-    out = b"".join(parts)
-    j["buffers"] = [{"byteLength": len(out)}]
-    return out
-
-
 def save_png(name, pixels):
     h, w = pixels.shape[:2]
     img = bpy.data.images.new(name, w, h, alpha=True)
@@ -207,41 +83,114 @@ def save_png(name, pixels):
     img.save()
 
 
+def under_hat(pos, top):
+    """0,5 a la vora d'un barret i menys cap amunt: el shader hi retalla el cabell."""
+    back = np.clip((0.12 - pos[:, 2]) / 0.20, 0.0, 1.0)
+    rim = top - (RIM_FRONT + (RIM_BACK - RIM_FRONT) * back)
+    return np.clip(0.5 - (pos[:, 1] - rim) / 0.12, 0.0, 1.0)
+
+
+def allowed(name, gender):
+    return name in BOTH or (name in ONLY_MALE) == (gender == "male")
+
+
+def node_for(j, nodes, name):
+    """Node de la malla; si el pentinat és nou, en crea un germà de `HairAfro`."""
+    if name not in nodes:
+        j["materials"].append({"name": "CH_" + name})
+        j["meshes"].append({"name": name, "primitives": [{"material": len(j["materials"]) - 1}]})
+        twin = nodes["HairAfro"]
+        node = {**{k: v for k, v in twin.items() if k != "children"}, "name": name, "mesh": len(j["meshes"]) - 1}
+        j["nodes"].append(node)
+        parent = next(n for n in j["nodes"] if j["nodes"].index(twin) in n.get("children", []))
+        parent["children"].append(len(j["nodes"]) - 1)
+        nodes[name] = node
+    return nodes[name]
+
+
+def drop(j, nodes, names):
+    """Buida els nodes dels pentinats que aquest gènere no fa servir."""
+    gone = {j["nodes"].index(nodes[n]) for n in names}
+    if not gone:
+        return
+    keep = [i for i in range(len(j["nodes"])) if i not in gone]
+    to = {o: n for n, o in enumerate(keep)}
+    for n in j["nodes"]:
+        if "children" in n:
+            n["children"] = [to[c] for c in n["children"] if c in to]
+    for sc in j["scenes"]:
+        sc["nodes"] = [to[c] for c in sc["nodes"] if c in to]
+    for s in j["skins"]:
+        s["joints"] = [to[c] for c in s["joints"]]
+        if "skeleton" in s:
+            s["skeleton"] = to[s["skeleton"]]
+    for a in j.get("animations", []):
+        for c in a["channels"]:
+            c["target"]["node"] = to[c["target"]["node"]]
+    j["nodes"] = [j["nodes"][i] for i in keep]
+    meshes = sorted({n["mesh"] for n in j["nodes"] if "mesh" in n})
+    at = {o: n for n, o in enumerate(meshes)}
+    j["meshes"] = [j["meshes"][i] for i in meshes]
+    for n in j["nodes"]:
+        if "mesh" in n:
+            n["mesh"] = at[n["mesh"]]
+    for n in names:
+        del nodes[n]
+
+
+def make(head, name, eyes):
+    if name in brow_styles.NAMES:
+        return brow_styles.build(head, name, eyes)
+    if name.startswith("Beard"):
+        return beard_styles.build(head, name)
+    index = [n for n, _ in ALL_STYLES].index(name)
+    groom = Groom(head, 100 + index)
+    head.cover_ears = False
+    ALL_STYLES[index][1](groom)
+    return groom.arrays()
+
+
 def build_gender(gender, only):
     path = os.path.join(CHARACTERS, "base_%s.glb" % gender)
     j, b = load_glb(path)
     nodes = {n.get("name"): n for n in j["nodes"] if "mesh" in n}
-    prim = j["meshes"][nodes["Body"]["mesh"]]["primitives"][0]
-    head = Head(gender, read(j, b, prim["attributes"]["POSITION"]).astype(np.float64),
+
+    def mesh_of(name):
+        prim = j["meshes"][nodes[name]["mesh"]]["primitives"][0]
+        return (read(j, b, prim["attributes"]["POSITION"]).astype(np.float64),
                 read(j, b, prim["indices"]).reshape(-1, 3).astype(int))
+    head, eyes = Head(gender, *mesh_of("Body")), mesh_of("Eyes")
     chunks = [bytes(b)]
-    beards = beard_styles.BEARDS if gender == "male" else []
-    for name, _ in hair_styles.STYLES + beards:
-        if only and not fnmatch(name, only):
+    drop(j, nodes, [n for n, _ in ALL_STYLES if n in nodes and not allowed(n, gender)])
+    names = [n for n, _ in ALL_STYLES if allowed(n, gender)] + list(brow_styles.NAMES)
+    if gender == "male":
+        names += [n for n, _ in beard_styles.BEARDS]
+    for name in names:
+        if only and not any(fnmatch(name, o) for o in only.split(",")):
             continue
         start = time.time()
-        kit = beard_styles if name.startswith("Beard") else hair_styles
-        pos, nrm, uv, col, idx, org = weld(*kit.build(head, name))
+        pos, nrm, uv, col, idx, _org = weld(*make(head, name, eyes))
+        col[:, 3] = np.round(under_hat(pos, head.top) * 255.0)
         joints, weights = skin(j, pos, head.top)
-        mesh = j["meshes"][nodes[name]["mesh"]]
-        p = mesh["primitives"][0]
-        mat = j["materials"][p["material"]]
+        mesh = j["meshes"][node_for(j, nodes, name)["mesh"]]
+        material = mesh["primitives"][0]["material"]
+        mat = j["materials"][material]
         # La textura és l'atles compartit de `skins/hair`: no cal repetir-la al GLB.
         mat["pbrMetallicRoughness"] = {"metallicFactor": 0.0, "roughnessFactor": 0.6}
         mat["alphaMode"], mat["doubleSided"] = "MASK", True
         mesh["primitives"] = [{
             "attributes": {
-                "POSITION": add(j, chunks, pos, "VEC3", 5126, 34962),
-                "NORMAL": add(j, chunks, nrm, "VEC3", 5126, 34962),
-                "TEXCOORD_0": add(j, chunks, uv, "VEC2", 5126, 34962),
-                "COLOR_0": add(j, chunks, col, "VEC4", 5121, 34962, True),
-                "JOINTS_0": add(j, chunks, joints, "VEC4", 5121, 34962),
-                "WEIGHTS_0": add(j, chunks, weights, "VEC4", 5121, 34962, True)},
-            "indices": add(j, chunks, idx, "SCALAR", 5123 if idx.dtype == np.uint16 else 5125, 34963), "material": p["material"]}]
-        if kit is beard_styles:
-            # Cada pèl es mou amb el punt de pell d'on surt, sense deformar-se.
-            mesh["primitives"][0]["targets"] = [
-                {"POSITION": add(j, chunks, move, "VEC3", 5126, 34962)} for move in face_targets(j, b, head, org)]
+                "POSITION": add(j, chunks, pos, "VEC3", 5126, ARRAY),
+                "NORMAL": add(j, chunks, nrm, "VEC3", 5126, ARRAY),
+                "TEXCOORD_0": add(j, chunks, uv, "VEC2", 5126, ARRAY),
+                "COLOR_0": add(j, chunks, col, "VEC4", 5121, ARRAY, True),
+                "JOINTS_0": add(j, chunks, joints, "VEC4", 5121, ARRAY),
+                "WEIGHTS_0": add(j, chunks, weights, "VEC4", 5121, ARRAY, True)},
+            "indices": add(j, chunks, idx.reshape(-1, 1), "SCALAR", 5123 if idx.dtype == np.uint16 else 5125, ELEMENT),
+            "material": material}]
+        # Les formes de cara les hi torna a posar `face_shapes.py`.
+        mesh.pop("weights", None)
+        mesh.pop("extras", None)
         print("CABELL %s %s: %d triangles, %.1f s" % (gender, name, len(idx) // 3, time.time() - start), flush=True)
     save_glb(path, j, compact(j, b"".join(chunks)))
     print("CABELL desat %s (%.1f MB)" % (path, os.path.getsize(path) / 1e6))

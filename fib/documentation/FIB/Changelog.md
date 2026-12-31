@@ -29,6 +29,37 @@ Regles:
 
 ---
 
+## [2026-12-30] Personatges: pell, cares, pentinats, roba i armadures
+
+- **Què:**
+	- **Pell, ulls i cabell:** la pell llegeix ombra, greix, sang i barba cuites als vèrtexs. El front i el nas brillen i les galtes no. Hi ha porus, pigues, barba de dos dies i brutícia pròpia de cada persona. Celles i pestanyes són pèl a pèl.
+	- **Cares:** de 6 formes que només canviaven la mandíbula a **10** que canvien tot el rostre, amb les normals recalculades, i **10 trets** que es barregen per persona (nas, celles, ulls, boca, mandíbula, galtes, orelles, asimetria i edat). La força passa de 0,5 a 0,9.
+	- **Cossos:** 5 complexions que engreixen o aprimen alhora cos, roba i armadura. Els homes ja no tenen espatlles de culturista.
+	- **Pentinats i barbes:** de 17 a **34** pentinats i de 2 a **6** barbes.
+	- **Roba:** els plecs de les 46 peces surten ara d'una simulació de tela. S'hi afegeixen 7 talls per gènere (tirants, armilla encoixinada, dessuadora, gavardina, faldilla, granota i pantalons per dins de les botes) i 14 objectes: 51 en total. Les camises van per dins dels pantalons amb cinturó. La tela ja no s'esparraca a l'entrecuix en separar les cames (`cloth/join_weights.py`).
+	- **Armadures, cascos, barrets i màscares:** 24 objectes nous que es veuen posats, en dues ranures noves (cap i cara) i la d'armadura. Es compren, es troben als cadàvers i protegeixen també els NPCs.
+	- **NPCs:** cada rol porta l'equipament que li escau, i els guàrdies que compartien aspecte ara són persones diferents.
+	- **Creació de personatge:** files noves de **trets** i **complexió**.
+	- **Icones:** 75 icones noves fetes amb els models del joc.
+- **Per què:** l'usuari volia personatges d'aspecte AAA, sense aspecte de cera ni plastilina, amb cares clarament diferents, més pentinats, més roba i armadures, i amb bon rendiment.
+- **Rendiment:** 24 veïns a 1600×900 amb ombres, a la mateixa màquina: la GPU passa de 5,7-6,4 ms a 6,3-6,4 ms per fotograma, els triangles dibuixats de 2,65 a 2,83 milions i les crides de 1.145 a 1.397. Els ulls, les celles i les pestanyes ja no fan ombra, i la roba i les sabates se simplifiquen abans. Els GLB passen de 99,6 a 110 MB.
+- **Canvis de balanç:** l'armadura, el casc i la màscara sumen protecció a la de la roba. El límit total continua sent el 40 %.
+- **Reutilització:** `postprocess_glb.py` per llegir i escriure els GLB, l'atles i els blens de `hair/`, les ranures i el botí de roba que ja hi havia, `Armor`, `ShopManager`, `MaterialFactory` i les textures PBR del projecte. No s'ha baixat cap asset extern.
+- **Fitxers afectats:**
+	- `scripts/character_looks.gd`, `character_build.gd`, `character_wardrobe.gd`, `character_fabrics.gd`, `character_gear.gd`, `character_variety.gd`, `gear_library.gd` — mòduls nous
+	- `scripts/modular_character.gd`, `character_style_library.gd`, `character_material_library.gd`, `clothing_library.gd`, `first_person_arms.gd`, `material_factory.gd` — hi connecten
+	- `scripts/npc.gd`, `npc_body.gd`, `npc_corpse.gd`, `clavegueram_corpses.gd`, `shop_manager.gd`, `item_db.gd`, `game_state.gd`, `character_preview.gd`, `character_appearance_panel.gd`, `loading_screen.gd` — equipament, botí, botigues, desat i creació
+	- `scripts/character_body_poses.gd` — avantbraços una mica més oberts a la postura de treball, perquè amb les espatlles més estretes les mans quedaven massa juntes
+	- `shaders/character_skin.gdshader`, `character_eye.gdshader`, `character_hair.gdshader`, `character_cloth.gdshader` i `character_gear.gdshader` (nou)
+	- `assets/models/characters/` — bases, 60 peces de roba i 40 d'equipament (`gear/`)
+	- `assets/models/characters_source/` — `cloth/`, `gear/`, `face_shapes.py`, `skin_bake.py`, `refine_body.py`, `glb_edit.py`, `hair/brow_styles.py` i `hair/hair_styles_extra.py` (nous); esborrat `add_face_shapes.py`, substituït per `face_shapes.py`
+	- `assets/Icons/equipament/` — icones noves
+	- `tools/equipment_icons.gd` (nou) i `tools/character_showroom.gd`
+	- `tests/test_character_gear.gd` i `test_garment_legs.gd` (nous), `test_hair_cards.gd`, `test_asset_phase_e.gd`, `test_armor.gd`, `test_character_appearance.gd`, `test_first_person_arms.gd` i `test_raso_habitants.gd`
+	- `AGENTS.md`, `Inici.md`, `Personatges modulars (Fase E).md` i `characters_source/README.md`
+- **Proves:** bateria completa, 1.612 proves correctes i cap fallada. Captures de cares, roba, armadures i NPCs a l'escena real d'El Raso.
+- **Mecàniques tocades:** equipament, armadures, creació de personatge, botí i botigues ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-30] Canell recte en canviar el carregador
 
 - **Què:** la mà esquerra agafa el carregador amb els dits endavant i cap amunt, i l'avantbraç hi arriba de baix. Amb els fusells, l'MP5, l'Uzi i l'Arc Voltage, el canell passa de doblegar-se 61-70 graus a 30 com a màxim mentre el porta; amb les pistoles, de 51 a 30.

@@ -60,7 +60,10 @@ const SLOT_ARMOR := &"armor"
 ## Roba modular (Fase E): peça de dalt i peça de baix intercanviables.
 const SLOT_TOP := &"top"
 const SLOT_BOTTOM := &"bottom"
-const EQUIP_SLOTS: Array[StringName] = [SLOT_WEAPON, SLOT_ARMOR, SLOT_TOP, SLOT_BOTTOM]
+## Casc o barret, i màscara, ulleres o bufanda (`GearLibrary`).
+const SLOT_HEAD := &"head"
+const SLOT_FACE := &"face"
+const EQUIP_SLOTS: Array[StringName] = [SLOT_WEAPON, SLOT_ARMOR, SLOT_TOP, SLOT_BOTTOM, SLOT_HEAD, SLOT_FACE]
 
 # --- Capacitat de càrrega ( Violència com a atribut de força bruta) ----------
 const BASE_CARRY_WEIGHT := 40.0
@@ -102,11 +105,13 @@ var character_beard_tone: int = 1
 var character_face_shape: int = 0
 var character_age: int = 1
 var character_scar: int = 0
+var character_face_traits: int = 0
+var character_build: int = 0
 ## Objecte equipat a cada ranura (id). Buit = &"".
-var _equipped: Dictionary = {SLOT_WEAPON: &"", SLOT_ARMOR: &"", SLOT_TOP: &"", SLOT_BOTTOM: &""}
+var _equipped: Dictionary = {SLOT_WEAPON: &"", SLOT_ARMOR: &"", SLOT_TOP: &"", SLOT_BOTTOM: &"", SLOT_HEAD: &"", SLOT_FACE: &""}
 ## UID de la pila concreta equipada a cada ranura (0 = buit). Imprescindible
 ## perquè dues armes del mateix id poden tenir durabilitats diferents.
-var _equipped_uid: Dictionary = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLOT_BOTTOM: 0}
+var _equipped_uid: Dictionary = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLOT_BOTTOM: 0, SLOT_HEAD: 0, SLOT_FACE: 0}
 ## Bales que queden al carregador de cada arma, per id. Una arma que no s'ha
 ## disparat mai comença plena; les variants modificades tenen el seu propi
 ## carregador perquè tenen un id únic.
@@ -269,8 +274,8 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	inventory = Inventory.new()
 	inventory.max_weight = carry_capacity()
 	relations = FactionRelations.new()
-	_equipped = {SLOT_WEAPON: &"", SLOT_ARMOR: &"", SLOT_TOP: &"", SLOT_BOTTOM: &""}
-	_equipped_uid = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLOT_BOTTOM: 0}
+	_equipped = {SLOT_WEAPON: &"", SLOT_ARMOR: &"", SLOT_TOP: &"", SLOT_BOTTOM: &"", SLOT_HEAD: &"", SLOT_FACE: &""}
+	_equipped_uid = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLOT_BOTTOM: 0, SLOT_HEAD: 0, SLOT_FACE: 0}
 	_magazines.clear()
 	_tiza_effects.reset()
 	digestion.reset()
@@ -313,6 +318,8 @@ func _reset_character_appearance() -> void:
 	character_face_shape = int(clean["face_shape"])
 	character_age = int(clean["age"])
 	character_scar = int(clean["scar"])
+	character_face_traits = int(clean["face_traits"])
+	character_build = int(clean["build"])
 
 
 ## Aplica (i normalitza) un diccionari d'aspecte al personatge actual. Si el
@@ -331,6 +338,8 @@ func _apply_character_appearance(appearance: Dictionary, gender: StringName) -> 
 	character_face_shape = int(clean["face_shape"])
 	character_age = int(clean["age"])
 	character_scar = int(clean["scar"])
+	character_face_traits = int(clean["face_traits"])
+	character_build = int(clean["build"])
 
 
 ## Aspecte físic actual del personatge (per a previsualitzacions i perfils).
@@ -344,6 +353,8 @@ func character_appearance_profile() -> Dictionary:
 		"face_shape": character_face_shape,
 		"age": character_age,
 		"scar": character_scar,
+		"face_traits": character_face_traits,
+		"build": character_build,
 	}, character_gender)
 
 
@@ -825,6 +836,8 @@ func start_new_character(
 	equipment_changed.emit(SLOT_ARMOR, &"")
 	equipment_changed.emit(SLOT_TOP, &"")
 	equipment_changed.emit(SLOT_BOTTOM, &"")
+	equipment_changed.emit(SLOT_HEAD, &"")
+	equipment_changed.emit(SLOT_FACE, &"")
 	_start_radio()
 
 
@@ -881,6 +894,8 @@ func start_intro_character() -> void:
 	equipment_changed.emit(SLOT_ARMOR, &"")
 	equipment_changed.emit(SLOT_TOP, &"")
 	equipment_changed.emit(SLOT_BOTTOM, &"")
+	equipment_changed.emit(SLOT_HEAD, &"")
+	equipment_changed.emit(SLOT_FACE, &"")
 	_stop_radio()
 
 
@@ -918,6 +933,8 @@ func to_save_data() -> Dictionary:
 			"face_shape": character_face_shape,
 			"age": character_age,
 			"scar": character_scar,
+			"face_traits": character_face_traits,
+			"build": character_build,
 			"first_mission": first_mission,
 			"woke_up": woke_up,
 			"flashlight_on": flashlight_on,
@@ -1017,8 +1034,8 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	for key in relation_values.keys():
 		relations.set_relation(StringName(String(key)), int(relation_values[key]))
 
-	_equipped = {SLOT_WEAPON: &"", SLOT_ARMOR: &"", SLOT_TOP: &"", SLOT_BOTTOM: &""}
-	_equipped_uid = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLOT_BOTTOM: 0}
+	_equipped = {SLOT_WEAPON: &"", SLOT_ARMOR: &"", SLOT_TOP: &"", SLOT_BOTTOM: &"", SLOT_HEAD: &"", SLOT_FACE: &""}
+	_equipped_uid = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLOT_BOTTOM: 0, SLOT_HEAD: 0, SLOT_FACE: 0}
 	var equipment: Dictionary = data.get("equipment", {})
 	var equipment_uids: Dictionary = data.get("equipment_uids", {})
 	for slot in EQUIP_SLOTS:

@@ -110,7 +110,7 @@ func test_generic_habitant_profile_is_stable_random_and_post_apocalyptic() -> vo
 			"El to de pell ha d'existir")
 		assert_true(ClothingLibrary.POST_APOCALYPTIC_TOPS.has(top),
 			"La peça de dalt ha de ser de la pool post-apocalíptica")
-		assert_true(ClothingLibrary.POST_APOCALYPTIC_BOTTOMS.has(bottom),
+		assert_true((ClothingLibrary.POST_APOCALYPTIC_BOTTOMS + ClothingLibrary.FEMALE_BOTTOMS).has(bottom),
 			"La peça de baix ha de ser de la pool post-apocalíptica")
 		assert_true(ClothingLibrary.is_clothing(top) and ClothingLibrary.is_clothing(bottom),
 			"La roba genèrica ha d'existir a l'ItemDB")

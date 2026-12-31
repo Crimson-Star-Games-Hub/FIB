@@ -118,6 +118,7 @@ static func _build_body(root: Node3D, missing_leg: bool, seed_v: int) -> Modular
 		"beard_style": style["beard_style"],
 		"top": style["top"],
 		"bottom": style["bottom"],
+		"face_traits": seed_v, "build": 1, "dirt": 1.0,
 		"zone": "clavegueram",
 	})
 	var ap := character.animation_player()

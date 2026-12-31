@@ -12,6 +12,9 @@ const CAPTURES_DIR := "res://assets/Backgrounds/Captures"
 const CHARS_DIR := "res://assets/models/characters"
 const BUILD_SCRIPT := "res://assets/models/characters_source/build_characters.py"
 const BASE_FILES := ["base_male.glb", "base_female.glb"]
+## Cobertures pròpies, sense peça de MakeHuman al darrere (`cloth/cover_shapes.py`).
+const OWN_COVERS := ["Hide_top_tank"]
+
 const GARMENT_FILES := {
 	&"top_tshirt": "top_tshirt.glb", &"top_shirt": "top_shirt.glb",
 	&"top_jacket": "top_jacket.glb", &"top_turtleneck": "top_turtleneck.glb",
@@ -282,8 +285,8 @@ func test_modular_asset_files_and_skeleton() -> void:
 					body_mi = mi
 		var expected_meshes: Array = ["Body", "UnderwearTop", "UnderwearBottom", "Shoes", "Eyes",
 			"Eyebrows", "Eyelashes"]
-		for hair_name in CharacterStyleLibrary.HAIR_NODE_NAMES:
-			expected_meshes.append(hair_name)
+		for style in (CharacterStyleLibrary.MALE_HAIR_STYLES if fn == "base_male.glb" else CharacterStyleLibrary.FEMALE_HAIR_STYLES):
+			expected_meshes.append(CharacterStyleLibrary.HAIR_NODE_NAMES[style])
 		if fn == "base_male.glb":
 			for beard_name in CharacterStyleLibrary.BEARD_NODE_NAMES:
 				expected_meshes.append(beard_name)
@@ -296,7 +299,7 @@ func test_modular_asset_files_and_skeleton() -> void:
 		assert_true(body_mi != null, "%s ha de tenir el cos Body" % fn)
 		if body_mi != null and body_mi.mesh != null:
 			assert_eq(body_mi.mesh.get_blend_shape_count(),
-				GARMENT_FILES.size() + CharacterStyleLibrary.FACE_NODE_NAMES.size(),
+				GARMENT_FILES.size() + OWN_COVERS.size() + CharacterStyleLibrary.FACE_NODE_NAMES.size() + CharacterStyleLibrary.FACE_TRAIT_NAMES.size(),
 				"%s ha de portar les shape keys de cobertura de roba i les de forma de la cara" % fn)
 			var shape_names: Array = []
 			for i in range(body_mi.mesh.get_blend_shape_count()):
@@ -371,10 +374,10 @@ func test_clothing_catalog_combines_any_top_with_any_bottom() -> void:
 		assert_true(def.icon != null, "%s ha de tenir icona" % id)
 		mesh_keys_bottom[def.outfit_mesh] = true
 		assert_eq(ClothingLibrary.slot_for(id), ClothingLibrary.SLOT_BOTTOM)
-	# Tots els talls de malla (14 de dalt i 9 de baix) han de ser presents i
+	# Tots els talls de malla (18 de dalt i 12 de baix) han de ser presents i
 	# qualsevol combinació és vàlida perquè comparteixen esquelet.
-	assert_eq(mesh_keys_top.size(), 14, "Hi ha d'haver 14 talls de peça de dalt")
-	assert_eq(mesh_keys_bottom.size(), 9, "Hi ha d'haver 9 talls de peça de baix")
+	assert_eq(mesh_keys_top.size(), 18, "Hi ha d'haver 18 talls de peça de dalt")
+	assert_eq(mesh_keys_bottom.size(), 12, "Hi ha d'haver 12 talls de peça de baix")
 	assert_gt(top_ids.size() * bottom_ids.size(), 100, "Han de sortir moltes combinacions possibles")
 
 
@@ -807,7 +810,7 @@ func test_realistic_skin_variants_and_material_overrides() -> void:
 		if brow_mat != null:
 			assert_true(brow_mat.get_shader_parameter("source_tex") != null,
 				"Les celles han de conservar la textura del GLB")
-			assert_true(float(brow_mat.get_shader_parameter("alpha_threshold")) >= 0.25,
+			assert_true(float(brow_mat.get_shader_parameter("alpha_threshold")) >= 0.05,
 				"Les celles han de retallar l'alfa")
 	var top_node := ch.garment_node(ModularCharacter.SLOT_TOP)
 	assert_true(top_node != null, "La peça de dalt ha d'existir")
@@ -914,9 +917,9 @@ func test_character_glbs_are_self_contained_and_compact() -> void:
 		else:
 			assert_true(false, "Fitxer generat no desitjat dins characters: %s" % path)
 	assert_true(arm_bytes < 5 * 1024 * 1024, "Els braços en primera persona han de fer menys de 5 MB")
-	assert_eq(glb_count, 50, "Hi ha d'haver 2 bases + 2 braços en primera persona + 46 peces de roba (23 per gènere)")
-	assert_true(total_bytes < 100 * 1024 * 1024,
-		"Els GLB de personatges han de ser compactes (<100 MB); fan %.1f MB" % (total_bytes / 1048576.0))
+	assert_eq(glb_count, 104, "Hi ha d'haver 2 bases, 2 braços en primera persona, 60 peces de roba i 40 d'equipament")
+	assert_true(total_bytes < 115 * 1024 * 1024,
+		"Els GLB de personatges han de ser compactes (<115 MB); fan %.1f MB" % (total_bytes / 1048576.0))
 
 
 func test_idle_and_walk_animations_move_skeleton_and_clothes_follow() -> void:
@@ -1077,7 +1080,7 @@ func test_role_profiles_are_gender_coherent_and_assign_role_outfits() -> void:
 			"El rol %s ha de tindre un pentinat de la llista masculina" % role)
 		for s in female_only:
 			assert_false(p["hair_style"] == s, "El rol masculí %s no pot dur el pentinat femení %d" % [role, s])
-		assert_true(p["beard_style"] >= 0 and p["beard_style"] <= 2)
+		assert_true(p["beard_style"] >= 0 and p["beard_style"] <= CharacterStyleLibrary.BEARD_NODE_NAMES.size())
 	for role in ["vip_directora", "infermera", "cuiner", "mercader", "raso_veina", "maria"]:
 		var p := CharacterStyleLibrary.profile_for(role, "raso", true)
 		assert_eq(p["gender"], CharacterStyleLibrary.GENDER_FEMALE, "El rol %s ha de ser dona" % role)

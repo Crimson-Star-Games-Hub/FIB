@@ -167,26 +167,21 @@ func build_visuals() -> void:
 	npc._character = ModularCharacter.new()
 	npc._character.name = "ModularCharacter"
 	_model_root.add_child(npc._character)
-	npc._character.setup({
-		"gender": profile["gender"],
-		"skin_tone": profile["skin_tone"],
-		"hair_style": profile["hair_style"],
-		"hair_tone": profile["hair_tone"],
-		"beard_style": profile["beard_style"],
-		"beard_tone": int(profile.get("beard_tone", profile["hair_tone"])),
-		"face_shape": int(profile.get("face_shape", 0)),
-		"age": int(profile.get("age", CharacterStyleLibrary.AGE_ADULT)),
-		"scar": int(profile.get("scar", 0)),
-		"top": npc.top_item,
-		"bottom": npc.bottom_item,
-		"zone": zone,
-	})
+	var person := String(npc.persistent_id) if npc.persistent_id != &"" else String(npc.name) + npc.display_name
+	profile = CharacterVariety.personalise(profile, role, absi(person.hash()))
+	profile["top"] = npc.top_item
+	profile["bottom"] = npc.bottom_item
+	var look := CharacterVariety.setup_options(profile)
+	look["zone"] = zone
+	npc._character.setup(look)
+	npc.gear_items = npc._character.gear.duplicate()
 	skeleton = npc._character.skeleton()
 	if skeleton == null:
 		_build_fallback()
 		return
 	npc._corpse.corpse_top_id = npc.top_item
 	npc._corpse.corpse_bottom_id = npc.bottom_item
+	npc._corpse.corpse_gear = npc.gear_items.duplicate()
 	animation_player = npc._character.animation_player()
 	_walk_clip = _pick_clip(WALK_CLIPS)
 	_idle_clip = _pick_clip(IDLE_CLIPS)
