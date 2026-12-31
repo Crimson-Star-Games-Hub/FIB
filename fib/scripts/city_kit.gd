@@ -1,0 +1,160 @@
+class_name CityKit
+extends RefCounted
+## Carregador del **Kit Ciudad** (`assets/models/ciudad_kit/`): edificis, ruïnes,
+## mòduls, mobiliari urbà, vehicles i infraestructura d'exterior.
+##
+## Cada peça porta al catàleg les mides, les col·lisions i els ancoratges que ha
+## declarat el seu generador de Blender (`assets/models/ciudad_kit_source/`): aquí no
+## s'escriu cap taula per peça.
+##
+##   CityKit.spawn(root, "KC_CasaBalcones", Vector3(4, 0, -12), 90.0)
+##   CityKit.paint(casa, {"MAT_KcWall": "MAT_KcStuccoRose"})
+##   for door in CityKit.anchors("KC_CasaBalcones", "door"): ...
+
+const ROOT := "res://assets/models/ciudad_kit/"
+const MODULES: Array[String] = [
+	"kit_arrabal", "kit_arrabal_mercado", "kit_calle", "kit_calle2", "kit_carretera", "kit_casco",
+	"kit_casco_monumentos", "kit_casco_ruinas", "kit_ensanche", "kit_ensanche_obra", "kit_ensanche_publico",
+	"kit_estacion", "kit_estacion2", "kit_militar", "kit_modulos", "kit_natura", "kit_rural",
+	"kit_rural_murs", "kit_trenes", "kit_vehiculos", "kit_vehiculos2", "kit_via",
+]
+const GROUPS: Array[String] = ["edifici", "ruina", "modul", "carrer", "vehicle", "infra", "natura"]
+const STYLES: Array[String] = ["casco", "ensanche", "estacion", "arrabal", "rural", "militar", "comu"]
+
+## Combinacions de color per repetir un edifici sense que es noti: [paret, fusteria, pintura, tela].
+const PALETTES: Array[Array] = [
+	["StuccoOchre", "MAT_JoineryGreen", "MetalGreen", "TarpBlue"],
+	["Whitewash", "MAT_JoineryBlue", "MetalBlue", "ClothRed"],
+	["StuccoRose", "MAT_JoineryBrown", "MetalRed", "ClothWhite"],
+	["StuccoCream", "MAT_JoineryGreen", "MetalOchre", "TarpGreen"],
+	["StuccoBlue", "MAT_JoineryBrown", "MetalCream", "TarpOrange"],
+	["StuccoGrey", "MAT_JoineryBlue", "MetalGrey", "TarpGrey"],
+	["StuccoRed", "MAT_JoineryGreen", "MetalBlack", "ClothWhite"],
+	["StuccoGreen", "MAT_JoineryBrown", "MetalYellow", "TarpBlue"],
+]
+
+static var _catalog: Dictionary = {}
+static var _scene_cache: Dictionary = {}
+
+
+## Fitxes de totes les peces: nom -> {title, group, style, tris, min, size, solids, anchors}.
+static func catalog() -> Dictionary:
+	if _catalog.is_empty():
+		for module in MODULES:
+			var json := load(ROOT + "catalog/%s.json" % module) as JSON
+			if json == null:
+				push_warning("CityKit: falta el catàleg %s" % module)
+				continue
+			_catalog.merge(json.data)
+	return _catalog
+
+
+## Noms de les peces d'un grup i d'un estil (buit = tots).
+static func names(group := "", style := "") -> Array[String]:
+	var out: Array[String] = []
+	for key in catalog():
+		var spec: Dictionary = catalog()[key]
+		if (group == "" or spec["group"] == group) and (style == "" or spec["style"] == style):
+			out.append(key)
+	return out
+
+
+static func path_for(asset: String) -> String:
+	return ROOT + asset + ".glb"
+
+
+## Caixa que ocupa la peça, amb l'origen al seu punt de muntatge.
+static func bounds(asset: String) -> AABB:
+	var spec: Dictionary = catalog().get(asset, {})
+	if spec.is_empty():
+		return AABB()
+	return AABB(_vec(spec["min"], 0), _vec(spec["size"], 0))
+
+
+## Punts útils de la peça: [{kind, position, yaw, width, height}].
+static func anchors(asset: String, kind := "") -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for raw in catalog().get(asset, {}).get("anchors", []):
+		if kind == "" or raw[0] == kind:
+			out.append({"kind": raw[0], "position": _vec(raw, 1), "yaw": float(raw[4]),
+				"width": float(raw[5]), "height": float(raw[6])})
+	return out
+
+
+## Crea el model amb els seus materials, sense afegir-lo a cap node.
+static func make(asset: String) -> Node3D:
+	if not _scene_cache.has(asset):
+		if not ResourceLoader.exists(path_for(asset)):
+			push_warning("CityKit: falta el model %s" % asset)
+			return null
+		_scene_cache[asset] = load(path_for(asset))
+	var inst := (_scene_cache[asset] as PackedScene).instantiate() as Node3D
+	apply_materials(inst)
+	return inst
+
+
+## Instancia una peça a `pos`. Amb `collide` hi posa les col·lisions del catàleg.
+static func spawn(parent: Node, asset: String, pos: Vector3, yaw_deg := 0.0,
+		collide := true, node_name := "") -> Node3D:
+	var inst := make(asset)
+	if inst == null:
+		return null
+	var wrapper := Node3D.new()
+	wrapper.name = node_name if node_name != "" else asset
+	parent.add_child(wrapper)
+	wrapper.position = pos
+	wrapper.rotation_degrees.y = yaw_deg
+	wrapper.add_child(inst)
+	wrapper.set_meta(&"fib_asset", true)
+	if collide:
+		add_solids(wrapper, asset)
+	return wrapper
+
+
+## Un sol cos estàtic amb totes les caixes de la peça.
+static func add_solids(node: Node3D, asset: String) -> StaticBody3D:
+	var boxes: Array = catalog().get(asset, {}).get("solids", [])
+	if boxes.is_empty():
+		return null
+	var body := StaticBody3D.new()
+	body.name = "Collision"
+	node.add_child(body)
+	for raw in boxes:
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = _vec(raw, 3)
+		shape.shape = box
+		shape.position = _vec(raw, 0)
+		shape.rotation_degrees.y = float(raw[6])
+		body.add_child(shape)
+	return body
+
+
+## Canvia materials pel nom que porten al model: {"MAT_KcWall": "MAT_KcStuccoRose"}.
+static func paint(node: Node, swaps: Dictionary) -> void:
+	for raw in node.find_children("*", "MeshInstance3D", true, false):
+		var mi := raw as MeshInstance3D
+		for i in range(mi.mesh.get_surface_count()):
+			var src := mi.mesh.surface_get_material(i)
+			if src != null and swaps.has(src.resource_name):
+				mi.set_surface_override_material(i, CityMaterialLibrary.get_material(String(swaps[src.resource_name])))
+
+
+## Pinta la peça amb una de les combinacions de `PALETTES`.
+static func vary(node: Node, palette: int) -> void:
+	var row: Array = PALETTES[wrapi(palette, 0, PALETTES.size())]
+	paint(node, {"MAT_KcWall": CityMaterialLibrary.PREFIX + row[0], "MAT_KcJoinery": row[1],
+		"MAT_KcPaint": CityMaterialLibrary.PREFIX + row[2], "MAT_KcCloth": CityMaterialLibrary.PREFIX + row[3]})
+
+
+static func apply_materials(node: Node) -> void:
+	for raw in node.find_children("*", "MeshInstance3D", true, false):
+		var mi := raw as MeshInstance3D
+		for i in range(mi.mesh.get_surface_count()):
+			var src := mi.mesh.surface_get_material(i)
+			if src != null and src.resource_name != "":
+				mi.set_surface_override_material(i, CityMaterialLibrary.get_material(src.resource_name))
+
+
+static func _vec(raw: Array, at: int) -> Vector3:
+	return Vector3(float(raw[at]), float(raw[at + 1]), float(raw[at + 2]))

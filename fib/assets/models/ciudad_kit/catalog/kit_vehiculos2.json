@@ -1,0 +1,7 @@
+{
+"KC_Bicicleta": {"title": "Bicicleta de passeig", "group": "vehicle", "style": "comu", "tris": 4466, "min": [-0.185, -0.001, -0.886], "size": [0.611, 1.041, 1.762], "solids": [[0.06, 0.5, 0, 0.3, 0.95, 1.7, 0.0]], "anchors": []},
+"KC_CocheQuemado": {"title": "Carcassa de cotxe cremat", "group": "vehicle", "style": "comu", "tris": 7334, "min": [-0.85, -0.048, -2.284], "size": [1.702, 1.339, 4.523], "solids": [[0, 0.43, 0, 1.64, 0.72, 4.2, 0.0], [0, 1.02, -0.25, 1.4, 0.5, 1.9, 0.0]], "anchors": []},
+"KC_Motocicleta": {"title": "Motocicleta de carenat", "group": "vehicle", "style": "comu", "tris": 5234, "min": [-0.22, -0.027, -0.988], "size": [0.705, 1.209, 1.908], "solids": [[0.05, 0.42, 0, 0.46, 0.82, 1.8, 0.0]], "anchors": []},
+"KC_Pickup": {"title": "Camioneta oberta", "group": "vehicle", "style": "rural", "tris": 9078, "min": [-0.97, 0.0, -2.54], "size": [1.939, 1.8, 5.08], "solids": [[0, 0.72, 0, 1.82, 0.75, 4.8, 0.0], [0, 1.42, 0.05, 1.7, 0.62, 1.25, 0.0]], "anchors": []},
+"KC_Tractor": {"title": "Tractor agrícola", "group": "vehicle", "style": "rural", "tris": 7992, "min": [-0.941, 0.0, -1.527], "size": [1.882, 2.3, 3.507], "solids": [[0, 1.0, 0.7, 0.75, 0.95, 2.6, 0.0], [-0.73, 0.78, -0.62, 0.44, 1.55, 1.5, 0.0], [-0.66, 0.38, 1.6, 0.24, 0.76, 0.76, 0.0], [0.73, 0.78, -0.62, 0.44, 1.55, 1.5, 0.0], [0.66, 0.38, 1.6, 0.24, 0.76, 0.76, 0.0], [0, 1.0, -0.5, 1.1, 0.5, 0.9, 0.0]], "anchors": []}
+}
