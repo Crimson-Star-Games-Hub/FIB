@@ -98,6 +98,25 @@ Regles:
 - **Mecàniques tocades:** experiència per descobriments i nivell d'arribada, HUD amb pantalla oberta i caiguda amb física ([[Mecàniques del joc]] actualitzat: sí)
 
 
+## [2026-12-30] Kit Ciudad: 177 models d'exterior per a zones futures
+
+- **Què:**
+	- **Models nous:** 177 peces `KC_*` (71 MB) en set estils: Casco Viejo, Ensanche, Estación, Arrabal, horta i carretera, militar i comú. Hi ha edificis sencers, ruïnes, obres, mòduls de paret, teulada i vorera, mobiliari urbà, vehicles, trens, ponts i vegetació.
+	- **Carregador:** `CityKit` crea qualsevol peça amb col·lisions, n'ensenya les portes i altres punts útils i la repinta. Tot surt d'un catàleg que escriu el generador; no hi ha cap taula feta a mà.
+	- **Galeria:** `tools/city_kit_gallery.tscn` (F6) per passejar-se per totes les peces.
+	- **Cap peça no surt encara a cap escena del joc.**
+- **Per què:** petició de l'usuari: tenir preparat un kit gran d'exteriors per a zones futures. Els edificis de Ciudad Caos continuen sortint de les taules de Ciudad Caos 2.0.
+- **Fitxers afectats:**
+	- `assets/models/ciudad_kit/` (nou) — 177 GLB i 22 catàlegs JSON
+	- `assets/models/ciudad_kit_source/` (nou) — generadors de Blender i `README.md`
+	- `scripts/city_kit.gd`, `scripts/city_material_library.gd` (nous)
+	- `tools/city_kit_gallery.gd`, `city_kit_gallery.tscn`, `city_kit_showroom.gd` (nous)
+	- `tests/test_city_kit.gd`, `tests/audit_city_kit.gd` (nous)
+	- `documentation/FIB/Kit Ciudad (exteriors).md` (nova), `Inici.md`, `AGENTS.md`
+- **Reutilitzat:** els mòduls `pilot_*.py` d'El Raso, `furn_lib.py`, `mansion_builder_lib.py`, `PbrShaderMaterial`, `RasoMaterialLibrary`, `SurfaceLift`, `ZfightGuard` i les textures d'AmbientCG que ja hi eren. Cap textura nova.
+- **Proves:** 1.766 correctes, 0 fallades, un cop unit amb `main`. Auditoria del kit: 0 parpellejos a les 177 peces. Captures revisades de totes. Pendent: recórrer les escales i rampes amb el jugador i mesurar el rendiment quan es munti una zona.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
+
 ## [2026-12-30] Ciudad Caos 2.0, fase 6: so, mapes i rendiment
 
 - **Què:** es tanca la ciutat. Cada districte sona diferent, els mapes segueixen les parets de debò i La Estación torna a entrar al límit de triangles.
