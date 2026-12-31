@@ -87,7 +87,7 @@ static func arch(mesh, f: Transform3D, half: float, opening: Vector3, top: float
 	var hole := STONE.opening(0.0, opening.x, -0.05, opening.y + 0.05, opening.z, 18)
 	STONE.pierced_wall(mesh, f, -half, half, -0.05, top, hole, &"carreu", STONE_COLOR, depth, STONE_COLOR.darkened(0.18), 0.6)
 	var back := STONE.frame(f * Vector3(0.0, 0.0, -depth), -f.basis.z)
-	STONE.pierced_wall(mesh, back, -half, half, -0.05, top, hole, &"carreu", STONE_COLOR, 0.02, STONE_COLOR, 0.6)
+	STONE.pierced_wall(mesh, back, -half, half, -0.05, top, hole, &"carreu", STONE_COLOR, 0.02, STONE_COLOR.darkened(0.18), 0.6)
 	for s: float in [-1.0, 1.0]:
 		var end := STONE.frame(f * Vector3(s * half, 0.0, -depth * 0.5), f.basis.x * s)
 		STONE.wall(mesh, end, -depth * 0.5, depth * 0.5, -0.05, top, &"carreu", STONE_COLOR, 0.6)
@@ -95,7 +95,7 @@ static func arch(mesh, f: Transform3D, half: float, opening: Vector3, top: float
 		STONE.box(mesh, &"obra", f, Vector3(s * (half + opening.x * 0.5) * 0.5, opening.y - opening.z, -depth * 0.5), Vector3(half - opening.x * 0.5 + 0.04, 0.24, depth + 0.18), PALE)
 		STONE.lathe(mesh, &"obra", f * Vector3(s * (half - 0.45), top + 0.52, -depth * 0.5), [[0.32, 0.0], [0.32, 0.18], [0.13, 0.32], [0.33, 0.72], [0.33, 0.86], [0.10, 1.15], [0.004, 1.35]], PALE, 12)
 	for face: Transform3D in [f, back]:
-		STONE.trail(mesh, &"obra", face, hole, 0.42, -0.1, 0.12, PALE)
+		STONE.trail(mesh, &"obra", face, hole, 0.42, -0.002, 0.12, PALE)
 		STONE.box(mesh, &"obra", face, Vector3(0.0, opening.y + 0.10, 0.04), Vector3(0.52, 0.64, 0.28), PALE)
 		STONE.sweep(mesh, &"obra", face, STONE.straight(-half - 0.1, half + 0.1), top - 0.02, STONE.cornice(0.55, 0.34), PALE)
 	STONE.box(mesh, &"obra", f, Vector3(0.0, top + 0.46, -depth * 0.5), Vector3(half * 2.0, 0.10, depth), STONE_DARK)

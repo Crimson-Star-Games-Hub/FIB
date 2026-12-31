@@ -25,7 +25,7 @@ const TERRES := [
 	[-66, 66, -62, -40, 0.0, "MAT_KcHordeAsh", -0.6, "MAT_KcHordeAsh"],
 	[-66, -16, -40, 10, 0.0, "MAT_KcHordeAsh", -0.6, "MAT_KcHordeAsh"],
 	[16, 66, -40, 10, 0.0, "MAT_KcHordeAsh", -0.6, "MAT_KcHordeAsh"],
-	[-16, 16, -40, 10, 0.0, "MAT_KcArenaSand", -0.6, "MAT_KcArenaSand"],
+	[-16, 16, -39.99, 9.99, -0.006, "MAT_KcArenaSand", -0.6, "MAT_KcArenaSand"],
 ]
 
 const PECES := [

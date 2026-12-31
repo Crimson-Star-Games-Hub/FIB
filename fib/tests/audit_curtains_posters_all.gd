@@ -66,7 +66,16 @@ func _run() -> void:
 	var filter := ""
 	if OS.get_cmdline_user_args().size() > 0:
 		filter = OS.get_cmdline_user_args()[0]
+	# "0/8", "1/8"...: una part de les escenes, per passar-ne unes quantes alhora.
+	var share := PackedStringArray(["0", "1"])
+	if filter.contains("/") and filter.get_slice("/", 0).is_valid_int():
+		share = filter.split("/")
+		filter = ""
+	var index := -1
 	for entry in SCENES:
+		index += 1
+		if index % int(share[1]) != int(share[0]):
+			continue
 		var label: String = entry[0]
 		var path: String = entry[1]
 		if filter != "" and not (path.contains(filter) or label.contains(filter)):
@@ -117,6 +126,9 @@ func _collect_cloths(node: Node, out: Array) -> void:
 
 
 func _collect_decals(node: Node, out: Array) -> void:
+	# Els impactes de bala i la sang han d'embrutar també la decoració.
+	if node.name == &"ImpactEffects":
+		return
 	if node is Decal:
 		out.append(node)
 	for child in node.get_children():

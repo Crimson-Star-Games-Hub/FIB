@@ -69,7 +69,7 @@ const PECES := [
 	["SCO_Garita", -4.0, 0, 6.0, 180],
 	["SCO_Garita", 4.0, 0, 6.0, 180],
 	["SCO_Farol", 0, 0, 5.0, 0],
-	["BCN_EntradaMetro", -17.0, 0, 3.0, 90],
+	["BCN_EntradaMetro", -17.008, 0.006, 3.008, 90],
 	["SCO_Bandera", -7.4, 0, 6.0, 0],
 	["BCN_FanalBanc", -9.6, 0, -17.0, 90],
 	["BCN_FanalBanc", 9.6, 0, -17.0, -90],

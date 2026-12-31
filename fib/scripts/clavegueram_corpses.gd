@@ -51,7 +51,7 @@ static func build(parent: Node3D, pos: Vector3, yaw_deg: float,
 
 	_build_blood_pool(root, missing_leg)
 	ASSETS.spawn_clavegueram(root, "CV_ClothScraps", Vector3(0.0, 0.006, 0.0), float(seed_v % 7) * 40.0)
-	_build_body(root, missing_leg)
+	_build_body(root, missing_leg, seed_v)
 	if missing_leg:
 		# A la cama rosegada, on hi havia el genoll dret.
 		CasaRasoFinishes.apply(ASSETS.spawn_clavegueram(root, "CV_BoneScatter", Vector3(-0.24, 0.012, 0.36), 60.0), SewerFinishes.bone())
@@ -66,7 +66,7 @@ static func _build_blood_pool(root: Node3D, first: bool) -> void:
 
 ## Cos modular tombat d'esquena. El pivot gira el personatge -90° sobre X:
 ## el cap queda cap a -Z local i la cara mira cap amunt.
-static func _build_body(root: Node3D, missing_leg: bool) -> ModularCharacter:
+static func _build_body(root: Node3D, missing_leg: bool, seed_v: int) -> ModularCharacter:
 	var pivot := Node3D.new()
 	pivot.name = "Cos"
 	pivot.position = Vector3(0.0, BODY_LIFT, 0.0)

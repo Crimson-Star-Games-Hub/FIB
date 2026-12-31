@@ -36,6 +36,11 @@ var _mesh = null
 var _mesh_node: Node3D = null
 var _rng := RandomNumberGenerator.new()
 var _bodies: Array[AABB] = []
+## Cada edifici queda uns mil·límetres més amunt que l'anterior: les cornises de dos veïns de la mateixa
+## alçada s'encreuen a la cantonada i, al mateix pla, parpellejarien.
+const RISES := 17
+const RISE_STEP := 0.0013
+var _built := 0
 
 
 func _init(builder, looks: Dictionary) -> void:
@@ -52,6 +57,8 @@ func build(parent: Node3D, spec: Dictionary) -> Node3D:
 		_look["queue"] = (_look["shops"] as Dictionary).duplicate(true)
 	_bodies.clear()
 	var node := super(parent, spec)
+	node.position.y += _built % RISES * RISE_STEP
+	_built += 1
 	for side: String in _look.get("mural", {}):
 		_mural(node, _box_of(spec), side, _look["mural"][side])
 	if _mesh != null:

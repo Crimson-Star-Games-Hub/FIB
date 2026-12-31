@@ -62,7 +62,7 @@ func _arches(mesh) -> void:
 				STONE.box(mesh, &"obra", f, Vector3(cx - cos(a) * (span * 0.5 + 0.23), BED_Y + 0.3 + sin(a) * (RISE + 0.23), 0.05), Vector3(0.10, 0.10, 0.20), GOLD.darkened(0.45))
 		STONE.box(mesh, &"obra", f, Vector3(0.0, -0.15, 0.10), Vector3(Z1 - Z0, 0.30, 0.34), PALE)
 		# Tallamar ogival amb caputxó de pedra.
-		var x := side * (HALF_WIDTH - 0.1)
+		var x := side * (HALF_WIDTH - 0.11)
 		var rings: Array = []
 		for level: Array in [[BED_Y - 0.1, 1.0], [-1.9, 1.0], [-1.75, 1.12], [-1.6, 1.12], [-0.7, 0.05]]:
 			var g: float = level[1]

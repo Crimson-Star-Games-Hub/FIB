@@ -124,7 +124,7 @@ func _banks(root: Node3D) -> void:
 		var f := STONE.frame(Vector3(0.0, 0.0, Z0 + WALL_OUT if side < 0.0 else Z1 - WALL_OUT), Vector3(0.0, 0.0, -side))
 		var edge_z := Z0 - PARAPET_THICK * 0.5 if side < 0.0 else Z1 + PARAPET_THICK * 0.5
 		STONE.wall(mesh, f, -HALF_X, HALF_X, BED_Y, 0.02, &"carreu", WALL_COLOR, 0.2)
-		STONE.box(mesh, &"obra", f, Vector3(0.0, -0.16, 0.06), Vector3(HALF_X * 2.0, 0.24, 0.24), PALE)
+		STONE.box(mesh, &"obra", f, Vector3(0.0, -0.16, 0.06), Vector3(HALF_X * 2.0 - 0.04, 0.24, 0.24), PALE)
 		# Contraforts i boques de claveguera al mur.
 		for i in 15:
 			var x := -56.0 + 8.0 * i

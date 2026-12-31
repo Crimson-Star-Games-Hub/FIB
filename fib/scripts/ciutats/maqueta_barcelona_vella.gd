@@ -38,7 +38,7 @@ const PECES := [
 	["BCN_CasaGotica", -26.0, 0, 25.0, 90],
 	["BCN_CasaGoticaRuina", -26.0, 0, 12.6, 90],
 	["BCN_FontFigures", -10.0, 0, 20.0, 0],
-	["BCN_EntradaMetro", -15.5, 0, 10.0, 0],
+	["BCN_EntradaMetro", -15.492, 0.006, 10.008, 0],
 	["BCN_PlatanMort", 9.4, 0, 21.0, 60],
 	["BCN_FanalBanc", -11.0, 0, 11.0, 90],
 	["BCN_QuioscFlors", 13.6, 0, 12.0, -60],
