@@ -1,0 +1,104 @@
+extends RefCounted
+## Terres, aigua i col·lisions de les maquetes. El fa servir `maqueta_world.gd`.
+
+const SEA_SHADER := preload("res://shaders/sea_water.gdshader")
+const PBR := preload("res://scripts/pbr_material_library.gd")
+## Llosa de dalt de cada terra: gruix i vol sobre els costats, perquè no comparteixin pla.
+const CAP := 0.08
+const LIP := 0.05
+## Per sota d'aquest gruix no cal costat: una sola llosa.
+const THIN := 0.12
+
+var world: Node3D
+var night_lights: Array[Dictionary] = []
+var _sea: ShaderMaterial
+
+
+func _init(owner: Node3D) -> void:
+	world = owner
+
+
+## [x0, x1, z0, z1, dalt, material, baix, material_costats]: bloc macís amb la llosa a dalt.
+func terra(row: Array) -> void:
+	var size := Vector3(row[1] - row[0], row[4] - row[6], row[3] - row[2])
+	var center := Vector3((row[0] + row[1]) * 0.5, 0.0, (row[2] + row[3]) * 0.5)
+	var thin := size.y <= THIN
+	var top := Vector3(size.x, size.y if thin else CAP, size.z)
+	if not thin:
+		top += Vector3(LIP, 0.0, LIP) * 2.0
+		_box(Vector3(size.x, size.y - CAP, size.z), center + Vector3.UP * (row[6] + (size.y - CAP) * 0.5), row[7], "Costats")
+	_box(top, center + Vector3.UP * (row[4] - top.y * 0.5), row[5], "Terra")
+	add_collision_box(world, size, center + Vector3.UP * (row[6] + size.y * 0.5), 0.0, "TerraCol")
+
+
+## [x0, x1, z0, z1, y, material]: làmina sense col·lisió. "mar" fa servir l'aigua amb onades.
+func aigua(row: Array) -> void:
+	var mi := lamina(Rect2(row[0], row[2], row[1] - row[0], row[3] - row[2]), row[4], "", "Aigua")
+	mi.material_override = _sea_material() if row[5] == "mar" else CityMaterialLibrary.get_material(row[5])
+	mi.set_meta(&"static_batcher_keep", true)
+
+
+func lamina(area: Rect2, y: float, material: String, node_name: String) -> MeshInstance3D:
+	var mesh := PlaneMesh.new()
+	mesh.size = area.size
+	mesh.subdivide_width = clampi(int(area.size.x / 4.0), 0, 60)
+	mesh.subdivide_depth = clampi(int(area.size.y / 4.0), 0, 60)
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = mesh
+	mi.position = Vector3(area.get_center().x, y, area.get_center().y)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if material != "":
+		mi.material_override = CityMaterialLibrary.get_material(material)
+	world.add_child(mi)
+	return mi
+
+
+func add_collision_box(parent: Node3D, size: Vector3, pos: Vector3, yaw := 0.0, node_name := "Col") -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = pos
+	body.rotation.y = yaw
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	parent.add_child(body)
+	return body
+
+
+## Material de muntanya llunyana: sense boira de l'escena, que se la menjaria.
+func boirina(color: Color) -> Material:
+	var mat := PBR.make(&"concrete_dark") as StandardMaterial3D
+	mat.albedo_color = color
+	mat.disable_fog = true
+	return mat
+
+
+func _box(size: Vector3, pos: Vector3, material: String, node_name: String) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = mesh
+	mi.position = pos
+	mi.material_override = CityMaterialLibrary.get_material(material)
+	world.add_child(mi)
+
+
+func _sea_material() -> ShaderMaterial:
+	if _sea == null:
+		_sea = ShaderMaterial.new()
+		_sea.shader = SEA_SHADER
+		_sea.resource_name = "SeaWater"
+		var noise := FastNoiseLite.new()
+		noise.seed = 77
+		noise.frequency = 0.022
+		var ripple := NoiseTexture2D.new()
+		ripple.seamless = true
+		ripple.as_normal_map = true
+		ripple.bump_strength = 6.0
+		ripple.noise = noise
+		_sea.set_shader_parameter("ripple_tex", ripple)
+	return _sea

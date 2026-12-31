@@ -24,23 +24,35 @@ func _process(_delta: float) -> bool:
 		ids.sort()
 		total += ids.size()
 		body.append_array(["## %s (`%s`, %d)" % [TITLES[prefix], prefix, ids.size()], "",
-			"| Peça | Què és | Grup | Mida | Triangles | Portes | Descripció |", "|---|---|---|---|---|---|---|"])
+			"| Peça | Què és | Grup | Mida | Petjada: x / z | Portes: x, y, z, cap a on | Triangles | Descripció |", "|---|---|---|---|---|---|---|---|"])
 		for id: String in ids:
 			var spec: Dictionary = catalog[id]
-			var size: Vector3 = kit.bounds(id).size
-			body.append("| `%s` | %s | %s | %.1f × %.1f × %.1f | %d | %d | %s |" % [id, spec["title"], spec["group"],
-				size.x, size.y, size.z, spec["tris"], kit.anchors(id, "door").size(), notes.get(id, "")])
+			var box: AABB = kit.bounds(id)
+			var size := box.size
+			body.append("| `%s` | %s | %s | %.1f × %.1f × %.1f | %.1f a %.1f / %.1f a %.1f | %s | %d | %s |" % [id, spec["title"], spec["group"],
+				size.x, size.y, size.z, box.position.x, box.end.x, box.position.z, box.end.z, _doors(kit.anchors(id, "door")),
+				spec["tris"], notes.get(id, "")])
 		body.append("")
 	var head := PackedStringArray([
 		"---", "tags: [assets, ciutats, cataleg]", "---", "", "# Catàleg dels kits de ciutats", "",
-		"%d peces per a les cinc ciutats futures i les quatre faccions, encara sense lloc a cap escena. El disseny i els districtes són a [[Pla dels kits de ciutats]]." % total, "",
-		"Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metres: ample × alt × fons. A les descripcions, les coordenades són les de Blender: la z és l'alçada i el davant mira a -Y.", "",
+		"%d peces per a les cinc ciutats futures i les quatre faccions, fetes servir a les maquetes de `scenes/maquetes/`. El disseny i els districtes són a [[Pla dels kits de ciutats]] i com es munten, a [[Guia per muntar les ciutats]]." % total, "",
+		"Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metres: ample × alt × fons. La **petjada** i les **portes** són en coordenades de Godot respecte de l'origen de la peça, amb gir 0 (el davant mira al sud, +Z): serveixen per calcular on posar-la. A les descripcions, en canvi, les coordenades són les de Blender: la z és l'alçada i el davant mira a -Y.", "",
 	])
 	var file := FileAccess.open(PAGE, FileAccess.WRITE)
 	file.store_string("\n".join(head + body))
 	file.close()
 	print("Catàleg: %d peces, %d amb descripció" % [total, notes.size()])
 	return true
+
+
+## Portes en coordenades de Godot, amb la cara cap on s'obren si la peça té gir 0.
+func _doors(doors: Array) -> String:
+	const SIDES := {0: "sud", 90: "est", 180: "nord", -90: "oest", -180: "nord", 270: "oest"}
+	var out := PackedStringArray()
+	for door: Dictionary in doors:
+		var at: Vector3 = door["position"]
+		out.append("%.1f, %.1f, %.1f %s" % [at.x, at.y, at.z, SIDES.get(int(door["yaw"]), "%d°" % int(door["yaw"]))])
+	return "; ".join(out) if not out.is_empty() else "–"
 
 
 ## Nom de la peça -> primer comentari de la seva funció al generador.

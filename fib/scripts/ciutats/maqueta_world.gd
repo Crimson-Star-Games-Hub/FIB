@@ -1,0 +1,128 @@
+extends "res://scripts/district_world.gd"
+## Munta la **maqueta** d'una ciutat a partir d'una taula de dades (`maqueta_<ciutat>.gd`).
+## Aquí no hi va res de cap ciutat concreta: qui en vulgui una de nova escriu una taula.
+## Guia pas a pas: `documentation/FIB/Guia per muntar les ciutats.md`.
+##
+## La taula és un script amb aquestes constants (només `TERRES` i `PECES` són obligatòries):
+##   LIMITS   := [mitja_x, z_nord, z_sud]            parets invisibles que tanquen el lloc
+##   ARRIBADA := [x, y, z, gir]                      on apareix el jugador (gir 0 = mira al nord)
+##   HORA     := 17.0                                hora del dia de les captures
+##   TERRES   := [[x0, x1, z0, z1, dalt, material, baix, material_costats], ...]
+##   PECES    := [["GRX_Carmen", x, y, z, gir], ...] sisè camp opcional: {"pinta": {}, "colors": n, "fons": true}
+##   TIRES    := [["GRX_MuroTapial", x, y, z, gir, quantes, pas], ...]  la peça es repeteix cap a la seva dreta;
+##               si `pas` és [dx, dy, dz], en aquesta direcció del món. Vuitè camp: opcions, com a PECES
+##   AIGUA    := [[x0, x1, z0, z1, y, "mar" o material], ...]
+##   FONS     := {"terra": material, "forat": [x0, x1, z0, z1], "serra": {...}, "barri": {...}}   barri: maqueta_far.gd
+##   VISTES   := {"nom": [càmera x, y, z, mira x, y, z]}               captures
+
+const HORTA := preload("res://scripts/caos_horta.gd")
+const BUILDER := preload("res://scripts/ciutats/maqueta_builder.gd")
+const FAR := preload("res://scripts/ciutats/maqueta_far.gd")
+const BATCHER := preload("res://scripts/static_batcher.gd")
+const SHADOWS := preload("res://scripts/district_shadows.gd")
+
+const BOUND_HEIGHT := 60.0
+const FAR_SIZE := 460.0
+const FAR_Y := -0.35
+const LAMP_RANGE := 7.0
+const LAMP_ENERGY := 1.6
+const LAMP_COLOR := Color(1.0, 0.72, 0.42)
+const LAMP_FADE := 34.0
+
+## Script amb les dades de la ciutat.
+@export var dades: Script
+## Fusiona les malles i les ombres. Les comprovacions ho apaguen per llegir cada peça.
+@export var fusiona := true
+
+## Peces posades: [{nom, node, fons}]. Ho llegeixen les comprovacions i les captures.
+var posades: Array[Dictionary] = []
+
+
+func _ready() -> void:
+	if dades == null:
+		push_warning("Maqueta: falta la taula de dades")
+		return
+	_b = BUILDER.new(self)
+	for row: Array in taula("TERRES", []):
+		_b.terra(row)
+	for row: Array in taula("AIGUA", []):
+		_b.aigua(row)
+	for row: Array in taula("PECES", []):
+		_posa(row[0], Vector3(row[1], row[2], row[3]), row[4], row[5] if row.size() > 5 else {})
+	for row: Array in taula("TIRES", []):
+		_tira(row)
+	_fons(taula("FONS", {}))
+	var limits: Array = taula("LIMITS", [])
+	if not limits.is_empty():
+		_build_bounds(limits[0], limits[1], limits[2], BOUND_HEIGHT)
+	_apply_night_lights()
+	if fusiona:
+		BATCHER.bake_deferred(self)
+		SHADOWS.build_deferred(self)
+
+
+## Constant de la taula, o `other` si la ciutat no la declara.
+func taula(key: String, other: Variant) -> Variant:
+	return dades.get_script_constant_map().get(key, other) if dades != null else other
+
+
+func _posa(nom: String, pos: Vector3, gir: float, opcions: Dictionary) -> void:
+	var fons: bool = opcions.get("fons", false)
+	var node := ReservaAssets.spawn(self, nom, pos, gir) if nom.begins_with("RV_") \
+		else CityKit.spawn(self, nom, pos, gir, not fons)
+	if node == null:
+		return
+	if opcions.has("pinta"):
+		CityKit.paint(node, opcions["pinta"])
+	if opcions.has("colors"):
+		CityKit.vary(node, opcions["colors"])
+	posades.append({"nom": nom, "node": node, "fons": fons})
+	if not fons and not nom.begins_with("RV_"):
+		_llum(node, nom)
+
+
+## Repeteix una peça cap a la seva dreta (l'eix X de la peça, ja girat).
+func _tira(row: Array) -> void:
+	var pas: Vector3
+	if row[6] is Array:
+		pas = Vector3(row[6][0], row[6][1], row[6][2])
+	else:
+		pas = Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(row[4])) * float(row[6])
+	for i in int(row[5]):
+		_posa(row[0], Vector3(row[1], row[2], row[3]) + pas * i, row[4],
+			row[7] if row.size() > 7 else {})
+
+
+## Una llum de nit sense ombra al primer punt de llum de la peça.
+func _llum(node: Node3D, nom: String) -> void:
+	var punts := CityKit.anchors(nom, "light")
+	if punts.is_empty():
+		return
+	var lamp := OmniLight3D.new()
+	lamp.position = punts[0]["position"]
+	lamp.light_color = taula("COLOR_LLUM", LAMP_COLOR)
+	lamp.omni_range = LAMP_RANGE
+	lamp.distance_fade_enabled = true
+	lamp.distance_fade_begin = LAMP_FADE
+	lamp.distance_fade_length = 6.0
+	node.add_child(lamp)
+	_b.night_lights.append({"light": lamp, "energy": LAMP_ENERGY})
+
+
+func _fons(cfg: Dictionary) -> void:
+	if cfg.has("terra"):
+		var hole: Array = cfg.get("forat", [0.0, 0.0, 0.0, 0.0])
+		for r: Array in [[-FAR_SIZE, FAR_SIZE, -FAR_SIZE, hole[2]], [-FAR_SIZE, FAR_SIZE, hole[3], FAR_SIZE],
+				[-FAR_SIZE, hole[0], hole[2], hole[3]], [hole[1], FAR_SIZE, hole[2], hole[3]]]:
+			if r[1] > r[0] and r[3] > r[2]:
+				_b.lamina(Rect2(r[0], r[2], r[1] - r[0], r[3] - r[2]), FAR_Y, cfg["terra"], "TerraLluny")
+	if cfg.has("barri"):
+		FAR.build(self, cfg["barri"], cfg.get("forat", [0.0, 0.0, 0.0, 0.0]))
+	if cfg.has("serra"):
+		var s: Dictionary = cfg["serra"]
+		var root := Node3D.new()
+		root.name = "Serra"
+		root.rotation_degrees.y = s.get("gir", 180.0)
+		add_child(root)
+		HORTA.sierra(root, _b.boirina(s.get("color", Color(0.50, 0.53, 0.57))), s.get("radi", 270.0), 80.0,
+			Vector2(s.get("baix", 40.0), s.get("alt", 80.0)), s.get("arc", 1.4))
