@@ -9,12 +9,14 @@ extends RefCounted
 ##   ENCAVALCADA dues peces es fiquen l'una dins l'altra més de MIN_BITE
 ##   FORA        la peça surt dels LIMITS (si és de fons, poseu-hi {"fons": true})
 ##   TANCADA     no s'arriba a peu a cap porta de la peça des de l'ARRIBADA
+##   INACCESSIBLE no s'arriba a peu a un dels punts de PASSOS
 
 const FLOAT_GAP := 0.3
 const BURIED := 0.35
 const MIN_BITE := 0.35
 const DOOR_OUT := 1.3
 const REACH := 1.7
+const PASS_REACH := 0.8
 const NAV_CELL := 0.2
 ## Una porta més amunt que això sobre el terra (pas de ronda, càpsula) no s'ha de poder tocar des de baix.
 const HIGH_DOOR := 2.5
@@ -65,7 +67,7 @@ static func open_world(city: String, parent: Node) -> Node3D:
 static func cities() -> PackedStringArray:
 	var out := PackedStringArray()
 	for file in DirAccess.get_files_at("res://scenes/maquetes"):
-		if file.ends_with(".tscn") and file != "maqueta_base.tscn":
+		if file.ends_with(".tscn") and not file.begins_with("maqueta_"):
 			out.append(file.get_basename())
 	return out
 
@@ -242,5 +244,10 @@ func _doors(world: Node3D, placed: Array) -> void:
 		if low > 0 and open == 0:
 			_bad("TANCADA", _tag(p))
 	portes = good
+	for at: Array in world.call("taula", "PASSOS", []):
+		var goal := Vector3(at[0], at[1], at[2])
+		var path := NavigationServer3D.map_get_path(map, from, goal, true)
+		if path.is_empty() or path[path.size() - 1].distance_to(goal) > PASS_REACH:
+			_bad("INACCESSIBLE", "el pas %s" % goal)
 	NavigationServer3D.free_rid(region)
 	NavigationServer3D.free_rid(map)

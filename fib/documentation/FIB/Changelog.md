@@ -29,6 +29,27 @@ Regles:
 
 ---
 
+## [2026-12-31] Granada jugable i tres interiors de ciutat
+
+- **Què:** Granada ja és al joc, i els tres interiors que faltaven estan muntats com a maquetes.
+	- **Com s'hi va:** en acostar-se a la Delegació del Tecnat, a El Ensanche de Ciudad Caos, es descobreix la ruta (3 racions des de Ciudad Caos). Per la porta del sud de Granada es torna a El Ensanche a peu i de franc, perquè ningú s'hi quedi atrapat sense racions.
+	- **Tres districtes connectats a peu:** Granada, la Vega (porta de ponent) i el Sacromonte (porta de llevant). Cada un té fitxa, plànol, so, pols i llum. Les portes tenen arc i tanca del kit del Tecnat.
+	- **Encara no hi ha NPCs, botí ni missions.**
+	- **Interiors:** l'Assemblea de Zaragoza (hemicicle, estrada, claraboia i vestíbul), la Llotja de Puerto Hundido (quinze trams de columnes amb un pam d'aigua, parades i canvi) i una estació de metro de M-Zero (dues andanes, campament de la Horda i sostre esfondrat). S'obren des de `scenes/maquetes/`; no s'hi arriba des del joc.
+	- **Motor de maquetes:** camps nous `SORTIDES`, `DESCOBREIX`, `FILERES`, `LLUMS`, `SOL`, `INTERIOR` i `PASSOS`. El comprovador diu `INACCESSIBLE` si no s'arriba a peu a un punt de `PASSOS`.
+- **Per què:** l'usuari va demanar fer Granada jugable (viatge, mapa i so) i després els tres interiors.
+- **Fitxers afectats:**
+	- `scripts/locations/granada.gd`, `granada_vega.gd`, `granada_sacromonte.gd` i `scripts/ciutats/ciutat_def.gd` (base comuna de les fitxes) — nous.
+	- `scenes/granada.tscn`, `granada_vega.tscn`, `granada_sacromonte.tscn` — nous; fan servir les mateixes taules que les maquetes.
+	- `scripts/ciutats/maqueta_world.gd`, `maqueta_builder.gd`, `maqueta_scene.gd`, `maqueta_check.gd` i les tres taules de Granada (portes, tanques i límits).
+	- `scripts/ciutats/maqueta_zaragoza_asamblea.gd`, `maqueta_puerto_hundido_llotja.gd`, `maqueta_m_zero_metro.gd`, les seves escenes i `scenes/maquetes/maqueta_interior.tscn` — nous.
+	- `scripts/provincial_map_data.gd`, `provincial_map.gd`, `locations/location_registry.gd`, `locations/caos_ensanche.gd`, `caos_ensanche_world.gd` i `loading_screen.gd` (consell nou).
+	- `tests/test_granada.gd` (nou), `test_maquetes.gd`, `test_provincial_map.gd` i les suites que compten zones (ara 26); `tools/benchmark_gpu.gd` (vistes de Granada).
+- **Reutilització:** `location_scene.gd`, `scene_exit_trigger.gd`, `travel_landmark.gd`, `ZoneAudio`, `ReservaAssets` i peces `TEC_`, `CDE_`, `HOR_`, `SCO_`, `VLC_` i `KC_`.
+- **Proves:** 1.795 de 1.795 en verd. `audit_maquetes`: 0 defectes als tres interiors i als tres districtes. `audit_zfight`: 0 visibles als sis. Recorreguts amb el jugador els primers metres des de cada arribada.
+- **Rendiment** (Intel Arc 140T, 1080p, preset 2): Granada fa de 64 a 90 FPS segons la vista; El Ensanche 78 i el Casco Viejo 69.
+- **Mecàniques tocades:** mapa provincial i viatge ([[Mecàniques del joc]] actualitzat: sí)
+
 ## [2026-12-31] Maquetes de les cinc ciutats futures i guia per continuar-les
 
 - **Què:** catorze districtes muntats amb els kits de ciutats, i l'eina per fer-ne més sense saber modelar ni programar.

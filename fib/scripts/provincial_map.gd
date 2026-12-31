@@ -233,7 +233,7 @@ func _route_control(pa: Vector2, pb: Vector2, route_id: StringName) -> Vector2:
 		return mid + Vector2(0.0, 170.0)
 	if route_id == &"ciudad_caos_granada":
 		# El cost queda per sobre de la ruta del Campament.
-		return mid + Vector2(-34.0, -96.0)
+		return mid + Vector2(-34.0, -116.0)
 	if route_id == &"raso_naufragi":
 		return mid + Vector2(0.0, -14.0)
 	if route_id == &"raso_camp_vandals":

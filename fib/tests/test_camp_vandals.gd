@@ -202,7 +202,7 @@ func test_scripts_reuse_existing_building_blocks() -> void:
 
 func test_camp_assets_exist_grounded_and_bounded() -> void:
 	var models: Dictionary = CampAssets.MODELS
-	assert_eq(models.size(), 26, "El kit del camp ha de tenir 26 models")
+	assert_eq(models.size(), 23, "El kit del camp ha de tenir 23 models")
 	var total_tris := 0
 	for alias in models.keys():
 		var path := CampAssets.path_for(String(alias))

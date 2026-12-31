@@ -15,10 +15,10 @@ dades = ExtResource("2")
 [node name="SkyWeather" parent="." index="6"]
 weather_zone = "granada"
 
-[node name="AmbientLife" type="Node3D" parent="." index="7"]
+[node name="AmbientLife" type="Node3D" parent="."]
 script = ExtResource("4")
 zone = "granada"
 
-[node name="AdvancedLighting" type="Node3D" parent="." index="8"]
+[node name="AdvancedLighting" type="Node3D" parent="."]
 script = ExtResource("5")
 zone = "granada"

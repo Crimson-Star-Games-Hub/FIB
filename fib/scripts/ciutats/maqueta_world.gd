@@ -8,6 +8,11 @@ extends "res://scripts/district_world.gd"
 ##   ARRIBADA := [x, y, z, gir]                      on apareix el jugador (gir 0 = mira al nord)
 ##   HORA     := 17.0                                hora del dia de les captures
 ##   TERRES   := [[x0, x1, z0, z1, dalt, material, baix, material_costats], ...]
+##   FILERES  := [[quantes, dx, dy, dz, fila de TERRES], ...]  el mateix bloc repetit (pilastres, bigues, graons)
+##   INTERIOR := true                                llums sempre encesos; l'escena hereta de `maqueta_interior.tscn`
+##   SOL      := [alçada, gir, energia]              sol d'un interior, en graus (gir 0 = entra pel sud)
+##   PASSOS   := [[x, y, z], ...]                    punts on s'ha de poder arribar a peu (els interiors en necessiten)
+##   LLUMS    := [[x, y, z, abast, energia, color], ...]  llums solts, sense ombra
 ##   PECES    := [["GRX_Carmen", x, y, z, gir], ...] sisè camp opcional, amb qualsevol de:
 ##               {"pinta": {material: material}, "colors": n, "fons": true, "clavada": true}
 ##               fons: sense col·lisió ni comprovacions · clavada: la cota és volguda (clavada a terra, o damunt d'uns pilars)
@@ -56,6 +61,10 @@ func _ready() -> void:
 	_b = BUILDER.new(self)
 	for row: Array in taula("TERRES", []):
 		_b.terra(row)
+	for row: Array in taula("FILERES", []):
+		_b.filera(row)
+	for row: Array in taula("LLUMS", []):
+		_omni(self, Vector3(row[0], row[1], row[2]), row[3], row[5]).light_energy = row[4]
 	for row: Array in taula("AIGUA", []):
 		_b.aigua(row)
 	for row: Array in taula("PECES", []):
@@ -148,15 +157,22 @@ func _llum(node: Node3D, nom: String) -> void:
 	var punts := CityKit.anchors(nom, "light")
 	if punts.is_empty():
 		return
+	var lamp := _omni(node, punts[0]["position"], LAMP_RANGE, taula("COLOR_LLUM", LAMP_COLOR))
+	lamp.light_energy = LAMP_ENERGY
+	if not taula("INTERIOR", false):
+		_b.night_lights.append({"light": lamp, "energy": LAMP_ENERGY})
+
+
+func _omni(parent: Node3D, pos: Vector3, abast: float, color: Color) -> OmniLight3D:
 	var lamp := OmniLight3D.new()
-	lamp.position = punts[0]["position"]
-	lamp.light_color = taula("COLOR_LLUM", LAMP_COLOR)
-	lamp.omni_range = LAMP_RANGE
+	lamp.position = pos
+	lamp.light_color = color
+	lamp.omni_range = abast
 	lamp.distance_fade_enabled = true
 	lamp.distance_fade_begin = LAMP_FADE
 	lamp.distance_fade_length = 6.0
-	node.add_child(lamp)
-	_b.night_lights.append({"light": lamp, "energy": LAMP_ENERGY})
+	parent.add_child(lamp)
+	return lamp
 
 
 func _fons(cfg: Dictionary) -> void:

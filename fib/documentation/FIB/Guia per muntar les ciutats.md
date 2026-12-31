@@ -6,7 +6,7 @@ tags: [guia, ciutats, maquetes, opencode]
 
 Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode amb DeepSeek**). Tot el que cal és al repositori. **No s'ha de modelar res:** les 259 peces estan fetes i una ciutat és només una taula que diu on va cada una.
 
-**Les cinc ciutats ja estan muntades, en catorze districtes.** El que queda és a la secció 8: fer-les jugables, una per una.
+**Les cinc ciutats ja estan muntades, en catorze districtes i tres interiors, i Granada ja és jugable.** El que queda és a la secció 8: fer jugables les altres quatre, una per una, copiant el que té Granada.
 
 | Ciutat | Id | Districte | Serveix d'exemple de |
 | --- | --- | --- | --- |
@@ -24,6 +24,14 @@ Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode a
 | | `barcelona_vella` | La Ciutat Vella | carrerons coberts i mercat |
 | | `barcelona_port` | El Port | molls, espigó i vaixells amarrats |
 | | `barcelona_montjuic` | Montjuïc | castell fet només amb `TERRES`, i ciutat als peus d'una muntanya |
+
+Interiors (escena que hereta de `maqueta_interior.tscn`):
+
+| Id | Lloc | Serveix d'exemple de |
+| --- | --- | --- |
+| `zaragoza_asamblea` | L'Assemblea de Zaragoza | sala tancada amb claraboia i pilastres |
+| `puerto_hundido_llotja` | La Llotja de Puerto Hundido | sala de mòduls repetits, finestres i aigua |
+| `m_zero_metro` | Una estació de metro de M-Zero | túnel, andanes i sostre esfondrat |
 
 ## 1. Començar amb OpenCode
 
@@ -88,6 +96,8 @@ Una ciutat està bé quan diu `DEFECTES 0` i `run_tests.bat maquetes` surt en ve
 8. **`VISTES`**: cinc o més. La primera, des de l'arribada, a 1,7 m d'alçada.
 9. Comprovador a zero, captures, changelog, commit.
 
+**Un interior** es fa igual, amb quatre camps més: `INTERIOR := true` (llums sempre encesos), `SOL` (alçada, gir i energia del sol que entra), `LLUMS` (llums solts) i `PASSOS` (quatre punts o més on s'ha de poder arribar a peu). Parets i sostres són caixes de `TERRES`; el que es repeteix, com pilastres o bigues, va a `FILERES`. Copieu `maqueta_interior.tscn`, no `maqueta_base.tscn`.
+
 **Mides que funcionen:** carrer de vianants 6 a 8 m; avinguda 14 a 20 m; plaça 25 a 35 m; entre edificis que no es toquen, 1,5 m o bé res. Districte sencer: uns 90 m d'ample i de 90 a 130 de llarg.
 
 **Pressupost:** fins a 1,5 milions de triangles sumant les peces (ho diu el comprovador). Les fites grosses en fan 25.000 cada una. Les pitjors vistes de les maquetes fan de 2 a 3 milions de triangles i unes 2.300 crides de dibuix, comptant-hi les ombres.
@@ -132,14 +142,17 @@ El detall de cada kit és a `assets/models/ciutats_source/README.md`.
 
 ### 8.1. Fer jugable una maqueta
 
-És el pas següent i el més útil. Una ciutat per sessió, en aquest ordre recomanat: Granada (els diàlegs ja hi envien el jugador), Zaragoza, Puerto Hundido, Barcelona i M-Zero.
+És el pas següent i el més útil. Una ciutat per sessió, en aquest ordre recomanat: Zaragoza, Puerto Hundido, Barcelona i M-Zero.
 
 > Llegeix `AGENTS.md`, `fib/documentation/FIB/Afegir una ubicació nova.md` i `fib/documentation/FIB/Guia per muntar les ciutats.md`. Converteix la maqueta de **\<ciutat\>** en una ubicació del joc.
-> 1. Crea `fib/scenes/<id>.tscn` copiant `fib/scenes/maquetes/<id>.tscn`: conserva-hi el node `World` amb la mateixa taula, i a l'arrel posa-hi `location_scene.gd` i els nodes que porti `fib/scenes/caos_ensanche.tscn` (jugador, HUD, `SkyWeather`, `PostProcess`).
-> 2. Crea la fitxa `fib/scripts/locations/<id>.gd` copiant `caos_ensanche.gd`. L'arribada és `ARRIBADA` de la taula; el plànol surt de `TERRES` i de la petjada dels edificis de `PECES`.
-> 3. Registra-la a `location_registry.gd` i afegeix el viatge a `provincial_map_data.gd`.
-> 4. No toquis la taula de la maqueta si no és per arreglar un defecte.
-> 5. Passa `run_tests.bat` sencer i `maqueta.bat <id>`. Escriu el changelog, `Inici.md` i `TO DO.md`. Fes commit.
+> **Granada és l'exemple: copia el que té i canvia'n les dades.**
+> 1. A la taula `maqueta_<id>.gd`, afegeix `SORTIDES` (passos cap a altres llocs) i, al districte principal, `DESCOBREIX`. Posa una porta amb tanca a cada pas i mou `LIMITS` perquè el pas hi quedi a dins. Ha d'haver-hi una sortida a peu cap a un lloc que ja és al joc.
+> 2. Copia `fib/scenes/granada.tscn` a `fib/scenes/<id>.tscn` i canvia'n el nom, la taula, `weather_zone` i les dues `zone`.
+> 3. Copia `fib/scripts/locations/granada.gd` a `<id>.gd`: noms, colors, plànol (surt de `TERRES` i de la petjada dels edificis), arribades, portal i sons. Les arribades han de ser a 2,5 m o més de qualsevol pas.
+> 4. Registra-la a `location_registry.gd`. A `provincial_map_data.gd`, afegeix el lloc, la ruta i les arribades des de tots els altres llocs i cap a tots.
+> 5. Posa un `TravelLandmark` allà on el jugador descobreix la ciutat (com `FitaViatgeGranada` a `caos_ensanche_world.gd`) i, a la fitxa d'aquell lloc, l'arribada de tornada.
+> 6. Actualitza els números de les proves que compten zones i llocs, copia `test_granada.gd`, i afegeix el nou lloc a `SCENES` de `test_asset_phase_d.gd`.
+> 7. Passa `run_tests.bat` sencer i `maqueta.bat <id>`. Escriu el changelog, `Inici.md`, `TO DO.md` i `Mecàniques del joc.md`. Fes commit.
 
 Després, en sessions a part: NPCs ([[Afegir un NPC nou]]), so (`soundscape` de la fitxa) i missions. **No ho demaneu tot de cop.**
 
@@ -154,7 +167,9 @@ Després, en sessions a part: NPCs ([[Afegir un NPC nou]]), so (`soundscape` de 
 
 ### 8.3. El que encara no té maqueta
 
-- **Interiors amb peces ja fetes i sense lloc:** hemicicle de l'Assemblea (`ZGZ_Hemicicle` quatre cops, girats 45°, i `ZGZ_Estrada`), sala de columnes de la Llotja (`VLC_SalaLlotja`, trams de 6 × 6 m) i túnel de metro (`MZ_TunelMetro`). Van en una escena pròpia, com els altres interiors del joc.
+Tot el que tenia peces ja està muntat. El que queda és connectar els tres interiors amb una porta quan la seva ciutat sigui jugable:
+
+- L'Assemblea s'obre des de `ZGZ_Assemblea`; la Llotja, des de `VLC_LlotjaSeda`; el metro, des de `MZ_BocaMetro`.
 
 ### 8.4. Errors típics d'una IA en aquesta feina
 

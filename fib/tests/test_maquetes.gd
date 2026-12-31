@@ -13,8 +13,11 @@ func test_every_city_is_clean() -> void:
 		var world := MaquetaCheck.open_world(city, root)
 		var check := MaquetaCheck.new()
 		assert_eq("\n".join(check.run(world)), "", "%s té defectes" % city)
-		assert_true(world.get("posades").size() > 20, "%s és gairebé buida" % city)
-		assert_true(check.portes > 5, "%s: massa poques portes accessibles" % city)
+		# Un interior té menys peces, i cap porta de casa.
+		var interior: bool = world.call("taula", "INTERIOR", false)
+		assert_true(world.get("posades").size() > (12 if interior else 20), "%s és gairebé buida" % city)
+		assert_true(not interior or (world.call("taula", "PASSOS", []) as Array).size() >= 4, "%s: calen quatre PASSOS o més" % city)
+		assert_true(interior or check.portes > 5, "%s: massa poques portes accessibles" % city)
 		world.free()
 
 

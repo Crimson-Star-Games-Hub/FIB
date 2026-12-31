@@ -38,6 +38,15 @@ func terra(row: Array) -> void:
 	add_collision_box(world, size, center + Vector3.UP * (row[6] + size.y * 0.5), 0.0, "TerraCol")
 
 
+## [quantes, dx, dy, dz, fila de `terra`]: el mateix bloc repetit a passos iguals.
+func filera(row: Array) -> void:
+	for i in int(row[0]):
+		var t: Array = (row[4] as Array).duplicate()
+		for k: Array in [[0, row[1]], [1, row[1]], [2, row[3]], [3, row[3]], [4, row[2]], [6, row[2]]]:
+			t[k[0]] += float(k[1]) * i
+		terra(t)
+
+
 ## [x0, x1, z0, z1, y, material]: làmina sense col·lisió. "mar" fa servir l'aigua amb onades.
 func aigua(row: Array) -> void:
 	var mi := lamina(Rect2(row[0], row[2], row[1] - row[0], row[3] - row[2]), row[4], "", "Aigua")
