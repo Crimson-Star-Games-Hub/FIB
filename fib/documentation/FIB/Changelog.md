@@ -62,6 +62,96 @@ Regles:
 - **Proves:** dirigides `progression ui_style combat_ai`: 28/28 en verd. Suite completa: 1.701/1.702; l'única fallada (`menu/test_options_open_radio_song_screen_and_close`: espera «SENYAL EXTRANYA», obté «ANYS DAURATS») és prèvia i sense relació —depèn de l'emissora desada a la configuració d'aquest ordinador— i també falla a `origin/main` sense aquests canvis (verificat amb `git stash`).
 - **Mecàniques tocades:** experiència per descobriments i nivell d'arribada, HUD amb pantalla oberta i caiguda amb física ([[Mecàniques del joc]] actualitzat: sí)
 
+## [2026-12-30] Arreglat el crash en entrar a l'Ajuntament amb una arma equipada
+
+- **Què:** el joc petava amb una violació d'accés dins `TriangleMesh.intersect_segment()` en entrar a l'Ajuntament (i en qualsevol escena) quan el jugador portava una arma equipada. `VisibleMeshes` genera els triangles de les malles visibles en una tasca de fil a part, però cada instància (`SpentCasings`, `ImpactEffects` i `GroundProbe`) tenia la seva pròpia cua i memòria: dues instàncies podien demanar la mateixa malla alhora o una la tornava a generar mentre una altra ja feia servir el `TriangleMesh` anterior. Ara la cua, la tasca de fons i la memòria de triangles (amb `WeakRef` a la malla per no retenir escenes passades) són compartides per totes les instàncies de `VisibleMeshes`, i es buiden quan ja no en queda cap.
+- **Per què:** retorn de l'usuari: entrar a l'Ajuntament tancava el joc amb només avisos grocs al registre. Reproduït carregant una partida amb la barra de ferro equipada: el crash era dins el motor, no un error de GDScript.
+- **Fitxers afectats:**
+	- `scripts/visible_meshes.gd` — cua, tasca, memòria de triangles i neteja compartides; `store_triangles()` i `clear_cache()`.
+	- `tests/test_impact_effects.gd` — prova nova que dues instàncies comparteixen cua i triangles; la prova de material fa servir `store_triangles()`.
+- **Reutilitzat:** `VisibleMeshes`, `SpentCasings`, `ImpactEffects` i `GroundProbe`; no ha canviat cap interfície pública.
+- **Proves:** `run_tests.bat impact_effects ajuntament` dona 35/35 en verd; quatre execucions seguides de la transició amb pantalla de càrrega cap a l'Ajuntament amb la barra de ferro equipada acaben sense crash (abans petava sempre en uns 0,25-1 s). El crash dump de l'usuari (offset `0x38653ab`) i els de la reproducció eren dins la mateixa funció de `TriangleMesh::intersect_segment()`.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: no)
+
+## [2026-12-30] Doctor Garcia: primer fotograma sense cos despullat ni T-pose
+
+- **Què:** el Doctor Garcia neix girat cap al jugador (`yaw: PI`) i els models modulars dels NPCs comencen amagats fins al fotograma següent, quan el motor ja ha sincronitzat l'esquelet, les formes de cos i la roba. Així el primer fotograma (que es pot quedar uns segons a pantalla mentre carrega l'escena) ja no ensenya el cos base despullat, en T-pose i d'esquenes.
+- **Per què:** retorn de l'usuari: durant els primers segons del joc es veia el Doctor Garcia despullat, d'esquenes i amb pose T.
+- **Fitxers afectats:**
+	- `scripts/npc_body.gd` — `_model_root` s'amaga en construir-se i es mostra amb `_reveal_model_next_frame()` al `process_frame` següent.
+	- `scripts/hospital_spawner.gd` — `yaw: PI` a la fitxa del Doctor Garcia perquè miri el jugador des del principi.
+	- `tests/test_hospital.gd` — comprova que el Doctor mira el jugador i que la fitxa porta el `yaw`.
+	- `tests/test_character_animations.gd` — comprova que el model resta ocult fins que es mostra sincronitzat.
+	- `documentation/FIB/Mecàniques del joc.md` — secció de l'escena del joc principal.
+- **Reutilitzat:** `ModularCharacter` i `NpcBody`, que ja construïen el cos, la roba i les animacions.
+- **Proves:** `run_tests.bat character_animations hospital npc day_night` dona 42/42 en verd i la suite completa 1705/1705; captures del flux real menú → hospital revisades (primer fotograma sense personatge i següent amb el Doctor vestit, en Idle i de cara).
+- **Mecàniques tocades:** aspecte i orientació inicial dels NPCs ([[Mecàniques del joc]] actualitzat: sí)
+
+## [2026-12-30] Sargento: tres línies de veu corregides
+
+- **Què:** s'han regenerat `sargento/passat/0`, `sargento/passat/1` i `sargento/permís/0` amb substitucions de pronunciació a `pronunciation.json`: «amb Carlos» i «els Vàndalos havien marxat» per evitar «a mencar-los» i el so «va» abans de «ja»; «Des de llavors» en lloc de «Des d'aleshores» (que sonava «alesuros»); i «algun aldarull» en lloc de «qualsevol aldarull» (que sonava com «questo qualsevol»). El text visible dels diàlegs no ha canviat.
+- **Per què:** retorn de l'usuari sobre tres àudios del Sargento que es pronunciaven malament.
+- **Fitxers afectats:**
+	- `dialogues/voices/pronunciation.json` — override de les tres línies del Sargento
+	- `dialogues/voices/manifest.json` — `speech_hash` nou de les tres línies
+	- `assets/Voice/sargento/passat__0.mp3`, `passat__1.mp3`, `permís__0.mp3` — àudios regenerats
+	- `documentation/FIB/Doblament (veu dels NPCs).md` i `documentation/FIB/TO DO.md` — documentació de les correccions
+- **Reutilitzat:** `tools/voice_gen.py` i el camp `replace` de `pronunciation.json`, que ja existien.
+- **Proves:** `python fib\tools\voice_gen.py --check` deixa el Sargento en 0 problemes; `run_tests.bat panic voice_lines` dona 17 de 17 en verd; les tres línies s'han passat pel reconeixement de veu de VoiceStudio i ara diuen «amb Carlos… els vàndalos havien marxat», «Des de llavors» i «algun aldarull».
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
+
+## [2026-12-27] Pronúncia, rialles i speech checks sense claudàtors
+
+- **Què:** s'ha ampliat `tools/voice_gen.py` perquè el text de síntesi no inclogui els marcadors d'interfície entre claudàtors (`[ ÈXIT ]`, `[ FRACÀS ]`), conservi les etiquetes natives d'OmniVoice (`[laughter]`, `[sigh]`...) i converteixi les rialles escrites (`Jaja`, `Jej`...) en `[laughter]`. S'ha afegit `dialogues/voices/pronunciation.json` amb correccions per línia (`seed` per triar una altra presa de la mateixa veu, `replace` per respelling/puntuació només a la síntesi i `speed` per canviar el ritme d'una línia), suportat per `create/check` i amb la nova opció `voice_gen.py --key <npc/node/paràgraf>` per regenerar línies soltes. El manifest desa `speech_hash` i `seed` quan difereixen del text/config per defecte.
+  - Regenerades les **27 línies del Rector Andrés** apuntades al TO DO amb seeds alternatius i respellings (incloent `passat_opinio/3` amb «ploma» en minúscula i `seed 706` per evitar el «pl-ploma»).
+  - Regenerades les **10 línies de speech check** de l'Alcalde (6) i el Doctor Garcia (4): ja no es pronuncia «ÈXIT» ni «FRACÀS».
+  - Correccions noves de l'Alcalde: `atacar/0` i `doctor_garcia/tu/0` amb `[laughter]`; `impaciencia/0` amb `Calma't` (tònica correcta); `insolent/0` a `speed 0.82` (més lent i èmfatic); `nom/1` amb pausa «fill de Rui, i de Doroteia»; `origen/2` i `tecnat/3`/`tecnat/4` amb `ZEM-005`/`ZEM-056` llegits en català; `plans/3` amb «helicòpter»; `tecnat/1` amb «quan es va escapar el virus».
+  - Text d'`alcalde.json`: `Vertibird` → `helicòpter`; «quan van caure les bombes» → «quan es va escapar el virus» a `tecnat` i també a `origen/2` per coherència de lore.
+- **Per què:** l'usuari va detectar errors de pronunciació i repeticions en línies del Rector Andrés, paraules «ÈXIT»/«FRACÀS» llegides en veu alta als speech checks, rialles mal pronunciades, accents i noms encavalcats, codes ZEM en castellà i un error de lore sobre les bombes.
+- **Fitxers afectats:**
+	- `fib/tools/voice_gen.py` — `strip_bracket_tags()`, rialles→`[laughter]`, `pronunciation.json` (`seed`/`replace`/`speed`), `--key`, `speech_hash` i validació al `--check`.
+	- `fib/dialogues/voices/pronunciation.json` — nou: overrides de les línies corregides.
+	- `fib/dialogues/voices/manifest.json` — entrades regenerades amb `speech_hash`/`seed`/`speed` nous.
+	- `fib/dialogues/alcalde.json` — helicòpter i virus (lore).
+	- `fib/assets/Voice/capella/*.mp3`, `fib/assets/Voice/alcalde/*.mp3`, `fib/assets/Voice/doctor_garcia/*.mp3` — MP3 regenerats.
+	- `fib/tests/test_voice_lines.gd` — proves de speech checks (speech_hash), ritme per línia i cobertura de Javier.
+	- `fib/documentation/FIB/Doblament (veu dels NPCs).md`, `fib/documentation/FIB/TO DO.md` — documentació i estat.
+- **Mecàniques tocades:** no (generació de veu i contingut de diàleg; el sistema `VoiceLines` no canvia).
+- **Proves:** `voice_gen.py --check`: `alcalde`, `carlos`, `sargento` i `vandal_lider` amb 0 problemes; `capella` amb 2 nodes nous concurrents pendents (`confessio_final1`/`confessio_final2`); `doctor_garcia` amb 23 pendents ja coneguts. Suite completa: 1240 proves, 1238 correctes, 2 fallades alienes concurrents (`asset_phase_d` `caos_coso.tscn` sense `AmbientLife` i `menu` ràdio `SENYAL EXTRANYA`/`ANYS DAURATS`); `voice_lines` en verd.
+- **Notes:** la tria de preses s'ha verificat amb ASR WhisperX large-v3; l'ASR pot normalitzar errors fins de pronunciació, així que si queda algun cas fi caldrà confirmació auditiva de l'usuari i, si escau, ajustar `pronunciation.json`.
+
+## [2026-12-26] Doblament del Javier amb màxima qualitat
+
+- **Què:** generats els **50 paràgrafs** del diàleg del **Javier** (`vandal_lider`) amb el perfil de veu fix `FIB Javier` (clonat amb `seed: 720`) i `num_step: 32` a `voices.json`. Les 50 entrades són al manifest i els MP3 a `assets/Voice/vandal_lider/`. S'ha reprès la generació després d'una interrupció del servidor i s'ha reconstruït el manifest que havia quedat corrupte (279 entrades existents + 78 de `capella` + 43 de `sargento` + 50 de `vandal_lider` = 408). La prova de correspondència text/àudio de `test_voice_lines.gd` ara cobreix també el Javier.
+- **Per què:** el Javier era l'últim NPC pendent de doblar amb màxima qualitat segons el [[TO DO]].
+- **Fitxers afectats:**
+	- `fib/dialogues/voices/voices.json` — `num_step: 32` per a `vandal_lider`.
+	- `fib/dialogues/voices/manifest.json` — 50 entrades noves de `vandal_lider` (manifest reconstruït després de la interrupció).
+	- `fib/assets/Voice/vandal_lider/*.mp3` — 50 fitxers nous.
+	- `fib/tests/test_voice_lines.gd` — la comprovació de text/àudio inclou `vandal_lider`.
+	- `fib/documentation/FIB/Doblament (veu dels NPCs).md` — estat del repartiment i proves.
+	- `fib/documentation/FIB/TO DO.md` — Javier marcat com a fet.
+- **Mecàniques tocades:** no (només contingut de veu i proves).
+- **Proves:** `voice_gen.py --check`: `vandal_lider` amb 0 problemes; `alcalde`, `carlos` i `sargento` amb 0; `capella` amb 2 paràgrafs pendents dels nodes concurrents `confessio_final1`/`confessio_final2`; `doctor_garcia` amb 23 pendents ja coneguts. Suite completa: 1239 proves, 1237 correctes, 2 fallades alienes a aquesta sessió i provinents de feina concurrent (les mateixes que a l'entrada anterior): `asset_phase_d / test_ambient_life_nodes_in_all_scenes` (`caos_coso.tscn` sense `AmbientLife`) i `menu / test_options_open_radio_song_screen_and_close` (`SENYAL EXTRANYA`/`ANYS DAURATS`). `voice_lines` en verd.
+
+## [2026-12-26] Veu fixa per al Sargento i el Rector Andrés
+
+- **Què:** s'ha corregit el doblatge del **Sargento** i del **Rector Andrés** (`capella`), que sonava amb una veu diferent a cada línia perquè s'havien generat amb perfils de VoiceStudio de tipus `design`. S'han substituït per perfils fixos de tipus `clone` amb els noms canònics `FIB Sargento` i `FIB Rector Andres`, s'ha corregit el `ref_text` del clon del Sargento (estava desalineat amb l'àudio de referència) i el del Rector (apòstrof), i s'han esborrat els perfils `design` inestables. `voice_gen.py` ara comprova que el perfil existent sigui `clone` i s'atura si no ho és. S'han generat tots els MP3 amb `tools/voice_gen.py`: **43 paràgrafs del Sargento** i **78 del Rector Andrés** a `assets/Voice/sargento/` i `assets/Voice/capella/`, amb les seves entrades al manifest. S'han esborrat 39 WAV intermedis (`rector_*.wav`/`sargento_*.wav`) que no feia servir el joc. S'ha ampliat `test_voice_lines.gd` per comprovar que tots els NPCs doblats fan servir un sol perfil i que els àudios del Rector i del Sargento coincideixen amb el text. També s'ha tret una coma final sobrant a `capella.json` d'una edició concurrent (nodes `confessio_final1`/`confessio_final2` afegits per un altre canvi, encara sense doblar).
+- **Per què:** l'usuari volia que cada NPC sonés sempre amb la mateixa veu; els perfils `design` tornen a dissenyar la veu a cada petició encara que el `seed` sigui el mateix.
+- **Fitxers afectats:**
+	- `fib/tools/voice_gen.py` — `ensure_profile()` rebutja perfils que no siguin `clone`.
+	- `fib/dialogues/voices/manifest.json` — 121 entrades noves (43 de `sargento`, 78 de `capella`).
+	- `fib/assets/Voice/sargento/*.mp3` — 43 fitxers nous.
+	- `fib/assets/Voice/capella/*.mp3` — 78 fitxers nous.
+	- `fib/tests/test_voice_lines.gd` — proves de veu única per NPC i de correspondència text/àudio de Rector i Sargento.
+	- `fib/dialogues/capella.json` — coma final corregida en una edició concurrent.
+	- `fib/documentation/FIB/Doblament (veu dels NPCs).md` — avís sobre perfils `design`, comprovació de `clone` i estat del repartiment.
+	- `fib/documentation/FIB/TO DO.md` — progrés del doblament.
+- **Mecàniques tocades:** no (el sistema de veu `VoiceLines` no canvia; actualitzada la documentació de [[Doblament (veu dels NPCs)]]).
+- **Proves:** `voice_gen.py --check`: `alcalde`, `carlos` i `sargento` amb 0 problemes; `capella` amb 2 paràgrafs sense àudio només pels nodes nous de l'edició concurrent; `doctor_garcia` amb 23 pendents ja coneguts. Suite completa: 1239 proves, 1237 correctes, 2 fallades alienes a aquesta sessió i provinents de feina concurrent: `asset_phase_d / test_ambient_life_nodes_in_all_scenes` (`caos_coso.tscn` sense node `AmbientLife`) i `menu / test_options_open_radio_song_screen_and_close` (esperava `SENYAL EXTRANYA` i va rebre `ANYS DAURATS`). `voice_lines` en verd.
+- **Notes:** s'ha provat VoxCPM2 per a expressions/emoció, però el català no és als seus 30 idiomes oficials i amb la GTX 1660 Ti de 6 GB la generació era inviable (6/250 passos en ~10 min); queda descartat de moment.
+
+
 ## [2026-12-30] Mode de construcció: l'habitació 6 del Motel
 
 - **Què:**
