@@ -48,6 +48,16 @@ const PECES := [
 	["CDE_CamioBlindat", 61.0, RIBA, -63.0, 180],
 	["CDE_Tauler", 53.4, RIBA, -57.0, -90],
 	["CDE_Megafon", 39.4, RIBA, -58.0, 0],
+	# --- El que queda fora del recinte refet: cases que ningú no ha tocat -------------------------
+	["ZGZ_CasaAleroRuina", 21.0, RIBA, -79.6, 90],
+	["ZGZ_BlocEnsorrat", 3.0, RIBA, -80.0, 0],
+	["ZGZ_CasaAleroRuina", -14.5, RIBA, -79.8, 180],
+	["ZGZ_BlocEnsorrat", -34.0, RIBA, -80.0, 180],
+	["ZGZ_CasaAleroRuina", 78.0, RIBA, 88.0, -90, {"fons": true}],
+	["ZGZ_BlocEnsorrat", 78.5, RIBA, 40.0, -90, {"fons": true}],
+	["ZGZ_CasaAleroRuina", 78.0, RIBA, 22.0, -90, {"fons": true}],
+	["ZGZ_BlocEnsorrat", -79.0, RIBA, 94.0, 90, {"fons": true}],
+	["ZGZ_CasaAleroRuina", -79.0, RIBA, 34.0, 90, {"fons": true}],
 	# --- Aigua: bombeig, aqüeducte i torre ----------------------------------------------
 	["CDE_Bombeig", -30.0, RIBA, -61.0, 0],
 	["ZGZ_TorreAgua", 23.76, RIBA, -61.8, 180],
@@ -72,7 +82,9 @@ const PECES := [
 	["ZGZ_PilarTorre", 32, RIBA, 32, 0],
 	["ZGZ_PilarTorre", -32, RIBA, 32, 0],
 	["ZGZ_PilarTorre", 32, RIBA, 16, 180],
-	["ZGZ_PilarTorre", -32, RIBA, 16, 180],
+	# La del nord-oest va caure cap a ponent: en queda mig fust, i el capitell és a terra
+	["ZGZ_PilarTorreTrencada", -32, RIBA, 16, 0],
+	["ZGZ_CapitellCaigut", -43.6, RIBA, 15.6, 14],
 
 	# --- Plaça del Pilar -----------------------------------------------------------------------
 	["ZGZ_Assemblea", 57.4, RIBA, 53.0, -90],
@@ -130,7 +142,8 @@ const TIRES := [
 	["ZGZ_MurRiba", -29.6, 0, -52, 0, 9, [8, 0, 0], {"clavada": true}],
 	["ZGZ_MurRiba", 57.6, 0, -52, 0, 2, [8, 0, 0], {"clavada": true}],
 	# Porxos de la plaça; al mig, el pas cap al mercat
-	["ZGZ_Porxos", -40.0, RIBA, 66.0, 180, 5, [8, 0, 0]],
+	["ZGZ_PorxosRuina", -40.0, RIBA, 66.0, 180, 1, [8, 0, 0]],
+	["ZGZ_Porxos", -32.0, RIBA, 66.0, 180, 4, [8, 0, 0]],
 	["ZGZ_Porxos", 8.0, RIBA, 66.0, 180, 5, [8, 0, 0]],
 	# Fanals, bancs i cues
 	["CDE_Fanal", -24.0, RIBA, 7.0, 180, 7, [10, 0, 0]],
