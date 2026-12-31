@@ -128,6 +128,7 @@ static func _spawn(parent: Node, path: String, models: Dictionary, asset: String
 	var display_name := String(models.get(StringName(asset), StringName(asset)))
 	inst.name = node_name if node_name != "" else "Hero_" + display_name
 	apply_brutalist_materials(inst)
+	AnimatedScreens.attach(inst)
 	var wrapper := Node3D.new()
 	wrapper.name = inst.name
 	parent.add_child(wrapper)

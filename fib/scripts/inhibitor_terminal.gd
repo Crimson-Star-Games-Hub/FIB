@@ -15,7 +15,7 @@ const LOOK_MIN_DOT := 0.8
 var _player_nearby := false
 var _player: Node3D = null
 var _prompt: Label3D
-var _screen_mat: StandardMaterial3D
+var _screen: ShaderMaterial
 var _lamp: OmniLight3D
 var _lamp_mat: StandardMaterial3D
 var _activated := false
@@ -31,13 +31,18 @@ func _ready() -> void:
 		_apply_active_state(false)
 
 
+## La màquina ja no hi és: l'ordinador continua encès, però no hi troba res.
+func show_destroyed() -> void:
+	AnimatedScreens.show_page(_screen, ScreenPages.Page.NO_REPLY, AnimatedScreens.RED)
+
+
 func _build_visual() -> void:
 	# Asset hero de Blender (BrutalistAssets): taula, monitor CRT, teclat i
-	# cables. Es dupliquen la pantalla i el pilot per poder encendre'ls en verd.
+	# cables. La pantalla i el pilot en tenen material propi per poder canviar-los.
 	var console := BrutalistAssets.spawn_bunker(self, "terminal", Vector3.ZERO, 0.0,
 		1.0, true, "OrdinadorHero")
 	if console != null:
-		_screen_mat = BrutalistAssets.duplicate_named_material(console, "MAT_TerminalScreen")
+		_screen = AnimatedScreens.isolate(console)
 		_lamp_mat = BrutalistAssets.duplicate_named_material(console, "MAT_TerminalLamp")
 	_lamp = OmniLight3D.new()
 	_lamp.position = Vector3(0.66, 1.11, 0.36)
@@ -140,9 +145,7 @@ func _interact() -> void:
 
 func _apply_active_state(announce: bool) -> void:
 	_activated = true
-	if _screen_mat != null:
-		_screen_mat.emission = Color(0.3, 1.0, 0.45)
-		_screen_mat.emission_energy_multiplier = 2.4
+	AnimatedScreens.show_page(_screen, ScreenPages.Page.INHIBITOR_ON, AnimatedScreens.GREEN)
 	if _lamp_mat != null:
 		_lamp_mat.emission = Color(0.3, 1.0, 0.45)
 	if _lamp != null:

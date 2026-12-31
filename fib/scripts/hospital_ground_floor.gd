@@ -67,7 +67,9 @@ static func _build_consulta(shell: HospitalShell, root: Node3D) -> void:
 	shell.mesh_box(Vector3(0.07, 0.38, 0.62), Vector3(desk_x + 0.14, 1.08, desk_z), steel,
 		Vector3.ZERO, room)
 	shell.mesh_box(Vector3(0.012, 0.30, 0.52), Vector3(desk_x + 0.10, 1.08, desk_z),
-		shell._screen_mat, Vector3.ZERO, room)
+		shell._dark_mat, Vector3.ZERO, room)
+	AnimatedScreens.panel(room, Vector2(0.50, 0.28), Vector3(desk_x + 0.091, 1.08, desk_z), -PI * 0.5,
+		AnimatedScreens.Kind.TERMINAL, ScreenPages.Page.ADMISSIONS)
 	shell.mesh_box(Vector3(0.16, 0.04, 0.14), Vector3(desk_x + 0.14, 0.82, desk_z), steel,
 		Vector3.ZERO, room)
 	shell.mesh_box(Vector3(0.16, 0.025, 0.50), Vector3(desk_x - 0.12, 0.815, desk_z), shell._dark_mat,
@@ -120,7 +122,9 @@ static func _build_triage(shell: HospitalShell, root: Node3D) -> void:
 	shell.mesh_box(Vector3(0.06, 0.36, 0.56), Vector3(cx + 0.02, 1.34, cz - 0.35), steel,
 		Vector3.ZERO, triage)
 	shell.mesh_box(Vector3(0.012, 0.28, 0.46), Vector3(cx - 0.016, 1.34, cz - 0.35),
-		shell._screen_mat, Vector3.ZERO, triage)
+		shell._dark_mat, Vector3.ZERO, triage)
+	AnimatedScreens.panel(triage, Vector2(0.44, 0.26), Vector3(cx - 0.025, 1.34, cz - 0.35), -PI * 0.5,
+		AnimatedScreens.Kind.TERMINAL, ScreenPages.Page.ADMISSIONS)
 	shell.mesh_box(Vector3(0.07, 0.16, 0.10), Vector3(cx + 0.03, 1.15, cz - 0.35), steel,
 		Vector3.ZERO, triage)
 	shell.mesh_box(Vector3(0.24, 0.025, 0.32), Vector3(cx + 0.03, 1.068, cz - 0.35), shell._dark_mat,

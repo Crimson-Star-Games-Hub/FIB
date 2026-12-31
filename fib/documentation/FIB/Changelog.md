@@ -29,6 +29,28 @@ Regles:
 
 ---
 
+## [2026-12-31] Pantalles en moviment
+
+- **Què:**
+	- Els monitors, ordinadors, televisors i visors ja no són una imatge fixa ni un vidre apagat. Hi ha terminals que escriuen, monitors de constants, televisors amb neu i carta d'ajust, radar, oscil·loscopi, xifres que canvien i la mostra d'un microscopi.
+	- 24 models tenen la pantalla encesa, i també els monitors fets amb peces simples de la consulta i el triatge i els desfibril·ladors de paret de l'hospital.
+	- L'ordinador de l'Inhibidor demana la clau, mostra l'estat en encendre'l i no troba resposta si la màquina ha rebentat.
+	- Amb **moviment reduït**, la neu va més lenta i la imatge no salta.
+	- Tretes les ratlles de text modelades de `AH_CRTComputer.glb`, que quedaven per davant del marc.
+- **Per què:** l'usuari volia que les pantalles fossin animades i no imatges estàtiques.
+- **Rendiment:** un sol material per a totes; `StaticBatcher` les fusiona en una crida. Amb un televisor omplint la vista, la diferència de GPU amb una pantalla llisa queda per sota del soroll de la mesura (9-14 ms per fotograma, amb altres processos en marxa).
+- **Reutilització:** els carregadors de kits, `StaticBatcher`, `SurfaceLift`, `HdrEmissives`, el vidre `MAT_FnScreen` i el patró de `reserva_showroom.gd`. Cap asset extern: la lletra de punts és al codi.
+- **Fitxers afectats:**
+	- `shaders/animated_screen.gdshader`, `scripts/animated_screens.gd`, `scripts/screen_pages.gd` — nous
+	- `scripts/mansion_assets.gd`, `brutalist_assets.gd`, `raso_assets.gd`, `hero_extra_assets.gd`, `reserva_assets.gd` — encenen les pantalles en carregar
+	- `scripts/hospital_shell.gd`, `hospital_ground_floor.gd` — monitors de peces simples
+	- `scripts/inhibitor_terminal.gd`, `bunker_world.gd` — text segons l'estat de l'Inhibidor
+	- `scripts/game_settings.gd` — moviment reduït
+	- `assets/models/ajuntament_brutalist/AH_CRTComputer.glb`, `furniture_source/furn_town.py`
+	- `tools/screen_showroom.gd`, `tests/test_animated_screens.gd` — nous
+	- `AGENTS.md`, `Pantalles animades.md` (nova), `Inici.md`
+- **Mecàniques tocades:** pantalles de l'entorn i ordinador de l'Inhibidor ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
 ## [2026-12-31] Personatges: pell, cares, pentinats, roba i armadures
 
 - **Què:**
