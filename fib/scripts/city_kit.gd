@@ -29,7 +29,9 @@ const KITS := {
 		"vlc_aigua", "vlc_cabanyal", "vlc_fites", "vlc_fites2", "vlc_marques", "vlc_port", "vlc_vaixell"]},
 	"MZ_": {"root": "res://assets/models/ciutats/mz/", "modules": []},
 	"ZGZ_": {"root": "res://assets/models/ciutats/zgz/", "modules": []},
-	"BCN_": {"root": "res://assets/models/ciutats/bcn/", "modules": []},
+	"BCN_": {"root": "res://assets/models/ciutats/bcn/", "modules": [
+		"bcn_carrer", "bcn_eixample", "bcn_escates", "bcn_fites", "bcn_fites2", "bcn_illa", "bcn_interior",
+		"bcn_modernisme", "bcn_patis", "bcn_port", "bcn_portals", "bcn_vella"]},
 }
 const MODULES: Array[String] = [
 	"kit_arrabal", "kit_arrabal_mercado", "kit_calle", "kit_calle2", "kit_carretera", "kit_casco",
