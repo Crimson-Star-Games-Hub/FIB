@@ -82,3 +82,5 @@ originals amb ORM ≈ 26 MB).
 ## Obra pròpia del projecte
 
 `paperovals`, `paperstripes`, `paperflora` i `carpetmotel` (papers pintats i moqueta del motel, 2,1 MB) no són d'AmbientCG: els pinta `assets/models/furniture_source/paint_motel.py`. Són aquí perquè el carregador de materials llegeix aquesta carpeta.
+
+Els 18 conjunts dels kits de ciutats (`nasrid*`, `yeseria`, `tapial`, `tecsolar`, `cabanyal*`, `mussels`, `craterglass`, `mudejar`, `trencadis`, `panot`, `sgraffito`, `scaleroof` i `hydraulic`, 8,5 MB) també són obra pròpia: els pinta `assets/models/ciutats_source/paint_ciutats.py`.

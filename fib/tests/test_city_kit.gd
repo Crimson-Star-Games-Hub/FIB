@@ -1,6 +1,6 @@
 @tool
 extends McpTestSuite
-## Kit Ciudad: catàleg, models, materials, col·lisions i ancoratges.
+## Kit Ciudad i kits de ciutats i faccions: catàleg, models, materials, col·lisions i ancoratges.
 ##
 ## El parpelleig de cares coplanars es mira peça a peça a `audit_city_kit.gd`.
 
@@ -16,9 +16,11 @@ func test_catalog_and_models_match() -> void:
 	var catalog := CityKit.catalog()
 	assert_true(catalog.size() >= 100, "El kit ha de tenir més de cent peces (%d)" % catalog.size())
 	var files := {}
-	for file in DirAccess.get_files_at(CityKit.ROOT):
-		if file.ends_with(".glb"):
-			files[file.get_basename()] = true
+	for prefix: String in CityKit.KITS:
+		for file in DirAccess.get_files_at(CityKit.KITS[prefix]["root"]):
+			if file.ends_with(".glb"):
+				files[file.get_basename()] = true
+				assert_true(file.begins_with(prefix), "%s no porta el prefix del seu kit (%s)" % [file, prefix])
 	for asset in catalog:
 		assert_true(files.has(asset), "%s és al catàleg però no té GLB" % asset)
 	for file in files:
@@ -26,9 +28,10 @@ func test_catalog_and_models_match() -> void:
 
 
 func test_every_module_is_listed_in_the_loader() -> void:
-	for file in DirAccess.get_files_at(CityKit.ROOT + "catalog"):
-		if file.ends_with(".json"):
-			assert_true(CityKit.MODULES.has(file.get_basename()), "Falta %s a CityKit.MODULES" % file)
+	for kit: Dictionary in CityKit.KITS.values():
+		for file in DirAccess.get_files_at(String(kit["root"]) + "catalog"):
+			if file.ends_with(".json"):
+				assert_true((kit["modules"] as Array).has(file.get_basename()), "Falta %s a CityKit.KITS" % file)
 
 
 func test_cards_are_complete() -> void:

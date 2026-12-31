@@ -1,5 +1,5 @@
 extends SceneTree
-## Sala de mostra del Kit Ciudad: una làmina per peça amb la vista de davant i la de
+## Sala de mostra del Kit Ciudad i dels kits de ciutats i faccions: una làmina per peça amb la vista de davant i la de
 ## darrere, una figura d'1,8 m d'escala i la llum d'un exterior. Llegeix el GLB
 ## directament, sense passar per la importació: serveix just després de generar-lo.
 ##
@@ -13,7 +13,6 @@ extends SceneTree
 
 const KIT := preload("res://scripts/city_kit.gd")
 const MATERIALS := preload("res://scripts/city_material_library.gd")
-const DIR := "res://assets/models/ciudad_kit/"
 const FOV := 32.0
 ## Azimut i elevació de cada vista (graus; 0 = davant).
 const VIEWS := [[-32.0, 14.0, 1.0], [148.0, 24.0, 1.0]]
@@ -90,7 +89,7 @@ func _shoot(viewports: Array[SubViewport], views: Array, box: AABB, file: String
 		var el := deg_to_rad(float(views[i][1]))
 		var dir := Vector3(sin(az) * cos(el), sin(el), cos(az) * cos(el))
 		var cam := viewports[i].get_camera_3d()
-		var dist := radius / tan(deg_to_rad(FOV * 0.5)) * 0.95 / float(views[i][2])
+		var dist := radius / tan(deg_to_rad(FOV * 0.5)) * 1.06 / float(views[i][2])
 		cam.look_at_from_position(center + dir * dist, center)
 	for _f in range(5):
 		await process_frame
@@ -133,7 +132,7 @@ func _shoot_group(stage: Node3D, viewports: Array[SubViewport], views: Array, wa
 func _load_model(asset: String) -> Node3D:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	if doc.append_from_file(ProjectSettings.globalize_path(DIR + asset + ".glb"), state) != OK:
+	if doc.append_from_file(ProjectSettings.globalize_path(KIT.path_for(asset)), state) != OK:
 		return null
 	var scene := doc.generate_scene(state)
 	var holder := Node3D.new()
@@ -189,10 +188,13 @@ func _draw_solids(model: Node3D, spec: Dictionary) -> void:
 
 func _read_catalog() -> Dictionary:
 	var out := {}
-	var dir := ProjectSettings.globalize_path(DIR + "catalog")
-	for file in DirAccess.get_files_at(dir):
-		if file.ends_with(".json") and (not _args.has("modul") or file.get_basename() in String(_args["modul"]).split(",")):
-			out.merge(JSON.parse_string(FileAccess.get_file_as_string(dir + "/" + file)))
+	for kit: Dictionary in KIT.KITS.values():
+		var dir := ProjectSettings.globalize_path(String(kit["root"]) + "catalog")
+		if not DirAccess.dir_exists_absolute(dir):
+			continue
+		for file in DirAccess.get_files_at(dir):
+			if file.ends_with(".json") and (not _args.has("modul") or file.get_basename() in String(_args["modul"]).split(",")):
+				out.merge(JSON.parse_string(FileAccess.get_file_as_string(dir + "/" + file)))
 	return out
 
 

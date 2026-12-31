@@ -25,8 +25,18 @@ for _dir in ("", "../mansion_hero_source", "../furniture_source", "../raso_bruta
         sys.path.append(_path)
 import mansion_builder_lib as L  # noqa: E402
 
-OUT = os.path.normpath(os.path.join(HERE, "..", "ciudad_kit"))
-L.ROOT = OUT
+MODELS = os.path.normpath(os.path.join(HERE, ".."))
+# Prefix de les peces -> carpeta del kit. Ha de quadrar amb `CityKit.KITS`.
+KITS = {"KC_": "ciudad_kit"}
+KITS.update({p + "_": "ciutats/" + p.lower() for p in ("CDE", "HOR", "TEC", "SCO", "GRX", "VLC", "MZ", "ZGZ", "BCN")})
+
+
+def out_for(name):
+    """Carpeta on va una peça segons el seu prefix."""
+    return os.path.join(MODELS, *KITS[name.split("_")[0] + "_"].split("/"))
+
+
+L.ROOT = out_for("KC_")
 L.RESOLVE_COPLANAR_DEFAULT = False
 
 
@@ -99,13 +109,14 @@ _solids, _anchors = [], []
 
 
 def asset(name, title, group, style, prop=False, budget=15000):
-    """Registra una peça. `group`: edifici, ruina, modul, carrer, vehicle, infra, natura.
+    """Registra una peça. `group`: edifici, ruina, modul, carrer, vehicle, infra, natura o interior.
 
-    `style`: casco, ensanche, estacion, arrabal, rural, militar o comu. `prop`: peça
+    `style`: casco, ensanche, estacion, arrabal, rural, militar, comu, o el d'un kit de ciutat o
+    de facció (cde, horda, tecnat, sindicat, granada, valencia, madrid, zaragoza, barcelona). `prop`: peça
     petita (oclusió més marcada). La funció modela directament sobre `P`.
     """
     def deco(fn):
-        assert name.startswith("KC_"), name
+        assert name.split("_")[0] + "_" in KITS, name
         assert name not in CATALOG, "Nom repetit: " + name
         CATALOG[name] = {"fn": fn, "title": title, "group": group, "style": style, "prop": prop,
                          "budget": budget, "module": fn.__module__}
@@ -205,6 +216,8 @@ def build(name):
     """Modela, exporta el GLB i torna l'entrada del catàleg."""
     spec = CATALOG[name]
     L.new_scene()
+    L.ROOT = out_for(name)
+    os.makedirs(os.path.join(L.ROOT, "catalog"), exist_ok=True)
     furn_lib.start()
     _solids.clear()
     _anchors.clear()
@@ -235,8 +248,8 @@ def build(name):
 
 
 def save_catalog(module, entries):
-    """Actualitza `ciudad_kit/catalog/<mòdul>.json` amb les peces refetes."""
-    path = os.path.join(OUT, "catalog", module + ".json")
+    """Actualitza `<kit>/catalog/<mòdul>.json` amb les peces refetes."""
+    path = os.path.join(out_for(next(iter(entries))), "catalog", module + ".json")
     data = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
     data.update(entries)
     data = {k: data[k] for k in sorted(data) if k in CATALOG}

@@ -3,7 +3,8 @@
 Ús, des de l'arrel del projecte (sense arguments, tot el kit):
     blender --background --python assets/models/ciudad_kit_source/build_city_kit.py [-- kit_casco | KC_Nom ...]
 
-Exporta els GLB a `ciudad_kit/` i les mides, col·lisions i ancoratges a `ciudad_kit/catalog/`.
+Exporta els GLB a la carpeta del kit (`kit_lib.KITS`) i les mides, col·lisions i ancoratges al seu `catalog/`.
+Els kits de facció i de ciutat tenen els mòduls a `../ciutats_source/` (`<prefix>_*.py`).
 """
 import glob
 import importlib
@@ -13,13 +14,19 @@ import time
 import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+CITIES = os.path.normpath(os.path.join(HERE, "..", "ciutats_source"))
+sys.path[:0] = [HERE, CITIES]
 import kit_lib  # noqa: E402
 
 MODULES = sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(HERE, "kit_*.py")) if not f.endswith("kit_lib.py"))
+# `*_parts.py` són ajudants, no mòduls de peces.
+MODULES += sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(CITIES, "*_*.py")) if not f.endswith("_parts.py"))
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 only = [a for a in args if a in MODULES]
-for module in MODULES if len(only) < len(args) or not args else only:
+# Amb noms de peces només cal carregar els mòduls del seu prefix.
+prefixes = {a.split("_")[0].lower() for a in args if a not in MODULES}
+near = [m for m in MODULES if m in only or m.split("_")[0].replace("kit", "kc") in prefixes]
+for module in near if args else MODULES:
     try:
         importlib.import_module(module)
     except Exception:

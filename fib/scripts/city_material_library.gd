@@ -1,7 +1,8 @@
 class_name CityMaterialLibrary
 extends RefCounted
 ## Materials `MAT_Kc*` del Kit Ciudad (`assets/models/ciudad_kit/`). Tot el que no
-## és d'aquí es demana a `RasoMaterialLibrary`, que ja resol la resta de kits.
+## és d'aquí es demana a `RasoMaterialLibrary`, que ja resol la resta de kits. Les files
+## dels kits de ciutats i de faccions són a `CityStyleMaterials`.
 ##
 ## `MAT_KcWall`, `MAT_KcJoinery`, `MAT_KcPaint` i `MAT_KcCloth` són noms genèrics:
 ## `CityKit.paint()` els canvia pel color de cada edifici.
@@ -90,7 +91,7 @@ static var _cache: Dictionary = {}
 static func has_material(mat_name: String) -> bool:
 	var key := mat_name.trim_prefix(PREFIX)
 	return ALIASES.has(mat_name) or STUCCO.has(key) or PAINTED.has(key) or CLOTH.has(key) \
-		or SOLID.has(key) or METAL.has(key) or GLOW.has(key)
+		or SOLID.has(key) or METAL.has(key) or GLOW.has(key) or CityStyleMaterials.has_key(key)
 
 
 static func get_material(mat_name: String) -> Material:
@@ -100,8 +101,13 @@ static func get_material(mat_name: String) -> Material:
 	if _cache.has(mat_name):
 		return _cache[mat_name]
 	var key := mat_name.trim_prefix(PREFIX)
-	var made: Material = _glow(mat_name, GLOW[key]) if GLOW.has(key) \
-		else PbrShaderMaterial.make(mat_name, _def(key))
+	var made: Material
+	if GLOW.has(key) or CityStyleMaterials.GLOW.has(key):
+		made = _glow(mat_name, GLOW.get(key, CityStyleMaterials.GLOW.get(key)))
+	elif CityStyleMaterials.GLASS.has(key):
+		made = CityStyleMaterials.glass(mat_name, key)
+	else:
+		made = PbrShaderMaterial.make(mat_name, _def(key))
 	if made == null:
 		push_warning("CityMaterialLibrary: material desconegut %s" % mat_name)
 		return null
@@ -122,9 +128,10 @@ static func _def(key: String) -> Dictionary:
 			"edge_strength": 0.3, "folder": "rust009", "tint": Color(0.36, 0.28, 0.24), "roughness": 0.74, "metallic": 0.1,
 			"uv_scale": 0.55, "normal": 0.6, "edge_color": Color(0.36, 0.22, 0.14), "edge_roughness": 0.85, "edge_metallic": 0.2,
 			"grime_color": Color(0.08, 0.055, 0.035), "grime_amount": 0.7, "variation": 0.24}
-	if CLOTH.has(key):
-		return {"folder": "fabric019", "tint": CLOTH[key], "roughness": 0.95, "uv_scale": 1.6, "normal": 0.9,
-			"edge_strength": 0.2, "edge_color": (CLOTH[key] as Color).lightened(0.15), "edge_roughness": 0.95,
+	if CLOTH.has(key) or CityStyleMaterials.CLOTH.has(key):
+		var cloth: Color = CLOTH.get(key, CityStyleMaterials.CLOTH.get(key))
+		return {"folder": "fabric019", "tint": cloth, "roughness": 0.95, "uv_scale": 1.6, "normal": 0.9,
+			"edge_strength": 0.2, "edge_color": cloth.lightened(0.15), "edge_roughness": 0.95,
 			"grime_color": Color(0.12, 0.09, 0.06), "grime_amount": 0.7, "variation": 0.22, "streak": 0.2, "low_damp": 0.08}
 	if SOLID.has(key):
 		var row: Array = SOLID[key]
@@ -136,7 +143,7 @@ static func _def(key: String) -> Dictionary:
 		return {"streak_noise": true, "folder": row[0], "tint": row[1], "roughness": row[2], "metallic": row[3], "uv_scale": row[4],
 			"normal": 0.8, "edge_strength": 0.5, "edge_color": (row[1] as Color).lightened(0.12), "edge_roughness": 0.6,
 			"edge_metallic": 0.5, "grime_color": Color(0.09, 0.055, 0.035), "grime_amount": 0.75, "variation": 0.24}
-	return {}
+	return CityStyleMaterials.def(key)
 
 
 static func _glow(mat_name: String, row: Array) -> StandardMaterial3D:

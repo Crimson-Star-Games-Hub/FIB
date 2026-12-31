@@ -11,15 +11,29 @@ extends RefCounted
 ##   CityKit.paint(casa, {"MAT_KcWall": "MAT_KcStuccoRose"})
 ##   for door in CityKit.anchors("KC_CasaBalcones", "door"): ...
 
-const ROOT := "res://assets/models/ciudad_kit/"
+## Kits que hi ha: prefix de les peces -> carpeta i mòduls del catàleg. Els de facció
+## (`CDE_`, `HOR_`, `TEC_`, `SCO_`) es posen a sobre de qualsevol ciutat.
+const KITS := {
+	"KC_": {"root": "res://assets/models/ciudad_kit/", "modules": MODULES},
+	"CDE_": {"root": "res://assets/models/ciutats/cde/", "modules": []},
+	"HOR_": {"root": "res://assets/models/ciutats/hor/", "modules": []},
+	"TEC_": {"root": "res://assets/models/ciutats/tec/", "modules": []},
+	"SCO_": {"root": "res://assets/models/ciutats/sco/", "modules": []},
+	"GRX_": {"root": "res://assets/models/ciutats/grx/", "modules": []},
+	"VLC_": {"root": "res://assets/models/ciutats/vlc/", "modules": []},
+	"MZ_": {"root": "res://assets/models/ciutats/mz/", "modules": []},
+	"ZGZ_": {"root": "res://assets/models/ciutats/zgz/", "modules": []},
+	"BCN_": {"root": "res://assets/models/ciutats/bcn/", "modules": []},
+}
 const MODULES: Array[String] = [
 	"kit_arrabal", "kit_arrabal_mercado", "kit_calle", "kit_calle2", "kit_carretera", "kit_casco",
 	"kit_casco_monumentos", "kit_casco_ruinas", "kit_ensanche", "kit_ensanche_obra", "kit_ensanche_publico",
 	"kit_estacion", "kit_estacion2", "kit_militar", "kit_modulos", "kit_natura", "kit_rural",
 	"kit_rural_murs", "kit_trenes", "kit_vehiculos", "kit_vehiculos2", "kit_via",
 ]
-const GROUPS: Array[String] = ["edifici", "ruina", "modul", "carrer", "vehicle", "infra", "natura"]
-const STYLES: Array[String] = ["casco", "ensanche", "estacion", "arrabal", "rural", "militar", "comu"]
+const GROUPS: Array[String] = ["edifici", "ruina", "modul", "carrer", "vehicle", "infra", "natura", "interior"]
+const STYLES: Array[String] = ["casco", "ensanche", "estacion", "arrabal", "rural", "militar", "comu",
+	"cde", "horda", "tecnat", "sindicat", "granada", "valencia", "madrid", "zaragoza", "barcelona"]
 
 ## Combinacions de color per repetir un edifici sense que es noti: [paret, fusteria, pintura, tela].
 const PALETTES: Array[Array] = [
@@ -40,12 +54,13 @@ static var _scene_cache: Dictionary = {}
 ## Fitxes de totes les peces: nom -> {title, group, style, tris, min, size, solids, anchors}.
 static func catalog() -> Dictionary:
 	if _catalog.is_empty():
-		for module in MODULES:
-			var json := load(ROOT + "catalog/%s.json" % module) as JSON
-			if json == null:
-				push_warning("CityKit: falta el catàleg %s" % module)
-				continue
-			_catalog.merge(json.data)
+		for kit: Dictionary in KITS.values():
+			for module: String in kit["modules"]:
+				var json := load(String(kit["root"]) + "catalog/%s.json" % module) as JSON
+				if json == null:
+					push_warning("CityKit: falta el catàleg %s" % module)
+					continue
+				_catalog.merge(json.data)
 	return _catalog
 
 
@@ -60,7 +75,8 @@ static func names(group := "", style := "") -> Array[String]:
 
 
 static func path_for(asset: String) -> String:
-	return ROOT + asset + ".glb"
+	var kit: Dictionary = KITS.get(asset.get_slice("_", 0) + "_", {})
+	return String(kit.get("root", "")) + asset + ".glb"
 
 
 ## Caixa que ocupa la peça, amb l'origen al seu punt de muntatge.
