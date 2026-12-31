@@ -27,6 +27,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -39,6 +40,7 @@ PROJECT_DIR = Path(__file__).resolve().parent.parent
 DIALOGUE_DIR = PROJECT_DIR / "dialogues"
 VOICE_CFG_DIR = DIALOGUE_DIR / "voices"
 VOICE_CFG_PATH = VOICE_CFG_DIR / "voices.json"
+PRONUNCIATION_PATH = VOICE_CFG_DIR / "pronunciation.json"
 MANIFEST_PATH = VOICE_CFG_DIR / "manifest.json"
 AUDIO_DIR = PROJECT_DIR / "assets" / "Voice"
 
@@ -79,6 +81,82 @@ def audio_rel_path(npc_id: str, node_id: str, paragraph_index: int, ext: str) ->
 
 def audio_fs_path(npc_id: str, node_id: str, paragraph_index: int, ext: str) -> Path:
     return AUDIO_DIR / npc_id / f"{node_id}__{paragraph_index}.{ext}"
+
+
+# --- Text de síntesi (etiquetes i pronunciació) ------------------------------
+
+_BRACKET_TAG_RE = re.compile(r"\[[^\]]*\]")
+# Etiquetes de reacció que OmniVoice entén nativament (RIURE, sospir, etc.):
+# no són text per llegir, sinó ordres per al motor. La resta de blocs entre
+# claudàtors ([ ÈXIT ], [ FRACÀS ]...) són interfície i no es pronuncien.
+_NATIVE_REACTION_TAGS = {
+    "[laughter]", "[sigh]", "[confirmation-en]", "[question-en]",
+    "[question-ah]", "[question-oh]", "[question-ei]", "[question-yi]",
+    "[surprise-ah]", "[surprise-oh]", "[surprise-wa]", "[surprise-yo]",
+    "[dissatisfaction-hnn]",
+}
+_LAUGH_RE = re.compile(
+    r"(?i)\b(?:j[aeiou]){2,}[a-z]*\b|\bjej+\b|\bh(?:a|e|i){2,}\b")
+
+
+def strip_bracket_tags(text: str) -> str:
+    """Treu els blocs entre claudàtors (p. ex. `[ ÈXIT ]`, `[ FRACÀS ]`).
+
+    Aquests marcadors són per a la interfície del joc, no per llegir-los en veu
+    alta: el text mostrat no canvia, però el motor de veu només rep la resta.
+    Les etiquetes de reacció natives d'OmniVoice (`[laughter]`, `[sigh]`...) es
+    conserven perquè no es pronuncien, sinó que guien el motor.
+    """
+    def keep_or_drop(match: re.Match) -> str:
+        tag = match.group(0)
+        return tag if tag.lower() in _NATIVE_REACTION_TAGS else " "
+
+    cleaned = _BRACKET_TAG_RE.sub(keep_or_drop, text)
+    cleaned = re.sub(r"[ \t]+", " ", cleaned)
+    cleaned = re.sub(r"\s+([,.;:!?…])", r"\1", cleaned)
+    return cleaned.strip()
+
+
+def load_pronunciation() -> dict:
+    """Carrega les correccions de pronunciació (`node/índex` → `{seed, replace}`)."""
+    if PRONUNCIATION_PATH.exists():
+        data = load_json(PRONUNCIATION_PATH)
+        if isinstance(data, dict):
+            return data
+    return {}
+
+
+def line_override(pronunciation: dict, npc_id: str, node_id: str,
+                  paragraph_index: int) -> dict:
+    raw = pronunciation.get(npc_id, {})
+    if not isinstance(raw, dict):
+        return {}
+    value = raw.get(f"{node_id}/{paragraph_index}", {})
+    return value if isinstance(value, dict) else {}
+
+
+def speech_text(text: str, override: dict) -> str:
+    """Text que es passa al motor: sense claudàtors i amb els canvis de pronunciació."""
+    spoken = strip_bracket_tags(text)
+    # Rialles escrites com «jaja», «jeje», «Jej»...: el motor les llegiria com
+    # a paraules. L'etiqueta nativa [laughter] produeix una rialla de veritat.
+    spoken = _LAUGH_RE.sub("[laughter]", spoken)
+    replacements = override.get("replace", [])
+    if isinstance(replacements, list):
+        for pair in replacements:
+            if isinstance(pair, list) and len(pair) == 2:
+                old, new = str(pair[0]), str(pair[1])
+                if old:
+                    spoken = spoken.replace(old, new)
+    return spoken
+
+
+def line_seed(voice_cfg: dict, override: dict) -> int:
+    return int(override.get("seed", voice_cfg["seed"]))
+
+
+def line_speed(cfg: dict, voice_cfg: dict, override: dict) -> float:
+    return float(override.get("speed", voice_cfg.get("speed", cfg.get("speed", 1.0))))
 
 
 # --- Configuració i manifest -------------------------------------------------
@@ -163,7 +241,8 @@ def post_multipart(url: str, fields: dict, files: dict, timeout: int = TIMEOUT_S
         return json.loads(resp.read())
 
 
-def synthesize(cfg: dict, voice_cfg: dict, text: str, profile: str = "") -> bytes:
+def synthesize(cfg: dict, voice_cfg: dict, text: str, profile: str = "",
+               seed: int | None = None, speed: float | None = None) -> bytes:
     """Genera un àudio. Amb `profile`, clona aquella veu; sense, deixa que el
     model en triï una de determinista a partir del `seed` (mode audition)."""
     payload = {
@@ -172,8 +251,8 @@ def synthesize(cfg: dict, voice_cfg: dict, text: str, profile: str = "") -> byte
         "voice": profile or voice_cfg.get("voice", "alloy"),
         "response_format": cfg["format"],
         "language": voice_cfg.get("language", cfg["language"]),
-        "speed": voice_cfg.get("speed", cfg["speed"]),
-        "seed": voice_cfg["seed"],
+        "speed": voice_cfg.get("speed", cfg["speed"]) if speed is None else speed,
+        "seed": voice_cfg["seed"] if seed is None else seed,
     }
     # Paràmetres de qualitat (VoiceStudio). Només s'envien si estan definits,
     # perquè el servidor tingui l'última paraula en els valors per defecte.
@@ -215,12 +294,27 @@ def ensure_profile(cfg: dict, npc_id: str, voice_cfg: dict) -> str:
     profiles = get_json(api + "/profiles")
     for row in profiles:
         if row.get("name") == name:
+            # Un perfil «design» torna a dissenyar la veu a cada petició: cada
+            # línia sortiria amb un timbre diferent. Només val un clon fix.
+            if row.get("kind") != "clone":
+                sys.exit(
+                    f"El perfil de veu «{name}» ({row.get('id', '?')}) és de tipus "
+                    f"«{row.get('kind', '?')}» i no un clon fix. Esborra'l a "
+                    "VoiceStudio o canvia'n el nom a voices.json i torna a "
+                    "executar el generador perquè en creï un de clonat."
+                )
             return name
     paragraphs = collect_paragraphs(npc_id)
     if not paragraphs:
         sys.exit(f"{npc_id} no té text per crear el perfil de veu")
-    ref_text = paragraphs[0][2]
-    ref_wav = synthesize({**cfg, "format": "wav"}, voice_cfg, ref_text)
+    pronunciation = load_pronunciation()
+    first = paragraphs[0]
+    override = line_override(pronunciation, npc_id, first[0], first[1])
+    ref_text = speech_text(first[2], override)
+    ref_seed = line_seed(voice_cfg, override)
+    ref_speed = line_speed(cfg, voice_cfg, override)
+    ref_wav = synthesize({**cfg, "format": "wav"}, voice_cfg, ref_text,
+                         seed=ref_seed, speed=ref_speed)
     row = post_multipart(
         api + "/profiles",
         {
@@ -289,26 +383,67 @@ def collect_paragraphs(npc_id: str) -> list[tuple[str, int, str]]:
     return out
 
 
-def generate_npc(cfg: dict, manifest: dict, npc_id: str, force: bool) -> tuple[int, int, int]:
+QUALITY_KEYS = ("num_step", "guidance_scale", "denoise", "preprocess_prompt",
+                "chunk_duration", "chunk_threshold", "duration")
+
+
+def declared_quality(cfg: dict, voice_cfg: dict) -> dict:
+    return {k: voice_cfg.get(k, cfg.get(k)) for k in QUALITY_KEYS
+            if voice_cfg.get(k, cfg.get(k)) is not None}
+
+
+def expected_speech_hash(text: str, spoken: str) -> str | None:
+    return text_hash(spoken) if spoken != text else None
+
+
+def manifest_entry(cfg: dict, voice_cfg: dict, npc_id: str, node_id: str,
+                   index: int, text: str, spoken: str, seed: int,
+                   voice_label: str, speed: float, quality: dict) -> dict:
+    ext = cfg["format"]
+    data = {
+        "file": audio_rel_path(npc_id, node_id, index, ext),
+        "hash": text_hash(text),
+        "chars": len(text),
+        "voice": voice_label,
+        "speed": speed,
+    }
+    speech_hash = expected_speech_hash(text, spoken)
+    if speech_hash is not None:
+        data["speech_hash"] = speech_hash
+    default_seed = int(voice_cfg["seed"])
+    if seed != default_seed:
+        data["seed"] = seed
+    data.update(quality)
+    return data
+
+
+def generate_npc(cfg: dict, manifest: dict, npc_id: str, force: bool,
+                 only_keys: set[str] | None = None) -> tuple[int, int, int]:
     voice_cfg = cfg["voices"].get(npc_id)
     if not voice_cfg or "seed" not in voice_cfg:
         print(f"  ! {npc_id}: sense configuració de veu, es salta")
         return (0, 0, 0)
     ext = cfg["format"]
     paragraphs = collect_paragraphs(npc_id)
+    if only_keys:
+        paragraphs = [p for p in paragraphs
+                      if key_for(npc_id, p[0], p[1]) in only_keys]
     profile = ensure_profile(cfg, npc_id, voice_cfg)
     voice_label = f"profile:{profile}" if profile else f"seed:{voice_cfg['seed']}"
-    speed = float(voice_cfg.get("speed", cfg.get("speed", 1.0)))
     # Paràmetres de qualitat declarats a la config (si n'hi ha).
-    quality_keys = ("num_step", "guidance_scale", "denoise", "preprocess_prompt",
-                    "chunk_duration", "chunk_threshold", "duration")
-    declared_quality = {k: voice_cfg.get(k, cfg.get(k)) for k in quality_keys
-                        if voice_cfg.get(k, cfg.get(k)) is not None}
+    quality = declared_quality(cfg, voice_cfg)
+    pronunciation = load_pronunciation()
+    default_seed = int(voice_cfg["seed"])
     created = skipped = failed = 0
     total = len(paragraphs)
     for i, (node_id, index, text) in enumerate(paragraphs, 1):
         key = key_for(npc_id, node_id, index)
+        override = line_override(pronunciation, npc_id, node_id, index)
+        spoken = speech_text(text, override)
+        seed = line_seed(voice_cfg, override)
+        speed = line_speed(cfg, voice_cfg, override)
         digest = text_hash(text)
+        speech_hash = expected_speech_hash(text, spoken)
         target = audio_fs_path(npc_id, node_id, index, ext)
         entry = manifest["entries"].get(key)
         up_to_date = (
@@ -316,13 +451,15 @@ def generate_npc(cfg: dict, manifest: dict, npc_id: str, force: bool) -> tuple[i
             and target.exists()
             and entry
             and entry.get("hash") == digest
+            and entry.get("speech_hash") == speech_hash
+            and int(entry.get("seed", default_seed)) == seed
             and entry.get("voice") == voice_label
             and abs(float(entry.get("speed", 1.0)) - speed) < 0.001
             and entry.get("file") == audio_rel_path(npc_id, node_id, index, ext)
         )
         # Comprova també els paràmetres de qualitat declarats.
         if up_to_date:
-            for qk, qv in declared_quality.items():
+            for qk, qv in quality.items():
                 if entry.get(qk) != qv:
                     up_to_date = False
                     break
@@ -331,22 +468,16 @@ def generate_npc(cfg: dict, manifest: dict, npc_id: str, force: bool) -> tuple[i
             continue
         print(f"  [{i}/{total}] {key} ({len(text)} caràcters)")
         try:
-            audio = synthesize(cfg, voice_cfg, text, profile)
+            audio = synthesize(cfg, voice_cfg, spoken, profile, seed=seed, speed=speed)
         except Exception as exc:  # noqa: BLE001 - seguim amb la resta
             print(f"    x error: {exc}")
             failed += 1
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(audio)
-        entry_data = {
-            "file": audio_rel_path(npc_id, node_id, index, ext),
-            "hash": digest,
-            "chars": len(text),
-            "voice": voice_label,
-            "speed": speed,
-        }
-        entry_data.update(declared_quality)
-        manifest["entries"][key] = entry_data
+        manifest["entries"][key] = manifest_entry(
+            cfg, voice_cfg, npc_id, node_id, index, text, spoken, seed,
+            voice_label, speed, quality)
         write_json(MANIFEST_PATH, manifest)
         created += 1
     print(
@@ -358,6 +489,7 @@ def generate_npc(cfg: dict, manifest: dict, npc_id: str, force: bool) -> tuple[i
 
 def check(cfg: dict, manifest: dict) -> int:
     """Retorna quants problemes hi ha (fitxers absents o text canviat)."""
+    pronunciation = load_pronunciation()
     problems = 0
     for npc_id in cfg["voices"]:
         voice_cfg = cfg["voices"][npc_id]
@@ -365,16 +497,27 @@ def check(cfg: dict, manifest: dict) -> int:
             f"profile:{voice_cfg['profile']}" if voice_cfg.get("profile")
             else f"seed:{voice_cfg.get('seed')}"
         )
-        expected_speed = float(voice_cfg.get("speed", cfg.get("speed", 1.0)))
+        default_seed = int(voice_cfg["seed"])
         paragraphs = collect_paragraphs(npc_id)
         missing = stale = 0
         for node_id, index, text in paragraphs:
             key = key_for(npc_id, node_id, index)
+            override = line_override(pronunciation, npc_id, node_id, index)
+            spoken = speech_text(text, override)
+            seed = line_seed(voice_cfg, override)
+            expected_speed = line_speed(cfg, voice_cfg, override)
+            speech_hash = expected_speech_hash(text, spoken)
             entry = manifest["entries"].get(key)
             if not entry:
                 missing += 1
                 continue
             if entry.get("hash") != text_hash(text):
+                stale += 1
+                continue
+            if entry.get("speech_hash") != speech_hash:
+                stale += 1
+                continue
+            if int(entry.get("seed", default_seed)) != seed:
                 stale += 1
                 continue
             if entry.get("voice") != expected_voice:
@@ -383,10 +526,8 @@ def check(cfg: dict, manifest: dict) -> int:
             if abs(float(entry.get("speed", 1.0)) - expected_speed) >= 0.001:
                 stale += 1
                 continue
-            quality_keys = ("num_step", "guidance_scale", "denoise", "preprocess_prompt",
-                            "chunk_duration", "chunk_threshold", "duration")
             quality_stale = False
-            for qk in quality_keys:
+            for qk in QUALITY_KEYS:
                 expected_q = voice_cfg.get(qk, cfg.get(qk))
                 if expected_q is None:
                     continue
@@ -425,6 +566,8 @@ def audition(cfg: dict, npc_id: str, seeds: list[int], out_dir: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Doblatge dels NPCs amb VoiceStudio")
     parser.add_argument("--npc", action="append", default=[], help="NPC a generar (pot repetir-se)")
+    parser.add_argument("--key", action="append", default=[],
+                        help="Clau concreta a generar (npc/node/paràgraf; pot repetir-se)")
     parser.add_argument("--force", action="store_true", help="Regenera encara que estigui al dia")
     parser.add_argument("--check", action="store_true", help="Només comprova el manifest")
     parser.add_argument("--audition", default="", help="Seeds separats per comes per sentir mostres")
@@ -447,10 +590,15 @@ def main() -> int:
         return 0
 
     npcs = args.npc or list(cfg["voices"].keys())
+    only_keys = set(args.key)
+    if only_keys:
+        key_npcs = [k.split("/", 1)[0] for k in only_keys]
+        npcs = [n for n in npcs if n in key_npcs] if args.npc else list(dict.fromkeys(key_npcs))
     print(f"VoiceStudio: {cfg['api']} · format {cfg['format']} · {len(npcs)} NPC(s)")
     totals = [0, 0, 0]
     for npc in npcs:
-        created, skipped, failed = generate_npc(cfg, manifest, npc, args.force)
+        created, skipped, failed = generate_npc(
+            cfg, manifest, npc, args.force, only_keys or None)
         totals = [totals[0] + created, totals[1] + skipped, totals[2] + failed]
     print(
         f"Fet: {totals[0]} generats, {totals[1]} al dia, {totals[2]} fallits. "
