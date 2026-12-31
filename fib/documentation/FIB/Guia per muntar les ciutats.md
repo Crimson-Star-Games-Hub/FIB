@@ -6,7 +6,9 @@ tags: [guia, ciutats, maquetes, opencode]
 
 Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode amb DeepSeek**). Tot el que cal és al repositori. **No s'ha de modelar res:** les 259 peces estan fetes i una ciutat és només una taula que diu on va cada una.
 
-L'exemple acabat és Granada: `scripts/ciutats/maqueta_granada.gd`.
+**Les cinc ciutats ja tenen la maqueta del districte principal:** Granada, Puerto Hundido, M-Zero, Zaragoza i Barcelona. El que queda és a la secció 8: fer-les jugables, una per una, i afegir-hi districtes.
+
+Exemples per copiar: Granada (terrasses i rampes), Puerto Hundido (aigua i passeres), M-Zero (peces en cercle), Zaragoza (riu entre dues ribes altes) i Barcelona (cruïlla amb voreres i metro).
 
 ## 1. Començar amb OpenCode
 
@@ -39,10 +41,10 @@ Primer escriu els defectes i després deixa les captures a `temp\maquetes`. Una 
 | Paraula | Què vol dir | Com s'arregla |
 | --- | --- | --- |
 | `FALTA` | El nom no existeix | Copieu-lo del catàleg |
-| `FLOTA` | Hi ha aire a sota | Poseu la `y` de la terra on va |
-| `ENTERRADA` | Una terrassa més alta la talla | Allunyeu-la del mur de contenció |
+| `FLOTA` | Hi ha aire a sota | Poseu la `y` de la terra on va. Si va damunt d'uns pilars, `{"clavada": true}` |
+| `ENTERRADA` | Una terrassa més alta la talla | Allunyeu-la del mur de contenció. Si és volgut (molls, fonaments), `{"clavada": true}` |
 | `ENCAVALCADA` | Dues peces es claven | Separeu-les els metres que diu, i 0,3 m més |
-| `FORA` | Surt dels `LIMITS` | Entreu-la o poseu-hi `{"fons": true}` |
+| `FORA` | Surt dels `LIMITS` | Entreu-la o poseu-hi `{"fons": true}` (decorat: sense col·lisió ni comprovacions) |
 | `TANCADA` | No s'hi arriba a peu | Hi ha una peça davant la porta, o falta una escala |
 
 Una ciutat està bé quan diu `DEFECTES 0` i `run_tests.bat maquetes` surt en verd.
@@ -73,7 +75,7 @@ Una ciutat està bé quan diu `DEFECTES 0` i `run_tests.bat maquetes` surt en ve
 
 **Mides que funcionen:** carrer de vianants 6 a 8 m; avinguda 14 a 20 m; plaça 25 a 35 m; entre edificis que no es toquen, 1,5 m o bé res. Districte sencer: uns 90 m d'ample i de 90 a 130 de llarg.
 
-**Pressupost:** fins a 1,5 milions de triangles sumant les peces (ho diu el comprovador). Les fites grosses en fan 25.000 cada una.
+**Pressupost:** fins a 1,5 milions de triangles sumant les peces (ho diu el comprovador). Les fites grosses en fan 25.000 cada una. Les pitjors vistes de les maquetes fan de 2 a 3 milions de triangles i unes 2.300 crides de dibuix, comptant-hi les ombres.
 
 ## 6. Materials de terra
 
@@ -85,6 +87,7 @@ Una ciutat està bé quan diu `DEFECTES 0` i `run_tests.bat maquetes` surt en ve
 | Llosa de granit fumat (Madrid) | `MAT_KcStoneSmoked` |
 | Formigó net de la CdE | `MAT_KcCdeConcrete` |
 | Panot de Barcelona | `MAT_KcPanot` |
+| Plaça i molls de Zaragoza | `MAT_KcLimestone` |
 | Pedra d'altres ciutats | `MAT_KcStoneGodella`, `MAT_KcStoneMontjuic`, `MAT_KcStoneAlabaster` |
 
 La llista sencera és a `scripts/city_style_materials.gd` i `scripts/city_material_library.gd`; el nom porta `MAT_Kc` al davant.
@@ -102,4 +105,58 @@ La llista sencera és a `scripts/city_style_materials.gd` i `scripts/city_materi
 | Túnel de metro | `MZ_TunelMetro` a y -5,6, sense `TERRES` a sobre |
 | Boca de metro de Barcelona | `BCN_EntradaMetro` necessita un forat de 3,1 × 6 m a `TERRES` |
 
+| Basílica del Pilar | `ZGZ_Pilar` i quatre `ZGZ_PilarTorre` a (±32, ±8) del seu punt |
+| Assut i riu | `ZGZ_Assut`: aigua a 4 pel darrere i a 1 pel davant; les ribes, a cota 5. `ZGZ_MurRiba` i `ZGZ_PontPedra`, sempre a y 0 |
+| Aqüeducte de la CdE | `CDE_Aqueducte` a 5 m del terra, cada 8 m, i un `CDE_SuportAlt` a cada junta |
+| Cantonada de l'Eixample | `BCN_Xamfra…` al centre d'un quadrat de 8 × 8 m, girat 45°; les façanes hi arriben a tocar |
+| Plaça de toros | `MZ_PlazaFachada` i `MZ_PlazaGradas` en cercle amb `RODES`, radi 27. La façana ocupa dos trams de 22,5°; vegeu `maqueta_m_zero_monumental.gd` |
+
 El detall de cada kit és a `assets/models/ciutats_source/README.md`.
+
+## 8. Encàrrecs per enganxar
+
+### 8.1. Fer jugable una maqueta
+
+És el pas següent i el més útil. Una ciutat per sessió, en aquest ordre recomanat: Granada (els diàlegs ja hi envien el jugador), Zaragoza, Puerto Hundido, Barcelona i M-Zero.
+
+> Llegeix `AGENTS.md`, `fib/documentation/FIB/Afegir una ubicació nova.md` i `fib/documentation/FIB/Guia per muntar les ciutats.md`. Converteix la maqueta de **\<ciutat\>** en una ubicació del joc.
+> 1. Crea `fib/scenes/<id>.tscn` copiant `fib/scenes/maquetes/<id>.tscn`: conserva-hi el node `World` amb la mateixa taula, i a l'arrel posa-hi `location_scene.gd` i els nodes que porti `fib/scenes/caos_ensanche.tscn` (jugador, HUD, `SkyWeather`, `PostProcess`).
+> 2. Crea la fitxa `fib/scripts/locations/<id>.gd` copiant `caos_ensanche.gd`. L'arribada és `ARRIBADA` de la taula; el plànol surt de `TERRES` i de la petjada dels edificis de `PECES`.
+> 3. Registra-la a `location_registry.gd` i afegeix el viatge a `provincial_map_data.gd`.
+> 4. No toquis la taula de la maqueta si no és per arreglar un defecte.
+> 5. Passa `run_tests.bat` sencer i `maqueta.bat <id>`. Escriu el changelog, `Inici.md` i `TO DO.md`. Fes commit.
+
+Després, en sessions a part: NPCs ([[Afegir un NPC nou]]), so (`soundscape` de la fitxa) i missions. **No ho demaneu tot de cop.**
+
+### 8.2. Muntar un districte nou
+
+> Llegeix `AGENTS.md` i `fib/documentation/FIB/Guia per muntar les ciutats.md`. Munta la maqueta del districte **\<districte\>** de **\<ciutat\>**, amb l'id `<id>`.
+> 1. Mira la fila d'aquest districte a la secció 8.3 i la ciutat a `Pla dels kits de ciutats.md`, secció 6.
+> 2. Copia la taula que diu la columna «Copieu» i canvia-la. Fes servir només peces del catàleg i comprova'n la petjada i les portes abans de posar-les.
+> 3. Executa `maqueta.bat <id>` cada 10 o 15 peces. No acabis fins que digui `DEFECTES 0`.
+> 4. Executa `run_tests.bat maquetes`, escriu el changelog i fes commit.
+> No modelis res, no toquis cap altre script i no inventis noms de peces. Quan acabis, digues-me quines captures he de mirar.
+
+### 8.3. Districtes que falten
+
+| Districte | Id | Copieu | Idea | Peces clau |
+| --- | --- | --- | --- | --- |
+| La Vega (Granada) | `granada_vega` | Granada | Camp pla amb sèquies i hivernacles; la muralla, de fons | `GRX_Acequia…`, `GRX_Cipres`, `TEC_…` |
+| El Sacromonte (Granada) | `granada_sacromonte` | Granada | Vessant amb tres terrasses de coves | `GRX_…Cueva…`, `GRX_CalleEscaleras`, `TEC_…` |
+| El Cauce (Puerto Hundido) | `puerto_hundido_cauce` | Puerto Hundido | Museu blanc mig enfonsat i campament de la Horda | `VLC_MuseuCostelles`, `HOR_…` |
+| El Dique (Puerto Hundido) | `puerto_hundido_dique` | Puerto Hundido | Vaixell, grues i bombes de la CdE | `VLC_Vaixell…`, `VLC_GruaCaiguda`, `CDE_Bombeig` |
+| La Monumental (M-Zero) | `m_zero_monumental` | M-Zero | Plaça de toros sencera, sala del tron sota les grades | `MZ_PlazaFachada`, `MZ_PlazaGradas`, `MZ_SalaTrono` |
+| La Aljafería (Zaragoza) | `zaragoza_aljaferia` | Zaragoza | Caserna i entrada dels Salvatges, molt ordenada | `ZGZ_Aljaferia`, `ZGZ_PatiFormacio`, `CDE_Barraco` |
+| La Ciutat Vella (Barcelona) | `barcelona_vella` | Barcelona | Carrerons gòtics, Santa Maria i mercat del Born | `BCN_CarreroGotic`, `BCN_SantaMariaMar`, `BCN_MercatBorn`, `SCO_…` |
+| El Port (Barcelona) | `barcelona_port` | Barcelona | Moll amb Colom, magatzems i gavarres | `BCN_ColumnaNavegant`, `BCN_MagatzemPort`, `SCO_Gabarra` |
+
+
+### 8.4. Errors típics d'una IA en aquesta feina
+
+- **Inventar-se noms de peces.** El comprovador ho diu amb `FALTA`.
+- **Girar al revés.** Si una façana queda d'esquena al carrer, canvieu el signe del gir (90 per -90).
+- **Omplir-ho tot.** Una plaça buida amb una fita es llegeix millor que una plaça amb vint coses.
+- **Tocar el motor per arreglar una taula.** Si sembla que cal, gairebé sempre és una coordenada.
+- **Barrejar faccions.** Banyes i vermell només on hi ha la Horda; formigó numerat, on hi ha la CdE; vidre turquesa, al Tecnat; ratlles verdes, al Sindicat.
+- **Rètols en la llengua que no toca:** castellà a Granada, M-Zero i Zaragoza; català i castellà a Barcelona; valencià i castellà a Puerto Hundido.
+- **Dir que està fet sense haver passat el comprovador.** Demaneu-li la sortida.
