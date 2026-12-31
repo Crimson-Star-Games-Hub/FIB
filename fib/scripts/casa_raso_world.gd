@@ -3,9 +3,9 @@ extends Node3D
 ##
 ## L'escena és la mateixa per a les sis cases propietat d'un veí
 ## (`house_registry.gd`): canvia el to de la pintura, el paviment i els
-## mobles, però no la planta. Ara té estètica **Brutalista/Racionalista**
-## (formigó vist, sòcol pintat d'un sol to, terrazzo de formigó, bigues i
-## serveis exposats al sostre i finestres de marc profund d'acer).
+## mobles, però no la planta. Són cases de poble: calç,
+## sòcol pintat o enrajolat, mosaic hidràulic, bigues de fusta i llar de foc
+## (`casa_raso_finishes.gd` dona els acabats de cada veí).
 ##
 ## Aquest script només orquestra: la closca i les llums viuen a
 ## `scripts/casa_raso_shell.gd` (amb els materials de `casa_raso_builder.gd`),
@@ -38,8 +38,6 @@ func _ready() -> void:
 	_shell = CasaRasoShellScript.new(self, _house_id, _builder, _flicker_lights, _flicker_base)
 	_shell.build_floor()
 	_shell.build_walls()
-	_shell.build_ceiling()
-	_shell.build_windows()
 	_shell.build_wall_details()
 	_shell.build_damage()
 	_shell.build_lights()

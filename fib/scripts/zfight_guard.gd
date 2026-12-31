@@ -162,10 +162,15 @@ static func _check_planes(planes: Dictionary, ignore_same_material: bool,
 						"a": String(mi_a.get_path()) if mi_a.is_inside_tree() else String(mi_a.name),
 						"b": String(mi_b.get_path()) if mi_b.is_inside_tree() else String(mi_b.name),
 						"pos": _sample_point(a, b, int(a[8])),
+						"materials": [_mat_name(a[10]), _mat_name(b[10])],
 					})
 					if conflicts.size() >= max_conflicts:
 						return conflicts
 	return conflicts
+
+
+static func _mat_name(mat: Variant) -> String:
+	return (mat as Material).resource_name if mat is Material else ""
 
 
 static func _tri_overlap(a: Array, b: Array) -> Vector2:

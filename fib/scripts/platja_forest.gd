@@ -65,6 +65,12 @@ const BACKDROP_TREES := [
 	[&"oak", Vector3(35.0, 0.0, 51.5), 1.20, 0.7],
 	[&"pine", Vector3(36.0, 0.0, 35.0), 1.22, 3.0],
 	[&"cypress", Vector3(39.0, 0.0, 27.5), 1.10, 1.4],
+	# Darrere del revolt del camí, passada la sortida.
+	[&"pine", Vector3(18.6, 0.0, 86.0), 1.52, 0.8],
+	[&"oak", Vector3(15.4, 0.0, 95.0), 1.44, 2.2],
+	[&"pine", Vector3(8.8, 0.0, 103.0), 1.56, 3.7],
+	[&"pine", Vector3(0.6, 0.0, 109.5), 1.50, 5.4],
+	[&"oak", Vector3(-8.0, 0.0, 114.6), 1.42, 1.0],
 ]
 
 ## Matolls del sotabosc de la cala: [posició, escala, gir].
@@ -160,7 +166,7 @@ func _tree_transform(x: float, z: float, scale_f: float, yaw: float) -> Transfor
 	basis = basis * Basis.from_euler(Vector3(
 		deg_to_rad(_rng.randf_range(-2.0, 2.0)), 0.0,
 		deg_to_rad(_rng.randf_range(-2.0, 2.0))))
-	return Transform3D(basis, Vector3(x, 0.0, z))
+	return Transform3D(basis, Vector3(x, PlatjaTerrain.rest(x, z, 0.3) if z < 14.0 else 0.0, z))
 
 
 func _add_tree_entry(entries: Dictionary, species: StringName, xf: Transform3D) -> void:
@@ -178,7 +184,7 @@ func _add_trunk_collider(parent: Node3D, xf: Transform3D) -> void:
 	body.collision_mask = 0
 	parent.add_child(body)
 	var radius := clampf(0.23 * xf.basis.get_scale().x, 0.2, 0.42)
-	body.position = Vector3(xf.origin.x, 1.5, xf.origin.z)
+	body.position = Vector3(xf.origin.x, xf.origin.y + 1.5, xf.origin.z)
 	var shape := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
 	cyl.radius = radius
@@ -198,6 +204,7 @@ func _build_bushes(forest: Node3D) -> void:
 	var entries: Array = []
 	for spec in COVE_BUSHES:
 		var pos: Vector3 = spec[0]
+		pos.y += PlatjaTerrain.rest(pos.x, pos.z, 0.3)
 		var sc := float(spec[1])
 		var basis := Basis.from_euler(Vector3(0.0, deg_to_rad(float(spec[2])), 0.0)) \
 			.scaled(Vector3.ONE * sc)

@@ -1,34 +1,56 @@
 extends RefCounted
-## Carregador dels models de Blender dels pickups d'objectes
-## (`assets/models/item_pickups/`, generats amb
-## `assets/models/item_pickups_source/build_pickup_assets.py`).
-##
-## Els GLB porten materials de rol (`MAT_PickupGlass`, `MAT_PickupLabel`,
-## `MAT_PickupBody`...) que `item_pickup_visuals.gd` substitueix per la paleta
-## PBR de cada objecte (color, metall, rugositat i transparència). Així una
-## mateixa ampolla de vi serveix per al vi blanc i el negre canviant només la
-## paleta.
+## Carregador dels models dels objectes solts (`assets/models/item_pickups/`),
+## generats amb `assets/models/furniture_source/furn_pickups.py`. Tenen la base
+## a y = 0 i la mida real.
 
 const ROOT := "res://assets/models/item_pickups/"
 
 ## Àlies d'asset -> fitxer GLB (sense extensió).
 const MODELS := {
 	&"wine_bottle": "PK_WineBottle",
+	&"white_wine": "PK_WineWhite",
 	&"beer_bottle": "PK_BeerBottle",
 	&"champagne_bottle": "PK_ChampagneBottle",
-	&"liquor_bottle": "PK_LiquorBottle",
+	&"cognac_bottle": "PK_Cognac",
+	&"whisky_bottle": "PK_Whisky",
+	&"vodka_bottle": "PK_Vodka",
+	&"milk_can": "PK_MilkCan",
 	&"caviar_tin": "PK_CaviarTin",
 	&"meat_plate": "PK_MeatPlate",
 	&"chocolate_box": "PK_ChocolateBox",
+	&"eggs": "PK_Eggs",
+	&"cheese": "PK_Cheese",
+	&"vegetables": "PK_Vegetables",
+	&"ration": "PK_Ration",
+	&"first_aid_kit": "PK_FirstAidKit",
+	&"bandage": "PK_Bandage",
+	&"home_remedy": "PK_HomeRemedy",
+	&"tiza_dose": "PK_Tiza",
+	&"bullets": "PK_Bullets",
+	&"shells": "PK_Shells",
+	&"car_battery": "PK_CarBattery",
+	&"gunpowder": "PK_Gunpowder",
+	&"scrap_iron": "PK_ScrapIron",
+	&"scrap_metal": "PK_ScrapMetal",
+	&"screws": "PK_Screws",
+	&"repair_kit": "PK_RepairKit",
+	&"plastic_waste": "PK_PlasticWaste",
+	&"leather_roll": "PK_Leather",
 	&"empty_bottle": "PK_EmptyBottle",
 	&"crushed_can": "PK_CrushedCan",
 	&"wet_paper": "PK_WetPaper",
-	&"contract_note": "PK_ContractNote",
-	&"paper_note": "PK_PaperNote",
-	&"coin_pile": "PK_CoinPile",
 	&"dirty_rag": "PK_DirtyRag",
 	&"dead_battery": "PK_DeadBattery",
 	&"broken_cup": "PK_BrokenCup",
+	&"contract_note": "PK_ContractNote",
+	&"password_note": "PK_PaperNote",
+	# El registre de l'Almacén: un document de paper, però enquadernat.
+	&"paper_note": "PK_Ledger",
+	&"coin_pile": "PK_CoinPile",
+	&"field_radio": "PK_FieldRadio",
+	&"sentinel_core": "PK_SentinelCore",
+	&"crucifix": "PK_Crucifix",
+	&"folded_clothes": "PK_FoldedClothes",
 	&"generic_parcel": "PK_GenericParcel",
 }
 

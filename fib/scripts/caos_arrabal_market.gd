@@ -169,7 +169,7 @@ func _build_fire(root: Node3D) -> void:
 		"FogueróMercat", root)
 	_b.add_cylinder_collision(root, Vector3(FIRE_POS.x, gy, FIRE_POS.z), 0.95, 0.7,
 		"ColisioFogueró")
-	ShadowProxy.limit_light(CAMP_FIRE.add_light(root, Vector3(FIRE_POS.x, gy + 1.45, FIRE_POS.z),
+	DistrictShadows.limit_light(CAMP_FIRE.add_light(root, Vector3(FIRE_POS.x, gy + 1.45, FIRE_POS.z),
 		FIRE_LIGHT, 4.4, 17.0, true, false, 1.2, "LlumFogueróMercat"))
 	CAMP_FIRE.add_particles(root, Vector3(FIRE_POS.x, gy + 0.2, FIRE_POS.z),
 		1.0, true, 20)

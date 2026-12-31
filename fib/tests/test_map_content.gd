@@ -194,6 +194,7 @@ func test_objective_summary_and_segment() -> void:
 
 func test_sidebar_lists_pois_and_centers_on_click() -> void:
 	GameState._reset_character_state()
+	GameState._connect_signals()
 	for r in MapScreen.rooms_in_map("mansion"):
 		GameState.mark_map_room_discovered("mansion", String(r.name))
 	var mapa := MapScreen.new()
@@ -231,3 +232,4 @@ func test_sidebar_lists_pois_and_centers_on_click() -> void:
 	mapa._set_view_mode("local")
 	assert_true(mapa._map_row.visible, "En tornar al mapa local s'ha de recuperar la llista lateral")
 	GameState._reset_character_state()
+	GameState._connect_signals()

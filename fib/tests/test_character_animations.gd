@@ -152,6 +152,19 @@ func test_garment_starts_in_idle_pose_not_t_pose() -> void:
 	_free_npc(npc)
 
 
+## El primer fotograma encara no té sincronitzats l'esquelet ni la roba al
+## motor: el model no s'ha de dibuixar fins que no s'hagi mostrat un cop.
+func test_npc_model_stays_hidden_until_first_frame_is_synced() -> void:
+	var npc := _spawn_npc(&"doctor_garcia", &"doctor_garcia", &"", false)
+	assert_true(npc._body._model_root != null, "Cal el node arrel del model")
+	assert_false(npc._body._model_root.visible,
+		"El model no es pot dibuixar abans que el motor sincronitzi la pose i la roba")
+	npc._body._show_model()
+	assert_true(npc._body._model_root.visible,
+		"Un cop sincronitzat el fotograma, el model s'ha de mostrar")
+	_free_npc(npc)
+
+
 func test_animator_talk_attack_hit_and_death_poses() -> void:
 	var npc := _spawn_npc(&"guarda", &"guarda_ajuntament", &"")
 	var animator = npc.animator()
@@ -297,9 +310,11 @@ func test_npc_take_damage_reacts_and_death_animates() -> void:
 	for i in range(80):
 		npc.modular_character()._process(1.0 / 60.0)
 	assert_true(animator.death_progress() >= 1.0, "L'animació de mort ha d'acabar")
-	var hand_dead: Vector3 = npc.modular_character().skeleton().get_bone_global_pose(
-		_bone(npc.modular_character().skeleton(), "hand_r")).origin
-	assert_true(hand_dead.y < 1.2, "La pose final ha de tenir els braços caiguts")
+	# Ajagut, cap membre no pot quedar alçat ni travessar el terra: tots han de
+	# ser al pla del cos (l'eix Z de l'esquelet és el que mira a terra).
+	for limb in ["hand_l", "hand_r", "foot_l", "foot_r", "calf_l", "calf_r"]:
+		var end: Vector3 = skel.get_bone_global_pose(_bone(skel, limb)).origin
+		assert_true(absf(end.z) < 0.25, "%s ha de quedar pla a terra (%.2f)" % [limb, end.z])
 	_free_npc(npc)
 
 

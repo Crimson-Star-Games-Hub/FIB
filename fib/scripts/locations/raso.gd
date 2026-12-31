@@ -144,7 +144,7 @@ func _init() -> void:
 	}
 	dressing = {
 		"seed": 3201, "exterior": true, "floor_rects": [[-30.0, -27.0, 30.0, 19.0]],
-		"papers": 4, "cables": 0, "weeds": 10, "tarps": 2, "drapes": 0, "panels": 0,
+		"papers": 4, "cables": 0, "weeds": 10, "tarps": 0, "drapes": 0, "panels": 0,
 	}
 	puddles = [
 		Vector3(-9.0, 0.17, 1.0), Vector3(8.5, 0.17, 4.0),

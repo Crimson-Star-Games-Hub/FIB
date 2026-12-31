@@ -15,7 +15,7 @@ const MAP_ROOMS: Array = [
 	{"name": "Habitació 3 (Jonatan)", "floor": 0, "x0": 8.0, "x1": 15.0, "z0": 3.0, "z1": 14.0, "kind": "room", "desc": "Habitació 3 de la planta baixa, al fons del passadís (hi és en Jonatan)."},
 	{"name": "Habitació 4", "floor": 0, "x0": -6.0, "x1": 1.0, "z0": -14.0, "z1": -3.0, "kind": "room", "desc": "Habitació 4 de la planta baixa."},
 	{"name": "Habitació 5", "floor": 0, "x0": 1.0, "x1": 8.0, "z0": -14.0, "z1": -3.0, "kind": "room", "desc": "Habitació 5 de la planta baixa."},
-	{"name": "Habitació 6", "floor": 0, "x0": 8.0, "x1": 15.0, "z0": -14.0, "z1": -3.0, "kind": "room", "desc": "Habitació 6 de la planta baixa."},
+	{"name": "Habitació 6", "floor": 0, "x0": 8.0, "x1": 15.0, "z0": -14.0, "z1": -3.0, "kind": "room", "desc": "Habitació 6 de la planta baixa. S'hi pot construir."},
 	{"name": "Replà de l'escala", "floor": 1, "x0": -18.0, "x1": -6.0, "z0": -14.0, "z1": 14.0, "kind": "corridor", "desc": "Replà de l'escala a la planta alta, sobre la recepció."},
 	{"name": "Passadís (planta alta)", "floor": 1, "x0": -6.0, "x1": 15.0, "z0": -3.0, "z1": 3.0, "kind": "corridor", "desc": "Passadís de la planta alta, amb les habitacions 7 a 12."},
 	{"name": "Habitació 7", "floor": 1, "x0": -6.0, "x1": 1.0, "z0": 3.0, "z1": 14.0, "kind": "room", "desc": "Habitació 7 de la planta alta."},
@@ -111,8 +111,8 @@ func _init() -> void:
 	decals = {
 		"seed": 1105, "wall_h": 2.95, "walls": 16, "floors": 8,
 		"posters": ["poster_mercado"], "graffiti": 1, "blood": 1,
-		"oil": 0.3, "damp": 0.8, "moss": 0.5, "rust": 0.3,
+		"oil": 0.0, "damp": 0.7, "moss": 0.0, "rust": 0.0,
 	}
 	dressing = {
-		"seed": 3105, "papers": 3, "cables": 1, "weeds": 0, "tarps": 1, "drapes": 2, "panels": 0,
+		"seed": 3105, "papers": 3, "cables": 1, "weeds": 0, "tarps": 0, "drapes": 0, "panels": 0,
 	}

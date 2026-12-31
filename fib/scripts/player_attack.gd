@@ -18,11 +18,22 @@ var _player: CharacterBody3D
 var _camera: Camera3D
 ## Retrocés pendent de tornar (radians).
 var _recoil := 0.0
+## On ha tocat el món l'últim atac.
+var _last_strike := Vector3.ZERO
 
 
 func _init(player: CharacterBody3D, camera: Camera3D) -> void:
 	_player = player
 	_camera = camera
+	_prepare_effects.call_deferred()
+
+
+## Els efectes es carreguen en entrar a l'escena i no amb el primer tret.
+func _prepare_effects() -> void:
+	if is_instance_valid(_player) and _player.is_inside_tree() and is_instance_valid(_camera):
+		var fx := ImpactEffects.of(_player)
+		if fx.is_inside_tree():
+			fx.warm_up(_camera)
 
 
 ## Resol l'atac amb `weapon` (null = punys). `power_mult` és el del cop
@@ -33,11 +44,15 @@ func perform(weapon: ItemDef, power_mult: float = 1.0) -> bool:
 	var exclude := _excluded()
 	var count := ShotModel.pellets(weapon)
 	var spread := _spread(weapon)
+	var fx := ImpactEffects.of(_player)
 	var basis := _aim_basis(weapon, space, exclude)
+	if fx != null and ShotModel.smoke(weapon) > 0.0 and _player.get("_viewmodel") != null:
+		fx.muzzle(_player._viewmodel.muzzle_point(), -_camera.global_basis.z, ShotModel.smoke(weapon))
 	# Els perdigons que toquen el mateix cos se sumen en un sol cop: un sol
 	# número al HUD, un sol crític i una sola resistència.
 	var shares := {}
 	var places := {}
+	var struck: StringName = &""
 	for i in range(count):
 		var dir := ShotModel.deviate(basis, spread, randf(), randf())
 		var query := PhysicsRayQueryParameters3D.create(
@@ -47,12 +62,17 @@ func perform(weapon: ItemDef, power_mult: float = 1.0) -> bool:
 		# gossos mutants o NPCs); parets, portes i mobles aturen el raig.
 		var target = hit.get("collider")
 		if target == null or not target.has_method("take_damage"):
+			if target != null and fx != null:
+				struck = fx.strike(hit, dir, not Combat.is_melee(weapon))
+				_last_strike = hit["position"]
 			continue
 		var share := ShotModel.falloff(weapon, from.distance_to(hit["position"])) / float(count)
 		shares[target] = float(shares.get(target, 0.0)) + share
 		places[target] = hit["position"]
 	for target in shares:
 		_damage(target, weapon, places[target], shares[target] * power_mult)
+	if shares.is_empty() and not struck.is_empty():
+		AudioDirector.play_impact(ImpactSurface.sound(struck), _last_strike)
 	_kick(ShotModel.recoil(weapon))
 	return not shares.is_empty()
 
@@ -134,8 +154,13 @@ func _damage(target: Object, weapon: ItemDef, where: Vector3, share: float) -> v
 	GameState.digestion.interrupt()
 	if applied <= 0.0:
 		return
+	var machine := target is Enemy and not target is MutantDog
+	var fx := ImpactEffects.of(_player)
+	if fx != null:
+		fx.wound(where, _camera.global_position.direction_to(where), machine,
+			ImpactEffects.MELEE_STRENGTH if Combat.is_melee(weapon) else 1.0)
 	_player.add_trauma(0.12 if Combat.is_melee(weapon) else 0.06)
-	var material: StringName = &"metal" if target is Enemy and not target is MutantDog else &"flesh"
+	var material: StringName = &"metal" if machine else &"flesh"
 	var audio := _player.get_node_or_null("/root/AudioDirector")
 	if audio != null:
 		audio.call("play_impact", material, where)

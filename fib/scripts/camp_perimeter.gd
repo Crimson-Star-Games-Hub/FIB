@@ -227,8 +227,8 @@ func _build_gate(parent: Node3D) -> void:
 	var gy: float = TERRAIN_SCRIPT.height(0.0, GATE_Z)
 	# Biga de fusta nua que travessa la porta entre els dos pals: sense rètol
 	# ni cap senyal que delati el campament.
-	_b.mesh_box(Vector3(8.05, 0.28, 0.30), Vector3(0.0, gy + GATE_BEAM_Y, GATE_Z),
-		_b.mat("wood_dark"), Vector3.ZERO, gate)
+	_b.camp("gate_beam", Vector3(0.0, gy + GATE_BEAM_Y - 0.50, GATE_Z), 0.0, 1.0, false,
+		"LlindaPorta", gate)
 	# Barricades de ferralla a banda i banda, fora del pas del camí.
 	var east := _group_at(gate, BARRIER_EAST_POS, BARRIER_EAST_YAW, "BarricadaEst")
 	var ey: float = TERRAIN_SCRIPT.height(BARRIER_EAST_POS.x, BARRIER_EAST_POS.z)
@@ -349,9 +349,9 @@ func _place_torch(parent: Node3D, pos: Vector3, yaw_deg: float, node_name: Strin
 	var gy: float = TERRAIN_SCRIPT.height(pos.x, pos.z)
 	_b.camp("torch_post", Vector3(pos.x, gy, pos.z), yaw_deg, 0.96, false, node_name, parent)
 	_b.add_cylinder_collision(parent, Vector3(pos.x, gy, pos.z), 0.16, 2.5, "ColisioTorxa")
-	FIRE_SCRIPT.add_light(parent, Vector3(pos.x + 0.1, gy + 2.88, pos.z + 0.04),
+	FIRE_SCRIPT.add_light(parent, Vector3(pos.x, gy + 2.88, pos.z),
 		_b.WARM_FIRE, 1.95, 10.5, false, false, pos.x * 0.37 + pos.z * 0.11, "LlumTorxa")
-	FIRE_SCRIPT.add_particles(parent, Vector3(pos.x + 0.1, gy + 2.84, pos.z + 0.04),
+	FIRE_SCRIPT.add_particles(parent, Vector3(pos.x, gy + 2.84, pos.z),
 		0.42, false, 6)
-	FIRE_SCRIPT.add_flame(parent, Vector3(pos.x + 0.096, gy + 2.68, pos.z - 0.03),
+	FIRE_SCRIPT.add_flame(parent, Vector3(pos.x, gy + 2.66, pos.z),
 		0.58, pos.x * 0.37 + pos.z * 0.19, "FlamaTorxa")

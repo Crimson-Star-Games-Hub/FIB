@@ -24,12 +24,22 @@ const REPLACEMENTS := {
 	"bus_stop": "bus_shelter",
 	"fountain": "fountain_stone",
 	"power_pole": "power_pole_wood",
+	"gas_canopy": "service_canopy",
+	"gas_shop": "service_shop",
+	"gas_totem": "price_totem",
+	"fuel_pump": "pump_sixties",
+	"market_stall": "stall_canvas",
+	"market_shelf": "shelf_goods",
+	"produce_crate": "crate_produce",
+	"dumpster": "dumpster_steel",
+	"barrel": "drum_steel",
+	"crate": "crate_slats",
+	"container": "container_box",
 }
 ## Arbres morts: dues espècies que s'alternen, cadascuna amb la seva escala.
 const DEAD_TREES: Array = [["dead_tree_oak", 1.18], ["dead_tree_olive", 1.30]]
 ## Color de l'arrebossat de cada casa (el material `MAT_BrickRaw` del model).
 const HOUSE_WALLS: Array[String] = ["MAT_TownWallCream", "MAT_TownWallOchre", "MAT_TownWallRose"]
-const FACTORY_WALL := "MAT_TownWallBrick"
 ## Tàpies en ruïnes: llargada del tram modelat i mida de la col·lisió.
 const RUIN_WALL_LENGTH := 4.6
 const RUIN_WALL_COLLIDER := Vector3(4.6, 1.5, 0.35)
@@ -38,6 +48,9 @@ const RUIN_WALL_COLLIDER := Vector3(4.6, 1.5, 0.35)
 const RUBBLE_SCALE := 0.8
 const PAINTS: Array[String] = ["MAT_CarPaint", "MAT_CarPaintGreen", "MAT_CarPaintBlue",
 	"MAT_CarPaintOchre", "MAT_CarPaintRed"]
+
+## Colors dels contenidors i bidons.
+const YARD_PAINTS: Array[String] = ["MAT_YardGreen", "MAT_YardBlue", "MAT_YardCream", "MAT_YardRed"]
 
 ## Pas de vianants del Carrer Major (Z inicial i final).
 const CROSSING_Z := Vector2(53.6, 56.0)
@@ -74,6 +87,16 @@ static func dead_tree_for(pos: Vector3) -> Array:
 ## Canvia el totxo d'un edifici pel mur `wall`.
 static func paint_walls(building: Node3D, wall: String) -> void:
 	_swap_material(building, "MAT_BrickRaw", RasoMaterialLibrary.get_material(wall))
+
+
+## Canvia la fusta pintada (porticons, marcs, bigues vistes) d'una casa.
+static func paint_joinery(building: Node3D, joinery: Material) -> void:
+	_swap_material(building, "MAT_HouseJoinery", joinery)
+
+
+## Canvia la pintura d'una fulla de porta que no és una `Door`.
+static func paint_door(leaf: Node3D, paint: Material) -> void:
+	_swap_material(leaf, "MAT_DoorPaint", paint)
 
 
 static func _swap_material(model: Node3D, from: String, to: Material) -> void:
@@ -133,6 +156,12 @@ static func street_asphalt() -> ShaderMaterial:
 static func paint_car(car: Node3D, pos: Vector3) -> void:
 	var index := absi(int(floor(pos.x * 3.0)) * 7 + int(floor(pos.z * 3.0)) * 5) % PAINTS.size()
 	_swap_material(car, "MAT_CarPaint", RasoMaterialLibrary.get_material(PAINTS[index]))
+
+
+## Pinta un contenidor o un bidó segons on és, amb la mateixa idea que els cotxes.
+static func paint_yard(prop: Node3D, pos: Vector3) -> void:
+	var index := absi(int(floor(pos.x * 1.3)) * 3 + int(floor(pos.z * 1.7)) * 5) % YARD_PAINTS.size()
+	_swap_material(prop, "MAT_YardPaint", RasoMaterialLibrary.get_material(YARD_PAINTS[index]))
 
 
 ## Terra de la plaça: una sola llosa plana (les peces les dibuixa el shader) i

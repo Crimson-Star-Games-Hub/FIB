@@ -1,7 +1,7 @@
 extends Node3D
 ## Búnker secret de l'Inhibidor amb estètica **Brutalista/Racionalista**:
-## formigó vist nervat, portals amb llinda, sòcols olive i equipament hero fet
-## a Blender (`BrutalistAssets`). Conserva la planta de joc:
+## formigó encofrat, pòrtics, sòcol oliva i equipament fet a Blender
+## (`BunkerShell`, `BunkerProps`). Conserva la planta de joc:
 ##   - Túnel de ventilació (Z 8,2..16,2) amb la porta de tornada al clavegueram.
 ##   - Vestíbul de seguretat (X −8..8, Z −6..8).
 ##   - Passadís de control (X −4..4, Z −12..−6).
@@ -61,8 +61,8 @@ var _buzz_audio = null
 
 
 func _ready() -> void:
-	_shell = BunkerShellScript.new(self, _flicker_lights, _flicker_base)
-	_props = BunkerPropsScript.new(self, _shell, _flicker_lights, _flicker_base,
+	_shell = BunkerShellScript.new(self)
+	_props = BunkerPropsScript.new(self, _flicker_lights, _flicker_base,
 		_alarm_lights, _alarm_base)
 	_shell.build_tunnel()
 	_shell.build_lobby()
@@ -133,9 +133,7 @@ func _build_tunnel_door() -> void:
 	door.width = 1.8
 	door.height = 2.6
 	door.position = Vector3(0.0, 1.3, 15.9)
-	door.panel_material = _shell.metal_mat
 	door.metal_door = true
-	door.handle_material = _shell.rust_mat
 	door.scene_path = SceneTransitionsScript.scene_path("clavegueram")
 	door.transition_title = "CLAVEGUERAM"
 	door.arrival_id = &"clavegueram_from_bunker"
@@ -159,9 +157,6 @@ func _build_bunker_doors() -> void:
 		door.position = pos
 		door.rotation.y = float(entry.get("yaw", 0.0))
 		door.open_angle = PI * 0.5
-		door.panel_material = _shell.metal_mat
-		door.frame_material = _shell.steel_dark_mat
-		door.hazard_material = _shell.hazard_yellow_mat
 		door.glass_material = glass
 		add_child(door)
 

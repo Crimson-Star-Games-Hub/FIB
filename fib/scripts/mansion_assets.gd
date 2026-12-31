@@ -47,6 +47,15 @@ const MODELS := {
 	&"wardrobe": "AD_Wardrobe",
 	&"streetlamp": "AD_StreetLamp",
 	&"gate_pillar": "AD_GatePillar",
+	&"piano": "AD_GrandPiano",
+	&"shell_hall": "AD_MansionHall",
+	&"shell_stairs": "AD_MansionStairs",
+	&"shell_banquet": "AD_MansionBanquet",
+	&"shell_ballroom": "AD_MansionBallroom",
+	&"shell_service": "AD_MansionService",
+	&"shell_gallery": "AD_MansionGallery",
+	&"shell_suites_west": "AD_MansionSuitesWest",
+	&"shell_suites_east": "AD_MansionSuitesEast",
 }
 
 ## Fase C: variants d'aspecte per als props repetits. L'àlies no canvia; cada
@@ -118,6 +127,12 @@ const HOSPITAL_MODELS := {
 	&"gas_panel": "BH_WallGasPanel",
 	&"caution_sign": "BH_CautionSign",
 	&"bin": "BH_WasteBin",
+	&"nurse_station": "BH_NurseStation",
+	&"wall_tv": "BH_WallTV",
+	&"water_dispenser": "BH_WaterDispenser",
+	&"stool": "BH_Stool",
+	&"wall_oxygen": "BH_WallOxygen",
+	&"radiator": "BH_Radiator",
 }
 
 ## Àlies curt -> fitxer GLB del kit Brutalista de l'Església de El Raso.
@@ -143,6 +158,11 @@ const CHURCH_MODELS := {
 	&"debris_pile": "CH_DebrisPile",
 	&"slit_window": "CH_SlitWindow",
 	&"sacristy_cabinet": "CH_SacristyCabinet",
+	&"credence_table": "CH_CredenceTable",
+	&"sacristy_table": "CH_SacristyTable",
+	&"side_altar": "CH_SideAltar",
+	&"tabernacle_plinth": "CH_TabernaclePlinth",
+	&"retable": "CH_Retable",
 }
 
 ## Àlies curt -> fitxer GLB del kit Brutalista de l'Ajuntament.
@@ -177,6 +197,9 @@ const AJUNTAMENT_MODELS := {
 	&"bin": "AH_Bin",
 	&"rug": "AH_Rug",
 	&"desk_lamp": "AH_DeskLamp",
+	&"portrait_b": "AH_PortraitB",
+	&"pendant_globe": "AH_PendantGlobe",
+	&"atrium_chandelier": "AH_AtriumChandelier",
 }
 
 ## Àlies curt -> fitxer GLB del kit Brutalista de les cases d'El Raso.

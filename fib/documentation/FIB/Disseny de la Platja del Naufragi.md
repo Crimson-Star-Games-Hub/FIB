@@ -59,14 +59,15 @@ El **CSCL Europa** (`PB_CSCLEuropa`, 39.484 triangles, 13 materials) té:
 
 ## Camí de sortida d'El Raso
 
-És un **camí de grava continu** al final del carrer de l'Hospital (`X ≈ 80, Z −31`): una cinta de 7 m amb vorals de 9,4 m i vores ondulades que surt de la plaça (X 34) i s'endinsa al bosc fins a la boira (X 159), sense cap marc de porta, túnel, cresta de terra ni placa de sorra. Així el camí sembla que segueixi cap a la costa i la càrrega de l'escena següent és automàtica.
+És un **camí de grava continu** al final del carrer de l'Hospital (`X ≈ 80, Z −31`): una cinta de 7 m amb vorals de 9,4 m i vores ondulades que surt de la plaça (X 34) i s'endinsa al bosc fins a la boira (X 159), amb un revolt a partir de X 96 perquè no se'n vegi el final, sense cap marc de porta, túnel, cresta de terra ni placa de sorra. Així el camí sembla que segueixi cap a la costa i la càrrega de l'escena següent és automàtica.
 
 - **Sense porta ni marc:** `scene_exit_trigger.gd` és un `Area3D` (X 81, 12 m d'ample) que detecta el pas del jugador i carrega la platja automàticament. No cal mirar res ni prémer [E].
 - **Cartell de fusta «PLAYA DEL CAMPO»** a la vora del camí, per indicar on porta.
 - Arribada `platja_naufragi_from_raso` (al fons del congost de la platja, mirant a la cala).
 - Tornada `raso_from_platja_naufragi` (sobre el camí de grava, mirant cap al poble).
 - Les dues arestes viuen a la taula única `scripts/scene_transitions.gd`.
-- El capdamunt del camí de la platja també té un trigger automàtic, sense porta ni paret: caminar fins al fons del congost torna a El Raso.
+- El capdamunt del camí de la platja també té un trigger automàtic, sense porta ni paret: en arribar-hi es torna a El Raso. El camí hi continua (`PlatjaTerrain.PATH_BEYOND`): el congost gira cap a ponent i les parets de roca (`PlatjaCliffs._build_beyond`) en tapen el final.
+- **Col·lisió de les roques:** la caixa de cada roca fa la mida del model (`rock_model.gd`). Fins al 2026-12-30 s'escalava dos cops i una paret invisible tancava el camí entre Z 24 i Z 62.
 
 ## Mapa
 

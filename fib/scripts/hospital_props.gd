@@ -3,6 +3,8 @@ extends RefCounted
 ## Mobiliari i equipament de l'Hospital Central amb el kit Brutalista de
 ## Blender (`MansionAssets.spawn_hospital`) i peces funcionals senzilles.
 
+const RUBBLE_SCALE := 0.62
+const RUBBLE_SPREAD := 2.75
 const MISSION_ASSETS := preload("res://scripts/mansion_assets.gd")
 const LIGHT_PROJECTOR := preload("res://scripts/light_projector_library.gd")
 
@@ -64,7 +66,7 @@ func build_recovery_ward() -> void:
 	_hero("oxygen", Vector3(-30.2, 0.0, -4.5), -15.0, false)
 	# Post de control d'infermeria i radiador.
 	nurse_station(Vector3(-21.0, 0.0, 12.0), PI)
-	radiator(Vector3(-31.74, 0.55, 4.0), PI * 0.5, 3.0)
+	radiator(Vector3(-31.74, 0.55, 4.0), PI * 0.5)
 	_hero("office_chair", Vector3(-21.0, 0.0, 10.75), 0.0, true)
 	# Faristol de cures amb safata i papers.
 	_hero("cabinet", Vector3(-24.2, 0.0, 8.6), 90.0, true)
@@ -90,49 +92,20 @@ func curtain_bay(cx: float, cz: float, width: float) -> void:
 	_shell.mesh_box(Vector3(width, 0.06, 0.06), Vector3(cx, height, cz), _shell._metal_mat)
 	var panels := 4
 	var panel_w := (width - 0.24) / float(panels)
-	var panel_h := height - 0.02
 	for i in range(panels):
-		var px := cx - width * 0.5 + 0.12 + panel_w * (float(i) + 0.5)
-		var pz := cz + (0.035 if i % 2 == 0 else -0.035)
-		_shell.mesh_box(Vector3(panel_w - 0.03, panel_h, 0.03), Vector3(px, panel_h * 0.5, pz), _shell._curtain_mat)
+		var cloth := MeshInstance3D.new()
+		cloth.mesh = HospitalFinishes.curtain_mesh(panel_w * 0.94, height - 0.32, int(cx * 7.0 + cz * 3.0) + i)
+		cloth.material_override = _shell._curtain_mat
+		cloth.position = Vector3(cx - width * 0.5 + 0.12 + panel_w * (float(i) + 0.5), height - 0.02, cz)
+		_shell._world.add_child(cloth)
 
 
 func wall_oxygen(pos: Vector3, yaw: float) -> void:
-	var root := Node3D.new()
-	root.position = pos
-	root.rotation.y = yaw
-	_world.add_child(root)
-	_shell.mesh_box(Vector3(0.48, 0.34, 0.10), Vector3(0, 0, 0.05), _shell._white_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(0.50, 0.04, 0.12), Vector3(0, 0.18, 0.066), _shell._steel_dark_mat, Vector3.ZERO, root)
-	for sx in [-0.12, 0.08]:
-		_shell.mesh_cylinder(0.035, 0.12, Vector3(sx, 0.02, 0.13), _shell._metal_mat, Vector3(PI * 0.5, 0, 0), root)
-		_shell.mesh_box(Vector3(0.05, 0.05, 0.04), Vector3(sx, 0.12, 0.13), _shell._green_paint_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(0.30, 0.03, 0.02), Vector3(0, -0.11, 0.11), _shell._red_paint_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(0.06, 0.20, 0.03), Vector3(0.20, -0.06, 0.12), _shell._green_paint_mat, Vector3.ZERO, root)
+	_hero("wall_oxygen", pos, rad_to_deg(yaw))
 
 
 func nurse_station(pos: Vector3, yaw: float) -> void:
-	var station := Node3D.new()
-	station.name = "PostInfermeria"
-	station.position = pos
-	station.rotation.y = yaw
-	_world.add_child(station)
-	_shell.mesh_box(Vector3(2.80, 0.07, 0.90), Vector3(0, 1.0, 0), _shell._plywood_mat, Vector3.ZERO, station)
-	_shell.mesh_box(Vector3(2.86, 0.035, 0.94), Vector3(0, 0.955, 0), _shell._steel_dark_mat, Vector3.ZERO, station)
-	for sx in [-1.25, 1.25]:
-		for sz in [-0.35, 0.35]:
-			_shell.mesh_box(Vector3(0.06, 0.96, 0.06), Vector3(sx, 0.48, sz), _shell._metal_mat, Vector3.ZERO, station)
-	_shell.mesh_box(Vector3(2.62, 0.72, 0.04), Vector3(0, 0.56, 0.38), _shell._paint_green_mat, Vector3.ZERO, station)
-	_shell.mesh_box(Vector3(2.64, 0.05, 0.05), Vector3(0, 0.94, 0.39), _shell._steel_dark_mat, Vector3.ZERO, station)
-	# Monitor orientat al personal, teclat i papers
-	_shell.mesh_box(Vector3(0.52, 0.36, 0.14), Vector3(-0.7, 1.24, 0.10), _shell._steel_dark_mat, Vector3.ZERO, station)
-	_shell.mesh_box(Vector3(0.42, 0.26, 0.02), Vector3(-0.7, 1.24, 0.025), _shell._screen_mat, Vector3.ZERO, station)
-	_shell.mesh_box(Vector3(0.15, 0.04, 0.12), Vector3(-0.7, 1.05, 0.10), _shell._dark_mat, Vector3.ZERO, station)
-	_shell.mesh_box(Vector3(0.42, 0.025, 0.15), Vector3(-0.65, 1.05, -0.20), _shell._dark_mat, Vector3.ZERO, station)
-	_shell.mesh_box(Vector3(0.25, 0.02, 0.33), Vector3(0.45, 1.045, -0.05), _shell._paper_mat, Vector3(0, 0.25, 0), station)
-	_shell.mesh_box(Vector3(0.28, 0.07, 0.20), Vector3(0.95, 1.07, 0.15), _shell._dark_mat, Vector3.ZERO, station)
-	_shell.mesh_box(Vector3(0.32, 0.19, 0.11), Vector3(0.95, 1.18, 0.15), _shell._dark_mat, Vector3.ZERO, station)
-	PropCollision.add_box(station, Vector3(2.86, 1.0, 0.94), Vector3(0, 0.5, 0))
+	_hero("nurse_station", pos, rad_to_deg(yaw), true)
 
 
 # ============================================================================
@@ -174,30 +147,11 @@ func build_reception() -> void:
 
 func wall_tv(pos: Vector3) -> void:
 	# Televisor de tub penjat a la paret sud, mirant cap al nord (interior).
-	var root := Node3D.new()
-	root.position = pos
-	root.rotation.y = PI
-	_world.add_child(root)
-	_shell.mesh_box(Vector3(1.90, 1.15, 0.12), Vector3(0, 0, 0.06), _shell._steel_dark_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(1.68, 0.94, 0.02), Vector3(0, 0, 0.13), _shell._screen_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(0.55, 0.10, 0.18), Vector3(0, -0.32, 0.18), _shell._dark_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(0.45, 0.35, 0.06), Vector3(-0.55, 0.05, 0.04), _shell._metal_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(0.45, 0.35, 0.06), Vector3(0.55, 0.05, 0.04), _shell._metal_mat, Vector3.ZERO, root)
+	_hero("wall_tv", pos, 180.0)
 
 
 func water_dispenser(pos: Vector3, yaw: float) -> void:
-	var root := Node3D.new()
-	root.position = pos
-	root.rotation.y = yaw
-	_world.add_child(root)
-	_shell.mesh_box(Vector3(0.55, 0.95, 0.50), Vector3(0, 0.48, 0), _shell._white_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(0.60, 0.062, 0.56), Vector3(0, 0.037, 0), _shell._steel_dark_mat, Vector3.ZERO, root)
-	_shell.mesh_cylinder(0.17, 0.36, Vector3(0, 1.15, 0.02), _shell._glass_mat, Vector3.ZERO, root)
-	_shell.mesh_cylinder(0.07, 0.06, Vector3(0, 1.35, 0.02), _shell._steel_dark_mat, Vector3.ZERO, root)
-	for sx in [-0.11, 0.11]:
-		_shell.mesh_box(Vector3(0.06, 0.10, 0.12), Vector3(sx, 0.78, 0.30), _shell._red_paint_mat if sx < 0 else _shell._green_paint_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(0.40, 0.16, 0.05), Vector3(0, 0.42, 0.28), _shell._dark_mat, Vector3.ZERO, root)
-	PropCollision.add_box(root, Vector3(0.6, 1.3, 0.55), Vector3(0, 0.65, 0))
+	_hero("water_dispenser", pos, rad_to_deg(yaw), true)
 
 
 func bin(pos: Vector3) -> void:
@@ -280,16 +234,7 @@ func build_operating_room() -> void:
 
 
 func stool(pos: Vector3) -> void:
-	var root := Node3D.new()
-	root.position = pos
-	_world.add_child(root)
-	_shell.mesh_cylinder(0.24, 0.07, Vector3(0, 0.56, 0), _shell._green_paint_mat, Vector3.ZERO, root)
-	_shell.mesh_cylinder(0.035, 0.55, Vector3(0, 0.275, 0), _shell._metal_mat, Vector3.ZERO, root)
-	for i in range(5):
-		var a := TAU * float(i) / 5.0
-		_shell.mesh_box(Vector3(0.28, 0.04, 0.04), Vector3(cos(a) * 0.17, 0.04, sin(a) * 0.17), _shell._metal_mat, Vector3(0, a, 0), root)
-		_shell.mesh_cylinder(0.035, 0.04, Vector3(cos(a) * 0.31, 0.04, sin(a) * 0.31), _shell._dark_mat, Vector3(0, 0, PI * 0.5), root)
-	_shell.mesh_cylinder(0.20, 0.03, Vector3(0, 0.26, 0), _shell._metal_mat, Vector3.ZERO, root)
+	_hero("stool", pos)
 
 
 # ============================================================================
@@ -360,7 +305,7 @@ func build_storage_rooms() -> void:
 	_hero("pallet", Vector3(30.4, 0.0, 25.6), 0.0, true)
 	_hero("pallet", Vector3(28.7, 0.0, 17.5), -8.0, true)
 	_hero("drum", Vector3(21.2, 0.0, 24.6), 10.0, true)
-	_hero("drum", Vector3(21.85, 0.0, 24.2), 55.0, true)
+	_hero("drum", Vector3(22.05, 0.0, 24.2), 55.0, true)
 	_hero("privacy_screen", Vector3(29.2, 0.0, 22.2), 80.0, true)
 	# Punts de botí històrics preservats, ara amb models de Blender: el catàleg
 	# de props saquejables hi adjunta el LootContainer invisible.
@@ -371,43 +316,21 @@ func build_storage_rooms() -> void:
 	_hero("locker", Vector3(21.5, 0.0, 27.3), 180.0, true)
 
 
-func radiator(pos: Vector3, yaw: float, width: float) -> void:
-	var root := Node3D.new()
-	root.position = pos
-	root.rotation.y = yaw
-	_world.add_child(root)
-	for i in range(8):
-		_shell.mesh_box(Vector3(0.055, 0.62, 0.09), Vector3(-width * 0.45 + float(i) * width / 7.0, 0, 0.05),
-			_shell._metal_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(width, 0.06, 0.08), Vector3(0, 0.29, 0.05), _shell._metal_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(width, 0.06, 0.08), Vector3(0, -0.29, 0.05), _shell._metal_mat, Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(0.18, 0.10, 0.05), Vector3(width * 0.5 - 0.1, 0.22, 0.05), _shell._rust_mat, Vector3.ZERO, root)
+func radiator(pos: Vector3, yaw: float) -> void:
+	_hero("radiator", pos, rad_to_deg(yaw))
 
 
 func build_rubble() -> void:
 	var rubble := _group("Runa")
 	var piles := [
 		Vector3(-27.0, 0.0, 23.0), Vector3(-4.0, 0.0, -24.0),
-		Vector3(4.0, 0.0, 25.0), Vector3(11.5, 0.0, -21.5),
+		Vector3(4.0, 0.0, 23.4), Vector3(11.5, 0.0, -21.5),
 		Vector3(27.5, 0.0, 2.0), Vector3(-21.0, 0.0, -18.5),
-		Vector3(11.0, 0.0, 3.0), Vector3(-13.0, 0.0, -12.0),
+		Vector3(12.8, 0.0, 3.0), Vector3(-13.0, 0.0, -12.0),
 	]
 	for center in piles:
-		for i in range(14):
-			# El radi es manté dins del marge de les parets (el centre de cada
-			# pila ja és a >= 2,8 m de la cara interior del mur més proper).
-			var offset := Vector3(_rng.randf_range(-2.0, 2.0), 0.0, _rng.randf_range(-2.0, 2.0))
-			var size := Vector3(_rng.randf_range(0.12, 0.75), _rng.randf_range(0.08, 0.35), _rng.randf_range(0.12, 0.75))
-			var rot := Vector3(_rng.randf_range(-0.8, 0.8), _rng.randf_range(0.0, TAU), _rng.randf_range(-0.8, 0.8))
-			var y := _shell.half_extent_y(size, rot) - 0.01
-			var mat: Material = _shell._concrete_light_mat if i % 3 != 0 else _shell._rust_mat
-			_shell.mesh_box(size, center + offset + Vector3(0, y, 0), mat, rot, rubble)
-		var big_size := Vector3(1.8, 0.22, 1.2)
-		var big_rot := Vector3(0, _rng.randf_range(0, TAU), deg_to_rad(_rng.randf_range(-8, 8)))
-		var big_y := _shell.half_extent_y(big_size, big_rot) - 0.01
-		_shell.mesh_box(big_size, center + Vector3(0, big_y, 0), _shell._concrete_light_mat, big_rot, rubble)
-	for i in range(24):
-		var x := _rng.randf_range(-30.0, 30.0)
-		var z := _rng.randf_range(-26.0, 26.0)
-		var size := Vector3(_rng.randf_range(0.15, 0.5), 0.03, _rng.randf_range(0.15, 0.5))
-		_shell.mesh_box(size, Vector3(x, 0.05, z), _shell._concrete_light_mat, Vector3(0, _rng.randf_range(0, TAU), 0), rubble)
+		RasoAssets.spawn(rubble, "rubble_chunks", center, _rng.randf_range(0.0, 360.0), RUBBLE_SCALE)
+		for i in range(2):
+			var offset := Vector3.FORWARD.rotated(Vector3.UP, _rng.randf_range(0.0, TAU)) * RUBBLE_SPREAD
+			var spot: Vector3 = (center + offset).clamp(Vector3(-30.0, 0.0, -26.0), Vector3(30.0, 0.0, 26.0))
+			RasoAssets.spawn(rubble, "rubble_chunks", spot, _rng.randf_range(0.0, 360.0), RUBBLE_SCALE * 0.3)

@@ -94,33 +94,19 @@ static func plank_mesh(width: float, height: float, depth: float, seed: int) -> 
 				var cc: int = off + (r + 1) * cols + c + 1
 				var d: int = off + (r + 1) * cols + c
 				if side == 0:
-					indices.append_array(PackedInt32Array([a, b, cc, a, cc, d]))
+					indices.append_array(PackedInt32Array([a, cc, b, a, d, cc]))
 				else:
-					indices.append_array(PackedInt32Array([a, d, cc, a, cc, b]))
+					indices.append_array(PackedInt32Array([a, cc, d, a, b, cc]))
 	# Cantells: connectem frontera frontal i posterior (doble sentit per seguretat).
-	var edge_pairs: Array = []
-	for c: int in cols:
-		edge_pairs.append([0 * cols + c, 1 * cols + c])
-		edge_pairs.append([ny * cols + c, ny * cols + c + 1])
-	for r: int in rows:
-		edge_pairs.append([r * cols, r * cols + 1])
-		edge_pairs.append([r * cols + nx, (r + 1) * cols + nx])
-	for pair in edge_pairs:
-		var i0: int = pair[0]
-		var i1: int = pair[1]
-		if i1 >= rows * cols:
-			i1 = rows * cols - 1
-		var f0 := i0
-		var f1 := i1
-		var b0 := rows * cols + i0
-		var b1 := rows * cols + i1
-		var vi := verts.size()
-		for src in [f0, f1, b1, b0]:
-			verts.append(verts[src])
-			normals.append((verts[src] - Vector3(0.0, height * 0.5, 0.0)).normalized())
-			colors.append(Color(0.9, 0.7, 0.5, 0.85))
-		indices.append_array(PackedInt32Array([vi, vi + 1, vi + 2, vi, vi + 2, vi + 3]))
-		indices.append_array(PackedInt32Array([vi, vi + 2, vi + 1, vi, vi + 3, vi + 2]))
+	var last := ny * cols
+	for c: int in nx:
+		_append_edge_quad(verts, normals, colors, indices, c, c + 1, rows * cols, Vector3.DOWN)
+		_append_edge_quad(verts, normals, colors, indices, last + c, last + c + 1, rows * cols, Vector3.UP)
+	for r: int in ny:
+		_append_edge_quad(verts, normals, colors, indices,
+			r * cols, (r + 1) * cols, rows * cols, Vector3.LEFT)
+		_append_edge_quad(verts, normals, colors, indices,
+			r * cols + nx, (r + 1) * cols + nx, rows * cols, Vector3.RIGHT)
 	return _make_mesh(verts, normals, colors, indices)
 
 
@@ -175,29 +161,30 @@ static func corrugated_patch_mesh(width: float, height: float, ribs: int,
 				var c0: int = a0 + gcols + 1
 				var d0: int = a0 + gcols
 				if side == 0:
-					indices.append_array(PackedInt32Array([a0, b0, c0, a0, c0, d0]))
+					indices.append_array(PackedInt32Array([a0, c0, b0, a0, d0, c0]))
 				else:
-					indices.append_array(PackedInt32Array([a0, d0, c0, a0, c0, b0]))
+					indices.append_array(PackedInt32Array([a0, c0, d0, a0, b0, c0]))
 	# Cantells amb gruix (doble sentit).
 	for c: int in cols:
-		_append_edge_quad(verts, normals, colors, indices, c, c + 1, stride)
+		_append_edge_quad(verts, normals, colors, indices, c, c + 1, stride, Vector3.DOWN)
 		_append_edge_quad(verts, normals, colors, indices,
-			rows * gcols + c, rows * gcols + c + 1, stride)
+			rows * gcols + c, rows * gcols + c + 1, stride, Vector3.UP)
 	for r: int in rows:
 		_append_edge_quad(verts, normals, colors, indices,
-			r * gcols, (r + 1) * gcols, stride)
+			r * gcols, (r + 1) * gcols, stride, Vector3.LEFT)
 		_append_edge_quad(verts, normals, colors, indices,
-			r * gcols + cols, (r + 1) * gcols + cols, stride)
+			r * gcols + cols, (r + 1) * gcols + cols, stride, Vector3.RIGHT)
 	return _make_mesh(verts, normals, colors, indices)
 
 
+## Cantell entre la cara de davant i la del darrere, que mira cap a `outward`.
 static func _append_edge_quad(verts: PackedVector3Array, normals: PackedVector3Array,
 		colors: PackedColorArray, indices: PackedInt32Array,
-		a: int, b: int, stride: int) -> void:
+		a: int, b: int, stride: int, outward: Vector3) -> void:
 	var vi := verts.size()
 	for src in [a, b, stride + b, stride + a]:
 		verts.append(verts[src])
-		normals.append(Vector3(0.0, 0.0, 1.0))
+		normals.append(outward)
 		colors.append(Color(0.8, 0.6, 0.4, 0.85))
 	indices.append_array(PackedInt32Array([vi, vi + 1, vi + 2, vi, vi + 2, vi + 3]))
 	indices.append_array(PackedInt32Array([vi, vi + 2, vi + 1, vi, vi + 3, vi + 2]))

@@ -1,8 +1,7 @@
 extends Node3D
-## Interior de l'**església catòlica de El Raso** — estètica Brutalista /
-## Racionalista: caixa de formigó vist, nau alta amb claristori i claraboia
-## lineal, naus laterals baixes, pòrtics de formigó en lloc d'arcs, vitralls
-## estrets de colors, oculus i equipament litúrgic del kit de Blender.
+## Interior de l'**església catòlica de El Raso** : església
+## de poble amb arcades de pedra, sostre de fusta, vitralls emplomats, retaule
+## daurat i equipament litúrgic del kit de Blender.
 ##
 ## L'arquitectura viu a `scripts/church_shell.gd` i el mobiliari a
 ## `scripts/church_props.gd`; aquest fitxer orquestra el món i munta les portes
@@ -32,8 +31,8 @@ func _ready() -> void:
 	_build_arcades()
 	_shell.build_roofs()
 	_build_apse()
-	_shell.build_windows()
-	_shell.build_details()
+	_shell.build_visual_shell()
+	_shell.build_signs()
 	_build_doors()
 	_build_furniture()
 	_build_lights()
@@ -86,11 +85,11 @@ func _build_doors() -> void:
 	# --- Porta de sortida a El Raso (sud) ---
 	var post_h := ChurchShellScript.DOOR_H - 0.01
 	_shell.mesh_box(Vector3(0.12, post_h, 0.22), Vector3(-1.42, 0.01 + post_h * 0.5, 15.71),
-		_shell._steel_dark_mat, Vector3.ZERO, root)
+		_shell._wood_mat, Vector3.ZERO, root)
 	_shell.mesh_box(Vector3(0.12, post_h, 0.22), Vector3(1.42, 0.01 + post_h * 0.5, 15.71),
-		_shell._steel_dark_mat, Vector3.ZERO, root)
+		_shell._wood_mat, Vector3.ZERO, root)
 	_shell.mesh_box(Vector3(2.92, 0.14, 0.18), Vector3(0.0, ChurchShellScript.DOOR_H + 0.06, 15.72),
-		_shell._steel_dark_mat, Vector3.ZERO, root)
+		_shell._wood_mat, Vector3.ZERO, root)
 	_shell.mesh_box(Vector3(2.9, 0.028, 0.30), Vector3(0.0, 0.016, 15.76),
 		_shell._bronze_mat, Vector3.ZERO, root)
 	var exit_door = DOOR_SCRIPT.new()
@@ -101,7 +100,7 @@ func _build_doors() -> void:
 	# enrasada amb la cara interior del mur i no endinsada a l'obertura.
 	exit_door.position = Vector3(0.0, 1.65, 15.72)
 	exit_door.rotation.y = PI
-	exit_door.panel_material = _shell._oak_mat
+	exit_door.panel_material = _shell._wood_mat
 	exit_door.handle_material = _shell._bronze_mat
 	exit_door.scene_path = SceneTransitionsScript.scene_path("raso")
 	exit_door.transition_title = "EL RASO"
@@ -112,9 +111,9 @@ func _build_doors() -> void:
 	var crypt_cy := SANCTUARY_H + 1.355
 	for sx in [CATACOMB_DOOR_X - 1.14, CATACOMB_DOOR_X + 1.14]:
 		_shell.mesh_box(Vector3(0.09, 2.7, 0.22), Vector3(sx, crypt_cy, -15.70),
-			_shell._steel_dark_mat, Vector3.ZERO, root)
+			_shell._wood_mat, Vector3.ZERO, root)
 	_shell.mesh_box(Vector3(2.37, 0.12, 0.22), Vector3(CATACOMB_DOOR_X, SANCTUARY_H + 2.765, -15.70),
-		_shell._steel_dark_mat, Vector3.ZERO, root)
+		_shell._wood_mat, Vector3.ZERO, root)
 	var crypt_door = DOOR_SCRIPT.new()
 	crypt_door.name = "PortaCatacumbes"
 	crypt_door.width = 2.2
@@ -122,7 +121,7 @@ func _build_doors() -> void:
 	# Al pla del marc de la paret nord (brancals a z=-15.70).
 	crypt_door.position = Vector3(CATACOMB_DOOR_X, SANCTUARY_H + 1.3, -15.70)
 	crypt_door.rotation.y = PI
-	crypt_door.panel_material = _shell._oak_mat
+	crypt_door.panel_material = _shell._wood_mat
 	crypt_door.handle_material = _shell._iron_mat
 	crypt_door.scene_path = SceneTransitionsScript.scene_path("catacumbes")
 	crypt_door.transition_title = "CATACUMBES DE EL RASO"

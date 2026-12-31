@@ -22,8 +22,11 @@ const BACKGROUND_FOLDERS: Array[String] = [
 
 ## Consells de mecàniques importants. Cada càrrega en mostra un a l'atzar.
 const MECHANIC_TIPS: Array[String] = [
+	"CONSTRUCCIÓ · A l'habitació 6 del Motel pots construir: prem [B], tria una peça amb [Q], gira-la amb la roda i posa-la amb el clic.",
+	"CONSTRUCCIÓ · Desmunta els mobles que no vulguis amb [R] per recuperar-ne materials, o desa'ls al magatzem amb [G] per posar-los més tard de franc.",
 	"PORTES · Mira una porta i prem [E] per obrir-la o tancar-la.",
 	"INVENTARI · Prem [I] per obrir l'inventari per categories: les piles d'objectes no tenen límit de quantitat; les armes i armadures no s'apilen.",
+	"OBJECTES EN 3D · A l'inventari [I], arrossega l'objecte de la fitxa amb el ratolí per girar-lo i mirar-te'l bé.",
 	"MAPA · Prem [M] per veure el plànol de la zona on ets; canvia a PROVINCIAL per veure les rutes de la província.",
 	"MAPA · La roda del ratolí allunya el plànol fins a veure'l sencer.",
 	"MAPA · Les zones que encara no has visitat surten com a siluetes amb «?» al plànol local; explora-les per revelar-ne el nom i la descripció.",
@@ -53,8 +56,12 @@ const MECHANIC_TIPS: Array[String] = [
 	"CADÈNCIA · Cada arma té el seu ritme; l'escopeta fa més mal però dispara més lent. A l'inventari [I] en veus la cadència.",
 	"RECÀRREGA · Prem [R] per recarregar amb les bales que portis a la motxilla. El HUD mostra les del carregador i les que et queden.",
 	"FOC AUTOMÀTIC · Amb un subfusell o un fusell automàtic, mantén premut el botó d'atac per continuar disparant.",
+	"HUD · Cada dada surt quan canvia o quan cal, i després s'amaga. Mantén [V] per veure-ho tot; a Opcions pots deixar-lo sempre a la vista.",
 	"MUNICIÓ · La pistola gasta Munició de Plom; l'escopeta, cartutxos, i l'Arc Voltage, bateries. Se'n troben a caixes, a sobre de gent armada, a les botigues i al banc de fabricació.",
 	"PUNTERIA · Amb una arma de foc, mantén el botó dret per apuntar: la vista s'acosta i l'arma es centra.",
+	"ESQUIVAR · Els cops i les mossegades es veuen venir: aparta't quan s'aixeca l'arma o el gos salta, i fallaran.",
+	"RECÀRREGA ENEMIGA · Qui et dispara també es queda sense bales. Si el sents recarregar, tens un parell de segons.",
+	"ENCANONAR · Apunta de prop algú pacífic amb el botó dret i aixecarà les mans.",
 	"PERSECUCIÓ · Si et perden de vista, et busquen a l'últim lloc on t'han vist i, al cap d'una estona, es rendeixen.",
 	"RESISTÈNCIA · Córrer, bloquejar i els cops forts gasten la mateixa barra. Si l'esgotes, et quedes venut uns segons.",
 	"COP FORT · Amb una arma cos a cos, mantén premut el clic esquerre per clavar un cop molt més fort.",

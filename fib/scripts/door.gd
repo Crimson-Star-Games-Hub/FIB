@@ -23,15 +23,24 @@ const LOOK_MIN_DOT := 0.8
 ## dimensions de la porta sense deformar-lo més del compte.
 const DOOR_MODELS := {
 	&"wood": {"asset": "door_wood", "width": 1.20, "height": 2.28, "thickness": 0.22},
-	&"grand": {"asset": "door_grand", "width": 2.20, "height": 2.78, "thickness": 0.33},
+	&"grand": {"asset": "door_grand", "width": 2.20, "height": 2.78, "thickness": 0.33, "double": true},
 	&"metal": {"asset": "door_metal", "width": 2.02, "height": 2.38, "thickness": 0.25},
 	&"heavy": {"asset": "door_heavy", "width": 3.23, "height": 2.98, "thickness": 0.37},
 	&"manhole": {"asset": "manhole_hatch", "width": 1.00, "height": 1.00, "thickness": 0.20},
+	# Portes gastades dels exteriors d'El Raso (kit `RasoAssets`). El gruix és el
+	# de la fulla, no el de l'AABB: la ferramenta en surt i no s'ha d'aixafar.
+	&"raso_panelled": {"asset": "door_panelled", "width": 1.50, "height": 2.40, "thickness": 0.12, "kit": &"raso"},
+	&"raso_tall": {"asset": "door_tall", "width": 2.40, "height": 2.80, "thickness": 0.12, "kit": &"raso", "double": true},
+	&"raso_church": {"asset": "door_church", "width": 2.70, "height": 3.30, "thickness": 0.12, "kit": &"raso", "double": true},
+	&"raso_clinic": {"asset": "door_clinic", "width": 3.00, "height": 3.20, "thickness": 0.12, "kit": &"raso", "double": true},
+	&"raso_steel": {"asset": "door_steel", "width": 2.00, "height": 2.80, "thickness": 0.12, "kit": &"raso"},
 }
 ## Materials del GLB que `Door` substitueix per instància pels seus
 ## `panel_material` i `handle_material` (la resta els resol HeroExtraAssets).
 const MODEL_PANEL_MAT := "MAT_DoorPanel"
 const MODEL_HARDWARE_MAT := "MAT_DoorHardware"
+## El mateix a les portes d'El Raso, que només canvien si porten `panel_material`.
+const MODEL_PAINT_MAT := "MAT_DoorPaint"
 
 ## Portes que canvien d'escena: no s'obren de bat a bat, perquè darrere del
 ## marc no hi ha res (cada escena només construeix el seu costat) i es veuria
@@ -149,6 +158,10 @@ func _resolve_door_style() -> StringName:
 	return &"grand" if width >= 1.7 else &"wood"
 
 
+func _style_is_double(style: StringName) -> bool:
+	return bool((DOOR_MODELS.get(style, {}) as Dictionary).get("double", false))
+
+
 func _default_panel_material(style: StringName) -> Material:
 	if style == &"metal" or style == &"heavy" or style == &"manhole":
 		return MaterialFactoryScript.make_metal(Color(0.18, 0.19, 0.20), 0.55, 101)
@@ -173,6 +186,8 @@ func _apply_model_materials(node: Node, panel_mat: Material, handle_mat: Materia
 				var mat_name := String(src.resource_name) if src != null else ""
 				if mat_name == MODEL_PANEL_MAT:
 					mi.set_surface_override_material(i, panel_mat)
+				elif mat_name == MODEL_PAINT_MAT and panel_material != null:
+					mi.set_surface_override_material(i, panel_material)
 				elif mat_name == MODEL_HARDWARE_MAT:
 					mi.set_surface_override_material(i, handle_mat)
 	for child in node.get_children():
@@ -197,7 +212,7 @@ func _build_visual() -> void:
 		handle_mat = _default_handle_material(style)
 	# El model `grand` és de doble fulla: es munta amb dues frontisses, una a
 	# cada extrem del marc, i cada fulla gira cap al seu costat.
-	_is_double = style == &"grand"
+	_is_double = _style_is_double(style)
 	if _is_double:
 		_build_double_leaves(spec, panel_mat, handle_mat)
 	else:
@@ -235,7 +250,7 @@ func _build_single_leaf(spec: Dictionary, panel_mat: Material, handle_mat: Mater
 	visual.name = "PanelVisual"
 	visual.position = Vector3(width * 0.5, height * 0.5, -_hinge_face_z)
 	_hinge.add_child(visual)
-	var model := HeroExtraAssetsScript.make(String(spec["asset"]))
+	var model: Node3D = DoubleLeavesScript.make_model(spec)
 	if model != null:
 		model.name = "Model"
 		visual.add_child(model)
@@ -251,7 +266,7 @@ func _build_single_leaf(spec: Dictionary, panel_mat: Material, handle_mat: Mater
 ## deixen el pas pel mig.
 func _build_double_leaves(spec: Dictionary, panel_mat: Material,
 		handle_mat: Material) -> void:
-	var leaves := DoubleLeavesScript.leaf_meshes(String(spec["asset"]))
+	var leaves := DoubleLeavesScript.leaf_meshes(spec)
 	if leaves.is_empty():
 		# Sense geometria partida no podem girar les fulles per separat: caiem
 		# a una fulla única perquè la porta continuï sent funcional.
@@ -284,6 +299,8 @@ func _add_leaf(hinge: Node3D, mesh: Mesh, offset_x: float, spec: Dictionary,
 	mi.name = "Leaf"
 	mi.mesh = mesh
 	model.add_child(mi)
+	if spec.get("kit", &"") == &"raso":
+		RasoAssets.apply_materials(model)
 	_apply_model_materials(model, panel_mat, handle_mat)
 
 
@@ -641,7 +658,7 @@ func _transition_crack_angle() -> float:
 	var w := maxf(width, 0.01)
 	var ratio := clampf(TRANSITION_CRACK_GAP / w, 0.0, 0.5)
 	var angle: float
-	if _resolve_door_style() == &"grand":
+	if _style_is_double(_resolve_door_style()):
 		# Separació central = w * (1 - cos(angle)).
 		angle = acos(1.0 - ratio)
 	else:

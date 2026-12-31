@@ -29,6 +29,18 @@ FINGERS = ("index", "middle", "ring", "pinky")
 PALM_PRESS = 0.0020      # el palmell s'aixafa una mica contra l'arma
 FINGER_PRESS = 0.0008
 CURL_LIMITS = np.radians([82.0, 100.0, 62.0])
+# Mà de suport d'una pistola (radians): quant s'obre la mà cap enfora i quant creua
+# l'empunyadura. Els dits han de mirar endavant, en línia amb l'avantbraç: si miren
+# enfora i avall, el canell queda doblegat més de 90 graus.
+SUPPORT_YAW = 0.0
+SUPPORT_SKEW = 0.15
+# Quant creua en diagonal el guardamà la mà esquerra: amb menys, els dits queden
+# de través i el canell es doblega cap enfora.
+FORE_SKEW = math.radians(48)
+# Mà esquerra al carregador (radians): cap endins i cap amunt, perquè l'avantbraç hi
+# arriba de baix i de l'esquerra.
+MAG_YAW = 0.35
+MAG_SKEW = 0.35
 PULL_DEGREES = (2.0, 9.0, 7.0)
 CURL_SPEED = np.array([0.9, 1.0, 0.62])
 # Escala i gir que `weapon_viewmodel.gd` dona al model (MELEE_SCALE,
@@ -447,15 +459,15 @@ def solve_left(row, hand, tree, right, place, meshes):
                 for x in (0, .004, -.004) for dy in (0, .008, -.008)]
         c = np.array([0, spec["y"], min(h.z for h in hits if h is not None) + 0.012])
         n = np.array([-math.sin(.22), 0, math.cos(.22)])
-        f, a, n = frame_from((0, 1, 0), n, math.radians(24), right=False)
+        f, a, n = frame_from((0, 1, 0), n, FORE_SKEW, right=False)
         return solve(hand, tree, f, a, n, c, lambda p: c + np.array([-.034, .030, .026]))
     # Mà de suport d'una pistola: embolcalla els dits de la dreta.
     both = tree_of(*meshes, (place.world(right.posed()), right.faces))
     top, low = (np.array([0, *p]) for p in (row["top"], row["low"]))
     g = unit(top - low)
     c = top - g * 0.010 + np.array([0, .022, 0])
-    n = np.array([math.cos(.45), math.sin(.45), 0])
-    f, a, n = frame_from(g, n, math.radians(-14), right=False)
+    n = np.array([math.cos(SUPPORT_YAW), math.sin(SUPPORT_YAW), 0])
+    f, a, n = frame_from(g, n, SUPPORT_SKEW, right=False)
     return solve(hand, both, f, a, n, c, lambda p: top + g * 0.040 + np.array([-.026, .050, 0]))
 
 
@@ -467,7 +479,7 @@ C = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)
 def solve_magazine(row, hand, tree):
     """Mà esquerra al carregador (o a la finestra de càrrega) per a la recàrrega."""
     c = np.array([0, *row["mag"]])
-    f, a, n = frame_from((0, .15, 1), (.95, .30, 0), 0.0, right=False)
+    f, a, n = frame_from((0, .15, 1), (math.cos(MAG_YAW), -math.sin(MAG_YAW), 0), MAG_SKEW, right=False)
     return solve(hand, tree, f, a, n, c, lambda p: c + np.array([-.020, .010, .040]))
 
 

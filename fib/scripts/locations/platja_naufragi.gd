@@ -91,13 +91,13 @@ func _init() -> void:
 		],
 	}
 	decals = {
-		"seed": 1202, "exterior": true, "floors": 12,
+		"seed": 1202, "exterior": true, "floors": 3,
 		"floor_rects": [[-18.0, -8.0, 22.0, 15.0]],
-		"floor_kinds": ["oil_stain", "damp_stain", "blood_stain", "moss_patch"],
+		"floor_kinds": ["oil_stain"],
 	}
 	dressing = {
 		"seed": 3202, "exterior": true, "floor_rects": [[-18.0, -8.0, 22.0, 15.0]],
-		"papers": 3, "cables": 0, "weeds": 7, "tarps": 1, "drapes": 0, "panels": 0,
+		"papers": 3, "cables": 0, "weeds": 7, "tarps": 0, "drapes": 0, "panels": 0,
 	}
 	puddles = [
 		Vector3(-8.0, 0.04, 9.0), Vector3(7.0, 0.04, 7.0),

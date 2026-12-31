@@ -1,8 +1,7 @@
 class_name PlatjaShell
 extends RefCounted
-## Estructura Brutalista/Racionalista de la **Platja del Naufragi**: el far de
-## formigó, la caseta de la Confraria de Pescadors, el mur de contenció de
-## ponent, els blocs d'escullera, l'embarcador de formigó, les baranes del camí
+## Obra de la **Platja del Naufragi**: el far emblanquinat, la casa de la Confraria de Pescadors, el mur de contenció de
+## ponent, els blocs d'escullera, l'embarcador de fusta, les baranes del camí
 ## i la fita de pedra. Tots els models són GLB fets a Blender (`PB_*`) i es
 ## carreguen amb `MansionAssets.spawn_platja`.
 
@@ -32,23 +31,25 @@ func _init(builder) -> void:
 
 
 ## Munta tota l'obra civil de la cala sota `parent`, excepte el far.
-func build_infrastructure(parent: Node3D, path_points: Array, path_half_width: float) -> void:
+func build_infrastructure(parent: Node3D) -> void:
 	build_coast_station(parent)
 	build_seawall(parent)
 	build_breakwater(parent)
 	build_jetty(parent)
-	build_path_rails(parent, path_points, path_half_width)
 	build_fita(parent)
 
 
 func _hero(parent: Node, alias: String, pos: Vector3, yaw_deg := 0.0,
-		scale_f := 1.0, collide := false, node_name := "") -> Node3D:
+		scale_f := 1.0, collide := false, node_name := "", radius := -1.0) -> Node3D:
+	# Amb `radius` >= 0 la peça reposa sobre el terreny; si no, la cota és absoluta.
+	if radius >= 0.0:
+		pos.y += PlatjaTerrain.rest(pos.x, pos.z, radius)
 	return MANSION_ASSETS.spawn_platja(parent, alias, pos, yaw_deg, scale_f,
 		collide, node_name)
 
 
 # ============================================================================
-#  Far Brutalista
+#  Far
 # ============================================================================
 
 func build_lighthouse(parent: Node3D, pos: Vector3) -> Node3D:
@@ -68,7 +69,7 @@ func build_lighthouse(parent: Node3D, pos: Vector3) -> Node3D:
 
 func build_coast_station(parent: Node3D) -> Node3D:
 	var root := _hero(parent, "coast_station", COAST_STATION_POS,
-		COAST_STATION_YAW, 1.0, true, "CasetaDeLaCosta")
+		COAST_STATION_YAW, 1.0, true, "CasetaDeLaCosta", 2.5)
 	if root == null:
 		return null
 	_b.stencil("COFRADIA DE PESCADORES", Vector3(-1.25, 2.94, 1.99), 0.0, 32,
@@ -86,7 +87,7 @@ func build_seawall(parent: Node3D) -> void:
 	for i in range(SEAWALL_XS.size()):
 		var x: float = SEAWALL_XS[i]
 		_hero(parent, "seawall", Vector3(x, 0.0, SEAWALL_Z), 180.0 + _rng.randf_range(-1.2, 1.2),
-			1.0, true, "MurContencio%d" % (i + 1))
+			1.0, true, "MurContencio%d" % (i + 1), 1.0)
 
 
 # ============================================================================
@@ -108,11 +109,11 @@ func build_breakwater(parent: Node3D) -> void:
 	for i in range(blocks.size()):
 		var spec: Array = blocks[i]
 		_hero(parent, "breakwater", spec[0], float(spec[1]), float(spec[2]),
-			bool(spec[3]), "BlocEscullera%d" % (i + 1))
+			bool(spec[3]), "BlocEscullera%d" % (i + 1), 0.6)
 
 
 # ============================================================================
-#  Embarcador de formigó
+#  Embarcador de fusta
 # ============================================================================
 
 ## Caixa de mariner al costat del bot salvavides, amb l'impermeable del Naufragi.
@@ -178,7 +179,7 @@ func build_path_rails(parent: Node3D, path_points: Array, path_half_width: float
 # ============================================================================
 
 func build_fita(parent: Node3D) -> Node3D:
-	var root := _hero(parent, "fita", FITA_POS, 15.0, 1.0, false, "FitaDeLaPlatja")
+	var root := _hero(parent, "fita", FITA_POS, 15.0, 1.0, false, "FitaDeLaPlatja", 0.4)
 	# Fita física del mapa provincial: en apropar-s'hi el jugador es descobreix
 	# el Naufragi i s'obre la ruta des d'El Raso.
 	var landmark = TRAVEL_LANDMARK_SCRIPT.new()

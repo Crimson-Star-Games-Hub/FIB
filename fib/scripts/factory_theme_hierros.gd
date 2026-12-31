@@ -77,11 +77,6 @@ func _build_stock_racks(parent: Node3D) -> void:
 	# Munt d'aram i retalls metàl·lics al racó est i vora els feixos.
 	_hero(root, "scrap_pile", Vector3(10.8, 0.0, -3.4), 30.0, true)
 	_hero(root, "scrap_pile", Vector3(-12.9, 0.0, 4.6), 70.0, true)
-	for i in range(5):
-		_b.mesh_box(Vector3(_b.rng.randf_range(0.3, 0.8), 0.05, _b.rng.randf_range(0.2, 0.6)),
-			Vector3(12.7 + _b.rng.randf_range(-1.0, 1.0), 0.035,
-				-4.1 + _b.rng.randf_range(-0.8, 0.8)), _b.mat("iron"),
-			Vector3(_b.rng.randf_range(-0.15, 0.15), 0.0, 0.0), root)
 	# Barril rovellat reutilitzat del clavegueram.
 	BRUTALIST.spawn_clavegueram(root, "barrel", Vector3(-11.7, 0.0, 5.6), 15.0, 1.0, true)
 	# Caixes obertes de peces i cartró xafat vora el magatzem.
@@ -109,5 +104,5 @@ func _build_metal_shop(parent: Node3D) -> void:
 	_hero(root, "grinder", Vector3(5.8, 0.0, -9.51), 0.0, true)
 	_hero(root, "crate_open_parts", Vector3(11.2, 0.0, -8.65), 15.0, true)
 	_b.add_light(Vector3(6.1, 1.05, -9.0), Color(1.0, 0.52, 0.18), 1.1, 5.0, root, true)
-	_b.sign_plate("TALLER DE HIERRO", Vector3(9.5, 3.05, FactoryLayout.SERVICE_Z + FactoryLayout.WALL_T * 0.5 + 0.01),
+	_b.sign_plate("TALLER DE HIERRO", Vector3(9.5, 3.12, FactoryLayout.SERVICE_Z + FactoryLayout.WALL_T * 0.5 + 0.01),
 		0.0, 18, root)

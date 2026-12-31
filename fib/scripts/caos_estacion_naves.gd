@@ -174,7 +174,7 @@ func _workshop(node: Node3D) -> void:
 	lamp.omni_range = 14.0
 	lamp.shadow_enabled = true
 	lamp.shadow_blur = 1.6
-	ShadowProxy.limit_light(lamp)
+	DistrictShadows.limit_light(lamp)
 	node.add_child(lamp)
 	_b.night_lights.append({"light": lamp, "energy": 2.6, "range": 14.0})
 

@@ -3,31 +3,38 @@ extends RefCounted
 ## Separació mínima entre materials perquè dues cares coplanars no parpellegin.
 ##
 ## Un ribet de llautó a ras d'un moble, o una pota a ras del terra, comparteixen
-## pla i la targeta gràfica no sap quina cara va davant. Cada família de materials
-## (formigó, marbre i maó, fusta, tela, metall, ribets, paper) es pinta una mica més
-## a prop de la càmera que l'anterior: el ribet sempre guanya la base i no cal
-## refer cap malla.
+## pla i la targeta gràfica no sap quina cara va davant. Cada material es pinta una
+## mica més a prop de la càmera, sempre en una mesura diferent: primer per família
+## (formigó, marbre, fusta, metall, ribets) i dins de la família per ordre
+## d'aparició. Així el ribet sempre guanya la base i no cal refer cap malla.
 ##
-## Només canvia la profunditat, i només als materials `hero_pbr`. Els
-## `StandardMaterial3D` no en porten: el seu `z_clip_scale` creix amb el quadrat de
-## la distància (26 cm a 5 m) i feia veure peces a través de les parets.
+## Només canvia la profunditat, no la forma: el shader propi (`hero_pbr`) acosta cada
+## punt a la càmera per la seva mateixa línia de visió, i els `StandardMaterial3D` fan
+## servir `z_clip_scale`. Aquest no és cap fracció de la distància: el que desplaça
+## creix amb el quadrat (`d² × (1 - escala) / near`), i per això es calibra a
+## `CLIP_REFERENCE`. Inflar la malla per les normals obria escletxes a les arestes.
 ##
 ## No substitueix la norma de separar els volums nous 1 mm (`ZfightGuard`): és la
 ## xarxa per al que ja està construït.
 
-## Fracció de la distància a la càmera: el paper, el màxim, avança 1,2 mm a
-## 5 m. Mesurat en imatge: amb 0,00003 encara es perd algun píxel, i amb 0,00004 cap.
-const FAMILY_STEP := 0.00004
+## Fraccions de la distància a la càmera: a 5 m, el màxim són uns 3 mm.
+const FAMILY_STEP := 0.0001
+const ORDER_STEP := 0.000008
+const ORDERS := 12
+## Pla proper de la càmera i distància on `z_clip_scale` separa el mateix que el shader.
+const CAMERA_NEAR := 0.05
+const CLIP_REFERENCE := 3.0
+## Per sota d'això dues cares es continuen considerant al mateix pla.
+const MIN_SEPARATION := 0.0000035
 const META := &"surface_lift"
 const SHADER_PARAM := &"surface_lift"
 
-enum Family { BASE, POLISHED, WOOD, CLOTH, METAL, TRIM, PAPER }
+enum Family { BASE, POLISHED, WOOD, CLOTH, METAL, TRIM }
 
 ## Trossos de nom que decideixen la família, del més específic al més general.
 const NAME_FAMILIES := [
 	["Brass", Family.TRIM], ["Bronze", Family.TRIM], ["Chrome", Family.METAL],
-	# Etiquetes: van enganxades a sobre de tot, també de les franges grogues.
-	["Paper", Family.PAPER], ["Yellow", Family.TRIM], ["Glow", Family.TRIM],
+	["Paper", Family.TRIM], ["Yellow", Family.TRIM], ["Glow", Family.TRIM],
 	["Light", Family.TRIM], ["Lamp", Family.TRIM], ["Screen", Family.TRIM],
 	["Wax", Family.TRIM], ["Hardware", Family.TRIM],
 	# Acer pintat: capa entre la fusta i el metall nu, perquè no empati amb el ferro.
@@ -40,9 +47,12 @@ const NAME_FAMILIES := [
 	["Cloth", Family.CLOTH], ["Tarp", Family.CLOTH],
 	["Wet", Family.POLISHED], ["Marble", Family.POLISHED], ["Terrazzo", Family.POLISHED],
 	["Ceramic", Family.POLISHED], ["Tile", Family.POLISHED],
-	# El maó, davant del formigó que l'emmarca.
-	["Brick", Family.POLISHED],
 ]
+
+static var _order := {}
+static var _count := {}
+static var _made := {}
+
 
 static func family_of(mat_name: String) -> Family:
 	for entry in NAME_FAMILIES:
@@ -51,16 +61,52 @@ static func family_of(mat_name: String) -> Family:
 	return Family.BASE
 
 
-static func amount(family: Family) -> float:
-	return family * FAMILY_STEP
+## Separació d'una superfície: sempre la mateixa per al mateix `key`.
+static func amount(family: Family, key: String) -> float:
+	var id := "%d/%s" % [family, key]
+	if not _order.has(id):
+		var n := int(_count.get(family, 0))
+		_order[id] = n % ORDERS
+		_count[family] = n + 1
+	return family * FAMILY_STEP + int(_order[id]) * ORDER_STEP
 
 
 static func apply_named(mat: Material, mat_name: String) -> void:
-	var shaded := mat as ShaderMaterial
-	if shaded == null:
+	apply(mat, family_of(mat_name), mat_name)
+
+
+static func apply(mat: Material, family: Family, key: String) -> void:
+	_set_lift(mat, amount(family, key))
+
+
+static func _set_lift(mat: Material, lift: float) -> void:
+	if mat is BaseMaterial3D:
+		var base := mat as BaseMaterial3D
+		if base.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			return
+		base.use_z_clip_scale = true
+		base.z_clip_scale = 1.0 - lift * CAMERA_NEAR / CLIP_REFERENCE
+	elif mat is ShaderMaterial:
+		(mat as ShaderMaterial).set_shader_parameter(SHADER_PARAM, lift)
+	else:
 		return
-	var lift := amount(family_of(mat_name))
-	shaded.set_shader_parameter(SHADER_PARAM, lift)
+	mat.set_meta(META, lift)
+
+
+## Per als materials que cada món es fa i retinta: en lloc d'un nom fix, cada un
+## agafa el torn següent de la família, a mig pas dels que sí que tenen nom.
+static func apply_next(mat: Material, family: Family) -> void:
+	var n := int(_made.get(family, 0))
+	_made[family] = n + 1
+	_set_lift(mat, family * FAMILY_STEP + (n % ORDERS + 0.5) * ORDER_STEP)
+
+
+## Per a una cara impresa separada mil·límetres de la seva base (rètols): s'avança
+## tant com el ribet més avançat. Sense això, de lluny la base tapa el text.
+static func apply_over(mat: BaseMaterial3D) -> void:
+	var lift := Family.TRIM * FAMILY_STEP + ORDERS * ORDER_STEP
+	mat.use_z_clip_scale = true
+	mat.z_clip_scale = 1.0 - lift * CAMERA_NEAR / CLIP_REFERENCE
 	mat.set_meta(META, lift)
 
 

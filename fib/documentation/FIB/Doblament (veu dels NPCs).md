@@ -56,6 +56,9 @@ Cada àudio genera el seu `.import` quan l'editor de Godot té el projecte obert
 
 OmniVoice funciona en mode **automàtic**: sense cap referència, el model tria un parlant **a cada petició**, encara que el `seed` sigui el mateix. Per això cada NPC té un **perfil de veu** a VoiceStudio (`FIB <Nom>`) que fixa la mostra de referència, i tots els paràgrafs es clonen d'aquell perfil. Així el personatge sona igual tota la conversa i entre partides.
 
+> [!warning] El perfil ha de ser un clon, no un «design»
+> Els perfils de VoiceStudio de tipus **`design`** (creats a partir d'una descripció com «male, elderly, moderate pitch») tornen a dissenyar la veu a cada petició: cada línia surt amb un timbre diferent encara que el `seed` sigui el mateix. Només serveixen els perfils de tipus **`clone`**, amb un àudio de referència fix i el seu `ref_text` exacte. `voice_gen.py` comprova el tipus del perfil i s'atura amb un error si no és `clone`.
+
 A `dialogues/voices/voices.json`:
 
 ```json
@@ -68,7 +71,7 @@ A `dialogues/voices/voices.json`:
 }
 ```
 
-- **`profile`** — nom del perfil a VoiceStudio. Si no existeix, el generador el crea sol: agafa el primer paràgraf del NPC, en fa una mostra amb el `seed` i la desa com a referència (`kind: clone`). A partir d'aquí, tots els àudios surten d'aquella veu.
+- **`profile`** — nom del perfil a VoiceStudio. Si no existeix, el generador el crea sol: agafa el primer paràgraf del NPC, en fa una mostra amb el `seed` i la desa com a referència (`kind: clone`). Si el nom ja existeix però el perfil no és `clone` (per exemple, un `design`), el generador s'atura i demana esborrar-lo o canviar-ne el nom. A partir d'aquí, tots els àudios surten d'aquella veu.
 - **`seed`** — només s'usa per **crear** la mostra inicial del perfil (i per a `--audition`). Un cop el perfil existeix, canviar el seed no canvia la veu.
 - **`speed`** — ritme de la parla (`1.0` = normal; més baix = més pausat, **sense canviar el to**, que és el que passa si alenteixes l'àudio al reproductor). El Doctor Garcia va a **0,8** perquè sonés massa ràpid a 0,97.
 - **`language`** ha de ser `"catalan"` (OmniVoice en porta 657).
@@ -93,6 +96,27 @@ Per triar el `seed` inicial, genera mostres amb `--audition` i escolta-les: el t
 > [!tip] Una sola veu per NPC
 > El `seed` **no** fixa el parlant entre peticions diferents (cada paràgraf sortia amb una veu). Per això cada NPC té un perfil de veu a VoiceStudio: la mostra es genera un cop amb el `seed` i totes les línies es clonen d'ella. Si un NPC sona diferent a cada paràgraf, és que el manifest no apunta al perfil: torna a executar el generador.
 
+## Pronunciació i etiquetes de speech check
+
+- **Claudàtors:** el text del diàleg pot portar marcadors de interfície com `[ ÈXIT ]` o `[ FRACÀS ]`. El generador **no els pronuncia mai**: els treu del text que envia al motor de veu (`strip_bracket_tags()`), mentre que el text mostrat i el hash original es conserven. Les etiquetes de reacció natives d'OmniVoice (`[laughter]`, `[sigh]`...) es conserven perquè no es llegeixen, sinó que guien el motor. Al manifest, les línies amb text de síntesi diferent porten `speech_hash`, de manera que `--check` detecta si encara tenen un àudio antic.
+- **Rialles:** les onomatopeies escrites `jaja`, `jeje`, `Jej`, `hahaha`, etc. es converteixen automàticament en l'etiqueta nativa `[laughter]` a la síntesi, perquè el motor faci una rialla en lloc de llegir «ja ja».
+- **Correccions de pronunciació:** `dialogues/voices/pronunciation.json` permet ajustar una línia concreta sense tocar el text visible del diàleg:
+  ```json
+  {
+    "capella": {
+      "despres_2/0": {"seed": 704, "replace": [["resar", "rezar"]]}
+    },
+    "alcalde": {
+      "insolent/0": {"speed": 0.82}
+    }
+  }
+  ```
+  - `seed` tria una altra presa de la mateixa veu clonada (el timbre no canvia; OmniVoice és determinista per a un mateix `seed`, i un de diferent evita les repeticions o entretallades d'una presa dolenta).
+  - `replace` aplica substitucions només al text de síntesi (per exemple, una grafia que el motor pronuncia bé, un accent o una pausa); el text del diàleg no es modifica.
+  - `speed` canvia el ritme només d'aquella línia (per exemple, més lent per donar èmfasi).
+- **Correccions del Sargento (2026-12-30):** a `pronunciation.json`, `passat/0` diu «amb Carlos» i «els Vàndalos havien marxat» (el motor feia «a mencar-los» i un so «va» abans de «ja»), `passat/1` diu «Des de llavors» en lloc de «Des d'aleshores» (que sonava «alesuros») i `permís/0` diu «algun aldarull» en lloc de «qualsevol aldarull» (que sonava com «questo qualsevol»). El text visible del diàleg no es toca; els àudios ja estan regenerats i `--check` dona 0 problemes al Sargento.
+- **Regenerar només algunes línies:** `python fib\tools\voice_gen.py --key capella/despres_2/0 --key alcalde/code_ok/1`.
+
 ## Text canviat = àudio vell
 
 El manifest desa un hash del text de cada paràgraf (`sha256` escurçat) **i el ritme** amb què es va generar. Si algú edita un diàleg o canvia el `speed` d'un NPC, `--check` ho detecta (`amb text, veu o ritme canviats`) i la suite `tests/test_voice_lines.gd` falla amb el nom del node afectat. La solució és tornar a executar el generador: només refà els paràgrafs que han canviat.
@@ -103,9 +127,9 @@ Dins d'un mateix diàleg, cada paràgraf sona **una sola vegada**. Si el diàleg
 
 El control viu a `VoiceLines`: `begin_session()` en obrir i en tancar el diàleg, i `claim(clau)` abans de reproduir. Si la clau ja s'ha dit en aquest diàleg, es mostra el text sense veu. Saltar el text compta com a línia dita. En tancar el diàleg del tot i tornar-hi a parlar, totes les línies tornen a sonar.
 
-## Repartiment configurat (2026-12-22)
+## Repartiment configurat (2026-12-26)
 
-`dialogues/voices/voices.json` ja té `profile`, `seed` i `speed` per a **31 personatges** (tot el repartiment d'El Raso, el Motel, l'Ajuntament, els Vàndalos, la mansió i el Banquet), a més del Doctor Garcia. Els MP3 encara s'han de generar obrir VoiceStudio i executant `python fib\tools\voice_gen.py --npc <npc_id>` per a cada entrada; fins llavors el joc mostra només el text per a aquells NPCs (el sistema `VoiceLines` ja ho suporta sense errors). Per comprovar-ho tot: `python fib\tools\voice_gen.py --check`.
+`dialogues/voices/voices.json` ja té `profile`, `seed` i `speed` per a **31 personatges** (tot el repartiment d'El Raso, el Motel, l'Ajuntament, els Vàndalos, la mansió i el Banquet), a més del Doctor Garcia. Ja tenen tots els MP3 generats amb un perfil **`clone`** fix: **Alcalde** (102 paràgrafs, `num_step=32`), **Carlos** (88, `num_step=32`), **Doctor Garcia** (els paràgrafs antics), **Sargento** (43), **Rector Andrés** (`capella`, 78; els nodes `confessio_final1`/`confessio_final2` afegits després encara no tenen àudio) i **Javier** (`vandal_lider`, 50, `num_step=32`). La resta d'NPCs encara depenen d'obrir VoiceStudio i executar `python fib\tools\voice_gen.py --npc <npc_id>`; fins llavors el joc mostra només el text per a aquells NPCs (el sistema `VoiceLines` ja ho suporta sense errors). Per comprovar-ho tot: `python fib\tools\voice_gen.py --check`.
 
 ## Limitacions actuals
 
@@ -121,7 +145,9 @@ El control viu a `VoiceLines`: `begin_session()` en obrir i en tancar el diàleg
 - el manifest és vàlid i no apunta a cap fitxer inexistent;
 - el Doctor Garcia té veu per a **cada** paràgraf i el hash del text coincideix;
 - **tots** els paràgrafs del Doctor Garcia venen del mateix perfil de veu (regressió del dia que cada paràgraf sonava diferent);
-- tots els àudios porten el **mateix ritme** que declara `voices.json` (regressió dels àudios que es queden amb el `speed` vell);
+- **cap** NPC doblat no barreja perfils de veu, i els àudios existents del Rector Andrés, el Sargento i el Javier coincideixen amb el text del diàleg;
+- tots els àudios porten el **mateix ritme** que declara `voices.json` o, si hi ha override, `pronunciation.json` (regressió dels àudios que es queden amb el `speed` vell);
+- les línies amb etiquetes entre claudàtors (`[ ÈXIT ]`, `[ FRACÀS ]`...) tenen `speech_hash`, és a dir, s'han regenerat sense llegir el marcador;
 - un node o un NPC sense doblatge retorna ruta buida i àudio `null` sense errors;
 - `DialogueManager.get_current_node()` publica `npc_id`, `node_id` i `paragraph_index`;
 - la pantalla de diàleg demana l'àudio i l'atura en saltar el text;

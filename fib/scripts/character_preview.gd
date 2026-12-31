@@ -9,7 +9,7 @@ extends SubViewportContainer
 
 const PREVIEW_MIN_SIZE := Vector2(150, 200)
 const CAMERA_POS := Vector3(0.0, 1.20, 3.35)
-const CAMERA_TARGET := Vector3(0.0, 0.93, 0.0)
+const CAMERA_TARGET := Vector3(0.0, 0.92, 0.0)
 ## En manera retrat (pantalla de creació) la càmera s'acosta al cap i a les
 ## espatlles per veure-hi bé el cabell, la barba, la forma de la cara i les arrugues.
 const PORTRAIT_CAMERA_DISTANCE := 0.92
@@ -44,8 +44,8 @@ func _ready() -> void:
 	_viewport.name = "PreviewViewport"
 	_viewport.own_world_3d = true
 	_viewport.transparent_bg = true
-	# Amb el panell tancat no s'ha de dibuixar: són 160.000 triangles per fotograma.
-	_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_PARENT_VISIBLE
+	visibility_changed.connect(_update_rendering)
+	_update_rendering()
 	_viewport.msaa_3d = Viewport.MSAA_2X
 	_viewport.size = Vector2i(360, 480)
 	add_child(_viewport)
@@ -53,6 +53,13 @@ func _ready() -> void:
 	_build_character()
 	GameState.equipment_changed.connect(_on_equipment_changed)
 	refresh_from_state()
+
+
+## Tancat no es dibuixa: cada retrat costava més d'un mil·lisegon per fotograma.
+## (`UPDATE_WHEN_PARENT_VISIBLE` no serveix: mira el viewport pare, no el panell.)
+func _update_rendering() -> void:
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS \
+		if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 
 
 func _build_stage() -> void:
@@ -74,7 +81,7 @@ func _build_stage() -> void:
 	var key := DirectionalLight3D.new()
 	key.rotation_degrees = Vector3(-38, 28, 0)
 	key.light_color = Color(1.0, 0.92, 0.80)
-	key.light_energy = 2.1
+	key.light_energy = 1.5
 	key.shadow_enabled = true
 	key.shadow_blur = 2.0
 	_viewport.add_child(key)
@@ -85,7 +92,7 @@ func _build_stage() -> void:
 	_viewport.add_child(rim)
 	var cam := Camera3D.new()
 	cam.position = CAMERA_POS
-	cam.fov = 28.0
+	cam.fov = 33.0
 	cam.current = true
 	_viewport.add_child(cam)
 	cam.look_at_from_position(CAMERA_POS, CAMERA_TARGET, Vector3.UP)

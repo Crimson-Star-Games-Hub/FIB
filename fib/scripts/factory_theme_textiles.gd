@@ -7,6 +7,11 @@ extends RefCounted
 const ASSETS := preload("res://scripts/factory_assets.gd")
 const BRUTALIST := preload("res://scripts/brutalist_assets.gd")
 
+## Barres d'assecar: X, alçada i cota dels tirants de les encavallades.
+const RAIL_X := 13.2
+const RAIL_Y := 8.5
+const TIE_Y := 9.64
+
 var _b: FactoryBuilder
 
 
@@ -40,7 +45,6 @@ func _build_looms(parent: Node3D) -> void:
 	# Teler aixafat sota el forat de la teulada, runa i ferralla. Es deixa un
 	# marge respecte les bigues i la runa perquè no es trepitgin.
 	_loom(Vector3(11.6, 0.0, 8.0), 20.0, root, true)
-	_b.rubble(Vector3(7.4, 0.0, 4.9), 1.1, 9, root)
 	_hero(root, "scrap_pile", Vector3(11.6, 0.0, 4.4), 35.0, false)
 	_b.sign_plate("TELARES", Vector3(0.0, 4.65, FactoryLayout.Z_HALF - 0.26), PI, 26, root)
 
@@ -81,24 +85,19 @@ func _build_cloth_racks(parent: Node3D) -> void:
 	var root := Node3D.new()
 	root.name = "PecesDeTela"
 	parent.add_child(root)
-	# Barres penjades amb peces llargues a les parets est i oest, amb suports.
+	# Barres penjades de les encavallades amb peces llargues que s'assequen.
 	for sx in [1.0, -1.0]:
-		var rail_x: float = float(sx) * 13.9
-		var wall_x: float = float(sx) * (FactoryLayout.X_HALF - FactoryLayout.WALL_T * 0.5)
-		_b.mesh_cylinder(0.05, 8.4, Vector3(rail_x, 8.2, 1.5), _b.mat("rust"),
-			Vector3(PI * 0.5, 0.0, 0.0), root)
-		for bz in [-2.3, 0.1, 2.5, 4.9]:
-			_b.mesh_box(Vector3(absf(wall_x - rail_x), 0.08, 0.08),
-				Vector3((wall_x + rail_x) * 0.5, 8.2, bz), _b.mat("iron"), Vector3.ZERO, root)
+		var rail_x := float(sx) * RAIL_X
+		_b.mesh_cylinder(0.028, 8.6, Vector3(rail_x, RAIL_Y, 0.0), _b.mat("iron"), Vector3(PI * 0.5, 0.0, 0.0), root)
+		for z in [-4.0, 0.0, 4.0]:
+			_b.mesh_cylinder(0.012, TIE_Y - RAIL_Y, Vector3(rail_x, (TIE_Y + RAIL_Y) * 0.5, z), _b.mat("iron"), Vector3.ZERO, root)
 		for i in range(4):
-			var z := -1.8 + float(i) * 2.0
-			var cloth_mat: Material = _b.mat("fabric_blue") if i % 2 == 0 else _b.mat("fabric_red")
-			_b.mesh_box(Vector3(0.05, 3.4, 1.35), Vector3(rail_x, 6.45, z), cloth_mat, Vector3.ZERO, root)
+			_hang_cloth(root, Vector3(rail_x, RAIL_Y, -2.95 + float(i) * 1.95), i, sx > 0.0)
 	# Taula de peces doblegades, carro de teles, caixa oberta i cartró.
 	_hero(root, "folding_table", Vector3(10.5, 0.0, -2.3), 0.0, true)
 	_hero(root, "cloth_trolley", Vector3(12.4, 0.0, 0.9), -20.0, true)
 	_hero(root, "crate_open_parts", Vector3(11.0, 0.0, -3.6), -12.0, true)
-	_hero(root, "cardboard_collapsed", Vector3(13.2, 0.0, 2.8), -30.0, false)
+	_hero(root, "cardboard_collapsed", Vector3(13.7, 0.0, 3.0), -30.0, false)
 
 
 func _build_dye_room(parent: Node3D) -> void:
@@ -122,7 +121,7 @@ func _build_dye_room(parent: Node3D) -> void:
 	BRUTALIST.spawn_clavegueram(root, "barrel", Vector3(4.85, 0.0, -6.0), 20.0, 1.0, true)
 	_hero(root, "crate_open_parts", Vector3(13.3, 0.0, -8.85), -10.0, true)
 	_b.add_light(Vector3(8.9, 3.0, -7.3), Color(0.60, 0.85, 0.68), 1.9, 9.0, root, true)
-	_b.sign_plate("TINTORERÍA", Vector3(9.5, 3.05, FactoryLayout.SERVICE_Z + FactoryLayout.WALL_T * 0.5 + 0.01),
+	_b.sign_plate("TINTORERÍA", Vector3(9.5, 3.12, FactoryLayout.SERVICE_Z + FactoryLayout.WALL_T * 0.5 + 0.01),
 		0.0, 18, root)
 
 
@@ -130,18 +129,16 @@ func _build_collapse(parent: Node3D) -> void:
 	var root := Node3D.new()
 	root.name = "Enderroc"
 	parent.add_child(root)
-	# Bigues caigudes de la coberta, creuades sobre la nau.
-	_b.mesh_box(Vector3(0.24, 0.24, 10.5), Vector3(5.4, 1.55, 3.4),
-		_b.mat("metal"), Vector3(deg_to_rad(18.0), 0.35, deg_to_rad(-22.0)), root)
-	_b.mesh_box(Vector3(0.20, 0.20, 8.2), Vector3(7.2, 0.55, 4.3),
-		_b.mat("iron"), Vector3(deg_to_rad(-10.0), -0.55, deg_to_rad(28.0)), root)
-	_b.mesh_box(Vector3(0.16, 0.16, 6.4), Vector3(3.8, 3.0, 5.1),
-		_b.mat("metal"), Vector3(deg_to_rad(38.0), 0.2, deg_to_rad(-12.0)), root)
-	# Runa de teules, formigó i vidres trencats sota el forat.
-	_b.rubble(Vector3(6.2, 0.0, 4.2), 2.2, 22, root)
-	for i in range(6):
-		_b.mesh_box(Vector3(_b.rng.randf_range(0.5, 1.3), 0.04,
-				_b.rng.randf_range(0.25, 0.55)),
-			Vector3(5.0 + _b.rng.randf_range(-1.4, 1.4), 0.03,
-				3.3 + _b.rng.randf_range(-1.2, 1.2)), _b.mat("glass"),
-			Vector3(_b.rng.randf_range(0.0, 0.25), _b.rng.randf_range(0.0, 6.0), 0.05), root)
+	# Encavallada, taulons, zinc i vidres de la dent que falta, sota el forat.
+	_hero(root, "roof_debris", Vector3(6.4, 0.0, 3.4), 0.0, true)
+
+
+## Peça llarga de roba plegada per damunt de la barra.
+func _hang_cloth(parent: Node3D, pos: Vector3, index: int, east: bool) -> void:
+	var node := MeshInstance3D.new()
+	node.name = "PecaDeTela"
+	node.mesh = HospitalFinishes.curtain_mesh(1.45, 3.3 + 0.35 * float(index % 3), index * 7 + int(east))
+	node.material_override = _b.mat(["fabric_blue", "fabric_red", "fabric_cream"][(index + int(east)) % 3])
+	node.position = pos
+	node.rotation.y = PI * 0.5
+	parent.add_child(node)

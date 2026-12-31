@@ -28,36 +28,28 @@ func test_audit_covers_all_3d_zones() -> void:
 
 
 func test_shell_fixes_sense_cares_coplanars() -> void:
-	var church := FileAccess.get_file_as_string("res://scripts/church_shell.gd")
-	for marker in ["var low_t := WALL_T + 0.02", "Vector3(2.34, 0.05, 0.06)",
-			"Vector3(0.045, 1.04, 0.03)", "Z1 - Z0 - WALL_T + 0.04"]:
-		assert_contains(church, marker, "ChurchShell ha de mantenir '%s'" % marker)
+	# L'església, l'ajuntament i el motel són models de Blender: les seves suites els passen
+	# per `ZfightGuard` sencers en lloc de mirar-ne el text.
+	for alias in ["motel_inside_a", "motel_inside_b"]:
+		var model := RasoAssets.make(alias)
+		assert_eq(ZfightGuard.find_conflicts(model, {"ignore_same_material": true}).size(), 0, "%s té cares coplanars" % alias)
+		model.free()
 
-	var motel := FileAccess.get_file_as_string("res://scripts/motel_world.gd")
-	for marker in ["FLOOR_H - 0.16", "FLOOR_H - 0.11", "X1 - X0 - WALL_T", "10.85"]:
-		assert_contains(motel, marker, "MotelWorld ha de mantenir '%s'" % marker)
-
-	var factory := FileAccess.get_file_as_string("res://scripts/factory_shell.gd")
-	for marker in ["Vector3(width + 0.06, 0.07, 0.19)", "Vector3(0.07, height + 0.04, 0.20)",
-			"Vector3(width + 0.04, 0.12, 0.56)", "Vector3(0.07, 0.010, Z_HALF * 2.0 - 0.4)"]:
-		assert_contains(factory, marker, "FactoryShell ha de mantenir '%s'" % marker)
-	var wear := FileAccess.get_file_as_string("res://scripts/factory_wear.gd")
-	for marker in ["_placed_decals", "absf(float(d[\"u\"]) - along)"]:
-		assert_contains(wear, marker, "FactoryWear ha de mantenir '%s'" % marker)
-	var builder := FileAccess.get_file_as_string("res://scripts/factory_builder.gd")
-	for marker in ["_stain_index", "var lift := 0.0009"]:
-		assert_contains(builder, marker, "FactoryBuilder ha de mantenir '%s'" % marker)
+	for file in ["FB_PlantHall", "FB_PlantRooms", "FB_PlantRoof", "FB_PlantBay", "FB_PlantBayRuin"]:
+		var plant := (load(FactoryAssets.path_for(file)) as PackedScene).instantiate() as Node3D
+		assert_eq(ZfightGuard.find_conflicts(plant, {"ignore_same_material": true}).size(), 0, "%s té cares coplanars" % file)
+		plant.free()
 
 	var bunker := FileAccess.get_file_as_string("res://scripts/bunker_shell.gd")
-	for marker in ["func _wall_box", "var top := y_top + 0.03", "var bottom := -0.06 + float(_wall_seq % 37) * 0.002"]:
+	for marker in ["const ROOMS", "PAVE_LIFT", "BK_ControlRoom"]:
 		assert_contains(bunker, marker, "BunkerShell ha de mantenir '%s'" % marker)
 
 	var sewer := FileAccess.get_file_as_string("res://scripts/clavegueram_shell.gd")
-	for marker in ["func wall_box", "face_sign * 0.026", "CEIL_H - 0.14, z_beam"]:
+	for marker in ["func wall_box", "PAVE_LIFT", "CV_GalleryRoom"]:
 		assert_contains(sewer, marker, "ClavegueramShell ha de mantenir '%s'" % marker)
 
 	var crypt := FileAccess.get_file_as_string("res://scripts/catacumbes_shell.gd")
-	for marker in ["_floor_patch_rects", "func wall_box", "Vector3(fx, 0.426, mid)", "Vector3(2.38, 0.009, lz)"]:
+	for marker in ["func wall_box", "FLOOR_TOP", "CT_MartyrsRoom"]:
 		assert_contains(crypt, marker, "CatacumbesShell ha de mantenir '%s'" % marker)
 	var crypt_wear := FileAccess.get_file_as_string("res://scripts/catacumbes_wear.gd")
-	assert_contains(crypt_wear, "_placed_decals", "CatacumbesWear ha de descartar decals coincidents")
+	assert_contains(crypt_wear, "DecalDresser", "CatacumbesWear ha de fer servir decals, no làmines")

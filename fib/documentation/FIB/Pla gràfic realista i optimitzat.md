@@ -107,27 +107,37 @@ Mesures finals (1080p, Intel Arc 140T, Vulkan, GPU en ms; varien entre execucion
 
 ### Fase 4 — Zona pilot: plaça i carrer major d'El Raso
 
-- [x] *(Als costats de les cases; el davant ja tenia balcó i marcs. L'Ajuntament només ha canviat de paret; l'església, l'hospital i el motel no s'han tocat.)* Façanes modulars amb gruix real: marcs, ampits, persianes, canalons, cables i balcons.
+- [x] *(Als costats de les cases; el davant ja tenia balcó i marcs. L'església, l'hospital, el motel, l'Ajuntament, les fàbriques, les cases, les portes, el mercat i els contenidors s'han refet després, el mateix 2026-12-30.)* Façanes modulars amb gruix real: marcs, ampits, persianes, canalons, cables i balcons.
 - [x] Terra: vorades, panots de mida real, asfalt apedaçat i runa que assenti els objectes.
 - [x] *(Les herbes són les que ja teníem.)* Props principals refets (cotxe, fanal, banc, parada, tapa) i vegetació nova.
 - [ ] *(Pendent: cal permís per descarregar-la. La runa és de Blender.)* Fotogrametria CC0 per a roca, runa i troncs; Blender per a la resta.
 - [x] *(2026-12-30)* Ampliació a tot El Raso: models, terres, façanes i herba.
+- [x] *(2026-12-30. Es manté la planta. Els mobles i l'equipament també s'han refet el mateix dia.)* Interiors: les sis cases dels veïns i l'hospital, amb parets, terres, sostres, portes i finestres nous.
+- [x] *(2026-12-30. Es manté la planta.)* Interiors de l'església, l'Ajuntament i el motel, i mercat de la gasolinera: estructura, acabats, mobles i gènere nous.
+- [x] *(2026-12-30. Es manté la planta.)* Mansió de la introducció: obra, acabats, mobles i llums nous.
+- [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 103, 89 i 105 FPS en aquest portàtil.)* Interiors de les tres fàbriques: obra, acabats, llum de dia i maquinària.
+- [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 123 FPS en aquest portàtil.)* Catacumbes: voltes, arcs, nínxols excavats, ossos i sarcòfags.
+- [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 90 FPS en aquest portàtil.)* Platja del Naufragi: terreny continu amb dunes, vora mullada, escuma, vaixell, far, casa de la confraria, embarcador i restes.
+- [x] *(2026-12-30. Es manté la planta. A Mitjà, 1600×900: 73 FPS en aquest portàtil.)* Camp dels Vàndalos: terreny continu amb roderes, 23 models, foc nou i col·lisions del tugurio arreglades.
+- [x] *(2026-12-30. Es manté la planta.)* Clavegueram i búnker: sales de formigó encofrat, equipament, aigua, restes, Inhibidor i portes blindades.
+- [x] *(2026-12-30)* Objectes solts: un model propi per a cada objecte de l'inventari.
+- [x] *(2026-12-30)* Camins entre El Raso, la platja, el camp i Ciudad Caos: continuen passada la sortida i es perden en un revolt. A Ciudad Caos només s'ha tocat el tram d'El Raso.
 - **Fet quan:** aprovis les captures i la zona compleixi el pressupost.
 
 ### Fase 5 — Personatges, armes i efectes
 
-- [ ] *(Parcial: materials de cara, ulls i roba, els 17 pentinats i les 2 barbes, fets a la Fase 2.)* Cara, ulls i cabell; roba sense clipping; peus i mirada amb IK.
+- [x] *(Fase 2 i 2026-12-30: pell, parpelleig, boca amb la veu, mirada i peus al terra.)* Cara, ulls i cabell; roba sense clipping; peus i mirada amb IK.
 - [x] Armes en primera persona amb textures pròpies i més detall: les set refetes a Blender el 2026-12-30 ([[Assets hero de la Fase C]]).
 - [x] Mans en primera persona agafant l'arma, amb animació de recàrrega: fetes el 2026-12-30 ([[Personatges modulars (Fase E)]]).
-- [ ] Impactes per superfície, fum, espurnes, sang i pols.
+- [x] *(2026-12-30.)* Impactes per superfície, fum, espurnes, sang i pols.
 
 ### Fase 6 — Interfície
 
-- [ ] `Theme` únic amb dues fonts lliures (titular art decó i text llegible) en lloc dels estils repetits per codi.
-- [ ] Menú principal amb escena 3D en viu; corregir els elements que trepitgen el marc.
-- [ ] HUD mínim que apareix quan cal; ajuda de tecles només contextual.
-- [ ] Diàleg a la part inferior amb la càmera enquadrant el personatge.
-- [ ] Inventari amb model 3D de l'objecte i una sola família d'icones.
+- [x] `Theme` únic amb dues fonts lliures (titular art decó i text llegible) en lloc dels estils repetits per codi.
+- [x] Menú principal amb escena 3D en viu; corregir els elements que trepitgen el marc.
+- [x] HUD mínim que apareix quan cal; ajuda de tecles només contextual.
+- [x] Diàleg a la part inferior amb la càmera enquadrant el personatge.
+- [x] Inventari amb model 3D de l'objecte i una sola família d'icones.
 
 ### Fase 7 — Resta de zones
 

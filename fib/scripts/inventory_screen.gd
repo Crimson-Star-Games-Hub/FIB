@@ -22,6 +22,7 @@ signal note_requested(def: ItemDef)
 
 const GOLD := Color(0.83, 0.65, 0.25)
 const GOLD_DIM := Color(0.55, 0.43, 0.16)
+const TEXT_MUTED := MenuStyle.TEXT_MUTED
 const INK := Color(0.04, 0.04, 0.05)
 const PANEL_BG := Color(0.06, 0.055, 0.05, 0.95)
 const ROW_BG := Color(0.10, 0.095, 0.085, 0.9)
@@ -66,12 +67,15 @@ const CATEGORY_TABS: Array = [
 	{"label": "BROSSA", "filter": ItemDef.Category.JUNK},
 ]
 
-const ROW_HEIGHT := 44
-const ROW_ICON_SIZE := 32
+const ROW_HEIGHT := 56
+const ROW_ICON_SIZE := 46
 const ROW_PAD_H := 8
 const ROW_PAD_V := 4
 
-const PANEL_SIZE := Vector2(1060, 640)
+const PANEL_SIZE := Vector2(1380, 900)
+const DETAIL_WIDTH := 480.0
+## Alçada mínima de l'aparador 3D; es queda l'espai que sobra de la fitxa.
+const PREVIEW_MIN_HEIGHT := 190.0
 const PANEL_MIN_HEIGHT := 520
 const PANEL_SCREEN_MARGIN := 36
 
@@ -93,6 +97,7 @@ var _category_buttons: Dictionary = {}
 
 # Panell de detall
 var _icon_rect: TextureRect
+var _preview: ItemPreview
 var _name_label: Label
 var _cat_label: Label
 var _desc_label: Label
@@ -528,7 +533,7 @@ func _build_toolbar() -> HBoxContainer:
 	)
 	row.add_child(_search_edit)
 
-	row.add_child(MenuStyle.label("ORDRE", 13, GOLD_DIM))
+	row.add_child(MenuStyle.label("ORDRE", 13, TEXT_MUTED))
 	_sort_option = OptionButton.new()
 	_sort_option.custom_minimum_size = Vector2(145, 0)
 	_sort_option.focus_mode = Control.FOCUS_NONE
@@ -576,16 +581,8 @@ func _build_ui() -> void:
 	_panel = PanelContainer.new()
 	_panel.custom_minimum_size = PANEL_SIZE
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL_BG
-	style.border_color = GOLD
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(4)
-	style.content_margin_left = 20
-	style.content_margin_right = 20
-	style.content_margin_top = 16
-	style.content_margin_bottom = 16
-	_panel.add_theme_stylebox_override("panel", style)
+	_panel.add_theme_stylebox_override("panel", MenuStyle.box(
+		PANEL_BG, GOLD_DIM, 1, MenuStyle.PANEL_CUT, Vector2(26, 20)))
 	center.add_child(_panel)
 
 	var root := VBoxContainer.new()
@@ -601,7 +598,7 @@ func _build_ui() -> void:
 	_header_label = MenuStyle.label("", 16, GOLD)
 	_header_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	header.add_child(_header_label)
-	var close_hint := MenuStyle.label("[I] tancar", 13, GOLD_DIM)
+	var close_hint := MenuStyle.label("[I] tancar", 13, TEXT_MUTED)
 	header.add_child(close_hint)
 
 	root.add_child(MenuStyle.separator())
@@ -632,7 +629,7 @@ func _build_ui() -> void:
 	_scroll.add_child(_list)
 
 	# Missatge quan no hi ha res.
-	_empty_label = MenuStyle.label("No portes cap objecte.\nEls contenidors i els prestatges s'obren amb [E].", 16, GOLD_DIM)
+	_empty_label = MenuStyle.label("No portes cap objecte.\nEls contenidors i els prestatges s'obren amb [E].", 16, TEXT_MUTED)
 	_empty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_empty_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_empty_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -644,33 +641,35 @@ func _build_ui() -> void:
 
 	# Panell de detall.
 	var detail := VBoxContainer.new()
-	detail.custom_minimum_size = Vector2(360, 0)
+	detail.custom_minimum_size = Vector2(DETAIL_WIDTH, 0)
 	detail.add_theme_constant_override("separation", 8)
 	body.add_child(detail)
 
-	# Icona gran de l'objecte seleccionat.
-	_icon_rect = TextureRect.new()
-	_icon_rect.custom_minimum_size = Vector2(0, 88)
-	_icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Aparador: l'objecte en 3D; si no té model, la seva icona.
+	var showcase := PanelContainer.new()
+	showcase.custom_minimum_size = Vector2(0, PREVIEW_MIN_HEIGHT)
+	showcase.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	showcase.add_theme_stylebox_override("panel", MenuStyle.box(
+		Color(0.15, 0.142, 0.13, 0.9), Color(GOLD_DIM, 0.5), 1, MenuStyle.BUTTON_CUT, Vector2(6, 6)))
+	detail.add_child(showcase)
+	_preview = ItemPreview.new()
+	showcase.add_child(_preview)
+	_icon_rect = MenuStyle.icon_rect(null, 0)
 	_icon_rect.visible = false
-	detail.add_child(_icon_rect)
+	showcase.add_child(_icon_rect)
 
 	_name_label = MenuStyle.label("—", 24, GOLD)
 	detail.add_child(_name_label)
-	_cat_label = MenuStyle.label("", 14, GOLD_DIM)
+	_cat_label = MenuStyle.label("", 14, TEXT_MUTED)
 	detail.add_child(_cat_label)
 
 	detail.add_child(MenuStyle.separator())
 
 	_desc_label = MenuStyle.label("", 16, TEXT_SOFT)
 	_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_desc_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	detail.add_child(_desc_label)
 
-	_stats_label = MenuStyle.label("", 16, TEXT_SOFT)
+	_stats_label = MenuStyle.label("", 15, TEXT_MUTED)
 	_stats_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(_stats_label)
 
@@ -686,21 +685,26 @@ func _build_ui() -> void:
 	_action_btn.pressed.connect(_primary_action)
 	detail.add_child(_action_btn)
 
+	var minor := HBoxContainer.new()
+	minor.add_theme_constant_override("separation", 8)
+	detail.add_child(minor)
 	_drop_btn = Button.new()
+	_drop_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_drop_btn.custom_minimum_size = Vector2(0, 34)
 	_drop_btn.focus_mode = Control.FOCUS_NONE
 	_drop_btn.add_theme_font_size_override("font_size", 15)
-	_drop_btn.add_theme_color_override("font_color", GOLD_DIM)
+	_drop_btn.add_theme_color_override("font_color", TEXT_MUTED)
 	_drop_btn.pressed.connect(_drop_selected)
-	detail.add_child(_drop_btn)
+	minor.add_child(_drop_btn)
 
 	_junk_mark_btn = Button.new()
+	_junk_mark_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_junk_mark_btn.custom_minimum_size = Vector2(0, 34)
 	_junk_mark_btn.focus_mode = Control.FOCUS_NONE
 	_junk_mark_btn.add_theme_font_size_override("font_size", 15)
-	_junk_mark_btn.add_theme_color_override("font_color", GOLD_DIM)
+	_junk_mark_btn.add_theme_color_override("font_color", TEXT_MUTED)
 	_junk_mark_btn.pressed.connect(_toggle_junk_mark)
-	detail.add_child(_junk_mark_btn)
+	minor.add_child(_junk_mark_btn)
 
 	# Peu: pes i vaines.
 	root.add_child(MenuStyle.separator())
@@ -715,7 +719,7 @@ func _build_ui() -> void:
 	root.add_child(MenuStyle.label(
 		"[↑↓] triar  ·  [←→ / Tab] categoria  ·  [E] usar/equipar  ·  "
 		+ "[X] marcar brossa  ·  [Q] descartar  ·  [I / Esc] tancar",
-		12, GOLD_DIM
+		13, TEXT_MUTED
 	))
 
 
@@ -782,13 +786,7 @@ func _row_button(def: ItemDef, stack: Dictionary, selected: bool) -> Button:
 	row.add_theme_constant_override("separation", 10)
 	pad.add_child(row)
 
-	var icon := TextureRect.new()
-	icon.texture = def.icon
-	icon.custom_minimum_size = Vector2(ROW_ICON_SIZE, ROW_ICON_SIZE)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon := MenuStyle.icon_rect(def.icon, ROW_ICON_SIZE)
 	row.add_child(icon)
 
 	var name_label := MenuStyle.label(def.display_name, 16, TEXT_SOFT)
@@ -827,18 +825,10 @@ func _row_button(def: ItemDef, stack: Dictionary, selected: bool) -> Button:
 
 
 func _style_row(row: Button, cat_color: Color, selected: bool) -> void:
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = SELECT_BG if selected else ROW_BG
-	normal.border_color = GOLD if selected else cat_color.darkened(0.35)
-	normal.set_border_width_all(2 if selected else 1)
-	normal.set_corner_radius_all(3)
-	normal.content_margin_left = ROW_PAD_H
-	normal.content_margin_right = ROW_PAD_H
-	normal.content_margin_top = ROW_PAD_V
-	normal.content_margin_bottom = ROW_PAD_V
-	var hover := normal.duplicate()
-	hover.bg_color = ROW_HOVER if not selected else SELECT_BG
-	hover.border_color = GOLD
+	var padding := Vector2(ROW_PAD_H, ROW_PAD_V)
+	var normal := MenuStyle.box(SELECT_BG if selected else ROW_BG,
+		GOLD if selected else Color(cat_color.darkened(0.35), 0.6), 1, 5, padding)
+	var hover := MenuStyle.box(SELECT_BG if selected else ROW_HOVER, GOLD, 1, 5, padding)
 	row.add_theme_stylebox_override("normal", normal)
 	row.add_theme_stylebox_override("hover", hover)
 	row.add_theme_stylebox_override("pressed", normal)
@@ -856,6 +846,7 @@ func _on_row_pressed(idx: int) -> void:
 func _update_details() -> void:
 	var def := _selected_def()
 	if def == null:
+		_preview.show_item(null)
 		_icon_rect.texture = null
 		_icon_rect.visible = false
 		_name_label.text = "—"
@@ -868,8 +859,9 @@ func _update_details() -> void:
 			_junk_mark_btn.visible = false
 		return
 
+	_preview.visible = _preview.show_item(def)
 	_icon_rect.texture = def.icon
-	_icon_rect.visible = def.icon != null
+	_icon_rect.visible = not _preview.visible and def.icon != null
 	_name_label.text = def.display_name
 	var cat_name: String = CAT_NAMES.get(def.category, "varis")
 	var selected_uid := _selected_uid()
@@ -1010,7 +1002,7 @@ func _update_footer() -> void:
 	var inv := GameState.inventory
 	_weight_label.text = "PES %.2f / %.0f" % [inv.total_weight(), inv.max_weight]
 	_weight_label.modulate = Color(0.9, 0.3, 0.25) if inv.total_weight() > inv.max_weight * 0.9 else Color(1, 1, 1)
-	_vaines_label.text = "⟡ %d VAINE" % inv.vaines
+	_vaines_label.text = "%d VAINES" % inv.vaines
 
 
 func _on_contents() -> void:

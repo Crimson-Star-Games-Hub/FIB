@@ -80,7 +80,7 @@ El declara el camp `soundscape` de `scripts/locations/caos_casco.gd`, amb el lli
 | `caos_casco_street.gd` | Paviments, tarongers, palmeres i fanals |
 | `caos_river.gd`, `caos_river_bridge.gd` | Llit, murs i aigua; pont i capelleta |
 
-Els rètols surten de `assets/materials/caos_casco/signs.png`, que es regenera amb `tools/make_caos_casco_textures.ps1`. Les proves són a `test_caos_facanes.gd`, `test_caos_volums.gd` i `test_shadow_proxy.gd`.
+Els rètols surten de `assets/materials/caos_casco/signs.png`, que es regenera amb `tools/make_caos_casco_textures.ps1`. Les proves són a `test_caos_facanes.gd`, `test_caos_volums.gd` i `test_district_shadows.gd`.
 
 ## Hospital de la Caridad (`caos_caridad.tscn`)
 

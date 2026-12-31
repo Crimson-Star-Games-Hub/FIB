@@ -55,6 +55,9 @@ FIB_MH_ASSETS=<makehuman_assets> blender -b --python build_characters.py
 #    a les barbes dels GLB base (injecció esparsa sense tocar textures ni clips)
 python add_face_shapes.py
 
+# 3b) Afegir Blink, Talk i Hide_Underwear* i encongir la cavitat de la boca
+#     (cal passar-lo després de l'anterior, amb el Python de Blender) -b --factory-startup --python add_face_expressions.py
+
 # 4) Generar els 6 tons de pell ben diferenciats (molt clara -> molt fosca)
 python generate_skin_tones.py
 

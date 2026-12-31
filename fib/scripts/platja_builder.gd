@@ -83,6 +83,19 @@ func _sea_material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.resource_name = "SeaWater"
 	m.shader = load(SEA_SHADER) as Shader
+	var noise := FastNoiseLite.new()
+	noise.seed = 77
+	noise.frequency = 0.022
+	noise.fractal_octaves = 4
+	var ripple := NoiseTexture2D.new()
+	ripple.width = 256
+	ripple.height = 256
+	ripple.seamless = true
+	ripple.as_normal_map = true
+	ripple.bump_strength = 6.0
+	ripple.generate_mipmaps = true
+	ripple.noise = noise
+	m.set_shader_parameter("ripple_tex", ripple)
 	return m
 
 

@@ -62,7 +62,8 @@ func _build_ui() -> void:
 	_title.text = ""
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_title.add_theme_font_size_override("font_size", 46)
+	_title.add_theme_font_override("font", MenuStyle.TITLE_FONT)
+	_title.add_theme_font_size_override("font_size", 52)
 	_title.add_theme_color_override("font_color", CREAM)
 	_title.add_theme_color_override("font_outline_color", INK)
 	_title.add_theme_constant_override("outline_size", 7)

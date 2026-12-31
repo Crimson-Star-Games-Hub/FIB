@@ -842,7 +842,7 @@ func is_puddle_wet() -> bool:
 
 
 static func _find_environment(node: Node) -> Environment:
-	if node == null:
+	if node == null or node is SubViewport:
 		return null
 	if node is WorldEnvironment:
 		return (node as WorldEnvironment).environment
@@ -854,7 +854,7 @@ static func _find_environment(node: Node) -> Environment:
 
 
 static func _find_sun(node: Node) -> DirectionalLight3D:
-	if node == null:
+	if node == null or node is SubViewport:
 		return null
 	if node is DirectionalLight3D:
 		return node as DirectionalLight3D

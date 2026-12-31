@@ -12,10 +12,12 @@ uniform sampler2D pore_tex : hint_normal, filter_linear_mipmap_anisotropic, repe
 uniform bool use_scar = false;
 uniform sampler2D scar_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D scar_normal_tex : hint_normal, filter_linear_mipmap, repeat_disable;
-// Porta la textura a la reflectància real de cada to de pell.
-uniform float level = 1.0;
-// Relació vermell/verd mitjana del to: el que la supera de llarg són llavis.
-uniform float red_ratio = 1.6;
+// Mitjana de la cara a la textura i color real que li toca al to de pell.
+uniform vec3 mean = vec3(0.6, 0.38, 0.26);
+uniform vec3 target = vec3(0.5, 0.3, 0.2);
+uniform float contrast = 1.25;
+// Sang sota la pell a galtes, nas, orelles i barbeta.
+uniform float flush = 0.55;
 uniform float normal_strength = 0.55;
 uniform float pore_strength = 0.35;
 uniform float pore_scale = 18.0;
@@ -25,35 +27,45 @@ uniform float scatter = 1.0;
 
 varying vec3 soft_normal;
 
-// Illa UV de la cavitat de la boca: passa a pocs mil·límetres de la galta i la
-// travessava. Les seves normals miren endins, i per tant així s'encongeix.
+// Illa UV de l'interior de la boca: hi arriba poca llum.
 const vec2 MOUTH_UV_MIN = vec2(0.772, 0.855);
-const float MOUTH_SHRINK = 0.010;
+const float MOUTH_DARK = 0.22;
 
-void vertex() {
-	if (UV.x > MOUTH_UV_MIN.x && UV.y > MOUTH_UV_MIN.y) {
-		VERTEX += NORMAL * MOUTH_SHRINK;
-	}
+float spot(vec2 uv, vec2 at, vec2 size) {
+	vec2 d = (uv - at) / size;
+	return exp(-dot(d, d));
 }
 
 void fragment() {
 	vec3 base = texture(albedo_tex, UV).rgb;
 	vec3 n = texture(normal_tex, UV).rgb;
 	vec2 pore = texture(pore_tex, UV * pore_scale).rg - 0.5;
+	base = target * pow(base / mean, vec3(contrast));
 	float scar = 0.0;
 	if (use_scar) {
 		vec4 s = texture(scar_tex, UV);
 		scar = s.a;
-		base = mix(base, s.rgb, scar);
+		base = mix(base, target * pow(s.rgb / mean, vec3(contrast)), scar);
 		n = mix(n, texture(scar_normal_tex, UV).rgb, scar);
 	}
-	float lips = smoothstep(1.35, 1.75, base.r / max(base.g, 0.004) / red_ratio);
+	float lips = smoothstep(1.35, 1.75, base.r / max(base.g, 0.004) * target.g / target.r);
+	// La cara és simètrica a la textura respecte de v = 0.517.
+	vec2 face = vec2(UV.x, abs(UV.y - 0.517));
+	float nose = spot(face, vec2(0.877, 0.0), vec2(0.014, 0.016));
+	float blood = 0.8 * nose + 0.75 * spot(face, vec2(0.882, 0.062), vec2(0.022, 0.028))
+		+ spot(face, vec2(0.846, 0.141), vec2(0.022, 0.022)) + 0.35 * spot(face, vec2(0.937, 0.0), vec2(0.014, 0.022));
+	float blotch = texture(pore_tex, UV * 0.9).r - 0.5;
+	blood = clamp(blood + blotch * 0.35, 0.0, 1.0) * flush * scatter * (1.0 - lips);
+	base *= mix(vec3(1.0), vec3(1.04, 0.74, 0.72), blood);
+	if (UV.x > MOUTH_UV_MIN.x && UV.y > MOUTH_UV_MIN.y) {
+		base *= MOUTH_DARK;
+	}
 	n.xy += pore * pore_strength * (1.0 - lips * 0.6);
 	soft_normal = NORMAL;
 	NORMAL_MAP = n;
 	NORMAL_MAP_DEPTH = normal_strength;
-	ALBEDO = base * level;
-	ROUGHNESS = clamp(roughness - lips * 0.16 - scar * 0.08 + length(pore) * 0.25, 0.2, 1.0);
+	ALBEDO = clamp(base, 0.0, 0.9);
+	ROUGHNESS = clamp(roughness - lips * 0.16 - nose * 0.08 - scar * 0.08 + length(pore) * 0.25, 0.2, 1.0);
 	METALLIC = 0.0;
 	SPECULAR = 0.35;
 }
@@ -70,8 +82,8 @@ void light() {
 	vec3 lit = LIGHT_COLOR * ATTENUATION;
 	float sharp = dot(NORMAL, LIGHT);
 	float soft = dot(normalize(soft_normal), LIGHT);
-	vec3 wrap = vec3(0.32, 0.10, 0.05) * scatter;
-	vec3 nl3 = mix(vec3(sharp), vec3(soft), vec3(0.75, 0.30, 0.15) * scatter);
+	vec3 wrap = vec3(0.24, 0.08, 0.04) * scatter;
+	vec3 nl3 = mix(vec3(sharp), vec3(soft), vec3(0.55, 0.28, 0.15) * scatter);
 	DIFFUSE_LIGHT += clamp((nl3 + wrap) / ((1.0 + wrap) * (1.0 + wrap)), 0.0, 1.0) * lit / PI;
 	float nl = clamp(sharp, 0.0, 1.0);
 	vec3 h = normalize(LIGHT + VIEW);

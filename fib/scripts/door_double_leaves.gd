@@ -11,12 +11,20 @@ const HeroExtraAssetsScript := preload("res://scripts/hero_extra_assets.gd")
 static var _cache: Dictionary = {}
 
 
+## Model d'una porta segons el kit de la seva fitxa (`Door.DOOR_MODELS`).
+static func make_model(spec: Dictionary) -> Node3D:
+	if spec.get("kit", &"") == &"raso":
+		return RasoAssets.make(String(spec["asset"]))
+	return HeroExtraAssetsScript.make(String(spec["asset"]))
+
+
 ## Retorna `{"left": ArrayMesh, "right": ArrayMesh}` per al model donat, o un
 ## diccionari buit si no s'ha pogut carregar o partir.
-static func leaf_meshes(asset: String) -> Dictionary:
+static func leaf_meshes(spec: Dictionary) -> Dictionary:
+	var asset := String(spec["asset"])
 	if _cache.has(asset):
 		return _cache[asset] as Dictionary
-	var model := HeroExtraAssetsScript.make(asset)
+	var model := make_model(spec)
 	if model == null:
 		return {}
 	var out := {}

@@ -23,7 +23,7 @@ const CATHEDRAL_SCRIPT := preload("res://scripts/caos_casco_cathedral.gd")
 const BARRIOS_SCRIPT := preload("res://scripts/caos_casco_barrios.gd")
 const BLOCKS_SCRIPT := preload("res://scripts/caos_casco_blocks.gd")
 const StaticBatcherScript := preload("res://scripts/static_batcher.gd")
-const ShadowProxyScript := preload("res://scripts/shadow_proxy.gd")
+const DistrictShadowsScript := preload("res://scripts/district_shadows.gd")
 
 const BOUND_HALF_X := 44.0
 const BOUND_Z0 := -42.0
@@ -41,4 +41,4 @@ func _ready() -> void:
 	_build_bounds(BOUND_HALF_X, BOUND_Z0, BOUND_Z1, BOUND_HEIGHT)
 	_apply_night_lights()
 	StaticBatcherScript.bake_deferred(self)
-	ShadowProxyScript.build_deferred(self, ["HeroDressing"])
+	DistrictShadowsScript.build_deferred(self, ["HeroDressing"])

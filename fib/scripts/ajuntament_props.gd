@@ -41,6 +41,13 @@ func _rug(pos: Vector3, w: float, d: float, yaw_deg: float = 0.0) -> void:
 		rug.scale = Vector3(w / 8.0, 1.0, d / 4.2)
 
 
+## Tauler petit, on el gran trepitjaria una pilastra.
+func _board(pos: Vector3, yaw_deg: float, factor: float) -> void:
+	var board := _hero("notice_board", pos, yaw_deg)
+	if board != null:
+		board.scale = Vector3(factor, factor, 1.0)
+
+
 func _computer(pos: Vector3, yaw_deg: float) -> void:
 	_hero("computer", pos, yaw_deg, false)
 
@@ -93,7 +100,7 @@ func _build_ground_floor(y: float, parent: Node3D) -> void:
 	_hero("planter", Vector3(-8.7, y, 8.35), 0.0, true)
 	_hero("planter", Vector3(8.7, y, 8.35), 0.0, true)
 	_hero("portrait", Vector3(-8.75, y + 2.25, 8.99), 180.0)
-	_hero("portrait", Vector3(8.75, y + 2.25, 8.99), 180.0)
+	_hero("portrait_b", Vector3(8.75, y + 2.25, 8.99), 180.0)
 	_hero("bin", Vector3(-2.0, y, 8.55), 0.0, true)
 
 	# --- Hall central (sota l'atri) ----------------------------------------
@@ -103,7 +110,7 @@ func _build_ground_floor(y: float, parent: Node3D) -> void:
 	_hero("bench", Vector3(2.25, y, 1.6), -90.0, true)
 	_hero("planter", Vector3(-2.25, y, -3.35), 0.0, true)
 	_hero("planter", Vector3(2.25, y, -3.35), 0.0, true)
-	_hero("notice_board", Vector3(2.86, y + 1.7, -2.75), -90.0)
+	_board(Vector3(2.86, y + 1.7, -2.72), -90.0, 0.80)
 	_hero("portrait", Vector3(2.86, y + 2.05, 2.35), -90.0)
 	_hero("clock", Vector3(2.25, y + 2.55, -3.865), 0.0)
 
@@ -117,7 +124,7 @@ func _build_ground_floor(y: float, parent: Node3D) -> void:
 	_hero("file_cabinet", Vector3(8.1, y, 3.555), 180.0, true)
 	_hero("file_cabinet", Vector3(8.8, y, 3.555), 180.0, true)
 	_hero("map_board", Vector3(4.55, y + 2.35, -3.865), 0.0)
-	_hero("portrait", Vector3(7.1, y + 2.35, 3.865), 180.0)
+	_hero("portrait_b", Vector3(7.1, y + 2.35, 3.865), 180.0)
 	_hero("clock", Vector3(9.0, y + 2.50, -3.865), 0.0)
 	_hero("planter", Vector3(8.65, y, -3.38), 0.0, true)
 
@@ -152,7 +159,7 @@ func _build_first_floor(y: float, parent: Node3D) -> void:
 		_computer(Vector3(dx + 0.35, y + 0.778, -6.55), 180.0)
 	_hero("bookshelf", Vector3(-1.2, y, -4.365), 180.0, true)
 	_hero("bookshelf", Vector3(1.25, y, -4.365), 180.0, true)
-	_hero("notice_board", Vector3(3.72, y + 1.72, -4.13), 180.0)
+	_board(Vector3(4.02, y + 1.72, -4.13), 180.0, 0.62)
 	_hero("file_cabinet", Vector3(-9.25, y, -8.68), 0.0, true)
 	_hero("file_cabinet", Vector3(9.25, y, -8.68), 0.0, true)
 	_hero("clock", Vector3(0.0, y + 2.75, -8.99), 0.0)
@@ -256,7 +263,7 @@ func _build_top_floor(y: float, parent: Node3D) -> void:
 	_computer(Vector3(7.9, y + 0.778, 2.05), 0.0)
 	_hero("sofa", Vector3(3.8, y, -1.6), 90.0, true)
 	_hero("coffee_table", Vector3(5.45, y, -1.6), 90.0, true)
-	_hero("portrait", Vector3(9.99, y + 2.1, 0.0), -90.0)
+	_hero("portrait_b", Vector3(9.99, y + 2.1, 0.0), -90.0)
 	_hero("clock", Vector3(3.14, y + 2.55, -1.6), 90.0)
 	_hero("planter", Vector3(3.75, y, 3.35), 0.0, true)
 
