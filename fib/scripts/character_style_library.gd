@@ -7,12 +7,9 @@ extends RefCounted
 ## també l'aspecte del jugador a la pantalla de personatge.
 ##
 ## Regles de gènere:
-##   - Els homes només fan servir pentinats masculins (curt, curt ondulat,
-##     militar, afro, curt escombrat, cresta o undercut) i poden portar barba
-##     curta o plena; mai no reben bob, cabell llarg, recollit, coa ni trena.
-##   - Les dones fan servir pentinats femenins (afro, llarg, bob, bob clàssic,
-##     coa, trena, recollit, bob ondulat, bob amb serrell, monyo trenat o
-##     llarg ondulat) i mai no porten barba.
+##   - Els homes només fan servir els pentinats de `MALE_HAIR_STYLES` i poden
+##     portar qualsevol de les barbes; mai no reben bob, coa ni monyos femenins.
+##   - Les dones fan servir els de `FEMALE_HAIR_STYLES` i mai no porten barba.
 ##   - Les pells són conjunts diferents per a homes i dones
 ##     (`assets/models/characters/skins/{male,female}/`), amb rostres propis.
 ##   - Rols fixos: el Doctor Garcia és un home amb bata de metge; l'Alcalde és
@@ -28,13 +25,27 @@ const HAIR_NODE_NAMES: Array[String] = [
 	"HairLong", "HairBob", "HairBobSilver", "HairPonytail", "HairBraid",
 	"HairSwept", "HairCrest", "HairUndercut",
 	"HairUpdo", "HairWavyBob", "HairBangsBob", "HairBraidBun", "HairHazel",
+	"HairShaved", "HairBalding", "HairDreads", "HairCornrows", "HairMullet",
+	"HairCurtains", "HairSlickPart", "HairCurlyTop", "HairManBun", "HairRoughLong",
+	"HairPixie", "HairSideShave", "HairTwinBraids", "HairSpaceBuns", "HairCurlyLong",
+	"HairDecoWave", "HairMessyBun",
 ]
-const MALE_HAIR_STYLES: Array[int] = [0, 1, 2, 3, 9, 10, 11]
-const FEMALE_HAIR_STYLES: Array[int] = [3, 4, 5, 6, 7, 8, 12, 13, 14, 15, 16]
+## Cada GLB base només porta els pentinats del seu gènere.
+const MALE_HAIR_STYLES: Array[int] = [0, 1, 2, 3, 9, 10, 11, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+const FEMALE_HAIR_STYLES: Array[int] = [3, 4, 5, 6, 7, 8, 12, 13, 14, 15, 16, 19, 20, 27, 28, 29, 30, 31, 32, 33]
+const HAIR_SHAVED := 17
+const HAIR_BALDING := 18
 const BEARD_NONE := 0
 const BEARD_SCRUFFY := 1
 const BEARD_FULL := 2
-const BEARD_NODE_NAMES: Array[String] = ["BeardScruffy", "BeardFull"]
+const BEARD_MOUSTACHE := 3
+const BEARD_GOATEE := 4
+const BEARD_LONG := 5
+const BEARD_MUTTON := 6
+## Node de cada barba: `BEARD_NODE_NAMES[estil - 1]`.
+const BEARD_NODE_NAMES: Array[String] = [
+	"BeardScruffy", "BeardFull", "BeardMoustache", "BeardGoatee", "BeardLong", "BeardMutton",
+]
 
 ## Edat del personatge: 0 jove, 1 adult, 2 gran (pell envellida amb arrugues,
 ## i cabell/barba blancs o grisos per defecte en els perfils).
@@ -47,13 +58,24 @@ const AGE_NAMES: Array[String] = ["Jove", "Adult", "Gran"]
 ## L'índex 0 (ovalada) també té morph target propi.
 const FACE_SHAPES: Array[StringName] = [
 	&"ovalada", &"rodona", &"quadrada", &"punxaguda", &"allargada", &"diamant",
+	&"aguilenca", &"demacrada", &"ampla", &"fina",
 ]
 const FACE_SHAPE_NAMES: Array[String] = [
 	"Ovalada", "Rodona", "Quadrada", "Punxaguda", "Allargada", "Diamant",
+	"Aguilenca", "Demacrada", "Ampla", "Fina",
 ]
 const FACE_NODE_NAMES: Array[String] = [
 	"FaceOval", "FaceRound", "FaceSquare", "FaceSharp", "FaceLong", "FaceDiamond",
+	"FaceAquiline", "FaceGaunt", "FaceBroad", "FaceSoft",
 ]
+## Trets que es barregen a sobre de la forma (`CharacterLooks.trait_weights`).
+const FACE_TRAIT_NAMES: Array[String] = [
+	"TraitNose", "TraitNoseTip", "TraitBrow", "TraitEyes", "TraitMouth",
+	"TraitJaw", "TraitCheeks", "TraitEars", "TraitSkew", "TraitAge",
+]
+## Variants de trets que el jugador pot triar (els NPCs en tenen milers).
+const FACE_TRAIT_CHOICES := 24
+const FACE_TRAIT_SEEDS := 9973
 
 ## Cicatrius facials (0 cap, 1 galta, 2 cella, 3 barbeta).
 const SCAR_NONE := 0
@@ -75,8 +97,12 @@ const HAIR_STYLE_NAMES: Array[String] = [
 	"Curt escombrat", "Cresta", "Undercut",
 	"Recollit", "Bob ondulat", "Bob amb serrell", "Monyo trenat",
 	"Llarg ondulat",
+	"Rapat al zero", "Entrades", "Rastes", "Trenes arrapades", "Mullet",
+	"Cortina", "Clenxa amb brillantina", "Rissos i degradat", "Monyo d'home", "Melena",
+	"Pixie", "Costat rapat", "Dues trenes", "Dos monyos", "Rissos llargs",
+	"Ondes a l'aigua", "Monyo desfet",
 ]
-const BEARD_NAMES: Array[String] = ["Cap", "Curta", "Plena"]
+const BEARD_NAMES: Array[String] = ["Cap", "Curta", "Plena", "Bigoti", "Pera", "Llarga", "Patilles"]
 
 ## Ponderació dels tons de pell per als personatges genèrics: el to 0 (pell
 ## blanca/clara) és el més comú perquè som a Múrcia (índex = to, valor = pes).
@@ -127,12 +153,12 @@ const ROLE_PROFILES := {
 		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_NONE,
 	},
 	"vip_magnat": {
-		"gender": GENDER_MALE, "skin_tone": 4, "hair_style": 0, "hair_tone": 2,
-		"beard_style": BEARD_NONE, "top": &"americana_negra", "bottom": &"pantalons_negres",
+		"gender": GENDER_MALE, "skin_tone": 4, "hair_style": 23, "hair_tone": 2,
+		"beard_style": BEARD_MOUSTACHE, "top": &"americana_negra", "bottom": &"pantalons_negres",
 		"age": AGE_ADULT, "face_shape": 0, "scar": SCAR_NONE,
 	},
 	"vip_directora": {
-		"gender": GENDER_FEMALE, "skin_tone": 1, "hair_style": 6, "hair_tone": 1,
+		"gender": GENDER_FEMALE, "skin_tone": 1, "hair_style": 32, "hair_tone": 1,
 		"beard_style": BEARD_NONE, "top": &"jaqueta_marro", "bottom": &"pantalons_grisos",
 		"age": AGE_ADULT, "face_shape": 0, "scar": SCAR_NONE,
 	},
@@ -142,79 +168,79 @@ const ROLE_PROFILES := {
 		"age": AGE_ADULT, "face_shape": 3, "scar": SCAR_BROW,
 	},
 	"captaire": {
-		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 1, "hair_tone": 2,
-		"beard_style": BEARD_FULL, "top": &"camisa_estripada", "bottom": &"texans_estripats",
+		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 26, "hair_tone": 2,
+		"beard_style": BEARD_LONG, "top": &"camisa_estripada", "bottom": &"texans_estripats",
 		"age": AGE_OLD, "face_shape": 1, "scar": SCAR_CHIN,
 	},
 	# La Pilar: veïna gran d'El Raso, cabell blanc recollit i arrugues.
 	"pilar": {
 		"gender": GENDER_FEMALE, "skin_tone": 0, "hair_style": 12, "hair_tone": 0,
-		"beard_style": BEARD_NONE, "age": AGE_OLD, "face_shape": 1, "scar": SCAR_NONE,
+		"beard_style": BEARD_NONE, "age": AGE_OLD, "face_shape": 1, "scar": SCAR_NONE, "bottom": &"faldilla_fosca",
 	},
 	# Paco, l'únic amo de la casa ranchera dels afores: pagès gran, blanc de
 	# cabell i de barba, rostre quadrat i camisa de feina amb pantalons de camp.
 	"raso_rancher": {
-		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 0, "hair_tone": 0,
+		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": HAIR_BALDING, "hair_tone": 0,
 		"beard_style": BEARD_FULL, "beard_tone": 0, "top": &"camisa_grisa",
-		"bottom": &"pantalons_feina", "age": AGE_OLD, "face_shape": 2,
+		"bottom": &"granota_feina", "age": AGE_OLD, "face_shape": 2,
 		"scar": SCAR_NONE,
 	},
 	# Camp dels Vàndalos: quatre perfils diferenciats (vigilant, líder, brètol i químic).
 	"vandalo_guarda": {
-		"gender": GENDER_MALE, "skin_tone": 3, "hair_style": 2, "hair_tone": 1,
-		"beard_style": BEARD_SCRUFFY, "top": &"jaqueta_cuir_blava", "bottom": &"texans_negres",
+		"gender": GENDER_MALE, "skin_tone": 3, "hair_style": HAIR_SHAVED, "hair_tone": 1,
+		"beard_style": BEARD_SCRUFFY, "top": &"jaqueta_cuir_blava", "bottom": &"pantalons_botes_negres",
 		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_CHEEK,
 	},
 	"vandalo_lider": {
-		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 0, "hair_tone": 2,
+		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 23, "hair_tone": 2,
 		"beard_style": BEARD_FULL, "top": &"abric_desgastat", "bottom": &"pantalons_negres",
 		"age": AGE_ADULT, "face_shape": 3, "scar": SCAR_BROW,
 	},
 	"vandalo_bruto": {
-		"gender": GENDER_MALE, "skin_tone": 4, "hair_style": 3, "hair_tone": 2,
-		"beard_style": BEARD_FULL, "top": &"camiseta_estripada", "bottom": &"texans_estripats",
+		"gender": GENDER_MALE, "skin_tone": 4, "hair_style": 20, "hair_tone": 2,
+		"beard_style": BEARD_FULL, "top": &"tirants_negra", "bottom": &"pantalons_botes_negres",
 		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_NONE,
 	},
 	"vandalo_quimic": {
-		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 1, "hair_tone": 1,
+		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 26, "hair_tone": 1,
 		"beard_style": BEARD_SCRUFFY, "top": &"camisa_estripada", "bottom": &"texans_estripats",
 		"age": AGE_ADULT, "face_shape": 5, "scar": SCAR_NONE,
 	},
 	# Ciudad Caos · El Arrabal: mercader, posadera, curandera i veïnat.
 	"arrabal_mercader": {
 		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 0, "hair_tone": 2,
-		"beard_style": BEARD_SCRUFFY, "top": &"camisa_grisa", "bottom": &"pantalons_foscos",
+		"beard_style": BEARD_MOUSTACHE, "top": &"camisa_grisa", "bottom": &"pantalons_foscos",
 		"age": AGE_ADULT, "face_shape": 1, "scar": SCAR_NONE,
 	},
 	"arrabal_posadera": {
 		"gender": GENDER_FEMALE, "skin_tone": 1, "hair_style": 12, "hair_tone": 1,
-		"beard_style": BEARD_NONE, "top": &"camiseta_blanca", "bottom": &"pantalons_foscos",
+		"beard_style": BEARD_NONE, "top": &"camiseta_blanca", "bottom": &"faldilla_fosca",
 		"age": AGE_ADULT, "face_shape": 1, "scar": SCAR_NONE,
 	},
 	"arrabal_curandera": {
 		"gender": GENDER_FEMALE, "skin_tone": 2, "hair_style": 15, "hair_tone": 5,
-		"beard_style": BEARD_NONE, "top": &"camiseta_blanca", "bottom": &"pantalons_grisos",
+		"beard_style": BEARD_NONE, "top": &"camiseta_blanca", "bottom": &"faldilla_llana",
 		"age": AGE_OLD, "face_shape": 0, "scar": SCAR_CHEEK,
 	},
 	"arrabal_vecino": {
-		"gender": GENDER_MALE, "skin_tone": 0, "hair_style": 1, "hair_tone": 1,
+		"gender": GENDER_MALE, "skin_tone": 0, "hair_style": 21, "hair_tone": 1,
 		"beard_style": BEARD_SCRUFFY, "top": &"camisa_estripada", "bottom": &"texans_gastats",
 		"age": AGE_ADULT, "face_shape": 4, "scar": SCAR_NONE,
 	},
 	"arrabal_vecina": {
-		"gender": GENDER_FEMALE, "skin_tone": 0, "hair_style": 13, "hair_tone": 2,
-		"beard_style": BEARD_NONE, "top": &"jaqueta_marro", "bottom": &"pantalons_bruts",
+		"gender": GENDER_FEMALE, "skin_tone": 0, "hair_style": 33, "hair_tone": 2,
+		"beard_style": BEARD_NONE, "top": &"jaqueta_marro", "bottom": &"faldilla_llana",
 		"age": AGE_ADULT, "face_shape": 1, "scar": SCAR_NONE,
 	},
 	# Ciudad Caos · El Casco Viejo i els seus interiors (Fase 2).
 	"casco_terraliure": {
-		"gender": GENDER_FEMALE, "skin_tone": 1, "hair_style": 11, "hair_tone": 0,
-		"beard_style": BEARD_NONE, "top": &"jaqueta_marro", "bottom": &"pantalons_foscos",
+		"gender": GENDER_FEMALE, "skin_tone": 1, "hair_style": 28, "hair_tone": 0,
+		"beard_style": BEARD_NONE, "top": &"armilla_encoixinada", "bottom": &"pantalons_botes",
 		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_CHEEK,
 	},
 	"casco_predicador": {
-		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 1, "hair_tone": 1,
-		"beard_style": BEARD_FULL, "top": &"abric_desgastat", "bottom": &"pantalons_negres",
+		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 22, "hair_tone": 1,
+		"beard_style": BEARD_LONG, "top": &"abric_desgastat", "bottom": &"pantalons_negres",
 		"age": AGE_ADULT, "face_shape": 3, "scar": SCAR_NONE,
 	},
 	"casco_vecina": {
@@ -224,12 +250,12 @@ const ROLE_PROFILES := {
 	},
 	"casco_hermana": {
 		"gender": GENDER_FEMALE, "skin_tone": 0, "hair_style": 12, "hair_tone": 1,
-		"beard_style": BEARD_NONE, "top": &"camiseta_blanca", "bottom": &"pantalons_grisos",
+		"beard_style": BEARD_NONE, "top": &"camiseta_blanca", "bottom": &"faldilla_fosca",
 		"age": AGE_ADULT, "face_shape": 1, "scar": SCAR_NONE,
 	},
 	"casco_mayoral": {
 		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 0, "hair_tone": 1,
-		"beard_style": BEARD_SCRUFFY, "top": &"abric_desgastat", "bottom": &"pantalons_negres",
+		"beard_style": BEARD_MUTTON, "top": &"gavardina_negra", "bottom": &"pantalons_negres",
 		"age": AGE_ADULT, "face_shape": 4, "scar": SCAR_CHEEK,
 	},
 	"casco_cautivo": {
@@ -239,18 +265,18 @@ const ROLE_PROFILES := {
 	},
 	# Ciudad Caos · El Ensanche i l'Embaixada de la CdE (Fase 3).
 	"ensanche_cambista": {
-		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 0, "hair_tone": 2,
-		"beard_style": BEARD_SCRUFFY, "top": &"camisa_grisa", "bottom": &"pantalons_negres",
+		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 23, "hair_tone": 2,
+		"beard_style": BEARD_MOUSTACHE, "top": &"camisa_grisa", "bottom": &"pantalons_negres",
 		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_NONE,
 	},
 	"ensanche_tecnico": {
-		"gender": GENDER_FEMALE, "skin_tone": 2, "hair_style": 12, "hair_tone": 2,
+		"gender": GENDER_FEMALE, "skin_tone": 2, "hair_style": 27, "hair_tone": 2,
 		"beard_style": BEARD_NONE, "top": &"bata_metge", "bottom": &"pantalons_grisos",
 		"age": AGE_ADULT, "face_shape": 1, "scar": SCAR_NONE,
 	},
 	"ensanche_obrero": {
 		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 1, "hair_tone": 1,
-		"beard_style": BEARD_SCRUFFY, "top": &"camisa_rustica", "bottom": &"pantalons_feina",
+		"beard_style": BEARD_SCRUFFY, "top": &"camisa_rustica", "bottom": &"granota_texana",
 		"age": AGE_ADULT, "face_shape": 4, "scar": SCAR_NONE,
 	},
 	"ensanche_guardia": {
@@ -266,27 +292,27 @@ const ROLE_PROFILES := {
 	# Ciudad Caos · La Estación (Fase 4).
 	"estacion_corralero": {
 		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 1, "hair_tone": 1,
-		"beard_style": BEARD_FULL, "top": &"abric_desgastat", "bottom": &"pantalons_negres",
+		"beard_style": BEARD_MUTTON, "top": &"abric_desgastat", "bottom": &"pantalons_negres",
 		"age": AGE_ADULT, "face_shape": 4, "scar": SCAR_CHEEK,
 	},
 	"estacion_horda": {
-		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 2, "hair_tone": 1,
-		"beard_style": BEARD_SCRUFFY, "top": &"camisa_estripada", "bottom": &"pantalons_bruts",
+		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 19, "hair_tone": 1,
+		"beard_style": BEARD_SCRUFFY, "top": &"dessuadora_grisa", "bottom": &"pantalons_bruts",
 		"age": AGE_ADULT, "face_shape": 5, "scar": SCAR_BROW,
 	},
 	"estacion_traficante": {
 		"gender": GENDER_FEMALE, "skin_tone": 2, "hair_style": 14, "hair_tone": 2,
-		"beard_style": BEARD_NONE, "top": &"jaqueta_marro", "bottom": &"pantalons_foscos",
+		"beard_style": BEARD_NONE, "top": &"gavardina", "bottom": &"pantalons_foscos",
 		"age": AGE_ADULT, "face_shape": 1, "scar": SCAR_NONE,
 	},
 	"estacion_terraliure": {
-		"gender": GENDER_FEMALE, "skin_tone": 1, "hair_style": 11, "hair_tone": 1,
-		"beard_style": BEARD_NONE, "top": &"camisa_grisa", "bottom": &"pantalons_negres",
+		"gender": GENDER_FEMALE, "skin_tone": 1, "hair_style": 28, "hair_tone": 1,
+		"beard_style": BEARD_NONE, "top": &"camisa_grisa", "bottom": &"pantalons_botes",
 		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_NONE,
 	},
 	"estacion_mecanico": {
 		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 0, "hair_tone": 2,
-		"beard_style": BEARD_SCRUFFY, "top": &"camisa_rustica", "bottom": &"pantalons_feina",
+		"beard_style": BEARD_SCRUFFY, "top": &"tirants_blanca", "bottom": &"granota_feina",
 		"age": AGE_ADULT, "face_shape": 3, "scar": SCAR_NONE,
 	},
 	"estacion_prisionero": {
@@ -338,7 +364,7 @@ static func sanitize_scar(value: int) -> int:
 static func sanitize_beard(value: int, gender: StringName) -> int:
 	if normalize_gender(String(gender)) == GENDER_FEMALE:
 		return BEARD_NONE
-	return clampi(value, BEARD_NONE, BEARD_FULL)
+	return clampi(value, BEARD_NONE, BEARD_NODE_NAMES.size())
 
 
 static func sanitize_hair_tone(value: int) -> int:
@@ -362,6 +388,8 @@ static func default_appearance(gender: StringName) -> Dictionary:
 		"face_shape": 0,
 		"age": AGE_ADULT,
 		"scar": SCAR_NONE,
+		"face_traits": 0,
+		"build": CharacterBuild.NORMAL,
 	}
 
 
@@ -376,7 +404,7 @@ static func sanitize_appearance(profile: Dictionary, gender: StringName) -> Dict
 	var beard_style := sanitize_beard(int(profile.get("beard_style", base["beard_style"])), g)
 	var beard_raw := int(profile.get("beard_tone", hair_tone))
 	var beard_tone := sanitize_hair_tone(beard_raw)
-	return {
+	var clean := {
 		"gender": g,
 		"skin_tone": skin,
 		"hair_style": hair_style,
@@ -387,6 +415,8 @@ static func sanitize_appearance(profile: Dictionary, gender: StringName) -> Dict
 		"age": sanitize_age(int(profile.get("age", base["age"]))),
 		"scar": sanitize_scar(int(profile.get("scar", base["scar"]))),
 	}
+	clean.merge(CharacterVariety.sanitize(profile))
+	return clean
 
 
 static func _pick_hair(seed: int, gender: StringName) -> int:
@@ -395,12 +425,7 @@ static func _pick_hair(seed: int, gender: StringName) -> int:
 
 
 static func _pick_beard(seed: int) -> int:
-	var r := absi(seed) % 8
-	if r == 0:
-		return BEARD_FULL
-	if r <= 2:
-		return BEARD_SCRUFFY
-	return BEARD_NONE
+	return CharacterVariety.pick_beard(float(absi(seed) % 100) / 100.0)
 
 
 static func _pick_age(seed: int) -> int:
@@ -464,16 +489,19 @@ static func habitant_profile(seed: int) -> Dictionary:
 		scar = SCAR_CHEEK + rng.randi_range(0, 2)
 	var beard_style := BEARD_NONE
 	if gender == GENDER_MALE:
-		var beard_roll := rng.randf()
-		if beard_roll < 0.18:
-			beard_style = BEARD_FULL
-		elif beard_roll < 0.50:
-			beard_style = BEARD_SCRUFFY
+		beard_style = CharacterVariety.pick_beard(rng.randf())
 	var tops := ClothingLibrary.POST_APOCALYPTIC_TOPS
 	var bottoms := ClothingLibrary.POST_APOCALYPTIC_BOTTOMS
+	if gender == GENDER_FEMALE:
+		bottoms = bottoms + ClothingLibrary.FEMALE_BOTTOMS
+	if hair_style == HAIR_BALDING and age == AGE_YOUNG:
+		hair_style = default_hair_style(gender)
 	var top_id: StringName = tops[rng.randi_range(0, tops.size() - 1)]
 	var bottom_id: StringName = bottoms[rng.randi_range(0, bottoms.size() - 1)]
-	return {
+	# L'abric estripat és estret de baix: amb una peça ampla es travessarien.
+	if top_id == &"abric_desgastat" and ClothingLibrary.WIDE_BOTTOMS.has(bottom_id):
+		bottom_id = &"pantalons_bruts"
+	return CharacterVariety.enrich({
 		"gender": gender,
 		"skin_tone": skin_tone,
 		"hair_style": hair_style,
@@ -485,7 +513,7 @@ static func habitant_profile(seed: int) -> Dictionary:
 		"scar": scar,
 		"top": top_id,
 		"bottom": bottom_id,
-	}
+	}, "", seed)
 
 
 static func _guard_profile(role: String) -> Dictionary:
@@ -511,7 +539,7 @@ static func has_role_profile(role: String) -> bool:
 
 ## Perfil complet d'aspecte per a un rol d'NPC.
 ## Retorna: gender, skin_tone, hair_style, hair_tone, beard_style, beard_tone,
-## face_shape, age, scar, top, bottom.
+## face_shape, age, scar, top, bottom i el que hi afegeix `CharacterVariety`.
 static func profile_for(role: String, zone: String = "", female_hint: bool = false) -> Dictionary:
 	var r := role.strip_edges().to_lower()
 	var gender := GENDER_FEMALE if female_hint else GENDER_MALE
@@ -545,7 +573,7 @@ static func profile_for(role: String, zone: String = "", female_hint: bool = fal
 		skin_tone = pick_weighted_skin(float(h % 1000) / 1000.0)
 	var face_shape := sanitize_face_shape(int(base.get("face_shape", absi(h / 23) % FACE_SHAPES.size())))
 	var scar := sanitize_scar(int(base.get("scar", _pick_scar(h / 31, gender))))
-	return {
+	return CharacterVariety.enrich({
 		"gender": gender,
 		"skin_tone": posmod(skin_tone, skin_count),
 		"hair_style": hair_style,
@@ -557,7 +585,7 @@ static func profile_for(role: String, zone: String = "", female_hint: bool = fal
 		"scar": scar,
 		"top": StringName(base.get("top", outfit.get("top", &""))),
 		"bottom": StringName(base.get("bottom", outfit.get("bottom", &""))),
-	}
+	}, r, h)
 
 
 ## Aspecte estable del jugador a partir del seu gènere i del nom/origen.
@@ -566,11 +594,7 @@ static func player_profile(gender: StringName, seed_text: String) -> Dictionary:
 	var h := absi(seed_text.hash())
 	var beard := BEARD_NONE
 	if g == GENDER_MALE:
-		var r := (h / 17) % 6
-		if r == 0:
-			beard = BEARD_FULL
-		elif r <= 2:
-			beard = BEARD_SCRUFFY
+		beard = _pick_beard(h / 17)
 	var hair_tone := (h / 11) % CharacterMaterialLibrary.HAIR_TONES.size()
 	return {
 		"gender": g,
@@ -582,6 +606,8 @@ static func player_profile(gender: StringName, seed_text: String) -> Dictionary:
 		"face_shape": absi(h / 23) % FACE_SHAPES.size(),
 		"age": AGE_ADULT,
 		"scar": _pick_scar(h / 31, g),
+		"face_traits": 1 + (h / 37) % FACE_TRAIT_CHOICES,
+		"build": (h / 41) % CharacterBuild.NAMES.size(),
 	}
 
 

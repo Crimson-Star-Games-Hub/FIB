@@ -32,6 +32,8 @@ static func make(def: ItemDef) -> Node3D:
 		return null
 	if def.is_weapon():
 		return HeroWeaponLibrary.make_world(def.model_id())
+	if GearLibrary.is_gear(def.id):
+		return CharacterGear.instance_for(def.id, CharacterStyleLibrary.GENDER_MALE)
 	if not def.outfit_mesh.is_empty():
 		return _garment(def)
 	var root := Node3D.new()
@@ -55,7 +57,8 @@ static func _garment(def: ItemDef) -> Node3D:
 		var mi := node as MeshInstance3D
 		for i in mi.mesh.get_surface_count():
 			var mat := CharacterMaterialLibrary.tint_garment(mi.get_active_material(i),
-				def.outfit_tint, def.outfit_finish, CharacterMaterialLibrary.uv_density_of(mi.mesh))
+				def.outfit_tint, def.outfit_finish, CharacterMaterialLibrary.uv_density_of(mi.mesh),
+				ClothingLibrary.wear_of(def.id), CharacterMaterialLibrary.has_vertex_data(mi.mesh))
 			if mat != null:
 				mi.set_surface_override_material(i, mat)
 	return root

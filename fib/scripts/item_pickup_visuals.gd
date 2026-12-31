@@ -11,6 +11,8 @@ const BrutalistAssetsScript := preload("res://scripts/brutalist_assets.gd")
 const FALLBACK_ASSET := &"generic_parcel"
 ## Qualsevol peça de `ClothingLibrary` deixada a terra.
 const CLOTHING_ASSET := &"folded_clothes"
+## Equipament més alt que això (m): no s'aguanta dret a terra i s'hi estira.
+const MAX_STANDING_HEIGHT := 0.36
 
 ## item_id -> àlies d'asset a `ItemPickupAssets.MODELS`.
 const ITEM_ASSETS := {
@@ -76,6 +78,8 @@ static func asset_for(item_id: StringName) -> StringName:
 ## Crea el node visual del pickup i l'afegeix a `parent`. Retorna el model o
 ## null si el GLB no s'ha pogut carregar.
 static func build(parent: Node, item_id: StringName) -> Node3D:
+	if GearLibrary.is_gear(item_id):
+		return _lay_gear(parent, item_id)
 	var asset := asset_for(item_id)
 	var model := ItemPickupAssetsScript.make(String(asset))
 	if model == null:
@@ -84,3 +88,21 @@ static func build(parent: Node, item_id: StringName) -> Node3D:
 	BrutalistAssetsScript.apply_brutalist_materials(model)
 	parent.add_child(model)
 	return model
+
+
+## Equipament deixat a terra: el mateix model que es porta posat, centrat i
+## arran de terra. Les armadures i la bufanda s'estiren, que dretes semblarien
+## penjades d'un maniquí.
+static func _lay_gear(parent: Node, item_id: StringName) -> Node3D:
+	var gear := CharacterGear.instance_for(item_id, CharacterStyleLibrary.GENDER_MALE)
+	if gear == null:
+		push_warning("ItemPickupVisuals: falta el model de l'equipament '%s'" % item_id)
+		return null
+	var root := Node3D.new()
+	root.add_child(gear)
+	if ItemModel.bounds(root).size.y > MAX_STANDING_HEIGHT:
+		gear.rotation.x = -PI * 0.5
+	var box := ItemModel.bounds(root)
+	gear.position = -Vector3(box.get_center().x, box.position.y, box.get_center().z)
+	parent.add_child(root)
+	return root

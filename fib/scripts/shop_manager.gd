@@ -128,6 +128,11 @@ const VENDORS := {
 			"cargols": 8,
 			"polvora": 4,
 			"kit_reparacio": 2,
+			"cuirassa_cuir": 1,
+			"barret_palla": 2,
+			"mocador_cara": 3,
+			"gorra_llana": 2,
+			"casc_obra": 1,
 		},
 		"overrides": {
 			"racio": {
@@ -189,6 +194,7 @@ const VENDORS := {
 		"display_name": "El Cambista · Casa de Canvi de los Barons",
 		"special": {
 			"escopeta_rovell": {"count": 1, "min": 20},
+			"cuirassa_daurada": {"count": 1, "min": 30},
 		},
 		"catalog": {
 			"champagne": 1,
@@ -217,6 +223,7 @@ const VENDORS := {
 		"display_name": "Ingeniera Salma · Delegació del Tecnat",
 		"special": {
 			"arc_voltage": {"count": 1, "min": 30},
+			"armadura_antiavalots": {"count": 1, "min": 20},
 		},
 		"catalog": {
 			"radio_alt_rang": 1,
@@ -266,6 +273,8 @@ const VENDORS := {
 			"pistola_plom": {"count": 1, "min": 10},
 			"quitapenas": {"count": 3, "min": 20},
 			"jaqueta_militar": {"count": 1, "min": 30},
+			"armilla_antibales_negra": {"count": 1, "min": 25},
+			"mascara_gas": {"count": 1, "min": 10},
 		},
 		"catalog": {
 			"banda_medicinal": 2,

@@ -1,6 +1,6 @@
 """Afegeix el gest de la cara als GLB base dels personatges.
 
-Injecta morph targets esparsos (com `add_face_shapes.py`, d'on surten els ajudants):
+Injecta morph targets esparsos (com `face_shapes.py`, amb els ajudants de `glb_edit.py`):
 
   Blink               parpella de dalt tancada (cos i pestanyes)
   Talk                boca oberta: la mandíbula gira pel seu eix (cos i barbes)
@@ -11,7 +11,7 @@ Les parpelles giren sobre el globus de l'ull, i no baixen en línia recta: així
 el travessen. Als llavis, el tall entre el de dalt i el de baix és una línia de la
 textura (`MOUTH_U`), perquè les dues cares es toquen i la posició no les distingeix.
 
-És idempotent: les shape keys que ja hi són no es tornen a afegir.
+Es pot tornar a executar: substitueix les que hi hagi. Va després de `face_shapes.py`.
 
 Ús (necessita `mathutils`):
   blender -b --factory-startup --python add_face_expressions.py [-- ruta_glb ...]
@@ -24,15 +24,18 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from add_face_shapes import (DEFAULT_TARGETS, accessor_array, append_sparse_target,  # noqa: E402
-                             find_mesh, landmarks, read_glb, smoothstep, write_glb)
+import glb_edit as ge  # noqa: E402
+from face_shapes import CHARACTERS, MESHES  # noqa: E402
 
+DEFAULT_TARGETS = [os.path.join(CHARACTERS, "base_%s.glb" % g) for g in ("male", "female")]
+BEARDS = [name for name in MESHES if name.startswith("Beard")]
 # Línia dels llavis, centre i mitja amplada de la boca, a la textura de pell.
 MOUTH_U, MOUTH_V, MOUTH_HALF = 0.9091, 0.5168, 0.034
 # Racó de la textura amb l'interior de la boca (com `character_skin.gdshader`).
 CAVITY_UV = (0.772, 0.855)
 JAW_ANGLE = np.radians(6.5)
-BLINK_COVER = 1.0
+# Una mica més del compte: a l'angle de l'ull quedava una escletxa.
+BLINK_COVER = 1.10
 # Fins a quants radis de l'ull la pell segueix la parpella.
 LID_REACH = (1.08, 1.42)
 # Quant s'encongeix l'interior de la boca, que travessava les galtes.
@@ -42,20 +45,33 @@ HIDE_REACH = 0.030
 
 
 def smoothstep(x, a, b):
-    """Com el d'add_face_shapes.py, però els límits poden canviar a cada punt."""
+    """Pas suau entre dos límits, que poden canviar a cada punt."""
     t = np.clip((x - a) / (b - a), 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)
 
 
 def attributes(j, b, name):
-    mesh = find_mesh(j, name)
-    if mesh is None:
+    node = ge.mesh_nodes(j).get(name)
+    if node is None:
         return None
+    mesh = j["meshes"][node["mesh"]]
     prim = mesh["primitives"][0]
     at = prim["attributes"]
-    return {"mesh": mesh, "P": accessor_array(j, b, at["POSITION"]),
-            "N": accessor_array(j, b, at["NORMAL"]), "U": accessor_array(j, b, at["TEXCOORD_0"]),
-            "I": accessor_array(j, b, prim["indices"]).astype(int).reshape(-1, 3)}
+    return {"mesh": mesh, "P": ge.read(j, b, at["POSITION"]).astype(float),
+            "N": ge.read(j, b, at["NORMAL"]).astype(float), "U": ge.read(j, b, at["TEXCOORD_0"]).astype(float),
+            "I": ge.read(j, b, prim["indices"]).astype(int).reshape(-1, 3)}
+
+
+def landmarks(body, eyes):
+    """Alçada i fondària dels ulls, i alçada del mentó (on la cara deixa de sortir)."""
+    eye_y = float((eyes[:, 1].min() + eyes[:, 1].max()) * 0.5)
+    eye_z = float((eyes[:, 2].min() + eyes[:, 2].max()) * 0.5)
+    for step in range(1, 36):
+        high = eye_y - 0.045 - (step - 1) * 0.004
+        sel = body[(np.abs(body[:, 0]) < 0.045) & (body[:, 1] >= high - 0.004) & (body[:, 1] < high)]
+        if len(sel) and float(np.percentile(sel[:, 2], 95)) < 0.112:
+            return eye_y, eye_z, float(high)
+    return eye_y, eye_z, eye_y - 0.115
 
 
 def welded(pos):
@@ -70,7 +86,7 @@ def weld_mean(ids, values):
     return np.stack([(np.bincount(ids, values[:, k]) / count)[ids] for k in range(values.shape[1])], 1)
 
 
-def shrink_cavity(j, b, body):
+def shrink_cavity(j, chunks, body):
     """Encongeix l'interior de la boca sense separar-lo dels llavis, on hi va soldat."""
     extras = body["mesh"].setdefault("extras", {})
     if extras.get("cavity_shrunk"):
@@ -83,11 +99,8 @@ def shrink_cavity(j, b, body):
     d = np.linalg.norm(p[inner][:, None] - rim[None], axis=2).min(1)
     n = weld_mean(ids, body["N"])[inner]
     p[inner] += n * (CAVITY_SHRINK * smoothstep(d, 0.0, 0.020))[:, None]
-    acc = j["accessors"][body["mesh"]["primitives"][0]["attributes"]["POSITION"]]
-    view = j["bufferViews"][acc["bufferView"]]
-    assert view.get("byteStride", 12) == 12
-    start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
-    b[start:start + p.shape[0] * 12] = p.astype("<f4").tobytes()
+    body["mesh"]["primitives"][0]["attributes"]["POSITION"] = ge.add(
+        j, chunks, p.astype("<f4"), "VEC3", 5126, ge.ARRAY)
     extras["cavity_shrunk"] = True
 
 
@@ -120,7 +133,20 @@ def lid_margins(body, center, r):
     return np.polyfit(xs, up, 2), np.polyfit(xs, low, 2)
 
 
-def blink(pos, balls, margins):
+def hairs(tris, count):
+    """Número de pestanya de cada vèrtex: cada pèl és una peça solta."""
+    label = np.arange(count)
+    while True:
+        low = label[tris].min(axis=1)
+        new = label.copy()
+        for k in range(3):
+            np.minimum.at(new, tris[:, k], low)
+        if np.array_equal(new, label):
+            return np.unique(label, return_inverse=True)[1].reshape(-1)
+        label = new
+
+
+def blink(pos, balls, margins, strand=None):
     out = pos.copy()
     for (center, r), (up, low) in zip(balls, margins):
         d, th, rad = polar(pos, center)
@@ -135,6 +161,11 @@ def blink(pos, balls, margins):
         w = w * (1.0 - smoothstep(dist, LID_REACH[0], LID_REACH[1]))
         # Les cares de dins i la sola de la vora acompanyen la parpella senceres.
         turn = np.radians(-gap * BLINK_COVER * w)
+        if strand is not None:
+            # Una pestanya gira sencera, com l'arrel, que és el punt més proper a l'ull.
+            order = np.lexsort((dist, strand))
+            root = order[np.unique(strand[order], return_index=True)[1]][strand]
+            turn, near = np.where(near, turn, 0.0)[root], near[root]
         y = d[:, 1] * np.cos(turn) + d[:, 2] * np.sin(turn)
         z = -d[:, 1] * np.sin(turn) + d[:, 2] * np.cos(turn)
         moved = np.stack([pos[:, 0], center[1] + y, center[2] + z], 1)
@@ -198,45 +229,53 @@ def hidden(body, cloth):
     return -n * HIDE_INSET * keep[ids][:, None]
 
 
-def add(j, b, mesh, name, deltas):
-    extras = mesh.setdefault("extras", {})
-    names = extras.setdefault("targetNames", [])
+def add(j, chunks, part, name, deltas, lit=True):
+    """Godot demana normals a totes les shape keys d'una malla si n'hi ha en alguna."""
+    mesh = part["mesh"]
+    prim = mesh["primitives"][0]
+    names = mesh.setdefault("extras", {}).setdefault("targetNames", [])
+    turn = np.zeros_like(deltas)
+    if lit:
+        turn = ge.vertex_normals(part["P"] + deltas, part["I"]) - ge.vertex_normals(part["P"], part["I"])
+    target = {"POSITION": ge.add_sparse(j, chunks, deltas), "NORMAL": ge.add_sparse(j, chunks, turn, 1e-4)}
     if name in names:
-        return
-    mesh["primitives"][0].setdefault("targets", []).append(
-        {"POSITION": append_sparse_target(j, b, mesh, deltas)})
-    names.append(name)
+        prim["targets"][names.index(name)] = target
+    else:
+        prim.setdefault("targets", []).append(target)
+        names.append(name)
     mesh["weights"] = [0.0] * len(names)
     print("  ", mesh["name"], name, int(np.any(np.abs(deltas) > 1e-7, axis=1).sum()),
           "max %.1f mm" % (np.linalg.norm(deltas, axis=1).max() * 1000))
 
 
 def inject(path):
-    j, b, extra = read_glb(path)
-    body = attributes(j, b, "Body")
-    eye_y, eye_z, _top, chin_y = landmarks(j, b)
-    shrink_cavity(j, b, body)
+    j, b = ge.load_glb(path)
+    b = bytes(b)
+    chunks = [b]
+    body, eyes = attributes(j, b, "Body"), attributes(j, b, "Eyes")
+    eye_y, eye_z, chin_y = landmarks(body["P"], eyes["P"])
+    shrink_cavity(j, chunks, body)
     p, u = body["P"], body["U"]
     print(path, "mentó", round(chin_y, 3))
-    balls = eye_balls(attributes(j, b, "Eyes")["P"])
+    balls = eye_balls(eyes["P"])
     margins = [lid_margins(p, c, r) for c, r in balls]
     lash = attributes(j, b, "Eyelashes")
-    add(j, b, body["mesh"], "Blink", blink(p, balls, margins))
-    add(j, b, lash["mesh"], "Blink", blink(lash["P"], balls, margins))
+    add(j, chunks, body, "Blink", blink(p, balls, margins))
+    add(j, chunks, lash, "Blink", blink(lash["P"], balls, margins, hairs(lash["I"], len(lash["P"]))), False)
     line = (np.abs(u[:, 0] - MOUTH_U) < 0.004) & (np.abs(u[:, 1] - MOUTH_V) < 0.004)
     mouth_y = float(p[line, 1].mean())
     hinge = np.array([0.0, eye_y - 0.030, eye_z - 0.075])
     weight = jaw_weight(body, mouth_y, chin_y, eye_z)
-    add(j, b, body["mesh"], "Talk", jaw(p, weight, hinge))
+    add(j, chunks, body, "Talk", jaw(p, weight, hinge))
     face = (u[:, 0] > 0.6) & (u[:, 1] < CAVITY_UV[1]) & (p[:, 1] > chin_y - 0.08)
-    for name in ("BeardScruffy", "BeardFull"):
+    for name in BEARDS:
         beard = attributes(j, b, name)
         if beard is not None:
             w = nearest_weight(beard["P"], p[face], weight[face])
-            add(j, b, beard["mesh"], "Talk", jaw(beard["P"], w, hinge))
+            add(j, chunks, beard, "Talk", jaw(beard["P"], w, hinge), False)
     for name in ("UnderwearTop", "UnderwearBottom"):
-        add(j, b, body["mesh"], "Hide_" + name, hidden(body, attributes(j, b, name)))
-    write_glb(path, j, b, extra)
+        add(j, chunks, body, "Hide_" + name, hidden(body, attributes(j, b, name)), False)
+    ge.save_glb(path, j, ge.compact(j, b"".join(chunks)))
 
 
 if __name__ == "__main__":

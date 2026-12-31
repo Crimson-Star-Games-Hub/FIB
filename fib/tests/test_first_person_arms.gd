@@ -174,12 +174,16 @@ func test_sleeves_and_skin_match_the_player() -> void:
 	arms.free()
 
 
+## Peces sense mànigues: els braços hi van nus.
+const SLEEVELESS := ["top_tank", "top_vest"]
+
+
 func test_every_top_can_be_cut_for_both_genders() -> void:
 	for gender in [&"male", &"female"]:
 		for key in ModularCharacter.GARMENT_PATHS:
 			if String(key).begins_with("top_"):
 				var data: Dictionary = Arms._sleeves_for(gender, key)
-				assert_false(data.is_empty(), "Falten les mànigues de %s (%s)" % [key, gender])
+				assert_eq(data.is_empty(), SLEEVELESS.has(String(key)), "Mànigues de %s (%s)" % [key, gender])
 
 
 func test_viewmodel_owns_the_arms() -> void:
