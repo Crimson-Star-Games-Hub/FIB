@@ -26,6 +26,9 @@ const TOGETHER := [
 	["TEC_TramRail", "TEC_CapsulaTransport"], ["ZGZ_Pilar", "ZGZ_PilarTorre"],
 	["ZGZ_Assemblea", "ZGZ_Hemicicle"], ["ZGZ_Assemblea", "ZGZ_Estrada"], ["ZGZ_Hemicicle", "ZGZ_Hemicicle"],
 	["ZGZ_Hemicicle", "ZGZ_Estrada"], ["MZ_BordeCrater", "MZ_BordeCrater"], ["MZ_BordeCrater", "MZ_SueloVitrificado"],
+	["BCN_XamfraModernista", "BCN_FacanaRenda"], ["BCN_XamfraModernista", "BCN_FacanaRegia"],
+	["BCN_XamfraModernista", "BCN_FacanaDarrere"], ["BCN_XamfraVagons", "BCN_FacanaRenda"],
+	["BCN_XamfraVagons", "BCN_FacanaRegia"], ["BCN_PontIlles", "BCN_FacanaRenda"], ["BCN_PontIlles", "BCN_FacanaRegia"],
 	["MZ_PlazaFachada", "MZ_PlazaGradas"], ["MZ_PlazaGradas", "MZ_PlazaGradas"], ["MZ_SalaTrono", "MZ_PlazaGradas"],
 ]
 
@@ -112,7 +115,7 @@ func _ground(world: Node, placed: Array) -> void:
 					_bad("ENTERRADA", "%s sota el terra de cota %.2f" % [_tag(p), g[4]])
 					under = y
 					break
-		if under == -INF or y - under <= FLOAT_GAP or _rests(p, placed):
+		if p["clavada"] or under == -INF or y - under <= FLOAT_GAP or _rests(p, placed):
 			continue
 		_bad("FLOTA", "%s a %.2f m del terra" % [_tag(p), y - under])
 

@@ -10,13 +10,13 @@ extends "res://scripts/district_world.gd"
 ##   TERRES   := [[x0, x1, z0, z1, dalt, material, baix, material_costats], ...]
 ##   PECES    := [["GRX_Carmen", x, y, z, gir], ...] sisè camp opcional, amb qualsevol de:
 ##               {"pinta": {material: material}, "colors": n, "fons": true, "clavada": true}
-##               fons: sense col·lisió ni comprovacions · clavada: ha d'entrar uns centímetres dins la terra
+##               fons: sense col·lisió ni comprovacions · clavada: la cota és volguda (clavada a terra, o damunt d'uns pilars)
 ##   TIRES    := [["GRX_MuroTapial", x, y, z, gir, quantes, pas], ...]  la peça es repeteix cap a la seva dreta;
 ##               si `pas` és [dx, dy, dz], en aquesta direcció del món. Vuitè camp: opcions, com a PECES
 ##   RODES    := [["MZ_BordeCrater", centre x, y, z, radi, quantes, primera, última, gir], ...]  peces en cercle:
 ##               la 0 és al sud i es compta cap a l'est; miren enfora, o endins amb gir 180
 ##   AIGUA    := [[x0, x1, z0, z1, y, "mar" o material], ...]
-##   FONS     := {"terra": material, "forat": [x0, x1, z0, z1], "serra": {...}, "barri": {...}}   barri: maqueta_far.gd
+##   FONS     := {"terra": material, "forat": [x0, x1, z0, z1], "y": 0.0, "serra": {...}, "barri": {...}}   barri: maqueta_far.gd
 ##   VISTES   := {"nom": [càmera x, y, z, mira x, y, z]}               captures
 
 const HORTA := preload("res://scripts/caos_horta.gd")
@@ -129,7 +129,7 @@ func _fons(cfg: Dictionary) -> void:
 		for r: Array in [[-FAR_SIZE, FAR_SIZE, -FAR_SIZE, hole[2]], [-FAR_SIZE, FAR_SIZE, hole[3], FAR_SIZE],
 				[-FAR_SIZE, hole[0], hole[2], hole[3]], [hole[1], FAR_SIZE, hole[2], hole[3]]]:
 			if r[1] > r[0] and r[3] > r[2]:
-				_b.lamina(Rect2(r[0], r[2], r[1] - r[0], r[3] - r[2]), FAR_Y, cfg["terra"], "TerraLluny")
+				_b.lamina(Rect2(r[0], r[2], r[1] - r[0], r[3] - r[2]), FAR_Y + float(cfg.get("y", 0.0)), cfg["terra"], "TerraLluny")
 	if cfg.has("barri"):
 		FAR.build(self, cfg["barri"], cfg.get("forat", [0.0, 0.0, 0.0, 0.0]))
 	if cfg.has("serra"):
