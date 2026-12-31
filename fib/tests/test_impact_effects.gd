@@ -114,13 +114,39 @@ func test_visible_mesh_gives_the_material_of_each_surface() -> void:
 	instance.global_position = Vector3(5, 1, 0)
 	var visible := VisibleMeshes.new()
 	assert_true(visible.hit(instance, Vector3(5, 2, 0.1), Vector3(5, 0, 0.1)).is_empty(), "Encara no està a punt")
-	visible._triangles[mesh] = mesh.generate_triangle_mesh()
+	VisibleMeshes.store_triangles(mesh, mesh.generate_triangle_mesh())
 	for i in range(2):
 		var x := 5.0 + i * 2.0
 		var hit := visible.hit(instance, Vector3(x, 2, 0.1), Vector3(x, 0, 0.1))
 		assert_true(not hit.is_empty(), "Hi ha de tocar")
 		assert_true(absf((hit["position"] as Vector3).y - 1.0) < 0.001)
 		assert_eq(ImpactSurface.of_material(hit["material"]), [&"brick", &"wood"][i])
+	instance.free()
+	VisibleMeshes.clear_cache()
+
+
+## Dues instàncies (ImpactEffects i SpentCasings) comparteixen cua i triangles:
+## generar la mateixa malla dos cops feia petar el motor.
+func test_visible_meshes_share_queue_and_triangles() -> void:
+	VisibleMeshes.clear_cache()
+	var mesh := ArrayMesh.new()
+	var plane := PlaneMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, plane.get_mesh_arrays())
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	_root().add_child(instance)
+	var first := VisibleMeshes.new()
+	var second := VisibleMeshes.new()
+	var list: Array[MeshInstance3D] = [instance]
+	first.prepare(list)
+	second.prepare(list)
+	assert_eq(VisibleMeshes._queue.size(), 1, "La mateixa malla només s'encola un cop")
+	assert_true(VisibleMeshes._queue.has(mesh))
+	VisibleMeshes.store_triangles(mesh, mesh.generate_triangle_mesh())
+	assert_true(first.is_ready(mesh) and second.is_ready(mesh), "Tothom veu els mateixos triangles")
+	assert_true(not first.hit(instance, Vector3(0, 2, 0), Vector3(0, 0, 0)).is_empty())
+	VisibleMeshes.clear_cache()
+	assert_false(first.is_ready(mesh), "En buidar la memòria compartida ja no hi és")
 	instance.free()
 
 
