@@ -11,6 +11,7 @@ La carpeta de documentació és `fib/documentation/FIB/`. Tots els fitxers són 
 1. **Changelog** → `fib/documentation/FIB/Changelog.md`
    - Abans de res, llegeix-lo. Després de fer qualsevol canvi, afegeix una entrada nova a dalt de tot seguint el format descrit al mateix fitxer.
    - Registra sempre: fitxers afectats, què s'ha afegit/canviat/arreglat/esborrat, i per què.
+   - **Conflictes entre PRs:** `.gitattributes` (arrel del repo) declara `merge=union` per a aquest fitxer, de manera que dues branques que hi insereixen entrades al mateix lloc es fonen sense conflicte i es conserven totes dues. No cal resoldre'l a mà ni treure l'entrada de cap PR; només cal vigilar que el merge no hagi desordenat la cronologia i que ningú no editi la capçalera de format (primera secció) en paral·lel en dos PRs, perquè això sí que conflictuaria.
 2. **Mecàniques** → `fib/documentation/FIB/Mecàniques del joc.md`
    - Si toques una mecànica (atributs, XP, salut, controls, HUD, escena...), actualitza també la secció corresponent d'aquest fitxer perquè reflecteixi l'estat real del codi.
 3. No inventis canvis no fets. No esborris entrades antigues del changelog.

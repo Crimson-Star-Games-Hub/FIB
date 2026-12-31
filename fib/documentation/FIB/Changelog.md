@@ -29,6 +29,18 @@ Regles:
 
 ---
 
+## [2026-12-31] El Changelog ja no conflicta entre PRs (`merge=union`)
+
+- **Què:** cada cop que es fusionava un PR, tots els altres PRs oberts marcaven conflicte en aquest fitxer perquè cada branca hi inseria la seva entrada nova al mateix lloc (just després de la secció de format). Ara `.gitattributes` declara el driver `merge=union` per a `fib/documentation/FIB/Changelog.md`: quan dues branques afegeixen entrades al mateix punt, Git conserva totes dues insercions sense conflicte ni resolució manual. La regla queda documentada a `AGENTS.md` (secció de documentació obligatòria): només cal vigilar que el merge no desordeni la cronologia i no editar la capçalera de format en paral·lel en dos PRs.
+- **Per què:** amb diversos PRs oberts, cada merge obligava a resoldre el mateix conflicte mecànic una vegada i una altra.
+- **Fitxers afectats:**
+	- `.gitattributes` — nou: `fib/documentation/FIB/Changelog.md merge=union`.
+	- `AGENTS.md` — nota sobre el driver `union` a la secció del Changelog.
+	- `documentation/FIB/Changelog.md` — aquesta entrada.
+- **Reutilitzat:** el driver `union` integrat de Git (cap eina nova); provat en un repositori temporal amb dues branques que prependen entrades al mateix lloc: el merge conserva els dos blocs intactes.
+- **Proves:** `git check-attr merge -- fib/documentation/FIB/Changelog.md` confirma que el patró s'aplica a la ruta real; assaig de merge amb el mateix layout de rutes en un repo temporal (dues branques, entrada nova cadascuna) fusiona sense conflicte i sense perdre cap bloc. Sense canvis de joc ni de mecàniques: no calen proves de Godot.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: no)
+
 ## [2026-12-31] El contracte GA no roba el seguiment de la missió en curs
 
 - **Què:** agafar la nota del contracte GA 01502 al clavegueram activa la missió `contracte_ga` però ja no passa a ser la seguida: el HUD i el mapa continuen amb la missió que el jugador ja seguia, i el contracte només es segueix si el jugador el tria a mà al diari [J]. S'ha generalitzat amb el camp opcional `"auto_track": false` de la definició de missió: les missions que s'auto-inicien (en carregar, per flag o per objecte) respecten aquest camp, mentre que `start_quest()` continua seguint la missió per defecte (`track = true`), de manera que el botó «SEGUIR MISSIÓ» del diari i els efectes de diàleg no canvien.
@@ -61,6 +73,7 @@ Regles:
 - **Reutilitzat:** `XpRewards`, `HudVisibility`/`HudLayout`, `HumanRagdoll` i `NpcCorpse.persist_death`; cap interfície nova.
 - **Proves:** dirigides `progression ui_style combat_ai`: 28/28 en verd. Suite completa: 1.701/1.702; l'única fallada (`menu/test_options_open_radio_song_screen_and_close`: espera «SENYAL EXTRANYA», obté «ANYS DAURATS») és prèvia i sense relació —depèn de l'emissora desada a la configuració d'aquest ordinador— i també falla a `origin/main` sense aquests canvis (verificat amb `git stash`).
 - **Mecàniques tocades:** experiència per descobriments i nivell d'arribada, HUD amb pantalla oberta i caiguda amb física ([[Mecàniques del joc]] actualitzat: sí)
+
 
 ## [2026-12-30] Arreglat el crash en entrar a l'Ajuntament amb una arma equipada
 
