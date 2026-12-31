@@ -7,7 +7,8 @@ extends SceneTree
 ##     -- --sortida=C:/captures --peces=KC_Kiosco,KC_Farola [--modul=kit_casco] [--caixes] [--vista=az,el,zoom]
 ##
 ## `--caixes` pinta les col·lisions. `--vista` canvia les dues vistes per una de sola.
-## `--colors` reparteix les combinacions de color. `--rapid` se salta l'informe.
+## `--colors` reparteix les combinacions de color. `--rapid` se salta l'informe
+## i `--informe` se salta les làmines.
 ## `--peces=A+B+C` munta les peces al mateix origen, com les fites partides en trossos.
 ## `--conjunt=nom` posa totes les peces juntes, en files, en una sola làmina.
 ## També escriu els triangles, els materials que falten i les cares que parpellegen.
@@ -73,6 +74,9 @@ func _run() -> void:
 			KIT.vary(model, wanted.find(asset))
 		if not _args.has("rapid"):
 			_report(asset, model)
+		if _args.has("informe"):
+			model.free()
+			continue
 		if _args.has("caixes"):
 			_draw_solids(model, catalog.get(asset, {}))
 		var box := MansionAssets.local_aabb(model)
@@ -168,12 +172,13 @@ func _report(asset: String, model: Node3D) -> void:
 			var mat_name := mesh.surface_get_material(s).resource_name
 			if (raw as MeshInstance3D).get_surface_override_material(s) == null:
 				missing.append(mat_name)
-	# Només compten els que `SurfaceLift` no separa, com a `tests/audit_zfight.gd`.
+	# Mateix criteri que `tests/audit_city_kit.gd`: dins d'una família de `SurfaceLift`, qui
+	# guanya depèn de l'ordre de càrrega, i aquí podria semblar net sense ser-ho.
 	var visible := []
 	for hit in ZfightGuard.find_conflicts(model, {"max_conflicts": 4000}):
 		var mats: Array = hit["materials"]
-		var gap := absf(SurfaceLift.of(MATERIALS.get_material(mats[0])) - SurfaceLift.of(MATERIALS.get_material(mats[1])))
-		if gap < SurfaceLift.MIN_SEPARATION and not (hit["axis"] == 1 and absf(hit["plane"]) < 0.1):
+		if SurfaceLift.family_of(mats[0]) == SurfaceLift.family_of(mats[1]) \
+				and not (hit["axis"] == 1 and absf(hit["plane"]) < 0.1):
 			visible.append("%s %s eix %d a %s" % [mats[0], mats[1], hit["axis"], hit["pos"]])
 	print("PECA %s | %d tris | materials que falten: %s | parpelleig: %d" % [asset, tris, missing, visible.size()])
 	for line in visible.slice(0, 5):

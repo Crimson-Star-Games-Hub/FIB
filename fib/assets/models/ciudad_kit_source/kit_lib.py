@@ -95,6 +95,7 @@ def _fast_box(size, loc=(0, 0, 0), rot=(0, 0, 0), mat_name="MAT_Stone", bevel=0.
 # Abans d'importar els altres mòduls, que agafen `box` pel nom.
 L.box, L._finish_part = _fast_box, _fast_finish
 
+import coplanar  # noqa: E402
 import furn_lib  # noqa: E402
 import pilot_facade  # noqa: E402
 from furn_lib import (P, add, ball, bar, box, cushion, cyl, group, picture, pipe, ring, sheet, turn)  # noqa: E402,F401
@@ -141,7 +142,7 @@ def text(string, loc, height, mat, depth=0.02, rot=(pi / 2, 0, 0), align="CENTER
     """Lletres de volum (rètols, en castellà). Miren a -Y; `loc` és el centre de la base."""
     curve = bpy.data.curves.new("Lletres", "FONT")
     curve.body, curve.align_x, curve.size = string, align, height / 0.69
-    curve.extrude, curve.resolution_u = depth / 2, res
+    curve.extrude, curve.resolution_u = depth / 2, max(res, 2)  # amb menys, la O surt un rombe
     obj = bpy.data.objects.new("Lletres", curve)
     bpy.context.scene.collection.objects.link(obj)
     obj.location, obj.rotation_euler, obj.scale = loc, rot, (squeeze, 1, 1)
@@ -151,6 +152,14 @@ def text(string, loc, height, mat, depth=0.02, rot=(pi / 2, 0, 0), align="CENTER
     out.matrix_world = obj.matrix_world.copy()
     bpy.data.objects.remove(obj)
     bpy.context.scene.collection.objects.link(out)
+    # Tapes i costats surten sense soldar, i en unir la peça se'n podrien girar les cares de davant.
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0002)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    out["lletres"] = True
     L._shade(out, 30.0)
     L._assign(out, mat)
     return add(out)
@@ -212,6 +221,19 @@ def loose_parts(parts):
     return [g for g in groups.values() if g is not main and g[0][2] > 0.03]
 
 
+def _unstack(parts, gap):
+    # Molts rètols perden la cara de darrere per estalviar triangles: són malles obertes, i
+    # sense dir cap on miren `L.join` en giraria algunes.
+    for part in parts:
+        if part.get("lletres") and part.data.attributes.get(L.FACING) is None:
+            layer = part.data.attributes.new(L.FACING, "FLOAT_VECTOR", "FACE")
+            for i, poly in enumerate(part.data.polygons):
+                layer.data[i].vector = poly.normal
+    left = coplanar.separate(parts, gap)
+    if left:
+        print("AVIS: %d parelles de peces encara comparteixen pla" % left)
+
+
 def build(name):
     """Modela, exporta el GLB i torna l'entrada del catàleg."""
     spec = CATALOG[name]
@@ -225,7 +247,7 @@ def build(name):
     spec["fn"]()
     for lo, hi in loose_parts(P)[:8]:
         print("AVIS %s: peça solta entre (%.2f, %.2f, %.2f) i (%.2f, %.2f, %.2f)" % (name, *lo, *hi))
-    obj = pilot_facade.finish(list(P), name, 0.002 if spec["prop"] else 0.004)
+    obj = pilot_facade.finish(list(P), name, 0.002 if spec["prop"] else 0.004, _unstack)
     tris = sum(len(q.vertices) - 2 for q in obj.data.polygons)
     co = [v.co for v in obj.data.vertices]
     lo, hi = [min(c[k] for c in co) for k in range(3)], [max(c[k] for c in co) for k in range(3)]

@@ -183,7 +183,7 @@ def casa_blava():
     thrift(dict(HOUSE, **{"MAT_RuinPlaster": STUCCO_O}))
 
 
-@asset("VLC_CasaCantonada", "Casa de cantonada amb frontó", "edifici", "valencia", budget=18000)
+@asset("VLC_CasaCantonada", "Casa de cantonada amb frontó", "edifici", "valencia", budget=18500)
 def casa_cantonada():
     """8 × 8 m amb façana a sud i a est; 10 m fins a la punta del frontó. Botiga a la cantonada."""
     x0, x1, y0, y1, h = -4.0, 4.0, -4.0, 4.0, 7.6

@@ -104,7 +104,7 @@ def barraco():
     solid((1.9, 0.34, 0.48), (4.8, -Y - 0.32, 0.24))
 
 
-@asset("CDE_Bloc", "Bloc d'habitatge estàndard", "edifici", "cde", budget=15000)
+@asset("CDE_Bloc", "Bloc d'habitatge estàndard", "edifici", "cde", budget=15500)
 def bloc():
     """Quatre plantes de 3,2 m, 16,8 × 9,2 m: plafons iguals, caixa d'escala de pavès, baixants d'aigua amb comptador a cada pis."""
     X, Y, F, N = 8.4, 4.6, 3.2, 4

@@ -205,7 +205,7 @@ def camio_blindat():
     anchor("light", (0, -1.4, 3.1))
 
 
-@asset("CDE_RemolcNuclis", "Remolc de nuclis de fusió", "vehicle", "cde", True, 15500)
+@asset("CDE_RemolcNuclis", "Remolc de nuclis de fusió", "vehicle", "cde", True, 16000)
 def remolc_nuclis():
     """Remolc de dos eixos i 6,9 m amb vuit càpsules de nucli, mampara de formigó al davant i radiador al darrere."""
     Z, X, y0, y1 = 1.02, 1.16, -2.55, 2.75

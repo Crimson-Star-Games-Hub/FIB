@@ -117,7 +117,7 @@ def suport_alt():
     anchor("climb", (-0.95, 0, 0.42), -90, 0.42, 4.6)
 
 
-@asset("CDE_Bombeig", "Estació de bombeig", "edifici", "cde", budget=15000)
+@asset("CDE_Bombeig", "Estació de bombeig", "edifici", "cde", budget=15500)
 def bombeig():
     """Caseta de 8 × 4,6 m amb tres bombes al davant; el muntant de la dreta puja fins a la cota de l'aqüeducte (eix a z = 6,25, brida a x = 6,2)."""
     X, y0, y1, H = 4.0, 0.0, 4.6, 3.9

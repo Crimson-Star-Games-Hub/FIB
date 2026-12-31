@@ -30,10 +30,11 @@ def building():
     return []
 
 
-def finish(parts, name, gap=0.004):
+def finish(parts, name, gap=0.004, last=None):
     """Uneix les peces; abans separa les que comparteixen pla amb un altre material.
 
     La peça petita s'avança `gap`; si és la cara de sota, s'enretira cap amunt.
+    `last(parts, gap)` és un pas extra just abans d'unir-les (vegeu `coplanar.separate`).
     """
     bpy.context.view_layer.update()
     data = []
@@ -66,6 +67,8 @@ def finish(parts, name, gap=0.004):
                             moved += 1
         if not moved:
             break
+    if last:
+        last(parts, gap)
     return L.finish_asset(parts, name)
 
 
