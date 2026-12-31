@@ -16,6 +16,10 @@ func _run() -> void:
 	var total := 0
 	for city in cities:
 		print("== ", city)
+		if not city in MaquetaCheck.cities():
+			printerr("No hi ha cap maqueta amb aquest nom")
+			total += 1
+			continue
 		var world := MaquetaCheck.open_world(city, root)
 		await process_frame
 		var check := MaquetaCheck.new()

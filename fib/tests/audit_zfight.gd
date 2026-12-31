@@ -60,6 +60,7 @@ const GLASS_SHADER := preload("res://shaders/glass.gdshader")
 
 var _total := 0
 var _visible := 0
+var _pairs := {}
 var _digits := RegEx.create_from_string("[@0-9]+")
 
 
@@ -104,6 +105,9 @@ func _run() -> void:
 		_visible += seen
 		print("=== ZFIGHT %s: %d triangles axis-aligned, %d conflictes, %d visibles (%d ms)" % [
 			label, _count_tris(planes), count, seen, ms])
+		if planes.is_empty():
+			printerr("BUIDA %s: no s'hi ha pogut comprovar res" % label)
+			_visible += 1
 		var keys := groups.keys()
 		keys.sort_custom(func(a, b):
 			if groups[a]["visible"] != groups[b]["visible"]:
@@ -127,6 +131,8 @@ func _run() -> void:
 		root.remove_child(scene)
 		scene.queue_free()
 		await process_frame
+	for pair: String in _pairs:
+		print("PARELLA ", pair)
 	print("=== TOTAL CONFLICTES COPLANARS: %d · VISIBLES: %d ===" % [_total, _visible])
 	quit(0)
 
@@ -135,7 +141,7 @@ func _run() -> void:
 func _maquetes() -> Array:
 	var out := []
 	for file in DirAccess.get_files_at("res://scenes/maquetes"):
-		if file.ends_with(".tscn") and file != "maqueta_base.tscn":
+		if file.ends_with(".tscn") and not file.begins_with("maqueta_"):
 			out.append(["maqueta_" + file.get_basename(), "res://scenes/maquetes/" + file])
 	return out
 
@@ -274,6 +280,7 @@ func _collect_mesh(mi: MeshInstance3D, planes: Dictionary) -> void:
 				mat_name if colors.is_empty() else "%s#%s" % [mat_name, colors[ia].to_html(false)],
 				snappedf(coord, 0.001), axis, mi, str(mi.name),
 				SurfaceLift.of(mat), axis == 1 and sign > 0 and coord < HIDDEN_BELOW, axis == 1 and sign > 0,
+				String(mat.get_meta(SurfaceLift.META_ID, "")) if mat != null else "",
 			])
 
 
@@ -296,6 +303,7 @@ func _check_planes(planes: Dictionary, groups: Dictionary) -> int:
 				var ov := _tri_overlap(a, b)
 				if ov.x > OVERLAP_EPS:
 					total += 1
+					_note_pair(String(a[16]), String(b[16]))
 					var tag_a := _short_tag(a)
 					var tag_b := _short_tag(b)
 					if tag_b < tag_a:
@@ -318,9 +326,13 @@ func _check_planes(planes: Dictionary, groups: Dictionary) -> int:
 						samples.append("ax%d p=%.3f at=(%.2f,%.2f,%.2f) ov=%.3f %s<>%s" % [
 							int(a[10]), float(a[9]), pos.x, pos.y, pos.z, ov.x,
 							String(a[12]), String(b[12])])
-					if total > 40000:
-						return total
 	return total
+
+
+## Materials de la mateixa família que comparteixen pla en algun lloc: necessiten torns diferents.
+func _note_pair(a: String, b: String) -> void:
+	if a != b and a != "" and b != "" and a.get_slice("/", 0) == b.get_slice("/", 0):
+		_pairs["%s|%s" % ([a, b] if a < b else [b, a])] = true
 
 
 ## Malla i material sense els números que hi posa Godot, perquè totes les còpies

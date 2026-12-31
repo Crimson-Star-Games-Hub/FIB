@@ -5,8 +5,9 @@ extends RefCounted
 ## Un ribet de llautó a ras d'un moble, o una pota a ras del terra, comparteixen
 ## pla i la targeta gràfica no sap quina cara va davant. Cada material es pinta una
 ## mica més a prop de la càmera, sempre en una mesura diferent: primer per família
-## (formigó, marbre, fusta, metall, ribets) i dins de la família per ordre
-## d'aparició. Així el ribet sempre guanya la base i no cal refer cap malla.
+## (formigó, marbre, fusta, metall, ribets) i dins de la família per torns: els
+## materials que es toquen en algun lloc en tenen un de fix (`surface_lift_orders.gd`)
+## i la resta, per ordre d'aparició. Així el ribet sempre guanya la base i no cal refer cap malla.
 ##
 ## Només canvia la profunditat, no la forma: el shader propi (`hero_pbr`) acosta cada
 ## punt a la càmera per la seva mateixa línia de visió, i els `StandardMaterial3D` fan
@@ -27,6 +28,8 @@ const CLIP_REFERENCE := 3.0
 ## Per sota d'això dues cares es continuen considerant al mateix pla.
 const MIN_SEPARATION := 0.0000035
 const META := &"surface_lift"
+## "família/nom" del material: amb això `audit_zfight.gd` sap quins materials es toquen.
+const META_ID := &"surface_lift_id"
 const SHADER_PARAM := &"surface_lift"
 
 enum Family { BASE, POLISHED, WOOD, CLOTH, METAL, TRIM }
@@ -49,6 +52,8 @@ const NAME_FAMILIES := [
 	["Ceramic", Family.POLISHED], ["Tile", Family.POLISHED],
 ]
 
+const FIXED := preload("res://scripts/surface_lift_orders.gd").ORDERS
+
 static var _order := {}
 static var _count := {}
 static var _made := {}
@@ -64,9 +69,12 @@ static func family_of(mat_name: String) -> Family:
 ## Separació d'una superfície: sempre la mateixa per al mateix `key`.
 static func amount(family: Family, key: String) -> float:
 	var id := "%d/%s" % [family, key]
+	if FIXED.has(id):
+		return family * FAMILY_STEP + int(FIXED[id]) * ORDER_STEP
 	if not _order.has(id):
 		var n := int(_count.get(family, 0))
-		_order[id] = n % ORDERS
+		# El torn 0 de la primera família seria no separar gens, com un material sense tractar.
+		_order[id] = 1 + n % (ORDERS - 1)
 		_count[family] = n + 1
 	return family * FAMILY_STEP + int(_order[id]) * ORDER_STEP
 
@@ -77,6 +85,7 @@ static func apply_named(mat: Material, mat_name: String) -> void:
 
 static func apply(mat: Material, family: Family, key: String) -> void:
 	_set_lift(mat, amount(family, key))
+	mat.set_meta(META_ID, "%d/%s" % [family, key])
 
 
 static func _set_lift(mat: Material, lift: float) -> void:
