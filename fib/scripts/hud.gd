@@ -218,6 +218,11 @@ func _ready() -> void:
 	_build_death_vision()
 	_build_death_dialog()
 	_build_damage_feedback()
+	# La barra de vida ha de quedar per sobre de les pantalles (l'inventari té
+	# un fosc a tota la pantalla): si no, des de l'inventari no es veu quants
+	# PV falten per curar-se. El bloc és `MOUSE_FILTER_IGNORE`, no roba clics.
+	if _life_box != null:
+		move_child(_life_box, get_child_count() - 1)
 	_connect_state()
 	_connect_dialogue_rewards()
 	_connect_epilogue()

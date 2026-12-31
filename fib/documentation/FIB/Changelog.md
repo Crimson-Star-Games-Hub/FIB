@@ -29,6 +29,25 @@ Regles:
 
 ---
 
+## [2026-12-31] Progressió més lenta, vida a l'inventari i el cos d'en Jonatan on ha caigut
+
+- **Què:**
+	- **Descobriments:** `XpRewards.DISCOVERY` de 140 a **14** (140 / 10). Descobrir un lloc ja no puja de nivell tot sol (el nivell 1 en demana 100). Una partida completa ara fa ~4.400 XP i acaba a **nivell 7** per qualsevol camí de la Successió (abans 8).
+	- **Inventari:** la barra de vida del HUD es queda visible amb una pantalla oberta, per sobre del fosc de l'inventari, per saber quants PV falten per curar-se.
+	- **Cadàvers:** el ragdoll tapa la velocitat horitzontal inicial a 2,2 m/s i frena el cos si roda més de 2,5 m del lloc de la mort; el cadàver persistent es desa on s'atura. En Jonatan ja no apareix a ~15 m de qui l'ha abatut.
+- **Per què:** retorn de l'usuari: massa fàcil pujar de nivell (un descobriment en donava més que el primer nivell sencer), sense barra de vida des de l'inventari, i el cos d'en Jonatan trobat a uns 15 m d'on l'havia matat —moria perseguint a 4,5 m/s i el ragdoll sortia amb tot l'impuls, amb un amortiment gairebé nul.
+- **Fitxers afectats:**
+	- `scripts/xp_rewards.gd` — `DISCOVERY` 140 → 14; objectiu de partida 7-10.
+	- `scripts/hud_visibility.gd` — el bloc `life` no s'amaga amb una pantalla oberta.
+	- `scripts/hud.gd` — `_life_box` es mou per sobre de les pantalles a `_ready`.
+	- `scripts/human_ragdoll.gd` — `MAX_INIT_SPEED`/`MAX_TRAVEL` amb frenada del cos.
+	- `scripts/npc_corpse.gd` — el cadàver persistent es desa a la pelvis on s'atura el ragdoll.
+	- `tests/test_progression.gd`, `tests/test_ui_style.gd`, `tests/test_combat_ai.gd` — proves noves i actualitzades.
+	- `documentation/FIB/Mecàniques del joc.md` — descobriments, nivell d'arribada, mort amb física i HUD amb pantalla oberta.
+- **Reutilitzat:** `XpRewards`, `HudVisibility`/`HudLayout`, `HumanRagdoll` i `NpcCorpse.persist_death`; cap interfície nova.
+- **Proves:** dirigides `progression ui_style combat_ai`: 28/28 en verd. Suite completa: 1.701/1.702; l'única fallada (`menu/test_options_open_radio_song_screen_and_close`: espera «SENYAL EXTRANYA», obté «ANYS DAURATS») és prèvia i sense relació —depèn de l'emissora desada a la configuració d'aquest ordinador— i també falla a `origin/main` sense aquests canvis (verificat amb `git stash`).
+- **Mecàniques tocades:** experiència per descobriments i nivell d'arribada, HUD amb pantalla oberta i caiguda amb física ([[Mecàniques del joc]] actualitzat: sí)
+
 ## [2026-12-30] Mode de construcció: l'habitació 6 del Motel
 
 - **Què:**

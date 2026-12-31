@@ -113,10 +113,10 @@ Definides a `scripts/character_stats.gd` (`CharacterStats`, Resource):
 - Punts pendents d'assignar a `unspent_points`; límit per atribut: 100.
 - **D'on ve l'experiència:** de lluitar, i també de:
 	- **Objectius de missió:** camp `xp` de cada objectiu als JSON. Es paga un sol cop en complir-lo (`QuestManager._pay_objective_xp`), sense esperar ningú. Les Vaines i els objectes continuen cobrant-se parlant amb qui paga.
-	- **Llocs nous:** `XpRewards.DISCOVERY` (140) el primer cop que s'entra en un lloc; les cases dels veïns no compten.
+	- **Llocs nous:** `XpRewards.DISCOVERY` (14) el primer cop que s'entra en un lloc; les cases dels veïns no compten. (Abans en donava 140 —gairebé un nivell sencer per descobriment, el nivell 1 en demana 100—: es va dividir per 10 perquè pujar de nivell era massa fàcil.)
 	- **Converses:** superar un control d'habilitat dona 15 + 3 per punt demanat, un cop cada un.
 	- **Panys:** 40 per cada un.
-- **Fins on s'arriba:** fent-ho tot s'arriba al nivell 8 (`tests/test_progression.gd` en fa el recompte per a cada camí de la Successió).
+- **Fins on s'arriba:** fent-ho tot s'arriba al nivell 7 (~4.400 XP per camí de la Successió; `tests/test_progression.gd` en fa el recompte).
 - **Punts de talent:** en arribar a l'1 i a cada **nivell primer** es guanya 1 punt genèric de talent, independent dels punts d'atribut (vegeu *Talents*).
 
 ## Talents
@@ -460,7 +460,7 @@ Val per als NPCs hostils, per als acompanyants i, amb les seves variants, per al
 - **Crits (`combat_barks.gd`):** subtítols curts quan et veuen, et perden, recarreguen, estan ferits o demanen ajuda. Un cada 3,5 s com a molt, i mai sobre un diàleg. Els Vàndalos tenen frases pròpies.
 - **Encanonar algú pacífic:** si l'apuntes de prop (7 m) amb una arma a distància, s'atura amb les mans enlaire fins 1,6 s després d'abaixar-la. Els guàrdies, no.
 - **Ferits:** per sota del 45 % de vida coixegen.
-- **Morir:** a menys de 35 m de la càmera, el cos cau amb física (`human_ragdoll.gd`, quatre alhora com a molt) segons com es movia i d'on venia el cop. Més lluny, o en carregar l'escena, la caiguda és animada. El botí queda on queda el cos.
+- **Morir:** a menys de 35 m de la càmera, el cos cau amb física (`human_ragdoll.gd`, quatre alhora com a molt) segons com es movia i d'on venia el cop. Més lluny, o en carregar l'escena, la caiguda és animada. El botí queda on queda el cos, i el cadàver persistent es desa a la pelvis on s'atura el ragdoll. La velocitat horitzontal inicial està tapada a **2,2 m/s** (`MAX_INIT_SPEED`) i el cos es frena si roda més de **2,5 m** del lloc de la mort (`MAX_TRAVEL`): el cadàver ha de quedar on ha caigut, no a 15 m de qui l'ha abatut (passava amb en Jonatan, que moria perseguint a 4,5 m/s).
 
 ### Resistència (`Stamina`)
 
@@ -827,7 +827,7 @@ Clips i llicències:
 
 `scenes/main_menu.tscn` (`scripts/main_menu.gd`) és l'escena inicial: menú art decó (negre i daurat) amb el títol «Codename Iberia» sobre el vestíbul de la mansió abandonada, en 3D i en viu (`MenuBackdrop`), i botons **NOVA PARTIDA** (obre la creació de personatge i, en confirmar, carrega `scenes/game.tscn`), **INTRODUCCIÓ** (carrega la missió de la mansió, `scenes/main.tscn`), **CONTINUAR** (s'activa quan `SaveGame.has_any_save()` és cert i obre `SaveSlotsScreen` en mode càrrega), **OPCIONS** i **SURT DEL JOC**. A peu de pantalla hi ha **CRÈDITS** i la versió del projecte (`application/config/version`). Navegació amb fletxes ↑↓ + Enter o ratolí. Des de la creació oberta amb NOVA PARTIDA es pot tornar al menú amb Esc o "TORNAR AL MENÚ".
 
-**HUD que apareix quan cal (`HudVisibility`):** cada bloc surt quan canvia i després s'esvaeix. No s'amaguen la vida per sota del 50 % (o mentre falta resistència), l'arma mentre s'apunta, es recarrega o queda un terç del carregador o menys, el pes per sobre del 90 %, el punt de mira ni el rumb. Amb una pantalla oberta o en pausa no surt res. Mantenir `V` (`show_hud`) o activar «HUD sempre visible» a Opcions ho ensenya tot.
+**HUD que apareix quan cal (`HudVisibility`):** cada bloc surt quan canvia i després s'esvaeix. No s'amaguen la vida per sota del 50 % (o mentre falta resistència), l'arma mentre s'apunta, es recarrega o queda un terç del carregador o menys, el pes per sobre del 90 %, el punt de mira ni el rumb. Amb una pantalla oberta o en pausa no surt res, **excepte la barra de vida**, que es queda visible per sobre de tot (també del fosc de l'inventari) perquè es pugui veure quants PV falten per curar-se. Mantenir `V` (`show_hud`) o activar «HUD sempre visible» a Opcions ho ensenya tot.
 
 **Carpeta de dades:** `project.godot` la fixa a `Godot/app_userdata/FIB`, el nom antic, perquè les partides i les opcions d'abans del canvi de nom continuïn servint. No s'ha de canviar.
 

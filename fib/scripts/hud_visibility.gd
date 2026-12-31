@@ -4,7 +4,9 @@ extends Node
 ## que li pertoca, o mentre és important, i després s'esvaeix.
 ##
 ## Amb `show_hud` premut, o amb l'opció «HUD sempre visible», surt tot. Amb una
-## pantalla oberta (inventari, diàleg, mapa...) no surt res.
+## pantalla oberta (inventari, diàleg, mapa...) no surt res, excepte el bloc de
+## vida (`life`): des de l'inventari —o des de qualsevol pantalla— el jugador
+## ha de veure quants PV té abans de decidir quant curar-se.
 
 const FADE_IN := 7.0
 const FADE_OUT := 1.8
@@ -45,7 +47,9 @@ func wake(id: StringName, time := DEFAULT_TIME) -> void:
 func wants(id: StringName) -> bool:
 	var block: Block = _blocks[id]
 	if _covered():
-		return false
+		# La vida es queda visible amb una pantalla oberta: sense veure els PV
+		# no es pot saber quant cal curar-se des de l'inventari.
+		return id == &"life"
 	# Construint, el mode ja diu les seves tecles i aquestes hi volen dir altres coses.
 	if id == &"help" and GameState.build_mode:
 		return false
@@ -74,7 +78,7 @@ func _process(delta: float) -> void:
 		if is_equal_approx(block.alpha, target):
 			continue
 		block.alpha = move_toward(block.alpha, target, delta * (FADE_IN if shown else FADE_OUT))
-		if covered:
+		if covered and id != &"life":
 			block.alpha = 0.0
 		_apply(block)
 
