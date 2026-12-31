@@ -25,7 +25,6 @@ const WORLD_MASK := 1
 ## Fins on es busca el terra visible per sobre de la col·lisió: les rajoles, les
 ## catifes i l'asfalt són uns centímetres més amunt.
 const MAX_LIFT := 0.12
-const WORLD_LAYER := 1
 ## Fins on es preparen, en sortir la beina, els terres de sota.
 const PREPARE_DEPTH := 2.5
 ## Cada quant es miren els terres on és el jugador per tenir-los a punt abans de disparar.
@@ -77,13 +76,8 @@ static var _pieces: Dictionary = {}
 var body: CollisionObject3D
 ## Cada beina: node, velocity, axis, radius, ground, lift, unsure, age, rest_age, from, flat.
 var _casings: Array[Dictionary] = []
-## Malla → triangles ja preparats.
-var _triangles: Dictionary = {}
-## Malles que esperen torn, i la que s'està preparant amb la seva tasca. Van d'una en una:
-## cada lectura atura un instant la targeta gràfica i totes alhora es notarien.
-var _queue: Array[Mesh] = []
-var _working: Mesh
-var _task := -1
+## Terres que es veuen, amb els triangles a punt.
+var _visible := VisibleMeshes.new()
 var _scan := 0.0
 var _scan_point := 0
 
@@ -133,6 +127,18 @@ static func _make(piece: String) -> MeshInstance3D:
 	return node
 
 
+## Boca del canó: la punta del model, a l'alçada de la finestra d'expulsió.
+static func muzzle_of(model: Node3D, id: StringName) -> Vector3:
+	var height: float = (PORTS[id][2] as Vector3).y if PORTS.has(id) else 0.05
+	var tip := 0.0
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh.visible:
+			var box := (model.global_transform.affine_inverse() * mesh.global_transform) * mesh.get_aabb()
+			tip = minf(tip, box.position.z)
+	return model.global_transform * Vector3(0.0, height, tip)
+
+
 func count() -> int:
 	return _casings.size()
 
@@ -157,7 +163,7 @@ func eject(id: StringName, frame: Transform3D, eye: Vector3, index := 0) -> void
 	var hit := _ray(eye, node.global_position)
 	if not hit.is_empty():
 		node.global_position = hit["position"] + hit["normal"] * 0.02
-	_prepare(_meshes_between(node.global_position, node.global_position + Vector3.DOWN * PREPARE_DEPTH))
+	_visible.prepare(_meshes_between(node.global_position, node.global_position + Vector3.DOWN * PREPARE_DEPTH))
 	var velocity: Vector3 = port[3]
 	velocity += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * SPREAD * velocity.length()
 	velocity = basis * velocity
@@ -176,8 +182,8 @@ func _physics_process(delta: float) -> void:
 		_scan = SCAN_TIME
 		_scan_point = (_scan_point + 1) % SCAN_POINTS.size()
 		var at := body.global_position + Vector3.UP + SCAN_POINTS[_scan_point]
-		_prepare(_meshes_between(at, at + Vector3.DOWN * PREPARE_DEPTH))
-	_work()
+		_visible.prepare(_meshes_between(at, at + Vector3.DOWN * PREPARE_DEPTH))
+	_visible.work()
 	for i in range(_casings.size() - 1, -1, -1):
 		var casing := _casings[i]
 		casing["age"] += delta
@@ -246,50 +252,8 @@ func _ray(from: Vector3, to: Vector3) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
-## Malles visibles del món que travessa un segment, sense les del jugador ni les beines.
 func _meshes_between(from: Vector3, to: Vector3) -> Array[MeshInstance3D]:
-	var out: Array[MeshInstance3D] = []
-	for id in RenderingServer.instances_cull_ray(from, to, get_world_3d().scenario):
-		var mesh := instance_from_id(id) as MeshInstance3D
-		if mesh == null or mesh.mesh == null or mesh.layers & WORLD_LAYER == 0 or is_ancestor_of(mesh) \
-				or (is_instance_valid(body) and body.is_ancestor_of(mesh)):
-			continue
-		out.append(mesh)
-	return out
-
-
-## Posa a la cua les malles que encara no tenen triangles; les urgents, al davant.
-func _prepare(instances: Array[MeshInstance3D], urgent := false) -> void:
-	for instance in instances:
-		var mesh := instance.mesh
-		if _triangles.has(mesh) or mesh == _working:
-			continue
-		if urgent:
-			_queue.erase(mesh)
-			_queue.push_front(mesh)
-		elif not _queue.has(mesh):
-			_queue.append(mesh)
-
-
-## Construeix en un fil a part els triangles de la malla següent de la cua: les dels
-## terres són grans i, al fil principal, farien una batzegada.
-func _work() -> void:
-	if _working != null:
-		if not WorkerThreadPool.is_task_completed(_task):
-			return
-		WorkerThreadPool.wait_for_task_completion(_task)
-		# `Mesh` es guarda el resultat: aquí ja no costa res.
-		_triangles[_working] = _working.generate_triangle_mesh()
-		_working = null
-	if not _queue.is_empty():
-		_working = _queue.pop_front()
-		_task = WorkerThreadPool.add_task(_build.bind(_working), false, "Terra de les beines")
-
-
-## Rep la malla com a argument perquè la tasca la mantingui viva encara que l'escena
-## es tanqui a mig fer.
-static func _build(mesh: Mesh) -> void:
-	mesh.generate_triangle_mesh()
+	return _visible.between(get_world_3d(), from, to, [self, body])
 
 
 ## Quant sobresurt el terra que es veu per damunt de la col·lisió en aquest punt, o
@@ -298,17 +262,13 @@ func _visible_lift(at: Vector3) -> float:
 	var top := at + Vector3.UP * MAX_LIFT
 	var lift := 0.0
 	var instances := _meshes_between(top, at)
-	_prepare(instances, true)
+	_visible.prepare(instances, true)
 	for instance in instances:
-		if not _triangles.has(instance.mesh):
+		if not _visible.is_ready(instance.mesh):
 			return -1.0
-		var triangles: TriangleMesh = _triangles[instance.mesh]
-		if triangles == null:
-			continue
-		var inverse := instance.global_transform.affine_inverse()
-		var hit := triangles.intersect_segment(inverse * top, inverse * at)
+		var hit := _visible.hit(instance, top, at)
 		if not hit.is_empty():
-			lift = maxf(lift, (instance.global_transform * (hit["position"] as Vector3)).y - at.y)
+			lift = maxf(lift, (hit["position"] as Vector3).y - at.y)
 	return lift
 
 

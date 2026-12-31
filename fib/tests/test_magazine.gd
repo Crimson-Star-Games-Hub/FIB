@@ -283,7 +283,7 @@ func test_player_reloads_with_r_and_hud_shows_the_rounds() -> void:
 	var project := _read_text("res://project.godot")
 	assert_contains(project, "reload={", "L'InputMap ha de definir l'acció reload")
 	var hud_text := _read_text("res://scripts/hud.gd")
-	assert_contains(hud_text, "BALES", "El HUD ha de mostrar les bales")
+	assert_contains(hud_text, "spare_rounds", "El HUD ha de mostrar les bales que queden")
 	assert_contains(hud_text, "RECARREGANT", "El HUD ha d'avisar mentre es recarrega")
 	assert_contains(hud_text, "ammo_changed", "El HUD escolta els canvis de carregador")
 	var inventory_text := _read_text("res://scripts/inventory_screen.gd")

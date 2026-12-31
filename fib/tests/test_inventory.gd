@@ -35,10 +35,10 @@ func test_first_aid_kit_stats_icons_and_heal() -> void:
 	assert_true(kit.icon != null, "El kit ha de tenir icona")
 	var banda: ItemDef = ItemDB.banda_medicinal()
 	assert_true(banda.icon != null, "La banda ha de tenir icona")
-	assert_true(kit.icon.resource_path.ends_with("FirstAid1.png"),
-		"L'antiga icona de les bandes passa al kit de primers auxilis")
-	assert_true(banda.icon.resource_path.ends_with("Sheet1.png"),
-		"Les bandes passen a la icona Sheet1 de Doomsday")
+	assert_true(kit.icon.resource_path.ends_with("kit_primers_auxilis.png"),
+		"La icona del kit surt del seu model")
+	assert_true(banda.icon.resource_path.ends_with("banda_medicinal.png"),
+		"La icona de les benes surt del seu model")
 	assert_eq(ItemDB.by_id(&"medkit").id, &"kit_primers_auxilis",
 		"L'àlies medkit ha d'apuntar al kit de primers auxilis")
 	var gs := _make_state()

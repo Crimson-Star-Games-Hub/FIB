@@ -30,7 +30,6 @@ const WRECK_YAW := PlatjaTerrain.WRECK_YAW
 const WRECK_ROLL := 0.09
 const LIGHTHOUSE_POS := Vector3(-38.0, 0.10, -28.0)
 const SEA_SURFACE_Y := -0.32
-const BACK_WALL_Z := 83.0
 const SEA_SIZE := Vector2(600.0, 320.0)
 const SEA_CENTER_Z := -170.0
 const SEA_SUBDIV := Vector2i(128, 72)
@@ -103,7 +102,7 @@ func _build_path() -> void:
 
 func _build_cliffs() -> void:
 	PlatjaCliffsScript.new(_b).build(self, PATH_POINTS, PATH_HALF_WIDTH,
-		LIGHTHOUSE_POS, BACK_WALL_Z)
+		LIGHTHOUSE_POS)
 
 
 # ============================================================================
@@ -143,7 +142,7 @@ func _build_exit() -> void:
 	trigger.size = EXIT_TRIGGER_SIZE
 	trigger.position = EXIT_TRIGGER_POSITION
 	add_child(trigger)
-	# El fons del congost el tanca `PlatjaCliffs` amb rocs escanejats.
+	# Passada la sortida, el congost segueix i gira (`PlatjaCliffs._build_beyond`).
 
 
 # ============================================================================

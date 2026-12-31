@@ -106,6 +106,16 @@ static func ground_y(x: float, z: float) -> float:
 	return FOREST_EDGE_Y
 
 
+## Material del terra: el comparteixen la malla del poble i el faldó llunyà
+## (`raso_perimeter.gd`) perquè no es vegi on acaba l'una i on comença l'altre.
+static func material() -> ShaderMaterial:
+	return GroundMaterial.make(TOWN_LAYER, FOREST_LAYER, {
+		"yard_detail": 1.0, "tint_c": YARD_GRAVEL_TINT,
+		"albedo_c": PbrShaderMaterial.load_tex(YARD_GRAVEL, "color"),
+		"normal_c": PbrShaderMaterial.load_tex(YARD_GRAVEL, "normal"),
+	})
+
+
 func build(parent: Node3D) -> void:
 	var cols := int(roundi(EXTENT_X * 2.0 / GRID_STEP))
 	var rows := int(roundi((EXTENT_Z1 - EXTENT_Z0) / GRID_STEP))
@@ -128,11 +138,7 @@ func build(parent: Node3D) -> void:
 			_add_tri(st, faces, v00, v11, v01)
 	st.generate_normals()
 	var mesh := st.commit()
-	mesh.surface_set_material(0, GroundMaterial.make(TOWN_LAYER, FOREST_LAYER, {
-		"yard_detail": 1.0, "tint_c": YARD_GRAVEL_TINT,
-		"albedo_c": PbrShaderMaterial.load_tex(YARD_GRAVEL, "color"),
-		"normal_c": PbrShaderMaterial.load_tex(YARD_GRAVEL, "normal"),
-	}))
+	mesh.surface_set_material(0, material())
 
 	var mi := MeshInstance3D.new()
 	mi.name = "Terreny"

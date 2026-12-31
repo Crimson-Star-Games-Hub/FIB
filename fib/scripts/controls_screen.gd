@@ -17,6 +17,7 @@ const GROUP_ORDER := [
 	ControlBindings.GROUP_COMBAT,
 	ControlBindings.GROUP_INTERACCIO,
 	ControlBindings.GROUP_INTERFICIE,
+	ControlBindings.GROUP_CONSTRUCCIO,
 ]
 
 var _panel: PanelContainer

@@ -33,6 +33,12 @@ const PENDANTS := [
 	Vector3(-2.6, NAVE_H, 1.5), Vector3(2.6, NAVE_H, 1.5),
 	Vector3(-2.6, NAVE_H, 9.5), Vector3(2.6, NAVE_H, 9.5),
 ]
+## Penombra: els llums que omplen la nau són fluixos (`InteriorLight` triplica els
+## penjats) perquè manin l'altar, les espelmes, els aplics i els vitralls.
+const PENDANT_ENERGY := 0.7
+const SKYLIGHT_ENERGY := 0.9
+const CHAPEL_FILL_ENERGY := 0.8
+const SACRISTY_FILL_ENERGY := 1.0
 const SANCTUARY_LAMP_POS := Vector3(2.2, NAVE_H, -13.4)
 ## [posició de muntatge, gir en graus]
 const SCONCES := [
@@ -294,7 +300,7 @@ func build_lights() -> void:
 		var lamp := OmniLight3D.new()
 		lamp.position = pos + Vector3(0, -2.55, 0)
 		lamp.light_color = Color(1.0, 0.83, 0.62)
-		lamp.light_energy = 3.0
+		lamp.light_energy = PENDANT_ENERGY
 		lamp.omni_range = 16.0
 		lamp.omni_attenuation = 1.1
 		lights.add_child(lamp)
@@ -327,7 +333,7 @@ func build_lights() -> void:
 		sky.position = Vector3(0, NAVE_H - 0.55, z)
 		sky.rotation.x = -PI * 0.5
 		sky.light_color = Color(0.72, 0.80, 0.90)
-		sky.light_energy = 2.0
+		sky.light_energy = SKYLIGHT_ENERGY
 		sky.spot_range = 17.0
 		sky.spot_angle = 36.0
 		sky.spot_angle_attenuation = 1.2
@@ -395,8 +401,8 @@ func build_lights() -> void:
 	_flicker_base.append(1.1)
 	# Ompliment càlid de la capella i la sagristia.
 	for spec in [
-		[Vector3(-10.0, 3.1, -13.0), 1.9],
-		[Vector3(9.9, 2.4, -12.4), 2.5],
+		[Vector3(-10.0, 3.1, -13.0), CHAPEL_FILL_ENERGY],
+		[Vector3(9.9, 2.4, -12.4), SACRISTY_FILL_ENERGY],
 	]:
 		var fp: Vector3 = spec[0]
 		var fill := OmniLight3D.new()

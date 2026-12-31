@@ -109,6 +109,7 @@
 	  "file": "res://assets/Voice/alcalde/atacar__0.mp3",
 	  "hash": "d97223af429d",
 	  "num_step": 32,
+	  "speech_hash": "83a645ab06ae",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -117,6 +118,7 @@
 	  "file": "res://assets/Voice/alcalde/auth_fail__0.mp3",
 	  "hash": "a048c4ba458b",
 	  "num_step": 32,
+	  "speech_hash": "b2c791af9e38",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -125,6 +127,8 @@
 	  "file": "res://assets/Voice/alcalde/auth_ok__0.mp3",
 	  "hash": "a3d4299282d9",
 	  "num_step": 32,
+	  "seed": 704,
+	  "speech_hash": "397d9d6b897b",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -173,6 +177,8 @@
 	  "file": "res://assets/Voice/alcalde/code2_fail__0.mp3",
 	  "hash": "9ec4b20bdef1",
 	  "num_step": 32,
+	  "seed": 705,
+	  "speech_hash": "caf7a9941a84",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -181,6 +187,8 @@
 	  "file": "res://assets/Voice/alcalde/code2_ok__0.mp3",
 	  "hash": "ffb41a5168c6",
 	  "num_step": 32,
+	  "seed": 703,
+	  "speech_hash": "6629bbc0be4c",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -189,6 +197,8 @@
 	  "file": "res://assets/Voice/alcalde/code_fail__0.mp3",
 	  "hash": "9de1c5de7712",
 	  "num_step": 32,
+	  "seed": 705,
+	  "speech_hash": "63537db26996",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -205,6 +215,8 @@
 	  "file": "res://assets/Voice/alcalde/code_ok__1.mp3",
 	  "hash": "35581c199e54",
 	  "num_step": 32,
+	  "seed": 706,
+	  "speech_hash": "37a6c5e45894",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -325,6 +337,8 @@
 	  "file": "res://assets/Voice/alcalde/impaciencia__0.mp3",
 	  "hash": "983675e08a7e",
 	  "num_step": 32,
+	  "seed": 702,
+	  "speech_hash": "bf76fa292bf2",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -349,7 +363,7 @@
 	  "file": "res://assets/Voice/alcalde/insolent__0.mp3",
 	  "hash": "cae42d904403",
 	  "num_step": 32,
-	  "speed": 0.92,
+	  "speed": 0.82,
 	  "voice": "profile:FIB Alcalde"
 	},
 	"alcalde/massa_tard/0": {
@@ -437,6 +451,8 @@
 	  "file": "res://assets/Voice/alcalde/nom__1.mp3",
 	  "hash": "eec004e1cdf0",
 	  "num_step": 32,
+	  "seed": 702,
+	  "speech_hash": "7e9ef7e9ec2e",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -481,10 +497,12 @@
 	  "voice": "profile:FIB Alcalde"
 	},
 	"alcalde/origen/2": {
-	  "chars": 187,
+	  "chars": 189,
 	  "file": "res://assets/Voice/alcalde/origen__2.mp3",
-	  "hash": "b5d1236e5d1d",
+	  "hash": "885567fdd4b3",
 	  "num_step": 32,
+	  "seed": 702,
+	  "speech_hash": "7514ac7f0920",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -593,10 +611,11 @@
 	  "voice": "profile:FIB Alcalde"
 	},
 	"alcalde/plans/3": {
-	  "chars": 91,
+	  "chars": 92,
 	  "file": "res://assets/Voice/alcalde/plans__3.mp3",
-	  "hash": "f46475a1adc3",
+	  "hash": "599c2840baa5",
 	  "num_step": 32,
+	  "seed": 702,
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -745,10 +764,11 @@
 	  "voice": "profile:FIB Alcalde"
 	},
 	"alcalde/tecnat/1": {
-	  "chars": 109,
+	  "chars": 111,
 	  "file": "res://assets/Voice/alcalde/tecnat__1.mp3",
-	  "hash": "8e8a9c50362f",
+	  "hash": "baabc253ec58",
 	  "num_step": 32,
+	  "seed": 702,
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -765,6 +785,8 @@
 	  "file": "res://assets/Voice/alcalde/tecnat__3.mp3",
 	  "hash": "14c20942f813",
 	  "num_step": 32,
+	  "seed": 702,
+	  "speech_hash": "634908a23515",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -773,6 +795,7 @@
 	  "file": "res://assets/Voice/alcalde/tecnat__4.mp3",
 	  "hash": "0bf4424befa7",
 	  "num_step": 32,
+	  "speech_hash": "fdc1ad71811c",
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
 	},
@@ -815,6 +838,588 @@
 	  "num_step": 32,
 	  "speed": 0.92,
 	  "voice": "profile:FIB Alcalde"
+	},
+	"capella/catacumbes/0": {
+	  "chars": 165,
+	  "file": "res://assets/Voice/capella/catacumbes__0.mp3",
+	  "hash": "cd6047520fe4",
+	  "seed": 705,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/catacumbes/1": {
+	  "chars": 115,
+	  "file": "res://assets/Voice/capella/catacumbes__1.mp3",
+	  "hash": "1773051cb838",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/catacumbes_2/0": {
+	  "chars": 38,
+	  "file": "res://assets/Voice/capella/catacumbes_2__0.mp3",
+	  "hash": "55dc4d992779",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/confessio/0": {
+	  "chars": 128,
+	  "file": "res://assets/Voice/capella/confessio__0.mp3",
+	  "hash": "81e8184894db",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/confessio/1": {
+	  "chars": 89,
+	  "file": "res://assets/Voice/capella/confessio__1.mp3",
+	  "hash": "ac2b24f5d06d",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/confessio_final/0": {
+	  "chars": 89,
+	  "file": "res://assets/Voice/capella/confessio_final__0.mp3",
+	  "hash": "49520710048f",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/confessio_final/1": {
+	  "chars": 92,
+	  "file": "res://assets/Voice/capella/confessio_final__1.mp3",
+	  "hash": "b217ddbe0e16",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/confessio_mort/0": {
+	  "chars": 87,
+	  "file": "res://assets/Voice/capella/confessio_mort__0.mp3",
+	  "hash": "4c04db6fc678",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/confessio_mort/1": {
+	  "chars": 199,
+	  "file": "res://assets/Voice/capella/confessio_mort__1.mp3",
+	  "hash": "eef61ecd6ce5",
+	  "seed": 706,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/confessio_robar/0": {
+	  "chars": 104,
+	  "file": "res://assets/Voice/capella/confessio_robar__0.mp3",
+	  "hash": "f49e40735f94",
+	  "seed": 704,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/confessio_robar/1": {
+	  "chars": 91,
+	  "file": "res://assets/Voice/capella/confessio_robar__1.mp3",
+	  "hash": "8d97d56abc54",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/despres_2/0": {
+	  "chars": 132,
+	  "file": "res://assets/Voice/capella/despres_2__0.mp3",
+	  "hash": "b24ccf88ec60",
+	  "seed": 705,
+	  "speech_hash": "ec3d944e220c",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/despres_3/0": {
+	  "chars": 88,
+	  "file": "res://assets/Voice/capella/despres_3__0.mp3",
+	  "hash": "3d73fd50904e",
+	  "seed": 704,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/despres_3/1": {
+	  "chars": 17,
+	  "file": "res://assets/Voice/capella/despres_3__1.mp3",
+	  "hash": "33dafe137128",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/despres_catacumbes/0": {
+	  "chars": 55,
+	  "file": "res://assets/Voice/capella/despres_catacumbes__0.mp3",
+	  "hash": "f0d0e08a6ed2",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/despres_catacumbes/1": {
+	  "chars": 63,
+	  "file": "res://assets/Voice/capella/despres_catacumbes__1.mp3",
+	  "hash": "1dbe24637e9a",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/esglesia/0": {
+	  "chars": 96,
+	  "file": "res://assets/Voice/capella/esglesia__0.mp3",
+	  "hash": "d19b7c7aaf08",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/esglesia/1": {
+	  "chars": 51,
+	  "file": "res://assets/Voice/capella/esglesia__1.mp3",
+	  "hash": "ac29961aa4cc",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/passat/0": {
+	  "chars": 165,
+	  "file": "res://assets/Voice/capella/passat__0.mp3",
+	  "hash": "ac2f8f56930e",
+	  "seed": 710,
+	  "speech_hash": "d985c9ff1878",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/passat/1": {
+	  "chars": 126,
+	  "file": "res://assets/Voice/capella/passat__1.mp3",
+	  "hash": "89383f82896a",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/passat/2": {
+	  "chars": 95,
+	  "file": "res://assets/Voice/capella/passat__2.mp3",
+	  "hash": "57317db8ab24",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/passat_opinio/0": {
+	  "chars": 79,
+	  "file": "res://assets/Voice/capella/passat_opinio__0.mp3",
+	  "hash": "a95b8d611378",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/passat_opinio/1": {
+	  "chars": 125,
+	  "file": "res://assets/Voice/capella/passat_opinio__1.mp3",
+	  "hash": "3dfd00edc704",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/passat_opinio/2": {
+	  "chars": 114,
+	  "file": "res://assets/Voice/capella/passat_opinio__2.mp3",
+	  "hash": "03950a19b589",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/passat_opinio/3": {
+	  "chars": 173,
+	  "file": "res://assets/Voice/capella/passat_opinio__3.mp3",
+	  "hash": "4f36ae8b178e",
+	  "seed": 706,
+	  "speech_hash": "20808c4c2ac1",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/primer/0": {
+	  "chars": 98,
+	  "file": "res://assets/Voice/capella/primer__0.mp3",
+	  "hash": "b7e8a6429b65",
+	  "seed": 704,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/primer/1": {
+	  "chars": 137,
+	  "file": "res://assets/Voice/capella/primer__1.mp3",
+	  "hash": "88cc3cc3ed86",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/qui/0": {
+	  "chars": 161,
+	  "file": "res://assets/Voice/capella/qui__0.mp3",
+	  "hash": "adedd1050117",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/qui/1": {
+	  "chars": 39,
+	  "file": "res://assets/Voice/capella/qui__1.mp3",
+	  "hash": "b0ee078149ea",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/qui_2/0": {
+	  "chars": 127,
+	  "file": "res://assets/Voice/capella/qui_2__0.mp3",
+	  "hash": "1cb397c25e78",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/qui_2/1": {
+	  "chars": 138,
+	  "file": "res://assets/Voice/capella/qui_2__1.mp3",
+	  "hash": "fe7598db80d5",
+	  "seed": 705,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/qui_2/2": {
+	  "chars": 174,
+	  "file": "res://assets/Voice/capella/qui_2__2.mp3",
+	  "hash": "8af5897af08c",
+	  "seed": 705,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_acte/0": {
+	  "chars": 11,
+	  "file": "res://assets/Voice/capella/successio_andres_acte__0.mp3",
+	  "hash": "6f3568931088",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_ajuda/0": {
+	  "chars": 136,
+	  "file": "res://assets/Voice/capella/successio_andres_ajuda__0.mp3",
+	  "hash": "6a378f89de84",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_ajuda/1": {
+	  "chars": 53,
+	  "file": "res://assets/Voice/capella/successio_andres_ajuda__1.mp3",
+	  "hash": "6cfb3c50c57b",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_ajuda/2": {
+	  "chars": 117,
+	  "file": "res://assets/Voice/capella/successio_andres_ajuda__2.mp3",
+	  "hash": "27392a49a066",
+	  "seed": 705,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_altres/0": {
+	  "chars": 117,
+	  "file": "res://assets/Voice/capella/successio_andres_altres__0.mp3",
+	  "hash": "5bc5f94a3a5a",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_altres/1": {
+	  "chars": 131,
+	  "file": "res://assets/Voice/capella/successio_andres_altres__1.mp3",
+	  "hash": "bcdf67ce4b0d",
+	  "seed": 706,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_altres/2": {
+	  "chars": 133,
+	  "file": "res://assets/Voice/capella/successio_andres_altres__2.mp3",
+	  "hash": "c92548f5e7e7",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_altres/3": {
+	  "chars": 96,
+	  "file": "res://assets/Voice/capella/successio_andres_altres__3.mp3",
+	  "hash": "19a7f41b2d75",
+	  "seed": 704,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_confianca/0": {
+	  "chars": 34,
+	  "file": "res://assets/Voice/capella/successio_andres_confianca__0.mp3",
+	  "hash": "36c366860346",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_confianca/1": {
+	  "chars": 97,
+	  "file": "res://assets/Voice/capella/successio_andres_confianca__1.mp3",
+	  "hash": "4ac6e1e1ecdc",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_confianca/2": {
+	  "chars": 123,
+	  "file": "res://assets/Voice/capella/successio_andres_confianca__2.mp3",
+	  "hash": "62847ca8f40c",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_confianca/3": {
+	  "chars": 80,
+	  "file": "res://assets/Voice/capella/successio_andres_confianca__3.mp3",
+	  "hash": "4d03ad7a3152",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_disidents/0": {
+	  "chars": 98,
+	  "file": "res://assets/Voice/capella/successio_andres_disidents__0.mp3",
+	  "hash": "1fccbb213203",
+	  "seed": 704,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_disidents/1": {
+	  "chars": 78,
+	  "file": "res://assets/Voice/capella/successio_andres_disidents__1.mp3",
+	  "hash": "4797c4b9e3b6",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_disidents/2": {
+	  "chars": 119,
+	  "file": "res://assets/Voice/capella/successio_andres_disidents__2.mp3",
+	  "hash": "d266ff27833b",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_disidents/3": {
+	  "chars": 91,
+	  "file": "res://assets/Voice/capella/successio_andres_disidents__3.mp3",
+	  "hash": "9f5d91f1333c",
+	  "seed": 704,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_disidents/4": {
+	  "chars": 95,
+	  "file": "res://assets/Voice/capella/successio_andres_disidents__4.mp3",
+	  "hash": "e4afc3c5276a",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_encarrec/0": {
+	  "chars": 179,
+	  "file": "res://assets/Voice/capella/successio_andres_encarrec__0.mp3",
+	  "hash": "5f8e47dc1e55",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_encarrec/1": {
+	  "chars": 96,
+	  "file": "res://assets/Voice/capella/successio_andres_encarrec__1.mp3",
+	  "hash": "41112fa5f7c8",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_hub/0": {
+	  "chars": 211,
+	  "file": "res://assets/Voice/capella/successio_andres_hub__0.mp3",
+	  "hash": "c6ec5d137065",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_normes/0": {
+	  "chars": 87,
+	  "file": "res://assets/Voice/capella/successio_andres_normes__0.mp3",
+	  "hash": "00e71bcd0c01",
+	  "seed": 704,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_normes/1": {
+	  "chars": 178,
+	  "file": "res://assets/Voice/capella/successio_andres_normes__1.mp3",
+	  "hash": "f50b0c560f39",
+	  "seed": 704,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_normes/2": {
+	  "chars": 123,
+	  "file": "res://assets/Voice/capella/successio_andres_normes__2.mp3",
+	  "hash": "b07f9e9145fa",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_programa/0": {
+	  "chars": 80,
+	  "file": "res://assets/Voice/capella/successio_andres_programa__0.mp3",
+	  "hash": "1b26ef1288ad",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_programa/1": {
+	  "chars": 178,
+	  "file": "res://assets/Voice/capella/successio_andres_programa__1.mp3",
+	  "hash": "0835eb5d459b",
+	  "seed": 708,
+	  "speech_hash": "8673315e4d08",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_programa/2": {
+	  "chars": 86,
+	  "file": "res://assets/Voice/capella/successio_andres_programa__2.mp3",
+	  "hash": "9e02bec3fca7",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_programa/3": {
+	  "chars": 74,
+	  "file": "res://assets/Voice/capella/successio_andres_programa__3.mp3",
+	  "hash": "a66f5ea91424",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_repte/0": {
+	  "chars": 55,
+	  "file": "res://assets/Voice/capella/successio_andres_repte__0.mp3",
+	  "hash": "f790556f1588",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_repte/1": {
+	  "chars": 129,
+	  "file": "res://assets/Voice/capella/successio_andres_repte__1.mp3",
+	  "hash": "22d68cf345f6",
+	  "seed": 704,
+	  "speech_hash": "81d315e9f845",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_repte_carlos/0": {
+	  "chars": 137,
+	  "file": "res://assets/Voice/capella/successio_andres_repte_carlos__0.mp3",
+	  "hash": "a78f4a2a5757",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_repte_carlos/1": {
+	  "chars": 206,
+	  "file": "res://assets/Voice/capella/successio_andres_repte_carlos__1.mp3",
+	  "hash": "d428285ef227",
+	  "seed": 705,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_repte_garcia/0": {
+	  "chars": 93,
+	  "file": "res://assets/Voice/capella/successio_andres_repte_garcia__0.mp3",
+	  "hash": "746a493d03e2",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_repte_garcia/1": {
+	  "chars": 210,
+	  "file": "res://assets/Voice/capella/successio_andres_repte_garcia__1.mp3",
+	  "hash": "2bf14a3fe2c9",
+	  "seed": 706,
+	  "speech_hash": "709ba10df9cf",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_repte_guardia/0": {
+	  "chars": 299,
+	  "file": "res://assets/Voice/capella/successio_andres_repte_guardia__0.mp3",
+	  "hash": "6a8a7e38dbf4",
+	  "seed": 704,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_repte_guardia_mort/0": {
+	  "chars": 244,
+	  "file": "res://assets/Voice/capella/successio_andres_repte_guardia_mort__0.mp3",
+	  "hash": "ec1884525465",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_repte_javier/0": {
+	  "chars": 108,
+	  "file": "res://assets/Voice/capella/successio_andres_repte_javier__0.mp3",
+	  "hash": "59f7e03542ff",
+	  "seed": 708,
+	  "speech_hash": "0fea833de003",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_repte_javier/1": {
+	  "chars": 193,
+	  "file": "res://assets/Voice/capella/successio_andres_repte_javier__1.mp3",
+	  "hash": "b6bd3549deba",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_sense_pilar/0": {
+	  "chars": 40,
+	  "file": "res://assets/Voice/capella/successio_andres_sense_pilar__0.mp3",
+	  "hash": "463605d17406",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_vandals/0": {
+	  "chars": 79,
+	  "file": "res://assets/Voice/capella/successio_andres_vandals__0.mp3",
+	  "hash": "022082ea5fc0",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_vandals/1": {
+	  "chars": 106,
+	  "file": "res://assets/Voice/capella/successio_andres_vandals__1.mp3",
+	  "hash": "baf0a8df805f",
+	  "seed": 704,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_vandals/2": {
+	  "chars": 146,
+	  "file": "res://assets/Voice/capella/successio_andres_vandals__2.mp3",
+	  "hash": "ee0733b430df",
+	  "seed": 705,
+	  "speech_hash": "f00c69fa96ce",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_andres_vandals/3": {
+	  "chars": 152,
+	  "file": "res://assets/Voice/capella/successio_andres_vandals__3.mp3",
+	  "hash": "4dbbb1f6f3e4",
+	  "seed": 704,
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_pitch/0": {
+	  "chars": 104,
+	  "file": "res://assets/Voice/capella/successio_pitch__0.mp3",
+	  "hash": "952dbf500321",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_pitch/1": {
+	  "chars": 80,
+	  "file": "res://assets/Voice/capella/successio_pitch__1.mp3",
+	  "hash": "13c8c7f368e6",
+	  "seed": 705,
+	  "speech_hash": "fe43012e17c9",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/successio_post/0": {
+	  "chars": 21,
+	  "file": "res://assets/Voice/capella/successio_post__0.mp3",
+	  "hash": "e01415b6c710",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
+	},
+	"capella/tornada/0": {
+	  "chars": 108,
+	  "file": "res://assets/Voice/capella/tornada__0.mp3",
+	  "hash": "67824c3fe5fa",
+	  "speed": 0.9,
+	  "voice": "profile:FIB Rector Andres"
 	},
 	"carlos/amenaça/0": {
 	  "chars": 62,
@@ -1549,6 +2154,8 @@
 	  "file": "res://assets/Voice/doctor_garcia/balas_fail__0.mp3",
 	  "hash": "9fe8a7beed7d",
 	  "num_step": 32,
+	  "seed": 608,
+	  "speech_hash": "ceafc563194c",
 	  "speed": 0.8,
 	  "voice": "profile:FIB Doctor Garcia"
 	},
@@ -1565,6 +2172,8 @@
 	  "file": "res://assets/Voice/doctor_garcia/balas_ok__0.mp3",
 	  "hash": "29fae3ba6d57",
 	  "num_step": 32,
+	  "seed": 607,
+	  "speech_hash": "a053c6041df9",
 	  "speed": 0.8,
 	  "voice": "profile:FIB Doctor Garcia"
 	},
@@ -1885,6 +2494,7 @@
 	  "file": "res://assets/Voice/doctor_garcia/medicina_fail__0.mp3",
 	  "hash": "53ba2fd30470",
 	  "num_step": 32,
+	  "speech_hash": "83ed646b714a",
 	  "speed": 0.8,
 	  "voice": "profile:FIB Doctor Garcia"
 	},
@@ -1901,6 +2511,8 @@
 	  "file": "res://assets/Voice/doctor_garcia/medicina_ok__0.mp3",
 	  "hash": "79bdaba27387",
 	  "num_step": 32,
+	  "seed": 607,
+	  "speech_hash": "ccdc45d523d0",
 	  "speed": 0.8,
 	  "voice": "profile:FIB Doctor Garcia"
 	},
@@ -2213,6 +2825,7 @@
 	  "file": "res://assets/Voice/doctor_garcia/tu__0.mp3",
 	  "hash": "dae3c8e2b195",
 	  "num_step": 32,
+	  "speech_hash": "a9f0e4b4ba76",
 	  "speed": 0.8,
 	  "voice": "profile:FIB Doctor Garcia"
 	},
@@ -2231,6 +2844,710 @@
 	  "num_step": 32,
 	  "speed": 0.8,
 	  "voice": "profile:FIB Doctor Garcia"
+	},
+	"sargento/control_armes/0": {
+	  "chars": 90,
+	  "file": "res://assets/Voice/sargento/control_armes__0.mp3",
+	  "hash": "33737e74c4e8",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/control_armes/1": {
+	  "chars": 64,
+	  "file": "res://assets/Voice/sargento/control_armes__1.mp3",
+	  "hash": "e04cdd3f484c",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/desarmat/0": {
+	  "chars": 43,
+	  "file": "res://assets/Voice/sargento/desarmat__0.mp3",
+	  "hash": "4a6da1e4be9f",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/desarmat/1": {
+	  "chars": 65,
+	  "file": "res://assets/Voice/sargento/desarmat__1.mp3",
+	  "hash": "b475c268ea2a",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/greeting/0": {
+	  "chars": 80,
+	  "file": "res://assets/Voice/sargento/greeting__0.mp3",
+	  "hash": "73a6aaa6f8d7",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/marxat/0": {
+	  "chars": 85,
+	  "file": "res://assets/Voice/sargento/marxat__0.mp3",
+	  "hash": "65e48e52c495",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/marxat/1": {
+	  "chars": 65,
+	  "file": "res://assets/Voice/sargento/marxat__1.mp3",
+	  "hash": "8ccc770ae7fa",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/marxat_2/0": {
+	  "chars": 99,
+	  "file": "res://assets/Voice/sargento/marxat_2__0.mp3",
+	  "hash": "5a9adff6445b",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/marxat_2/1": {
+	  "chars": 75,
+	  "file": "res://assets/Voice/sargento/marxat_2__1.mp3",
+	  "hash": "88d352643b74",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/passat/0": {
+	  "chars": 194,
+	  "file": "res://assets/Voice/sargento/passat__0.mp3",
+	  "hash": "94f2ff35378d",
+	  "speech_hash": "07ae320fe385",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/passat/1": {
+	  "chars": 37,
+	  "file": "res://assets/Voice/sargento/passat__1.mp3",
+	  "hash": "c68984d2bebd",
+	  "speech_hash": "964a4092f1a6",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/permís/0": {
+	  "chars": 122,
+	  "file": "res://assets/Voice/sargento/permís__0.mp3",
+	  "hash": "71da481f2ac6",
+	  "speech_hash": "535fc5f8f1c0",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/qui_es/0": {
+	  "chars": 156,
+	  "file": "res://assets/Voice/sargento/qui_es__0.mp3",
+	  "hash": "c3b0972f7648",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_andres_fet/0": {
+	  "chars": 84,
+	  "file": "res://assets/Voice/sargento/sargento_andres_fet__0.mp3",
+	  "hash": "75b665012451",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_andres_fet/1": {
+	  "chars": 59,
+	  "file": "res://assets/Voice/sargento/sargento_andres_fet__1.mp3",
+	  "hash": "647ec7b4b85b",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_andres_garantia/0": {
+	  "chars": 185,
+	  "file": "res://assets/Voice/sargento/sargento_andres_garantia__0.mp3",
+	  "hash": "61b6c20e69d4",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_andres_garantia/1": {
+	  "chars": 45,
+	  "file": "res://assets/Voice/sargento/sargento_andres_garantia__1.mp3",
+	  "hash": "cd78afa4f417",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_andres_no/0": {
+	  "chars": 114,
+	  "file": "res://assets/Voice/sargento/sargento_andres_no__0.mp3",
+	  "hash": "84656fa24663",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_andres_no/1": {
+	  "chars": 108,
+	  "file": "res://assets/Voice/sargento/sargento_andres_no__1.mp3",
+	  "hash": "25a8ef6eac47",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_andres_pitch/0": {
+	  "chars": 213,
+	  "file": "res://assets/Voice/sargento/sargento_andres_pitch__0.mp3",
+	  "hash": "4d40f996cb15",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_andres_si/0": {
+	  "chars": 221,
+	  "file": "res://assets/Voice/sargento/sargento_andres_si__0.mp3",
+	  "hash": "d622b29baded",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_andres_si/1": {
+	  "chars": 45,
+	  "file": "res://assets/Voice/sargento/sargento_andres_si__1.mp3",
+	  "hash": "cd78afa4f417",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_carlos_fet/0": {
+	  "chars": 65,
+	  "file": "res://assets/Voice/sargento/sargento_carlos_fet__0.mp3",
+	  "hash": "a9c9c7cc3750",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_carlos_fet/1": {
+	  "chars": 68,
+	  "file": "res://assets/Voice/sargento/sargento_carlos_fet__1.mp3",
+	  "hash": "f04cc5bfb8cb",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_carlos_mort/0": {
+	  "chars": 83,
+	  "file": "res://assets/Voice/sargento/sargento_carlos_mort__0.mp3",
+	  "hash": "715f6feab40d",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_carlos_mort/1": {
+	  "chars": 71,
+	  "file": "res://assets/Voice/sargento/sargento_carlos_mort__1.mp3",
+	  "hash": "0b9f7df339eb",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_carlos_perque/0": {
+	  "chars": 141,
+	  "file": "res://assets/Voice/sargento/sargento_carlos_perque__0.mp3",
+	  "hash": "f7cb41a820d1",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_carlos_perque/1": {
+	  "chars": 290,
+	  "file": "res://assets/Voice/sargento/sargento_carlos_perque__1.mp3",
+	  "hash": "3fbe70d447c4",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_carlos_pitch/0": {
+	  "chars": 121,
+	  "file": "res://assets/Voice/sargento/sargento_carlos_pitch__0.mp3",
+	  "hash": "d5fa4e864e80",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_carlos_pitch/1": {
+	  "chars": 138,
+	  "file": "res://assets/Voice/sargento/sargento_carlos_pitch__1.mp3",
+	  "hash": "67c9822fc0f2",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_carlos_si/0": {
+	  "chars": 107,
+	  "file": "res://assets/Voice/sargento/sargento_carlos_si__0.mp3",
+	  "hash": "94363f4a5b6a",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_carlos_si/1": {
+	  "chars": 128,
+	  "file": "res://assets/Voice/sargento/sargento_carlos_si__1.mp3",
+	  "hash": "6d6960a7b493",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_garcia_condicional/0": {
+	  "chars": 238,
+	  "file": "res://assets/Voice/sargento/sargento_garcia_condicional__0.mp3",
+	  "hash": "34f61ab16a91",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_garcia_condicional/1": {
+	  "chars": 130,
+	  "file": "res://assets/Voice/sargento/sargento_garcia_condicional__1.mp3",
+	  "hash": "cbaf82d39e70",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_garcia_fet/0": {
+	  "chars": 121,
+	  "file": "res://assets/Voice/sargento/sargento_garcia_fet__0.mp3",
+	  "hash": "aa9e09a1129d",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_garcia_fet/1": {
+	  "chars": 88,
+	  "file": "res://assets/Voice/sargento/sargento_garcia_fet__1.mp3",
+	  "hash": "3e903a985b06",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_garcia_no/0": {
+	  "chars": 44,
+	  "file": "res://assets/Voice/sargento/sargento_garcia_no__0.mp3",
+	  "hash": "3d1a796bbb26",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_garcia_no/1": {
+	  "chars": 138,
+	  "file": "res://assets/Voice/sargento/sargento_garcia_no__1.mp3",
+	  "hash": "e29bba563aef",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_garcia_si/0": {
+	  "chars": 211,
+	  "file": "res://assets/Voice/sargento/sargento_garcia_si__0.mp3",
+	  "hash": "8737124f4478",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_garcia_si/1": {
+	  "chars": 171,
+	  "file": "res://assets/Voice/sargento/sargento_garcia_si__1.mp3",
+	  "hash": "7f621deea0c0",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_garcia_truca/0": {
+	  "chars": 153,
+	  "file": "res://assets/Voice/sargento/sargento_garcia_truca__0.mp3",
+	  "hash": "bf748f9822e7",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/sargento_garcia_truca/1": {
+	  "chars": 153,
+	  "file": "res://assets/Voice/sargento/sargento_garcia_truca__1.mp3",
+	  "hash": "7b46cff2e958",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"sargento/trencar/0": {
+	  "chars": 81,
+	  "file": "res://assets/Voice/sargento/trencar__0.mp3",
+	  "hash": "f53f7a2516dc",
+	  "speed": 0.93,
+	  "voice": "profile:FIB Sargento"
+	},
+	"vandal_lider/javier_andres_fet/0": {
+	  "chars": 81,
+	  "file": "res://assets/Voice/vandal_lider/javier_andres_fet__0.mp3",
+	  "hash": "77998dbb4101",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_andres_no/0": {
+	  "chars": 160,
+	  "file": "res://assets/Voice/vandal_lider/javier_andres_no__0.mp3",
+	  "hash": "84eabac706d3",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_andres_pitch/0": {
+	  "chars": 203,
+	  "file": "res://assets/Voice/vandal_lider/javier_andres_pitch__0.mp3",
+	  "hash": "5758c7c21559",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_andres_si/0": {
+	  "chars": 213,
+	  "file": "res://assets/Voice/vandal_lider/javier_andres_si__0.mp3",
+	  "hash": "38c514c60af6",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_andres_si/1": {
+	  "chars": 67,
+	  "file": "res://assets/Voice/vandal_lider/javier_andres_si__1.mp3",
+	  "hash": "393959cf884a",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_assalt_preparat/0": {
+	  "chars": 157,
+	  "file": "res://assets/Voice/vandal_lider/javier_assalt_preparat__0.mp3",
+	  "hash": "4aa06596e949",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_assalt_preparat/1": {
+	  "chars": 194,
+	  "file": "res://assets/Voice/vandal_lider/javier_assalt_preparat__1.mp3",
+	  "hash": "4c7526276e67",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_confianca/0": {
+	  "chars": 163,
+	  "file": "res://assets/Voice/vandal_lider/javier_confianca__0.mp3",
+	  "hash": "22744a2281a8",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_confianca/1": {
+	  "chars": 158,
+	  "file": "res://assets/Voice/vandal_lider/javier_confianca__1.mp3",
+	  "hash": "d3fbbd7a7e5c",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_confirmar_treva/0": {
+	  "chars": 134,
+	  "file": "res://assets/Voice/vandal_lider/javier_confirmar_treva__0.mp3",
+	  "hash": "789b848eb1cd",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_confirmar_treva/1": {
+	  "chars": 87,
+	  "file": "res://assets/Voice/vandal_lider/javier_confirmar_treva__1.mp3",
+	  "hash": "fb467374ea3a",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_confirmar_treva_sense_sargento/0": {
+	  "chars": 147,
+	  "file": "res://assets/Voice/vandal_lider/javier_confirmar_treva_sense_sargento__0.mp3",
+	  "hash": "8f59851c5afe",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_confirmar_treva_sense_sargento/1": {
+	  "chars": 87,
+	  "file": "res://assets/Voice/vandal_lider/javier_confirmar_treva_sense_sargento__1.mp3",
+	  "hash": "fb467374ea3a",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_confirmar_treva_sols/0": {
+	  "chars": 130,
+	  "file": "res://assets/Voice/vandal_lider/javier_confirmar_treva_sols__0.mp3",
+	  "hash": "56af80d36ac4",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_confirmar_treva_sols/1": {
+	  "chars": 131,
+	  "file": "res://assets/Voice/vandal_lider/javier_confirmar_treva_sols__1.mp3",
+	  "hash": "367976a411de",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_doctor/0": {
+	  "chars": 101,
+	  "file": "res://assets/Voice/vandal_lider/javier_doctor__0.mp3",
+	  "hash": "78e7fbb28524",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_doctor/1": {
+	  "chars": 208,
+	  "file": "res://assets/Voice/vandal_lider/javier_doctor__1.mp3",
+	  "hash": "e0012b3f0d7a",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_encarrec/0": {
+	  "chars": 112,
+	  "file": "res://assets/Voice/vandal_lider/javier_encarrec__0.mp3",
+	  "hash": "d13b13a6a081",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_encarrec/1": {
+	  "chars": 100,
+	  "file": "res://assets/Voice/vandal_lider/javier_encarrec__1.mp3",
+	  "hash": "6fede15d1e93",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_encarrec/2": {
+	  "chars": 60,
+	  "file": "res://assets/Voice/vandal_lider/javier_encarrec__2.mp3",
+	  "hash": "d190171b8c24",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_encarrec/3": {
+	  "chars": 66,
+	  "file": "res://assets/Voice/vandal_lider/javier_encarrec__3.mp3",
+	  "hash": "99c1c2ea261f",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_espera_carlos/0": {
+	  "chars": 164,
+	  "file": "res://assets/Voice/vandal_lider/javier_espera_carlos__0.mp3",
+	  "hash": "e57f65bdffc4",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_espera_doctor/0": {
+	  "chars": 174,
+	  "file": "res://assets/Voice/vandal_lider/javier_espera_doctor__0.mp3",
+	  "hash": "7acad94aa7b0",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_espera_sargento/0": {
+	  "chars": 125,
+	  "file": "res://assets/Voice/vandal_lider/javier_espera_sargento__0.mp3",
+	  "hash": "48cbcbe8e1d4",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_esperar_nit/0": {
+	  "chars": 77,
+	  "file": "res://assets/Voice/vandal_lider/javier_esperar_nit__0.mp3",
+	  "hash": "be12b1aacc01",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_esperar_nit/1": {
+	  "chars": 55,
+	  "file": "res://assets/Voice/vandal_lider/javier_esperar_nit__1.mp3",
+	  "hash": "bbb533081f98",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_hub/0": {
+	  "chars": 76,
+	  "file": "res://assets/Voice/vandal_lider/javier_hub__0.mp3",
+	  "hash": "27af1f8d58a2",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_ordre_assalt/0": {
+	  "chars": 52,
+	  "file": "res://assets/Voice/vandal_lider/javier_ordre_assalt__0.mp3",
+	  "hash": "441c82f2d9ea",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_ordre_assalt/1": {
+	  "chars": 33,
+	  "file": "res://assets/Voice/vandal_lider/javier_ordre_assalt__1.mp3",
+	  "hash": "9ba00721d2c7",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_passat/0": {
+	  "chars": 207,
+	  "file": "res://assets/Voice/vandal_lider/javier_passat__0.mp3",
+	  "hash": "360afe8be940",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_passat/1": {
+	  "chars": 28,
+	  "file": "res://assets/Voice/vandal_lider/javier_passat__1.mp3",
+	  "hash": "5131e3484ff8",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_pitch/0": {
+	  "chars": 123,
+	  "file": "res://assets/Voice/vandal_lider/javier_pitch__0.mp3",
+	  "hash": "9453d2db4c83",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_pitch/1": {
+	  "chars": 122,
+	  "file": "res://assets/Voice/vandal_lider/javier_pitch__1.mp3",
+	  "hash": "7980b1fa65ae",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_pitch/2": {
+	  "chars": 42,
+	  "file": "res://assets/Voice/vandal_lider/javier_pitch__2.mp3",
+	  "hash": "4f9beea458c6",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_pitch/3": {
+	  "chars": 32,
+	  "file": "res://assets/Voice/vandal_lider/javier_pitch__3.mp3",
+	  "hash": "d94914da731c",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_poble/0": {
+	  "chars": 201,
+	  "file": "res://assets/Voice/vandal_lider/javier_poble__0.mp3",
+	  "hash": "1f3f57b46c67",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_poble/1": {
+	  "chars": 127,
+	  "file": "res://assets/Voice/vandal_lider/javier_poble__1.mp3",
+	  "hash": "dd576e535fd9",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_post/0": {
+	  "chars": 56,
+	  "file": "res://assets/Voice/vandal_lider/javier_post__0.mp3",
+	  "hash": "4d64066d5a39",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_proposta_garcia/0": {
+	  "chars": 99,
+	  "file": "res://assets/Voice/vandal_lider/javier_proposta_garcia__0.mp3",
+	  "hash": "1d1bfac48b90",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_proposta_garcia/1": {
+	  "chars": 246,
+	  "file": "res://assets/Voice/vandal_lider/javier_proposta_garcia__1.mp3",
+	  "hash": "a1e3d3392e27",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_refus/0": {
+	  "chars": 76,
+	  "file": "res://assets/Voice/vandal_lider/javier_refus__0.mp3",
+	  "hash": "5899ced58fa3",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_sistema/0": {
+	  "chars": 62,
+	  "file": "res://assets/Voice/vandal_lider/javier_sistema__0.mp3",
+	  "hash": "beca1262a56a",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_sistema/1": {
+	  "chars": 58,
+	  "file": "res://assets/Voice/vandal_lider/javier_sistema__1.mp3",
+	  "hash": "e94d34983c5c",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_sistema/2": {
+	  "chars": 62,
+	  "file": "res://assets/Voice/vandal_lider/javier_sistema__2.mp3",
+	  "hash": "d6163d518dbd",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_treva_acceptada/0": {
+	  "chars": 105,
+	  "file": "res://assets/Voice/vandal_lider/javier_treva_acceptada__0.mp3",
+	  "hash": "f85cbae381ac",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_treva_feta/0": {
+	  "chars": 74,
+	  "file": "res://assets/Voice/vandal_lider/javier_treva_feta__0.mp3",
+	  "hash": "755da8fdf68a",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_vandals/0": {
+	  "chars": 154,
+	  "file": "res://assets/Voice/vandal_lider/javier_vandals__0.mp3",
+	  "hash": "3ad12390a542",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_vandals/1": {
+	  "chars": 49,
+	  "file": "res://assets/Voice/vandal_lider/javier_vandals__1.mp3",
+	  "hash": "42f7b2ffc4b4",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_victoria/0": {
+	  "chars": 114,
+	  "file": "res://assets/Voice/vandal_lider/javier_victoria__0.mp3",
+	  "hash": "23b477b7cf3f",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
+	},
+	"vandal_lider/javier_victoria/1": {
+	  "chars": 160,
+	  "file": "res://assets/Voice/vandal_lider/javier_victoria__1.mp3",
+	  "hash": "162e2c4a2ceb",
+	  "num_step": 32,
+	  "speed": 0.92,
+	  "voice": "profile:FIB Javier"
 	}
   },
   "version": 1

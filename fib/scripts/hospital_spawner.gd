@@ -18,7 +18,7 @@ func roster() -> Array:
 	return [
 		{
 			"display_name": "Doctor Garcia", "dialogue_id": &"doctor_garcia",
-			"position": Vector3(-18, 0, 4.2), "home_position": DOCTOR_HOME,
+			"position": Vector3(-18, 0, 4.2), "yaw": PI, "home_position": DOCTOR_HOME,
 			"persistent_id": &"hospital_doctor_garcia", "death_flag": &"garcia_mort",
 		},
 	]

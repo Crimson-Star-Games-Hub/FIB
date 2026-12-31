@@ -16,7 +16,7 @@ extends RefCounted
 ## de referència que comparteix amb el bosc.
 
 const RASO_FOREST := preload("res://scripts/raso_forest.gd")
-const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
+const RASO_TERRAIN := preload("res://scripts/raso_terrain.gd")
 
 # --- Faldó de terra -----------------------------------------------------------
 const SKIRT_HALF_X := 190.0
@@ -27,8 +27,6 @@ const TERRAIN_HALF_X := 96.0
 const TERRAIN_HALF_Z := 120.0
 ## Cota del faldó, gairebé enrasada amb el terreny de bosc (sense graó).
 const SKIRT_TOP_Y := -0.01
-## Enfosquiment respecte del terra de bosc.
-const SKIRT_DARKEN := 0.10
 
 # --- Boira del perímetre ------------------------------------------------------
 const FOG_X := 160.0
@@ -66,41 +64,33 @@ func build() -> void:
 #  Faldó de terra
 # ============================================================================
 
+## Quatre franges planes al voltant de la malla de terreny, amb el mateix
+## material i el color de vèrtex del bosc: la vora no es veu.
 func _build_skirt(parent: Node3D) -> void:
-	var mat := _skirt_material()
-	var z0 := -TERRAIN_HALF_Z
-	var z1 := TERRAIN_HALF_Z
-	var side_w := SKIRT_HALF_X - TERRAIN_HALF_X
+	var mat := RASO_TERRAIN.material()
+	var hx := TERRAIN_HALF_X
+	var hz := TERRAIN_HALF_Z
 	var strips := [
-		[Vector3(side_w, 0.4, SKIRT_HALF_Z * 2.0),
-			Vector3(-(SKIRT_HALF_X + TERRAIN_HALF_X) * 0.5, SKIRT_TOP_Y - 0.2, 0.0)],
-		[Vector3(side_w, 0.4, SKIRT_HALF_Z * 2.0),
-			Vector3((SKIRT_HALF_X + TERRAIN_HALF_X) * 0.5, SKIRT_TOP_Y - 0.2, 0.0)],
-		[Vector3(TERRAIN_HALF_X * 2.0, 0.4, SKIRT_HALF_Z - TERRAIN_HALF_Z),
-			Vector3(0.0, SKIRT_TOP_Y - 0.2, -(SKIRT_HALF_Z + TERRAIN_HALF_Z) * 0.5)],
-		[Vector3(TERRAIN_HALF_X * 2.0, 0.4, SKIRT_HALF_Z - TERRAIN_HALF_Z),
-			Vector3(0.0, SKIRT_TOP_Y - 0.2, (SKIRT_HALF_Z + TERRAIN_HALF_Z) * 0.5)],
+		Rect2(-SKIRT_HALF_X, -SKIRT_HALF_Z, SKIRT_HALF_X - hx, SKIRT_HALF_Z * 2.0),
+		Rect2(hx, -SKIRT_HALF_Z, SKIRT_HALF_X - hx, SKIRT_HALF_Z * 2.0),
+		Rect2(-hx, -SKIRT_HALF_Z, hx * 2.0, SKIRT_HALF_Z - hz),
+		Rect2(-hx, hz, hx * 2.0, SKIRT_HALF_Z - hz),
 	]
 	for i in range(strips.size()):
-		var strip: Array = strips[i]
-		var mi := MeshInstance3D.new()
-		mi.name = "FaldoDeTerra" if i == 0 else "FaldoDeTerra%d" % i
-		mi.mesh = MeshFactory.box(strip[0])
-		mi.material_override = mat
-		mi.position = strip[1]
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		parent.add_child(mi)
-
-
-## Terra de bosc una mica enfosquida per al faldó llunyà.
-func _skirt_material() -> StandardMaterial3D:
-	var base := PBR_LIBRARY.make(&"forest_floor")
-	var mat := base.duplicate() as StandardMaterial3D
-	if mat != null:
-		mat.albedo_color = base.albedo_color.darkened(SKIRT_DARKEN)
-		mat.uv1_scale = Vector3(0.11, 0.11, 0.11)
-		return mat
-	return base
+		var a: Vector2 = strips[i].position
+		var b: Vector2 = strips[i].end
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([
+			Vector3(a.x, SKIRT_TOP_Y, a.y), Vector3(b.x, SKIRT_TOP_Y, a.y),
+			Vector3(b.x, SKIRT_TOP_Y, b.y), Vector3(a.x, SKIRT_TOP_Y, b.y)])
+		arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array(
+			[Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])
+		arrays[Mesh.ARRAY_COLOR] = PackedColorArray(
+			[Color.BLACK, Color.BLACK, Color.BLACK, Color.BLACK])
+		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 1, 2, 0, 2, 3])
+		GroundMesh.add_mesh(parent, "FaldoDeTerra" if i == 0 else "FaldoDeTerra%d" % i,
+			arrays, mat)
 
 
 # ============================================================================

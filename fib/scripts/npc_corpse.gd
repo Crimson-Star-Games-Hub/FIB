@@ -2,6 +2,19 @@ extends RefCounted
 ## Mort d'un `NPC`: caiguda, cadàver persistent, botí i roba que se'n pot treure.
 
 const NpcWeaponLibraryScript := preload("res://scripts/npc_weapon_library.gd")
+const HumanRagdoll := preload("res://scripts/human_ragdoll.gd")
+
+## Alçada (metres) a què queda l'eix del cos ajagut: mig gruix del pit.
+const LYING_HEIGHT := 0.15
+## Caiguda animada: quant baixa el cos quan cedeixen els genolls, i segons que
+## triguen a cedir i a tocar a terra (van amb `CharacterBodyPoses.death`).
+const BUCKLE_DROP := 0.27
+const BUCKLE_TIME := 0.28
+const FALL_TIME := 0.52
+## Més lluny de la càmera, la caiguda és animada i no amb física.
+const RAGDOLL_DISTANCE := 35.0
+## Empenta (m/s) que un cop mortal de força 1 dona al cos.
+const RAGDOLL_PUSH := 1.7
 
 # Cadàver saquejable creat en morir (CorpseLoot).
 const CORPSE_LOOT_EMPTY_CHANCE := 0.45
@@ -61,7 +74,8 @@ func die(convulse: bool = false) -> void:
 	_prepare_corpse_state()
 	if npc._animator != null:
 		npc._animator.play_death(convulse, _death_variant_for_pos())
-	_lay_down(convulse)
+	if convulse or not _fall_loose():
+		_lay_down(convulse)
 	npc._spawn_corpse_loot()
 	npc.died.emit(npc)
 
@@ -77,6 +91,7 @@ func _death_variant_for_pos() -> int:
 ## (`become_corpse`).
 func _prepare_corpse_state() -> void:
 	npc.reset_intimidation()
+	npc._tactics.disengage()
 	if npc._character != null:
 		# La caiguda es veu sencera encara que l'NPC mori lluny.
 		npc._character.process_mode = Node.PROCESS_MODE_INHERIT
@@ -98,7 +113,7 @@ func _prepare_corpse_state() -> void:
 		npc._npc_combat.equip(npc.combat_weapon, false)
 	if npc._body.animation_player != null:
 		# El cadàver ha de quedar quiet: si no, es quedaria reproduint el Walk.
-		npc._body.animation_player.stop()
+		npc._body.animation_player.stop(true)
 		npc._body.current_anim = ""
 	if npc._prompt != null:
 		npc._prompt.visible = false
@@ -121,7 +136,7 @@ func become_corpse() -> void:
 	npc._dead = true
 	npc._hostile = false
 	_prepare_corpse_state()
-	npc.position.y += 0.35
+	npc.position.y += LYING_HEIGHT
 	npc.rotation.x = deg_to_rad(-90.0)
 	_rest_pos = npc.position
 	_rest_rot = npc.rotation
@@ -134,7 +149,9 @@ func become_corpse() -> void:
 
 
 ## Desa la mort de l'NPC persistent a `GameState` (posició i orientació).
-func persist_death() -> void:
+## Amb `at`, desa aquella posició: la pelvis on el ragdoll s'ha aturat, perquè
+## en recarregar l'escena el cadàver surti on ha quedat, no on era dret.
+func persist_death(at: Variant = null) -> void:
 	if npc.persistent_id == &"" or not npc.is_inside_tree():
 		return
 	var gs := npc._game_state()
@@ -143,7 +160,8 @@ func persist_death() -> void:
 		var current := npc.get_tree().current_scene
 		if current != null:
 			scene_path = current.scene_file_path
-		gs.mark_enemy_dead(npc.persistent_id, npc.global_position, npc.rotation.y, scene_path)
+		var pos := npc.global_position if at == null else (at as Vector3)
+		gs.mark_enemy_dead(npc.persistent_id, pos, npc.rotation.y, scene_path)
 
 
 ## Taula d'objectes del cadàver d'aquest NPC (per defecte, el botí general).
@@ -273,6 +291,34 @@ func _on_corpse_item_put(id: StringName, _count: int) -> void:
 		npc.bottom_item = id
 
 
+## Caiguda amb física, si hi ha qui la vegi de prop. Fals si no es pot.
+func _fall_loose() -> bool:
+	if npc._animator == null or npc._body.skeleton == null or not npc.is_inside_tree():
+		return false
+	var skel: Skeleton3D = npc._body.skeleton
+	var camera := npc.get_viewport().get_camera_3d()
+	if camera == null or not HumanRagdoll.has_bones(skel) \
+			or camera.global_position.distance_to(npc.global_position) > RAGDOLL_DISTANCE:
+		return false
+	npc._animator.go_limp()
+	var ragdoll := HumanRagdoll.new()
+	npc.add_child(ragdoll)
+	var moving := Vector3(npc.velocity.x, 0.0, npc.velocity.z)
+	var push: Vector3 = skel.global_basis.orthonormalized() * npc._animator.last_push()
+	ragdoll.begin(skel, moving, push * RAGDOLL_PUSH)
+	ragdoll.settled.connect(_on_ragdoll_settled)
+	return true
+
+
+## El botí s'agafa d'on ha quedat el cos, no d'on era dret; el cadàver
+## persistent també es desa on s'ha aturat el ragdoll.
+func _on_ragdoll_settled(where: Vector3) -> void:
+	if corpse_loot != null and is_instance_valid(corpse_loot):
+		corpse_loot.global_position = Vector3(where.x, where.y - 0.1, where.z)
+	persist_death(where)
+	npc.set_process(false)
+
+
 ## Fa caure el cos endavant fins a quedar estirat a terra. El pivot es puja a
 ## l'alçada del tors perquè, en rotar, el cos reposi sobre el terra en lloc
 ## d'enfonsar-s'hi (o de quedar surant a l'aire).
@@ -282,9 +328,9 @@ func _lay_down(convulse: bool) -> void:
 	var base_y := npc.position.y
 	var tw := npc.create_tween()
 	tw.set_trans(Tween.TRANS_QUAD)
-	tw.tween_property(npc, "position:y", base_y + 0.10, 0.16).set_ease(Tween.EASE_OUT)
-	tw.tween_property(npc, "position:y", base_y + 0.35, 0.62).set_ease(Tween.EASE_IN)
-	tw.parallel().tween_property(npc, "rotation:x", deg_to_rad(-90.0), 0.62).set_ease(Tween.EASE_IN)
+	tw.tween_property(npc, "position:y", base_y - BUCKLE_DROP, BUCKLE_TIME).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(npc, "position:y", base_y + LYING_HEIGHT, FALL_TIME).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(npc, "rotation:x", deg_to_rad(-90.0), FALL_TIME).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func() -> void:
 		_rest_pos = npc.position
 		_rest_rot = npc.rotation

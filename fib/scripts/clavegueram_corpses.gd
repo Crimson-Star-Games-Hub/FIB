@@ -7,18 +7,17 @@ extends RefCounted
 ## lloc de malles primitives. El cos es tomba d'esquena a terra, s'atura
 ## l'animació `Idle` i es posa una pose de cadàver (braços i cames desmanegats,
 ## un braç cap a la nota del contracte) i, si escau, una cama a mig menjar
-## col·lapsant la part inferior. El bassal de sang, els draps i les restes
-## d'ossos són props PBR a terra.
+## col·lapsant la part inferior. El bassal de sang, els parracs i les restes
+## d'ossos són models (`furn_sewer.py`).
 
-const MaterialFactoryScript := preload("res://scripts/material_factory.gd")
+const ASSETS := preload("res://scripts/brutalist_assets.gd")
 
 ## Alçada del centre del cos dins del model modular (els peus són a Y=0).
 const BODY_CENTER_Y := 0.86
 ## El cos tombat necessita una mica d'alçada perquè l'esquena no traspassi
 ## la vorera (el gruix del tors és d'uns 0,24 m).
 const BODY_LIFT := 0.14
-## Distància del terra a l'eix del cos tombat.
-const BLOOD_Y := 0.006
+const BLOOD_Y := 0.004
 
 ## Posicions de les dues mostres: un home i una dona, amb roba estripada del
 ## mateix catàleg que la resta de personatges.
@@ -50,55 +49,24 @@ static func build(parent: Node3D, pos: Vector3, yaw_deg: float,
 	root.rotation_degrees.y = yaw_deg
 	parent.add_child(root)
 
-	var blood := MaterialFactoryScript.make_material(
-		Color(0.15, 0.018, 0.014), 0.2, 0.0, 0.55, 2.2, seed_v + 4)
-	var cloth_dark := MaterialFactoryScript.make_material(
-		Color(0.12, 0.12, 0.10), 0.96, 0.0, 0.6, 3.2, seed_v + 1)
-	var bone_mat := MaterialFactoryScript.make_material(
-		Color(0.42, 0.38, 0.29), 0.84, 0.0, 0.65, 3.5, seed_v + 3)
-
-	_build_blood_pool(root, blood, seed_v)
-	_build_cloth_scraps(root, cloth_dark, seed_v)
-	_build_body(root, missing_leg, seed_v)
+	_build_blood_pool(root, missing_leg)
+	ASSETS.spawn_clavegueram(root, "CV_ClothScraps", Vector3(0.0, 0.006, 0.0), float(seed_v % 7) * 40.0)
+	_build_body(root, missing_leg)
 	if missing_leg:
-		_build_bone_stump(root, bone_mat, blood)
+		# A la cama rosegada, on hi havia el genoll dret.
+		CasaRasoFinishes.apply(ASSETS.spawn_clavegueram(root, "CV_BoneScatter", Vector3(-0.24, 0.012, 0.36), 60.0), SewerFinishes.bone())
 	return root
 
 
-## Bassal de sang irregular format per discs aixafats i esquitxades.
-static func _build_blood_pool(root: Node3D, mat: Material, seed_v: int) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_v
-	_part(root, MeshFactory.cylinder(0.48, 0.006, 22),
-		Vector3(0.05, BLOOD_Y, 0.02), Vector3.ZERO, mat, Vector3(1.0, 1.0, 0.62))
-	_part(root, MeshFactory.cylinder(0.30, 0.005, 18),
-		Vector3(-0.28, BLOOD_Y + 0.001, 0.18), Vector3.ZERO, mat, Vector3(0.9, 1.0, 0.65))
-	_part(root, MeshFactory.cylinder(0.22, 0.005, 16),
-		Vector3(0.34, BLOOD_Y + 0.001, -0.34), Vector3.ZERO, mat, Vector3(0.8, 1.0, 0.7))
-	for i in range(7):
-		var ang := rng.randf_range(0.0, TAU)
-		var dist := rng.randf_range(0.55, 0.95)
-		_part(root, MeshFactory.cylinder(rng.randf_range(0.025, 0.07), 0.004, 10),
-			Vector3(cos(ang) * dist, BLOOD_Y + 0.002, sin(ang) * dist * 0.7),
-			Vector3.ZERO, mat)
-
-
-## Draps estripats i restes de roba escampats vora el cos.
-static func _build_cloth_scraps(root: Node3D, mat: Material, seed_v: int) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_v + 31
-	for i in range(4):
-		var ang := rng.randf_range(0.0, TAU)
-		var dist := rng.randf_range(0.48, 0.82)
-		_part(root, MeshFactory.box(Vector3(rng.randf_range(0.16, 0.30), 0.012,
-			rng.randf_range(0.10, 0.20))),
-			Vector3(cos(ang) * dist, 0.014, sin(ang) * dist * 0.7),
-			Vector3(0.0, rng.randf_range(-0.8, 0.8), 0.04), mat)
+## Bassal de sang irregular, amb les esquitxades al voltant.
+static func _build_blood_pool(root: Node3D, first: bool) -> void:
+	var pool := ASSETS.spawn_clavegueram(root, "CV_BloodPoolA" if first else "CV_BloodPoolB", Vector3(0.0, BLOOD_Y, 0.0))
+	CasaRasoFinishes.apply(pool, {"MAT_SewerBlood": SewerFinishes.blood()})
 
 
 ## Cos modular tombat d'esquena. El pivot gira el personatge -90° sobre X:
 ## el cap queda cap a -Z local i la cara mira cap amunt.
-static func _build_body(root: Node3D, missing_leg: bool, seed_v: int) -> ModularCharacter:
+static func _build_body(root: Node3D, missing_leg: bool) -> ModularCharacter:
 	var pivot := Node3D.new()
 	pivot.name = "Cos"
 	pivot.position = Vector3(0.0, BODY_LIFT, 0.0)
@@ -161,17 +129,6 @@ static func _apply_dead_pose(skel: Skeleton3D, missing_leg: bool) -> void:
 		_collapse_bone(skel, "foot_r", 0.025)
 
 
-## Tros d'os i sang a la cama rosegada.
-static func _build_bone_stump(root: Node3D, bone_mat: Material, blood: Material) -> void:
-	# Coordenades aproximades del genoll dret dins del root tombat.
-	_part(root, MeshFactory.cylinder(0.017, 0.19, 8),
-		Vector3(-0.24, 0.05, 0.34), Vector3(0.0, 0.5, PI * 0.5), bone_mat,
-		Vector3(1.0, 1.0, 0.7))
-	_part(root, MeshFactory.cylinder(0.13, 0.005, 14),
-		Vector3(-0.26, BLOOD_Y + 0.003, 0.32), Vector3.ZERO, blood,
-		Vector3(0.75, 1.0, 1.15))
-
-
 ## Reinicia l'esquelet a la pose de repòs abans d'aplicar-hi la pose de mort.
 static func _reset_pose(skel: Skeleton3D) -> void:
 	for i in range(skel.get_bone_count()):
@@ -212,16 +169,3 @@ static func _global_rotation(skel: Skeleton3D, idx: int) -> Quaternion:
 	for b in chain:
 		q = q * skel.get_bone_pose_rotation(b)
 	return q
-
-
-static func _part(parent: Node3D, mesh: Mesh, pos: Vector3, rot: Vector3,
-		mat: Material, scale_v := Vector3.ONE) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = pos
-	mi.rotation = rot
-	mi.scale = scale_v
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	parent.add_child(mi)
-	return mi

@@ -79,3 +79,17 @@ func test_upscale_mode_overrides_preset() -> void:
 	assert_eq(viewport.scaling_3d_scale, 0.5)
 	assert_false(viewport.use_taa, "FSR2 i TAA no poden conviure")
 	gs.free()
+
+
+## Amb més llums dels que admet el `VoxelGI`, la claror canviava segons l'ordre de càrrega.
+func test_global_illumination_always_takes_the_same_lights() -> void:
+	var root := _world()
+	var weak := _light(root, 0.1, false)
+	for i in LightBudget.MAX_GI_LIGHTS:
+		_light(root, 2.0, false)
+	LightBudget.apply(root, 35.0, 4)
+	assert_eq(weak.light_bake_mode, Light3D.BAKE_DISABLED, "El llum que sobra és el més feble")
+	var used := 0
+	for light in root.get_children():
+		used += int((light as Light3D).light_bake_mode != Light3D.BAKE_DISABLED)
+	assert_eq(used, LightBudget.MAX_GI_LIGHTS)

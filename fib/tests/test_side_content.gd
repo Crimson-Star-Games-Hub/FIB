@@ -198,6 +198,10 @@ func test_the_contract_pays_and_makes_an_enemy() -> void:
 	_qm.start_quest(&"despertar")
 	_give(&"nota_contracte", 1)
 	assert_true(_qm.is_active(&"contracte_ga"))
+	assert_eq(_qm.get_active_quest(), &"despertar",
+		"Agafar la nota del clavegueram no roba el seguiment de la missió en curs")
+	assert_true(_qm.start_quest(&"contracte_ga"), "Es pot seguir a mà des del diari")
+	assert_eq(_qm.get_active_quest(), &"contracte_ga")
 	_sabotage()
 	assert_true(_qm.is_failed(&"despertar"))
 	assert_true(_qm.has_pending_reward(&"contracte_ga"))

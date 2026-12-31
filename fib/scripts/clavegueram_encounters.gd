@@ -4,7 +4,6 @@ extends RefCounted
 ## botí bàsic, poques bales de pistola, rètols en castellà, els dos cadàvers a
 ## mig menjar i la nota del Contracte GA 01502, just abans del búnker.
 
-const MaterialFactoryScript := preload("res://scripts/material_factory.gd")
 const LootContainerScript := preload("res://scripts/loot_container.gd")
 const ItemPickupScript := preload("res://scripts/item_pickup.gd")
 const FlickeringLightScript := preload("res://scripts/flickering_light.gd")
@@ -30,6 +29,9 @@ const NOTE_LIGHT_ANGLE := 27.0
 const AMMO_MANTENIMENT := 6
 const AMMO_NETEJA := 4
 const AMMO_OEST := 4
+
+## Planxa de cada rètol, feta a la mida del text.
+const SIGN_PLATES := {"MANTENIMIENTO": "CV_SignMaintenance", "LIMPIEZA": "CV_SignCleaning", "DECANTACIÓN": "CV_SignDecant"}
 
 var _world: Node3D
 var _shell: ClavegueramShell
@@ -176,29 +178,9 @@ func _build_note_flashlight(parent: Node3D) -> void:
 	var dir := (NOTE_LIGHT_TARGET - NOTE_LIGHT_ORIGIN).normalized()
 	holder.basis = Basis.looking_at(dir, Vector3.UP)
 	parent.add_child(holder)
-	var metal := MaterialFactoryScript.make_metal(Color(0.16, 0.17, 0.18), 0.55, 611)
-	var rubber := MaterialFactoryScript.make_material(Color(0.045, 0.045, 0.048), 0.9, 0.0, 0.7, 3.0, 612)
-	var brass := MaterialFactoryScript.make_metal(Color(0.46, 0.34, 0.18), 0.42, 613)
-	var lens := MaterialFactoryScript.make_material(Color(1.0, 0.86, 0.58), 0.18, 0.0, 0.2, 2.0, 614)
-	lens.emission_enabled = true
-	lens.emission = Color(1.0, 0.84, 0.52)
-	lens.emission_energy_multiplier = NOTE_LIGHT_ENERGY
-	# Cos cilíndric tombat, cap més ample i lent al davant (-Z), reposant a terra.
-	_part(holder, MeshFactory.cylinder(0.034, 0.20, 18), Vector3(0, 0.036, 0.05),
-		Vector3(PI * 0.5, 0, 0), rubber)
-	_part(holder, MeshFactory.cylinder(0.038, 0.045, 18), Vector3(0, 0.038, -0.06),
-		Vector3(PI * 0.5, 0, 0), metal)
-	_part(holder, MeshFactory.cylinder(0.054, 0.075, 20), Vector3(0, 0.055, -0.115),
-		Vector3(PI * 0.5, 0, 0), metal)
-	_part(holder, MeshFactory.cylinder(0.060, 0.014, 20), Vector3(0, 0.061, -0.155),
-		Vector3(PI * 0.5, 0, 0), brass)
-	_part(holder, MeshFactory.cylinder(0.047, 0.008, 20), Vector3(0, 0.055, -0.164),
-		Vector3(PI * 0.5, 0, 0), lens)
-	# Interruptor i anella de cua.
-	_part(holder, MeshFactory.box(Vector3(0.022, 0.014, 0.04)), Vector3(0, 0.077, 0.02),
-		Vector3.ZERO, metal)
-	_part(holder, MeshFactory.cylinder(0.022, 0.012, 12), Vector3(0, 0.026, 0.16),
-		Vector3(PI * 0.5, 0, 0), brass)
+	var lens := SewerFinishes.lamp_lens(NOTE_LIGHT_ENERGY)
+	var body := _props.spawn_hero(holder, "CV_Flashlight", Vector3.ZERO, 180.0)
+	CasaRasoFinishes.apply(body, {"MAT_FlashlightLens": lens})
 	var light = FlickeringLightScript.new()
 	light.name = "FocusLlanterna"
 	light.position = Vector3(0, 0.055, -0.18)
@@ -247,8 +229,7 @@ func _add_sign(parent: Node3D, text: String, pos: Vector3, yaw_deg: float,
 	holder.position = pos
 	holder.rotation_degrees.y = yaw_deg
 	parent.add_child(holder)
-	_shell.mesh_box(Vector3(width, 0.34, 0.05), Vector3(0, 0, 0.025),
-		_shell.steel_dark_mat, Vector3.ZERO, holder)
+	_props.spawn_hero(holder, SIGN_PLATES[text], Vector3.ZERO)
 	if SignLibrary.make_face(holder, text, Vector2(width, 0.34), Vector3(0, 0, 0.054),
 			"sewer", {"name": "CaraRetol"}) != null:
 		return
@@ -274,36 +255,8 @@ func _build_corpse(parent: Node3D, pos: Vector3, yaw_deg: float,
 	return ClavegueramCorpsesScript.build(parent, pos, yaw_deg, missing_leg, seed_v)
 
 
-func _part(parent: Node3D, mesh: Mesh, pos: Vector3, rot: Vector3,
-		mat: Material, scale_v := Vector3.ONE) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = pos
-	mi.rotation = rot
-	mi.scale = scale_v
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	parent.add_child(mi)
-	return mi
-
-
-## Restes discretes al costat dels cadàvers: dues esquitxades d'os petit i un
-## coàgul fosc, prou subtils per no semblar un decorat de dibuix animat.
+## Ossos rosegats i estelles al costat dels cadàvers.
 func _build_bone_scatter(parent: Node3D, pos: Vector3, yaw_deg: float) -> void:
-	var root := Node3D.new()
-	root.name = "OssosEscampats"
-	root.position = pos
-	root.rotation_degrees.y = yaw_deg
-	parent.add_child(root)
-	var bone := MaterialFactoryScript.make_material(
-		Color(0.40, 0.36, 0.28), 0.86, 0.0, 0.65, 3.5, 541)
-	var clot := MaterialFactoryScript.make_material(
-		Color(0.12, 0.022, 0.018), 0.34, 0.0, 0.6, 2.6, 542)
-	_part(root, MeshFactory.cylinder(0.012, 0.16, 7),
-		Vector3(-0.08, 0.014, 0.03), Vector3(0.0, 0.45, PI * 0.5), bone,
-		Vector3(1.0, 1.0, 0.65))
-	_part(root, MeshFactory.cylinder(0.009, 0.11, 7),
-		Vector3(0.09, 0.011, -0.04), Vector3(0.0, -0.35, PI * 0.5), bone,
-		Vector3(1.0, 1.0, 0.6))
-	_part(root, MeshFactory.sphere(0.055, 0.03, 10, 6), Vector3(0.12, 0.015, 0.09),
-		Vector3.ZERO, clot, Vector3(1.25, 0.55, 0.9))
+	var bones := _props.spawn_hero(parent, "CV_BoneScatter", pos + Vector3.UP * 0.004, yaw_deg)
+	bones.name = "OssosEscampats"
+	CasaRasoFinishes.apply(bones, SewerFinishes.bone())

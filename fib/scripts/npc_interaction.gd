@@ -3,6 +3,10 @@ extends RefCounted
 ## d'aproximació, diàleg, botiga i converses ambientals.
 
 const InteractionAimScript := preload("res://scripts/interaction_aim.gd")
+## Segons de parla per lletra, i límits d'una frase.
+const TALK_PER_LETTER := 0.055
+const TALK_MIN := 1.2
+const TALK_MAX := 14.0
 
 const GOLD := Color(0.83, 0.65, 0.25)
 # Mentre dura una conversa, l'NPC deixa la patrulla, camina fins al punt de
@@ -16,6 +20,9 @@ var convo_face := Vector3.ZERO
 var convo_arrived := false
 var convo_hold := false
 var _convo_t := 0.0
+
+
+var _prompt_before := false
 
 
 func _init(owner_npc: NPC) -> void:
@@ -32,6 +39,8 @@ func connect_dialogue_signals() -> void:
 		dm.dialogue_started.connect(_on_dialogue_started)
 	if dm.has_signal("dialogue_ended") and not dm.dialogue_ended.is_connected(_on_dialogue_ended):
 		dm.dialogue_ended.connect(_on_dialogue_ended)
+	if dm.has_signal("dialogue_updated") and not dm.dialogue_updated.is_connected(_on_dialogue_updated):
+		dm.dialogue_updated.connect(_on_dialogue_updated)
 
 
 func _on_dialogue_started(npc_id: StringName, npc_name: String) -> void:
@@ -40,12 +49,34 @@ func _on_dialogue_started(npc_id: StringName, npc_name: String) -> void:
 	var matches := (not npc.dialogue_id.is_empty() and npc_id == npc.dialogue_id) \
 		or (not npc.display_name.is_empty() and npc_name == npc.display_name)
 	if matches:
+		npc._presence.in_dialogue = true
 		npc.set_speaking(true)
+		# Mentre es parla, el rètol «Parlar [E]» fa nosa davant de la cara.
+		_prompt_before = npc._prompt != null and npc._prompt.visible
+		if npc._prompt != null:
+			npc._prompt.visible = false
+
+
+## Parla el temps que duraria la frase i després espera la resposta. Si la frase té
+## veu gravada, `npc_presence.gd` ho allarga o ho talla perquè duri el mateix.
+func _on_dialogue_updated(node: Dictionary, _available: Array) -> void:
+	if npc._character != null:
+		npc._character.voiced = false
+	if npc._speaking and not npc._dead and npc._animator != null:
+		npc._animator.play_talk_burst(talk_time(String(node.get("text", ""))))
+
+
+static func talk_time(text: String) -> float:
+	return clampf(text.length() * TALK_PER_LETTER, TALK_MIN, TALK_MAX)
 
 
 func _on_dialogue_ended() -> void:
+	npc._presence.in_dialogue = false
 	if npc._speaking:
 		npc.set_speaking(false)
+		if _prompt_before and npc._prompt != null:
+			npc._prompt.visible = npc._player_nearby and npc.has_interaction() and not npc._dead
+		_prompt_before = false
 
 
 ## El director li demana d'anar a un punt per conversar amb un altre NPC.

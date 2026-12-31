@@ -183,7 +183,7 @@ func test_inhibitor_terminal_requires_password_paper() -> void:
 	assert_false(text.contains("Inhibidor de Drons"), "El terminal ha de dir només «Inhibidor»")
 	var item_db := _read_text("res://scripts/item_db.gd")
 	assert_contains(item_db, "paper_contrasenya", "Cal definir l'objecte del paper")
-	assert_contains(item_db, "ICON_PAPER", "El paper ha de tenir icona")
+	assert_true(ItemDB.paper_contrasenya().icon != null, "El paper ha de tenir icona")
 
 
 func test_inhibitor_is_named_plainly_without_spoiling_drones() -> void:

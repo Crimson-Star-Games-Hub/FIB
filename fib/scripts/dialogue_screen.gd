@@ -1,6 +1,7 @@
 class_name DialogueScreen
 extends Control
-## Pantalla de diàleg estil Fallout (modal art decó).
+## Pantalla de diàleg, a la part de baix, amb la càmera a qui parla
+## (`DialogueCamera`).
 ##
 ## Mostra el nom de l'NPC, el text del diàleg i les respostes disponibles
 ## (numerades 1..9). Seleccionable amb el ratolí o amb les tecles
@@ -12,7 +13,11 @@ signal closed
 const GOLD := Color(0.83, 0.65, 0.25)
 const GOLD_DIM := Color(0.55, 0.43, 0.16)
 const INK := Color(0.04, 0.04, 0.05)
-const PANEL_BG := Color(0.06, 0.055, 0.05, 0.96)
+const PANEL_BG := Color(0.035, 0.033, 0.032, 0.9)
+const PANEL_WIDTH := 980.0
+const BOTTOM_MARGIN := 44.0
+## Quant puja el panell en obrir-se.
+const SLIDE := 26.0
 const TEXT_SOFT := Color(0.9, 0.85, 0.75)
 ## To més fred i apagat per als paràgrafs de narració (no els diu cap NPC).
 const NARRATION_TEXT := Color(0.78, 0.77, 0.72)
@@ -42,7 +47,8 @@ const AUTO_ADVANCE_BASE_DELAY := 0.9
 const AUTO_ADVANCE_PER_CHAR := 0.012
 const AUTO_ADVANCE_MAX_DELAY := 4.5
 
-var _dim: ColorRect
+var _dim: TextureRect
+var _shot: DialogueCamera
 var _panel: PanelContainer
 var _name_label: Label
 var _name_separator: HSeparator
@@ -86,6 +92,8 @@ func _ready() -> void:
 	visible = false
 	_build_ui()
 	_build_history()
+	_shot = DialogueCamera.new()
+	add_child(_shot)
 	_build_voice_player()
 	var dm := _dialogue_manager()
 	if dm != null:
@@ -191,52 +199,51 @@ func _key_to_choice(keycode: int) -> int:
 # --- Construcció de la interfície -------------------------------------------
 
 func _build_ui() -> void:
-	# Fons fosc semitransparent.
-	_dim = ColorRect.new()
-	_dim.color = Color(0, 0, 0, 0.65)
+	# Ombra que puja des de baix: el personatge es continua veient sencer.
+	var ramp := Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	ramp.colors = PackedColorArray([Color(INK, 0.0), Color(INK, 0.28), Color(INK, 0.88)])
+	var shade := GradientTexture2D.new()
+	shade.gradient = ramp
+	shade.fill_to = Vector2(0, 1)
+	_dim = TextureRect.new()
+	_dim.texture = shade
+	_dim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_dim)
 
-	# Contenidor centrat.
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-
-	# Marc art decó.
+	# Panell a la part de baix; creix cap amunt segons el text i les respostes.
 	_panel = PanelContainer.new()
-	_panel.custom_minimum_size = Vector2(720, 0)
+	_panel.anchor_left = 0.5
+	_panel.anchor_right = 0.5
+	_panel.anchor_top = 1.0
+	_panel.anchor_bottom = 1.0
+	_panel.offset_left = -PANEL_WIDTH * 0.5
+	_panel.offset_right = PANEL_WIDTH * 0.5
+	_panel.offset_top = -BOTTOM_MARGIN
+	_panel.offset_bottom = -BOTTOM_MARGIN
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	# Pivot centrat perquè l'animació d'entrada escali des del mig.
-	_panel.resized.connect(_on_panel_resized)
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL_BG
-	style.border_color = GOLD
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(4)
-	style.content_margin_left = 24
-	style.content_margin_right = 24
-	style.content_margin_top = 18
-	style.content_margin_bottom = 18
-	_panel.add_theme_stylebox_override("panel", style)
-	center.add_child(_panel)
+	_panel.add_theme_stylebox_override("panel", MenuStyle.box(
+		PANEL_BG, GOLD_DIM, 1, MenuStyle.PANEL_CUT, Vector2(28, 18)))
+	add_child(_panel)
 
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 12)
 	_panel.add_child(root)
 
 	# Capçalera: nom de l'NPC.
-	_name_label = MenuStyle.label("—", 24, GOLD)
+	_name_label = MenuStyle.label("—", 26, GOLD)
 	root.add_child(_name_label)
 	_name_separator = MenuStyle.separator()
 	_name_separator.resized.connect(_on_name_separator_resized)
 	root.add_child(_name_separator)
 
 	# Text del diàleg.
-	_text_label = MenuStyle.label("", 18, TEXT_SOFT)
+	_text_label = MenuStyle.label("", 20, TEXT_SOFT)
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text_label.custom_minimum_size = Vector2(672, 0)
+	_text_label.custom_minimum_size = Vector2(PANEL_WIDTH - 60.0, 0)
 	root.add_child(_text_label)
 
 	root.add_child(MenuStyle.separator())
@@ -332,6 +339,7 @@ func _on_dialogue_started(npc_id: StringName, npc_name: String) -> void:
 	VoiceLines.begin_session()
 	GameState.push_modal(&"dialogue")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_shot.frame_speaker(npc_id, npc_name)
 	visible = true
 	_play_open_animation()
 	# Baixa una mica la música de fons mentre dura el diàleg.
@@ -394,6 +402,7 @@ func _on_dialogue_ended() -> void:
 	_history_visible = false
 	if _history_overlay != null:
 		_history_overlay.visible = false
+	_shot.release()
 	visible = false
 	GameState.pop_modal(&"dialogue")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -417,6 +426,7 @@ func show_external_choices(speaker: String, text: String, available: Array,
 	_history.clear()
 	GameState.push_modal(&"dialogue")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_shot.frame_speaker(&"", speaker)
 	visible = true
 	_play_open_animation()
 	var radio := _radio()
@@ -480,6 +490,7 @@ func _play_voice_line(node: Dictionary) -> void:
 		return
 	_voice.stream = stream
 	_voice.play()
+	VoiceMouth.follow(_voice)
 
 
 ## Atura la veu: en saltar el text, en tancar el diàleg i en passar de paràgraf.
@@ -490,19 +501,18 @@ func _stop_voice() -> void:
 
 # --- Animacions ---------------------------------------------------------------
 
-## Entrada del modal: el fons s'enfosqueix, el marc apareix amb un petit zoom
-## i el filet daurat sota el nom es dibuixa d'esquerra a dreta.
+## Entrada: el fons s'enfosqueix, el panell puja una mica i el filet daurat sota el nom es dibuixa d'esquerra a dreta.
 func _play_open_animation() -> void:
 	if _open_tween != null and _open_tween.is_valid():
 		_open_tween.kill()
 	_dim.modulate.a = 0.0
 	_panel.modulate.a = 0.0
-	_panel.scale = Vector2(0.965, 0.965)
+	_panel.offset_bottom = -BOTTOM_MARGIN + SLIDE
 	_name_separator.scale.x = 0.0
 	_open_tween = create_tween().set_parallel(true)
 	_open_tween.tween_property(_dim, "modulate:a", 1.0, 0.16)
 	_open_tween.tween_property(_panel, "modulate:a", 1.0, 0.16)
-	_open_tween.tween_property(_panel, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_open_tween.tween_property(_panel, "offset_bottom", -BOTTOM_MARGIN, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_open_tween.tween_property(_name_separator, "scale:x", 1.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
@@ -639,22 +649,12 @@ func _build_choice_buttons(available: Array) -> void:
 		btn.add_theme_color_override("font_color", TEXT_SOFT)
 		btn.add_theme_color_override("font_hover_color", Color(1, 0.95, 0.8))
 		btn.add_theme_color_override("font_pressed_color", GOLD)
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color(0.10, 0.095, 0.085, 0.9)
-		style.border_color = GOLD_DIM
-		style.set_border_width_all(1)
-		style.set_corner_radius_all(3)
-		style.content_margin_left = 12
-		style.content_margin_right = 12
-		style.content_margin_top = 6
-		style.content_margin_bottom = 6
-		var hover := style.duplicate()
-		hover.bg_color = CHOICE_HOVER
-		hover.border_color = GOLD
-		btn.add_theme_stylebox_override("normal", style)
-		btn.add_theme_stylebox_override("hover", hover)
-		btn.add_theme_stylebox_override("pressed", style)
-		btn.add_theme_stylebox_override("focus", hover)
+		var plain := MenuStyle.box(Color(0.10, 0.095, 0.085, 0.72), Color(GOLD_DIM, 0.55), 1, 5, Vector2(12, 6))
+		var lit := MenuStyle.box(CHOICE_HOVER, GOLD, 1, 5, Vector2(12, 6))
+		for state in ["normal", "pressed"]:
+			btn.add_theme_stylebox_override(state, plain)
+		for state in ["hover", "focus"]:
+			btn.add_theme_stylebox_override(state, lit)
 		var idx := i
 		btn.pressed.connect(_select_choice.bind(idx))
 		# Invisibles fins que el text acabi de revelar-se.
@@ -744,11 +744,6 @@ func _reveal_choices() -> void:
 
 
 # --- Utilitats ----------------------------------------------------------------
-
-## Manté el pivot al centre del marc encara que canviï de mida.
-func _on_panel_resized() -> void:
-	_panel.pivot_offset = _panel.size * 0.5
-
 
 ## El filet del nom es dibuixa des de l'esquerra.
 func _on_name_separator_resized() -> void:
