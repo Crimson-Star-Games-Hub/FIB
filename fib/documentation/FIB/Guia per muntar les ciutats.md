@@ -6,7 +6,7 @@ tags: [guia, ciutats, maquetes, opencode]
 
 Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode amb DeepSeek**). Tot el que cal és al repositori. **No s'ha de modelar res:** les 259 peces estan fetes i una ciutat és només una taula que diu on va cada una.
 
-**Les cinc ciutats ja estan muntades, en catorze districtes i tres interiors, i Granada ja és jugable.** El que queda és a la secció 8: fer jugables les altres quatre, una per una, copiant el que té Granada.
+**Les cinc ciutats ja estan muntades, en catorze districtes i tres interiors, i Granada i Zaragoza ja són jugables.** El que queda és a la secció 8: fer jugables les altres tres, una per una, copiant el que tenen aquestes dues.
 
 | Ciutat | Id | Districte | Serveix d'exemple de |
 | --- | --- | --- | --- |
@@ -142,16 +142,16 @@ El detall de cada kit és a `assets/models/ciutats_source/README.md`.
 
 ### 8.1. Fer jugable una maqueta
 
-És el pas següent i el més útil. Una ciutat per sessió, en aquest ordre recomanat: Zaragoza, Puerto Hundido, Barcelona i M-Zero.
+És el pas següent i el més útil. Una ciutat per sessió, en aquest ordre recomanat: Puerto Hundido, Barcelona i M-Zero.
 
 > Llegeix `AGENTS.md`, `fib/documentation/FIB/Afegir una ubicació nova.md` i `fib/documentation/FIB/Guia per muntar les ciutats.md`. Converteix la maqueta de **\<ciutat\>** en una ubicació del joc.
-> **Granada és l'exemple: copia el que té i canvia'n les dades.**
+> **Granada i Zaragoza són els exemples: copia el que tenen i canvia'n les dades.** Per a un interior connectat amb la plaça, mira `zaragoza_asamblea`.
 > 1. A la taula `maqueta_<id>.gd`, afegeix `SORTIDES` (passos cap a altres llocs) i, al districte principal, `DESCOBREIX`. Posa una porta amb tanca a cada pas i mou `LIMITS` perquè el pas hi quedi a dins. Ha d'haver-hi una sortida a peu cap a un lloc que ja és al joc.
 > 2. Copia `fib/scenes/granada.tscn` a `fib/scenes/<id>.tscn` i canvia'n el nom, la taula, `weather_zone` i les dues `zone`.
-> 3. Copia `fib/scripts/locations/granada.gd` a `<id>.gd`: noms, colors, plànol (surt de `TERRES` i de la petjada dels edificis), arribades, portal i sons. Les arribades han de ser a 2,5 m o més de qualsevol pas.
-> 4. Registra-la a `location_registry.gd`. A `provincial_map_data.gd`, afegeix el lloc, la ruta i les arribades des de tots els altres llocs i cap a tots.
-> 5. Posa un `TravelLandmark` allà on el jugador descobreix la ciutat (com `FitaViatgeGranada` a `caos_ensanche_world.gd`) i, a la fitxa d'aquell lloc, l'arribada de tornada.
-> 6. Actualitza els números de les proves que compten zones i llocs, copia `test_granada.gd`, i afegeix el nou lloc a `SCENES` de `test_asset_phase_d.gd`.
+> 3. Copia `fib/scripts/locations/granada.gd` a `<id>.gd`: noms, colors, plànol (surt de `TERRES` i de la petjada dels edificis), arribades, portal i sons. Les arribades han de ser a 2,5 m o més de qualsevol pas. L'`ARRIBADA` de la taula, també: si no, la maqueta et treu en obrir-la.
+> 4. Registra-la a `location_registry.gd`. A `provincial_map_data.gd`, **cada ciutat és el centre d'una província nova**: una fila a `PROVINCES` (amb el lloc que li toca al mapa global), una a `LOCATIONS`, una a `ROUTES` des de Ciudad Caos i una a `ARRIVALS`. No la posis mai dins de la província de Ciudad Caos. Mira al joc que el camí no tapi cap nom; si en tapa, corregeix-ho a `_route_control()` de `provincial_map.gd`.
+> 5. Posa un `TravelLandmark` allà on el jugador descobreix la ciutat (a `CITY_LANDMARKS` de `caos_ensanche_world.gd`, si és a El Ensanche) i, a la fitxa d'aquell lloc, l'arribada de tornada.
+> 6. Actualitza els números de les proves que compten zones i llocs, copia `test_zaragoza.gd`, i afegeix el nou lloc a `SCENES` de `test_asset_phase_d.gd`.
 > 7. Passa `run_tests.bat` sencer i `maqueta.bat <id>`. Escriu el changelog, `Inici.md`, `TO DO.md` i `Mecàniques del joc.md`. Fes commit.
 
 Després, en sessions a part: NPCs ([[Afegir un NPC nou]]), so (`soundscape` de la fitxa) i missions. **No ho demaneu tot de cop.**

@@ -35,6 +35,6 @@ Hereten de `location_scene.gd` i omplen `_before_arrival()` o `_after_arrival(ar
 
 ## Què queda fora de la fitxa
 
-- Els **destins del mapa provincial** i les seves rutes: `provincial_map_data.gd`. La fitxa només hi diu a quin destí pertany (`provincial`).
+- Els **destins dels mapes provincial i global**, les províncies i les rutes: `provincial_map_data.gd`. La fitxa només hi diu a quin destí pertany (`provincial`).
 - Les **cases de veïns** d'El Raso: `house_registry.gd`. Totes comparteixen la fitxa `casa_raso`.
 - Els **NPCs**: cada lloc té el seu `*_spawner.gd`, que declara les fitxes de la seva gent. Vegeu [[Afegir un NPC nou]].

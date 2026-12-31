@@ -47,6 +47,10 @@ const VIEWS := {
 	"granada_vela": ["res://scenes/granada.tscn", Vector3(-38, 8.1, -20), Vector3(30, 7.0, -50), 76.0, 11.0],
 	"granada_vega": ["res://scenes/granada_vega.tscn", Vector3(0, 1.9, 56), Vector3(4, 4.0, -20), 72.0, 11.0],
 	"granada_sacromonte": ["res://scenes/granada_sacromonte.tscn", Vector3(0, 1.9, 55), Vector3(0, 6.0, 10), 72.0, 17.4],
+	"zaragoza": ["res://scenes/zaragoza.tscn", Vector3(46, 6.7, -80), Vector3(20, 14, 20), 72.0, 11.0],
+	"zaragoza_plaza": ["res://scenes/zaragoza.tscn", Vector3(-22, 6.7, 60), Vector3(14, 17, 26), 72.0, 11.0],
+	"zaragoza_aljaferia": ["res://scenes/zaragoza_aljaferia.tscn", Vector3(0, 1.9, 60), Vector3(0, 5, 20), 72.0, 9.5],
+	"zaragoza_asamblea": ["res://scenes/zaragoza_asamblea.tscn", Vector3(0.6, 3.2, 12.6), Vector3(0, 1.8, -5), 72.0, 11.0],
 	"clavegueram": ["res://scenes/clavegueram.tscn", Vector3(0, 1.8, 27), Vector3(0, 1.6, 4), 72.0, 9.0],
 }
 const LOAD_FRAMES := 10

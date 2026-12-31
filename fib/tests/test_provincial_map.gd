@@ -1,7 +1,7 @@
 @tool
 extends McpTestSuite
-## Proves del **mapa provincial** i del viatge ràpid: les cinc ubicacions
-## actuals (Naufragi, El Raso, Campament Vándalo, Ciudad Caos i Granada), les rutes, el
+## Proves del **mapa provincial** i del viatge ràpid: les llocs i les
+## províncies del mapa global, les rutes, el
 ## cost en racions, l'estat persistent a `GameState`, les fites físiques i la
 ## integració a `MapScreen`.
 
@@ -38,8 +38,8 @@ func _instantiate_map() -> MapScreen:
 
 
 func test_locations_and_names() -> void:
-	assert_eq(ProvincialMapDataScript.LOCATIONS.size(), 5, "El mapa provincial ha de tenir 5 ubicacions")
-	assert_eq(ProvincialMapDataScript.ORDER.size(), 5, "L'ordre del mapa ha de llistar les 5 ubicacions")
+	assert_eq(ProvincialMapDataScript.LOCATIONS.size(), 6, "Hi ha d'haver 6 ubicacions")
+	assert_eq(ProvincialMapDataScript.ORDER.size(), 6, "L'ordre del mapa ha de llistar les 6 ubicacions")
 	var names: Array = []
 	for location_id in ProvincialMapDataScript.ORDER:
 		var data := ProvincialMapDataScript.location(location_id)
@@ -52,12 +52,12 @@ func test_locations_and_names() -> void:
 			"El mapa local ha de correspondre a la ubicació provincial")
 		assert_eq(ProvincialMapDataScript.location_for_scene_path(scene_path), location_id,
 			"L'escena ha de correspondre a la ubicació provincial")
-	for expected in ["Naufragi", "El Raso", "Campament Vándalo", "Ciudad Caos", "Granada"]:
+	for expected in ["Naufragi", "El Raso", "Campament Vándalo", "Ciudad Caos", "Granada", "Zaragoza"]:
 		assert_true(names.has(expected), "El mapa provincial ha de mostrar '%s'" % expected)
 
 
 func test_routes_costs_and_arrivals() -> void:
-	assert_eq(ProvincialMapDataScript.ROUTES.size(), 5, "Hi ha d'haver cinc rutes provincials")
+	assert_eq(ProvincialMapDataScript.ROUTES.size(), 6, "Hi ha d'haver sis rutes")
 	assert_eq(ProvincialMapDataScript.route_cost(&"raso_naufragi"), 1)
 	assert_eq(ProvincialMapDataScript.route_cost(&"raso_camp_vandals"), 1)
 	assert_eq(ProvincialMapDataScript.route_cost(&"naufragi_camp_vandals"), 2)
@@ -71,6 +71,7 @@ func test_routes_costs_and_arrivals() -> void:
 		"naufragi_camp_vandals": true,
 		"raso_ciudad_caos": true,
 		"ciudad_caos_granada": true,
+		"ciudad_caos_zaragoza": true,
 	}
 	assert_eq(ProvincialMapDataScript.travel_cost(&"raso", &"naufragi", all_routes), 1)
 	assert_eq(ProvincialMapDataScript.travel_cost(&"raso", &"camp_vandals", all_routes), 1)
@@ -188,31 +189,67 @@ func test_save_roundtrip_keeps_discoveries_and_routes() -> void:
 	assert_true(GameState.has_provincial_route(&"naufragi_camp_vandals"))
 
 
-func test_provincial_canvas_has_three_clickable_nodes() -> void:
+func test_canvas_nodes_are_clickable() -> void:
 	var view := Vector2(680, 430)
 	var panel = ProvincialMapScript.new()
 	Engine.get_main_loop().root.add_child(panel)
 	track(panel)
 	panel.size = view
-	panel.set_state(&"raso", {"raso": true, "naufragi": true}, {"raso_naufragi": true}, &"raso")
+	for province_id: StringName in ProvincialMapDataScript.PROVINCES:
+		var capital := ProvincialMapDataScript.capital_of(province_id)
+		panel.set_state(&"raso", {"raso": true, "naufragi": true}, {"raso_naufragi": true}, capital)
+		assert_eq(panel.shown_province(), province_id)
+		_check_nodes(panel, view)
+	panel.set_state(&"raso", {"raso": true}, {}, &"ciudad_caos", true)
+	assert_eq(panel.shown_locations().size(), ProvincialMapDataScript.PROVINCES.size(), "Un node per província")
+	_check_nodes(panel, view)
+
+
+func _check_nodes(panel: Control, view: Vector2) -> void:
 	var positions: Array = []
-	for location_id in ProvincialMapDataScript.ORDER:
-		var p := panel.location_screen_pos(location_id)
-		assert_true(Rect2(Vector2.ZERO, view).has_point(p),
-			"El node '%s' ha de quedar dins del plànol" % location_id)
-		assert_eq(panel.location_at(p), location_id,
-			"El clic sobre '%s' ha de seleccionar-lo" % location_id)
-		for other in positions:
-			assert_true(p.distance_to(other) > 60.0,
-				"Els nodes del mapa provincial no poden quedar encavalcats")
+	for location_id: StringName in panel.shown_locations():
+		var p: Vector2 = panel.location_screen_pos(location_id)
+		assert_true(Rect2(Vector2.ZERO, view).has_point(p), "El node '%s' ha de quedar dins del plànol" % location_id)
+		assert_eq(panel.location_at(p), location_id, "El clic sobre '%s' ha de seleccionar-lo" % location_id)
+		for other: Vector2 in positions:
+			assert_true(p.distance_to(other) > 60.0, "Els nodes no poden quedar encavalcats")
 		positions.append(p)
+
+
+func test_every_city_is_the_centre_of_its_province() -> void:
+	for province_id: StringName in ProvincialMapDataScript.PROVINCES:
+		var capital := ProvincialMapDataScript.capital_of(province_id)
+		assert_eq(ProvincialMapDataScript.province_of(capital), province_id, "La capital ha de ser de la seva província")
+	assert_eq(ProvincialMapDataScript.locations_in(&"ciudad_caos").size(), 4)
+	assert_false(ProvincialMapDataScript.locations_in(&"ciudad_caos").has(&"granada"), "Granada no és de la província de Ciudad Caos")
+	for location_id in ProvincialMapDataScript.ORDER:
+		assert_true(ProvincialMapDataScript.PROVINCES.has(ProvincialMapDataScript.province_of(location_id)), "'%s' no té província" % location_id)
+	# Entre províncies només es va de capital a capital.
+	for route: Dictionary in ProvincialMapDataScript.ROUTES:
+		if ProvincialMapDataScript.is_global_route(route):
+			assert_true(ProvincialMapDataScript.capitals().has(route["a"]) and ProvincialMapDataScript.capitals().has(route["b"]), String(route["id"]))
+
+
+func test_map_screen_global_tab() -> void:
+	_new_character()
+	var mapa := _instantiate_map()
+	mapa._set_view_mode("global")
+	assert_true(mapa._provincial_map.visible)
+	assert_eq(mapa._map_label.text, "· MAPA GLOBAL")
+	assert_contains(mapa._prov_title.text, "CIUDAD CAOS", "Es comença a la capital de la província on ets")
+	mapa._on_provincial_location_selected(&"granada")
+	assert_contains(mapa._prov_status.text, "Per descobrir")
+	assert_true(mapa._prov_travel_button.disabled)
+	mapa._set_view_mode("provincial")
+	assert_eq(mapa._provincial_map.shown_province(), &"granada", "Del global es passa a la província triada")
+	mapa._set_view_mode("local")
+	assert_true(mapa._canvas.visible)
 
 
 func test_map_screen_provincial_tab_shows_info() -> void:
 	_new_character()
 	var mapa := _instantiate_map()
 	assert_false(mapa._btn_provincial.disabled, "PROVINCIAL ha d'estar habilitat")
-	assert_true(mapa._btn_global.disabled, "GLOBAL continua pendent")
 	mapa._set_view_mode("provincial")
 	assert_true(mapa._provincial_map.visible, "S'ha de veure el plànol provincial")
 	assert_false(mapa._canvas.visible, "El plànol local s'ha d'amagar")

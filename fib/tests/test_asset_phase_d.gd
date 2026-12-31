@@ -28,6 +28,9 @@ const SCENES := {
 	"res://scenes/granada.tscn": "granada",
 	"res://scenes/granada_vega.tscn": "granada_vega",
 	"res://scenes/granada_sacromonte.tscn": "granada_sacromonte",
+	"res://scenes/zaragoza.tscn": "zaragoza",
+	"res://scenes/zaragoza_aljaferia.tscn": "zaragoza_aljaferia",
+	"res://scenes/zaragoza_asamblea.tscn": "zaragoza_asamblea",
 	"res://scenes/caos_embajada.tscn": "caos_embajada",
 	"res://scenes/caos_estacion.tscn": "caos_estacion",
 	"res://scenes/caos_almacen.tscn": "caos_almacen",
@@ -96,7 +99,7 @@ func test_positional_audio_registry_and_loops() -> void:
 func test_ambient_life_nodes_in_all_scenes() -> void:
 	assert_true(ResourceLoader.exists(AMBIENT_LIFE_PATH), "Ha d'existir ambient_life.gd")
 	var cfg := _zone_config()
-	assert_eq(cfg.size(), 26, "ZONE_CONFIG ha de tenir les 26 zones (amb els tres districtes de Granada)")
+	assert_eq(cfg.size(), 29, "ZONE_CONFIG ha de tenir les 29 zones (amb els tres llocs de Granada i els tres de Zaragoza)")
 	for scene in SCENES:
 		var text := _text(scene)
 		assert_contains(text, '[node name="AmbientLife" type="Node3D" parent="."]',

@@ -10,7 +10,8 @@ extends RefCounted
 const INTERIOR := true
 const HORA := 11.0
 const SOL := [58.0, 24.0, 2.4]
-const ARRIBADA := [0.0, 0.2, 19.6, 0.0]
+const ARRIBADA := [0.0, 0.2, 17.0, 0.0]
+const SORTIDES := [["zaragoza", &"zaragoza_from_asamblea", "LA RIBERA", 0.0, 0.0, 20.2, 2.8, 0.8]]
 const LIMITS := [14.0, -9.0, 21.4]
 const COLOR_LLUM := Color(1.0, 0.86, 0.62)
 
@@ -110,8 +111,8 @@ const PECES := [
 ]
 
 const TIRES := [
-	["CDE_Estendard", -13.44, 3.0, -4.9, 90, 4, [0, 0, 4.6], {"clavada": true}],
-	["CDE_Estendard", 13.44, 3.0, -4.9, -90, 4, [0, 0, 4.6], {"clavada": true}],
+	["CDE_Estendard", -13.54, 3.0, -4.9, 90, 4, [0, 0, 4.6], {"clavada": true}],
+	["CDE_Estendard", 13.54, 3.0, -4.9, -90, 4, [0, 0, 4.6], {"clavada": true}],
 	["CDE_Banc", -13.0, 0, -4.9, 90, 2, [0, 0, 4.6]],
 	["CDE_Banc", 13.0, 0, -4.9, -90, 2, [0, 0, 4.6]],
 ]

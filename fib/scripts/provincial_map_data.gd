@@ -15,14 +15,16 @@ const LOCATION_NAUFRAGI := &"naufragi"
 const LOCATION_CAMP := &"camp_vandals"
 const LOCATION_CAOS := &"ciudad_caos"
 const LOCATION_GRANADA := &"granada"
+const LOCATION_ZARAGOZA := &"zaragoza"
 
 ## Ordre geogràfic d'oest a est (nord a dalt, est a la dreta).
 const ORDER: Array[StringName] = [
 	LOCATION_CAMP,
-	LOCATION_GRANADA,
 	LOCATION_RASO,
 	LOCATION_CAOS,
 	LOCATION_NAUFRAGI,
+	LOCATION_GRANADA,
+	LOCATION_ZARAGOZA,
 ]
 
 ## Ubicació coneguda des del primer moment: El Raso és el nucli del joc.
@@ -31,8 +33,19 @@ const STARTING_LOCATION := LOCATION_RASO
 ## Cost dels viatges de llarg abast amb la moneda de viatge (`ItemDB.racio()`).
 const RATION_ID := &"racio"
 
+## Províncies del mapa GLOBAL. Cada una té una ciutat al centre (`capital`), que és el node
+## que es veu al mapa global; els altres llocs només surten al mapa de la seva província.
+## `x`, `y`: posició dins del mapa global, de 0 a 1. `coast`: hi ha mar a llevant.
+## Per afegir un lloc a una província n'hi ha prou amb una fila a `LOCATIONS` i una a `ROUTES`.
+const PROVINCES := {
+	&"ciudad_caos": {"name": "Província de Ciudad Caos", "subtitle": "Costa de llevant", "capital": LOCATION_CAOS, "x": 0.649, "y": 0.746, "coast": true},
+	&"granada": {"name": "Província de Granada", "subtitle": "Terres del Tecnat d'Al-Andalus", "capital": LOCATION_GRANADA, "x": 0.457, "y": 0.849, "coast": false},
+	&"zaragoza": {"name": "Província de Zaragoza", "subtitle": "Terres de la Confederació de l'Ebre", "capital": LOCATION_ZARAGOZA, "x": 0.668, "y": 0.276, "coast": false},
+}
+
 const LOCATIONS := {
 	LOCATION_NAUFRAGI: {
+		"province": &"ciudad_caos",
 		"name": "Naufragi",
 		"full_name": "Naufragi",
 		"travel_title": "PLATJA DEL NAUFRAGI",
@@ -45,6 +58,7 @@ const LOCATIONS := {
 		"y": 0.55,
 	},
 	LOCATION_RASO: {
+		"province": &"ciudad_caos",
 		"name": "El Raso",
 		"full_name": "El Raso",
 		"travel_title": "EL RASO",
@@ -57,6 +71,7 @@ const LOCATIONS := {
 		"y": 0.47,
 	},
 	LOCATION_CAMP: {
+		"province": &"ciudad_caos",
 		"name": "Campament Vándalo",
 		"full_name": "Campament Vándalo",
 		"travel_title": "CAMP DELS VÀNDALOS",
@@ -69,6 +84,7 @@ const LOCATIONS := {
 		"y": 0.43,
 	},
 	LOCATION_CAOS: {
+		"province": &"ciudad_caos",
 		"name": "Ciudad Caos",
 		"full_name": "Ciudad Caos",
 		"travel_title": "CIUDAD CAOS",
@@ -81,6 +97,7 @@ const LOCATIONS := {
 		"y": 0.15,
 	},
 	LOCATION_GRANADA: {
+		"province": &"granada",
 		"name": "Granada",
 		"full_name": "Granada",
 		"travel_title": "GRANADA",
@@ -89,12 +106,26 @@ const LOCATIONS := {
 		"discover_hint": "Acosta't a la Delegació del Tecnat, a l'Ensanche de Ciudad Caos.",
 		"scene_id": "granada",
 		"map_id": "granada",
-		"x": 0.24,
-		"y": 0.84,
+		"x": 0.50,
+		"y": 0.45,
+	},
+	LOCATION_ZARAGOZA: {
+		"province": &"zaragoza",
+		"name": "Zaragoza",
+		"full_name": "Zaragoza",
+		"travel_title": "ZARAGOZA",
+		"subtitle": "La capital de la Confederació de l'Ebre",
+		"description": "Formigó, torns i aigua racionada a l'ombra del Pilar. Aquí es reuneix l'Assemblea de la Confederació.",
+		"discover_hint": "Acosta't a l'Embaixada de la Confederació, a l'Ensanche de Ciudad Caos.",
+		"scene_id": "zaragoza",
+		"map_id": "zaragoza",
+		"x": 0.50,
+		"y": 0.45,
 	},
 }
 
-## Rutes del mapa provincial. El cost és en racions (`ItemDB.racio()`).
+## Rutes. Les que uneixen dues províncies surten al mapa global; les altres, al provincial.
+## El cost és en racions (`ItemDB.racio()`).
 ## La ruta directa entre el Naufragi i el Campament travessa la província i
 ## costa el mateix que fer escala a El Raso (2 racions).
 const ROUTES := [
@@ -103,31 +134,22 @@ const ROUTES := [
 	{"id": &"naufragi_camp_vandals", "a": LOCATION_NAUFRAGI, "b": LOCATION_CAMP, "cost": 2},
 	{"id": &"raso_ciudad_caos", "a": LOCATION_RASO, "b": LOCATION_CAOS, "cost": 2},
 	{"id": &"ciudad_caos_granada", "a": LOCATION_CAOS, "b": LOCATION_GRANADA, "cost": 3},
+	{"id": &"ciudad_caos_zaragoza", "a": LOCATION_CAOS, "b": LOCATION_ZARAGOZA, "cost": 4},
 ]
 
-## Arribada declarada a `SceneTransitions.ARRIVALS` per a cada viatge
-## (origen > destí). Totes són punts segurs fora dels triggers de sortida.
+## Arribada de cada destinació, vingui d'on vingui. Totes són punts segurs fora dels passos.
+const ARRIVALS := {
+	LOCATION_NAUFRAGI: &"fast_travel_naufragi",
+	LOCATION_RASO: &"raso_from_ciudad_caos",
+	LOCATION_CAMP: &"camp_vandals_from_raso",
+	LOCATION_CAOS: &"fast_travel_caos",
+	LOCATION_GRANADA: &"fast_travel_granada",
+	LOCATION_ZARAGOZA: &"fast_travel_zaragoza",
+}
+## Excepcions (origen > destí): a El Raso s'hi entra pel costat d'on es ve.
 const TRAVEL_ARRIVALS := {
-	"raso>naufragi": &"fast_travel_naufragi",
 	"naufragi>raso": &"raso_from_platja_naufragi",
-	"raso>camp_vandals": &"camp_vandals_from_raso",
 	"camp_vandals>raso": &"raso_from_camp_vandals",
-	"naufragi>camp_vandals": &"camp_vandals_from_raso",
-	"camp_vandals>naufragi": &"fast_travel_naufragi",
-	"raso>ciudad_caos": &"fast_travel_caos",
-	"naufragi>ciudad_caos": &"fast_travel_caos",
-	"camp_vandals>ciudad_caos": &"fast_travel_caos",
-	"ciudad_caos>raso": &"raso_from_ciudad_caos",
-	"ciudad_caos>naufragi": &"fast_travel_naufragi",
-	"ciudad_caos>camp_vandals": &"camp_vandals_from_raso",
-	"raso>granada": &"fast_travel_granada",
-	"naufragi>granada": &"fast_travel_granada",
-	"camp_vandals>granada": &"fast_travel_granada",
-	"ciudad_caos>granada": &"fast_travel_granada",
-	"granada>raso": &"raso_from_ciudad_caos",
-	"granada>naufragi": &"fast_travel_naufragi",
-	"granada>camp_vandals": &"camp_vandals_from_raso",
-	"granada>ciudad_caos": &"fast_travel_caos",
 }
 
 
@@ -216,7 +238,33 @@ static func travel_cost(from_id: StringName, to_id: StringName, unlocked_routes:
 
 
 static func travel_arrival(from_id: StringName, to_id: StringName) -> StringName:
-	return StringName(TRAVEL_ARRIVALS.get("%s>%s" % [String(from_id), String(to_id)], &""))
+	return StringName(TRAVEL_ARRIVALS.get("%s>%s" % [String(from_id), String(to_id)], ARRIVALS.get(to_id, &"")))
+
+
+static func province_of(location_id: StringName) -> StringName:
+	return StringName(location(location_id).get("province", &""))
+
+
+static func capital_of(province_id: StringName) -> StringName:
+	return StringName((PROVINCES.get(province_id, {}) as Dictionary).get("capital", &""))
+
+
+## Llocs d'una província, en l'ordre del mapa.
+static func locations_in(province_id: StringName) -> Array[StringName]:
+	return ORDER.filter(func(id: StringName) -> bool: return province_of(id) == province_id)
+
+
+## Nodes del mapa global: la capital de cada província.
+static func capitals() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for province_id: StringName in PROVINCES:
+		out.append(capital_of(province_id))
+	return out
+
+
+## Cert si la ruta va d'una província a una altra.
+static func is_global_route(route: Dictionary) -> bool:
+	return province_of(route.get("a", &"")) != province_of(route.get("b", &""))
 
 
 ## Ubicació provincial corresponent a un mapa local de `MapScreen.MAPS`.

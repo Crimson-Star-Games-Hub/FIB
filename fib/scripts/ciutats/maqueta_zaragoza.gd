@@ -11,7 +11,14 @@ extends RefCounted
 
 const HORA := 11.0
 const ARRIBADA := [46.0, 5.2, -80.0, 180.0]
-const LIMITS := [70.0, -86.0, 105.0]
+const LIMITS := [70.0, -88.0, 105.0]
+const DESCOBREIX := &"zaragoza"
+## Al nord es torna a Ciudad Caos; a ponent hi ha la Aljafería, i a la plaça, l'Assemblea.
+const SORTIDES := [
+	["caos_ensanche", &"caos_ensanche_from_zaragoza", "EL ENSANCHE", 46.0, RIBA, -87.0, 6.0, 1.4],
+	["zaragoza_aljaferia", &"zaragoza_aljaferia_from_zaragoza", "LA ALJAFERÍA", -66.0, RIBA, 62.0, 1.4, 6.0],
+	["zaragoza_asamblea", &"zaragoza_asamblea_from_zaragoza", "ASAMBLEA DE LA CONFEDERACIÓN", 50.4, RIBA, 53.0, 1.0, 5.0],
+]
 const COLOR_LLUM := Color(0.92, 0.95, 1.0)
 
 const RIBA := 5.0
@@ -35,6 +42,7 @@ const AIGUA := [[-43, 460, -52, 0, 0.96, "mar"], [-460, -53, -52, 0, 3.96, "mar"
 const PECES := [
 	# --- Riba esquerra: control d'entrada -------------------------------------------
 	["CDE_PortaControl", 46, RIBA, -72, 180],
+	["CDE_PortaControl", 46, RIBA, -87, 180],
 	["CDE_TorreGuaita", 36.0, RIBA, -67.0, 180],
 	["CDE_PatrullaSisRodes", 56.0, RIBA, -64.0, 200],
 	["CDE_CamioBlindat", 61.0, RIBA, -63.0, 180],
@@ -86,6 +94,7 @@ const PECES := [
 	["CDE_QuioscRacions", 18.4, RIBA, 60.4, 180],
 	["CDE_CarroRepartiment", 14.0, RIBA, 61.6, 20],
 	["CDE_CarroRepartiment", 43.0, RIBA, 6.0, 80],
+	["CDE_PortaControl", -66.0, RIBA, 62.0, -90],
 
 	# --- Darrere els porxos: el barri que treballa per torns ---------------------------------------
 	["ZGZ_MercatFerro", 0, RIBA, 90.0, 180],
@@ -107,6 +116,11 @@ const TIRES := [
 	# Mur del nord, a banda i banda del control
 	["CDE_Mur", 40.0, RIBA, -72, 180, 27, 4.0],
 	["CDE_Mur", 68.2, RIBA, -72, 180, 5, 4.0],
+	# Tanca del recinte: al nord, i a ponent amb la porta cap a la Aljafería
+	["CDE_Mur", 40.0, RIBA, -87, 180, 27, 4.0],
+	["CDE_Mur", 68.2, RIBA, -87, 180, 5, 4.0],
+	["CDE_Mur", -66.0, RIBA, 55.8, -90, 13, [0, 0, -4]],
+	["CDE_Mur", -66.0, RIBA, 68.2, -90, 10, [0, 0, 4]],
 	# Aqüeducte de la CdE: del bombeig a la torre d'aigua
 	["CDE_Aqueducte", -19.8, RIBA + 5.0, -61.0, 0, 5, 8.0, {"clavada": true}],
 	["CDE_SuportAlt", -15.8, RIBA, -61.0, 0, 4, 8.0],
@@ -125,7 +139,7 @@ const TIRES := [
 	["CDE_Banc", -19.0, RIBA, 4.4, 180, 6, [10, 0, 0]],
 	["CDE_Banc", -7.0, RIBA, 46.4, 0, 4, [4.6, 0, 0]],
 	["CDE_TancaCua", 21.0, RIBA, 57.0, 0, 4, 2.0],
-	["CDE_TancaCua", 16.6, RIBA, 92.4, 0, 4, 2.0],
+	["CDE_TancaCua", 16.6, RIBA, 91.3, 0, 4, 2.0],
 ]
 
 const FONS := {

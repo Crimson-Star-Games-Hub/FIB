@@ -91,7 +91,7 @@ func test_map_screen_builds() -> void:
 	assert_true(mapa._btn_global != null, "Hi ha d'haver el botó GLOBAL")
 	assert_true(mapa._btn_provincial != null, "Hi ha d'haver el botó PROVINCIAL")
 	assert_true(mapa._btn_local != null, "Hi ha d'haver el botó LOCAL")
-	assert_true(mapa._btn_global.disabled, "GLOBAL ha d'estar inhabilitat")
+	assert_false(mapa._btn_global.disabled, "GLOBAL ha d'estar habilitat")
 	assert_false(mapa._btn_provincial.disabled, "PROVINCIAL ha d'estar habilitat")
 	assert_false(mapa._btn_local.disabled, "LOCAL ha d'estar habilitat")
 	assert_true(mapa._btn_floor0 != null and mapa._btn_floor1 != null, "Hi ha d'haver els botons de planta")

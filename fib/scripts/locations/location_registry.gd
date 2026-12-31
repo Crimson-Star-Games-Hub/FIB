@@ -39,6 +39,9 @@ const LOCATION_SCRIPTS: Array = [
 	preload("res://scripts/locations/granada.gd"),
 	preload("res://scripts/locations/granada_vega.gd"),
 	preload("res://scripts/locations/granada_sacromonte.gd"),
+	preload("res://scripts/locations/zaragoza.gd"),
+	preload("res://scripts/locations/zaragoza_aljaferia.gd"),
+	preload("res://scripts/locations/zaragoza_asamblea.gd"),
 ]
 
 static var _all: Array = _build()

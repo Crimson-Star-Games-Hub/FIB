@@ -25,7 +25,7 @@ func _on_body_entered(body: Node3D) -> void:
 	var qm := _quest_manager()
 	if qm != null:
 		qm.notify_area(area_id)
-	monitoring = false  # d'un sol ús
+	set_deferred("monitoring", false)  # d'un sol ús
 
 
 func _quest_manager() -> Node:

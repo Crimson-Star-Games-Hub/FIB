@@ -694,7 +694,7 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 		return result
 	var target_name := ProvincialMapDataScript.display_name(to_id)
 	if from_id == &"" or not ProvincialMapDataScript.has_location(from_id):
-		result["reason"] = "Per viatjar has de ser a El Raso, al Naufragi, al Campament Vándalo o a Ciudad Caos."
+		result["reason"] = "Per viatjar has de ser a l'exterior d'un lloc que surti al mapa."
 		return result
 	if from_id == to_id:
 		result["reason"] = "Ja ets a %s." % target_name

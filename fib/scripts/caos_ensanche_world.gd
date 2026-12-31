@@ -25,7 +25,11 @@ const BARRIOS_SCRIPT := preload("res://scripts/caos_ensanche_barrios.gd")
 const BLOCKS_SCRIPT := preload("res://scripts/caos_ensanche_blocks.gd")
 const QUEST_TRIGGER := preload("res://scripts/quest_trigger.gd")
 const TRAVEL_LANDMARK := preload("res://scripts/travel_landmark.gd")
-const GRANADA_LANDMARK := Vector3(30.0, 1.5, -20.0)
+## Les delegacions que descobreixen una altra ciutat: el Tecnat, Granada; l'Embaixada, Zaragoza.
+const CITY_LANDMARKS := {
+	&"granada": ["FitaViatgeGranada", Vector3(30.0, 1.5, -20.0)],
+	&"zaragoza": ["FitaViatgeZaragoza", Vector3(0.0, 1.5, -21.0)],
+}
 const DistrictShadowsScript := preload("res://scripts/district_shadows.gd")
 const StaticBatcherScript := preload("res://scripts/static_batcher.gd")
 
@@ -45,20 +49,20 @@ func _ready() -> void:
 	BLOCKS_SCRIPT.new(_b).build(self)
 	_build_bounds(BOUND_HALF_X, BOUND_Z0, BOUND_Z1, BOUND_HEIGHT)
 	_build_embassy_trigger()
-	_build_granada_landmark()
+	_build_city_landmarks()
 	_apply_night_lights()
 	StaticBatcherScript.bake_deferred(self)
 	DistrictShadowsScript.build_deferred(self, ["HeroDressing"])
 
 
-## La Delegació del Tecnat descobreix Granada al mapa provincial.
-func _build_granada_landmark() -> void:
-	var landmark = TRAVEL_LANDMARK.new()
-	landmark.name = "FitaViatgeGranada"
-	landmark.location_id = &"granada"
-	landmark.radius = 5.0
-	landmark.position = GRANADA_LANDMARK
-	add_child(landmark)
+func _build_city_landmarks() -> void:
+	for city: StringName in CITY_LANDMARKS:
+		var landmark = TRAVEL_LANDMARK.new()
+		landmark.name = CITY_LANDMARKS[city][0]
+		landmark.location_id = city
+		landmark.radius = 5.0
+		landmark.position = CITY_LANDMARKS[city][1]
+		add_child(landmark)
 
 
 func _build_embassy_trigger() -> void:

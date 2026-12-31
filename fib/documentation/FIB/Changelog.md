@@ -29,6 +29,27 @@ Regles:
 
 ---
 
+## [2026-12-31] Mapa global amb províncies i Zaragoza jugable
+
+- **Què:**
+	- **Mapa global:** la pestanya GLOBAL ja funciona. Ensenya la península amb una ciutat per província i els camins d'una ciutat a l'altra. El mapa PROVINCIAL només ensenya els llocs de la seva província.
+	- **Granada ja no és a la província de Ciudad Caos:** és el centre de la seva. Zaragoza, també. Les dues encara no tenen cap més lloc al voltant.
+	- **Zaragoza jugable:** es descobreix davant de l'Embaixada de la Confederació, a El Ensanche, i anar-hi des de Ciudad Caos costa 4 racions. Pel control del nord es torna a El Ensanche a peu i de franc.
+	- **Tres llocs connectats a peu:** la Ribera, la Aljafería (porta de ponent de la plaça) i l'interior de l'Assemblea. Cada un té plànol, so i llum. Hi ha portes de control i mur nous als límits. **Sense NPCs, botí ni missions.**
+	- Arreglats al mateix temps: els estendards de les parets de l'Assemblea quedaven 15 cm separats del mur, i una tanca de la cua tocava un bloc de pisos.
+- **Per què:** l'usuari va demanar fer Zaragoza jugable amb l'Assemblea connectada i, després, que cada ciutat fos al mapa global com a centre d'una província on s'afegiran més llocs.
+- **Fitxers afectats:**
+	- `scripts/provincial_map_data.gd` (`PROVINCES`, camp `province`, `ARRIVALS` per destinació), `provincial_map.gd`, `map_screen.gd` i `game_state.gd` (missatge). `scripts/map_backdrop.gd` — nou, fons dels dos mapes.
+	- `scripts/locations/zaragoza.gd`, `zaragoza_aljaferia.gd`, `zaragoza_asamblea.gd` i les tres escenes `scenes/zaragoza*.tscn` — nous.
+	- `scripts/ciutats/maqueta_zaragoza.gd`, `maqueta_zaragoza_aljaferia.gd`, `maqueta_zaragoza_asamblea.gd` (portes, murs i límits); `maqueta_world.gd` i `maqueta_scene.gd` (el `SOL` el posa el món, perquè valgui també a les escenes jugables).
+	- `scripts/caos_ensanche_world.gd`, `locations/caos_ensanche.gd`, `locations/location_registry.gd`, `loading_screen.gd` (consells) i `quest_trigger.gd` (s'apaga amb `set_deferred`: donava un error en arribar a dins de la zona).
+	- `tests/test_zaragoza.gd` (nou), `test_provincial_map.gd`, `test_map.gd` i les suites que compten zones (ara 29); `audit_overlaps_all.gd`, `audit_curtains_posters_all.gd` i `tools/benchmark_gpu.gd`.
+- **Reutilització:** `ciutat_def.gd`, `location_scene.gd`, `scene_exit_trigger.gd`, `travel_landmark.gd`, `ZoneAudio` i peces `CDE_`.
+- **Partides desades:** els llocs i rutes descoberts es conserven; els noms no han canviat.
+- **Proves:** 1.803 de 1.803 en verd. Travessats caminant els cinc passos. `audit_maquetes`, `audit_floating_all` i `audit_light_signs_all`: 0. `audit_zfight`: 0 visibles. `audit_overlaps_all`: només peces fetes per encaixar (mòduls de l'hemicicle, aqüeducte i suports, porta i mur). `audit_curtains_posters_all`: les mateixes cinc calcomanies d'impacte que a El Ensanche.
+- **Rendiment** (Intel Arc 140T, 1080p, preset 2): la Ribera 75 FPS, la plaça 79, la Aljafería 87 i l'Assemblea 84.
+- **Mecàniques tocades:** mapa global, provincial i viatge ([[Mecàniques del joc]] actualitzat: sí)
+
 ## [2026-12-31] Granada jugable i tres interiors de ciutat
 
 - **Què:** Granada ja és al joc, i els tres interiors que faltaven estan muntats com a maquetes.

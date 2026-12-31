@@ -77,6 +77,7 @@ func _ready() -> void:
 		_sortida(row)
 	_fons(taula("FONS", {}))
 	_descobreix(taula("DESCOBREIX", &""))
+	_sol(taula("SOL", []))
 	var limits: Array = taula("LIMITS", [])
 	if not limits.is_empty():
 		_build_bounds(limits[0], limits[1], limits[2], BOUND_HEIGHT)
@@ -84,6 +85,15 @@ func _ready() -> void:
 	if fusiona:
 		BATCHER.bake_deferred(self)
 		SHADOWS.build_deferred(self)
+
+
+## Sol d'un interior amb claraboia: `[alçada, gir, energia]`.
+func _sol(sol: Array) -> void:
+	var sun := get_node_or_null("../Sunlight") as DirectionalLight3D
+	if sol.is_empty() or sun == null:
+		return
+	sun.rotation_degrees = Vector3(-float(sol[0]), sol[1], 0.0)
+	sun.light_energy = sol[2]
 
 
 ## Constant de la taula, o `other` si la ciutat no la declara.

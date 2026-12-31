@@ -9,8 +9,11 @@ extends RefCounted
 ##   z -56..14   dins, tot en quadrícula: patis de formació al mig, barracons a ponent, serveis a llevant.
 
 const HORA := 9.5
-const ARRIBADA := [0.0, 0.2, 63.0, 0.0]
-const LIMITS := [50.0, -58.0, 66.0]
+const ARRIBADA := [0.0, 0.2, 60.5, 0.0]
+const LIMITS := [50.0, -58.0, 68.0]
+const SORTIDES := [
+	["zaragoza", &"zaragoza_from_aljaferia", "LA RIBERA", 0.0, 0.0, 67.0, 6.0, 1.4],
+]
 const COLOR_LLUM := Color(0.92, 0.95, 1.0)
 
 const TERRES := [
@@ -23,6 +26,7 @@ const TERRES := [
 const PECES := [
 	# --- Fora: el control i la cua --------------------------------------------------------
 	["CDE_PortaControl", 0, 0, 50.0, 0],
+	["CDE_PortaControl", 0, 0, 67.0, 0],
 	["CDE_TorreGuaita", -13.0, 0, 45.6, 0],
 	["CDE_TorreGuaita", 13.0, 0, 45.6, 0],
 	["CDE_Tauler", -8.0, 0, 55.0, 30],
@@ -66,6 +70,8 @@ const TIRES := [
 	# Tanca exterior
 	["CDE_Mur", -6.0, 0, 50.0, 0, 11, [-4, 0, 0]],
 	["CDE_Mur", 6.2, 0, 50.0, 0, 11, [4, 0, 0]],
+	["CDE_Mur", -6.0, 0, 67.0, 0, 11, [-4, 0, 0]],
+	["CDE_Mur", 6.2, 0, 67.0, 0, 11, [4, 0, 0]],
 	["CDE_Mur", -46.0, 0, -56.0, 180, 24, [4, 0, 0]],
 	# Cues de dos en dos cap al pont
 	["CDE_TancaCua", -2.6, 0, 37.0, 90, 5, [0, 0, 2]],

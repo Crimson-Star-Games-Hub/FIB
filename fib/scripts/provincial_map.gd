@@ -1,8 +1,9 @@
 class_name ProvincialMap
 extends Control
-## Plànol **provincial** de FIB: dibuix art decó en 2D de les tres ubicacions
-## actuals (Campament Vándalo, El Raso i Naufragi), les rutes que les uneixen
-## i l'estat de cada node (descobert, actual, seleccionat o per descobrir).
+## Mapes **provincial** i **global** de FIB, en 2D art decó: els llocs, les rutes que els
+## uneixen i l'estat de cada un (descobert, actual, seleccionat o per descobrir).
+## El provincial mostra la província del lloc seleccionat; el global, la península amb la
+## capital de cada província. El dibuix de fons és a `map_backdrop.gd`.
 ##
 ## Només s'encarrega del dibuix i de la selecció amb ratolí. L'estat persistent
 ## viu a `GameState` i el viatge el resol `MapScreen` amb `ProvincialMapData`.
@@ -10,16 +11,13 @@ extends Control
 signal location_selected(location_id: StringName)
 
 const ProvincialMapDataScript := preload("res://scripts/provincial_map_data.gd")
+const Backdrop := preload("res://scripts/map_backdrop.gd")
 const GOLD := Color(0.83, 0.65, 0.25)
 const GOLD_BRIGHT := Color(1.0, 0.86, 0.48)
 const GOLD_DIM := Color(0.55, 0.43, 0.16)
 const INK := Color(0.04, 0.04, 0.05)
 const TEXT_SOFT := Color(0.9, 0.85, 0.75)
 const TEXT_MUTED := Color(0.50, 0.47, 0.40)
-const LAND_FILL := Color(0.075, 0.067, 0.055, 1.0)
-const LAND_EDGE := Color(0.18, 0.14, 0.08, 0.9)
-const SEA_FILL := Color(0.035, 0.070, 0.082, 1.0)
-const SEA_LINE := Color(0.22, 0.36, 0.38, 0.35)
 const NODE_FILL := Color(0.10, 0.085, 0.06, 0.98)
 const NODE_LOCKED := Color(0.065, 0.063, 0.06, 0.96)
 const HIT_RADIUS := 40.0
@@ -27,6 +25,8 @@ const NODE_RADIUS := 21.0
 const TOP_MARGIN := 66.0
 const BOTTOM_MARGIN := 54.0
 
+## Cert al mapa global. Buit de província: la del lloc seleccionat.
+var _global := false
 var _discovered: Dictionary = {}
 var _routes: Dictionary = {}
 var _current_location: StringName = &""
@@ -43,7 +43,8 @@ func _ready() -> void:
 
 ## Actualitza l'estat que es dibuixa. No muta `GameState`.
 func set_state(current_location: StringName, discovered: Dictionary,
-		unlocked_routes: Dictionary, selected_location: StringName = &"") -> void:
+		unlocked_routes: Dictionary, selected_location: StringName = &"", global_view := false) -> void:
+	_global = global_view
 	_current_location = current_location if ProvincialMapDataScript.has_location(current_location) else &""
 	_discovered = discovered.duplicate(true)
 	_routes = unlocked_routes.duplicate(true)
@@ -54,6 +55,18 @@ func set_state(current_location: StringName, discovered: Dictionary,
 
 func selected_location() -> StringName:
 	return _selected_location
+
+
+## Província que es dibuixa: la del lloc seleccionat o, si no n'hi ha, la d'on és el jugador.
+func shown_province() -> StringName:
+	for id: StringName in [_selected_location, _current_location, ProvincialMapDataScript.STARTING_LOCATION]:
+		if ProvincialMapDataScript.has_location(id):
+			return ProvincialMapDataScript.province_of(id)
+	return &""
+
+
+func shown_locations() -> Array[StringName]:
+	return ProvincialMapDataScript.capitals() if _global else ProvincialMapDataScript.locations_in(shown_province())
 
 
 func _on_mouse_exited() -> void:
@@ -94,6 +107,9 @@ func location_screen_pos(location_id: StringName) -> Vector2:
 	var data := ProvincialMapDataScript.location(location_id)
 	if data.is_empty():
 		return Vector2.ZERO
+	if _global:
+		var province: Dictionary = ProvincialMapDataScript.PROVINCES[ProvincialMapDataScript.province_of(location_id)]
+		return Backdrop.global_point(size, Vector2(province["x"], province["y"]))
 	var area := _map_area()
 	return area.position + Vector2(
 		float(data.get("x", 0.5)) * area.size.x,
@@ -104,7 +120,7 @@ func location_screen_pos(location_id: StringName) -> Vector2:
 func location_at(point: Vector2) -> StringName:
 	var best := &""
 	var best_dist := HIT_RADIUS * HIT_RADIUS
-	for location_id in ProvincialMapDataScript.ORDER:
+	for location_id in shown_locations():
 		var p := location_screen_pos(location_id)
 		var d := point.distance_squared_to(p)
 		if d <= best_dist:
@@ -129,78 +145,23 @@ func _draw() -> void:
 		return
 	var font := get_theme_default_font()
 	draw_rect(Rect2(Vector2.ZERO, view), Color(0.018, 0.017, 0.016, 1.0), true)
-	_draw_frame(view)
-	_draw_land_and_sea(view, font)
+	if _global:
+		Backdrop.peninsula(self, view)
+	else:
+		Backdrop.province(self, view, bool(ProvincialMapDataScript.PROVINCES[shown_province()]["coast"]))
+	Backdrop.frame(self, view)
+	if font != null:
+		_draw_center_text(font, "N", Vector2(view.x - 34.0, 60.0), 10, GOLD_DIM)
 	_draw_routes(font)
 	_draw_nodes(font)
 	_draw_header_and_legend(view, font)
-
-
-func _draw_frame(view: Vector2) -> void:
-	var frame := Rect2(Vector2(8.0, 8.0), view - Vector2(16.0, 16.0))
-	draw_rect(frame, LAND_FILL, true)
-	draw_rect(frame, GOLD_DIM, false, 1.5)
-	# Fila de rombes art decó a les cantonades.
-	for corner in [frame.position, Vector2(frame.end.x, frame.position.y),
-			Vector2(frame.position.x, frame.end.y), frame.end]:
-		var c: Vector2 = corner
-		var s := 4.0
-		draw_colored_polygon(PackedVector2Array([
-			c + Vector2(0, -s), c + Vector2(s, 0), c + Vector2(0, s), c + Vector2(-s, 0),
-		]), GOLD_DIM)
-
-
-func _draw_land_and_sea(view: Vector2, font: Font) -> void:
-	# Costa a llevant (est): el mar ocupa la franja dreta.
-	var coast_x := view.x * 0.885
-	var sea := PackedVector2Array([
-		Vector2(coast_x, 10.0),
-		Vector2(coast_x + 14.0, view.y * 0.24),
-		Vector2(coast_x - 10.0, view.y * 0.45),
-		Vector2(coast_x + 8.0, view.y * 0.68),
-		Vector2(coast_x - 4.0, view.y - 10.0),
-		Vector2(view.x - 10.0, view.y - 10.0),
-		Vector2(view.x - 10.0, 10.0),
-	])
-	draw_colored_polygon(sea, SEA_FILL)
-	# Línia de costa i onades esquemàtiques.
-	for i in range(sea.size() - 1):
-		draw_line(sea[i], sea[i + 1], Color(GOLD_DIM.r, GOLD_DIM.g, GOLD_DIM.b, 0.55), 1.4)
-	for i in range(4):
-		var wy := view.y * (0.24 + float(i) * 0.16)
-		var wx := coast_x + 24.0 + float(i % 2) * 8.0
-		draw_arc(Vector2(wx, wy), 12.0, PI * 0.15, PI * 0.85, 8, SEA_LINE, 1.2)
-		draw_arc(Vector2(wx + 26.0, wy + 8.0), 9.0, PI * 0.15, PI * 0.85, 8, SEA_LINE, 1.0)
-	# Corbes de nivell molt suaus per donar relleu al territori.
-	for i in range(3):
-		var center := Vector2(view.x * (0.26 + float(i) * 0.08), view.y * 0.70)
-		var radius_x := 90.0 + float(i) * 42.0
-		draw_arc(center, radius_x, PI * 1.05, PI * 1.95, 28,
-			Color(0.32, 0.26, 0.13, 0.16), 1.0)
-	# Retícula fina de quadrant.
-	for i in range(1, 4):
-		var x := view.x * float(i) / 4.0
-		draw_line(Vector2(x, 14.0), Vector2(x, view.y - 14.0),
-			Color(0.55, 0.43, 0.16, 0.06), 1.0)
-	for i in range(1, 3):
-		var y := view.y * float(i) / 3.0
-		draw_line(Vector2(14.0, y), Vector2(view.x - 14.0, y),
-			Color(0.55, 0.43, 0.16, 0.06), 1.0)
-	# Rosa dels vents senzilla a dalt a la dreta.
-	var compass := Vector2(view.x - 34.0, 34.0)
-	draw_arc(compass, 12.0, 0.0, TAU, 20, GOLD_DIM, 1.2)
-	draw_colored_polygon(PackedVector2Array([
-		compass + Vector2(0, -17), compass + Vector2(4, 2), compass + Vector2(-4, 2),
-	]), GOLD)
-	if font != null:
-		_draw_center_text(font, "N", compass + Vector2(0, 26.0), 10, GOLD_DIM)
 
 
 func _draw_routes(font: Font) -> void:
 	for route in ProvincialMapDataScript.ROUTES:
 		var a: StringName = StringName(route.get("a", &""))
 		var b: StringName = StringName(route.get("b", &""))
-		if not ProvincialMapDataScript.has_location(a) or not ProvincialMapDataScript.has_location(b):
+		if ProvincialMapDataScript.is_global_route(route) != _global or (not _global and not a in shown_locations()):
 			continue
 		var pa := location_screen_pos(a)
 		var pb := location_screen_pos(b)
@@ -232,8 +193,11 @@ func _route_control(pa: Vector2, pb: Vector2, route_id: StringName) -> Vector2:
 		# La ruta directa passa per sota de les etiquetes dels nodes.
 		return mid + Vector2(0.0, 170.0)
 	if route_id == &"ciudad_caos_granada":
-		# El cost queda per sobre de la ruta del Campament.
-		return mid + Vector2(-34.0, -116.0)
+		# El cost queda per sobre dels dos nodes, que són a prop.
+		return mid + Vector2(-30.0, -110.0)
+	if route_id == &"ciudad_caos_zaragoza":
+		# Passa per terra i sense tapar els noms.
+		return mid + Vector2(-120.0, 0.0)
 	if route_id == &"raso_naufragi":
 		return mid + Vector2(0.0, -14.0)
 	if route_id == &"raso_camp_vandals":
@@ -283,13 +247,15 @@ func _draw_route_badge(font: Font, pos: Vector2, text: String, open: bool,
 
 
 func _draw_nodes(font: Font) -> void:
-	for location_id in ProvincialMapDataScript.ORDER:
+	for location_id in shown_locations():
 		var data := ProvincialMapDataScript.location(location_id)
 		if data.is_empty():
 			continue
 		var p := location_screen_pos(location_id)
 		var discovered := _is_discovered(location_id)
-		var is_current := _current_location == location_id
+		# Al mapa global, la capital representa tota la seva província.
+		var is_current := _current_location == location_id or (_global and _current_location != &""
+			and ProvincialMapDataScript.province_of(_current_location) == ProvincialMapDataScript.province_of(location_id))
 		var selected := _selected_location == location_id
 		var hovered := _hovered_location == location_id
 		if selected:
@@ -323,10 +289,16 @@ func _draw_nodes(font: Font) -> void:
 
 
 func _draw_header_and_legend(view: Vector2, font: Font) -> void:
+	var title := "PENÍNSULA IBÈRICA"
+	var subtitle := "MAPA GLOBAL · Cada ciutat és el centre d'una província"
+	if not _global:
+		var province: Dictionary = ProvincialMapDataScript.PROVINCES[shown_province()]
+		title = String(province["name"]).to_upper()
+		subtitle = "MAPA PROVINCIAL · %s" % province["subtitle"]
 	if font != null:
-		draw_string(font, Vector2(22.0, 34.0), "PROVÍNCIA D'EL RASO",
+		draw_string(font, Vector2(22.0, 34.0), title,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 18, GOLD)
-		draw_string(font, Vector2(22.0, 51.0), "MAPA PROVINCIAL · Costa de llevant",
+		draw_string(font, Vector2(22.0, 51.0), subtitle,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, GOLD_DIM)
 	var legend := "◆ Descobert   ◇ Per descobrir   ━ Ruta oberta   ┄ Ruta per obrir"
 	if font != null:

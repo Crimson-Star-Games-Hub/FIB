@@ -23,8 +23,8 @@ extends Control
 ## `scripts/map_data.gd`, el dibuix del plànol a `scripts/map_canvas.gd` + `scripts/map_decor.gd`
 ## i la paleta a `scripts/map_style.gd`.
 ##
-## Nivell global: encara no disponible. El provincial és una vista pròpia
-## (`ProvincialMap`) amb les tres ubicacions descobertes i el viatge ràpid.
+## Els nivells global i provincial són una vista pròpia (`ProvincialMap`) amb el
+## viatge ràpid: el global uneix ciutats i el provincial, els llocs d'una província.
 
 signal closed
 
@@ -150,12 +150,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_close()
 			get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_TAB:
-			if _view_mode == "provincial":
+			if _view_mode != "local":
 				_cycle_provincial_selection()
 			else:
 				_cycle_floor()
 			get_viewport().set_input_as_handled()
-		elif _view_mode == "provincial" \
+		elif _view_mode != "local" \
 				and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
 			_on_travel_pressed()
 			get_viewport().set_input_as_handled()
@@ -166,6 +166,7 @@ func open() -> void:
 	_floor = _player_floor_for(_active_map)
 	_view_mode = "local"
 	_prov_feedback = ""
+	_prov_selected = &""
 	visible = true
 	_refresh()
 	_canvas.reset_view()
@@ -246,15 +247,16 @@ func _on_floor_button(index: int) -> void:
 
 # --- Nivell provincial --------------------------------------------------------
 
-## Canvia entre el plànol local de l'escena i el mapa provincial.
+## Canvia entre el plànol local de l'escena i els mapes provincial i global. Del global
+## es passa al provincial de la ciutat triada, i al revés.
 func _set_view_mode(mode: String) -> void:
-	if mode != "local" and mode != "provincial":
+	if not mode in ["local", "provincial", "global"]:
 		return
 	_view_mode = mode
 	_prov_feedback = ""
 	if _canvas != null:
 		_canvas.clear_hover_pointer()
-	if mode == "provincial":
+	if mode != "local":
 		var gs := get_node_or_null("/root/GameState")
 		var current: StringName = &""
 		if gs != null and gs.has_method("current_provincial_location"):
@@ -262,11 +264,13 @@ func _set_view_mode(mode: String) -> void:
 		if not ProvincialMapDataScript.has_location(_prov_selected):
 			_prov_selected = current if ProvincialMapDataScript.has_location(current) \
 				else ProvincialMapDataScript.STARTING_LOCATION
+		if mode == "global":
+			_prov_selected = ProvincialMapDataScript.capital_of(ProvincialMapDataScript.province_of(_prov_selected))
 	_refresh()
 
 
 func _cycle_provincial_selection() -> void:
-	var order := ProvincialMapDataScript.ORDER
+	var order: Array[StringName] = _provincial_map.call("shown_locations")
 	if order.is_empty():
 		return
 	var index := order.find(_prov_selected)
@@ -432,18 +436,17 @@ func _build_ui() -> void:
 
 	root.add_child(MenuStyle.separator())
 
-	# Nivells de mapa (només el global queda pendent).
+	# Nivells de mapa.
 	var levels := HBoxContainer.new()
 	levels.add_theme_constant_override("separation", 8)
 	root.add_child(levels)
 	_btn_global = _make_tab_button("GLOBAL")
 	_btn_provincial = _make_tab_button("PROVINCIAL")
 	_btn_local = _make_tab_button("LOCAL")
-	_btn_global.disabled = true
-	_btn_global.tooltip_text = "Mapa global: no disponible encara."
 	levels.add_child(_btn_global)
 	levels.add_child(_btn_provincial)
 	levels.add_child(_btn_local)
+	_btn_global.pressed.connect(_set_view_mode.bind("global"))
 	_btn_provincial.pressed.connect(_set_view_mode.bind("provincial"))
 	_btn_local.pressed.connect(_set_view_mode.bind("local"))
 
@@ -649,12 +652,14 @@ func _refresh() -> void:
 		if _canvas != null:
 			_canvas.recenter()
 
-	if _view_mode == "provincial":
-		_map_label.text = "· MAPA PROVINCIAL"
+	if _view_mode != "local":
+		var global := _view_mode == "global"
+		_map_label.text = "· MAPA GLOBAL" if global else "· MAPA PROVINCIAL"
+		_btn_global.modulate = Color(1.4, 1.2, 0.8) if global else Color(1, 1, 1)
 		_where_label.text = ""
 		_objective_label.text = ""
 		_btn_local.modulate = Color(1, 1, 1)
-		_btn_provincial.modulate = Color(1.4, 1.2, 0.8)
+		_btn_provincial.modulate = Color(1, 1, 1) if global else Color(1.4, 1.2, 0.8)
 		_floor_row.visible = false
 		_canvas_toolbar.visible = false
 		_map_row.visible = false
@@ -667,6 +672,7 @@ func _refresh() -> void:
 
 	_btn_local.modulate = Color(1.4, 1.2, 0.8)
 	_btn_provincial.modulate = Color(1, 1, 1)
+	_btn_global.modulate = Color(1, 1, 1)
 	_floor_row.visible = true
 	_canvas_toolbar.visible = true
 	_map_row.visible = true
@@ -945,7 +951,7 @@ func _refresh_provincial() -> void:
 	if not ProvincialMapDataScript.has_location(_prov_selected):
 		_prov_selected = current if ProvincialMapDataScript.has_location(current) \
 			else ProvincialMapDataScript.STARTING_LOCATION
-	_provincial_map.call("set_state", current, discovered, routes, _prov_selected)
+	_provincial_map.call("set_state", current, discovered, routes, _prov_selected, _view_mode == "global")
 	_update_provincial_info(gs, current)
 
 
@@ -995,7 +1001,7 @@ func _update_provincial_info(gs: Node, current: StringName) -> void:
 ## Executa el viatge seleccionat: GameState comprova i gasta les racions,
 ## desa l'arribada pendent i aquí es carrega l'escena amb la pantalla de càrrega.
 func _on_travel_pressed() -> void:
-	if _view_mode != "provincial":
+	if _view_mode == "local":
 		return
 	var gs := get_node_or_null("/root/GameState")
 	if gs == null:
