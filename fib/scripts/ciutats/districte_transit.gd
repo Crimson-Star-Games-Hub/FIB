@@ -27,6 +27,7 @@ var _scene: Node3D
 var _world: Node3D
 var _view: SubViewport
 var _done := false
+var _working := false
 ## Models que es van carregant en un altre fil: guardats, no es tornen a llegir del disc.
 var _held: Array[Resource] = []
 
@@ -64,7 +65,19 @@ func prepara(id: String, distance: float) -> void:
 	_munta(id)
 
 
+## Un sol muntatge alhora, i sempre fins al final: alliberar un món que encara s'està muntant penja el
+## joc, i el desgast dels materials és compartit entre tots els que es munten.
 func _munta(id: String) -> void:
+	while _working:
+		await get_tree().process_frame
+		if _id != id:
+			return
+	_working = true
+	await _munta_sencer(id)
+	_working = false
+
+
+func _munta_sencer(id: String) -> void:
 	var path: String = REGISTRY.by_id(id).scene
 	var paths := [path]
 	for asset: String in _pieces(id):
@@ -74,18 +87,18 @@ func _munta(id: String) -> void:
 	for p: String in paths:
 		ResourceLoader.load_threaded_request(p)
 	var packed: PackedScene
+	var held: Array[Resource] = []
 	for p: String in paths:
 		while ResourceLoader.load_threaded_get_status(p) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
 			await get_tree().process_frame
-			if _id != id:
-				return
 		var res := ResourceLoader.load_threaded_get(p)
 		if res != null:
-			_held.append(res)
+			held.append(res)
 		if p == path:
 			packed = res as PackedScene
-	if packed == null:
+	if packed == null or _id != id:
 		return
+	_held.assign(held)
 	_scene = _shell(packed)
 	_world = _scene.get_node("World")
 	_scene.remove_child(_world)
@@ -102,6 +115,8 @@ func _munta(id: String) -> void:
 		await building.acabat
 	if _id == id and _world == building:
 		_done = true
+	else:
+		_buida(building)
 
 
 ## Escena nova sense el jugador ni el HUD: hi aniran els d'ara.
@@ -200,7 +215,8 @@ func _oblida() -> void:
 	if is_instance_valid(_scene):
 		_scene.free()
 	_scene = null
-	if is_instance_valid(_world):
+	# Si encara es munta, l'allibera `_munta_sencer` en acabar.
+	if is_instance_valid(_world) and bool(_world.get("muntat")):
 		_buida(_world)
 	_world = null
 	if is_instance_valid(_view):

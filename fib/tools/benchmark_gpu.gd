@@ -66,6 +66,7 @@ const VIEWS := {
 	"clavegueram": ["res://scenes/clavegueram.tscn", Vector3(0, 1.8, 27), Vector3(0, 1.6, 4), 72.0, 9.0],
 }
 const LOAD_FRAMES := 10
+const NEIGHBOUR_MS := 12000
 const WARMUP_SECONDS := 1.5
 const SAMPLE_SECONDS := 1.5
 const MIN_SAMPLES := 12
@@ -109,6 +110,7 @@ func _run() -> void:
 			print("[gpu] %s carregada en %d ms" % [view[0].get_file(), Time.get_ticks_msec() - start])
 			loaded = view[0]
 			_hide_interface(world)
+			await _wait_neighbour()
 		var clock := root.get_node_or_null("DayNight")
 		if clock != null and clock.has_method("set_time"):
 			clock.call("set_time", float(view[4]))
@@ -129,6 +131,14 @@ func _run() -> void:
 		await process_frame
 	print("[gpu] FET")
 	quit(0)
+
+
+## El districte del costat es munta mentre es juga: aquí es mesura el lloc quan ja ha acabat.
+func _wait_neighbour() -> void:
+	var transit := root.get_node_or_null("DistricteTransit")
+	var start := Time.get_ticks_msec()
+	while transit != null and bool(transit.get("_working")) and Time.get_ticks_msec() - start < NEIGHBOUR_MS:
+		await process_frame
 
 
 func _sample(id: String, preset: String, rid: RID) -> void:
