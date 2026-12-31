@@ -47,7 +47,7 @@ const EXCLUDE_NAMES := [
 ]
 const PLANE_EPS := 0.0006
 const OVERLAP_EPS := 0.0015
-const TOP_GROUPS := 40
+const TOP_GROUPS := 200
 ## Una cara que mira avall arran de terra no la veu mai ningú.
 const HIDDEN_BELOW := 0.1
 ## El vidre és transparent: no escriu profunditat i no pot parpellejar.
@@ -207,6 +207,11 @@ func _collect_mesh(mi: MeshInstance3D, planes: Dictionary) -> void:
 			indices = arrays[Mesh.ARRAY_INDEX]
 		var tri_count := (indices.size() / 3) if indices.size() > 0 else (verts.size() / 3)
 		var mat_name := _mat_tag(mi, s)
+		# Amb el color al vèrtex, dues peces del mateix material també parpellegen.
+		var colors := PackedColorArray()
+		if mat is BaseMaterial3D and (mat as BaseMaterial3D).vertex_color_use_as_albedo \
+				and arrays[Mesh.ARRAY_COLOR] != null:
+			colors = arrays[Mesh.ARRAY_COLOR]
 		for t in range(tri_count):
 			var ia: int = indices[t * 3] if indices.size() > 0 else t * 3
 			var ib: int = indices[t * 3 + 1] if indices.size() > 0 else t * 3 + 1
@@ -243,7 +248,8 @@ func _collect_mesh(mi: MeshInstance3D, planes: Dictionary) -> void:
 			if not planes.has(key):
 				planes[key] = []
 			planes[key].append([
-				p0, p1, p2, minu, maxu, minv, maxv, gtag, mat_name,
+				p0, p1, p2, minu, maxu, minv, maxv, gtag,
+				mat_name if colors.is_empty() else "%s#%s" % [mat_name, colors[ia].to_html(false)],
 				snappedf(coord, 0.001), axis, mi, str(mi.name),
 				SurfaceLift.of(mat), axis == 1 and sign < 0 and coord < HIDDEN_BELOW,
 			])

@@ -1,16 +1,18 @@
 extends RefCounted
 ## **Edificis d'El Arrabal**: el Cobertizo (taller i banc de fabricació), la
-## Posada del nord-est, les Barracas del Barranco a llevant, els blocs de
-## cases que tanquen el perímetre, el carreró tallat cap al Casco Viejo i
-## l'skyline de fons (fora dels límits jugables).
+## Posada del nord-est, les Barracas del Barranco a llevant i el pas al Casco
+## Viejo. Els blocs que tanquen el barri i l'skyline són a `caos_arrabal_blocks.gd`.
 ##
-## Reutilitza els GLB del kit Brutalista d'El Raso (`RB_GasShop`,
-## `RB_HouseBlock*`, `RB_FactoryHallRuined`) i els kits del Camp i de la Platja
-## per a les barraques. Totes les peces tenen col·lisió explícita per AABB
+## El Cobertizo i la Posada són baixos del kit de façanes (`plinth()`), sota el
+## seu bloc. Les tendes surten dels kits del Camp i de la Platja. Totes les peces tenen col·lisió explícita per AABB
 ## perquè el jugador no pugui travessar-les.
 
 const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
 const RASO_MATS := preload("res://scripts/raso_material_library.gd")
+const DETAIL := preload("res://scripts/caos_facade_detail.gd")
+const LOOKS := preload("res://scripts/caos_arrabal_looks.gd")
+const SCRAP := preload("res://scripts/caos_scrap.gd")
+const YARD := preload("res://scripts/caos_arrabal_yard.gd")
 const CRAFTING_BENCH_SCRIPT := preload("res://scripts/crafting_bench.gd")
 const EXIT_TRIGGER_SCRIPT := preload("res://scripts/scene_exit_trigger.gd")
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
@@ -19,16 +21,21 @@ const COBERTIZO_POS := Vector3(-38.0, 0.0, 4.5)
 const POSADA_POS := Vector3(16.0, 0.0, -21.5)
 const POSADA_COUNTER_POS := Vector3(16.0, 0.0, -14.65)
 const POSADA_NPC_POS := Vector3(16.0, 0.0, -15.72)
+## Volums dels dos locals, arrambats sota els blocs.
+const COBERTIZO_BOX := AABB(Vector3(-44.4, 0.0, -1.4), Vector3(11.6, 5.55, 11.8))
+const POSADA_BOX := AABB(Vector3(10.0, 0.0, -34.4), Vector3(12.0, 5.45, 17.35))
 const BENCH_POS := Vector3(-31.3, 0.0, 4.5)
 const HUT_A_POS := Vector3(38.5, 0.0, 10.5)
 const HUT_B_POS := Vector3(29.5, 0.0, 20.5)
 const SOUTH_WALL_Z := 43.4
 
 var _b
+var _kit
 
 
 func _init(builder) -> void:
 	_b = builder
+	_kit = DETAIL.new(builder, LOOKS.LOOKS)
 
 
 func build(parent: Node3D) -> void:
@@ -38,9 +45,7 @@ func build(parent: Node3D) -> void:
 	_build_cobertizo(root)
 	_build_posada(root)
 	_build_barracas(root)
-	_build_perimeter_houses(root)
 	_build_casco_portal(root)
-	_build_skyline(root)
 	_build_street_props(root)
 
 
@@ -52,11 +57,8 @@ func _build_cobertizo(root: Node3D) -> void:
 	var node := Node3D.new()
 	node.name = "Cobertizo"
 	root.add_child(node)
-	# RB_GasShop mirant a l'est (yaw 90).
-	_b.raso("gas_shop", COBERTIZO_POS, 90.0, 1.0, false, "CobertizoModel", node)
-	_b.add_collision_box(node, Vector3(10.4, 4.4, 11.8),
-		COBERTIZO_POS + Vector3(0.0, 2.2, 0.0), 0.0, "ColisioCobertizo")
-	_b.add_sign("COBERTIZO", Vector3(COBERTIZO_POS.x + 5.25, 3.85, COBERTIZO_POS.z),
+	_kit.plinth(node, "CobertizoModel", COBERTIZO_BOX, "e")
+	_b.add_sign("COBERTIZO", Vector3(COBERTIZO_BOX.end.x + 0.08, 3.62, COBERTIZO_POS.z),
 		90.0, 32, Color(0.94, 0.86, 0.68), node)
 	# Banc de fabricació funcional davant la façana.
 	var bench = CRAFTING_BENCH_SCRIPT.new()
@@ -94,19 +96,23 @@ func _build_posada(root: Node3D) -> void:
 	var node := Node3D.new()
 	node.name = "Posada"
 	root.add_child(node)
-	_b.raso("gas_shop", POSADA_POS, 0.0, 1.0, false, "PosadaModel", node)
-	_b.add_collision_box(node, Vector3(11.7, 4.4, 8.9),
-		POSADA_POS + Vector3(0.0, 2.2, 0.0), 0.0, "ColisioPosada")
-	_b.add_sign("POSADA", Vector3(POSADA_POS.x, 3.75, POSADA_POS.z + 5.15 + 0.11),
+	_kit.plinth(node, "PosadaModel", POSADA_BOX, "swe")
+	_b.add_sign("POSADA", Vector3(POSADA_POS.x, 3.75, POSADA_BOX.end.z + 0.08),
 		0.0, 36, Color(0.94, 0.84, 0.62), node)
 	# Taulell exterior reutilitzat del motel.
 	_b.raso("motel_desk", POSADA_COUNTER_POS, 0.0, 1.0, true, "TaulellPosada", node)
-	# Toldilla de lona sobre el taulell.
-	var canvas := RASO_MATS.get_material("MAT_CanvasTarp")
-	if canvas != null:
-		_b.add_mesh_box(Vector3(7.4, 0.07, 3.05),
-			Vector3(POSADA_POS.x, 3.18, POSADA_POS.z + 6.78), canvas,
-			Vector3(deg_to_rad(-4.0), 0.0, 0.0), node)
+	# Toldilla de xapa sobre el taulell, clavada a la façana.
+	var mesh = DETAIL.MESH.new(node, "ToldillaPosada", DETAIL.MATERIALS.pieces())
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1973
+	var low := Vector3(POSADA_POS.x - 3.75, 3.06, POSADA_POS.z + 8.35)
+	var run := Vector3(0.0, 0.34, -3.85)
+	SCRAP.patchwork(mesh, low, Vector3.RIGHT * 7.5, run, rng)
+	for x: float in [0.2, 1.97, 3.75, 5.53, 7.3]:
+		mesh.rod(&"obra", low + Vector3(x, -0.06, 0.0), low + run + Vector3(x, -0.06, 0.0), 0.045, SCRAP.WOOD, 4)
+	mesh.rod(&"obra", low + Vector3(0.0, -0.13, -0.35), low + Vector3(7.5, -0.13, -0.35), 0.055, SCRAP.WOOD, 4)
+	SCRAP.bulbs(mesh, low + Vector3(0.1, -0.16, -0.2), low + Vector3(7.4, -0.16, -0.2), 0.12, 1.1)
+	mesh.commit()
 	for sx: float in [-3.55, 3.55]:
 		var px := POSADA_POS.x + sx
 		var pz := POSADA_POS.z + 8.0
@@ -167,13 +173,12 @@ func _build_shack(parent: Node3D, node_name: String, pos: Vector3, size: Vector3
 	parent.add_child(shack)
 	var body_mat: Material = _b.mat("corrugated")
 	_b.add_mesh_box(size, Vector3(0.0, size.y * 0.5, 0.0), body_mat, Vector3.ZERO, shack)
-	var roof_mat: Material = _b.mat("roof")
-	_b.add_mesh_box(Vector3(size.x + 0.45, 0.1, size.z + 0.45),
-		Vector3(0.0, size.y + 0.12, 0.0), roof_mat,
-		Vector3(deg_to_rad(3.0), 0.0, deg_to_rad(-2.0)), shack)
-	# Porta de fusta en una cara (nord o sud), 1 cm per fora de la planxa.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(node_name)
+	YARD.clad_shack(shack, size, rng)
+	# Porta de fusta en una cara (nord o sud), per fora de les planxes.
 	var door_mat: Material = _b.mat("wood_dark")
-	var door_off := size.z * 0.5 + 0.04
+	var door_off := size.z * 0.5 + 0.11
 	if door_from_south:
 		_b.add_mesh_box(door_size, Vector3(0.0, door_size.y * 0.5, -door_off),
 			door_mat, Vector3.ZERO, shack)
@@ -183,33 +188,6 @@ func _build_shack(parent: Node3D, node_name: String, pos: Vector3, size: Vector3
 	_b.add_collision_box(parent, size + Vector3(0.2, 0.2, 0.2),
 		pos + Vector3(0.0, (size.y + 0.2) * 0.5, 0.0), deg_to_rad(yaw_deg),
 		"Colisio" + node_name)
-
-
-# ============================================================================
-#  Cases del perímetre
-# ============================================================================
-
-func _build_perimeter_houses(root: Node3D) -> void:
-	var node := Node3D.new()
-	node.name = "CasesPerimetre"
-	root.add_child(node)
-	# [asset, posició, gir, mida col·lisió, alçada]
-	var houses := [
-		["house_2f", Vector3(-37.8, 0.0, -22.0), 90.0, Vector3(11.4, 10.0, 9.8), 10.0],
-		["house_1f", Vector3(-37.8, 0.0, 28.5), 90.0, Vector3(10.8, 5.5, 9.8), 5.5],
-		["house_2f", Vector3(38.0, 0.0, -20.0), -90.0, Vector3(11.4, 10.0, 9.8), 10.0],
-		["house_1f", Vector3(38.0, 0.0, 29.0), -90.0, Vector3(10.8, 5.5, 9.8), 5.5],
-		["house_2f", Vector3(-18.0, 0.0, -32.0), 0.0, Vector3(9.8, 10.0, 11.4), 10.0],
-		["house_2f", Vector3(28.0, 0.0, -32.0), 0.0, Vector3(9.8, 10.0, 11.4), 10.0],
-	]
-	for raw in houses:
-		var spec: Array = raw as Array
-		var pos: Vector3 = spec[1]
-		var yaw := float(spec[2])
-		var col_size: Vector3 = spec[3]
-		_b.raso(String(spec[0]), pos, yaw, 1.0, false, "CasaPerimetre", node)
-		_b.add_collision_box(node, col_size, pos + Vector3(0.0, float(spec[4]) * 0.5, 0.0),
-			0.0, "ColisioCasaPerimetre")
 
 
 # ============================================================================
@@ -273,32 +251,7 @@ func _build_casco_portal(root: Node3D) -> void:
 	node.add_child(trigger)
 	# Runa a banda i banda de l'arc, enfora del pas i dels murs.
 	_b.raso("rubble", Vector3(-10.4, 0.0, -31.4), 15.0, 0.85, false, "RunaPortalCascoA", node)
-	_b.raso("rubble", Vector3(9.6, 0.0, -31.6), -20.0, 0.85, false, "RunaPortalCascoB", node)
-
-
-# ============================================================================
-#  Skyline de fons (fora dels límits jugables)
-# ============================================================================
-
-func _build_skyline(root: Node3D) -> void:
-	var node := Node3D.new()
-	node.name = "SkylineCiutat"
-	root.add_child(node)
-	# Houses north backdrop: keep a northern skyline clear of the new portal corridor.
-	_b.raso("factory_ruined", Vector3(20.0, 0.0, -52.0), 0.0, 1.0, false, "FabricaFons", node)
-	_b.raso("chimney", Vector3(39.0, 0.0, -46.0), 0.0, 1.0, false, "XemeneiaFons", node)
-	_b.raso("house_2f", Vector3(-30.0, 0.0, -50.0), 0.0, 1.0, false, "CasaFonsA", node)
-	_b.raso("house_2f", Vector3(-44.0, 0.0, -44.0), 90.0, 1.0, false, "CasaFonsB", node)
-	_b.raso("house_2f", Vector3(50.0, 0.0, -34.0), -90.0, 1.0, false, "CasaFonsC", node)
-	# Oest i est, més enllà de les cases del perímetre.
-	_b.raso("house_2f", Vector3(-50.0, 0.0, 0.0), 90.0, 1.0, false, "CasaFonsOestA", node)
-	_b.raso("house_2f", Vector3(-50.0, 0.0, 14.0), 90.0, 1.0, false, "CasaFonsOestB", node)
-	_b.raso("house_2f", Vector3(50.0, 0.0, 6.0), -90.0, 1.0, false, "CasaFonsEstA", node)
-	_b.raso("house_2f", Vector3(50.0, 0.0, 20.0), -90.0, 1.0, false, "CasaFonsEstB", node)
-	# Sud, darrere la tanca del control.
-	_b.raso("house_2f", Vector3(-28.0, 0.0, 52.5), 180.0, 1.0, false, "CasaFonsSudA", node)
-	_b.raso("house_2f", Vector3(16.0, 0.0, 53.5), 180.0, 1.0, false, "CasaFonsSudB", node)
-	_b.raso("house_1f", Vector3(40.0, 0.0, 52.0), 180.0, 1.0, false, "CasaFonsSudC", node)
+	_b.raso("rubble", Vector3(7.9, 0.0, -32.4), -20.0, 0.85, false, "RunaPortalCascoB", node)
 
 
 # ============================================================================
@@ -310,17 +263,19 @@ func _build_street_props(root: Node3D) -> void:
 	node.name = "MobiliariArrabal"
 	root.add_child(node)
 	# Fanals de sodi al llarg del carrer d'accés i de la plaça.
-	_b.street_lamp(Vector3(8.2, 0.0, 31.0), 180.0, 2.3, 12.0, node)
-	_b.street_lamp(Vector3(-8.4, 0.0, 22.6), 0.0, 2.2, 12.0, node)
-	_b.street_lamp(Vector3(8.6, 0.0, -10.6), 180.0, 2.1, 11.0, node)
-	_b.street_lamp(Vector3(20.0, 0.0, -11.0), 0.0, 2.0, 11.0, node)
-	_b.street_lamp(Vector3(15.4, 0.0, 9.0), 0.0, 2.0, 11.0, node)
-	_b.street_lamp(Vector3(-27.8, 0.0, 17.6), 0.0, 1.9, 10.5, node)
+	_b.column_lamp(Vector3(8.2, 0.0, 31.0), 180.0, 2.3, 12.0, node)
+	_b.column_lamp(Vector3(-8.4, 0.0, 22.6), 0.0, 2.2, 12.0, node)
+	_b.column_lamp(Vector3(8.6, 0.0, -10.6), 180.0, 2.1, 11.0, node)
+	_b.column_lamp(Vector3(20.0, 0.0, -11.0), 0.0, 2.0, 11.0, node)
+	_b.column_lamp(Vector3(15.4, 0.0, 9.0), 0.0, 2.0, 11.0, node)
+	_b.column_lamp(Vector3(-27.8, 0.0, 17.6), 0.0, 1.9, 10.5, node)
 	# Pals elèctrics i cablejat aeri de la ciutat.
+	var poles := 0
 	for spec in [[Vector3(10.4, 0.0, 35.0), 0.0], [Vector3(-28.6, 0.0, -4.2), 0.0],
 			[Vector3(26.6, 0.0, -6.6), 0.0]]:
 		var p: Vector3 = spec[0]
-		_b.raso("power_pole", p, float(spec[1]), 1.0, false, "PalElectric", node)
+		_b.raso("power_pole", p, float(spec[1]), 1.0, false, "PalElectric%d" % poles, node)
+		poles += 1
 		_b.add_collision_box(node, Vector3(0.42, 8.0, 0.42), p + Vector3(0.0, 4.0, 0.0),
 			0.0, "ColisioPal")
 	# Brossa i contenidors saquejables.
@@ -336,6 +291,5 @@ func _build_street_props(root: Node3D) -> void:
 	_b.raso("dead_tree", Vector3(12.8, 0.0, 29.6), 65.0, 0.85, false, "ArbreMortCarrer", node)
 	# Cotxe abandonat a l'entrada i runa escampada.
 	_b.raso("car_wreck", Vector3(5.4, 0.0, 26.6), 78.0, 1.0, true, "CotxeAccés", node)
-	_b.raso("rubble", Vector3(-10.2, 0.0, 39.2), 15.0, 0.9, false, "RunaControl", node)
-	_b.raso("rubble", Vector3(22.4, 0.0, 28.2), 50.0, 1.0, false, "RunaEst", node)
+	_b.raso("rubble", Vector3(-9.2, 0.0, 37.0), 15.0, 0.9, false, "RunaControl", node)
 	_b.raso("rubble", Vector3(-31.0, 0.0, -29.6), -15.0, 1.1, false, "RunaOest", node)

@@ -160,6 +160,8 @@ func test_casings_are_capped() -> void:
 
 ## El terra de sota el jugador es prepara sol, abans de cap tret, i d'una malla en una.
 func test_floor_is_prepared_before_the_first_shot() -> void:
+	# Els triangles són compartits: altres proves n'hi poden haver deixat.
+	VisibleMeshes.clear_cache()
 	var player := CharacterBody3D.new()
 	_root().add_child(player)
 	player.global_position = FAR
@@ -180,8 +182,6 @@ func test_floor_is_prepared_before_the_first_shot() -> void:
 	assert_eq(casings._visible._queue.size(), 2, "N'hi ha d'haver una en marxa i dues que esperen")
 	for i in range(200):
 		casings._physics_process(0.0)
-		# La memòria de triangles és de tot el joc: comptar-ne tres podia incloure
-		# malles d'una altra prova i plegar abans d'hora.
 		if tiles.all(func(tile: MeshInstance3D) -> bool: return casings._visible.is_ready(tile.mesh)):
 			break
 		# El fil demana les dades al servidor de render, que al joc l'atén a cada fotograma.

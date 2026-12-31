@@ -169,8 +169,8 @@ func test_map_zone_palette_and_ambient_configs() -> void:
 	var sky_sites: Dictionary = sky_script.get("PUDDLE_ZONE_SITES")
 	assert_true(sky_sites.has("casco") and (sky_sites["casco"] as Array).size() >= 4,
 		"El clima del Casco ha de tenir bassals")
-	assert_eq(load("res://scripts/locations/location_registry.gd").by_id("caos_casco").ambience, &"exterior",
-		"El director d'ambient ha de tractar el Casco com a exterior")
+	assert_eq(load("res://scripts/locations/location_registry.gd").by_id("caos_casco").ambience, &"city",
+		"El director d'ambient ha de donar al Casco el llit de ciutat")
 
 
 func test_dialogues_vendors_profiles_and_faction_effects() -> void:

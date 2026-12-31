@@ -23,13 +23,19 @@ var weather_zone := ""
 # --- So -----------------------------------------------------------------------
 ## Superfície dels passos si el terra no porta la metadada `surface`.
 var footsteps: StringName = &""
-## Llit sonor: `interior`, `exterior` (canvia de nit), `factory` o `bunker`.
+## Llit sonor: `interior`, `exterior` i `city` (canvien de nit), `factory` o `bunker`.
 var ambience: StringName = &"interior"
+## So propi del lloc per punts i hores: `loops`, `calls`, `chimes` i `quiet`.
+## El format és a `zone_audio.gd`.
+var soundscape: Dictionary = {}
 
 # --- Mapa i transicions -------------------------------------------------------
 ## Ubicació del mapa provincial a la qual pertany (buit si no n'hi ha).
 var provincial: StringName = &""
-## Plànol local: `name`, `floors`, `bounds`, `rooms`, `stairs`, `voids`...
+## Plànol local: `name`, `floors`, `bounds`, `rooms`, `stairs`, `voids`... Els
+## `blocks` (`[x0, x1, z0, z1]`) són edificis on no s'entra: donen forma als
+## carrers però no tenen nom ni compten com a zona per explorar. Una sala amb
+## `reach` es descobreix des d'aquests metres enfora (edificis tancats).
 var map: Dictionary = {}
 ## Sales d'altres mapes que queden explorades en ser aquí: `{map, room}`.
 var visit_zones: Array = []

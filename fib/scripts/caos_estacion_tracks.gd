@@ -1,277 +1,257 @@
 extends RefCounted
-## **Vies i vagons de La Estación**: quatre vies paral·leles sobre balast, rails
-## d'acer, travesses de fusta, pas de vianants de taulons, vagons de càrrega
-## (furgons, cisterna, plataforma i cotxe de passatgers) i senyals vermells.
+## **Vies de La Estación 2.0**: quatre vies amb balast, travesses i carrils, pas de
+## taulons, semàfors de braç, pals de telègraf, topalls a llevant i la boca del
+## soterrament a ponent. Els vagons són a `caos_estacion_wagons.gd`.
+
+const ROADS := preload("res://scripts/raso_road_builder.gd")
+const MATERIALS := preload("res://scripts/caos_facade_materials.gd")
+const MESH := preload("res://scripts/caos_facade_mesh.gd")
+const STONE := preload("res://scripts/caos_stonework.gd")
+const SCRAP := preload("res://scripts/caos_scrap.gd")
+const SIGNS := preload("res://scripts/caos_signs.gd")
+const WAGONS := preload("res://scripts/caos_estacion_wagons.gd")
 
 const TRACKS := [12.0, 17.0, 22.0, 27.0]
-const TRACK_HALF_LEN := 44.0
-const CROSSING_Z0 := 8.1
-const CROSSING_Z1 := 30.9
+const TRACK_X := Vector2(-43.6, 42.6)
+const CROSSING := Vector2(8.1, 30.9)
+const CROSSING_HALF := 2.2
+const GAUGE := 0.75
+## Cotes: el jugador trepitja el pla y = 0, i res del pas en sobresurt gaire.
+const BED_Y := 0.018
+const BALLAST_TOP := 0.045
+const SLEEPER_TOP := 0.070
+const BOARD_TOP := 0.088
+const RAIL_TOP := 0.110
+const SLEEPER_EVERY := 0.66
+const YARD := [-44.0, 8.16, 44.0, 31.0]
+
+const RUST := Color(0.36, 0.20, 0.12)
+const SHINE := Color(0.46, 0.42, 0.38)
+const WOOD := Color(0.27, 0.21, 0.16)
+## El balast real és pedra calcària, molt més clara que la grava dels camins.
+const GRAVEL := Color(1.45, 1.30, 1.10)
+const GRAVEL_SCALE := 1.7
+const STEEL := Color(0.22, 0.23, 0.22)
+const CONCRETE := Color(0.60, 0.57, 0.51)
+const WEED: Array[Color] = [Color(0.50, 0.43, 0.21), Color(0.40, 0.37, 0.18), Color(0.58, 0.50, 0.28)]
+
+## Boca del soterrament, contra els blocs de ponent.
+## Prou enfora per tapar les torres d'escala dels darreres.
+const TUNNEL_X := -41.0
+const TUNNEL_DEEP := 3.05
+const TUNNEL_DARK := 0.56
+const TUNNEL_TOP := 5.6
+const TUNNEL_Z := Vector2(9.3, 29.7)
+
+const SIGNALS := [[-6.8, 10.2, 0.0], [6.8, 15.2, PI], [-6.8, 20.2, 0.0], [6.8, 25.2, PI]]
+const POLES_X := [-37.0, -13.0, 13.0, 37.0]
+const POLES_Z := 29.6
 
 var _b
+var _rng := RandomNumberGenerator.new()
 
 
 func _init(builder) -> void:
 	_b = builder
+	_rng.seed = 1862
 
 
 func build(parent: Node3D) -> void:
 	var root := Node3D.new()
 	root.name = "ViasYVagones"
 	parent.add_child(root)
-	_build_tracks(root)
-	_build_crossing(root)
-	_build_wagons(root)
-	_build_signals(root)
-	_build_bedside_debris(root)
+	_ground(root)
+	var mesh = MESH.new(root, "Vies", MATERIALS.pieces())
+	for z: float in TRACKS:
+		_track(mesh, z)
+		_buffer_stop(root, mesh, z)
+	_crossing(mesh)
+	_weeds(mesh)
+	mesh.commit()
+	_tunnel(root)
+	WAGONS.new(_b).build(root)
+	_signals(root)
+	_telegraph(root)
+	_debris(root)
 
 
-func _build_tracks(root: Node3D) -> void:
-	var ballast: Material = _b.mat("ballast")
-	var planks: Material = _b.mat("planks")
-	var steel: Material = _b.mat("rail_steel")
-	for tz in TRACKS:
-		var z := float(tz)
-		_b.add_mesh_box(Vector3(TRACK_HALF_LEN * 2.0, 0.08, 3.2),
-			Vector3(0.0, 0.04, z), ballast, Vector3.ZERO, root)
-		# Travesses cada 2,4 m.
-		for i in range(36):
-			var x := -42.0 + float(i) * 2.4
-			_b.add_mesh_box(Vector3(0.26, 0.08, 2.2),
-				Vector3(x, 0.12, z), planks, Vector3.ZERO, root)
-		# Dos rails d'acer.
-		for side: float in [-1.0, 1.0]:
-			_b.add_mesh_box(Vector3(TRACK_HALF_LEN * 2.0, 0.12, 0.12),
-				Vector3(0.0, 0.22, z + side * 0.75), steel, Vector3.ZERO, root)
+## Balast: el pati i, a cada via, un llit més alt amb els vessants inclinats.
+func _ground(root: Node3D) -> void:
+	var stone := ROADS.gravel_material().duplicate() as StandardMaterial3D
+	stone.resource_name = "MAT_CaosBalast"
+	stone.albedo_color = GRAVEL
+	stone.uv1_scale *= GRAVEL_SCALE
+	stone.vertex_color_use_as_albedo = true
+	var mesh = MESH.new(root, "Balast", {&"balast": stone})
+	mesh.quad(&"balast", Vector3(YARD[0], BED_Y, YARD[3]), Vector3(YARD[2], BED_Y, YARD[3]), Vector3(YARD[2], BED_Y, YARD[1]), Vector3(YARD[0], BED_Y, YARD[1]), Color(0.70, 0.66, 0.60))
+	for z: float in TRACKS:
+		var rings: Array = []
+		for x: float in [TRACK_X.x, TRACK_X.y]:
+			rings.append([Vector3(x, 0.007, z - 1.75), Vector3(x, BALLAST_TOP, z - 1.35), Vector3(x, BALLAST_TOP, z + 1.35), Vector3(x, 0.007, z + 1.75)])
+		mesh.loft(&"balast", rings, Color.WHITE, true, false)
+	mesh.commit()
 
 
-func _build_crossing(root: Node3D) -> void:
-	var planks: Material = _b.mat("planks")
-	var soot: Material = _b.mat("soot")
-	var length := CROSSING_Z1 - CROSSING_Z0
-	_b.add_mesh_box(Vector3(4.4, 0.12, length),
-		Vector3(0.0, 0.25, (CROSSING_Z0 + CROSSING_Z1) * 0.5), planks, Vector3.ZERO, root)
-	# Travesses de fusta transversals perquè es vegi el pas.
-	for i in range(9):
-		var z := CROSSING_Z0 + 0.6 + float(i) * 2.55
-		_b.add_mesh_box(Vector3(4.6, 0.03, 0.18), Vector3(0.0, 0.32, z), soot,
-			Vector3.ZERO, root)
+func _track(mesh, z: float) -> void:
+	var count := roundi((TRACK_X.y - TRACK_X.x) / SLEEPER_EVERY)
+	for i in count:
+		var x := TRACK_X.x + SLEEPER_EVERY * (i + 0.5)
+		if absf(x) < CROSSING_HALF + 0.05:
+			continue
+		var turn := Basis(Vector3.UP, _rng.randf_range(-0.03, 0.03))
+		mesh.box(&"obra", Vector3(x, SLEEPER_TOP - 0.06, z + _rng.randf_range(-0.05, 0.05)), Vector3(0.24, 0.12, 2.35), WOOD.darkened(_rng.randf() * 0.35), turn)
+	for s: float in [-1.0, 1.0]:
+		var at := z + s * GAUGE
+		var length := TRACK_X.y - TRACK_X.x
+		mesh.box(&"xapa", Vector3(0.0, RAIL_TOP - 0.020, at), Vector3(length, 0.034, 0.072), RUST)
+		mesh.box(&"xapa", Vector3(0.0, RAIL_TOP - 0.060, at), Vector3(length - 0.03, 0.06, 0.022), RUST.darkened(0.2))
+		mesh.box(&"metall", Vector3(0.0, RAIL_TOP - 0.001, at), Vector3(length - 0.02, 0.008, 0.046), SHINE)
 
 
-func _build_wagons(root: Node3D) -> void:
-	build_boxcar(root, Vector3(-27.0, 0.0, 12.0), 0.0, 10.6, _b.mat("brick_soot"),
-		"FurgoVermell", false)
-	build_tanker(root, Vector3(24.0, 0.0, 12.0), 180.0, 8.8, _b.mat("verdigris"),
-		"CisternaVerd")
-	build_flatbed(root, Vector3(-25.5, 0.0, 17.0), 0.0, 11.0,
-		"PlataformaCàrrega")
-	build_boxcar(root, Vector3(22.5, 0.0, 17.0), 0.0, 10.2, _b.mat("concrete_soot"),
-		"CotxePassatgers", true)
-	build_boxcar(root, Vector3(-30.0, 0.0, 22.0), 0.0, 10.6, _b.mat("soot"),
-		"FurgoNegre", false)
-	build_boxcar(root, Vector3(25.0, 0.0, 22.0), 0.0, 10.4, _b.mat("verdigris"),
-		"FurgoVerd", false)
-	build_flatbed(root, Vector3(-22.0, 0.0, 27.0), 0.0, 10.8,
-		"PlataformaFerros")
+## Pas de vianants: taulons entre carrils, sense tapar-los.
+func _crossing(mesh) -> void:
+	var edges: Array = [CROSSING.x]
+	for z: float in TRACKS:
+		edges.append_array([z - GAUGE, z + GAUGE])
+	edges.append(CROSSING.y)
+	for i in edges.size() - 1:
+		var z0: float = edges[i] + (0.0 if i == 0 else 0.06)
+		var z1: float = edges[i + 1] - (0.0 if i == edges.size() - 2 else 0.06)
+		var count := maxi(1, roundi((z1 - z0) / 0.27))
+		var w := (z1 - z0) / count
+		for k in count:
+			var tone := WOOD.lightened(0.16).darkened(_rng.randf() * 0.34)
+			mesh.box(&"obra", Vector3(_rng.randf_range(-0.06, 0.06), BOARD_TOP - 0.055 - _rng.randf() * 0.006, z0 + w * (k + 0.5)), Vector3(CROSSING_HALF * 2.0 + _rng.randf_range(-0.1, 0.1), 0.11, w - 0.018), tone)
 
 
-func build_boxcar(parent: Node3D, pos: Vector3, yaw_deg: float, length: float,
-		body_mat: Material, node_name: String, passenger: bool) -> void:
+## Topall de final de via: dos muntants, puntals i travessera pintada.
+func _buffer_stop(root: Node3D, mesh, z: float) -> void:
+	var x := TRACK_X.y - 1.1
+	for s: float in [-1.0, 1.0]:
+		var p := Vector3(x, 0.0, z + s * GAUGE)
+		mesh.box(&"xapa", p + Vector3.UP * 0.72, Vector3(0.18, 1.30, 0.16), RUST)
+		mesh.rod(&"xapa", p + Vector3(0.05, 1.15, 0.0), p + Vector3(1.05, 0.10, 0.0), 0.07, RUST.darkened(0.15), 6)
+		STONE.spin(mesh, &"metall", p + Vector3(-0.16, 1.02, 0.0), Vector3.LEFT, [[0.07, 0.0], [0.07, 0.26], [0.21, 0.27], [0.20, 0.32], [0.004, 0.34]], STEEL, 14)
+	for k in 9:
+		mesh.box(&"obra", Vector3(x - 0.13, 1.02, z + 0.27 * (k - 4)), Vector3(0.12, 0.36, 0.27), Color(0.70, 0.66, 0.56) if k % 2 == 0 else Color(0.50, 0.15, 0.10))
+	_b.add_collision_box(root, Vector3(1.4, 1.3, 2.5), Vector3(x + 0.35, 0.65, z), 0.0, "ColisioTopall")
+
+
+## Façana de formigó del soterrament: dues boques fosques amb reixa.
+func _tunnel(root: Node3D) -> void:
 	var node := Node3D.new()
-	node.name = node_name
-	node.position = pos
-	node.rotation_degrees.y = yaw_deg
-	parent.add_child(node)
-	var steel: Material = _b.mat("rail_steel")
-	var rust: Material = _b.mat("rust")
-	var dark: Material = _b.mat("charcoal")
-	var glass: Material = _b.mat("glass")
-	var roof_mat: Material = _b.mat("soot")
-	_build_bogies(node, length)
-	_b.add_mesh_box(Vector3(length, 0.38, 2.35), Vector3(0.0, 1.05, 0.0), dark,
-		Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(length - 0.4, 2.55, 2.55), Vector3(0.0, 2.35, 0.0),
-		body_mat, Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(length + 0.1, 0.24, 2.75), Vector3(0.0, 3.72, 0.0),
-		roof_mat, Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(length * 0.6, 0.16, 1.7), Vector3(0.0, 3.92, 0.0),
-		roof_mat, Vector3.ZERO, node)
-	# Costelles verticals i portes.
-	for i in range(7):
-		var rx := -length * 0.42 + float(i) * length * 0.14
-		for side: float in [-1.0, 1.0]:
-			_b.add_mesh_box(Vector3(0.16, 2.55, 0.1),
-				Vector3(rx, 2.35, side * 1.3), steel, Vector3.ZERO, node)
-	if passenger:
-		for side: float in [-1.0, 1.0]:
-			for i in range(4):
-				var wx := -length * 0.32 + float(i) * length * 0.21
-				_b.add_mesh_box(Vector3(1.15, 0.85, 0.08),
-					Vector3(wx, 2.85, side * 1.3), glass, Vector3.ZERO, node)
-				_b.add_mesh_box(Vector3(1.3, 0.1, 0.12),
-					Vector3(wx, 2.38, side * 1.31), steel, Vector3.ZERO, node)
-	else:
-		for side: float in [-1.0, 1.0]:
-			_b.add_mesh_box(Vector3(1.65, 2.15, 0.1),
-				Vector3(side * length * 0.12, 2.3, side * 1.3), rust, Vector3.ZERO, node)
-			_b.add_mesh_box(Vector3(0.1, 0.12, 0.18),
-				Vector3(side * (length * 0.12 + side * 0.65), 2.3, side * 1.38), steel,
-				Vector3.ZERO, node)
-		# Taques de rovell i xapa a la teulada.
-		for i in range(3):
-			_b.add_mesh_box(Vector3(1.5, 0.06, 1.2),
-				Vector3(-length * 0.25 + float(i) * length * 0.25, 3.86, 0.0), rust,
-				Vector3(0.0, 0.1 * float(i), 0.04), node)
-	# Topalls i enganxalls.
-	_b.add_mesh_box(Vector3(0.3, 0.45, 1.6), Vector3(length * 0.5, 1.0, 0.0), steel,
-		Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(0.3, 0.45, 1.6), Vector3(-length * 0.5, 1.0, 0.0), steel,
-		Vector3.ZERO, node)
-	_b.add_collision_box(node, Vector3(length, 3.7, 2.75), Vector3(0.0, 1.95, 0.0),
-		0.0, "ColisioVago")
+	node.name = "BocaSoterrament"
+	root.add_child(node)
+	var mesh = MESH.new(node, "Boca", MATERIALS.pieces())
+	var cz := (TUNNEL_Z.x + TUNNEL_Z.y) * 0.5
+	var half := (TUNNEL_Z.y - TUNNEL_Z.x) * 0.5
+	var f := STONE.frame(Vector3(TUNNEL_X, 0.0, cz), Vector3.RIGHT)
+	for s: float in [-1.0, 1.0]:
+		var path := STONE.opening(s * 5.0, 8.3, -0.06, 4.66, 0.9, 12)
+		var x0 := -half if s < 0.0 else 0.0
+		STONE.pierced_wall(mesh, f, x0, x0 + half, -0.06, TUNNEL_TOP, path, &"mitgera", CONCRETE, TUNNEL_DARK + 0.05, CONCRETE.darkened(0.45), 0.15 + 0.2 * s)
+		STONE.fill(mesh, &"obra", f, path, -TUNNEL_DARK, Color(0.025, 0.024, 0.022))
+		STONE.trail(mesh, &"formigo", f, path, 0.36, -0.10, 0.14, CONCRETE.lightened(0.06))
+		# Reixa soldada, amb un tros arrencat.
+		for i in 40:
+			var x := s * 5.0 + 8.0 * ((i + 0.5) / 40.0 - 0.5)
+			if s > 0.0 and i > 24 and i < 31:
+				continue
+			var t := absf(x - s * 5.0) / 4.15
+			mesh.box(&"metall", f * Vector3(x, 1.95 + 0.42 * sqrt(maxf(0.0, 1.0 - t * t)), -0.42), Vector3(0.035, 3.80 + 0.84 * sqrt(maxf(0.0, 1.0 - t * t)), 0.035), RUST, f.basis, true)
+		for y: float in [0.30, 1.75, 3.20]:
+			STONE.box(mesh, &"metall", f, Vector3(s * 5.0, y, -0.42), Vector3(8.26, 0.08, 0.05), RUST)
+	for x: float in [-half + 0.35, 0.0, half - 0.35]:
+		STONE.box(mesh, &"formigo", f, Vector3(x, TUNNEL_TOP * 0.5 - 0.05, 0.10), Vector3(0.62, TUNNEL_TOP - 0.02, 0.46), CONCRETE.darkened(0.06))
+	STONE.box(mesh, &"formigo", f, Vector3(0.0, TUNNEL_TOP + 0.08, -TUNNEL_DEEP * 0.5 + 0.18), Vector3(half * 2.0 + 0.3, 0.42, TUNNEL_DEEP + 0.35), CONCRETE.lightened(0.05))
+	for s: float in [-1.0, 1.0]:
+		STONE.wall(mesh, STONE.frame(Vector3(TUNNEL_X - TUNNEL_DEEP * 0.5, 0.0, cz + s * half), Vector3(0.0, 0.0, s)), -TUNNEL_DEEP * 0.5, TUNNEL_DEEP * 0.5, -0.06, TUNNEL_TOP, &"mitgera", CONCRETE, 0.4)
+	SIGNS.place(node, mesh, "CARTAGENA MURCIA ALBACETE", f * Vector3(0.0, 5.12, 0.38), f.basis, 5.0, 0.05)
+	mesh.commit()
+	_b.add_collision_box(node, Vector3(TUNNEL_DEEP + 0.3, TUNNEL_TOP, half * 2.0), Vector3(TUNNEL_X - TUNNEL_DEEP * 0.5 + 0.15, TUNNEL_TOP * 0.5, cz), 0.0, "ColisioBocaSoterrament")
 
 
-func build_tanker(parent: Node3D, pos: Vector3, yaw_deg: float, length: float,
-		tank_mat: Material, node_name: String) -> void:
-	var node := Node3D.new()
-	node.name = node_name
-	node.position = pos
-	node.rotation_degrees.y = yaw_deg
-	parent.add_child(node)
-	var steel: Material = _b.mat("rail_steel")
-	var rust: Material = _b.mat("rust")
-	var dark: Material = _b.mat("charcoal")
-	_build_bogies(node, length)
-	_b.add_mesh_box(Vector3(length, 0.36, 2.3), Vector3(0.0, 1.05, 0.0), dark,
-		Vector3.ZERO, node)
-	# Dipòsit cilíndric horitzontal.
-	var tank := MeshInstance3D.new()
-	tank.mesh = MeshFactory.cylinder(1.25, length - 0.8, 24)
-	tank.material_override = tank_mat
-	tank.position = Vector3(0.0, 2.2, 0.0)
-	tank.rotation = Vector3(0.0, 0.0, PI * 0.5)
-	node.add_child(tank)
-	for i in range(4):
-		var rx := -length * 0.32 + float(i) * length * 0.21
-		var band := MeshInstance3D.new()
-		band.mesh = MeshFactory.cylinder(1.31, 0.16, 24)
-		band.material_override = rust
-		band.position = Vector3(rx, 2.2, 0.0)
-		band.rotation = Vector3(0.0, 0.0, PI * 0.5)
-		node.add_child(band)
-	_b.add_mesh_box(Vector3(0.7, 0.35, 0.7), Vector3(0.0, 3.55, 0.0), steel,
-		Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(0.5, 0.12, 0.5), Vector3(0.0, 3.76, 0.0), rust,
-		Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(0.28, 0.45, 1.6), Vector3(length * 0.5, 1.0, 0.0), steel,
-		Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(0.28, 0.45, 1.6), Vector3(-length * 0.5, 1.0, 0.0), steel,
-		Vector3.ZERO, node)
-	_b.add_collision_box(node, Vector3(length, 3.45, 2.65), Vector3(0.0, 1.75, 0.0),
-		0.0, "ColisioCisterna")
-
-
-func build_flatbed(parent: Node3D, pos: Vector3, yaw_deg: float, length: float,
-		node_name: String) -> void:
-	var node := Node3D.new()
-	node.name = node_name
-	node.position = pos
-	node.rotation_degrees.y = yaw_deg
-	parent.add_child(node)
-	var steel: Material = _b.mat("rail_steel")
-	var dark: Material = _b.mat("charcoal")
-	var rust: Material = _b.mat("rust")
-	var planks: Material = _b.mat("planks")
-	_build_bogies(node, length)
-	_b.add_mesh_box(Vector3(length, 0.38, 2.35), Vector3(0.0, 1.05, 0.0), dark,
-		Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(length - 0.2, 0.16, 2.45), Vector3(0.0, 1.32, 0.0),
-		planks, Vector3.ZERO, node)
-	for side: float in [-1.0, 1.0]:
-		for i in range(5):
-			var px := -length * 0.38 + float(i) * length * 0.19
-			_b.add_mesh_box(Vector3(0.14, 0.85, 0.14),
-				Vector3(px, 1.82, side * 1.12), steel, Vector3.ZERO, node)
-		_b.add_mesh_box(Vector3(length - 0.4, 0.12, 0.12),
-			Vector3(0.0, 2.24, side * 1.12), steel, Vector3.ZERO, node)
-	# Càrrega: caixes i bigues.
-	for spec in [[-2.6, 2.06, 0.0], [-0.8, 2.06, 0.0], [1.4, 1.86, 0.35]]:
-		_b.add_mesh_box(Vector3(1.5, 1.2, 1.5),
-			Vector3(float(spec[0]), float(spec[1]), float(spec[2])), _b.mat("wood_dark"),
-			Vector3(0.0, 0.12 * float(spec[0]), 0.0), node)
-	for i in range(3):
-		_b.add_mesh_box(Vector3(length * 0.32, 0.18, 0.2),
-			Vector3(length * 0.24, 1.65 + float(i) * 0.24, -0.45 + float(i) * 0.35),
-			rust, Vector3(0.0, 0.08 * float(i), 0.03), node)
-	_b.add_mesh_box(Vector3(0.3, 0.45, 1.6), Vector3(length * 0.5, 1.0, 0.0), steel,
-		Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(0.3, 0.45, 1.6), Vector3(-length * 0.5, 1.0, 0.0), steel,
-		Vector3.ZERO, node)
-	_b.add_collision_box(node, Vector3(length, 3.1, 2.65), Vector3(0.0, 1.55, 0.0),
-		0.0, "ColisioPlataforma")
-
-
-func _build_bogies(node: Node3D, length: float) -> void:
-	var steel: Material = _b.mat("rail_steel")
-	var dark: Material = _b.mat("charcoal")
-	for bx: float in [-length * 0.31, length * 0.31]:
-		_b.add_mesh_box(Vector3(2.2, 0.34, 2.2), Vector3(bx, 0.68, 0.0), dark,
-			Vector3.ZERO, node)
-		for wx: float in [bx - 0.72, bx + 0.72]:
-			for side: float in [-1.0, 1.0]:
-				var wheel := MeshInstance3D.new()
-				wheel.mesh = MeshFactory.cylinder(0.48, 0.22, 20)
-				wheel.material_override = steel
-				wheel.position = Vector3(wx, 0.58, side * 0.78)
-				wheel.rotation = Vector3(PI * 0.5, 0.0, 0.0)
-				node.add_child(wheel)
-				# Brida/ contrapès de la roda.
-				_b.add_mesh_box(Vector3(0.36, 0.24, 0.2),
-					Vector3(wx, 0.58, side * 0.78), steel, Vector3.ZERO, node)
-		_b.add_mesh_box(Vector3(1.8, 0.16, 0.16), Vector3(bx, 0.46, 0.86), steel,
-			Vector3.ZERO, node)
-		_b.add_mesh_box(Vector3(1.8, 0.16, 0.16), Vector3(bx, 0.46, -0.86), steel,
-			Vector3.ZERO, node)
-
-
-func _build_signals(root: Node3D) -> void:
-	var steel: Material = _b.mat("steel")
-	var dark: Material = _b.mat("soot")
-	var red: Material = _b.mat("signal_red")
-	var amber: Material = _b.mat("signal_amber")
-	var signal_specs := [[-6.8, 10.2, 0.0], [6.8, 15.2, PI], [-6.8, 20.2, 0.0],
-		[6.8, 25.2, PI]]
-	for spec in signal_specs:
-		var p := Vector3(float(spec[0]), 0.0, float(spec[1]))
-		var yaw := float(spec[2])
-		_b.add_mesh_box(Vector3(0.28, 0.32, 0.28), p + Vector3(0.0, 0.16, 0.0),
-			_b.mat("limestone_dark"), Vector3.ZERO, root)
-		_b.add_mesh_cylinder(0.08, 3.35, p + Vector3(0.0, 1.83, 0.0), steel,
-			Vector3.ZERO, root)
-		_b.add_mesh_box(Vector3(0.5, 0.95, 0.34), p + Vector3(0.0, 3.55, 0.0), dark,
-			Vector3(0.0, yaw, 0.0), root)
-		var face_dir := Vector3(sin(yaw), 0.0, cos(yaw)) * -0.19
-		_b.add_mesh_cylinder(0.15, 0.06, p + Vector3(0.0, 3.78, 0.0) + face_dir, red,
-			Vector3(PI * 0.5, yaw, 0.0), root)
-		_b.add_mesh_cylinder(0.13, 0.06, p + Vector3(0.0, 3.42, 0.0) + face_dir, amber,
-			Vector3(PI * 0.5, yaw, 0.0), root)
-		_b.add_collision_box(root, Vector3(0.35, 3.6, 0.35), p + Vector3(0.0, 1.8, 0.0),
-			0.0, "ColisioSenyal")
+## Semàfor de braç amb escala i dues llanternes. El de dalt encara crema.
+func _signals(root: Node3D) -> void:
+	var mesh = MESH.new(root, "Semafors", MATERIALS.pieces())
+	for i in SIGNALS.size():
+		var spec: Array = SIGNALS[i]
+		var p := Vector3(spec[0], 0.0, spec[1])
+		var turn := Basis(Vector3.UP, spec[2])
+		mesh.box(&"formigo", p + Vector3.UP * 0.12, Vector3(0.62, 0.42, 0.62), CONCRETE)
+		STONE.lathe(mesh, &"xapa", p, [[0.13, 0.30], [0.12, 0.42], [0.085, 0.50], [0.060, 5.10], [0.10, 5.14], [0.10, 5.22], [0.03, 5.34], [0.06, 5.46], [0.004, 5.62]], Color(0.68, 0.64, 0.55), 10)
+		for s: float in [-0.13, 0.13]:
+			mesh.rod(&"metall", p + turn * Vector3(s, 0.32, 0.16), p + turn * Vector3(s, 4.70, 0.16), 0.014, STEEL, 4)
+		for k in 14:
+			mesh.rod(&"metall", p + turn * Vector3(-0.13, 0.62 + 0.29 * k, 0.16), p + turn * Vector3(0.13, 0.62 + 0.29 * k, 0.16), 0.010, STEEL, 4)
+		# Braç: aturat a mitges o caigut del tot.
+		var angle: float = [0.0, 0.62, -0.95, 0.12][i]
+		var arm := turn * Basis(Vector3.BACK, angle)
+		var pivot := p + Vector3.UP * 4.72 + turn.z * -0.12
+		mesh.box(&"obra", pivot + arm.x * 0.62, Vector3(1.24, 0.24, 0.03), Color(0.56, 0.13, 0.09), arm)
+		mesh.box(&"obra", pivot + arm.x * 0.92, Vector3(0.18, 0.242, 0.036), Color(0.78, 0.75, 0.66), arm)
+		var face := -turn.z
+		for y: float in [4.16, 3.72]:
+			var c := p + Vector3.UP * y + face * 0.17
+			mesh.box(&"xapa", c, Vector3(0.28, 0.34, 0.24), STEEL.darkened(0.3), turn)
+			STONE.spin(mesh, &"metall", c, face, [[0.13, 0.10], [0.13, 0.24], [0.11, 0.24], [0.10, 0.13]], STEEL.darkened(0.2), 12)
+		for lamp: Array in [[4.16, "signal_red"], [3.72, "signal_amber"]]:
+			_b.add_mesh_cylinder(0.098, 0.03, p + Vector3.UP * float(lamp[0]) + face * 0.30, _b.mat(lamp[1]), Vector3(PI * 0.5, spec[2], 0.0), root)
+		_b.add_collision_box(root, Vector3(0.45, 3.6, 0.45), p + Vector3(0.0, 1.8, 0.0), 0.0, "ColisioSenyal")
 		var light := OmniLight3D.new()
 		light.name = "LlumSenyal"
-		light.position = p + Vector3(0.0, 3.8, 0.0) + face_dir * 2.0
+		light.position = p + Vector3.UP * 4.16 + face * 0.55
 		light.light_color = Color(1.0, 0.18, 0.12)
-		light.light_energy = 1.5
+		light.light_energy = 1.3
 		light.omni_range = 5.5
 		light.shadow_enabled = false
 		root.add_child(light)
+	mesh.commit()
 
 
-func _build_bedside_debris(root: Node3D) -> void:
-	# Fustes, barrils i runa fora del pas de vianants.
-	_b.raso("barrel", Vector3(-38.0, 0.0, 30.0), 0.0, 1.0, true, "BarrilViesA", root)
+## Pals de telègraf amb aïlladors i els fils que encara aguanten.
+func _telegraph(root: Node3D) -> void:
+	var mesh = MESH.new(root, "Telegraf", MATERIALS.pieces())
+	for i in POLES_X.size():
+		var p := Vector3(POLES_X[i], 0.0, POLES_Z)
+		mesh.cylinder(&"obra", p + Vector3.DOWN * 0.05, 0.15, 7.9, WOOD.lightened(0.08), 9, 0.10)
+		for y: float in [7.35, 6.75]:
+			mesh.box(&"obra", p + Vector3(0.12, y, 0.0), Vector3(0.10, 0.13, 1.90), WOOD)
+			for k in 4:
+				STONE.lathe(mesh, &"obra", p + Vector3(0.12, y + 0.06, 0.55 * (k - 1.5)), [[0.02, 0.0], [0.02, 0.06], [0.055, 0.07], [0.05, 0.17], [0.004, 0.20]], Color(0.66, 0.72, 0.68), 7)
+		_b.add_collision_box(root, Vector3(0.34, 4.0, 0.34), p + Vector3.UP * 2.0, 0.0, "ColisioPalTelegraf")
+		if i == POLES_X.size() - 1:
+			continue
+		var q := Vector3(POLES_X[i + 1], 0.0, POLES_Z)
+		for k in 6:
+			if k == 4 and i == 1:
+				continue
+			var off := Vector3(0.12, 7.50 if k < 4 else 6.90, 0.55 * (k % 4 - 1.5))
+			SCRAP.cable(mesh, p + off, q + off, 0.55 + 0.08 * (k % 3), 0.008)
+	mesh.commit()
+
+
+## Mates seques entre les travesses i als marges.
+func _weeds(mesh) -> void:
+	for i in 420:
+		var p := Vector3(_rng.randf_range(-41.0, 41.0), 0.0, _rng.randf_range(8.6, 30.6))
+		if absf(p.x) < 3.2 or (absf(p.x - 28.0) < 3.0 and p.z > 28.0):
+			continue
+		var size := _rng.randf_range(0.14, 0.40)
+		var tone := WEED[_rng.randi() % WEED.size()].darkened(_rng.randf() * 0.3)
+		for k in 11:
+			var a := TAU * k / 11.0 + _rng.randf()
+			var out := Vector3(cos(a), 0.0, sin(a))
+			var side := Vector3(-out.z, 0.0, out.x) * 0.007
+			var tip := p + out * size * 0.5 + Vector3.UP * size * _rng.randf_range(0.7, 1.2)
+			var mid := p + out * size * 0.16 + Vector3.UP * size * 0.55
+			mesh.quad(&"tela", p - side, p + side, mid + side, mid - side, tone)
+			mesh.quad(&"tela", mid - side, mid + side, tip, tip, tone.lightened(0.10))
+
+
+func _debris(root: Node3D) -> void:
+	_b.raso("barrel", Vector3(-39.4, 0.0, 30.4), 0.0, 1.0, true, "BarrilViesA", root)
 	_b.raso("crate", Vector3(-35.8, 0.0, 30.4), 12.0, 0.95, true, "CaixaViesA", root)
-	_b.raso("rubble", Vector3(36.0, 0.0, 29.2), 25.0, 0.95, false, "RunaViesA", root)
-	_b.raso("rubble", Vector3(-38.2, 0.0, 9.4), -20.0, 0.9, false, "RunaViesB", root)
-	_b.raso("crate", Vector3(38.0, 0.0, 10.0), -15.0, 0.95, true, "CaixaViesB", root)
-	_b.raso("barrel", Vector3(39.2, 0.0, 11.0), 0.0, 1.0, true, "BarrilViesB", root)
+	_b.raso("rubble", Vector3(-36.6, 0.0, 14.5), -20.0, 0.9, false, "RunaViesB", root)
+	_b.raso("crate", Vector3(38.0, 0.0, 9.4), -15.0, 0.95, true, "CaixaViesB", root)
+	_b.raso("barrel", Vector3(39.4, 0.0, 9.3), 0.0, 1.0, true, "BarrilViesB", root)

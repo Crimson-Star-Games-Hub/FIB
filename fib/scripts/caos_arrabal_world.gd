@@ -9,6 +9,7 @@ extends "res://scripts/district_world.gd"
 ##   - `caos_arrabal_buildings.gd`: Cobertizo amb banc de fabricació, Posada,
 ##     Barracas del Barranco, cases del perímetre, pas tallat al Casco Viejo i
 ##     skyline de fons.
+##   - `caos_arrabal_blocks.gd`: blocs brutalistes, palmeres i skyline.
 ##   - `ArrabalSpawner` (node germà): Mateo, la Encarna, la Tomasa i veïns.
 ##
 ## Convenció: X cap a l'est, Z cap al sud, Y amunt. El jugador arriba pel sud
@@ -19,6 +20,8 @@ const TERRAIN_SCRIPT := preload("res://scripts/caos_arrabal_terrain.gd")
 const GATE_SCRIPT := preload("res://scripts/caos_arrabal_gate.gd")
 const MARKET_SCRIPT := preload("res://scripts/caos_arrabal_market.gd")
 const BUILDINGS_SCRIPT := preload("res://scripts/caos_arrabal_buildings.gd")
+const BLOCKS_SCRIPT := preload("res://scripts/caos_arrabal_blocks.gd")
+const DistrictShadowsScript := preload("res://scripts/district_shadows.gd")
 const StaticBatcherScript := preload("res://scripts/static_batcher.gd")
 
 const BOUND_HALF_X := 44.0
@@ -33,6 +36,8 @@ func _ready() -> void:
 	GATE_SCRIPT.new(_b).build(self)
 	MARKET_SCRIPT.new(_b).build(self)
 	BUILDINGS_SCRIPT.new(_b).build(self)
+	BLOCKS_SCRIPT.new(_b).build(self)
 	_build_bounds(BOUND_HALF_X, BOUND_Z0, BOUND_Z1, BOUND_HEIGHT)
 	_apply_night_lights()
 	StaticBatcherScript.bake_deferred(self)
+	DistrictShadowsScript.build_deferred(self, ["HeroDressing"])

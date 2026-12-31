@@ -4,6 +4,8 @@ tags: [disseny, plan, ciudad_caos]
 
 # Pla de Ciudad Caos
 
+> **Redisseny visual proposat (2026-12-30):** [[Pla de Ciudad Caos 2.0]] substituirà la secció 4 (estil arquitectònic) quan s'aprovi.
+
 > **Estat:** disseny tancat i implementació en curs (2026-12-24). **Fases 1, 2, 3 i 4 implementades i jugables** (El Arrabal, El Casco Viejo amb El Coso i l'Hospital de la Caritat, El Ensanche amb l'Embaixada de la CdE i La Estación amb l'Almacén). Resta la Fase 5 de contingut i poliment.
 
 Ciudad Caos és l'antiga **Múrcia**, la ciutat que, segons el Doctor Garcia, «mai es va refer completament»: anarquia total, fam i desesperació, sense un poder únic que la governi. És la destinació natural després de la [[Missió Successió]] (tots els epílegs hi acaben marxant) i el lloc on han de tancar sentit les missions d'origen pendents (ambaixada de la CdE, ràdio d'alt rang, font d'esclaus i aliances amb faccions secundàries).

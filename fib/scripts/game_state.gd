@@ -606,7 +606,9 @@ func discover_map_room_at(map_id: String, floor_idx: int, x: float, z: float) ->
 	for r in rooms:
 		if not (r is Dictionary):
 			continue
-		if x >= float(r.x0) and x <= float(r.x1) and z >= float(r.z0) and z <= float(r.z1):
+		var reach := float(r.get("reach", 0.0))
+		if x >= float(r.x0) - reach and x <= float(r.x1) + reach \
+				and z >= float(r.z0) - reach and z <= float(r.z1) + reach:
 			var room_name := String(r.get("name", ""))
 			if room_name.is_empty():
 				continue

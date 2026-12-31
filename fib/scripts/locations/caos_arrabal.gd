@@ -3,17 +3,28 @@ extends "res://scripts/locations/location_def.gd"
 
 # --- Plànol de Ciudad Caos · El Arrabal (exterior) ---------------------------
 # Coordenades de `scripts/caos_arrabal_world.gd` (X −44..+44, Z −38..+46).
-# El jugador arriba pel sud (Control de la Carretera) i camina cap al nord:
-# el mercat queda a l'oest, les barraques a l'est i la posada al nord-est.
+# El jugador arriba pel sud (Control de la Carretera) i puja per l'avinguda cap
+# al pas del nord: mercat, Cobertizo i pista a ponent; plaça, Posada i
+# barraques a llevant.
 const MAP_ROOMS: Array = [
-	{"name": "Control de la Carretera", "floor": 0, "x0": -12.0, "x1": 12.0, "z0": 32.0, "z1": 46.0, "label": "Control", "icon": "gate", "kind": "building", "desc": "Control d'accés a Ciudad Caos, al sud."},
-	{"name": "Carrer de la Carretera", "floor": 0, "x0": -8.0, "x1": 8.0, "z0": 22.0, "z1": 32.0, "label": false, "kind": "street", "desc": "Carrer que puja del control cap al mercat."},
-	{"name": "Mercado de la Chapa", "floor": 0, "x0": -34.0, "x1": 4.0, "z0": -8.0, "z1": 22.0, "label": "Mercado", "icon": "market", "kind": "building", "desc": "Mercado de la Chapa, a l'oest."},
-	{"name": "Cobertizo", "floor": 0, "x0": -44.0, "x1": -34.0, "z0": -8.0, "z1": 18.0, "label": "Cobertizo", "icon": "house", "kind": "building", "desc": "Cobertizo, al costat de ponent del mercat."},
-	{"name": "Plaza del Arrabal", "floor": 0, "x0": 4.0, "x1": 16.0, "z0": -12.0, "z1": 24.0, "label": false, "icon": "plaza", "kind": "plaza", "desc": "Plaça del Arrabal, al centre."},
-	{"name": "Barracas del Barranco", "floor": 0, "x0": 16.0, "x1": 44.0, "z0": -12.0, "z1": 24.0, "label": "Barracas", "icon": "tent", "kind": "building", "desc": "Barracas del Barranco, a l'est."},
-	{"name": "Posada", "floor": 0, "x0": 4.0, "x1": 30.0, "z0": -38.0, "z1": -12.0, "label": "Posada", "icon": "motel", "kind": "building", "desc": "Posada del Arrabal, al nord-est."},
-	{"name": "Paso al Casco Viejo", "floor": 0, "x0": -4.0, "x1": 4.0, "z0": -38.0, "z1": -8.0, "label": false, "kind": "street", "desc": "Pas que surt cap al Casco Viejo."},
+	{"name": "Control de la Carretera", "floor": 0, "x0": -11.5, "x1": 14.5, "z0": 32.0, "z1": 43.2, "label": "Control", "icon": "gate", "kind": "street", "desc": "Control d'accés a Ciudad Caos, al sud, amb l'autobús encallat."},
+	{"name": "Carrer de la Carretera", "floor": 0, "x0": -11.5, "x1": 17.4, "z0": -9.0, "z1": 32.0, "label": false, "kind": "street", "desc": "Avenida de la Fama, que puja del control cap al mercat."},
+	{"name": "Carrer dels Baixos", "floor": 0, "x0": -44.0, "x1": -11.5, "z0": -15.0, "z1": 30.2, "label": false, "kind": "street", "desc": "Carrers de ponent, entre els blocs, el Cobertizo i el mercat."},
+	{"name": "Pista del Solar", "floor": 0, "x0": -34.0, "x1": -9.2, "z0": -36.0, "z1": -13.0, "label": "Pista", "kind": "terrain", "desc": "Solar de ponent amb la pista de futbet del barri."},
+	{"name": "Mercado de la Chapa", "floor": 0, "x0": -32.6, "x1": -4.6, "z0": -9.0, "z1": 21.0, "label": "Mercado", "icon": "market", "kind": "market", "desc": "Mercado de la Chapa: parades sota coberts de xapa i foguera."},
+	{"name": "Cobertizo", "floor": 0, "x0": -44.0, "x1": -32.8, "z0": -1.4, "z1": 10.4, "label": "Cobertizo", "icon": "house", "kind": "building", "reach": 3.0, "desc": "Cobertizo, taller amb banc de fabricació als baixos del bloc de ponent."},
+	{"name": "Plaza del Arrabal", "floor": 0, "x0": 4.6, "x1": 24.0, "z0": -16.8, "z1": 13.4, "label": false, "icon": "plaza", "kind": "plaza", "desc": "Plaça del Arrabal, davant de la Posada."},
+	{"name": "Barracas del Barranco", "floor": 0, "x0": 17.4, "x1": 43.5, "z0": -12.8, "z1": 27.5, "label": "Barracas", "icon": "tent", "kind": "terrain", "desc": "Barracas del Barranco: tendes, xapa i horts entre els blocs."},
+	{"name": "Posada", "floor": 0, "x0": 10.0, "x1": 22.2, "z0": -34.4, "z1": -17.1, "label": "Posada", "icon": "motel", "kind": "building", "reach": 3.0, "desc": "Posada del Arrabal, amb el taulell a la plaça."},
+	{"name": "Paso al Casco Viejo", "floor": 0, "x0": -9.2, "x1": 30.0, "z0": -38.0, "z1": -9.0, "label": false, "kind": "street", "desc": "Pas que surt cap al Casco Viejo."},
+]
+
+## Edificis on no s'entra, `[x0, x1, z0, z1]`: surten de `caos_arrabal_blocks.gd`.
+const MAP_BLOCKS: Array = [
+	[-46.0, -34.0, -36.2, -15.0], [-46.0, -33.0, 21.0, 27.0], [-46.0, -11.5, 30.2, 42.9], [-39.7, -29.8, 27.0, 30.2],
+	[-24.2, -14.3, 27.0, 30.2], [-46.0, -5.2, -40.0, -36.4], [5.2, 46.0, -40.0, -36.4], [30.0, 46.0, -36.2, -13.2],
+	[44.0, 46.0, -10.8, -2.1], [44.0, 46.0, 2.8, 11.5], [44.0, 46.0, 16.4, 25.1], [14.5, 46.0, 30.7, 42.9],
+	[17.2, 26.9, 27.5, 30.7], [32.4, 42.1, 27.5, 30.7], [9.6, 17.4, -5.6, 3.2], [9.4, 15.6, 13.6, 22.2],
 ]
 
 
@@ -24,7 +35,27 @@ func _init() -> void:
 	card_title = "Ciudad Caos · El Arrabal"
 	zone = "caos_arrabal"
 	weather_zone = "ciudad_caos"
-	ambience = &"exterior"
+	ambience = &"city"
+	# Barri popular: gent, motors, gossos i feina de xapa.
+	soundscape = {
+		"loops": [
+			[&"market_chatter", "XerramecaMercat", Vector3(-14.0, 1.8, 3.0), -15.0, 5.0, 32.0, [[8.0, 20.0]]],
+			[&"crowd", "VeusBarraques", Vector3(26.0, 1.6, 8.0), -20.0, 5.0, 30.0, [[7.0, 23.0]]],
+			[&"fire", "FogueraMercat", Vector3(-14.0, 0.8, 16.4), -13.0, 3.0, 20.0, []],
+			[&"generator", "MotorTorrePati", Vector3(13.5, 1.4, -1.2), -16.0, 4.0, 28.0, []],
+			[&"radio", "RadioFinestra", Vector3(12.5, 5.4, 17.9), -19.0, 2.5, 20.0, [[17.0, 23.5]]],
+			[&"wires", "VentTerrats", Vector3(0.0, 12.0, 0.0), -20.0, 8.0, 50.0, []],
+			[&"insects", "CigalesHorts", Vector3(39.0, 1.6, -6.5), -25.0, 3.5, 20.0, [[11.0, 18.0]]],
+			[&"crickets", "GrillsHorts", Vector3(38.0, 0.6, -6.5), -19.0, 4.0, 24.0, [[20.0, 6.0]]],
+		],
+		"calls": [
+			[&"hammer", "CopsCobertizo", Vector3(-31.3, 1.0, 4.5), -13.0, 4.0, 34.0, [[8.0, 19.0]], [7.0, 22.0], [0.92, 1.08]],
+			[&"sheet", "XapaMercat", Vector3(-20.0, 3.4, 0.0), -17.0, 4.0, 28.0, [], [14.0, 40.0], [0.7, 0.95]],
+			[&"cloth", "LonesMercat", Vector3(-9.0, 3.2, 8.0), -17.0, 3.0, 18.0, [], [8.0, 24.0], [0.7, 0.9]],
+			[&"plates", "PlatsPosada", Vector3(16.0, 1.2, -15.0), -17.0, 3.0, 20.0, [[12.0, 23.0]], [9.0, 28.0], [0.95, 1.1]],
+			[&"dog", "GosBarranco", Vector3(40.0, 1.0, 24.0), -22.0, 7.0, 70.0, [[19.0, 8.0]], [35.0, 95.0], [0.82, 0.96]],
+		],
+	}
 	provincial = &"ciudad_caos"
 	default_arrival = &"caos_arrabal_from_raso"
 
@@ -33,6 +64,7 @@ func _init() -> void:
 		"floors": ["EXTERIORS"],
 		"bounds": {"x0": -44.0, "x1": 44.0, "z0": -38.0, "z1": 46.0},
 		"rooms": MAP_ROOMS,
+		"blocks": MAP_BLOCKS,
 		"stairs": [],
 		"voids": {},
 	}
@@ -90,11 +122,6 @@ func _init() -> void:
 		"dust_centers": [Vector3(-14.0, 3.2, 6.0), Vector3(22.0, 2.8, 4.0),
 			Vector3(0.0, 3.0, 34.0)],
 		"insect_centers": [Vector3(24.0, 1.0, 10.0), Vector3(-20.0, 1.0, 16.0)],
-		"audio_focus": [
-			[&"fire", Vector3(-15.0, 1.0, 8.0), -13.0, 4.0, 20.0],
-			[&"wind", Vector3(0.0, 3.2, 16.0), -18.0, 7.0, 46.0],
-			[&"hum", Vector3(26.0, 2.0, 2.0), -24.0, 4.0, 14.0],
-		],
 	}
 	decals = {
 		"seed": 1204, "exterior": true, "floors": 26,
