@@ -658,6 +658,7 @@ func _update_stance(delta: float) -> void:
 		_block_toggled = false
 	var wants_block := (
 		can_act
+		and not GameState.build_mode
 		and not GameState.stamina.exhausted
 		and weapon != null
 		and melee
@@ -674,6 +675,7 @@ func _update_stance(delta: float) -> void:
 	var aim_held := Input.is_action_pressed("aim")
 	var wants_aim := (
 		can_act
+		and not GameState.build_mode
 		and weapon != null
 		and not Combat.is_melee(weapon)
 		and not _blocking
@@ -813,9 +815,21 @@ func _toggle_flashlight() -> void:
 
 # --- Combat -------------------------------------------------------------------
 
+## Amaga l'arma mentre les mans fan una altra cosa (construir) i la torna.
+func set_viewmodel_visible(on: bool) -> void:
+	if not on:
+		_cancel_reload()
+	if _viewmodel == null:
+		return
+	if on:
+		_viewmodel.refresh()
+	else:
+		_viewmodel.visible = false
+
+
 func _try_attack() -> void:
 	# Amb el bloqueig activat no s'ataca: cal deixar anar el botó dret.
-	if _blocking or _reloading:
+	if _blocking or _reloading or GameState.build_mode:
 		return
 	if _attack_timer > 0.0:
 		return

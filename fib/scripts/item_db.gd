@@ -6,149 +6,7 @@ class_name ItemDB
 ## En el joc definitiu, els objectes es definiran amb recursos .tres o una
 ## taula de dades; aquí n'hi ha prou per desenvolupar i provar.
 ##
-## Tots els objectes tenen la seva icona 2D als packs de `assets/Icons/`
-## (Doomsday, CyberCity i Other Worlds). La pantalla d'inventari les mostra.
-
-# --- Icones (packs de assets/Icons) -----------------------------------------
-
-const ICON_PISTOLA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Doomsday_Pistol2.png"
-)
-const ICON_PISTOLA_CASSOLANA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Doomsday_Pistol1.png"
-)
-const ICON_ESCOPETA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Doomsday_Shotgun1.png"
-)
-const ICON_BAT := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Doomsday_Bat1.png"
-)
-const ICON_BARRA_FERRO := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/MetalPipe1.png"
-)
-const ICON_ARC := preload(
-	"res://assets/Icons/CyberCity_Icons/CyberCity_Icons/Weapon_7.png"
-)
-const ICON_KIT_PRIMERS_AUXILIS := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/FirstAid1.png"
-)
-const ICON_SANT_CRIST := preload(
-	"res://assets/Icons/Other Worlds Icons/Other Worlds Icons/Shield1.png"
-)
-const ICON_BANDA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Sheet1.png"
-)
-const ICON_MUNICIO_PLOM := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/AmmoClip1.png"
-)
-const ICON_MUNICIO_ESCOPETA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Ammo_Shotgun1.png"
-)
-const ICON_BATERIA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Battery2.png"
-)
-const ICON_RADIO_ALT := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Battery2.png"
-)
-const ICON_FERRO_VELL := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/ScrapMetal2.png"
-)
-const ICON_FERRALLA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/ScrapMetal1.png"
-)
-const ICON_CARGOLS := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Tool_Screws1.png"
-)
-const ICON_PLASTIC := preload(
-	"res://assets/Icons/CyberCity_Icons/CyberCity_Icons/PlasticBin_1.png"
-)
-const ICON_CUIR := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/PatchworkCloth1.png"
-)
-const ICON_VI_BLANC := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Bottle6.png"
-)
-const ICON_VI_NEGRE := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Bottle5.png"
-)
-const ICON_CERVESA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Bottle10.png"
-)
-const ICON_CAVIAR := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Tin1.png"
-)
-const ICON_FILETS := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Meat1.png"
-)
-const ICON_CHAMPAGNE := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Bottle7.png"
-)
-const ICON_COGNAC := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Bottle9.png"
-)
-const ICON_WHISKEY := preload(
-	"res://assets/Icons/CyberCity_Icons/CyberCity_Icons/WhiskyDecanter_1.png"
-)
-const ICON_VODKA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Bottle14.png"
-)
-const ICON_XOCOLATES := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Food_Box1.png"
-)
-const ICON_PAPER := preload(
-	"res://assets/Icons/CyberCity_Icons/CyberCity_Icons/Paper_2.png"
-)
-const ICON_AMPOLLA_BUIDA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Bottle3.png"
-)
-const ICON_LLAUNA_ROVELLADA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Can5.png"
-)
-const ICON_PAPER_VELL := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/NewsPaper1.png"
-)
-const ICON_DRAP_BRUT := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Cloth1.png"
-)
-const ICON_PILA_ESGOTADA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Battery1.png"
-)
-const ICON_TASSA_TRENCADA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Cup4.png"
-)
-const ICON_TIZA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Drugs1.png"
-)
-const ICON_REMEI := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Bottle8.png"
-)
-const ICON_KIT_REPARACIO := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Tool_Toolbox1.png"
-)
-const ICON_QUITAPENAS := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Tool_Nails1.png"
-)
-const ICON_POLVORA := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Bag1.png"
-)
-const ICON_RACIONS := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/Box_Rations1.png"
-)
-const ICON_LLET := preload(
-	"res://assets/Icons/Doomsday Icons/Doomsday Icons/MilkCrate1.png"
-)
-const ICON_OUS := preload(
-	"res://assets/Icons/Other Worlds Icons/Other Worlds Icons/Food10.png"
-)
-const ICON_FORMATGE := preload(
-	"res://assets/Icons/Other Worlds Icons/Other Worlds Icons/Food9.png"
-)
-const ICON_VERDURES := preload(
-	"res://assets/Icons/Other Worlds Icons/Other Worlds Icons/Food2.png"
-)
-const ICON_VAINES := preload(
-	"res://assets/Icons/Other Worlds Icons/Other Worlds Icons/CoinGold1.png"
-)
+## La icona de cada objecte surt del seu model 3D (`ItemModel.icon`).
 
 ## Id de l'objecte que representa Vaines en mà. Els cadàvers humans el porten
 ## dins del botí i, en agafar-lo, se suma directament al saldo del jugador.
@@ -170,7 +28,7 @@ static func pistola_plom() -> ItemDef:
 		&"pistola_plom", "Pistola de Plom", ItemDef.Category.WEAPON,
 		2.0, 80, 1, Attribute.PLOM, 12.0, 0.0,
 		"Arma balística fiable. Fereix amb mal de tipus Plom.",
-		ICON_PISTOLA,
+		ItemModel.icon(&"pistola_plom"),
 		450.0,
 		false, 0.08, 2.0, 2.0, 12, 1.3
 	)
@@ -182,7 +40,7 @@ static func escopeta_rovell() -> ItemDef:
 		&"escopeta_rovell", "Escopeta Retallada", ItemDef.Category.WEAPON,
 		4.5, 140, 1, Attribute.ROVELL, 26.0, 0.0,
 		"Escopeta post-apocalíptica. Dispara perdigons: de prop és terrible, de lluny no fa res.",
-		ICON_ESCOPETA,
+		ItemModel.icon(&"escopeta_rovell"),
 		330.0,
 		false, 0.06, 2.5, 0.9, 6, 2.4
 	)
@@ -192,7 +50,7 @@ static func bat_violencia() -> ItemDef:
 		&"bat_violencia", "Bat de Violència", ItemDef.Category.WEAPON,
 		3.0, 45, 1, Attribute.VIOLENCIA, 15.0, 0.0,
 		"Blanca contundent. Mal de tipus Violència, pura força bruta.",
-		ICON_BAT,
+		ItemModel.icon(&"bat_violencia"),
 		540.0,
 		false, 0.10, 2.0, 1.8
 	)
@@ -205,7 +63,7 @@ static func barra_ferro() -> ItemDef:
 		&"barra_ferro", "Barra de ferro", ItemDef.Category.WEAPON,
 		2.2, 8, 1, Attribute.VIOLENCIA, 7.0, 0.0,
 		"Palanca de ferro rovellada i gruixuda. Contundent, però no gaire millor que els punys.",
-		ICON_BARRA_FERRO,
+		ItemModel.icon(&"barra_ferro"),
 		360.0,
 		false, 0.05, 1.75, 2.8
 	)
@@ -215,7 +73,7 @@ static func arc_voltage() -> ItemDef:
 		&"arc_voltage", "Arc Voltage", ItemDef.Category.WEAPON,
 		3.0, 260, 1, Attribute.VOLTAGE, 18.0, 0.0,
 		"Arma d'alta tecnologia. Mal de tipus Voltage. Gasta bateries.",
-		ICON_ARC,
+		ItemModel.icon(&"arc_voltage"),
 		420.0,
 		false, 0.12, 2.2, 1.5, 8, 2.0
 	)
@@ -228,7 +86,7 @@ static func pistola_casolana() -> ItemDef:
 		&"pistola_casolana", "Pistola cassolana", ItemDef.Category.WEAPON,
 		2.4, 55, 1, Attribute.PLOM, 9.0, 0.0,
 		"Pistola feta amb ferralla i cargols. Dispara, però no preguntis com.",
-		ICON_PISTOLA_CASSOLANA,
+		ItemModel.icon(&"pistola_casolana"),
 		270.0,
 		false, 0.04, 3.0, 2.6, 5, 1.8
 	)
@@ -242,7 +100,7 @@ static func quitapenas() -> ItemDef:
 		&"quitapenas", "Quitapenas", ItemDef.Category.WEAPON,
 		1.1, 30, ItemDef.UNLIMITED_STACK, Attribute.ROVELL, 7.0, 0.0,
 		"Un tros de metall amb un cargol lligat a la punta. Es llança contra l'enemic i fa mal de Rovell; es consumeix en llançar-lo.",
-		ICON_QUITAPENAS,
+		ItemModel.icon(&"quitapenas"),
 		300.0,
 		true,
 		0.08, 2.5, 1.2
@@ -258,7 +116,7 @@ static func kit_primers_auxilis() -> ItemDef:
 		&"kit_primers_auxilis", "Kit de primers auxilis", ItemDef.Category.CONSUMABLE,
 		0.4, 100, ItemDef.UNLIMITED_STACK, &"", 0.0, 80.0,
 		"Kit mèdic complet amb gases, desinfectant i sutures. Cura 80 PV (amplificat per Medicina).",
-		ICON_KIT_PRIMERS_AUXILIS
+		ItemModel.icon(&"kit_primers_auxilis")
 	)
 
 ## Relíquia única que el Rector Andrés dona com a recompensa de Successió.
@@ -276,7 +134,7 @@ static func sant_crist_del_raso() -> ItemDef:
 		&"sant_crist_del_raso", "Sant Crist del Raso", ItemDef.Category.ARMOR,
 		1.2, 320, 1, &"", 0.0, 0.0,
 		"Relíquia de plata i fusta beneïda per la parròquia d'El Raso. El qui la porta no camina sol.",
-		ICON_SANT_CRIST, 0.0, false, 0.0, 1.0, 0.0, 0, 1.5,
+		ItemModel.icon(&"sant_crist_del_raso"), 0.0, false, 0.0, 1.0, 0.0, 0, 1.5,
 		&"", &"", Color.WHITE, &"cloth", prot, true
 	)
 
@@ -285,7 +143,7 @@ static func banda_medicinal() -> ItemDef:
 		&"banda_medicinal", "Banda medicinal", ItemDef.Category.CONSUMABLE,
 		0.2, 25, ItemDef.UNLIMITED_STACK, &"", 0.0, 25.0,
 		"Cura 25 PV (amplificat per Medicina).",
-		ICON_BANDA
+		ItemModel.icon(&"banda_medicinal")
 	)
 
 ## Remei cassolà fet al banc de fabricació amb vi i draps. Cura menys que una
@@ -296,7 +154,7 @@ static func remei_cassola() -> ItemDef:
 		&"remei_cassola", "Remei cassolà", ItemDef.Category.CONSUMABLE,
 		0.25, 18, ItemDef.UNLIMITED_STACK, &"", 0.0, 18.0,
 		"Barreja de vi, draps i herbes seques. Cura 18 PV (amplificat per Medicina).",
-		ICON_REMEI
+		ItemModel.icon(&"remei_cassola")
 	)
 
 ## Bales que surten per cada unitat de botí: la munició es troba a grapats, no
@@ -313,7 +171,7 @@ static func municio_plom() -> ItemDef:
 		&"municio_plom", "Munició de Plom", ItemDef.Category.AMMO,
 		0.01, 1, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Munició balística per a armes de Plom.",
-		ICON_MUNICIO_PLOM
+		ItemModel.icon(&"municio_plom")
 	)
 
 static func municio_escopeta() -> ItemDef:
@@ -321,7 +179,7 @@ static func municio_escopeta() -> ItemDef:
 		&"municio_escopeta", "Cartutxos d'escopeta", ItemDef.Category.AMMO,
 		0.04, 3, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Cartutxos de perdigons per a armes de Rovell.",
-		ICON_MUNICIO_ESCOPETA
+		ItemModel.icon(&"municio_escopeta")
 	)
 
 static func bateria() -> ItemDef:
@@ -329,7 +187,7 @@ static func bateria() -> ItemDef:
 		&"bateria", "Bateria", ItemDef.Category.AMMO,
 		0.15, 14, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Munició de les armes de voltatge: cada una dona quatre trets. També serveix per a electrònica.",
-		ICON_BATERIA
+		ItemModel.icon(&"bateria")
 	)
 
 
@@ -340,7 +198,7 @@ static func ferro_vell() -> ItemDef:
 		&"ferro_vell", "Ferro vell", ItemDef.Category.JUNK,
 		1.0, 8, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Material per a Mecànica: modificar i construir.",
-		ICON_FERRO_VELL
+		ItemModel.icon(&"ferro_vell")
 	)
 
 static func ferralla() -> ItemDef:
@@ -348,7 +206,7 @@ static func ferralla() -> ItemDef:
 		&"ferralla", "Ferralla", ItemDef.Category.JUNK,
 		0.6, 5, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Xapa rovellada i restes metàl·liques. Material per a Mecànica.",
-		ICON_FERRALLA
+		ItemModel.icon(&"ferralla")
 	)
 
 static func cargols() -> ItemDef:
@@ -356,7 +214,7 @@ static func cargols() -> ItemDef:
 		&"cargols", "Cargols", ItemDef.Category.JUNK,
 		0.02, 2, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Cargols i visos de tota mida per a Mecànica.",
-		ICON_CARGOLS
+		ItemModel.icon(&"cargols")
 	)
 
 ## Pólvora negra per fabricar munició. És un material escàs: es troba al botí
@@ -366,7 +224,7 @@ static func polvora() -> ItemDef:
 		&"polvora", "Pólvora", ItemDef.Category.JUNK,
 		0.05, 6, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Pólvora negra per fabricar munició de Plom i cartutxos d'escopeta.",
-		ICON_POLVORA
+		ItemModel.icon(&"polvora")
 	)
 
 ## Kit de reparació d'armes. Les armes de Plom, Violència i Voltatge en
@@ -377,7 +235,7 @@ static func kit_reparacio() -> ItemDef:
 		&"kit_reparacio", "Kit de reparació", ItemDef.Category.JUNK,
 		0.4, 25, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Eines, grapes i recanvis per reparar una arma de Plom, Violència o Voltatge.",
-		ICON_KIT_REPARACIO
+		ItemModel.icon(&"kit_reparacio")
 	)
 
 static func plastic() -> ItemDef:
@@ -385,7 +243,7 @@ static func plastic() -> ItemDef:
 		&"plastic", "Plàstic", ItemDef.Category.JUNK,
 		0.25, 3, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Ampolles i estris de plàstic per reciclar.",
-		ICON_PLASTIC
+		ItemModel.icon(&"plastic")
 	)
 
 static func cuir() -> ItemDef:
@@ -393,7 +251,7 @@ static func cuir() -> ItemDef:
 		&"cuir", "Cuir", ItemDef.Category.JUNK,
 		0.35, 12, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Retalls de cuir gastat. Material per a roba i armadures.",
-		ICON_CUIR
+		ItemModel.icon(&"cuir")
 	)
 
 
@@ -408,7 +266,7 @@ static func ampolla_buida() -> ItemDef:
 		&"ampolla_buida", "Ampolla buida", ItemDef.Category.JUNK,
 		0.15, 0, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Ampolla de vidre buida i bruta. No serveix per a res.",
-		ICON_AMPOLLA_BUIDA
+		ItemModel.icon(&"ampolla_buida")
 	)
 
 static func llauna_rovellada() -> ItemDef:
@@ -416,7 +274,7 @@ static func llauna_rovellada() -> ItemDef:
 		&"llauna_rovellada", "Llauna rovellada", ItemDef.Category.JUNK,
 		0.08, 0, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Llauna esclafada i rovellada. Fa pudor fins i tot seca.",
-		ICON_LLAUNA_ROVELLADA
+		ItemModel.icon(&"llauna_rovellada")
 	)
 
 static func paper_vell() -> ItemDef:
@@ -424,7 +282,7 @@ static func paper_vell() -> ItemDef:
 		&"paper_vell", "Paper vell", ItemDef.Category.JUNK,
 		0.05, 0, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Diari xop i pamflets mullats. Ningú no els vol.",
-		ICON_PAPER_VELL
+		ItemModel.icon(&"paper_vell")
 	)
 
 static func drap_brut() -> ItemDef:
@@ -432,7 +290,7 @@ static func drap_brut() -> ItemDef:
 		&"drap_brut", "Drap brut", ItemDef.Category.JUNK,
 		0.1, 0, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Drap greixós i estripat. Massa brut fins i tot per a draps.",
-		ICON_DRAP_BRUT
+		ItemModel.icon(&"drap_brut")
 	)
 
 static func pila_esgotada() -> ItemDef:
@@ -440,7 +298,7 @@ static func pila_esgotada() -> ItemDef:
 		&"pila_esgotada", "Pila esgotada", ItemDef.Category.JUNK,
 		0.02, 0, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Pila sense càrrega. Només un tros de metall tòxic.",
-		ICON_PILA_ESGOTADA
+		ItemModel.icon(&"pila_esgotada")
 	)
 
 static func tassa_trencada() -> ItemDef:
@@ -448,7 +306,7 @@ static func tassa_trencada() -> ItemDef:
 		&"tassa_trencada", "Tassa trencada", ItemDef.Category.JUNK,
 		0.08, 0, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Tassa de ceràmica trencada. El broc encara talla.",
-		ICON_TASSA_TRENCADA
+		ItemModel.icon(&"tassa_trencada")
 	)
 
 
@@ -459,7 +317,7 @@ static func vi_blanc() -> ItemDef:
 		&"vi_blanc", "Vi blanc", ItemDef.Category.MISC,
 		0.75, 15, ItemDef.UNLIMITED_STACK, &"", 0.0, 5.0,
 		"Vi blanc de la celler de la mansio.",
-		ICON_VI_BLANC
+		ItemModel.icon(&"vi_blanc")
 	))
 
 static func vi_negre() -> ItemDef:
@@ -467,7 +325,7 @@ static func vi_negre() -> ItemDef:
 		&"vi_negre", "Vi negre", ItemDef.Category.MISC,
 		0.75, 18, ItemDef.UNLIMITED_STACK, &"", 0.0, 6.0,
 		"Vi negre afruitat, servit als banquets.",
-		ICON_VI_NEGRE
+		ItemModel.icon(&"vi_negre")
 	))
 
 static func cervesa() -> ItemDef:
@@ -475,7 +333,7 @@ static func cervesa() -> ItemDef:
 		&"cervesa", "Cervesa", ItemDef.Category.MISC,
 		0.5, 8, ItemDef.UNLIMITED_STACK, &"", 0.0, 4.0,
 		"Cervesa fosca de la cuina de serveis.",
-		ICON_CERVESA
+		ItemModel.icon(&"cervesa")
 	))
 
 static func caviar() -> ItemDef:
@@ -483,7 +341,7 @@ static func caviar() -> ItemDef:
 		&"caviar", "Caviar", ItemDef.Category.MISC,
 		0.2, 60, ItemDef.UNLIMITED_STACK, &"", 0.0, 8.0,
 		"Caviar negre, delicatessen de la noblesa.",
-		ICON_CAVIAR
+		ItemModel.icon(&"caviar")
 	))
 
 static func filets() -> ItemDef:
@@ -491,7 +349,7 @@ static func filets() -> ItemDef:
 		&"filets", "Filets", ItemDef.Category.MISC,
 		0.4, 25, ItemDef.UNLIMITED_STACK, &"", 0.0, 12.0,
 		"Filets de carn per al banquet.",
-		ICON_FILETS
+		ItemModel.icon(&"filets")
 	))
 
 static func champagne() -> ItemDef:
@@ -499,7 +357,7 @@ static func champagne() -> ItemDef:
 		&"champagne", "Champagne", ItemDef.Category.MISC,
 		0.8, 45, ItemDef.UNLIMITED_STACK, &"", 0.0, 7.0,
 		"Champagne per celebrar la festa.",
-		ICON_CHAMPAGNE
+		ItemModel.icon(&"champagne")
 	))
 
 static func cognac() -> ItemDef:
@@ -507,7 +365,7 @@ static func cognac() -> ItemDef:
 		&"cognac", "Cognac", ItemDef.Category.MISC,
 		0.7, 35, ItemDef.UNLIMITED_STACK, &"", 0.0, 5.0,
 		"Cognac anyenc del despatx privat.",
-		ICON_COGNAC
+		ItemModel.icon(&"cognac")
 	))
 
 static func whiskey() -> ItemDef:
@@ -515,7 +373,7 @@ static func whiskey() -> ItemDef:
 		&"whiskey", "Whiskey", ItemDef.Category.MISC,
 		0.7, 30, ItemDef.UNLIMITED_STACK, &"", 0.0, 5.0,
 		"Whiskey de malta, reserva.",
-		ICON_WHISKEY
+		ItemModel.icon(&"whiskey")
 	))
 
 static func vodka() -> ItemDef:
@@ -523,7 +381,7 @@ static func vodka() -> ItemDef:
 		&"vodka", "Vodka", ItemDef.Category.MISC,
 		0.7, 22, ItemDef.UNLIMITED_STACK, &"", 0.0, 4.0,
 		"Vodka gelada de la cuina.",
-		ICON_VODKA
+		ItemModel.icon(&"vodka")
 	))
 
 static func xocolates() -> ItemDef:
@@ -531,7 +389,7 @@ static func xocolates() -> ItemDef:
 		&"xocolates", "Xocolates", ItemDef.Category.MISC,
 		0.3, 12, ItemDef.UNLIMITED_STACK, &"", 0.0, 6.0,
 		"Caixa de xocolates artesanals.",
-		ICON_XOCOLATES
+		ItemModel.icon(&"xocolates")
 	))
 
 
@@ -542,7 +400,7 @@ static func llet() -> ItemDef:
 		&"llet", "Llet fresca", ItemDef.Category.MISC,
 		0.5, 10, ItemDef.UNLIMITED_STACK, &"", 0.0, 6.0,
 		"Llet fresca de la vaca de la casa ranchera de Paco.",
-		ICON_LLET
+		ItemModel.icon(&"llet")
 	))
 
 static func ous() -> ItemDef:
@@ -550,7 +408,7 @@ static func ous() -> ItemDef:
 		&"ous", "Ous de corral", ItemDef.Category.MISC,
 		0.15, 8, ItemDef.UNLIMITED_STACK, &"", 0.0, 8.0,
 		"Ous de corral, encara amb una mica de palla de l'hort.",
-		ICON_OUS
+		ItemModel.icon(&"ous")
 	))
 
 static func formatge() -> ItemDef:
@@ -558,7 +416,7 @@ static func formatge() -> ItemDef:
 		&"formatge", "Formatge curat", ItemDef.Category.MISC,
 		0.35, 18, ItemDef.UNLIMITED_STACK, &"", 0.0, 12.0,
 		"Formatge curat de la casa ranchera, fet amb llet de la seva pròpia vaca.",
-		ICON_FORMATGE
+		ItemModel.icon(&"formatge")
 	))
 
 static func verdures() -> ItemDef:
@@ -566,7 +424,7 @@ static func verdures() -> ItemDef:
 		&"verdures", "Verdures de l'hort", ItemDef.Category.MISC,
 		0.4, 9, ItemDef.UNLIMITED_STACK, &"", 0.0, 7.0,
 		"Tomàquets, cols i blat de moro acabats de collir de l'hort de Paco.",
-		ICON_VERDURES
+		ItemModel.icon(&"verdures")
 	))
 
 
@@ -581,7 +439,7 @@ static func racio() -> ItemDef:
 		&"racio", "Ració", ItemDef.Category.MISC,
 		RATION_WEIGHT, 10, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Ració compacta de menjar conservat. Serveix per pagar els viatges de llarg abast.",
-		ICON_RACIONS
+		ItemModel.icon(&"racio")
 	)
 
 
@@ -593,7 +451,7 @@ static func radio_alt_rang() -> ItemDef:
 		&"radio_alt_rang", "Ràdio d'alt rang", ItemDef.Category.MISC,
 		1.2, 220, 1, &"", 0.0, 0.0,
 		"Ràdio de banda alta del Tecnat d'Al-Andalus, amb xassis blindat i antena plegable. Porta el senyal més enllà de les runes.",
-		ICON_RADIO_ALT
+		ItemModel.icon(&"radio_alt_rang")
 	)
 
 
@@ -602,7 +460,7 @@ static func paper_contrasenya() -> ItemDef:
 		&"paper_contrasenya", "Paper amb la contrasenya", ItemDef.Category.MISC,
 		0.0, 0, 1, &"", 0.0, 0.0,
 		"Un paper doblegat amb una contrasenya escrita a mà. L'Alcalde l'ha donat per entrar a l'ordinador del búnker.",
-		ICON_PAPER
+		ItemModel.icon(&"paper_contrasenya")
 	))
 
 
@@ -614,7 +472,7 @@ static func nucli_sentinella() -> ItemDef:
 		&"nucli_sentinella", "Nucli de sentinella", ItemDef.Category.MISC,
 		0.6, 45, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"L'ull d'una sentinella, encara tebi. Qui entengui d'electrònica en deu voler treure alguna cosa.",
-		ICON_BATERIA
+		ItemModel.icon(&"nucli_sentinella")
 	)
 
 
@@ -624,7 +482,7 @@ static func reliquiari() -> ItemDef:
 		&"reliquiari", "Reliquiari dels màrtirs", ItemDef.Category.MISC,
 		0.9, 190, 1, &"", 0.0, 0.0,
 		"Capseta de bronze daurat amb un os a dins. Pesa més del que sembla, i no només a la mà.",
-		ICON_SANT_CRIST
+		ItemModel.icon(&"reliquiari")
 	)
 
 
@@ -633,7 +491,7 @@ static func registre_estacion() -> ItemDef:
 		&"registre_estacion", "Registre del Almacén de la Estación", ItemDef.Category.MISC,
 		0.1, 0, 1, &"", 0.0, 0.0,
 		"Llibreta de l'Almacén de la Estación: lots numerats, noms ratllats i destinacions que passen pel Coso i per la Casa de Canvi. Algú hi ha anotat «no tocar» al marge.",
-		ICON_PAPER
+		ItemModel.icon(&"registre_estacion")
 	))
 
 
@@ -644,7 +502,7 @@ static func vaines() -> ItemDef:
 		VAINES_ITEM_ID, "Vaines", ItemDef.Category.MISC,
 		0.0, 0, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Monedes de Vaines. En agafar-les s'afegeixen directament al teu saldo.",
-		ICON_VAINES
+		ItemModel.icon(VAINES_ITEM_ID)
 	))
 
 
@@ -656,7 +514,7 @@ static func nota_contracte() -> ItemDef:
 		&"nota_contracte", "Contracte GA 01502", ItemDef.Category.MISC,
 		0.0, 0, 1, &"", 0.0, 0.0,
 		"Contracte GA 01502. Destrueix la màquina del Búnker subterrani al Raso. Recompensa: 500 vaines.",
-		ICON_PAPER
+		ItemModel.icon(&"nota_contracte")
 	))
 
 ## Dosi de Tiza: metanfetamina barata que circula pel Motel de El Raso. En
@@ -667,7 +525,7 @@ static func tiza() -> ItemDef:
 		&"tiza", "Dosi de Tiza", ItemDef.Category.CONSUMABLE,
 		0.02, 40, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
 		"Dosi de Tiza, una metanfetamina barata i criminalment addictiva. Et puja la velocitat, l'atac cos a cos i la recàrrega durant uns minuts; després arriba la baixada, amb la vista borrosa i el cos més lent.",
-		ICON_TIZA
+		ItemModel.icon(&"tiza")
 	)
 
 

@@ -16,18 +16,17 @@ uniform sampler2D blotch_tex : filter_linear_mipmap, repeat_enable;
 uniform bool use_scar = false;
 uniform sampler2D scar_tex : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D scar_normal_tex : hint_normal, filter_linear_mipmap, repeat_disable;
-// Porta la textura a la reflectància real de cada to de pell.
-uniform float level = 1.0;
-// Relació vermell/verd mitjana del to: el que la supera de llarg són llavis.
-uniform float red_ratio = 1.6;
-uniform float normal_strength = 0.9;
+// Mitjana de la cara a la textura i color real que li toca al to de pell.
+uniform vec3 mean = vec3(0.6, 0.38, 0.26);
+uniform vec3 target = vec3(0.5, 0.3, 0.2);
+uniform float contrast = 1.25;
+uniform float normal_strength = 0.55;
 uniform float pore_strength = 0.55;
 uniform float pore_scale = 26.0;
 uniform float roughness = 0.52;
 uniform float specular_f0 = 0.028;
 uniform float scatter = 1.0;
 // Correcció del color de cada to (els blancs de les fotos tiren a rosa).
-uniform vec3 warmth = vec3(1.0);
 
 // Propis de cada persona: comparteixen material.
 // 0 a les malles sense colors de vèrtex (braços en primera persona).
@@ -39,10 +38,9 @@ instance uniform float blotch_offset = 0.0;
 
 varying vec3 soft_normal;
 
-// Illa UV de la cavitat de la boca: passa a pocs mil·límetres de la galta i la
-// travessava. Les seves normals miren endins, i per tant així s'encongeix.
+// Illa UV de l'interior de la boca: hi arriba poca llum.
 const vec2 MOUTH_UV_MIN = vec2(0.772, 0.855);
-const float MOUTH_SHRINK = 0.010;
+const float MOUTH_DARK = 0.22;
 const vec3 DIRT_COLOR = vec3(0.115, 0.085, 0.060);
 
 // Punts rodons repartits a l'atzar, de mides i intensitats diferents.
@@ -53,12 +51,6 @@ float spots(vec2 p) {
 	return (1.0 - smoothstep(size * 0.5, size, distance(fract(p), 0.3 + 0.4 * h.xy))) * step(0.45, h.z) * h.x;
 }
 
-void vertex() {
-	if (UV.x > MOUTH_UV_MIN.x && UV.y > MOUTH_UV_MIN.y) {
-		VERTEX += NORMAL * MOUTH_SHRINK;
-	}
-}
-
 void fragment() {
 	vec4 zone = mix(vec4(1.0, 0.40, 0.0, 0.0), COLOR, zones);
 	vec3 base = texture(albedo_tex, UV).rgb;
@@ -66,14 +58,15 @@ void fragment() {
 	vec3 pore = texture(pore_tex, UV * pore_scale).rgb;
 	vec2 fine = texture(pore_tex, UV * pore_scale * 3.7).rg - 0.5;
 	vec2 relief = (pore.rg - 0.5) + fine * 0.6;
+	base = target * pow(base / mean, vec3(contrast));
 	float scar = 0.0;
 	if (use_scar) {
 		vec4 s = texture(scar_tex, UV);
 		scar = s.a;
-		base = mix(base, s.rgb, scar);
+		base = mix(base, target * pow(s.rgb / mean, vec3(contrast)), scar);
 		n = mix(n, texture(scar_normal_tex, UV).rgb, scar);
 	}
-	float lips = smoothstep(1.35, 1.75, base.r / max(base.g, 0.004) / red_ratio);
+	float lips = smoothstep(1.35, 1.75, base.r / max(base.g, 0.004) * target.g / target.r);
 	n.xy += relief * pore_strength * (1.0 - lips * 0.5);
 	soft_normal = NORMAL;
 	NORMAL_MAP = n;
@@ -84,7 +77,6 @@ void fragment() {
 	float broad = texture(blotch_tex, UV * 3.1 + shift).r;
 	float small = texture(blotch_tex, UV * 13.0 + shift).r;
 	float mottle = broad * 0.6 + small * 0.4 - 0.5;
-	base *= level * warmth;
 	base *= 1.0 + mottle * 0.22;
 	float blood = (zone.b * (0.55 + small * 0.4) + max(mottle, 0.0) * 0.30) * mix(0.55, 1.0, scatter);
 	base *= mix(vec3(1.0), vec3(1.05, 0.82, 0.72), clamp(blood, 0.0, 1.0));
@@ -100,10 +92,14 @@ void fragment() {
 	base = mix(base, base * vec3(0.42, 0.40, 0.39), beard * 0.85);
 	// Brutícia i suor seca, sobretot on la pell fa plec.
 	float grime = dirt * clamp(smoothstep(0.42, 0.75, broad * 0.6 + small * 0.4) + (1.0 - zone.r) * 0.9, 0.0, 1.0);
-	base = mix(base, DIRT_COLOR * (0.6 + level * 0.4), grime * 0.55);
+	base = mix(base, DIRT_COLOR, grime * 0.55);
 
+	// Interior de la boca: hi arriba poca llum.
+	if (UV.x > MOUTH_UV_MIN.x && UV.y > MOUTH_UV_MIN.y) {
+		base *= MOUTH_DARK;
+	}
 	float cavity = mix(0.45, 1.0, zone.r);
-	ALBEDO = base * mix(vec3(0.66, 0.50, 0.46), vec3(1.0), smoothstep(0.10, 0.75, zone.r));
+	ALBEDO = min(base * mix(vec3(0.66, 0.50, 0.46), vec3(1.0), smoothstep(0.10, 0.75, zone.r)), vec3(0.9));
 	float rough = roughness + 0.17 - zone.g * 0.15 - lips * 0.12 - scar * 0.08;
 	rough += (small - 0.5) * 0.12 + length(relief) * 0.22 + beard * 0.12 + grime * 0.15;
 	ROUGHNESS = clamp(rough, 0.24, 1.0);

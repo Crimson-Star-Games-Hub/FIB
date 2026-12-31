@@ -92,6 +92,12 @@ func _build_road(root: Node3D) -> void:
 	var shoulder := PBR_LIBRARY.make(&"forest_gravel")
 	_add_ribbon(road, "VoralsCiutat", SHOULDER_WIDTH, SHOULDER_TOP_OFFSET, shoulder)
 	_add_ribbon(road, "AsfaltCiutat", ROAD_WIDTH, ROAD_TOP_OFFSET, asphalt)
+	# Passat el control, la carretera segueix bosc endins i es perd en un revolt.
+	var beyond := RasoExits.curve(RasoExits.CITY)
+	RasoRoadBuilder.build_ribbon(road, "VoralsMesEnlla", beyond, -SHOULDER_WIDTH * 0.5,
+		SHOULDER_WIDTH * 0.5, SHOULDER_TOP_OFFSET, shoulder)
+	RasoRoadBuilder.build_ribbon(road, "AsfaltMesEnlla", beyond, -ROAD_WIDTH * 0.5,
+		ROAD_WIDTH * 0.5, ROAD_TOP_OFFSET, asphalt)
 	# Col·lisió de la calçada, enrasada amb la cara de l'asfalt.
 	var body := StaticBody3D.new()
 	body.name = "ColisioCalzadaCiutat"
@@ -292,20 +298,13 @@ func _open_barrier(animated: bool) -> void:
 # ============================================================================
 
 func _build_puddles(root: Node3D) -> void:
-	var mud := PBR_LIBRARY.make(&"camp_mud")
 	for i in range(PUDDLES.size()):
 		var spec: Array = PUDDLES[i]
 		var x := float(spec[0])
 		var z := float(spec[1])
-		var mi := MeshInstance3D.new()
-		mi.name = "BassaCiutat%d" % i
-		mi.mesh = MeshFactory.cylinder(1.0, 0.012, 14)
-		mi.material_override = mud
-		mi.position = Vector3(x, float(TERRAIN_SCRIPT.ground_y(x, z)) + 0.058 + 0.001 * float(i), z)
-		mi.scale = Vector3(float(spec[2]), 1.0, float(spec[3]))
-		mi.rotation.y = _rng.randf_range(0.0, TAU)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(mi)
+		MudMarks.patch(root, "BassaCiutat%d" % i,
+			Vector3(x, float(TERRAIN_SCRIPT.ground_y(x, z)) + 0.058 + 0.001 * float(i), z),
+			Vector2(float(spec[2]), float(spec[3])), _rng.randf_range(0.0, TAU))
 
 
 func _build_exit_trigger(root: Node3D) -> void:

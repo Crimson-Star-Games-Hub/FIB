@@ -4,8 +4,8 @@ extends Node3D
 ## de vidre fosc i marc d'acer, que s'obren o es tanquen prement un botó
 ## encastat al brancal (un a cada cara). Quan és tancada, el cos de col·lisió
 ## ocupa tot el pas; en obrir-se, les fulles giren cap a la sala i el pas
-## queda lliure. No depèn de cap model GLB: es construeix amb els materials
-## PBR del búnker (`BunkerShell`).
+## queda lliure. El bastiment, les fulles i la botonera són models de Blender
+## (`BK_Door*`); el vidre i les col·lisions es fan aquí.
 ##
 ## Convenis: `width` és l'amplada lliure de les fulles (entre els brancals);
 ## `height` és l'alçada de les fulles; l'origen del node és al terra i al
@@ -28,10 +28,11 @@ const STILE_W := 0.18
 const MULLION_W := 0.065
 const GLASS_THICKNESS := 0.028
 const PANE_TARGET_WIDTH := 1.15
+const PANE_REBATE := 0.004
+## Amplada i alçada amb què s'han fet els models petit i gran.
+const MODEL_SMALL := Vector2(3.46, 2.66)
+const MODEL_LARGE := Vector2(7.44, 2.71)
 
-const BUTTON_W := 0.18
-const BUTTON_H := 0.30
-const BUTTON_DEPTH := 0.06
 const BUTTON_Y := 1.35
 const BUTTON_OFFSET := 0.004
 const BUTTON_AREA_RADIUS := 2.2
@@ -53,9 +54,6 @@ const INDICATOR_OPEN := Color(0.28, 1.0, 0.46)
 @export var height: float = 2.66
 @export var post_w: float = FRAME_POST_W
 @export var open_angle: float = PI * 0.5
-@export var panel_material: Material = null
-@export var frame_material: Material = null
-@export var hazard_material: Material = null
 @export var glass_material: Material = null
 @export var indicator_material: StandardMaterial3D = null
 
@@ -94,13 +92,6 @@ func _ready() -> void:
 
 
 func _ensure_materials() -> void:
-	if frame_material == null:
-		frame_material = MaterialFactoryScript.make_metal(Color(0.09, 0.10, 0.11), 0.52, 812)
-	if panel_material == null:
-		panel_material = MaterialFactoryScript.make_metal(Color(0.25, 0.28, 0.28), 0.45, 813)
-	if hazard_material == null:
-		hazard_material = MaterialFactoryScript.make_material(
-			Color(0.72, 0.55, 0.16), 0.62, 0.0, 0.5, 2.0, 814)
 	if glass_material == null:
 		glass_material = MaterialFactoryScript.make_glass(Color(0.18, 0.28, 0.26, 0.46), 815)
 	if _indicator_mat == null:
@@ -118,30 +109,31 @@ func _ensure_materials() -> void:
 
 # --- Construcció visual -------------------------------------------------------
 
-func _add_box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material,
-		cast_shadow := true) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = MeshFactory.box(size)
-	mi.position = pos
-	mi.material_override = mat
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadow \
-		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mi)
-	return mi
+## Peça de Blender (`furn_bunker_machine.py`). El bastiment i la fulla surten en
+## dues mides; si la porta en demana una altra, s'estiren a l'eix de l'amplada.
+func _add_model(parent: Node3D, file: String, pos: Vector3, yaw_deg := 0.0,
+		stretch := Vector3.ONE) -> Node3D:
+	var model := BrutalistAssets.spawn_bunker(parent, file, pos, yaw_deg)
+	if model == null:
+		return null
+	model.scale *= stretch
+	# És part de l'estructura, no un moble que es pugui moure.
+	model.remove_meta(&"fib_asset")
+	return model
+
+
+func _is_large() -> bool:
+	return width > (MODEL_SMALL.x + MODEL_LARGE.x) * 0.5
+
+
+func _stretch() -> Vector3:
+	var nominal := MODEL_LARGE if _is_large() else MODEL_SMALL
+	return Vector3(width / nominal.x, height / nominal.y, 1.0)
 
 
 func _build_frame() -> void:
-	var root := Node3D.new()
-	root.name = "Marc"
-	_structure.add_child(root)
-	var post_x := width * 0.5 + LEAF_GAP + post_w * 0.5
-	for sx in [-1.0, 1.0]:
-		_add_box(root, Vector3(post_w, height + FRAME_TOP_H, FRAME_DEPTH),
-			Vector3(float(sx) * post_x, (height + FRAME_TOP_H) * 0.5, 0.0),
-			frame_material)
-	var bar_w := width + 2.0 * LEAF_GAP
-	_add_box(root, Vector3(bar_w, FRAME_TOP_H, FRAME_DEPTH),
-		Vector3(0.0, height + FRAME_TOP_H * 0.5, 0.0), frame_material)
+	_add_model(_structure, "BK_DoorFrameLarge" if _is_large() else "BK_DoorFrameSmall",
+		Vector3.ZERO, 0.0, _stretch())
 
 
 func _build_leaves() -> void:
@@ -162,45 +154,25 @@ func _build_leaves() -> void:
 func _build_leaf(hinge: Node3D, side: float, leaf_w: float) -> void:
 	var z := LEAF_DEPTH * 0.5
 	var cx := side * leaf_w * 0.5
-	# Panell inferior amb franja de perill (tres peces contigües, sense
-	# superposar-se: la franja queda enrasada a la mateixa fondària).
-	var stripe_top := WINDOW_BOTTOM - 0.42
-	var stripe_bot := stripe_top - 0.10
-	var h_low := stripe_bot - LEAF_BOTTOM
-	_add_box(hinge, Vector3(leaf_w, h_low, LEAF_DEPTH),
-		Vector3(cx, LEAF_BOTTOM + h_low * 0.5, z), panel_material)
-	_add_box(hinge, Vector3(leaf_w, 0.10, LEAF_DEPTH),
-		Vector3(cx, stripe_bot + 0.05, z), hazard_material)
-	var h_mid := WINDOW_BOTTOM - stripe_top
-	_add_box(hinge, Vector3(leaf_w, h_mid, LEAF_DEPTH),
-		Vector3(cx, stripe_top + h_mid * 0.5, z), panel_material)
-	# Panell superior.
-	var h_top := height - WINDOW_TOP
-	_add_box(hinge, Vector3(leaf_w, h_top, LEAF_DEPTH),
-		Vector3(cx, WINDOW_TOP + h_top * 0.5, z), panel_material)
-	# Brancals laterals de la finestra.
+	# La mateixa peça serveix per a les dues fulles: la dreta va girada.
+	_add_model(hinge, "BK_DoorLeafLarge" if _is_large() else "BK_DoorLeafSmall",
+		Vector3(0.0, 0.0, z), 0.0 if side > 0.0 else 180.0, _stretch())
 	var win_h := WINDOW_TOP - WINDOW_BOTTOM
 	var win_cy := (WINDOW_TOP + WINDOW_BOTTOM) * 0.5
-	_add_box(hinge, Vector3(STILE_W, win_h, LEAF_DEPTH),
-		Vector3(side * STILE_W * 0.5, win_cy, z), frame_material)
-	_add_box(hinge, Vector3(STILE_W, win_h, LEAF_DEPTH),
-		Vector3(side * (leaf_w - STILE_W * 0.5), win_cy, z), frame_material)
-	# Finestres de vidre fosc: una o més panes separades per muntants.
+	# Finestres de vidre fosc, encastades al galze del model.
 	var win_x0 := STILE_W
 	var win_x1 := leaf_w - STILE_W
 	var win_w := maxf(0.12, win_x1 - win_x0)
 	var pane_count := maxi(1, int(round(win_w / PANE_TARGET_WIDTH)))
 	var pane_w := (win_w - float(pane_count - 1) * MULLION_W) / float(pane_count)
-	var glass_z := z
 	for i in range(pane_count):
 		var x0 := win_x0 + float(i) * (pane_w + MULLION_W)
-		_add_box(hinge, Vector3(pane_w, win_h, GLASS_THICKNESS),
-			Vector3(side * (x0 + pane_w * 0.5), win_cy, glass_z),
-			glass_material, false)
-	for i in range(1, pane_count):
-		var mx := win_x0 + float(i) * (pane_w + MULLION_W) - MULLION_W * 0.5
-		_add_box(hinge, Vector3(MULLION_W, win_h, LEAF_DEPTH),
-			Vector3(side * mx, win_cy, z), frame_material)
+		var pane := MeshInstance3D.new()
+		pane.mesh = MeshFactory.box(Vector3(pane_w + PANE_REBATE, win_h + PANE_REBATE, GLASS_THICKNESS))
+		pane.position = Vector3(side * (x0 + pane_w * 0.5), win_cy, z)
+		pane.material_override = glass_material
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hinge.add_child(pane)
 	# Col·lisió de la fulla per quan la porta és oberta (filla de la frontissa
 	# perquè acompanyi el gir; es manté desactivada fins que acaba d'obrir-se).
 	var body := StaticBody3D.new()
@@ -264,21 +236,16 @@ func _build_audio() -> void:
 
 func _build_buttons() -> void:
 	var bx := width * 0.5 + LEAF_GAP + post_w * 0.5
-	var bz := FRAME_DEPTH * 0.5 + BUTTON_OFFSET + BUTTON_DEPTH * 0.5
+	var bz := FRAME_DEPTH * 0.5 + BUTTON_OFFSET
 	for side in [1.0, -1.0]:
 		var root := Node3D.new()
 		root.name = "Boto%s" % ("Davant" if side > 0.0 else "Darrere")
 		root.position = Vector3(bx, BUTTON_Y, float(side) * bz)
 		root.rotation.y = 0.0 if side > 0.0 else PI
 		_structure.add_child(root)
-		_add_box(root, Vector3(BUTTON_W, BUTTON_H, BUTTON_DEPTH),
-			Vector3.ZERO, frame_material)
-		var face_z := BUTTON_DEPTH * 0.5 + 0.001 + 0.006
-		_add_box(root, Vector3(BUTTON_W * 0.80, BUTTON_H * 0.78, 0.012),
-			Vector3(0.0, 0.0, face_z), panel_material)
-		var cap_z := face_z + 0.006 + 0.001 + 0.011
-		_add_box(root, Vector3(0.085, 0.085, 0.022),
-			Vector3(0.0, 0.02, cap_z), _indicator_mat, false)
+		var panel := _add_model(root, "BK_DoorButton", Vector3.ZERO)
+		if panel != null:
+			CasaRasoFinishes.apply(panel, {"MAT_TerminalLamp": _indicator_mat})
 		var prompt := Label3D.new()
 		prompt.name = "Prompt"
 		prompt.text = "Obrir porta [E]"

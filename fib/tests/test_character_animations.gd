@@ -152,6 +152,19 @@ func test_garment_starts_in_idle_pose_not_t_pose() -> void:
 	_free_npc(npc)
 
 
+## El primer fotograma encara no té sincronitzats l'esquelet ni la roba al
+## motor: el model no s'ha de dibuixar fins que no s'hagi mostrat un cop.
+func test_npc_model_stays_hidden_until_first_frame_is_synced() -> void:
+	var npc := _spawn_npc(&"doctor_garcia", &"doctor_garcia", &"", false)
+	assert_true(npc._body._model_root != null, "Cal el node arrel del model")
+	assert_false(npc._body._model_root.visible,
+		"El model no es pot dibuixar abans que el motor sincronitzi la pose i la roba")
+	npc._body._show_model()
+	assert_true(npc._body._model_root.visible,
+		"Un cop sincronitzat el fotograma, el model s'ha de mostrar")
+	_free_npc(npc)
+
+
 func test_animator_talk_attack_hit_and_death_poses() -> void:
 	var npc := _spawn_npc(&"guarda", &"guarda_ajuntament", &"")
 	var animator = npc.animator()

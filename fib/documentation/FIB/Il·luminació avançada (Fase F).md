@@ -17,6 +17,10 @@ una eina de cuit `tools/bake_voxel_gi.gd`.
 
 ## 1. VoxelGI als mons estàtics
 
+- **Límit de llums:** Godot només en fa servir uns 32 per `VoxelGI`, per ordre
+  d'arribada. `LightBudget` en tria 28 (`MAX_GI_LIGHTS`) i `requeue_gi()` els
+  posa els primers uns fotogrames després de carregar.
+
 - Cada escena de joc té un node `AdvancedLighting` amb la seva `zone`.
 - Per als **16 interiors estàtics** (mansió, hospital, església, ajuntament,
   motel, casa ranchera, catacumbes, clavegueram, búnquer, les tres fàbriques,

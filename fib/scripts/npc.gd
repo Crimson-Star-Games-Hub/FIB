@@ -476,6 +476,7 @@ func _apply_anarchy_hostility() -> void:
 ## converses ambientals per alternar qui parla i qui escolta).
 func set_speaking(on: bool) -> void:
 	_speaking = on and not _dead
+	_presence.speaking_changed(_speaking)
 	if _animator != null:
 		_animator.set_talking(_speaking)
 
@@ -977,6 +978,12 @@ func apply_push(dir: Vector3, strength: float = 1.0) -> void:
 ## Personatge modular (per inspeccionar la roba o l'esquelet en proves).
 func modular_character() -> ModularCharacter:
 	return _character
+
+
+## On té els ulls, perquè els altres el mirin a la cara.
+func eye_position() -> Vector3:
+	var gaze := _character.gaze() if _character != null else null
+	return gaze.eye_position() if gaze != null else global_position + Vector3.UP * 1.6
 
 
 ## Cadàver saquejable d'aquest NPC (null fins que no mor).

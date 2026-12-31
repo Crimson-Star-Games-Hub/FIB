@@ -25,6 +25,17 @@ const PATH_POINTS := [
 	Vector3(-2.0, 0.4, 16.0),
 	Vector3(-2.0, 0.1, 10.0),
 ]
+## Tram passada la sortida (nord -> sud): el congost gira cap a ponent i les
+## parets en tapen el final.
+const PATH_BEYOND := [
+	Vector3(0.0, 3.6, 78.0),
+	Vector3(-1.4, 3.8, 83.8),
+	Vector3(-5.2, 4.0, 89.4),
+	Vector3(-11.6, 4.2, 93.6),
+	Vector3(-20.0, 4.4, 96.2),
+	Vector3(-30.0, 4.5, 97.2),
+	Vector3(-42.0, 4.6, 96.6),
+]
 ## Fins on el terreny manté la cota del camí i on torna a ser pla (ja sota la roca).
 const PATH_BANK_IN := 4.6
 const PATH_BANK_OUT := 9.0
@@ -55,8 +66,9 @@ const CAMPFIRE := Vector2(4.8, 4.0)
 const CELL := 0.6
 const COVE := Rect2(-50.4, -40.0, 100.8, 54.0)
 const GORGE := Rect2(-14.4, 14.0, 37.2, 70.2)
+const BEYOND := Rect2(-49.2, 84.2, 72.0, 33.0)
 const FAR_HALF_X := 58.0
-const FAR_Z1 := 84.0
+const FAR_Z1 := 84.2
 
 const SAND := {"folder": "coast_sand_02", "tint": Color(0.95, 0.92, 0.92), "gain": 1.4, "scale": 0.42, "roughness": 0.96, "normal": 1.0}
 const GRAVEL := {"folder": "gravel043", "tint": Color(0.86, 0.79, 0.69), "scale": 0.52, "roughness": 0.95, "normal": 1.0}
@@ -66,6 +78,7 @@ const OPTIONS := {
 }
 
 static var _noise: FastNoiseLite
+static var _beyond: Array[Vector3] = []
 
 
 static func _wobble(x: float, z: float) -> float:
@@ -96,8 +109,33 @@ static func path_at(z: float) -> Vector3:
 
 ## Distància horitzontal aproximada a l'eix del camí.
 static func path_distance(x: float, z: float) -> float:
-	var p := path_at(z)
-	return absf(x - p.x) / sqrt(1.0 + p.z * p.z)
+	return path_near(x, z).x
+
+
+## Distància a l'eix del camí i cota del punt més proper. Passada la sortida el
+## camí gira prou perquè ja no es pugui descriure fila a fila com fa `path_at`.
+static func path_near(x: float, z: float) -> Vector2:
+	if z <= PATH_BEYOND[0].z:
+		var p := path_at(z)
+		return Vector2(absf(x - p.x) / sqrt(1.0 + p.z * p.z), p.y)
+	if _beyond.is_empty():
+		var last := PATH_BEYOND.size() - 1
+		for i in range(last):
+			for k in range(4):
+				_beyond.append(PATH_BEYOND[i].cubic_interpolate(PATH_BEYOND[i + 1],
+					PATH_BEYOND[maxi(i - 1, 0)], PATH_BEYOND[mini(i + 2, last)], k / 4.0))
+		_beyond.append(PATH_BEYOND[last])
+	var at := Vector2(x, z)
+	var best := Vector2(INF, PATH_BEYOND[0].y)
+	for i in range(_beyond.size() - 1):
+		var a := _beyond[i]
+		var b := _beyond[i + 1]
+		var ab := Vector2(b.x - a.x, b.z - a.z)
+		var t := clampf((at - Vector2(a.x, a.z)).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		var d := at.distance_to(Vector2(a.x, a.z) + ab * t)
+		if d < best.x:
+			best = Vector2(d, lerpf(a.y, b.y, t))
+	return best
 
 
 static func _shore(x: float, z: float) -> float:
@@ -153,14 +191,14 @@ static func height(x: float, z: float) -> float:
 			y += bank * lerpf(0.26, 0.95, bow) * (1.0 + 0.7 * n) * (0.35 + 0.65 * dry)
 			y -= 0.13 * exp(-pow((w.x - 3.4) / 0.9, 2.0)) * dry * (1.0 - bow)
 	# Camí: la seva cota mana prop de l'eix i s'esvaeix en arribar a la cala.
-	var p := path_at(z)
-	var d := absf(x - p.x) / sqrt(1.0 + p.z * p.z)
+	var near := path_near(x, z)
+	var d := near.x
 	var into := smoothstep(PATH_FADE_Z, 14.0, z)
 	if into > 0.0 and d < PATH_BANK_OUT:
 		var hold := (1.0 - smoothstep(PATH_BANK_IN, PATH_BANK_OUT, d)) * into
 		var ruts := -0.035 * exp(-pow((d - 0.85) / 0.32, 2.0))
 		var bank := 0.16 * smoothstep(2.9, 4.4, d) * (1.0 + n)
-		y = lerpf(y, p.y + ruts + bank + 0.05 * n, hold)
+		y = lerpf(y, near.y + ruts + bank + 0.05 * n, hold)
 	return y
 
 
@@ -194,6 +232,7 @@ func build(parent: Node3D) -> Node3D:
 	var mat := GroundMaterial.make(SAND, GRAVEL, OPTIONS)
 	GroundMesh.patch(root, body, "SorraDeLaCala", COVE, CELL, mat, height, _color)
 	GroundMesh.patch(root, body, "CamiDelCongost", GORGE, CELL, mat, height, _color)
+	GroundMesh.patch(root, body, "CamiMesEnlla", BEYOND, CELL, mat, height, _color)
 	# Darrere dels penya-segats i mar endins: pla i de poques cares.
 	_plane(root, body, "SorraDelFons", Rect2(-FAR_HALF_X, -8.0, FAR_HALF_X * 2.0, FAR_Z1 + 8.0), -0.22, mat)
 	_plane(root, body, "FonsMari", Rect2(-300.0, -330.0, 600.0, 320.0), SEABED_Y, mat)

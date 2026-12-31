@@ -314,6 +314,33 @@ func test_ragdoll_takes_over_without_a_jump() -> void:
 	_clean()
 
 
+## El cadàver ha de quedar on ha caigut: ni l'impuls de la persecució ni una
+## rodolada llarga no l'han de deixar a uns quants metres de qui l'ha abatut
+## (en Jonatan es va trobar el cos a ~15 m de la mort).
+func test_ragdoll_corpse_stays_near_where_it_fell() -> void:
+	_setup()
+	var npc := _npc(Vector3(2, 0, -3))
+	npc.animator().go_limp()
+	var ragdoll := HumanRagdoll.new()
+	npc.add_child(ragdoll)
+	# Mor perseguint (4,5 m/s) i rep un cop fort (2,7 m/s): ambdós impulsos junts.
+	ragdoll.begin(npc.modular_character().skeleton(), Vector3(4.5, 0, 0), Vector3(2.7, 0, 0))
+	for bone: String in ragdoll._bodies:
+		var body := ragdoll._bodies[bone][0] as RigidBody3D
+		var flat := Vector2(body.linear_velocity.x, body.linear_velocity.z).length()
+		assert_true(flat <= HumanRagdoll.MAX_INIT_SPEED + 0.001,
+			"La peça %s no surt disparada (%.2f m/s)" % [bone, flat])
+	# I si el cos ha rodat lluny del lloc de la mort, se'l frena.
+	var pelvis := ragdoll._bodies["pelvis"][0] as RigidBody3D
+	pelvis.global_position += Vector3(5, 0, 0)
+	pelvis.linear_velocity = Vector3(3, 0, 0)
+	ragdoll._physics_process(STEP)
+	assert_true(pelvis.linear_velocity.x < 3.0 * 0.9,
+		"Lluny del lloc de la mort el cos es frena (%.2f m/s)" % pelvis.linear_velocity.x)
+	ragdoll.finish()
+	_clean()
+
+
 func test_barks_have_no_lore_and_fit_a_subtitle() -> void:
 	for table: Dictionary in [Barks.LINES, Barks.VANDAL_LINES]:
 		for kind in table:

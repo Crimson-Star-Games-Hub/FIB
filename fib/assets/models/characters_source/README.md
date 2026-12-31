@@ -76,6 +76,10 @@ python face_shapes.py
 # 10) Coure ombra, greix, sang i barba als colors de vèrtex de la pell
 blender -b --factory-startup --python skin_bake.py -- male      # i female
 
+# 10b) Afegir Blink, Talk i Hide_Underwear* i encongir l'interior de la boca
+#      (després dels passos 8 i 9, que refan pestanyes, barbes i cara)
+blender -b --factory-startup --python add_face_expressions.py
+
 # 11) Roba: simular cada patró i passar-ne els plecs a les peces de MakeHuman
 blender -b --factory-startup --python cloth/simulate.py -- male top_shirt <carpeta>/male_top_shirt.npz
 blender -b --factory-startup --python cloth/build_cloth.py -- male top_shirt <carpeta>
@@ -92,7 +96,7 @@ python cloth/join_weights.py
 blender -b --factory-startup --python gear/build_gear.py -- male
 
 # 14) Icones de l'inventari, fetes amb els models del joc
-godot --path ../../.. --resolution 320x180 --script res://tools/equipment_icons.gd -- --sortida=res://assets/Icons/equipament
+godot --path ../../.. --script res://tools/render_item_icons.gd
 
 # 15) Importar a Godot (les textures van incrustades en Basis Universal)
 godot --headless --path ../../.. --import

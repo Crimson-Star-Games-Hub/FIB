@@ -18,6 +18,10 @@ const TREE_TARGET := 228
 const BUSH_TARGET := 300
 const TREE_MIN_DIST := 2.25
 const BUSH_MIN_DIST := 1.15
+## Bosc passada la sortida: només es veu, i no porta col·lisions.
+const BEYOND_TREES := 210
+const BEYOND_BUSHES := 170
+const BEYOND_TREE_CLEAR := 1.9
 ## Límit exterior del bosc (marge respecte de les cotes del terreny).
 const EDGE_MARGIN := 2.2
 ## L'anell exterior de filferro i la palissada no poden quedar dins d'arbres.
@@ -72,6 +76,7 @@ func build(parent: Node3D) -> void:
 	_build_trees(forest)
 	_build_bushes(forest)
 	_build_dead_trees(forest)
+	_build_beyond(forest)
 
 
 # ============================================================================
@@ -106,19 +111,9 @@ func _build_trees(forest: Node3D) -> void:
 		var lods: Array = _lods.get(species, [])
 		if lods.size() < 3:
 			continue
-		var levels := [
-			{"mesh": lods[0], "suffix": "Proper", "range_begin": 0.0,
-				"range_end": TREE_LOD0_END, "cast_shadow": GeometryInstance3D.SHADOW_CASTING_SETTING_OFF},
-			{"mesh": lods[1], "suffix": "Mig", "range_begin": TREE_LOD1_BEGIN,
-				"range_end": TREE_LOD1_END, "cast_shadow": GeometryInstance3D.SHADOW_CASTING_SETTING_OFF},
-			{"mesh": lods[2], "suffix": "Llunya", "range_begin": TREE_LOD2_BEGIN,
-				"range_end": 0.0, "cast_shadow": GeometryInstance3D.SHADOW_CASTING_SETTING_OFF},
-			{"mesh": lods[2], "suffix": "Ombra", "range_begin": 0.0,
-				"range_end": TREE_LOD0_END, "cast_shadow": GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY},
-		]
 		var batch: Array = entries[species]
 		CHUNKED_MULTIMESH.build(forest, "Arbres_%s" % String(species), batch,
-			TREE_CHUNK_SIZE, levels)
+			TREE_CHUNK_SIZE, _tree_levels(lods))
 		for entry in batch:
 			var xf: Transform3D = entry[0]
 			_add_trunk_collider(collisions, xf)
@@ -187,20 +182,18 @@ func _build_bushes(forest: Node3D) -> void:
 			continue
 		if _too_close(x, z, BUSH_MIN_DIST):
 			continue
-		var y: float = TERRAIN_SCRIPT.height(x, z)
-		var sc := _rng.randf_range(0.8, 1.65)
-		var basis := Basis.from_euler(Vector3(0.0, _rng.randf_range(0.0, TAU), 0.0)).scaled(Vector3.ONE * sc)
-		var g := _rng.randf_range(0.8, 1.1)
-		entries.append([Transform3D(basis, Vector3(x, y, z)), Color(g, g, g * 0.92, 1.0)])
+		entries.append(_bush_entry(x, z))
 		placed += 1
 	_bush_count = placed
-	var levels := [
-		{"mesh": lods[0], "suffix": "Proper", "range_begin": 0.0,
-			"range_end": BUSH_LOD0_END, "cast_shadow": GeometryInstance3D.SHADOW_CASTING_SETTING_OFF},
-		{"mesh": lods[1], "suffix": "Llunya", "range_begin": BUSH_LOD1_BEGIN,
-			"range_end": BUSH_LOD1_END, "cast_shadow": GeometryInstance3D.SHADOW_CASTING_SETTING_OFF},
-	]
-	CHUNKED_MULTIMESH.build(forest, "Matolls", entries, BUSH_CHUNK_SIZE, levels)
+	CHUNKED_MULTIMESH.build(forest, "Matolls", entries, BUSH_CHUNK_SIZE, _bush_levels(lods))
+
+
+func _bush_entry(x: float, z: float) -> Array:
+	var y: float = TERRAIN_SCRIPT.height(x, z)
+	var sc := _rng.randf_range(0.8, 1.65)
+	var basis := Basis.from_euler(Vector3(0.0, _rng.randf_range(0.0, TAU), 0.0)).scaled(Vector3.ONE * sc)
+	var g := _rng.randf_range(0.8, 1.1)
+	return [Transform3D(basis, Vector3(x, y, z)), Color(g, g, g * 0.92, 1.0)]
 
 
 func _build_dead_trees(forest: Node3D) -> void:
@@ -222,6 +215,74 @@ func _build_dead_trees(forest: Node3D) -> void:
 		var gy: float = TERRAIN_SCRIPT.height(pos.x, pos.z)
 		RasoAssets.spawn(dead, "dead_tree", Vector3(pos.x, gy, pos.z), float(spec[1]),
 			float(spec[2]), true, "ArbreMort")
+
+
+# ============================================================================
+#  Passada la sortida
+# ============================================================================
+
+## El camí segueix més enllà del trigger, i el bosc també: arbres i matolls a
+## banda i banda perquè el revolt es perdi entre els troncs i no es vegi cap vora.
+func _build_beyond(forest: Node3D) -> void:
+	var entries := {&"pine": [], &"oak": [], &"cypress": []}
+	for i in range(BEYOND_TREES * 14):
+		var p := _beyond_spot(BEYOND_TREE_CLEAR, TREE_MIN_DIST)
+		if p != Vector2.INF:
+			_add_tree(entries, _pick_species(), p.x, p.y, _rng.randf_range(0.9, 1.4),
+				_rng.randf_range(0.0, TAU), true)
+			if entries[&"pine"].size() + entries[&"oak"].size() + entries[&"cypress"].size() >= BEYOND_TREES:
+				break
+	for species in entries.keys():
+		var lods: Array = _lods.get(species, [])
+		if lods.size() >= 3:
+			CHUNKED_MULTIMESH.build(forest, "MesEnlla_%s" % String(species), entries[species],
+				TREE_CHUNK_SIZE, _tree_levels(lods))
+	var bush_lods: Array = _lods.get(&"bush", [])
+	if bush_lods.size() < 2:
+		return
+	var bushes: Array = []
+	for i in range(BEYOND_BUSHES * 6):
+		var p := _beyond_spot(0.7, BUSH_MIN_DIST)
+		if p != Vector2.INF and bushes.size() < BEYOND_BUSHES:
+			bushes.append(_bush_entry(p.x, p.y))
+	_bush_count += bushes.size()
+	CHUNKED_MULTIMESH.build(forest, "MesEnllaMatolls", bushes, BUSH_CHUNK_SIZE,
+		_bush_levels(bush_lods))
+
+
+## Punt lliure a l'atzar del terreny de fora, o `Vector2.INF` si no n'ha trobat.
+func _beyond_spot(path_clear: float, min_dist: float) -> Vector2:
+	var area: Rect2 = TERRAIN_SCRIPT.BEYOND_AREA.grow(-0.8)
+	var x := _rng.randf_range(area.position.x, area.end.x)
+	var z := _rng.randf_range(area.position.y, area.end.y)
+	if TERRAIN_SCRIPT.distance_to_path(x, z) < TERRAIN_SCRIPT.PATH_HALF_WIDTH + path_clear \
+			or _too_close(x, z, min_dist):
+		return Vector2.INF
+	return Vector2(x, z)
+
+
+func _tree_levels(lods: Array) -> Array:
+	var off := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return [
+		{"mesh": lods[0], "suffix": "Proper", "range_begin": 0.0,
+			"range_end": TREE_LOD0_END, "cast_shadow": off},
+		{"mesh": lods[1], "suffix": "Mig", "range_begin": TREE_LOD1_BEGIN,
+			"range_end": TREE_LOD1_END, "cast_shadow": off},
+		{"mesh": lods[2], "suffix": "Llunya", "range_begin": TREE_LOD2_BEGIN,
+			"range_end": 0.0, "cast_shadow": off},
+		{"mesh": lods[2], "suffix": "Ombra", "range_begin": 0.0, "range_end": TREE_LOD0_END,
+			"cast_shadow": GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY},
+	]
+
+
+func _bush_levels(lods: Array) -> Array:
+	var off := GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return [
+		{"mesh": lods[0], "suffix": "Proper", "range_begin": 0.0,
+			"range_end": BUSH_LOD0_END, "cast_shadow": off},
+		{"mesh": lods[1], "suffix": "Llunya", "range_begin": BUSH_LOD1_BEGIN,
+			"range_end": BUSH_LOD1_END, "cast_shadow": off},
+	]
 
 
 # ============================================================================

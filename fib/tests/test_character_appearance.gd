@@ -626,11 +626,17 @@ func test_skin_reflectance_is_physical_and_ordered() -> void:
 		img.clear_mipmaps()
 		img.convert(Image.FORMAT_RGB8)
 		img.resize(32, 32, Image.INTERPOLATE_LANCZOS)
+		var mean: Vector3 = mat.get_shader_parameter("mean")
+		var target: Vector3 = mat.get_shader_parameter("target")
+		var contrast: float = mat.get_shader_parameter("contrast")
 		var sum := 0.0
 		for y in 32:
 			for x in 32:
-				sum += img.get_pixel(x, y).srgb_to_linear().get_luminance()
-		var seen := sum / 1024.0 * float(mat.get_shader_parameter("level"))
+				# El mateix càlcul que fa `character_skin.gdshader`.
+				var c := img.get_pixel(x, y).srgb_to_linear()
+				sum += Color(target.x * pow(c.r / mean.x, contrast), target.y * pow(c.g / mean.y, contrast),
+					target.z * pow(c.b / mean.z, contrast)).get_luminance()
+		var seen := sum / 1024.0
 		assert_true(seen > 0.03 and seen < 0.45, "La pell %d ha de reflectir com la real (%.2f)" % [i, seen])
 		assert_true(seen < last, "Cada to ha de ser més fosc que l'anterior")
 		last = seen

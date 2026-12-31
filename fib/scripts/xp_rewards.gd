@@ -3,11 +3,14 @@ extends RefCounted
 ## Experiència que no ve de lluitar: descobrir llocs, convèncer algú i obrir el
 ## que està tancat. La dels objectius de missió és al camp `xp` de cada objectiu.
 ##
-## Amb tot el contingut d'una partida s'ha d'arribar al nivell 8-10
-## (`tests/test_progression.gd` en fa el recompte).
+## Amb tot el contingut d'una partida s'ha d'arribar al nivell 7-10
+## (`tests/test_progression.gd` en fa el recompte; amb els descobriments a
+## 14 XP, una partida completa en fa ~4.400 i acaba a nivell 7).
 
 ## Entrar per primer cop en un lloc amb nom (les cases dels veïns, no).
-const DISCOVERY := 140
+## Amb 140 pujar de nivell era quasi gratis (el nivell 1 en demana 100): ara
+## és només un toc d'exploració, no un nivell sencer. Balanç: 140 / 10 = 14.
+const DISCOVERY := 14
 ## Superar un control d'habilitat en un diàleg: base i extra per cada punt demanat.
 const CHECK_BASE := 15
 const CHECK_PER_POINT := 3

@@ -247,8 +247,8 @@ func _build_visual() -> void:
 			add_child(catalog_root)
 			_weapon_model(catalog_root, item_id)
 		_:
-			# Models HERO de Blender (ampolles, menjar, brossa, papers, monedes,
-			# pila, tassa trencada...) amb la paleta PBR de cada objecte.
+			# Un model propi per a cada objecte (begudes, menjar, munició,
+			# materials, papers, roba...).
 			ItemPickupVisualsScript.build(self, item_id)
 
 

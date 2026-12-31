@@ -14,7 +14,8 @@ const BUILD_SCRIPT := "res://assets/models/characters_source/build_characters.py
 const BASE_FILES := ["base_male.glb", "base_female.glb"]
 ## Cobertures pròpies, sense peça de MakeHuman al darrere (`cloth/cover_shapes.py`).
 const OWN_COVERS := ["Hide_top_tank"]
-
+## Blink, Talk, Hide_UnderwearTop i Hide_UnderwearBottom (`add_face_expressions.py`).
+const EXPRESSION_SHAPES := 4
 const GARMENT_FILES := {
 	&"top_tshirt": "top_tshirt.glb", &"top_shirt": "top_shirt.glb",
 	&"top_jacket": "top_jacket.glb", &"top_turtleneck": "top_turtleneck.glb",
@@ -299,8 +300,8 @@ func test_modular_asset_files_and_skeleton() -> void:
 		assert_true(body_mi != null, "%s ha de tenir el cos Body" % fn)
 		if body_mi != null and body_mi.mesh != null:
 			assert_eq(body_mi.mesh.get_blend_shape_count(),
-				GARMENT_FILES.size() + OWN_COVERS.size() + CharacterStyleLibrary.FACE_NODE_NAMES.size() + CharacterStyleLibrary.FACE_TRAIT_NAMES.size(),
-				"%s ha de portar les shape keys de cobertura de roba i les de forma de la cara" % fn)
+				GARMENT_FILES.size() + OWN_COVERS.size() + CharacterStyleLibrary.FACE_NODE_NAMES.size() + CharacterStyleLibrary.FACE_TRAIT_NAMES.size() + EXPRESSION_SHAPES,
+				"%s ha de portar les shape keys de cobertura de roba, les de forma de la cara i les d'expressió" % fn)
 			var shape_names: Array = []
 			for i in range(body_mi.mesh.get_blend_shape_count()):
 				shape_names.append(String(body_mi.mesh.get_blend_shape_name(i)))

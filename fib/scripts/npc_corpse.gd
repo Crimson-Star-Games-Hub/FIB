@@ -151,7 +151,9 @@ func become_corpse() -> void:
 
 
 ## Desa la mort de l'NPC persistent a `GameState` (posició i orientació).
-func persist_death() -> void:
+## Amb `at`, desa aquella posició: la pelvis on el ragdoll s'ha aturat, perquè
+## en recarregar l'escena el cadàver surti on ha quedat, no on era dret.
+func persist_death(at: Variant = null) -> void:
 	if npc.persistent_id == &"" or not npc.is_inside_tree():
 		return
 	var gs := npc._game_state()
@@ -160,7 +162,8 @@ func persist_death() -> void:
 		var current := npc.get_tree().current_scene
 		if current != null:
 			scene_path = current.scene_file_path
-		gs.mark_enemy_dead(npc.persistent_id, npc.global_position, npc.rotation.y, scene_path)
+		var pos := npc.global_position if at == null else (at as Vector3)
+		gs.mark_enemy_dead(npc.persistent_id, pos, npc.rotation.y, scene_path)
 
 
 ## Taula d'objectes del cadàver d'aquest NPC (per defecte, el botí general).
@@ -330,10 +333,12 @@ func _fall_loose() -> bool:
 	return true
 
 
-## El botí s'agafa d'on ha quedat el cos, no d'on era dret.
+## El botí s'agafa d'on ha quedat el cos, no d'on era dret; el cadàver
+## persistent també es desa on s'ha aturat el ragdoll.
 func _on_ragdoll_settled(where: Vector3) -> void:
 	if corpse_loot != null and is_instance_valid(corpse_loot):
 		corpse_loot.global_position = Vector3(where.x, where.y - 0.1, where.z)
+	persist_death(where)
 	npc.set_process(false)
 
 

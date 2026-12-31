@@ -1,9 +1,11 @@
 @tool
 extends McpTestSuite
 ## L'experiència d'una partida: objectius de missió, llocs, converses i lluita.
-## Un personatge que ho fa tot ha d'arribar al nivell 8 i no passar del 10.
+## Un personatge que ho fa tot ha d'arribar al nivell 7 i no passar del 10.
+## (Abans era 8: els descobriments donaven 140 XP i pujar de nivell era massa
+## fàcil; ara en donen 14 —140 / 10— i la partida completa en fa ~4.400.)
 
-const TARGET_MIN := 8
+const TARGET_MIN := 7
 const TARGET_MAX := 10
 ## Camins de la Successió: només se'n pot fer un.
 const PATHS := ["carlos_", "andres_", "garcia_", "vandalo_"]
@@ -82,7 +84,7 @@ func _level_after(xp: int) -> int:
 	return stats.level
 
 
-func test_a_full_playthrough_reaches_level_eight() -> void:
+func test_a_full_playthrough_reaches_level_seven() -> void:
 	var places := 0
 	for scene in ZoneRegistry.TITLES:
 		if scene != ZoneRegistry.HOUSE_SCENE and scene != "res://scenes/main.tscn":
@@ -135,6 +137,9 @@ func test_an_objective_pays_only_once() -> void:
 
 func test_discovering_a_place_gives_xp_once() -> void:
 	GameState.mark_zone_visited("res://scenes/hospital_de_prova.tscn")
+	assert_eq(XpRewards.DISCOVERY, 14, "Descobrir un lloc dona 14 XP (140 / 10)")
+	assert_eq(GameState.stats.level, 1, "Descobrir un lloc sol no ha de pujar de nivell")
+	assert_eq(GameState.stats.xp, 14)
 	assert_eq(GameState.stats.xp + _spent_xp(), XpRewards.DISCOVERY)
 	GameState.mark_zone_visited("res://scenes/hospital_de_prova.tscn")
 	GameState.mark_zone_visited(ZoneRegistry.HOUSE_SCENE + ":remedios")

@@ -29,15 +29,23 @@ const EYE_TONES: Array[Color] = [
 	Color(0.30, 0.18, 0.11), Color(0.42, 0.26, 0.15), Color(0.48, 0.37, 0.20),
 	Color(0.38, 0.45, 0.31), Color(0.38, 0.49, 0.58), Color(0.46, 0.50, 0.52),
 ]
-## Quant s'ha de multiplicar cada textura de pell perquè reflecteixi com la pell
-## real, i la seva relació vermell/verd mitjana (serveix per trobar els llavis).
-const SKIN_LEVEL: Array[float] = [0.62, 0.75, 0.88, 0.97, 1.08, 1.30]
-const SKIN_RED_RATIO: Array[float] = [1.48, 1.66, 1.60, 2.0, 2.1, 1.8]
-## La foto més clara és rosa i la tercera, verdosa: es corregeixen aquí.
-const SKIN_WARMTH: Array[Vector3] = [
-	Vector3(1.00, 0.90, 0.80), Vector3(1.00, 0.96, 0.91), Vector3(1.02, 0.93, 0.94),
-	Vector3(0.94, 0.96, 1.00), Vector3.ONE, Vector3.ONE,
+## Reflectància real (lineal) que ha de tenir la cara de cada to de pell, i la mitjana
+## de la cara a cada textura: les originals eren massa blanques i amb el sol es cremaven.
+const SKIN_TARGET: Array[Vector3] = [
+	Vector3(0.46, 0.283, 0.205), Vector3(0.42, 0.244, 0.163), Vector3(0.37, 0.212, 0.133),
+	Vector3(0.29, 0.155, 0.092), Vector3(0.175, 0.084, 0.048), Vector3(0.108, 0.056, 0.036),
 ]
+const SKIN_MEAN := {
+	"m": [Vector3(0.798, 0.527, 0.397), Vector3(0.657, 0.378, 0.246), Vector3(0.500, 0.301, 0.167),
+		Vector3(0.300, 0.152, 0.082), Vector3(0.164, 0.072, 0.037), Vector3(0.083, 0.042, 0.025)],
+	"f": [Vector3(0.883, 0.654, 0.526), Vector3(0.686, 0.412, 0.284), Vector3(0.570, 0.381, 0.240),
+		Vector3(0.351, 0.171, 0.092), Vector3(0.178, 0.078, 0.041), Vector3(0.105, 0.065, 0.047)],
+}
+## Contrast de la textura: les arrugues pintades de les pells grans eren massa marcades.
+const SKIN_CONTRAST := 1.25
+const SKIN_CONTRAST_OLD := 0.85
+const SKIN_RELIEF := 0.55
+const SKIN_RELIEF_OLD := 1.0
 const SKIN_ROUGHNESS := 0.52
 const SKIN_ROUGHNESS_OLD := 0.60
 const SKIN_DIR := "res://assets/models/characters/skins"
@@ -133,9 +141,10 @@ static func skin(tone: int, gender: StringName = &"home", age: int = 0, scar: in
 	mat.set_shader_parameter("normal_tex", nrm)
 	mat.set_shader_parameter("pore_tex", MaterialFactory.pore_normal())
 	mat.set_shader_parameter("blotch_tex", MaterialFactory.grime_noise())
-	mat.set_shader_parameter("level", SKIN_LEVEL[idx])
-	mat.set_shader_parameter("warmth", SKIN_WARMTH[idx])
-	mat.set_shader_parameter("red_ratio", SKIN_RED_RATIO[idx])
+	mat.set_shader_parameter("mean", SKIN_MEAN[prefix][idx])
+	mat.set_shader_parameter("target", SKIN_TARGET[idx])
+	mat.set_shader_parameter("contrast", SKIN_CONTRAST_OLD if aged else SKIN_CONTRAST)
+	mat.set_shader_parameter("normal_strength", SKIN_RELIEF_OLD if aged else SKIN_RELIEF)
 	mat.set_shader_parameter("roughness", SKIN_ROUGHNESS_OLD if aged else SKIN_ROUGHNESS)
 	# La melanina absorbeix la llum que es dispersa per sota.
 	mat.set_shader_parameter("scatter", lerpf(1.0, 0.45, idx / float(SKIN_TONES.size() - 1)))

@@ -46,6 +46,7 @@ func test_cheat_flags_live_in_game_state_and_reset() -> void:
 	assert_contains(text, "var cheat_noclip", "Falta l'estat del no clip")
 	assert_contains(text, "var cheat_pass_speech_checks",
 		"Falta l'estat dels speech checks")
+	assert_contains(text, "var cheat_free_build", "Falta l'estat de la construcció gratuïta")
 
 	var gs := _make_state()
 	gs.cheat_invincible = true
@@ -53,6 +54,7 @@ func test_cheat_flags_live_in_game_state_and_reset() -> void:
 	gs.cheat_invisible = true
 	gs.cheat_noclip = true
 	gs.cheat_pass_speech_checks = true
+	gs.cheat_free_build = true
 	gs._reset_character_state()
 	assert_false(gs.cheat_invincible, "Un personatge nou no pot ser invencible")
 	assert_false(gs.cheat_super_speed, "Un personatge nou no pot córrer amb trampes")
@@ -60,6 +62,7 @@ func test_cheat_flags_live_in_game_state_and_reset() -> void:
 	assert_false(gs.cheat_noclip, "Un personatge nou no pot volar amb no clip")
 	assert_false(gs.cheat_pass_speech_checks,
 		"Un personatge nou no pot superar tots els speech checks")
+	assert_false(gs.cheat_free_build, "Un personatge nou no pot construir gratis")
 
 
 ## La invencibilitat descarta completament el mal; en desactivar-la, el mal
@@ -371,6 +374,8 @@ func test_cheat_menu_actions_and_item_catalog() -> void:
 		"Cal poder superar tots els speech checks")
 	assert_contains(text, "Superar tots els speech checks",
 		"El menú ha de mostrar l'interruptor dels speech checks")
+	assert_contains(text, "Construcció gratuïta",
+		"El menú ha de mostrar l'interruptor de la construcció gratuïta")
 	assert_contains(text, "No clip (volar i travessar parets)",
 		"El menú ha de mostrar l'interruptor del no clip")
 	assert_contains(text, "AGAFAR TOT EL BOTÍ DE LA ZONA",
@@ -384,6 +389,27 @@ func test_cheat_menu_actions_and_item_catalog() -> void:
 	assert_contains(hud_text, "CheatMenuScript.new()", "El HUD ha de crear el menú de trampes")
 	assert_contains(hud_text, "KEY_F1", "El menú s'ha d'obrir amb F1")
 	assert_contains(hud_text, "F1: trampes", "El recordatori de tecles ha de mencionar F1")
+
+
+## L'interruptor de construcció gratuïta escriu a `GameState`, se sincronitza en
+## obrir el menú i «desactivar totes les trampes» també l'apaga.
+func test_free_build_toggle_and_reset() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or not tree.root.is_inside_tree():
+		skip("No hi ha SceneTree disponible")
+		return
+	var before := GameState.cheat_free_build
+	var menu: Control = load(CHEAT_MENU_SCRIPT).new()
+	tree.root.add_child(menu)
+	track(menu)
+	menu._on_toggle_free_build(true)
+	assert_true(GameState.cheat_free_build, "L'interruptor ha d'activar la construcció gratuïta")
+	menu._sync_from_state()
+	assert_true(menu._free_build.button_pressed, "L'interruptor ha de reflectir l'estat")
+	menu._on_reset_cheats()
+	assert_false(GameState.cheat_free_build, "Desactivar les trampes també ha d'apagar la construcció gratuïta")
+	assert_false(menu._free_build.button_pressed, "L'interruptor s'ha d'apagar amb la resta")
+	GameState.cheat_free_build = before
 
 
 ## F1 és un commutador: obre en prémer-lo, es manté obert en deixar anar la

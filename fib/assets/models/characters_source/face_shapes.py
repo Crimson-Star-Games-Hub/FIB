@@ -185,7 +185,7 @@ def inject(gender):
         targets = [prim["targets"][i] for i in kept]
         # Godot demana les mateixes matrius a totes les shape keys d'una malla.
         for t in targets:
-            if "NORMAL" not in t and name == "Body":
+            if "NORMAL" not in t:
                 delta = ge.read_target(j, b, t["POSITION"])
                 t["NORMAL"] = ge.add_sparse(j, chunks, np.zeros_like(delta))
         for p in keys.values():

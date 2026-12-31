@@ -85,6 +85,11 @@ var _built := false
 ## Cada quants fotogrames es refresca la postura (1 = sempre). El fa pujar
 ## `NpcLod` quan el personatge és lluny.
 var _pose_step := 1
+## Parpelleig i boca.
+var _face: CharacterFace
+## Ulls, i si la boca ha de seguir la veu gravada que sona (`VoiceMouth`).
+var _gaze: CharacterGaze
+var voiced := false
 var _pose_tick := 0
 var _pose_acc := 0.0
 
@@ -121,6 +126,14 @@ func _process(delta: float) -> void:
 	if _animator != null and _skeleton != null:
 		_animator.advance(delta)
 		_animator.apply_to(_skeleton)
+	if _pose_step > 1:
+		return
+	var dead: bool = _animator != null and _animator.is_dead()
+	if _gaze != null and not dead:
+		_gaze.update(delta, _animator.motion.look_target if _animator != null else null)
+	if _face != null:
+		_face.update(delta, _animator != null and _animator.is_talking(), dead,
+			VoiceMouth.level() if voiced else -1.0)
 
 
 ## Refresca la postura només cada `step` fotogrames, amb el temps acumulat: el
@@ -206,6 +219,10 @@ func setup(opts: Dictionary = {}) -> void:
 	CharacterLooks.apply_hair(meshes, hair_style)
 	CharacterLooks.apply_beard(meshes, beard_style)
 	CharacterBuild.apply(meshes, _skeleton, build)
+	_face = CharacterFace.new(_base_root, get_instance_id())
+	if _skeleton != null:
+		_gaze = CharacterGaze.new(_skeleton, _base_root)
+	_update_body_coverage()
 	_built = true
 	set_process(true)
 	if _animation_player != null and _animation_player.has_animation("Idle"):
@@ -253,6 +270,10 @@ func set_animator(animator) -> void:
 
 func animator():
 	return _animator
+
+
+func gaze() -> CharacterGaze:
+	return _gaze
 
 
 ## Torna a aplicar la pose procedural immediatament (per a cadàvers
@@ -306,7 +327,8 @@ func _update_body_coverage() -> void:
 	for id in [top_item, bottom_item]:
 		var def := ItemDB.by_id(id) if not StringName(id).is_empty() else null
 		worn.append(def.outfit_mesh if def != null else &"")
-	CharacterWardrobe.cover_skin(_base_root.find_child("Body", true, false) as MeshInstance3D, worn)
+	var covers: Array[StringName] = [&"UnderwearTop" if worn[0].is_empty() else worn[0], &"UnderwearBottom" if worn[1].is_empty() else worn[1]]
+	CharacterWardrobe.cover_skin(_base_root.find_child("Body", true, false) as MeshInstance3D, covers)
 	CharacterWardrobe.layer(garment_node(SLOT_TOP), garment_node(SLOT_BOTTOM), worn[0], worn[1], _skeleton)
 
 
@@ -411,6 +433,7 @@ func _clear_all() -> void:
 		_base_root.queue_free()
 	_base_root = null
 	_skeleton = null
+	_gaze = null
 	_animation_player = null
 	_built = false
 

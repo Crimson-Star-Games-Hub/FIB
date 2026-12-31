@@ -66,6 +66,7 @@ func animate(delta: float) -> void:
 	var want := 1.0 if h_speed > 0.15 else 0.0
 	npc._routine.sync_daily_pose(want > 0.5)
 	var pose_drop: float = npc._animator.pose_vertical_offset() if npc._animator != null else 0.0
+	pose_drop += npc._presence.ground_lift(delta)
 	# Personatges amb clips incrustats (p. ex. l'hostaler nou): usem
 	# l'AnimationPlayer en lloc de la marxa procedural.
 	if animation_player != null:
@@ -139,9 +140,14 @@ func _register_swing(bone_idx: int, base: Quaternion, amp: float, jointed := fal
 
 func build_visuals() -> void:
 	_model_root = Node3D.new()
+	# El primer fotograma que dibuixa el motor encara no ha sincronitzat
+	# l'esquelet, les formes de cos amagades ni les peces de roba: ensenyaria
+	# el cos base despullat i en T-pose. El mostrem al fotograma següent.
+	_model_root.visible = false
 	# Els models miren cap a +Z; el lògica de l'NPC mira cap a -Z: girem el model.
 	_model_root.rotation.y = PI
 	npc.add_child(_model_root)
+	_reveal_model_next_frame()
 	var role := String(npc.model_id if npc.model_id != &"" else npc.dialogue_id)
 	var path := NPC.model_path_for(StringName(role))
 	if not ResourceLoader.exists(path):
@@ -198,6 +204,22 @@ func build_visuals() -> void:
 	else:
 		_swing_bones.clear()
 		_setup_animator()
+
+
+## Torna a fer visible el personatge després que el motor hagi sincronitzat la
+## pose de l'esquelet, les formes de cos i les peces de roba.
+func _reveal_model_next_frame() -> void:
+	if not npc.is_inside_tree():
+		_show_model()
+		return
+	await npc.get_tree().process_frame
+	_show_model()
+
+
+## Fa visible el model quan el motor ja ha sincronitzat la pose i la roba.
+func _show_model() -> void:
+	if is_instance_valid(_model_root):
+		_model_root.visible = true
 
 
 ## Crea la capa procedural i l'auxiliar de combat armat del personatge modular.

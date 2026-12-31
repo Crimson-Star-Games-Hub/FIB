@@ -10,7 +10,6 @@ const SLOT_ARMOR := &"armor"
 const SLOT_HEAD := &"head"
 const SLOT_FACE := &"face"
 const SLOTS: Array[StringName] = [SLOT_ARMOR, SLOT_HEAD, SLOT_FACE]
-const ICON_DIR := "res://assets/Icons/equipament/%s.png"
 const WEAR_DEFAULT := 0.6
 
 ## `prot`: Plom, Violència, Rovell i Voltage. `hat`: amaga el cabell que hi
@@ -78,9 +77,8 @@ static func all_defs() -> Array[ItemDef]:
 		return _defs
 	for id: StringName in ITEMS:
 		var spec: Dictionary = ITEMS[id]
-		var icon_path := ICON_DIR % id
 		var def := ItemDef.create(id, String(spec["name"]), ItemDef.Category.ARMOR, float(spec["weight"]), int(spec["value"]), 1, &"", 0.0, 0.0,
-			String(spec["desc"]), load(icon_path) as Texture2D if ResourceLoader.exists(icon_path) else null)
+			String(spec["desc"]), ItemModel.icon(id))
 		def.equip_slot = spec["slot"]
 		def.outfit_mesh = spec["mesh"]
 		def.outfit_tint = spec.get("tint", Color.WHITE)

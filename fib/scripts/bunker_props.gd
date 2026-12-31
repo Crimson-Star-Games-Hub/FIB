@@ -9,7 +9,6 @@ const LOOT_CONTAINER := preload("res://scripts/loot_container.gd")
 const FLOOR_H := 3.4
 
 var _world: Node3D
-var _shell: BunkerShell
 var _flicker_lights: Array
 var _flicker_base: Array
 var _alarm_lights: Array
@@ -18,10 +17,9 @@ var inhibitor_machine: Node3D = null
 var inhibitor_lights: Array = []
 
 
-func _init(world: Node3D, shell: BunkerShell, flicker_lights: Array,
+func _init(world: Node3D, flicker_lights: Array,
 		flicker_base: Array, alarm_lights: Array, alarm_base: Array) -> void:
 	_world = world
-	_shell = shell
 	_flicker_lights = flicker_lights
 	_flicker_base = flicker_base
 	_alarm_lights = alarm_lights
@@ -55,8 +53,8 @@ func _alarm_light(parent: Node3D, pos: Vector3, energy := 1.1, light_range := 6.
 
 
 func _ceiling_lamp(parent: Node3D, pos: Vector3, color: Color, energy: float,
-		light_range := 10.0, flicker := false) -> void:
-	_hero(parent, "ceiling_lamp", pos, 0.0)
+		light_range := 10.0, flicker := false, yaw_deg := 0.0) -> void:
+	_hero(parent, "ceiling_lamp", pos, yaw_deg)
 	_light(parent, pos + Vector3(0, -0.36, 0), color, energy, light_range, flicker)
 
 
@@ -102,29 +100,16 @@ func build_tunnel_dressing() -> void:
 	var root := Node3D.new()
 	root.name = "ObjectesTunel"
 	_world.add_child(root)
-	# Conducte penjat al sostre i ventiladors axials a les parets.
-	_hero(root, "vent_duct", Vector3(0, 2.93, 11.45), 90.0, 1.0, false)
+	# Ventiladors axials a les parets; el conducte ja forma part de la sala.
 	_hero(root, "vent_fan", Vector3(-1.999, 2.45, 12.3), 90.0, 1.0, false)
 	_hero(root, "vent_fan", Vector3(1.999, 2.45, 9.35), -90.0, 1.0, false)
 	_hero(root, "wall_pipe", Vector3(1.999, 2.55, 12.65), -90.0, 1.0, false)
 	_hero(root, "power_box", Vector3(1.966, 1.85, 15.2), -90.0, 1.0, false)
 	_emergency(root, Vector3(-1.999, 3.0, 9.7), 90.0)
 	_light(root, Vector3(-1.55, 2.85, 9.7), Color(1.0, 0.62, 0.28), 0.55, 4.5, true)
-	# Marc metàl·lic de la porta del clavegueram i fons fosc.
-	_shell.mesh_box(Vector3(2.0, 2.6, 0.10), Vector3(0, 1.3, 16.34),
-		_shell.dark_mat, Vector3.ZERO, root)
-	for sx in [-0.98, 0.98]:
-		_shell.mesh_box(Vector3(0.14, 2.62, 0.26), Vector3(sx, 1.31, 15.87),
-			_shell.steel_dark_mat, Vector3.ZERO, root)
-		for i in range(6):
-			_shell.mesh_box(Vector3(0.10, 0.20, 0.016), Vector3(sx, 0.35 + float(i) * 0.30, 15.732),
-				_shell.hazard_yellow_mat if i % 2 == 0 else _shell.hazard_black_mat,
-				Vector3.ZERO, root)
-	_shell.mesh_box(Vector3(2.10, 0.14, 0.26), Vector3(0, 2.67, 15.87),
-		_shell.steel_dark_mat, Vector3.ZERO, root)
 	# Llums de sostre verdoses del túnel.
-	_ceiling_lamp(root, Vector3(0, FLOOR_H, 9.85), Color(0.55, 1.0, 0.62), 1.15, 7.5)
-	_ceiling_lamp(root, Vector3(0, FLOOR_H, 14.3), Color(0.68, 0.92, 0.72), 1.1, 7.5, true)
+	_ceiling_lamp(root, Vector3(0.55, FLOOR_H, 9.85), Color(0.55, 1.0, 0.62), 1.15, 7.5, false, 90.0)
+	_ceiling_lamp(root, Vector3(0.55, FLOOR_H, 14.75), Color(0.68, 0.92, 0.72), 1.1, 7.5, true, 90.0)
 
 
 # ============================================================================
@@ -178,7 +163,7 @@ func build_corridor_dressing() -> void:
 	var root := Node3D.new()
 	root.name = "ObjectesPassadis"
 	_world.add_child(root)
-	_hero(root, "power_box", Vector3(3.966, 1.65, -9.9), -90.0, 1.0, false)
+	_hero(root, "power_box", Vector3(3.966, 1.65, -10.95), -90.0, 1.0, false)
 	_emergency(root, Vector3(0.0, 3.08, -12.0), 0.0)
 	_light(root, Vector3(0.0, 2.85, -11.55), Color(1.0, 0.55, 0.25), 0.45, 4.0, false)
 	_ceiling_lamp(root, Vector3(0.0, FLOOR_H, -8.15), Color(1.0, 0.68, 0.36), 1.35, 8.5)
@@ -219,7 +204,7 @@ func build_control_room_dressing() -> void:
 	# Llums fredes de sostre entre les bigues.
 	var lamps := [
 		[-8.8, -16.4, false], [8.8, -16.4, false], [0.0, -16.4, false],
-		[-5.05, -22.0, false], [5.05, -22.0, false], [0.0, -23.0, false],
+		[-5.6, -22.0, false], [5.6, -22.0, false], [0.0, -23.0, false],
 	]
 	for entry in lamps:
 		_ceiling_lamp(root, Vector3(float(entry[0]), FLOOR_H, float(entry[1])),
@@ -277,7 +262,7 @@ func build_generator_room_dressing() -> void:
 	_hero(root, "generator", Vector3(12.0, 0.0, -3.1), 0.0, 1.0, true)
 	_hero(root, "generator", Vector3(12.0, 0.0, 0.5), 0.0, 1.0, true)
 	# Dipòsit horitzontal, barrils, escala i runa.
-	_hero(root, "fuel_tank", Vector3(17.31, 0.0, 3.8), -90.0, 1.0, true)
+	_hero(root, "fuel_tank", Vector3(17.0, 0.0, 4.15), -90.0, 1.0, true)
 	_hero(root, "fuel_barrel", Vector3(16.5, 0.0, -5.2), 10.0, 1.0, true)
 	_hero(root, "fuel_barrel", Vector3(17.2, 0.0, -4.9), -30.0, 1.0, true)
 	_hero(root, "fuel_barrel", Vector3(16.7, 0.0, -4.4), 55.0, 1.0, true)

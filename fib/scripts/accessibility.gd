@@ -24,6 +24,7 @@ const DEFAULTS := {
 	&"reduced_motion": false,
 	&"mono_audio": false,
 	&"sound_cues": false,
+	&"hud_always": false,
 	&"difficulty": NORMAL,
 	&"invincible": false,
 	&"aim_assist": false,

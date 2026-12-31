@@ -220,9 +220,9 @@ func test_note_has_flashlight_and_crumpled_paper_on_the_floor() -> void:
 	assert_contains(visuals_src, "contract_note", "La nota ha de mapar-se a l'asset contract_note")
 	var assets_src := _read_text("res://scripts/item_pickup_assets.gd")
 	assert_contains(assets_src, "PK_ContractNote", "La nota ha de ser el GLB PK_ContractNote")
-	var builder_src := _read_text("res://assets/models/item_pickups_source/build_pickup_assets.py")
-	assert_contains(builder_src, "def build_contract_note", "El GLB de la nota ha de sortir de Blender")
-	assert_contains(builder_src, "sheet_mesh", "El paper de la nota ha de tenir plecs i arrugues reals")
+	var builder_src := _read_text("res://assets/models/furniture_source/furn_pickups_papers.py")
+	assert_contains(builder_src, "def contract()", "El GLB de la nota ha de sortir de Blender")
+	assert_contains(builder_src, "_creased", "El paper de la nota ha de tenir plecs i arrugues reals")
 	var flicker_src := _read_text(FLICKER)
 	assert_contains(flicker_src, "light_energy = base_energy * factor", "El focus ha de variar la llum")
 	assert_contains(flicker_src, "lens_material", "La lent emissiva ha de seguir les pampallugues")
@@ -266,8 +266,8 @@ func test_note_has_flashlight_and_crumpled_paper_on_the_floor() -> void:
 	for mi in meshes:
 		if mi.mesh is ArrayMesh:
 			has_array_mesh = true
-			assert_gt(mi.mesh.get_surface_count(), 3,
-				"La malla arrugada ha de tenir superfícies de paper, tinta, taca i segell")
+			assert_gt(mi.mesh.get_surface_count(), 2,
+				"La nota ha de tenir el full imprès, el segell de lacre i el clip")
 			for s in range(mi.mesh.get_surface_count()):
 				total_verts += mi.mesh.surface_get_array_len(s)
 	assert_true(has_array_mesh, "La nota ha de fer servir una malla arrugada de Blender, no un cub pla")

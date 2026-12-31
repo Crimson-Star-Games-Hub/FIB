@@ -1,0 +1,262 @@
+{
+  "alcalde": {
+    "auth_ok/0": {
+      "seed": 704
+    },
+    "code2_fail/0": {
+      "seed": 705
+    },
+    "code2_ok/0": {
+      "seed": 703
+    },
+    "code_fail/0": {
+      "seed": 705
+    },
+    "code_ok/1": {
+      "seed": 706
+    },
+    "impaciencia/0": {
+      "replace": [
+        [
+          "Calmat",
+          "Calma't"
+        ]
+      ],
+      "seed": 702
+    },
+    "insolent/0": {
+      "speed": 0.82
+    },
+    "nom/1": {
+      "replace": [
+        [
+          "fill de Rui i Doroteia",
+          "fill de Rui, i de Doroteia"
+        ]
+      ],
+      "seed": 702
+    },
+    "origen/2": {
+      "replace": [
+        [
+          "ZEM-005",
+          "zeta, e, ema, zero zero cinc"
+        ]
+      ],
+      "seed": 702
+    },
+    "plans/3": {
+      "seed": 702
+    },
+    "tecnat/1": {
+      "seed": 702
+    },
+    "tecnat/3": {
+      "replace": [
+        [
+          "ZEM-056",
+          "zeta, e, ema, zero cinquanta-sis"
+        ]
+      ],
+      "seed": 702
+    },
+    "tecnat/4": {
+      "replace": [
+        [
+          "ZEM-056",
+          "zeta, e, ema, zero cinquanta-sis"
+        ]
+      ]
+    }
+  },
+  "capella": {
+    "catacumbes/0": {
+      "seed": 705
+    },
+    "confessio_mort/1": {
+      "seed": 706
+    },
+    "confessio_robar/0": {
+      "seed": 704
+    },
+    "despres_2/0": {
+      "replace": [
+        [
+          "resar",
+          "rezar"
+        ]
+      ],
+      "seed": 705
+    },
+    "despres_3/0": {
+      "seed": 704
+    },
+    "passat/0": {
+      "replace": [
+        [
+          "resar",
+          "rezar"
+        ]
+      ],
+      "seed": 710
+    },
+    "passat_opinio/3": {
+      "replace": [
+        [
+          "opresiva",
+          "opressiva"
+        ],
+        [
+          "la Ploma",
+          "la ploma"
+        ]
+      ],
+      "seed": 706
+    },
+    "primer/0": {
+      "seed": 704
+    },
+    "qui_2/1": {
+      "seed": 705
+    },
+    "qui_2/2": {
+      "seed": 705
+    },
+    "successio_andres_ajuda/2": {
+      "seed": 705
+    },
+    "successio_andres_altres/1": {
+      "seed": 706
+    },
+    "successio_andres_altres/3": {
+      "seed": 704
+    },
+    "successio_andres_disidents/0": {
+      "seed": 704
+    },
+    "successio_andres_disidents/3": {
+      "seed": 704
+    },
+    "successio_andres_normes/0": {
+      "seed": 704
+    },
+    "successio_andres_normes/1": {
+      "seed": 704
+    },
+    "successio_andres_programa/1": {
+      "replace": [
+        [
+          "el pa i que els qui",
+          "el pa, i que els qui"
+        ]
+      ],
+      "seed": 708
+    },
+    "successio_andres_repte/1": {
+      "replace": [
+        [
+          "convencer",
+          "convèncer"
+        ],
+        [
+          "donguin",
+          "donin"
+        ]
+      ],
+      "seed": 704
+    },
+    "successio_andres_repte_carlos/1": {
+      "seed": 705
+    },
+    "successio_andres_repte_garcia/1": {
+      "replace": [
+        [
+          "avali",
+          "avalí"
+        ],
+        [
+          "nostra: només",
+          "nostra, només"
+        ]
+      ],
+      "seed": 706
+    },
+    "successio_andres_repte_guardia/0": {
+      "seed": 704
+    },
+    "successio_andres_repte_javier/0": {
+      "replace": [
+        [
+          "por d'un",
+          "por de un"
+        ]
+      ],
+      "seed": 708
+    },
+    "successio_andres_vandals/1": {
+      "seed": 704
+    },
+    "successio_andres_vandals/2": {
+      "replace": [
+        [
+          "correr",
+          "córrer"
+        ]
+      ],
+      "seed": 705
+    },
+    "successio_andres_vandals/3": {
+      "seed": 704
+    },
+    "successio_pitch/1": {
+      "replace": [
+        [
+          "gent escolti",
+          "gent l'escolti"
+        ]
+      ],
+      "seed": 705
+    }
+  },
+  "doctor_garcia": {
+    "balas_fail/0": {
+      "seed": 608
+    },
+    "balas_ok/0": {
+      "seed": 607
+    },
+    "medicina_ok/0": {
+      "seed": 607
+    }
+  },
+  "sargento": {
+    "passat/0": {
+      "replace": [
+        [
+          "amb en Carlos",
+          "amb Carlos"
+        ],
+        [
+          "els Vàndalos ja no eren aquí",
+          "els Vàndalos havien marxat"
+        ]
+      ]
+    },
+    "passat/1": {
+      "replace": [
+        [
+          "Des d'aleshores",
+          "Des de llavors"
+        ]
+      ]
+    },
+    "permís/0": {
+      "replace": [
+        [
+          "qualsevol aldarull",
+          "algun aldarull"
+        ]
+      ]
+    }
+  }
+}

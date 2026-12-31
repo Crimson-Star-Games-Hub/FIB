@@ -23,7 +23,7 @@ Aquest apartat descriu l'estat actual; on contradigui els de sota, mana aquest.
 
 1. Fes la funció de la peça a `characters_source/gear/pieces.py` i construeix-la amb `build_gear.py` per als dos gèneres.
 2. Posa la fila a `GearLibrary.ITEMS` (nom, ranura, malla, protecció, valor, pes i descripció).
-3. Fes la icona amb `tools/equipment_icons.gd -- --ids=<id>` i reimporta.
+3. Fes la icona amb `tools/render_item_icons.gd -- <id>` i reimporta.
 4. Si l'ha de portar algú, afegeix-la a `CharacterVariety.ROLES`; si s'ha de vendre, a `ShopManager`.
 
 ## Pipeline i decisions
@@ -51,7 +51,7 @@ Aquest apartat descriu l'estat actual; on contradigui els de sota, mana aquest.
   - la base masculina inclou a més **2 barbes** (`BeardScruffy`, `BeardFull`); la femenina no en porta cap;
   - esquelet `game_engine` de 53 ossos (`pelvis`, `spine_01..03`, `neck_01`, `head`, `clavicle_*`, `upperarm_*`, `lowerarm_*`, `hand_*`, dits, `thigh_*`, `calf_*`, `foot_*`, `ball_*`);
   - **23 shape keys `Hide_<peça>`** al `Body` (una per cada malla de roba) per amagar la pell sota la roba;
-  - **6 shape keys de forma de cara** (`FaceOval`, `FaceRound`, `FaceSquare`, `FaceSharp`, `FaceLong`, `FaceDiamond`) al `Body` i, al masculí, també a `BeardScruffy`/`BeardFull`, injectades amb `add_face_shapes.py` (morphs esparsos només de posició; actuen sobre la meitat inferior del rostre i no deformen els cabells);
+  - **10 formes de cara i 10 trets** al `Body`, a les celles, a les pestanyes i a les barbes (`face_shapes.py`, vegeu la secció de dalt), i les expressions `Blink` i `Talk` (`add_face_expressions.py`, sempre després);
   - clips `Idle` i `Walk` (30 fps, bucles) generats a Blender.
 - `assets/models/characters/garments/{male,female}/<peça>.glb` (**46 GLB**, 23 malles per gènere):
   - **Dalt (14):** `top_tshirt`, `top_shirt`, `top_jacket`, `top_turtleneck`, `top_tshirt_torn` (forats petits i màniga esqueixada), `top_shirt_torn` (estrips i vora desfilada), `top_militar` (camuflatge boscós fi), `top_leather` (cuir blau fosc amb desgast), `top_doctor_coat` (bata blanca amb taques irregulars), `top_coat_worn` (abric llarg desgastat), `top_sweater` (jersei de trenes masculí / jersei gastat femení), `top_boho` (túnica rústica masculina / brusa de cordons femenina), `top_suit` (jaqueta de vestit retallada a l'alçada del maluc, amb camisa i corbata a dins) i `top_fisherman` (jersei de pescador unisex).

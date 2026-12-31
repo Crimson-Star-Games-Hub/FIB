@@ -165,19 +165,135 @@ func test_doctor_garcia_uses_a_single_voice() -> void:
 		"Els àudios del Doctor Garcia han de venir del perfil «%s»" % profile)
 
 
+## Cap NPC doblat no pot barrejar veus: tots els seus àudios han de venir del
+## mateix perfil de veu configurat (regressió de les línies amb veu diferent).
+func test_every_dubbed_npc_uses_a_single_voice() -> void:
+	var cfg := _load_json("res://dialogues/voices/voices.json")
+	var voices_cfg: Dictionary = cfg.get("voices", {})
+	var used_by_npc := {}
+	for key in _manifest_entries():
+		var npc_id := String(key).get_slice("/", 0)
+		if not used_by_npc.has(npc_id):
+			used_by_npc[npc_id] = {}
+		var entry: Variant = _manifest_entries()[key]
+		if entry is Dictionary:
+			used_by_npc[npc_id][String((entry as Dictionary).get("voice", ""))] = true
+	assert_true(used_by_npc.size() > 0, "Hi ha d'haver NPCs doblats al manifest")
+	for npc_id in used_by_npc:
+		var voice_cfg: Dictionary = voices_cfg.get(npc_id, {})
+		var profile := String(voice_cfg.get("profile", ""))
+		assert_true(profile != "",
+			"L'NPC %s ha de tenir un perfil de veu fix" % npc_id)
+		assert_eq(used_by_npc[npc_id].size(), 1,
+			"Tots els paràgrafs de %s han de fer servir la mateixa veu (%s)" % [
+				npc_id, used_by_npc[npc_id].keys()])
+		assert_true(used_by_npc[npc_id].has("profile:" + profile),
+			"Els àudios de %s han de venir del perfil «%s»" % [npc_id, profile])
+
+
+## Retorna els paràgrafs que el generador ha de doblar per a un NPC (els mateixos
+## que `voice_gen.collect_paragraphs()`: salta la narració i altres parlants).
+func _expected_voice_paragraphs(npc_id: String) -> Array:
+	var dialogue := _load_json("res://dialogues/%s.json" % npc_id)
+	var display_name := String(dialogue.get("display_name", ""))
+	var nodes: Dictionary = dialogue.get("nodes", {})
+	var out: Array = []
+	for node_id in nodes:
+		var node: Dictionary = nodes[node_id]
+		var text := String(node.get("text", ""))
+		if text.strip_edges() == "":
+			continue
+		var base_speaker := String(node.get("speaker", display_name)).strip_edges()
+		var overrides: Array = []
+		if node.get("paragraph_speakers", []) is Array:
+			overrides = node.get("paragraph_speakers", [])
+		var paragraphs: Array = []
+		for chunk in text.split("\n\n"):
+			var trimmed := String(chunk).strip_edges()
+			if trimmed != "":
+				paragraphs.append(trimmed)
+		if paragraphs.is_empty():
+			paragraphs.append(text.strip_edges())
+		for i in range(paragraphs.size()):
+			var speaker := base_speaker
+			if i < overrides.size() and overrides[i] is String:
+				var override := String(overrides[i]).strip_edges()
+				if override != "":
+					speaker = override
+			if speaker.to_lower() == "narrador":
+				continue
+			if display_name != "" and speaker != display_name:
+				continue
+			out.append({"node_id": String(node_id), "index": i, "text": String(paragraphs[i])})
+	return out
+
+
+## Els àudios de Rector Andrés, Sargento i Javier han de coincidir amb el text
+## del diàleg. Com amb el Doctor Garcia, un paràgraf nou sense doblatge encara
+## es permet (es mostra només amb text); si té entrada, el hash i el fitxer han
+## de ser bons.
+func test_speech_check_tags_are_not_spoken() -> void:
+	var entries := _manifest_entries()
+	var found := 0
+	for npc_id in ["alcalde", "doctor_garcia"]:
+		for paragraph in _expected_voice_paragraphs(npc_id):
+			var text := String(paragraph["text"])
+			if not (text.contains("[") and text.contains("]")):
+				continue
+			found += 1
+			var key := VoiceLines.key_for(
+				StringName(npc_id), String(paragraph["node_id"]), int(paragraph["index"]))
+			var entry: Variant = entries.get(key, null)
+			assert_true(entry is Dictionary, "Falta la veu de %s" % key)
+			if entry is Dictionary:
+				assert_true(String((entry as Dictionary).get("speech_hash", "")) != "",
+					"L'àudio de %s encara pot pronunciar el text entre claudàtors: torna a generar-lo" % key)
+	assert_true(found > 0, "Hi ha d'haver paràgrafs amb etiquetes entre claudàtors")
+
+
+func test_capella_and_sargento_audio_matches_dialogue() -> void:
+	for npc_id in ["capella", "sargento", "vandal_lider"]:
+		var paragraphs := _expected_voice_paragraphs(npc_id)
+		assert_true(paragraphs.size() > 0,
+			"El diàleg de %s ha de tenir paràgrafs" % npc_id)
+		for paragraph in paragraphs:
+			var node_id := String(paragraph["node_id"])
+			var index := int(paragraph["index"])
+			var text := String(paragraph["text"])
+			var key := VoiceLines.key_for(StringName(npc_id), node_id, index)
+			var entry: Variant = _manifest_entries().get(key, null)
+			if entry == null:
+				continue
+			if entry is Dictionary:
+				assert_eq(String((entry as Dictionary).get("hash", "")),
+					text.sha256_text().substr(0, 12),
+					"L'àudio de %s és antic: torna a generar-lo" % key)
+			var path := VoiceLines.path_for(StringName(npc_id), node_id, index)
+			assert_true(path != "" and FileAccess.file_exists(path),
+				"Falta el fitxer de veu de %s" % key)
+
+
 func test_voice_speed_matches_config() -> void:
 	var cfg := _load_json("res://dialogues/voices/voices.json")
+	var pronunciation := _load_json("res://dialogues/voices/pronunciation.json")
 	var global_speed := float(cfg.get("speed", 1.0))
 	var voices_cfg: Dictionary = cfg.get("voices", {})
 	for npc_id in voices_cfg:
 		var voice_cfg: Dictionary = voices_cfg[npc_id]
-		var expected := float(voice_cfg.get("speed", global_speed))
 		for key in _manifest_entries():
-			if not String(key).begins_with(String(npc_id) + "/"):
+			var prefix := String(npc_id) + "/"
+			if not String(key).begins_with(prefix):
 				continue
 			var entry: Variant = _manifest_entries()[key]
 			if not (entry is Dictionary):
 				continue
+			var expected := float(voice_cfg.get("speed", global_speed))
+			var line_overrides: Variant = pronunciation.get(npc_id, {})
+			if line_overrides is Dictionary:
+				var line_key := String(key).substr(prefix.length())
+				var override: Variant = (line_overrides as Dictionary).get(line_key, null)
+				if override is Dictionary and (override as Dictionary).has("speed"):
+					expected = float((override as Dictionary).get("speed", expected))
 			var stored := float((entry as Dictionary).get("speed", 1.0))
 			assert_true(is_equal_approx(stored, expected),
 				"L'àudio de %s és a speed %s i la config diu %s: torna a generar-lo" % [

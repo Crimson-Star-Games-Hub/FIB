@@ -162,6 +162,12 @@ func _on_casing_ejected(id: StringName, frame: Transform3D, index: int) -> void:
 	_casings.eject(id, _sway.global_transform * frame, global_position, index)
 
 
+## Boca del canó al món (vegeu `SpentCasings.muzzle_of`).
+func muzzle_point() -> Vector3:
+	var weapon := GameState.equipped_weapon()
+	return SpentCasings.muzzle_of(_model, weapon.model_id()) if weapon != null else global_position
+
+
 ## Llum suau que només il·lumina la capa del viewmodel. Així les armes fosques no
 ## desapareixen a les zones sense llum.
 func _build_fill_light() -> void:

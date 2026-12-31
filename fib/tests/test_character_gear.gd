@@ -38,7 +38,7 @@ func test_every_gear_item_is_complete_and_balanced() -> void:
 	for id: StringName in GearLibrary.ITEMS:
 		var def := ItemDB.by_id(id)
 		assert_true(def != null and def.effective_slot() in GearLibrary.SLOTS, "%s ha de tenir ranura" % id)
-		assert_true(def.icon != null, "%s necessita icona (tools/equipment_icons.gd)" % id)
+		assert_true(def.icon != null, "%s necessita icona (tools/render_item_icons.gd)" % id)
 		assert_true(def.has_protection(), "%s ha de protegir d'alguna cosa" % id)
 		for dtype in Attribute.DAMAGE_TYPES:
 			assert_true(Armor.effective_percent(def, dtype) <= 15, "%s protegeix massa" % id)

@@ -68,7 +68,8 @@ func test_beards_are_cards_that_follow_every_face() -> void:
 		var mesh := beard.mesh as ArrayMesh
 		var tris: int = mesh.surface_get_array_index_len(0) / 3
 		assert_true(tris >= MIN_BEARD_TRIANGLES and tris < 6000, "%s té %d triangles" % [beard_name, tris])
-		assert_eq(mesh.get_blend_shape_count(), CharacterStyleLibrary.FACE_NODE_NAMES.size() + CharacterStyleLibrary.FACE_TRAIT_NAMES.size())
+		# Les formes i els trets de la cara, i `Talk`, que segueix la mandíbula.
+		assert_eq(mesh.get_blend_shape_count(), CharacterStyleLibrary.FACE_NODE_NAMES.size() + CharacterStyleLibrary.FACE_TRAIT_NAMES.size() + 1)
 		assert_true(mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] != null, "%s: sense to per ble" % beard_name)
 		assert_true(mesh.get_aabb().size.x < 0.20, "%s: hi ha pèls escapats" % beard_name)
 

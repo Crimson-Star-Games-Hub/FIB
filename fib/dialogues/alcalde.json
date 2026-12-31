@@ -307,7 +307,7 @@
 	},
 	"origen": {
 	  "speaker": "Alcalde",
-	  "text": "De l'oest, de l'únic lloc on encara queda una mica d'humanitat, teòricament.\n\nD'unes illes molt llunyanes. Suficientment lluny com per ser impenetrables. Açores es deien fa molt temps. Però les necessitats militars eren imperioses.\n\nVan convertir les illes en la ZEM-005, Zones d'Ús Exclusiu Militar. Allà van establir-se els millors generals d'Europa. Fins que van caure les bombes, però no tots els generals van morir.\n\nMolts van sobreviure, principalment gràcies a les extensives fortificacions de l'illa. Van seguir, observant-vos des de lluny, esperant que caigueu i poder retornar. Però mai era el moment, sempre podíeu tirar endavant.\n\nAllà vaig néixer, i allà volia morir. Però vaig haver d'anar-me'n i he acabat aquí. La vida és més dura, però em sento més lliure que mai.",
+	  "text": "De l'oest, de l'únic lloc on encara queda una mica d'humanitat, teòricament.\n\nD'unes illes molt llunyanes. Suficientment lluny com per ser impenetrables. Açores es deien fa molt temps. Però les necessitats militars eren imperioses.\n\nVan convertir les illes en la ZEM-005, Zones d'Ús Exclusiu Militar. Allà van establir-se els millors generals d'Europa. Fins que es va escapar el virus, però no tots els generals van morir.\n\nMolts van sobreviure, principalment gràcies a les extensives fortificacions de l'illa. Van seguir, observant-vos des de lluny, esperant que caigueu i poder retornar. Però mai era el moment, sempre podíeu tirar endavant.\n\nAllà vaig néixer, i allà volia morir. Però vaig haver d'anar-me'n i he acabat aquí. La vida és més dura, però em sento més lliure que mai.",
 	  "choices": [
 		{"label": "Per què te'n vas haver d'anar d'allà?", "next": "origen_tancat"},
 		{"label": "Observant-nos? Esperant que caiguem? Què vol dir això?", "next": "origen_tancat"}
@@ -322,7 +322,7 @@
 	},
 	"plans": {
 	  "speaker": "Alcalde",
-	  "text": "Hauré de completar la meva missió i arribar a Granada. No puc quedar-me aquí per sempre.\n\nEls drons són només l'inici. Tenen un arsenal molt més gros. Ara vindran els androides moderns, immunes als inhibidors. I hauré de posar-me en marxa un altre cop.\n\nHauré de buscar la forma d'anar cap al sud. Potser una caravana, potser vaig sol i intento no cridar l'atenció.\n\nTot hauria estat més fàcil amb un Vertibird. Però fa massa anys que no en queda cap en vol.\n\nJa ho pensaré. Necessito uns dies per avaluar la situació.",
+	  "text": "Hauré de completar la meva missió i arribar a Granada. No puc quedar-me aquí per sempre.\n\nEls drons són només l'inici. Tenen un arsenal molt més gros. Ara vindran els androides moderns, immunes als inhibidors. I hauré de posar-me en marxa un altre cop.\n\nHauré de buscar la forma d'anar cap al sud. Potser una caravana, potser vaig sol i intento no cridar l'atenció.\n\nTot hauria estat més fàcil amb un helicòpter. Però fa massa anys que no en queda cap en vol.\n\nJa ho pensaré. Necessito uns dies per avaluar la situació.",
 	  "choices": [
 		{"label": "Però si te'n vas, què li passarà al Raso?", "next": "plans_1"}
 	  ]
@@ -350,7 +350,7 @@
 	},
 	"tecnat": {
 	  "speaker": "Alcalde",
-	  "text": "El Tecnat té tecnologies molt poderoses, però estan limitades per un sistema antiquat. Aquesta tecnologia permet el control sobre armes pre-apocalíptiques inimaginables.\n\nEl problema és que aquesta tecnologia es creia inexistent, que s'havia perdut tota quan van caure les bombes.\n\nA més, requereixen molts passos, molt complicats: contrasenyes, senyals i materials molt específics. Impossibles de fabricar en el món d'avui.\n\nPer això van haver de recórrer a la tecnologia del passat. Resulta que a la ZEM-056 hi havia un model intacte.\n\nZEM-056 va caure en un saqueig per part de mercenaris sicilians. Aquests salvatges no sabien el que tenien entre mans, però van trobar un comprador que els va pagar molts diners per aquesta peça.\n\nPer descomptat, era el Tecnat qui la volia. I per aconseguir transportar la peça, van optar per la discreció, transportant-la en vaixells de la Companyia Trans-Iberiana.\n\nCom ja és obvi, no eren tan discrets com pensaven.",
+	  "text": "El Tecnat té tecnologies molt poderoses, però estan limitades per un sistema antiquat. Aquesta tecnologia permet el control sobre armes pre-apocalíptiques inimaginables.\n\nEl problema és que aquesta tecnologia es creia inexistent, que s'havia perdut tota quan es va escapar el virus.\n\nA més, requereixen molts passos, molt complicats: contrasenyes, senyals i materials molt específics. Impossibles de fabricar en el món d'avui.\n\nPer això van haver de recórrer a la tecnologia del passat. Resulta que a la ZEM-056 hi havia un model intacte.\n\nZEM-056 va caure en un saqueig per part de mercenaris sicilians. Aquests salvatges no sabien el que tenien entre mans, però van trobar un comprador que els va pagar molts diners per aquesta peça.\n\nPer descomptat, era el Tecnat qui la volia. I per aconseguir transportar la peça, van optar per la discreció, transportant-la en vaixells de la Companyia Trans-Iberiana.\n\nCom ja és obvi, no eren tan discrets com pensaven.",
 	  "choices": [
 		{"label": "Continuar.", "next": "comiat"}
 	  ]
