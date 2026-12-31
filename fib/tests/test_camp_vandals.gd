@@ -202,7 +202,7 @@ func test_scripts_reuse_existing_building_blocks() -> void:
 
 func test_camp_assets_exist_grounded_and_bounded() -> void:
 	var models: Dictionary = CampAssets.MODELS
-	assert_eq(models.size(), 23, "El kit del camp ha de tenir 23 models")
+	assert_eq(models.size(), 26, "El kit del camp ha de tenir 26 models")
 	var total_tris := 0
 	for alias in models.keys():
 		var path := CampAssets.path_for(String(alias))
@@ -1253,7 +1253,7 @@ func test_zone_registries_include_camp_vandals() -> void:
 	assert_eq(pal.size(), 6, "La paleta del camp ha de tenir 6 colors")
 	assert_true((pal["accent"] as Color).r > (pal["accent"] as Color).g,
 		"L'accent del camp ha de ser vermell sang")
-	assert_eq(ZonePalette.zone_names().size(), 23, "Hi ha d'haver 23 paletes de zona")
+	assert_eq(ZonePalette.zone_names().size(), 26, "Hi ha d'haver 26 paletes de zona")
 	var decal_script = load("res://scripts/decal_pass.gd")
 	var decal_cfg: Dictionary = decal_script.get("ZONE_CONFIG") if decal_script != null else {}
 	assert_true(decal_cfg.has("camp_vandals"), "DecalPass.ZONE_CONFIG ha de tenir camp_vandals")

@@ -1,7 +1,7 @@
 @tool
 extends McpTestSuite
-## Proves del **mapa provincial** i del viatge ràpid: les quatre ubicacions
-## actuals (Naufragi, El Raso, Campament Vándalo i Ciudad Caos), les rutes, el
+## Proves del **mapa provincial** i del viatge ràpid: les cinc ubicacions
+## actuals (Naufragi, El Raso, Campament Vándalo, Ciudad Caos i Granada), les rutes, el
 ## cost en racions, l'estat persistent a `GameState`, les fites físiques i la
 ## integració a `MapScreen`.
 
@@ -37,9 +37,9 @@ func _instantiate_map() -> MapScreen:
 	return mapa
 
 
-func test_three_locations_and_names() -> void:
-	assert_eq(ProvincialMapDataScript.LOCATIONS.size(), 4, "El mapa provincial ha de tenir 4 ubicacions")
-	assert_eq(ProvincialMapDataScript.ORDER.size(), 4, "L'ordre del mapa ha de llistar les 4 ubicacions")
+func test_locations_and_names() -> void:
+	assert_eq(ProvincialMapDataScript.LOCATIONS.size(), 5, "El mapa provincial ha de tenir 5 ubicacions")
+	assert_eq(ProvincialMapDataScript.ORDER.size(), 5, "L'ordre del mapa ha de llistar les 5 ubicacions")
 	var names: Array = []
 	for location_id in ProvincialMapDataScript.ORDER:
 		var data := ProvincialMapDataScript.location(location_id)
@@ -52,12 +52,12 @@ func test_three_locations_and_names() -> void:
 			"El mapa local ha de correspondre a la ubicació provincial")
 		assert_eq(ProvincialMapDataScript.location_for_scene_path(scene_path), location_id,
 			"L'escena ha de correspondre a la ubicació provincial")
-	for expected in ["Naufragi", "El Raso", "Campament Vándalo", "Ciudad Caos"]:
+	for expected in ["Naufragi", "El Raso", "Campament Vándalo", "Ciudad Caos", "Granada"]:
 		assert_true(names.has(expected), "El mapa provincial ha de mostrar '%s'" % expected)
 
 
 func test_routes_costs_and_arrivals() -> void:
-	assert_eq(ProvincialMapDataScript.ROUTES.size(), 4, "Hi ha d'haver quatre rutes provincials")
+	assert_eq(ProvincialMapDataScript.ROUTES.size(), 5, "Hi ha d'haver cinc rutes provincials")
 	assert_eq(ProvincialMapDataScript.route_cost(&"raso_naufragi"), 1)
 	assert_eq(ProvincialMapDataScript.route_cost(&"raso_camp_vandals"), 1)
 	assert_eq(ProvincialMapDataScript.route_cost(&"naufragi_camp_vandals"), 2)
@@ -70,6 +70,7 @@ func test_routes_costs_and_arrivals() -> void:
 		"raso_camp_vandals": true,
 		"naufragi_camp_vandals": true,
 		"raso_ciudad_caos": true,
+		"ciudad_caos_granada": true,
 	}
 	assert_eq(ProvincialMapDataScript.travel_cost(&"raso", &"naufragi", all_routes), 1)
 	assert_eq(ProvincialMapDataScript.travel_cost(&"raso", &"camp_vandals", all_routes), 1)
@@ -77,6 +78,9 @@ func test_routes_costs_and_arrivals() -> void:
 	assert_eq(ProvincialMapDataScript.travel_cost(&"raso", &"ciudad_caos", all_routes), 2)
 	assert_eq(ProvincialMapDataScript.travel_cost(&"naufragi", &"ciudad_caos", all_routes), 3,
 		"Des del Naufragi fins a Ciudad Caos es travessa El Raso (1 + 2 racions)")
+	assert_eq(ProvincialMapDataScript.travel_cost(&"ciudad_caos", &"granada", all_routes), 3)
+	assert_eq(ProvincialMapDataScript.travel_cost(&"raso", &"granada", all_routes), 5,
+		"D'El Raso a Granada es passa per Ciudad Caos (2 + 3 racions)")
 	assert_eq(ProvincialMapDataScript.travel_cost(&"raso", &"raso", all_routes), 0)
 	# Cada combinació origen > destí ha de tenir una arribada declarada.
 	for from_id in ProvincialMapDataScript.ORDER:

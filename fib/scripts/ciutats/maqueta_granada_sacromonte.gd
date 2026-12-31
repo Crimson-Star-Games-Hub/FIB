@@ -9,8 +9,9 @@ extends RefCounted
 ##   z -60..-22   dins del turó (cim a 10,4): galeria de servidors i laboratori amagat a (0, -52).
 
 const HORA := 18.6
-const ARRIBADA := [0.0, 0.2, 57.0, 0.0]
-const LIMITS := [48.0, -61.0, 59.0]
+const ARRIBADA := [0.0, 0.2, 56.5, 0.0]
+const LIMITS := [48.0, -61.0, 64.0]
+const SORTIDES := [["granada", &"granada_from_sacromonte", "GRANADA", 0.0, 0.0, 62.4, 6.0, 1.4]]
 const COLOR_LLUM := Color(1.0, 0.70, 0.40)
 
 const A := 2.08
@@ -19,7 +20,7 @@ const TURO := 10.4
 const SOSTRE := 7.5
 
 const TERRES := [
-	[-52, 52, 22, 64, 0.0, "MAT_KcBrickAragon", -0.5, "MAT_KcCobble"],
+	[-52, 52, 22, 68, 0.0, "MAT_KcBrickAragon", -0.5, "MAT_KcCobble"],
 	[-52, 52, 0, 22, A, "MAT_KcBrickAragon", -0.5, "MAT_KcRubblework"],
 	[-52, 52, -22, 0, B, "MAT_KcBrickAragon", -0.5, "MAT_KcRubblework"],
 	# El turó, buit on hi ha la galeria i el laboratori, i la tapa de sobre
@@ -35,6 +36,7 @@ const TERRES := [
 ]
 
 const PECES := [
+	["TEC_ArcPorta", 0, 0, 61.0, 180],
 	# --- L'eix: dues costes i la porta del nivell de dalt ------------------------------------
 	["GRX_RampaEmpedrada", 0, 0, 34.0, 0],
 	["GRX_RampaEmpedrada", 0, A, 12.0, 0],
@@ -90,6 +92,8 @@ const PECES := [
 ]
 
 const TIRES := [
+	["TEC_MurEstuc", 4.0, 0, 61.0, 180, 12, [4, 0, 0]],
+	["TEC_MurEstuc", -4.0, 0, 61.0, 180, 12, [-4, 0, 0]],
 	# Coves: tres fileres contra el vessant
 	["GRX_CuevaFachada", 8.6, 0, 27.3, 0, 4, [10, 0, 0]],
 	["GRX_CuevaFachada", -8.6, 0, 27.3, 0, 4, [-10, 0, 0]],
@@ -104,7 +108,7 @@ const TIRES := [
 ]
 
 const FONS := {
-	"terra": "MAT_KcEarth", "forat": [-52, 52, -66, 64],
+	"terra": "MAT_KcEarth", "forat": [-52, 52, -66, 68],
 	"barri": {"pas": 16.0, "radi": 215.0, "mida": [8, 11], "alt": [5.0, 8.0], "buit": 0.35, "marge": 6.0,
 		"paret": "MAT_KcStuccoWhite", "teulada": "MAT_RoofTile", "sense": [[-460, 460, -460, 0]]},
 	"serra": {"baix": 50.0, "alt": 95.0},

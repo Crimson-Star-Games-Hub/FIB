@@ -17,6 +17,8 @@ extends "res://scripts/district_world.gd"
 ##               la 0 és al sud i es compta cap a l'est; miren enfora, o endins amb gir 180. Desè camp: opcions, i {"desfasa": graus}
 ##   AIGUA    := [[x0, x1, z0, z1, y, "mar" o material], ...]
 ##   FONS     := {"terra": material, "forat": [x0, x1, z0, z1], "y": 0.0, "serra": {...}, "barri": {...}}   barri: maqueta_far.gd
+##   SORTIDES := [[id de la ubicació, arribada, títol, x, y, z, ample X, fons Z], ...]  passos cap a un altre lloc del joc
+##   DESCOBREIX := &"id"                            lloc del mapa provincial que es descobreix en arribar-hi
 ##   VISTES   := {"nom": [càmera x, y, z, mira x, y, z]}               captures
 
 const HORTA := preload("res://scripts/caos_horta.gd")
@@ -24,8 +26,13 @@ const BUILDER := preload("res://scripts/ciutats/maqueta_builder.gd")
 const FAR := preload("res://scripts/ciutats/maqueta_far.gd")
 const BATCHER := preload("res://scripts/static_batcher.gd")
 const SHADOWS := preload("res://scripts/district_shadows.gd")
+const EXIT := preload("res://scripts/scene_exit_trigger.gd")
+const LANDMARK := preload("res://scripts/travel_landmark.gd")
+const TRANSITIONS := preload("res://scripts/scene_transitions.gd")
 
 const BOUND_HEIGHT := 60.0
+const EXIT_HEIGHT := 4.0
+const LANDMARK_RADIUS := 8.0
 const FAR_SIZE := 460.0
 const FAR_Y := -0.35
 const LAMP_RANGE := 7.0
@@ -57,7 +64,10 @@ func _ready() -> void:
 		_tira(row)
 	for row: Array in taula("RODES", []):
 		_roda(row)
+	for row: Array in taula("SORTIDES", []):
+		_sortida(row)
 	_fons(taula("FONS", {}))
+	_descobreix(taula("DESCOBREIX", &""))
 	var limits: Array = taula("LIMITS", [])
 	if not limits.is_empty():
 		_build_bounds(limits[0], limits[1], limits[2], BOUND_HEIGHT)
@@ -106,6 +116,31 @@ func _roda(row: Array) -> void:
 		var angle := 360.0 / float(row[5]) * i + float(opcions.get("desfasa", 0.0))
 		var out := Vector3(0, 0, row[4]).rotated(Vector3.UP, deg_to_rad(angle))
 		_posa(row[0], Vector3(row[1], row[2], row[3]) + out, angle + float(row[8]), opcions)
+
+
+## Pas cap a un altre lloc: s'hi va travessant-lo, sense cap tecla.
+func _sortida(row: Array) -> void:
+	var trigger := EXIT.new()
+	trigger.name = "Sortida_%s" % row[0]
+	trigger.scene_path = TRANSITIONS.scene_path(row[0])
+	trigger.arrival_id = row[1]
+	trigger.transition_title = row[2]
+	trigger.position = Vector3(row[3], float(row[4]) + EXIT_HEIGHT * 0.5, row[5])
+	trigger.size = Vector3(row[6], EXIT_HEIGHT, row[7])
+	add_child(trigger, true)
+
+
+## Fita del mapa provincial a l'arribada.
+func _descobreix(lloc: StringName) -> void:
+	var at: Array = taula("ARRIBADA", [])
+	if lloc == &"" or at.is_empty():
+		return
+	var fita := LANDMARK.new()
+	fita.name = "FitaViatge"
+	fita.location_id = lloc
+	fita.radius = LANDMARK_RADIUS
+	fita.position = Vector3(at[0], at[1] + 1.4, at[2])
+	add_child(fita)
 
 
 ## Una llum de nit sense ombra al primer punt de llum de la peça.

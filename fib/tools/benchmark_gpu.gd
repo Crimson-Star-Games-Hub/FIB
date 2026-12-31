@@ -42,6 +42,11 @@ const VIEWS := {
 	"estacion": ["res://scenes/caos_estacion.tscn", Vector3(0, 1.9, -38), Vector3(0, 7.0, -20), 76.0, 11.0],
 	"estacion_sud": ["res://scenes/caos_estacion.tscn", Vector3(6, 1.9, 8), Vector3(-4, 6.0, 60), 76.0, 11.0],
 	"estacion_vies": ["res://scenes/caos_estacion.tscn", Vector3(4, 1.9, 33), Vector3(-10, 9.0, 0), 76.0, 11.0],
+	"granada": ["res://scenes/granada.tscn", Vector3(0, 1.9, 60), Vector3(0, 6.5, 0), 72.0, 17.4],
+	"granada_avinguda": ["res://scenes/granada.tscn", Vector3(0.8, 8.1, -19.4), Vector3(-1, 9.0, -57), 72.0, 11.0],
+	"granada_vela": ["res://scenes/granada.tscn", Vector3(-38, 8.1, -20), Vector3(30, 7.0, -50), 76.0, 11.0],
+	"granada_vega": ["res://scenes/granada_vega.tscn", Vector3(0, 1.9, 56), Vector3(4, 4.0, -20), 72.0, 11.0],
+	"granada_sacromonte": ["res://scenes/granada_sacromonte.tscn", Vector3(0, 1.9, 55), Vector3(0, 6.0, 10), 72.0, 17.4],
 	"clavegueram": ["res://scenes/clavegueram.tscn", Vector3(0, 1.8, 27), Vector3(0, 1.6, 4), 72.0, 9.0],
 }
 const LOAD_FRAMES := 10

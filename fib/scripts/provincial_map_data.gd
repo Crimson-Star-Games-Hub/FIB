@@ -1,7 +1,7 @@
 class_name ProvincialMapData
 extends RefCounted
-## Dades del **mapa provincial** de FIB: les quatre ubicacions actuals
-## (Naufragi, El Raso, Campament Vándalo i Ciudad Caos), les rutes que les
+## Dades del **mapa provincial** de FIB: les cinc ubicacions actuals
+## (Naufragi, El Raso, Campament Vándalo, Ciudad Caos i Granada), les rutes que les
 ## uneixen i el cost de cada viatge en racions.
 ##
 ## És l'única font de veritat per al mapa provincial (`MapScreen` /
@@ -14,10 +14,12 @@ const LOCATION_RASO := &"raso"
 const LOCATION_NAUFRAGI := &"naufragi"
 const LOCATION_CAMP := &"camp_vandals"
 const LOCATION_CAOS := &"ciudad_caos"
+const LOCATION_GRANADA := &"granada"
 
 ## Ordre geogràfic d'oest a est (nord a dalt, est a la dreta).
 const ORDER: Array[StringName] = [
 	LOCATION_CAMP,
+	LOCATION_GRANADA,
 	LOCATION_RASO,
 	LOCATION_CAOS,
 	LOCATION_NAUFRAGI,
@@ -78,6 +80,18 @@ const LOCATIONS := {
 		"x": 0.47,
 		"y": 0.15,
 	},
+	LOCATION_GRANADA: {
+		"name": "Granada",
+		"full_name": "Granada",
+		"travel_title": "GRANADA",
+		"subtitle": "La capital del Tecnat d'Al-Andalus",
+		"description": "Palaus plens de màquines a dalt i carrers blancs a baix. El Tecnat hi governa des de la Alhambra.",
+		"discover_hint": "Acosta't a la Delegació del Tecnat, a l'Ensanche de Ciudad Caos.",
+		"scene_id": "granada",
+		"map_id": "granada",
+		"x": 0.24,
+		"y": 0.84,
+	},
 }
 
 ## Rutes del mapa provincial. El cost és en racions (`ItemDB.racio()`).
@@ -88,6 +102,7 @@ const ROUTES := [
 	{"id": &"raso_camp_vandals", "a": LOCATION_RASO, "b": LOCATION_CAMP, "cost": 1},
 	{"id": &"naufragi_camp_vandals", "a": LOCATION_NAUFRAGI, "b": LOCATION_CAMP, "cost": 2},
 	{"id": &"raso_ciudad_caos", "a": LOCATION_RASO, "b": LOCATION_CAOS, "cost": 2},
+	{"id": &"ciudad_caos_granada", "a": LOCATION_CAOS, "b": LOCATION_GRANADA, "cost": 3},
 ]
 
 ## Arribada declarada a `SceneTransitions.ARRIVALS` per a cada viatge
@@ -105,6 +120,14 @@ const TRAVEL_ARRIVALS := {
 	"ciudad_caos>raso": &"raso_from_ciudad_caos",
 	"ciudad_caos>naufragi": &"fast_travel_naufragi",
 	"ciudad_caos>camp_vandals": &"camp_vandals_from_raso",
+	"raso>granada": &"fast_travel_granada",
+	"naufragi>granada": &"fast_travel_granada",
+	"camp_vandals>granada": &"fast_travel_granada",
+	"ciudad_caos>granada": &"fast_travel_granada",
+	"granada>raso": &"raso_from_ciudad_caos",
+	"granada>naufragi": &"fast_travel_naufragi",
+	"granada>camp_vandals": &"camp_vandals_from_raso",
+	"granada>ciudad_caos": &"fast_travel_caos",
 }
 
 

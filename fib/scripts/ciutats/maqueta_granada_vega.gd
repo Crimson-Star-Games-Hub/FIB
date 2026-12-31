@@ -8,20 +8,25 @@ extends RefCounted
 ##   z  34..58      entrada: hi arriben els combois de la CdE amb els nuclis.
 
 const HORA := 9.8
-const ARRIBADA := [0.0, 0.2, 58.0, 0.0]
-const LIMITS := [50.0, -58.0, 61.0]
+const ARRIBADA := [0.0, 0.2, 57.5, 0.0]
+const LIMITS := [50.0, -58.0, 66.0]
+const SORTIDES := [
+	["granada", &"granada_from_vega", "GRANADA", 0.0, 0.0, 64.4, 6.0, 1.4],
+	["granada", &"granada_from_vega", "GRANADA", 0.0, 0.0, -53.0, 6.0, 1.6],
+]
 const COLOR_LLUM := Color(1.0, 0.86, 0.62)
 
 const TERRES := [
 	[-54, -2, -62, 34, 0.0, "MAT_KcEarth", -0.5, "MAT_KcEarth"],
 	[2, 54, -62, 34, 0.0, "MAT_KcLimestone", -0.5, "MAT_KcLimestone"],
-	[-54, 54, 34, 66, 0.0, "MAT_KcBrickAragon", -0.5, "MAT_KcBrickAragon"],
+	[-54, 54, 34, 70, 0.0, "MAT_KcBrickAragon", -0.5, "MAT_KcBrickAragon"],
 	[-2, 2, -62, 34, -0.02, "MAT_KcLimestone", -0.5, "MAT_KcLimestone"],
 	# El turó de l'Alhambra, de fons
 	[-130, 130, -170, -92, 15.0, "MAT_KcEarth", -1.0, "MAT_KcRubblework"],
 ]
 
 const PECES := [
+	["TEC_ArcPorta", 0, 0, 63.0, 180],
 	# --- Entrada: el comboi de la CdE descarrega ------------------------------------------
 	["TEC_Bandera", -6.0, 0, 50.0, 0],
 	["TEC_Bandera", 6.0, 0, 50.0, 0],
@@ -63,6 +68,8 @@ const PECES := [
 ]
 
 const TIRES := [
+	["TEC_MurEstuc", 4.0, 0, 63.0, 180, 12, [4, 0, 0]],
+	["TEC_MurEstuc", -4.0, 0, 63.0, 180, 12, [-4, 0, 0]],
 	["TEC_PavimentCanal", 0, 0.02, 32.0, 0, 17, [0, 0, -4], {"clavada": true}],
 	["GRX_PlacetaEmpedrada", 0, 0.02, 52.0, 0, 5, [0, 0, -4]],
 	["GRX_Cipres", -3.6, 0, 30.0, 0, 9, [0, 0, -8]],
@@ -90,7 +97,7 @@ const TIRES := [
 ]
 
 const FONS := {
-	"terra": "MAT_KcEarth", "forat": [-54, 54, -62, 66],
+	"terra": "MAT_KcEarth", "forat": [-54, 54, -62, 70],
 	"barri": {"pas": 22.0, "radi": 215.0, "mida": [9, 12], "alt": [5.0, 8.0], "buit": 0.55, "marge": 8.0,
 		"paret": "MAT_KcStuccoWhite", "teulada": "MAT_RoofTile", "sense": [[-140, 140, -460, -80]]},
 	"serra": {"baix": 50.0, "alt": 95.0},

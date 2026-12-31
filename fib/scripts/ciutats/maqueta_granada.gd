@@ -10,8 +10,15 @@ extends RefCounted
 ## primera i la segona. Els carrers d'escales dels costats pugen 1,92 m i hi queda un graó.
 
 const HORA := 17.4
-const ARRIBADA := [0.0, 0.2, 62.0, 0.0]
-const LIMITS := [46.0, -61.0, 64.0]
+const ARRIBADA := [0.0, 0.2, 61.5, 0.0]
+const LIMITS := [50.5, -61.0, 69.0]
+const DESCOBREIX := &"granada"
+## Al sud es torna a Ciudad Caos; a ponent hi ha la Vega i a llevant el Sacromonte.
+const SORTIDES := [
+	["caos_ensanche", &"caos_ensanche_from_granada", "EL ENSANCHE", 0.0, 0.0, 67.6, 6.0, 1.4],
+	["granada_vega", &"granada_vega_from_granada", "LA VEGA", -49.2, 0.0, 48.0, 1.4, 6.0],
+	["granada_sacromonte", &"granada_sacromonte_from_granada", "EL SACROMONTE", 49.2, 0.0, 48.0, 1.4, 6.0],
+]
 const COLOR_LLUM := Color(1.0, 0.70, 0.40)
 
 const A := 2.08  # terrassa dels cármenes
@@ -20,7 +27,7 @@ const C := 6.24  # la Alhambra
 
 const TERRES := [
 	# Barri baix: calçada de còdol i voreres
-	[-52, 52, 22, 68, 0.0, "MAT_KcBrickAragon", -0.5, "MAT_KcCobble"],
+	[-52, 52, 22, 72, 0.0, "MAT_KcBrickAragon", -0.5, "MAT_KcCobble"],
 	# Terrasses de la costa, amb mur de contenció de tapial
 	[-52, 52, 6, 22, A, "MAT_KcBrickAragon", -0.5, "MAT_KcRubblework"],
 	[-52, 52, -10, 6, B, "MAT_KcEarth", -0.5, "MAT_KcRubblework"],
@@ -48,6 +55,9 @@ const PECES := [
 	["GRX_CalleEscaleras", 40, A, 10, 0],
 
 	# --- El Albaicín: carrer major, tot igual i net ----------------------------
+	["TEC_ArcPorta", 0, 0, 66.2, 180],
+	["TEC_ArcPorta", -47.8, 0, 48.0, 90],
+	["TEC_ArcPorta", 47.8, 0, 48.0, -90],
 	["TEC_CasaDosPlantes", -16.5, 0, 41, 0],
 	["TEC_CasaDosPlantes", -24.1, 0, 41, 0],
 	["TEC_CasaDosPlantes", -31.7, 0, 41, 0],
@@ -157,6 +167,13 @@ const PECES := [
 ]
 
 const TIRES := [
+	# Tanca del barri amb els seus passos
+	["TEC_MurEstuc", 4.0, 0, 66.2, 180, 12, [4, 0, 0]],
+	["TEC_MurEstuc", -4.0, 0, 66.2, 180, 12, [-4, 0, 0]],
+	["TEC_MurEstuc", -47.8, 0, 24.0, 90, 6, [0, 0, 4]],
+	["TEC_MurEstuc", -47.8, 0, 52.0, 90, 4, [0, 0, 4]],
+	["TEC_MurEstuc", 47.8, 0, 24.0, -90, 6, [0, 0, 4]],
+	["TEC_MurEstuc", 47.8, 0, 52.0, -90, 4, [0, 0, 4]],
 	# Placeta del carrer major
 	["GRX_PlacetaEmpedrada", -4, 0.03, 47.4, 0, 3, 4.0],
 	["GRX_PlacetaEmpedrada", -4, 0.03, 51.4, 0, 3, 4.0],
@@ -181,7 +198,7 @@ const TIRES := [
 ]
 
 const FONS := {
-	"terra": "MAT_KcDryLeaf", "forat": [-49.0, 49.0, -65.0, 67.8],
+	"terra": "MAT_KcDryLeaf", "forat": [-49.0, 49.0, -65.0, 71.8],
 	"barri": {"pas": 13.0, "radi": 215.0, "mida": [7, 11], "alt": [5.5, 8.5], "buit": 0.25, "marge": 6.0,
 		"paret": "MAT_KcLimeClean", "teulada": "MAT_RoofTile", "sense": [[-400, 400, -400, -60]]},
 	"serra": {"gir": 180.0, "radi": 260.0, "baix": 60.0, "alt": 118.0, "arc": 1.5, "color": Color(0.60, 0.63, 0.68)},
