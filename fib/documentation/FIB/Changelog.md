@@ -29,6 +29,14 @@ Regles:
 
 ---
 
+## [2026-12-31] La prova de les beines ja no depèn de l'ordre de les suites
+
+- **Què:** `test_floor_is_prepared_before_the_first_shot` buida la memòria de triangles en començar i espera que els seus tres terres estiguin a punt, en lloc de comptar quants n'hi ha en total.
+- **Per què:** des que `VisibleMeshes` comparteix la memòria entre instàncies, una altra suite del mateix bloc hi podia deixar una malla. La prova parava amb dos dels tres terres preparats i deixava el CI en vermell, també a `main`. Sola passava sempre. Al joc no hi havia cap error.
+- **Fitxers afectats:** `tests/test_spent_casings.gd`
+- **Proves:** 1.715 correctes, 0 fallades.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
+
 ## [2026-12-31] El Changelog ja no conflicta entre PRs (`merge=union`)
 
 - **Què:** cada cop que es fusionava un PR, tots els altres PRs oberts marcaven conflicte en aquest fitxer perquè cada branca hi inseria la seva entrada nova al mateix lloc (just després de la secció de format). Ara `.gitattributes` declara el driver `merge=union` per a `fib/documentation/FIB/Changelog.md`: quan dues branques afegeixen entrades al mateix punt, Git conserva totes dues insercions sense conflicte ni resolució manual. La regla queda documentada a `AGENTS.md` (secció de documentació obligatòria): només cal vigilar que el merge no desordeni la cronologia i no editar la capçalera de format en paral·lel en dos PRs.
@@ -91,7 +99,7 @@ Regles:
 	- `tests/test_city_kit.gd`, `tests/audit_city_kit.gd` (nous)
 	- `documentation/FIB/Kit Ciudad (exteriors).md` (nova), `Inici.md`, `AGENTS.md`
 - **Reutilitzat:** els mòduls `pilot_*.py` d'El Raso, `furn_lib.py`, `mansion_builder_lib.py`, `PbrShaderMaterial`, `RasoMaterialLibrary`, `SurfaceLift`, `ZfightGuard` i les textures d'AmbientCG que ja hi eren. Cap textura nova.
-- **Proves:** un cop unit amb `main`, 1.714 correctes i 1 fallada de 1.715: `spent_casings / test_floor_is_prepared_before_the_first_shot`, que no és d'aquest canvi. És intermitent: espera un fil de fons amb un bucle sense pausa i falla amb l'ordinador carregat; sola passa 4 de 4 vegades. Auditoria del kit: 0 parpellejos a les 177 peces. Captures revisades de totes. Pendent: recórrer les escales i rampes amb el jugador i mesurar el rendiment quan es munti una zona.
+- **Proves:** 1.715 correctes, 0 fallades, un cop unit amb `main` i arreglada la prova de les beines (entrada del 2026-12-31). Auditoria del kit: 0 parpellejos a les 177 peces. Captures revisades de totes. Pendent: recórrer les escales i rampes amb el jugador i mesurar el rendiment quan es munti una zona.
 - **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
 
 ## [2026-12-30] Arreglat el crash en entrar a l'Ajuntament amb una arma equipada
