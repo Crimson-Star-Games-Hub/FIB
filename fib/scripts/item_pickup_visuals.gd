@@ -44,6 +44,8 @@ const ITEM_ASSETS := {
 	&"municio_plom": &"bullets",
 	&"municio_escopeta": &"shells",
 	&"bateria": &"car_battery",
+	&"combustible": &"fuel_can",
+	&"corretja_motor": &"engine_belt",
 	&"polvora": &"gunpowder",
 	# Materials i brossa
 	&"ferro_vell": &"scrap_iron",

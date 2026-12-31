@@ -51,6 +51,7 @@ const VENDORS := {
 			"polvora": 4,
 			"ferro_vell": 3,
 			"kit_reparacio": 2,
+			"combustible": 8,
 		},
 		"overrides": {
 			"bateria": {
@@ -267,6 +268,16 @@ const VENDORS := {
 			},
 		},
 	},
+	# Traginers de la caravana: n'hi ha un a cada capital i sempre porta combustible.
+	"caravana": {
+		"display_name": "Traginer · provisions del camí",
+		"catalog": {
+			"combustible": 80,
+			"racio": 8,
+			"banda_medicinal": 2,
+			"kit_reparacio": 1,
+		},
+	},
 	# La Estación (Ciudad Caos): mercat negre de La Sombra.
 	"estacion": {
 		"display_name": "La Sombra · mercado negro de La Estación",
@@ -285,6 +296,8 @@ const VENDORS := {
 			"bateria": 3,
 			"polvora": 2,
 			"kit_reparacio": 2,
+			"combustible": 20,
+			"corretja_motor": 1,
 			"cervesa": 4,
 			"vi_negre": 2,
 			"tiza": 2,

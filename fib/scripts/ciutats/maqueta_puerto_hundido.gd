@@ -20,7 +20,7 @@ const SORTIDES := [
 	["puerto_hundido_llotja", &"puerto_hundido_llotja_from_puerto_hundido", "LA LLOTJA DE LA SEDA", -36.8, 0.5, -42.3, 2.6, 1.4],
 ]
 ## Peu de cada pas: s'hi ha de poder arribar caminant.
-const PASSOS := [[0, 0.6, -57], [42.0, 0.6, -48], [-36.8, 0.6, -39]]
+const PASSOS := [[0, 0.6, -57], [42.0, 0.6, -48], [-36.8, 0.6, -39], [-4.0, 0.6, 36.6]]
 const COLOR_LLUM := Color(1.0, 0.74, 0.44)
 
 const ILLA := 0.54  # terra ferma: 6 cm per sota dels llindars
@@ -43,6 +43,7 @@ const PECES := [
 
 	# --- Passera del Carrer Major, de sud a nord --------------------------------
 	["VLC_PlataformaBidons", 0, 0, 34.2, 0],
+	["VLC_PlataformaBidons", -4.05, 0, 34.2, 180],  # fins a l'arc on s'aparca el vehicle
 	["VLC_PasseraPenjada", 0, 0, 28.2, 90],
 	["VLC_PlataformaBidons", 0, 0, 22.2, 90],
 	["VLC_PontBarques", 0, 0, 16.2, 90],
@@ -142,7 +143,7 @@ const PECES := [
 	["VLC_FanalAlgues", -4.7, 0, -12.0, 0],
 	["VLC_FanalAlgues", 4.6, 0, -22.6, 180],
 	["VLC_CotxeSubmergit", 4.6, 0, 16.0, 200],
-	["VLC_CotxeSubmergit", -4.6, 0, 30.2, 30],
+	["VLC_CotxeSubmergit", -4.6, 0, 29.1, 30],
 	["VLC_CotxeSubmergit", -30.6, 0, 11.0, 75],
 	["VLC_TroncEncallat", -4.0, 0, -18.6, 80],
 	["VLC_Canyis", 6.4, 0, -25.6, 0],

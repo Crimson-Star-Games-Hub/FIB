@@ -8,6 +8,7 @@
       "text": "Si vols pujar, hi ha un racó entre els sacs. Si només vols mirar, no toquis les cordes.",
       "choices": [
         {"label": "Vull anar a una altra ciutat.", "effects": [{"discover_location": "ciudad_caos"}], "action": "open_caravan"},
+        {"label": "Què portes per vendre?", "action": "open_shop", "vendor": "caravana"},
         {"label": "Quant cobreu?", "next": "preu"},
         {"label": "Quant s'hi triga?", "next": "cami"},
         {"label": "Adéu.", "next": null}

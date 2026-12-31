@@ -104,13 +104,12 @@ const RESIDENTS: Array[Dictionary] = [
 	},
 ]
 
-## Paco: NPC únic de la casa ranchera dels afores. Encara no té diàleg (l'usuari
-## l'escriurà més endavant), però ja és venedor directe: en prémer [E] surt
-## "Comprar [E]" i obre la botiga `paco` de `ShopManager`. De nit plega la
-## parada i se'n va a descansar a la casa ranxera.
+## Paco: NPC únic de la casa ranchera dels afores. La botiga `paco` s'obre des del seu
+## diàleg, que també porta la missió «Sota la lona». De nit plega la parada i se'n va a
+## descansar a la casa ranxera.
 const PACO := {
 	"id": "Paco", "display_name": "Paco", "model_id": &"raso_rancher",
-	"dialogue_id": &"", "vendor_id": &"paco",
+	"dialogue_id": &"paco",
 	"position": RanchScript.PACO_POSITION, "yaw": RanchScript.PACO_YAW,
 	"home_position": RanchScript.PACO_HOME_POSITION, "sleeps_at_night": true,
 	"detection_radius": 4.0, "persistent_id": &"paco", "death_flag": &"paco_mort",

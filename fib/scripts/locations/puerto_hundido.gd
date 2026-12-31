@@ -34,6 +34,7 @@ func _init() -> void:
 	default_arrival = &"fast_travel_puerto_hundido"
 	# El camió espera a terra ferma: aquí el traginer recull els viatgers amb barca.
 	caravan = {"position": Vector3(1.15, 0.65, 37.9), "yaw": PI * 0.5, "look": 6103}
+	parking = {"position": Vector3(-4.0, 0.6, 40.0), "yaw": 0.0}
 	arrivals = {
 		"fast_travel_puerto_hundido": {"position": Vector3(0.0, 0.8, 39.0), "yaw": 0.0},
 		"puerto_hundido_from_cauce": {"position": Vector3(0.0, 0.8, -56.6), "yaw": PI},

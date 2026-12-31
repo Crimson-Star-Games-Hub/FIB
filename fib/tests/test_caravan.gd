@@ -84,7 +84,7 @@ func test_warns_about_quests_that_would_expire() -> void:
 	assert_eq(Caravan.quests_lost_in(6.0), [QuestManager.quest_name(quest)] as Array[String])
 	GameState.discover_provincial_location(&"granada")
 	GameState.inventory.add_vaines(400)
-	var info := TravelInfo.describe(&"ciudad_caos", &"granada", true)
+	var info := TravelInfo.describe(&"ciudad_caos", &"granada", TravelInfo.CARAVAN)
 	assert_true(bool(info["late"]))
 	assert_contains("\n".join(info["lines"]), QuestManager.quest_name(quest))
 	QuestManager._deadlines.erase(quest)
@@ -93,14 +93,14 @@ func test_warns_about_quests_that_would_expire() -> void:
 func test_map_only_sells_seats_when_a_driver_opened_it() -> void:
 	GameState.discover_provincial_location(&"granada")
 	GameState.inventory.add_vaines(400)
-	var walking := TravelInfo.describe(&"ciudad_caos", &"granada", false)
+	var walking := TravelInfo.describe(&"ciudad_caos", &"granada")
 	assert_false(bool(walking["can_go"]))
 	assert_contains("\n".join(walking["lines"]), "caravana")
-	var riding := TravelInfo.describe(&"ciudad_caos", &"granada", true)
+	var riding := TravelInfo.describe(&"ciudad_caos", &"granada", TravelInfo.CARAVAN)
 	assert_true(bool(riding["can_go"]))
 	assert_contains(riding["button"], "VAINES")
 	GameState.inventory.spend_vaines(400)
-	assert_contains(TravelInfo.describe(&"ciudad_caos", &"granada", true)["button"], "ESCORTA")
+	assert_contains(TravelInfo.describe(&"ciudad_caos", &"granada", TravelInfo.CARAVAN)["button"], "ESCORTA")
 	assert_eq(TravelInfo.hours_text(9.2), "9 hores")
 	assert_eq(TravelInfo.hours_text(25.0), "1 dia i 1 hora")
 
@@ -119,7 +119,7 @@ func test_dialogue_opens_the_caravan_map() -> void:
 	assert_eq(mapa._map_label.text, "· MAPA GLOBAL")
 	assert_contains(mapa._prov_rations_label.text, "VAINES")
 	mapa.open()
-	assert_false(mapa._by_caravan, "Obrir el mapa amb la tecla no ven passatges")
+	assert_false(mapa._mode == TravelInfo.CARAVAN, "Obrir el mapa amb la tecla no ven passatges")
 
 
 func test_every_capital_has_a_stop_near_the_arrival() -> void:

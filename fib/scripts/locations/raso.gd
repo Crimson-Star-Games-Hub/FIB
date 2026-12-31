@@ -49,6 +49,7 @@ func _init() -> void:
 	footsteps = &"concrete"
 	ambience = &"exterior"
 	provincial = &"raso"
+	parking = {"position": Vector3(70.0, 0.0, 74.0), "yaw": 0.0}
 
 	map = {
 		"name": "El Raso",

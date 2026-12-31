@@ -79,6 +79,7 @@ var _lock_pick: LockPickScreen
 ## Què s'ha de fer si el pany que s'està forçant cedeix.
 var _on_lock_opened := Callable()
 var _terminal: TerminalScreen
+var _vehicle: VehicleScreen
 var _pause: PauseMenu
 var _quests: QuestScreen
 var _map: MapScreen
@@ -195,6 +196,11 @@ func _ready() -> void:
 	_lock_pick = LockPickScreen.new()
 	_lock_pick.finished.connect(_on_lock_pick_finished)
 	add_child(_lock_pick)
+	_vehicle = VehicleScreen.new()
+	_vehicle.closed.connect(_on_vehicle_closed)
+	_vehicle.map_requested.connect(open_vehicle_map)
+	_vehicle.trunk_requested.connect(func(vehicle: StringName) -> void: open_loot(VehicleTrunk.new(vehicle)))
+	add_child(_vehicle)
 	_terminal = TerminalScreen.new()
 	_terminal.closed.connect(_on_terminal_closed)
 	add_child(_terminal)
@@ -558,6 +564,21 @@ func open_travel_map() -> void:
 ## Mapa global per triar destí, obert des del diàleg d'un traginer.
 func _open_caravan_map() -> void:
 	_open_modal(&"map", _map, _map.open_caravan)
+
+
+## Mapa global per triar destí amb un vehicle (`VehicleScreen`).
+func open_vehicle_map(vehicle: StringName) -> void:
+	_open_modal(&"map", _map, _map.open_vehicle.bind(vehicle))
+
+
+## Panell d'un vehicle aparcat (la crida `ParkedVehicle`).
+func open_vehicle(vehicle: StringName) -> void:
+	_open_modal(&"vehicle", _vehicle, _vehicle.open_for.bind(vehicle))
+
+
+func _on_vehicle_closed() -> void:
+	_close_modal(&"vehicle", _vehicle)
+	SaveGame.request_autosave(0.5)
 
 
 func _on_map_closed() -> void:

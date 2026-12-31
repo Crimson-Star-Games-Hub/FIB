@@ -38,6 +38,8 @@ const BOTTOM_MARGIN := 54.0
 
 ## Cert al mapa global. Buit de província: la del lloc seleccionat.
 var _global := false
+## Cert si s'hi va amb vehicle: el camí es compta en quilòmetres.
+var by_road := false
 var _discovered: Dictionary = {}
 var _current_location: StringName = &""
 var _selected_location: StringName = &""
@@ -174,7 +176,7 @@ func travel_path() -> Dictionary:
 		if target == &"" or target == from or not _is_discovered(target):
 			continue
 		if from in shown_locations() and target in shown_locations():
-			return {"from": from, "to": target, "label": TravelInfo.path_label(_current_location, target)}
+			return {"from": from, "to": target, "label": TravelInfo.path_label(_current_location, target, by_road)}
 	return {}
 
 

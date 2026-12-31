@@ -198,8 +198,9 @@ func _request_leave(index: int) -> void:
 	if stack.is_empty():
 		return
 	var def := stack.get("def", null) as ItemDef
-	var available := int(stack.get("count", 0))
+	var available := mini(int(stack.get("count", 0)), _room_in(_source, def))
 	if def == null or available <= 0:
+		_flash_status("No hi cap.")
 		return
 	_pending_transfer = {"direction": "leave", "index": index}
 	if _dialog != null:
@@ -261,8 +262,9 @@ func _transfer_inventory_to_source(index: int, requested: int = -1, target: int 
 	var available := int(stack.get("count", 0))
 	if def == null or available <= 0:
 		return 0
-	var amount := available if requested <= 0 else mini(requested, available)
+	var amount := mini(available if requested <= 0 else mini(requested, available), _room_in(dest, def))
 	if amount <= 0:
+		_flash_status("No hi cap.")
 		return 0
 	var entry := {"id": def.id, "count": amount}
 	if def.is_durable():
@@ -272,6 +274,13 @@ func _transfer_inventory_to_source(index: int, requested: int = -1, target: int 
 	if not GameState.inventory.remove_at(index, amount):
 		return 0
 	return amount
+
+
+## Unitats que hi caben. Només tenen límit les fonts amb `loot_room(def)` (els maleters dels vehicles).
+func _room_in(dest, def: ItemDef) -> int:
+	if def == null or dest == null or not dest.has_method("loot_room"):
+		return 1 << 30
+	return int(dest.call("loot_room", def))
 
 
 ## Executa una transferència d'agafar i actualitza la interfície.

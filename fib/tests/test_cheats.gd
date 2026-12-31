@@ -10,6 +10,7 @@ const ENEMY_SCRIPT := "res://scripts/enemy.gd"
 const NPC_SCRIPT := "res://scripts/npc.gd"
 const HUD_SCRIPT := "res://scripts/hud.gd"
 const CHEAT_MENU_SCRIPT := "res://scripts/cheat_menu.gd"
+const PDATA := preload("res://scripts/provincial_map_data.gd")
 
 
 func suite_name() -> String:
@@ -47,6 +48,7 @@ func test_cheat_flags_live_in_game_state_and_reset() -> void:
 	assert_contains(text, "var cheat_pass_speech_checks",
 		"Falta l'estat dels speech checks")
 	assert_contains(text, "var cheat_free_build", "Falta l'estat de la construcció gratuïta")
+	assert_contains(text, "var cheat_free_travel", "Falta l'estat del viatge lliure")
 
 	var gs := _make_state()
 	gs.cheat_invincible = true
@@ -55,6 +57,7 @@ func test_cheat_flags_live_in_game_state_and_reset() -> void:
 	gs.cheat_noclip = true
 	gs.cheat_pass_speech_checks = true
 	gs.cheat_free_build = true
+	gs.cheat_free_travel = true
 	gs._reset_character_state()
 	assert_false(gs.cheat_invincible, "Un personatge nou no pot ser invencible")
 	assert_false(gs.cheat_super_speed, "Un personatge nou no pot córrer amb trampes")
@@ -63,6 +66,7 @@ func test_cheat_flags_live_in_game_state_and_reset() -> void:
 	assert_false(gs.cheat_pass_speech_checks,
 		"Un personatge nou no pot superar tots els speech checks")
 	assert_false(gs.cheat_free_build, "Un personatge nou no pot construir gratis")
+	assert_false(gs.cheat_free_travel, "Un personatge nou no pot viatjar gratis")
 
 
 ## La invencibilitat descarta completament el mal; en desactivar-la, el mal
@@ -552,3 +556,67 @@ func test_cheat_full_heal() -> void:
 	var healed := gs.cheat_full_heal()
 	assert_true(absf(healed - missing) < 0.001, "Ha de retornar els PV recuperats")
 	assert_true(absf(gs.health.current_hp() - max_hp) < 0.001, "La salut ha de quedar al màxim")
+
+
+# --- Llocs i viatges ------------------------------------------------------------
+
+func _fresh_game() -> void:
+	GameState.start_new_character("Prova trampes", GameState.GENDER_MALE, {})
+	GameState.first_mission = false
+
+
+func test_free_travel_goes_anywhere_and_costs_nothing() -> void:
+	_fresh_game()
+	assert_false(bool(TravelInfo.describe(&"raso", &"barcelona")["can_go"]), "Sense trampa no s'hi va")
+	GameState.cheat_free_travel = true
+	var hours := DayNight.total_hours()
+	var hp := GameState.health.current_hp()
+	for from_id: StringName in [&"", &"raso", &"granada"]:
+		for to_id: StringName in PDATA.ORDER:
+			if to_id == from_id:
+				continue
+			assert_true(bool(TravelInfo.describe(from_id, to_id)["can_go"]), "%s > %s" % [from_id, to_id])
+			var trip := TravelInfo.trip(from_id, to_id)
+			assert_true(bool(trip["ok"]) and ResourceLoader.exists(trip["scene_path"]), "%s > %s" % [from_id, to_id])
+			assert_false(SceneTransitions.arrival(GameState.take_pending_arrival()).is_empty(), String(to_id))
+	assert_eq(DayNight.total_hours(), hours)
+	assert_eq(GameState.health.current_hp(), hp)
+	_fresh_game()
+
+
+func test_every_place_can_be_unlocked_at_once() -> void:
+	_fresh_game()
+	assert_gt(FreeTravel.discover_all(), 0)
+	for id: StringName in PDATA.ORDER:
+		assert_true(GameState.is_provincial_location_discovered(id), String(id))
+	assert_eq(FreeTravel.discover_all(), 0, "La segona vegada ja hi són tots")
+	_fresh_game()
+
+
+func test_the_menu_can_jump_to_any_scene_but_the_intro() -> void:
+	_fresh_game()
+	assert_gt(FreeTravel.scenes().size(), 35)
+	for def in FreeTravel.scenes():
+		assert_ne(FreeTravel.scene_name(def), "", "%s no té nom" % def.id)
+		var trip := FreeTravel.to_scene(def.id)
+		assert_true(bool(trip["ok"]) and ResourceLoader.exists(trip["scene_path"]), def.id)
+		var arrival := GameState.take_pending_arrival()
+		assert_true(def.arrivals.is_empty() or not SceneTransitions.arrival(arrival).is_empty(), "%s: arribada" % def.id)
+	assert_false(bool(FreeTravel.to_scene("mansion")["ok"]))
+	GameState.first_mission = true
+	assert_false(bool(FreeTravel.to_scene("raso")["ok"]), "Durant la introducció, no")
+	_fresh_game()
+
+
+func test_travel_block_changes_the_state() -> void:
+	_fresh_game()
+	var block := CheatTravel.new()
+	Engine.get_main_loop().root.add_child(block)
+	track(block)
+	block._free.button_pressed = true
+	assert_true(GameState.cheat_free_travel)
+	GameState.cheat_free_travel = false
+	block.sync()
+	assert_false(block._free.button_pressed)
+	assert_eq(block._places.item_count, FreeTravel.scenes().size())
+	_fresh_game()

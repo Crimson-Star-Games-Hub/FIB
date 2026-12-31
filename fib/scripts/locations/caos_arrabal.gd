@@ -59,6 +59,7 @@ func _init() -> void:
 	provincial = &"ciudad_caos"
 	default_arrival = &"caos_arrabal_from_raso"
 	caravan = {"position": Vector3(8.5, 0.05, 38.5), "yaw": PI * 0.5, "look": 6106}
+	parking = {"position": Vector3(-3.7, 0.0, 38.0), "yaw": 0.0}
 
 	map = {
 		"name": "Ciudad Caos · El Arrabal",

@@ -191,6 +191,26 @@ static func bateria() -> ItemDef:
 	)
 
 
+# --- Vehicles ----------------------------------------------------------------
+
+## Es compta per litres: així no hi ha mai cap llauna mig plena. S'aboca al dipòsit des del vehicle.
+static func combustible() -> ItemDef:
+	return ItemDef.create(
+		&"combustible", "Combustible (1 L)", ItemDef.Category.MISC,
+		0.8, 2, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
+		"Un litre de combustible. S'aboca al dipòsit d'un vehicle.",
+		ItemModel.icon(&"combustible")
+	)
+
+static func corretja_motor() -> ItemDef:
+	return ItemDef.create(
+		&"corretja_motor", "Corretja de motor", ItemDef.Category.MISC,
+		0.3, 20, ItemDef.UNLIMITED_STACK, &"", 0.0, 0.0,
+		"Goma i lona, sense cap esquerda. Encaixa al motor d'un cotxe petit.",
+		ItemModel.icon(&"corretja_motor")
+	)
+
+
 # --- Materials i ferralla ----------------------------------------------------
 
 static func ferro_vell() -> ItemDef:
@@ -606,7 +626,7 @@ static func all() -> Array[ItemDef]:
 		sant_crist_del_raso(),
 		municio_plom(), municio_escopeta(), bateria(),
 		ferro_vell(), ferralla(), cargols(), kit_reparacio(), polvora(),
-		plastic(), cuir(),
+		plastic(), cuir(), combustible(), corretja_motor(),
 		ampolla_buida(), llauna_rovellada(), paper_vell(), drap_brut(),
 		pila_esgotada(), tassa_trencada(),
 		vi_blanc(), vi_negre(), cervesa(), caviar(), filets(), champagne(),

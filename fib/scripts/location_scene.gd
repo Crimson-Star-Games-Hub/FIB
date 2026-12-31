@@ -27,6 +27,7 @@ func _ready() -> void:
 		SceneTransitionsScript.place_player(self, arrival_id)
 	_build_soundscape()
 	_build_caravan()
+	_build_vehicles()
 	_after_arrival(arrival_id, arrived)
 
 
@@ -37,6 +38,7 @@ func arriba_caminant() -> void:
 	var arrival_id: StringName = GameState.take_pending_arrival()
 	_build_soundscape()
 	_build_caravan()
+	_build_vehicles()
 	_after_arrival(arrival_id, true)
 
 
@@ -63,6 +65,17 @@ func _build_caravan() -> void:
 		"dialogue_id": &"caravana", "sleeps_at_night": false, "detection_radius": 4.2,
 		"position": def.caravan["position"], "yaw": def.caravan["yaw"],
 	})
+
+
+## Vehicles del jugador que són aparcats aquí.
+func _build_vehicles() -> void:
+	var def := LocationRegistryScript.by_scene(scene_file_path)
+	if def == null:
+		return
+	var yard := VehicleYard.new()
+	yard.name = "Vehicles"
+	yard.place = def.id
+	add_child(yard)
 
 
 ## Feina pròpia de l'escena abans de col·locar el jugador.

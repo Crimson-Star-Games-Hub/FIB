@@ -6,6 +6,7 @@ extends RefCounted
 const HIERROS_GUARDED: Array[Dictionary] = [
 	{"id": &"kit_reparacio", "count": 2, "at": Vector3(12.6, 0.02, -5.7)},
 	{"id": &"bateria", "count": 4, "at": Vector3(13.2, 0.02, -5.9)},
+	{"id": &"corretja_motor", "count": 1, "at": Vector3(12.0, 0.02, -5.4)},
 ]
 ## Textiles Ruiz: caixa dels Vàndalos al racó sud-est, darrere el teler esclafat.
 const STASH_POSITION := Vector3(13.75, 0.0, 9.1)

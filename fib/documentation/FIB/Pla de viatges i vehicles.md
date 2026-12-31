@@ -4,7 +4,7 @@ tags: [pla, mecanica, mapa, vehicles]
 
 # Pla de viatges i vehicles
 
-Proposta del 2026-12-31. **La fase 1 ja és feta**: El Raso obert, fonts per descobrir les capitals i caravana. L'estat real és a [[Mecàniques del joc]]; la resta és proposta.
+Proposta del 2026-12-31. **Les fases 1 i 2 ja són fetes**: El Raso obert, fonts per descobrir les capitals, caravana i el primer cotxe. L'estat real és a [[Mecàniques del joc]]; la resta és proposta.
 
 Dins d'una província es va a peu. Per anar a una altra cal un vehicle, combustible i racions. El viatge deixa de ser instantani: es veu avançar pel mapa i hi poden passar coses.
 
@@ -52,7 +52,7 @@ Les fites es queden i s'hi han afegit fonts:
 
 ### El combustible
 
-- L'objecte és **Combustible (5 L)**: s'apila, pesa 4 kg i es fa servir amb [E] al vehicle. Així no hi ha bidons mig plens.
+- L'objecte és **Combustible (1 L)**: s'apila, pesa 0,8 kg i s'aboca des del panell del vehicle. Havia de ser de 5 L, però per litres no hi ha mai cap llauna mig plena i es compra just el que falta.
 - D'on surt: botigues, botí, recompenses i **xuclar el dipòsit** dels cotxes espatllats (un sol cop cadascun, de 0 a 5 L; amb més Mecànica se'n treu més).
 - Preu de partida: 2 Vaines el litre. Anar d'El Raso a Granada costaria unes 52 Vaines. Cal provar-ho jugant.
 - Cada capital té **un venedor que sempre en té**.
@@ -114,14 +114,14 @@ També canvia la **carretera a peu cap a Ciudad Caos**: passarà per la pantalla
 
 ## 4. La missió del primer cotxe
 
-**«Sota la lona».** En **Paco** té un cotxe tapat al costat de la casa ranchera (`RV_CarCovered`). Ja ven coses però encara no té diàleg.
+**«Sota la lona».** En **Paco** té un cotxe tapat al costat de la casa ranchera (`RV_CarCovered`). Feta: vegeu [[Mecàniques del joc]].
 
 1. Parla amb en Paco, o aixeca la lona pel teu compte.
 2. Aconsegueix tres coses, en l'ordre que vulguis:
-   - una **bateria de cotxe** (botiga del mercat o taller de La Estación);
+   - **tres bateries** (botiga del mercat o taller de La Estación);
    - una **corretja** (Fàbrica Hierros del Mar);
    - **10 litres de combustible** (bidons del búnker, o xuclats dels cotxes del poble).
-3. Munta-ho tot. Amb Mecànica 25 pots fabricar la corretja amb ferralla.
+3. Munta-ho tot. Amb Mecànica 20 pots fabricar la corretja amb cuir i ferralla.
 4. En Paco et dona les claus.
 
 - Es pot fer abans, durant o després de la Successió, i sense passar per Ciudad Caos.
@@ -228,7 +228,7 @@ Cada fase és un pull request i deixa el joc jugable.
 | Fase | Què inclou | Mida | Feta quan |
 |---|---|---|---|
 | **1. Obrir El Raso** (feta) | Barrera, Vigilante i epíleg · fonts per descobrir capitals · no caminar entre províncies · caravana bàsica | M | Es pot anar a Ciudad Caos el primer dia, i la Successió pot vèncer amb el jugador fora sense moure'l de lloc |
-| **2. El primer cotxe** | Vehicles, combustible, maleter, aparcament · missió d'en Paco · venedor de combustible a cada capital | L | Es va d'El Raso a Granada i es torna repostant, i el cotxe és sempre on toca |
+| **2. El primer cotxe** (feta) | Vehicles, combustible, maleter, aparcament · missió d'en Paco · venedor de combustible a cada capital | L | Es va d'El Raso a Granada i es torna repostant, i el cotxe és sempre on toca |
 | **3. El viatge viu** | Pantalla de viatge animada · 15 esdeveniments de text | M | Cap viatge entre províncies és instantani |
 | **4. La carretera** | Escena base · bandits, gossos i comboi · escorta de caravana | L | Es pot desar, morir i carregar enmig d'una escena sense perdre el viatge |
 | **5. Més món** | Ós · supermercat i gasolinera · tren i la seva missió · la resta de vehicles | L | Hi ha tres vehicles i sis escenes |
@@ -262,6 +262,6 @@ La **fase 1 va primera** perquè desfà el bloqueig i no depèn de res. La **fas
 | Caravana per no quedar atrapat | Proposat |
 | Granada mínima dins del pla, i a la resta només un venedor | Proposat |
 | La IA escriu esborranys dels textos i l'usuari els revisa | Proposat |
-| En Paco dona el primer cotxe | Proposat. El seu diàleg estava reservat a l'usuari |
+| En Paco dona el primer cotxe | Fet. El seu diàleg és un esborrany de la IA: l'ha de revisar l'usuari |
 | La carretera a peu cap a Ciudad Caos costa racions i hores | Proposat |
 | La Successió manté els 7 dies encara que el jugador sigui fora | Proposat |

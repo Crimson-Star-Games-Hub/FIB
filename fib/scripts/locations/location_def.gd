@@ -50,6 +50,8 @@ var portals: Array = []
 ## Parada de la caravana (`Caravan`), només a les capitals: `position` i `yaw` del traginer i `look`, la
 ## llavor del seu aspecte. El camió és una peça del món.
 var caravan: Dictionary = {}
+## On s'aparca en arribar amb vehicle propi (`RoadTrip`): `position` i `yaw`. Buit, no s'hi arriba amb cotxe.
+var parking: Dictionary = {}
 
 # --- Aspecte ------------------------------------------------------------------
 ## Paleta de 6 colors (`ZonePalette`) i noms alternatius de la zona.

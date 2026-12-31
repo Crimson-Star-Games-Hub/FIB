@@ -86,6 +86,9 @@ var crimes := CrimeLog.new()
 ## Què ha construït el jugador a cada zona de construcció.
 var building := BuildState.new()
 
+## Vehicles del jugador: on són, litres i maleter.
+var vehicles := VehicleState.new()
+
 ## Cert mentre es construeix: les mans són ocupades i no es pot atacar.
 var build_mode := false
 ## Talents apresos en aquest personatge. Els punts per gastar són a
@@ -209,6 +212,8 @@ var cheat_invisible := false
 var cheat_noclip := false
 ## Es construeix sense gastar materials.
 var cheat_free_build := false
+## Es viatja des del mapa a qualsevol lloc, de franc i des d'on sigui (`FreeTravel`).
+var cheat_free_travel := false
 ## Cert mentre els speech checks de diàleg es consideren superats i les opcions
 ## amb un requisit d'atribut apareixen encara que el personatge no arribi al
 ## mínim. No afecta condicions de flag, objecte ni Vaines.
@@ -278,6 +283,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	actor_states.clear()
 	crimes.restore({})
 	building.clear()
+	vehicles.clear()
 	build_mode = false
 	stats = CharacterStats.new()
 	health = Health.new()
@@ -311,6 +317,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	cheat_invisible = false
 	cheat_noclip = false
 	cheat_free_build = false
+	cheat_free_travel = false
 	cheat_pass_speech_checks = false
 	_reset_character_appearance()
 	# Les variants d'objectes modificades pertanyen a la partida anterior. En
@@ -986,6 +993,7 @@ func to_save_data() -> Dictionary:
 			"actor_states": actor_states.duplicate(true),
 			"crimes": crimes.to_save_data(),
 			"building": building.to_save_data(),
+			"vehicles": vehicles.to_save_data(),
 			"looted_items": looted_items.duplicate(true),
 			"barred_houses": barred_houses.duplicate(true),
 			"unlocked_doors": unlocked_doors.keys(),
@@ -1106,6 +1114,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	actor_states = (world.get("actor_states", {}) as Dictionary).duplicate(true)
 	crimes.restore(world.get("crimes", {}))
 	building.restore(world.get("building", {}))
+	vehicles.restore(world.get("vehicles", {}))
 	looted_items.clear()
 	var loot: Dictionary = world.get("looted_items", {})
 	for key in loot.keys():
@@ -1188,6 +1197,10 @@ func _collect_item_variants() -> Dictionary:
 		var def := stack.get("def", null) as ItemDef
 		if def != null and def.is_modified():
 			variants[String(def.id)] = _variant_spec(def)
+	for id in vehicles.cargo_ids():
+		var stored := ItemDB.by_id(id)
+		if stored != null and stored.is_modified():
+			variants[String(id)] = _variant_spec(stored)
 	return variants
 
 

@@ -7,7 +7,8 @@ extends Control
 ## invencibilitat, super velocitat, invisibilitat i no clip (volar i travessar
 ## parets), agafar tot el botí de la zona actual, curar-se, guanyar XP i
 ## Vaines, superar tots els speech checks, construir sense gastar materials,
-## avançar el rellotge de `DayNight` i obtenir qualsevol objecte de `ItemDB`
+## avançar el rellotge de `DayNight`, viatjar de franc a qualsevol lloc
+## (`cheat_travel.gd`) i obtenir qualsevol objecte de `ItemDB`
 ## ignorant el límit de pes, amb cercador i filtre per categories.
 ##
 ## Les trampes són estat persistent de `GameState` (es reinicien en crear un
@@ -74,6 +75,7 @@ var _invisible: CheckButton
 var _noclip: CheckButton
 var _speech_checks: CheckButton
 var _free_build: CheckButton
+var _travel: CheatTravel
 var _quantity: SpinBox
 var _time_hours: SpinBox
 var _time_minutes: SpinBox
@@ -320,6 +322,7 @@ func _on_reset_cheats() -> void:
 	GameState.cheat_noclip = false
 	GameState.cheat_pass_speech_checks = false
 	GameState.cheat_free_build = false
+	GameState.cheat_free_travel = false
 	_sync_from_state()
 	_set_status("Totes les trampes desactivades")
 
@@ -337,6 +340,8 @@ func _sync_from_state() -> void:
 		_speech_checks.set_pressed_no_signal(GameState.cheat_pass_speech_checks)
 	if _free_build != null:
 		_free_build.set_pressed_no_signal(GameState.cheat_free_build)
+	if _travel != null:
+		_travel.sync()
 
 
 func _set_status(text: String) -> void:
@@ -450,6 +455,12 @@ func _build_items_column() -> VBoxContainer:
 	col.add_theme_constant_override("separation", 8)
 
 	col.add_child(_build_time_section())
+	col.add_child(MenuStyle.separator())
+
+	_travel = CheatTravel.new()
+	_travel.said.connect(_set_status)
+	_travel.leaving.connect(_close)
+	col.add_child(_travel)
 	col.add_child(MenuStyle.separator())
 
 	_add_action(col, "DIÀLEGS (DEBUG) · VEURE TOTS ELS NODES D'UN NPC", _on_open_dialogue_debug)

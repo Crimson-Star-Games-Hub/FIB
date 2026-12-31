@@ -758,6 +758,8 @@ func _apply_effects(effects: Variant) -> void:
 						_append_reward(rewards, (reward as Dictionary).duplicate())
 		if eff.has("discover_location") and gs != null:
 			gs.discover_provincial_location(StringName(String(eff["discover_location"])), current_npc_name)
+		if eff.has("give_vehicle") and gs != null:
+			gs.vehicles.give(StringName(String(eff["give_vehicle"])))
 		if eff.has("epilogue"):
 			request_epilogue(StringName(String(eff["epilogue"])))
 	if vaines_total > 0:

@@ -1,0 +1,17 @@
+{
+  "id": "sota_lona",
+  "name": "Sota la lona",
+  "description": "Al costat de la casa d'en Paco hi ha un cotxe tapat. És sencer, però li falten peces.",
+  "auto_start": false,
+  "start_on_flag": "cotxe_encarrec",
+  "fail_on_flags": ["paco_mort"],
+  "objectives": [
+    {"id": "bateria", "xp": 40, "description": "Posa tres bateries al cotxe (al mercat d'El Raso en venen)", "type": "flag", "target": "cotxe_bateria", "value": true},
+    {"id": "corretja", "xp": 40, "description": "Munta-hi una corretja (Hierros del Mar, o fabrica-la)", "type": "flag", "target": "cotxe_corretja", "value": true},
+    {"id": "combustible", "xp": 40, "description": "Aboca-hi 10 L de combustible (cotxes espatllats, el mercat o el búnker)", "type": "flag", "target": "cotxe_combustible", "value": true},
+    {"id": "claus", "xp": 60, "description": "Demana les claus a en Paco", "type": "flag", "target": "cotxe_claus", "value": true, "show_if": {"all": [{"flag": "cotxe_bateria", "value": true}, {"flag": "cotxe_corretja", "value": true}, {"flag": "cotxe_combustible", "value": true}]}}
+  ],
+  "rewards": {"xp": 0, "items": [{"id": "racio", "count": 2}, {"id": "formatge", "count": 1}]},
+  "reward_giver": "paco",
+  "reward_giver_name": "Paco"
+}

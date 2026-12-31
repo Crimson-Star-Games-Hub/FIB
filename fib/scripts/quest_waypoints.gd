@@ -25,6 +25,12 @@ const WAYPOINTS := {
 	"reliquiari_martirs": {
 		"tornar": {"map": "esglesia", "floor": 0, "x": 0.0, "z": -14.4, "label": "Rector Andrés"},
 	},
+	"sota_lona": {
+		"bateria": {"map": "raso", "floor": 0, "x": 73.0, "z": 28.9, "label": "Cotxe d'en Paco"},
+		"corretja": {"map": "raso", "floor": 0, "x": 73.0, "z": 28.9, "label": "Cotxe d'en Paco"},
+		"combustible": {"map": "raso", "floor": 0, "x": 73.0, "z": 28.9, "label": "Cotxe d'en Paco"},
+		"claus": {"map": "raso", "floor": 0, "x": 67.65, "z": 23.2, "label": "Paco"},
+	},
 	"remeis_arrabal": {
 		"recollir": {"map": "caos_caridad", "floor": 0, "x": 3.7, "z": 1.7, "label": "Hermana Ángeles"},
 		"tornar": {"map": "caos_arrabal", "floor": 0, "x": -22.8, "z": 18.8, "label": "La Tomasa"},

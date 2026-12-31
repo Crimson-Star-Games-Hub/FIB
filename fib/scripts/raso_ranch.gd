@@ -376,6 +376,7 @@ func _build_props(root: Node3D) -> void:
 	for raw in OUTER_HAY_BALES:
 		var spec: Array = raw
 		RanchAssets.spawn(props, "hay_bale", spec[0], float(spec[1]), 1.0, true)
+	props.add_child(CoveredCar.new())
 	var scare := RanchAssets.spawn(props, "scarecrow", SCARECROW_POSITION, SCARECROW_YAW,
 		1.0, false, "Espantaocells")
 	if scare != null:

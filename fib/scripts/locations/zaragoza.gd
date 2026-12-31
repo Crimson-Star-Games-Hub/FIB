@@ -34,6 +34,7 @@ func _init() -> void:
 	], MAP_BLOCKS)
 	default_arrival = &"fast_travel_zaragoza"
 	caravan = {"position": Vector3(54.5, 5.05, -79.0), "yaw": PI * 0.5, "look": 6102}
+	parking = {"position": Vector3(39.0, 5.0, -79.0), "yaw": 0.0}
 	arrivals = {
 		"fast_travel_zaragoza": {"position": Vector3(46.0, 5.2, -80.0), "yaw": PI},
 		"zaragoza_from_aljaferia": {"position": Vector3(-60.0, 5.2, 62.0), "yaw": -PI * 0.5},
