@@ -30,7 +30,7 @@ La referència no és un AAA d'estudi gran, sinó un **immersive sim / RPG AA** 
 - **Dades ben separades:** diàlegs i missions en JSON; registres únics per a `MAPS`, `STATIONS`, `VENDORS`, `SceneTransitions`, `HouseRegistry`, `WeaponSoundLibrary`, etc.
 - **Rendiment de geometria:** `StaticBatcher`, `MeshFactory`, `MaterialFactory`, política d'ombres i cau de textures. La feina de draw calls ja està feta.
 - **Base de proves:** 57 suites i **546 proves en verd**. Això és una xarxa de seguretat enorme per fer canvis grans.
-- **Documentació:** changelog i mecàniques al dia; això facilita molt les fases següents.
+- **Documentació:** mecàniques al dia; això facilita molt les fases següents.
 
 ### Els forats que més es noten
 
@@ -58,7 +58,7 @@ La referència no és un AAA d'estudi gran, sinó un **immersive sim / RPG AA** 
 | **Fase 5** | Accessibilitat i controls | Amplia públic i compleix estàndards bàsics. | 1–2 sessions | Baix |
 | **Fase 6** | Contingut | Omple els mons i allarga la partida. | Continu | Mitjà |
 
-Regla: **cada fase ha d'acabar amb tests en verd, changelog i `Mecàniques del joc.md` actualitzat** si toca una mecànica. Les fases 0–2 ja estan tancades; la 3 i la 4 estan començades i es poden continuar en sessions posteriors.
+Regla: **cada fase ha d'acabar amb tests en verd i `Mecàniques del joc.md` actualitzat** si toca una mecànica. Les fases 0–2 ja estan tancades; la 3 i la 4 estan començades i es poden continuar en sessions posteriors.
 
 ---
 
@@ -336,7 +336,7 @@ Afegir a les opcions: **Baix / Mitjà / Alt / Ultra** (i un mode personalitzat).
 ### 4.4. Mesura
 
 - `tools/benchmark.gd`: carrega cada escena, espera uns fotogrames, llegeix `Performance.get_monitor()` (FPS, frame time, draw calls, VRAM, memòria) i desa un CSV.
-- Comparar abans/després de cada canvi; afegir llindars al changelog.
+- Comparar abans/després de cada canvi; afegir els llindars a la descripció del PR.
 - Provar en tres perfils: GPU integrada, GPU mitjana i GPU alta.
 
 **Acceptació de la fase:** hi ha presets funcionals, el joc manté 60 FPS a 1080p en Alt en una GPU mitjana, les escenes carreguen en menys de 3 s i l'export no arrossega assets morts.
@@ -363,7 +363,7 @@ Afegir a les opcions: **Baix / Mitjà / Alt / Ultra** (i un mode personalitzat).
 No duplicar aquí el [[TO DO]]. Prioritat:
 
 1. **Omplir les fàbriques** (NPCs, botí, producció) i la **platja** (campament, NPCs, búnquer del buc).
-2. **Viatge ràpid** i mapa provincial, amb cost en racions. **Fet el 2026-12-22** (vegeu [[Changelog]]).
+2. **Viatge ràpid** i mapa provincial, amb cost en racions. **Fet el 2026-12-22** (vegeu el changelog antic).
 3. **Respec de talents**.
 4. **Més emissores de ràdio** i música dinàmica per combat.
 5. **Doblament** de la resta d'NPCs i converses.
@@ -438,7 +438,7 @@ Abans de dir que una fase està acabada:
 
 - **Cap error ni warning** en carregar les 14 escenes de joc en headless.
 - **Tests en verd** i, si és una mecànica nova, suite pròpia (no només ampliar l'existent).
-- **Changelog** i **Mecàniques del joc** actualitzats; [[Inici]] i [[TO DO]] si hi ha pàgines o tasques noves.
+- **Mecàniques del joc** actualitzat; [[Inici]] i [[TO DO]] si hi ha pàgines o tasques noves.
 - **Cap text de desenvolupament** visible en release (F1, F7, “properament”, “Prem F7”, tooltips de prova).
 - **Totes les opcions noves** es desen i es poden restaurar per defecte.
 - **Cap modal** deixa el joc en un estat on el jugador es pugui moure amb una pantalla oberta.
@@ -475,6 +475,6 @@ Si només hi ha temps per a una cosa: **Fase 0 + Fase 1**. Un joc que es pot con
 
 ## 7. Seguiment
 
-Cada tasca executada s'ha de marcar al [[TO DO]] o al changelog, i les decisions de disseny que es prenguin (per exemple, si la recàrrega consumeix munició o si el hitstop és global) s'han d'anotar a [[Mecàniques del joc]] perquè no es perdin.
+Cada tasca executada s'ha de marcar al [[TO DO]], i les decisions de disseny que es prenguin (per exemple, si la recàrrega consumeix munició o si el hitstop és global) s'han d'anotar a [[Mecàniques del joc]] perquè no es perdin.
 
 La Fase 0, la Fase 1 i la Fase 2 ja estan fetes. El següent pas és la **Fase 3 (QoL d'interfície)**: filtres, cerca, comparació, ús ràpid, vendre brossa i waypoints.

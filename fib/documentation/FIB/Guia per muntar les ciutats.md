@@ -94,7 +94,7 @@ Una ciutat està bé quan diu `DEFECTES 0` i `run_tests.bat maquetes` surt en ve
 6. **`TIRES`** per a tot el que es repeteix: murs, vies, paviments, voreres.
 7. **`FONS`**: el color del terra llunyà, la ciutat llunyana (`barri`) i la serra, si n'hi ha.
 8. **`VISTES`**: cinc o més. La primera, des de l'arribada, a 1,7 m d'alçada.
-9. Comprovador a zero, captures, changelog, commit.
+9. Comprovador a zero, captures, commit i PR.
 
 **Un interior** es fa igual, amb quatre camps més: `INTERIOR := true` (llums sempre encesos), `SOL` (alçada, gir i energia del sol que entra), `LLUMS` (llums solts) i `PASSOS` (quatre punts o més on s'ha de poder arribar a peu). Parets i sostres són caixes de `TERRES`; el que es repeteix, com pilastres o bigues, va a `FILERES`. Copieu `maqueta_interior.tscn`, no `maqueta_base.tscn`.
 
@@ -152,7 +152,7 @@ El detall de cada kit és a `assets/models/ciutats_source/README.md`.
 > 4. Registra-la a `location_registry.gd`. A `provincial_map_data.gd`, **cada ciutat és el centre d'una província nova**: una fila a `PROVINCES` (amb el lloc que li toca al mapa global), una a `LOCATIONS`, una a `ROUTES` des de Ciudad Caos i una a `ARRIVALS`. No la posis mai dins de la província de Ciudad Caos. Mira al joc que el camí no tapi cap nom; si en tapa, corregeix-ho a `_route_control()` de `provincial_map.gd`.
 > 5. Posa un `TravelLandmark` allà on el jugador descobreix la ciutat (a `CITY_LANDMARKS` de `caos_ensanche_world.gd`, si és a El Ensanche) i, a la fitxa d'aquell lloc, l'arribada de tornada.
 > 6. Actualitza els números de les proves que compten zones i llocs, copia `test_zaragoza.gd`, i afegeix el nou lloc a `SCENES` de `test_asset_phase_d.gd`.
-> 7. Passa `run_tests.bat` sencer i `maqueta.bat <id>`. Escriu el changelog, `Inici.md`, `TO DO.md` i `Mecàniques del joc.md`. Fes commit.
+> 7. Passa `run_tests.bat` sencer i `maqueta.bat <id>`. Actualitza `Inici.md`, `TO DO.md` i `Mecàniques del joc.md`. Fes commit i un PR que digui què has fet, per què i quines proves has passat.
 
 Després, en sessions a part: NPCs ([[Afegir un NPC nou]]), so (`soundscape` de la fitxa) i missions. **No ho demaneu tot de cop.**
 
@@ -162,7 +162,7 @@ Després, en sessions a part: NPCs ([[Afegir un NPC nou]]), so (`soundscape` de 
 > 1. Mira la secció 8.3 i la ciutat a `Pla dels kits de ciutats.md`, secció 6.
 > 2. Copia la taula del districte que s'hi assembli més i canvia-la. Fes servir només peces del catàleg i comprova'n la petjada i les portes abans de posar-les.
 > 3. Executa `maqueta.bat <id>` cada 10 o 15 peces. No acabis fins que digui `DEFECTES 0`.
-> 4. Executa `run_tests.bat maquetes`, escriu el changelog i fes commit.
+> 4. Executa `run_tests.bat maquetes`, fes commit i explica-ho a la descripció del PR.
 > No modelis res, no toquis cap altre script i no inventis noms de peces. Quan acabis, digues-me quines captures he de mirar.
 
 ### 8.3. El que encara no té maqueta
