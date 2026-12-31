@@ -124,6 +124,7 @@ const GLOW := {
 ## Vidre: [color amb transparència, rugositat].
 const GLASS := {
 	"GlassDome": [Color(0.55, 0.78, 0.76, 0.28), 0.06],
+	"GlassClear": [Color(0.34, 0.42, 0.41, 0.24), 0.07],  # vidre vell de finestra: gris, sense el turquesa del Tecnat
 	"GlassWaterTank": [Color(0.18, 0.52, 0.54, 0.62), 0.05],
 	"GlassWaterShallow": [Color(0.13, 0.20, 0.17, 0.58), 0.08],
 	"GlassWaterMurky": [Color(0.10, 0.115, 0.06, 0.93), 0.12],
