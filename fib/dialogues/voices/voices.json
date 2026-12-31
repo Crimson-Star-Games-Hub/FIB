@@ -145,7 +145,8 @@
 	"vandal_lider": {
 	  "profile": "FIB Javier",
 	  "seed": 720,
-	  "speed": 0.92
+	  "speed": 0.92,
+	  "num_step": 32
 	},
 	"viatger": {
 	  "profile": "FIB Viatger",

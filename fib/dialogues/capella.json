@@ -126,7 +126,22 @@
 	  "speaker": "Rector Andrés",
 	  "text": "Déu et doni la pau. Digues tres vegades «Senyor, tingues pietat de mi» i vés-te'n en pau.\n\nI si no et surt cap paraula, seu aquí un moment. A vegades el silenci també és una pregària.",
 	  "choices": [
-		{"label": "Gràcies, pare.", "next": null}
+		{"label": "Senyor, tingues pietat de mi.", "next": "confessio_final1"},
+		{"label": "...", "next": null}
+	  ]
+	},
+	"confessio_final1": {
+	  "speaker": "Rector Andrés",
+	  "text": "...",
+	  "choices": [
+		{"label": "Senyor, tingues pietat de mi.", "next": "confessio_final2"}
+	  ]
+	},
+	"confessio_final2": {
+	  "speaker": "Rector Andrés",
+	  "text": "...",
+	  "choices": [
+		{"label": "Senyor, tingues pietat de mi.", "next": null}
 	  ]
 	},
 	"tornada": {
