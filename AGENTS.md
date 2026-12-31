@@ -1,4 +1,4 @@
-# Instruccions del projecte FIB
+# Instruccions del projecte Codename Iberia (abans FIB)
 
 Projecte de joc en Godot 4.6 (GDScript) situat a `fib/`. Estètica art decó negre i daurat, post-apocalíptica.
 
@@ -11,6 +11,7 @@ La carpeta de documentació és `fib/documentation/FIB/`. Tots els fitxers són 
 1. **Changelog** → `fib/documentation/FIB/Changelog.md`
    - Abans de res, llegeix-lo. Després de fer qualsevol canvi, afegeix una entrada nova a dalt de tot seguint el format descrit al mateix fitxer.
    - Registra sempre: fitxers afectats, què s'ha afegit/canviat/arreglat/esborrat, i per què.
+   - **Conflictes entre PRs:** `.gitattributes` (arrel del repo) declara `merge=union` per a aquest fitxer, de manera que dues branques que hi insereixen entrades al mateix lloc es fonen sense conflicte i es conserven totes dues. No cal resoldre'l a mà ni treure l'entrada de cap PR; només cal vigilar que el merge no hagi desordenat la cronologia i que ningú no editi la capçalera de format (primera secció) en paral·lel en dos PRs, perquè això sí que conflictuaria.
 2. **Mecàniques** → `fib/documentation/FIB/Mecàniques del joc.md`
    - Si toques una mecànica (atributs, XP, salut, controls, HUD, escena...), actualitza també la secció corresponent d'aquest fitxer perquè reflecteixi l'estat real del codi.
 3. No inventis canvis no fets. No esborris entrades antigues del changelog.
@@ -97,7 +98,8 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
   - `ChurchFinishes`, `TownHallFinishes`, `MotelFinishes`, `MansionFinishes`, `FactoryFinishes`, `pilot_room_kit.py` i `pilot_deco_kit.py` (art déco) → acabats i peces d'obra (folres, arrambadors, cornises, sostres) dels interiors d'El Raso i de la mansió. `pilot_catacumbes_inside.py` hi afegeix voltes i arcs de dovelles (`vault`, `stones`, `portal`) i `furn_bones.py`, ossos i calaveres. `SewerFinishes`, `BunkerFinishes` i `pilot_concrete_kit.py` → formigó encofrat del clavegueram i del búnker. `PlatjaTerrain` + `GroundMaterial` (`ground_blend.gdshader`: vora mullada, roderes, sorra desaturada) → terrenys naturals; `CoastMaterialLibrary`, `pilot_coast.py` i `pilot_ship.py` → obra de costa i vaixell. `GroundMesh.patch()` → malla i col·lisió de terreny per funció d'alçada; `furn_camp.py` → troncs, xapa, draps, cordes i pneumàtics.
   - `RasoExits` → traçat dels camins d'El Raso passada la sortida (portals i passadís del bosc): cap camí no pot acabar on hi ha el trigger. `MudMarks` → taques i roderes de fang amb la vora esvaïda. `furn_pickups*.py` + `paint_item_prints.gd` → objectes solts i les seves etiquetes: tot objecte nou de l'inventari hi necessita el seu model.
   - `CasaRasoFinishes` → acabats de les cases, material de rajoles (`tiles()` amb `interior_tiles.gdshader`) i vidre de finestra segons l'hora; `HospitalFinishes` → pintura, sòcol, terres, cel ras de plaques i cortines de l'hospital.
-   - `MenuStyle` → estils d'interfície 2D i menús, amb etiquetes, separadors i espais.
+   - `MenuStyle` → estils d'interfície 2D i menús, amb etiquetes, separadors i espais. `UiTheme` → tema global (Barlow i Limelight); si es toca, cal regenerar-lo amb `tools/build_ui_theme.gd`. `MenuBackdrop` → fons 3D del menú. `HudLayout`, `HudVisibility` i `HudCrosshair` → blocs del HUD, quan es veuen i punt de mira.
+   - `DialogueCamera` → pla de qui parla. `ItemModel` → model 3D i icona de cada objecte; `ItemPreview` → aparador 3D que gira; els models surten de `furn_pickups*.py` (`furniture_source/`). Tot objecte nou hi necessita model i icona (`tools/render_item_icons.gd`).
    - `Combat`, `Health`, `CharacterStats`, `Attribute` → balanç, mal, salut i atributs.
    - `Perception` (estats, con de visió), `NoiseEvents` (sorolls), `Stamina` (resistència), `ShotModel` (dispersió i perdigons) i `PlayerAttack` → sigil i combat del jugador; la percepció dels NPCs és a `npc_awareness.gd`.
    - `combat_director.gd` (torns d'atac), `npc_tactics.gd` (com lluiten NPCs i acompanyants), `dog_pack.gd` (gossos) i `combat_barks.gd` (crits) → combat dels altres; un atac nou anuncia el cop i fa el mal a l'impacte.
@@ -111,6 +113,8 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `Inventory`, `ItemDB`, `ItemDef`, `ItemPickup`, `LootContainer` → objectes, inventari i botí.
    - `WeaponCatalog`, `WeaponModCatalog` → armes basades en armes reals: estadístiques, modificacions i desmuntatge en taules.
    - `FirstPersonArms` + `build_weapon_grips.py` → mans del jugador a cada arma; tota arma nova hi necessita la seva postura. `FirstPersonReload` + `weapon_magazines.py` → carregador, munició i tambor de la recàrrega. `WeaponMechanism` → corredora, forrellat i altres peces mòbils. `SpentCasings` → beines.
+   - `BuildZone`, `BuildCatalog`, `BuildCosts` i `BuildState` (`scripts/building/`, `GameState.building`) → mode de construcció: tota zona nova es crea amb `BuildZone.create()` i tota peça nova és una fila del catàleg. Guia: `fib/documentation/FIB/Construcció.md`. `BuildPiece.tint_material()` → capa de color per sobre d'un model sense que `SurfaceLift` la tapi.
+   - `ImpactEffects` (pols, espurnes, sang, forats, fogonada i fum), `ImpactSurface` (nom de material → superfície; tot material nou hi ha d'encaixar) i `VisibleMeshes` (punt i material visibles més enllà de la col·lisió) → impactes. `CharacterFace` + `add_face_expressions.py` → parpelleig i boca. `npc_presence.gd` → què mira cada NPC i terra sota els peus; `character_motion.gd` hi gira el cap i posa els peus, i `CharacterGaze` mou els ulls; `GroundProbe` → alçada del terra visible; `VoiceMouth` → boca segons la veu gravada.
    - `NPC`, `Enemy`, `Door`, `QuestTrigger` → base per a personatges i interactius nous (hereta'n en lloc de reescriure'ls).
    - `npc_factory.gd` i `npc_roster_spawner.gd` → tots els NPCs es creen amb una fitxa; cap altre script no fa `NPC.new()`. Guia: `fib/documentation/FIB/Afegir un NPC nou.md`. `npc_lod.gd` → freqüència segons la distància.
    - `npc_routine.gd`, `npc_seat.gd`, `npc_hostility.gd`, `npc_tactics.gd`, `npc_presence.gd`, `npc_companion.gd`, `npc_fear.gd`, `npc_body.gd`, `npc_corpse.gd` i `npc_interaction.gd` → comportament dels NPCs per mòduls; `npc.gd` només té l'estat compartit, el bucle principal i l'API pública. No s'hi torna a afegir comportament.

@@ -48,6 +48,15 @@ const TIME_LIMIT := 7.0
 const FALL_LIMIT := 25.0
 ## Caigudes amb física alhora: més enllà, la més antiga queda quieta.
 const MAX_ACTIVE := 4
+## Velocitat horitzontal màxima que agafa cada peça en deixar anar el cos
+## (m/s): un personatge que moria perseguint a 4,5 m/s més l'empenta del cop
+## no ha de sortir disparat; el cadàver ha de quedar on ha caigut.
+const MAX_INIT_SPEED := 2.2
+## Desplaçament horitzontal màxim del pelvis respecte d'on ha mort (m).
+## Si el cos roda o llisca més enllà, cada tick se li frena la velocitat
+## horitzontal (`TRAVEL_DAMP` per tick físic) perquè s'aturi a prop.
+const MAX_TRAVEL := 2.5
+const TRAVEL_DAMP := 0.85
 
 static var _active: Array[Node3D] = []
 
@@ -59,6 +68,7 @@ var _order: Array = []
 var _time := 0.0
 var _still := 0.0
 var _start_y := 0.0
+var _start_pos := Vector3.ZERO
 
 
 ## Deixa anar el cos. `velocity` és com es movia i `push` l'empenta (m/s).
@@ -67,6 +77,7 @@ func begin(skel: Skeleton3D, velocity: Vector3, push: Vector3) -> void:
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	_start_y = skel.global_position.y
+	_start_pos = _bone("pelvis").origin
 	for part in PARTS:
 		_add_body(part, velocity, push)
 	for part in PARTS:
@@ -116,8 +127,16 @@ func _add_body(part: Array, velocity: Vector3, push: Vector3) -> void:
 	add_child(body)
 	var side := axis.cross(Vector3.RIGHT if absf(axis.x) < 0.9 else Vector3.BACK).normalized()
 	body.global_transform = Transform3D(Basis(side, axis, side.cross(axis)), (from + to) * 0.5)
-	body.linear_velocity = velocity + push * float(PUSH.get(part[0], PUSH_REST)) \
+	var vel := velocity + push * float(PUSH.get(part[0], PUSH_REST)) \
 		+ _skel.global_basis.z.normalized() * float(KNEE_GIVE.get(part[0], 0.0)) + Vector3.DOWN * SAG
+	# El cos no surt disparat amb l'impuls de la persecució i del cop: el
+	# cadàver ha de quedar a prop de qui l'ha abatut, no a 15 m.
+	var flat := Vector3(vel.x, 0.0, vel.z)
+	if flat.length() > MAX_INIT_SPEED:
+		flat = flat.normalized() * MAX_INIT_SPEED
+		vel.x = flat.x
+		vel.z = flat.z
+	body.linear_velocity = vel
 	_bodies[part[0]] = [body, body.global_transform.affine_inverse() * bone.orthonormalized()]
 
 
@@ -170,6 +189,15 @@ func _physics_process(delta: float) -> void:
 		return
 	_pose()
 	_time += delta
+	# Si el cos ha rodat o lliscat lluny de qui l'ha abatut, frena'l: el
+	# cadàver s'ha de trobar on ha caigut, no a l'altra punta de la sala.
+	var away := pelvis_position() - _start_pos
+	away.y = 0.0
+	if away.length() > MAX_TRAVEL:
+		for bone: String in _bodies:
+			var body := _bodies[bone][0] as RigidBody3D
+			body.linear_velocity.x *= TRAVEL_DAMP
+			body.linear_velocity.z *= TRAVEL_DAMP
 	var fastest := 0.0
 	for bone: String in _bodies:
 		fastest = maxf(fastest, (_bodies[bone][0] as RigidBody3D).linear_velocity.length())

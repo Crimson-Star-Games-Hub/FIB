@@ -133,7 +133,7 @@ func load_quests(dir_path: String = QUEST_DIR) -> int:
 	for qid in sorted_ids:
 		if not bool((_quests[qid] as Dictionary).get("auto_start", true)):
 			continue
-		start_quest(qid)
+		start_quest(qid, _auto_track(qid))
 		break
 	_start_flag_quests()
 	return count
@@ -226,19 +226,31 @@ func register_quest(def: Dictionary) -> bool:
 
 # --- Flux de missió -----------------------------------------------------------
 
-## Inicia una missió (estat ACTIVE) i passa a ser la que se segueix. Si ja era
-## activa, només la segueix. Retorna cert si queda activa.
+## Cert si una missió que s'auto-inicia (en carregar, per flag o per objecte)
+## ha de passar a ser la seguida. Una definició pot declarar
+## `"auto_track": false` per entrar en curs sense robar el HUD a la missió que
+## el jugador ja seguia (p. ex. agafar la nota del contracte GA del
+## clavegueram); seguir-la a mà des del diari crida `start_quest()` amb el
+## defecte `track = true` i sí que la fa seguir.
+func _auto_track(quest_id: StringName) -> bool:
+	return bool(get_quest(quest_id).get("auto_track", true))
+
+
+## Inicia una missió (estat ACTIVE). Per defecte passa a ser la que se segueix;
+## amb `track: false` queda en curs sense canviar la seguida. Si ja era activa,
+## només la segueix (llevat que `track` sigui fals). Retorna cert si queda activa.
 ##
 ## Una missió completada o fallida no es torna a obrir: retorna fals.
 ##
 ## Hi pot haver diverses missions actives alhora i totes compten progrés;
 ## seguir-ne una (`_tracked`) només canvia el que ensenyen el HUD i el mapa.
-func start_quest(quest_id: StringName) -> bool:
+func start_quest(quest_id: StringName, track: bool = true) -> bool:
 	if not _quests.has(quest_id):
 		return false
 	if is_completed(quest_id) or is_failed(quest_id):
 		return false
-	_tracked = quest_id
+	if track:
+		_tracked = quest_id
 	if _status[quest_id] == Status.ACTIVE:
 		quest_log_changed.emit()
 		return true
@@ -898,7 +910,7 @@ func _start_flag_quests(trigger_flag: String = "") -> void:
 			if trigger_flag != "" and flag_name != trigger_flag:
 				continue
 			if _flag_is_truthy(dm.get_flag(flag_name, false)):
-				start_quest(qid)
+				start_quest(qid, _auto_track(qid))
 				break
 
 
@@ -927,7 +939,7 @@ func _start_item_quests() -> void:
 		var item := String(get_quest(qid).get("start_on_item", ""))
 		if not item.is_empty() and _status[qid] == Status.AVAILABLE \
 				and gs.has_item(StringName(item), 1):
-			start_quest(qid)
+			start_quest(qid, _auto_track(qid))
 
 
 func _on_clock_hour_changed(_hour: int, _day: int) -> void:

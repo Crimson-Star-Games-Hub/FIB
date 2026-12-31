@@ -18,9 +18,43 @@ Regles:
 - [ ] **Jugar i ajustar el balanç de la fase 2** — Velocitats, munició trobada, resistència, dispersió i percepció estan provades amb tests i simulacions, no jugant. Els valors són constants a dalt de `perception.gd`, `stamina.gd`, `shot_model.gd`, `noise_events.gd` i `combat.gd`.
 - [x] **Arc Voltage sense munició** — Fet el 2026-12-30: gasta bateries (4 trets cada una, 8 de càrrega).
 - [x] **Aconseguir l'Arc Voltage** — Fet el 2026-12-30: és l'arma de l'Alcalde i només es treu del seu cadàver.
-- [ ] **Partir `hud.gd`** — Té més de 1.700 línies. El pla ho preveia a la fase 2 i no s'ha fet; toca quan s'hi treballi de debò.
+- [ ] **Partir `hud.gd`** — Té més de 1.700 línies. El pla ho preveia a la fase 2 i no s'ha fet; toca quan s'hi treballi de debò. El 2026-12-30 se n'han tret la construcció i la visibilitat; encara en queden unes 1.700.
+- [x] **Interfície · diàleg i inventari** — Fet el 2026-12-30: diàleg a baix amb la càmera al personatge, inventari amb l'objecte en 3D i icones dibuixades dels models.
 - [x] **Revisió humana dels diàlegs de Successió adaptats a personatges morts (2026-12-25)** — Tots els textos següents són variants o nodes nous/modificats escrits per IA perquè els diàlegs no demanin convèncer ni parlar amb NPCs morts. Cal revisar-los o reescriure'ls per un humà. També s'ha afegit a `DialogueManager` el suport de `text_variants` (`[{condition, text}]`, primera condició que es compleix o `text` base).
-	
+- [x] **Refer audios que estàn malament** - Alguns audios tenen paraules que no estàn del tot clares, amb errors al pronunciar... S'hauran de regenerar assegurant-nos que estiguin bé: (Fet el 2026-12-27: regenerades les 27 línies del Rector Andrés, els speech checks sense claudàtors i les correccions noves de l'Alcalde/Doctor; pendent de confirmació auditiva de l'usuari si queda algun cas fi.) El 2026-12-30 s'han corregit tres línies del Sargento (`passat/0`, `passat/1` i `permís/0`; vegeu [[Changelog]]) amb `pronunciation.json` i els MP3 regenerats; queda la confirmació auditiva de l'usuari.
+      Tots els audios que tenen speech checks: Ara mateix el personatge diu "Èxit" o "Fracàs", no han de pronunciar ni Èxit ni Fracàs, i anar directament a la seva línea.
+      successio_andres_normes__0: em "pucs" equivocar
+      catacumbes__0: darrere del "altaltar"
+      confessio_mort__1: ...quan no puguis triarix, que...
+      confessio_robar__0: aprofitar-se"s"
+      despres_2__0: re-esar (duplicant la e en 2 silabes); i desprès diu amb por i "espertances"
+      despres_3__0: "la la mort"
+	  passat__0: (diu algo que no s'enten), ...resar tranquil "deixetavia". Entraven...
+	  passat_opinio__3: Evidentment, l'Espasa es presenta com una "ereritatitat"...
+	  primer__0: no gaires forasters s s'aturen... (repeteix el so "s")
+	  qui_2__1: però sap "sap" que una església pleana "ene" una església...
+	  qui_2__2: ja li convé que "etstiguem"
+	  successio_andres_ajuda__2: diu la "parroquio"
+	  successio_andres_altres__1: però qui defensa de la" v- "violència... repeteix la v
+	  successio_andres_altres__3:"volajuntar" aigua i foc 
+	  successio_andres_disidents__0: però qui no accepti les normes de la comunitat "se n'ha" se n'haurà d'anar (repeteix se n'ha)
+	  successio_andres_disidents__3: ...que la "igualtadat" d'home...
+	  successio_andres_normes__1: que la gent "rep-" respecti...
+	  successio_andres_programa__1: i [...] que [...] els qui... (hi ha com molt espai entre les paraules aquestes, fa semblar-lo dubitatiu)
+	  successio_andres_repte__1: em de "comencer" les "pe- sespeces"
+	  successio_andres_repte_carlos__1: és donar-li una "sonsitat" honrosa
+	  successio_andres_repte_garcia__1: que els seus pacients seràn "tracstats" ( i a més aquí hi no és fluit del tot, i ha pauses una mica llargues entre paraules)
+	  successio_andres_repte_guardia__0: el "sarsento" no et demanarà que li juris res. "El" respon pels seus homes i els seus homes "els somes" son fills d'aquests "peces" ... 
+	  successio_andres_repte_javier__0: No baixarà les armes per "porpo" d'un capellà
+	  successio_andres_vandals__1: i accepten "viurem" com la resta...
+	  successio_andres_vandals__2: però no penso "corré" el risc "corré el risc" (ho repeteix)
+	  successio_andres_vandals__3: traurem "l'espa"
+	  successio_pitch__1; que la gent "t"'escoliti (afegeix una t al principi)
+      **Nous audios a regenerar:**
+	  Rector: passat_opinio__3 (diu la pl-ploma) Alcalde: atacar__0 (quan poso jaja enlloc de riure, diu "ja" "ja", no sona com a riure sinó literalment "ja" amb el so de jota catalana. Això passa amb tots els riures que hi ha. impaciencia__0: diu "calmàt", enlloc de "càlmat", la tònica a l'última síl·laba, per lo que no sona com el imperatiu. insolent__0 aquesta està bé, però seria guay si l'Alcalde pogués posar enfasis i sonar més enfadat, potser dir només aquesta frase una mica més lent per donar énfasis a la frase en si. nom__1 diu fill de Ruiidoroteia (s'ajunten els noms dels pares en una sola frase, ho diu molt ràpid. origen__2 diu la zem cero cero cinco (en castellà). a plans__3 canviem vertibird per Helicopter (tant al text com al audio). tecnat__1 aquí hi ha un error de lore: no van caure bombes, sinó que va ser un virus, per tant canviem el text de caure bombes per escapar el virus. tecnat__3 i tecnat__4 diu Zem cero cinquenta y seis (en castellà)
+	  __________________________________
+	  
+	  
 - [ ] **Reescriure a mà els diàlegs escrits per IA el 2026-12-25 (Successió · checks amb conseqüència)** — TOTS els textos següents són prosa nova escrita per IA i han de ser reescrits per un humà abans de donar-los per bons. No esborrar-los sense substituir-los; provenen dels nodes nous o de les opcions noves que acompanyen els checks amb conseqüència.
 	- NPCs Fets 100% humans: Sargento, Carlos, Alcalde, Rector Andrés, Javier, Doctor Garcia
 	- NPCs Parcialment humans: 
@@ -86,7 +120,7 @@ Regles:
 - [ ] **Talents · omplir uns 5 talents per habilitat** — El 2026-12-30 ja en són 2 per habilitat (bàsic i avançat). Plantejament original: Ara mateix `Talent.ALL` només té un talent bàsic per cadascuna de les 11 habilitats. L'usuari vol arribar a uns 5 talents per habilitat: caldrà dissenyar-ne i implementar-ne els efectes, els mínims d'habilitat (10, 25, 50, 75, 100...), els costos i els sistemes que els apliquin. La pestanya **TALENTS** (`CharacterScreen` + `TalentPanel`) ja els organitza per habilitat i admet talents nous sense canviar la disposició.
 - [x] **Enemics robots** — *Fet el 2026-12-30 amb la sentinella.* — Encara no n'hi ha cap al joc. La immunitat a la intimidació per Autoritat ja està preparada (`Enemy.is_robot` i `NPC.is_robot`), però caldrà crear els enemics robot i marcar-los amb `is_robot = true` perquè no es deixin intimidar.
 - [x] **Quitapenas · so d'impacte** — Implementat: `HUD` escolta `GameState.quitapenas_impact` i reprodueix un impacte de carn o metall segons el resultat, sense text al centre. El vol i el rebot del projectil continuen sense so propi.
-- [ ] **Doblament · resta d'NPCs** — **Progrés 2026-12-25:** ja hi ha `profile` i `seed` a `dialogues/voices/voices.json` per a **31 personatges**. L'**Alcalde** (102 paràgrafs) i el **Carlos** (88 paràgrafs) ja tenen àudio generat amb màxima qualitat (`num_step=32`) i passen el `--check`. El **Doctor Garcia** ja tenia àudio (56 paràgrafs, `num_step` per defecte). Queden pendents amb màxima qualitat: **Sargento** (43), **Rector Andrés** (78) i **Javier** (50), a més de regenerar el Doctor Garcia amb `num_step=32` si es vol màxima qualitat uniforme. Cal obrir VoiceStudio i executar `tools/voice_gen.py --npc <npc_id>` (i `--check`).
+- [ ] **Doblament · resta d'NPCs** — **Progrés 2026-12-26:** ja hi ha `profile` i `seed` a `dialogues/voices/voices.json` per a **31 personatges**. L'**Alcalde** (102 paràgrafs) i el **Carlos** (88 paràgrafs) ja tenen àudio generat amb màxima qualitat (`num_step=32`) i passen el `--check`. El **Doctor Garcia** ja tenia àudio (56 paràgrafs, `num_step` per defecte). El **Sargento** (43 paràgrafs) i el **Rector Andrés** (78 paràgrafs) tenen l'àudio generat amb perfils `clone` fixos (`FIB Sargento` i `FIB Rector Andres`) i passen el `--check`; cal regenerar-los amb `num_step=32` si es vol màxima qualitat uniforme. El **Javier** (50 paràgrafs) ja té àudio amb el perfil `clone` fix `FIB Javier` i màxima qualitat (`num_step=32`) i passa el `--check`. Queden pendents de doblar 2 nodes nous de `capella.json` (`confessio_final1`/`confessio_final2`) i la resta de correccions de pronunciació apuntades més amunt. Cal regenerar el Doctor Garcia amb `num_step=32` si es vol màxima qualitat uniforme. Cal obrir VoiceStudio i executar `tools/voice_gen.py --npc <npc_id>` (i `--check`).
 - [ ] **Doblament · converses entre NPCs** — Les 40 converses de `dialogues/converses_npc.json` (211 línies) i les `proximity_line` que surten com a subtítol al HUD encara no sonen. Cal ampliar el manifest amb les claus `conversa/línia` i fer que `NPCConversationDirector` i el subtítol del HUD demanin l'àudio.
 - [ ] **Doblament · opcions d'àudio** — Afegir un control de volum (o d'activar/desactivar) de la veu dels NPCs a les opcions del joc; ara sona sempre pel bus `Master`.
 - [x] **Clavegueram · missió del Contracte GA 01502** — *Fet el 2026-12-30: la paga El Cambista, a l'Ensanche.* — La nota del contracte ja es pot recollir dels cadàvers a mig menjar del clavegueram (`nota_contracte`, «Contracte GA 01502. Destrueix la màquina del Búnker subterrani al Raso. Recompensa: 500 vaines.»), però encara no hi ha missió. La nota desapareix si fracassa la missió de l'Alcalde (termini vençut). Caldrà permetre complir el contracte si el jugador recull la nota del terra, destrueix l'Inhibidor del búnker i cobra les 500 vaines; a canvi, el jugador esdevindrà enemic permanent de l'Alcalde (flag/facció persistent, diàlegs i conseqüències a l'Ajuntament i El Raso).

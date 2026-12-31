@@ -38,6 +38,9 @@ const SPRING_STEP := 0.034
 ## Desnivell màxim que un peu pot seguir (un esglaó).
 const GROUND_REACH := 0.24
 const GROUND_SPEED := 9.0
+## Inclinació màxima de la sola, i alçada a què el peu ja no toca a terra.
+const FOOT_TILT_MAX := 0.6
+const FOOT_LIFTED := 0.10
 ## Mitja separació dels peus dret i quiet; el clip els deixa massa oberts.
 const STAND_WIDTH := 0.135
 
@@ -50,6 +53,9 @@ var aim_target: Variant = null
 ## Desnivell del terra sota cada peu respecte de l'origen del cos.
 var ground_left := 0.0
 var ground_right := 0.0
+## Normal del terra sota cada peu, en espai de l'esquelet.
+var normal_left := Vector3.UP
+var normal_right := Vector3.UP
 ## Avanç del cos en un cop (metres); el posa l'animador.
 var lunge := 0.0
 ## Llavor perquè dos veïns quiets no es balancegin alhora.
@@ -63,6 +69,7 @@ var _look := Vector2.ZERO
 var _look_weight := 0.0
 var _aim_pitch := 0.0
 var _foot_ground := Vector2.ZERO
+var _foot_normal: Array[Vector3] = [Vector3.UP, Vector3.UP]
 var _impulse := Vector3.ZERO
 var _impulse_speed := Vector3.ZERO
 var _leg := 0.87
@@ -129,6 +136,9 @@ func advance(delta: float) -> void:
 	_foot_ground = _foot_ground.lerp(Vector2(
 		clampf(ground_left, -GROUND_REACH, GROUND_REACH),
 		clampf(ground_right, -GROUND_REACH, GROUND_REACH)), minf(1.0, delta * GROUND_SPEED))
+	for i in 2:
+		_foot_normal[i] = _foot_normal[i].lerp(normal_left if i == 0 else normal_right,
+			minf(1.0, delta * GROUND_SPEED)).normalized()
 
 
 ## Segueix la mirada i la punteria. Va a part perquè necessita l'esquelet.
@@ -249,6 +259,13 @@ static func _add(animator, bone: String, turn: Quaternion) -> void:
 		parent.inverse() * turn * parent * skel.get_bone_pose_rotation(index))
 
 
+static func ground_tilt(normal: Vector3, weight: float) -> Quaternion:
+	var axis := Vector3.UP.cross(normal)
+	if axis.length() < 0.001 or weight <= 0.0:
+		return Quaternion.IDENTITY
+	return Quaternion(axis.normalized(), minf(Vector3.UP.angle_to(normal), FOOT_TILT_MAX) * weight)
+
+
 func _place_feet(animator, skel: Skeleton3D, clip: Array[Transform3D], combat: float,
 		legs: float) -> void:
 	var still := 1.0 - gait.moving
@@ -274,6 +291,9 @@ func _place_feet(animator, skel: Skeleton3D, clip: Array[Transform3D], combat: f
 		var end := flat.slerp(clip_q, goal[2])
 		if absf(float(goal[1])) > 0.001:
 			end = Quaternion(Vector3(cos(hip_yaw), 0.0, -sin(hip_yaw)), goal[1]) * end
+		# La sola segueix el pendent mentre el peu és a terra.
+		var planted := 1.0 - smoothstep(0.0, FOOT_LIFTED, (goal[0] as Vector3).y - rest.y)
+		end = ground_tilt(_foot_normal[i], planted) * end
 		if legs < 0.999:
 			target = clip[i].origin.lerp(target, legs)
 			end = clip[i].basis.get_rotation_quaternion().slerp(end, legs)

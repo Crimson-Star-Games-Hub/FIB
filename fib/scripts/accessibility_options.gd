@@ -13,6 +13,7 @@ const ROWS := [
 	[&"reduced_motion", "Moviment reduït (sense balanceig, tremolor ni polsos)", []],
 	[&"mono_audio", "So mono", []],
 	[&"sound_cues", "Avisos visuals de sons importants", []],
+	[&"hud_always", "HUD sempre visible", []],
 	[&"difficulty", "Dificultat", ["Història", "Normal", "Dura"]],
 	[&"invincible", "Invulnerable (només en Història)", []],
 	[&"aim_assist", "Assistència d'apuntat", []],

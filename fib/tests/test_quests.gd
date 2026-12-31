@@ -258,6 +258,34 @@ func test_background_quests_keep_counting() -> void:
 	assert_true(qm.start_quest(&"principal"), "Seguir una missió en curs sempre es pot")
 
 
+## Una missió amb `"auto_track": false` que s'auto-inicia en agafar un objecte
+## entra en curs sense canviar la que se segueix (agafar el contracte GA del
+## clavegueram no ha de treure el HUD de la missió en curs); seguir-la a mà des
+## del diari sí que la canvia. Sense cap missió seguida, tampoc no en comença
+## a seguir cap de sola.
+func test_item_started_quest_without_auto_track_keeps_the_followed_one() -> void:
+	var contracte := {"id": "contracte", "name": "Contracte", "description": "",
+		"auto_track": false, "start_on_item": "nota_contracte",
+		"objectives": [{"id": "o", "description": "", "type": "area", "target": "z_contracte"}]}
+	var qm := _make_manager()
+	qm.register_quest({"id": "principal", "name": "Principal", "description": "",
+		"objectives": [{"id": "o", "description": "", "type": "area", "target": "z_principal"}]})
+	qm.register_quest(contracte)
+	qm.start_quest(&"principal")
+	qm.game_state.force_add_item(ItemDB.by_id(&"nota_contracte"), 1)
+	assert_true(qm.is_active(&"contracte"), "La missió comença igualment en agafar l'objecte")
+	assert_eq(qm.get_active_quest(), &"principal",
+		"Sense auto_track no roba el seguiment a la missió en curs")
+	assert_true(qm.start_quest(&"contracte"))
+	assert_eq(qm.get_active_quest(), &"contracte", "Seguir-la a mà sí que la canvia")
+	var sense_seguida := _make_manager()
+	sense_seguida.register_quest(contracte)
+	sense_seguida.game_state.force_add_item(ItemDB.by_id(&"nota_contracte"), 1)
+	assert_true(sense_seguida.is_active(&"contracte"))
+	assert_eq(sense_seguida.get_active_quest(), &"",
+		"Si no se seguia cap missió, tampoc no en comença a seguir cap de sola")
+
+
 func test_finishing_tracked_quest_follows_another_after_the_reward() -> void:
 	var qm := _make_manager()
 	for id in ["principal", "fons"]:

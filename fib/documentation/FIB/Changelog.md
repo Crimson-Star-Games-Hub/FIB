@@ -29,6 +29,52 @@ Regles:
 
 ---
 
+## [2026-12-31] El Changelog ja no conflicta entre PRs (`merge=union`)
+
+- **Què:** cada cop que es fusionava un PR, tots els altres PRs oberts marcaven conflicte en aquest fitxer perquè cada branca hi inseria la seva entrada nova al mateix lloc (just després de la secció de format). Ara `.gitattributes` declara el driver `merge=union` per a `fib/documentation/FIB/Changelog.md`: quan dues branques afegeixen entrades al mateix punt, Git conserva totes dues insercions sense conflicte ni resolució manual. La regla queda documentada a `AGENTS.md` (secció de documentació obligatòria): només cal vigilar que el merge no desordeni la cronologia i no editar la capçalera de format en paral·lel en dos PRs.
+- **Per què:** amb diversos PRs oberts, cada merge obligava a resoldre el mateix conflicte mecànic una vegada i una altra.
+- **Fitxers afectats:**
+	- `.gitattributes` — nou: `fib/documentation/FIB/Changelog.md merge=union`.
+	- `AGENTS.md` — nota sobre el driver `union` a la secció del Changelog.
+	- `documentation/FIB/Changelog.md` — aquesta entrada.
+- **Reutilitzat:** el driver `union` integrat de Git (cap eina nova); provat en un repositori temporal amb dues branques que prependen entrades al mateix lloc: el merge conserva els dos blocs intactes.
+- **Proves:** `git check-attr merge -- fib/documentation/FIB/Changelog.md` confirma que el patró s'aplica a la ruta real; assaig de merge amb el mateix layout de rutes en un repo temporal (dues branques, entrada nova cadascuna) fusiona sense conflicte i sense perdre cap bloc. Sense canvis de joc ni de mecàniques: no calen proves de Godot.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: no)
+
+## [2026-12-31] El contracte GA no roba el seguiment de la missió en curs
+
+- **Què:** agafar la nota del contracte GA 01502 al clavegueram activa la missió `contracte_ga` però ja no passa a ser la seguida: el HUD i el mapa continuen amb la missió que el jugador ja seguia, i el contracte només es segueix si el jugador el tria a mà al diari [J]. S'ha generalitzat amb el camp opcional `"auto_track": false` de la definició de missió: les missions que s'auto-inicien (en carregar, per flag o per objecte) respecten aquest camp, mentre que `start_quest()` continua seguint la missió per defecte (`track = true`), de manera que el botó «SEGUIR MISSIÓ» del diari i els efectes de diàleg no canvien.
+- **Per què:** petició de l'usuari: recollir el contracte no havia de treure el jugador de la missió que estava seguint per començar a seguir automàticament la de destruir l'Inhibidor.
+- **Fitxers afectats:**
+	- `scripts/quest_manager.gd` — `_auto_track()` i paràmetre `track` a `start_quest()`; aplicat als tres inicis automàtics (`load_quests()`, `_start_flag_quests()` i `_start_item_quests()`).
+	- `quests/contracte_ga.json` — `"auto_track": false`.
+	- `tests/test_quests.gd` — prova nova del mecanisme genèric: la missió entra en curs sense canviar la seguida, es pot seguir a mà i, sense cap missió seguida, tampoc no en comença a seguir cap de sola.
+	- `tests/test_side_content.gd` — l'escenari real: amb `despertar` en curs, agafar la nota manté `despertar` com a seguida i el contracte es pot seguir a mà.
+	- `documentation/FIB/Mecàniques del joc.md` — secció de missions i paràgraf del Contracte GA 01502.
+- **Reutilitzat:** `QuestManager` (`_tracked`, `_start_item_quests()` i el camp `auto_start` com a patró); sense cap exempció escrita a mà per a una missió concreta.
+- **Proves:** `run_tests.bat quests side_content` dona 42/42 en verd. La suite completa dona 1705/1707 amb dues fallades alienes a aquest canvi i ja presents abans (`menu`: «SENYAL EXTRANYA»/«ANYS DAURATS», i `spent_casings`: el terra no és a punt en execució completa): apartant els fitxers d'aquest canvi, la suite sencera dona 1704/1706 amb exactament les mateixes dues fallades, i en filtrat `spent_casings` passa 9/9.
+- **Mecàniques tocades:** missions — seguiment automàtic ([[Mecàniques del joc]] actualitzat: sí)
+
+## [2026-12-31] Progressió més lenta, vida a l'inventari i el cos d'en Jonatan on ha caigut
+
+- **Què:**
+	- **Descobriments:** `XpRewards.DISCOVERY` de 140 a **14** (140 / 10). Descobrir un lloc ja no puja de nivell tot sol (el nivell 1 en demana 100). Una partida completa ara fa ~4.400 XP i acaba a **nivell 7** per qualsevol camí de la Successió (abans 8).
+	- **Inventari:** la barra de vida del HUD es queda visible amb una pantalla oberta, per sobre del fosc de l'inventari, per saber quants PV falten per curar-se.
+	- **Cadàvers:** el ragdoll tapa la velocitat horitzontal inicial a 2,2 m/s i frena el cos si roda més de 2,5 m del lloc de la mort; el cadàver persistent es desa on s'atura. En Jonatan ja no apareix a ~15 m de qui l'ha abatut.
+- **Per què:** retorn de l'usuari: massa fàcil pujar de nivell (un descobriment en donava més que el primer nivell sencer), sense barra de vida des de l'inventari, i el cos d'en Jonatan trobat a uns 15 m d'on l'havia matat —moria perseguint a 4,5 m/s i el ragdoll sortia amb tot l'impuls, amb un amortiment gairebé nul.
+- **Fitxers afectats:**
+	- `scripts/xp_rewards.gd` — `DISCOVERY` 140 → 14; objectiu de partida 7-10.
+	- `scripts/hud_visibility.gd` — el bloc `life` no s'amaga amb una pantalla oberta.
+	- `scripts/hud.gd` — `_life_box` es mou per sobre de les pantalles a `_ready`.
+	- `scripts/human_ragdoll.gd` — `MAX_INIT_SPEED`/`MAX_TRAVEL` amb frenada del cos.
+	- `scripts/npc_corpse.gd` — el cadàver persistent es desa a la pelvis on s'atura el ragdoll.
+	- `tests/test_progression.gd`, `tests/test_ui_style.gd`, `tests/test_combat_ai.gd` — proves noves i actualitzades.
+	- `documentation/FIB/Mecàniques del joc.md` — descobriments, nivell d'arribada, mort amb física i HUD amb pantalla oberta.
+- **Reutilitzat:** `XpRewards`, `HudVisibility`/`HudLayout`, `HumanRagdoll` i `NpcCorpse.persist_death`; cap interfície nova.
+- **Proves:** dirigides `progression ui_style combat_ai`: 28/28 en verd. Suite completa: 1.701/1.702; l'única fallada (`menu/test_options_open_radio_song_screen_and_close`: espera «SENYAL EXTRANYA», obté «ANYS DAURATS») és prèvia i sense relació —depèn de l'emissora desada a la configuració d'aquest ordinador— i també falla a `origin/main` sense aquests canvis (verificat amb `git stash`).
+- **Mecàniques tocades:** experiència per descobriments i nivell d'arribada, HUD amb pantalla oberta i caiguda amb física ([[Mecàniques del joc]] actualitzat: sí)
+
+
 ## [2026-12-30] Kit Ciudad: 177 models d'exterior per a zones futures
 
 - **Què:**
@@ -45,8 +91,203 @@ Regles:
 	- `tests/test_city_kit.gd`, `tests/audit_city_kit.gd` (nous)
 	- `documentation/FIB/Kit Ciudad (exteriors).md` (nova), `Inici.md`, `AGENTS.md`
 - **Reutilitzat:** els mòduls `pilot_*.py` d'El Raso, `furn_lib.py`, `mansion_builder_lib.py`, `PbrShaderMaterial`, `RasoMaterialLibrary`, `SurfaceLift`, `ZfightGuard` i les textures d'AmbientCG que ja hi eren. Cap textura nova.
-- **Proves:** 1.613 correctes, 0 fallades. Auditoria del kit: 0 parpellejos a les 177 peces. Captures revisades de totes. Pendent: recórrer les escales i rampes amb el jugador i mesurar el rendiment quan es munti una zona.
+- **Proves:** un cop unit amb `main`, 1.714 correctes i 1 fallada de 1.715: `spent_casings / test_floor_is_prepared_before_the_first_shot`, que no és d'aquest canvi. És intermitent: espera un fil de fons amb un bucle sense pausa i falla amb l'ordinador carregat; sola passa 4 de 4 vegades. Auditoria del kit: 0 parpellejos a les 177 peces. Captures revisades de totes. Pendent: recórrer les escales i rampes amb el jugador i mesurar el rendiment quan es munti una zona.
 - **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
+
+## [2026-12-30] Arreglat el crash en entrar a l'Ajuntament amb una arma equipada
+
+- **Què:** el joc petava amb una violació d'accés dins `TriangleMesh.intersect_segment()` en entrar a l'Ajuntament (i en qualsevol escena) quan el jugador portava una arma equipada. `VisibleMeshes` genera els triangles de les malles visibles en una tasca de fil a part, però cada instància (`SpentCasings`, `ImpactEffects` i `GroundProbe`) tenia la seva pròpia cua i memòria: dues instàncies podien demanar la mateixa malla alhora o una la tornava a generar mentre una altra ja feia servir el `TriangleMesh` anterior. Ara la cua, la tasca de fons i la memòria de triangles (amb `WeakRef` a la malla per no retenir escenes passades) són compartides per totes les instàncies de `VisibleMeshes`, i es buiden quan ja no en queda cap.
+- **Per què:** retorn de l'usuari: entrar a l'Ajuntament tancava el joc amb només avisos grocs al registre. Reproduït carregant una partida amb la barra de ferro equipada: el crash era dins el motor, no un error de GDScript.
+- **Fitxers afectats:**
+	- `scripts/visible_meshes.gd` — cua, tasca, memòria de triangles i neteja compartides; `store_triangles()` i `clear_cache()`.
+	- `tests/test_impact_effects.gd` — prova nova que dues instàncies comparteixen cua i triangles; la prova de material fa servir `store_triangles()`.
+- **Reutilitzat:** `VisibleMeshes`, `SpentCasings`, `ImpactEffects` i `GroundProbe`; no ha canviat cap interfície pública.
+- **Proves:** `run_tests.bat impact_effects ajuntament` dona 35/35 en verd; quatre execucions seguides de la transició amb pantalla de càrrega cap a l'Ajuntament amb la barra de ferro equipada acaben sense crash (abans petava sempre en uns 0,25-1 s). El crash dump de l'usuari (offset `0x38653ab`) i els de la reproducció eren dins la mateixa funció de `TriangleMesh::intersect_segment()`.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: no)
+
+## [2026-12-30] Doctor Garcia: primer fotograma sense cos despullat ni T-pose
+
+- **Què:** el Doctor Garcia neix girat cap al jugador (`yaw: PI`) i els models modulars dels NPCs comencen amagats fins al fotograma següent, quan el motor ja ha sincronitzat l'esquelet, les formes de cos i la roba. Així el primer fotograma (que es pot quedar uns segons a pantalla mentre carrega l'escena) ja no ensenya el cos base despullat, en T-pose i d'esquenes.
+- **Per què:** retorn de l'usuari: durant els primers segons del joc es veia el Doctor Garcia despullat, d'esquenes i amb pose T.
+- **Fitxers afectats:**
+	- `scripts/npc_body.gd` — `_model_root` s'amaga en construir-se i es mostra amb `_reveal_model_next_frame()` al `process_frame` següent.
+	- `scripts/hospital_spawner.gd` — `yaw: PI` a la fitxa del Doctor Garcia perquè miri el jugador des del principi.
+	- `tests/test_hospital.gd` — comprova que el Doctor mira el jugador i que la fitxa porta el `yaw`.
+	- `tests/test_character_animations.gd` — comprova que el model resta ocult fins que es mostra sincronitzat.
+	- `documentation/FIB/Mecàniques del joc.md` — secció de l'escena del joc principal.
+- **Reutilitzat:** `ModularCharacter` i `NpcBody`, que ja construïen el cos, la roba i les animacions.
+- **Proves:** `run_tests.bat character_animations hospital npc day_night` dona 42/42 en verd i la suite completa 1705/1705; captures del flux real menú → hospital revisades (primer fotograma sense personatge i següent amb el Doctor vestit, en Idle i de cara).
+- **Mecàniques tocades:** aspecte i orientació inicial dels NPCs ([[Mecàniques del joc]] actualitzat: sí)
+
+## [2026-12-30] Sargento: tres línies de veu corregides
+
+- **Què:** s'han regenerat `sargento/passat/0`, `sargento/passat/1` i `sargento/permís/0` amb substitucions de pronunciació a `pronunciation.json`: «amb Carlos» i «els Vàndalos havien marxat» per evitar «a mencar-los» i el so «va» abans de «ja»; «Des de llavors» en lloc de «Des d'aleshores» (que sonava «alesuros»); i «algun aldarull» en lloc de «qualsevol aldarull» (que sonava com «questo qualsevol»). El text visible dels diàlegs no ha canviat.
+- **Per què:** retorn de l'usuari sobre tres àudios del Sargento que es pronunciaven malament.
+- **Fitxers afectats:**
+	- `dialogues/voices/pronunciation.json` — override de les tres línies del Sargento
+	- `dialogues/voices/manifest.json` — `speech_hash` nou de les tres línies
+	- `assets/Voice/sargento/passat__0.mp3`, `passat__1.mp3`, `permís__0.mp3` — àudios regenerats
+	- `documentation/FIB/Doblament (veu dels NPCs).md` i `documentation/FIB/TO DO.md` — documentació de les correccions
+- **Reutilitzat:** `tools/voice_gen.py` i el camp `replace` de `pronunciation.json`, que ja existien.
+- **Proves:** `python fib\tools\voice_gen.py --check` deixa el Sargento en 0 problemes; `run_tests.bat panic voice_lines` dona 17 de 17 en verd; les tres línies s'han passat pel reconeixement de veu de VoiceStudio i ara diuen «amb Carlos… els vàndalos havien marxat», «Des de llavors» i «algun aldarull».
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
+
+## [2026-12-27] Pronúncia, rialles i speech checks sense claudàtors
+
+- **Què:** s'ha ampliat `tools/voice_gen.py` perquè el text de síntesi no inclogui els marcadors d'interfície entre claudàtors (`[ ÈXIT ]`, `[ FRACÀS ]`), conservi les etiquetes natives d'OmniVoice (`[laughter]`, `[sigh]`...) i converteixi les rialles escrites (`Jaja`, `Jej`...) en `[laughter]`. S'ha afegit `dialogues/voices/pronunciation.json` amb correccions per línia (`seed` per triar una altra presa de la mateixa veu, `replace` per respelling/puntuació només a la síntesi i `speed` per canviar el ritme d'una línia), suportat per `create/check` i amb la nova opció `voice_gen.py --key <npc/node/paràgraf>` per regenerar línies soltes. El manifest desa `speech_hash` i `seed` quan difereixen del text/config per defecte.
+  - Regenerades les **27 línies del Rector Andrés** apuntades al TO DO amb seeds alternatius i respellings (incloent `passat_opinio/3` amb «ploma» en minúscula i `seed 706` per evitar el «pl-ploma»).
+  - Regenerades les **10 línies de speech check** de l'Alcalde (6) i el Doctor Garcia (4): ja no es pronuncia «ÈXIT» ni «FRACÀS».
+  - Correccions noves de l'Alcalde: `atacar/0` i `doctor_garcia/tu/0` amb `[laughter]`; `impaciencia/0` amb `Calma't` (tònica correcta); `insolent/0` a `speed 0.82` (més lent i èmfatic); `nom/1` amb pausa «fill de Rui, i de Doroteia»; `origen/2` i `tecnat/3`/`tecnat/4` amb `ZEM-005`/`ZEM-056` llegits en català; `plans/3` amb «helicòpter»; `tecnat/1` amb «quan es va escapar el virus».
+  - Text d'`alcalde.json`: `Vertibird` → `helicòpter`; «quan van caure les bombes» → «quan es va escapar el virus» a `tecnat` i també a `origen/2` per coherència de lore.
+- **Per què:** l'usuari va detectar errors de pronunciació i repeticions en línies del Rector Andrés, paraules «ÈXIT»/«FRACÀS» llegides en veu alta als speech checks, rialles mal pronunciades, accents i noms encavalcats, codes ZEM en castellà i un error de lore sobre les bombes.
+- **Fitxers afectats:**
+	- `fib/tools/voice_gen.py` — `strip_bracket_tags()`, rialles→`[laughter]`, `pronunciation.json` (`seed`/`replace`/`speed`), `--key`, `speech_hash` i validació al `--check`.
+	- `fib/dialogues/voices/pronunciation.json` — nou: overrides de les línies corregides.
+	- `fib/dialogues/voices/manifest.json` — entrades regenerades amb `speech_hash`/`seed`/`speed` nous.
+	- `fib/dialogues/alcalde.json` — helicòpter i virus (lore).
+	- `fib/assets/Voice/capella/*.mp3`, `fib/assets/Voice/alcalde/*.mp3`, `fib/assets/Voice/doctor_garcia/*.mp3` — MP3 regenerats.
+	- `fib/tests/test_voice_lines.gd` — proves de speech checks (speech_hash), ritme per línia i cobertura de Javier.
+	- `fib/documentation/FIB/Doblament (veu dels NPCs).md`, `fib/documentation/FIB/TO DO.md` — documentació i estat.
+- **Mecàniques tocades:** no (generació de veu i contingut de diàleg; el sistema `VoiceLines` no canvia).
+- **Proves:** `voice_gen.py --check`: `alcalde`, `carlos`, `sargento` i `vandal_lider` amb 0 problemes; `capella` amb 2 nodes nous concurrents pendents (`confessio_final1`/`confessio_final2`); `doctor_garcia` amb 23 pendents ja coneguts. Suite completa: 1240 proves, 1238 correctes, 2 fallades alienes concurrents (`asset_phase_d` `caos_coso.tscn` sense `AmbientLife` i `menu` ràdio `SENYAL EXTRANYA`/`ANYS DAURATS`); `voice_lines` en verd.
+- **Notes:** la tria de preses s'ha verificat amb ASR WhisperX large-v3; l'ASR pot normalitzar errors fins de pronunciació, així que si queda algun cas fi caldrà confirmació auditiva de l'usuari i, si escau, ajustar `pronunciation.json`.
+
+## [2026-12-26] Doblament del Javier amb màxima qualitat
+
+- **Què:** generats els **50 paràgrafs** del diàleg del **Javier** (`vandal_lider`) amb el perfil de veu fix `FIB Javier` (clonat amb `seed: 720`) i `num_step: 32` a `voices.json`. Les 50 entrades són al manifest i els MP3 a `assets/Voice/vandal_lider/`. S'ha reprès la generació després d'una interrupció del servidor i s'ha reconstruït el manifest que havia quedat corrupte (279 entrades existents + 78 de `capella` + 43 de `sargento` + 50 de `vandal_lider` = 408). La prova de correspondència text/àudio de `test_voice_lines.gd` ara cobreix també el Javier.
+- **Per què:** el Javier era l'últim NPC pendent de doblar amb màxima qualitat segons el [[TO DO]].
+- **Fitxers afectats:**
+	- `fib/dialogues/voices/voices.json` — `num_step: 32` per a `vandal_lider`.
+	- `fib/dialogues/voices/manifest.json` — 50 entrades noves de `vandal_lider` (manifest reconstruït després de la interrupció).
+	- `fib/assets/Voice/vandal_lider/*.mp3` — 50 fitxers nous.
+	- `fib/tests/test_voice_lines.gd` — la comprovació de text/àudio inclou `vandal_lider`.
+	- `fib/documentation/FIB/Doblament (veu dels NPCs).md` — estat del repartiment i proves.
+	- `fib/documentation/FIB/TO DO.md` — Javier marcat com a fet.
+- **Mecàniques tocades:** no (només contingut de veu i proves).
+- **Proves:** `voice_gen.py --check`: `vandal_lider` amb 0 problemes; `alcalde`, `carlos` i `sargento` amb 0; `capella` amb 2 paràgrafs pendents dels nodes concurrents `confessio_final1`/`confessio_final2`; `doctor_garcia` amb 23 pendents ja coneguts. Suite completa: 1239 proves, 1237 correctes, 2 fallades alienes a aquesta sessió i provinents de feina concurrent (les mateixes que a l'entrada anterior): `asset_phase_d / test_ambient_life_nodes_in_all_scenes` (`caos_coso.tscn` sense `AmbientLife`) i `menu / test_options_open_radio_song_screen_and_close` (`SENYAL EXTRANYA`/`ANYS DAURATS`). `voice_lines` en verd.
+
+## [2026-12-26] Veu fixa per al Sargento i el Rector Andrés
+
+- **Què:** s'ha corregit el doblatge del **Sargento** i del **Rector Andrés** (`capella`), que sonava amb una veu diferent a cada línia perquè s'havien generat amb perfils de VoiceStudio de tipus `design`. S'han substituït per perfils fixos de tipus `clone` amb els noms canònics `FIB Sargento` i `FIB Rector Andres`, s'ha corregit el `ref_text` del clon del Sargento (estava desalineat amb l'àudio de referència) i el del Rector (apòstrof), i s'han esborrat els perfils `design` inestables. `voice_gen.py` ara comprova que el perfil existent sigui `clone` i s'atura si no ho és. S'han generat tots els MP3 amb `tools/voice_gen.py`: **43 paràgrafs del Sargento** i **78 del Rector Andrés** a `assets/Voice/sargento/` i `assets/Voice/capella/`, amb les seves entrades al manifest. S'han esborrat 39 WAV intermedis (`rector_*.wav`/`sargento_*.wav`) que no feia servir el joc. S'ha ampliat `test_voice_lines.gd` per comprovar que tots els NPCs doblats fan servir un sol perfil i que els àudios del Rector i del Sargento coincideixen amb el text. També s'ha tret una coma final sobrant a `capella.json` d'una edició concurrent (nodes `confessio_final1`/`confessio_final2` afegits per un altre canvi, encara sense doblar).
+- **Per què:** l'usuari volia que cada NPC sonés sempre amb la mateixa veu; els perfils `design` tornen a dissenyar la veu a cada petició encara que el `seed` sigui el mateix.
+- **Fitxers afectats:**
+	- `fib/tools/voice_gen.py` — `ensure_profile()` rebutja perfils que no siguin `clone`.
+	- `fib/dialogues/voices/manifest.json` — 121 entrades noves (43 de `sargento`, 78 de `capella`).
+	- `fib/assets/Voice/sargento/*.mp3` — 43 fitxers nous.
+	- `fib/assets/Voice/capella/*.mp3` — 78 fitxers nous.
+	- `fib/tests/test_voice_lines.gd` — proves de veu única per NPC i de correspondència text/àudio de Rector i Sargento.
+	- `fib/dialogues/capella.json` — coma final corregida en una edició concurrent.
+	- `fib/documentation/FIB/Doblament (veu dels NPCs).md` — avís sobre perfils `design`, comprovació de `clone` i estat del repartiment.
+	- `fib/documentation/FIB/TO DO.md` — progrés del doblament.
+- **Mecàniques tocades:** no (el sistema de veu `VoiceLines` no canvia; actualitzada la documentació de [[Doblament (veu dels NPCs)]]).
+- **Proves:** `voice_gen.py --check`: `alcalde`, `carlos` i `sargento` amb 0 problemes; `capella` amb 2 paràgrafs sense àudio només pels nodes nous de l'edició concurrent; `doctor_garcia` amb 23 pendents ja coneguts. Suite completa: 1239 proves, 1237 correctes, 2 fallades alienes a aquesta sessió i provinents de feina concurrent: `asset_phase_d / test_ambient_life_nodes_in_all_scenes` (`caos_coso.tscn` sense node `AmbientLife`) i `menu / test_options_open_radio_song_screen_and_close` (esperava `SENYAL EXTRANYA` i va rebre `ANYS DAURATS`). `voice_lines` en verd.
+- **Notes:** s'ha provat VoxCPM2 per a expressions/emoció, però el català no és als seus 30 idiomes oficials i amb la GTX 1660 Ti de 6 GB la generació era inviable (6/250 passos en ~10 min); queda descartat de moment.
+
+
+## [2026-12-30] Mode de construcció: l'habitació 6 del Motel
+
+- **Què:**
+	- **Construcció:** en una zona marcada, amb [B] o el carro d'eines, el jugador posa, mou, gira, desa i desmunta peces. La primera zona és l'habitació 6 del Motel, que era una de les dues destrossades: els mobles que hi havia ja són peces.
+	- **Catàleg:** 387 peces de tots els kits del joc en 15 categories, amb miniatures, cercador i magatzem. Deu són noves: envans, tarima, graons, rampa, columna, barana i taulell de fusta recuperada.
+	- **Costos:** materials de l'inventari segons el material i la mida. Desmuntar en torna la meitat i desar és de franc.
+	- **Funcions:** s'hi pot dormir, fabricar i guardar coses. Els armaris construïts comencen buits perquè no regalin botí.
+	- **Trampa** «Construcció gratuïta» a l'F1, cinc accions noves als controls i dos consells a la pantalla de càrrega.
+- **Per què:** petició de l'usuari: un sistema com el de Fallout 4, començant per una habitació del Motel per provar-lo.
+- **Fitxers afectats:**
+	- `scripts/building/` (nou) — el sistema sencer; cada fitxer és explicat a [[Construcció]]
+	- `scripts/motel_build_room.gd` (nou), `motel_room_props.gd`, `motel_layout.gd`, `locations/motel.gd` — l'habitació 6
+	- `shaders/build_tint.gdshader` (nou) — verd, vermell i daurat per sobre dels models, per davant de `SurfaceLift`
+	- `scripts/game_state.gd` — `building`, `build_mode` i `cheat_free_build`; es desa a `world.building`
+	- `scripts/player.gd` — construint no s'ataca, i l'arma s'amaga
+	- `scripts/control_bindings.gd`, `controls_screen.gd`, `project.godot`, `cheat_menu.gd`, `loading_screen.gd`
+	- `scripts/hud_visibility.gd` — l'ajuda general de tecles s'amaga mentre es construeix
+	- Proves: `tests/test_building.gd`, `test_build_catalog.gd`, `test_build_structures.gd`, `test_build_ui.gd` (noves) i `test_cheats.gd`
+- **Reutilitzat:** els carregadors de tots els kits, `LootContainer`, `LootPropCatalog`, `PropCollision`, `RestBed`, `CraftingBench`, `InteractionAim`, `MenuStyle`, `ControlBindings`, `StaticBatcher.KEEP_META`, `PbrShaderMaterial` i `MeshFactory`.
+- **Proves:** 1.701 correctes, 0 fallades. Auditories del Motel: 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 parpellejos visibles. `audit_curtains_posters_all` hi dona 5 avisos que ja venen de `main`: són els decals d'impacte d'`ImpactEffects`, no cap cartell. Provat en finestra amb teclat i ratolí: entrar, triar, girar, posar, pujar els graons, desar i tornar a carregar. El comandament només s'ha provat amb proves automàtiques.
+- **Mecàniques tocades:** construcció (nova), controls, trampes i guardat ([[Mecàniques del joc]] actualitzat: sí)
+
+## [2026-12-30] Un sol joc de models d'objectes, en fusionar Codename Iberia amb la fase 4
+
+- **Per què:** dues branques havien fet alhora models per als mateixos objectes de l'inventari.
+- **Es conserva de la fase 4:** els 44 models de `furn_pickups*.py`, un per a cada objecte, amb els materials dels mobles.
+- **Es conserva de Codename Iberia:** l'inventari en 3D (`ItemModel`, `ItemPreview`) i les icones dibuixades dels models.
+- **Canviat:** 42 icones d'`assets/Icons/Items/`, dibuixades de nou perquè siguin l'objecte que es veu a terra i en 3D.
+- **Esborrat:** els 22 models de provisions de Codename Iberia, `scripts/item_supply_palettes.gd` i `assets/models/item_pickups_source/`.
+- **Fitxers afectats:** els anteriors, `AGENTS.md` i aquest changelog. `item_pickup_assets.gd`, `item_pickup_visuals.gd` i `test_pickup_assets.gd` queden com a la fase 4.
+- **Proves:** 1649 de 1649 en verd; icones revisades una per una. No s'ha jugat a mà.
+- **Reutilitzat:** `tools/render_item_icons.gd`.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] no canvia)
+
+## [2026-12-30] Una sola mirada i uns sols peus, en fusionar les animacions noves
+
+- **Per què:** dues branques havien fet alhora la mirada i els peus dels NPCs. Juntes, el cap i les cames s'haurien mogut dues vegades.
+- **Es conserva de les animacions noves:** passos, postures, combat, gir del cap (`character_motion.gd`) i decisió de què mira cadascú (`npc_presence.gd`).
+- **Es conserva de la branca gràfica:** ulls que es mouen, contacte visual al diàleg, mirar qui parla, boca amb la veu, cos sobre el terra que es veu i sola inclinada segons el pendent.
+- **Canviat:** qui treballa torna a aixecar el cap per parlar.
+- **Esborrat:** `scripts/character_presence.gd`, `character_feet.gd`, `pose_layer.gd` i `npc_attention.gd`, que feien la mateixa feina.
+- **Rendiment:** uns 0,02 ms per personatge proper entre mirada, terra i ulls (abans 0,06), a banda de l'animador. Els FPS no s'han pogut comparar bé: l'ordinador feia altres proves de GPU alhora.
+- **Fitxers afectats:** `scripts/npc_presence.gd`, `character_motion.gd`, `character_gaze.gd`, `character_animator.gd`, `modular_character.gd`, `npc.gd`, `npc_body.gd`, `npc_interaction.gd` i `tests/test_character_presence.gd`.
+- **Proves:** 1640 de 1640 en verd; captures revisades de la mirada, els gestos, els peus i el diàleg.
+- **Reutilitzat:** `LimbIk`, `GroundProbe` i `VoiceMouth`.
+- **Mecàniques tocades:** NPCs, només en l'aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+
+## [2026-12-30] Peus al terra, mirada i boca amb la veu
+
+- **Arreglat:** a El Raso els personatges tenien els peus enterrats entre 6 i 11 cm (4 cm a l'hospital), perquè la col·lisió és per sota del paviment visible. Ara s'aixequen fins al terra que es veu, a qualsevol distància.
+- **Afegit (peus):** cada peu s'ajusta al graó, la vorera o el pendent, i el genoll es plega el que cal.
+- **Afegit (mirada):** qui parla mira als ulls, els altres miren qui parla, i els NPCs donen un cop d'ull al jugador quan passa a prop.
+- **Canviat (boca):** amb veu gravada, la boca segueix el so i para quan para la veu. Sense veu, segueix la durada de la frase com fins ara.
+- **Rendiment:** uns 0,06 ms per personatge a menys de 14 m; més lluny no es calcula. El Raso a Mitjà i 1600×900: 97 FPS en aquest portàtil.
+- **Fitxers afectats:** nous `scripts/character_presence.gd`, `character_feet.gd`, `character_gaze.gd`, `pose_layer.gd`, `ground_probe.gd`, `voice_mouth.gd`, `npc_attention.gd`; canviats `modular_character.gd`, `character_animator.gd`, `character_face.gd`, `npc.gd`, `npc_body.gd`, `npc_interaction.gd`, `dialogue_screen.gd` i `shaders/character_eye.gdshader`.
+- **Proves:** 1625 de 1625 en verd. Nova `test_character_presence.gd`.
+- **Reutilitzat:** `VisibleMeshes`, `CharacterFace` i `CharacterAnimator`.
+- **Mecàniques tocades:** diàleg i NPCs, només en l'aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+
+## [2026-12-30] Cares amb expressió, impactes per superfície, sang i fum
+
+- **Afegit (cares):** tothom parpelleja i mou la boca mentre parla; les barbes segueixen la mandíbula.
+- **Canviat (pell):** cada to reflecteix com una pell real, amb més sang a galtes, nas i orelles. Abans els tons clars es cremaven al sol i semblaven de plàstic.
+- **Arreglat:** la mà ja no tapa la cara en parlar, qui treballa aixeca el cap per parlar, la pell no travessa la roba interior i les pestanyes ja no surten puntejades.
+- **Afegit (impactes):** pols, estelles, espurnes, forat i so segons el que es toca (pedra, maó, guix, fusta, metall, vidre, terra, tela). També amb els trets dels NPCs que fallen.
+- **Afegit (sang i fum):** esquitxos i taques en persones i animals, espurnes en màquines, i fogonada i fum a les armes de pólvora. Amb «Moviment reduït» no hi ha fogonada.
+- **Rendiment:** un sol emissor per tipus de partícula, com a màxim 48 forats (16 en Baixa) i tot preparat en entrar a l'escena, perquè el primer tret no s'encalli.
+- **Assets:** `assets/materials/decals/impact_*` i `blood_splat.png`, `assets/materials/particles/`, fets per al projecte; `base_male.glb` i `base_female.glb` regenerats (+0,2 MB en total).
+- **Fitxers afectats:** nous `scripts/character_face.gd`, `impact_effects.gd`, `impact_surface.gd`, `visible_meshes.gd`, `shaders/impact_particle.gdshader`, `tools/build_impact_textures.py`, `assets/models/characters_source/add_face_expressions.py`; canviats `modular_character.gd`, `character_animator.gd`, `character_material_library.gd`, `character_skin.gdshader`, `npc_interaction.gd`, `npc_combat.gd`, `player_attack.gd`, `shot_model.gd`, `spent_casings.gd`, `weapon_viewmodel.gd`, `decal_library.gd`, `audio_director.gd`.
+- **Proves:** 1614 de 1614 en verd. Noves `test_character_face.gd` i `test_impact_effects.gd`; adaptades quatre suites.
+- **Reutilitzat:** `DecalLibrary`, els ajudants d'`add_face_shapes.py` i la cerca de malles de `SpentCasings`, que ara és `VisibleMeshes`.
+- **Mecàniques tocades:** combat i diàleg, només en l'aspecte ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+
+## [2026-12-30] Diàleg amb càmera al personatge, inventari en 3D i icones noves
+
+- **Canviat (diàleg):** el panell és a la part baixa i la càmera s'acosta a qui parla. Abans el modal del centre tapava el personatge.
+- **Canviat (inventari):** pantalla més gran, amb l'objecte seleccionat en 3D; es pot girar amb el ratolí. Els textos secundaris ja no són daurat fosc sobre negre.
+- **Afegit (models):** 22 objectes que eren un paquet genèric tenen model propi (farmaciola, benes, remei, Tiza, munició, cartutxos, bateria, ferro, ferralla, cargols, caixa d'eines, pólvora, plàstic, cuir, ració, llet, ous, formatge, verdures, ràdio, nucli de Sentinella i Sant Crist). També es veuen així a terra.
+- **Canviat (icones):** les 87 icones que venien de tres paquets diferents ara es dibuixen dels models, com les de les armes reals. Els paquets antics continuen a `assets/Icons/`, però els objectes ja no els fan servir.
+- **Arreglat:** els ajustos de qualitat posaven la boira del món als aparadors de la interfície i els objectes i el retrat del personatge sortien rentats de color. El retrat ja no talla el cap.
+- **Arreglat:** els avisos emergents pugen a dalt quan hi ha una pantalla oberta; el rètol «Parlar [E]» s'amaga mentre es parla; el peu de l'inventari deia «VAINE».
+- **Assets:** `assets/models/item_pickups/` (22 GLB, 3,4 MB) i `assets/Icons/Items/` (87 PNG), fets per al projecte.
+- **Fitxers afectats:** `scripts/dialogue_camera.gd`, `item_model.gd`, `item_preview.gd`, `item_supply_palettes.gd` (nous); `dialogue_screen.gd`, `npc_interaction.gd`, `inventory_screen.gd`, `menu_style.gd`, `character_preview.gd`, `item_db.gd`, `clothing_library.gd`, `item_pickup_assets.gd`, `item_pickup_visuals.gd`, `game_settings.gd`, `day_night.gd`, `sky_weather.gd`, `hud.gd`, `loading_screen.gd`, `loot_screen.gd`, `quick_loot.gd`, `shop_screen.gd`, `crafting_screen.gd`; `tools/render_item_icons.gd`; `assets/models/item_pickups_source/`; `tests/test_dialogue_inventory_view.gd` i tres suites adaptades.
+- **Proves:** 1598 de 1598 en verd.
+- **Reutilitzat:** `MenuStyle`, `HeroWeaponLibrary`, `ItemPickupVisuals`, `CharacterMaterialLibrary` i el patró de `CharacterPreview`.
+- **Mecàniques tocades:** diàleg i inventari ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] El joc passa a dir-se Codename Iberia; estil comú, menú en 3D i HUD nou
+
+- **Canviat (nom):** el projecte, la finestra, el títol del menú, els crèdits i l'executable exportat diuen «Codename Iberia». Les carpetes, el repositori i els perfils de veu (`FIB <Nom>`) conserven el nom antic perquè hi ha rutes i eines que en depenen.
+- **Partides:** Godot anomena la carpeta de dades segons el projecte. S'ha fixat a l'antiga (`Godot/app_userdata/FIB`) perquè no es perdi cap partida ni opció.
+- **Afegit (estil):** tema global amb dues fonts lliures, Limelight als títols i Barlow al text.
+- **Afegit (menú):** el fons és el vestíbul de la mansió abandonada, en 3D. 120 FPS a Mitjà i 1080p al portàtil (Intel Arc 140T).
+- **Canviat (HUD):** cada bloc surt quan canvia o quan cal. Acció nova `show_hud` (`V`) i opció «HUD sempre visible».
+- **Assets externs:** `assets/fonts/`, de github.com/google/fonts, llicència OFL (textos inclosos): `Limelight-Regular.ttf` (132 KB), `Barlow-Regular.ttf` (104 KB), `Barlow-Medium.ttf` (104 KB) i `Barlow-SemiBold.ttf` (108 KB). Els SVG d'`assets/ui/` són propis.
+- **Fitxers afectats:** `project.godot`, `export_presets.cfg`; `scripts/main_menu.gd`, `menu_backdrop.gd`, `menu_style.gd`, `ui_theme.gd`, `hud.gd`, `hud_layout.gd`, `hud_visibility.gd`, `hud_crosshair.gd`, `zone_title_overlay.gd`, `options_menu.gd`, `accessibility.gd`, `accessibility_options.gd`, `control_bindings.gd`, `loading_screen.gd`; `tools/build_ui_theme.gd`; `tests/test_ui_style.gd` (nova), `test_magazine.gd` i `test_stealth.gd`.
+- **Proves:** 1.591 de 1.591 en verd, ja sobre el `main` amb les armes noves; captures revisades del menú, El Raso, l'hospital, la mansió i el diàleg.
+- **Esborrat:** el subtítol «PLAÇA DEL SILENCI» del menú, a petició de l'usuari.
+- **Pendent:** redisseny del diàleg i de l'inventari.
+- **Reutilitzat:** `MenuStyle`, `MansionAssets`, `AmbientLife`, `StaminaBar`, `StealthIndicator`.
+- **Mecàniques tocades:** HUD, controls i menú ([[Mecàniques del joc]] s'ha actualitzat: sí)
 
 ## [2026-12-30] Clavegueram, búnker, objectes solts i camins entre zones
 

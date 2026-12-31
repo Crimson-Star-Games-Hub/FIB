@@ -29,6 +29,7 @@ Coordenades del món: **X −18..+15**, **Z −14..+14**. La planta baixa té al
 - **Escala interior:** darrere la recepció, al racó nord-oest (buit del forjat X −18..−11,9, Z −14..−11,25): 14 graons massissos de formigó que pugen cap a l'est des d'un petit replà d'entrada; paret sud de separació i barana del buit al replà alt. Comunica la recepció amb el replà de la planta alta.
 - **Replà de la planta alta:** sobre l'antiga recepció; catifa, butaca, televisor, planta, tauló d'anuncis, aplics i llums, cinc finestres interiors a la paret oest i la porta única del balcó (Z = 10), que enllaça amb l'escala exterior i el balcó de `raso.tscn`.
 - **Passadissos:** catifa fosca amb rivets d'acer, regles, aplics, bigues, serveis exposats i rètols **HABITACIÓN 1..12**; a la planta alta el rètol **PLANTA ALTA** marca l'obertura del replà.
+- **Habitació 6:** la primera zona de construcció ([[Construcció]]). Era una de les dues destrossades; ara el llit, el matalàs, la cadira trencada i la resta són peces que el jugador pot moure o desmuntar (`scripts/motel_build_room.gd`).
 - **Habitacions:** sis per planta (1–6 a baix, 7–12 a dalt). Llit, tauleta de nit amb llum, finestra amb cortines, quadre, catifa i llum de sostre. Les variants afegeixen escriptori, armari de botí saquejable (`RB_MotelWardrobe`) o restes trencades. L'habitació 3 té ampolles, papers, taula, cadira bolcada, mirall trencat i una taca fosca al terra; la seva porta té `lock_flag = "motel_encarrec_acceptat"`.
 
 ## Personatges

@@ -404,6 +404,12 @@ func test_wake_delay_locks_player_facing_doctor() -> void:
 		assert_true(look.normalized().dot(to_target.normalized()) > 0.99,
 			"La càmera ha d'apuntar al Doctor durant la pausa del despertar (dot=%.3f)" % (
 				look.normalized().dot(to_target.normalized())))
+		var doctor_front := -doctor.global_transform.basis.z
+		var to_player := (eye - doctor.global_position)
+		to_player.y = 0.0
+		assert_true(doctor_front.dot(to_player.normalized()) > 0.9,
+			"El Doctor ha de mirar el jugador des del primer fotograma (dot=%.3f)" % (
+				doctor_front.dot(to_player.normalized())))
 	tree.root.remove_child(inst)
 	inst.free()
 	assert_false(GameState.has_modal(&"wake"),
@@ -416,6 +422,7 @@ func test_doctor_garcia_spawner() -> void:
 	var text := _read_text(SPAWNER_PATH)
 	assert_contains(text, "Doctor Garcia", "L'spawner ha de crear el Doctor Garcia")
 	assert_contains(text, "doctor_garcia", "El diàleg associat ha de ser doctor_garcia")
+	assert_contains(text, "\"yaw\": PI", "El Doctor Garcia ha de néixer mirant el jugador")
 	var model := NPC.model_path_for(&"doctor_garcia")
 	assert_true(model.ends_with("base_male.glb"), "El Doctor Garcia ha d'usar el cos modular masculí")
 
