@@ -191,7 +191,7 @@ Ciudad Caos no és una ciutat reconstruïda sinó **una ciutat que va quedar a m
 - **Assets nous:** kits de Blender amb `mansion_builder_lib.py` (weighted normals, `resolve_coplanar_faces`, AO de vèrtex), PBR incrustat o triplanar, pressupost de triangles similar a les zones hero actuals, `.import`/`.uid` conservats i pàgines d'assets documentades.
 - **Rendiment:** `StaticBatcher` per cel·les, `ChunkedMultiMesh` per a runa/vegetació, `ReflectionProbe` a les zones cobertes, VoxelGI només als interiors. Cap districte no ha de superar gaire l'empremta d'El Raso.
 - **Proves:** nova suite `test_ciudad_caos.gd` (desbloqueig només després de l'epíleg, portal barrat abans, arribada a l'Arrabal, fita provincial i cost de rutes, transicions entre districtes, mapes i títols registrats, paletes de 6 colors, objectius d'origen assolibles) més les actualitzacions de les suites de mapa provincial, transicions i registres. Executar les auditories `audit_zfight.gd`, `audit_overlaps_all.gd`, `audit_light_signs_all.gd` i `audit_curtains_posters_all.gd` sobre les escenes noves.
-- **Documentació per fase:** `Changelog.md`, `Mecàniques del joc.md`, `Inici.md`, `TO DO.md`, aquest pla i les pàgines d'assets/escenes que calgui; afegir un consell a `LoadingScreen.MECHANIC_TIPS` quan s'estreni la ruta o un sistema nou.
+- **Documentació per fase:** `Mecàniques del joc.md`, `Inici.md`, `TO DO.md`, aquest pla i les pàgines d'assets/escenes que calgui; afegir un consell a `LoadingScreen.MECHANIC_TIPS` quan s'estreni la ruta o un sistema nou.
 
 ---
 

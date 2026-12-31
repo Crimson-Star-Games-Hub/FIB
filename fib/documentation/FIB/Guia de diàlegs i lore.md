@@ -4,7 +4,7 @@ tags: [disseny, narrativa, diàlegs, lore]
 
 # Guia de diàlegs i lore
 
-Aquesta pàgina és la referència per escriure i revisar diàlegs a **FIB**. Complementa la secció *Diàleg (NPCs)* de [[Mecàniques del joc]] i el [[Changelog]].
+Aquesta pàgina és la referència per escriure i revisar diàlegs a **FIB**. Complementa la secció *Diàleg (NPCs)* de [[Mecàniques del joc]].
 
 ## 1. Cronologia: un segle i mig després de l'Apocalipsi
 
@@ -94,7 +94,7 @@ Per a la resta de diàlegs que encara ho necessitin, el sistema de `paragraph_sp
 - [ ] S'ha afegit o ampliat una prova a `fib/tests/` (vegeu `test_lore.gd`, `test_dialogue_narration.gd` i `test_acte_public.gd`).
 - [ ] Si una opció té `check`, el pas i el fracàs han de deixar estats persistents diferents (mètode, cost o porta tancada); cap opció germana sense check pot arribar al mateix node/estat gratis, i el fracàs no s'ha de poder reintentar tancant i reobrint el diàleg sense un canvi real de condició (vegeu `test_successio_checks.gd`).
 - [ ] Si un diàleg esmenta un NPC que pot ser mort, no li ha de demanar al jugador que el convenci ni li ha de fer anar a parlar-hi; cal usar `text_variants` o condicions a les opcions per oferir un discurs viu o mort coherent.
-- [ ] S'ha actualitzat el [[Changelog]] i, si cal, [[Mecàniques del joc]].
+- [ ] Si cal, s'ha actualitzat [[Mecàniques del joc]].
 
 ## 7. Fitxers relacionats
 
