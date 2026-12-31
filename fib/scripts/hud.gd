@@ -302,6 +302,12 @@ func _update_map_discovery() -> void:
 		map_id, floor_idx, player.global_position.x, player.global_position.z)
 
 
+## Torna a ensenyar el nom del lloc: s'ha entrat en un altre districte caminant.
+func announce_zone() -> void:
+	_zone_title_done = false
+	_zone_title_delay = 0.4
+
+
 func _tick_zone_title(delta: float) -> void:
 	if _zone_title_done or _zone_title == null:
 		return
@@ -565,6 +571,11 @@ func _toggle_map() -> void:
 		_on_map_closed()
 	else:
 		_open_modal(&"map", _map)
+
+
+## Mapa global obert des d'una porta de camí (`city_gate.gd`).
+func open_travel_map() -> void:
+	_open_modal(&"map", _map, _map.open_travel)
 
 
 func _on_map_closed() -> void:
@@ -1299,7 +1310,7 @@ func _on_provincial_location_discovered(location_id: StringName) -> void:
 	var location_name := ProvincialMapDataScript.display_name(location_id)
 	if location_name.is_empty():
 		return
-	_feedback_text("NOVA RUTA DESCOBERTA: %s" % location_name.to_upper(), "quest")
+	_feedback_text("NOU LLOC AL MAPA: %s" % location_name.to_upper(), "quest")
 
 
 func _connect_dialogue_rewards() -> void:

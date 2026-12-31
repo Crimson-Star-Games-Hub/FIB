@@ -6,6 +6,7 @@ extends Node3D
 ## només crea `_b` (el seu builder, amb `night_lights` i
 ## `add_collision_box()`) i crida els seus mòduls al `_ready`.
 
+const CITY_LANDMARK_RADIUS := 5.0
 const NIGHT_FACTOR_STEP := 0.002
 const NIGHT_START := 0.08
 const NIGHT_RANGE := 0.55
@@ -52,3 +53,14 @@ func _build_bounds(half_x: float, z0: float, z1: float, height: float) -> void:
 	for z: float in [z0, z1]:
 		_b.add_collision_box(bounds, Vector3(half_x * 2.0, height, BOUND_THICK),
 			Vector3(0.0, height * 0.5, z), 0.0, "LimitZ")
+
+
+## Fites que descobreixen una altra ciutat al mapa global: `{ciutat: [nom del node, posició]}`.
+func _build_city_landmarks(cities: Dictionary) -> void:
+	for city: StringName in cities:
+		var landmark := (load("res://scripts/travel_landmark.gd") as GDScript).new() as Node3D
+		landmark.name = cities[city][0]
+		landmark.set("location_id", city)
+		landmark.set("radius", CITY_LANDMARK_RADIUS)
+		landmark.position = cities[city][1]
+		add_child(landmark)

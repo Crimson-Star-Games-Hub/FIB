@@ -69,7 +69,7 @@ func _build_changing_room(parent: Node3D) -> void:
 	var root := Node3D.new()
 	root.name = "Vestidor"
 	parent.add_child(root)
-	_hero(root, "locker_row", Vector3(-6.83, 0.0, -9.46), 0.0, true)
+	_hero(root, "locker_row", Vector3(-6.826, 0.0, -9.46), 0.0, true)
 	_hero(root, "changing_bench", Vector3(-6.55, 0.0, -6.35), 0.0, true)
 	# Penjadors amb granota i pica a la partició est del vestidor, encastats
 	# fins que el dors de l'asset toqui la cara de la paret.

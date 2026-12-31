@@ -1,6 +1,6 @@
 class_name TravelLandmark
 extends Area3D
-## Fita física que descobreix una ubicació i obre la seva ruta al mapa
+## Fita física que descobreix una ubicació i permet viatjar-hi des del mapa
 ## provincial. S'usa a la fita de la Platja del Naufragi i a l'entrada del
 ## Camp dels Vàndalos: en apropar-s'hi el jugador, `GameState` marca el lloc
 ## com a descobert i desbloqueja les rutes corresponents.

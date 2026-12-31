@@ -27,16 +27,23 @@ const MECHANIC_TIPS: Array[String] = [
 	"PORTES · Mira una porta i prem [E] per obrir-la o tancar-la.",
 	"INVENTARI · Prem [I] per obrir l'inventari per categories: les piles d'objectes no tenen límit de quantitat; les armes i armadures no s'apilen.",
 	"OBJECTES EN 3D · A l'inventari [I], arrossega l'objecte de la fitxa amb el ratolí per girar-lo i mirar-te'l bé.",
-	"MAPA · Prem [M] per veure el plànol de la zona on ets; canvia a PROVINCIAL per veure les rutes de la província.",
+	"MAPA · Prem [M] per veure el plànol de la zona on ets; canvia a PROVINCIAL per veure els llocs de la província.",
 	"MAPA · La roda del ratolí allunya el plànol fins a veure'l sencer.",
 	"MAPA · Les zones que encara no has visitat surten com a siluetes amb «?» al plànol local; explora-les per revelar-ne el nom i la descripció.",
-	"VIATGE · Al mapa PROVINCIAL pots viatjar entre El Raso, el Naufragi, el Campament Vándalo i Ciudad Caos pagant amb racions.",
-	"RUTES · Troba la fita de la platja, la porta del campament i la carretera de Ciudad Caos per descobrir les rutes del mapa provincial.",
+	"VIATGE · Al mapa [M], PROVINCIAL et porta als llocs de la província i GLOBAL, a les altres ciutats. Com més lluny, més racions costa.",
+	"MARXA FORÇADA · Si et falten racions, també pots viatjar: ho pagues amb salut, però el camí no et matarà.",
+	"MAPA · Troba la fita de la platja, la porta del campament i la carretera de Ciudad Caos per poder-hi viatjar des del mapa provincial.",
 	"CIUDAD CAOS · Quan es resol la Successió i surt la seva crònica, tanca el document per marxar cap a El Arrabal.",
 	"CIUDAD CAOS · A El Arrabal pots comprar al mercat, fabricar al cobertizo i descansar a la posada abans d'endinsar-te a la ciutat.",
 	"CIUDAD CAOS · Des del nord d'El Arrabal s'arriba al Casco Viejo: allí hi ha l'Hospital de la Caritat i, al nord-est, El Coso de la Horda.",
 	"CIUDAD CAOS · A ponent del Casco Viejo s'obre El Ensanche: a l'Embaixada de la CdE hi ha l'Embajadora, i a la Casa de Canvi i al Tecnat, botigues i relacions de facció.",
 	"CIUDAD CAOS · Al sud de l'Ensanche hi ha La Estación: al Mercado Negro pots comprar contraban, als Talleres hi ha un banc de fabricació i a l'Almacén s'hi amaguen presos i registres.",
+	"GRANADA · Acosta't a la Delegació del Tecnat, a El Ensanche, per descobrir Granada. Per la porta del sud surts al camí i tries cap on vas.",
+	"ZARAGOZA · Acosta't a l'Embaixada de la Confederació, a El Ensanche, per descobrir Zaragoza. Pel control del nord surts al camí i tries cap on vas.",
+	"PUERTO HUNDIDO · Es descobreix a les vies de llevant de La Estación. A l'aigua no t'ofegues, però vas més a poc a poc.",
+	"M-ZERO · Acosta't als corrals de la Horda, a La Estación, per descobrir la seva capital.",
+	"BARCELONA · Es descobreix al Dique de Puerto Hundido. Del seu port surt un vaixell cap al Dique, de franc.",
+	"METRO · A Barcelona i a M-Zero el tren ja no funciona, però pots caminar per les vies d'una estació a l'altra.",
 	"MISSIONS · Prem [J] per obrir el diari i triar quina missió segueixes. Totes les que tens en curs avancen igualment.",
 	"RECOMPENSES · Quan resolguis una missió, torna a parlar amb qui te l'ha encarregada per cobrar-la.",
 	"ATRIBUTS · Prem [C] per obrir el personatge i repartir els punts que guanyes en pujar de nivell.",
@@ -192,6 +199,8 @@ func change_scene_to(path: String, title: String = "") -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_pick_background()
 	_tip.text = _pick_tip()
+	FeinaAPart.en_pausa = true
+	FeinaAPart.acaba_lectura()
 	var err := ResourceLoader.load_threaded_request(path, "PackedScene")
 	if err != OK:
 		# Fallback: si la càrrega en fil no arrenca, canviem directament.
@@ -254,6 +263,7 @@ func _finish_direct() -> void:
 
 
 func _hide_after_change() -> void:
+	FeinaAPart.en_pausa = false
 	# Deixem que l'escena nova arrenqui i només després obrim la cortina,
 	# esvaint-la a poc a poc perquè el canvi no sigui un tall sec.
 	await get_tree().process_frame

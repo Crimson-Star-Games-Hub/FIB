@@ -28,6 +28,15 @@ func _ready() -> void:
 	_after_arrival(arrival_id, arrived)
 
 
+## S'hi ha entrat caminant des del districte del costat (`districte_transit.gd`): l'arrel és la mateixa,
+## però el lloc que hi penja és un altre.
+func arriba_caminant() -> void:
+	_before_arrival()
+	var arrival_id: StringName = GameState.take_pending_arrival()
+	_build_soundscape()
+	_after_arrival(arrival_id, true)
+
+
 ## So propi del lloc, si la fitxa en porta.
 func _build_soundscape() -> void:
 	var def := LocationRegistryScript.by_scene(scene_file_path)

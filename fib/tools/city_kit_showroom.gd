@@ -1,5 +1,5 @@
 extends SceneTree
-## Sala de mostra del Kit Ciudad: una làmina per peça amb la vista de davant i la de
+## Sala de mostra del Kit Ciudad i dels kits de ciutats i faccions: una làmina per peça amb la vista de davant i la de
 ## darrere, una figura d'1,8 m d'escala i la llum d'un exterior. Llegeix el GLB
 ## directament, sense passar per la importació: serveix just després de generar-lo.
 ##
@@ -7,13 +7,14 @@ extends SceneTree
 ##     -- --sortida=C:/captures --peces=KC_Kiosco,KC_Farola [--modul=kit_casco] [--caixes] [--vista=az,el,zoom]
 ##
 ## `--caixes` pinta les col·lisions. `--vista` canvia les dues vistes per una de sola.
-## `--colors` reparteix les combinacions de color. `--rapid` se salta l'informe.
+## `--colors` reparteix les combinacions de color. `--rapid` se salta l'informe
+## i `--informe` se salta les làmines.
+## `--peces=A+B+C` munta les peces al mateix origen, com les fites partides en trossos.
 ## `--conjunt=nom` posa totes les peces juntes, en files, en una sola làmina.
 ## També escriu els triangles, els materials que falten i les cares que parpellegen.
 
 const KIT := preload("res://scripts/city_kit.gd")
 const MATERIALS := preload("res://scripts/city_material_library.gd")
-const DIR := "res://assets/models/ciudad_kit/"
 const FOV := 32.0
 ## Azimut i elevació de cada vista (graus; 0 = davant).
 const VIEWS := [[-32.0, 14.0, 1.0], [148.0, 24.0, 1.0]]
@@ -73,10 +74,16 @@ func _run() -> void:
 			KIT.vary(model, wanted.find(asset))
 		if not _args.has("rapid"):
 			_report(asset, model)
+		if _args.has("informe"):
+			model.free()
+			continue
 		if _args.has("caixes"):
 			_draw_solids(model, catalog.get(asset, {}))
 		var box := MansionAssets.local_aabb(model)
-		stage.get_node("Figura").position = Vector3(box.end.x + 0.6, 0.0, box.end.z + 0.3)
+		# Les peces que baixen sota el carrer (boques de metro) es miren amb el terra enretirat.
+		var ground := box.position.y if box.position.y < -0.3 else 0.0
+		stage.get_node("Terra").position.y = ground - 0.012
+		stage.get_node("Figura").position = Vector3(box.end.x + 0.6, ground, box.end.z + 0.3)
 		await _shoot(viewports, views, box, asset)
 		model.free()
 	quit(0)
@@ -90,7 +97,7 @@ func _shoot(viewports: Array[SubViewport], views: Array, box: AABB, file: String
 		var el := deg_to_rad(float(views[i][1]))
 		var dir := Vector3(sin(az) * cos(el), sin(el), cos(az) * cos(el))
 		var cam := viewports[i].get_camera_3d()
-		var dist := radius / tan(deg_to_rad(FOV * 0.5)) * 0.95 / float(views[i][2])
+		var dist := radius / tan(deg_to_rad(FOV * 0.5)) * 1.06 / float(views[i][2])
 		cam.look_at_from_position(center + dir * dist, center)
 	for _f in range(5):
 		await process_frame
@@ -131,9 +138,18 @@ func _shoot_group(stage: Node3D, viewports: Array[SubViewport], views: Array, wa
 
 
 func _load_model(asset: String) -> Node3D:
+	if asset.contains("+"):
+		var whole := Node3D.new()
+		for part in asset.split("+"):
+			var piece := _load_model(part)
+			if piece == null:
+				print("FALTA ", part)
+			else:
+				whole.add_child(piece)
+		return whole
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	if doc.append_from_file(ProjectSettings.globalize_path(DIR + asset + ".glb"), state) != OK:
+	if doc.append_from_file(ProjectSettings.globalize_path(KIT.path_for(asset)), state) != OK:
 		return null
 	var scene := doc.generate_scene(state)
 	var holder := Node3D.new()
@@ -159,12 +175,13 @@ func _report(asset: String, model: Node3D) -> void:
 			var mat_name := mesh.surface_get_material(s).resource_name
 			if (raw as MeshInstance3D).get_surface_override_material(s) == null:
 				missing.append(mat_name)
-	# Només compten els que `SurfaceLift` no separa, com a `tests/audit_zfight.gd`.
+	# Mateix criteri que `tests/audit_city_kit.gd`: dins d'una família de `SurfaceLift`, qui
+	# guanya depèn de l'ordre de càrrega, i aquí podria semblar net sense ser-ho.
 	var visible := []
 	for hit in ZfightGuard.find_conflicts(model, {"max_conflicts": 4000}):
 		var mats: Array = hit["materials"]
-		var gap := absf(SurfaceLift.of(MATERIALS.get_material(mats[0])) - SurfaceLift.of(MATERIALS.get_material(mats[1])))
-		if gap < SurfaceLift.MIN_SEPARATION and not (hit["axis"] == 1 and absf(hit["plane"]) < 0.1):
+		if SurfaceLift.family_of(mats[0]) == SurfaceLift.family_of(mats[1]) \
+				and not (hit["axis"] == 1 and absf(hit["plane"]) < 0.1):
 			visible.append("%s %s eix %d a %s" % [mats[0], mats[1], hit["axis"], hit["pos"]])
 	print("PECA %s | %d tris | materials que falten: %s | parpelleig: %d" % [asset, tris, missing, visible.size()])
 	for line in visible.slice(0, 5):
@@ -189,10 +206,13 @@ func _draw_solids(model: Node3D, spec: Dictionary) -> void:
 
 func _read_catalog() -> Dictionary:
 	var out := {}
-	var dir := ProjectSettings.globalize_path(DIR + "catalog")
-	for file in DirAccess.get_files_at(dir):
-		if file.ends_with(".json") and (not _args.has("modul") or file.get_basename() in String(_args["modul"]).split(",")):
-			out.merge(JSON.parse_string(FileAccess.get_file_as_string(dir + "/" + file)))
+	for kit: Dictionary in KIT.KITS.values():
+		var dir := ProjectSettings.globalize_path(String(kit["root"]) + "catalog")
+		if not DirAccess.dir_exists_absolute(dir):
+			continue
+		for file in DirAccess.get_files_at(dir):
+			if file.ends_with(".json") and (not _args.has("modul") or file.get_basename() in String(_args["modul"]).split(",")):
+				out.merge(JSON.parse_string(FileAccess.get_file_as_string(dir + "/" + file)))
 	return out
 
 
@@ -227,6 +247,7 @@ func _light(stage: Node3D) -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(600, 600)
 	floor_mesh.mesh = plane
+	floor_mesh.name = "Terra"
 	floor_mesh.position.y = -0.012
 	floor_mesh.material_override = MATERIALS.get_material("MAT_Dust")
 	stage.add_child(floor_mesh)

@@ -8,6 +8,7 @@ extends SceneTree
 ##
 ## Ús: godot --headless --path . --script res://tests/audit_zfight.gd [filtre]
 ## Exemple: ... -- game.tscn   (només l'Hospital Central)
+## Per anar més de pressa, en parts alhora: ... -- 0/8, 1/8, etc.
 ##
 ## Els conflictes es compten en dos grups: **visibles** (materials diferents que
 ## `SurfaceLift` no separa, i que fan parpellejar la textura) i la resta: mateix
@@ -48,13 +49,18 @@ const EXCLUDE_NAMES := [
 const PLANE_EPS := 0.0006
 const OVERLAP_EPS := 0.0015
 const TOP_GROUPS := 200
-## Una cara que mira avall arran de terra no la veu mai ningú.
+## Una cara que mira avall arran de terra no la veu mai ningú. El producte vectorial dels triangles de
+## Godot (en sentit horari) surt al revés que la normal: el signe positiu és el que mira avall.
 const HIDDEN_BELOW := 0.1
+## Ni la que té un terra o un sobre just a sota (la base d'un moble a la planta de dalt).
+const COVER_GAP := 0.03
+const SAME_TONE := 0.03
 ## El vidre és transparent: no escriu profunditat i no pot parpellejar.
 const GLASS_SHADER := preload("res://shaders/glass.gdshader")
 
 var _total := 0
 var _visible := 0
+var _pairs := {}
 var _digits := RegEx.create_from_string("[@0-9]+")
 
 
@@ -66,7 +72,15 @@ func _run() -> void:
 	var filter := ""
 	if OS.get_cmdline_user_args().size() > 0:
 		filter = OS.get_cmdline_user_args()[0]
-	for entry in SCENES:
+	var share := PackedStringArray(["0", "1"])
+	if filter.contains("/") and filter.get_slice("/", 0).is_valid_int():
+		share = filter.split("/")
+		filter = ""
+	var index := -1
+	for entry in SCENES + _maquetes():
+		index += 1
+		if index % int(share[1]) != int(share[0]):
+			continue
 		var label: String = entry[0]
 		var path: String = entry[1]
 		if filter != "" and not (path.contains(filter) or label.contains(filter)):
@@ -91,6 +105,9 @@ func _run() -> void:
 		_visible += seen
 		print("=== ZFIGHT %s: %d triangles axis-aligned, %d conflictes, %d visibles (%d ms)" % [
 			label, _count_tris(planes), count, seen, ms])
+		if planes.is_empty():
+			printerr("BUIDA %s: no s'hi ha pogut comprovar res" % label)
+			_visible += 1
 		var keys := groups.keys()
 		keys.sort_custom(func(a, b):
 			if groups[a]["visible"] != groups[b]["visible"]:
@@ -114,8 +131,19 @@ func _run() -> void:
 		root.remove_child(scene)
 		scene.queue_free()
 		await process_frame
+	for pair: String in _pairs:
+		print("PARELLA ", pair)
 	print("=== TOTAL CONFLICTES COPLANARS: %d · VISIBLES: %d ===" % [_total, _visible])
 	quit(0)
+
+
+## Les maquetes de ciutat no són al joc, però han de complir el mateix.
+func _maquetes() -> Array:
+	var out := []
+	for file in DirAccess.get_files_at("res://scenes/maquetes"):
+		if file.ends_with(".tscn") and not file.begins_with("maqueta_"):
+			out.append(["maqueta_" + file.get_basename(), "res://scenes/maquetes/" + file])
+	return out
 
 
 func _count_tris(planes: Dictionary) -> int:
@@ -251,7 +279,8 @@ func _collect_mesh(mi: MeshInstance3D, planes: Dictionary) -> void:
 				p0, p1, p2, minu, maxu, minv, maxv, gtag,
 				mat_name if colors.is_empty() else "%s#%s" % [mat_name, colors[ia].to_html(false)],
 				snappedf(coord, 0.001), axis, mi, str(mi.name),
-				SurfaceLift.of(mat), axis == 1 and sign < 0 and coord < HIDDEN_BELOW,
+				SurfaceLift.of(mat), axis == 1 and sign > 0 and coord < HIDDEN_BELOW, axis == 1 and sign > 0,
+				String(mat.get_meta(SurfaceLift.META_ID, "")) if mat != null else "",
 			])
 
 
@@ -274,6 +303,7 @@ func _check_planes(planes: Dictionary, groups: Dictionary) -> int:
 				var ov := _tri_overlap(a, b)
 				if ov.x > OVERLAP_EPS:
 					total += 1
+					_note_pair(String(a[16]), String(b[16]))
 					var tag_a := _short_tag(a)
 					var tag_b := _short_tag(b)
 					if tag_b < tag_a:
@@ -283,8 +313,12 @@ func _check_planes(planes: Dictionary, groups: Dictionary) -> int:
 					var gk := tag_a + " X " + tag_b
 					if String(a[8]) != String(b[8]) and not _is_visible(a, b):
 						gk += " (separats)"
+					var seen := _is_visible(a, b)
+					if seen and bool(a[15]) and _is_covered(planes, _sample_point(a, b, 1)):
+						seen = false
+						gk += " (tapats)"
 					if not groups.has(gk):
-						groups[gk] = {"n": 0, "samples": [], "visible": _is_visible(a, b)}
+						groups[gk] = {"n": 0, "samples": [], "visible": seen}
 					groups[gk]["n"] = int(groups[gk]["n"]) + 1
 					var samples: Array = groups[gk]["samples"]
 					if samples.size() < 3:
@@ -292,9 +326,13 @@ func _check_planes(planes: Dictionary, groups: Dictionary) -> int:
 						samples.append("ax%d p=%.3f at=(%.2f,%.2f,%.2f) ov=%.3f %s<>%s" % [
 							int(a[10]), float(a[9]), pos.x, pos.y, pos.z, ov.x,
 							String(a[12]), String(b[12])])
-					if total > 40000:
-						return total
 	return total
+
+
+## Materials de la mateixa família que comparteixen pla en algun lloc: necessiten torns diferents.
+func _note_pair(a: String, b: String) -> void:
+	if a != b and a != "" and b != "" and a.get_slice("/", 0) == b.get_slice("/", 0):
+		_pairs["%s|%s" % ([a, b] if a < b else [b, a])] = true
 
 
 ## Malla i material sense els números que hi posa Godot, perquè totes les còpies
@@ -304,8 +342,30 @@ func _short_tag(tri: Array) -> String:
 	return "%s·%s[%s]" % [_digits.sub(path, "", true), _digits.sub(String(tri[12]), "", true), String(tri[8])]
 
 
+## Hi ha alguna cara que mira amunt just a sota del punt?
+func _is_covered(planes: Dictionary, at: Vector3) -> bool:
+	var top := int(round(at.y / PLANE_EPS))
+	for step in range(top - int(COVER_GAP / PLANE_EPS), top + 2):
+		for tri: Array in planes.get("1_-1_%d" % step, []):
+			if at.x >= float(tri[3]) and at.x <= float(tri[4]) and at.z >= float(tri[5]) and at.z <= float(tri[6]) \
+					and Geometry2D.point_is_inside_triangle(Vector2(at.x, at.z), tri[0], tri[1], tri[2]):
+				return true
+	return false
+
+
+## Mateix material i un to gairebé igual ("nom#color"): el parpelleig no es distingeix.
+func _same_look(a: String, b: String) -> bool:
+	if a == b:
+		return true
+	if not a.contains("#") or a.get_slice("#", 0) != b.get_slice("#", 0):
+		return false
+	var x := Color.html(a.get_slice("#", 1))
+	var y := Color.html(b.get_slice("#", 1))
+	return maxf(absf(x.r - y.r), maxf(absf(x.g - y.g), absf(x.b - y.b))) < SAME_TONE
+
+
 func _is_visible(a: Array, b: Array) -> bool:
-	return String(a[8]) != String(b[8]) and not bool(a[14]) \
+	return not _same_look(String(a[8]), String(b[8])) and not bool(a[14]) \
 		and absf(float(a[13]) - float(b[13])) < SurfaceLift.MIN_SEPARATION
 
 

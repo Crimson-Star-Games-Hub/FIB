@@ -39,6 +39,24 @@ const SCENES := [
 	["Ciudad Caos · Hospital de la Caridad", "res://scenes/caos_caridad.tscn"],
 	["Ciudad Caos · El Coso", "res://scenes/caos_coso.tscn"],
 	["Ciudad Caos · El Ensanche", "res://scenes/caos_ensanche.tscn"],
+	["Granada", "res://scenes/granada.tscn"],
+	["Granada · La Vega", "res://scenes/granada_vega.tscn"],
+	["Granada · El Sacromonte", "res://scenes/granada_sacromonte.tscn"],
+	["Zaragoza", "res://scenes/zaragoza.tscn"],
+	["Zaragoza · La Aljafería", "res://scenes/zaragoza_aljaferia.tscn"],
+	["Zaragoza · Asamblea", "res://scenes/zaragoza_asamblea.tscn"],
+	["PuertoHundido", "res://scenes/puerto_hundido.tscn"],
+	["PuertoHundidoCauce", "res://scenes/puerto_hundido_cauce.tscn"],
+	["PuertoHundidoDique", "res://scenes/puerto_hundido_dique.tscn"],
+	["PuertoHundidoLlotja", "res://scenes/puerto_hundido_llotja.tscn"],
+	["MZero", "res://scenes/m_zero.tscn"],
+	["MZeroMonumental", "res://scenes/m_zero_monumental.tscn"],
+	["MZeroMetro", "res://scenes/m_zero_metro.tscn"],
+	["Barcelona", "res://scenes/barcelona.tscn"],
+	["BarcelonaVella", "res://scenes/barcelona_vella.tscn"],
+	["BarcelonaPort", "res://scenes/barcelona_port.tscn"],
+	["BarcelonaMontjuic", "res://scenes/barcelona_montjuic.tscn"],
+	["BarcelonaMetro", "res://scenes/barcelona_metro.tscn"],
 	["Ciudad Caos · Embaixada de la CdE", "res://scenes/caos_embajada.tscn"],
 	["Ciudad Caos - La Estacion", "res://scenes/caos_estacion.tscn"],
 	["Ciudad Caos - Almacen", "res://scenes/caos_almacen.tscn"],
@@ -111,7 +129,16 @@ func _run() -> void:
 	var filter := ""
 	if OS.get_cmdline_user_args().size() > 0:
 		filter = OS.get_cmdline_user_args()[0]
+	# "0/8", "1/8"...: una part de les escenes, per passar-ne unes quantes alhora.
+	var share := PackedStringArray(["0", "1"])
+	if filter.contains("/") and filter.get_slice("/", 0).is_valid_int():
+		share = filter.split("/")
+		filter = ""
+	var index := -1
 	for entry in SCENES:
+		index += 1
+		if index % int(share[1]) != int(share[0]):
+			continue
 		var label: String = entry[0]
 		var path: String = entry[1]
 		if filter != "" and not (path.contains(filter) or label.contains(filter)):
@@ -238,6 +265,9 @@ func _prop_label(node: Node) -> String:
 			break
 	if inst.is_empty():
 		inst = String(node.name)
+	for child in node.get_children() if inst.begins_with("@") else []:
+		if child.scene_file_path != "":
+			inst = child.scene_file_path.get_file().get_basename()
 	var pos := (node as Node3D).global_position
 	return "%s @%s" % [inst, _fmt(pos)]
 

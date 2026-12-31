@@ -252,6 +252,12 @@ func _is_gameplay_scene() -> bool:
 #  Il·luminació de l'escena actual
 # ============================================================================
 
+## L'arrel de l'escena és la mateixa, però hi penja un altre lloc (`districte_transit.gd`).
+func scene_swapped() -> void:
+	_scene = null
+	_refresh_scene()
+
+
 ## Detecta si hem canviat d'escena per tornar a llegir-ne la il·luminació base.
 func _refresh_scene() -> void:
 	var tree := get_tree()

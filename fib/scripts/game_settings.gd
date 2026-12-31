@@ -689,6 +689,12 @@ func apply_all() -> void:
 	_apply_retro_filter()
 
 
+## L'arrel de l'escena és la mateixa, però hi penja un altre lloc: cal tornar-hi a aplicar la qualitat.
+func scene_swapped() -> void:
+	_last_quality_scene = null
+	_on_tree_changed()
+
+
 func _on_tree_changed() -> void:
 	if not is_inside_tree():
 		return

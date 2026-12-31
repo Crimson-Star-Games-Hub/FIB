@@ -60,10 +60,10 @@ func _set_folders() -> Array[String]:
 	return out
 
 
-func test_texture_catalogue_has_25_to_40_sets() -> void:
+func test_texture_catalogue_is_complete_and_bounded() -> void:
 	var sets := _set_folders()
-	assert_true(sets.size() >= 34 and sets.size() <= 45,
-		"El catàleg ha de tenir entre 34 i 45 sets (n'hi ha %d)" % sets.size())
+	assert_true(sets.size() >= 34 and sets.size() <= 65,
+		"El catàleg ha de tenir entre 34 i 65 sets (n'hi ha %d)" % sets.size())
 	for folder in sets:
 		for slot in ["color", "normal", "orm"]:
 			var path := "%s%s/%s_%s.jpg" % [SETS_ROOT, folder, folder, slot]

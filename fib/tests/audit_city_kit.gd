@@ -1,9 +1,9 @@
 extends SceneTree
-## Auditoria del Kit Ciudad, peça a peça: cares coplanars que parpellegen. Les peces
+## Auditoria del Kit Ciudad i dels kits de ciutats i faccions, peça a peça: cares coplanars que parpellegen. Les peces
 ## soltes les avisa el generador de Blender (`loose_parts()` a `kit_lib.py`).
 ##
-## Ús: godot --headless --path . --script res://tests/audit_city_kit.gd [-- 0/4]
-##     (0/4 = el primer de quatre blocs, per repartir la feina)
+## Ús: godot --headless --path . --script res://tests/audit_city_kit.gd [-- 0/4 TEC_]
+##     (0/4 = el primer de quatre blocs, per repartir la feina; TEC_ = només aquest prefix)
 
 ## Els plans que toquen a terra queden colgats: no compten.
 const GROUND := 0.1
@@ -17,10 +17,13 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var share := PackedStringArray(["0", "1"])
+	var prefix := ""
 	for arg in OS.get_cmdline_user_args():
 		if arg.contains("/"):
 			share = arg.split("/")
-	var assets := CityKit.names()
+		else:
+			prefix = arg
+	var assets := CityKit.names().filter(func(n: String) -> bool: return n.begins_with(prefix))
 	assets.sort()
 	for i in assets.size():
 		if i % int(share[1]) == int(share[0]):

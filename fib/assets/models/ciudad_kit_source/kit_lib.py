@@ -25,8 +25,18 @@ for _dir in ("", "../mansion_hero_source", "../furniture_source", "../raso_bruta
         sys.path.append(_path)
 import mansion_builder_lib as L  # noqa: E402
 
-OUT = os.path.normpath(os.path.join(HERE, "..", "ciudad_kit"))
-L.ROOT = OUT
+MODELS = os.path.normpath(os.path.join(HERE, ".."))
+# Prefix de les peces -> carpeta del kit. Ha de quadrar amb `CityKit.KITS`.
+KITS = {"KC_": "ciudad_kit"}
+KITS.update({p + "_": "ciutats/" + p.lower() for p in ("CDE", "HOR", "TEC", "SCO", "GRX", "VLC", "MZ", "ZGZ", "BCN")})
+
+
+def out_for(name):
+    """Carpeta on va una peça segons el seu prefix."""
+    return os.path.join(MODELS, *KITS[name.split("_")[0] + "_"].split("/"))
+
+
+L.ROOT = out_for("KC_")
 L.RESOLVE_COPLANAR_DEFAULT = False
 
 
@@ -85,6 +95,7 @@ def _fast_box(size, loc=(0, 0, 0), rot=(0, 0, 0), mat_name="MAT_Stone", bevel=0.
 # Abans d'importar els altres mòduls, que agafen `box` pel nom.
 L.box, L._finish_part = _fast_box, _fast_finish
 
+import coplanar  # noqa: E402
 import furn_lib  # noqa: E402
 import pilot_facade  # noqa: E402
 from furn_lib import (P, add, ball, bar, box, cushion, cyl, group, picture, pipe, ring, sheet, turn)  # noqa: E402,F401
@@ -99,13 +110,14 @@ _solids, _anchors = [], []
 
 
 def asset(name, title, group, style, prop=False, budget=15000):
-    """Registra una peça. `group`: edifici, ruina, modul, carrer, vehicle, infra, natura.
+    """Registra una peça. `group`: edifici, ruina, modul, carrer, vehicle, infra, natura o interior.
 
-    `style`: casco, ensanche, estacion, arrabal, rural, militar o comu. `prop`: peça
+    `style`: casco, ensanche, estacion, arrabal, rural, militar, comu, o el d'un kit de ciutat o
+    de facció (cde, horda, tecnat, sindicat, granada, valencia, madrid, zaragoza, barcelona). `prop`: peça
     petita (oclusió més marcada). La funció modela directament sobre `P`.
     """
     def deco(fn):
-        assert name.startswith("KC_"), name
+        assert name.split("_")[0] + "_" in KITS, name
         assert name not in CATALOG, "Nom repetit: " + name
         CATALOG[name] = {"fn": fn, "title": title, "group": group, "style": style, "prop": prop,
                          "budget": budget, "module": fn.__module__}
@@ -130,7 +142,7 @@ def text(string, loc, height, mat, depth=0.02, rot=(pi / 2, 0, 0), align="CENTER
     """Lletres de volum (rètols, en castellà). Miren a -Y; `loc` és el centre de la base."""
     curve = bpy.data.curves.new("Lletres", "FONT")
     curve.body, curve.align_x, curve.size = string, align, height / 0.69
-    curve.extrude, curve.resolution_u = depth / 2, res
+    curve.extrude, curve.resolution_u = depth / 2, max(res, 2)  # amb menys, la O surt un rombe
     obj = bpy.data.objects.new("Lletres", curve)
     bpy.context.scene.collection.objects.link(obj)
     obj.location, obj.rotation_euler, obj.scale = loc, rot, (squeeze, 1, 1)
@@ -140,6 +152,14 @@ def text(string, loc, height, mat, depth=0.02, rot=(pi / 2, 0, 0), align="CENTER
     out.matrix_world = obj.matrix_world.copy()
     bpy.data.objects.remove(obj)
     bpy.context.scene.collection.objects.link(out)
+    # Tapes i costats surten sense soldar, i en unir la peça se'n podrien girar les cares de davant.
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0002)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(mesh)
+    bm.free()
+    out["lletres"] = True
     L._shade(out, 30.0)
     L._assign(out, mat)
     return add(out)
@@ -201,10 +221,25 @@ def loose_parts(parts):
     return [g for g in groups.values() if g is not main and g[0][2] > 0.03]
 
 
+def _unstack(parts, gap):
+    # Molts rètols perden la cara de darrere per estalviar triangles: són malles obertes, i
+    # sense dir cap on miren `L.join` en giraria algunes.
+    for part in parts:
+        if part.get("lletres") and part.data.attributes.get(L.FACING) is None:
+            layer = part.data.attributes.new(L.FACING, "FLOAT_VECTOR", "FACE")
+            for i, poly in enumerate(part.data.polygons):
+                layer.data[i].vector = poly.normal
+    left = coplanar.separate(parts, gap)
+    if left:
+        print("AVIS: %d parelles de peces encara comparteixen pla" % left)
+
+
 def build(name):
     """Modela, exporta el GLB i torna l'entrada del catàleg."""
     spec = CATALOG[name]
     L.new_scene()
+    L.ROOT = out_for(name)
+    os.makedirs(os.path.join(L.ROOT, "catalog"), exist_ok=True)
     furn_lib.start()
     _solids.clear()
     _anchors.clear()
@@ -212,7 +247,7 @@ def build(name):
     spec["fn"]()
     for lo, hi in loose_parts(P)[:8]:
         print("AVIS %s: peça solta entre (%.2f, %.2f, %.2f) i (%.2f, %.2f, %.2f)" % (name, *lo, *hi))
-    obj = pilot_facade.finish(list(P), name, 0.002 if spec["prop"] else 0.004)
+    obj = pilot_facade.finish(list(P), name, 0.002 if spec["prop"] else 0.004, _unstack)
     tris = sum(len(q.vertices) - 2 for q in obj.data.polygons)
     co = [v.co for v in obj.data.vertices]
     lo, hi = [min(c[k] for c in co) for k in range(3)], [max(c[k] for c in co) for k in range(3)]
@@ -235,8 +270,8 @@ def build(name):
 
 
 def save_catalog(module, entries):
-    """Actualitza `ciudad_kit/catalog/<mòdul>.json` amb les peces refetes."""
-    path = os.path.join(OUT, "catalog", module + ".json")
+    """Actualitza `<kit>/catalog/<mòdul>.json` amb les peces refetes."""
+    path = os.path.join(out_for(next(iter(entries))), "catalog", module + ".json")
     data = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
     data.update(entries)
     data = {k: data[k] for k in sorted(data) if k in CATALOG}

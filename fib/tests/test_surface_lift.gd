@@ -66,3 +66,14 @@ func test_both_hero_shaders_support_the_lift() -> void:
 	for path in [PbrShaderMaterial.SHADER_PATH, PbrShaderMaterial.SIMPLE_SHADER_PATH]:
 		var names := (load(path) as Shader).get_shader_uniform_list().map(func(u): return u.name)
 		assert_true(String(SurfaceLift.SHADER_PARAM) in names, "%s no separa les superfícies" % path)
+
+
+## Els materials que es toquen tenen un torn fix: abans depenia de quins llocs s'haguessin visitat.
+func test_touching_materials_do_not_depend_on_the_visit_order() -> void:
+	assert_gt(SurfaceLift.FIXED.size(), 50, "Falta la taula de torns")
+	for id: String in SurfaceLift.FIXED:
+		var n := int(SurfaceLift.FIXED[id])
+		assert_true(n > 0 and n < SurfaceLift.ORDERS, "%s: torn fora de lloc" % id)
+		var family := int(id.get_slice("/", 0)) as SurfaceLift.Family
+		assert_eq(SurfaceLift.amount(family, id.trim_prefix("%d/" % family)), family * SurfaceLift.FAMILY_STEP + n * SurfaceLift.ORDER_STEP, "%s ha de fer servir el seu torn" % id)
+	assert_gt(SurfaceLift.amount(SurfaceLift.Family.BASE, "MAT_ProvaSenseTorn"), 0.0, "Cap material amb nom no es pot quedar sense separar")

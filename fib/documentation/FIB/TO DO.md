@@ -172,6 +172,31 @@ Regles:
 - [ ] **Gràfics · fotogrametria CC0** — roca, runa i troncs de la fase 4 del [[Pla gràfic realista i optimitzat]]; cal triar-ne els models i donar permís per descarregar-los.
 - [x] **Camp dels Vàndalos · porta** — les posts i les xapes tenien les cares girades (`CampGateMesh`); arreglat el 2026-12-30.
 
+## Ciutats futures (pla 2026-12-31)
+
+L'usuari vol afegir cinc ciutats més endavant i que els assets 3D i el disseny els faci Claude abans d'un període llarg sense accés. Detall a [[Pla dels kits de ciutats]].
+
+- [ ] **Ciutats · Confirmar decisions** — data en què s'acaba l'accés, ordre, què va enfonsar València, «mutants» o «ghouls», i les fites que es fan inspirades per drets d'autor o marca.
+- [x] **Ciutats · Fase 0, base comuna** — Fet el 2026-12-31.
+- [x] **Ciutats · Fase 1, capes de facció** — Fet el 2026-12-31: CdE, Horda, Tecnat i Sindicat (104 peces).
+- [x] **Ciutats · Fase 2, kits de ciutat** — Fet el 2026-12-31: Granada, Puerto Hundido, M-Zero, Zaragoza i Barcelona (155 peces). Vegeu [[Catàleg dels kits de ciutats]].
+- [x] **Ciutats · Fase 3, maquetes** — Fet el 2026-12-31: catorze districtes de les cinc ciutats, sense cap defecte al comprovador. S'obren des de `scenes/maquetes/` i es revisen amb `maqueta.bat <id>`.
+- [x] **Ciutats · Fase 4, tancament** — Fet el 2026-12-31: [[Guia per muntar les ciutats]], amb encàrrecs ja escrits per a OpenCode i DeepSeek.
+- [x] **Ciutats · Granada jugable** — Fet el 2026-12-31: tres districtes connectats, plànols, so i ruta des de la Delegació del Tecnat.
+- [x] **Ciutats · Zaragoza jugable** — Fet el 2026-12-31: la Ribera, la Aljafería i l'interior de l'Assemblea connectats, plànols, so i ruta des de l'Embaixada de la Confederació.
+- [x] **Mapa global** — Fet el 2026-12-31: cada ciutat hi surt com a centre de la seva província, i Granada ja no és a la de Ciudad Caos.
+- [ ] **Províncies · Més llocs** — l'usuari vol afegir ubicacions al voltant de cada ciutat. Ara, fora de la de Ciudad Caos, cada província només té la capital. Cada lloc nou és una fila a `LOCATIONS` (amb `province`) i una a `ARRIVALS`.
+- [x] **Ciutats · Fer jugables les altres tres** — Fet el 2026-12-31: Puerto Hundido, M-Zero i Barcelona, amb els seus districtes, plànols, so, província i rutes.
+- [ ] **Metro · Enemics i facció** — l'usuari hi vol enemics més endavant, i potser una facció que hi visqui. Els metros de Barcelona i de M-Zero ja es caminen sencers, però són buits.
+- [ ] **Ciutats · Gent i missions** — les cinc ciutats són al joc però buides: falten NPCs, botí, encàrrecs i enemics. Comenceu per Granada i Zaragoza. L'ancoratge `npc` del catàleg diu on hi pot anar cadascú.
+- [ ] **Ciutats · Rendiment** — mesurades el 2026-12-31 sense NPCs, a 1080p i qualitat mitjana, amb desgast i districte veí: Barcelona, 61 FPS; Puerto Hundido, 66; M-Zero, 68; Zaragoza i Granada, 71. Mentre es prepara el districte del costat (uns 3 segons), la majoria de fotogrames triguen de 12 a 25 ms. Falta tornar-ho a mesurar amb gent.
+- [ ] **Ciutats · Passos sense tall** — en creuar encara hi ha un fotograma d'uns 0,1 s. La runa solta del districte veí no es veu fins que hi entres, i Barcelona no té porta de camí. La sortida nord de la Vega cap a Granada encara fa servir la pantalla de càrrega. Entre els districtes de Ciudad Caos i d'El Raso no s'ha tocat res: no surten d'una taula i caldria adaptar-los.
+- [x] **Ciutats · Més ruïna a Zaragoza** — Fet el 2026-12-31: torre del Pilar escapçada amb el capitell a terra, porxos ensorrats i cases en ruïna.
+- [x] **Ciutats · Interiors amb peces fetes** — Fet el 2026-12-31: Assemblea, Llotja i estació de metro, com a maquetes.
+- [x] **Ciutats · Entrar als interiors** — Fet el 2026-12-31: l'Assemblea de Zaragoza, la Llotja de Puerto Hundido i el metro de M-Zero.
+- [x] **Ciutats · Peces per repassar** — Fet el 2026-12-31: refets el plàtan, la font i la boca de metro de Barcelona, el terra vitrificat de M-Zero, la muralla romana de Zaragoza i el magraner de Granada, i corregits rètols, pneumàtics i peces que es travessaven.
+- [ ] **Sindicat Comercial de l'Onyer a `faction.gd`** — surt al lore però encara no és una facció del joc; cal quan Barcelona sigui jugable.
+
 ## Ciudad Caos (pla 2026-12-24)
 
 Detall complet a [[Pla de Ciudad Caos]]. Les fases 1, 2, 3 i 4 estan fetes; la resta són:

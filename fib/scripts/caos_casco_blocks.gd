@@ -31,15 +31,15 @@ const BLOCKS: Array = [
 	{"n": "AdoberiasNord", "x": [-60.0, -44.0], "z": [4.0, 22.0], "pl": 4, "fam": &"historic", "cares": "en"},
 	{"n": "AdoberiasSud", "x": [-60.0, -44.0], "z": [22.0, 41.0], "pl": 3, "fam": &"historic", "cares": "es"},
 	{"n": "PonentNord", "x": [-60.0, -44.0], "z": [-38.0, -10.0], "pl": 5, "fam": &"historic", "cares": "es"},
-	{"n": "FonsPalacio", "x": [-60.0, -12.0], "z": [-56.0, -38.0], "pl": 5, "fam": &"historic", "cares": "s"},
+	{"n": "FonsPalacio", "x": [-60.02, -12.0], "z": [-56.0, -38.0], "pl": 5, "fam": &"historic", "cares": "s"},
 	{"n": "FonsCatedral", "x": [-12.0, 13.0], "z": [-62.0, -44.0], "pl": 5, "fam": &"historic", "cares": "s", "fons": true},
 	# Llevant: carrer d'El Coso i el Pasaje del Cardenal.
 	{"n": "CosoNord", "x": [13.0, 39.0], "z": [-58.0, -38.0], "pl": 6, "fam": &"historic", "cares": "s"},
 	{"n": "CosoEst", "x": [39.0, 60.0], "z": [-58.0, -13.5], "pl": 5, "fam": &"historic", "cares": "ws"},
-	{"n": "CalleCosoFons", "x": [44.0, 60.0], "z": [-13.5, -4.5], "pl": 6, "fam": &"historic", "cares": "w"},
+	{"n": "CalleCosoFons", "x": [44.0, 60.0], "z": [-13.48, -4.5], "pl": 6, "fam": &"historic", "cares": "w"},
 	{"n": "HospitalEst", "x": [36.8, 60.0], "z": [-4.5, 10.8], "pl": 5, "fam": &"historic", "cares": "n"},
 	{"n": "PasajeSud", "x": [20.0, 44.0], "z": [15.6, 28.0], "pl": 5, "fam": &"deco", "cares": "n"},
-	{"n": "PasajeFons", "x": [44.0, 60.0], "z": [10.8, 28.0], "pl": 5, "fam": &"historic", "cares": "w"},
+	{"n": "PasajeFons", "x": [44.0, 60.0], "z": [10.83, 28.0], "pl": 5, "fam": &"historic", "cares": "w"},
 ]
 
 ## Riba sud: la ciutat popular, a l'altra banda de l'aigua.

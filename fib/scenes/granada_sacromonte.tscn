@@ -1,0 +1,24 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/maquetes/maqueta_base.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/ciutats/maqueta_granada_sacromonte.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/location_scene.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ambient_life.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/advanced_lighting.gd" id="5"]
+
+[node name="GranadaSacromonte" instance=ExtResource("1")]
+script = ExtResource("3")
+
+[node name="World" parent="." index="2"]
+dades = ExtResource("2")
+
+[node name="SkyWeather" parent="." index="6"]
+weather_zone = "granada_sacromonte"
+
+[node name="AmbientLife" type="Node3D" parent="."]
+script = ExtResource("4")
+zone = "granada_sacromonte"
+
+[node name="AdvancedLighting" type="Node3D" parent="."]
+script = ExtResource("5")
+zone = "granada_sacromonte"

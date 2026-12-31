@@ -42,9 +42,31 @@ const VIEWS := {
 	"estacion": ["res://scenes/caos_estacion.tscn", Vector3(0, 1.9, -38), Vector3(0, 7.0, -20), 76.0, 11.0],
 	"estacion_sud": ["res://scenes/caos_estacion.tscn", Vector3(6, 1.9, 8), Vector3(-4, 6.0, 60), 76.0, 11.0],
 	"estacion_vies": ["res://scenes/caos_estacion.tscn", Vector3(4, 1.9, 33), Vector3(-10, 9.0, 0), 76.0, 11.0],
+	"granada": ["res://scenes/granada.tscn", Vector3(0, 1.9, 60), Vector3(0, 6.5, 0), 72.0, 17.4],
+	"granada_avinguda": ["res://scenes/granada.tscn", Vector3(0.8, 8.1, -19.4), Vector3(-1, 9.0, -57), 72.0, 11.0],
+	"granada_vela": ["res://scenes/granada.tscn", Vector3(-38, 8.1, -20), Vector3(30, 7.0, -50), 76.0, 11.0],
+	"granada_vega": ["res://scenes/granada_vega.tscn", Vector3(0, 1.9, 56), Vector3(4, 4.0, -20), 72.0, 11.0],
+	"granada_sacromonte": ["res://scenes/granada_sacromonte.tscn", Vector3(0, 1.9, 55), Vector3(0, 6.0, 10), 72.0, 17.4],
+	"zaragoza": ["res://scenes/zaragoza.tscn", Vector3(46, 6.7, -80), Vector3(20, 14, 20), 72.0, 11.0],
+	"zaragoza_plaza": ["res://scenes/zaragoza.tscn", Vector3(-22, 6.7, 60), Vector3(14, 17, 26), 72.0, 11.0],
+	"zaragoza_aljaferia": ["res://scenes/zaragoza_aljaferia.tscn", Vector3(0, 1.9, 60), Vector3(0, 5, 20), 72.0, 9.5],
+	"zaragoza_asamblea": ["res://scenes/zaragoza_asamblea.tscn", Vector3(0.6, 3.2, 12.6), Vector3(0, 1.8, -5), 72.0, 11.0],
+	"puerto_hundido": ["res://scenes/puerto_hundido.tscn", Vector3(0, 2.3, 33), Vector3(0, 4, -40), 72.0, 9.4],
+	"puerto_hundido_cauce": ["res://scenes/puerto_hundido_cauce.tscn", Vector3(0, 2.1, 58), Vector3(4, 6, -30), 72.0, 17.6],
+	"puerto_hundido_dique": ["res://scenes/puerto_hundido_dique.tscn", Vector3(-10, 2.3, -20), Vector3(10, 4, 20), 72.0, 8.4],
+	"puerto_hundido_llotja": ["res://scenes/puerto_hundido_llotja.tscn", Vector3(3, 2.4, 9), Vector3(-6, 3, -8), 72.0, 17.5],
+	"m_zero": ["res://scenes/m_zero.tscn", Vector3(0, 1.9, 56), Vector3(0, 8, 0), 72.0, 17.7],
+	"m_zero_monumental": ["res://scenes/m_zero_monumental.tscn", Vector3(0, 1.9, 56), Vector3(0, 6, 0), 72.0, 18.2],
+	"m_zero_metro": ["res://scenes/m_zero_metro.tscn", Vector3(-14, 2.9, 5.6), Vector3(6, 2.4, -3), 72.0, 19.0],
+	"barcelona": ["res://scenes/barcelona.tscn", Vector3(0, 1.7, 30), Vector3(0, 14, -70), 72.0, 17.2],
+	"barcelona_vella": ["res://scenes/barcelona_vella.tscn", Vector3(-12, 1.9, 28), Vector3(14, 5, -4), 72.0, 16.6],
+	"barcelona_port": ["res://scenes/barcelona_port.tscn", Vector3(0, 1.9, -60), Vector3(0, 8, 0), 72.0, 18.4],
+	"barcelona_montjuic": ["res://scenes/barcelona_montjuic.tscn", Vector3(0, 1.9, 58), Vector3(0, 6, 0), 72.0, 9.0],
+	"barcelona_metro": ["res://scenes/barcelona_metro.tscn", Vector3(49.6, 2.8, 44), Vector3(58, 2.0, 62), 72.0, 19.0],
 	"clavegueram": ["res://scenes/clavegueram.tscn", Vector3(0, 1.8, 27), Vector3(0, 1.6, 4), 72.0, 9.0],
 }
 const LOAD_FRAMES := 10
+const NEIGHBOUR_MS := 12000
 const WARMUP_SECONDS := 1.5
 const SAMPLE_SECONDS := 1.5
 const MIN_SAMPLES := 12
@@ -88,6 +110,7 @@ func _run() -> void:
 			print("[gpu] %s carregada en %d ms" % [view[0].get_file(), Time.get_ticks_msec() - start])
 			loaded = view[0]
 			_hide_interface(world)
+			await _wait_neighbour()
 		var clock := root.get_node_or_null("DayNight")
 		if clock != null and clock.has_method("set_time"):
 			clock.call("set_time", float(view[4]))
@@ -108,6 +131,14 @@ func _run() -> void:
 		await process_frame
 	print("[gpu] FET")
 	quit(0)
+
+
+## El districte del costat es munta mentre es juga: aquí es mesura el lloc quan ja ha acabat.
+func _wait_neighbour() -> void:
+	var transit := root.get_node_or_null("DistricteTransit")
+	var start := Time.get_ticks_msec()
+	while transit != null and bool(transit.get("_working")) and Time.get_ticks_msec() - start < NEIGHBOUR_MS:
+		await process_frame
 
 
 func _sample(id: String, preset: String, rid: RID) -> void:

@@ -25,6 +25,24 @@ const SCENES := {
 	"res://scenes/caos_caridad.tscn": "caos_caridad",
 	"res://scenes/caos_coso.tscn": "caos_coso",
 	"res://scenes/caos_ensanche.tscn": "caos_ensanche",
+	"res://scenes/granada.tscn": "granada",
+	"res://scenes/granada_vega.tscn": "granada_vega",
+	"res://scenes/granada_sacromonte.tscn": "granada_sacromonte",
+	"res://scenes/zaragoza.tscn": "zaragoza",
+	"res://scenes/zaragoza_aljaferia.tscn": "zaragoza_aljaferia",
+	"res://scenes/zaragoza_asamblea.tscn": "zaragoza_asamblea",
+	"res://scenes/puerto_hundido.tscn": "puerto_hundido",
+	"res://scenes/puerto_hundido_cauce.tscn": "puerto_hundido_cauce",
+	"res://scenes/puerto_hundido_dique.tscn": "puerto_hundido_dique",
+	"res://scenes/puerto_hundido_llotja.tscn": "puerto_hundido_llotja",
+	"res://scenes/m_zero.tscn": "m_zero",
+	"res://scenes/m_zero_monumental.tscn": "m_zero_monumental",
+	"res://scenes/m_zero_metro.tscn": "m_zero_metro",
+	"res://scenes/barcelona.tscn": "barcelona",
+	"res://scenes/barcelona_vella.tscn": "barcelona_vella",
+	"res://scenes/barcelona_port.tscn": "barcelona_port",
+	"res://scenes/barcelona_montjuic.tscn": "barcelona_montjuic",
+	"res://scenes/barcelona_metro.tscn": "barcelona_metro",
 	"res://scenes/caos_embajada.tscn": "caos_embajada",
 	"res://scenes/caos_estacion.tscn": "caos_estacion",
 	"res://scenes/caos_almacen.tscn": "caos_almacen",
@@ -93,7 +111,7 @@ func test_positional_audio_registry_and_loops() -> void:
 func test_ambient_life_nodes_in_all_scenes() -> void:
 	assert_true(ResourceLoader.exists(AMBIENT_LIFE_PATH), "Ha d'existir ambient_life.gd")
 	var cfg := _zone_config()
-	assert_eq(cfg.size(), 23, "ZONE_CONFIG ha de tenir les 23 zones (Fase 4 de Ciudad Caos)")
+	assert_eq(cfg.size(), 41, "ZONE_CONFIG ha de tenir les 41 zones (disset són de les cinc ciutats)")
 	for scene in SCENES:
 		var text := _text(scene)
 		assert_contains(text, '[node name="AmbientLife" type="Node3D" parent="."]',

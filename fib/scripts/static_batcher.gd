@@ -106,28 +106,36 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 	var made := 0
 	var indexed: Dictionary = {}
 	for key in buckets:
-		var bucket: Dictionary = buckets[key]
-		var center: Vector3 = bucket["center"]
-		var recenter := Transform3D(Basis(), -center)
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for item in bucket["items"]:
-			var source := _indexed_source(item["mesh"], int(item["surface"]), indexed)
-			st.append_from(source[0], source[1], recenter * root_xform * item["xform"])
-		var merged := _commit_with_lods(st, int(bucket["tris"]))
-		if merged == null:
-			continue
-		var out := MeshInstance3D.new()
-		out.name = "StaticBatch%d" % made
-		out.mesh = merged
-		out.material_override = bucket["material"]
-		out.cast_shadow = bucket["shadow"]
-		out.position = center
-		root.add_child(out)
-		made += 1
+		if _merge(root, buckets[key], root_xform, indexed, made):
+			made += 1
+	_finish(root, buckets)
+	return made
+
+
+static func _merge(root: Node3D, bucket: Dictionary, root_xform: Transform3D, indexed: Dictionary, number: int) -> bool:
+	var center: Vector3 = bucket["center"]
+	var recenter := Transform3D(Basis(), -center)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for item in bucket["items"]:
+		var source := _indexed_source(item["mesh"], int(item["surface"]), indexed)
+		st.append_from(source[0], source[1], recenter * root_xform * item["xform"])
+	var merged := _commit_with_lods(st, int(bucket["tris"]))
+	if merged == null:
+		return false
+	var out := MeshInstance3D.new()
+	out.name = "StaticBatch%d" % number
+	out.mesh = merged
+	out.material_override = bucket["material"]
+	out.cast_shadow = bucket["shadow"]
+	out.position = center
+	root.add_child(out)
+	return true
+
+
+static func _finish(root: Node3D, buckets: Dictionary) -> void:
 	for key in buckets:
-		var bucket: Dictionary = buckets[key]
-		for node in bucket["nodes"]:
+		for node in (buckets[key] as Dictionary)["nodes"]:
 			if is_instance_valid(node):
 				node.queue_free()
 	WoodGrain.apply_to_loose(root)
@@ -137,7 +145,6 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 	apply_small_prop_range(root)
 	if not DistrictShadows.covers(root):
 		ShadowProxy.apply(root)
-	return made
 
 
 ## Malla i superfície a fusionar, sempre amb índexs. `SurfaceTool.append_from`
@@ -174,10 +181,15 @@ static func _commit_with_lods(st: SurfaceTool, tris: int) -> ArrayMesh:
 	if tris < LOD_MIN_TRIS:
 		return st.commit()
 	st.index()
+	return lods_of(st.commit_to_arrays()).get_mesh()
+
+
+## Nivells de detall d'una superfície. Només dades: es pot cridar des d'un altre fil.
+static func lods_of(arrays: Array) -> ImporterMesh:
 	var importer := ImporterMesh.new()
-	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, st.commit_to_arrays())
+	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	importer.generate_lods(LOD_NORMAL_MERGE_ANGLE, 0.0, [])
-	return importer.get_mesh()
+	return importer
 
 
 ## Deixa de dibuixar els props petits quan ja només ocupen uns pocs píxels.
@@ -240,18 +252,20 @@ static func has_visibility_range(gi: GeometryInstance3D) -> bool:
 static func _collect(node: Node, buckets: Dictionary, chunk_size: float,
 		root_xform: Transform3D) -> void:
 	for child in node.get_children():
-		# Un node amb script pot animar o transformar els seus fills: no els
-		# fusionem mai, ni tan sols per separat.
-		if child.get_script() != null or child.has_meta(KEEP_META):
-			continue
-		if child.has_meta(DYNAMIC_META):
-			continue
-		if child is GeometryInstance3D and has_visibility_range(child as GeometryInstance3D):
-			continue
-		if child is MeshInstance3D:
-			var mi := child as MeshInstance3D
-			_try_batch_mesh(mi, buckets, chunk_size, root_xform)
-		_collect(child, buckets, chunk_size, root_xform)
+		_collect_one(child, buckets, chunk_size, root_xform)
+
+
+static func _collect_one(child: Node, buckets: Dictionary, chunk_size: float,
+		root_xform: Transform3D) -> void:
+	# Un node amb script pot animar o transformar els seus fills: no els
+	# fusionem mai, ni tan sols per separat.
+	if child.get_script() != null or child.has_meta(KEEP_META) or child.has_meta(DYNAMIC_META):
+		return
+	if child is GeometryInstance3D and has_visibility_range(child as GeometryInstance3D):
+		return
+	if child is MeshInstance3D:
+		_try_batch_mesh(child as MeshInstance3D, buckets, chunk_size, root_xform)
+	_collect(child, buckets, chunk_size, root_xform)
 
 
 ## Intenta fusionar una MeshInstance3D. Suporta malles d'una o diverses

@@ -1,0 +1,100 @@
+@tool
+extends McpTestSuite
+## Zaragoza jugable: la Ribera, la Aljafería i l'interior de l'Assemblea, la seva descoberta a
+## l'Embaixada de la Confederació i els passos entre els uns i els altres.
+
+const Registry := preload("res://scripts/locations/location_registry.gd")
+const Library := preload("res://scripts/ambience_sound_library.gd")
+const Exit := preload("res://scripts/scene_exit_trigger.gd")
+const IDS := ["zaragoza", "zaragoza_aljaferia", "zaragoza_asamblea"]
+## Metres entre una arribada i qualsevol pas: menys, i es tornaria a marxar sense voler.
+const MIN_FROM_EXIT := 2.5
+
+
+func suite_name() -> String:
+	return "zaragoza"
+
+
+func _table(id: String) -> Dictionary:
+	return (load("res://scripts/ciutats/maqueta_%s.gd" % id) as GDScript).get_script_constant_map()
+
+
+func test_scenes_use_the_same_tables_as_the_mockups() -> void:
+	for id: String in IDS:
+		var scene: Node = (load(SceneTransitions.scene_path(id)) as PackedScene).instantiate()
+		track(scene)
+		assert_eq(scene.scene_file_path, Registry.by_id(id).scene, id)
+		assert_eq((scene.get_script() as Script).resource_path, "res://scripts/location_scene.gd", id)
+		assert_eq((scene.get_node("World").get("dades") as Script).resource_path, "res://scripts/ciutats/maqueta_%s.gd" % id)
+		if id == "zaragoza_asamblea":
+			assert_false(scene.has_node("SkyWeather"), "L'Assemblea és un interior")
+		else:
+			assert_eq(String(scene.get_node("SkyWeather").get("weather_zone")), id)
+		for node: String in ["Player", "HUD", "PostProcess", "AmbientLife", "AdvancedLighting"]:
+			assert_true(scene.has_node(node), "%s: falta %s" % [id, node])
+
+
+func test_exits_lead_to_known_arrivals_and_back() -> void:
+	var links := {}
+	for id: String in IDS:
+		var exits: Array = _table(id).get("SORTIDES", [])
+		assert_gt(exits.size(), 0, "%s no té cap sortida" % id)
+		for row: Array in exits:
+			if row[0] == "mapa":
+				links["%s>mapa" % id] = true
+				continue
+			var arrival := SceneTransitions.arrival(row[1])
+			assert_false(arrival.is_empty(), "%s: arribada desconeguda %s" % [id, row[1]])
+			assert_eq(String(arrival.get("scene", "")), String(row[0]), "%s porta a un altre lloc" % row[1])
+			links["%s>%s" % [id, row[0]]] = true
+	for pair: Array in [["zaragoza", "zaragoza_aljaferia"], ["zaragoza", "zaragoza_asamblea"]]:
+		assert_true(links.has("%s>%s" % pair), "Falta el pas %s > %s" % pair)
+		assert_true(links.has("%s>%s" % [pair[1], pair[0]]), "Falta la tornada de %s" % pair[1])
+	assert_true(links.has("zaragoza>mapa"), "Hi ha d'haver una porta de camí")
+
+
+func test_arrivals_are_inside_and_away_from_exits() -> void:
+	for id: String in IDS:
+		var data := _table(id)
+		var lim: Array = data["LIMITS"]
+		var bounds: Dictionary = Registry.by_id(id).map["bounds"]
+		for arrival_id: String in Registry.by_id(id).arrivals:
+			var at: Vector3 = Registry.by_id(id).arrivals[arrival_id]["position"]
+			assert_true(absf(at.x) < lim[0] and at.z > lim[1] and at.z < lim[2], "%s fora dels límits" % arrival_id)
+			assert_true(at.x > bounds["x0"] and at.x < bounds["x1"] and at.z > bounds["z0"] and at.z < bounds["z1"], "%s fora del plànol" % arrival_id)
+			for row: Array in data["SORTIDES"]:
+				var box := Rect2(row[3] - row[6] * 0.5, row[5] - row[7] * 0.5, row[6], row[7]).grow(MIN_FROM_EXIT)
+				assert_false(box.has_point(Vector2(at.x, at.z)), "%s és damunt del pas cap a %s" % [arrival_id, row[0]])
+
+
+func test_world_builds_exits_and_landmark() -> void:
+	var world := MaquetaCheck.open_world("zaragoza", Engine.get_main_loop().root)
+	var exits := world.get_children().filter(func(n: Node) -> bool: return n.get_script() == Exit)
+	assert_eq(exits.size(), 2, "Zaragoza té dos passos a més de la porta de camí")
+	assert_true(world.has_node("PortaCami"))
+	assert_eq(world.get_node("FitaViatge").get("location_id"), &"zaragoza")
+	world.free()
+
+
+func test_embassy_opens_the_route() -> void:
+	GameState.start_new_character("Prova Zaragoza", GameState.GENDER_MALE, {})
+	assert_false(GameState.is_provincial_location_discovered(&"zaragoza"))
+	GameState.discover_provincial_location(&"ciudad_caos")
+	assert_true(GameState.discover_provincial_location(&"zaragoza"))
+	GameState.force_add_item(ItemDB.racio(), 4)
+	var trip := GameState.try_fast_travel(&"zaragoza", &"ciudad_caos")
+	assert_true(bool(trip.get("ok", false)), "Amb quatre racions s'ha de poder viatjar a Zaragoza")
+	assert_eq(int(trip.get("cost", 0)), 4)
+	assert_eq(GameState.take_pending_arrival(), &"fast_travel_zaragoza")
+	assert_contains(FileAccess.get_file_as_string("res://scripts/caos_ensanche_world.gd"), "FitaViatgeZaragoza")
+	GameState.start_new_character("Prova Zaragoza", GameState.GENDER_MALE, {})
+
+
+func test_sounds_exist() -> void:
+	for id: String in IDS:
+		var sounds: Dictionary = Registry.by_id(id).soundscape
+		assert_gt((sounds["loops"] as Array).size(), 4, id)
+		for row: Array in sounds["loops"]:
+			assert_true(Library.POSITIONAL_LOOPS.has(row[0]), "%s: so desconegut %s" % [id, row[0]])
+		for row: Array in sounds["calls"]:
+			assert_true(Library.CALLS.has(row[0]), "%s: so desconegut %s" % [id, row[0]])

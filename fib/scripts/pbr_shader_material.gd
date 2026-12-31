@@ -84,6 +84,15 @@ static func _apply_layer(mat: ShaderMaterial, layer: String, def: Dictionary) ->
 	mat.set_shader_parameter("layer_raise", -1.0 if layer.begins_with("bricks") else 1.0)
 
 
+## Còpia d'un material fet aquí amb altres paràmetres; també canvia de qualitat.
+static func variant(source: ShaderMaterial, params: Dictionary) -> ShaderMaterial:
+	var mat := source.duplicate() as ShaderMaterial
+	for key: String in params:
+		mat.set_shader_parameter(key, params[key])
+	_made.append(weakref(mat))
+	return mat
+
+
 ## Crea el material PBR per a `mat_name` segons la definició `def`.
 ## Retorna null si falten l'albedo, la normal o l'ORM/rugositat.
 static func make(mat_name: String, def: Dictionary) -> ShaderMaterial:

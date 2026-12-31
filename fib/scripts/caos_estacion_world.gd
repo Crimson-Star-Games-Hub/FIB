@@ -28,6 +28,12 @@ const BLOCKS_SCRIPT := preload("res://scripts/caos_estacion_blocks.gd")
 const StaticBatcherScript := preload("res://scripts/static_batcher.gd")
 const DistrictShadowsScript := preload("res://scripts/district_shadows.gd")
 
+## A les vies de llevant es descobreix Puerto Hundido i als corrals de la Horda, M-Zero.
+const CITY_LANDMARKS := {
+	&"puerto_hundido": ["FitaViatgePuertoHundido", Vector3(38.0, 1.5, 6.0)],
+	&"m_zero": ["FitaViatgeMZero", Vector3(-9.0, 1.5, 33.0)],
+}
+
 const BOUND_HALF_X := 44.0
 const BOUND_Z0 := -44.0
 const BOUND_Z1 := 44.0
@@ -43,6 +49,7 @@ func _ready() -> void:
 	BARRIOS_SCRIPT.new(_b).build(self)
 	BLOCKS_SCRIPT.new(_b).build(self)
 	_build_bounds(BOUND_HALF_X, BOUND_Z0, BOUND_Z1, BOUND_HEIGHT)
+	_build_city_landmarks(CITY_LANDMARKS)
 	_apply_night_lights()
 	StaticBatcherScript.bake_deferred(self)
 	DistrictShadowsScript.build_deferred(self, ["HeroDressing"])

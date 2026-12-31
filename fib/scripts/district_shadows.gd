@@ -42,7 +42,8 @@ static func build_deferred(world: Node3D, siblings: Array[String] = []) -> void:
 	world.set_meta(JOIN_META, true)
 	var tree := world.get_tree()
 	for i in WAIT_FRAMES:
-		await tree.process_frame
+		await FeinaAPart.tic(tree)
+		if FeinaAPart.tancant: return
 		if not is_instance_valid(world) or not world.is_inside_tree():
 			return
 	var roots: Array[Node] = [world]
@@ -89,22 +90,37 @@ static func build(parent: Node3D, roots: Array[Node]) -> int:
 	holder.name = NODE_NAME
 	parent.add_child(holder)
 	for key: Vector3i in cells:
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		var points := PackedVector3Array()
-		for part: PackedVector3Array in cells[key]:
-			points.append_array(part)
-		arrays[Mesh.ARRAY_VERTEX] = points
-		var st := SurfaceTool.new()
-		st.create_from_arrays(arrays)
-		st.index()
-		var out := MeshInstance3D.new()
-		out.name = "Ombra%d" % holder.get_child_count()
-		out.mesh = st.commit()
-		out.material_override = _material(key.z)
-		out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		holder.add_child(out)
+		_commit_cell(holder, cells[key], key)
 	return cells.size()
+
+
+static func _commit_cell(holder: Node3D, parts: Array, key: Vector3i) -> void:
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cell_arrays(parts))
+	add_cell(holder, mesh, key)
+
+
+## Triangles d'una cel·la, amb índexs. Només dades: es pot cridar des d'un altre fil.
+static func cell_arrays(parts: Array) -> Array:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	var points := PackedVector3Array()
+	for part: PackedVector3Array in parts:
+		points.append_array(part)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var st := SurfaceTool.new()
+	st.create_from_arrays(arrays)
+	st.index()
+	return st.commit_to_arrays()
+
+
+static func add_cell(holder: Node3D, mesh: ArrayMesh, key: Vector3i) -> void:
+	var out := MeshInstance3D.new()
+	out.name = "Ombra%d" % holder.get_child_count()
+	out.mesh = mesh
+	out.material_override = _material(key.z)
+	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	holder.add_child(out)
 
 
 static func _collect(node: Node, pieces: Array[MeshInstance3D]) -> void:
@@ -161,20 +177,25 @@ static func _kind_of_code(code: String) -> Kind:
 
 static func _add_piece(mi: MeshInstance3D, xform: Transform3D, cells: Dictionary, simple: Dictionary) -> void:
 	var mesh := mi.mesh
-	var single := StaticBatcher.is_heavy_mesh(mesh) and not String(mi.name).begins_with("StaticBatch")
+	var single := is_single(mi)
 	for s in mesh.get_surface_count():
 		var kind := kind_of(mi.get_active_material(s))
 		var points: PackedVector3Array
 		if single:
 			var id := "%d|%d" % [mesh.get_instance_id(), s]
 			if not simple.has(id):
-				simple[id] = _simplified(mesh, s)
+				simple[id] = simplified(mesh.surface_get_arrays(s))
 			points = xform * (simple[id] as PackedVector3Array)
 		else:
 			points = xform * _triangles(mesh.surface_get_arrays(s))
 		if xform.basis.determinant() < 0.0:
 			points.reverse()
 		_split(points, kind, cells)
+
+
+## Cert si la peça és un prop pesat que fa l'ombra amb menys triangles.
+static func is_single(mi: MeshInstance3D) -> bool:
+	return StaticBatcher.is_heavy_mesh(mi.mesh) and not String(mi.name).begins_with("StaticBatch")
 
 
 ## Triangles solts d'una superfície, tres punts cada un.
@@ -195,8 +216,7 @@ static func _pick(verts: PackedVector3Array, indices: PackedInt32Array) -> Packe
 
 
 ## Superfície d'un prop pesat, reduïda a `SIMPLE_TRIS` triangles si es pot.
-static func _simplified(mesh: Mesh, surface: int) -> PackedVector3Array:
-	var arrays := mesh.surface_get_arrays(surface)
+static func simplified(arrays: Array) -> PackedVector3Array:
 	if (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 <= SIMPLE_TRIS:
 		return _triangles(arrays)
 	var importer := ImporterMesh.new()
