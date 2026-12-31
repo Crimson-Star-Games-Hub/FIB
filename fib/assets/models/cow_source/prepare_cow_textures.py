@@ -13,10 +13,26 @@ Crea a `opt_textures/`:
 import os
 
 import numpy as np
-from PIL import Image, ImageFilter
+try:
+    from PIL import Image
+except ImportError:  # el Python de Blender no en porta: `save_image()` desa amb bpy
+    Image = None
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "opt_textures")
+
+
+def save_with_blender(arr, path, quality=88):
+    """Desa una imatge RGB [0..1] sense Pillow, des del Python de Blender."""
+    import bpy
+    size_y, size_x = arr.shape[:2]
+    img = bpy.data.images.new(os.path.basename(path), size_x, size_y, alpha=False)
+    rgba = np.ones((size_y, size_x, 4), dtype=np.float32)
+    rgba[..., :3] = np.clip(arr, 0.0, 1.0)[::-1]
+    img.pixels.foreach_set(rgba.ravel())
+    img.file_format = "JPEG" if path.endswith(".jpg") else "PNG"
+    img.save(filepath=path, quality=quality)
+    print("TEXTURE", path, size_x, size_y)
 
 
 def _save(arr, name, quality=88):

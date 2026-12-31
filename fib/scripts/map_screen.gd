@@ -94,7 +94,7 @@ var _prov_travel_button: Button
 var _prov_rations_label: Label
 var _prov_selected: StringName = &""
 var _prov_feedback := ""
-## Qui ha obert el mapa: `TravelInfo.WALK`, `TravelInfo.CARAVAN` o l'id d'un vehicle.
+## Qui ha obert el mapa: `TravelInfo.WALK`, `CARAVAN`, `TRAIN` o l'id d'un vehicle.
 var _mode: StringName = TravelInfo.WALK
 ## Destí que ja s'ha avisat que farà vèncer alguna missió: el segon clic hi va.
 var _warned_target: StringName = &""
@@ -185,6 +185,14 @@ func open_road(to_id: StringName) -> void:
 func open_caravan() -> void:
 	open()
 	_mode = TravelInfo.CARAVAN
+	_set_view_mode("global")
+
+
+## Obre el mapa global amb l'altra punta de la línia de tren ja triada.
+func open_train() -> void:
+	open()
+	_mode = TravelInfo.TRAIN
+	_prov_selected = TrainLine.other_end(GameState.current_provincial_location())
 	_set_view_mode("global")
 
 
@@ -996,7 +1004,7 @@ func _refresh_provincial() -> void:
 func _update_provincial_info(current: StringName) -> void:
 	var data := ProvincialMapDataScript.location(_prov_selected)
 	_prov_title.text = String(data.get("full_name", data.get("name", ""))).to_upper()
-	_prov_rations_label.text = "VAINES: %d" % GameState.inventory.vaines if _mode == TravelInfo.CARAVAN \
+	_prov_rations_label.text = "VAINES: %d" % GameState.inventory.vaines if _mode in [TravelInfo.CARAVAN, TravelInfo.TRAIN] \
 		else "RACIONS: %d" % GameState.inventory.count_of(ProvincialMapDataScript.RATION_ID)
 	if VehicleCatalog.has(_mode):
 		_prov_rations_label.text += " · DIPÒSIT: %d L" % floori(GameState.vehicles.litres(_mode))

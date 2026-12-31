@@ -1,14 +1,15 @@
 class_name TravelInfo
 extends RefCounted
 ## El que diu el mapa d'un viatge: textos del panell i del botó, i l'etiqueta del camí. Les regles són
-## a `GameState.evaluate_fast_travel()` (a peu, dins d'una província), a `Caravan` (entre capitals) i a
-## `RoadTrip` (amb vehicle propi). `trip()` fa el viatge que `describe()` anuncia.
+## a `GameState.evaluate_fast_travel()` (a peu, dins d'una província), a `Caravan` (entre capitals), a
+## `TrainLine` (el tren) i a `RoadTrip` (amb vehicle propi). `trip()` fa el viatge que `describe()` anuncia.
 
 const PDATA := preload("res://scripts/provincial_map_data.gd")
 
-## Qui ha obert el mapa: la tecla, un traginer o un vehicle (llavors el mode és l'id del vehicle).
+## Qui ha obert el mapa: la tecla, un traginer, el tren o un vehicle (llavors el mode és l'id del vehicle).
 const WALK := &""
 const CARAVAN := &"caravana"
+const TRAIN := &"tren"
 
 
 ## `{lines, button, can_go, late}` per anar de `from_id` a `to_id`. `mode`: qui ha obert el mapa.
@@ -28,6 +29,8 @@ static func describe(from_id: StringName, to_id: StringName, mode := WALK) -> Di
 		_say(out, ("Per descobrir. " + String(data.get("discover_hint", ""))).strip_edges(), "PER DESCOBRIR")
 	elif VehicleCatalog.has(mode):
 		_describe_road(out, mode, to_id)
+	elif mode == TRAIN:
+		_describe_train(out, from_id, to_id)
 	elif from_id != &"" and not PDATA.same_province(from_id, to_id):
 		if mode == CARAVAN:
 			_describe_caravan(out, from_id, to_id)
@@ -44,6 +47,8 @@ static func trip(from_id: StringName, to_id: StringName, mode := WALK) -> Dictio
 		return RoadTrip.depart(mode, to_id)
 	if GameState.cheat_free_travel:
 		return FreeTravel.to_place(from_id, to_id)
+	if mode == TRAIN:
+		return TrainLine.depart(from_id, to_id)
 	if PDATA.same_province(from_id, to_id):
 		return GameState.try_fast_travel(to_id, from_id)
 	return Caravan.depart(from_id, to_id)
@@ -89,6 +94,18 @@ static func _describe_caravan(out: Dictionary, from_id: StringName, to_id: Strin
 			way, trip["price"]], "ANAR D'ESCORTA")
 	else:
 		_say(out, "%s Passatge: %d Vaines." % [way, trip["price"]], "PUJAR · %d VAINES" % trip["price"])
+	_describe_late(out, trip)
+
+
+static func _describe_train(out: Dictionary, from_id: StringName, to_id: StringName) -> void:
+	var trip := TrainLine.evaluate(from_id, to_id)
+	if trip.has("price"):
+		_say(out, "%d km · %s de camí. Bitllet: %d Vaines." % [trip["km"], hours_text(trip["hours"]), trip["price"]],
+			"PUJAR · %d VAINES" % trip["price"])
+	if not trip["ok"]:
+		_say(out, trip["reason"])
+		return
+	out["can_go"] = true
 	_describe_late(out, trip)
 
 

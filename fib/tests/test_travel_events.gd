@@ -6,7 +6,7 @@ extends McpTestSuite
 const PDATA := preload("res://scripts/provincial_map_data.gd")
 const CAR := VehicleCatalog.UTILITARI
 const ROAD_TABLE := "res://scripts/travel/road/carretera_%s.gd"
-const MODES := [Journey.WALK, Journey.VEHICLE, Journey.CARAVAN]
+const MODES := [Journey.WALK, Journey.VEHICLE, Journey.CARAVAN, Journey.TRAIN]
 ## Efectes dels nodes i les respostes que entén `TravelEvents` o `DialogueManager`.
 const EFFECTS := ["hours", "litres", "wound", "item", "count", "take_item", "spend_vaines", "vaines", "xp", "once",
 	"heal", "flag", "value", "faction_relation", "discover_location"]
@@ -73,6 +73,7 @@ func test_every_event_is_well_formed() -> void:
 	for id: String in TravelEvents.all():
 		var event: Dictionary = TravelEvents.all()[id]
 		assert_false(String(event.get("title", "")).is_empty(), "%s: falta el títol" % id)
+		assert_true(TravelEvents.WEIGHTS.has(TravelEvents.type_of(id)), "%s: mena desconeguda" % id)
 		for mode: String in event["modes"]:
 			assert_true(mode in MODES, "%s: el mitjà «%s» no existeix" % [id, mode])
 		for province: String in event.get("provinces", []):
@@ -105,7 +106,9 @@ func test_every_answer_leads_somewhere() -> void:
 					assert_true(choice.has("next_fail") and choice["next_fail"] != choice["next"], "%s: fallar ha de portar a un altre lloc" % id)
 				if choice.has("scene"):
 					assert_true(ResourceLoader.exists(ROAD_TABLE % choice["scene"]), "%s: no hi ha la carretera «%s»" % [id, choice["scene"]])
-					assert_true(choice.has("next_turn"), "%s: a la carretera sempre s'ha de poder fer mitja volta" % id)
+					var open: bool = load(ROAD_TABLE % choice["scene"]).get_script_constant_map().get("OBERT", false)
+					assert_eq(open, TravelEvents.type_of(id) == TravelEvents.PLACE, "%s: un lloc interessant no barra mai el pas" % id)
+					assert_true(open or choice.has("next_turn"), "%s: a la carretera sempre s'ha de poder fer mitja volta" % id)
 				if choice.has("check"):
 					assert_true(StringName(choice["check"]["attr"]) in Attribute.ALL, "%s: atribut desconegut" % id)
 		assert_eq(reached.size(), nodes.size(), "%s: hi ha nodes on no s'arriba mai" % id)
@@ -117,7 +120,7 @@ func test_nobody_gets_stuck() -> void:
 	for id: String in TravelEvents.all():
 		var event: Dictionary = TravelEvents.all()[id]
 		for kind: String in event["modes"]:
-			var mode: StringName = {Journey.WALK: &"", Journey.VEHICLE: CAR, Journey.CARAVAN: TravelInfo.CARAVAN}[kind]
+			var mode: StringName = {Journey.WALK: &"", Journey.VEHICLE: CAR, Journey.CARAVAN: TravelInfo.CARAVAN, Journey.TRAIN: TravelInfo.TRAIN}[kind]
 			var to: StringName = &"raso" if kind == Journey.WALK else &"granada"
 			var journey := _fake(&"ciudad_caos", to, mode)
 			assert_eq(journey.kind(), kind)
@@ -132,7 +135,7 @@ func test_nobody_gets_stuck() -> void:
 func test_every_road_has_events() -> void:
 	for hour in [2.0, 8.0, 14.0, 20.0]:
 		DayNight.set_time(hour)
-		var trips: Array[Journey] = [_fake(&"raso", &"ciudad_caos", &"")]
+		var trips: Array[Journey] = [_fake(&"raso", &"ciudad_caos", &""), _fake(&"ciudad_caos", &"puerto_hundido", TravelInfo.TRAIN)]
 		for to: StringName in PDATA.capitals():
 			if to != &"ciudad_caos":
 				trips.append(_fake(&"ciudad_caos", to, CAR))
@@ -179,6 +182,22 @@ func test_events_do_not_repeat_until_all_have_come_out() -> void:
 			if seen.size() < fitting.size():
 				assert_false(stop["id"] in seen, "%s ha sortit dos cops abans d'hora" % stop["id"])
 				seen.append(stop["id"])
+
+
+## De cada cent parades, unes 60 de text, 25 lluites i 15 llocs, i mai dues lluites en un viatge.
+func test_draw_weighs_each_kind_and_never_fights_twice() -> void:
+	var count := {TravelEvents.TEXT: 0, TravelEvents.FIGHT: 0, TravelEvents.PLACE: 0}
+	var journey := _fake(&"ciudad_caos", &"zaragoza", CAR)
+	DayNight.set_time(12.0)
+	for i in 600:
+		GameState.road.forget(TravelEvents.all().keys())
+		var stops := TravelEvents.draw(journey)
+		count[TravelEvents.type_of(stops[0]["id"])] += 1
+		var fights := stops.filter(func(stop: Dictionary) -> bool: return TravelEvents.type_of(stop["id"]) == TravelEvents.FIGHT)
+		assert_true(fights.size() <= 1, "Dues lluites en un viatge")
+	assert_true(absi(count[TravelEvents.TEXT] - 360) < 60, str(count))
+	assert_true(absi(count[TravelEvents.FIGHT] - 150) < 50, str(count))
+	assert_true(absi(count[TravelEvents.PLACE] - 90) < 42, str(count))
 
 
 func test_events_ask_for_place_and_hour() -> void:
@@ -293,13 +312,15 @@ func test_screen_stops_at_events_and_arrives() -> void:
 	GameSettings.access[&"reduced_motion"] = false
 	GameState.road.forced = "arbre_caigut"
 	var journey := _drive()
+	# Una segona parada a la sort podria demanar una escena de carretera, i aquí no n'hi ha cap per obrir.
+	journey.stops.resize(1)
 	var arrivals: Array = []
 	var screen := _screen()
 	screen.arrived.connect(func(done: Journey) -> void: arrivals.append(done))
 	screen.open_for(journey)
 	var seconds := 0.0
 	var answered := 0
-	while arrivals.is_empty() and seconds < 30.0:
+	while arrivals.is_empty() and seconds < 30.0 and answered < 20:
 		if screen.is_stopped():
 			answered += 1
 			for i in screen._panel._actions.size():

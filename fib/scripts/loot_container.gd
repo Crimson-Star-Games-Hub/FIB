@@ -57,6 +57,8 @@ var persistent_id: StringName = &""
 ## l'armari o la caixa Brutalista de les cases) i el contenidor només conserva
 ## la interacció, la detecció i el botí.
 @export var hide_visual: bool = false
+## Opcional: cert si agafar-ne res ara mateix és robar (el que té amo). Canvia el text de la interacció.
+var stealing := Callable()
 ## Botí inicial opcional (per exemple els cadàvers, que no el tiren a l'atzar
 ## en obrir-se). S'aplica només si no hi ha cap estat desat per a aquest id.
 var initial_entries: Array = []
@@ -206,6 +208,8 @@ func _prompt_local_position() -> Vector3:
 
 ## Text del prompt segons el tipus de contenidor.
 func _interact_verb() -> String:
+	if stealing.is_valid() and stealing.call():
+		return "Robar [E]"
 	match kind:
 		Kind.PAPERERA, Kind.BOSSABROSSA:
 			return "Furgar [E]"

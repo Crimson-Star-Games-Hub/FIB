@@ -50,8 +50,14 @@ var portals: Array = []
 ## Parada de la caravana (`Caravan`), només a les capitals: `position` i `yaw` del traginer i `look`, la
 ## llavor del seu aspecte. El camió és una peça del món.
 var caravan: Dictionary = {}
+## Parada del tren (`TrainLine`): `position` i `yaw` del cotxe, i `arrival`, on baixa el jugador. Amb
+## `trestle`, de quina a quina X (local) va el pont de fusta que porta la via.
+var train: Dictionary = {}
 ## On s'aparca en arribar amb vehicle propi (`RoadTrip`): `position` i `yaw`. Buit, no s'hi arriba amb cotxe.
 var parking: Dictionary = {}
+## Places per als altres vehicles, `[[x, y, z, gir en graus], ...]`. A cadascuna hi ha de cabre el més gros
+## (`RV_TruckMilitary`, 2,5 × 7 m) sense tapar el pas: ho comprova `tools/parking_check.gd`.
+var parking_more: Array = []
 
 # --- Aspecte ------------------------------------------------------------------
 ## Paleta de 6 colors (`ZonePalette`) i noms alternatius de la zona.

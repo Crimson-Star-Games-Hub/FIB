@@ -35,12 +35,13 @@ func grant(id: StringName, place: String, position: Vector3, yaw: float, litres 
 	return true
 
 
-## Dona el vehicle allà on el troba el jugador (camp `found` del catàleg).
+## Dona el vehicle allà on el troba el jugador (camp `found` del catàleg), o a l'aparcament del lloc.
 func give(id: StringName) -> bool:
 	if not VehicleCatalog.has(id):
 		return false
 	var found: Dictionary = VehicleCatalog.TYPES[id]["found"]
-	return grant(id, found["place"], found["position"], found["yaw"], found["litres"])
+	var spot := found if found.has("position") else RoadTrip.free_spot(found["place"], id)
+	return not spot.is_empty() and grant(id, found["place"], spot["position"], spot["yaw"], found["litres"])
 
 
 func park(id: StringName, place: String, position: Vector3, yaw: float) -> void:

@@ -1,0 +1,30 @@
+{
+  "title": "L'ós de la vaca",
+  "type": "lluita",
+  "modes": ["vehicle", "peu"],
+  "nodes": {
+    "inici": {
+      "texts": {
+        "vehicle": "Un camió de mudances, una vaca estesa al mig de l'asfalt i un ós que se la menja sense cap pressa. És alt com el capó i li surten pues de l'esquena.\n\nAixeca el morro. L'ull dret et mira. L'esquerre és blanc com un ou dur.",
+        "peu": "Primer sents mastegar. Després veus la vaca, estesa al mig de la carretera, i l'ós que se la menja sense cap pressa. Li surten pues de l'esquena.\n\nAixeca el morro cap on ets. L'ull dret busca. L'esquerre és blanc com un ou dur."
+      },
+      "choices": [
+        {"label": "Baixar a treure'l d'allà.", "modes": ["vehicle"], "scene": "os", "next": "lliure", "next_turn": "recular"},
+        {"label": "Continuar per la carretera.", "modes": ["peu"], "scene": "os", "next": "lliure_peu", "next_pass": "passat", "next_turn": "recular_peu"},
+        {"label": "Passar-li pel costat de l'ull blanc.", "check": {"attr": "supervivencia", "min": 16}, "next": "ull", "next_fail": "ull_malament"},
+        {"label": "Alçar els braços i cridar més que ell.", "check": {"attr": "autoritat", "min": 18}, "next": "crit", "next_fail": "crit_malament"},
+        {"label": "Esperar que s'atipi.", "effects": [{"hours": 6}], "next": "espera"}
+      ]
+    },
+    "lliure": {"text": "Costa més moure la vaca que no pas haver mogut l'ós. Quan arrenques, els corbs ja discuteixen per la part que els toca."},
+    "lliure_peu": {"text": "Continues amb les mans que et tremolen una mica i la roba que fa olor de bèstia. Trigaràs dies a treure-te-la."},
+    "passat": {"text": "Mastega. Mastega. Mastega. Mentre sents mastegar, tot va bé. No corres fins que ja no el sents."},
+    "recular": {"text": "Poses la marxa enrere amb tanta delicadesa com si el cotxe fos de vidre. L'ós no et segueix: té feina. La volta és llarga.", "effects": [{"hours": 3}, {"litres": -4}]},
+    "recular_peu": {"text": "Camines d'esquena fins al revolt, i després de cara, i molt de pressa. La volta és llarga, però no hi ha ningú que hi mastegui.", "effects": [{"hours": 3}]},
+    "ull": {"text": "Per l'altra banda no existeixes. Passes tan a prop que li podries comptar les pues. Ell gira el cap un moment, ensuma, i torna a la vaca."},
+    "ull_malament": {"text": "No hi veu, però hi sent. L'urpada arriba d'esma i t'agafa de ple l'espatlla. Quan pares de córrer, ell ja ha tornat a dinar.", "effects": [{"wound": 0.18}]},
+    "crit": {"text": "L'ós et mira com qui mira un veí maleducat. Agafa la vaca pel coll i se l'emporta bancal amunt, arrossegant-la, ofès."},
+    "crit_malament": {"text": "Ell crida més. No és que et toqui: és que, de recular, caus de cul al marge i baixes rodolant fins a la sèquia. Des d'allà, dones la volta.", "effects": [{"wound": 0.08}, {"hours": 3}]},
+    "espera": {"text": "S'atipa, s'adorm, es desperta i s'atipa una mica més. Al final se'n va, amb la panxa arran de terra. De la vaca en queda el nom."}
+  }
+}

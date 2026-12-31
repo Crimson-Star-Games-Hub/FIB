@@ -1,5 +1,6 @@
 {
   "title": "Gossos al voral",
+  "type": "lluita",
   "modes": ["vehicle", "peu"],
   "nodes": {
     "inici": {

@@ -10,6 +10,49 @@
       "choices": [
         {"label": "Què hi feu aquí?", "next": "taller"},
         {"label": "On puc fabricar?", "next": "banc"},
+        {"label": "I el cotxe de la quarta via?", "condition": {"flag": "tren_encarrec", "value": false}, "next": "tren"},
+        {"label": "Com tenim l'automotor?", "condition": {"all": [{"flag": "tren_encarrec"}, {"flag": "tren_en_marxa", "value": false}]}, "next": "peces"},
+        {"label": "Com va el tren?", "condition": {"flag": "tren_en_marxa"}, "next": "tren_va"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "tren": {
+      "speaker": "El Chapista",
+      "text": "Aquell porta el motor a dins. És l'únic de tota la casa que es podria moure sol, i la via fins a Puerto Hundido hi és: la vaig fer a peu quan encara tenia genolls.\n\nLi falten quatre peces. I falta que el Corralero no l'aturi el primer dia, que la via passa per davant dels seus corrals.",
+      "choices": [
+        {"label": "Me n'encarrego jo.", "effects": [{"flag": "tren_encarrec"}, {"discover_location": "puerto_hundido"}], "next": "peces"},
+        {"label": "Que descansi en pau.", "next": null}
+      ]
+    },
+    "peces": {
+      "speaker": "El Chapista",
+      "text": "Tres bateries, una corretja, dos kits de reparació i 20 litres. Deixa-m'ho aquí i ja ho muntaré, que tu no saps on van.\n\nAmb el Corralero hi parles tu. A mi em deu tres ferradures i cada cop que li ho recordo me'n deu quatre.",
+      "text_variants": [
+        {"condition": {"all": [{"flag": "tren_bateries"}, {"flag": "tren_corretja"}, {"flag": "tren_kits"}, {"flag": "tren_combustible"}, {"flag": "tren_via", "value": false}]}, "text": "El motor gira. Ara només cal que la Horda ens deixi passar per davant dels corrals. Parla amb el Corralero."},
+        {"condition": {"all": [{"flag": "tren_bateries"}, {"flag": "tren_corretja"}, {"flag": "tren_kits"}, {"flag": "tren_combustible"}, {"flag": "tren_via"}]}, "text": "El motor gira i la via és lliure. Fa quaranta anys que assajo aquesta frase i ara no me'n recordo."}
+      ],
+      "choices": [
+        {"label": "Tres bateries.", "condition": {"all": [{"flag": "tren_bateries", "value": false}, {"item": "bateria", "min": 3}]}, "effects": [{"take_item": "bateria", "count": 3}, {"flag": "tren_bateries"}], "next": "peces"},
+        {"label": "La corretja.", "condition": {"all": [{"flag": "tren_corretja", "value": false}, {"item": "corretja_motor"}]}, "effects": [{"take_item": "corretja_motor"}, {"flag": "tren_corretja"}], "next": "peces"},
+        {"label": "Dos kits de reparació.", "condition": {"all": [{"flag": "tren_kits", "value": false}, {"item": "kit_reparacio", "min": 2}]}, "effects": [{"take_item": "kit_reparacio", "count": 2}, {"flag": "tren_kits"}], "next": "peces"},
+        {"label": "20 litres de combustible.", "condition": {"all": [{"flag": "tren_combustible", "value": false}, {"item": "combustible", "min": 20}]}, "effects": [{"take_item": "combustible", "count": 20}, {"flag": "tren_combustible"}], "next": "peces"},
+        {"label": "El Corralero ja no aturarà ningú.", "condition": {"all": [{"flag": "estacion_elcorralero_mort"}, {"flag": "tren_via", "value": false}]}, "effects": [{"flag": "tren_via"}], "next": "peces"},
+        {"label": "Engega'l.", "condition": {"all": [{"flag": "tren_bateries"}, {"flag": "tren_corretja"}, {"flag": "tren_kits"}, {"flag": "tren_combustible"}, {"flag": "tren_via"}]}, "effects": [{"flag": "tren_en_marxa"}], "next": "tren_engegat"},
+        {"label": "Ja tornaré.", "next": null}
+      ]
+    },
+    "tren_engegat": {
+      "speaker": "El Chapista",
+      "text": "Ho sents? Això no són els veïns arrossegant mobles. Això és un tren.\n\nPuja-hi quan vulguis, a la quarta via. El bitllet és barat perquè el conductor sóc jo i no em fio del fre.",
+      "effects": [{"claim_quest_reward": "quarta_via"}],
+      "choices": [
+        {"label": "Fins ara.", "next": null}
+      ]
+    },
+    "tren_va": {
+      "speaker": "El Chapista",
+      "text": "Va a Puerto Hundido i torna. Quan torna hi ha algues als eixos i algú que jura que ha vist el mar per primera vegada.",
+      "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },

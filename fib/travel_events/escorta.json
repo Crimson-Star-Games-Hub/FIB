@@ -1,5 +1,6 @@
 {
   "title": "Per això et porten",
+  "type": "lluita",
   "modes": ["caravana"],
   "escort": true,
   "nodes": {

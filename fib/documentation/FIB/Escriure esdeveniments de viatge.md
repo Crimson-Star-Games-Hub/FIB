@@ -33,7 +33,8 @@ Un esdeveniment del camí és **un fitxer JSON** a `fib/travel_events/`. El nom 
 | Camp | Què és |
 |---|---|
 | `title` | Títol del panell |
-| `modes` | Com es viatja: `peu`, `vehicle`, `caravana` |
+| `type` | Opcional. `lluita` o `lloc`; sense, és de text. Diu quant pesa al sorteig (text 60, lluita 25, lloc 15). En un viatge no hi ha mai dues lluites. Els que porten a una carretera amb `OBERT` són `lloc` |
+| `modes` | Com es viatja: `peu`, `vehicle`, `caravana`, `tren` |
 | `provinces` | Opcional. Províncies on pot passar. La primera meitat del camí és de la de sortida i la segona, de la d'arribada |
 | `hours` | Opcional. `[de, fins]`, per exemple `[20, 5]` per a la nit |
 | `condition` | Opcional. Qualsevol condició dels diàlegs (flag, relació, objecte...). Per a la nit fes servir `hours`, no `night` |
@@ -70,7 +71,23 @@ Una resposta amb `scene` deixa el viatge a mitges i obre `scenes/carretera.tscn`
 
 Si en falta un, es fa servir `next`. En cotxe i a peu el preu és diferent: escriu dues respostes amb `modes`.
 
-Les taules disponibles són `bandits`, `gossos`, `comboi` i `escorta`. Per fer-ne una de nova, copia'n una: les posicions són metres a la dreta de l'eix i al llarg de la carretera (`RoadTerrain`), i el que tenen en comú és a `carretera_base.gd`. Per veure-la des de l'editor, obre l'escena, tria-la al camp `place` i prem F6.
+Les taules disponibles són `bandits`, `gossos`, `comboi`, `escorta`, `os`, `supermercat` i `gasolinera`. Del tren no es pot baixar a cap carretera. Per fer-ne una de nova, copia'n una: les posicions són metres a la dreta de l'eix i al llarg de la carretera (`RoadTerrain`), i el que tenen en comú és a `carretera_base.gd`. Per veure-la des de l'editor, obre l'escena, tria-la al camp `place` i prem F6.
+
+A més de les peces, els focs i els enemics, una taula pot portar:
+
+| Constant | Què és |
+|---|---|
+| `RECTA` | La carretera no fa corba en aquest tram |
+| `ESPLANADA` | Rectangle pla i pavimentat, per a un edifici: no hi surten herba, murs ni restes |
+| `SOLIDS` | Caixes de col·lisió per a peces que no en porten |
+| `RETOLS` | Rètols de comerç (de `caos_signs.gd`, en castellà), amb posició i mida |
+| `VAQUES`, `TAQUES` | Vaques mortes i taques de sang |
+| `GENT` | Persones que no són enemigues, amb el seu diàleg `carretera_<id>.json` |
+| `OBERT` | És un lloc interessant: no barra mai el pas |
+| `NET`, `FLAG_NET` | Quins enemics cal matar perquè el lloc quedi net, i el flag que ho diu als diàlegs |
+| `PERMIS` | Flag que deixa agafar el que hi ha. Sense, és robar: si algú et veu, s'hi giren tots |
+
+Les peces `RB_*` són les d'El Raso i les `RV_*`, les de reserva. Els flags que comencen per `carretera_` s'obliden en arribar a la carretera següent.
 
 ## Efectes
 

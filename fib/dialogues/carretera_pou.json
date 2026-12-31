@@ -1,0 +1,25 @@
+{
+  "npc_id": "carretera_pou",
+  "display_name": "Home del Pou",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Home del Pou",
+      "text": "Els preus, amb en Benigno. Les queixes, també. Jo només miro.",
+      "text_variants": [
+        {"condition": {"flag": "carretera_permis"}, "text": "Ja m'ho ha dit, en Benigno. Els bidons són al darrere, al costat del dipòsit. No fumis."}
+      ],
+      "choices": [
+        {"label": "I què mires?", "next": "mira"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "mira": {
+      "speaker": "Home del Pou",
+      "text": "Les mans de la gent. Tothom mira la cara, i la cara menteix. Les teves, per exemple, ara mateix les tens massa quietes.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

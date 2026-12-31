@@ -10,6 +10,8 @@ const Registry := preload("res://scripts/locations/location_registry.gd")
 ## Una ració per cada tram d'hores començat.
 const HOURS_PER_RATION := 8.0
 const EPSILON := 0.001
+## Un vehicle ocupa una plaça si és a menys d'aquesta distància del centre.
+const SPOT_RADIUS := 2.0
 
 
 ## Què costa el viatge, sense gastar res: `ok`, `reason`, `km`, `hours`, `litres`, `rations`,
@@ -27,6 +29,8 @@ static func evaluate(vehicle: StringName, to_id: StringName) -> Dictionary:
 		out["reason"] = "Encara no saps que existeix."
 	elif parking(to_id).is_empty():
 		out["reason"] = "Amb cotxe no s'hi arriba."
+	elif free_spot(String(PDATA.location(to_id)["scene_id"]), vehicle).is_empty():
+		out["reason"] = "Els teus altres vehicles ja hi ocupen tot el lloc."
 	if out["reason"] != "":
 		return out
 	var free := GameState.cheat_free_travel
@@ -62,8 +66,9 @@ static func depart(vehicle: StringName, to_id: StringName) -> Dictionary:
 		GameState.remove_item(PDATA.RATION_ID, eaten)
 	GameState.lose_health_travelling(trip["health_loss"])
 	GameState.vehicles.add_litres(vehicle, -float(trip["litres"]))
-	var spot := parking(to_id)
-	GameState.vehicles.park(vehicle, String(PDATA.location(to_id)["scene_id"]), spot["position"], spot["yaw"])
+	var to_place := String(PDATA.location(to_id)["scene_id"])
+	var spot := free_spot(to_place, vehicle)
+	GameState.vehicles.park(vehicle, to_place, spot["position"], spot["yaw"])
 	# D'on se surt sempre se sap tornar.
 	GameState.discover_provincial_location(from_id)
 	GameState.set_pending_arrival(trip["arrival"])
@@ -79,6 +84,28 @@ static func place_of(vehicle: StringName) -> StringName:
 static func parking(location_id: StringName) -> Dictionary:
 	var def := Registry.by_id(String(PDATA.location(location_id).get("scene_id", "")))
 	return def.parking if def != null else {}
+
+
+## Totes les places d'un lloc (id de fitxa), de la millor a la pitjor: `parking` i després `parking_more`.
+static func spots(place: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var def := Registry.by_id(place)
+	if def == null or def.parking.is_empty():
+		return out
+	out.append(def.parking)
+	for row: Array in def.parking_more:
+		out.append({"position": Vector3(row[0], row[1], row[2]), "yaw": deg_to_rad(row[3])})
+	return out
+
+
+## Primera plaça on no hi ha cap altre vehicle, o buit si és ple.
+static func free_spot(place: String, vehicle: StringName) -> Dictionary:
+	var state := GameState.vehicles
+	for spot in spots(place):
+		if not state.ids_at(place).any(func(other: StringName) -> bool:
+				return other != vehicle and state.position(other).distance_to(spot["position"]) < SPOT_RADIUS):
+			return spot
+	return {}
 
 
 # --- Combustible ---------------------------------------------------------------

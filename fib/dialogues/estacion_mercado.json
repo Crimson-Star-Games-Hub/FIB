@@ -9,8 +9,17 @@
       "text": "Si busques el que no es ven a la superfície, ja m'has trobat. Aquí no pregunto d'on ve ni on va res.",
       "choices": [
         {"label": "Què tens per vendre?", "next": "comerc"},
+        {"label": "Et porto un paquet amb vuit mesos de retard.", "condition": {"all": [{"flag": "paquet_encarrec"}, {"flag": "paquet_entregat", "value": false}]}, "next": "paquet"},
         {"label": "Com funciona el mercat?", "next": "mercat"},
         {"label": "Adéu.", "next": null}
+      ]
+    },
+    "paquet": {
+      "speaker": "La Sombra",
+      "text": "Vuit mesos. Ja l'havia donat per mort, el missatger. I segurament ho és.\n\nHi ha seixanta Vaines per a qui me'l posi a la mà. Sense preguntes, que és com m'agraden a mi les coses.",
+      "choices": [
+        {"label": "Aquí el tens.", "effects": [{"flag": "paquet_entregat"}, {"flag": "paquet_sombra"}, {"vaines": 60}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 5}}], "next": null},
+        {"label": "Me'l repenso.", "next": null}
       ]
     },
     "comerc": {

@@ -1,5 +1,6 @@
 {
   "title": "Comboi caigut",
+  "type": "lluita",
   "modes": ["vehicle", "peu"],
   "nodes": {
     "inici": {

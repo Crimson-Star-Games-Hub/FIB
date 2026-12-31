@@ -10,9 +10,18 @@
       "choices": [
         {"label": "Et falta res?", "condition": {"flag": "tomasa_encarrec", "value": false}, "next": "remeis"},
         {"label": "Et porto els remeis de la Caridad.", "condition": {"all": [{"flag": "tomasa_remeis", "value": true}, {"flag": "tomasa_remeis_entregats", "value": false}]}, "effects": [{"flag": "tomasa_remeis_entregats", "value": true}], "next": "remeis_fet"},
+        {"label": "Tinc un paquet que et pot servir.", "condition": {"all": [{"flag": "paquet_encarrec"}, {"flag": "paquet_entregat", "value": false}]}, "next": "paquet"},
         {"label": "T'ho agraeixo.", "next": "curar"},
         {"label": "Què hi fas aquí?", "next": "ofici"},
         {"label": "Adéu.", "next": null}
+      ]
+    },
+    "paquet": {
+      "speaker": "La Tomasa",
+      "text": "Sulfamides. Una caixa sencera, i amb el nom d'un altre a sobre.\n\nNo et preguntaré de qui és. Digue'm només si me les puc quedar, perquè tinc un nen amb febre a la barraca del fons.",
+      "choices": [
+        {"label": "Són teves.", "effects": [{"flag": "paquet_entregat"}, {"flag": "paquet_tomasa"}, {"faction_relation": {"faction": "arrabal", "delta": 8}}, {"faction_relation": {"faction": "barons_de_jerez", "delta": -5}}, {"heal": 100}], "next": null},
+        {"label": "Encara no ho sé.", "next": null}
       ]
     },
     "curar": {

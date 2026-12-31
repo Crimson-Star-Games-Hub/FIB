@@ -1,0 +1,15 @@
+{
+  "id": "camio_m_zero",
+  "name": "El botó vermell",
+  "description": "La Horda va guanyar un camió i no l'ha sabut engegar mai. És a la plaça de M-Zero, a la vista de tothom.",
+  "auto_start": false,
+  "start_on_flag": "camio_vist",
+  "objectives": [
+    {"id": "bateries", "xp": 60, "description": "Connecta-hi quatre bateries", "type": "flag", "target": "camio_bateries", "value": true},
+    {"id": "corretges", "xp": 60, "description": "Munta-hi dues corretges", "type": "flag", "target": "camio_corretges", "value": true},
+    {"id": "frens", "xp": 60, "description": "Refés els frens (tres kits de reparació o Mecànica)", "type": "flag", "target": "camio_frens", "value": true},
+    {"id": "combustible", "xp": 60, "description": "Aboca-hi 30 L de combustible", "type": "flag", "target": "camio_combustible", "value": true},
+    {"id": "engegar", "xp": 80, "description": "Prem el botó", "type": "flag", "target": "camio_engegat", "value": true, "show_if": {"all": [{"flag": "camio_bateries"}, {"flag": "camio_corretges"}, {"flag": "camio_frens"}, {"flag": "camio_combustible"}]}}
+  ],
+  "rewards": {}
+}

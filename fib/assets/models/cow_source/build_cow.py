@@ -518,21 +518,27 @@ def _build_union_base():
             _raw_ellipsoid("Garro", (x, y - 0.066, 0.515), (0.055, 0.070, 0.085),
                            segs=12, rings=8)
 
-    # Unió de tots els volums.
+    return fuse_union("CowBase", 0.018, 22000.0)
+
+
+def fuse_union(name, voxel_size, target_tris):
+    """Uneix els volums d'`UNION` en una sola superfície orgànica (Remesh Voxel).
+
+    També la fa servir `bear_source/build_bear.py`.
+    """
     bpy.ops.object.select_all(action="DESELECT")
     for obj in UNION:
         obj.select_set(True)
     bpy.context.view_layer.objects.active = UNION[0]
     bpy.ops.object.join()
     base = bpy.context.view_layer.objects.active
-    base.name = "CowBase"
-    base.data.name = "CowBase"
+    base.name = name
+    base.data.name = name
 
     # Remesh Voxel: una sola superfície orgànica sense costures.
-    print("COW remesh...")
     md = base.modifiers.new("Remesh", "REMESH")
     md.mode = "VOXEL"
-    md.voxel_size = 0.018
+    md.voxel_size = voxel_size
     md.adaptivity = 0.0
     try:
         md.use_smooth_shade = True
@@ -545,8 +551,8 @@ def _build_union_base():
     md.iterations = 5
     _apply_mod(base, md.name)
     tris = sum(max(0, len(p.vertices) - 2) for p in base.data.polygons)
-    ratio = min(1.0, 22000.0 / max(1, tris))
-    print("COW remesh tris abans:", tris, "ratio:", round(ratio, 3))
+    ratio = min(1.0, target_tris / max(1, tris))
+    print(name, "remesh tris abans:", tris, "ratio:", round(ratio, 3))
     if ratio < 0.995:
         md = base.modifiers.new("Decimate", "DECIMATE")
         md.decimate_type = "COLLAPSE"
@@ -1132,12 +1138,16 @@ def main():
     scene.frame_set(0)
     reset_pose(rig)
 
+    export_glb(rig, mesh, OUT_PATH)
+
+
+def export_glb(rig, mesh, path):
     bpy.ops.object.select_all(action="DESELECT")
     rig.select_set(True)
     mesh.select_set(True)
     bpy.context.view_layer.objects.active = rig
     kwargs = dict(
-        filepath=OUT_PATH,
+        filepath=path,
         export_format="GLB",
         use_selection=True,
         export_apply=False,
@@ -1159,7 +1169,7 @@ def main():
             kwargs.pop(k, None)
         bpy.ops.export_scene.gltf(**kwargs)
     tris = sum(max(0, len(p.vertices) - 2) for p in mesh.data.polygons)
-    print("EXPORTED", OUT_PATH, os.path.getsize(OUT_PATH) // 1024, "KB",
+    print("EXPORTED", path, os.path.getsize(path) // 1024, "KB",
           "tris", tris, "bones", len(rig.data.bones))
 
 

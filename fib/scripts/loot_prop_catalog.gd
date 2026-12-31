@@ -165,6 +165,8 @@ static func pool_for(pool_name: String) -> Array:
 			return [&"municio_plom", &"municio_escopeta"]
 		"safe":
 			return [&"kit_primers_auxilis", &"quitapenas", &"tiza", &"whiskey", &"bateria"]
+		"food":
+			return [&"racio", &"racio", &"filets", &"verdures", &"formatge", &"cervesa"]
 		"armory":
 			return [&"municio_plom", &"municio_escopeta", &"bateria", &"kit_reparacio"]
 		"medicine":

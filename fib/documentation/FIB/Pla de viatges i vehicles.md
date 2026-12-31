@@ -44,7 +44,7 @@ Les fites es queden i s'hi han afegit fonts:
 | **A peu** | Només dins de la província | Racions i hores, com ara |
 | **Vehicle propi** | A qualsevol capital descoberta que quedi dins de l'abast del dipòsit | Combustible, racions i hores |
 | **Caravana** | De capital a capital descoberta | Vaines i moltes hores. El vehicle es queda on era |
-| **Tren** | Una sola línia: Ciudad Caos – Puerto Hundido | Un bitllet barat, després d'una missió |
+| **Tren** | Una sola línia: Ciudad Caos – Puerto Hundido | Un bitllet barat (14 Vaines), després de la missió «La quarta via» |
 
 - **Ningú no es queda atrapat.** Si no pots pagar la caravana, hi vas d'escorta: de franc, però amb un combat segur. L'Alcalde ja parla de caravanes, i el model `SCO_CamionCaravana` ja és fet.
 - La marxa forçada actual (perdre salut si falten racions) es queda, però només dins d'una província.
@@ -64,11 +64,13 @@ La posició, els litres i la càrrega de cada vehicle són persistents. **El cot
 | Vehicle | Model (ja fet) | Dipòsit | Consum | Abast | Maleter | Com s'aconsegueix |
 |---|---|---|---|---|---|---|
 | Utilitari | `RV_CarMini60` | 30 L | 10 L/100 km | 300 km | 60 kg | Missió d'El Raso |
-| Moto amb sidecar | `RV_MotorcycleSidecar` | 18 L | 5 | 360 km | 40 kg | Missió de Ciudad Caos |
-| Berlina oficial | `RV_CarLimoDeco` | 80 L | 20 | 400 km | 120 kg | Qui governi El Raso en acabar la Successió |
-| Pick-up | `RV_PickupOld` | 60 L | 15 | 400 km | 250 kg | Missió de Granada |
-| Furgoneta | `RV_VanDelivery` | 70 L | 16 | 435 km | 450 kg | Missió de comerç |
-| Camió militar | `RV_TruckMilitary` | 150 L | 30 | 500 km | 900 kg | Missió de M-Zero |
+| Moto amb sidecar | `RV_MotorcycleSidecar` | 18 L | 5 | 360 km | 40 kg | La Encarna, a El Arrabal: «Vuit mesos de retard» |
+| Berlina oficial | `RV_CarLimoDeco` | 80 L | 20 | 400 km | 120 kg | Qui governi El Raso en acabar la Successió, a la plaça |
+| Pick-up | `RV_PickupOld` | 60 L | 15 | 400 km | 250 kg | Abandonada a Granada: «Fulles de taronger» |
+| Furgoneta | `RV_VanDelivery` | 70 L | 16 | 435 km | 450 kg | El traginer d'El Arrabal: «Tres albarans» |
+| Camió militar | `RV_TruckMilitary` | 150 L | 30 | 500 km | 900 kg | Abandonat a M-Zero: «El botó vermell» |
+
+**Tots sis són fets.** Granada i M-Zero encara no tenen gent, així que de moment la camioneta i el camió no són de ningú: a la fase 6 haurien de tenir amo.
 
 El jugador carrega uns 100 kg, així que fins i tot l'utilitari es nota. L'abast s'allarga portant combustible al maleter, que ocupa pes: aquesta és la decisió de cada viatge.
 
@@ -143,7 +145,7 @@ Des del mapa (M) i des de les portes de camí de les ciutats es pot consultar to
 
 ### Què hi pot passar
 
-**De moment només hi ha els de text**: són quinze i es descriuen a [[Escriure esdeveniments de viatge]]. Els pesos de la taula s'aplicaran quan hi hagi combats i llocs (fases 4 i 5).
+N'hi ha vint-i-sis, i com s'escriuen és a [[Escriure esdeveniments de viatge]]. Primer se'n sorteja la mena, amb els pesos de la taula, i després quin.
 
 El sorteig es fa en sortir i **es desa amb el viatge**: carregar partida no canvia què et toca.
 
@@ -182,11 +184,11 @@ Totes surten **d'una sola escena base i una taula de dades per lloc**, com les c
 | Gossos al voral | Bandada de gossos mutants | Feta |
 | Comboi caigut | Sentinelles que encara vigilen la càrrega | Feta |
 | Escorta | Assaltants contra el camió de la caravana | Feta |
-| L'ós | Ós bru mutat menjant-se una vaca enmig de la carretera | Segona tanda |
-| Supermercat | Botí, i algú que ja hi viu | Segona tanda |
-| Gasolinera | Combustible, i qui la guarda | Segona tanda |
+| L'ós | Ós bru mutat menjant-se una vaca enmig de la carretera | Feta |
+| Supermercat | Botí, i algú que ja hi viu | Feta |
+| Gasolinera | Combustible, i qui la guarda | Feta |
 
-L'**ós** és l'única peça gran que falta modelar. Ha de seguir la norma de criatures d'`AGENTS.md` (referència: la vaca). Per això va a la segona tanda: les escenes es proven abans amb enemics que ja existeixen.
+L'**ós** s'ha modelat seguint la norma de criatures d'`AGENTS.md`: vegeu [[Ós mutant]].
 
 ## 6. Com es construeix
 
@@ -234,7 +236,7 @@ Cada fase és un pull request i deixa el joc jugable.
 | **2. El primer cotxe** (feta) | Vehicles, combustible, maleter, aparcament · missió d'en Paco · venedor de combustible a cada capital | L | Es va d'El Raso a Granada i es torna repostant, i el cotxe és sempre on toca |
 | **3. El viatge viu** (feta) | Pantalla de viatge animada · 15 esdeveniments de text | M | Cap viatge entre províncies és instantani |
 | **4. La carretera** (feta) | Escena base · bandits, gossos i comboi · escorta de caravana | L | Es pot desar, morir i carregar enmig d'una escena sense perdre el viatge |
-| **5. Més món** | Ós · supermercat i gasolinera · tren i la seva missió · la resta de vehicles | L | Hi ha tres vehicles i sis escenes |
+| **5. Més món** (feta) | Ós · supermercat i gasolinera · tren i la seva missió · la resta de vehicles | L | Hi ha sis vehicles i set escenes, i el tren va i torna de Puerto Hundido |
 | **6. Granada amb gent** | L'Alcalde, alguns veïns i un encàrrec | M | Seguir l'Alcalde porta a algun lloc |
 
 La **fase 1 va primera** perquè desfà el bloqueig i no depèn de res. La **fase 6 es pot avançar** a la 3: les cinc capitals ja es caminen, però són buides, i sense gent el viatge no té premi.
@@ -245,7 +247,9 @@ La **fase 1 va primera** perquè desfà el bloqueig i no depèn de res. La **fas
 - `test_travel_discovery.gd`: cada capital té dues fonts, i Granada, M-Zero i Puerto Hundido en tenen una a la província inicial.
 - `test_vehicles.gd`: el cotxe, els litres i el maleter sobreviuen a desar, carregar i viatjar amb caravana.
 - `test_no_atrapat.gd`: des de qualsevol capital, sense Vaines, combustible ni racions, sempre es pot tornar. De moment ho fa `test_caravan.gd`, que també cobreix preus i hores.
-- `test_carretera.gd`: les quatre escenes són transitables, els morts es recorden, el viatge es desa i es reprèn, i el camió es pot salvar o perdre.
+- `test_carretera.gd`: les set escenes són transitables, els morts es recorden, el viatge es desa i es reprèn, i el camió es pot salvar o perdre.
+- `test_vehicles_missions.gd` i `test_tren.gd`: com s'aconsegueix cada vehicle, on s'aparquen, la missió del tren, el bitllet i les parades.
+- `test_mutant_bear.gd`: el model de l'ós, el seu costat cec i les seves decisions.
 - `test_travel_events.gd`: tots els JSON són vàlids, cada resposta porta a algun lloc i el sorteig desat no canvia.
 - Ampliar `test_ciudad_caos.gd` i `test_provincial_map.gd`, que avui comproven el bloqueig i els costos antics.
 - Les auditories de col·locació, a cada escena nova.

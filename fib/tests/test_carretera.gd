@@ -5,7 +5,7 @@ extends McpTestSuite
 
 const WORLD := preload("res://scripts/travel/road/road_world.gd")
 const TABLE := "res://scripts/travel/road/carretera_%s.gd"
-const PLACES: Array[String] = ["bandits", "gossos", "comboi", "escorta"]
+const PLACES: Array[String] = ["bandits", "gossos", "comboi", "escorta", "os", "supermercat", "gasolinera"]
 const CAR := VehicleCatalog.UTILITARI
 const MIN_PIECES := 12
 
@@ -30,6 +30,7 @@ func teardown() -> void:
 
 
 func _restart() -> void:
+	RoadTerrain.shape_for(false, [])
 	GameState.start_new_character("Prova carretera", GameState.GENDER_MALE, {})
 	GameState.first_mission = false
 	GameState.woke_up = true
@@ -105,11 +106,18 @@ func _check_place(place: String) -> void:
 		for p: Array in enemy["ruta"]:
 			var at := RoadTerrain.at(p[0], p[1])
 			spots.append([[at.x, at.y, at.z], "enemic a %s" % str(p)])
+	for person: Dictionary in world.call("taula", "GENT", []):
+		var at := RoadTerrain.at(person["pos"][0], person["pos"][1])
+		spots.append([[at.x, at.y, at.z], person["nom"]])
 	for piece: Dictionary in world.get("posades"):
 		for shape: CollisionShape3D in (piece["node"] as Node3D).find_children("*", "CollisionShape3D", true, false):
 			var box := shape.shape as BoxShape3D
 			for spot: Array in spots:
 				var local := shape.global_transform.affine_inverse() * Vector3(spot[0][0], shape.global_position.y, spot[0][2])
+				var top := shape.global_position.y + box.size.y * 0.5
+				var floor_y := shape.global_position.y - box.size.y * 0.5
+				if floor_y > float(spot[0][1]) + 1.9 or top < float(spot[0][1]) + 0.3:
+					continue  # És un sostre o el terra.
 				var inside: bool = absf(local.x) < box.size.x * 0.5 + 0.35 and absf(local.z) < box.size.z * 0.5 + 0.35
 				assert_false(inside, "%s: %s dins de %s" % [place, spot[1], piece["nom"]])
 
@@ -130,6 +138,18 @@ func test_escort_place() -> void:
 	_check_place("escorta")
 
 
+func test_bear_place() -> void:
+	_check_place("os")
+
+
+func test_supermarket_place() -> void:
+	_check_place("supermercat")
+
+
+func test_petrol_station_place() -> void:
+	_check_place("gasolinera")
+
+
 ## Cap paret, camió ni barricada no es fica dins d'una altra peça sòlida (les `RV_*` no les mira la revisió
 ## de les maquetes).
 func test_solid_pieces_do_not_overlap() -> void:
@@ -145,7 +165,8 @@ func test_solid_pieces_do_not_overlap() -> void:
 		var check := MaquetaCheck.new()
 		for i in boxes.size():
 			for j in range(i + 1, boxes.size()):
-				if boxes[i][0]["node"] == boxes[j][0]["node"]:
+				# Els mòduls del kit d'obra estan fets per encaixar a les cantonades.
+				if boxes[i][0]["node"] == boxes[j][0]["node"] or (String(boxes[i][0]["nom"]).begins_with("KC_Mod") and String(boxes[j][0]["nom"]).begins_with("KC_Mod")):
 					continue
 				var bite := check._bite(boxes[i][1], boxes[j][1])
 				assert_true(bite < 0.2, "%s: %s amb %s, %.2f m" % [place, boxes[i][0]["nom"], boxes[j][0]["nom"], bite])
@@ -225,6 +246,64 @@ func _scene() -> Node3D:
 	track(scene)
 	_root().add_child(scene)
 	return scene
+
+
+# --- Els llocs amb gent --------------------------------------------------------------
+
+func _folk(encounter: RoadEncounter) -> Array[NPC]:
+	return encounter._folk
+
+
+func test_people_are_peaceful_and_never_block_the_way() -> void:
+	for place in ["supermercat", "gasolinera"]:
+		var world := _world(place)
+		var encounter := _encounter(world)
+		assert_true(encounter.is_clear(), "%s: sempre es pot marxar" % place)
+		assert_eq(_folk(encounter).size(), (world.call("taula", "GENT", []) as Array).size())
+		for npc in _folk(encounter):
+			assert_false(npc.is_hostile(), npc.display_name)
+			assert_true(FileAccess.file_exists("res://dialogues/%s.json" % npc.dialogue_id), "%s ha de tenir conversa" % npc.display_name)
+
+
+func test_hitting_one_angers_them_all() -> void:
+	var encounter := _encounter(_world("gasolinera"))
+	_folk(encounter)[1].take_damage(Attribute.PLOM, 5.0)
+	encounter._physics_process(0.1)
+	for npc in _folk(encounter):
+		assert_true(npc.is_hostile(), npc.display_name)
+	assert_false(encounter.has_owner(), "Ja no queda ningú a qui robar d'amagat")
+
+
+func _owned_boxes(scene: Node) -> Array:
+	return scene.get_children().filter(func(n: Node) -> bool: return n is LootContainer and (n as LootContainer).stealing.is_valid())
+
+
+## Agafar el que té amo és robar, tret que te n'hagin donat permís; el permís no val per a la pròxima carretera.
+func test_owned_things_are_stolen_unless_allowed() -> void:
+	var journey := _drive("gasolinera_del_pou")
+	journey.enter_road("gasolinera_del_pou", _road_choice("gasolinera_del_pou", Journey.VEHICLE))
+	var scene := _scene()
+	var boxes := _owned_boxes(scene)
+	assert_eq(boxes.size(), 4)
+	var box: LootContainer = boxes[0]
+	assert_eq(box._interact_verb(), "Robar [E]")
+	DialogueManager.set_flag("carretera_permis", true)
+	assert_eq(box._interact_verb(), "Obrir [E]")
+	GameState.road.clear_site()
+	assert_false(bool(DialogueManager.get_flag("carretera_permis", false)), "La pròxima vegada és un altre lloc")
+
+
+func test_the_warehouse_dogs_are_a_favour_to_amparo() -> void:
+	var journey := _drive("supermercat_habitat")
+	journey.enter_road("supermercat_habitat", _road_choice("supermercat_habitat", Journey.VEHICLE))
+	var scene := _scene()
+	assert_eq(scene.encounter.left(), 3)
+	for dog: Enemy in scene.encounter._enemies.duplicate():
+		dog.take_damage(Attribute.PLOM, 9999.0)
+	assert_true(bool(DialogueManager.get_flag("carretera_gossos_morts", false)))
+	assert_true(DialogueManager.start_dialogue(&"carretera_amparo", "Amparo"))
+	assert_contains(String(DialogueManager.get_current_node().get("text", "")), "Fa estona que no els sento")
+	DialogueManager.end_dialogue()
 
 
 # --- L'escorta ---------------------------------------------------------------------
@@ -357,7 +436,8 @@ func test_a_trip_can_be_saved_on_the_road() -> void:
 
 func test_every_way_out_has_a_text() -> void:
 	for case: Array in [["carretera_tallada", Journey.VEHICLE], ["carretera_tallada", Journey.WALK], ["gossos_al_voral", Journey.VEHICLE],
-			["gossos_al_voral", Journey.WALK], ["comboi_caigut", Journey.VEHICLE], ["comboi_caigut", Journey.WALK], ["escorta", Journey.CARAVAN]]:
+			["gossos_al_voral", Journey.WALK], ["comboi_caigut", Journey.VEHICLE], ["comboi_caigut", Journey.WALK], ["escorta", Journey.CARAVAN],
+			["os_a_la_carretera", Journey.VEHICLE], ["os_a_la_carretera", Journey.WALK]]:
 		var journey := _drive()
 		for exit in Journey.EXITS:
 			journey.enter_road(case[0], _road_choice(case[0], case[1]))

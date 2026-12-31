@@ -19,6 +19,7 @@ const STRIP_HEIGHT := 92.0
 const SOUNDS := {
 	Journey.VEHICLE: [&"generator", 1.45, -14.0],
 	Journey.CARAVAN: [&"generator", 0.95, -17.0],
+	Journey.TRAIN: [&"generator", 0.72, -14.0],
 	Journey.WALK: [&"wind", 1.0, -12.0],
 }
 
@@ -208,7 +209,7 @@ func _shown_readouts() -> Array[String]:
 			out.append_array(["tank", "rations"])
 		Journey.WALK:
 			out.append("rations")
-		Journey.CARAVAN:
+		Journey.CARAVAN, Journey.TRAIN:
 			out.append("vaines")
 	return out
 

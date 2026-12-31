@@ -1,0 +1,93 @@
+{
+  "npc_id": "carretera_amparo",
+  "display_name": "Amparo",
+  "start_node": "inici",
+  "condition_start": [
+    {"condition": {"flag": "carretera_amparo_agraida"}, "node": "amiga"},
+    {"condition": {"flag": "carretera_gossos_morts"}, "node": "gossos_morts"}
+  ],
+  "nodes": {
+    "inici": {
+      "speaker": "Amparo",
+      "text": "Les mans, on les vegi. Així.\n\nAixò és una botiga. Es mira, es paga i es tanca la porta en sortir. Si has vingut a una altra cosa, l'escopeta també és de la botiga.",
+      "choices": [
+        {"label": "Què tens per vendre?", "action": "open_shop", "vendor": "carretera_amparo"},
+        {"label": "Què se sent darrere la persiana?", "next": "gossos"},
+        {"label": "Viviu aquí, tots dos?", "next": "casa"},
+        {"label": "Buida els prestatges. No pago.", "condition": {"flag": "carretera_permis", "value": false}, "check": {"attr": "violencia", "min": 18}, "effects": [], "next": "por", "next_fail": "prou"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "gossos": {
+      "speaker": "Amparo",
+      "text": "Gossos. Fa tres nits va caure la paret del darrere i s'hi van ficar. Vaig baixar la persiana i des d'aleshores els sento sopar cada vespre. El meu sopar.\n\nTreu-los i el que quedi al magatzem és teu. A mi deixa'm la botiga i una nit de dormir.",
+      "choices": [
+        {"label": "Per on s'hi entra?", "next": "entrada"},
+        {"label": "Què tens per vendre?", "action": "open_shop", "vendor": "carretera_amparo"},
+        {"label": "M'ho pensaré.", "next": null}
+      ]
+    },
+    "entrada": {
+      "speaker": "Amparo",
+      "text": "Per on van entrar ells: dona la volta a la casa. La persiana no la penso pujar, ni que m'ho demanis bé.\n\nN'hi ha un que treu escuma. Aquell, el primer.",
+      "choices": [
+        {"label": "Vaig a mirar-ho.", "next": null}
+      ]
+    },
+    "casa": {
+      "speaker": "Amparo",
+      "text": "Jo, des que vaig enterrar el meu home al costat del contenidor. En Nando, des que el vaig trobar dins d'un carretó, tapat amb bosses. Devia tenir dos anys.\n\nNo era a la llista, però me'l vaig quedar.",
+      "choices": [
+        {"label": "No us n'heu volgut anar mai?", "next": "anar"},
+        {"label": "Què se sent darrere la persiana?", "next": "gossos"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "anar": {
+      "speaker": "Amparo",
+      "text": "On? La gent que passa ve de llocs, i cap no en ve contenta. Aquí tinc sostre, estufa i una porta que tanca.\n\nTancava.",
+      "choices": [
+        {"label": "Què se sent darrere la persiana?", "next": "gossos"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "por": {
+      "speaker": "Amparo",
+      "text": "Nando, no et moguis. No et moguis.\n\nAgafa el que vulguis dels prestatges i vés-te'n. I recorda't de la cara que fas ara, perquè jo me'n recordaré.",
+      "effects": [{"flag": "carretera_permis"}],
+      "choices": [
+        {"label": "Molt assenyada.", "next": null}
+      ]
+    },
+    "prou": {
+      "speaker": "Amparo",
+      "text": "Mira que t'ho he dit al principi.",
+      "choices": [
+        {"label": "(Defensar-te.)", "action": "combat"}
+      ]
+    },
+    "gossos_morts": {
+      "speaker": "Amparo",
+      "text": "Fa estona que no els sento. En Nando diu que ha comptat els lladrucs i que ja no n'hi ha cap.\n\nNo m'agrada deure res a ningú. Té, i agafa el que vulguis dels prestatges. Avui paga la casa.",
+      "choices": [
+        {"label": "Bona nit, Amparo.", "effects": [{"flag": "carretera_amparo_agraida"}, {"flag": "carretera_permis"}, {"item": "racio", "count": 3}, {"xp": 60}], "next": null},
+        {"label": "Queda-t'ho. A vosaltres us fa més falta.", "effects": [{"flag": "carretera_amparo_agraida"}, {"xp": 90}], "next": "generos"}
+      ]
+    },
+    "generos": {
+      "speaker": "Amparo",
+      "text": "Ningú no diu això.\n\nSi tornes a passar i veus fum, truca abans d'entrar. A tu t'obriré.",
+      "choices": [
+        {"label": "Adéu, Amparo.", "next": null}
+      ]
+    },
+    "amiga": {
+      "speaker": "Amparo",
+      "text": "En Nando ja dorm. És la primera nit que no li he hagut de dir que callin els gossos.",
+      "choices": [
+        {"label": "Què tens per vendre?", "action": "open_shop", "vendor": "carretera_amparo"},
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

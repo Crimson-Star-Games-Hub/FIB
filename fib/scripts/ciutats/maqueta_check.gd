@@ -37,6 +37,9 @@ const TOGETHER := [
 	["MZ_PlazaFachada", "MZ_PlazaGradas"], ["MZ_PlazaGradas", "MZ_PlazaGradas"], ["MZ_SalaTrono", "MZ_PlazaGradas"],
 ]
 
+## Principi del nom de les peces que no són del Kit Ciudad: la reserva i El Raso.
+const OTHER_KITS: Array[String] = ["RV_", "RB_"]
+
 var defectes := PackedStringArray()
 var portes := 0
 var triangles := 0
@@ -84,10 +87,14 @@ func _tag(p: Dictionary) -> String:
 	return "%s (%.1f, %.2f, %.1f)" % [p["nom"], at.x, at.y, at.z]
 
 
+static func _other_kit(nom: String) -> bool:
+	return OTHER_KITS.any(func(prefix: String) -> bool: return nom.begins_with(prefix))
+
+
 func _names(world: Node) -> void:
 	for key: String in ["PECES", "TIRES", "RODES"]:
 		for row: Array in world.call("taula", key, []):
-			if not String(row[0]).begins_with("RV_") and not CityKit.catalog().has(row[0]):
+			if not _other_kit(row[0]) and not CityKit.catalog().has(row[0]):
 				_bad("FALTA", row[0])
 
 
@@ -104,7 +111,7 @@ func _boxes(p: Dictionary) -> Array[Dictionary]:
 func _ground(world: Node, placed: Array) -> void:
 	var grounds: Array = world.call("taula", "TERRES", [])
 	for p: Dictionary in placed:
-		if p["fons"] or String(p["nom"]).begins_with("RV_"):
+		if p["fons"] or _other_kit(p["nom"]):
 			continue
 		var y: float = p["node"].position.y
 		var under := -INF
@@ -129,7 +136,7 @@ func _ground(world: Node, placed: Array) -> void:
 func _rests(p: Dictionary, placed: Array) -> bool:
 	var at: Vector3 = p["node"].position
 	for q: Dictionary in placed:
-		if q == p or String(q["nom"]).begins_with("RV_"):
+		if q == p or _other_kit(q["nom"]):
 			continue
 		var local: Vector3 = (q["node"].transform as Transform3D).affine_inverse() * at
 		if CityKit.bounds(q["nom"]).grow(0.4).has_point(local):
@@ -150,7 +157,7 @@ func _limits(world: Node, placed: Array) -> void:
 func _overlaps(placed: Array) -> void:
 	var data: Array = []
 	for p: Dictionary in placed:
-		if p["fons"] or String(p["nom"]).begins_with("RV_"):
+		if p["fons"] or _other_kit(p["nom"]):
 			continue
 		data.append([p, _boxes(p), (p["node"].transform as Transform3D) * CityKit.bounds(p["nom"])])
 	for i in data.size():

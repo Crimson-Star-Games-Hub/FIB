@@ -1,0 +1,72 @@
+{
+  "npc_id": "camio_m_zero",
+  "display_name": "Camió militar",
+  "start_node": "lona",
+  "condition_start": [
+    {"condition": {"all": [{"flag": "camio_bateries"}, {"flag": "camio_corretges"}, {"flag": "camio_frens"}, {"flag": "camio_combustible"}]}, "node": "llest"},
+    {"condition": {"flag": "camio_vist"}, "node": "motor"}
+  ],
+  "nodes": {
+    "lona": {
+      "speaker": "narrador",
+      "text": "Un camió de l'exèrcit, amb la lona sencera. Al parabrisa hi ha una banya pintada en vermell: la Horda el va guanyar en alguna batalla.\n\nLes rodes no s'han mogut mai del lloc on el van deixar.",
+      "choices": [
+        {"label": "Obrir el capó.", "effects": [{"flag": "camio_vist"}], "next": "motor"},
+        {"label": "Deixar-ho estar.", "next": null}
+      ]
+    },
+    "motor": {
+      "speaker": "narrador",
+      "text": "Algú el va voler arreglar a cops de maça i es va cansar abans que el motor. Vol quatre bateries, dues corretges, 30 litres de combustible i els frens refets.",
+      "choices": [
+        {"label": "Connectar-hi quatre bateries.", "condition": {"all": [{"flag": "camio_bateries", "value": false}, {"item": "bateria", "min": 4}]}, "effects": [{"take_item": "bateria", "count": 4}, {"flag": "camio_bateries"}], "next": "peca"},
+        {"label": "Muntar-hi dues corretges.", "condition": {"all": [{"flag": "camio_corretges", "value": false}, {"item": "corretja_motor", "min": 2}]}, "effects": [{"take_item": "corretja_motor", "count": 2}, {"flag": "camio_corretges"}], "next": "peca"},
+        {"label": "Abocar-hi 30 L de combustible.", "condition": {"all": [{"flag": "camio_combustible", "value": false}, {"item": "combustible", "min": 30}]}, "effects": [{"take_item": "combustible", "count": 30}, {"flag": "camio_combustible"}], "next": "peca"},
+        {"label": "Refer els frens amb tres kits de reparació.", "condition": {"all": [{"flag": "camio_frens", "value": false}, {"item": "kit_reparacio", "min": 3}]}, "effects": [{"take_item": "kit_reparacio", "count": 3}, {"flag": "camio_frens"}], "next": "peca"},
+        {"label": "Refer els frens amb ferralla de la plaça.", "condition": {"all": [{"flag": "camio_frens", "value": false}, {"flag": "camio_ferralla", "value": false}]}, "check": {"attr": "mecanica", "min": 24}, "effects": [{"flag": "camio_ferralla"}], "next": "ferralla", "next_fail": "ferralla_malament"},
+        {"label": "Tancar el capó.", "next": null}
+      ]
+    },
+    "peca": {
+      "speaker": "narrador",
+      "text": "Una cosa menys. El camió no diu res, però sembla que pesi una mica menys.",
+      "choices": [
+        {"label": "Tornar a mirar el motor.", "next": "motor", "next_if": [{"condition": {"all": [{"flag": "camio_bateries"}, {"flag": "camio_corretges"}, {"flag": "camio_frens"}, {"flag": "camio_combustible"}]}, "next": "llest"}]},
+        {"label": "Tancar el capó.", "next": null}
+      ]
+    },
+    "ferralla": {
+      "speaker": "narrador",
+      "text": "Mitja armadura, una olla i el fre d'un tramvia. No és bonic. Frena.",
+      "effects": [{"flag": "camio_frens"}],
+      "choices": [
+        {"label": "Tornar a mirar el motor.", "next": "motor", "next_if": [{"condition": {"all": [{"flag": "camio_bateries"}, {"flag": "camio_corretges"}, {"flag": "camio_combustible"}]}, "next": "llest"}]},
+        {"label": "Tancar el capó.", "next": null}
+      ]
+    },
+    "ferralla_malament": {
+      "speaker": "narrador",
+      "text": "El pedal baixa fins al terra i s'hi queda. Amb ferralla no se'n sortirà ningú: calen peces de debò.",
+      "effects": [{"flag": "camio_ferralla"}],
+      "choices": [
+        {"label": "Tornar a mirar el motor.", "next": "motor"},
+        {"label": "Tancar el capó.", "next": null}
+      ]
+    },
+    "llest": {
+      "speaker": "narrador",
+      "text": "Ho té tot. No té clau: té un botó, vermell, que ningú no deu haver gosat prémer.",
+      "choices": [
+        {"label": "Prémer el botó.", "effects": [{"flag": "camio_engegat"}, {"give_vehicle": "camio"}, {"xp": 160}], "next": "arrenca"},
+        {"label": "Encara no.", "next": null}
+      ]
+    },
+    "arrenca": {
+      "speaker": "narrador",
+      "text": "Tremola el camió, tremola la plaça i cauen dues teules. Qui l'havia guanyat ja sap que l'ha perdut.",
+      "choices": [
+        {"label": "Tancar el capó.", "next": null}
+      ]
+    }
+  }
+}

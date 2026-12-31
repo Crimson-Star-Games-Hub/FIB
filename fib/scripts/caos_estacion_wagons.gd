@@ -17,6 +17,7 @@ const IRON := Color(0.15, 0.14, 0.13)
 const RUST := Color(0.38, 0.21, 0.13)
 const WOOD := Color(0.36, 0.26, 0.17)
 const ROOF := Color(0.30, 0.28, 0.25)
+const GREEN := Color(0.17, 0.27, 0.20)
 
 ## Furgons: [nom, x, z, llarg, color, matrícula, porta oberta].
 const BOXCARS := [
@@ -29,7 +30,8 @@ var _b
 var _rng := RandomNumberGenerator.new()
 
 
-func _init(builder) -> void:
+## Sense `builder` (el tren, que surt en altres escenes) la col·lisió es fa aquí.
+func _init(builder = null) -> void:
 	_b = builder
 	_rng.seed = 1104
 
@@ -38,9 +40,10 @@ func build(root: Node3D) -> void:
 	for w: Array in BOXCARS:
 		_boxcar(root, w)
 	_tanker(root, "CisternaVerd", Vector3(24.0, 0.0, 12.0), 8.8)
-	_coach(root, "CotxePassatgers", Vector3(22.5, 0.0, 17.0), 13.4)
+	coach(root, "CotxePassatgers", Vector3(22.5, 0.0, 17.0), 13.4)
 	_flatbed(root, "PlataformaCàrrega", Vector3(-25.5, 0.0, 17.0), 11.0, false)
-	_flatbed(root, "PlataformaFerros", Vector3(-22.0, 0.0, 27.0), 10.8, true)
+	# Contra el topall: la quarta via ha de quedar lliure per al tren (`TrainCar`).
+	_flatbed(root, "PlataformaFerros", Vector3(33.0, 0.0, 27.0), 10.8, true)
 
 
 func _start(root: Node3D, name: String, pos: Vector3, size: Vector3) -> Array:
@@ -48,7 +51,17 @@ func _start(root: Node3D, name: String, pos: Vector3, size: Vector3) -> Array:
 	node.name = name
 	node.position = pos
 	root.add_child(node)
-	_b.add_collision_box(node, size, Vector3(0.0, size.y * 0.5, 0.0), 0.0, "ColisioVago")
+	if _b != null:
+		_b.add_collision_box(node, size, Vector3(0.0, size.y * 0.5, 0.0), 0.0, "ColisioVago")
+	else:
+		var body := StaticBody3D.new()
+		body.name = "ColisioVago"
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		shape.shape.size = size
+		shape.position.y = size.y * 0.5
+		body.add_child(shape)
+		node.add_child(body)
 	return [node, MESH.new(node, "Vago", MATERIALS.pieces())]
 
 
@@ -203,13 +216,13 @@ func _tanker(root: Node3D, name: String, pos: Vector3, length: float) -> void:
 	mesh.commit()
 
 
-## Cotxe de segona amb balconet a cada cap, verd per sota i crema a les finestres.
-func _coach(root: Node3D, name: String, pos: Vector3, length: float) -> void:
+## Cotxe de segona amb balconet a cada cap: `low` per sota i crema a les finestres. `plate`: matrícula, o res.
+func coach(root: Node3D, name: String, pos: Vector3, length: float, low := GREEN, bays := 8, plate := "LEVANTE 3051") -> Node3D:
 	var made := _start(root, name, pos, Vector3(length, 3.9, 2.75))
 	var node: Node3D = made[0]
 	var mesh = made[1]
 	var half := length * 0.5
-	var green := Color(0.17, 0.27, 0.20)
+	var green := low
 	var cream := Color(0.72, 0.66, 0.50)
 	var top := 3.50
 	_chassis(mesh, length, [-half + 1.5, -half + 3.3, half - 3.3, half - 1.5])
@@ -217,7 +230,6 @@ func _coach(root: Node3D, name: String, pos: Vector3, length: float) -> void:
 	var wall := half - 0.95
 	mesh.box(&"obra", Vector3(0.0, 1.75, 0.0), Vector3(wall * 2.0 - 0.1, 1.05, 2.36), green.darkened(0.7))
 	mesh.box(&"obra", Vector3(0.0, 2.90, 0.0), Vector3(wall * 2.0 - 0.1, 1.24, 1.6), Color(0.05, 0.045, 0.04))
-	var bays := 8
 	var step := wall * 2.0 / bays
 	for s: float in [-1.0, 1.0]:
 		var f := STONE.frame(Vector3(0.0, 0.0, s * HALF), Vector3(0.0, 0.0, s))
@@ -235,7 +247,8 @@ func _coach(root: Node3D, name: String, pos: Vector3, length: float) -> void:
 				STONE.box(mesh, &"metall", f, Vector3(x, 2.86, -0.035), Vector3(step - 0.27, 0.045, 0.04), cream.darkened(0.3))
 			# Cortina a mitges.
 			STONE.box(mesh, &"tela", f, Vector3(x - 0.22, 2.84, -0.14), Vector3((step - 0.4) * _rng.randf_range(0.25, 0.6), 0.74, 0.02), Color(0.50, 0.20, 0.15))
-		SIGNS.place(node, null, "LEVANTE 3051", f * Vector3(0.0, 1.78, 0.034), f.basis, 1.28, 0.0)
+		if plate != "":
+			SIGNS.place(node, null, plate, f * Vector3(0.0, 1.78, 0.034), f.basis, 1.28, 0.0)
 		# Testera amb porta i balconet.
 		var e := STONE.frame(Vector3(s * wall, 0.0, 0.0), Vector3(s, 0.0, 0.0))
 		STONE.box(mesh, &"xapa", e, Vector3(0.0, 2.35, -0.05), Vector3(HALF * 2.0 - 0.02, 2.28, 0.10), green)
@@ -253,6 +266,7 @@ func _coach(root: Node3D, name: String, pos: Vector3, length: float) -> void:
 	for k in 4:
 		STONE.lathe(mesh, &"xapa", Vector3((k - 1.5) * 2.6, top + 0.42, 0.0), [[0.12, 0.0], [0.12, 0.14], [0.21, 0.16], [0.17, 0.27], [0.004, 0.31]], ROOF.lightened(0.1), 10)
 	mesh.commit()
+	return node
 
 
 func _flatbed(root: Node3D, name: String, pos: Vector3, length: float, iron_load: bool) -> void:

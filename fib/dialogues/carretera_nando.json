@@ -1,0 +1,34 @@
+{
+  "npc_id": "carretera_nando",
+  "display_name": "Nando",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Nando",
+      "text": "L'Amparo diu que no parli amb els clients. Però ets el primer client de la setmana, o sigui que no sé ben bé què vol que practiqui.",
+      "text_variants": [
+        {"condition": {"flag": "carretera_gossos_morts"}, "text": "Els he comptat des d'aquí. Un, dos i el de l'escuma. Jo també ho hauria fet, eh? Només que l'Amparo no em deixa."}
+      ],
+      "choices": [
+        {"label": "Quants gossos hi ha?", "condition": {"flag": "carretera_gossos_morts", "value": false}, "next": "gossos"},
+        {"label": "És la teva àvia?", "next": "avia"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "gossos": {
+      "speaker": "Nando",
+      "text": "Tres. Dos són normals. Normals d'ara, vull dir. L'altre treu escuma i els altres dos li deixen el millor lloc.\n\nUn surt de tant en tant a prendre el sol, aquí darrere. Quan surt, a dins només en queden dos.",
+      "choices": [
+        {"label": "És la teva àvia?", "next": "avia"},
+        {"label": "Gràcies.", "next": null}
+      ]
+    },
+    "avia": {
+      "speaker": "Nando",
+      "text": "És l'Amparo. Em va trobar en un carretó, al passadís de les galetes. Diu que feia cara d'estar d'oferta.",
+      "choices": [
+        {"label": "Adéu, Nando.", "next": null}
+      ]
+    }
+  }
+}

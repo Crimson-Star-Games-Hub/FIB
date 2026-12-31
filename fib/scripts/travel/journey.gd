@@ -12,6 +12,7 @@ const PDATA := preload("res://scripts/provincial_map_data.gd")
 const WALK := "peu"
 const VEHICLE := "vehicle"
 const CARAVAN := "caravana"
+const TRAIN := "tren"
 ## Com es pot sortir d'una escena de carretera, i la clau de la resposta que diu a quin node porta: amb el pas
 ## lliure, sense que t'hagin vist, fent mitja volta o perdent el que es defensava.
 const EXITS: Array[String] = ["next", "next_pass", "next_turn", "next_fail"]
@@ -20,7 +21,7 @@ const ROAD_ARRIVAL := &"carretera"
 
 var from: StringName
 var to: StringName
-## El de `TravelInfo`: a peu, amb caravana o l'id d'un vehicle.
+## El de `TravelInfo`: a peu, amb caravana, amb tren o l'id d'un vehicle.
 var mode: StringName
 var km := 0
 var hours := 0.0
@@ -73,6 +74,8 @@ static func start(from_id: StringName, to_id: StringName, travel_mode: StringNam
 func kind() -> String:
 	if VehicleCatalog.has(mode):
 		return VEHICLE
+	if mode == TravelInfo.TRAIN:
+		return TRAIN
 	return WALK if PDATA.same_province(from, to) else CARAVAN
 
 

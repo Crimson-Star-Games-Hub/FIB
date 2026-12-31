@@ -1,0 +1,15 @@
+{
+  "title": "Alimentación 24 horas",
+  "type": "lloc",
+  "modes": ["vehicle", "peu"],
+  "nodes": {
+    "inici": {
+      "text": "Veus un supermercat. El rètol encara es llegeix, els vidres hi són gairebé tots i de la teulada en surt un fil de fum.\n\nAlgú ha escombrat l'entrada.",
+      "choices": [
+        {"label": "Aturar-t'hi.", "scene": "supermercat", "next": "marxa"},
+        {"label": "Seguir endavant.", "next": null}
+      ]
+    },
+    "marxa": {"text": "Al cap d'una estona encara fas olor de detergent, de llenya i de gat. No has vist cap gat."}
+  }
+}

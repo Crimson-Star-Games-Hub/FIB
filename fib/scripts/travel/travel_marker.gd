@@ -43,6 +43,8 @@ func _draw() -> void:
 	draw_set_transform(pos, 0.0, Vector2(-FIGURE if points[-1].x < points[0].x else FIGURE, FIGURE))
 	if kind == Journey.WALK:
 		_draw_walker()
+	elif kind == Journey.TRAIN:
+		_draw_train()
 	else:
 		_draw_car(kind == Journey.CARAVAN)
 	draw_set_transform(Vector2.ZERO)
@@ -59,6 +61,17 @@ func _draw_car(truck: bool) -> void:
 	for x: float in [-6.5, 6.5]:
 		draw_circle(Vector2(x, 4.5), 3.4, INK)
 		draw_circle(Vector2(x, 4.5), 2.3, ROAD)
+
+
+## Cotxe de tren de perfil: caixa llarga amb finestres, coberta i dos parells de rodes sobre la via.
+func _draw_train() -> void:
+	draw_rect(Rect2(-13.0, -8.0, 26.0, 11.0), ROAD)
+	draw_rect(Rect2(-12.0, -10.0, 24.0, 1.4), ROAD)
+	for i in 5:
+		draw_rect(Rect2(-11.2 + i * 4.8, -6.2, 3.2, 3.6), INK)
+	for x: float in [-9.0, -4.8, 4.8, 9.0]:
+		draw_circle(Vector2(x, 4.4), 2.0, ROAD)
+	draw_line(Vector2(-15.0, 7.4), Vector2(15.0, 7.4), ROAD, 1.4, true)
 
 
 func _draw_walker() -> void:

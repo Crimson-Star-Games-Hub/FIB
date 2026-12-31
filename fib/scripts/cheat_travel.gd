@@ -1,7 +1,8 @@
 class_name CheatTravel
 extends VBoxContainer
 ## Bloc «Llocs i viatges» del menú de trampes: viatge lliure des del mapa, descobrir tots els llocs, saltar a
-## qualsevol escena, tenir el cotxe aquí mateix amb el dipòsit ple i triar què passarà al pròxim viatge.
+## qualsevol escena, tenir qualsevol vehicle aquí mateix amb el dipòsit ple, engegar el tren i triar què passarà
+## al pròxim viatge.
 
 ## Text per a la línia d'estat del menú.
 signal said(text: String)
@@ -14,6 +15,7 @@ const CAR_DISTANCE := 3.6
 
 var _free: CheckButton
 var _places: OptionButton
+var _vehicles: OptionButton
 var _events: OptionButton
 
 
@@ -34,7 +36,13 @@ func _ready() -> void:
 		_places.add_item(FreeTravel.scene_name(def))
 		_places.set_item_metadata(_places.item_count - 1, def.id)
 	_action(second, "ANAR-HI", _on_go)
-	_action(second, "COTXE AQUÍ, PLE", _on_car)
+	var third := _row()
+	_vehicles = _picker(third)
+	for id: StringName in VehicleCatalog.TYPES:
+		_vehicles.add_item(VehicleCatalog.display_name(id))
+		_vehicles.set_item_metadata(_vehicles.item_count - 1, id)
+	_action(third, "VEHICLE AQUÍ, PLE", _on_car)
+	_action(third, "ENGEGAR EL TREN", _on_train)
 	_events = _picker(_row())
 	_events.add_item("Pròxim viatge: el que toqui per sorteig")
 	for id: String in TravelEvents.all():
@@ -101,17 +109,24 @@ func _on_event(index: int) -> void:
 	said.emit("Al pròxim viatge passarà el que toqui" if index == 0 else "Tria un destí al mapa [M] o amb el cotxe")
 
 
-## Porta l'utilitari davant del jugador, encara que no el tingui.
+## El tren de La Estación a Puerto Hundido, sense fer la missió.
+func _on_train() -> void:
+	DialogueManager.set_flag(TrainLine.RUNNING, true)
+	GameState.discover_provincial_location(&"puerto_hundido")
+	said.emit("El tren ja va: s'hi puja a La Estación (Ciudad Caos) i a Puerto Hundido")
+
+
+## Porta el vehicle triat davant del jugador, encara que no el tingui.
 func _on_car() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	if player == null or GameState.current_provincial_location() == &"":
-		said.emit("Aquí no hi pot haver el cotxe: ves a El Raso o a l'entrada d'una capital")
+		said.emit("Aquí no hi pot haver cap vehicle: ves a El Raso o a l'entrada d'una capital")
 		return
-	var id := VehicleCatalog.UTILITARI
+	var id: StringName = _vehicles.get_selected_metadata()
 	var place: String = Registry.by_scene(get_tree().current_scene.scene_file_path).id
 	var at := player.global_position - player.global_basis.z * CAR_DISTANCE
 	var yaw := player.rotation.y + PI * 0.5
 	if not GameState.vehicles.grant(id, place, at, yaw):
 		GameState.vehicles.park(id, place, at, yaw)
 	GameState.vehicles.add_litres(id, float(VehicleCatalog.TYPES[id]["tank"]))
-	said.emit("Tens l'utilitari al davant, amb el dipòsit ple")
+	said.emit("%s: el tens al davant, amb el dipòsit ple" % VehicleCatalog.display_name(id))

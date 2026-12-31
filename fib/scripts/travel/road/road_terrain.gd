@@ -43,13 +43,27 @@ const GRAVEL_TINT := Vector3(0.50, 0.46, 0.39)
 ## Clapes de terra nua entre el matoll.
 const BARE := 0.55
 
+## Cota d'una esplanada i metres en què torna al relleu natural.
+const YARD_Y := 0.0
+const YARD_FADE := 8.0
+
 static var _noise: FastNoiseLite
+## Traçat de l'escena que es veu (`shape_for()`): amplada de la corba i esplanada plana al costat.
+static var _sway := SWAY
+static var _yard := Rect2()
+
+
+## Traçat d'una escena: `straight` fa la carretera recta (amb un edifici al costat, les coordenades de
+## carretera són les del món) i `yard` és l'esplanada `[x0, x1, z0, z1]`.
+static func shape_for(straight: bool, yard: Array) -> void:
+	_sway = 0.0 if straight else SWAY
+	_yard = Rect2(yard[0], yard[2], yard[1] - yard[0], yard[3] - yard[2]) if yard.size() == 4 else Rect2()
 
 
 ## Eix de la carretera a cada `z`.
 static func center(z: float) -> float:
 	var over := maxf(absf(z) - BEND_Z, 0.0)
-	return SWAY * sin(z * SWAY_FREQ) + BEND * over * over
+	return _sway * sin(z * SWAY_FREQ) + BEND * over * over
 
 
 static func slope(z: float) -> float:
@@ -96,7 +110,15 @@ static func height(x: float, z: float) -> float:
 		out += wild * ROLL * (_noise.get_noise_2d(x, z) + 0.35)
 		var hill := smoothstep(HILL_IN, HILL_OUT, d)
 		out += hill * HILL * (1.0 + 0.45 * _noise.get_noise_2d(x * 0.4 + 90.0, z * 0.4))
-	return out
+	return lerpf(out, YARD_Y, _yard_part(x, z))
+
+
+## 1 dins de l'esplanada i 0 lluny. Només n'hi ha a les escenes de carretera recta.
+static func _yard_part(x: float, z: float) -> float:
+	if not _yard.has_area():
+		return 0.0
+	var out := Vector2(maxf(_yard.position.x - x, x - _yard.end.x), maxf(_yard.position.y - z, z - _yard.end.y))
+	return 1.0 - smoothstep(0.0, YARD_FADE, out.max(Vector2.ZERO).length())
 
 
 ## Vermell: pols del voral (1) o mata baixa (0). Verd: roderes dels vorals.

@@ -13,6 +13,8 @@ const FREE_TEXT := {
 	Journey.CARAVAN: "Ja no dispara ningú. El traginer compta forats a la caixa del camió i, per primera vegada, no en dona la culpa a ningú.",
 	Journey.WALK: "Darrere teu no et segueix ningú. Davant, la carretera continua com si res.",
 }
+## En un lloc que no barra el pas (una botiga, una gasolinera).
+const PLACE_TEXT := "El camí continua on el vas deixar. Aquí la gent mira qui se'n va amb la mateixa atenció que qui arriba."
 const BLOCKED_TEXT := "Encara hi ha qui no et vol deixar passar."
 
 var _panel: ChoicePanel
@@ -31,7 +33,8 @@ func open_for(free: bool) -> void:
 	var journey := GameState.road.journey
 	var kind := journey.kind()
 	visible = true
-	_panel.open("A la carretera", FREE_TEXT[kind] if free else BLOCKED_TEXT)
+	var free_text: String = PLACE_TEXT if TravelEvents.type_of(journey.road["event"]) == TravelEvents.PLACE else FREE_TEXT[kind]
+	_panel.open("A la carretera", free_text if free else BLOCKED_TEXT)
 	if free:
 		_panel.add_choice("Seguir el viatge.", left.emit.bind("next"))
 	else:

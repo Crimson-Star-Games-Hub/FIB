@@ -15,6 +15,28 @@
       ],
       "choices": [
         {"label": "Un plat de sopa, sisplau.", "condition": {"all": [{"flag": "govern_raso", "value": "andres"}, {"daily": "sopa_parroquia"}]}, "effects": [{"daily": "sopa_parroquia"}, {"heal": 30}], "next": "sopa"},
+        {"label": "El cotxe oficial, de qui és ara?", "condition": {"all": [{"flag": "berlina_donada", "value": false}, {"any": [{"flag": "govern_raso", "value": "carlos"}, {"flag": "govern_raso", "value": "andres"}, {"flag": "govern_raso", "value": "garcia"}, {"flag": "govern_raso", "value": "vandalo"}]}]}, "next": "berlina"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "berlina": {
+      "speaker": "Gent del govern",
+      "text": "Teu, si el vols.",
+      "text_variants": [
+        {"condition": {"flag": "govern_raso", "value": "carlos"}, "text": "En Carlos no hi pujarà mai: diu que encara fa olor de l'altre. Té les claus damunt la taula amb el teu nom en un paper.\n\nNo és un regal. És que vol que se sàpiga qui el va ajudar."},
+        {"condition": {"flag": "govern_raso", "value": "andres"}, "text": "El rector va a peu a tot arreu. Vam voler vendre'l per comprar farina i ningú no tenia tants diners.\n\nDiu que te l'emportis tu, que almenys en faràs alguna cosa."},
+        {"condition": {"flag": "govern_raso", "value": "garcia"}, "text": "Ho vam votar. Onze a favor que te'l quedessis, nou que en féssim un galliner i dos que es van adormir.\n\nEm toca donar-te les claus a mi."},
+        {"condition": {"flag": "govern_raso", "value": "vandalo"}, "text": "El vam trobar al pati de l'Ajuntament. Els meus el volien cremar, i jo també, però gasta tant que t'arruïnarà a tu sol.\n\nQueda-te'l. Considera-ho una venjança."}
+      ],
+      "choices": [
+        {"label": "Me l'emporto.", "effects": [{"flag": "berlina_donada"}, {"give_vehicle": "berlina"}], "next": "berlina_claus"},
+        {"label": "Encara no.", "next": null}
+      ]
+    },
+    "berlina_claus": {
+      "speaker": "Gent del govern",
+      "text": "És a la sortida del poble, amb els altres cotxes. El cendrer és ple. No és cosa nostra.",
+      "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },

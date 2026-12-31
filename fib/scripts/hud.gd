@@ -583,6 +583,11 @@ func _open_caravan_map() -> void:
 	_open_modal(&"map", _map, _map.open_caravan)
 
 
+## Mapa global amb l'altra punta de la línia, obert des del tren (`TrainCar`).
+func open_train_map() -> void:
+	_open_modal(&"map", _map, _map.open_train)
+
+
 ## Mapa global per triar destí amb un vehicle (`VehicleScreen`).
 func open_vehicle_map(vehicle: StringName) -> void:
 	_open_modal(&"map", _map, _map.open_vehicle.bind(vehicle))

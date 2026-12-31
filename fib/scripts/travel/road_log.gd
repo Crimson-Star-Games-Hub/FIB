@@ -60,11 +60,11 @@ func close_draw(event_ids: Array) -> void:
 			_seen.append(id)
 
 
-## Oblida els morts, els ferits i les caixes de l'última escena de carretera: la pròxima és nova.
+## Oblida els morts, els ferits, les caixes i el que s'hi va parlar a l'última escena de carretera: la pròxima és nova.
 func clear_site() -> void:
-	for memory: Dictionary in [GameState.dead_enemies, GameState.actor_states, GameState.looted_items]:
+	for memory: Dictionary in [GameState.dead_enemies, GameState.actor_states, GameState.looted_items, DialogueManager.flags]:
 		for id: String in memory.keys():
-			if id.begins_with(SITE):
+			if String(id).begins_with(SITE):
 				memory.erase(id)
 
 

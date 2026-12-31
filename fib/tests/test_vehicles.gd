@@ -173,13 +173,13 @@ func test_the_yard_shows_the_car_only_where_it_is() -> void:
 	var here := VehicleYard.new()
 	here.place = "raso"
 	var there := VehicleYard.new()
-	there.place = "granada"
+	there.place = "barcelona"
 	for yard: VehicleYard in [here, there]:
 		Engine.get_main_loop().root.add_child(yard)
 		track(yard)
 	assert_eq(here.get_child_count(), 1)
 	assert_eq(there.get_child_count(), 0)
-	GameState.vehicles.park(CAR, "granada", Vector3.ZERO, 0.0)
+	GameState.vehicles.park(CAR, "barcelona", Vector3.ZERO, 0.0)
 	assert_eq(here.get_child_count(), 0)
 	assert_eq(there.get_child_count(), 1)
 

@@ -30,6 +30,7 @@ func _ready() -> void:
 	_build_soundscape()
 	_build_caravan()
 	_build_vehicles()
+	_build_train()
 	_after_arrival(arrival_id, arrived)
 
 
@@ -41,6 +42,7 @@ func arriba_caminant() -> void:
 	_build_soundscape()
 	_build_caravan()
 	_build_vehicles()
+	_build_train()
 	_after_arrival(arrival_id, true)
 
 
@@ -67,6 +69,15 @@ func _build_caravan() -> void:
 		"dialogue_id": &"caravana", "sleeps_at_night": false, "detection_radius": 4.2,
 		"position": def.caravan["position"], "yaw": def.caravan["yaw"],
 	})
+
+
+## El tren, si aquí hi ha parada.
+func _build_train() -> void:
+	var def := LocationRegistryScript.by_scene(scene_file_path)
+	if def != null and not def.train.is_empty():
+		var car := TrainCar.new()
+		car.setup(def.train)
+		add_child(car)
 
 
 ## Vehicles del jugador que són aparcats aquí.

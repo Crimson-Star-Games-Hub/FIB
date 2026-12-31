@@ -1,0 +1,19 @@
+{
+  "id": "quarta_via",
+  "name": "La quarta via",
+  "description": "A La Estación hi ha un cotxe de tren amb motor propi, i la via arriba fins a Puerto Hundido. El Chapista el pot fer anar.",
+  "auto_start": false,
+  "start_on_flag": "tren_encarrec",
+  "fail_on_flags": ["estacion_elchapista_mort"],
+  "objectives": [
+    {"id": "bateries", "xp": 40, "description": "Porta tres bateries a El Chapista", "type": "flag", "target": "tren_bateries", "value": true},
+    {"id": "corretja", "xp": 40, "description": "Porta-li una corretja de motor", "type": "flag", "target": "tren_corretja", "value": true},
+    {"id": "kits", "xp": 40, "description": "Porta-li dos kits de reparació", "type": "flag", "target": "tren_kits", "value": true},
+    {"id": "combustible", "xp": 40, "description": "Porta-li 20 L de combustible", "type": "flag", "target": "tren_combustible", "value": true},
+    {"id": "via", "xp": 60, "description": "Fes que El Corralero deixi passar el tren", "type": "flag", "target": "tren_via", "value": true},
+    {"id": "engegar", "xp": 60, "description": "Digues a El Chapista que l'engegui", "type": "flag", "target": "tren_en_marxa", "value": true, "show_if": {"all": [{"flag": "tren_bateries"}, {"flag": "tren_corretja"}, {"flag": "tren_kits"}, {"flag": "tren_combustible"}, {"flag": "tren_via"}]}}
+  ],
+  "rewards": {"xp": 0, "vaines": 40},
+  "reward_giver": "estacion_mecanico",
+  "reward_giver_name": "El Chapista"
+}

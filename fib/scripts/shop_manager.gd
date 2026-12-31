@@ -278,6 +278,27 @@ const VENDORS := {
 			"kit_reparacio": 1,
 		},
 	},
+	# Gent del camí (`carretera_supermercat.gd` i `carretera_gasolinera.gd`).
+	"carretera_amparo": {
+		"display_name": "Amparo · Alimentación 24 horas",
+		"catalog": {"racio": 6, "filets": 2, "cervesa": 5, "banda_medicinal": 1, "municio_escopeta": 12, "ganzua": 2},
+		"overrides": {
+			"racio": {
+				"buy_mult": 1.2, "sell_mult": 1.3,
+				"note": "Amb el magatzem perdut, cada llauna compta: ven cares les racions i les paga bé.",
+			},
+		},
+	},
+	"carretera_benigno": {
+		"display_name": "En Benigno · gasolinera del Pou",
+		"catalog": {"combustible": 40, "kit_reparacio": 1, "ferralla": 4, "corretja_motor": 1},
+		"overrides": {
+			"combustible": {
+				"buy_mult": 1.35, "sell_mult": 0.7,
+				"note": "És l'únic combustible en molts quilòmetres, i ho sap.",
+			},
+		},
+	},
 	# La Estación (Ciudad Caos): mercat negre de La Sombra.
 	"estacion": {
 		"display_name": "La Sombra · mercado negro de La Estación",

@@ -42,6 +42,15 @@ const TURN_STEP_RATE := 1.4
 const DogLook := preload("res://scripts/dog_look.gd")
 const ACTION_BLEND := 0.07
 
+## El que canvia d'un animal a l'altre (`BearModel` en fa servir els seus).
+var model_path := MODEL_PATH
+var model_scale := MODEL_SCALE
+var model_yaw := MODEL_YAW
+var loops := LOOP_ANIMS
+var walk_speed_ref := 1.8
+var run_speed_min := RUN_SPEED_MIN
+var run_speed_ref := RUN_SPEED_REF
+
 var _model: Node3D
 var _animation_player: AnimationPlayer
 var _skeleton: Skeleton3D
@@ -63,29 +72,30 @@ func setup() -> void:
 	if _built:
 		return
 	_built = true
-	var packed := load(MODEL_PATH) as PackedScene
+	var packed := load(model_path) as PackedScene
 	if packed == null:
-		push_warning("MutantDogModel: no s'ha pogut carregar %s" % MODEL_PATH)
+		push_warning("MutantDogModel: no s'ha pogut carregar %s" % model_path)
 		return
 	_model = packed.instantiate() as Node3D
 	if _model == null:
 		return
 	_model.name = "DogVisual"
-	_model.rotation.y = MODEL_YAW
-	_model.scale = Vector3.ONE * MODEL_SCALE
+	_model.rotation.y = model_yaw
+	_model.scale = Vector3.ONE * model_scale
 	add_child(_model)
 	_animation_player = _find_animation_player(_model)
 	_skeleton = _find_skeleton(_model)
 	_collect_meshes(_model)
 	if _skeleton != null:
-		_look = DogLook.new()
+		_look = _make_look()
+	if _look != null:
 		_look.name = "Mirada"
 		_skeleton.add_child(_look)
 	for mi in _mesh_instances:
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		_prepare_materials(mi)
 	if _animation_player != null:
-		for anim_name in LOOP_ANIMS:
+		for anim_name in loops:
 			if _animation_player.has_animation(String(anim_name)):
 				var anim := _animation_player.get_animation(String(anim_name))
 				if anim != null:
@@ -93,6 +103,10 @@ func setup() -> void:
 		if not _animation_player.animation_finished.is_connected(_on_animation_finished):
 			_animation_player.animation_finished.connect(_on_animation_finished)
 		_play_loop(ANIM_IDLE, 1.0)
+
+
+func _make_look() -> DogLook:
+	return DogLook.new()
 
 
 func _prepare_materials(mi: MeshInstance3D) -> void:
@@ -178,10 +192,10 @@ func update_locomotion(speed: float, yaw_rate := 0.0) -> void:
 		return
 	if absf(yaw_rate) > TURN_STEP_RATE:
 		speed = maxf(speed, WALK_SPEED_MIN)
-	if speed >= RUN_SPEED_MIN:
-		_play_loop(ANIM_RUN, clampf(speed / RUN_SPEED_REF, 0.75, RUN_RHYTHM_MAX))
+	if speed >= run_speed_min:
+		_play_loop(ANIM_RUN, clampf(speed / run_speed_ref, 0.75, RUN_RHYTHM_MAX))
 	elif speed >= WALK_SPEED_MIN:
-		_play_loop(ANIM_WALK, clampf(speed / 1.8, 0.7, 1.25))
+		_play_loop(ANIM_WALK, clampf(speed / walk_speed_ref, 0.7, 1.25))
 	else:
 		_play_loop(ANIM_IDLE, _idle_speed())
 

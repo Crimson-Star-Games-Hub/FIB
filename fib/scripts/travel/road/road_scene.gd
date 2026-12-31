@@ -10,11 +10,14 @@ const LOOT_KIND := LootContainer.Kind.CAIXA
 ## Botins d'una sola cosa, que no són a `LootPropCatalog`: objecte, quants com a mínim i com a màxim.
 const SINGLE := {"combustible": [&"combustible", 3, 6]}
 
-## Quina carretera es veu en obrir l'escena sola: `bandits`, `gossos`, `comboi` o `escorta`.
+## Quina carretera es veu en obrir l'escena sola: `bandits`, `gossos`, `comboi`, `escorta`, `os`,
+## `supermercat` o `gasolinera`.
 @export var place := "bandits"
 
 var encounter: RoadEncounter
 var truck: RoadTruck
+## El món de l'escena (`road_world.gd`).
+var _world: Node3D
 
 
 ## No crida la base: aquí el viatge no s'ha acabat.
@@ -31,6 +34,7 @@ func _enter_tree() -> void:
 
 func _after_arrival(_arrival_id: StringName, _arrived: bool) -> void:
 	var world: Node3D = get_node("World")
+	_world = world
 	var start: Array = world.call("taula", "ARRIBADA", [])
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	player.global_position = Vector3(start[0], start[1], start[2])
@@ -46,7 +50,10 @@ func _after_arrival(_arrival_id: StringName, _arrived: bool) -> void:
 
 
 func _on_cleared() -> void:
-	get_tree().call_group("hud", "show_feedback", "LA CARRETERA ÉS LLIURE", "quest")
+	get_tree().call_group("hud", "show_feedback", String(_world.call("taula", "NET", "LA CARRETERA ÉS LLIURE")), "quest")
+	var flag := String(_world.call("taula", "FLAG_NET", ""))
+	if flag != "":
+		DialogueManager.set_flag(flag, true)
 
 
 ## El cotxe del jugador, o el camió que es defensa.
@@ -107,6 +114,16 @@ func _build_loot(world: Node3D) -> void:
 			ReservaAssets.spawn(self, row[0], at, yaw)
 		var single: Array = SINGLE.get(row[5], [])
 		var pool: Array = LootPropCatalog.pool_for(row[5]) if single.is_empty() else [single[0]]
-		LootPropCatalog.configure_for_prop(null, self, LOOT_KIND, at, yaw, pool, [], 0.0, row[6], row[7],
+		var box := LootPropCatalog.configure_for_prop(null, self, LOOT_KIND, at, yaw, pool, [], 0.0, row[6], row[7],
 			1 if single.is_empty() else single[1], 2 if single.is_empty() else single[2],
 			StringName("%sboti_%d" % [RoadLog.SITE, i]))
+		if row.size() > 8:
+			_own(box, String(world.call("taula", "PERMIS", "")))
+
+
+## Una caixa amb amo: agafar-ne res sense permís és robar, si algú ho veu.
+func _own(box: LootContainer, permit: String) -> void:
+	box.stealing = func() -> bool: return encounter.has_owner() and not bool(DialogueManager.get_flag(permit, false))
+	box.item_taken.connect(func(_id: StringName, _count: int) -> void:
+		if box.stealing.call() and encounter.catch_thief():
+			get_tree().call_group("hud", "show_feedback", "T'HAN VIST ROBAR", "damage"))

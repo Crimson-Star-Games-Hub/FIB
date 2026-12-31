@@ -168,6 +168,8 @@ static func _atlas(file: String, mat_name: String) -> StandardMaterial3D:
 	mat.roughness = 0.9
 	mat.roughness_texture = PbrShaderMaterial.load_tex("paintedplaster017", "orm")
 	mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	# La planxa del darrere és de metall, que ja s'avança: sense això, de lluny tapava les lletres.
+	SurfaceLift.apply_over(mat)
 	return mat
 
 

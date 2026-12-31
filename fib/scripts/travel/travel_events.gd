@@ -16,6 +16,12 @@ const SECOND_CHANCE := 0.40
 const ONE_STOP := [Vector2(0.35, 0.70)]
 const TWO_STOPS := [Vector2(0.22, 0.42), Vector2(0.60, 0.80)]
 
+## Menes d'esdeveniment (camp `type`; sense, és de text) i què pesa cadascuna al sorteig.
+const TEXT := "text"
+const FIGHT := "lluita"
+const PLACE := "lloc"
+const WEIGHTS := {TEXT: 60, FIGHT: 25, PLACE: 15}
+
 static var _all: Dictionary = {}
 
 
@@ -36,6 +42,10 @@ static func all() -> Dictionary:
 
 static func title(id: String) -> String:
 	return String(all().get(id, {}).get("title", id))
+
+
+static func type_of(id: String) -> String:
+	return String(all().get(id, {}).get("type", TEXT))
 
 
 # --- Sorteig -------------------------------------------------------------------
@@ -67,16 +77,40 @@ static func _spans(journey: Journey, dice: RandomNumberGenerator) -> Array:
 	return TWO_STOPS if dice.randf() < SECOND_CHANCE else ONE_STOP
 
 
-## Un dels que encaixen i encara no han sortit. Quan ja han sortit tots, es torna a començar. Els d'escorta
-## (`"escort": true`) només surten quan es demanen.
+## Un dels que encaixen i encara no han sortit: primer la mena, segons el pes, i després quin. Quan ja han
+## sortit tots, es torna a començar. En un viatge no hi ha mai dues lluites. Els d'escorta (`"escort": true`)
+## només surten quan es demanen.
 static func _pick(journey: Journey, at: float, dice: RandomNumberGenerator, taken: Array[Dictionary], escort := false) -> String:
+	var fought := taken.any(func(stop: Dictionary) -> bool: return type_of(stop["id"]) == FIGHT)
 	var fitting := all().keys().filter(func(id: String) -> bool:
-		return bool(all()[id].get("escort", false)) == escort and fits(all()[id], journey, at) and not taken.any(func(stop: Dictionary) -> bool: return stop["id"] == id))
+		return bool(all()[id].get("escort", false)) == escort and not (fought and type_of(id) == FIGHT) and fits(all()[id], journey, at) and not taken.any(func(stop: Dictionary) -> bool: return stop["id"] == id))
 	var fresh := fitting.filter(func(id: String) -> bool: return not GameState.road.is_seen(id))
 	if fresh.is_empty():
+		# Només queden lluites per veure i en aquest viatge ja n'hi ha hagut una: no es repeteix res.
+		if fought and all().keys().any(func(id: String) -> bool:
+				return type_of(id) == FIGHT and not all()[id].get("escort", false) and not GameState.road.is_seen(id) and fits(all()[id], journey, at)):
+			return ""
 		GameState.road.forget(fitting)
 		fresh = fitting
-	return "" if fresh.is_empty() else fresh[dice.randi_range(0, fresh.size() - 1)]
+	if fresh.is_empty():
+		return ""
+	var kind := _pick_type(fresh, dice)
+	var same := fresh.filter(func(id: String) -> bool: return type_of(id) == kind)
+	return same[dice.randi_range(0, same.size() - 1)]
+
+
+static func _pick_type(ids: Array, dice: RandomNumberGenerator) -> String:
+	var kinds := WEIGHTS.keys().filter(func(kind: String) -> bool:
+		return ids.any(func(id: String) -> bool: return type_of(id) == kind))
+	var total := 0
+	for kind: String in kinds:
+		total += WEIGHTS[kind]
+	var left := dice.randi_range(1, total)
+	for kind: String in kinds:
+		left -= WEIGHTS[kind]
+		if left <= 0:
+			return kind
+	return kinds[-1]
 
 
 ## Cert si un esdeveniment pot passar en aquell punt del camí: mitjà, província, hora i condició.
