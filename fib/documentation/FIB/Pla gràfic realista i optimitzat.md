@@ -163,4 +163,4 @@ Ordre: hospital (primera zona del joc), mansió, església i ajuntament, interio
 ## 6. Regles
 
 - Cap millora visual entra si trenca el pressupost de la seva zona.
-- Cada fase acaba amb captures abans/després, mesures, tests en verd i [[Changelog]].
+- Cada fase acaba amb captures abans/després, tests en verd i mesures a la descripció del PR.

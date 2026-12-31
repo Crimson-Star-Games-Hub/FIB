@@ -89,5 +89,4 @@ Empremta X −15..+15, Z −10..+10. Alçada interior 10. L'entrada és a la can
 ## Enllaços
 
 - [[Mecàniques del joc]]
-- [[Changelog]]
 - [[TO DO]]

@@ -13,7 +13,7 @@ una eina de cuit `tools/bake_voxel_gi.gd`.
 > [!note] Fase 3 gràfica (2026-12-29)
 > La llum d'exterior surt de `scripts/outdoor_light.gd` i la dels interiors la
 > modela `scripts/interior_light.gd` (caiguda real dels llums de farciment).
-> Vegeu el [[Changelog]] i *Cicle de dia i nit* a [[Mecàniques del joc]].
+> Vegeu *Cicle de dia i nit* a [[Mecàniques del joc]].
 
 ## 1. VoxelGI als mons estàtics
 
