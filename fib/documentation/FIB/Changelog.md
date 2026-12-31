@@ -29,6 +29,18 @@ Regles:
 
 ---
 
+## [2026-12-31] Pla dels kits de ciutats (disseny, sense codi)
+
+- **Què:** pàgina nova [[Pla dels kits de ciutats]] amb el pla per fer els assets 3D i el disseny de Granada, Puerto Hundido (València), M-Zero (Madrid), Zaragoza i Barcelona: 255 peces repartides en cinc kits de ciutat i quatre capes de facció reutilitzables, districtes, paletes, lliurables, fases, temps estimat, riscos i decisions per confirmar. No s'ha fet cap model ni s'ha tocat cap escena o script.
+- **Per què:** l'usuari no tindrà accés a Claude durant molt temps i vol deixar fets els assets i el disseny d'aquestes ciutats.
+- **Fitxers afectats:**
+	- `documentation/FIB/Pla dels kits de ciutats.md` — pàgina nova.
+	- `documentation/FIB/Inici.md` — enllaç a l'índex.
+	- `documentation/FIB/TO DO.md` — secció «Ciutats futures» amb les fases pendents.
+- **Reutilització prevista:** Kit Ciudad, kit de reserva i muntador de façanes de Ciudad Caos 2.0 (PRs 20, 21 i 22, encara oberts); el pla només compta peces que aquests no tenen.
+- **Proves:** cap; només és documentació.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] actualitzat: no)
+
 ## [2026-12-31] El Changelog ja no conflicta entre PRs (`merge=union`)
 
 - **Què:** cada cop que es fusionava un PR, tots els altres PRs oberts marcaven conflicte en aquest fitxer perquè cada branca hi inseria la seva entrada nova al mateix lloc (just després de la secció de format). Ara `.gitattributes` declara el driver `merge=union` per a `fib/documentation/FIB/Changelog.md`: quan dues branques afegeixen entrades al mateix punt, Git conserva totes dues insercions sense conflicte ni resolució manual. La regla queda documentada a `AGENTS.md` (secció de documentació obligatòria): només cal vigilar que el merge no desordeni la cronologia i no editar la capçalera de format en paral·lel en dos PRs.

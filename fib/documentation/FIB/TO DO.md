@@ -169,6 +169,19 @@ Regles:
 - [ ] **Gràfics · fotogrametria CC0** — roca, runa i troncs de la fase 4 del [[Pla gràfic realista i optimitzat]]; cal triar-ne els models i donar permís per descarregar-los.
 - [x] **Camp dels Vàndalos · porta** — les posts i les xapes tenien les cares girades (`CampGateMesh`); arreglat el 2026-12-30.
 
+## Ciutats futures (pla 2026-12-31)
+
+L'usuari vol afegir cinc ciutats més endavant i que els assets 3D i el disseny els faci Claude abans d'un període llarg sense accés. Detall a [[Pla dels kits de ciutats]].
+
+- [ ] **Ciutats · Confirmar decisions** — data en què s'acaba l'accés, ordre, què va enfonsar València, «mutants» o «ghouls», i les fites que es fan inspirades per drets d'autor o marca.
+- [ ] **Ciutats · Fase 0, base comuna** — fusionar els PRs 20 a 23 i fer que el Kit Ciudad accepti més d'un kit.
+- [ ] **Ciutats · Fase 1, Granada** (Tecnat d'Al-Andalus) — pilot sencer: capa de facció, kit, maqueta i fitxa.
+- [ ] **Ciutats · Fase 2, capes de facció** — Confederació de l'Ebre, Segona Gran Horda i Sindicat Comercial de l'Onyer.
+- [ ] **Ciutats · Fase 3, kits** — Puerto Hundido (València, sense amo, amb CdE i Horda), M-Zero (Madrid, capital de la Horda), Zaragoza (CdE) i Barcelona (sense amo, amb CdE i Sindicat).
+- [ ] **Ciutats · Fase 4, maquetes** — districte principal de cada ciutat i volums grisos de la resta.
+- [ ] **Ciutats · Fase 5, tancament** — fitxes, galeria i guia per muntar una zona sense Claude.
+- [ ] **Sindicat Comercial de l'Onyer a `faction.gd`** — surt al lore però encara no és una facció del joc; cal quan Barcelona sigui jugable.
+
 ## Ciudad Caos (pla 2026-12-24)
 
 Detall complet a [[Pla de Ciudad Caos]]. Les fases 1, 2, 3 i 4 estan fetes; la resta són:

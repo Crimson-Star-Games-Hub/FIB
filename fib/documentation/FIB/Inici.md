@@ -35,6 +35,7 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 - [[Disseny de NPCs i missió El Banquet]] — NPCs, diàlegs i estructura de la missió del banquet.
 - [[Construcció]] — el mode de construcció: controls, costos, catàleg i com afegir una peça o una zona nova.
 - [[Disseny del Motel]] — plànol de l'interior del Motel, NPCs i les quatre resolucions del rescat.
+- [[Pla dels kits de ciutats]] — proposta (2026-12-31) per deixar fets els assets 3D i el disseny de Granada, Puerto Hundido (València), M-Zero (Madrid), Zaragoza i Barcelona: capes de facció, peces, districtes, fases i decisions per confirmar.
 - [[Pla de Ciudad Caos]] — pla complet de Ciudad Caos: desbloqueig i viatge després de la Successió, quatre districtes en escenes separades, interiors, faccions, missions d'origen, estil arquitectònic i fases d'implementació.
 - [[El Arrabal (Ciudad Caos)]] — Fase 1 de Ciudad Caos: accés desbloquejat per l'epíleg de la Successió, carretera d'El Raso, escena d'El Arrabal (mercat, taller, barraques, posada), NPCs, botigues, mapa local i auditories.
 - [[El Casco Viejo (Ciudad Caos)]] — Fase 2 de Ciudad Caos: El Casco Viejo (catedral en ruïnes, Palau Episcopal, Hospital de la Caritat, El Coso, Adoberies i Terra Lliure), interiors dels Jesuïtes i de la Horda, diàlegs, botiga `caridad`, efecte de relació de facció i auditories.
