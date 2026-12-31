@@ -143,7 +143,7 @@ const RODES := [
 const FONS := {
 	"terra": "MAT_KcHordeAsh", "forat": [-52, 52, -80, 62],
 	"barri": {"pas": 17.0, "radi": 215.0, "mida": [11, 16], "alt": [12.0, 25.0], "buit": 0.3, "marge": 4.0, "plana": true,
-		"paret": "MAT_KcBrickMadrid", "teulada": "MAT_KcStoneSmoked", "sense": [[-60, 60, -125, 0]]},
+		"paret": "MAT_KcBrickMadrid", "teulada": "MAT_KcStoneSmoked", "sense": [[-60, 60, -125, 0], [-9, 9, 60, 150]]},
 }
 
 const VISTES := {
