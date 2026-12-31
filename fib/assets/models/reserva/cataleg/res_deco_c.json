@@ -1,0 +1,127 @@
+{
+	"RV_DecoDancer": {
+		"familia": "artdeco",
+		"descripcio": "Escultura de ballarina en arabesc amb cèrcol daurat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"saló",
+			"mansió",
+			"teatre",
+			"escultura"
+		],
+		"mida": [
+			0.26,
+			0.701,
+			0.347
+		],
+		"triangles": 9764
+	},
+	"RV_DecoAtlasLamp": {
+		"familia": "artdeco",
+		"descripcio": "Atlant agenollat que carrega un globus de llum",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"despatx",
+			"vestíbul",
+			"escultura",
+			"llum"
+		],
+		"mida": [
+			0.34,
+			0.617,
+			0.3
+		],
+		"triangles": 11660
+	},
+	"RV_DecoEagle": {
+		"familia": "artdeco",
+		"descripcio": "Àguila d'ales alçades sobre globus i pedestal",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"despatx",
+			"ajuntament",
+			"escultura"
+		],
+		"mida": [
+			0.45,
+			0.724,
+			0.22
+		],
+		"triangles": 13776
+	},
+	"RV_DecoBust": {
+		"familia": "artdeco",
+		"descripcio": "Bust de dona de marbre amb casquet de raigs",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"art déco",
+			"vestíbul",
+			"museu",
+			"mansió",
+			"escultura"
+		],
+		"mida": [
+			0.348,
+			0.55,
+			0.252
+		],
+		"triangles": 12284
+	},
+	"RV_DecoBustPedestal": {
+		"familia": "artdeco",
+		"descripcio": "Bust de dona de marbre amb casquet de raigs sobre pedestal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"vestíbul",
+			"museu",
+			"mansió",
+			"escultura"
+		],
+		"mida": [
+			0.4,
+			1.543,
+			0.4
+		],
+		"triangles": 14592
+	},
+	"RV_DecoWallFountain": {
+		"familia": "artdeco",
+		"descripcio": "Font de petxina amb dues piques; va contra la paret (y = 0), z = 0 al terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"vestíbul",
+			"pati",
+			"hotel",
+			"mansió"
+		],
+		"mida": [
+			0.92,
+			1.954,
+			0.369
+		],
+		"triangles": 8232
+	},
+	"RV_DecoGazelleRelief": {
+		"familia": "artdeco",
+		"descripcio": "Marc gran amb relleu de gaseles i sol, z = 0 al centre",
+		"muntatge": "paret",
+		"etiquetes": [
+			"art déco",
+			"vestíbul",
+			"saló",
+			"teatre",
+			"ajuntament"
+		],
+		"mida": [
+			1.9,
+			1.25,
+			0.102
+		],
+		"triangles": 13896
+	}
+}

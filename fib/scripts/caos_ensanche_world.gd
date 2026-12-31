@@ -9,7 +9,8 @@ extends "res://scripts/district_world.gd"
 ##     (Art Deco negre i daurat) amb porta funcional.
 ##   - `caos_ensanche_barrios.gd`: Casa de Canvi de los Barons, Delegació del
 ##     Tecnat i mobiliari urbà.
-##   - `caos_ensanche_blocks.gd`: bloques de formigó inacabats i skyline.
+##   - `caos_ensanche_blocks.gd`: edificis (avinguda, blocs populars, La
+##     Colonia, torre de formigó), tramvia i skyline.
 ##   - `EnsancheSpawner` (node germà): cambista, técnica, capatàs i dos guàrdies.
 ##
 ## Convenció: X cap a l'est, Z cap al sud, Y amunt. El jugador arriba des del
@@ -23,6 +24,7 @@ const EMBAJADA_SCRIPT := preload("res://scripts/caos_ensanche_embajada_ext.gd")
 const BARRIOS_SCRIPT := preload("res://scripts/caos_ensanche_barrios.gd")
 const BLOCKS_SCRIPT := preload("res://scripts/caos_ensanche_blocks.gd")
 const QUEST_TRIGGER := preload("res://scripts/quest_trigger.gd")
+const DistrictShadowsScript := preload("res://scripts/district_shadows.gd")
 const StaticBatcherScript := preload("res://scripts/static_batcher.gd")
 
 const BOUND_HALF_X := 44.0
@@ -43,6 +45,7 @@ func _ready() -> void:
 	_build_embassy_trigger()
 	_apply_night_lights()
 	StaticBatcherScript.bake_deferred(self)
+	DistrictShadowsScript.build_deferred(self, ["HeroDressing"])
 
 
 func _build_embassy_trigger() -> void:

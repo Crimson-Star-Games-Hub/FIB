@@ -6,6 +6,26 @@ tags: [assets, personatges, fase-e, qualitat]
 
 Sistema de personatges modulars realistes i roba intercanviable amb **base humana de MakeHuman via MPFB2 dins Blender** (no amb Tripo3D: sense crèdits de generació) i **roba `.mhclo` ajustada amb MPFB2**. Substitueix els primers personatges procedurals de la Fase E (maniquins primitius) i els antics models PSX/Quaternius.
 
+## Passada de qualitat (2026-12-30)
+
+Aquest apartat descriu l'estat actual; on contradigui els de sota, mana aquest.
+
+- **Pell:** `character_skin.gdshader` llegeix quatre capes cuites als vèrtexs (`skin_bake.py`): ombra, greix, sang i barba. El front i el nas brillen, les galtes no; hi ha porus, pigues, barba de dos dies i brutícia per persona. És el que treia l'aspecte de cera.
+- **Cares:** 10 formes que canvien tot el rostre i 10 trets que es barregen per persona (`face_shapes.py`, `CharacterLooks`). L'edat també canvia la forma, no només la textura.
+- **Cossos:** 5 complexions (`CharacterBuild`) i espatlles masculines més estretes (`refine_body.py`).
+- **Cabell:** 34 pentinats (17 per a home, 20 per a dona, tres de compartits), 6 barbes, i celles i pestanyes pèl a pèl.
+- **Roba:** 30 malles per gènere i 51 objectes. Els plecs surten d'una simulació de tela feta un sol cop a Blender (`cloth/`). `CharacterWardrobe` posa la camisa per dins i retalla el que queda tapat.
+- **Equipament visible:** 24 objectes de `GearLibrary` (armadura, cap i cara), amb icona pròpia, protecció, botiga i botí. `CharacterGear` els posa; `CharacterFabrics` en fa els materials.
+- **Varietat dels NPCs:** `CharacterVariety` decideix trets, complexió, brutícia i equipament segons el rol i la persona.
+- **Revisió visual:** `tools/character_showroom.gd` (fulls `cares`, `cabells`, `nuques`, `barbes`, `roba`, `armadures`, `barrets` i `gent`).
+
+### Afegir una armadura, un casc o una màscara
+
+1. Fes la funció de la peça a `characters_source/gear/pieces.py` i construeix-la amb `build_gear.py` per als dos gèneres.
+2. Posa la fila a `GearLibrary.ITEMS` (nom, ranura, malla, protecció, valor, pes i descripció).
+3. Fes la icona amb `tools/render_item_icons.gd -- <id>` i reimporta.
+4. Si l'ha de portar algú, afegeix-la a `CharacterVariety.ROLES`; si s'ha de vendre, a `ShopManager`.
+
 ## Pipeline i decisions
 
 - **MakeHuman/MPFB2 + Blender:** la malla base és la de MakeHuman (topologia professional, rostre, mans, peus, UVs reals), rigada amb `game_engine` de MPFB2 (52 ossos + `Root` = 53, incloent-hi dits) i amb assets `.mhclo` reals de roba, cabells, barbes, ulls, celles, pestanyes i sabates.
@@ -31,14 +51,14 @@ Sistema de personatges modulars realistes i roba intercanviable amb **base human
   - la base masculina inclou a més **2 barbes** (`BeardScruffy`, `BeardFull`); la femenina no en porta cap;
   - esquelet `game_engine` de 53 ossos (`pelvis`, `spine_01..03`, `neck_01`, `head`, `clavicle_*`, `upperarm_*`, `lowerarm_*`, `hand_*`, dits, `thigh_*`, `calf_*`, `foot_*`, `ball_*`);
   - **23 shape keys `Hide_<peça>`** al `Body` (una per cada malla de roba) per amagar la pell sota la roba;
-  - **6 shape keys de forma de cara** (`FaceOval`, `FaceRound`, `FaceSquare`, `FaceSharp`, `FaceLong`, `FaceDiamond`) al `Body` i, al masculí, també a `BeardScruffy`/`BeardFull`, injectades amb `add_face_shapes.py` (morphs esparsos només de posició; actuen sobre la meitat inferior del rostre i no deformen els cabells);
+  - **10 formes de cara i 10 trets** al `Body`, a les celles, a les pestanyes i a les barbes (`face_shapes.py`, vegeu la secció de dalt), i les expressions `Blink` i `Talk` (`add_face_expressions.py`, sempre després);
   - clips `Idle` i `Walk` (30 fps, bucles) generats a Blender.
 - `assets/models/characters/garments/{male,female}/<peça>.glb` (**46 GLB**, 23 malles per gènere):
   - **Dalt (14):** `top_tshirt`, `top_shirt`, `top_jacket`, `top_turtleneck`, `top_tshirt_torn` (forats petits i màniga esqueixada), `top_shirt_torn` (estrips i vora desfilada), `top_militar` (camuflatge boscós fi), `top_leather` (cuir blau fosc amb desgast), `top_doctor_coat` (bata blanca amb taques irregulars), `top_coat_worn` (abric llarg desgastat), `top_sweater` (jersei de trenes masculí / jersei gastat femení), `top_boho` (túnica rústica masculina / brusa de cordons femenina), `top_suit` (jaqueta de vestit retallada a l'alçada del maluc, amb camisa i corbata a dins) i `top_fisherman` (jersei de pescador unisex).
   - **Baix (9):** `bottom_trousers`, `bottom_jeans`, `bottom_workpants`, `bottom_militar` (camuflatge fi), `bottom_jeans_torn` (estrips horitzontals als genolls i la cuixa), `bottom_shorts` (pantalons de càrrega retallats a l'alçada del genoll), `bottom_trousers_alt` (pantalons de carrer masculins / ajustats femenins), `bottom_jeans_alt` (texans clàssics/ajustats) i `bottom_shorts_jeans` (texans curts).
   - Les peces obertes (`top_doctor_coat`, `top_coat_worn`) inclouen dins el mateix GLB una malla extra `InnerShirt` amb samarreta interior a tot color perquè el pit no quedi descobert; la cobertura `Hide_*` és la unió de les dues malles. Les peces noves poden portar textura pròpia per gènere (`top_sweater_male/female`, `top_boho_male/female`, `top_suit_male/female`, `bottom_trousers_alt_male/female`, `bottom_jeans_alt_male/female`).
 - `assets/models/characters/skins/male/m_0..5.jpg` i `skins/female/f_0..5.jpg` (2048×2048) amb `_n.jpg` (1024×1024): 6 tons de pell reals per gènere (molt clara, clara, oliva, morena, fosca i molt fosca; `generate_skin_tones.py`). Les variants envellides `{m,f}_0..5_old.jpg` (+ `_old_n.jpg`) afegeixen arrugues (front, potes de gall, sota els ulls, solc nasogenià i boca) i taques d'edat; les capes `scar_{cheek,brow,chin}.png` (+ `_n.png`) són cicatrius transparents en espai UV de cada gènere; `skins/hair/*_n.png` són els 20 mapes de normals de cabells/barbes/celles. Tot això ho generen `generate_skin_tones.py`, `generate_aging_textures.py` i `generate_hair_normals.py` a partir de les malles base.
-- `assets/models/characters_source/`: `build_characters.py`, `add_face_shapes.py`, `generate_aging_textures.py`, `generate_skin_tones.py`, `generate_hair_normals.py`, `prepare_makehuman_textures.py`, `postprocess_glb.py`, `README.md`, `opt_textures/` (87 fitxers: difuses/normals de roba i base, textures de cabell i barbes) i `.gdignore`.
+- `assets/models/characters_source/`: `build_characters.py`, `face_shapes.py`, `generate_aging_textures.py`, `generate_skin_tones.py`, `generate_hair_normals.py`, `prepare_makehuman_textures.py`, `postprocess_glb.py`, `README.md`, `opt_textures/` (87 fitxers: difuses/normals de roba i base, textures de cabell i barbes) i `.gdignore`.
 - Tots els `.glb.import` tenen `gltf/embedded_image_handling=2` (Basis Universal): els GLB són autocontinguts i no deixen textures soltes a `characters/`. Total del directori de personatges: **~118 MB** (48 GLB ~99,6 MB + `skins/` ~21,1 MB amb 12 difuses de pell, 12 normals, 12 difuses envellides, 12 normals envellides, 12 cicatrius i atles de cabell i normals de celles + `.import`).
 
 ## Esquelet i animacions

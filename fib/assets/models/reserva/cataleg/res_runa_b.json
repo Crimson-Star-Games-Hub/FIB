@@ -1,0 +1,241 @@
+{
+	"RV_FloorHeave": {
+		"familia": "runa",
+		"descripcio": "Terra de terratzo esquerdat amb les lloses aixecades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			2.193,
+			0.23,
+			2.328
+		],
+		"triangles": 4001
+	},
+	"RV_GlassShards": {
+		"familia": "runa",
+		"descripcio": "Vidres trencats escampats a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			1.158,
+			0.085,
+			0.82
+		],
+		"triangles": 1261
+	},
+	"RV_WindowTornOut": {
+		"familia": "runa",
+		"descripcio": "Finestra de fusta arrencada, a terra i amb vidres",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc",
+			"casa"
+		],
+		"mida": [
+			1.46,
+			0.407,
+			1.681
+		],
+		"triangles": 2613
+	},
+	"RV_DoorFallen": {
+		"familia": "runa",
+		"descripcio": "Porta de plafons esbotzada i tombada a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc",
+			"casa",
+			"motel"
+		],
+		"mida": [
+			1.319,
+			0.17,
+			2.168
+		],
+		"triangles": 2871
+	},
+	"RV_StairCollapsed": {
+		"familia": "runa",
+		"descripcio": "Escala de formigó ensorrada amb la barana doblegada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			2.321,
+			1.352,
+			2.747
+		],
+		"triangles": 5043
+	},
+	"RV_AsphaltRubble": {
+		"familia": "runa",
+		"descripcio": "Munt de crostes d'asfalt",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"carretera"
+		],
+		"mida": [
+			2.025,
+			0.518,
+			1.579
+		],
+		"triangles": 4357
+	},
+	"RV_Crater": {
+		"familia": "runa",
+		"descripcio": "Cràter amb l'asfalt aixecat al voltant",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"carretera",
+			"camp"
+		],
+		"mida": [
+			3.562,
+			0.529,
+			3.776
+		],
+		"triangles": 8368
+	},
+	"RV_PipeBurst": {
+		"familia": "runa",
+		"descripcio": "Canonada de fosa rebentada, amb abraçadores rovellades (z = 0 a l'eix del tub)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"ruïna",
+			"clavegueram",
+			"fàbrica",
+			"hospital"
+		],
+		"mida": [
+			1.804,
+			0.299,
+			0.327
+		],
+		"triangles": 2656
+	},
+	"RV_CablesHanging": {
+		"familia": "runa",
+		"descripcio": "Cables i portalàmpades penjant d'un forat del sostre",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"ruïna",
+			"hospital",
+			"fàbrica",
+			"casa"
+		],
+		"mida": [
+			0.911,
+			1.124,
+			0.661
+		],
+		"triangles": 4744
+	},
+	"RV_LampFallen": {
+		"familia": "runa",
+		"descripcio": "Llum déco de llautó estavellat a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"mansió",
+			"ajuntament",
+			"teatre"
+		],
+		"mida": [
+			1.355,
+			0.426,
+			1.216
+		],
+		"triangles": 9433
+	},
+	"RV_PlasterDust": {
+		"familia": "runa",
+		"descripcio": "Polsim i crostes de guix escampats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"carrer",
+			"interior",
+			"enderroc"
+		],
+		"mida": [
+			1.719,
+			0.042,
+			1.164
+		],
+		"triangles": 3759
+	},
+	"RV_CorniceFallen": {
+		"familia": "runa",
+		"descripcio": "Cornisa déco caiguda en tres trossos",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"mansió",
+			"ajuntament",
+			"teatre"
+		],
+		"mida": [
+			2.212,
+			0.452,
+			1.249
+		],
+		"triangles": 4919
+	},
+	"RV_StatueBroken": {
+		"familia": "runa",
+		"descripcio": "Estàtua de marbre trencada: peanya, bust i cap",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"mansió",
+			"jardí",
+			"església"
+		],
+		"mida": [
+			1.886,
+			1.151,
+			1.397
+		],
+		"triangles": 10716
+	},
+	"RV_BellFallen": {
+		"familia": "runa",
+		"descripcio": "Campana caiguda amb el jou partit",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ruïna",
+			"església",
+			"carrer"
+		],
+		"mida": [
+			2.065,
+			0.728,
+			1.753
+		],
+		"triangles": 7302
+	}
+}

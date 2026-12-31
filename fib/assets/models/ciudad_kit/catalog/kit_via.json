@@ -1,0 +1,7 @@
+{
+"KC_Dresina": {"title": "Dresina de palanca", "group": "vehicle", "style": "estacion", "tris": 3148, "min": [-1.056, -0.028, -0.95], "size": [2.108, 1.561, 1.9], "solids": [[0, 0.4, 0, 2.1, 0.36, 1.7, 0.0], [0, 0.95, 0, 0.5, 0.75, 0.5, 0.0]], "anchors": []},
+"KC_SenalLuminosa": {"title": "Senyal lluminós de via", "group": "infra", "style": "estacion", "tris": 1524, "min": [-0.36, -0.02, -0.31], "size": [1.21, 5.06, 0.73], "solids": [[0, 0.17, 0, 0.62, 0.34, 0.62, 0.0], [0, 2.65, 0, 0.18, 4.6, 0.18, 0.0], [0.62, 0.45, -0.05, 0.42, 0.9, 0.3, 0.0]], "anchors": [["light", 0, 3.9, 0.45, 0.0, 0.0, 0.0]]},
+"KC_TopeVia": {"title": "Final de via amb topera", "group": "infra", "style": "estacion", "tris": 2694, "min": [-1.5, -0.03, -2.019], "size": [3.0, 1.525, 4.022], "solids": [[0.55, 0.72, 0, 0.95, 1.45, 2.6, 0.0], [0, 0.1, 0, 3.0, 0.2, 2.8, 0.0]], "anchors": [["rail", -1.5, 0.42, 0, 0.0, 0.0, 0.0]]},
+"KC_ViaCurva": {"title": "Tram de via corba (15 graus, radi 24 m)", "group": "infra", "style": "estacion", "tris": 3718, "min": [0.0, -0.03, -2.75], "size": [6.729, 0.451, 4.75], "solids": [[1.047, 0.1, -0.023, 2.074, 0.2, 2.8, 2.5], [3.133, 0.1, -0.205, 2.074, 0.2, 2.8, 7.5], [5.195, 0.1, -0.569, 2.074, 0.2, 2.8, 12.5]], "anchors": [["rail", 6.212, 0.42, -0.818, 15.0, 0.0, 0.0]]},
+"KC_ViaRecta": {"title": "Tram de via recta de 6 m", "group": "infra", "style": "estacion", "tris": 2934, "min": [-3.0, -0.03, -2.028], "size": [6.0, 0.451, 4.055], "solids": [[0, 0.1, 0, 6.0, 0.2, 2.9, 0.0]], "anchors": [["rail", 0, 0.42, 0, 0.0, 0.0, 0.0]]}
+}

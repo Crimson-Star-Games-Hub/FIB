@@ -74,6 +74,9 @@ const INTENDED_PAIRS := [
 	["Dune", "Contenidor"], ["Dune", "MurContencio"], ["DuneGrass", "Boia"],
 	["DuneGrass", "Crate"], ["ToldillaSaquejadors", "Contenidor"], ["Embarcador", "Terra"],
 	["Casc", "Terra"], ["Casc", "Contenidor"], ["Casc", "CaixaProa"], ["Contenidor", "Contenidor"], ["Far@", "BlocEscullera"], ["Far ", "BlocEscullera"], ["TramEmbarcador", "Embarcador"],
+	["PalElectric", "CablesElectrics"],
+	# Palla de terra dels Corrales i mates entre les vies de La Estación.
+	["CaixaCorral", "Corral_menut"], ["BarrilCorral", "Corral_menut"], ["CaixaVies", "Vies_tela"],
 	["AD_Monument", "Plaza"], ["AD_BanquetTable", "Plaza"], ["RB_Casa", "Hinge"], ["RB_Casa", "RB_Door"],
 	["FactoryCannery", "Fabrica"], ["FactoryFoundry", "Fabrica"], ["FactoryMill", "Fabrica"],
 	["RB_Hospital", "HospitalGeneral"], ["ServiceCanopy", "ServiceShop"], ["PumpSixties", "Mercat"],

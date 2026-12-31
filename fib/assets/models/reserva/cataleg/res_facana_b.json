@@ -1,0 +1,301 @@
+{
+	"RV_FireEscape": {
+		"familia": "arquitectura",
+		"descripcio": "Escala d'incendis; mòdul d'una planta que s'apila cada 3 m (replà a z = 3), 3,6 x 1,5 m; el darrere va a la paret",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"hotel",
+			"fàbrica",
+			"escala"
+		],
+		"mida": [
+			3.65,
+			4.036,
+			1.53
+		],
+		"triangles": 3060
+	},
+	"RV_StairsWood": {
+		"familia": "arquitectura",
+		"descripcio": "Escala de fusta de 13 graons: puja 2,4 m cap al darrere (+Y), 1 m d'ample",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"golfes",
+			"magatzem",
+			"escala"
+		],
+		"mida": [
+			1.05,
+			3.568,
+			3.295
+		],
+		"triangles": 2332
+	},
+	"RV_StairsSpiral": {
+		"familia": "arquitectura",
+		"descripcio": "Escala de cargol de ferro colat, 2,8 m d'alçada i 1,5 m de diàmetre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"biblioteca",
+			"bar",
+			"mansió",
+			"escala"
+		],
+		"mida": [
+			1.52,
+			3.945,
+			1.52
+		],
+		"triangles": 10192
+	},
+	"RV_StairsStone": {
+		"familia": "arquitectura",
+		"descripcio": "Escala de pedra adossada amb ampit i arc, 8 graons fins a un replà a 1,36 m; puja cap a +X, el darrere va a la paret",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"pati",
+			"ranxo",
+			"escala"
+		],
+		"mida": [
+			3.412,
+			2.29,
+			1.089
+		],
+		"triangles": 1640
+	},
+	"RV_DecoColumnFluted": {
+		"familia": "arquitectura",
+		"descripcio": "Columna de marbre negre estriada amb capitell de llautó, 3,2 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"vestíbul",
+			"teatre",
+			"banc"
+		],
+		"mida": [
+			0.7,
+			3.2,
+			0.7
+		],
+		"triangles": 4848
+	},
+	"RV_DecoColumnOctagon": {
+		"familia": "arquitectura",
+		"descripcio": "Pilar octogonal de pedra amb galons daurats, 3,2 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"vestíbul",
+			"façana",
+			"cinema"
+		],
+		"mida": [
+			0.78,
+			3.2,
+			0.78
+		],
+		"triangles": 2540
+	},
+	"RV_DecoColumnPalm": {
+		"familia": "arquitectura",
+		"descripcio": "Columna de tubs verds amb capitell de palmes daurades, 3,4 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"vestíbul",
+			"hotel",
+			"casino"
+		],
+		"mida": [
+			1.04,
+			3.4,
+			1.06
+		],
+		"triangles": 6672
+	},
+	"RV_DecoCornice": {
+		"familia": "arquitectura",
+		"descripcio": "Cornisa déco; mòdul de 2 m que empalma, 0,62 m d'alçada, base a z = 0",
+		"muntatge": "paret",
+		"etiquetes": [
+			"art déco",
+			"façana",
+			"teulada"
+		],
+		"mida": [
+			2.0,
+			0.62,
+			0.348
+		],
+		"triangles": 2180
+	},
+	"RV_DecoPediment": {
+		"familia": "arquitectura",
+		"descripcio": "Frontó déco esglaonat amb sol naixent, 3 m; va dalt d'un mur, base a z = 0",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art déco",
+			"façana",
+			"teatre",
+			"cinema"
+		],
+		"mida": [
+			3.06,
+			1.245,
+			0.359
+		],
+		"triangles": 2724
+	},
+	"RV_DecoRelief": {
+		"familia": "arquitectura",
+		"descripcio": "Relleu déco amb font i dos ibis, 1,35 x 1,95 m; z = 0 al centre",
+		"muntatge": "paret",
+		"etiquetes": [
+			"art déco",
+			"façana",
+			"vestíbul"
+		],
+		"mida": [
+			1.35,
+			1.95,
+			0.143
+		],
+		"triangles": 3696
+	},
+	"RV_BrickArch": {
+		"familia": "arquitectura",
+		"descripcio": "Arc de maó exempt, buit d'1,4 x 2,4 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"pati",
+			"celler",
+			"carrer",
+			"jardí"
+		],
+		"mida": [
+			2.41,
+			2.749,
+			0.46
+		],
+		"triangles": 7812
+	},
+	"RV_Skylight": {
+		"familia": "arquitectura",
+		"descripcio": "Claraboia de teulada amb un vidre partit, 2,2 x 1,5 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"teulada",
+			"fàbrica",
+			"taller"
+		],
+		"mida": [
+			2.34,
+			1.14,
+			1.6
+		],
+		"triangles": 1008
+	},
+	"RV_RoofTank": {
+		"familia": "arquitectura",
+		"descripcio": "Dipòsit d'uralita sobre pilarets de maó",
+		"muntatge": "terra",
+		"etiquetes": [
+			"teulada",
+			"casa",
+			"terrat"
+		],
+		"mida": [
+			2.2,
+			1.314,
+			1.212
+		],
+		"triangles": 4020
+	},
+	"RV_RoofAntennas": {
+		"familia": "arquitectura",
+		"descripcio": "Antenes de televisió amb tirants, 2,9 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"teulada",
+			"casa",
+			"terrat"
+		],
+		"mida": [
+			2.19,
+			2.924,
+			1.56
+		],
+		"triangles": 3368
+	},
+	"RV_HouseChimney": {
+		"familia": "arquitectura",
+		"descripcio": "Xemeneia emblanquinada amb arquets i teuladeta, 2,1 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"teulada",
+			"casa",
+			"ranxo"
+		],
+		"mida": [
+			0.867,
+			2.09,
+			0.867
+		],
+		"triangles": 2084
+	},
+	"RV_RoofHut": {
+		"familia": "arquitectura",
+		"descripcio": "Badalot de sortida al terrat amb porta oberta (1,0 x 2,1 m)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"teulada",
+			"terrat",
+			"casa"
+		],
+		"mida": [
+			2.416,
+			2.62,
+			3.275
+		],
+		"triangles": 4128
+	},
+	"RV_GutterGargoyle": {
+		"familia": "arquitectura",
+		"descripcio": "Canaló de zinc de 2 m amb gàrgola de drac i baixant; z = 0 a la vora de dalt",
+		"muntatge": "paret",
+		"etiquetes": [
+			"façana",
+			"teulada",
+			"església",
+			"mansió"
+		],
+		"mida": [
+			2.03,
+			1.48,
+			0.846
+		],
+		"triangles": 2728
+	},
+	"RV_Dovecote": {
+		"familia": "arquitectura",
+		"descripcio": "Colomar octogonal de fusta sobre peu, 3,4 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"ranxo",
+			"jardí",
+			"terrat",
+			"camp"
+		],
+		"mida": [
+			1.463,
+			3.395,
+			1.463
+		],
+		"triangles": 2156
+	}
+}

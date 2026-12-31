@@ -1,0 +1,475 @@
+{
+	"RV_HammerClaw": {
+		"familia": "objectes",
+		"descripcio": "Martell d'orelles",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"obra"
+		],
+		"mida": [
+			0.317,
+			0.032,
+			0.153
+		],
+		"triangles": 1372
+	},
+	"RV_Screwdrivers": {
+		"familia": "objectes",
+		"descripcio": "Tres tornavisos sobre un drap",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti"
+		],
+		"mida": [
+			0.32,
+			0.034,
+			0.21
+		],
+		"triangles": 2732
+	},
+	"RV_WrenchAdjustable": {
+		"familia": "objectes",
+		"descripcio": "Clau anglesa ajustable",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"fabrica"
+		],
+		"mida": [
+			0.255,
+			0.019,
+			0.062
+		],
+		"triangles": 1112
+	},
+	"RV_Pliers": {
+		"familia": "objectes",
+		"descripcio": "Alicates de mànec vermell",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti"
+		],
+		"mida": [
+			0.19,
+			0.016,
+			0.081
+		],
+		"triangles": 1548
+	},
+	"RV_Handsaw": {
+		"familia": "objectes",
+		"descripcio": "Serra de fuster",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"obra"
+		],
+		"mida": [
+			0.487,
+			0.024,
+			0.134
+		],
+		"triangles": 1652
+	},
+	"RV_HandDrill": {
+		"familia": "objectes",
+		"descripcio": "Trepant manual de manovella",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"obra"
+		],
+		"mida": [
+			0.328,
+			0.077,
+			0.083
+		],
+		"triangles": 2460
+	},
+	"RV_AxeFelling": {
+		"familia": "objectes",
+		"descripcio": "Destral de tallar, estirada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"bosc",
+			"campament"
+		],
+		"mida": [
+			0.693,
+			0.036,
+			0.192
+		],
+		"triangles": 1052
+	},
+	"RV_ShovelPointed": {
+		"familia": "objectes",
+		"descripcio": "Pala de punta, dreta (per recolzar-la)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"granja",
+			"cobert",
+			"obra",
+			"cementiri"
+		],
+		"mida": [
+			0.238,
+			1.267,
+			0.077
+		],
+		"triangles": 2736
+	},
+	"RV_Pickaxe": {
+		"familia": "objectes",
+		"descripcio": "Pic dret sobre el ferro (per recolzar-lo)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"granja",
+			"cobert",
+			"obra",
+			"catacumbes"
+		],
+		"mida": [
+			0.543,
+			0.907,
+			0.07
+		],
+		"triangles": 880
+	},
+	"RV_Pitchfork": {
+		"familia": "objectes",
+		"descripcio": "Forca de quatre pues, dreta (per recolzar-la)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"granja",
+			"cobert"
+		],
+		"mida": [
+			0.203,
+			1.444,
+			0.054
+		],
+		"triangles": 2060
+	},
+	"RV_Sickle": {
+		"familia": "objectes",
+		"descripcio": "Falç",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"camp",
+			"granja",
+			"cobert"
+		],
+		"mida": [
+			0.42,
+			0.034,
+			0.26
+		],
+		"triangles": 1164
+	},
+	"RV_BroomPalm": {
+		"familia": "objectes",
+		"descripcio": "Escombra de palma, dreta (per recolzar-la)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"cuina",
+			"carrer",
+			"cobert"
+		],
+		"mida": [
+			0.359,
+			1.328,
+			0.069
+		],
+		"triangles": 3888
+	},
+	"RV_TapeMeasure": {
+		"familia": "objectes",
+		"descripcio": "Cinta mètrica estirada",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"obra"
+		],
+		"mida": [
+			0.236,
+			0.062,
+			0.044
+		],
+		"triangles": 1092
+	},
+	"RV_SpiritLevel": {
+		"familia": "objectes",
+		"descripcio": "Nivell de bombolla de fusta",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"obra"
+		],
+		"mida": [
+			0.423,
+			0.071,
+			0.036
+		],
+		"triangles": 2200
+	},
+	"RV_PaintPot": {
+		"familia": "objectes",
+		"descripcio": "Pot de pintura obert amb brotxa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"obra"
+		],
+		"mida": [
+			0.173,
+			0.135,
+			0.127
+		],
+		"triangles": 3740
+	},
+	"RV_BrushJar": {
+		"familia": "objectes",
+		"descripcio": "Pinzells en un pot de vidre",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"escola"
+		],
+		"mida": [
+			0.196,
+			0.22,
+			0.138
+		],
+		"triangles": 2992
+	},
+	"RV_SolderingKit": {
+		"familia": "objectes",
+		"descripcio": "Soldador amb suport i rodet d'estany",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"laboratori"
+		],
+		"mida": [
+			0.342,
+			0.195,
+			0.151
+		],
+		"triangles": 3870
+	},
+	"RV_TapeRolls": {
+		"familia": "objectes",
+		"descripcio": "Rotlles de cinta aïllant",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti"
+		],
+		"mida": [
+			0.154,
+			0.039,
+			0.086
+		],
+		"triangles": 3284
+	},
+	"RV_ScrewBox": {
+		"familia": "objectes",
+		"descripcio": "Capsa de cargols, claus i femelles",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti"
+		],
+		"mida": [
+			0.232,
+			0.034,
+			0.13
+		],
+		"triangles": 7336
+	},
+	"RV_ExtinguisherSmall": {
+		"familia": "objectes",
+		"descripcio": "Extintor petit de cotxe",
+		"muntatge": "terra",
+		"etiquetes": [
+			"garatge",
+			"cotxe",
+			"cuina",
+			"fabrica"
+		],
+		"mida": [
+			0.149,
+			0.354,
+			0.124
+		],
+		"triangles": 2880
+	},
+	"RV_PadlockKeys": {
+		"familia": "objectes",
+		"descripcio": "Cadenat obert i manat de claus",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"pista",
+			"despatx"
+		],
+		"mida": [
+			0.162,
+			0.033,
+			0.115
+		],
+		"triangles": 2072
+	},
+	"RV_RopeCoil": {
+		"familia": "objectes",
+		"descripcio": "Corda gruixuda enrotllada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"vaixell",
+			"platja",
+			"cobert",
+			"boti"
+		],
+		"mida": [
+			0.401,
+			0.094,
+			0.385
+		],
+		"triangles": 6184
+	},
+	"RV_ChainPile": {
+		"familia": "objectes",
+		"descripcio": "Munt de cadena amb ganxo",
+		"muntatge": "terra",
+		"etiquetes": [
+			"vaixell",
+			"fabrica",
+			"garatge"
+		],
+		"mida": [
+			0.419,
+			0.044,
+			0.26
+		],
+		"triangles": 7888
+	},
+	"RV_JerrycanFuel": {
+		"familia": "objectes",
+		"descripcio": "Bidó de gasolina de 20 litres",
+		"muntatge": "terra",
+		"etiquetes": [
+			"garatge",
+			"militar",
+			"gasolinera",
+			"boti"
+		],
+		"mida": [
+			0.366,
+			0.462,
+			0.177
+		],
+		"triangles": 3622
+	},
+	"RV_FunnelZinc": {
+		"familia": "objectes",
+		"descripcio": "Embut de zinc bocaterrosa",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"cuina"
+		],
+		"mida": [
+			0.212,
+			0.151,
+			0.186
+		],
+		"triangles": 1604
+	},
+	"RV_OilCans": {
+		"familia": "objectes",
+		"descripcio": "Llauna d'oli i setrill de broc llarg",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"fabrica"
+		],
+		"mida": [
+			0.241,
+			0.19,
+			0.111
+		],
+		"triangles": 2346
+	},
+	"RV_WireSpool": {
+		"familia": "objectes",
+		"descripcio": "Rodet de fil elèctric",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"electric"
+		],
+		"mida": [
+			0.193,
+			0.105,
+			0.186
+		],
+		"triangles": 3330
+	},
+	"RV_CableCoil": {
+		"familia": "objectes",
+		"descripcio": "Cable amb endoll, enrotllat i lligat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"taller",
+			"garatge",
+			"boti",
+			"electric"
+		],
+		"mida": [
+			0.31,
+			0.039,
+			0.267
+		],
+		"triangles": 3456
+	}
+}

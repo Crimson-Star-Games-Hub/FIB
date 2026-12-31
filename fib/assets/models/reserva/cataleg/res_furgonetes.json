@@ -1,0 +1,156 @@
+{
+	"RV_VanDelivery": {
+		"familia": "vehicles",
+		"descripcio": "Furgoneta de repartiment de xapa ondulada, de fleca",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"mercat",
+			"fleca",
+			"vehicle"
+		],
+		"mida": [
+			2.361,
+			2.29,
+			4.496
+		],
+		"triangles": 28911
+	},
+	"RV_VanIceCream": {
+		"familia": "vehicles",
+		"descripcio": "Furgoneta de gelats amb finestra de venda, tendal i cucurutxo al sostre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"carrer",
+			"fira",
+			"vehicle"
+		],
+		"mida": [
+			3.031,
+			3.306,
+			4.496
+		],
+		"triangles": 29554
+	},
+	"RV_VanChurros": {
+		"familia": "vehicles",
+		"descripcio": "Xurreria ambulant amb fregidora, xemeneia i tendal",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fira",
+			"mercat",
+			"carrer",
+			"vehicle"
+		],
+		"mida": [
+			3.031,
+			2.812,
+			4.496
+		],
+		"triangles": 28899
+	},
+	"RV_VanPassenger": {
+		"familia": "vehicles",
+		"descripcio": "Furgoneta de passatgers dels setanta, vidrada, de dos colors i amb baca",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"platja",
+			"vehicle"
+		],
+		"mida": [
+			2.161,
+			2.031,
+			4.537
+		],
+		"triangles": 28958
+	},
+	"RV_VanPanel": {
+		"familia": "vehicles",
+		"descripcio": "Furgoneta tancada d'ofici amb escala de mà al sostre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"fàbrica",
+			"vehicle"
+		],
+		"mida": [
+			2.161,
+			2.103,
+			4.537
+		],
+		"triangles": 28116
+	},
+	"RV_VanPanelOpen": {
+		"familia": "vehicles",
+		"descripcio": "Furgoneta tancada amb la porta corredora oberta i càrrega a dins",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"mercat",
+			"botí",
+			"vehicle"
+		],
+		"mida": [
+			2.161,
+			1.965,
+			4.537
+		],
+		"triangles": 28946
+	},
+	"RV_VanCamper": {
+		"familia": "vehicles",
+		"descripcio": "Camper amb sostre elevable de lona, cortines i roda de recanvi al davant",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"campament",
+			"carretera",
+			"vehicle"
+		],
+		"mida": [
+			2.161,
+			2.651,
+			4.638
+		],
+		"triangles": 28952
+	},
+	"RV_VanBurnt": {
+		"familia": "vehicles",
+		"descripcio": "Furgoneta cremada, sense vidres i amb els seients en molles",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"ruïnes",
+			"carretera",
+			"vehicle"
+		],
+		"mida": [
+			1.821,
+			1.844,
+			4.452
+		],
+		"triangles": 22768
+	},
+	"RV_VanArmored": {
+		"familia": "vehicles",
+		"descripcio": "Furgoneta blindada amb planxes, espitlleres, tallabranques i baca carregada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"vàndals",
+			"camp",
+			"carretera",
+			"vehicle"
+		],
+		"mida": [
+			2.251,
+			2.535,
+			4.839
+		],
+		"triangles": 29426
+	}
+}

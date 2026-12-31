@@ -135,7 +135,8 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 	# superfícies) també han de complir la política d'ombres.
 	apply_shadow_policy(root)
 	apply_small_prop_range(root)
-	ShadowProxy.apply(root)
+	if not DistrictShadows.covers(root):
+		ShadowProxy.apply(root)
 	return made
 
 

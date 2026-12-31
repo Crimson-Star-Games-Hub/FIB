@@ -1,0 +1,264 @@
+{
+	"RV_DeskSteel60": {
+		"familia": "institucional",
+		"descripcio": "Escriptori metàl·lic dels 60 amb papers i un calaix obert",
+		"muntatge": "terra",
+		"etiquetes": [
+			"oficina",
+			"ajuntament",
+			"comissaria"
+		],
+		"mida": [
+			1.52,
+			0.926,
+			0.975
+		],
+		"triangles": 5332
+	},
+	"RV_DeskRolltop": {
+		"familia": "institucional",
+		"descripcio": "Buró de roure amb la persiana mig pujada i casellers",
+		"muntatge": "terra",
+		"etiquetes": [
+			"oficina",
+			"banc",
+			"correus",
+			"casa"
+		],
+		"mida": [
+			1.36,
+			1.224,
+			0.893
+		],
+		"triangles": 8624
+	},
+	"RV_ChairSwivelOak": {
+		"familia": "institucional",
+		"descripcio": "Cadira giratòria de roure amb barrots i rodes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"oficina",
+			"correus",
+			"comissaria",
+			"casa"
+		],
+		"mida": [
+			0.582,
+			0.805,
+			0.507
+		],
+		"triangles": 7028
+	},
+	"RV_Typewriter": {
+		"familia": "institucional",
+		"descripcio": "Màquina d'escriure dels anys 30 amb un full posat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"oficina",
+			"casa",
+			"comissaria",
+			"premsa"
+		],
+		"mida": [
+			0.5,
+			0.365,
+			0.357
+		],
+		"triangles": 7778
+	},
+	"RV_AddingMachine": {
+		"familia": "institucional",
+		"descripcio": "Sumadora mecànica amb maneta i rotlle de paper",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"oficina",
+			"banc",
+			"botiga"
+		],
+		"mida": [
+			0.336,
+			0.253,
+			0.337
+		],
+		"triangles": 4268
+	},
+	"RV_PhoneWall": {
+		"familia": "institucional",
+		"descripcio": "Telèfon mural de baquelita (z = 0 al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"oficina",
+			"bar",
+			"passadís",
+			"presó"
+		],
+		"mida": [
+			0.252,
+			0.45,
+			0.127
+		],
+		"triangles": 5664
+	},
+	"RV_PhoneOffHook": {
+		"familia": "institucional",
+		"descripcio": "Telèfon de sobretaula color os, amb l'auricular despenjat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"oficina",
+			"casa",
+			"motel"
+		],
+		"mida": [
+			0.426,
+			0.121,
+			0.414
+		],
+		"triangles": 6580
+	},
+	"RV_PhoneCandlestick": {
+		"familia": "institucional",
+		"descripcio": "Telèfon de candeler amb l'auricular al ganxo",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"oficina",
+			"mansió",
+			"hotel"
+		],
+		"mida": [
+			0.203,
+			0.308,
+			0.193
+		],
+		"triangles": 4364
+	},
+	"RV_Switchboard": {
+		"familia": "institucional",
+		"descripcio": "Centraleta telefònica de clavilles amb cordons endollats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"correus",
+			"hotel",
+			"ajuntament",
+			"búnker"
+		],
+		"mida": [
+			0.895,
+			1.492,
+			0.665
+		],
+		"triangles": 13704
+	},
+	"RV_Intercom": {
+		"familia": "institucional",
+		"descripcio": "Interfon de despatx amb palanques",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"oficina",
+			"búnker",
+			"presó"
+		],
+		"mida": [
+			0.299,
+			0.153,
+			0.263
+		],
+		"triangles": 2104
+	},
+	"RV_DeskFan": {
+		"familia": "institucional",
+		"descripcio": "Ventilador de sobretaula amb gàbia cromada",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"oficina",
+			"casa",
+			"motel",
+			"bar"
+		],
+		"mida": [
+			0.344,
+			0.407,
+			0.309
+		],
+		"triangles": 6516
+	},
+	"RV_CardCatalog": {
+		"familia": "institucional",
+		"descripcio": "Fitxer de trenta calaixets amb dos d'oberts",
+		"muntatge": "terra",
+		"etiquetes": [
+			"biblioteca",
+			"arxiu",
+			"ajuntament"
+		],
+		"mida": [
+			1.05,
+			1.457,
+			0.765
+		],
+		"triangles": 9780
+	},
+	"RV_FilingFallen": {
+		"familia": "institucional",
+		"descripcio": "Arxivador bolcat amb els calaixos fora i papers per terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"oficina",
+			"arxiu",
+			"ruïna"
+		],
+		"mida": [
+			1.767,
+			1.02,
+			2.128
+		],
+		"triangles": 7004
+	},
+	"RV_DossierShelf": {
+		"familia": "institucional",
+		"descripcio": "Prestatgeria metàl·lica plena d'expedients i arxivadors",
+		"muntatge": "terra",
+		"etiquetes": [
+			"arxiu",
+			"ajuntament",
+			"jutjat"
+		],
+		"mida": [
+			1.114,
+			2.249,
+			0.416
+		],
+		"triangles": 10648
+	},
+	"RV_ArchiveBox": {
+		"familia": "institucional",
+		"descripcio": "Caixa d'arxiu oberta amb la tapa recolzada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"arxiu",
+			"oficina",
+			"magatzem"
+		],
+		"mida": [
+			0.489,
+			0.386,
+			0.348
+		],
+		"triangles": 695
+	},
+	"RV_ArchiveBoxStack": {
+		"familia": "institucional",
+		"descripcio": "Pila de caixes d'arxiu, una de destapada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"arxiu",
+			"oficina",
+			"magatzem"
+		],
+		"mida": [
+			1.0,
+			0.573,
+			0.824
+		],
+		"triangles": 2365
+	}
+}

@@ -1,0 +1,313 @@
+{
+	"RV_SignPharmacyCross": {
+		"familia": "retols",
+		"descripcio": "Creu de farmàcia en bandera, neó encès",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"farmàcia"
+		],
+		"mida": [
+			0.187,
+			0.728,
+			0.824
+		],
+		"triangles": 3288
+	},
+	"RV_NeonBar": {
+		"familia": "retols",
+		"descripcio": "Rètol BAR de neó, encès",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"bar"
+		],
+		"mida": [
+			1.058,
+			0.845,
+			0.108
+		],
+		"triangles": 4680
+	},
+	"RV_NeonHotel": {
+		"familia": "retols",
+		"descripcio": "HOTEL vertical en bandera de 3 m, neó encès",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"hotel",
+			"motel"
+		],
+		"mida": [
+			0.229,
+			3.049,
+			0.694
+		],
+		"triangles": 7844
+	},
+	"RV_NeonClub": {
+		"familia": "retols",
+		"descripcio": "CLUB déco amb ventall daurat, neó encès",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"club",
+			"déco"
+		],
+		"mida": [
+			1.608,
+			0.888,
+			0.111
+		],
+		"triangles": 4368
+	},
+	"RV_NeonCocktail": {
+		"familia": "retols",
+		"descripcio": "Copa de còctel de neó, encès",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"bar",
+			"club"
+		],
+		"mida": [
+			0.65,
+			1.11,
+			0.117
+		],
+		"triangles": 3308
+	},
+	"RV_NeonArrow": {
+		"familia": "retols",
+		"descripcio": "Fletxa corbada amb neó i bombetes, encès",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"fira",
+			"motel"
+		],
+		"mida": [
+			1.059,
+			0.867,
+			0.127
+		],
+		"triangles": 2696
+	},
+	"RV_SignPharmacyCrossOff": {
+		"familia": "retols",
+		"descripcio": "Creu de farmàcia en bandera, neó apagat",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"farmàcia"
+		],
+		"mida": [
+			0.187,
+			0.728,
+			0.824
+		],
+		"triangles": 3288
+	},
+	"RV_NeonBarOff": {
+		"familia": "retols",
+		"descripcio": "Rètol BAR de neó, apagat",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"bar"
+		],
+		"mida": [
+			1.058,
+			0.845,
+			0.108
+		],
+		"triangles": 4680
+	},
+	"RV_NeonHotelOff": {
+		"familia": "retols",
+		"descripcio": "HOTEL vertical en bandera de 3 m, neó apagat",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"hotel",
+			"motel"
+		],
+		"mida": [
+			0.229,
+			3.049,
+			0.694
+		],
+		"triangles": 7844
+	},
+	"RV_NeonClubOff": {
+		"familia": "retols",
+		"descripcio": "CLUB déco amb ventall daurat, neó apagat",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"club",
+			"déco"
+		],
+		"mida": [
+			1.608,
+			0.888,
+			0.111
+		],
+		"triangles": 4368
+	},
+	"RV_NeonCocktailOff": {
+		"familia": "retols",
+		"descripcio": "Copa de còctel de neó, apagat",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"bar",
+			"club"
+		],
+		"mida": [
+			0.65,
+			1.11,
+			0.117
+		],
+		"triangles": 3308
+	},
+	"RV_NeonArrowOff": {
+		"familia": "retols",
+		"descripcio": "Fletxa corbada amb neó i bombetes, apagat",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"neó",
+			"nit",
+			"fira",
+			"motel"
+		],
+		"mida": [
+			1.059,
+			0.867,
+			0.127
+		],
+		"triangles": 2696
+	},
+	"RV_SignBarBlade": {
+		"familia": "retols",
+		"descripcio": "Bandera de BAR esmaltada amb gerra de cervesa",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"botiga",
+			"bar"
+		],
+		"mida": [
+			0.16,
+			0.966,
+			0.693
+		],
+		"triangles": 6440
+	},
+	"RV_SignCineMarquee": {
+		"familia": "retols",
+		"descripcio": "CINE amb marquesina, bombetes i cartellera (z = 0 a la base del voladís)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"cinema",
+			"déco",
+			"nit"
+		],
+		"mida": [
+			3.608,
+			1.532,
+			1.109
+		],
+		"triangles": 14092
+	},
+	"RV_SignTeatro": {
+		"familia": "retols",
+		"descripcio": "TEATRO en arc amb màscares daurades",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"teatre",
+			"déco"
+		],
+		"mida": [
+			2.56,
+			0.94,
+			0.163
+		],
+		"triangles": 6300
+	},
+	"RV_SignBanco": {
+		"familia": "retols",
+		"descripcio": "BANCO déco de marbre verd i bronze amb medalló de l'abella",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"banc",
+			"déco"
+		],
+		"mida": [
+			3.06,
+			0.702,
+			0.101
+		],
+		"triangles": 5382
+	},
+	"RV_SignCasino": {
+		"familia": "retols",
+		"descripcio": "CASINO amb sol daurat, bombetes i pals de la baralla",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carrer",
+			"façana",
+			"casino",
+			"déco",
+			"nit"
+		],
+		"mida": [
+			2.36,
+			1.231,
+			0.177
+		],
+		"triangles": 10178
+	}
+}

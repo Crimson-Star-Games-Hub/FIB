@@ -26,6 +26,8 @@ var _beard_tone: int = 1
 var _face_shape: int = 0
 var _age: int = 1
 var _scar: int = 0
+var _face_traits: int = 0
+var _build: int = 0
 var _pre_old_hair_tone := -1
 var _pre_old_beard_tone := -1
 var _preview: CharacterPreview
@@ -62,6 +64,8 @@ func _build_ui() -> void:
 	right.add_child(_build_cycle_row("EDAT", "edat"))
 	right.add_child(_build_cycle_row("TO DE PELL", "pell"))
 	right.add_child(_build_cycle_row("FORMA DE LA CARA", "cara"))
+	right.add_child(_build_cycle_row("TRETS", "trets"))
+	right.add_child(_build_cycle_row("COMPLEXIÓ", "complexio"))
 	right.add_child(_build_cycle_row("CABELL", "cabell"))
 	right.add_child(_build_cycle_row("BARBA", "barba"))
 	right.add_child(_build_cycle_row("COLOR DEL CABELL", "color_cabell"))
@@ -128,6 +132,8 @@ func appearance() -> Dictionary:
 		"face_shape": _face_shape,
 		"age": _age,
 		"scar": _scar,
+		"face_traits": _face_traits,
+		"build": _build,
 	}, _gender)
 
 
@@ -201,6 +207,8 @@ func set_appearance(profile: Dictionary, gender: StringName = &"") -> void:
 	_face_shape = int(clean["face_shape"])
 	_age = int(clean["age"])
 	_scar = int(clean["scar"])
+	_face_traits = int(clean["face_traits"])
+	_build = int(clean["build"])
 	_pre_old_hair_tone = -1
 	_pre_old_beard_tone = -1
 	_refresh(true)
@@ -264,6 +272,16 @@ func set_scar(value: int) -> void:
 	_refresh(true)
 
 
+func set_face_traits(value: int) -> void:
+	_face_traits = posmod(value, CharacterStyleLibrary.FACE_TRAIT_CHOICES)
+	_refresh(true)
+
+
+func set_build(value: int) -> void:
+	_build = CharacterBuild.sanitize(value)
+	_refresh(true)
+
+
 # --- Estat intern ---------------------------------------------------------------
 
 func _apply_defaults(gender: StringName) -> void:
@@ -277,6 +295,8 @@ func _apply_defaults(gender: StringName) -> void:
 	_face_shape = int(def["face_shape"])
 	_age = int(def["age"])
 	_scar = int(def["scar"])
+	_face_traits = int(def["face_traits"])
+	_build = int(def["build"])
 	_pre_old_hair_tone = -1
 	_pre_old_beard_tone = -1
 
@@ -289,6 +309,10 @@ func _cycle(id: String, delta: int) -> void:
 			set_skin_tone(posmod(_skin_tone + delta, CharacterStyleLibrary.SKIN_TONE_NAMES.size()))
 		"cara":
 			set_face_shape(posmod(_face_shape + delta, CharacterStyleLibrary.FACE_SHAPE_NAMES.size()))
+		"trets":
+			set_face_traits(_face_traits + delta)
+		"complexio":
+			set_build(posmod(_build + delta, CharacterBuild.NAMES.size()))
 		"cabell":
 			var styles := CharacterStyleLibrary.allowed_hair_styles(_gender)
 			var pos := styles.find(_hair_style)
@@ -314,6 +338,8 @@ func _refresh(emit: bool = true) -> void:
 	_value_labels["edat"].text = CharacterStyleLibrary.AGE_NAMES[int(clean["age"])]
 	_value_labels["pell"].text = CharacterStyleLibrary.SKIN_TONE_NAMES[int(clean["skin_tone"])]
 	_value_labels["cara"].text = CharacterStyleLibrary.FACE_SHAPE_NAMES[int(clean["face_shape"])]
+	_value_labels["trets"].text = "Neutres" if int(clean["face_traits"]) == 0 else "Variant %d" % int(clean["face_traits"])
+	_value_labels["complexio"].text = CharacterBuild.NAMES[int(clean["build"])]
 	_value_labels["cabell"].text = CharacterStyleLibrary.HAIR_STYLE_NAMES[int(clean["hair_style"])]
 	_value_labels["color_cabell"].text = CharacterStyleLibrary.HAIR_TONE_NAMES[int(clean["hair_tone"])]
 	_value_labels["color_barba"].text = CharacterStyleLibrary.HAIR_TONE_NAMES[int(clean["beard_tone"])]

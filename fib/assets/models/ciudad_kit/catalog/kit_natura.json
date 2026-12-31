@@ -1,0 +1,8 @@
+{
+"KC_Agave": {"title": "Atzavara amb pitero", "group": "natura", "style": "rural", "tris": 4764, "min": [-1.095, 0.016, -1.031], "size": [2.372, 4.634, 2.312], "solids": [[0, 0.4, 0, 1.0, 0.8, 1.0, 0.0]], "anchors": []},
+"KC_Chumbera": {"title": "Figuera de pala", "group": "natura", "style": "rural", "tris": 10100, "min": [-1.393, -0.067, -1.146], "size": [2.44, 1.563, 1.743], "solids": [[0, 0.65, -0.1, 1.9, 1.3, 0.9, 0.0]], "anchors": []},
+"KC_Limonero": {"title": "Llimoner", "group": "natura", "style": "rural", "tris": 13052, "min": [-1.758, -0.078, -1.824], "size": [3.563, 3.186, 3.497], "solids": [[0.04, 0.85, 0, 0.4, 1.7, 0.4, 0.0]], "anchors": []},
+"KC_Naranjo": {"title": "Taronger", "group": "natura", "style": "rural", "tris": 13052, "min": [-1.738, -0.078, -1.544], "size": [3.393, 3.192, 3.18], "solids": [[-0.048, 0.85, 0, 0.4, 1.7, 0.4, 0.0]], "anchors": []},
+"KC_PalmeraDatilera": {"title": "Palmera datilera", "group": "natura", "style": "rural", "tris": 9224, "min": [-2.491, -0.064, -2.926], "size": [5.152, 9.229, 5.677], "solids": [[0.1, 3.6, -0.04, 0.5, 7.2, 0.5, 0.0]], "anchors": []},
+"KC_PalmeraSeca": {"title": "Estípit de palmera morta", "group": "natura", "style": "rural", "tris": 2398, "min": [-0.296, -0.068, -0.654], "size": [1.618, 6.062, 1.077], "solids": [[0.08, 1.5, 0, 0.5, 3.0, 0.5, 0.0], [0.45, 4.2, -0.1, 0.8, 2.4, 0.4, 0.0]], "anchors": []}
+}

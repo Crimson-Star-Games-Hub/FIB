@@ -36,6 +36,15 @@ func play_loop() -> void:
 	_tween.tween_property(self, "volume_db", target_volume_db, fade_in_time)
 
 
+## Posa el bucle en marxa ja a ple volum: en entrar a un lloc on sempre sonava.
+func start_now() -> void:
+	_on = true
+	_kill_tween()
+	volume_db = target_volume_db
+	if not playing:
+		play()
+
+
 ## Apaga el bucle amb un *fade* de sortida i l'atura en acabar.
 func stop_loop() -> void:
 	if not _on and not playing:

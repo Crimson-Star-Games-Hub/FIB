@@ -1,0 +1,186 @@
+{
+	"RV_BedWroughtIron": {
+		"familia": "mobiliari",
+		"descripcio": "Llit de matrimoni petit de ferro forjat amb volutes i vànova de ganxet",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"poble"
+		],
+		"mida": [
+			1.458,
+			1.271,
+			2.025
+		],
+		"triangles": 14640
+	},
+	"RV_BedCarvedDouble": {
+		"familia": "mobiliari",
+		"descripcio": "Llit de matrimoni de caoba amb capçal tallat i cobrellit de vellut",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"mansio",
+			"ric"
+		],
+		"mida": [
+			1.648,
+			1.42,
+			2.088
+		],
+		"triangles": 14792
+	},
+	"RV_BedSingleUnmade": {
+		"familia": "mobiliari",
+		"descripcio": "Llit individual de pi desfet, amb la manta fins a terra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"motel",
+			"abandonat"
+		],
+		"mida": [
+			1.483,
+			0.97,
+			2.019
+		],
+		"triangles": 14380
+	},
+	"RV_BunkBedWood": {
+		"familia": "mobiliari",
+		"descripcio": "Llitera de fusta amb escala i una manta penjada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"infantil",
+			"refugi"
+		],
+		"mida": [
+			1.151,
+			1.654,
+			2.026
+		],
+		"triangles": 14708
+	},
+	"RV_BunkBedArmy": {
+		"familia": "mobiliari",
+		"descripcio": "Llitera metàl·lica de quarter amb petate",
+		"muntatge": "terra",
+		"etiquetes": [
+			"quarter",
+			"bunker",
+			"refugi",
+			"dormitori"
+		],
+		"mida": [
+			0.889,
+			1.737,
+			2.261
+		],
+		"triangles": 13252
+	},
+	"RV_CribBars": {
+		"familia": "mobiliari",
+		"descripcio": "Bressol de barrots amb el costat abaixat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"infantil",
+			"hospital"
+		],
+		"mida": [
+			0.728,
+			1.022,
+			1.313
+		],
+		"triangles": 10628
+	},
+	"RV_MattressFloorBed": {
+		"familia": "mobiliari",
+		"descripcio": "Matalàs a terra amb mantes, llibres i espelma",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"abandonat",
+			"casa",
+			"campament"
+		],
+		"mida": [
+			2.039,
+			0.357,
+			1.91
+		],
+		"triangles": 10638
+	},
+	"RV_MattressRolled": {
+		"familia": "mobiliari",
+		"descripcio": "Matalàs enrotllat i lligat amb corda",
+		"muntatge": "terra",
+		"etiquetes": [
+			"magatzem",
+			"casa",
+			"quarter",
+			"refugi"
+		],
+		"mida": [
+			0.886,
+			0.577,
+			0.564
+		],
+		"triangles": 3456
+	},
+	"RV_CotFolding": {
+		"familia": "mobiliari",
+		"descripcio": "Catre plegable de lona amb manta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"campament",
+			"quarter",
+			"refugi",
+			"bunker"
+		],
+		"mida": [
+			0.728,
+			0.563,
+			1.93
+		],
+		"triangles": 4392
+	},
+	"RV_SleepingBag": {
+		"familia": "mobiliari",
+		"descripcio": "Sac de dormir estès amb la solapa oberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"campament",
+			"refugi",
+			"abandonat"
+		],
+		"mida": [
+			0.849,
+			0.16,
+			1.963
+		],
+		"triangles": 5272
+	},
+	"RV_SleepingBagRolled": {
+		"familia": "mobiliari",
+		"descripcio": "Sac de dormir enrotllat amb corretges",
+		"muntatge": "terra",
+		"etiquetes": [
+			"campament",
+			"refugi",
+			"magatzem"
+		],
+		"mida": [
+			0.485,
+			0.292,
+			0.271
+		],
+		"triangles": 2476
+	}
+}

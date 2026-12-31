@@ -1,0 +1,6 @@
+{
+"KC_AutobusChatarra": {"title": "Autobús urbà desballestat", "group": "vehicle", "style": "comu", "tris": 9770, "min": [-1.611, 0.0, -5.27], "size": [3.036, 3.064, 10.58], "solids": [[0, 1.65, 0, 2.46, 2.5, 10.4, 0.0]], "anchors": [["door", -1.25, 0.5, 4.1, -90, 1.0, 1.85]]},
+"KC_CamionCaja": {"title": "Camió de caixa", "group": "vehicle", "style": "comu", "tris": 10172, "min": [-1.32, 0.0, -4.093], "size": [2.64, 3.28, 7.563], "solids": [[0, 1.6, 2.47, 2.16, 1.95, 1.75, 0.0], [0, 2.1, -0.87, 2.24, 2.36, 4.6, 0.0], [0, 0.46, -0.1, 2.1, 0.92, 5.9, 0.0]], "anchors": []},
+"KC_Furgoneta": {"title": "Furgoneta de repartiment", "group": "vehicle", "style": "comu", "tris": 9513, "min": [-1.155, 0.0, -2.45], "size": [2.147, 2.21, 4.92], "solids": [[0, 0.75, 0, 1.9, 1.0, 4.7, 0.0], [0, 1.68, -0.56, 1.8, 1.0, 3.5, 0.0]], "anchors": []},
+"KC_Tranvia": {"title": "Tramvia urbà", "group": "vehicle", "style": "ensanche", "tris": 9362, "min": [-1.118, 0.0, -4.682], "size": [2.236, 4.247, 9.363], "solids": [[0, 1.72, 0, 2.2, 2.8, 7.6, 0.0], [0, 1.75, 0, 1.6, 2.5, 8.7, 0.0]], "anchors": [["light", 0, 1.16, 4.6, 0.0, 0.0, 0.0]]}
+}

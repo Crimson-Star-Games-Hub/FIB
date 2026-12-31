@@ -1,0 +1,162 @@
+{
+	"RV_AutopsyTable": {
+		"familia": "medic",
+		"descripcio": "Taula d'autòpsies de porcellana amb desguàs",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"dipòsit",
+			"laboratori",
+			"terror"
+		],
+		"mida": [
+			0.79,
+			1.251,
+			2.186
+		],
+		"triangles": 5436
+	},
+	"RV_MorgueDrawers": {
+		"familia": "medic",
+		"descripcio": "Nevera de dipòsit de cadàvers de sis portes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"dipòsit",
+			"terror"
+		],
+		"mida": [
+			1.86,
+			2.109,
+			2.325
+		],
+		"triangles": 10280
+	},
+	"RV_MorgueDrawersOpen": {
+		"familia": "medic",
+		"descripcio": "Nevera de dipòsit amb una safata treta i un cos tapat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"dipòsit",
+			"terror"
+		],
+		"mida": [
+			2.126,
+			2.109,
+			3.886
+		],
+		"triangles": 14416
+	},
+	"RV_BodyCart": {
+		"familia": "medic",
+		"descripcio": "Carro de cadàvers amb cos sota el llençol",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"dipòsit",
+			"terror"
+		],
+		"mida": [
+			0.773,
+			0.99,
+			2.168
+		],
+		"triangles": 13704
+	},
+	"RV_BodyBag": {
+		"familia": "medic",
+		"descripcio": "Bossa de cadàver plena",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"dipòsit",
+			"campament",
+			"terror"
+		],
+		"mida": [
+			0.828,
+			0.289,
+			2.102
+		],
+		"triangles": 13184
+	},
+	"RV_IronLung": {
+		"familia": "medic",
+		"descripcio": "Pulmó d'acer amb mirall i manxa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"bunker",
+			"terror"
+		],
+		"mida": [
+			2.477,
+			1.614,
+			0.962
+		],
+		"triangles": 14780
+	},
+	"RV_XRayMachine": {
+		"familia": "medic",
+		"descripcio": "Aparell de raigs X amb taula i consola",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"bunker"
+		],
+		"mida": [
+			1.92,
+			2.46,
+			1.31
+		],
+		"triangles": 10908
+	},
+	"RV_XRayLightbox": {
+		"familia": "medic",
+		"descripcio": "Negatoscopi amb plaques de tòrax, crani i mà",
+		"muntatge": "paret",
+		"etiquetes": [
+			"hospital",
+			"consulta",
+			"laboratori"
+		],
+		"mida": [
+			1.02,
+			0.93,
+			0.135
+		],
+		"triangles": 2030
+	},
+	"RV_DentalChair": {
+		"familia": "medic",
+		"descripcio": "Cadira de dentista amb torn, escopidora i llum",
+		"muntatge": "terra",
+		"etiquetes": [
+			"consulta",
+			"hospital",
+			"terror"
+		],
+		"mida": [
+			1.189,
+			2.141,
+			1.191
+		],
+		"triangles": 12916
+	},
+	"RV_ExamChair": {
+		"familia": "medic",
+		"descripcio": "Cadira d'exploració amb estreps",
+		"muntatge": "terra",
+		"etiquetes": [
+			"consulta",
+			"hospital"
+		],
+		"mida": [
+			0.879,
+			1.278,
+			1.537
+		],
+		"triangles": 8456
+	}
+}

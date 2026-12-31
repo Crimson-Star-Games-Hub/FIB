@@ -1,0 +1,345 @@
+{
+	"RV_FenceWrought": {
+		"familia": "arquitectura",
+		"descripcio": "Tanca de ferro forjat sobre sòcol de pedra; tram de 2 m d'eix a eix, pilar a -X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"jardí",
+			"mansió",
+			"cementiri",
+			"tanca"
+		],
+		"mida": [
+			2.055,
+			2.132,
+			0.32
+		],
+		"triangles": 6672
+	},
+	"RV_FenceWroughtCorner": {
+		"familia": "arquitectura",
+		"descripcio": "Pilar de pedra de cantonada amb 1 m de reixa forjada cap a +X i cap al darrere (+Y)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"jardí",
+			"mansió",
+			"cementiri",
+			"tanca"
+		],
+		"mida": [
+			1.4,
+			2.5,
+			1.4
+		],
+		"triangles": 6316
+	},
+	"RV_GateWrought": {
+		"familia": "arquitectura",
+		"descripcio": "Portalada de ferro forjat amb pilars i gerros, dues fulles obertes; 2,2 m de pas, 2,8 m entre eixos",
+		"muntatge": "terra",
+		"etiquetes": [
+			"jardí",
+			"mansió",
+			"cementiri",
+			"porta"
+		],
+		"mida": [
+			3.42,
+			2.67,
+			1.431
+		],
+		"triangles": 10248
+	},
+	"RV_FenceChain": {
+		"familia": "arquitectura",
+		"descripcio": "Tanca de simple torsió amb espines; tram de 3 m d'eix a eix, pal a -X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"solar",
+			"carretera",
+			"tanca"
+		],
+		"mida": [
+			3.172,
+			2.273,
+			0.443
+		],
+		"triangles": 12672
+	},
+	"RV_FenceChainTorn": {
+		"familia": "arquitectura",
+		"descripcio": "Tanca de simple torsió tallada i caiguda; tram de 3 m d'eix a eix, pal a -X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"solar",
+			"carretera",
+			"tanca",
+			"trencat"
+		],
+		"mida": [
+			3.172,
+			2.27,
+			0.636
+		],
+		"triangles": 9982
+	},
+	"RV_GateChain": {
+		"familia": "arquitectura",
+		"descripcio": "Porta de tub i malla mig oberta amb els dos pals; 1,2 m de pas, 1,32 m entre eixos",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"solar",
+			"porta"
+		],
+		"mida": [
+			1.66,
+			2.054,
+			0.906
+		],
+		"triangles": 6176
+	},
+	"RV_FencePicket": {
+		"familia": "arquitectura",
+		"descripcio": "Tanca de llistons blancs; tram de 2 m d'eix a eix, pal a -X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"jardí",
+			"camp",
+			"tanca"
+		],
+		"mida": [
+			2.079,
+			1.366,
+			0.158
+		],
+		"triangles": 3588
+	},
+	"RV_FencePicketBroken": {
+		"familia": "arquitectura",
+		"descripcio": "Tanca de llistons trencada i caiguda; tram de 2 m d'eix a eix, pal a -X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"jardí",
+			"camp",
+			"tanca",
+			"trencat"
+		],
+		"mida": [
+			2.107,
+			1.368,
+			0.95
+		],
+		"triangles": 3004
+	},
+	"RV_GatePicket": {
+		"familia": "arquitectura",
+		"descripcio": "Portella de llistons entreoberta amb els dos pals; 1,1 m de pas, 1,2 m entre eixos",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"jardí",
+			"camp",
+			"porta"
+		],
+		"mida": [
+			1.358,
+			1.466,
+			0.687
+		],
+		"triangles": 2884
+	},
+	"RV_FenceTin": {
+		"familia": "arquitectura",
+		"descripcio": "Tanca de xapes ondulades reaprofitades; tram de 3 m d'eix a eix, tronc a -X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"campament",
+			"solar",
+			"barraca",
+			"tanca"
+		],
+		"mida": [
+			3.079,
+			2.122,
+			0.257
+		],
+		"triangles": 5764
+	},
+	"RV_GardenWall": {
+		"familia": "arquitectura",
+		"descripcio": "Tàpia enguixada amb coronament de teula; tram de 2 m, sense pilar",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"pati",
+			"carrer",
+			"mur"
+		],
+		"mida": [
+			2.006,
+			2.164,
+			0.573
+		],
+		"triangles": 1376
+	},
+	"RV_GardenWallWorn": {
+		"familia": "arquitectura",
+		"descripcio": "Tàpia escrostonada amb el maó a la vista; tram de 2 m, sense pilar",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"pati",
+			"carrer",
+			"mur",
+			"trencat"
+		],
+		"mida": [
+			2.006,
+			2.169,
+			0.757
+		],
+		"triangles": 13790
+	},
+	"RV_GardenWallPillar": {
+		"familia": "arquitectura",
+		"descripcio": "Pilar de tàpia de 0,44 m amb teuladeta, per a finals i cantonades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"pati",
+			"carrer",
+			"mur"
+		],
+		"mida": [
+			0.673,
+			2.635,
+			0.673
+		],
+		"triangles": 1468
+	},
+	"RV_DryStoneWall": {
+		"familia": "arquitectura",
+		"descripcio": "Mur de pedra seca amb rastell; tram de 2 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"ranxo",
+			"bosc",
+			"mur"
+		],
+		"mida": [
+			2.06,
+			1.269,
+			0.559
+		],
+		"triangles": 5304
+	},
+	"RV_DryStoneWallEnd": {
+		"familia": "arquitectura",
+		"descripcio": "Final de mur de pedra seca; empalma per +X (x = 1)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"ranxo",
+			"bosc",
+			"mur"
+		],
+		"mida": [
+			1.403,
+			1.196,
+			0.557
+		],
+		"triangles": 3144
+	},
+	"RV_DryStoneWallFallen": {
+		"familia": "arquitectura",
+		"descripcio": "Mur de pedra seca esfondrat, es pot saltar; tram de 2 m",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"ranxo",
+			"bosc",
+			"mur",
+			"trencat"
+		],
+		"mida": [
+			2.051,
+			1.207,
+			1.824
+		],
+		"triangles": 6072
+	},
+	"RV_ConcreteWallWire": {
+		"familia": "arquitectura",
+		"descripcio": "Mur de plaques de formigó amb filferro i concertina; tram de 3 m d'eix a eix, pal a -X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fàbrica",
+			"búnker",
+			"militar",
+			"mur"
+		],
+		"mida": [
+			3.103,
+			3.117,
+			0.561
+		],
+		"triangles": 4056
+	},
+	"RV_Balustrade": {
+		"familia": "arquitectura",
+		"descripcio": "Barana de formigó amb balustres; tram de 2 m d'eix a eix, pedestal a -X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"passeig",
+			"mansió",
+			"terrassa",
+			"barana"
+		],
+		"mida": [
+			2.185,
+			1.035,
+			0.37
+		],
+		"triangles": 5132
+	},
+	"RV_StairRailing": {
+		"familia": "arquitectura",
+		"descripcio": "Barana de ferro d'escala amb voluta: 8 graons de 28 x 17,5 cm, puja cap a +X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"escala",
+			"mansió",
+			"ajuntament",
+			"barana"
+		],
+		"mida": [
+			2.437,
+			2.428,
+			0.2
+		],
+		"triangles": 8392
+	},
+	"RV_BalconyRailing": {
+		"familia": "arquitectura",
+		"descripcio": "Barana ventruda de balcó; tram de 2 m d'eix a eix, muntant a -X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"façana",
+			"balcó",
+			"barana"
+		],
+		"mida": [
+			2.045,
+			1.176,
+			0.212
+		],
+		"triangles": 6688
+	}
+}

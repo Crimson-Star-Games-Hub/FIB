@@ -1,0 +1,186 @@
+{
+	"RV_CarBarrier": {
+		"familia": "refugi",
+		"descripcio": "Cotxe travessat amb planxes soldades i punxes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"defensa",
+			"carretera",
+			"control",
+			"vehicle"
+		],
+		"mida": [
+			4.398,
+			1.668,
+			2.084
+		],
+		"triangles": 13672
+	},
+	"RV_ScaffoldTower": {
+		"familia": "refugi",
+		"descripcio": "Torre de guaita de bastida amb parapet i escala",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"defensa",
+			"torre",
+			"exterior"
+		],
+		"mida": [
+			2.429,
+			5.084,
+			2.309
+		],
+		"triangles": 12204
+	},
+	"RV_GunNest": {
+		"familia": "refugi",
+		"descripcio": "Niu de metralladora amb escut i sacs",
+		"muntatge": "terra",
+		"etiquetes": [
+			"defensa",
+			"militar",
+			"refugi",
+			"control"
+		],
+		"mida": [
+			2.972,
+			1.069,
+			2.344
+		],
+		"triangles": 9120
+	},
+	"RV_SearchlightTripod": {
+		"familia": "refugi",
+		"descripcio": "Reflector sobre trípode amb cable",
+		"muntatge": "terra",
+		"etiquetes": [
+			"defensa",
+			"militar",
+			"refugi",
+			"llum"
+		],
+		"mida": [
+			1.242,
+			1.769,
+			0.952
+		],
+		"triangles": 4198
+	},
+	"RV_AlarmBell": {
+		"familia": "refugi",
+		"descripcio": "Pal amb campana d'alarma i corda",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"defensa",
+			"poble",
+			"exterior"
+		],
+		"mida": [
+			1.005,
+			2.853,
+			0.571
+		],
+		"triangles": 4268
+	},
+	"RV_BoardedWindow": {
+		"familia": "refugi",
+		"descripcio": "Finestra tapiada amb taulons (z = 0 al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"casa",
+			"edifici",
+			"defensa"
+		],
+		"mida": [
+			1.422,
+			1.387,
+			0.128
+		],
+		"triangles": 1864
+	},
+	"RV_ReinforcedDoor": {
+		"familia": "refugi",
+		"descripcio": "Porta blindada amb planxes, mig oberta, amb bastiment",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"defensa",
+			"edifici",
+			"porta"
+		],
+		"mida": [
+			1.11,
+			2.155,
+			0.326
+		],
+		"triangles": 2586
+	},
+	"RV_ScrapGate": {
+		"familia": "refugi",
+		"descripcio": "Reixa improvisada de capçal de llit, rodons i xapa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"defensa",
+			"exterior",
+			"porta"
+		],
+		"mida": [
+			3.457,
+			2.462,
+			1.223
+		],
+		"triangles": 8040
+	},
+	"RV_NeutralBanner": {
+		"familia": "refugi",
+		"descripcio": "Banderola de zona neutral amb sol i aigua",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"carretera",
+			"mercat",
+			"senyal"
+		],
+		"mida": [
+			1.235,
+			3.377,
+			0.495
+		],
+		"triangles": 3824
+	},
+	"RV_ShootingTarget": {
+		"familia": "refugi",
+		"descripcio": "Diana de silueta amb bales de palla",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"militar",
+			"entrenament"
+		],
+		"mida": [
+			1.363,
+			1.913,
+			1.069
+		],
+		"triangles": 3474
+	},
+	"RV_TrainingDummy": {
+		"familia": "refugi",
+		"descripcio": "Ninot d'entrenament amb olla per casc",
+		"muntatge": "terra",
+		"etiquetes": [
+			"refugi",
+			"militar",
+			"entrenament"
+		],
+		"mida": [
+			1.396,
+			1.773,
+			0.698
+		],
+		"triangles": 4324
+	}
+}

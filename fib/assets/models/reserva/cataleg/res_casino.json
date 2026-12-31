@@ -1,0 +1,118 @@
+{
+	"RV_CasinoRoulette": {
+		"familia": "artdeco",
+		"descripcio": "Taula de ruleta amb roda numerada, tapet i fitxes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"hotel",
+			"vaixell"
+		],
+		"mida": [
+			2.694,
+			1.002,
+			1.354
+		],
+		"triangles": 14238
+	},
+	"RV_CasinoBlackjack": {
+		"familia": "artdeco",
+		"descripcio": "Taula de blackjack amb cartes repartides i sabata; el crupier va a +Y",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"hotel",
+			"vaixell"
+		],
+		"mida": [
+			2.022,
+			0.96,
+			1.166
+		],
+		"triangles": 10867
+	},
+	"RV_CasinoCraps": {
+		"familia": "artdeco",
+		"descripcio": "Taula de daus amb banyera folrada i passamans",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"hotel"
+		],
+		"mida": [
+			2.591,
+			1.02,
+			1.282
+		],
+		"triangles": 12710
+	},
+	"RV_CasinoSlotMachine": {
+		"familia": "artdeco",
+		"descripcio": "Escurabutxaques mecànica amb palanca i tres rodets",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"art déco",
+			"bar",
+			"hotel"
+		],
+		"mida": [
+			0.563,
+			1.598,
+			0.576
+		],
+		"triangles": 6940
+	},
+	"RV_CasinoChipsCards": {
+		"familia": "artdeco",
+		"descripcio": "Fitxes, mà de cartes, daus i copa",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casino",
+			"bar",
+			"saló"
+		],
+		"mida": [
+			0.457,
+			0.134,
+			0.3
+		],
+		"triangles": 3238
+	},
+	"RV_CasinoBilliardTable": {
+		"familia": "artdeco",
+		"descripcio": "Billar de troneres amb boles, triangle i dos tacs",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casino",
+			"bar",
+			"mansió",
+			"saló"
+		],
+		"mida": [
+			2.628,
+			0.884,
+			1.486
+		],
+		"triangles": 13380
+	},
+	"RV_CasinoCueRack": {
+		"familia": "artdeco",
+		"descripcio": "Taquera de paret amb tacs i comptador, z = 0 al centre",
+		"muntatge": "paret",
+		"etiquetes": [
+			"casino",
+			"bar",
+			"mansió"
+		],
+		"mida": [
+			0.62,
+			1.712,
+			0.121
+		],
+		"triangles": 5376
+	}
+}

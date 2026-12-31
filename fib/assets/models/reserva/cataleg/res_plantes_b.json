@@ -1,0 +1,557 @@
+{
+	"RV_PricklyPearBig": {
+		"familia": "natura",
+		"descripcio": "Figuera de moro gran amb figues",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"rambla",
+			"ruïnes"
+		],
+		"mida": [
+			1.745,
+			1.474,
+			1.855
+		],
+		"triangles": 10398
+	},
+	"RV_PricklyPearSmall": {
+		"familia": "natura",
+		"descripcio": "Figuera de moro petita",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"platja",
+			"jardí"
+		],
+		"mida": [
+			0.698,
+			0.737,
+			1.06
+		],
+		"triangles": 4176
+	},
+	"RV_Agave": {
+		"familia": "natura",
+		"descripcio": "Atzavara amb dos fills al peu",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"platja",
+			"jardí"
+		],
+		"mida": [
+			1.953,
+			0.776,
+			1.962
+		],
+		"triangles": 3620
+	},
+	"RV_AgaveBloom": {
+		"familia": "natura",
+		"descripcio": "Atzavara que s'asseca, amb el pal florit de quatre metres",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"platja",
+			"carretera"
+		],
+		"mida": [
+			1.924,
+			4.628,
+			1.699
+		],
+		"triangles": 3846
+	},
+	"RV_Aloe": {
+		"familia": "natura",
+		"descripcio": "Mata d'àloe amb dues espigues taronges",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"jardí",
+			"pati"
+		],
+		"mida": [
+			0.965,
+			0.82,
+			0.884
+		],
+		"triangles": 3088
+	},
+	"RV_PottedCacti": {
+		"familia": "natura",
+		"descripcio": "Test de terrissa amb tres cactus",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"interior",
+			"casa",
+			"balcó",
+			"pati"
+		],
+		"mida": [
+			0.344,
+			0.564,
+			0.344
+		],
+		"triangles": 3852
+	},
+	"RV_Oleander": {
+		"familia": "natura",
+		"descripcio": "Baladre florit de rosa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"carretera",
+			"jardí",
+			"rambla"
+		],
+		"mida": [
+			1.678,
+			2.18,
+			1.742
+		],
+		"triangles": 13380
+	},
+	"RV_Bougainvillea": {
+		"familia": "natura",
+		"descripcio": "Buguenvíl·lia de paret (base a z = 0)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"exterior",
+			"façana",
+			"pati",
+			"jardí"
+		],
+		"mida": [
+			2.81,
+			2.828,
+			0.488
+		],
+		"triangles": 11960
+	},
+	"RV_GrapeVine": {
+		"familia": "natura",
+		"descripcio": "Parra emparrada sobre pals i filferro, amb raïm",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"hort"
+		],
+		"mida": [
+			2.689,
+			1.917,
+			0.486
+		],
+		"triangles": 14442
+	},
+	"RV_IvyWallWide": {
+		"familia": "natura",
+		"descripcio": "Heura de paret, tram ample (base a z = 0)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"exterior",
+			"façana",
+			"ruïnes",
+			"jardí"
+		],
+		"mida": [
+			1.936,
+			2.359,
+			0.169
+		],
+		"triangles": 14164
+	},
+	"RV_IvyWallNarrow": {
+		"familia": "natura",
+		"descripcio": "Heura de paret, tram estret i alt (base a z = 0)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"exterior",
+			"façana",
+			"ruïnes"
+		],
+		"mida": [
+			0.847,
+			2.923,
+			0.158
+		],
+		"triangles": 10704
+	},
+	"RV_IvyHangingWide": {
+		"familia": "natura",
+		"descripcio": "Heura que penja d'una cornisa o balcó",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"exterior",
+			"façana",
+			"ruïnes",
+			"interior"
+		],
+		"mida": [
+			1.686,
+			1.394,
+			0.321
+		],
+		"triangles": 8210
+	},
+	"RV_IvyHangingStrand": {
+		"familia": "natura",
+		"descripcio": "Manat estret d'heura penjant",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"ruïnes",
+			"interior",
+			"catacumbes",
+			"exterior"
+		],
+		"mida": [
+			0.502,
+			1.576,
+			0.311
+		],
+		"triangles": 2930
+	},
+	"RV_Rosemary": {
+		"familia": "natura",
+		"descripcio": "Mata de romaní florit",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"jardí",
+			"hort"
+		],
+		"mida": [
+			0.844,
+			0.686,
+			0.817
+		],
+		"triangles": 9156
+	},
+	"RV_Thyme": {
+		"familia": "natura",
+		"descripcio": "Mata baixa de farigola",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"jardí"
+		],
+		"mida": [
+			0.448,
+			0.228,
+			0.433
+		],
+		"triangles": 7592
+	},
+	"RV_Esparto": {
+		"familia": "natura",
+		"descripcio": "Mata d'espart amb espigues",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"rambla",
+			"platja"
+		],
+		"mida": [
+			2.167,
+			1.17,
+			1.931
+		],
+		"triangles": 12582
+	},
+	"RV_ReedsClump": {
+		"familia": "natura",
+		"descripcio": "Canyís de rambla amb plomalls",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"rambla",
+			"clavegueram",
+			"platja"
+		],
+		"mida": [
+			2.039,
+			2.981,
+			1.691
+		],
+		"triangles": 10768
+	},
+	"RV_ReedsDry": {
+		"familia": "natura",
+		"descripcio": "Tram de canyís sec",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"rambla",
+			"camp"
+		],
+		"mida": [
+			2.652,
+			3.047,
+			1.687
+		],
+		"triangles": 7380
+	},
+	"RV_ThistlesDry": {
+		"familia": "natura",
+		"descripcio": "Cards secs",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"ruïnes",
+			"carretera"
+		],
+		"mida": [
+			0.951,
+			1.19,
+			1.006
+		],
+		"triangles": 8026
+	},
+	"RV_CrackWeeds": {
+		"familia": "natura",
+		"descripcio": "Males herbes en línia, per a una esquerda del paviment",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"carrer",
+			"ruïnes",
+			"interior"
+		],
+		"mida": [
+			1.631,
+			0.29,
+			0.432
+		],
+		"triangles": 4974
+	},
+	"RV_Poppies": {
+		"familia": "natura",
+		"descripcio": "Clap de roselles amb herba",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"cementiri"
+		],
+		"mida": [
+			1.046,
+			0.553,
+			1.02
+		],
+		"triangles": 8736
+	},
+	"RV_Daisies": {
+		"familia": "natura",
+		"descripcio": "Clap de margarides amb herba",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"jardí",
+			"cementiri"
+		],
+		"mida": [
+			0.866,
+			0.347,
+			0.951
+		],
+		"triangles": 7700
+	},
+	"RV_Fern": {
+		"familia": "natura",
+		"descripcio": "Falguera amb brots enrotllats",
+		"muntatge": "terra",
+		"etiquetes": [
+			"catacumbes",
+			"clavegueram",
+			"jardí",
+			"interior"
+		],
+		"mida": [
+			1.094,
+			0.424,
+			0.979
+		],
+		"triangles": 9654
+	},
+	"RV_Mushrooms": {
+		"familia": "natura",
+		"descripcio": "Colla de bolets sobre molsa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"catacumbes",
+			"clavegueram",
+			"bosc",
+			"interior"
+		],
+		"mida": [
+			0.533,
+			0.167,
+			0.44
+		],
+		"triangles": 3012
+	},
+	"RV_MutantPitcher": {
+		"familia": "natura",
+		"descripcio": "Planta mutant de gerres carnoses amb dents",
+		"muntatge": "terra",
+		"etiquetes": [
+			"clavegueram",
+			"búnquer",
+			"ruïnes",
+			"laboratori"
+		],
+		"mida": [
+			1.239,
+			0.941,
+			1.216
+		],
+		"triangles": 4272
+	},
+	"RV_MutantGlowBulbs": {
+		"familia": "natura",
+		"descripcio": "Planta mutant de bulbs que fan llum",
+		"muntatge": "terra",
+		"etiquetes": [
+			"clavegueram",
+			"búnquer",
+			"catacumbes",
+			"laboratori"
+		],
+		"mida": [
+			1.058,
+			1.231,
+			1.13
+		],
+		"triangles": 7402
+	},
+	"RV_MutantSunflower": {
+		"familia": "natura",
+		"descripcio": "Girasol mutant de disc carnós",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"laboratori",
+			"hort"
+		],
+		"mida": [
+			0.846,
+			2.042,
+			0.951
+		],
+		"triangles": 3348
+	},
+	"RV_SurfaceRoots": {
+		"familia": "natura",
+		"descripcio": "Arrels que surten de terra (el tronc quedaria a l'esquerra)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"ruïnes",
+			"catacumbes",
+			"carrer"
+		],
+		"mida": [
+			1.942,
+			0.212,
+			3.473
+		],
+		"triangles": 5056
+	},
+	"RV_TreeStump": {
+		"familia": "natura",
+		"descripcio": "Soca serrada amb molsa, bolets i un rebrot",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"bosc",
+			"jardí"
+		],
+		"mida": [
+			0.932,
+			0.694,
+			0.937
+		],
+		"triangles": 3748
+	},
+	"RV_FallenLogMossy": {
+		"familia": "natura",
+		"descripcio": "Tronc caigut amb molsa i bolets",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"bosc",
+			"rambla",
+			"camp"
+		],
+		"mida": [
+			3.006,
+			0.733,
+			0.97
+		],
+		"triangles": 7162
+	},
+	"RV_RocksSmall": {
+		"familia": "natura",
+		"descripcio": "Grup de pedres petites amb herba",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"rambla",
+			"platja"
+		],
+		"mida": [
+			0.88,
+			0.235,
+			0.924
+		],
+		"triangles": 3480
+	},
+	"RV_RockBig": {
+		"familia": "natura",
+		"descripcio": "Roca gran amb dues de petites",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"camp",
+			"rambla",
+			"platja"
+		],
+		"mida": [
+			2.227,
+			1.12,
+			1.89
+		],
+		"triangles": 5804
+	},
+	"RV_RockSlabs": {
+		"familia": "natura",
+		"descripcio": "Lloses de pedra estratificada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"exterior",
+			"rambla",
+			"platja",
+			"camp"
+		],
+		"mida": [
+			2.234,
+			0.573,
+			1.558
+		],
+		"triangles": 3000
+	}
+}

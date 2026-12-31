@@ -1,0 +1,190 @@
+{
+	"RV_BicycleCity": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Bicicleta de passeig de barra baixa, amb portapaquets i llum",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"casa",
+			"bicicleta",
+			"platja"
+		],
+		"mida": [
+			0.582,
+			1.075,
+			1.81
+		],
+		"triangles": 18106
+	},
+	"RV_BicycleDelivery": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Bicicleta de repartidor amb cistell de vímet i pa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"casa",
+			"bicicleta",
+			"mercat",
+			"forn"
+		],
+		"mida": [
+			0.591,
+			1.029,
+			1.776
+		],
+		"triangles": 26342
+	},
+	"RV_BicycleWreck": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Bicicleta rovellada sense roda del davant, per recolzar en una paret a la banda +X",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"casa",
+			"bicicleta",
+			"ruïna",
+			"desballestament"
+		],
+		"mida": [
+			0.533,
+			0.867,
+			1.549
+		],
+		"triangles": 12130
+	},
+	"RV_TricycleCargo": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Tricicle de càrrega amb calaix de fusta i paquets",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"mercat",
+			"poble",
+			"càrrega"
+		],
+		"mida": [
+			1.014,
+			1.018,
+			2.063
+		],
+		"triangles": 18576
+	},
+	"RV_KickScooter": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Patinet de nen de fusta i xapa vermella",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"carrer",
+			"nens",
+			"joguina"
+		],
+		"mida": [
+			0.452,
+			0.856,
+			0.902
+		],
+		"triangles": 4808
+	},
+	"RV_HandcartWood": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Carretó de mà de fusta amb rodes de raigs i sacs",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mercat",
+			"camp",
+			"poble",
+			"càrrega"
+		],
+		"mida": [
+			1.18,
+			0.84,
+			1.937
+		],
+		"triangles": 9604
+	},
+	"RV_ShoppingCart": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Carretó de supermercat de reixa",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mercat",
+			"carrer",
+			"aparcament"
+		],
+		"mida": [
+			0.586,
+			1.018,
+			0.961
+		],
+		"triangles": 4992
+	},
+	"RV_ShoppingCartTipped": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Carretó de supermercat bolcat amb la càrrega escampada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mercat",
+			"carrer",
+			"ruïna"
+		],
+		"mida": [
+			1.44,
+			0.629,
+			0.961
+		],
+		"triangles": 7204
+	},
+	"RV_Wheelbarrow": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Carretó de paleta amb terra i pala",
+		"muntatge": "terra",
+		"etiquetes": [
+			"obra",
+			"camp",
+			"jardí"
+		],
+		"mida": [
+			0.618,
+			1.224,
+			1.743
+		],
+		"triangles": 7288
+	},
+	"RV_WheelchairImprovised": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Cadira de rodes feta amb una cadira de fusta i rodes de bicicleta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"hospital",
+			"casa",
+			"campament"
+		],
+		"mida": [
+			0.706,
+			0.982,
+			0.918
+		],
+		"triangles": 12032
+	},
+	"RV_DonkeyCart": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Carro per a un ruc, amb rodes de cotxe i baranes de fusta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"camp",
+			"mercat",
+			"poble",
+			"càrrega"
+		],
+		"mida": [
+			1.605,
+			1.313,
+			3.702
+		],
+		"triangles": 17000
+	}
+}

@@ -1,0 +1,192 @@
+{
+	"RV_ShopCounterGlass": {
+		"familia": "comerc",
+		"descripcio": "Taulell de botiga amb aparador de vidre i calaixos al darrere",
+		"muntatge": "terra",
+		"etiquetes": [
+			"botiga",
+			"farmàcia",
+			"merceria"
+		],
+		"mida": [
+			1.818,
+			0.95,
+			0.784
+		],
+		"triangles": 12240
+	},
+	"RV_CashRegister": {
+		"familia": "comerc",
+		"descripcio": "Caixa registradora mecànica de llautó amb el calaix obert",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"botiga",
+			"bar",
+			"hotel"
+		],
+		"mida": [
+			0.555,
+			0.657,
+			0.594
+		],
+		"triangles": 9124
+	},
+	"RV_CounterScaleFan": {
+		"familia": "comerc",
+		"descripcio": "Bàscula de taulell de ventall",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"botiga",
+			"mercat",
+			"carnisseria"
+		],
+		"mida": [
+			0.543,
+			0.576,
+			0.286
+		],
+		"triangles": 3624
+	},
+	"RV_SteelyardHanging": {
+		"familia": "comerc",
+		"descripcio": "Romana de ferro penjada amb piló i plat de llautó",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"botiga",
+			"mercat",
+			"magatzem"
+		],
+		"mida": [
+			0.929,
+			0.66,
+			0.324
+		],
+		"triangles": 4872
+	},
+	"RV_ShopShelvesFull": {
+		"familia": "comerc",
+		"descripcio": "Prestatgeria de botiga de fusta, plena de gènere",
+		"muntatge": "terra",
+		"etiquetes": [
+			"botiga",
+			"colmado"
+		],
+		"mida": [
+			1.72,
+			2.2,
+			0.52
+		],
+		"triangles": 14356
+	},
+	"RV_ShopShelvesEmpty": {
+		"familia": "comerc",
+		"descripcio": "Prestatgeria de botiga de fusta, gairebé buida",
+		"muntatge": "terra",
+		"etiquetes": [
+			"botiga",
+			"colmado"
+		],
+		"mida": [
+			1.72,
+			2.2,
+			0.52
+		],
+		"triangles": 5992
+	},
+	"RV_GondolaFull": {
+		"familia": "comerc",
+		"descripcio": "Góndola de supermercat de dues cares amb productes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"supermercat",
+			"botiga",
+			"gasolinera"
+		],
+		"mida": [
+			1.204,
+			1.515,
+			0.885
+		],
+		"triangles": 14980
+	},
+	"RV_GondolaEmpty": {
+		"familia": "comerc",
+		"descripcio": "Góndola de supermercat saquejada, amb una lleixa despenjada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"supermercat",
+			"botiga",
+			"gasolinera"
+		],
+		"mida": [
+			1.204,
+			1.515,
+			0.878
+		],
+		"triangles": 3748
+	},
+	"RV_ButcherCase": {
+		"familia": "comerc",
+		"descripcio": "Vitrina de carnisseria amb safates i barra de ganxos",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carnisseria",
+			"mercat"
+		],
+		"mida": [
+			1.75,
+			1.673,
+			0.86
+		],
+		"triangles": 12528
+	},
+	"RV_ButcherRail": {
+		"familia": "comerc",
+		"descripcio": "Barra de paret amb ganxos, pernils i embotits; z = 0 és la barra",
+		"muntatge": "paret",
+		"etiquetes": [
+			"carnisseria",
+			"mercat",
+			"celler",
+			"bar"
+		],
+		"mida": [
+			1.536,
+			0.935,
+			0.28
+		],
+		"triangles": 9648
+	},
+	"RV_FishCounter": {
+		"familia": "comerc",
+		"descripcio": "Taulell de peixateria inclinat amb gel i peix",
+		"muntatge": "terra",
+		"etiquetes": [
+			"peixateria",
+			"mercat",
+			"port"
+		],
+		"mida": [
+			1.84,
+			1.101,
+			1.201
+		],
+		"triangles": 14476
+	},
+	"RV_BakeryRack": {
+		"familia": "comerc",
+		"descripcio": "Prestatge de fleca amb pans, cistell de barres i sac de farina",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fleca",
+			"mercat",
+			"cuina"
+		],
+		"mida": [
+			1.298,
+			1.8,
+			0.492
+		],
+		"triangles": 11220
+	}
+}

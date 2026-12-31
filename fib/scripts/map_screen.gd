@@ -699,6 +699,7 @@ func _refresh() -> void:
 
 	_canvas.set_bounds(bounds_for_map(_active_map))
 	_canvas.rooms = rooms_for_map(_active_map, _floor)
+	_canvas.blocks = MapDataScript.blocks_for_map(_active_map, _floor)
 	_canvas.stairs = stairs_for_map(_active_map, _floor)
 	_canvas.void_rect = void_for_map(_active_map, _floor)
 	_canvas.void_label = void_label_for_map(_active_map)
@@ -910,15 +911,21 @@ static func _compass_rumb(from_x: float, from_z: float, to_x: float, to_z: float
 	return ["N", "NE", "E", "SE", "S", "SO", "O", "NO"][sector]
 
 
-## Sala o zona que conté un punt (X, Z) de la planta donada.
+## Sala o zona que conté un punt (X, Z) de la planta donada. Si n'hi ha més
+## d'una (una parada dins d'una plaça), la més petita, que és la més concreta.
 func _room_at_point(rooms: Array, point: Vector2) -> Dictionary:
+	var best := {}
+	var best_area := INF
 	for r in rooms:
 		if not (r is Dictionary):
 			continue
 		if point.x >= float(r.x0) and point.x <= float(r.x1) \
 				and point.y >= float(r.z0) and point.y <= float(r.z1):
-			return r
-	return {}
+			var area := (float(r.x1) - float(r.x0)) * (float(r.z1) - float(r.z0))
+			if area < best_area:
+				best = r
+				best_area = area
+	return best
 
 
 # --- Mapa provincial: estat i viatge ràpid ------------------------------------

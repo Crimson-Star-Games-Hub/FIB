@@ -51,12 +51,8 @@ python prepare_makehuman_textures.py <makehuman_assets> ./opt_textures ../../mod
 #    cobertura del cos; després les bases amb les 23 shape keys Hide_*)
 FIB_MH_ASSETS=<makehuman_assets> blender -b --python build_characters.py
 
-# 3) Afegir les 6 shape keys de forma de cara (FaceOval..FaceDiamond) al cos i
-#    a les barbes dels GLB base (injecció esparsa sense tocar textures ni clips)
-python add_face_shapes.py
-
-# 3b) Afegir Blink, Talk i Hide_Underwear* i encongir la cavitat de la boca
-#     (cal passar-lo després de l'anterior, amb el Python de Blender) -b --factory-startup --python add_face_expressions.py
+# 3) Corregir les proporcions dels cossos i la roba (una sola vegada per fitxer)
+python refine_body.py
 
 # 4) Generar els 6 tons de pell ben diferenciats (molt clara -> molt fosca)
 python generate_skin_tones.py
@@ -70,11 +66,39 @@ python generate_hair_normals.py
 # 7) Fixar modes d'alfa i doble cara dels materials dels GLB
 python postprocess_glb.py ../../models/characters
 
-# 8) Refer els 17 pentinats i les 2 barbes dels GLB base (sempre després del pas 7)
+# 8) Refer els 34 pentinats, les 6 barbes, les celles i les pestanyes (sempre després del pas 7)
 #    Opcions: --genere female|male, --estil HairBob (o "Beard*"), --atles, --nomes-atles
 blender -b --factory-startup --python hair/build_hair.py -- --atles
 
-# 9) Importar a Godot (les textures van incrustades en Basis Universal)
+# 9) Injectar les 10 formes de cara i els 10 trets (sempre després del pas 8)
+python face_shapes.py
+
+# 10) Coure ombra, greix, sang i barba als colors de vèrtex de la pell
+blender -b --factory-startup --python skin_bake.py -- male      # i female
+
+# 10b) Afegir Blink, Talk i Hide_Underwear* i encongir l'interior de la boca
+#      (després dels passos 8 i 9, que refan pestanyes, barbes i cara)
+blender -b --factory-startup --python add_face_expressions.py
+
+# 11) Roba: simular cada patró i passar-ne els plecs a les peces de MakeHuman
+blender -b --factory-startup --python cloth/simulate.py -- male top_shirt <carpeta>/male_top_shirt.npz
+blender -b --factory-startup --python cloth/build_cloth.py -- male top_shirt <carpeta>
+
+# 12) Les 7 peces noves per gènere (top_tank, top_vest, top_hoodie, top_trench,
+#     bottom_skirt, bottom_overalls, bottom_tucked) i la seva cobertura al cos
+blender -b --factory-startup --python cloth/new_garments.py -- male top_vest <carpeta>
+blender -b --factory-startup --python cloth/cover_shapes.py
+
+# 12b) Suavitzar la forma i els pesos de l'entrecuix (sempre després d'11 i 12)
+python cloth/join_weights.py
+
+# 13) Armadures, cascos, barrets i màscares (20 peces per gènere)
+blender -b --factory-startup --python gear/build_gear.py -- male
+
+# 14) Icones de l'inventari, fetes amb els models del joc
+godot --path ../../.. --script res://tools/render_item_icons.gd
+
+# 15) Importar a Godot (les textures van incrustades en Basis Universal)
 godot --headless --path ../../.. --import
 ```
 
@@ -90,8 +114,8 @@ per als sis tons.
 
 ## Sortides
 
-- `../characters/base_male.glb` (~18,0 MB) i `base_female.glb` (~17,1 MB): cos MakeHuman amb pell, ulls, celles, pestanyes, **17 pentinats** (`HairShort`..`HairHazel`), botes, **2 barbes** (només masculí), roba interior generada sobre la malla (tank top + calçotets), **23 shape keys `Hide_<peça>`** de cobertura i **6 shape keys de forma de cara** (`FaceOval`, `FaceRound`, `FaceSquare`, `FaceSharp`, `FaceLong`, `FaceDiamond`; al `Body` i, al masculí, també a les dues barbes, perquè segueixin la mandíbula). Esquelet `game_engine` de 53 ossos amb clips `Idle` i `Walk` incrustats.
-- `../characters/garments/{male,female}/<peça>.glb` (**23 per gènere = 46 GLB**, 0,49–3,35 MB cadascun):
+- `../characters/base_male.glb` (~18,0 MB) i `base_female.glb` (~17,1 MB): cos MakeHuman amb pell, ulls, celles, pestanyes, els pentinats del seu gènere (**34** en total), botes, **6 barbes** (només masculí), roba interior generada sobre la malla (tank top + calçotets), **23 shape keys `Hide_<peça>`** de cobertura i **6 shape keys de forma de cara** (`FaceOval`, `FaceRound`, `FaceSquare`, `FaceSharp`, `FaceLong`, `FaceDiamond`; al `Body` i, al masculí, també a les dues barbes, perquè segueixin la mandíbula). Esquelet `game_engine` de 53 ossos amb clips `Idle` i `Walk` incrustats.
+- `../characters/garments/{male,female}/<peça>.glb` (**30 per gènere = 60 GLB**: les 23 de sota, amb els plecs refets, i les 7 de `cloth/new_garments.py`, 0,49–3,35 MB cadascun):
   - **Dalt (14):** `top_tshirt`, `top_shirt`, `top_jacket`, `top_turtleneck`, `top_tshirt_torn`, `top_shirt_torn`, `top_militar`, `top_leather`, `top_doctor_coat`, `top_coat_worn`, `top_sweater` (jersei de trenes masculí / jersei gastat femení), `top_boho` (túnica rústica / brusa de cordons), `top_suit` (jaqueta de vestit retallada a l'alçada del maluc) i `top_fisherman` (jersei de pescador unisex).
   - **Baix (9):** `bottom_trousers`, `bottom_jeans`, `bottom_workpants`, `bottom_militar`, `bottom_jeans_torn`, `bottom_shorts`, `bottom_trousers_alt`, `bottom_jeans_alt` i `bottom_shorts_jeans`.
   - Textures optimitzades incrustades (difusa + mapa de normals amb trama de teixit). Les peces de teixit porten difusa neutral grisa amb brutícia/sutge i trama pintats (per tintar a Godot); les peces de rol porten difusa a tot color: camuflatge militar de taques fines (`top_militar`, `bottom_militar`), cuir blau fosc amb desgast (`top_leather`), bata blanca amb taques irregulars (`top_doctor_coat`) i abric desgastat (`top_coat_worn`). Els dos abrics inclouen una segona malla `InnerShirt` (samarreta interior a tot color) dins el mateix GLB. Les peces amb model diferent per gènere tenen textura pròpia (`top_sweater_male/female`, `top_boho_male/female`, `top_suit_male/female`, `bottom_trousers_alt_male/female`, `bottom_jeans_alt_male/female`).
@@ -100,7 +124,8 @@ per als sis tons.
 - `../characters/skins/{male,female}/scar_{cheek,brow,chin}.png` i `_n.png` (12 fitxers, ~96 KB): capes RGBA transparents amb cicatrius a la galta, la cella i la barbeta, en espai UV de cada gènere, amb el seu mapa de normals per al shader `shaders/character_skin.gdshader`.
 - `../characters/skins/hair/eyebrows_n.png`: mapa de normals de les celles, generat per `generate_hair_normals.py`.
 - `../characters/skins/hair/hair_cards.png` i `hair_cards_n.png` (1024×1024): atles de blens dels 17 pentinats i les 2 barbes, generat per `hair/hair_atlas.py`. Obra pròpia del projecte, sense llicència externa.
-- Total del directori de personatges: **48 GLB (~99,6 MB; límit de les proves: 100 MB) + textures de pell, envellides, cicatrius i normals de cabell + `.import` ≈ 118 MB**.
+- `../characters/gear/{male,female}/<peça>.glb` (**20 per gènere**, ~8 MB en total): armadures, cascos, barrets i peces de cara, sense textures: els materials `FAB_*` els posa `CharacterFabrics`.
+- Total del directori de personatges: **104 GLB (~110 MB sense els braços; límit de les proves: 115 MB) + textures ≈ 134 MB**.
 
 ## Detalls d'implementació
 
@@ -112,6 +137,6 @@ per als sis tons.
 - **Animacions:** `Idle` (3 s, bucle, contrapposto suau, respiració i balanceig) i `Walk` (1 s, bucle, cames ±0,50 rad, genolls, braços oposats ±0,34 rad, maluc i columna); generades per keyframes a Blender sobre els ossos `game_engine` i exportades en mode `ACTIONS`. Les poses dels braços i el plegat de dits són per gènere (`IDLE_ARM_POSE`/`WALK_ARM_POSE`): a les 16 peces de roba originals × 2 gèneres, les mans no intersecten cap peça (distància mínima ≥ 2 cm) i queden separades del cos (≥ 3,3 cm), evitant que s'incrustin als malucs. Les 7 malles noves mantenen el mateix pipeline d'offset i de poses, però encara no tenen una auditoria geomètrica específica a Blender. `ModularCharacter` copia cada fotograma les 53 poses d'ossos a l'esquelet de cada peça de roba.
 - **Importació Godot:** els `.glb.import` de personatges tenen `gltf/embedded_image_handling=2` (Basis Universal) per no extreure textures soltes; els GLB són autocontinguts. Cal no deixar cap `.jpg`/`.png` extret dins `garments/` (el test `test_character_glbs_are_self_contained_and_compact` ho comprova).
 - **Perfils de rol:** `scripts/character_style_library.gd` assigna gènere, pell, pentinat, to de cabell, to de barba, forma de cara, edat, cicatriu i conjunt de roba; les peces reservades (`jaqueta_militar`, `pantalons_militars`, `bata_metge`, `jaqueta_cuir_blava`) no surten als conjunts aleatoris de vianants. Els perfils vells (Alcalde, Carlos, Pilar, captaire) duen `age = AGE_OLD`, cabell/barba blancs o grisos i la textura de pell envellida; la Pilar duu a més el pentinat `HairUpdo` (Recollit); els habitants genèrics en tenen un 20 % de grans amb formes de cara i cicatrius variades.
-- **Formes de cara:** `add_face_shapes.py` injecta morph targets esparsos (només POSITION, com els `Hide_*`) calculats sobre la meitat inferior del rostre (mandíbula, galtes, mentó) amb caiguda suau cap al coll i el crani; per això els cabells (que no es deformen) continuen encaixant. Les barbes reben els mateixos sis morphs per no desenganxar-se.
+- **Formes de cara i trets:** `face_shapes.py` (substitueix `add_face_shapes.py`) injecta deu cares senceres i deu trets, amb les normals recalculades i sense tocar la línia dels cabells. La versió antiga injectava morph targets esparsos (només POSITION, com els `Hide_*`) calculats sobre la meitat inferior del rostre (mandíbula, galtes, mentó) amb caiguda suau cap al coll i el crani; per això els cabells (que no es deformen) continuen encaixant. Les barbes reben els mateixos sis morphs per no desenganxar-se.
 - **Tint real de cabell/barba:** `shaders/character_hair.gdshader` normalitza la lluminositat de la textura original (targetes alfa) perquè el color triat (`HAIR_TONES`: blanc, castany, negre, ros, pèl-roig, gris) es vegi igual sobre qualsevol pentinat, fins i tot sobre textures fosques com l'afro o el cabell militar o les textures en grisos dels pentinats nous. Per evitar l'aspecte de plastilina combina un filtre passa-alt de brins a LOD 0, el mapa de normals dels brins (`skins/hair/*_n.png`), rugositat variable i llum de contra. `shaders/character_skin.gdshader` barreja la pell amb la capa de cicatriu i el seu normal.
 - **Braços en primera persona:** `build_fp_arms.py` retalla els braços de `base_*.glb` i en desa `fp_arms_{male,female}.glb`. Cal tornar-lo a passar si canvien les bases.

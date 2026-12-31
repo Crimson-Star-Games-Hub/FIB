@@ -14,6 +14,8 @@ const TEX_SIZE := 256
 ## objecte recollible del mateix tipus), així que es comparteixen.
 const PORE_SEED := 4177
 const PORE_FREQUENCY := 0.09
+const GRIME_SEED := 7731
+const GRIME_FREQUENCY := 0.012
 
 static var _noise_cache: Dictionary = {}
 
@@ -63,6 +65,12 @@ static func pore_normal() -> NoiseTexture2D:
 		noise.noise_type = FastNoiseLite.TYPE_CELLULAR
 		tex.generate_mipmaps = true
 	return tex
+
+
+## Taques irregulars sense costura (0 = net, 1 = brut) per al desgast de la roba
+## i l'equipament dels personatges.
+static func grime_noise() -> NoiseTexture2D:
+	return _noise_tex(GRIME_SEED, GRIME_FREQUENCY, 5, false, true, 0.0, 1.0)
 
 
 ## Material PBR bàsic amb textures procedurals (albedo noise, normal, roughness).

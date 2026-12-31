@@ -1,0 +1,37 @@
+{
+	"RV_ScooterRound": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Scooter rodó dels seixanta amb roda de recanvi",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"garatge",
+			"moto",
+			"platja"
+		],
+		"mida": [
+			0.633,
+			1.266,
+			1.942
+		],
+		"triangles": 18964
+	},
+	"RV_MopedPedal": {
+		"familia": "vehicles_lleugers",
+		"descripcio": "Ciclomotor de pedals amb portapaquets i cartera d'eines",
+		"muntatge": "terra",
+		"etiquetes": [
+			"carrer",
+			"poble",
+			"garatge",
+			"moto"
+		],
+		"mida": [
+			0.599,
+			1.09,
+			1.734
+		],
+		"triangles": 18466
+	}
+}

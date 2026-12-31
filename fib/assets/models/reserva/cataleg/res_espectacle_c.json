@@ -1,0 +1,149 @@
+{
+	"RV_StageSpotlight": {
+		"familia": "espectacle",
+		"descripcio": "Focus de teatre amb viseres sobre trípode de rodes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"teatre",
+			"cinema",
+			"platja"
+		],
+		"mida": [
+			0.788,
+			2.026,
+			0.888
+		],
+		"triangles": 6624
+	},
+	"RV_MusicStand": {
+		"familia": "espectacle",
+		"descripcio": "Faristol de director amb partitura i batuta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"música",
+			"teatre",
+			"església",
+			"mansió"
+		],
+		"mida": [
+			0.524,
+			1.415,
+			0.397
+		],
+		"triangles": 1400
+	},
+	"RV_RibbonMicrophone": {
+		"familia": "espectacle",
+		"descripcio": "Micròfon antic de peu",
+		"muntatge": "terra",
+		"etiquetes": [
+			"música",
+			"teatre",
+			"bar",
+			"ràdio"
+		],
+		"mida": [
+			0.366,
+			1.692,
+			0.506
+		],
+		"triangles": 4216
+	},
+	"RV_HornSpeaker": {
+		"familia": "espectacle",
+		"descripcio": "Altaveu gran de sala amb botzina de cel·les",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cinema",
+			"teatre",
+			"música"
+		],
+		"mida": [
+			0.964,
+			1.496,
+			0.678
+		],
+		"triangles": 4032
+	},
+	"RV_ConsoleRadio": {
+		"familia": "espectacle",
+		"descripcio": "Ràdio gran de moble amb dial il·luminat",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"bar",
+			"mansió",
+			"ràdio"
+		],
+		"mida": [
+			0.857,
+			1.1,
+			0.519
+		],
+		"triangles": 3650
+	},
+	"RV_CineCamera": {
+		"familia": "espectacle",
+		"descripcio": "Càmera de cinema de manovella sobre trípode",
+		"muntatge": "terra",
+		"etiquetes": [
+			"cinema",
+			"teatre",
+			"mansió"
+		],
+		"mida": [
+			0.877,
+			1.7,
+			0.891
+		],
+		"triangles": 7612
+	},
+	"RV_BellowsCamera": {
+		"familia": "espectacle",
+		"descripcio": "Càmera de fotos de manxa amb drap negre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"fotografia",
+			"mansió",
+			"casa"
+		],
+		"mida": [
+			0.877,
+			1.482,
+			0.808
+		],
+		"triangles": 7060
+	},
+	"RV_PainterEasel": {
+		"familia": "espectacle",
+		"descripcio": "Cavallet de pintor amb una marina, paleta i pinzells",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art",
+			"casa",
+			"mansió"
+		],
+		"mida": [
+			0.8,
+			1.923,
+			0.755
+		],
+		"triangles": 3200
+	},
+	"RV_ClayBust": {
+		"familia": "espectacle",
+		"descripcio": "Bust de fang a mig modelar sobre cavallet giratori",
+		"muntatge": "terra",
+		"etiquetes": [
+			"art",
+			"mansió",
+			"taller"
+		],
+		"mida": [
+			0.49,
+			1.537,
+			0.49
+		],
+		"triangles": 10238
+	}
+}

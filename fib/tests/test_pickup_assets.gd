@@ -134,7 +134,7 @@ func test_every_inventory_item_has_its_own_model() -> void:
 		used[asset] = true
 	assert_gt(used.size(), 38, "Cada objecte ha de tenir la seva forma")
 	for def in ItemDB.all():
-		if def.category == ItemDef.Category.WEAPON or OWN_MODEL.has(def.id) or WeaponCatalog.has(def.id):
+		if def.category == ItemDef.Category.WEAPON or OWN_MODEL.has(def.id) or WeaponCatalog.has(def.id) or GearLibrary.is_gear(def.id):
 			continue
 		assert_true(Visuals.asset_for(def.id) != Visuals.FALLBACK_ASSET,
 			"'%s' cau al farcell genèric: li cal un model" % def.id)
@@ -142,6 +142,19 @@ func test_every_inventory_item_has_its_own_model() -> void:
 		assert_eq(Visuals.asset_for(id), Visuals.CLOTHING_ASSET, "'%s' ha de ser roba plegada" % id)
 	assert_eq(Visuals.asset_for(&"objecte_desconegut"), Visuals.FALLBACK_ASSET,
 		"Els objectes desconeguts han de caure al paquet genèric")
+
+
+func test_dropped_gear_lies_on_the_floor_with_its_own_model() -> void:
+	for id: StringName in GearLibrary.ITEMS:
+		var holder := Node3D.new()
+		track(holder)
+		var model := Visuals.build(holder, id)
+		assert_true(model != null, "'%s' ha de caure amb el seu model" % id)
+		if model == null:
+			continue
+		var box := ItemModel.bounds(model)
+		assert_true(absf(box.position.y) < 0.01, "'%s' ha de tocar a terra (%.2f)" % [id, box.position.y])
+		assert_true(box.size.y < 0.50, "'%s' no pot quedar dret com un maniquí (%.2f)" % [id, box.size.y])
 
 
 func test_item_pickups_build_from_blender_models_not_procedural_meshes() -> void:

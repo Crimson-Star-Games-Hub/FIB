@@ -1,0 +1,311 @@
+{
+	"RV_SconceDecoFan": {
+		"familia": "llums",
+		"descripcio": "Aplic déco de ventall de vidre",
+		"muntatge": "paret",
+		"etiquetes": [
+			"mansió",
+			"teatre",
+			"hotel",
+			"déco",
+			"encès"
+		],
+		"mida": [
+			0.56,
+			0.513,
+			0.123
+		],
+		"triangles": 4272
+	},
+	"RV_SconceDoubleArm": {
+		"familia": "llums",
+		"descripcio": "Aplic de dos braços amb pantalletes plisades",
+		"muntatge": "paret",
+		"etiquetes": [
+			"casa",
+			"hotel",
+			"dormitori",
+			"encès"
+		],
+		"mida": [
+			0.424,
+			0.405,
+			0.188
+		],
+		"triangles": 4640
+	},
+	"RV_SconceGlassBowl": {
+		"familia": "llums",
+		"descripcio": "Aplic de quart d'esfera de vidre glaçat",
+		"muntatge": "paret",
+		"etiquetes": [
+			"cinema",
+			"ajuntament",
+			"escala",
+			"encès"
+		],
+		"mida": [
+			0.3,
+			0.25,
+			0.148
+		],
+		"triangles": 2440
+	},
+	"RV_SconceCorridor": {
+		"familia": "llums",
+		"descripcio": "Aplic de passadís amb tub de vidre dret",
+		"muntatge": "paret",
+		"etiquetes": [
+			"hotel",
+			"passadís",
+			"vaixell",
+			"déco",
+			"encès"
+		],
+		"mida": [
+			0.106,
+			0.47,
+			0.128
+		],
+		"triangles": 2292
+	},
+	"RV_FloorLampDeco": {
+		"familia": "llums",
+		"descripcio": "Torxera déco amb copa de llum cap al sostre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mansió",
+			"vestíbul",
+			"saló",
+			"déco",
+			"encès"
+		],
+		"mida": [
+			0.453,
+			1.595,
+			0.854
+		],
+		"triangles": 4802
+	},
+	"RV_FloorLampArc": {
+		"familia": "llums",
+		"descripcio": "Llum d'arc de cromat amb base de marbre",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"saló",
+			"anys 60",
+			"encès"
+		],
+		"mida": [
+			1.659,
+			2.03,
+			0.69
+		],
+		"triangles": 4274
+	},
+	"RV_FloorLampFringe": {
+		"familia": "llums",
+		"descripcio": "Llum de peu de noguera amb serrell",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"saló",
+			"hotel",
+			"encès"
+		],
+		"mida": [
+			0.552,
+			1.643,
+			0.867
+		],
+		"triangles": 11468
+	},
+	"RV_FloorLampReading": {
+		"familia": "llums",
+		"descripcio": "Llum de lectura amb contrapès i tauleta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"casa",
+			"biblioteca",
+			"despatx",
+			"encès"
+		],
+		"mida": [
+			0.714,
+			1.394,
+			0.735
+		],
+		"triangles": 3266
+	},
+	"RV_BankerLamp": {
+		"familia": "llums",
+		"descripcio": "Llum de banquer de vidre verd",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"despatx",
+			"biblioteca",
+			"banc",
+			"encès"
+		],
+		"mida": [
+			0.273,
+			0.379,
+			0.17
+		],
+		"triangles": 4296
+	},
+	"RV_StainedGlassLamp": {
+		"familia": "llums",
+		"descripcio": "Llum de vidrets de colors emplomats",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"mansió",
+			"saló",
+			"encès"
+		],
+		"mida": [
+			0.377,
+			0.54,
+			0.377
+		],
+		"triangles": 6028
+	},
+	"RV_MushroomLamp": {
+		"familia": "llums",
+		"descripcio": "Llum de bolet taronja dels setanta",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"dormitori",
+			"anys 70",
+			"encès"
+		],
+		"mida": [
+			0.326,
+			0.377,
+			0.564
+		],
+		"triangles": 3746
+	},
+	"RV_ArticulatedLamp": {
+		"familia": "llums",
+		"descripcio": "Flexo de braços amb molles",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"despatx",
+			"taller",
+			"escola",
+			"encès"
+		],
+		"mida": [
+			0.368,
+			0.574,
+			0.465
+		],
+		"triangles": 5274
+	},
+	"RV_LavaLamp": {
+		"familia": "llums",
+		"descripcio": "Llum de lava",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"dormitori",
+			"bar",
+			"anys 70",
+			"encès"
+		],
+		"mida": [
+			0.131,
+			0.424,
+			0.383
+		],
+		"triangles": 2254
+	},
+	"RV_NightMoonLamp": {
+		"familia": "llums",
+		"descripcio": "Llum de nit amb una lluna de vidre",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"dormitori",
+			"habitació infantil",
+			"encès"
+		],
+		"mida": [
+			0.132,
+			0.167,
+			0.367
+		],
+		"triangles": 1734
+	},
+	"RV_Candelabra5": {
+		"familia": "llums",
+		"descripcio": "Canelobre de cinc braços amb espelmes",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"mansió",
+			"menjador",
+			"església",
+			"encès"
+		],
+		"mida": [
+			0.255,
+			0.601,
+			0.255
+		],
+		"triangles": 8744
+	},
+	"RV_Chamberstick": {
+		"familia": "llums",
+		"descripcio": "Palmatòria esmaltada amb apagador",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"masia",
+			"dormitori",
+			"encès"
+		],
+		"mida": [
+			0.209,
+			0.181,
+			0.172
+		],
+		"triangles": 2782
+	},
+	"RV_BottleCandle": {
+		"familia": "llums",
+		"descripcio": "Espelma en una ampolla coberta de cera",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"taverna",
+			"refugi",
+			"campament",
+			"encès"
+		],
+		"mida": [
+			0.119,
+			0.326,
+			0.117
+		],
+		"triangles": 5022
+	},
+	"RV_CandleGroupMelted": {
+		"familia": "llums",
+		"descripcio": "Grup d'espelmes consumides en un plat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"refugi",
+			"catacumbes",
+			"església",
+			"altar",
+			"encès"
+		],
+		"mida": [
+			0.379,
+			0.202,
+			0.254
+		],
+		"triangles": 7536
+	}
+}

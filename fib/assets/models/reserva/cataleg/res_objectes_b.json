@@ -1,0 +1,431 @@
+{
+	"RV_DollRuffled": {
+		"familia": "objectes",
+		"descripcio": "Nina de porcellana asseguda",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"mansio",
+			"nens",
+			"dormitori",
+			"inquietant"
+		],
+		"mida": [
+			0.208,
+			0.196,
+			0.217
+		],
+		"triangles": 8136
+	},
+	"RV_ToySoldiers": {
+		"familia": "objectes",
+		"descripcio": "Escamot de soldadets de plom",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"nens",
+			"casa",
+			"escola"
+		],
+		"mida": [
+			0.133,
+			0.063,
+			0.136
+		],
+		"triangles": 5112
+	},
+	"RV_ToyTrain": {
+		"familia": "objectes",
+		"descripcio": "Trenet de llauna sobre la via",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"nens",
+			"casa",
+			"escola",
+			"mansio"
+		],
+		"mida": [
+			0.066,
+			0.083,
+			0.42
+		],
+		"triangles": 10092
+	},
+	"RV_SpinningTop": {
+		"familia": "objectes",
+		"descripcio": "Baldufes amb cordill",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"nens",
+			"casa",
+			"carrer"
+		],
+		"mida": [
+			0.142,
+			0.064,
+			0.109
+		],
+		"triangles": 4632
+	},
+	"RV_TeddyBear": {
+		"familia": "objectes",
+		"descripcio": "Ós de peluix apedaçat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"nens",
+			"dormitori",
+			"refugi",
+			"hospital"
+		],
+		"mida": [
+			0.195,
+			0.213,
+			0.185
+		],
+		"triangles": 6574
+	},
+	"RV_LeatherBall": {
+		"familia": "objectes",
+		"descripcio": "Pilota de cuir de tires",
+		"muntatge": "terra",
+		"etiquetes": [
+			"nens",
+			"carrer",
+			"escola"
+		],
+		"mida": [
+			0.22,
+			0.2,
+			0.22
+		],
+		"triangles": 4688
+	},
+	"RV_TransistorRadio": {
+		"familia": "objectes",
+		"descripcio": "Radiet de transistors amb funda",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"refugi",
+			"bar",
+			"aparell"
+		],
+		"mida": [
+			0.205,
+			0.276,
+			0.069
+		],
+		"triangles": 2954
+	},
+	"RV_WalkieTalkie": {
+		"familia": "objectes",
+		"descripcio": "Walkie-talkie militar",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"militar",
+			"bunker",
+			"aparell",
+			"boti"
+		],
+		"mida": [
+			0.099,
+			0.408,
+			0.058
+		],
+		"triangles": 2928
+	},
+	"RV_PhotoCamera": {
+		"familia": "objectes",
+		"descripcio": "Càmera de fotos amb corretja",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"aparell",
+			"pista",
+			"boti"
+		],
+		"mida": [
+			0.184,
+			0.091,
+			0.123
+		],
+		"triangles": 3520
+	},
+	"RV_Binoculars": {
+		"familia": "objectes",
+		"descripcio": "Prismàtics",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"militar",
+			"platja",
+			"vigilancia",
+			"boti"
+		],
+		"mida": [
+			0.156,
+			0.057,
+			0.184
+		],
+		"triangles": 3844
+	},
+	"RV_Compass": {
+		"familia": "objectes",
+		"descripcio": "Brúixola de llautó oberta",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"vaixell",
+			"campament",
+			"militar",
+			"boti"
+		],
+		"mida": [
+			0.069,
+			0.07,
+			0.129
+		],
+		"triangles": 1402
+	},
+	"RV_FieldTelephone": {
+		"familia": "objectes",
+		"descripcio": "Telèfon de campanya amb manovella",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"militar",
+			"bunker",
+			"aparell"
+		],
+		"mida": [
+			0.32,
+			0.275,
+			0.157
+		],
+		"triangles": 4238
+	},
+	"RV_GasMask": {
+		"familia": "objectes",
+		"descripcio": "Màscara antigàs amb filtre",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"militar",
+			"bunker",
+			"hospital",
+			"boti"
+		],
+		"mida": [
+			0.179,
+			0.194,
+			0.246
+		],
+		"triangles": 6352
+	},
+	"RV_ArmyHelmet": {
+		"familia": "objectes",
+		"descripcio": "Casc militar abonyegat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"militar",
+			"bunker",
+			"campament",
+			"boti"
+		],
+		"mida": [
+			0.28,
+			0.159,
+			0.341
+		],
+		"triangles": 2312
+	},
+	"RV_GeigerCounter": {
+		"familia": "objectes",
+		"descripcio": "Comptador Geiger amb sonda",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"bunker",
+			"laboratori",
+			"militar",
+			"aparell"
+		],
+		"mida": [
+			0.175,
+			0.14,
+			0.275
+		],
+		"triangles": 3584
+	},
+	"RV_MedalCase": {
+		"familia": "objectes",
+		"descripcio": "Medalla en estoig de vellut",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"militar",
+			"mansio",
+			"record",
+			"valuos"
+		],
+		"mida": [
+			0.075,
+			0.128,
+			0.148
+		],
+		"triangles": 1760
+	},
+	"RV_StampPad": {
+		"familia": "objectes",
+		"descripcio": "Segells i tampó de tinta",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"ajuntament",
+			"despatx",
+			"oficina"
+		],
+		"mida": [
+			0.172,
+			0.075,
+			0.102
+		],
+		"triangles": 2460
+	},
+	"RV_PenInkwell": {
+		"familia": "objectes",
+		"descripcio": "Tinter amb ploma d'au",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"ajuntament",
+			"despatx",
+			"mansio"
+		],
+		"mida": [
+			0.183,
+			0.209,
+			0.095
+		],
+		"triangles": 2928
+	},
+	"RV_ShavingSet": {
+		"familia": "objectes",
+		"descripcio": "Bacina, brotxa i maquineta d'afaitar",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"bany",
+			"motel",
+			"barberia"
+		],
+		"mida": [
+			0.152,
+			0.112,
+			0.15
+		],
+		"triangles": 3820
+	},
+	"RV_SoapBrush": {
+		"familia": "objectes",
+		"descripcio": "Sabonera i raspall de fregar",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"bany",
+			"cuina",
+			"motel"
+		],
+		"mida": [
+			0.237,
+			0.041,
+			0.141
+		],
+		"triangles": 3304
+	},
+	"RV_PerfumeSet": {
+		"familia": "objectes",
+		"descripcio": "Perfumador de pera i flascó",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"bany",
+			"dormitori",
+			"mansio"
+		],
+		"mida": [
+			0.154,
+			0.112,
+			0.077
+		],
+		"triangles": 2146
+	},
+	"RV_SewingKit": {
+		"familia": "objectes",
+		"descripcio": "Tisores, fils i coixinet d'agulles",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"taller",
+			"calaix"
+		],
+		"mida": [
+			0.195,
+			0.05,
+			0.147
+		],
+		"triangles": 5796
+	},
+	"RV_SnowGlobe": {
+		"familia": "objectes",
+		"descripcio": "Bola de vidre amb ermita",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"casa",
+			"nens",
+			"record"
+		],
+		"mida": [
+			0.088,
+			0.09,
+			0.088
+		],
+		"triangles": 3006
+	},
+	"RV_WallCrucifix": {
+		"familia": "objectes",
+		"descripcio": "Crucifix de paret amb branca d'olivera (z = 0 a la creu, gairebé al centre)",
+		"muntatge": "paret",
+		"etiquetes": [
+			"esglesia",
+			"dormitori",
+			"hospital",
+			"mansio"
+		],
+		"mida": [
+			0.194,
+			0.35,
+			0.039
+		],
+		"triangles": 4338
+	},
+	"RV_RosaryMissal": {
+		"familia": "objectes",
+		"descripcio": "Rosari sobre un missal",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"esglesia",
+			"dormitori",
+			"catacumbes"
+		],
+		"mida": [
+			0.117,
+			0.04,
+			0.221
+		],
+		"triangles": 5660
+	},
+	"RV_FuneralUrn": {
+		"familia": "objectes",
+		"descripcio": "Urna funerària de laca i daurat",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"esglesia",
+			"catacumbes",
+			"mansio"
+		],
+		"mida": [
+			0.237,
+			0.3,
+			0.175
+		],
+		"triangles": 4424
+	}
+}

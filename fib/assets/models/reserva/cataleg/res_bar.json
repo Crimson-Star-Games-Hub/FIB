@@ -1,0 +1,176 @@
+{
+	"RV_BarCounter": {
+		"familia": "comerc",
+		"descripcio": "Barra de bar de zinc i noguera, tram recte de 2 m encadenable",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"cafeteria",
+			"hotel"
+		],
+		"mida": [
+			2.0,
+			1.094,
+			0.65
+		],
+		"triangles": 2856
+	},
+	"RV_BarCounterCorner": {
+		"familia": "comerc",
+		"descripcio": "Barra de bar de zinc, cantonada en L (clients a -Y i +X); continua els trams rectes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"cafeteria",
+			"hotel"
+		],
+		"mida": [
+			1.56,
+			1.094,
+			1.56
+		],
+		"triangles": 2326
+	},
+	"RV_BarCounterTaps": {
+		"familia": "comerc",
+		"descripcio": "Barra de bar de 2 m amb aixetes de cervesa, safata i gots",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"cafeteria",
+			"hotel"
+		],
+		"mida": [
+			2.0,
+			1.557,
+			0.65
+		],
+		"triangles": 5876
+	},
+	"RV_BackBar": {
+		"familia": "comerc",
+		"descripcio": "Contrabarra art déco amb mirall, lleixes i ampolles",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"hotel",
+			"casino"
+		],
+		"mida": [
+			2.64,
+			2.475,
+			0.8
+		],
+		"triangles": 13760
+	},
+	"RV_EspressoLever": {
+		"familia": "comerc",
+		"descripcio": "Cafetera exprés de palanca de dos grups",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"bar",
+			"cafeteria"
+		],
+		"mida": [
+			0.87,
+			0.885,
+			0.777
+		],
+		"triangles": 11116
+	},
+	"RV_CoffeeGrinderBar": {
+		"familia": "comerc",
+		"descripcio": "Molinet de cafè professional amb dosificador",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"bar",
+			"cafeteria"
+		],
+		"mida": [
+			0.21,
+			0.615,
+			0.332
+		],
+		"triangles": 6176
+	},
+	"RV_TapasCase": {
+		"familia": "comerc",
+		"descripcio": "Vitrina de tapes de sobre la barra, amb menjar",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"bar",
+			"mercat"
+		],
+		"mida": [
+			1.2,
+			0.38,
+			0.406
+		],
+		"triangles": 9500
+	},
+	"RV_DrinksChest": {
+		"familia": "comerc",
+		"descripcio": "Nevera de begudes de bagul dels anys cinquanta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"botiga",
+			"platja",
+			"gasolinera"
+		],
+		"mida": [
+			1.072,
+			1.298,
+			0.688
+		],
+		"triangles": 4796
+	},
+	"RV_DrinksFridge": {
+		"familia": "comerc",
+		"descripcio": "Nevera alta de bar amb porta de vidre entreoberta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"botiga",
+			"supermercat"
+		],
+		"mida": [
+			0.729,
+			1.88,
+			0.909
+		],
+		"triangles": 10588
+	},
+	"RV_WineBarrelTap": {
+		"familia": "comerc",
+		"descripcio": "Bóta de vi amb aixeta sobre cavallet i gerra",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"celler",
+			"magatzem"
+		],
+		"mida": [
+			0.668,
+			1.138,
+			1.16
+		],
+		"triangles": 6768
+	},
+	"RV_BarrelStack": {
+		"familia": "comerc",
+		"descripcio": "Pila de tres bótes falcades",
+		"muntatge": "terra",
+		"etiquetes": [
+			"bar",
+			"celler",
+			"magatzem"
+		],
+		"mida": [
+			1.32,
+			1.182,
+			0.835
+		],
+		"triangles": 14800
+	}
+}

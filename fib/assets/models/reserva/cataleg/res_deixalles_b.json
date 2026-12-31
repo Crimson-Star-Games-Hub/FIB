@@ -1,0 +1,255 @@
+{
+	"RV_SkeletonSitting": {
+		"familia": "runa",
+		"descripcio": "Esquelet vestit assegut contra la paret (darrere pla a l'origen)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mort",
+			"abandonat",
+			"interior"
+		],
+		"mida": [
+			0.864,
+			0.866,
+			1.182
+		],
+		"triangles": 12956
+	},
+	"RV_SkeletonLying": {
+		"familia": "runa",
+		"descripcio": "Esquelet vestit estirat a terra amb una motxilla",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mort",
+			"abandonat",
+			"interior",
+			"carrer"
+		],
+		"mida": [
+			1.225,
+			0.328,
+			1.829
+		],
+		"triangles": 12785
+	},
+	"RV_SkeletonBed": {
+		"familia": "runa",
+		"descripcio": "Esquelet al llit, mig tapat amb la manta",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mort",
+			"abandonat",
+			"interior",
+			"hospital",
+			"motel",
+			"casa"
+		],
+		"mida": [
+			1.019,
+			0.996,
+			1.968
+		],
+		"triangles": 14954
+	},
+	"RV_SkeletonChair": {
+		"familia": "runa",
+		"descripcio": "Esquelet assegut en una cadira de braços",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mort",
+			"abandonat",
+			"interior",
+			"ajuntament",
+			"casa"
+		],
+		"mida": [
+			0.755,
+			1.254,
+			1.091
+		],
+		"triangles": 14866
+	},
+	"RV_BoneHeap": {
+		"familia": "runa",
+		"descripcio": "Munt d'ossos amb tres calaveres",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mort",
+			"catacumbes",
+			"campament",
+			"cova"
+		],
+		"mida": [
+			1.221,
+			0.364,
+			0.965
+		],
+		"triangles": 10456
+	},
+	"RV_GraveMakeshift": {
+		"familia": "runa",
+		"descripcio": "Tomba improvisada amb creu de fusta i casc",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mort",
+			"camp",
+			"bosc",
+			"carretera"
+		],
+		"mida": [
+			1.086,
+			1.135,
+			2.295
+		],
+		"triangles": 5218
+	},
+	"RV_GraveRow": {
+		"familia": "runa",
+		"descripcio": "Filera de tres tombes amb una pala clavada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"mort",
+			"camp",
+			"bosc",
+			"església"
+		],
+		"mida": [
+			4.401,
+			1.066,
+			2.288
+		],
+		"triangles": 6853
+	},
+	"RV_StainDried": {
+		"familia": "runa",
+		"descripcio": "Toll de líquid sec amb esquitxos, en relleu fi",
+		"muntatge": "terra",
+		"etiquetes": [
+			"brutícia",
+			"hospital",
+			"fàbrica",
+			"interior"
+		],
+		"mida": [
+			1.358,
+			0.01,
+			0.98
+		],
+		"triangles": 1688
+	},
+	"RV_CobwebCorner": {
+		"familia": "runa",
+		"descripcio": "Teranyina de racó de sostre (vèrtex a l'origen, parets a x = 0 i al darrere)",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"brutícia",
+			"abandonat",
+			"interior",
+			"catacumbes"
+		],
+		"mida": [
+			0.635,
+			0.683,
+			0.597
+		],
+		"triangles": 5190
+	},
+	"RV_BirdNest": {
+		"familia": "runa",
+		"descripcio": "Niu d'ocell amb tres ous",
+		"muntatge": "sobretaula",
+		"etiquetes": [
+			"natura",
+			"abandonat",
+			"campanar"
+		],
+		"mida": [
+			0.462,
+			0.121,
+			0.41
+		],
+		"triangles": 5980
+	},
+	"RV_WaspNest": {
+		"familia": "runa",
+		"descripcio": "Vesper de paper penjat",
+		"muntatge": "sostre",
+		"etiquetes": [
+			"natura",
+			"abandonat"
+		],
+		"mida": [
+			0.26,
+			0.302,
+			0.259
+		],
+		"triangles": 2620
+	},
+	"RV_GuanoPile": {
+		"familia": "runa",
+		"descripcio": "Guano acumulat amb plomes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"brutícia",
+			"campanar",
+			"abandonat",
+			"fàbrica"
+		],
+		"mida": [
+			1.067,
+			0.09,
+			0.85
+		],
+		"triangles": 6139
+	},
+	"RV_SandDrift": {
+		"familia": "runa",
+		"descripcio": "Munt de sorra entrada, contra la paret (darrere pla a l'origen)",
+		"muntatge": "terra",
+		"etiquetes": [
+			"platja",
+			"abandonat",
+			"interior",
+			"carrer"
+		],
+		"mida": [
+			2.666,
+			0.404,
+			1.146
+		],
+		"triangles": 5264
+	},
+	"RV_RatsDead": {
+		"familia": "runa",
+		"descripcio": "Dues rates mortes",
+		"muntatge": "terra",
+		"etiquetes": [
+			"brutícia",
+			"clavegueram",
+			"abandonat"
+		],
+		"mida": [
+			0.495,
+			0.073,
+			0.396
+		],
+		"triangles": 4806
+	},
+	"RV_RatTraps": {
+		"familia": "runa",
+		"descripcio": "Rateres de molla i gàbia, amb una rata atrapada",
+		"muntatge": "terra",
+		"etiquetes": [
+			"brutícia",
+			"clavegueram",
+			"cuina",
+			"magatzem"
+		],
+		"mida": [
+			0.662,
+			0.17,
+			0.617
+		],
+		"triangles": 6164
+	}
+}

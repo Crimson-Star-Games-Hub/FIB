@@ -107,6 +107,7 @@ func refresh_look() -> void:
 	if _skeleton == null:
 		return
 	var look := GameState.character_appearance_profile()
+	_body.set_instance_shader_parameter(&"zones", 0.0)
 	_body.material_override = CharacterMaterialLibrary.skin(
 		int(look["skin_tone"]), gender, int(look["age"]))
 	_dress(gender)
@@ -153,7 +154,7 @@ func _dress(gender: StringName) -> void:
 	for i in range(_sleeve.mesh.get_surface_count()):
 		_sleeve.set_surface_override_material(i, CharacterMaterialLibrary.tint_garment(
 			data["materials"][i], top.outfit_tint, top.outfit_finish, data["density"]))
-	var hide := "Hide_" + String(top.outfit_mesh)
+	var hide := CharacterWardrobe.hide_key(top.outfit_mesh)
 	for i in range(_body.mesh.get_blend_shape_count()):
 		if String(_body.mesh.get_blend_shape_name(i)) == hide:
 			_body.set_blend_shape_value(i, 1.0)
