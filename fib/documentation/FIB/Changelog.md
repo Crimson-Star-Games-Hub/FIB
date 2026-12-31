@@ -29,6 +29,20 @@ Regles:
 
 ---
 
+## [2026-12-31] El contracte GA no roba el seguiment de la missió en curs
+
+- **Què:** agafar la nota del contracte GA 01502 al clavegueram activa la missió `contracte_ga` però ja no passa a ser la seguida: el HUD i el mapa continuen amb la missió que el jugador ja seguia, i el contracte només es segueix si el jugador el tria a mà al diari [J]. S'ha generalitzat amb el camp opcional `"auto_track": false` de la definició de missió: les missions que s'auto-inicien (en carregar, per flag o per objecte) respecten aquest camp, mentre que `start_quest()` continua seguint la missió per defecte (`track = true`), de manera que el botó «SEGUIR MISSIÓ» del diari i els efectes de diàleg no canvien.
+- **Per què:** petició de l'usuari: recollir el contracte no havia de treure el jugador de la missió que estava seguint per començar a seguir automàticament la de destruir l'Inhibidor.
+- **Fitxers afectats:**
+	- `scripts/quest_manager.gd` — `_auto_track()` i paràmetre `track` a `start_quest()`; aplicat als tres inicis automàtics (`load_quests()`, `_start_flag_quests()` i `_start_item_quests()`).
+	- `quests/contracte_ga.json` — `"auto_track": false`.
+	- `tests/test_quests.gd` — prova nova del mecanisme genèric: la missió entra en curs sense canviar la seguida, es pot seguir a mà i, sense cap missió seguida, tampoc no en comença a seguir cap de sola.
+	- `tests/test_side_content.gd` — l'escenari real: amb `despertar` en curs, agafar la nota manté `despertar` com a seguida i el contracte es pot seguir a mà.
+	- `documentation/FIB/Mecàniques del joc.md` — secció de missions i paràgraf del Contracte GA 01502.
+- **Reutilitzat:** `QuestManager` (`_tracked`, `_start_item_quests()` i el camp `auto_start` com a patró); sense cap exempció escrita a mà per a una missió concreta.
+- **Proves:** `run_tests.bat quests side_content` dona 42/42 en verd. La suite completa dona 1705/1707 amb dues fallades alienes a aquest canvi i ja presents abans (`menu`: «SENYAL EXTRANYA»/«ANYS DAURATS», i `spent_casings`: el terra no és a punt en execució completa): apartant els fitxers d'aquest canvi, la suite sencera dona 1704/1706 amb exactament les mateixes dues fallades, i en filtrat `spent_casings` passa 9/9.
+- **Mecàniques tocades:** missions — seguiment automàtic ([[Mecàniques del joc]] actualitzat: sí)
+
 ## [2026-12-31] Progressió més lenta, vida a l'inventari i el cos d'en Jonatan on ha caigut
 
 - **Què:**
