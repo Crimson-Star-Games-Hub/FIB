@@ -109,6 +109,7 @@ const METAL := {
 	"CopperGreen": ["metal046a", Color(0.28, 0.44, 0.36), 0.72, 0.35, 0.8],
 	"IronGreen": ["metal046a", Color(0.12, 0.21, 0.155), 0.58, 0.45, 0.9],
 	"MeltedSteel": ["rust009", Color(0.20, 0.155, 0.13), 0.62, 0.6, 0.5],
+	"CdeBronze": ["metal009", Color(0.20, 0.155, 0.10), 0.52, 0.6, 0.8],
 	"LeadSheet": ["metal009", Color(0.34, 0.36, 0.37), 0.58, 0.6, 0.7],
 }
 ## Llum: [color, emissió].
