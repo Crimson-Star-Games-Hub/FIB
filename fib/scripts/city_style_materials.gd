@@ -124,6 +124,7 @@ const GLOW := {
 const GLASS := {
 	"GlassDome": [Color(0.55, 0.78, 0.76, 0.28), 0.06],
 	"GlassWaterTank": [Color(0.18, 0.52, 0.54, 0.62), 0.05],
+	"GlassWaterShallow": [Color(0.13, 0.20, 0.17, 0.58), 0.08],
 	"GlassWaterMurky": [Color(0.10, 0.115, 0.06, 0.93), 0.12],
 	"GlassFrost": [Color(0.80, 0.86, 0.84, 0.72), 0.45],
 	"GlassAmber": [Color(0.70, 0.42, 0.12, 0.55), 0.12],
