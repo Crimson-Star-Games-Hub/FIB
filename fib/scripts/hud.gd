@@ -302,6 +302,12 @@ func _update_map_discovery() -> void:
 		map_id, floor_idx, player.global_position.x, player.global_position.z)
 
 
+## Torna a ensenyar el nom del lloc: s'ha entrat en un altre districte caminant.
+func announce_zone() -> void:
+	_zone_title_done = false
+	_zone_title_delay = 0.4
+
+
 func _tick_zone_title(delta: float) -> void:
 	if _zone_title_done or _zone_title == null:
 		return

@@ -2,8 +2,8 @@ extends Node
 ## Canvi de districte sense tall: munta l'escena del costat a trossos mentre s'hi va i l'intercanvia.
 ##
 ## El món nou es construeix dins d'un `SubViewport` apagat, amb física pròpia, a pocs mil·lisegons per
-## fotograma. En creuar es muda a l'escena nova, i el jugador i el HUD són els mateixos nodes: no es
-## perd ni l'arma a la mà ni la postura. El món que es deixa es guarda sencer per si es torna enrere.
+## fotograma. En creuar es posa al lloc del vell sota la mateixa arrel, sense tocar el jugador ni el HUD:
+## no es perd ni l'arma a la mà ni la postura. El món que es deixa es guarda sencer per si es torna enrere.
 
 const NODE_NAME := "DistricteTransit"
 const REGISTRY := preload("res://scripts/locations/location_registry.gd")
@@ -11,6 +11,7 @@ const UNIO := preload("res://scripts/ciutats/districte_unio.gd")
 ## Nodes que passen d'una escena a l'altra.
 const CARRIED: Array[String] = ["Player", "HUD"]
 const FREE_PER_FRAME := 40
+const MATERIAL_USEC := 1500
 const AUTOSAVE_DELAY := 1.5
 ## Només es deixa el que s'està muntant si l'altra porta és clarament més a prop o aquesta ja queda lluny.
 const SWITCH_MARGIN := 4.0
@@ -100,6 +101,7 @@ func _munta_sencer(id: String) -> void:
 		return
 	_held.assign(held)
 	await _sons(id)
+	await _materials(held)
 	_scene = _shell(packed)
 	_world = _scene.get_node("World")
 	_scene.remove_child(_world)
@@ -127,6 +129,28 @@ func _sons(id: String) -> void:
 		await get_tree().process_frame
 
 
+## Materials dels models, d'un en un: la primera peça que en fes servir uns quants de nous carregaria
+## totes les textures al mateix fotograma.
+func _materials(models: Array[Resource]) -> void:
+	var seen := {}
+	for model in models:
+		if not model is PackedScene:
+			continue
+		var state := (model as PackedScene).get_state()
+		for n in state.get_node_count():
+			for k in state.get_node_property_count(n):
+				var mesh := state.get_node_property_value(n, k) as Mesh if state.get_node_property_name(n, k) == &"mesh" else null
+				for s in mesh.get_surface_count() if mesh != null else 0:
+					var mat := mesh.surface_get_material(s)
+					if mat == null or mat.resource_name == "" or seen.has(mat.resource_name):
+						continue
+					seen[mat.resource_name] = true
+					var start := Time.get_ticks_usec()
+					CityMaterialLibrary.get_material(mat.resource_name)
+					if Time.get_ticks_usec() - start > MATERIAL_USEC:
+						await get_tree().process_frame
+
+
 ## Escena nova sense el jugador ni el HUD: hi aniran els d'ara.
 func _shell(packed: PackedScene) -> Node3D:
 	var scene := packed.instantiate() as Node3D
@@ -148,67 +172,76 @@ func _pieces(id: String) -> Dictionary:
 	return names
 
 
-## Travessa la porta. `link` és la unió vista des de l'escena d'ara.
+## Travessa la porta. `link` és la unió vista des de l'escena d'ara. L'arrel, el jugador i el HUD no es
+## mouen de l'arbre (només el HUD ja costava 70 ms): canvia el que hi penja, el nom i la ruta de l'escena.
 func creua(link: Dictionary, player: Node3D) -> void:
 	var start := Time.get_ticks_usec()
-	var tree := get_tree()
-	var old := tree.current_scene as Node3D
-	var old_id: String = REGISTRY.by_scene(old.scene_file_path).id
-	var old_path := old.scene_file_path
+	var root := get_tree().current_scene as Node3D
+	var old_path := root.scene_file_path
+	var old_id: String = REGISTRY.by_scene(old_path).id
 	var back: Transform3D = (link["transform"] as Transform3D).affine_inverse()
 	var target := back * player.global_transform
 	var speed: Vector3 = back.basis * (player.get("velocity") as Vector3)
-	var carried: Array[Node] = []
-	for item in CARRIED:
-		var node := old.get_node_or_null(item)
-		if node != null:
+	var leaving: Array[Node] = []
+	for node in root.get_children():
+		if not String(node.name) in CARRIED:
 			node.owner = null
-			old.remove_child(node)
-			carried.append(node)
-	tree.root.remove_child(old)
-	var scene := _scene
+			root.remove_child(node)
+			leaving.append(node)
+	root.name = _scene.name
+	root.scene_file_path = REGISTRY.by_id(_id).scene
 	if _world.get_parent() != null:
 		_world.get_parent().remove_child(_world)
-	_world.owner = null
-	scene.add_child(_world)
-	scene.move_child(_world, mini(2, scene.get_child_count() - 1))
-	for node in carried:
-		scene.add_child(node)
+	root.add_child(_world)
+	for node in _scene.get_children():
+		node.owner = null
+		_scene.remove_child(node)
+		root.add_child(node)
+	_scene.free()
 	GameState.set_pending_arrival(link["arrival"])
-	tree.root.add_child(scene)
-	tree.current_scene = scene
+	root.call("arriba_caminant")
 	player.global_transform = target
 	player.set("velocity", speed)
 	if player.has_method("reset_physics_interpolation"):
 		player.reset_physics_interpolation()
-	GameState.modal_open = false
+	DayNight.scene_swapped()
+	FactionAlert.reset()
+	NpcPanic.reset()
+	GameSettings.scene_swapped()
 	durada_ms = (Time.get_ticks_usec() - start) / 1000.0
-	_guarda(old, old_id, old_path)
+	_guarda(leaving, old_id, old_path)
 	LoadingScreen.scene_loaded.emit()
+	var hud := root.get_node_or_null("HUD")
+	if hud != null and hud.has_method("announce_zone"):
+		hud.call("announce_zone")
 	var save := get_node_or_null("/root/SaveGame")
 	if save != null and save.has_method("request_autosave") and not bool(save.call("is_loading")):
 		save.call("request_autosave", AUTOSAVE_DELAY)
 
 
 ## El món que s'ha deixat queda a punt per tornar-hi; la resta de l'escena vella s'allibera.
-func _guarda(old: Node3D, id: String, path: String) -> void:
+func _guarda(leaving: Array[Node], id: String, path: String) -> void:
 	if _view != null:
 		_view.queue_free()
 		_view = null
+	_scene = null
 	_id = id
 	_near = 0.0
 	_seen = Engine.get_physics_frames()
 	_done = false
-	_world = old.get_node("World") as Node3D
+	_world = null
+	for node in leaving:
+		if node.name == &"World":
+			_world = node as Node3D
 	var world := _world
 	await get_tree().process_frame
 	await get_tree().process_frame
+	for node in leaving:
+		if node != world:
+			node.free()
+			await get_tree().process_frame
 	if _world != world:
-		old.free()
 		return
-	old.remove_child(world)
-	world.owner = null
-	old.free()
 	_scene = _shell(load(path) as PackedScene)
 	var empty := _scene.get_node("World")
 	_scene.remove_child(empty)
