@@ -1,4 +1,0 @@
-# El Changelog rep una entrada nova a dalt de tot a cada branca: sense
-# aquesta línia, dos PRs que hi afegeixen entrades al mateix lloc
-# conflictuen sempre. El driver `union` conserva les dues insercions.
-fib/documentation/FIB/Changelog.md merge=union

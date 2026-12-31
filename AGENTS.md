@@ -8,13 +8,12 @@ La carpeta de documentació és `fib/documentation/FIB/`. Tots els fitxers són 
 
 **Recordatori permanent: cada sessió en què facis canvis al codi o als recursos del joc HA d'acabar actualitzant la documentació.**
 
-1. **Changelog** → `fib/documentation/FIB/Changelog.md`
-   - Abans de res, llegeix-lo. Després de fer qualsevol canvi, afegeix una entrada nova a dalt de tot seguint el format descrit al mateix fitxer.
-   - Registra sempre: fitxers afectats, què s'ha afegit/canviat/arreglat/esborrat, i per què.
-   - **Conflictes entre PRs:** `.gitattributes` (arrel del repo) declara `merge=union` per a aquest fitxer, de manera que dues branques que hi insereixen entrades al mateix lloc es fonen sense conflicte i es conserven totes dues. No cal resoldre'l a mà ni treure l'entrada de cap PR; només cal vigilar que el merge no hagi desordenat la cronologia i que ningú no editi la capçalera de format (primera secció) en paral·lel en dos PRs, perquè això sí que conflictuaria.
+1. **Registre de canvis** → la **descripció del pull request** (i el missatge de cada commit)
+   - Hi ha de constar què s'ha afegit/canviat/arreglat/esborrat, per què, quines peces s'han reutilitzat, les proves fetes i les mesures de rendiment, si n'hi ha.
+   - **No hi ha cap fitxer de changelog, i no se n'ha de crear cap:** com que totes les branques hi escrivien al mateix lloc, cada PR fusionat deixava els altres en conflicte. Per saber què s'ha fet: `git log` i `gh pr list --state merged`. L'històric antic es recupera tal com diu [Inici.md](fib/documentation/FIB/Inici.md).
 2. **Mecàniques** → `fib/documentation/FIB/Mecàniques del joc.md`
    - Si toques una mecànica (atributs, XP, salut, controls, HUD, escena...), actualitza també la secció corresponent d'aquest fitxer perquè reflecteixi l'estat real del codi.
-3. No inventis canvis no fets. No esborris entrades antigues del changelog.
+3. No inventis canvis no fets.
 4. **Índex** → `fib/documentation/FIB/Inici.md`: tota pàgina nova o reanomenada del vault s'hi ha d'afegir o actualitzar a la mateixa sessió.
 5. **Pendents (TO DO)** → `fib/documentation/FIB/TO DO.md`: tot el que l'usuari digui que queda **per a més endavant** s'hi ha d'afegir a la mateixa sessió, amb una entrada breu que expliqui què falta i per què. Quan s'implementi, es marca `[x]`.
 
@@ -33,7 +32,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
 
 - `fib/tests/run_tests.gd` descobreix automàticament qualsevol `test_*.gd` de `fib/tests/`; s'executa amb `run_tests.bat` (Godot headless).
 - Tota mecànica nova o canvi de balanç ha d'afegir una suite `test_*.gd` o ampliar-ne una d'existent. Sense prova, el canvi no es considera acabat.
-- No es tanca la sessió amb tests en vermell. Si una fallada ve d'un canvi anterior no relacionat, s'ha de documentar a l'entrada del changelog.
+- No es tanca la sessió amb tests en vermell. Si una fallada ve d'un canvi anterior no relacionat, s'ha de documentar a la descripció del PR.
 - Els fitxers `tmp_*.gd` de `fib/tests/` són d'ús puntual: s'esborren en acabar la feina.
 
 ## Escenes i transicions
@@ -130,7 +129,7 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
    - `ZoneAudio` (`zone_audio.gd`) + camp `soundscape` de la fitxa → so de qualsevol lloc per punts i hores; sons nous sense llicència amb `tools/make_caos_sounds.gd`. `test_caos_mapes.gd` → plànols contra col·lisions reals. `DistrictShadows.limit_light()` → tot llum exterior amb ombra.
    - `StaticBatcher` → fusió de peces estàtiques; els nodes que canvien de visibilitat durant la partida s'han de marcar amb `StaticBatcher.DYNAMIC_META`. `ShadowProxy` → ombra simplificada de les peces pesants (la crida `StaticBatcher`).
    - `RasoGasolinera`, `raso_world.gd` i els mòduls del Motel (`motel_world.gd`, `motel_props.gd`, `motel_room_props.gd`) → mercat de la vella gasolinera i interior del Motel.
-5. **Documenta la reutilització.** Quan aprofitis una peça existent, indica-ho a l'entrada del changelog.
+5. **Documenta la reutilització.** Quan aprofitis una peça existent, indica-ho a la descripció del PR.
 
 ## Mapa
 
@@ -167,7 +166,7 @@ Referència canònica: la vaca de `fib/assets/models/cow_source/` (`build_cow.py
    - **Narius i morro:** el morro forma part de la malla fusionada amb el pèl; els narius són **fenedures corbes i fines** projectades sobre la superfície amb `closest_point_on_mesh`, no dos ovals negres. Si cal una zona de pell nua al musell, ha de ser una funda o pegat que segueixi la corba del morro i s'hi encasti suaument, mai una bola, un disc gruixut o un musell de porc enganxat.
 3. **Textures PBR i triplanar.** La pell/pèl ha de ser una textura **periòdica i sense costura** (soroll FFT periòdic, taques blobs amb `wrap` i `blur` periòdic; no `ImageFilter.GaussianBlur` sobre la vora) incrustada al GLB (`.import` amb `gltf/embedded_image_handling=2`). A Godot, el material de pell s'ha de projectar en **triplanar d'espai local** des del script del model (`StandardMaterial3D`: `uv1_triplanar = true`, `uv1_triplanar_sharpness = 2.0`, `uv1_scale` i `uv1_offset` ajustats a la mida, com a `RanchCowModel._prepare_materials`). Els detalls petits poden usar projecció de caixa. Cada material té albedo, normal i rugositat PBR; res de colors plans.
 4. **Esquelet i pesos explícits.** Mantén una nomenclatura clara (`Root`, `Spine`, `Chest`, `Neck`, `Head`, `EarL/R`, `Tail1-3`, i `*_Upper`/`*_Lower`/`*_Hoof` per pota). Els pesos de la malla fusionada es calculen per posició: cadena `Spine`→`Chest`→`Neck`→`Head` segons l'eix longitudinal, i influència suau de la pota més propera segons distància horitzontal i alçada; els detalls es lliguen a l'os que toca. No depenguis d'*automatic weights*. Accions mínimes: `Idle`, `Walk`, `Graze` (si escau) en bucle i `Death` d'un sol cop amb la pose final mantinguda; ajusta els ossos quan canviïn les proporcions.
-5. **Comprovació obligatòria abans de donar-ho per bo.** Genera amb Blender headless, importa a Godot i fes captures amb llum neutra forta **i** a l'escena real (capvespre) de cos sencer, primer pla del cap, potes i darrere. Mira-les: no hi pot haver costures de remesh, bonys, ovals negres, potes-cilindre, cua-oval ni musell-porc. Reprodueix `Walk`, `Graze` i `Death` des del `AnimationPlayer` en moments clau i comprova que el coll, les potes i la cua es deformen sense estrips ni autointerseccions; no n'hi ha prou que l'acció existeixi. Afegeix o amplia el `test_*.gd` per cobrir animacions, textures incrustades i triplanar, i actualitza el `README.md` de la font, la pàgina de documentació de la zona, `Mecàniques del joc.md` i el `Changelog.md`.
+5. **Comprovació obligatòria abans de donar-ho per bo.** Genera amb Blender headless, importa a Godot i fes captures amb llum neutra forta **i** a l'escena real (capvespre) de cos sencer, primer pla del cap, potes i darrere. Mira-les: no hi pot haver costures de remesh, bonys, ovals negres, potes-cilindre, cua-oval ni musell-porc. Reprodueix `Walk`, `Graze` i `Death` des del `AnimationPlayer` en moments clau i comprova que el coll, les potes i la cua es deformen sense estrips ni autointerseccions; no n'hi ha prou que l'acció existeixi. Afegeix o amplia el `test_*.gd` per cobrir animacions, textures incrustades i triplanar, i actualitza el `README.md` de la font, la pàgina de documentació de la zona i `Mecàniques del joc.md`.
 6. **Pressupost i neteja.** Un animal hero ha de quedar voltant dels 20.000-35.000 triangles (~2-3 MB de GLB) i conservar el generador, les textures font i els `.import`/`.uid`; res de fitxers temporals ni sortides a l'arrel. Reutilitza els ajudants i el patró de `build_cow.py` abans d'escriure'n un de nou.
 
 ## Cares coplanars i z-fighting (obligatori)

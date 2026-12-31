@@ -8,7 +8,7 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 
 ## Pàgines
 
-- [[Changelog]] — registre cronològic de tots els canvis fets per la IA.
+- **Registre de canvis:** és a les descripcions dels pull requests i a `git log`. El changelog antic (fins al 2026-12-31) es va retirar perquè feia conflictuar tots els PRs; es recupera amb `git show fa9e7649:fib/documentation/FIB/Changelog.md`.
 - [[Mecàniques del joc]] — resum de tots els sistemes i apartats del joc.
 - [[Afegir una ubicació nova]] — guia pas a pas: la fitxa única de cada lloc (`scripts/locations/`), l'escena base i el registre.
 - [[Afegir un NPC nou]] — guia pas a pas: la fitxa de cada NPC, la fàbrica i el spawner base.
@@ -60,7 +60,6 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 
 ## Per a la IA
 
-Abans de començar a treballar: llegeix el [[Changelog]] per saber l'estat actual.
-En acabar qualsevol sessió amb canvis: afegeix una entrada al [[Changelog]] i, si s'han tocat mecàniques, actualitza [[Mecàniques del joc]].
-El format exacte d'entrada està descrit a dalt del [[Changelog]].
+Abans de començar a treballar: mira `git log` i els últims pull requests per saber l'estat actual.
+En acabar qualsevol sessió amb canvis: explica els canvis a la descripció del pull request i, si s'han tocat mecàniques, actualitza [[Mecàniques del joc]].
 Tot el que l'usuari digui que queda **per a més endavant** s'apunta a [[TO DO]] a la mateixa sessió.
