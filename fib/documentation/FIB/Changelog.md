@@ -29,6 +29,14 @@ Regles:
 
 ---
 
+## [2026-12-31] La prova del terra de les beines ja no depèn de les altres
+
+- **Què:** `spent_casings / test_floor_is_prepared_before_the_first_shot` fallava a GitHub, també a `main`, i passava sola. Ara espera les seves tres rajoles i comença amb la memòria neta.
+- **Per què:** des que `VisibleMeshes` comparteix els triangles entre instàncies, la prova comptava també els que havien deixat altres suites i deixava d'esperar massa aviat. El joc no hi tenia cap error.
+- **Fitxers afectats:** `tests/test_spent_casings.gd`.
+- **Correcció:** l'entrada següent n'atribueix la fallada a la càrrega de l'ordinador. No era això.
+- **Mecàniques tocades:** cap.
+
 ## [2026-12-31] Ciudad Caos 2.0, sobre el main actual
 
 - **Què:** la branca de Ciudad Caos 2.0 incorpora `main` per poder obrir la PR sense conflictes. El que es veu i es juga no canvia.
