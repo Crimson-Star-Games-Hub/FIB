@@ -29,6 +29,26 @@ Regles:
 
 ---
 
+## [2026-12-31] Ordinadors amb pantalla retro
+
+- **Què:**
+	- **Pantalla nova:** els ordinadors obren un monitor de tub (fòsfor ambre o verd, curvatura, línies, engegada curta) amb opcions que es poden clicar, carpetes i textos llargs. Funciona amb ratolí, teclat i els números 1-9.
+	- **Inhibidor:** ja no s'encén directament amb [E]. S'obre la seva pantalla, amb l'estat i l'opció d'encendre'l, que continua demanant el paper de la contrasenya. En encendre'l, la pantalla passa d'ambre a verd, com el model.
+	- **Contingut en fitxers:** cada ordinador té un `terminals/<id>.json` amb textos, carpetes, accions, i les mateixes condicions i efectes que els diàlegs.
+	- **Ordinadors preparats:** les quatre consoles del búnker i els vuit ordinadors de l'Ajuntament ja tenen fitxer, però sense entrades: les escriurà l'usuari. Mentre són buits no es poden usar.
+- **Per què:** l'usuari volia una interfície d'ordinador antic per llegir lore i fer accions, i escriure ell mateix les entrades.
+- **Reutilització:** `DialogueManager` (condicions i efectes), `InteractionManager`, `InteractionAim`, `AudioDirector.play_ui()`, el brunzit d'`AmbienceSoundLibrary`, `MenuStyle.box()` i la pila de modals del HUD. `InhibitorTerminal` hereta ara de la classe comuna, i `inhibitor_sabotage.gd` continua igual per al jugador.
+- **Assets nous:** `assets/ui/terminal/` (font de píxels i quatre xiulets, 30 KB). Són propis, generats amb `tools/make_terminal_assets.gd`: sense llicència externa.
+- **Fitxers afectats:**
+	- `scripts/computer_terminal.gd`, `scripts/terminal_screen.gd`, `shaders/terminal_crt.gdshader`, `tools/make_terminal_assets.gd`, `terminals/*.json` — nous
+	- `scripts/inhibitor_terminal.gd`, `scripts/inhibitor_sabotage.gd` — hereten de `ComputerTerminal`
+	- `scripts/hud.gd` — `open_terminal()`; `scripts/audio_director.gd` — xiulets; `scripts/loading_screen.gd` — consell nou
+	- `scripts/ajuntament_props.gd`, `scripts/bunker_props.gd` — cada ordinador té el seu identificador
+	- `tests/test_terminals.gd` (nou) i `tests/test_interaction_focus.gd`
+	- `AGENTS.md`, `Inici.md`, `TO DO.md` i `Escriure als ordinadors.md` (nova)
+- **Mecàniques tocades:** ordinadors i encesa de l'Inhibidor ([[Mecàniques del joc]] s'ha actualitzat: sí)
+- **Proves:** suite completa, 1.799 proves, 0 fallades. Comprovat amb captures al búnker i al despatx de l'Alcalde, amb text de prova que no s'ha desat.
+
 ## [2026-12-31] Personatges: pell, cares, pentinats, roba i armadures
 
 - **Què:**

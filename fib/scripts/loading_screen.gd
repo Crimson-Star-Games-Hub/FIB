@@ -44,6 +44,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"FACCIONS · La relació va de -100 a +100. Amb els amics compres més barat; els enemics no et venen res.",
 	"CRIMS · Si algú et veu atacar un veí, el poble ho recorda. Es paga la multa a un guàrdia, desarmat; també compten els favors i els dies.",
 	"DORMIR · A la posada d'El Arrabal i als llits del Motel pots dormir fins al matí o fins al vespre: et cura i guarda la partida.",
+	"ORDINADORS · Alguns ordinadors encara funcionen: mira la pantalla i prem [E] per llegir-ne els arxius o fer-hi accions.",
 	"SAQUEIG · Mira una caixa, armari o contenidor i prem [E]: clic per agafar, Maj+clic o [F] per agafar-ho tot i [Tab] per obrir la interfície completa.",
 	"CADÀVERS · Després de matar algú, mira el cadàver i prem [E] per escorcollar-lo amb la llista ràpida; amb [Tab] hi pots deixar objectes.",
 	"ROBA · Els NPCs porten peces de dalt i de baix; en morir-les al cadàver les pots agafar [E] i posar-te-les o canviar-les des de l'inventari [I].",

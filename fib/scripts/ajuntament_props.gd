@@ -48,8 +48,10 @@ func _board(pos: Vector3, yaw_deg: float, factor: float) -> void:
 		board.scale = Vector3(factor, factor, 1.0)
 
 
-func _computer(pos: Vector3, yaw_deg: float) -> void:
+## `id` és el fitxer de `terminals/` amb el que hi ha escrit.
+func _computer(pos: Vector3, yaw_deg: float, id: StringName) -> void:
 	_hero("computer", pos, yaw_deg, false)
+	ComputerTerminal.attach(_world, id, pos, yaw_deg)
 
 
 ## Banderer institucional amb la tela esquinçada caiguda fins al terra i mig
@@ -153,10 +155,12 @@ func _build_ground_floor(y: float, parent: Node3D) -> void:
 func _build_first_floor(y: float, parent: Node3D) -> void:
 	# --- Secretaria (ala nord) ---------------------------------------------
 	_rug(Vector3(0.0, y, -6.3), 6.0, 3.4)
-	for dx in [-6.5, -3.6, 3.6, 6.5]:
+	var secretaries := [-6.5, -3.6, 3.6, 6.5]
+	for i in secretaries.size():
+		var dx: float = secretaries[i]
 		_hero("desk", Vector3(dx, y, -6.55), 0.0, true)
 		_hero("chair", Vector3(dx, y, -7.33), 0.0, true)
-		_computer(Vector3(dx + 0.35, y + 0.778, -6.55), 180.0)
+		_computer(Vector3(dx + 0.35, y + 0.778, -6.55), 180.0, "ajuntament_secretaria_%d" % (i + 1))
 	_hero("bookshelf", Vector3(-1.2, y, -4.365), 180.0, true)
 	_hero("bookshelf", Vector3(1.25, y, -4.365), 180.0, true)
 	_board(Vector3(4.02, y + 1.72, -4.13), 180.0, 0.62)
@@ -178,10 +182,12 @@ func _build_first_floor(y: float, parent: Node3D) -> void:
 	_hero("planter", Vector3(8.65, y, 8.35), 0.0, true)
 
 	# --- Despatx de regidors (ala est) -------------------------------------
-	for dz in [-1.6, 1.6]:
+	var councillors := [-1.6, 1.6]
+	for i in councillors.size():
+		var dz: float = councillors[i]
 		_hero("desk", Vector3(7.3, y, dz), 0.0, true)
 		_hero("chair", Vector3(7.3, y, dz - 1.0), 0.0, true)
-		_computer(Vector3(7.65, y + 0.778, dz - 0.15), 180.0)
+		_computer(Vector3(7.65, y + 0.778, dz - 0.15), 180.0, "ajuntament_regidors_%d" % (i + 1))
 	_hero("bookshelf", Vector3(3.365, y, -1.25), 90.0, true)
 	_hero("bookshelf", Vector3(3.365, y, 1.35), 90.0, true)
 	_hero("file_cabinet", Vector3(3.75, y, -3.555), 0.0, true)
@@ -242,7 +248,7 @@ func _build_top_floor(y: float, parent: Node3D) -> void:
 	_hero("mayor_desk", Vector3(2.0, y, -7.42), 0.0, true)
 	_hero("chair", Vector3(1.0, y, -6.25), 180.0, true)
 	_hero("chair", Vector3(3.0, y, -6.25), 180.0, true)
-	_computer(Vector3(1.75, y + 0.94, -7.55), 180.0)
+	_computer(Vector3(1.75, y + 0.94, -7.55), 180.0, &"ajuntament_alcalde")
 	_hero("desk_lamp", Vector3(2.45, y + 0.835, -7.80), 180.0)
 	_flag(Vector3(-4.2, y, -7.75), 0.0)
 	_flag(Vector3(6.2, y, -7.75), 180.0)
@@ -260,7 +266,7 @@ func _build_top_floor(y: float, parent: Node3D) -> void:
 	# --- Antesala de l'Alcalde (ala est) -----------------------------------
 	_hero("desk", Vector3(8.0, y, 2.2), 180.0, true)
 	_hero("mayor_chair", Vector3(8.0, y, 3.15), 180.0, true)
-	_computer(Vector3(7.9, y + 0.778, 2.05), 0.0)
+	_computer(Vector3(7.9, y + 0.778, 2.05), 0.0, &"ajuntament_antesala")
 	_hero("sofa", Vector3(3.8, y, -1.6), 90.0, true)
 	_hero("coffee_table", Vector3(5.45, y, -1.6), 90.0, true)
 	_hero("portrait_b", Vector3(9.99, y + 2.1, 0.0), -90.0)

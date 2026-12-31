@@ -45,6 +45,7 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 - [[Disseny de les fàbriques bessones]] — plànol dels tres interiors del polígon industrial i la producció de cada nau.
 - [[Disseny de la Platja del Naufragi]] — la cala del CSCL Europa, el camí costaner, el buc encallat i el far.
 - [[Guia de diàlegs i lore]] — cronologia, regla contra el lore dump, canon d'El Raso i checklist per escriure diàlegs.
+- [[Escriure als ordinadors]] — com escriure entrades de lore i accions a la pantalla retro dels ordinadors (`terminals/`), i quin fitxer és cadascun.
 - [[Lore del Joc]] — els tres grans poders d'Ibèria i el rerefons polític del món.
 - [[Assets hero de la mansió]] — catàleg, pipeline Blender, materials i convencions dels 30 assets Art Deco de la mansió.
 - [[Armes reals]] — les quinze armes basades en models reals: estadístiques, modificacions i on viu cada peça.

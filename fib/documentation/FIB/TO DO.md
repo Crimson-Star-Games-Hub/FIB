@@ -14,6 +14,7 @@ Regles:
 
 ## Pendents
 
+- [ ] **Ordinadors · escriure les entrades de lore** — La pantalla retro ja funciona, però les entrades les escriu l'usuari, no la IA. Falten la carpeta `Arxius` de l'Inhibidor, les quatre consoles del búnker i els vuit ordinadors de l'Ajuntament (`terminals/`); mentre un fitxer és buit, l'ordinador no es pot usar. Com fer-ho: [[Escriure als ordinadors]].
 - [ ] **Assets de reserva · col·locar-los** — hi ha 1.170 peces fetes i sense lloc ([[Assets de reserva]]). Es faran servir a zones futures; en posar-ne, cal passar-hi les auditories de col·locació.
 - [ ] **Assets de reserva · validar textos i iconografia** — rètols, cartells, diaris i pissarres porten noms i notícies inventats per IA. La llista és a [[Assets de reserva]]; els més delicats són el cartell de l'Alcalde, els diaris, el terminal verd i el mapa amb una «Cantera».
 - [ ] **Projecte GOTY** — Consolidar el joc abans de crear coses noves: arreglar errors, corregir el que no té sentit i ampliar les mecàniques que ja hi ha. El detall i l'ordre són a [[Projecte GOTY]]; la fase 1 (errors que trencaven partides) està corregida el 2026-12-29. La fase 2 (combat i sigil) està feta el 2026-12-30. Falta jugar-les totes dues a mà, decidir els punts oberts i fer la resta de fases.
