@@ -42,3 +42,30 @@ godot --headless --path . --script res://tests/audit_city_kit.gd -- 0/1 TEC_    
 
 - `ciutats_parts.py`: arcs de sis menes (`arch_panel`, `arch_band`), columnetes, estels i gelosies (`star_*`), merlets, cúpules, banyes i cranis, foc, banderes, emblemes de facció (`emblem_cde`, `emblem_tec`, `emblem_sco`; el de la Horda és `bull_skull`), plaques d'inventari i crosta de musclos.
 - `casco_parts.py`, `city_parts.py` i `kit_lib.py` (`../ciudad_kit_source/`): parets amb forats, finestres, balcons, motllures, cornises, portes, persianes, columnes, frontons, teulades, escales, runa, bastides i lletres.
+- `coplanar.py` (`../ciudad_kit_source/`): el crida el generador a cada peça, i separa 4 mm les cares de materials diferents que cauen al mateix pla. No cal fer res, però és millor modelar-les ja separades.
+
+## Abans de picar-hi de cap: límits dels ajudants
+
+- `horn()` de `ciutats_parts` es torça si la corba passa per la vertical: feu servir la de `hor_parts.py`.
+- `turn()` tanca els perfils oberts amb una tapa: doneu gruix al perfil o tanqueu-lo vosaltres.
+- `solid()` i `anchor()` no segueixen `group()`: s'hi escriuen les coordenades finals.
+- Una làmina oberta (sense gruix) es pot veure del revés en unir les peces. Marqueu-la amb `L.FACING`, com fa `face_now()` a `vlc_parts.py`.
+- `text()` pren la z com a línia de base, no com a centre.
+- `boxes()` i `bars()` peten amb una llista buida, i `bars()` només accepta 3 o 4 costats.
+- `sheet()` amb ombrejat suau aplana les ones fines: a les teules, angle d'uns 15°.
+- El generador no avisa si una peça passa de 24 materials; ho comprova `test_city_kit.gd`.
+- Si moveu una peça d'un mòdul a un altre, esborreu el JSON del mòdul vell i torneu-lo a generar.
+- `kit_lib.finish` infla les peces uns 4 mm: no compteu amb cotes més fines que això.
+
+## Peces que van juntes
+
+Es col·loquen al mateix origen i gir, si no es diu una altra cosa. La resta de cotes surten a la columna «Descripció» del `Catàleg dels kits de ciutats.md`.
+
+| Conjunt | Peces |
+| --- | --- |
+| Sala del Consell | `GRX_SalaConsejo` + `GRX_SalaConsejoCupula` + `GRX_SalaConsejoEstrado` |
+| Palau de Carles V | `GRX_PalacioCarlosV` + `GRX_PatioCarlosV` |
+| Carmen de l'Albaicín | `GRX_Carmen` + `GRX_CarmenJardin` |
+| Cràter de M-Zero | 16 `MZ_BordeCrater`, un cada 22,5°, amb `MZ_SueloVitrificado` a dins, girat de 90 en 90° |
+
+`MZ_TunelMetro` es fa a nivell de terra: s'ha d'enfonsar 5,6 m i cal obrir-hi el terreny. `BCN_VestibulModernista` i `BCN_PortalModernista` són interiors: per fora són caixes llises i han d'anar dins d'un edifici.
