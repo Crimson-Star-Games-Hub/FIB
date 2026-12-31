@@ -65,6 +65,7 @@ const PLAIN := {
 	# Pedra de cada ciutat
 	"StoneGranite": ["concrete034", Color(0.50, 0.49, 0.47), 0.88, 0.50, 1.0, 0.65],
 	"StoneSmoked": ["concrete034", Color(0.30, 0.285, 0.265), 0.92, 0.50, 1.1, 0.8],
+	"StoneSooted": ["concrete034", Color(0.55, 0.50, 0.42), 0.91, 0.45, 1.2, 0.9],  # M-Zero: calcària amb un segle i mig de sutge
 	"StoneMontjuic": ["concrete034", Color(0.60, 0.51, 0.40), 0.90, 0.50, 1.2, 0.6],
 	"StoneGodella": ["concrete034", Color(0.70, 0.61, 0.46), 0.90, 0.50, 1.2, 0.55],
 	"StoneAlabaster": ["concrete034", Color(0.76, 0.71, 0.61), 0.84, 0.45, 0.9, 0.35],
