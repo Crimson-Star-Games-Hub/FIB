@@ -83,7 +83,7 @@ const PECES := [
 	["TEC_BancRajola", -20.6, 0, 52.4, 180],
 	["TEC_BancRajola", 21.3, 0, 52.4, 180],
 	["TEC_Bandera", 5.2, 0, 45.4, 0],
-	["GRX_Granado", -4.6, 0, 54.6, 40],
+	["GRX_Granado", -3.4, 0, 54.6, 40],
 	["GRX_Granado", 30.4, 0, 45.8, 120],
 	["GRX_Granado", -35.8, 0, 50.0, 80],
 	["TEC_DronVigilancia", 3.0, 0, 38.2, 180],

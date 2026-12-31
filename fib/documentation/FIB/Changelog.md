@@ -46,7 +46,7 @@ Regles:
 	- `scripts/provincial_map_data.gd`, `provincial_map.gd`, `locations/location_registry.gd`, `locations/caos_ensanche.gd`, `caos_ensanche_world.gd` i `loading_screen.gd` (consell nou).
 	- `tests/test_granada.gd` (nou), `test_maquetes.gd`, `test_provincial_map.gd` i les suites que compten zones (ara 26); `tools/benchmark_gpu.gd` (vistes de Granada).
 - **Reutilització:** `location_scene.gd`, `scene_exit_trigger.gd`, `travel_landmark.gd`, `ZoneAudio`, `ReservaAssets` i peces `TEC_`, `CDE_`, `HOR_`, `SCO_`, `VLC_` i `KC_`.
-- **Proves:** 1.795 de 1.795 en verd. `audit_maquetes`: 0 defectes als tres interiors i als tres districtes. `audit_zfight`: 0 visibles als sis. Recorreguts amb el jugador els primers metres des de cada arribada.
+- **Proves:** 1.795 de 1.795 en verd. `audit_maquetes`: 0 defectes als tres interiors i als tres districtes. `audit_zfight`: 0 visibles als sis. Travessats caminant els cinc passos. `audit_floating_all` i `audit_light_signs_all`: 0. `audit_overlaps_all` i `audit_curtains_posters_all` inclouen ara Granada: només hi surten peces fetes per encaixar (jardí i casa del carmen, pati i palau, cúpula i sala) i les mateixes cinc calcomanies d'impacte que a El Ensanche.
 - **Rendiment** (Intel Arc 140T, 1080p, preset 2): Granada fa de 64 a 90 FPS segons la vista; El Ensanche 78 i el Casco Viejo 69.
 - **Mecàniques tocades:** mapa provincial i viatge ([[Mecàniques del joc]] actualitzat: sí)
 
