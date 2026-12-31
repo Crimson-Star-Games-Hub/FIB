@@ -145,10 +145,11 @@ static func def(key: String) -> Dictionary:
 			"streak": 0.8 * float(row[5]), "low_damp": 0.4 * float(row[5]), "variation": 0.30 * float(row[5])}
 	if ENAMEL.has(key):
 		var color: Color = ENAMEL[key]
-		return {"layer": "metal053c", "streak_noise": true, "layer_amount": 0.96, "layer_tint": color, "layer_scale": 0.33,
-			"folder": "rust009", "tint": Color(0.34, 0.26, 0.22), "roughness": 0.58, "metallic": 0.1, "uv_scale": 0.55,
-			"normal": 0.35, "edge_strength": 0.3, "edge_color": color.lightened(0.18), "edge_roughness": 0.6,
-			"edge_metallic": 0.2, "grime_color": Color(0.07, 0.06, 0.045), "grime_amount": 0.35, "variation": 0.12}
+		# Sense la capa de rovell del Kit Ciudad: només cobreix parets i als sostres surt nu.
+		return {"streak_noise": true, "folder": "plaster001", "tint": color, "roughness": 0.52, "rough_tex_mix": 0.4,
+			"uv_scale": 0.8, "normal": 0.22, "edge_strength": 0.5, "edge_color": Color(0.30, 0.20, 0.14).lerp(color, 0.35),
+			"edge_roughness": 0.8, "edge_metallic": 0.15, "grime_color": Color(0.09, 0.07, 0.05), "grime_amount": 0.45,
+			"streak": 0.4, "low_damp": 0.12, "variation": 0.16}
 	if METAL.has(key):
 		var row: Array = METAL[key]
 		return {"streak_noise": true, "folder": row[0], "tint": row[1], "roughness": row[2], "metallic": row[3],
