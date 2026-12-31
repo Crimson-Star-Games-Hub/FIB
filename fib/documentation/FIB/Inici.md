@@ -8,7 +8,7 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 
 ## Pàgines
 
-- [[Changelog]] — registre cronològic de tots els canvis fets per la IA.
+- **Registre de canvis:** és a les descripcions dels pull requests i a `git log`. El changelog antic (fins al 2026-12-31) es va retirar perquè feia conflictuar tots els PRs; es recupera amb `git show fa9e7649:fib/documentation/FIB/Changelog.md`.
 - [[Mecàniques del joc]] — resum de tots els sistemes i apartats del joc.
 - [[Afegir una ubicació nova]] — guia pas a pas: la fitxa única de cada lloc (`scripts/locations/`), l'escena base i el registre.
 - [[Afegir un NPC nou]] — guia pas a pas: la fitxa de cada NPC, la fàbrica i el spawner base.
@@ -45,6 +45,7 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 - [[Disseny de les fàbriques bessones]] — plànol dels tres interiors del polígon industrial i la producció de cada nau.
 - [[Disseny de la Platja del Naufragi]] — la cala del CSCL Europa, el camí costaner, el buc encallat i el far.
 - [[Guia de diàlegs i lore]] — cronologia, regla contra el lore dump, canon d'El Raso i checklist per escriure diàlegs.
+- [[Escriure als ordinadors]] — com escriure entrades de lore i accions a la pantalla retro dels ordinadors (`terminals/`), i quin fitxer és cadascun.
 - [[Lore del Joc]] — els tres grans poders d'Ibèria i el rerefons polític del món.
 - [[Assets hero de la mansió]] — catàleg, pipeline Blender, materials i convencions dels 30 assets Art Deco de la mansió.
 - [[Armes reals]] — les quinze armes basades en models reals: estadístiques, modificacions i on viu cada peça.
@@ -60,7 +61,6 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 
 ## Per a la IA
 
-Abans de començar a treballar: llegeix el [[Changelog]] per saber l'estat actual.
-En acabar qualsevol sessió amb canvis: afegeix una entrada al [[Changelog]] i, si s'han tocat mecàniques, actualitza [[Mecàniques del joc]].
-El format exacte d'entrada està descrit a dalt del [[Changelog]].
+Abans de començar a treballar: mira `git log` i els últims pull requests per saber l'estat actual.
+En acabar qualsevol sessió amb canvis: explica els canvis a la descripció del pull request i, si s'han tocat mecàniques, actualitza [[Mecàniques del joc]].
 Tot el que l'usuari digui que queda **per a més endavant** s'apunta a [[TO DO]] a la mateixa sessió.

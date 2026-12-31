@@ -7,6 +7,8 @@ extends Node
 ## `assets/Production/500-game-sound-effects/` i de `assets/Sounds/`.
 
 const SFX_ROOT := "res://assets/Production/500-game-sound-effects/"
+## Xiulets dels ordinadors, generats amb `tools/make_terminal_assets.gd`.
+const TERMINAL_ROOT := "res://assets/ui/terminal/"
 
 const UI_PATHS := {
 	"hover": SFX_ROOT + "01_ui_interface/hover_48kHz_16bit_0.06s_02_s16.wav",
@@ -21,6 +23,10 @@ const UI_PATHS := {
 	"empty": SFX_ROOT + "05_combat_ranged/empty_weapon_48kHz_16bit_0.1s_01_s30.wav",
 	"broken": SFX_ROOT + "10_impacts_materials/metal_heavy_48kHz_16bit_0.36s_02_s12.wav",
 	"death": SFX_ROOT + "01_ui_interface/game_over_48kHz_16bit_2.4s_01_s29.wav",
+	"terminal_on": TERMINAL_ROOT + "terminal_on.wav",
+	"terminal_key": TERMINAL_ROOT + "terminal_key.wav",
+	"terminal_ok": TERMINAL_ROOT + "terminal_ok.wav",
+	"terminal_error": TERMINAL_ROOT + "terminal_error.wav",
 }
 
 const FOOTSTEP_PATHS := {

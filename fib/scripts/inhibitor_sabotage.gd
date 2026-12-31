@@ -37,9 +37,8 @@ func _can_sabotage() -> bool:
 	return qm != null and bool(qm.is_active(QUEST))
 
 
-func _on_body_entered(body: Node3D) -> void:
-	if _can_sabotage():
-		super(body)
+func is_usable() -> bool:
+	return _can_sabotage()
 
 
 func _interact() -> void:
@@ -61,7 +60,7 @@ func sabotage() -> void:
 	dm.set_flag(MAYOR_ENEMY_FLAG, true)
 	dm.set_flag("tt_inhib_dialeg", false)
 	qm.fail_quest(&"despertar", "HAS REBENTAT L'INHIBIDOR")
-	if _prompt != null:
-		_prompt.visible = false
+	_prompt.visible = false
 	_player_nearby = false
+	set_process(false)
 	destroyed.emit()
