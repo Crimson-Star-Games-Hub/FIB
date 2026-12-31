@@ -23,6 +23,9 @@ const KIND_LAYER := {
 	"building": 3, "market": 3, "stairs": 3, "void": 3,
 }
 
+## Els blocs on no s'entra van per sobre de carrers i places i per sota dels edificis.
+const BLOCK_LAYER := 3
+
 const KIND_STYLES := {
 	"room": {
 		"fill": Color(0.105, 0.092, 0.076, 0.97),
@@ -68,6 +71,11 @@ const KIND_STYLES := {
 		"fill": Color(0.050, 0.070, 0.054, 0.97),
 		"border": Color(0.30, 0.36, 0.22, 0.65),
 		"width": 1.4, "pattern": "ticks",
+	},
+	"block": {
+		"fill": Color(0.098, 0.088, 0.076, 0.97),
+		"border": Color(0.46, 0.37, 0.19, 0.70),
+		"width": 1.2, "pattern": "diagonal",
 	},
 	"rubble": {
 		"fill": Color(0.082, 0.074, 0.066, 0.97),

@@ -6,6 +6,10 @@ tags: [disseny, ciudad_caos, ensanche, embajada, scene, assets, fase3]
 
 Tercer districte jugable de [[Pla de Ciudad Caos]] (**Fase 3**, 2026-12-24). És el barri de la reconstrucció fallida: grans avingudes i places de formigó fred, bloques inacabats, una grua morta i l'obra aturada del monument de la plaça. Al bell mig hi ha l'**Embaixada de la Confederació de l'Ebre**, l'única illa Art Deco de la ciutat (marbre negre, llautó daurat i laca), flanquejada per la **Casa de Canvi de los Barons** i la **Delegació del Tecnat d'Al-Andalus**.
 
+> **Ciudad Caos 2.0, fase 1 (2026-12-30):** volums grisos de `caos_ensanche_blocks.gd`: avinguda, blocs populars, torre de formigó, tramvia i La Colonia, amb entrada lliure des del Paseo de la Embajada. Només queda una obra sense acabar.
+>
+> **Fase 2 (2026-12-30):** el districte ja té finestres, colors i materials definitius. Vegeu «Acabats 2.0».
+
 - **Escenes:** `scenes/caos_ensanche.tscn` (exterior) i `scenes/caos_embajada.tscn` (interior Art Deco).
 - **Mapa local:** `caos_ensanche` (X −44..44, Z −44..44; terreny visible X ±60, Z −68..60) i `caos_embajada` (X −12..12, Z −10..10).
 - **Títols emergents:** `EL ENSANCHE` i `EMBAJADA DE LA CONFEDERACIÓ DEL EBRO` (targetes: «Ciudad Caos · El Ensanche» i «Ciudad Caos · Embaixada de la CdE»).
@@ -25,20 +29,26 @@ El jugador apareix al portal de ponent a `(−37,5, 0,2, 0,0)` mirant a l'est.
 
 | Zona del mapa | X | Z | Contingut |
 | --- | --- | --- | --- |
-| Portal del Ensanche | −44..−32 | −8..8 | Arc `ENSANCHE`, llums i trigger cap al Casco |
-| Avenida de la Reconstrucción | −32..−18 | −8..8 | Avinguda ampla de formigó amb fanals |
-| Plaza de la Reconstrucción | −18..18 | −16..16 | Plaça amb el monument inacabat, grua torre, bastida, generador i tanques |
-| Paseo de la Embajada | −10..10 | −28..−16 | Passeig amb catifa i fanals daurats fins a l'Embaixada |
-| Embajada de la CdE | −16..16 | −44..−28 | Antic Casino de Murcia, Art Deco negre i daurat |
-| Casa de Cambio | 18..38 | −2..12 | Finestra enreixada, taulell i rebedor dels Barons de Jerez |
-| Calle del Tecnat | 18..44 | −20..−2 | Accés a la torre del Tecnat |
-| Delegación del Tecnat | 18..44 | −36..−20 | Torre mig construïda, antena, ràdio i generador |
-| Bloques Noroeste | −44..−18 | −44..−8 | Blocs de formigó inacabats |
-| Calle del Ensanche Oeste | −44..−18 | 8..20 | Carrer lateral |
-| Calle del Ensanche | −18..18 | 16..20 | Carrer entre la plaça i els blocs del sud |
-| Bloques Sur Oeste | −44..−6 | 20..44 | Blocs inacabats i passarel·la de xapa |
-| Paso a la Estación | -6..6 | 20..44 | Avinguda sud oberta cap a `ESTACIÓN` (Fase 4) |
-| Bloques Sur Este | 6..44 | 20..44 | Blocs inacabats i torre en construcció |
+| Portal del Ensanche | −44..−38 | −8,8..8,8 | Arc `ENSANCHE`, llums i trigger cap al Casco |
+| Avenida de la Reconstrucción | −38..−18 | −8,8..8,8 | Avinguda ampla de formigó amb fanals |
+| Plaza de la Reconstrucción | −19..25 | −20,6..20 | Plaça amb el monument inacabat, grua torre, bastida, generador i tanques |
+| Paseo de la Embajada | −11,5..15,2 | −28..−16 | Passeig amb catifa i fanals daurats fins a l'Embaixada |
+| Embajada de la CdE | −14..14 | −42..−28 | Antic Casino de Murcia, Art Deco negre i daurat |
+| Casa de Cambio | 22,8..35,7 | −1,7..11,7 | Finestra enreixada, taulell i rebedor dels Barons de Jerez |
+| Calle del Tecnat | 22,8..41 | −35,2..−9,6 | Accés a la torre del Tecnat |
+| Delegación del Tecnat | 24,4..35,6 | −33,6..−22,4 | Torre mig construïda, antena, ràdio i generador |
+| La Colonia | −42..−11,5 | −34..−21 | Enclavament ric, amb reixa, font i jardí |
+| Obra Aturada | −30,6..−19 | −20..−9,2 | Edifici a mig fer, tancat |
+| Torre de Hormigón | 40..46 | −6,5..8,5 | Torre residencial de formigó, tancada |
+| Calle del Ensanche Oeste | −44..−18 | 20..29,2 | Carrer lateral |
+| Calle del Ensanche | −18..44 | 20..29,2 | Carrer entre la plaça i els blocs del sud |
+| Paso a la Estación | −9..9 | 26..44 | Avinguda sud oberta cap a `ESTACIÓN` (Fase 4) |
+
+Els edificis on no s'entra són `MAP_BLOCKS` de la fitxa: surten ratllats, sense nom.
+
+## So
+
+El declara el camp `soundscape` de `scripts/locations/caos_ensanche.gd`, amb el llit de ciutat (`city`) de fons. Sempre: motors de l'obra i del Tecnat, font de La Colonia i ferros de la grua. De dia: cops a l'obra i ocells a La Colonia. De nit: neó de la Casa de Cambio, ràdio en un balcó i grills. Dins de la reixa de La Colonia, el soroll de la ciutat baixa 11 dB.
 
 ## Mòduls de l'exterior (`caos_ensanche`)
 
@@ -48,8 +58,22 @@ El jugador apareix al portal de ponent a `(−37,5, 0,2, 0,0)` mirant a l'est.
 - `scripts/caos_ensanche_plaza.gd` — Plaza de la Reconstrucción: monument inacabat amb formigó i ferros, bastida de tubs, grua torre aturada amb balisa vermella, generador i focus d'obra, tanques, caixes, runa, contenidor, cotxe sinistrat i fanals.
 - `scripts/caos_ensanche_embajada_ext.gd` — Embaixada Art Deco: cos de marbre negre, torre escalonada, banda de marbre clar, pilastres i cornises daurades, vitralls daurats, portal amb columnes i dosser, sol ixent daurat, rètol `EMBAJADA DE LA CONFEDERACIÓN DEL EBRO`, graons amples, catifa, fanals daurats i porta `PortaEmbajada`.
 - `scripts/caos_ensanche_barrios.gd` — Casa de Canvi (façana de pedra, finestra amb reixa, taulell de fusta i llautó, caixa forta i prestatgeries a dins) i Delegació del Tecnat (torre de formigó amb estructura oberta, antena de 10 m amb plats, balisa vermella, porta metàl·lica cegada, generador, taula amb `BK_RadioUnit` i llums fredes) més fanals, vehicles, marquesina de bus, bancs, brossa, tendes i barreres.
-- `scripts/caos_ensanche_blocks.gd` — set blocs/torres de formigó inacabats amb nuclis, forjats, pilars, coronacions obertes amb ferros, finestres fosques, xapa i una passarel·la; skyline de fons amb `RB_HouseBlock2F` i `RB_FactoryHallRuined`.
+- `scripts/caos_ensanche_blocks.gd` — mides de cada edifici, torre de formigó, La Colonia, carrer, tramvia i skyline.
 - `scripts/location_scene.gd`, `caos_ensanche_world.gd` i `caos_ensanche_spawner.gd` — directora, orquestrador (terreny, portal, plaça, embaixada, barris, blocs, límits, trigger `AreaEmbaixada` i llums nocturns) i població.
+
+## Acabats 2.0
+
+El contrast entre rics i pobres es llegeix a cada façana: els blocs tenen vidres trencats, guix caigut, roba estesa i galeries tancades amb alumini; La Colonia té pedra neta, llautó, llum càlida i aigua.
+
+- **Finestres, persianes i murs:** `shaders/caos_facade.gdshader` dibuixa tota una façana en un sol pla, amb brancal, persiana, vidre i una habitació simulada al darrere. Els estils són files de `caos_facade_materials.gd`.
+- **Aspecte de cada edifici:** `caos_ensanche_looks.gd` (estil, colors, balcons, baranes, tendals i botigues). Per canviar un color o un rètol només cal tocar aquest fitxer.
+- **Volum:** `caos_facade_detail.gd` amb `caos_relief_popular.gd` (galeries i torres d'escala), `caos_relief_avenue.gd` (balcons i edifici vell), `caos_relief_deco.gd` (La Colonia), `caos_shopfront.gd` (botigues i portals), `caos_roofscape.gd` (terrats) i `caos_facade_life.gd` (tendals, roba, aires i antenes).
+- **Rètols:** `caos_signs.gd`, amb comerços inventats i en castellà.
+- **La Colonia:** `caos_colonia.gd`. La reixa daurada és sempre oberta. Hi ha font amb aigua, tarongers, bardisses, bancs i quatre fanals.
+- **Torre de formigó:** `caos_concrete_tower.gd`, amb les mides de `caos_landmarks.gd`.
+- **Tramvia:** `caos_tram.gd`, línia 1 a Plaza Circular.
+- **Carrer:** `caos_ensanche_street.gd`. Asfalt, panot, llosa, llambordins amb vies i passeig polit, cada un a la seva cota, i vuit palmeres i nou tarongers (`caos_plants.gd`).
+- **Fons:** `caos_skyline.gd` amb `"acabat": true` posa finestres a la ciutat llunyana. Els altres districtes encara la tenen grisa.
 
 ## Embaixada de la Confederació de l'Ebre (`caos_embajada.tscn`)
 

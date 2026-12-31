@@ -142,7 +142,7 @@ func test_map_zone_palette_and_ambient_configs() -> void:
 		names.append(String((r as Dictionary).name))
 	for expected in ["Portal del Ensanche", "Plaza de la Reconstrucción",
 			"Embajada de la CdE", "Casa de Cambio", "Delegación del Tecnat",
-			"Bloques Noroeste", "Bloques Sur Oeste", "Paso a la Estación"]:
+			"La Colonia", "Obra Aturada", "Paso a la Estación"]:
 		assert_true(names.has(expected), "Falta la zona '%s' al mapa de l'Ensanche" % expected)
 	var emb_names := []
 	for r in MapScreen.rooms_in_map("caos_embajada"):
@@ -174,8 +174,8 @@ func test_map_zone_palette_and_ambient_configs() -> void:
 	var sky_sites: Dictionary = load("res://scripts/sky_weather.gd").get("PUDDLE_ZONE_SITES")
 	assert_true(sky_sites.has("ensanche") and (sky_sites["ensanche"] as Array).size() >= 4,
 		"El clima de l'Ensanche ha de tenir bassals")
-	assert_eq(load("res://scripts/locations/location_registry.gd").by_id("caos_ensanche").ambience, &"exterior",
-		"El director d'ambient ha de tractar l'Ensanche com a exterior")
+	assert_eq(load("res://scripts/locations/location_registry.gd").by_id("caos_ensanche").ambience, &"city",
+		"El director d'ambient ha de donar a l'Ensanche el llit de ciutat")
 
 
 func test_dialogues_vendors_profiles_and_origin_objectives() -> void:
