@@ -585,6 +585,7 @@ func _changed() -> void:
 	if auto_save:
 		_save_pending = true
 		_save_countdown = SAVE_DEBOUNCE
+	AnimatedScreens.refresh_calm()
 	settings_changed.emit()
 
 

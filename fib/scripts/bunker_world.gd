@@ -188,6 +188,9 @@ func _on_inhibitor_destroyed() -> void:
 	_inhibitor_active = true
 	if _props.inhibitor_machine != null:
 		BrutalistAssets.burn_out(_props.inhibitor_machine)
+	var terminal := get_node_or_null("OrdinadorInhibidor")
+	if terminal != null:
+		terminal.show_destroyed()
 	for light in _props.inhibitor_lights + _alarm_lights:
 		if light is Light3D:
 			(light as Light3D).light_energy = 0.0

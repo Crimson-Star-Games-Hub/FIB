@@ -101,6 +101,7 @@ static func make(asset: String) -> Node3D:
 	if inst == null:
 		return null
 	apply_materials(inst)
+	AnimatedScreens.attach(inst)
 	return inst
 
 

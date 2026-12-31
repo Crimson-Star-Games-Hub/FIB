@@ -735,7 +735,8 @@ func wall_defibrillator(pos: Vector3, yaw: float, parent: Node3D) -> void:
 	root.rotation.y = yaw
 	parent.add_child(root)
 	mesh_box(Vector3(0.52, 0.66, 0.16), Vector3(0, 0, 0.08), _paint_green_mat, Vector3.ZERO, root)
-	mesh_box(Vector3(0.34, 0.22, 0.02), Vector3(0, 0.12, 0.17), _screen_mat, Vector3.ZERO, root)
+	mesh_box(Vector3(0.34, 0.22, 0.02), Vector3(0, 0.12, 0.17), _dark_mat, Vector3.ZERO, root)
+	AnimatedScreens.panel(root, Vector2(0.32, 0.20), Vector3(0, 0.12, 0.183), 0.0, AnimatedScreens.Kind.VITALS)
 	mesh_box(Vector3(0.30, 0.10, 0.02), Vector3(0, -0.17, 0.17), _paper_mat, Vector3.ZERO, root)
 
 

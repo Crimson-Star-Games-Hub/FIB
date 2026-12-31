@@ -125,8 +125,7 @@ def computer():
     crt(0.42, 0.36, 0.40, (0, -0.13, 0.275), trace=False)
     box((0.36, 0.34, 0.075), (0, 0.06, 0.0385), "MAT_FnPlastic", 0.008)
     box((0.12, 0.005, 0.010), (0.08, -0.112, 0.045), "MAT_FnShadow", 0.0)
-    for i in range(9):
-        box((0.30, 0.0025, 0.007), (0, -0.142, 0.36 - 0.022 * i), "MAT_FnTrace", 0.0) if i in (0, 1, 3, 4, 6) else None
+    # El text de la pantalla el fa `animated_screen.gdshader`.
     with group((-0.05, -0.27, 0.0), (0.06, 0, 0)):
         box((0.46, 0.17, 0.026), (0, 0, 0.018), "MAT_FnPlastic", 0.008)
         for r in range(4):
