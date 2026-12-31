@@ -19,6 +19,11 @@ const WALL_THICK := 0.35
 
 
 static func build(parent: Node3D, cfg: Dictionary, hole: Array) -> void:
+	place(parent, cfg, shape(cfg, hole), "Ciutat")
+
+
+## Triangles de les cases del fons: [parets, teulades, finestres]. Només dades: serveix en un altre fil.
+static func shape(cfg: Dictionary, hole: Array) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1905
 	var walls := SurfaceTool.new()
@@ -46,9 +51,14 @@ static func build(parent: Node3D, cfg: Dictionary, hole: Array) -> void:
 				_ruin(walls, panes, Transform3D(Basis(), at), size, cfg, near, rng)
 			else:
 				_house(walls, roofs, panes, Transform3D(Basis(), at), size, cfg, near)
-	_commit(parent, walls, cfg["paret"], "CiutatParets")
-	_commit(parent, roofs, cfg["teulada"], "CiutatTeulades")
-	_commit(parent, panes, "MAT_KcMetalBlack", "CiutatFinestres")
+	return [_arrays(walls), _arrays(roofs), _arrays(panes)]
+
+
+## Posa el que ha calculat `shape` o `shape_masses`.
+static func place(parent: Node3D, cfg: Dictionary, shapes: Array, prefix: String) -> void:
+	_commit(parent, shapes[0], cfg["paret"], prefix + "Parets")
+	_commit(parent, shapes[1], cfg["teulada"], prefix + "Teulades")
+	_commit(parent, shapes[2], "MAT_KcMetalBlack", prefix + "Finestres")
 
 
 static func _inside(at: Vector3, rects: Array) -> bool:
@@ -111,15 +121,23 @@ static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 		st.add_vertex(p)
 
 
-static func _commit(parent: Node3D, st: SurfaceTool, material: String, node_name: String) -> void:
-	# Un barri tot de teulada plana, o sense finestres, deixa eines buides.
+## Un barri tot de teulada plana, o sense finestres, deixa eines buides.
+static func _arrays(st: SurfaceTool) -> Array:
 	var points: Variant = st.commit_to_arrays()[Mesh.ARRAY_VERTEX]
 	if points == null or (points as PackedVector3Array).is_empty():
-		return
+		return []
 	st.generate_tangents()
+	return st.commit_to_arrays()
+
+
+static func _commit(parent: Node3D, arrays: Array, material: String, node_name: String) -> void:
+	if arrays.is_empty():
+		return
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
-	mi.mesh = st.commit()
+	mi.mesh = mesh
 	mi.material_override = CityMaterialLibrary.get_material(material)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.set_meta(&"static_batcher_keep", true)
@@ -164,6 +182,10 @@ static func _ruin(walls: SurfaceTool, panes: SurfaceTool, at: Transform3D, size:
 
 ## Edificis d'un districte veí massa lluny per posar-hi el model: volums al seu lloc i de la seva mida.
 static func masses(parent: Node3D, items: Array[Dictionary], cfg: Dictionary) -> void:
+	place(parent, cfg, shape_masses(items, cfg), "Masses")
+
+
+static func shape_masses(items: Array[Dictionary], cfg: Dictionary) -> Array:
 	var walls := SurfaceTool.new()
 	var roofs := SurfaceTool.new()
 	var panes := SurfaceTool.new()
@@ -174,6 +196,4 @@ static func masses(parent: Node3D, items: Array[Dictionary], cfg: Dictionary) ->
 		var center := Vector3(box.get_center().x, box.position.y, box.get_center().z)
 		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(item["gir"])), item["at"]).translated_local(center)
 		_house(walls, roofs, panes, at, box.size * Vector3(0.94, 0.92, 0.94), cfg, true)
-	_commit(parent, walls, cfg["paret"], "MassesParets")
-	_commit(parent, roofs, cfg["teulada"], "MassesTeulades")
-	_commit(parent, panes, "MAT_KcMetalBlack", "MassesFinestres")
+	return [_arrays(walls), _arrays(roofs), _arrays(panes)]

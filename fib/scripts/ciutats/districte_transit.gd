@@ -99,6 +99,7 @@ func _munta_sencer(id: String) -> void:
 	if packed == null or _id != id:
 		return
 	_held.assign(held)
+	await _sons(id)
 	_scene = _shell(packed)
 	_world = _scene.get_node("World")
 	_scene.remove_child(_world)
@@ -117,6 +118,13 @@ func _munta_sencer(id: String) -> void:
 		_done = true
 	else:
 		_buida(building)
+
+
+## Els sons del lloc, llegits abans d'arribar-hi: carregar-los en creuar costava 40 ms.
+func _sons(id: String) -> void:
+	for spec: Array in (REGISTRY.by_id(id).soundscape as Dictionary).get("loops", []):
+		AmbienceSoundLibrary.positional_loop_stream(StringName(spec[0]))
+		await get_tree().process_frame
 
 
 ## Escena nova sense el jugador ni el HUD: hi aniran els d'ara.

@@ -70,6 +70,20 @@ static func finish(world: Node3D) -> void:
 	CityMaterialLibrary.decay = 0.0
 
 
+## Com `finish`, amb el repartiment calculat a part i la runa posada a trossos.
+static func finish_in_slices(world: Node3D, pause: Callable) -> void:
+	var id := id_of(world)
+	if DADES.CIUTATS.has(id) and not apagat:
+		var work := CiutatDesgast.new(world, id)
+		# El catàleg es llegeix el primer cop que es demana: millor ara que des de l'altre fil.
+		_size("RV_")
+		await pause.call()
+		var items: Array[Dictionary] = []
+		await FeinaAPart.fes(world.get_tree(), func() -> void: items.assign(work.pla(id)))
+		await work._build(items, pause)
+	CityMaterialLibrary.decay = 0.0
+
+
 func _init(world: Node3D, id: String) -> void:
 	_world = world
 	_row = DADES.CIUTATS.get(id, {})
@@ -326,7 +340,7 @@ static func _size(nom: String) -> Vector3:
 
 # --- Construcció ------------------------------------------------------------------------
 
-func _build(items: Array[Dictionary]) -> void:
+func _build(items: Array[Dictionary], pause := Callable()) -> void:
 	if items.is_empty():
 		return
 	var root := Node3D.new()
@@ -345,6 +359,8 @@ func _build(items: Array[Dictionary]) -> void:
 			_solid(solids, item)
 	for nom: String in groups:
 		_multi(root, nom, groups[nom])
+		if pause.is_valid():
+			await pause.call()
 
 
 func _solid(body: StaticBody3D, item: Dictionary) -> void:

@@ -20,6 +20,8 @@ const GATE_BAND := 1.6
 ## Unió (`districte_unio.gd`) amb el districte que l'ensenya.
 var unio: Dictionary = {}
 var ordre := 0
+## Els volums de lluny es calculen en un altre fil: el món es munta mentre es juga.
+var a_part := false
 ## Rectangles ocupats pel districte que l'ensenya, en coordenades seves.
 var ocupat: Array[Rect2] = []
 var _masses: Array[Dictionary] = []
@@ -100,7 +102,12 @@ func _posa(nom: String, pos: Vector3, gir: float, opcions: Dictionary) -> void:
 func _munta_masses() -> void:
 	var cfg: Dictionary = (taula("FONS", {}) as Dictionary).get("barri", {})
 	if not _masses.is_empty() and not cfg.is_empty():
-		FAR.masses(self, _masses, cfg)
+		if a_part:
+			var shapes: Array = []
+			await FeinaAPart.fes(get_tree(), func() -> void: shapes.assign(FAR.shape_masses(_masses, cfg)))
+			FAR.place(self, cfg, shapes, "Masses")
+		else:
+			FAR.masses(self, _masses, cfg)
 
 
 func _alleugereix() -> void:

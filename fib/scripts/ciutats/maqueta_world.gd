@@ -31,6 +31,7 @@ const HORTA := preload("res://scripts/caos_horta.gd")
 const BUILDER := preload("res://scripts/ciutats/maqueta_builder.gd")
 const FAR := preload("res://scripts/ciutats/maqueta_far.gd")
 const BATCHER := preload("res://scripts/static_batcher.gd")
+const SLICES := preload("res://scripts/world_slices.gd")
 const SHADOWS := preload("res://scripts/district_shadows.gd")
 const EXIT := preload("res://scripts/scene_exit_trigger.gd")
 const GATE := preload("res://scripts/ciutats/city_gate.gd")
@@ -95,7 +96,7 @@ func _ready() -> void:
 		if per_trams: await _respira()
 	for row: Array in taula("SORTIDES", []):
 		_sortida(row)
-	_fons(taula("FONS", {}))
+	await _fons(taula("FONS", {}))
 	if fusiona:
 		if per_trams: await _respira()
 		await _veins()
@@ -104,12 +105,13 @@ func _ready() -> void:
 	var limits: Array = taula("LIMITS", [])
 	if not limits.is_empty():
 		_build_bounds(limits[0], limits[1], limits[2], BOUND_HEIGHT)
-	DESGAST.finish(self)
+	if per_trams:
+		await DESGAST.finish_in_slices(self, _respira)
+	else:
+		DESGAST.finish(self)
 	_apply_night_lights()
 	if fusiona and per_trams:
-		set_meta(SHADOWS.JOIN_META, true)
-		await BATCHER.bake_in_slices(self, _respira)
-		await SHADOWS.build_in_slices(self, _respira)
+		await SLICES.finish(self, _respira)
 	elif fusiona:
 		BATCHER.bake_deferred(self)
 		SHADOWS.build_deferred(self)
@@ -146,10 +148,11 @@ func _veins() -> void:
 		other.set("dades", load(UNIO.TABLE % link["id"]))
 		other.set("unio", data)
 		other.set("ordre", order)
+		other.set("a_part", per_trams)
 		other.set("ocupat", taken)
 		add_child(other)
 		for task: Callable in other.call("tasques"):
-			task.call()
+			await task.call()
 			if per_trams: await _respira()
 		order += 1
 
@@ -274,15 +277,32 @@ func _fons(cfg: Dictionary) -> void:
 			for free: Rect2 in _sense_mar(Rect2(r[0], r[2], r[1] - r[0], r[3] - r[2]), float(cfg.get("y", 0.0))):
 				_b.lamina(free, FAR_Y + float(cfg.get("y", 0.0)), cfg["terra"], "TerraLluny")
 	if cfg.has("barri"):
-		FAR.build(self, _barri(cfg["barri"]), cfg.get("forat", [0.0, 0.0, 0.0, 0.0]))
+		var barri := _barri(cfg["barri"])
+		var forat: Array = cfg.get("forat", [0.0, 0.0, 0.0, 0.0])
+		if per_trams:
+			var shapes: Array = []
+			await FeinaAPart.fes(get_tree(), func() -> void: shapes.assign(FAR.shape(barri, forat)))
+			FAR.place(self, barri, shapes, "Ciutat")
+			await _respira()
+		else:
+			FAR.build(self, barri, forat)
 	if cfg.has("serra"):
 		var s: Dictionary = cfg["serra"]
 		var root := Node3D.new()
 		root.name = "Serra"
 		root.rotation_degrees.y = s.get("gir", 180.0)
 		add_child(root)
-		HORTA.sierra(root, _b.boirina(s.get("color", Color(0.50, 0.53, 0.57))), s.get("radi", 270.0), 80.0,
-			Vector2(s.get("baix", 40.0), s.get("alt", 80.0)), s.get("arc", 1.4))
+		var haze: Material = _b.boirina(s.get("color", Color(0.50, 0.53, 0.57)))
+		var radi: float = s.get("radi", 270.0)
+		var height := Vector2(s.get("baix", 40.0), s.get("alt", 80.0))
+		var arc: float = s.get("arc", 1.4)
+		if per_trams:
+			var arrays: Array = []
+			await FeinaAPart.fes(get_tree(), func() -> void: arrays.assign(HORTA.sierra_arrays(radi, 80.0, height, arc)))
+			HORTA.place_sierra(root, haze, arrays)
+			await _respira()
+		else:
+			HORTA.sierra(root, haze, radi, 80.0, height, arc)
 
 
 ## El barri del fons, sense cases on hi ha un districte de veritat, ni al mar, ni al camí que se'n va.

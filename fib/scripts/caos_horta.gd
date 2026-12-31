@@ -56,6 +56,11 @@ static func _tree(mesh, pos: Vector3, size: float, dead: bool, rng: RandomNumber
 
 ## Serra de carena irregular amb barrancs: malla llisa de `SIERRA_ROWS` files.
 static func sierra(root: Node3D, material: Material, radius: float, depth: float, height: Vector2, arc: float) -> void:
+	place_sierra(root, material, sierra_arrays(radius, depth, height, arc))
+
+
+## Malla de la serra. Només dades: es pot calcular en un altre fil.
+static func sierra_arrays(radius: float, depth: float, height: Vector2, arc: float) -> Array:
 	var noise := FastNoiseLite.new()
 	noise.seed = 1905
 	noise.frequency = 1.0
@@ -86,8 +91,14 @@ static func sierra(root: Node3D, material: Material, radius: float, depth: float
 				st.add_index(index)
 	st.generate_normals()
 	st.generate_tangents()
+	return st.commit_to_arrays()
+
+
+static func place_sierra(root: Node3D, material: Material, arrays: Array) -> void:
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mi := MeshInstance3D.new()
 	mi.name = "Sierra"
-	mi.mesh = st.commit()
+	mi.mesh = mesh
 	mi.material_override = material
 	root.add_child(mi)

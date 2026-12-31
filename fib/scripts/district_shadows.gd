@@ -53,29 +53,6 @@ static func build_deferred(world: Node3D, siblings: Array[String] = []) -> void:
 	build(world, roots)
 
 
-## Com `build`, a trossos: `pause` cedeix el fotograma entre peces i entre cel·les.
-static func build_in_slices(world: Node3D, pause: Callable) -> void:
-	world.set_meta(JOIN_META, true)
-	await world.get_tree().process_frame
-	var pieces: Array[MeshInstance3D] = []
-	_collect(world, pieces)
-	var cells: Dictionary = {}
-	var simple: Dictionary = {}
-	var to_local := world.global_transform.affine_inverse()
-	for mi in pieces:
-		if not is_instance_valid(mi):
-			return
-		_add_piece(mi, to_local * mi.global_transform, cells, simple)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		await pause.call()
-	var holder := Node3D.new()
-	holder.name = NODE_NAME
-	world.add_child(holder)
-	for key: Vector3i in cells:
-		_commit_cell(holder, cells[key], key)
-		await pause.call()
-
-
 ## Cert si `node` és dins d'un món que ajuntarà totes les ombres.
 static func covers(node: Node) -> bool:
 	while node != null:
@@ -117,6 +94,13 @@ static func build(parent: Node3D, roots: Array[Node]) -> int:
 
 
 static func _commit_cell(holder: Node3D, parts: Array, key: Vector3i) -> void:
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cell_arrays(parts))
+	add_cell(holder, mesh, key)
+
+
+## Triangles d'una cel·la, amb índexs. Només dades: es pot cridar des d'un altre fil.
+static func cell_arrays(parts: Array) -> Array:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	var points := PackedVector3Array()
@@ -126,9 +110,13 @@ static func _commit_cell(holder: Node3D, parts: Array, key: Vector3i) -> void:
 	var st := SurfaceTool.new()
 	st.create_from_arrays(arrays)
 	st.index()
+	return st.commit_to_arrays()
+
+
+static func add_cell(holder: Node3D, mesh: ArrayMesh, key: Vector3i) -> void:
 	var out := MeshInstance3D.new()
 	out.name = "Ombra%d" % holder.get_child_count()
-	out.mesh = st.commit()
+	out.mesh = mesh
 	out.material_override = _material(key.z)
 	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	holder.add_child(out)
@@ -188,20 +176,25 @@ static func _kind_of_code(code: String) -> Kind:
 
 static func _add_piece(mi: MeshInstance3D, xform: Transform3D, cells: Dictionary, simple: Dictionary) -> void:
 	var mesh := mi.mesh
-	var single := StaticBatcher.is_heavy_mesh(mesh) and not String(mi.name).begins_with("StaticBatch")
+	var single := is_single(mi)
 	for s in mesh.get_surface_count():
 		var kind := kind_of(mi.get_active_material(s))
 		var points: PackedVector3Array
 		if single:
 			var id := "%d|%d" % [mesh.get_instance_id(), s]
 			if not simple.has(id):
-				simple[id] = _simplified(mesh, s)
+				simple[id] = simplified(mesh.surface_get_arrays(s))
 			points = xform * (simple[id] as PackedVector3Array)
 		else:
 			points = xform * _triangles(mesh.surface_get_arrays(s))
 		if xform.basis.determinant() < 0.0:
 			points.reverse()
 		_split(points, kind, cells)
+
+
+## Cert si la peça és un prop pesat que fa l'ombra amb menys triangles.
+static func is_single(mi: MeshInstance3D) -> bool:
+	return StaticBatcher.is_heavy_mesh(mi.mesh) and not String(mi.name).begins_with("StaticBatch")
 
 
 ## Triangles solts d'una superfície, tres punts cada un.
@@ -222,8 +215,7 @@ static func _pick(verts: PackedVector3Array, indices: PackedInt32Array) -> Packe
 
 
 ## Superfície d'un prop pesat, reduïda a `SIMPLE_TRIS` triangles si es pot.
-static func _simplified(mesh: Mesh, surface: int) -> PackedVector3Array:
-	var arrays := mesh.surface_get_arrays(surface)
+static func simplified(arrays: Array) -> PackedVector3Array:
 	if (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3 <= SIMPLE_TRIS:
 		return _triangles(arrays)
 	var importer := ImporterMesh.new()
