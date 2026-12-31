@@ -10,7 +10,7 @@ extends RefCounted
 
 const HORA := 9.5
 const ARRIBADA := [0.0, 0.2, 60.5, 0.0]
-const LIMITS := [50.0, -58.0, 68.0]
+const LIMITS := [50.0, -58.0, 69.0]
 const SORTIDES := [
 	["zaragoza", &"zaragoza_from_aljaferia", "LA RIBERA", 0.0, 0.0, 67.0, 6.0, 1.4],
 ]

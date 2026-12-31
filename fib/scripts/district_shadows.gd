@@ -53,6 +53,29 @@ static func build_deferred(world: Node3D, siblings: Array[String] = []) -> void:
 	build(world, roots)
 
 
+## Com `build`, a trossos: `pause` cedeix el fotograma entre peces i entre cel·les.
+static func build_in_slices(world: Node3D, pause: Callable) -> void:
+	world.set_meta(JOIN_META, true)
+	await world.get_tree().process_frame
+	var pieces: Array[MeshInstance3D] = []
+	_collect(world, pieces)
+	var cells: Dictionary = {}
+	var simple: Dictionary = {}
+	var to_local := world.global_transform.affine_inverse()
+	for mi in pieces:
+		if not is_instance_valid(mi):
+			return
+		_add_piece(mi, to_local * mi.global_transform, cells, simple)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		await pause.call()
+	var holder := Node3D.new()
+	holder.name = NODE_NAME
+	world.add_child(holder)
+	for key: Vector3i in cells:
+		_commit_cell(holder, cells[key], key)
+		await pause.call()
+
+
 ## Cert si `node` és dins d'un món que ajuntarà totes les ombres.
 static func covers(node: Node) -> bool:
 	while node != null:
@@ -89,22 +112,26 @@ static func build(parent: Node3D, roots: Array[Node]) -> int:
 	holder.name = NODE_NAME
 	parent.add_child(holder)
 	for key: Vector3i in cells:
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		var points := PackedVector3Array()
-		for part: PackedVector3Array in cells[key]:
-			points.append_array(part)
-		arrays[Mesh.ARRAY_VERTEX] = points
-		var st := SurfaceTool.new()
-		st.create_from_arrays(arrays)
-		st.index()
-		var out := MeshInstance3D.new()
-		out.name = "Ombra%d" % holder.get_child_count()
-		out.mesh = st.commit()
-		out.material_override = _material(key.z)
-		out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		holder.add_child(out)
+		_commit_cell(holder, cells[key], key)
 	return cells.size()
+
+
+static func _commit_cell(holder: Node3D, parts: Array, key: Vector3i) -> void:
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	var points := PackedVector3Array()
+	for part: PackedVector3Array in parts:
+		points.append_array(part)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	var st := SurfaceTool.new()
+	st.create_from_arrays(arrays)
+	st.index()
+	var out := MeshInstance3D.new()
+	out.name = "Ombra%d" % holder.get_child_count()
+	out.mesh = st.commit()
+	out.material_override = _material(key.z)
+	out.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	holder.add_child(out)
 
 
 static func _collect(node: Node, pieces: Array[MeshInstance3D]) -> void:

@@ -36,7 +36,7 @@ func _init() -> void:
 		"m_zero_from_monumental": {"position": Vector3(41.6, 0.2, 41.0), "yaw": PI * 0.5},
 		"m_zero_from_metro": {"position": Vector3(20.0, 0.2, 52.6), "yaw": PI},
 	}
-	_portal(["estacion_m_zero", "caos_estacion", -9.0, 32.0, "M-Zero"], [0.0, 61.4, "Sortida a Ciudad Caos"])
+	_cami(0.0, 61.4)
 	soundscape = {
 		"loops": [
 			[&"fire", "FocVia", Vector3(2.4, 1.0, -7.4), -13.0, 5.0, 34.0, []],

@@ -10,29 +10,35 @@ extends RefCounted
 
 const HORA := 16.6
 const ARRIBADA := [0.0, 0.2, 60.0, 0.0]
-const LIMITS := [54.0, -44.0, 66.0]
+const LIMITS := [54.0, -44.0, 66.9]
 const SORTIDES := [
-	["barcelona", &"barcelona_from_vella", "L'EIXAMPLE", 0.0, 0.0, 65.0, 6.0, 1.2],
+	["barcelona_metro", &"barcelona_metro_from_vella", "EL METRO", -15.5, -2.56, 7.7, 2.8, 0.8],
+	["barcelona", &"barcelona_from_vella", "L'EIXAMPLE", 0.0, 0.0, 65.0, 3.8, 1.2],
 ]
 
 const TERRES := [
-	[-58, 58, -46, 67, 0.0, "MAT_KcStoneMontjuic", -0.6, "MAT_KcStoneMontjuic"],
+	# Llosa, amb el forat de l'entrada de metro a (-15,5, 10)
+	[-58, 58, -46, 7, 0.0, "MAT_KcStoneMontjuic", -0.6, "MAT_KcStoneMontjuic"],
+	[-58, -17.05, 7, 13, 0.0, "MAT_KcStoneMontjuic", -0.6, "MAT_KcStoneMontjuic"],
+	[-13.95, 58, 7, 13, 0.0, "MAT_KcStoneMontjuic", -0.6, "MAT_KcStoneMontjuic"],
+	[-58, 58, 13, 67, 0.0, "MAT_KcStoneMontjuic", -0.6, "MAT_KcStoneMontjuic"],
 ]
 
 const PECES := [
 	# --- Passos cap als altres llocs ---
-	["SCO_Garita", -3.8, 0, 64.4, 0],
-	["SCO_Garita", 3.8, 0, 64.4, 0],
+	["BCN_MurCarrer", -6.0, 0, 65.0, 180],
+	["BCN_MurCarrer", 6.0, 0, 65.0, 180],
 	# --- Cases dels carrerons ------------------------------------------------------------
 	["BCN_CasaGotica", 10.6, 0, 50.4, 0],
 	["BCN_CasaGotica", -10.6, 0, 50.4, 0],
-	["BCN_CasaGotica", 10.4, 0, 37.8, 180],
+	["BCN_CasaGoticaRuina", 10.4, 0, 37.8, 180],
 	["BCN_CasaGotica", -10.4, 0, 37.8, 180],
 	# --- Plaça de Santa Maria -----------------------------------------------------------------
 	["BCN_SantaMariaMar", 0, 0, 0, 0],
 	["BCN_CasaGotica", -26.0, 0, 25.0, 90],
-	["BCN_CasaGotica", -26.0, 0, 12.6, 90],
+	["BCN_CasaGoticaRuina", -26.0, 0, 12.6, 90],
 	["BCN_FontFigures", -10.0, 0, 20.0, 0],
+	["BCN_EntradaMetro", -15.5, 0, 10.0, 0],
 	["BCN_PlatanMort", 9.4, 0, 21.0, 60],
 	["BCN_FanalBanc", -11.0, 0, 11.0, 90],
 	["BCN_QuioscFlors", 13.6, 0, 12.0, -60],
@@ -64,14 +70,13 @@ const PECES := [
 	["SCO_Farol", 40.4, 0, -12.6, 0],
 	["BCN_CasaGotica", 21.4, 0, -23.0, 0],
 	["BCN_CasaGotica", 42.6, 0, -24.0, 0],
-	["BCN_CasaGotica", 21.4, 0, -36.0, 0],
+	["BCN_CasaGoticaRuina", 21.4, 0, -36.0, 0],
 	["BCN_CasaGotica", 33.6, 0, -36.0, 0],
 	# --- Carrerons de ponent -----------------------------------------------------------------------------------
 	["BCN_CasaGotica", -25.0, 0, -2.0, 180],
-	["BCN_CasaGotica", -37.0, 0, -2.0, 180],
-	["BCN_CasaGotica", -25.0, 0, -25.6, 0],
+	["BCN_CasaGoticaRuina", -37.0, 0, -2.0, 180],
+	["BCN_CasaGoticaRuina", -25.0, 0, -25.6, 0],
 	["BCN_CasaGotica", -37.0, 0, -25.6, 0],
-	["BCN_EntradaMetro", -44.0, -9.0, 60.0, 0, {"fons": true}],
 	["BCN_ColumnaNavegant", 70.0, 0, 96.0, 0, {"fons": true}],
 	["BCN_TorreTeleferic", 120.0, 0, 60.0, 0, {"fons": true}],
 ]
@@ -85,10 +90,29 @@ const TIRES := [
 	["BCN_MurCarrer", 13.0, 0, -11.0, 90, 4, [0, 0, -8]],
 	["BCN_MurCarrer", -8.0, 0, -41.2, 180, 3, [8, 0, 0]],
 	# Filera de cases estretes
-	["BCN_BlocBarceloneta", 26.0, 0, 55.0, 0, 6, [4.7, 0, 0]],
-	["BCN_BlocBarceloneta", -24.0, 0, 34.6, 90, 5, [0, 0, 4.7]],
-	["BCN_BlocBarceloneta", 48.0, 0, 28.0, -90, 8, [0, 0, -4.7]],
-	["BCN_BlocBarceloneta", -42.0, 0, 9.0, 90, 5, [0, 0, 4.7]],
+	["BCN_BlocBarceloneta", 26, 0, 55, 0, 1, [4.7, 0, 0]],
+	["BCN_BlocBarcelonetaRuina", 30.7, 0, 55, 180, 1, [4.7, 0, 0]],
+	["BCN_BlocBarcelonetaRuina", 35.4, 0, 55, 0, 1, [4.7, 0, 0]],
+	["BCN_BlocBarceloneta", 40.1, 0, 55, 0, 1, [4.7, 0, 0]],
+	["BCN_BlocBarcelonetaRuina", 44.8, 0, 55, 0, 1, [4.7, 0, 0]],
+	["BCN_BlocBarceloneta", 49.5, 0, 55, 0, 1, [4.7, 0, 0]],
+	["BCN_BlocBarceloneta", -24, 0, 34.6, 90, 1, [0, 0, 4.7]],
+	["BCN_BlocBarcelonetaRuina", -24, 0, 39.3, 270, 1, [0, 0, 4.7]],
+	["BCN_BlocBarceloneta", -24, 0, 44, 90, 1, [0, 0, 4.7]],
+	["BCN_BlocBarcelonetaRuina", -24, 0, 48.7, 270, 1, [0, 0, 4.7]],
+	["BCN_BlocBarceloneta", -24, 0, 53.4, 90, 1, [0, 0, 4.7]],
+	["BCN_BlocBarceloneta", 48, 0, 28, -90, 1, [0, 0, -4.7]],
+	["BCN_BlocBarcelonetaRuina", 48, 0, 23.3, 90, 1, [0, 0, -4.7]],
+	["BCN_BlocBarcelonetaRuina", 48, 0, 18.6, -90, 1, [0, 0, -4.7]],
+	["BCN_BlocBarceloneta", 48, 0, 13.9, -90, 2, [0, 0, -4.7]],
+	["BCN_BlocBarcelonetaRuina", 48, 0, 4.5, 90, 1, [0, 0, -4.7]],
+	["BCN_BlocBarceloneta", 48, 0, -0.2, -90, 1, [0, 0, -4.7]],
+	["BCN_BlocBarcelonetaRuina", 48, 0, -4.9, 90, 1, [0, 0, -4.7]],
+	["BCN_BlocBarcelonetaRuina", -42, 0, 9, 90, 1, [0, 0, 4.7]],
+	["BCN_BlocBarceloneta", -42, 0, 13.7, 90, 1, [0, 0, 4.7]],
+	["BCN_BlocBarcelonetaRuina", -42, 0, 18.4, 90, 1, [0, 0, 4.7]],
+	["BCN_BlocBarcelonetaRuina", -42, 0, 23.1, 270, 1, [0, 0, 4.7]],
+	["BCN_BlocBarceloneta", -42, 0, 27.8, 90, 1, [0, 0, 4.7]],
 ]
 
 const FONS := {

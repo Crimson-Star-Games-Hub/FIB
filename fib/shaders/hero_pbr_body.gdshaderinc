@@ -93,6 +93,14 @@ uniform float layer_roughness = 0.9;
 // 1 = la capa sobresurt (guix sobre maó), -1 = queda enfonsada (maó sota guix).
 uniform float layer_raise = 1.0;
 
+// Abandonament (`CityMaterialLibrary.decay`): un segle i mig de pluja, sutge, pintura
+// que salta, esquerdes i molsa. 0 = el material de sempre, sense cap cost.
+uniform float decay = 0.0;
+uniform float decay_moss = 0.5;
+uniform float decay_ground = 0.0;
+// Què hi ha sota la pintura o l'arrebossat; alfa 0 = pedra o maó, que només s'enfosqueix.
+uniform vec4 decay_under : source_color = vec4(0.0);
+
 uniform float clearcoat_strength = 0.0;
 uniform float clearcoat_roughness_v = 0.15;
 
@@ -465,6 +473,49 @@ void fragment() {
 	base = mix(base, rust_color, rust);
 	base = mix(base, edge_color, edge * 0.82);
 	base *= mix(1.0, 0.68, wet);
+	float decay_dust = 0.0;
+	if (decay > 0.001) {
+		float d_big = _vnoise(world_pos * 0.33 + vec3(4.1, 8.3, 2.7));
+		float d_mid = _vnoise(world_pos * 1.7 + vec3(19.0, 3.0, 7.0));
+#ifdef HERO_SIMPLE
+		float d_fine = d_mid;
+#else
+		float d_fine = _vnoise(world_pos * 8.0 + vec3(1.0, 23.0, 5.0));
+#endif
+		float d_up = smoothstep(0.55, 0.85, wn.y);
+		// Color apagat i sutge a taques grans.
+		base = mix(base, vec3(dot(base, vec3(0.30, 0.59, 0.11))) * vec3(1.0, 0.94, 0.84), 0.42 * decay);
+		base *= mix(1.0, 0.34 + 0.78 * d_big, 0.85 * decay);
+		if (wall > 0.01) {
+			// Arrebossat o pintura que ha saltat.
+			float d_peel = d_big * 0.52 + d_mid * 0.33 + d_fine * 0.15;
+			d_peel = smoothstep(0.0, 0.035, d_peel - (0.70 - 0.10 * decay)) * wall;
+			base = mix(base, mix(base * 0.5, decay_under.rgb, decay_under.a) * (0.6 + 0.8 * d_fine), d_peel * 0.85 * min(decay, 1.0));
+			// Regalims de dalt a baix.
+			float d_h = ad.x > ad.z ? world_pos.z : world_pos.x;
+			float d_rain = _vnoise(vec3(d_h * 1.2, world_pos.y * 0.06, 5.0)) * 0.55
+				+ _vnoise(vec3(d_h * 6.0, world_pos.y * 0.15, 9.0)) * 0.45;
+			d_rain = smoothstep(0.46, 0.74, d_rain) * wall;
+			base = mix(base, vec3(0.045, 0.040, 0.032), d_rain * 0.74 * decay);
+			// Peu de paret: fang esquitxat, humitat i molsa.
+			float d_foot = 1.0 - smoothstep(0.05, 0.7 + 2.6 * d_big, world_pos.y - decay_ground);
+			d_foot *= wall * (0.55 + 0.45 * d_mid);
+			vec3 d_soil = mix(vec3(0.085, 0.070, 0.050), vec3(0.060, 0.085, 0.030), smoothstep(0.42, 0.62, d_mid) * decay_moss);
+			base = mix(base, d_soil * (0.6 + 0.8 * d_fine), clamp(d_foot * decay, 0.0, 0.88));
+			decay_dust = max(d_rain * 0.5, d_foot);
+		}
+		// Esquerdes: la vora on un soroll passa pel mig.
+		float d_line = abs(_vnoise(world_pos * 0.5 + vec3(33.0, 12.0, 4.0)) * 0.66 + d_mid * 0.26 + d_fine * 0.08 - 0.5);
+		float d_crack = (1.0 - smoothstep(0.001, 0.005 + fwidth(d_line), d_line)) * smoothstep(0.44, 0.60, d_big) * smoothstep(0.30, 0.55, d_fine);
+		base *= 1.0 - d_crack * 0.6 * min(decay, 1.0);
+		if (d_up > 0.01) {
+			// Terra: pols, fang sec i molsa que tapen el paviment a clapes.
+			float d_dirt = smoothstep(0.36, 0.62, d_big * 0.50 + d_mid * 0.35 + d_fine * 0.15);
+			vec3 d_earth = mix(vec3(0.150, 0.120, 0.085), vec3(0.075, 0.090, 0.035), smoothstep(0.55, 0.72, d_mid) * decay_moss);
+			base = mix(base, d_earth * (0.65 + 0.7 * d_fine), d_dirt * d_up * 0.80 * decay);
+			decay_dust = max(decay_dust, d_dirt * d_up);
+		}
+	}
 	// Cavitats: enfosqueix l'albedo (es nota fins i tot amb SSAO desactivat).
 	base *= mix(1.0 - ao_cavity_dark, 1.0, ao_c);
 
@@ -474,6 +525,7 @@ void fragment() {
 	rough = mix(rough, edge_roughness, edge);
 	rough = mix(rough, min(1.0, rough + 0.12), 1.0 - ao_c);
 	rough = mix(rough, 0.90, rust);
+	rough = mix(rough, 0.96, decay_dust * min(decay, 1.0) * 0.85);
 	rough = mix(rough, rough * 0.42, wet * 0.8);
 
 	float metal = metallic_base;

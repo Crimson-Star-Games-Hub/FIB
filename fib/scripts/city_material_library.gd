@@ -85,7 +85,21 @@ const GLOW := {
 	"SignalGreen": [Color(0.20, 0.95, 0.45), 1.8], "LampCold": [Color(0.80, 0.90, 1.0), 1.8],
 }
 
+## Quant acusa l'abandonament cada família (la resta, 1): qui hi viu en té cura.
+const DECAY_SHARE := {
+	"Cde": 0.45, "Tec": 0.2, "Sco": 0.6, "Leaf": 0.0, "DryLeaf": 0.0, "Agave": 0.0, "Cactus": 0.0, "Meat": 0.0,
+	"Fish": 0.0, "Ballast": 0.5, "Earth": 0.3, "ArenaSand": 0.3, "HordeAsh": 0.6, "CraterGlass": 0.25,
+	"Algae": 0.0, "Seaweed": 0.0, "Mussels": 0.0, "Wax": 0.0, "Horn": 0.4, "Cloth": 0.6, "Capote": 0.6,
+}
+
 static var _cache: Dictionary = {}
+## Variants per abandonament: "nom|decay|molsa|cota". Cap ciutat no toca el material d'una altra.
+static var _decayed: Dictionary = {}
+## Abandonament dels materials que es demanen ara. El posa i el treu `CiutatDesgast`
+## mentre es munta una ciutat; fora d'això sempre és 0.
+static var decay := 0.0
+static var decay_moss := 0.5
+static var decay_ground := 0.0
 
 
 static func has_material(mat_name: String) -> bool:
@@ -95,6 +109,33 @@ static func has_material(mat_name: String) -> bool:
 
 
 static func get_material(mat_name: String) -> Material:
+	var clean := _clean(mat_name)
+	if decay <= 0.0 or not clean is ShaderMaterial or not String((clean as ShaderMaterial).shader.resource_path).contains("hero_pbr"):
+		return clean
+	var share := 1.0
+	for start: String in DECAY_SHARE:
+		if mat_name.trim_prefix(PREFIX).begins_with(start):
+			share = DECAY_SHARE[start]
+	if share <= 0.0:
+		return clean
+	var key := "%s|%.2f|%.2f|%.2f" % [mat_name, decay, decay_moss, decay_ground]
+	if not _decayed.has(key):
+		_decayed[key] = PbrShaderMaterial.variant(clean, {"decay": decay * share, "decay_moss": decay_moss, "decay_ground": decay_ground,
+			"decay_under": _under(mat_name.trim_prefix(PREFIX))})
+	return _decayed[key]
+
+
+## Què queda a la vista quan salta la capa de fora: rovell a la planxa, morter a l'arrebossat i la ceràmica.
+static func _under(key: String) -> Color:
+	key = String(ALIASES.get(PREFIX + key, key)).trim_prefix(PREFIX)
+	if PAINTED.has(key) or METAL.has(key) or CityStyleMaterials.ENAMEL.has(key) or CityStyleMaterials.METAL.has(key):
+		return Color(0.33, 0.20, 0.13)
+	if STUCCO.has(key) or CityStyleMaterials.PATTERN.has(key) or key.begins_with("Tile") or key.begins_with("Plaster"):
+		return Color(0.50, 0.46, 0.41)
+	return Color(0, 0, 0, 0)
+
+
+static func _clean(mat_name: String) -> Material:
 	mat_name = String(ALIASES.get(mat_name, mat_name))
 	if not mat_name.begins_with(PREFIX):
 		return RasoMaterialLibrary.get_material(mat_name)

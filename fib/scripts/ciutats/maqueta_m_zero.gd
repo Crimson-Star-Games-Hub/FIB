@@ -12,10 +12,10 @@ extends RefCounted
 
 const HORA := 17.7
 const ARRIBADA := [0.0, 0.2, 57.4, 0.0]
-const LIMITS := [47.0, -76.0, 62.0]
+const LIMITS := [48.0, -76.0, 62.0]
 const DESCOBREIX := &"m_zero"
 const SORTIDES := [
-	["caos_estacion", &"caos_estacion_from_m_zero", "LA ESTACIÓN", 0.0, 0.0, 61.2, 6.0, 1.2],
+	["mapa", &"", "", 0.0, 0.0, 61.2, 6.0, 1.2],
 	["m_zero_monumental", &"m_zero_monumental_from_m_zero", "LA MONUMENTAL", 45.6, 0.0, 41.0, 1.4, 5.0],
 	["m_zero_metro", &"m_zero_metro_from_m_zero", "EL METRO", 20.0, -1.0, 45.6, 2.6, 1.4],
 ]
@@ -41,7 +41,7 @@ const TERRES := [
 const PECES := [
 	# --- Passos cap als altres llocs ---
 	["HOR_ArcoCuernos", 0, 0, 61.0, 0],
-	["HOR_ArcoCuernos", 45.6, 0, 41.0, 90],
+	["HOR_ArcoCuernos", 45.6, 0, 41.0, -90],
 	# --- Plaza de la Independencia ------------------------------------------------
 	["MZ_PuertaAlcala", 0, 0, 47.6, 0],
 	["HOR_ToroChatarra", 0, VIA, 31.0, 0],
@@ -53,17 +53,17 @@ const PECES := [
 	["HOR_TotemCascos", -8.4, 0, 52.6, 20],
 	["HOR_CarroGuerra", -26.0, 0, 52.0, 60],
 	["MZ_Corrala", -36.0, 0, 50.0, 90],
-	["MZ_CasaLadrillo", 31.6, 0, 56.0, -90],
+	["MZ_CasaLadrilloRuina", 31.6, 0, 56.0, -90],
 	["MZ_CasaLadrillo", 31.6, 0, 47.8, -90],
 
 	# --- Gran Vía: vorera de ponent -------------------------------------------------
 	["MZ_EdificioCupula", -20.4, 0, 31.6, 45],
 	["MZ_FachadaTemplete", -10.2, 0, 11.0, 90],
 	["MZ_CineMarquesina", -10.2, 0, 0.8, 90],
-	["MZ_CasaLadrillo", -10.2, 0, -9.4, 90],
+	["MZ_CasaLadrilloRuina", -10.2, 0, -9.4, 90],
 	# --- Gran Vía: vorera de llevant ---------------------------------------------------
 	["MZ_RascacielosReloj", 18.4, 0, 26.2, -90],
-	["MZ_FachadaMonumental", 10.2, 0, 7.0, -90],
+	["MZ_FachadaBombardeada", 10.2, 0, 7.0, -90],
 	["MZ_MedianeraAbierta", 12.4, 0, -4.4, -90],
 	# --- El botí de la Horda sobre la via --------------------------------------------------
 	["HOR_PuertaCuernos", 0, VIA, 16.6, 0],
@@ -86,7 +86,7 @@ const PECES := [
 
 	# --- Corrala i carreró de ponent -------------------------------------------------------------
 	["MZ_Corrala", -27.0, 0, 7.6, 0],
-	["MZ_CasaLadrillo", -40.0, 0, 13.6, 0],
+	["MZ_CasaLadrilloRuina", -40.0, 0, 13.6, 0],
 	["MZ_EscaleraAndamio", -18.0, 0, 11.4, 90],
 	["HOR_CocinaAsador", -41.0, 0, 20.0, 90],
 	["MZ_QuioscoFundicion", -34.4, 0, 20.6, 180],

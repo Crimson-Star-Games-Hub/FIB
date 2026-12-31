@@ -12,12 +12,13 @@ extends RefCounted
 
 const HORA := 17.2
 const ARRIBADA := [0.0, 0.0, 63.0, 0.0]
-const LIMITS := [54.0, -98.0, 67.6]
+const LIMITS := [57.0, -98.0, 68.4]
 const DESCOBREIX := &"barcelona"
 const SORTIDES := [
+	["barcelona_metro", &"barcelona_metro_from_eixample", "EL METRO", 4.0, -2.72, 31.7, 2.8, 0.8],
 	["barcelona_port", &"barcelona_port_from_barcelona", "EL PORT", 0.0, -0.16, 66.7, 10.0, 1.2],
-	["barcelona_montjuic", &"barcelona_montjuic_from_barcelona", "MONTJUÏC", -53.2, -0.16, 5.0, 1.2, 6.0],
-	["barcelona_vella", &"barcelona_vella_from_barcelona", "LA CIUTAT VELLA", 52.8, -0.16, 0.0, 1.2, 6.0],
+	["barcelona_montjuic", &"barcelona_montjuic_from_barcelona", "MONTJUÏC", -53.2, -0.16, 4.7, 1.2, 6.0],
+	["barcelona_vella", &"barcelona_vella_from_barcelona", "LA CIUTAT VELLA", 49.6, -0.16, 0.0, 1.2, 3.8],
 ]
 ## Peu de cada pas: s'hi ha de poder arribar caminant.
 const PASSOS := [[-49.6, 0, 6.8], [49.4, 0, 0]]
@@ -47,11 +48,11 @@ const TERRES := [
 
 const PECES := [
 	# --- Passos cap als altres llocs ---
-	["CDE_PortaControl", -53.2, CARRER, 4.7, -90, {"clavada": true}],
-	["CDE_Mur", -53.2, CARRER, -1.4, 90, {"clavada": true}],
-	["CDE_Mur", -53.2, CARRER, -5.4, 90, {"clavada": true}],
-	["SCO_Garita", -5.4, CARRER, 66.0, 0],
-	["SCO_Garita", 5.4, CARRER, 66.0, 0],
+	["CDE_PortaControl", -53.2, CARRER, 4.7, 90, {"clavada": true}],
+	["CDE_Mur", -53.2, CARRER, -1.5, 90, {"clavada": true}],
+	["CDE_Mur", -53.2, CARRER, -5.5, 90, {"clavada": true}],
+	["SCO_Garita", -5.4, CARRER, 66.7, 180],
+	["SCO_Garita", 5.4, CARRER, 66.7, 180],
 	# --- L'eix: arc, metro, pont entre illes i temple -------------------------------
 	["BCN_ArcTriomf", 0, CARRER, 57.0, 0],
 	["BCN_MurCarrer", 14.2, 0, 57.0, 180],
@@ -70,30 +71,30 @@ const PECES := [
 	["BCN_FanalBanc", 8.4, 0, -8.4, -45],
 
 	# --- Carrer gran, vorera de ponent (miren a llevant) -----------------------------------
-	["BCN_FacanaRenda", -10, 0, -22, 90],
-	["BCN_FacanaRegia", -10, 0, -32, 90],
-	["BCN_FacanaRenda", -10, 0, -42, 90],
+	["BCN_FacanaEnsorrada", -10, 0, -22, 90],
+	["BCN_FacanaRegiaRuina", -10, 0, -32, 90],
+	["BCN_FacanaEnderroc", -10, 0, -42, 90],
 	["BCN_FacanaRenda", -10, 0, -50, 90],
-	["BCN_FacanaRenda", -10, 0, 22, 90],
+	["BCN_FacanaCremada", -10, 0, 22, 90],
 	["BCN_FacanaRenda", -10, 0, 30, 90],
 	["BCN_CasaEscates", -16.2, 0, 39.2, 90],
-	["BCN_FacanaRenda", -10, 0, 48.4, 90],
+	["BCN_FacanaEnsorrada", -10, 0, 48.4, 90],
 	# --- Carrer gran, vorera de llevant --------------------------------------------------------
-	["BCN_FacanaRenda", 10, 0, -22, -90],
+	["BCN_FacanaCremada", 10, 0, -22, -90],
 	["BCN_FacanaRegia", 10, 0, -32, -90],
-	["BCN_FacanaRenda", 10, 0, -42, -90],
+	["BCN_FacanaEnsorrada", 10, 0, -42, -90],
 	["BCN_FacanaRenda", 10, 0, -50, -90],
 	["BCN_FacanaRenda", 10, 0, 22, -90],
-	["BCN_FacanaRegia", 10, 0, 32, -90],
-	["BCN_FacanaRenda", 10, 0, 42, -90],
+	["BCN_FacanaRegiaRuina", 10, 0, 32, -90],
+	["BCN_FacanaEnderroc", 10, 0, 42, -90],
 	["BCN_FacanaRenda", 10, 0, 50, -90],
-	["BCN_CoronamentTrencadis", -10, 21.77, -22, 90],
-	["BCN_CoronamentTrencadis", 10, 21.77, -42, -90],
+	["BCN_CoronamentTrencadis", -10, 21.77, -50, 90],
+	["BCN_CoronamentTrencadis", 10, 21.77, -50, -90],
 	["BCN_CoronamentTrencadis", 10, 21.77, 22, -90],
-	["BCN_CoronamentTrencadis", -10, 21.77, 48.4, 90],
+	["BCN_CoronamentTrencadis", -10, 21.77, 30, 90],
 
 	# --- Carrer travesser, vorera nord (miren al sud) ----------------------------------------------
-	["BCN_FacanaRenda", -22, 0, -10, 0],
+	["BCN_FacanaCremada", -22, 0, -10, 0],
 	["BCN_PortalModernista", -28, 0, -10, 0],
 	["BCN_FacanaRenda", -34, 0, -10, 0],
 	["BCN_FacanaRegia", -44, 0, -10, 0],
@@ -104,10 +105,10 @@ const PECES := [
 	["BCN_FacanaRegia", -32, 0, 10, 180],
 	["BCN_FacanaRenda", -42, 0, 10, 180],
 	["BCN_FacanaRenda", -50, 0, 10, 180],
-	["BCN_FacanaRenda", 22, 0, 10, 180],
+	["BCN_FacanaEnsorrada", 22, 0, 10, 180],
 	["BCN_FacanaRegia", 32, 0, 10, 180],
 	["BCN_FacanaRenda", 42, 0, 10, 180],
-	["BCN_FacanaRenda", 50, 0, 10, 180],
+	["BCN_FacanaEnderroc", 50, 0, 10, 180],
 
 	# --- Braç de ponent: la Confederació de l'Ebre -----------------------------------------------------------
 	["CDE_PortaControl", -29.0, CARRER, 2.0, 90, {"clavada": true}],
@@ -180,14 +181,23 @@ const TIRES := [
 	["BCN_VoreraPanot", -46, CARRER, 8, 180, 4, [8, 0, 0]],
 	["BCN_VoreraPanot", 22, CARRER, 8, 180, 4, [8, 0, 0]],
 	# Façanes que donen al pati d'illa
-	["BCN_FacanaDarrere", -18, 0, -40, -90, 3, [0, 0, 8]],
+	["BCN_FacanaEnderroc", -18, 0, -40, -90, 1, [0, 0, 8]],
+	["BCN_FacanaEnsorrada", -18, 0, -32, -90, 1, [0, 0, 8]],
+	["BCN_FacanaDarrere", -18, 0, -24, -90, 1, [0, 0, 8]],
 	["BCN_FacanaDarrere", -50, 0, -40, 90, 3, [0, 0, 8]],
 	["BCN_FacanaDarrere", -38, 0, -44, 0, 2, [8, 0, 0]],
 	["BCN_FacanaDarrere", -22, 0, -18, 180, 1, 8.0],
 	["BCN_FacanaDarrere", -42, 0, -18, 180, 2, [8, 0, 0]],
 	# Façanes de la plaça
-	["BCN_FacanaRenda", -46, 0, -52, 180, 4, [8, 0, 0]],
-	["BCN_FacanaRenda", 18, 0, -52, 180, 5, [8, 0, 0]],
+	["BCN_FacanaRenda", -46, 0, -52, 180, 1, [8, 0, 0]],
+	["BCN_FacanaEnsorrada", -38, 0, -52, 180, 1, [8, 0, 0]],
+	["BCN_FacanaEnderroc", -30, 0, -52, 180, 1, [8, 0, 0]],
+	["BCN_FacanaRenda", -22, 0, -52, 180, 1, [8, 0, 0]],
+	["BCN_FacanaRenda", 18, 0, -52, 180, 1, [8, 0, 0]],
+	["BCN_FacanaCremada", 26, 0, -52, 180, 1, [8, 0, 0]],
+	["BCN_FacanaRenda", 34, 0, -52, 180, 1, [8, 0, 0]],
+	["BCN_FacanaEnsorrada", 42, 0, -52, 180, 1, [8, 0, 0]],
+	["BCN_FacanaRenda", 50, 0, -52, 180, 1, [8, 0, 0]],
 	["CDE_TancaCua", -35.0, 0, 7.4, 0, 2, 2.0],
 ]
 

@@ -4,7 +4,7 @@ tags: [assets, ciutats, cataleg]
 
 # Catàleg dels kits de ciutats
 
-259 peces per a les cinc ciutats futures i les quatre faccions, fetes servir a les maquetes de `scenes/maquetes/`. El disseny i els districtes són a [[Pla dels kits de ciutats]] i com es munten, a [[Guia per muntar les ciutats]].
+294 peces per a les cinc ciutats futures i les quatre faccions, fetes servir a les maquetes de `scenes/maquetes/`. El disseny i els districtes són a [[Pla dels kits de ciutats]] i com es munten, a [[Guia per muntar les ciutats]].
 
 Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metres: ample × alt × fons. La **petjada** i les **portes** són en coordenades de Godot respecte de l'origen de la peça, amb gir 0 (el davant mira al sud, +Z): serveixen per calcular on posar-la. A les descripcions, en canvi, les coordenades són les de Blender: la z és l'alçada i el davant mira a -Y.
 
@@ -171,7 +171,7 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `GRX_VentanaGeminada` | Finestra geminada | modul | 4.0 × 3.2 × 0.6 | -2.0 a 2.0 / -0.5 a 0.1 | – | 4844 | Mur de 4 × 3,2 m amb una finestra de dos arcs sobre columneta, ampit d'enrajolat i gelosia a dalt. |
 | `GRX_ZocaloAlicatado` | Mur amb sòcol d'enrajolat | modul | 4.0 × 3.2 × 0.5 | -2.0 a 2.0 / -0.4 a 0.1 | – | 8892 | Mur de 4 × 3,2 m: enrajolat d'estels amb merletets, plafó de guix calat i fris. Per darrere, sòcol de llaços. |
 
-## Puerto Hundido (València) (`VLC_`, 33)
+## Puerto Hundido (València) (`VLC_`, 34)
 
 | Peça | Què és | Grup | Mida | Petjada: x / z | Portes: x, y, z, cap a on | Triangles | Descripció |
 |---|---|---|---|---|---|---|---|
@@ -183,6 +183,7 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `VLC_CasaCantonada` | Casa de cantonada amb frontó | edifici | 9.0 × 10.2 × 9.0 | -4.3 a 4.6 / -4.3 a 4.6 | -2.5, 0.6, 4.0 sud; 2.5, 0.6, 4.0 sud; 4.0, 0.6, 2.5 est; -1.6, 0.6, -4.0 nord | 18406 | 8 × 8 m amb façana a sud i a est; 10 m fins a la punta del frontó. Botiga a la cantonada. |
 | `VLC_CasaEnfonsada` | Casa enfonsada fins al primer pis | ruina | 8.5 × 6.1 × 9.9 | -4.1 a 4.4 / -4.5 a 5.3 | 0.0, 0.6, 4.0 sud | 9744 | 8 × 8 m: s'ha assentat i vinclat; l'aigua arriba al balcó, que ara fa de moll. S'entra pel balcó. |
 | `VLC_CasaEsventrada` | Casa esventrada amb escala a la vista | ruina | 8.2 × 8.1 × 8.6 | -4.1 a 4.1 / -4.5 a 4.2 | – | 12528 | 8 × 8 m: falta la façana i mitja teulada. Plataforma a 0,60 m i escala fins al pis, a 3,92 m. |
+| `VLC_CasaSenseSostre` | Casa del Cabanyal sense sostre | ruina | 8.0 × 8.4 × 8.6 | -4.0 a 4.0 / -4.2 a 4.5 | – | 12382 | 8 × 8 m, com `VLC_CasaVerda` i `VLC_CasaBlava`. Només parets i bigues, plena de runa; 7,5 m. No s'hi entra. |
 | `VLC_CasaVerda` | Casa de rajola verda i blanca | edifici | 8.6 × 8.4 × 8.9 | -4.3 a 4.3 / -4.4 a 4.4 | 0.0, 0.6, 4.0 sud; -1.6, 0.6, -4.0 nord | 12792 | 8 × 8 m, planta baixa i andana; 7,6 m al carener. Porta davant i darrere. |
 | `VLC_ContenidorsInundats` | Contenidors apilats i inundats | ruina | 14.9 × 7.4 × 7.0 | -6.9 a 8.0 / -3.1 a 3.9 | – | 10828 | Pila d'uns 13 × 8 m i 7,5 m d'alt; el del mig és un magatzem obert amb el terra a 0,60 m. |
 | `VLC_CotxeSubmergit` | Cotxe submergit | vehicle | 3.0 × 2.1 × 5.2 | -1.4 a 1.6 / -2.6 a 2.6 | – | 12845 | Berlina clavada de morro al fang: aigua fins a la finestra. Mira a -Y; hi amarren les nanses. |
@@ -209,19 +210,25 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `VLC_VaixellProa` | Vaixell portacontenidors, proa | vehicle | 17.7 × 17.0 × 14.2 | -9.0 a 8.7 / -7.0 a 7.2 | 1.9, 8.8, 0.0 oest | 15968 | 18 × 14 m i 12 m fins al cairell (17 amb el pal). La junta plana és a x = -9; s'hi puja per l'escala de corda del costat sud. |
 | `VLC_VaixellTram` | Vaixell, tram de buc trencat | vehicle | 12.2 × 11.5 × 15.0 | -6.2 a 6.0 / -7.3 a 7.7 | – | 9200 | 12 × 14 m. La junta és a x = +6; a l'oest el buc és obert i s'hi entra a 0,60 m. Dues escales pugen a la coberta, a 8,80 m. |
 
-## M-Zero (Madrid) (`MZ_`, 30)
+## M-Zero (Madrid) (`MZ_`, 44)
 
 | Peça | Què és | Grup | Mida | Petjada: x / z | Portes: x, y, z, cap a on | Triangles | Descripció |
 |---|---|---|---|---|---|---|---|
+| `MZ_AndenBoveda` | Estació de metro de volta de rajola, mòdul | infra | 8.0 × 5.7 × 16.1 | -4.0 a 4.0 / -8.1 a 8.1 | – | 4008 | Mòdul de 8 m (en X) amb les dues andanes a 1,1 m. |
+| `MZ_AndenPaso` | Estació de metro, mòdul amb la sortida | infra | 8.0 × 5.7 × 16.3 | -4.0 a 4.0 / -8.1 a 8.2 | – | 4252 | Com `MZ_AndenBoveda`, amb un pas de 3 m a la paret sud a la cota de l'andana. |
+| `MZ_AndenQuemado` | Estació de metro cremada i oberta al cel | ruina | 8.2 × 5.3 × 16.1 | -4.2 a 4.0 / -8.1 a 8.1 | – | 6972 | Com `MZ_AndenBoveda`, amb la volta esfondrada, la rajola fumada i regalims de vidre. |
 | `MZ_BajosGranito` | Baixos de granit amb aparador saquejat | modul | 8.0 × 4.9 × 4.3 | -4.0 a 4.0 / -4.0 a 0.3 | 2.3, 0.0, 0.0 sud | 3276 | Planta baixa de 8 × 4 m i 4,8 m d'alt: botiga transitable amb l'aparador rebentat. A sobre s'hi posa qualsevol planta de 8 m. |
 | `MZ_BocaMetro` | Boca de metro | infra | 4.6 × 5.0 × 7.7 | -2.3 a 2.3 / -4.3 a 3.4 | 0.0, 0.0, 2.9 sud | 4538 | Boca de granit de 4,4 × 7,4 m amb marquesina de ferro i vidre. Baixa sis graons fins a z = -0,99: el terreny hi necessita un forat de 2,6 × 4,6 m; el fons és fosc. |
 | `MZ_BordeCrater` | Vora de cràter, tram | natura | 11.6 × 5.1 × 11.2 | -5.8 a 5.8 / -5.6 a 5.6 | – | 7822 | Tram de 22,5° d'un cràter de 24 m de radi: 16 trams tanquen el cercle. El centre és a y = +24, z = 0; per dins baixa com un talús i per fora fa pendent. 3,6 m d'alt. |
 | `MZ_CasaLadrillo` | Casa de totxo i balcons | modul | 8.1 × 16.9 × 5.0 | -4.0 a 4.0 / -4.1 a 0.9 | -2.5, 0.0, 0.0 sud | 9900 | 8 m d'ample, 4 m de fons i quatre plantes (14,4 m): totxo aplantillat, balcons de ferro, mirador de fusta i taverna tancada als baixos. |
+| `MZ_CasaLadrilloRuina` | Casa de totxo ensorrada cap al carrer | ruina | 8.0 × 15.0 × 5.3 | -4.0 a 4.0 / -4.2 a 1.1 | – | 13674 | 8 m d'ample × 4 de fons, com `MZ_CasaLadrillo`. Mitja façana caiguda i tres pisos a la vista; 14 m. |
 | `MZ_ChimeneaForja` | Xemeneia de forja sobre edifici | infra | 5.7 × 12.0 × 4.6 | -2.9 a 2.8 / -2.3 a 2.3 | – | 6406 | Forja de terrat de 6 × 5 m: forn de totxo encès, manxa, enclusa i una xemeneia de 11 m apedaçada amb xapa i lligada amb tensors. S'assenta sobre qualsevol terrat (z = 0). |
 | `MZ_CineMarquesina` | Cinema de gran marquesina | edifici | 12.1 × 17.8 × 7.1 | -6.0 a 6.0 / -4.1 a 3.0 | 0.6, 0.0, -1.5 sud | 6784 | 12 m d'ample, 4 m de fons, 17 m d'alt: marquesina de 3 m de volada, rètol vertical i vestíbul reculat transitable amb taquilla. |
 | `MZ_Corrala` | Corrala amb galeries i pati | edifici | 14.7 × 12.0 × 14.0 | -7.4 a 7.4 / -6.9 a 7.1 | 0.0, 0.0, 6.5 sud | 21702 | 14 × 13 m i tres plantes al voltant d'un pati transitable de 7 × 5,6 m, amb galeries de fusta, font, bugada i passadís d'entrada (1,8 m) des del carrer (-Y). |
+| `MZ_DerrumbeMetro` | Esllavissada que tanca un túnel de metro | ruina | 7.9 × 5.2 × 7.2 | -3.9 a 3.9 / -3.6 a 3.6 | – | 14452 | Runa de paret a paret i de terra a volta, 7 m de llarg: va a dins d'un tram tancat i no deixa passar. |
 | `MZ_EdificioCupula` | Edifici de cantonada amb cúpula | edifici | 19.0 × 27.9 × 16.0 | -9.5 a 9.5 / -7.2 a 8.8 | 0.0, 0.0, 7.6 sud; 1.2, 0.0, -6.9 nord | 25972 | Proa entre dos carrers a 60°, amb la punta a -Y: tambor de columnes, cúpula de pissarra i garlandes daurades i una figura alada. 17 × 18 m de planta i 29 m d'alt. |
 | `MZ_EscaleraAndamio` | Escala de bastida | infra | 5.8 × 8.9 × 2.6 | -2.5 a 3.3 / -1.2 a 1.4 | -1.8, 3.2, -1.0 nord; -1.8, 6.4, -1.0 nord | 4868 | Torre d'escala de 4,7 × 2,1 m que puja 6,4 m (dues plantes de `FL`): quatre trams de 10 graons de 16 cm, tots transitables. S'arramba a una façana per +Y; surt a z = 3,2 i 6,4 per l'esquena. |
+| `MZ_FachadaBombardeada` | Gran edifici rebentat per l'explosió | ruina | 12.0 × 27.7 × 5.3 | -6.0 a 6.0 / -4.2 a 1.1 | – | 24594 | 12 m d'ample × 4 de fons, com `MZ_FachadaMonumental`. Un esvoranc de sis plantes, forjats penjant i armadures; 27 m. |
 | `MZ_FachadaMonumental` | Façana monumental de deu plantes | modul | 12.1 × 38.0 × 5.2 | -6.0 a 6.0 / -4.1 a 1.1 | 0.0, 0.0, 0.0 sud | 14508 | 12 m d'ample, 4 m de fons, 33,6 m fins al terrat: sòcol de granit de dos pisos, cos de finestres, ordre gegant i frontó. S'encaixa entre mitgeres. |
 | `MZ_FachadaSombras` | Façana ombrejada per l'explosió | ruina | 12.0 × 9.6 × 5.3 | -6.0 a 6.0 / -3.6 a 1.7 | -4.3, 0.0, 0.0 sud | 7142 | Pany de façana de 12 m d'ample i 9,6 m d'alt, tot fumat menys on hi havia algú o alguna cosa: silueta d'una família, un ciclista, un fanal i un arbre. |
 | `MZ_FachadaTemplete` | Façana amb templet al terrat | modul | 8.2 × 36.0 × 5.3 | -4.1 a 4.1 / -4.1 a 1.2 | 0.0, 0.0, 0.0 sud | 13664 | 8 m d'ample, 4 m de fons: totxo i pedra, tribuna corba de cinc pisos i un templet de columnes i cúpula al terrat (27,2 m; 35 m amb el templet). |
@@ -237,20 +244,29 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `MZ_PuertaAlcala` | Puerta de Alcalá | edifici | 28.1 × 15.2 × 7.1 | -13.7 a 14.4 / -2.3 a 4.8 | – | 25706 | A dos terços de la real (27 × 14,6 m): tres passos d'arc i dos de llinda, transitables. L'àtic i les columnes miren a -Y; a l'altra cara hi ha pilastres. |
 | `MZ_QuioscoFundicion` | Quiosc de fosa | carrer | 3.1 × 4.5 × 3.9 | -1.6 a 1.6 / -1.6 a 2.3 | – | 4750 | Quiosc vuitavat de ferro colat, 2,9 m d'ample i 4,4 m d'alt, amb cúpula d'escates i taulell obert a -Y: ara hi venen munició i vi. |
 | `MZ_RascacielosReloj` | Gratacel dels anys vint amb rellotge | edifici | 21.0 × 67.1 × 15.6 | -10.5 a 10.5 / -7.5 a 8.1 | 0.0, 0.0, 7.0 sud | 25962 | Tres cossos esglaonats de 20 × 14 m de planta i 67 m d'alt amb l'agulla, amb torre de rellotge a quatre cares; la cantonada dreta té una mossegada d'explosió. Disseny propi. |
+| `MZ_RotuloAlcala` | Rètol d'estació: Puerta de Alcalá | infra | 2.7 × 1.4 × 0.1 | -1.3 a 1.3 / -0.1 a 0.1 | – | 1500 |  |
+| `MZ_RotuloSol` | Rètol d'estació: Sol | infra | 2.7 × 1.4 × 0.1 | -1.3 a 1.3 / -0.1 a 0.1 | – | 444 |  |
+| `MZ_RotuloVentas` | Rètol d'estació: Las Ventas | infra | 2.7 × 1.4 × 0.1 | -1.3 a 1.3 / -0.1 a 0.1 | – | 924 |  |
 | `MZ_SalaTrono` | Sala del tron sota les grades, mòdul de volta | interior | 8.9 × 5.6 × 4.0 | -4.4 a 4.4 / -2.0 a 2.0 | 4.0, 0.0, 0.0 est | 9800 | Tram de 4 m de llarg (en Y) i 8 m de llum (en X), 5,1 m d'alt; s'encadena per davant i per darrere, i el costat dret dona al passadís. |
 | `MZ_SueloVitrificado` | Terra vitrificat, mòdul | natura | 8.0 × 0.8 × 8.0 | -4.0 a 4.0 / -4.0 a 4.0 | – | 10062 | Mòdul de 8 × 8 m que casa pels quatre costats (vores a z = 0,04): asfalt fos amb ones i esquerdes, bombolles senceres i rebentades, i restes incrustades. |
+| `MZ_TesteraAnden` | Testera d'estació amb la boca del túnel | infra | 0.7 × 5.7 × 16.1 | -0.3 a 0.3 / -8.1 a 8.1 | – | 5628 | Paret de 0,5 m (en X, de -0,25 a 0,25) entre la secció de l'estació i la del túnel. |
 | `MZ_TorreFundida` | Esquelet de torre fosa | ruina | 15.2 × 27.0 × 14.3 | -6.1 a 9.1 / -7.0 a 7.3 | – | 21788 | Esquelet d'acer de 12 × 9 m i 27 m d'alt que s'ha doblegat cap a +X amb la calor: pilars tous, forjats que pengen i regalims de metall. |
 | `MZ_TorresInclinadas` | Torres inclinades, parella | edifici | 47.5 × 44.1 × 20.6 | -23.8 a 23.8 / -10.0 a 10.7 | -20.5, 0.3, 4.3 -22°; 14.7, 0.3, 4.3 -22° | 14588 | Dues torres de planta de rombe que s'inclinen l'una cap a l'altra, amb gelosia estructural d'acer; l'esquerra ha perdut el cap. 46 × 13 m, 38 m d'alt. Disseny propi. |
+| `MZ_TunelCerrado` | Túnel de metro tancat, tram recte | infra | 8.0 × 5.3 × 8.5 | -4.0 a 4.0 / -4.2 a 4.2 | – | 4168 | Tram de 8 m (en X), la mateixa secció que `MZ_TunelMetro`. |
+| `MZ_TunelCurva` | Túnel de metro tancat, corba de 15 graus | infra | 7.3 × 5.3 × 9.1 | -0.0 a 7.3 / -4.9 a 4.2 | – | 4120 | Corba de 15° i 24 m de radi cap a +Y. L'origen és el començament del tram, no el centre. |
 | `MZ_TunelMetro` | Túnel de metro obert al cel | infra | 8.0 × 5.8 × 11.6 | -4.0 a 4.0 / -5.8 a 5.8 | – | 9502 | Tram de 8 m (en X) d'un túnel de via doble de 7,4 m de llum, amb la volta esfondrada: s'encadena en X. Es mostra a nivell de terra (la rasant és z = 0,2); per enfonsar-lo cal abaixar tot el tram 5,6 m. |
+| `MZ_TunelPuerta` | Túnel de metro amb porta de servei | infra | 8.0 × 5.3 × 8.5 | -4.0 a 4.0 / -4.2 a 4.3 | – | 4540 | Tram de 8 m amb un pas d'1,3 x 2,25 m a la paret sud, cap a una sala de servei a la mateixa cota. |
+| `MZ_VagonMetro` | Vagó de metro abandonat | vehicle | 14.9 × 3.6 × 3.4 | -7.5 a 7.5 / -1.3 a 2.1 | – | 4124 | Vagó de 13,6 m (en X) i 2,5 m d'ample, travessable: portes de testera obertes i dues de costat a cada banda. El terra és a 1,08 m sobre z = 0, arran de les andanes, si es posa a la cota de l'estació i a y = ±1,75. |
 | `MZ_VigasRetorcidas` | Bigues retorçades | ruina | 7.9 × 4.4 × 5.2 | -4.2 a 3.8 / -2.2 a 3.1 | – | 5434 | Nus de sis bigues d'acer torçades per la calor, 7 × 5 m i 4,3 m d'alt, que surten d'un bloc de fonament. |
 
-## Zaragoza (`ZGZ_`, 26)
+## Zaragoza (`ZGZ_`, 27)
 
 | Peça | Què és | Grup | Mida | Petjada: x / z | Portes: x, y, z, cap a on | Triangles | Descripció |
 |---|---|---|---|---|---|---|---|
 | `ZGZ_Aljaferia` | Aljafería, porta i torrasses | edifici | 24.0 × 10.8 × 8.8 | -12.0 a 12.0 / -4.9 a 3.9 | 0.0, 0.0, 0.0 sud | 16604 | Porta de ferradura entre dues torrasses ultrasemicirculars, 24 × 8 m i 10,6 d'alt; pas de 2,9 × 4,3 m i adarb a 7,2 m. |
 | `ZGZ_Assemblea` | Assemblea de la Confederació | edifici | 27.9 × 21.1 × 22.0 | -13.9 a 13.9 / -10.9 a 11.1 | -2.2, 1.4, 7.0 sud; 0.0, 1.4, 7.0 sud; 2.2, 1.4, 7.0 sud; 0.0, 1.4, -8.1 nord | 15298 | Seu del poder a El Foro: 28 × 19 m i 21 d'alt, Art Déco sobri; escalinata, set finestrals entre aletes i cos central esglaonat. |
 | `ZGZ_Assut` | Assut amb comportes | infra | 21.8 × 10.6 × 10.7 | -10.9 a 10.9 / -5.2 a 5.4 | – | 23819 | Presa de 21,6 m amb tres comportes de cremallera; passera transitable a z = 5,00 de costat a costat. Aigua alta (z = 4,00) a +Y, baixa (1,00) a -Y. |
+| `ZGZ_BlocEnsorrat` | Bloc de totxo esllavissat | ruina | 14.1 × 17.9 × 11.4 | -7.1 a 7.0 / -5.2 a 6.2 | – | 23000 | 14 × 10 m, com `ZGZ_BlocRestaurat`. La meitat dreta és un vessant de runa i l'esquerra encara fa quatre plantes; 17 m. |
 | `ZGZ_BlocRestaurat` | Bloc restaurat amb pedaços de formigó | edifici | 14.8 × 19.9 × 10.9 | -7.6 a 7.2 / -5.2 a 5.7 | 0.0, 0.0, 5.0 sud; 0.0, 0.0, -5.0 nord | 18259 | Bloc de 14 × 10 m i cinc plantes; la cantonada dreta es va ensorrar i es va refer amb plafons de formigó numerats. |
 | `ZGZ_CasaAlero` | Casa de totxo amb ràfec aragonès | edifici | 15.3 × 15.0 × 12.3 | -7.7 a 7.7 / -6.2 a 6.2 | 0.0, 0.0, 4.5 sud; 2.6, 0.0, -4.5 nord | 18764 | Casa palau de 12 × 9 m i 14 d'alt: portal de dovelles, balcons, galeria d'arquets i ràfec de fusta de metre i mig. |
 | `ZGZ_Estrada` | Estrada presidencial | interior | 9.4 × 6.5 × 5.3 | -4.7 a 4.7 / -2.6 a 2.7 | – | 8538 | Estrada de 9 × 5 m i 6,6 d'alt: taula de cinc places, faristol i mur Art Déco amb dues làmines d'aigua que cauen a una pica. |
@@ -275,21 +291,30 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `ZGZ_TorreAgua` | Torre de l'aigua | edifici | 14.2 × 34.2 × 13.2 | -6.6 a 7.6 / -6.6 a 6.6 | 0.0, 0.3, 2.8 sud | 12202 | Gota de 34 m de lamel·les d'acer girades al voltant d'un dipòsit de vidre, sobre tres peus de formigó; hi arriba una canonada a z = 6,25. |
 | `ZGZ_TorreMudejar` | Torre mudèjar | edifici | 7.8 × 31.4 × 7.8 | -3.9 a 3.9 / -3.9 a 3.9 | 0.0, 0.0, 3.3 sud | 24842 | Torre campanar de 6,6 m de costat i 31 m: panys d'arcs mixtilinis entrellaçats, rombes i ceràmica verda i blanca. |
 
-## Barcelona (`BCN_`, 32)
+## Barcelona (`BCN_`, 51)
 
 | Peça | Què és | Grup | Mida | Petjada: x / z | Portes: x, y, z, cap a on | Triangles | Descripció |
 |---|---|---|---|---|---|---|---|
+| `BCN_AndanaAcces` | Estació de metro modernista, mòdul amb sortida | infra | 8.0 × 6.0 × 15.1 | -4.0 a 4.0 / -7.6 a 7.5 | – | 4958 | Com `BCN_AndanaMetro`, amb un pas de 3 m a la paret del darrere (+Y): hi encaixa `BCN_EscalaMetro` a 7,55 m de l'eix i a la cota de l'andana. |
+| `BCN_AndanaMetro` | Estació de metro modernista, mòdul | infra | 8.0 × 6.0 × 15.1 | -4.0 a 4.0 / -7.6 a 7.6 | – | 4280 | 8 m d'estació amb dues vies i dues andanes a 1,1 m; s'encadena en X i es tanca amb `BCN_TestaAndana`. |
 | `BCN_ArcTriomf` | Arc de Triomf de maó | edifici | 18.3 × 20.4 × 6.5 | -9.1 a 9.1 / -3.3 a 3.3 | – | 24204 | 19 × 5,6 m i 22 m d'alt; el pas central fa 9,4 m de llum i hi caben dos carrils. Terreny neutral: cada illa hi penja la bandera. |
 | `BCN_BlocBarceloneta` | Bloc estret de pescadors | edifici | 4.9 × 19.7 × 10.7 | -2.3 a 2.5 / -5.4 a 5.4 | -0.9, 0.0, 4.5 sud; -0.9, 0.0, -4.5 nord | 12918 | 4,6 × 9 m i 19 d'alt: el «quart de casa» de la Barceloneta, amb façana a dos carrers. Es posa en filera, paret amb paret. |
+| `BCN_BlocBarcelonetaRuina` | Bloc de pescadors sense els pisos de dalt | ruina | 4.6 × 13.5 × 10.0 | -2.3 a 2.3 / -4.7 a 5.3 | – | 16314 | 4,6 m d'ample × 9 de fons, com `BCN_BlocBarceloneta`. Sense coberta i obert pel davant. |
 | `BCN_CarreroGotic` | Carreró gòtic amb arc | modul | 9.3 × 11.5 × 8.5 | -4.6 a 4.6 / -4.3 a 4.3 | -1.4, 0.0, -2.4 est; 1.4, 0.0, 2.4 oest | 10428 | 9 m d'ample × 8 de fons i 10,5 d'alt, repetible en Y: dues cases i un pas de 2,8 m, amb un pont cobert de traceria. |
 | `BCN_CasaEscates` | Casa d'escates i ossos | edifici | 10.4 × 26.4 × 14.1 | -5.2 a 5.2 / -6.9 a 7.2 | 0.0, 0.0, 6.4 sud; 2.4, 0.0, -6.0 nord | 23858 | Casa entre mitgeres de 10 × 12 m i 27 m d'alt: baixos d'os, façana de trencadís i teulada de llom. Encaixa amb les cases de 8 m de fons. |
 | `BCN_CasaGotica` | Casa gòtica amb torre | edifici | 11.5 × 19.0 × 10.4 | -5.7 a 5.8 / -5.2 a 5.2 | -0.9, 0.0, 4.5 sud; 2.4, 0.0, -4.5 nord | 14898 | 10 × 9 m; la casa fa 10,5 m i la torre 16. Portal de dovelles, finestres coronelles i galeria sota teulada. Porta al davant i porta falsa al darrere. |
+| `BCN_CasaGoticaRuina` | Casa gòtica esbotzada | ruina | 10.0 × 9.9 × 10.1 | -5.0 a 5.0 / -4.7 a 5.4 | – | 11188 | 10 × 9 m, com `BCN_CasaGotica`. Carreus de pedra, sense teulada i amb la cantonada caiguda. |
 | `BCN_CasaOnades` | Casa ondulada de pedra | edifici | 22.9 × 23.3 × 15.0 | -11.2 a 11.6 / -6.9 a 8.0 | 2.6, 0.0, 7.4 sud | 25926 | Cantonada exempta de 21 × 14 m i 25 m amb les xemeneies: la pedra fa onades i cada balcó és diferent. |
 | `BCN_ColumnaNavegant` | Columna del navegant | edifici | 12.0 × 35.7 × 12.0 | -6.0 a 6.0 / -6.0 a 6.0 | – | 19394 | 12 m de diàmetre i 38 m d'alt. Graderia, vuit lleons i fust de ferro colat; a la corona hi ha un punt de guaita. |
 | `BCN_CoronamentTrencadis` | Coronament de trencadís | modul | 8.0 × 5.2 × 1.4 | -4.0 a 4.0 / -1.2 a 0.2 | – | 2854 | 8 m d'ample i 4 d'alt. Es posa sobre l'ampit d'una façana de 8 m: origen a z = 21,77 (`BCN_FacanaRenda`). |
 | `BCN_EntradaMetro` | Boca de metro | infra | 5.5 × 7.0 × 7.2 | -3.4 a 2.1 / -3.2 a 4.0 | 0.0, -2.6, -2.7 sud | 6924 | 3,6 × 6,4 m i 4,6 d'alt. Setze graons baixen fins al replà (z = -2,56), on les portes d'un vagó tanquen l'andana i hi ha l'ancoratge `door`. El terreny hi necessita un forat de 3,1 × 6 m. |
+| `BCN_EscalaMetro` | Escala de sortida del metro | infra | 3.6 × 5.7 × 10.9 | -1.8 a 1.8 / -10.5 a 0.4 | – | 2098 | 3 m d'ample i 10,2 de llarg cap enrere (+Y): setze graons pugen 2,56 m fins al replà de les portes de vagó de `BCN_EntradaMetro`. Origen a la cota de l'andana, a la cara de fora de la paret. |
+| `BCN_FacanaCremada` | Façana de l'Eixample cremada | ruina | 8.0 × 21.1 × 5.3 | -4.0 a 4.0 / -4.2 a 1.1 | – | 16842 | 8 m d'ample × 4 de fons, com `BCN_FacanaRenda`. Buida per dins i sense coberta, amb el sutge que surt de cada balcó. |
 | `BCN_FacanaDarrere` | Façana del darrere amb galeries | modul | 8.4 × 22.6 × 5.8 | -4.0 a 4.4 / -4.0 a 1.8 | -2.4, 0.0, 0.0 sud | 9852 | 8 m d'ample × 4 de fons: la cara que dona al pati d'illa. Va d'esquena a una façana de davant; les galeries volen 1,3 m. |
+| `BCN_FacanaEnderroc` | Casa de l'Eixample reduïda als baixos | ruina | 8.0 × 9.6 × 5.4 | -4.0 a 4.0 / -4.1 a 1.3 | – | 9254 | 8 m d'ample × 4 de fons, com `BCN_FacanaRenda`. Només en queden els baixos i un vessant de runa; 9 m al punt més alt. |
+| `BCN_FacanaEnsorrada` | Façana de l'Eixample ensorrada amb els pisos a la vista | ruina | 8.0 × 20.6 × 5.3 | -4.0 a 4.0 / -4.2 a 1.1 | – | 19728 | 8 m d'ample × 4 de fons, com `BCN_FacanaRenda`. Queda sencera la meitat esquerra fins a la quarta planta; la dreta ensenya les habitacions. |
 | `BCN_FacanaRegia` | Façana règia amb esgrafiats | modul | 12.1 × 23.4 × 5.1 | -6.1 a 6.1 / -4.0 a 1.1 | 0.0, 0.0, 0.0 sud | 15072 | 12 m d'ample × 4 de fons: tribuna de pedra a dues plantes, esgrafiats i balustrada. Es junta pels costats amb qualsevol façana del kit. |
+| `BCN_FacanaRegiaRuina` | Façana règia partida per la meitat | ruina | 12.0 × 19.7 × 5.3 | -6.0 a 6.0 / -4.2 a 1.1 | – | 23038 | 12 m d'ample × 4 de fons, com `BCN_FacanaRegia`. Oberta pel mig fins al primer pis, amb els forjats penjant. |
 | `BCN_FacanaRenda` | Façana senzilla de rendes | modul | 8.1 × 23.4 × 4.9 | -4.0 a 4.0 / -4.0 a 0.9 | 0.4, 0.0, 0.0 sud | 11320 | 8 m d'ample × 4 de fons, tres eixos de balcons plans. L'ampit és llis: hi encaixa `BCN_CoronamentTrencadis`. |
 | `BCN_FanalBanc` | Fanal-banc de forja i trencadís | carrer | 3.5 × 6.4 × 1.8 | -1.6 a 1.9 / -0.9 a 0.9 | – | 4482 | 3,4 × 1,9 m i 6,4 m d'alt: dos bancs d'esquena amb el respatller en onada, i una tija de forja que en surt i s'arrissa. |
 | `BCN_FontFigures` | Font de quatre figures | carrer | 2.4 × 3.5 × 1.9 | -0.8 a 1.7 / -0.8 a 1.1 | – | 14810 | 1,5 m de diàmetre i 3,3 d'alt: foneria verda, quatre dones que aguanten una cúpula d'escates i un raig al mig. |
@@ -302,11 +327,21 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `BCN_PontIlles` | Pont penjat entre dues illes | infra | 20.9 × 11.5 × 3.3 | -10.4 a 10.4 / -1.4 a 1.9 | -10.4, 8.1, 0.0 oest; 10.4, 8.1, 0.0 est | 8280 | 20 m de llum (un carrer) amb el tauler a 8 m, la cota del segon pis de les façanes. S'hi arriba pels balcons o per l'escala d'una torre. |
 | `BCN_PortalModernista` | Portal modernista amb porter | modul | 4.0 × 4.8 × 4.7 | -2.0 a 2.0 / -4.0 a 0.6 | 0.0, 0.0, 0.0 sud; -0.5, 0.0, -4.0 nord | 10318 | 4 m d'ample, 4 de fons i 4,8 d'alt: una planta baixa per posar sota qualsevol pis. El pas és lliure de davant a darrere (1,5 × 2,9 m). |
 | `BCN_QuioscFlors` | Quiosc de flors | carrer | 4.3 × 4.8 × 4.4 | -2.1 a 2.1 / -2.1 a 2.2 | 0.0, 0.2, 1.6 sud | 8326 | 3,4 m de diàmetre (4,6 amb el ràfec) i 4,7 d'alt: quiosc vuitavat de ferro amb cúpula d'escates. Ara hi venen planter i herbes. |
+| `BCN_RetolArc` | Rètol d'estació: Arc | carrer | 3.4 × 0.8 × 0.1 | -1.7 a 1.7 / 0.0 a 0.1 | – | 896 | Placa de l'estació de l'Eixample; es penja a la paret de l'andana. |
+| `BCN_RetolColom` | Rètol d'estació: Colom | carrer | 3.4 × 0.8 × 0.1 | -1.7 a 1.7 / 0.0 a 0.1 | – | 952 | Placa de l'estació del port. |
+| `BCN_RetolSantaMaria` | Rètol d'estació: Santa Maria | carrer | 3.4 × 0.8 × 0.1 | -1.7 a 1.7 / 0.0 a 0.1 | – | 648 | Placa de l'estació de la Ciutat Vella. |
 | `BCN_SantaMariaMar` | Santa Maria del Mar, façana | edifici | 21.4 × 30.8 × 8.6 | -10.7 a 10.7 / -5.4 a 3.2 | 0.0, 0.5, 2.1 sud | 19022 | 21,5 × 8 m i 31 m d'alt. El portal és obert: es passa cap a la nau, que comença a l'esquena i està esfondrada. |
 | `BCN_TempleInacabat` | Temple inacabat amb grues | edifici | 30.1 × 40.8 × 28.1 | -18.6 a 11.5 / -18.4 a 9.7 | 0.0, 0.5, 4.6 sud; -5.8, 0.5, 4.6 sud; 5.8, 0.5, 4.6 sud | 25976 | 24 × 24 m i 43 m d'alt. Es passa pels tres portals fins a la nau, oberta al cel; pel darrere se'n surt per banda i banda de l'absis. |
+| `BCN_TestaAndana` | Testera d'estació de metro | infra | 3.0 × 6.0 × 15.1 | -1.5 a 1.5 / -7.6 a 7.6 | – | 2000 | 3 m: tanca l'estació per -X amb la boca del túnel, i baixa de les dues andanes a la via amb graons. |
 | `BCN_TorreAiguaIlla` | Torre d'aigües del pati | infra | 7.2 × 19.8 × 7.1 | -3.6 a 3.6 / -3.6 a 3.6 | 0.0, 0.7, 2.3 sud | 10494 | 6,5 × 6,5 m de base i 19 m d'alt: la vella torre de maó del pati d'illa, que ara reparteix aigua per canonades als pisos. |
 | `BCN_TorreTeleferic` | Torre de telefèric trencat | infra | 14.2 × 49.7 × 10.5 | -6.8 a 7.4 / -5.3 a 5.3 | – | 10522 | Peu de 9 × 9 m i 48 m d'alt. Gelosia de ferro que s'aprima, estació vuitavada a dalt i els cables trencats. L'escala del nucli no té col·lisió: l'ancoratge `climb` diu on comença. |
 | `BCN_TresXemeneies` | Tres xemeneies de la central | edifici | 22.7 × 43.9 × 12.0 | -11.3 a 11.3 / -4.8 a 7.1 | 0.0, 0.0, 4.6 sud | 20552 | 22 × 9 m de base i 42 m d'alt. La central és una foneria: una xemeneia tira, una fa de talaia i l'altra s'ha escapçat. |
+| `BCN_TunelCorba` | Túnel de metro, tram de corba | infra | 7.3 × 5.4 × 8.3 | -3.7 a 3.7 / -4.2 a 4.0 | – | 4920 | 15° d'una corba de 24 m de radi a l'eix, amb el centre a l'esquena: amb `RODES`, 24 peces fan el cercle i la primera junta va a ±7,5°. |
+| `BCN_TunelEnsorrat` | Final de túnel de metro ensorrat | infra | 8.5 × 5.8 × 8.1 | -4.0 a 4.5 / -4.1 a 4.1 | – | 17712 | 8 m de túnel que s'acaben en una esllavissada: obert per -X i tapat per +X. |
+| `BCN_TunelGaleria` | Túnel de metro esfondrat amb galeria de servei | infra | 8.2 × 5.8 × 10.5 | -4.1 a 4.1 / -4.1 a 6.5 | – | 20230 | 8 m de túnel tapats per la runa; s'hi passa per la galeria de 2 m de darrere la paret del davant, amb una porta a cada banda. |
+| `BCN_TunelMetro` | Túnel de metro de via doble | infra | 8.0 × 5.4 × 8.1 | -4.0 a 4.0 / -4.1 a 4.1 | – | 5400 | 8 m de llarg i 7,4 de llum: s'encadena en X. Girat 180° no es veu repetit. |
+| `BCN_TunelNinxol` | Túnel de metro amb cambra de manteniment | infra | 8.0 × 5.4 × 11.6 | -4.0 a 4.0 / -4.1 a 7.6 | – | 5612 | 8 m de túnel amb una cambra de 5 × 3,2 m darrere la paret del davant, amb porta d'1,3 m. |
+| `BCN_VagoMetro` | Cotxe de metro abandonat | vehicle | 14.3 × 3.4 × 3.0 | -8.0 a 6.3 / -1.7 a 1.3 | – | 7764 | 12 × 2,5 m, del 1924: s'hi pot entrar per la porta del mig de cada banda (arran d'una andana de 1,1 m) o pel testero trencat de -X, pujant per la runa. Origen al carril. |
 | `BCN_VestibulModernista` | Vestíbul modernista amb escala i ascensor | interior | 8.4 × 8.4 × 9.5 | -4.2 a 4.2 / -4.7 a 4.8 | 0.0, 0.0, 4.7 sud; 4.0, 0.0, 1.4 oest; 4.0, 0.0, -1.6 oest; 4.0, 4.1, 1.4 oest; 4.0, 4.1, -1.6 oest | 13756 | 8,4 × 9,4 m i 7,9 d'alt, obert al sud: escala de dos trams fins a la galeria (z = 4,08), ascensor de gàbia encallat i claraboia de colors. |
 | `BCN_VoreraPanot` | Vorera de panot de flor | modul | 8.0 × 0.3 × 4.2 | -4.0 a 4.0 / -2.1 a 2.2 | – | 2808 | 8 × 4 m i 0,16 d'alt, repetible en X: la vorada queda al sud (-Y) i la façana al nord. L'escocell, centrat a (-2, -0,9), és per a `BCN_PlatanMort`. |
 | `BCN_XamfraModernista` | Xamfrà modernista amb tribuna | modul | 11.6 × 29.1 × 6.8 | -5.8 a 5.8 / -5.7 a 1.2 | 0.0, 0.0, 0.0 sud | 14914 | Triangle de catets de 8 m amb el xamfrà d'11,31 m al davant (26 m amb la cúpula). Centre del quadrat de cantonada de 8 × 8, girat 45°; planta baixa i pisos a les mateixes cotes que les façanes. |

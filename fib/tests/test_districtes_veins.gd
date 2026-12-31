@@ -1,0 +1,79 @@
+@tool
+extends McpTestSuite
+## Unions entre districtes d'una mateixa ciutat: la porta d'un costat és la de l'altre, i el veí es munta
+## des de la seva pròpia taula sense col·lisions ni llums.
+
+const UNIO := preload("res://scripts/ciutats/districte_unio.gd")
+const AREA := preload("res://scripts/ciutats/districte_area.gd")
+## Parelles que s'han de poder travessar sense tall.
+const PAIRS := [
+	["puerto_hundido", "puerto_hundido_cauce"], ["puerto_hundido", "puerto_hundido_dique"],
+	["m_zero", "m_zero_monumental"], ["barcelona", "barcelona_port"], ["barcelona", "barcelona_vella"],
+	["barcelona", "barcelona_montjuic"], ["zaragoza", "zaragoza_aljaferia"],
+	["granada", "granada_vega"], ["granada", "granada_sacromonte"],
+]
+const GATES := ["CDE_PortaControl", "HOR_ArcoCuernos", "BCN_MurCarrer", "SCO_Garita"]
+
+
+func suite_name() -> String:
+	return "districtes_veins"
+
+
+func _link(a: String, b: String) -> Dictionary:
+	for link in UNIO.links(a):
+		if link["id"] == b:
+			return link
+	return {}
+
+
+func test_every_pair_is_joined_both_ways() -> void:
+	for pair: Array in PAIRS:
+		var go := _link(pair[0], pair[1])
+		var back := _link(pair[1], pair[0])
+		assert_false(go.is_empty(), "%s no s'uneix amb %s" % pair)
+		assert_false(back.is_empty(), "%s no s'uneix amb %s" % [pair[1], pair[0]])
+		if go.is_empty() or back.is_empty():
+			continue
+		var round_trip: Transform3D = (go["transform"] as Transform3D) * (back["transform"] as Transform3D)
+		assert_true(round_trip.is_equal_approx(Transform3D.IDENTITY), "Anar i tornar de %s ha de deixar al mateix lloc" % pair[1])
+
+
+func test_neighbour_lies_beyond_the_gate() -> void:
+	for pair: Array in PAIRS:
+		var link := _link(pair[0], pair[1])
+		var lim: Array = UNIO.table(pair[1])["LIMITS"]
+		var middle: Vector3 = (link["transform"] as Transform3D) * Vector3(0, 0, (lim[1] + lim[2]) * 0.5)
+		assert_gt((middle - link["at"]).dot(link["out"]), 20.0, "%s ha de quedar enllà de la porta" % pair[1])
+
+
+func test_gates_are_the_same_piece_on_both_sides() -> void:
+	for pair: Array in PAIRS:
+		var link := _link(pair[0], pair[1])
+		var here := _gates(pair[0], link["at"], Transform3D.IDENTITY)
+		var there := _gates(pair[1], link["at"], link["transform"])
+		assert_eq(here, there, "%s i %s han de compartir la porta" % pair)
+
+
+## Peces de porta a menys de 7 m del pas, amb lloc i gir arrodonits, vistes des del primer districte.
+func _gates(id: String, at: Vector3, to_here: Transform3D) -> Array:
+	var found := []
+	for row: Array in UNIO.table(id)["PECES"]:
+		var p := to_here * Vector3(row[1], row[2], row[3])
+		if row[0] in GATES and Vector2(p.x - at.x, p.z - at.z).length() < 7.0:
+			var front := to_here.basis * Vector3(0, 0, 1).rotated(Vector3.UP, deg_to_rad(row[4]))
+			found.append("%s %.0f %.0f %.0f %.0f" % [row[0], p.x * 2.0 + 0.01, p.z * 2.0 + 0.01, front.x + 0.01, front.z + 0.01])
+	found.sort()
+	return found
+
+
+func test_interiors_are_not_neighbours() -> void:
+	for link in UNIO.links("puerto_hundido"):
+		assert_false(link["id"] == "puerto_hundido_llotja", "La Llotja és un interior")
+
+
+func test_rect_subtraction_keeps_the_area() -> void:
+	var left := AREA.resta(Rect2(0, 0, 10, 10), Rect2(2, 3, 4, 5))
+	var area := 0.0
+	for r in left:
+		area += r.get_area()
+	assert_true(is_equal_approx(area, 80.0))

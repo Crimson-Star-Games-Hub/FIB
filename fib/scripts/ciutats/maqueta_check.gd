@@ -30,7 +30,10 @@ const TOGETHER := [
 	["ZGZ_Hemicicle", "ZGZ_Estrada"], ["MZ_BordeCrater", "MZ_BordeCrater"], ["MZ_BordeCrater", "MZ_SueloVitrificado"],
 	["BCN_XamfraModernista", "BCN_FacanaRenda"], ["BCN_XamfraModernista", "BCN_FacanaRegia"],
 	["BCN_XamfraModernista", "BCN_FacanaDarrere"], ["BCN_XamfraVagons", "BCN_FacanaRenda"],
+	["BCN_TunelCorba", "BCN_TunelCorba"], ["BCN_TunelCorba", "BCN_TunelMetro"],
 	["BCN_XamfraVagons", "BCN_FacanaRegia"], ["BCN_PontIlles", "BCN_FacanaRenda"], ["BCN_PontIlles", "BCN_FacanaRegia"],
+	["MZ_TunelCurva", "MZ_TunelCurva"], ["MZ_TunelCurva", "MZ_TunelCerrado"],
+	["MZ_TunelCurva", "MZ_TunelMetro"], ["MZ_TunelCurva", "MZ_TunelPuerta"], ["MZ_TunelCerrado", "MZ_DerrumbeMetro"],
 	["MZ_PlazaFachada", "MZ_PlazaGradas"], ["MZ_PlazaGradas", "MZ_PlazaGradas"], ["MZ_SalaTrono", "MZ_PlazaGradas"],
 ]
 

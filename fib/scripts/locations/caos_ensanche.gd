@@ -90,16 +90,6 @@ func _init() -> void:
 			"position": Vector3(0.0, 0.2, -23.6),
 			"yaw": PI,
 		},
-		# Del Tecnat surten les caravanes cap a Granada.
-		"caos_ensanche_from_granada": {
-			"position": Vector3(30.0, 0.2, -14.5),
-			"yaw": PI,
-		},
-		# I de l'Embaixada de la Confederació, cap a Zaragoza.
-		"caos_ensanche_from_zaragoza": {
-			"position": Vector3(0.0, 0.2, -21.5),
-			"yaw": PI,
-		},
 		"caos_ensanche_from_estacion": {
 			"position": Vector3(0.0, 0.2, 36.0),
 			"yaw": 0.0,

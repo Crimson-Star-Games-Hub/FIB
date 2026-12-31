@@ -567,6 +567,11 @@ func _toggle_map() -> void:
 		_open_modal(&"map", _map)
 
 
+## Mapa global obert des d'una porta de camí (`city_gate.gd`).
+func open_travel_map() -> void:
+	_open_modal(&"map", _map, _map.open_travel)
+
+
 func _on_map_closed() -> void:
 	_close_modal(&"map", _map)
 
@@ -1299,7 +1304,7 @@ func _on_provincial_location_discovered(location_id: StringName) -> void:
 	var location_name := ProvincialMapDataScript.display_name(location_id)
 	if location_name.is_empty():
 		return
-	_feedback_text("NOVA RUTA DESCOBERTA: %s" % location_name.to_upper(), "quest")
+	_feedback_text("NOU LLOC AL MAPA: %s" % location_name.to_upper(), "quest")
 
 
 func _connect_dialogue_rewards() -> void:

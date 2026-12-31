@@ -33,6 +33,7 @@ func _init() -> void:
 	default_arrival = &"m_zero_monumental_from_m_zero"
 	arrivals = {
 		"m_zero_monumental_from_m_zero": {"position": Vector3(0.0, 0.2, 57.0), "yaw": 0.0},
+		"m_zero_monumental_from_metro": {"position": Vector3(24.0, 0.2, 53.4), "yaw": PI},
 	}
 	_portal(["m_zero_monumental", "m_zero", 45.6, 41.0, "La Monumental"], [0.0, 63.6, "Sortida a la Vía de los Trofeos"])
 	soundscape = {

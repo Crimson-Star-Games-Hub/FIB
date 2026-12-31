@@ -185,8 +185,9 @@ L'usuari vol afegir cinc ciutats més endavant i que els assets 3D i el disseny 
 - [x] **Ciutats · Granada jugable** — Fet el 2026-12-31: tres districtes connectats, plànols, so i ruta des de la Delegació del Tecnat.
 - [x] **Ciutats · Zaragoza jugable** — Fet el 2026-12-31: la Ribera, la Aljafería i l'interior de l'Assemblea connectats, plànols, so i ruta des de l'Embaixada de la Confederació.
 - [x] **Mapa global** — Fet el 2026-12-31: cada ciutat hi surt com a centre de la seva província, i Granada ja no és a la de Ciudad Caos.
-- [ ] **Províncies · Més llocs** — l'usuari vol afegir ubicacions al voltant de cada ciutat. Ara, fora de la de Ciudad Caos, cada província només té la capital. Cada lloc nou és una fila a `LOCATIONS` (amb `province`), una a `ROUTES` i una a `ARRIVALS`.
+- [ ] **Províncies · Més llocs** — l'usuari vol afegir ubicacions al voltant de cada ciutat. Ara, fora de la de Ciudad Caos, cada província només té la capital. Cada lloc nou és una fila a `LOCATIONS` (amb `province`) i una a `ARRIVALS`.
 - [x] **Ciutats · Fer jugables les altres tres** — Fet el 2026-12-31: Puerto Hundido, M-Zero i Barcelona, amb els seus districtes, plànols, so, província i rutes.
+- [ ] **Metro · Enemics i facció** — l'usuari hi vol enemics més endavant, i potser una facció que hi visqui. Els metros de Barcelona i de M-Zero ja es caminen sencers, però són buits.
 - [ ] **Ciutats · Gent i missions** — les cinc ciutats són al joc però buides: falten NPCs, botí, encàrrecs i enemics. Comenceu per Granada i Zaragoza. L'ancoratge `npc` del catàleg diu on hi pot anar cadascú.
 - [ ] **Ciutats · Rendiment** — mesurades el 2026-12-31 sense NPCs, a 1080p i qualitat mitjana: Granada, de 64 a 90 FPS; Zaragoza, de 75 a 87; Puerto Hundido, de 69 a 89 (la Llotja, 60); M-Zero, de 74 a 82, i Barcelona, de 68 a 94. Falta tornar-ho a mesurar amb gent.
 - [x] **Ciutats · Interiors amb peces fetes** — Fet el 2026-12-31: Assemblea, Llotja i estació de metro, com a maquetes.

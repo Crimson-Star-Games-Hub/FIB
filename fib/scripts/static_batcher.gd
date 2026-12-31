@@ -106,28 +106,57 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 	var made := 0
 	var indexed: Dictionary = {}
 	for key in buckets:
-		var bucket: Dictionary = buckets[key]
-		var center: Vector3 = bucket["center"]
-		var recenter := Transform3D(Basis(), -center)
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		for item in bucket["items"]:
-			var source := _indexed_source(item["mesh"], int(item["surface"]), indexed)
-			st.append_from(source[0], source[1], recenter * root_xform * item["xform"])
-		var merged := _commit_with_lods(st, int(bucket["tris"]))
-		if merged == null:
-			continue
-		var out := MeshInstance3D.new()
-		out.name = "StaticBatch%d" % made
-		out.mesh = merged
-		out.material_override = bucket["material"]
-		out.cast_shadow = bucket["shadow"]
-		out.position = center
-		root.add_child(out)
-		made += 1
+		if _merge(root, buckets[key], root_xform, indexed, made):
+			made += 1
+	_finish(root, buckets)
+	return made
+
+
+## Com `bake`, però cridant `pause` entre lots perquè qui munta el món pugui cedir el fotograma.
+static func bake_in_slices(root: Node3D, pause: Callable, chunk_size: float = DEFAULT_CHUNK_SIZE) -> void:
+	root.set_meta(BATCH_META, true)
+	var root_xform := root.global_transform.affine_inverse()
+	var buckets: Dictionary = {}
+	_collect(root, buckets, chunk_size, root_xform)
+	_consolidate_small_materials(buckets, SMALL_MATERIAL_TRIS)
+	await pause.call()
+	StaticOccluderScript.build(root, _occluder_pieces(buckets))
+	var made := 0
+	var indexed: Dictionary = {}
 	for key in buckets:
-		var bucket: Dictionary = buckets[key]
-		for node in bucket["nodes"]:
+		await pause.call()
+		if not is_instance_valid(root):
+			return
+		if _merge(root, buckets[key], root_xform, indexed, made):
+			made += 1
+	_finish(root, buckets)
+	await pause.call()
+
+
+static func _merge(root: Node3D, bucket: Dictionary, root_xform: Transform3D, indexed: Dictionary, number: int) -> bool:
+	var center: Vector3 = bucket["center"]
+	var recenter := Transform3D(Basis(), -center)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for item in bucket["items"]:
+		var source := _indexed_source(item["mesh"], int(item["surface"]), indexed)
+		st.append_from(source[0], source[1], recenter * root_xform * item["xform"])
+	var merged := _commit_with_lods(st, int(bucket["tris"]))
+	if merged == null:
+		return false
+	var out := MeshInstance3D.new()
+	out.name = "StaticBatch%d" % number
+	out.mesh = merged
+	out.material_override = bucket["material"]
+	out.cast_shadow = bucket["shadow"]
+	out.position = center
+	root.add_child(out)
+	return true
+
+
+static func _finish(root: Node3D, buckets: Dictionary) -> void:
+	for key in buckets:
+		for node in (buckets[key] as Dictionary)["nodes"]:
 			if is_instance_valid(node):
 				node.queue_free()
 	WoodGrain.apply_to_loose(root)
@@ -137,7 +166,6 @@ static func bake(root: Node3D, chunk_size: float = DEFAULT_CHUNK_SIZE,
 	apply_small_prop_range(root)
 	if not DistrictShadows.covers(root):
 		ShadowProxy.apply(root)
-	return made
 
 
 ## Malla i superfície a fusionar, sempre amb índexs. `SurfaceTool.append_from`

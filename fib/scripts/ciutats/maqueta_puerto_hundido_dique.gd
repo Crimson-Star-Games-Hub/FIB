@@ -8,7 +8,7 @@ extends RefCounted
 
 const HORA := 8.4
 const ARRIBADA := [6.0, 0.6, -60.0, 180.0]
-const LIMITS := [54.0, -67.0, 44.0]
+const LIMITS := [54.0, -67.8, 44.0]
 const DESCOBREIX := &"barcelona"
 const SORTIDES := [
 	["puerto_hundido", &"puerto_hundido_from_dique", "EL CABANYAL", 6.0, 0.5, -65.6, 6.0, 1.4],

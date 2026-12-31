@@ -11,12 +11,12 @@ extends RefCounted
 
 const HORA := 9.4
 const ARRIBADA := [0.0, 0.8, 39.0, 0.0]
-const LIMITS := [47.5, -62.0, 45.0]
+const LIMITS := [49.0, -63.5, 45.0]
 const DESCOBREIX := &"puerto_hundido"
 const SORTIDES := [
-	["caos_estacion", &"caos_estacion_from_puerto_hundido", "LA ESTACIÓN", 0.0, 0.5, 42.5, 6.0, 1.0],
-	["puerto_hundido_cauce", &"puerto_hundido_cauce_from_puerto_hundido", "EL CAUCE", 0.0, 0.5, -61.0, 6.0, 1.2],
-	["puerto_hundido_dique", &"puerto_hundido_dique_from_puerto_hundido", "EL DIQUE", 45.6, 0.5, -48.0, 1.4, 6.0],
+	["mapa", &"", "", 0.0, 0.5, 42.5, 6.0, 1.0],
+	["puerto_hundido_cauce", &"puerto_hundido_cauce_from_puerto_hundido", "EL CAUCE", 0.0, 0.54, -61.0, 6.0, 1.2],
+	["puerto_hundido_dique", &"puerto_hundido_dique_from_puerto_hundido", "EL DIQUE", 45.6, 0.54, -48.0, 1.4, 6.0],
 	["puerto_hundido_llotja", &"puerto_hundido_llotja_from_puerto_hundido", "LA LLOTJA DE LA SEDA", -36.8, 0.5, -42.3, 2.6, 1.4],
 ]
 ## Peu de cada pas: s'hi ha de poder arribar caminant.
@@ -36,7 +36,7 @@ const AIGUA := [[-460, 460, -28, 460, 0.38, "mar"], [60, 460, -460, -28, 0.38, "
 const PECES := [
 	# --- Passos cap als altres llocs ---
 	["HOR_ArcoCuernos", 0, ILLA, -61.0, 0],
-	["CDE_PortaControl", 45.6, ILLA, -48.0, 90],
+	["CDE_PortaControl", 45.6, ILLA, -48.0, -90],
 	# --- L'estació fa de porta: s'hi arriba en barca pel sud --------------------
 	["VLC_EstacioTaronges", 0, 0, 39.6, 180],
 	["VLC_CasaBarcassa", 12, 0, 31.4, 0],
@@ -66,26 +66,26 @@ const PECES := [
 
 	# --- Primera filera de ponent -------------------------------------------------
 	["VLC_CasaVerda", -12.2, 0, 29.6, 90],
-	["VLC_CasaBlava", -12.2, 0, 20.9, 90],
+	["VLC_CasaSenseSostre", -12.2, 0, 20.9, 90],
 	["VLC_CasaEsventrada", -12.2, 0, 12.2, 90],
 	["VLC_BusPont", -12.2, 0, 3.4, 0],
 	["VLC_CasaCantonada", -12.2, 0, -5.4, 0],
-	["VLC_CasaBlava", -12.2, 0, -14.2, 90],
+	["VLC_CasaEsventrada", -12.2, 0, -14.2, 90],
 	["VLC_CasaVerda", -12.2, 0, -22.9, 90],
 	# --- Primera filera de llevant -------------------------------------------------
 	["VLC_CasaBlava", 12.2, 0, 22.9, -90],
 	["VLC_CasaEnfonsada", 12.2, 0, 14.2, -90],
-	["VLC_CasaVerda", 12.2, 0, -2.0, -90],
+	["VLC_CasaSenseSostre", 12.2, 0, -2.0, -90],
 	["VLC_PasseraPenjada", 10.2, 0, 6.3, 0],
 	["VLC_PasseraPenjada", 18.2, 0, 6.3, 0],
 
 	# --- Segona filera de ponent, d'esquena, amb el canal dels pescadors ----------
 	["VLC_CasaBlava", -21.4, 0, 29.6, -90],
-	["VLC_CasaVerda", -21.4, 0, 20.9, -90],
-	["VLC_CasaVerda", -21.4, 0, 12.2, -90],
+	["VLC_CasaSenseSostre", -21.4, 0, 20.9, -90],
+	["VLC_CasaEsventrada", -21.4, 0, 12.2, -90],
 	["VLC_PasseraPenjada", -22.2, 0, 3.4, 0],
 	["VLC_CasaEnfonsada", -21.4, 0, -5.4, -90],
-	["VLC_CasaVerda", -21.4, 0, -14.2, -90],
+	["VLC_CasaSenseSostre", -21.4, 0, -14.2, -90],
 	["VLC_CasaBlava", -21.4, 0, -22.9, -90],
 	["VLC_PlataformaBidons", -28.3, 0, 3.4, 0],
 	["VLC_PlataformaBidons", -32.4, 0, 3.4, 90],
@@ -114,7 +114,7 @@ const PECES := [
 
 	# --- Llevant: la mar ----------------------------------------------------------------
 	["VLC_CasaCantonada", 21.6, 0, 14.6, 0],
-	["VLC_CasaVerda", 21.4, 0, 23.4, 90],
+	["VLC_CasaEsventrada", 21.4, 0, 23.4, 90],
 	["VLC_GruaCaiguda", 36.0, 0, 24.0, 90],
 	["VLC_FarCurt", 43.2, 0, -1.0, 0],
 	["VLC_PlataformaBidons", 43.2, 0, 5.2, 0],

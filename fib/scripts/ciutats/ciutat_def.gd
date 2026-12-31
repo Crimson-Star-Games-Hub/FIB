@@ -56,3 +56,8 @@ func _portal(alla: Array, aqui: Array) -> void:
 		"a": {"map": alla[1], "floor": 0, "x": alla[2], "z": alla[3], "label": alla[4]},
 		"b": {"map": id, "floor": 0, "x": aqui[0], "z": aqui[1], "label": aqui[2]},
 	})
+
+
+## Porta de camí al plànol: per aquí se surt de la ciutat i s'obre el mapa global. Va després de `_planol()`.
+func _cami(x: float, z: float) -> void:
+	map["camins"] = [{"floor": 0, "x": x, "z": z, "label": "Camí cap a fora"}]

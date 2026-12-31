@@ -40,6 +40,9 @@ func test_exits_lead_to_known_arrivals_and_back() -> void:
 		var exits: Array = _table(id).get("SORTIDES", [])
 		assert_gt(exits.size(), 0, "%s no té cap sortida" % id)
 		for row: Array in exits:
+			if row[0] == "mapa":
+				links["%s>mapa" % id] = true
+				continue
 			var arrival := SceneTransitions.arrival(row[1])
 			assert_false(arrival.is_empty(), "%s: arribada desconeguda %s" % [id, row[1]])
 			assert_eq(String(arrival.get("scene", "")), String(row[0]), "%s porta a un altre lloc" % row[1])
@@ -47,7 +50,7 @@ func test_exits_lead_to_known_arrivals_and_back() -> void:
 	for pair: Array in [["zaragoza", "zaragoza_aljaferia"], ["zaragoza", "zaragoza_asamblea"]]:
 		assert_true(links.has("%s>%s" % pair), "Falta el pas %s > %s" % pair)
 		assert_true(links.has("%s>%s" % [pair[1], pair[0]]), "Falta la tornada de %s" % pair[1])
-	assert_true(links.has("zaragoza>caos_ensanche"), "S'ha de poder tornar a Ciudad Caos sense racions")
+	assert_true(links.has("zaragoza>mapa"), "Hi ha d'haver una porta de camí")
 
 
 func test_arrivals_are_inside_and_away_from_exits() -> void:
@@ -67,7 +70,8 @@ func test_arrivals_are_inside_and_away_from_exits() -> void:
 func test_world_builds_exits_and_landmark() -> void:
 	var world := MaquetaCheck.open_world("zaragoza", Engine.get_main_loop().root)
 	var exits := world.get_children().filter(func(n: Node) -> bool: return n.get_script() == Exit)
-	assert_eq(exits.size(), 3, "Zaragoza té tres passos")
+	assert_eq(exits.size(), 2, "Zaragoza té dos passos a més de la porta de camí")
+	assert_true(world.has_node("PortaCami"))
 	assert_eq(world.get_node("FitaViatge").get("location_id"), &"zaragoza")
 	world.free()
 
@@ -77,7 +81,6 @@ func test_embassy_opens_the_route() -> void:
 	assert_false(GameState.is_provincial_location_discovered(&"zaragoza"))
 	GameState.discover_provincial_location(&"ciudad_caos")
 	assert_true(GameState.discover_provincial_location(&"zaragoza"))
-	assert_true(GameState.has_provincial_route(&"ciudad_caos_zaragoza"))
 	GameState.force_add_item(ItemDB.racio(), 4)
 	var trip := GameState.try_fast_travel(&"zaragoza", &"ciudad_caos")
 	assert_true(bool(trip.get("ok", false)), "Amb quatre racions s'ha de poder viatjar a Zaragoza")

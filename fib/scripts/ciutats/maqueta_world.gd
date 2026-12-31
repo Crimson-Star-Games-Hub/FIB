@@ -22,7 +22,8 @@ extends "res://scripts/district_world.gd"
 ##               la 0 és al sud i es compta cap a l'est; miren enfora, o endins amb gir 180. Desè camp: opcions, i {"desfasa": graus}
 ##   AIGUA    := [[x0, x1, z0, z1, y, "mar" o material], ...]
 ##   FONS     := {"terra": material, "forat": [x0, x1, z0, z1], "y": 0.0, "serra": {...}, "barri": {...}}   barri: maqueta_far.gd
-##   SORTIDES := [[id de la ubicació, arribada, títol, x, y, z, ample X, fons Z], ...]  passos cap a un altre lloc del joc
+##   SORTIDES := [[id de la ubicació, arribada, títol, x, y, z, ample X, fons Z], ...]  passos cap a un altre lloc del joc;
+##               ["mapa", &"", "", ...] és una porta de camí: obre el mapa global per triar destinació
 ##   DESCOBREIX := &"id"                            lloc del mapa provincial que es descobreix en arribar-hi
 ##   VISTES   := {"nom": [càmera x, y, z, mira x, y, z]}               captures
 
@@ -32,14 +33,21 @@ const FAR := preload("res://scripts/ciutats/maqueta_far.gd")
 const BATCHER := preload("res://scripts/static_batcher.gd")
 const SHADOWS := preload("res://scripts/district_shadows.gd")
 const EXIT := preload("res://scripts/scene_exit_trigger.gd")
+const GATE := preload("res://scripts/ciutats/city_gate.gd")
+const SEAMLESS := preload("res://scripts/ciutats/seamless_exit.gd")
+const UNIO := preload("res://scripts/ciutats/districte_unio.gd")
+const VEI_AREA := preload("res://scripts/ciutats/districte_area.gd")
 const LANDMARK := preload("res://scripts/travel_landmark.gd")
 const TRANSITIONS := preload("res://scripts/scene_transitions.gd")
+const DESGAST := preload("res://scripts/ciutats/ciutat_desgast.gd")
 
 const BOUND_HEIGHT := 60.0
 const EXIT_HEIGHT := 4.0
 const LANDMARK_RADIUS := 8.0
 const FAR_SIZE := 460.0
 const FAR_Y := -0.35
+## Mil·lisegons per fotograma quan el món es munta a trossos (`per_trams`).
+const SLICE_MS := 5.0
 const LAMP_RANGE := 7.0
 const LAMP_ENERGY := 1.6
 const LAMP_COLOR := Color(1.0, 0.72, 0.42)
@@ -50,6 +58,13 @@ const LAMP_FADE := 34.0
 ## Fusiona les malles i les ombres. Les comprovacions ho apaguen per llegir cada peça.
 @export var fusiona := true
 
+## Munta el món a trossos, uns mil·lisegons per fotograma (`districte_transit.gd`), i avisa amb `acabat`.
+var per_trams := false
+var muntat := false
+signal acabat
+
+var _slice_start := 0
+
 ## Peces posades: [{nom, node, fons, clavada}]. Ho llegeixen les comprovacions i les captures.
 var posades: Array[Dictionary] = []
 
@@ -58,9 +73,11 @@ func _ready() -> void:
 	if dades == null:
 		push_warning("Maqueta: falta la taula de dades")
 		return
+	DESGAST.begin(self)
 	_b = BUILDER.new(self)
 	for row: Array in taula("TERRES", []):
 		_b.terra(row)
+		if per_trams: await _respira()
 	for row: Array in taula("FILERES", []):
 		_b.filera(row)
 	for row: Array in taula("LLUMS", []):
@@ -69,22 +86,72 @@ func _ready() -> void:
 		_b.aigua(row)
 	for row: Array in taula("PECES", []):
 		_posa(row[0], Vector3(row[1], row[2], row[3]), row[4], row[5] if row.size() > 5 else {})
+		if per_trams: await _respira()
 	for row: Array in taula("TIRES", []):
 		_tira(row)
+		if per_trams: await _respira()
 	for row: Array in taula("RODES", []):
 		_roda(row)
+		if per_trams: await _respira()
 	for row: Array in taula("SORTIDES", []):
 		_sortida(row)
 	_fons(taula("FONS", {}))
+	if fusiona:
+		if per_trams: await _respira()
+		await _veins()
 	_descobreix(taula("DESCOBREIX", &""))
 	_sol(taula("SOL", []))
 	var limits: Array = taula("LIMITS", [])
 	if not limits.is_empty():
 		_build_bounds(limits[0], limits[1], limits[2], BOUND_HEIGHT)
+	DESGAST.finish(self)
 	_apply_night_lights()
-	if fusiona:
+	if fusiona and per_trams:
+		set_meta(SHADOWS.JOIN_META, true)
+		await BATCHER.bake_in_slices(self, _respira)
+		await SHADOWS.build_in_slices(self, _respira)
+	elif fusiona:
 		BATCHER.bake_deferred(self)
 		SHADOWS.build_deferred(self)
+	muntat = true
+	acabat.emit()
+
+
+## Cedeix el fotograma si ja s'ha gastat el temps que toca.
+func _respira() -> void:
+	if not per_trams:
+		return
+	if Time.get_ticks_usec() - _slice_start > SLICE_MS * 1000.0:
+		await get_tree().process_frame
+		_slice_start = Time.get_ticks_usec()
+
+
+func _id() -> String:
+	return dades.resource_path.get_file().trim_suffix(".gd").trim_prefix("maqueta_") if dades != null else ""
+
+
+## Els districtes del costat, vistos des d'aquí (`districte_vei.gd`).
+func _veins() -> void:
+	var taken: Array[Rect2] = []
+	for piece in posades:
+		if not piece["fons"] and not String(piece["nom"]).begins_with("RV_"):
+			var box: AABB = (piece["node"] as Node3D).transform * CityKit.bounds(piece["nom"])
+			taken.append(Rect2(box.position.x, box.position.z, box.size.x, box.size.z))
+	var order := 0
+	for link in UNIO.links(_id()):
+		var data := link.duplicate()
+		data["fons_y"] = FAR_Y + float((taula("FONS", {}) as Dictionary).get("y", 0.0))
+		var other: Node3D = (load("res://scripts/ciutats/districte_vei.gd") as GDScript).new()
+		other.name = "Vei_%s" % link["id"]
+		other.set("dades", load(UNIO.TABLE % link["id"]))
+		other.set("unio", data)
+		other.set("ordre", order)
+		other.set("ocupat", taken)
+		add_child(other)
+		for task: Callable in other.call("tasques"):
+			task.call()
+			if per_trams: await _respira()
+		order += 1
 
 
 ## Sol d'un interior amb claraboia: `[alçada, gir, energia]`.
@@ -139,7 +206,19 @@ func _roda(row: Array) -> void:
 
 ## Pas cap a un altre lloc: s'hi va travessant-lo, sense cap tecla.
 func _sortida(row: Array) -> void:
+	if row[0] == "mapa":
+		var gate := GATE.new()
+		gate.name = "PortaCami"
+		gate.position = Vector3(row[3], float(row[4]) + EXIT_HEIGHT * 0.5, row[5])
+		gate.size = Vector3(row[6], EXIT_HEIGHT, row[7])
+		add_child(gate)
+		return
 	var trigger := EXIT.new()
+	if fusiona:
+		for link in UNIO.links(_id()):
+			if link["id"] == row[0] and link["arrival"] == row[1]:
+				trigger = SEAMLESS.new()
+				trigger.unio = link
 	trigger.name = "Sortida_%s" % row[0]
 	trigger.scene_path = TRANSITIONS.scene_path(row[0])
 	trigger.arrival_id = row[1]
@@ -190,10 +269,12 @@ func _fons(cfg: Dictionary) -> void:
 		var hole: Array = cfg.get("forat", [0.0, 0.0, 0.0, 0.0])
 		for r: Array in [[-FAR_SIZE, FAR_SIZE, -FAR_SIZE, hole[2]], [-FAR_SIZE, FAR_SIZE, hole[3], FAR_SIZE],
 				[-FAR_SIZE, hole[0], hole[2], hole[3]], [hole[1], FAR_SIZE, hole[2], hole[3]]]:
-			if r[1] > r[0] and r[3] > r[2]:
-				_b.lamina(Rect2(r[0], r[2], r[1] - r[0], r[3] - r[2]), FAR_Y + float(cfg.get("y", 0.0)), cfg["terra"], "TerraLluny")
+			if r[1] <= r[0] or r[3] <= r[2]:
+				continue
+			for free: Rect2 in _sense_mar(Rect2(r[0], r[2], r[1] - r[0], r[3] - r[2]), float(cfg.get("y", 0.0))):
+				_b.lamina(free, FAR_Y + float(cfg.get("y", 0.0)), cfg["terra"], "TerraLluny")
 	if cfg.has("barri"):
-		FAR.build(self, cfg["barri"], cfg.get("forat", [0.0, 0.0, 0.0, 0.0]))
+		FAR.build(self, _barri(cfg["barri"]), cfg.get("forat", [0.0, 0.0, 0.0, 0.0]))
 	if cfg.has("serra"):
 		var s: Dictionary = cfg["serra"]
 		var root := Node3D.new()
@@ -202,3 +283,37 @@ func _fons(cfg: Dictionary) -> void:
 		add_child(root)
 		HORTA.sierra(root, _b.boirina(s.get("color", Color(0.50, 0.53, 0.57))), s.get("radi", 270.0), 80.0,
 			Vector2(s.get("baix", 40.0), s.get("alt", 80.0)), s.get("arc", 1.4))
+
+
+## El barri del fons, sense cases on hi ha un districte de veritat, ni al mar, ni al camí que se'n va.
+func _barri(cfg: Dictionary) -> Dictionary:
+	var out := cfg.duplicate()
+	var closed: Array = cfg.get("sense", []).duplicate()
+	var rects: Array[Rect2] = []
+	if fusiona:
+		for link in UNIO.links(_id()):
+			rects.append(VEI_AREA.empremta(link))
+			rects.append_array(VEI_AREA.mars(link))
+	for row: Array in taula("SORTIDES", []):
+		if row[0] == "mapa":
+			rects.append(VEI_AREA.cami(row, taula("LIMITS", [50.0, -50.0, 50.0])))
+	for row: Array in taula("AIGUA", []):
+		rects.append(Rect2(row[0], row[2], row[1] - row[0], row[3] - row[2]))
+	for r in rects:
+		closed.append([r.position.x, r.end.x, r.position.y, r.end.y])
+	out["sense"] = closed
+	return out
+
+
+## Trossos de `area` que no cauen damunt del mar d'un districte veí, si aquest mar és més avall.
+func _sense_mar(area: Rect2, y: float) -> Array[Rect2]:
+	var pieces: Array[Rect2] = [area]
+	if not fusiona:
+		return pieces
+	for link in UNIO.links(_id()):
+		for sea: Rect2 in VEI_AREA.mars(link, FAR_Y + y):
+			var next: Array[Rect2] = []
+			for p in pieces:
+				next.append_array(VEI_AREA.resta(p, sea))
+			pieces = next
+	return pieces

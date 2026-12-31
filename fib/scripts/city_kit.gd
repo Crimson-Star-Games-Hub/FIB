@@ -26,14 +26,14 @@ const KITS := {
 	"GRX_": {"root": "res://assets/models/ciutats/grx/", "modules": [
 		"grx_albaicin", "grx_carlesv", "grx_consell", "grx_coves", "grx_fites", "grx_fites2", "grx_muralla", "grx_palau"]},
 	"VLC_": {"root": "res://assets/models/ciutats/vlc/", "modules": [
-		"vlc_aigua", "vlc_cabanyal", "vlc_fites", "vlc_fites2", "vlc_marques", "vlc_port", "vlc_vaixell"]},
+		"vlc_aigua", "vlc_cabanyal", "vlc_fites", "vlc_fites2", "vlc_marques", "vlc_port", "vlc_ruina", "vlc_vaixell"]},
 	"MZ_": {"root": "res://assets/models/ciutats/mz/", "modules": [
-		"mz_barri", "mz_fites", "mz_granvia", "mz_salvatge", "mz_torres", "mz_ventas", "mz_zonacero"]},
+		"mz_barri", "mz_fites", "mz_granvia", "mz_metro", "mz_ruina", "mz_salvatge", "mz_torres", "mz_ventas", "mz_zonacero"]},
 	"ZGZ_": {"root": "res://assets/models/ciutats/zgz/", "modules": [
-		"zgz_ciutat", "zgz_civic", "zgz_fites", "zgz_interior", "zgz_pati", "zgz_pilar", "zgz_poligon", "zgz_riba", "zgz_riu"]},
+		"zgz_ciutat", "zgz_civic", "zgz_fites", "zgz_interior", "zgz_pati", "zgz_pilar", "zgz_poligon", "zgz_riba", "zgz_riu", "zgz_ruina"]},
 	"BCN_": {"root": "res://assets/models/ciutats/bcn/", "modules": [
 		"bcn_arbrat", "bcn_carrer", "bcn_eixample", "bcn_escates", "bcn_fites", "bcn_fites2", "bcn_illa", "bcn_interior",
-		"bcn_modernisme", "bcn_patis", "bcn_port", "bcn_portals", "bcn_vella"]},
+		"bcn_metro", "bcn_modernisme", "bcn_patis", "bcn_port", "bcn_portals", "bcn_ruina", "bcn_vella"]},
 }
 const MODULES: Array[String] = [
 	"kit_arrabal", "kit_arrabal_mercado", "kit_calle", "kit_calle2", "kit_carretera", "kit_casco",

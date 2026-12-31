@@ -12,9 +12,9 @@ extends RefCounted
 
 const HORA := 9.0
 const ARRIBADA := [0.0, 0.2, 58.6, 0.0]
-const LIMITS := [48.0, -58.0, 64.6]
+const LIMITS := [48.0, -58.0, 65.4]
 const SORTIDES := [
-	["barcelona", &"barcelona_from_montjuic", "L'EIXAMPLE", 0.0, 0.0, 63.4, 6.0, 1.2],
+	["barcelona", &"barcelona_from_montjuic", "L'EIXAMPLE", 0.0, 0.0, 63.2, 6.0, 1.2],
 ]
 const COLOR_LLUM := Color(0.95, 0.94, 0.90)
 

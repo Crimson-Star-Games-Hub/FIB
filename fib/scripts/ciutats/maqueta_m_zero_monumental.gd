@@ -10,9 +10,10 @@ extends RefCounted
 
 const HORA := 18.2
 const ARRIBADA := [0.0, 0.2, 57.0, 0.0]
-const LIMITS := [62.0, -58.0, 65.0]
+const LIMITS := [62.0, -58.0, 65.6]
 const SORTIDES := [
 	["m_zero", &"m_zero_from_monumental", "VÍA DE LOS TROFEOS", 0.0, 0.0, 63.6, 6.0, 1.4],
+	["m_zero_metro", &"m_zero_metro_from_monumental", "EL METRO", 24.0, -1.0, 46.4, 2.6, 1.4],
 ]
 const COLOR_LLUM := Color(1.0, 0.46, 0.16)
 
@@ -77,7 +78,7 @@ const PECES := [
 	["HOR_ContrafuerteCoches", -51.4, 0, -46.0, 0],
 	["MZ_PlantaVagones", -48.0, 0, 44.0, 90],
 	["MZ_CasaLadrillo", -42.0, 0, 12.0, 0],
-	["MZ_CasaLadrillo", -50.2, 0, 12.0, 0],
+	["MZ_CasaLadrilloRuina", -50.2, 0, 12.0, 0],
 
 	# --- Sala del tron, corrala i presons ---------------------------------------------------------
 	["MZ_SalaTrono", 40.0, 0, -6.0, 0],
@@ -88,7 +89,7 @@ const PECES := [
 	["MZ_CasaLadrillo", 40.0, 0, -21.0, 0],
 	["MZ_Corrala", 50.0, 0, 22.0, -90],
 	["MZ_MedianeraAbierta", 47.0, 0, 40.0, -90],
-	["MZ_CasaLadrillo", 48.0, 0, 51.0, -90],
+	["MZ_CasaLadrilloRuina", 48.0, 0, 51.0, -90],
 	["HOR_JaulaPresos", 52.6, 0, -4.0, -90],
 	["HOR_JaulaPresos", 52.6, 0, -9.0, -90],
 	["HOR_JaulaPresos", 52.6, 0, -14.0, -90],

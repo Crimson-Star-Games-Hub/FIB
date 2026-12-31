@@ -40,9 +40,10 @@ func _init() -> void:
 	], MAP_BLOCKS)
 	default_arrival = &"fast_travel_barcelona"
 	arrivals = {
+		"barcelona_from_metro": {"position": Vector3(4.0, 0.1, 39.0), "yaw": PI},
 		"fast_travel_barcelona": {"position": Vector3(0.0, 0.1, 63.0), "yaw": 0.0},
 		"barcelona_from_port": {"position": Vector3(0.0, 0.1, 63.0), "yaw": 0.0},
-		"barcelona_from_montjuic": {"position": Vector3(-50.0, 0.1, 3.9), "yaw": -PI * 0.75},
+		"barcelona_from_montjuic": {"position": Vector3(-50.0, 0.1, 6.6), "yaw": -PI * 0.5},
 		"barcelona_from_vella": {"position": Vector3(46.0, 0.1, 0.9), "yaw": PI * 0.5},
 	}
 	soundscape = {

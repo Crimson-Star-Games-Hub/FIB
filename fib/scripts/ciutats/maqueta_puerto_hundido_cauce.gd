@@ -10,7 +10,7 @@ extends RefCounted
 
 const HORA := 17.6
 const ARRIBADA := [0.0, 0.6, 60.0, 0.0]
-const LIMITS := [52.0, -58.0, 66.0]
+const LIMITS := [52.0, -58.0, 67.0]
 const SORTIDES := [
 	["puerto_hundido", &"puerto_hundido_from_cauce", "EL CABANYAL", 0.0, 0.5, 64.6, 6.0, 1.4],
 ]
@@ -75,19 +75,19 @@ const PECES := [
 	# --- Riba sud --------------------------------------------------------------------------------------
 	["VLC_CasaCantonada", -12.0, 0, 52.6, 180, {"clavada": true}],
 	["VLC_CasaVerda", 12.0, 0, 52.6, 180, {"clavada": true}],
-	["VLC_CasaBlava", 21.0, 0, 52.6, 180, {"clavada": true}],
+	["VLC_CasaSenseSostre", 21.0, 0, 52.6, 180, {"clavada": true}],
 	["VLC_CasaBlava", -21.0, 0, 52.6, 180, {"clavada": true}],
-	["VLC_CasaVerda", -30.0, 0, 52.6, 180, {"clavada": true}],
+	["VLC_CasaEsventrada", -30.0, 0, 52.6, 180, {"clavada": true}],
 	["VLC_CasaEsventrada", 30.0, 0, 52.6, 180, {"clavada": true}],
 	["VLC_Barraca", 41.0, 0, 52.0, 180, {"clavada": true}],
 	["VLC_CasaEnfonsada", -38.0, 0, 36.0, 180],
 	["VLC_CasaBarcassa", 14.0, 0, 41.8, 180],
 	# --- Riba nord ----------------------------------------------------------------------------------------
 	["VLC_CasaVerda", -18.0, 0, -38.0, 0, {"clavada": true}],
-	["VLC_CasaBlava", -27.0, 0, -38.0, 0, {"clavada": true}],
-	["VLC_CasaVerda", -36.0, 0, -38.0, 0, {"clavada": true}],
+	["VLC_CasaSenseSostre", -27.0, 0, -38.0, 0, {"clavada": true}],
+	["VLC_CasaEsventrada", -36.0, 0, -38.0, 0, {"clavada": true}],
 	["VLC_CasaBlava", 18.0, 0, -38.0, 0, {"clavada": true}],
-	["VLC_CasaVerda", 27.0, 0, -38.0, 0, {"clavada": true}],
+	["VLC_CasaSenseSostre", 27.0, 0, -38.0, 0, {"clavada": true}],
 	["VLC_CasaEsventrada", 36.0, 0, -38.0, 0, {"clavada": true}],
 	["VLC_Micalet", 24.0, 0, -86.0, 0, {"fons": true}],
 	["VLC_MercatCentral", -26.0, 0, -80.0, 0, {"fons": true}],

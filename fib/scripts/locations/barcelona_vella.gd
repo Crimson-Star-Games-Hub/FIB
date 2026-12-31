@@ -36,6 +36,7 @@ func _init() -> void:
 	], MAP_BLOCKS)
 	default_arrival = &"barcelona_vella_from_barcelona"
 	arrivals = {
+		"barcelona_vella_from_metro": {"position": Vector3(-15.5, 0.2, 15.2), "yaw": -PI * 0.5},
 		"barcelona_vella_from_barcelona": {"position": Vector3(0.0, 0.2, 60.0), "yaw": 0.0},
 	}
 	_portal(["barcelona_vella", "barcelona", 52.8, 0.0, "La Ciutat Vella"], [0.0, 65.0, "Sortida a l'Eixample"])

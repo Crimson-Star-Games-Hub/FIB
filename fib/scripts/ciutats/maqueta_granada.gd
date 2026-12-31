@@ -11,11 +11,11 @@ extends RefCounted
 
 const HORA := 17.4
 const ARRIBADA := [0.0, 0.2, 61.5, 0.0]
-const LIMITS := [50.5, -61.0, 69.0]
+const LIMITS := [51.2, -61.0, 69.0]
 const DESCOBREIX := &"granada"
 ## Al sud es torna a Ciudad Caos; a ponent hi ha la Vega i a llevant el Sacromonte.
 const SORTIDES := [
-	["caos_ensanche", &"caos_ensanche_from_granada", "EL ENSANCHE", 0.0, 0.0, 67.6, 6.0, 1.4],
+	["mapa", &"", "", 0.0, 0.0, 67.6, 6.0, 1.4],
 	["granada_vega", &"granada_vega_from_granada", "LA VEGA", -49.2, 0.0, 48.0, 1.4, 6.0],
 	["granada_sacromonte", &"granada_sacromonte_from_granada", "EL SACROMONTE", 49.2, 0.0, 48.0, 1.4, 6.0],
 ]

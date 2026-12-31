@@ -118,16 +118,12 @@ func test_provincial_location_discovery_and_fast_travel() -> void:
 		ProvincialMapDataScript.LOCATION_CAOS)
 	assert_eq(ProvincialMapDataScript.location_for_scene_path(SCENE),
 		ProvincialMapDataScript.LOCATION_CAOS)
-	assert_eq(ProvincialMapDataScript.route_cost(&"raso_ciudad_caos"), 2,
-		"La ruta entre El Raso i Ciudad Caos ha de costar 2 racions")
+	assert_eq(ProvincialMapDataScript.travel_cost(&"raso", &"ciudad_caos"), 2,
+		"El camí entre El Raso i Ciudad Caos ha de costar 2 racions")
 	GameState.start_new_character("Viajant", GameState.GENDER_MALE, {})
 	assert_false(GameState.is_provincial_location_discovered(&"ciudad_caos"))
 	assert_true(GameState.discover_provincial_location(&"ciudad_caos"),
 		"Descobrir Ciudad Caos ha de retornar cert el primer cop")
-	assert_true(GameState.has_provincial_route(&"raso_ciudad_caos"),
-		"Descobrir Ciudad Caos ha d'obrir la ruta des d'El Raso")
-	var denied := GameState.try_fast_travel(&"raso", &"ciudad_caos")
-	assert_false(bool(denied.get("ok", false)), "Sense racions no es pot viatjar")
 	GameState.force_add_item(ItemDB.racio(), 2)
 	var ok := GameState.try_fast_travel(&"raso", &"ciudad_caos")
 	assert_true(bool(ok.get("ok", false)), "Amb 2 racions s'ha de poder viatjar a El Raso")

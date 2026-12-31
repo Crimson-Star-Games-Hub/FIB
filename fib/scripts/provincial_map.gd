@@ -1,7 +1,8 @@
 class_name ProvincialMap
 extends Control
-## Mapes **provincial** i **global** de FIB, en 2D art decó: els llocs, les rutes que els
-## uneixen i l'estat de cada un (descobert, actual, seleccionat o per descobrir).
+## Mapes **provincial** i **global** de FIB, en 2D art decó: els llocs, l'estat de cada un
+## (descobert, actual, seleccionat o per descobrir) i **un sol camí**: el que va d'on és el jugador
+## al lloc assenyalat o triat. Així el mapa queda net per moltes províncies que hi hagi.
 ## El provincial mostra la província del lloc seleccionat; el global, la península amb la
 ## capital de cada província. El dibuix de fons és a `map_backdrop.gd`.
 ##
@@ -19,19 +20,30 @@ const INK := Color(0.04, 0.04, 0.05)
 const TEXT_SOFT := Color(0.9, 0.85, 0.75)
 const TEXT_MUTED := Color(0.50, 0.47, 0.40)
 const NODE_FILL := Color(0.10, 0.085, 0.06, 0.98)
-const NODE_LOCKED := Color(0.065, 0.063, 0.06, 0.96)
 const HIT_RADIUS := 40.0
 const NODE_RADIUS := 21.0
+## Amb més nodes que aquests, el medalló s'encongeix fins a la mida petita.
+const CROWDED_FROM := 9
+const NODE_RADIUS_SMALL := 12.0
+const UNKNOWN_SIZE := 6.0
+const LABEL_SIZE := 14
+## Camí: fletxa de la corba (part de la distància), píxels de cada ratlla i del seu buit, i velocitat.
+const PATH_BEND := 0.16
+const PATH_DASH := 9.0
+const PATH_GAP := 7.0
+const PATH_SPEED := 16.0
+const PATH_REDRAW := 0.05
 const TOP_MARGIN := 66.0
 const BOTTOM_MARGIN := 54.0
 
 ## Cert al mapa global. Buit de província: la del lloc seleccionat.
 var _global := false
 var _discovered: Dictionary = {}
-var _routes: Dictionary = {}
 var _current_location: StringName = &""
 var _selected_location: StringName = &""
 var _hovered_location: StringName = &""
+var _path_phase := 0.0
+var _since_draw := 0.0
 
 
 func _ready() -> void:
@@ -43,14 +55,24 @@ func _ready() -> void:
 
 ## Actualitza l'estat que es dibuixa. No muta `GameState`.
 func set_state(current_location: StringName, discovered: Dictionary,
-		unlocked_routes: Dictionary, selected_location: StringName = &"", global_view := false) -> void:
+		selected_location: StringName = &"", global_view := false) -> void:
 	_global = global_view
 	_current_location = current_location if ProvincialMapDataScript.has_location(current_location) else &""
 	_discovered = discovered.duplicate(true)
-	_routes = unlocked_routes.duplicate(true)
 	if ProvincialMapDataScript.has_location(selected_location):
 		_selected_location = selected_location
 	queue_redraw()
+
+
+## Fa avançar les ratlles del camí. Només redibuixa quan n'hi ha un de visible.
+func _process(delta: float) -> void:
+	if not is_visible_in_tree() or GameSettings.access[&"reduced_motion"] or travel_path().is_empty():
+		return
+	_path_phase = fposmod(_path_phase + delta * PATH_SPEED, PATH_DASH + PATH_GAP)
+	_since_draw += delta
+	if _since_draw >= PATH_REDRAW:
+		_since_draw = 0.0
+		queue_redraw()
 
 
 func selected_location() -> StringName:
@@ -133,8 +155,50 @@ func _is_discovered(location_id: StringName) -> bool:
 	return bool(_discovered.get(String(location_id), false))
 
 
-func _route_open(route: Dictionary) -> bool:
-	return bool(_routes.get(String(route.get("id", "")), false))
+func node_radius() -> float:
+	var extra := shown_locations().size() - CROWDED_FROM
+	return NODE_RADIUS if extra <= 0 else maxf(NODE_RADIUS_SMALL, NODE_RADIUS - float(extra))
+
+
+## Node que representa un lloc en aquesta vista: al mapa global, la capital de la seva província.
+func _node_of(location_id: StringName) -> StringName:
+	return ProvincialMapDataScript.capital_of(ProvincialMapDataScript.province_of(location_id)) if _global else location_id
+
+
+## Camí que es dibuixa: `{from, to, cost}`, o buit si no n'hi ha cap. Mana el lloc que s'assenyala.
+func travel_path() -> Dictionary:
+	if _current_location == &"":
+		return {}
+	var from := _node_of(_current_location)
+	for target: StringName in [_hovered_location, _selected_location]:
+		if target == &"" or target == from or not _is_discovered(target):
+			continue
+		if from in shown_locations() and target in shown_locations():
+			return {"from": from, "to": target, "cost": ProvincialMapDataScript.travel_cost(_current_location, target)}
+	return {}
+
+
+## Lloc per a cada nom sense que en tapi cap altre ni cap node: a sota, a sobre, a la dreta o a
+## l'esquerra. `sizes` és la mida de cada text; qui no hi cap es queda sense nom (`Rect2()`).
+static func layout_labels(points: Array, sizes: Array, radius: float, view: Vector2) -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	var frame := Rect2(Vector2(10.0, 10.0), view - Vector2(20.0, 20.0))
+	var pad := radius + 5.0
+	for i in points.size():
+		var p: Vector2 = points[i]
+		var box: Vector2 = sizes[i]
+		var found := Rect2()
+		for corner: Vector2 in [Vector2(-box.x * 0.5, pad), Vector2(-box.x * 0.5, -pad - box.y),
+				Vector2(pad, -box.y * 0.5), Vector2(-pad - box.x, -box.y * 0.5)]:
+			var rect := Rect2(p + corner, box)
+			var free := frame.encloses(rect) and not out.any(func(o: Rect2) -> bool: return o.intersects(rect))
+			for other: Vector2 in points:
+				free = free and (other == p or not rect.grow(radius).has_point(other))
+			if free:
+				found = rect
+				break
+		out.append(found)
+	return out
 
 
 # --- Dibuix -------------------------------------------------------------------
@@ -152,148 +216,118 @@ func _draw() -> void:
 	Backdrop.frame(self, view)
 	if font != null:
 		_draw_center_text(font, "N", Vector2(view.x - 34.0, 60.0), 10, GOLD_DIM)
-	_draw_routes(font)
+	_draw_path()
 	_draw_nodes(font)
+	_draw_path_badge(font)
 	_draw_header_and_legend(view, font)
 
 
-func _draw_routes(font: Font) -> void:
-	for route in ProvincialMapDataScript.ROUTES:
-		var a: StringName = StringName(route.get("a", &""))
-		var b: StringName = StringName(route.get("b", &""))
-		if ProvincialMapDataScript.is_global_route(route) != _global or (not _global and not a in shown_locations()):
-			continue
-		var pa := location_screen_pos(a)
-		var pb := location_screen_pos(b)
-		var route_id := StringName(route.get("id", &""))
-		var open := _route_open(route)
-		var involves_selected := _selected_location == a or _selected_location == b
-		var ctrl := _route_control(pa, pb, route_id)
-		var points := _bezier_points(pa, pb, ctrl, 28)
-		if open:
-			_draw_polyline(points, Color(INK.r, INK.g, INK.b, 0.9), 5.0)
-			var color := GOLD_BRIGHT if involves_selected else GOLD
-			_draw_polyline(points, color, 2.6 if involves_selected else 2.0)
-			# Petites fletxes/diamants al llarg de la ruta oberta.
-			for t in [0.30, 0.70]:
-				var p := _bezier_point(pa, pb, ctrl, float(t))
-				draw_circle(p, 2.4, GOLD_BRIGHT if involves_selected else GOLD)
-		else:
-			_draw_dashed_polyline(points, Color(0.42, 0.38, 0.30, 0.55), 1.4)
-		# Etiqueta de cost al punt mig de la corba.
-		var mid := _bezier_point(pa, pb, ctrl, 0.5)
-		var cost := int(route.get("cost", 0))
-		var text := _cost_label(cost)
-		_draw_route_badge(font, mid, text, open, open and involves_selected)
+## Camí d'on és el jugador al lloc triat: corba de ratlles que avancen cap al destí.
+func _draw_path() -> void:
+	var path := travel_path()
+	if path.is_empty():
+		return
+	var points := _path_points(path)
+	draw_polyline(points, Color(INK.r, INK.g, INK.b, 0.9), 6.0, true)
+	var travelled := -_path_phase
+	for i in points.size() - 1:
+		travelled += points[i].distance_to(points[i + 1])
+		if fposmod(travelled, PATH_DASH + PATH_GAP) < PATH_DASH:
+			draw_line(points[i], points[i + 1], GOLD_BRIGHT, 2.6, true)
 
 
-func _route_control(pa: Vector2, pb: Vector2, route_id: StringName) -> Vector2:
-	var mid := (pa + pb) * 0.5
-	if route_id == &"naufragi_camp_vandals":
-		# La ruta directa passa per sota de les etiquetes dels nodes.
-		return mid + Vector2(0.0, 170.0)
-	if route_id == &"ciudad_caos_granada":
-		# El cost queda per sobre dels dos nodes, que són a prop.
-		return mid + Vector2(-30.0, -110.0)
-	if route_id == &"ciudad_caos_zaragoza":
-		# Passa per terra i sense tapar els noms.
-		return mid + Vector2(-120.0, 0.0)
-	if route_id == &"ciudad_caos_puerto_hundido":
-		return mid + Vector2(230.0, 20.0)
-	if route_id == &"ciudad_caos_m_zero":
-		return mid + Vector2(-14.0, 14.0)
-	if route_id == &"puerto_hundido_barcelona":
-		return mid + Vector2(60.0, 40.0)
-	if route_id == &"zaragoza_barcelona":
-		return mid + Vector2(0.0, -50.0)
-	if route_id == &"raso_naufragi":
-		return mid + Vector2(0.0, -14.0)
-	if route_id == &"raso_camp_vandals":
-		return mid + Vector2(0.0, 14.0)
-	return mid
-
-
-func _bezier_point(pa: Vector2, pb: Vector2, ctrl: Vector2, t: float) -> Vector2:
-	var u := 1.0 - t
-	return pa * (u * u) + ctrl * (2.0 * u * t) + pb * (t * t)
-
-
-func _bezier_points(pa: Vector2, pb: Vector2, ctrl: Vector2, steps: int) -> PackedVector2Array:
+## Punts de la corba, a un parell de píxels l'un de l'altre. Sempre es corba cap amunt, lluny dels noms.
+func _path_points(path: Dictionary) -> PackedVector2Array:
+	var a := location_screen_pos(path["from"])
+	var b := location_screen_pos(path["to"])
+	var way := (b - a).normalized()
+	a += way * node_radius()
+	b -= way * node_radius()
+	var bend := way.orthogonal() * a.distance_to(b) * PATH_BEND
+	var ctrl := (a + b) * 0.5 + (bend if bend.y < 0.0 else -bend) * 2.0
 	var out := PackedVector2Array()
-	for i in range(steps + 1):
-		out.append(_bezier_point(pa, pb, ctrl, float(i) / float(steps)))
+	var steps := maxi(8, int(a.distance_to(b) / 2.0))
+	for i in steps + 1:
+		var t := float(i) / float(steps)
+		out.append(a.lerp(ctrl, t).lerp(ctrl.lerp(b, t), t))
 	return out
 
 
-func _draw_polyline(points: PackedVector2Array, color: Color, width: float) -> void:
-	if points.size() < 2:
+func _draw_path_badge(font: Font) -> void:
+	var path := travel_path()
+	if font == null or path.is_empty():
 		return
-	draw_polyline(points, color, width, true)
+	var cost := int(path["cost"])
+	var text := "1 ració" if cost == 1 else "%d racions" % cost
+	var points := _path_points(path)
+	var pos := points[points.size() / 2]
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+	var box := Rect2(pos - Vector2(width * 0.5 + 9.0, 11.0), Vector2(width + 18.0, 22.0))
+	draw_rect(box, Color(0.035, 0.032, 0.028, 0.96), true)
+	draw_rect(box, GOLD_BRIGHT, false, 1.2)
+	draw_string(font, box.position + Vector2(9.0, 15.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GOLD_BRIGHT)
 
 
-func _draw_dashed_polyline(points: PackedVector2Array, color: Color, width: float) -> void:
-	for i in range(0, points.size() - 1, 2):
-		draw_line(points[i], points[i + 1], color, width, true)
-
-
-func _cost_label(cost: int) -> String:
-	return "1 ració" if cost == 1 else "%d racions" % cost
-
-
-func _draw_route_badge(font: Font, pos: Vector2, text: String, open: bool,
-		highlight: bool) -> void:
-	if font == null:
-		return
-	var fsize := 11
-	var ts := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
-	var box := Rect2(pos - Vector2(ts.x * 0.5 + 9.0, 10.0), Vector2(ts.x + 18.0, 20.0))
-	draw_rect(box, Color(0.035, 0.032, 0.028, 0.95), true)
-	draw_rect(box, GOLD_BRIGHT if highlight else (GOLD if open else GOLD_DIM), false, 1.2)
-	var color := GOLD_BRIGHT if highlight else (GOLD if open else TEXT_MUTED)
-	draw_string(font, Vector2(box.position.x + 9.0, box.position.y + 14.0), text,
-		HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, color)
-
-
+## Els llocs descoberts porten medalló i nom. Els altres són una marca petita, i només diuen com es
+## diuen quan s'hi passa per sobre o es trien.
 func _draw_nodes(font: Font) -> void:
-	for location_id in shown_locations():
-		var data := ProvincialMapDataScript.location(location_id)
-		if data.is_empty():
+	var radius := node_radius()
+	var here := _node_of(_current_location) if _current_location != &"" else &""
+	var points: Array = []
+	var sizes: Array = []
+	var texts: Array[String] = []
+	# Primer els importants: si algun nom no hi cap, que sigui el d'un altre.
+	var order := shown_locations()
+	order.sort_custom(func(a: StringName, b: StringName) -> bool: return _rank(a, here) > _rank(b, here))
+	for location_id in order:
+		var focus := location_id in [_selected_location, _hovered_location]
+		var text := ProvincialMapDataScript.display_name(location_id) if _is_discovered(location_id) or focus else ""
+		points.append(location_screen_pos(location_id))
+		texts.append(text)
+		sizes.append(Vector2.ZERO if text.is_empty() or font == null else
+			Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x + 6.0, 32.0 if location_id == here else 18.0))
+	var labels := layout_labels(points, sizes, radius, size)
+	for i in order.size():
+		var location_id := order[i]
+		_draw_node(location_id, points[i], radius, location_id == here)
+		if texts[i].is_empty() or labels[i].size == Vector2.ZERO:
 			continue
-		var p := location_screen_pos(location_id)
-		var discovered := _is_discovered(location_id)
-		# Al mapa global, la capital representa tota la seva província.
-		var is_current := _current_location == location_id or (_global and _current_location != &""
-			and ProvincialMapDataScript.province_of(_current_location) == ProvincialMapDataScript.province_of(location_id))
-		var selected := _selected_location == location_id
-		var hovered := _hovered_location == location_id
-		if selected:
-			draw_circle(p, NODE_RADIUS + 10.0, Color(GOLD.r, GOLD.g, GOLD.b, 0.14))
-		if is_current:
-			draw_arc(p, NODE_RADIUS + 7.0, 0.0, TAU, 32, GOLD_BRIGHT, 2.2)
-		# Medalló del node.
-		var fill := NODE_FILL if discovered else NODE_LOCKED
-		draw_circle(p, NODE_RADIUS, fill)
-		var ring := GOLD_BRIGHT if selected else (GOLD if (discovered or hovered) else TEXT_MUTED)
-		draw_arc(p, NODE_RADIUS, 0.0, TAU, 28, ring, 2.4 if selected else 1.8)
-		# Rombe interior art decó.
-		var d := 9.0
-		var diamond := PackedVector2Array([
-			p + Vector2(0, -d), p + Vector2(d, 0), p + Vector2(0, d), p + Vector2(-d, 0),
-		])
-		if discovered:
-			draw_colored_polygon(diamond, GOLD_BRIGHT if selected else GOLD)
-		else:
-			draw_polyline(PackedVector2Array([diamond[0], diamond[1], diamond[2], diamond[3], diamond[0]]),
-				TEXT_MUTED, 1.4, true)
-		# Nom de la ubicació.
-		var label := String(data.get("name", ""))
-		var color := (GOLD_BRIGHT if selected else (TEXT_SOFT if discovered else TEXT_MUTED))
-		var fsize := 15 if selected else 14
-		_draw_center_text(font, label, p + Vector2(0.0, NODE_RADIUS + 20.0), fsize, color)
-		# Estat curt a sota.
-		var status := "ETS AQUÍ" if is_current else ("Descobert" if discovered else "Per descobrir")
-		var status_color := GOLD if is_current else (GOLD_DIM if discovered else TEXT_MUTED)
-		_draw_center_text(font, status, p + Vector2(0.0, NODE_RADIUS + 36.0), 10, status_color)
+		var selected := location_id == _selected_location
+		var top := labels[i].position + Vector2(labels[i].size.x * 0.5, 9.0)
+		_draw_center_text(font, texts[i], top, LABEL_SIZE,
+			GOLD_BRIGHT if selected else (TEXT_SOFT if _is_discovered(location_id) else TEXT_MUTED))
+		if location_id == here:
+			_draw_center_text(font, "ETS AQUÍ", top + Vector2(0.0, 15.0), 10, GOLD)
+
+
+func _rank(location_id: StringName, here: StringName) -> int:
+	return int(location_id == _selected_location) * 8 + int(location_id == _hovered_location) * 4 \
+		+ int(location_id == here) * 2 + int(_is_discovered(location_id))
+
+
+func _draw_node(location_id: StringName, p: Vector2, radius: float, is_current: bool) -> void:
+	var selected := _selected_location == location_id
+	var hovered := _hovered_location == location_id
+	var d := UNKNOWN_SIZE
+	if not _is_discovered(location_id):
+		if selected or hovered:
+			draw_arc(p, UNKNOWN_SIZE + 6.0, 0.0, TAU, 24, GOLD_DIM, 1.4)
+		draw_polyline(_diamond(p, d, true), GOLD_DIM if selected or hovered else TEXT_MUTED, 1.3, true)
+		return
+	if selected:
+		draw_circle(p, radius + 9.0, Color(GOLD.r, GOLD.g, GOLD.b, 0.14))
+	if is_current:
+		draw_arc(p, radius + 6.0, 0.0, TAU, 32, GOLD_BRIGHT, 2.2)
+	draw_circle(p, radius, NODE_FILL)
+	draw_arc(p, radius, 0.0, TAU, 28, GOLD_BRIGHT if selected or hovered else GOLD, 2.4 if selected else 1.8)
+	draw_colored_polygon(_diamond(p, radius * 0.43, false), GOLD_BRIGHT if selected else GOLD)
+
+
+func _diamond(p: Vector2, d: float, closed: bool) -> PackedVector2Array:
+	var out := PackedVector2Array([p + Vector2(0, -d), p + Vector2(d, 0), p + Vector2(0, d), p + Vector2(-d, 0)])
+	if closed:
+		out.append(out[0])
+	return out
 
 
 func _draw_header_and_legend(view: Vector2, font: Font) -> void:
@@ -308,7 +342,7 @@ func _draw_header_and_legend(view: Vector2, font: Font) -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 18, GOLD)
 		draw_string(font, Vector2(22.0, 51.0), subtitle,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, GOLD_DIM)
-	var legend := "◆ Descobert   ◇ Per descobrir   ━ Ruta oberta   ┄ Ruta per obrir"
+	var legend := "◆ Descobert   ◇ Per descobrir   ┄ Camí fins al lloc triat"
 	if font != null:
 		draw_string(font, Vector2(22.0, view.y - 20.0), legend,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, TEXT_MUTED)

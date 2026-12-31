@@ -7,12 +7,12 @@ const Library := preload("res://scripts/ambience_sound_library.gd")
 const IDS := [
 	"puerto_hundido", "puerto_hundido_cauce", "puerto_hundido_dique", "puerto_hundido_llotja",
 	"m_zero", "m_zero_monumental", "m_zero_metro",
-	"barcelona", "barcelona_vella", "barcelona_port", "barcelona_montjuic",
+	"barcelona", "barcelona_vella", "barcelona_port", "barcelona_montjuic", "barcelona_metro",
 ]
-const INTERIORS := ["puerto_hundido_llotja", "m_zero_metro"]
+const INTERIORS := ["puerto_hundido_llotja", "m_zero_metro", "barcelona_metro"]
 ## Ciutat: [des d'on s'hi va, racions, escena on hi ha la fita que la descobreix].
 const TRIPS := {
-	&"puerto_hundido": [&"ciudad_caos", 3, "res://scripts/caos_estacion_world.gd"],
+	&"puerto_hundido": [&"ciudad_caos", 2, "res://scripts/caos_estacion_world.gd"],
 	&"m_zero": [&"ciudad_caos", 4, "res://scripts/caos_estacion_world.gd"],
 	&"barcelona": [&"puerto_hundido", 3, "res://scripts/ciutats/maqueta_puerto_hundido_dique.gd"],
 }
@@ -45,6 +45,9 @@ func test_exits_lead_to_known_arrivals_and_back() -> void:
 	var links := {}
 	for id: String in IDS:
 		for row: Array in _table(id).get("SORTIDES", []):
+			if row[0] == "mapa":
+				links["%s>mapa" % id] = true
+				continue
 			var arrival := SceneTransitions.arrival(row[1])
 			assert_eq(String(arrival.get("scene", "")), String(row[0]), "%s: %s" % [id, row[1]])
 			links["%s>%s" % [id, row[0]]] = true
@@ -53,8 +56,8 @@ func test_exits_lead_to_known_arrivals_and_back() -> void:
 		if id != city:
 			assert_true(links.has("%s>%s" % [city, id]), "No es pot anar a %s" % id)
 			assert_true(links.has("%s>%s" % [id, city]), "No es pot tornar de %s" % id)
-	for link: String in ["puerto_hundido>caos_estacion", "m_zero>caos_estacion", "barcelona_port>puerto_hundido_dique"]:
-		assert_true(links.has(link), "Falta la tornada sense racions %s" % link)
+	for link: String in ["puerto_hundido>mapa", "m_zero>mapa", "barcelona_port>puerto_hundido_dique"]:
+		assert_true(links.has(link), "Falta la sortida %s" % link)
 
 
 func test_arrivals_are_inside_and_away_from_exits() -> void:

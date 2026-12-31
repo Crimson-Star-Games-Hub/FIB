@@ -15,7 +15,7 @@ const LIMITS := [70.0, -88.0, 105.0]
 const DESCOBREIX := &"zaragoza"
 ## Al nord es torna a Ciudad Caos; a ponent hi ha la Aljafería, i a la plaça, l'Assemblea.
 const SORTIDES := [
-	["caos_ensanche", &"caos_ensanche_from_zaragoza", "EL ENSANCHE", 46.0, RIBA, -87.0, 6.0, 1.4],
+	["mapa", &"", "", 46.0, RIBA, -87.0, 6.0, 1.4],
 	["zaragoza_aljaferia", &"zaragoza_aljaferia_from_zaragoza", "LA ALJAFERÍA", -66.0, RIBA, 62.0, 1.4, 6.0],
 	["zaragoza_asamblea", &"zaragoza_asamblea_from_zaragoza", "ASAMBLEA DE LA CONFEDERACIÓN", 50.4, RIBA, 53.0, 1.0, 5.0],
 ]
@@ -77,7 +77,7 @@ const PECES := [
 	# --- Plaça del Pilar -----------------------------------------------------------------------
 	["ZGZ_Assemblea", 57.4, RIBA, 53.0, -90],
 	["ZGZ_CasaAlero", 62.6, RIBA, 28.6, -90],
-	["ZGZ_CasaAlero", 62.6, RIBA, 12.4, -90],
+	["ZGZ_BlocEnsorrat", 62.6, RIBA, 12.4, -90],
 	["ZGZ_MurallaRomana", -56.0, RIBA, 48.0, 90],
 	["ZGZ_MurallaRomana", -56.0, RIBA, 32.0, 90],
 	["ZGZ_TorreMudejar", -56.0, RIBA, 16.0, 90],
@@ -94,7 +94,7 @@ const PECES := [
 	["CDE_QuioscRacions", 18.4, RIBA, 60.4, 180],
 	["CDE_CarroRepartiment", 14.0, RIBA, 61.6, 20],
 	["CDE_CarroRepartiment", 43.0, RIBA, 6.0, 80],
-	["CDE_PortaControl", -66.0, RIBA, 62.0, -90],
+	["CDE_PortaControl", -66.0, RIBA, 62.0, 90],
 
 	# --- Darrere els porxos: el barri que treballa per torns ---------------------------------------
 	["ZGZ_MercatFerro", 0, RIBA, 90.0, 180],
@@ -103,7 +103,7 @@ const PECES := [
 	["ZGZ_BlocRestaurat", 60.0, RIBA, 84.0, -90],
 	["ZGZ_NauTaller", -20.6, RIBA, 84.0, 0],
 	["ZGZ_Safareig", -38.0, RIBA, 83.0, 0],
-	["ZGZ_BlocRestaurat", -58.0, RIBA, 84.0, 90],
+	["ZGZ_BlocEnsorrat", -58.0, RIBA, 84.0, 90],
 	["CDE_Bloc", 24.0, RIBA, 98.4, 180],
 	["CDE_Bloc", -24.0, RIBA, 98.4, 180],
 	["CDE_Diposit", 42.0, RIBA, 97.4, 0],
@@ -119,8 +119,8 @@ const TIRES := [
 	# Tanca del recinte: al nord, i a ponent amb la porta cap a la Aljafería
 	["CDE_Mur", 40.0, RIBA, -87, 180, 27, 4.0],
 	["CDE_Mur", 68.2, RIBA, -87, 180, 5, 4.0],
-	["CDE_Mur", -66.0, RIBA, 55.8, -90, 13, [0, 0, -4]],
-	["CDE_Mur", -66.0, RIBA, 68.2, -90, 10, [0, 0, 4]],
+	["CDE_Mur", -66.0, RIBA, 55.8, 90, 13, [0, 0, -4]],
+	["CDE_Mur", -66.0, RIBA, 68.2, 90, 10, [0, 0, 4]],
 	# Aqüeducte de la CdE: del bombeig a la torre d'aigua
 	["CDE_Aqueducte", -19.8, RIBA + 5.0, -61.0, 0, 5, 8.0, {"clavada": true}],
 	["CDE_SuportAlt", -15.8, RIBA, -61.0, 0, 4, 8.0],

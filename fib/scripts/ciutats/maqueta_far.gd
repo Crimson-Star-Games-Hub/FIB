@@ -12,6 +12,10 @@ const WINDOW_OUT := 0.04
 const WINDOW_RADIUS := 130.0
 const ROOF_RISE := 0.28
 const EAVE := 0.35
+## Part de les cases del fons que ja no tenen teulada, i trams de paret amb alçada pròpia per costat.
+const RUIN_SHARE := 0.42
+const RUIN_STEPS := 4
+const WALL_THICK := 0.35
 
 
 static func build(parent: Node3D, cfg: Dictionary, hole: Array) -> void:
@@ -37,7 +41,11 @@ static func build(parent: Node3D, cfg: Dictionary, hole: Array) -> void:
 			var skip := rng.randf() < float(cfg.get("buit", 0.2))
 			if skip or Vector2(at.x, at.z).length() > radius or _inside(at, closed):
 				continue
-			_house(walls, roofs, panes, at, size, cfg, Vector2(at.x, at.z).length() < WINDOW_RADIUS)
+			var near := Vector2(at.x, at.z).length() < WINDOW_RADIUS
+			if rng.randf() < float(cfg.get("ruina", RUIN_SHARE)):
+				_ruin(walls, panes, Transform3D(Basis(), at), size, cfg, near, rng)
+			else:
+				_house(walls, roofs, panes, Transform3D(Basis(), at), size, cfg, near)
 	_commit(parent, walls, cfg["paret"], "CiutatParets")
 	_commit(parent, roofs, cfg["teulada"], "CiutatTeulades")
 	_commit(parent, panes, "MAT_KcMetalBlack", "CiutatFinestres")
@@ -47,27 +55,27 @@ static func _inside(at: Vector3, rects: Array) -> bool:
 	return rects.any(func(r: Array) -> bool: return at.x > r[0] and at.x < r[1] and at.z > r[2] and at.z < r[3])
 
 
-static func _house(walls: SurfaceTool, roofs: SurfaceTool, panes: SurfaceTool, at: Vector3, size: Vector3,
+static func _house(walls: SurfaceTool, roofs: SurfaceTool, panes: SurfaceTool, at: Transform3D, size: Vector3,
 		cfg: Dictionary, windows: bool) -> void:
 	var hx := size.x * 0.5
 	var hz := size.z * 0.5
 	var ring := [Vector3(-hx, 0, hz), Vector3(hx, 0, hz), Vector3(hx, 0, -hz), Vector3(-hx, 0, -hz)]
 	var up := Vector3.UP * size.y
 	for i in 4:
-		var a: Vector3 = at + ring[i]
-		var b: Vector3 = at + ring[(i + 1) % 4]
+		var a: Vector3 = at * ring[i]
+		var b: Vector3 = at * ring[(i + 1) % 4]
 		_quad(walls, a, b, b + up, a + up)
 		if windows:
 			_windows(panes, a, b, size.y, cfg.get("planta", 3.0))
 	if cfg.get("plana", false):
-		_quad(roofs, at + ring[0] + up, at + ring[1] + up, at + ring[2] + up, at + ring[3] + up)
+		_quad(roofs, at * (ring[0] + up), at * (ring[1] + up), at * (ring[2] + up), at * (ring[3] + up))
 		return
 	var rise := Vector3.UP * minf(hx, hz) * 2.0 * ROOF_RISE
 	var half := maxf(hx - hz, 0.0)
 	var halfz := maxf(hz - hx, 0.0)
-	var r0 := at + up + rise + Vector3(-half, 0, halfz)
-	var r1 := at + up + rise + Vector3(half, 0, -halfz)
-	var e: Array = ring.map(func(p: Vector3) -> Vector3: return at + up + p + Vector3(signf(p.x), 0, signf(p.z)) * EAVE)
+	var r0 := at * (up + rise + Vector3(-half, 0, halfz))
+	var r1 := at * (up + rise + Vector3(half, 0, -halfz))
+	var e: Array = ring.map(func(p: Vector3) -> Vector3: return at * (up + p + Vector3(signf(p.x), 0, signf(p.z)) * EAVE))
 	if hx >= hz:
 		_quad(roofs, e[0], e[1], r1, r0)
 		_quad(roofs, e[2], e[3], r0, r1)
@@ -104,6 +112,10 @@ static func _tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 
 
 static func _commit(parent: Node3D, st: SurfaceTool, material: String, node_name: String) -> void:
+	# Un barri tot de teulada plana, o sense finestres, deixa eines buides.
+	var points: Variant = st.commit_to_arrays()[Mesh.ARRAY_VERTEX]
+	if points == null or (points as PackedVector3Array).is_empty():
+		return
 	st.generate_tangents()
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
@@ -112,3 +124,56 @@ static func _commit(parent: Node3D, st: SurfaceTool, material: String, node_name
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.set_meta(&"static_batcher_keep", true)
 	parent.add_child(mi)
+
+
+## Casa esfondrada: cada costat puja a trams d'alçada diferent, sense teulada i amb algun forjat a mitges.
+static func _ruin(walls: SurfaceTool, panes: SurfaceTool, at: Transform3D, size: Vector3, cfg: Dictionary,
+		windows: bool, rng: RandomNumberGenerator) -> void:
+	var hx := size.x * 0.5
+	var hz := size.z * 0.5
+	var ring := [Vector3(-hx, 0, hz), Vector3(hx, 0, hz), Vector3(hx, 0, -hz), Vector3(-hx, 0, -hz)]
+	var level: float = cfg.get("planta", 3.0)
+	var worst := rng.randi_range(0, 3)
+	for i in 4:
+		var a: Vector3 = ring[i]
+		var b: Vector3 = ring[(i + 1) % 4]
+		var inward := Vector3(-(b - a).z, 0, (b - a).x).normalized() * -WALL_THICK
+		for k in RUIN_STEPS:
+			var p := a.lerp(b, float(k) / RUIN_STEPS)
+			var q := a.lerp(b, float(k + 1) / RUIN_STEPS)
+			var share := rng.randf_range(0.12, 0.5) if i == worst else rng.randf_range(0.5, 1.0)
+			var h0 := size.y * share
+			var h1 := maxf(h0 - rng.randf_range(0.0, level * 0.7), 0.8)
+			var up0 := Vector3.UP * h0
+			var up1 := Vector3.UP * h1
+			_quad(walls, at * p, at * q, at * (q + up1), at * (p + up0))
+			_quad(walls, at * (q + inward), at * (p + inward), at * (p + inward + up0), at * (q + inward + up1))
+			_quad(walls, at * (p + up0), at * (q + up1), at * (q + inward + up1), at * (p + inward + up0))
+			for side: Array in [[p, up0], [q, up1]]:
+				_quad(walls, at * side[0], at * (side[0] + inward), at * (side[0] + inward + side[1]), at * (side[0] + side[1]))
+				_quad(walls, at * (side[0] + inward), at * side[0], at * (side[0] + side[1]), at * (side[0] + inward + side[1]))
+			if windows:
+				_windows(panes, at * p, at * q, h1, level)
+	for k in range(1, int(size.y * 0.6 / level) + 1):
+		var y := Vector3.UP * level * k
+		var cut := rng.randf_range(-0.3, 0.8)
+		var slab := [Vector3(-hx, 0, hz), Vector3(hx * cut, 0, hz), Vector3(hx * cut * 0.5, 0, -hz), Vector3(-hx, 0, -hz)]
+		_quad(walls, at * (slab[0] + y), at * (slab[1] + y), at * (slab[2] + y), at * (slab[3] + y))
+		_quad(walls, at * (slab[3] + y), at * (slab[2] + y), at * (slab[1] + y), at * (slab[0] + y))
+
+
+## Edificis d'un districte veí massa lluny per posar-hi el model: volums al seu lloc i de la seva mida.
+static func masses(parent: Node3D, items: Array[Dictionary], cfg: Dictionary) -> void:
+	var walls := SurfaceTool.new()
+	var roofs := SurfaceTool.new()
+	var panes := SurfaceTool.new()
+	for st: SurfaceTool in [walls, roofs, panes]:
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for item in items:
+		var box: AABB = item["box"]
+		var center := Vector3(box.get_center().x, box.position.y, box.get_center().z)
+		var at := Transform3D(Basis(Vector3.UP, deg_to_rad(item["gir"])), item["at"]).translated_local(center)
+		_house(walls, roofs, panes, at, box.size * Vector3(0.94, 0.92, 0.94), cfg, true)
+	_commit(parent, walls, cfg["paret"], "MassesParets")
+	_commit(parent, roofs, cfg["teulada"], "MassesTeulades")
+	_commit(parent, panes, "MAT_KcMetalBlack", "MassesFinestres")

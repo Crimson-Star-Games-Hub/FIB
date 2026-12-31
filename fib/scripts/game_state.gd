@@ -221,10 +221,9 @@ var woke_up := false
 ## crear un booleà nou per cada aresta del mapa. L'escena de destinació la
 ## consumeix amb `take_pending_arrival()`.
 var pending_arrival: StringName = &""
-## Estat del mapa provincial: ubicacions descobertes i rutes obertes. Es
+## Estat dels mapes provincial i global: ubicacions descobertes. Es
 ## reinicia a `_reset_character_state()` i es desa amb la partida.
 var _provincial_locations: Dictionary = {}
-var _provincial_routes: Dictionary = {}
 ## Zones (escenes) on ja ha sortit el títol emergent en aquesta partida.
 ## Es desa amb la partida i es reinicia en crear un personatge nou.
 var visited_zones: Dictionary = {}
@@ -517,11 +516,10 @@ func take_pending_arrival() -> StringName:
 
 # --- Mapa provincial i viatge ràpid ------------------------------------------
 
-## Estat inicial del mapa provincial: només El Raso és conegut i cap ruta no
-## està oberta fins que el jugador descobreix les fites del món.
+## Estat inicial del mapa provincial: només El Raso és conegut fins que
+## el jugador descobreix les fites del món.
 func _reset_provincial_map_state() -> void:
 	_provincial_locations = {String(ProvincialMapDataScript.STARTING_LOCATION): true}
-	_provincial_routes = {}
 
 
 ## Cert si el títol emergent d'una zona ja ha sortit en aquesta partida.
@@ -634,35 +632,15 @@ func provincial_discovered_locations() -> Dictionary:
 	return _provincial_locations.duplicate(true)
 
 
-func provincial_unlocked_routes() -> Dictionary:
-	return _provincial_routes.duplicate(true)
-
-
-func has_provincial_route(route_id: StringName) -> bool:
-	return bool(_provincial_routes.get(String(route_id), false))
-
-
-## Marca una ubicació com a descoberta i obre totes les rutes els dos extrems
-## de les quals ja es coneixen. Retorna cert si la ubicació és nova.
+## Marca una ubicació com a descoberta: ja s'hi pot viatjar des d'on sigui.
+## Retorna cert si la ubicació és nova.
 func discover_provincial_location(location_id: StringName) -> bool:
 	if not ProvincialMapDataScript.has_location(location_id):
 		return false
 	if is_provincial_location_discovered(location_id):
 		return false
 	_provincial_locations[String(location_id)] = true
-	for route_id in ProvincialMapDataScript.route_ids_unlocked_by(_provincial_locations):
-		_provincial_routes[String(route_id)] = true
 	provincial_location_discovered.emit(location_id)
-	return true
-
-
-## Obre una ruta concreta (normalment ja ho fa `discover_provincial_location`).
-func unlock_provincial_route(route_id: StringName) -> bool:
-	if not ProvincialMapDataScript.has_route(route_id):
-		return false
-	if has_provincial_route(route_id):
-		return false
-	_provincial_routes[String(route_id)] = true
 	return true
 
 
@@ -676,17 +654,27 @@ func current_provincial_location() -> StringName:
 
 
 func provincial_travel_cost(from_id: StringName, to_id: StringName) -> int:
-	return ProvincialMapDataScript.travel_cost(from_id, to_id, _provincial_routes)
+	return ProvincialMapDataScript.travel_cost(from_id, to_id)
 
 
-## Comprova si es pot fer un viatge ràpid sense gastar res. Retorna un
-## diccionari amb `ok`, `cost`, `reason` i les dades de la destinació.
+## Salut màxima (proporció) que costa cada ració que falta en una marxa forçada, i la que en queda
+## com a mínim: viatjar amb gana no mata mai, i així ningú no es queda atrapat en una ciutat.
+const MARCH_HP_PER_RATION := 0.12
+const MARCH_MIN_HP := 0.10
+
+
+## Comprova un viatge ràpid sense gastar res. Retorna un diccionari amb `ok`, `cost` (racions del
+## camí), `rations` (les que es gastaran), `missing` (les que falten), `health_loss` (salut que
+## costa la marxa forçada), `reason` i les dades de la destinació.
 func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 	var result := {
 		"ok": false,
 		"from": from_id,
 		"target": to_id,
 		"cost": 0,
+		"rations": 0,
+		"missing": 0,
+		"health_loss": 0.0,
 		"reason": "",
 		"arrival": &"",
 		"scene_path": "",
@@ -706,14 +694,14 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 		result["reason"] = "Encara no has descobert %s." % target_name
 		return result
 	var cost := provincial_travel_cost(from_id, to_id)
-	if cost < 0:
-		result["reason"] = "No hi ha cap ruta descoberta fins a %s." % target_name
-		return result
-	var owned := inventory.count_of(ProvincialMapDataScript.RATION_ID) if inventory != null else 0
-	if owned < cost:
-		result["reason"] = "Necessites %s i només en tens %d." % [
-			_ration_amount_text(cost), owned]
-		return result
+	var owned: int = inventory.count_of(ProvincialMapDataScript.RATION_ID) if inventory != null else 0
+	var missing := maxi(0, cost - owned)
+	if missing > 0:
+		var left := maxf(minf(health.current_hp(), health.max_hp() * MARCH_MIN_HP),
+			health.current_hp() - health.max_hp() * MARCH_HP_PER_RATION * missing)
+		result["health_loss"] = health.current_hp() - left
+	result["rations"] = cost - missing
+	result["missing"] = missing
 	var data := ProvincialMapDataScript.location(to_id)
 	var arrival := ProvincialMapDataScript.travel_arrival(from_id, to_id)
 	result["ok"] = true
@@ -724,11 +712,7 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 	return result
 
 
-func _ration_amount_text(amount: int) -> String:
-	return "1 ració" if amount == 1 else "%d racions" % amount
-
-
-## Intenta fer un viatge ràpid. Si tot és correcte consumeix les racions,
+## Intenta fer un viatge ràpid. Si tot és correcte consumeix les racions (i salut, si en falten),
 ## desa l'arribada pendent a `SceneTransitions` i retorna les dades perquè la
 ## interfície carregui l'escena. `from_id` buit usa l'escena actual.
 func try_fast_travel(to_id: StringName, from_id: StringName = &"") -> Dictionary:
@@ -738,11 +722,14 @@ func try_fast_travel(to_id: StringName, from_id: StringName = &"") -> Dictionary
 	var result := evaluate_fast_travel(origin, to_id)
 	if not bool(result.get("ok", false)):
 		return result
-	var cost := int(result.get("cost", 0))
-	if cost > 0 and not remove_item(ProvincialMapDataScript.RATION_ID, cost):
+	var rations := int(result.get("rations", 0))
+	if rations > 0 and not remove_item(ProvincialMapDataScript.RATION_ID, rations):
 		result["ok"] = false
 		result["reason"] = "No tens prou racions per pagar el viatge."
 		return result
+	if float(result["health_loss"]) > 0.0:
+		health.set_current_hp(health.current_hp() - float(result["health_loss"]))
+		health_changed.emit(health.current_hp(), health.max_hp())
 	set_pending_arrival(StringName(result.get("arrival", &"")))
 	return result
 
@@ -993,7 +980,6 @@ func to_save_data() -> Dictionary:
 			"unlocked_doors": unlocked_doors.keys(),
 			"current_house": String(current_house),
 			"provincial_locations": _provincial_locations.duplicate(true),
-			"provincial_routes": _provincial_routes.duplicate(true),
 			"visited_zones": visited_zones.duplicate(true),
 			"discovered_map_rooms": _discovered_map_rooms.duplicate(true),
 		},
@@ -1129,13 +1115,6 @@ func restore_from_save_data(data: Dictionary) -> bool:
 				_provincial_locations[String(location_id)] = true
 	if _provincial_locations.is_empty():
 		_provincial_locations[String(ProvincialMapDataScript.STARTING_LOCATION)] = true
-	_provincial_routes.clear()
-	var saved_routes = world.get("provincial_routes", {})
-	if saved_routes is Dictionary:
-		for key in saved_routes.keys():
-			var route_id := StringName(String(key))
-			if bool(saved_routes[key]) and ProvincialMapDataScript.has_route(route_id):
-				_provincial_routes[String(route_id)] = true
 	current_house = StringName(String(world.get("current_house", "")))
 	visited_zones.clear()
 	var saved_visited = world.get("visited_zones", {})

@@ -1,14 +1,15 @@
 class_name ProvincialMapData
 extends RefCounted
-## Dades del **mapa provincial** de FIB: les cinc ubicacions actuals
-## (Naufragi, El Raso, Campament Vándalo, Ciudad Caos i Granada), les rutes que les
-## uneixen i el cost de cada viatge en racions.
+## Dades dels **mapes provincial i global**: províncies, llocs i cost de cada viatge en racions.
+## No hi ha rutes: des d'on ets es va directament a qualsevol lloc descobert.
 ##
 ## És l'única font de veritat per al mapa provincial (`MapScreen` /
 ## `ProvincialMap`), per a l'estat persistent de `GameState` i per al viatge
 ## ràpid. Els noms visibles són els que es mostren al plànol provincial.
 
 const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
+
+const BACKDROP := preload("res://scripts/map_backdrop.gd")
 
 const LOCATION_RASO := &"raso"
 const LOCATION_NAUFRAGI := &"naufragi"
@@ -42,7 +43,7 @@ const RATION_ID := &"racio"
 ## Províncies del mapa GLOBAL. Cada una té una ciutat al centre (`capital`), que és el node
 ## que es veu al mapa global; els altres llocs només surten al mapa de la seva província.
 ## `x`, `y`: posició dins del mapa global, de 0 a 1. `coast`: hi ha mar a llevant.
-## Per afegir un lloc a una província n'hi ha prou amb una fila a `LOCATIONS` i una a `ROUTES`.
+## Per afegir un lloc a una província n'hi ha prou amb una fila a `LOCATIONS` i una a `ARRIVALS`.
 const PROVINCES := {
 	&"ciudad_caos": {"name": "Província de Ciudad Caos", "subtitle": "Costa de llevant", "capital": LOCATION_CAOS, "x": 0.649, "y": 0.746, "coast": true},
 	&"granada": {"name": "Província de Granada", "subtitle": "Terres del Tecnat d'Al-Andalus", "capital": LOCATION_GRANADA, "x": 0.457, "y": 0.849, "coast": false},
@@ -59,7 +60,7 @@ const LOCATIONS := {
 		"full_name": "Naufragi",
 		"travel_title": "PLATJA DEL NAUFRAGI",
 		"subtitle": "La cala del CSCL Europa",
-		"description": "La costa on va encallar el CSCL Europa. La fita de pedra de la platja obre la ruta.",
+		"description": "La costa on va encallar el CSCL Europa. Una fita de pedra marca el camí.",
 		"discover_hint": "Arriba a la fita de pedra de la Platja del Naufragi.",
 		"scene_id": "platja_naufragi",
 		"map_id": "platja_naufragi",
@@ -72,7 +73,7 @@ const LOCATIONS := {
 		"full_name": "El Raso",
 		"travel_title": "EL RASO",
 		"subtitle": "El poble i l'Hospital Central",
-		"description": "El nucli del poble, l'hospital i el centre de les rutes de la província.",
+		"description": "El nucli del poble, l'hospital i el centre de la província.",
 		"discover_hint": "",
 		"scene_id": "raso",
 		"map_id": "raso",
@@ -172,22 +173,13 @@ const LOCATIONS := {
 	},
 }
 
-## Rutes. Les que uneixen dues províncies surten al mapa global; les altres, al provincial.
-## El cost és en racions (`ItemDB.racio()`).
-## La ruta directa entre el Naufragi i el Campament travessa la província i
-## costa el mateix que fer escala a El Raso (2 racions).
-const ROUTES := [
-	{"id": &"raso_naufragi", "a": LOCATION_RASO, "b": LOCATION_NAUFRAGI, "cost": 1},
-	{"id": &"raso_camp_vandals", "a": LOCATION_RASO, "b": LOCATION_CAMP, "cost": 1},
-	{"id": &"naufragi_camp_vandals", "a": LOCATION_NAUFRAGI, "b": LOCATION_CAMP, "cost": 2},
-	{"id": &"raso_ciudad_caos", "a": LOCATION_RASO, "b": LOCATION_CAOS, "cost": 2},
-	{"id": &"ciudad_caos_granada", "a": LOCATION_CAOS, "b": LOCATION_GRANADA, "cost": 3},
-	{"id": &"ciudad_caos_zaragoza", "a": LOCATION_CAOS, "b": LOCATION_ZARAGOZA, "cost": 4},
-	{"id": &"ciudad_caos_puerto_hundido", "a": LOCATION_CAOS, "b": LOCATION_PUERTO_HUNDIDO, "cost": 3},
-	{"id": &"ciudad_caos_m_zero", "a": LOCATION_CAOS, "b": LOCATION_M_ZERO, "cost": 4},
-	{"id": &"puerto_hundido_barcelona", "a": LOCATION_PUERTO_HUNDIDO, "b": LOCATION_BARCELONA, "cost": 3},
-	{"id": &"zaragoza_barcelona", "a": LOCATION_ZARAGOZA, "b": LOCATION_BARCELONA, "cost": 3},
-]
+## Cost d'un viatge: surt de la distància en línia recta, no d'una llista de rutes.
+## Racions fixes i per unitat de mapa entre dues capitals (alçada de la península = 1).
+const GLOBAL_BASE := 1.0
+const GLOBAL_RATE := 7.0
+## Racions per unitat de mapa dins d'una província, que és més llarga de nord a sud que el dibuix.
+const LOCAL_RATE := 3.0
+const LOCAL_STRETCH := 1.6
 
 ## Arribada de cada destinació, vingui d'on vingui. Totes són punts segurs fora dels passos.
 const ARRIVALS := {
@@ -220,76 +212,35 @@ static func display_name(location_id: StringName) -> String:
 	return String(location(location_id).get("name", ""))
 
 
-static func has_route(route_id: StringName) -> bool:
-	return not route_by_id(route_id).is_empty()
-
-
-static func route_by_id(route_id: StringName) -> Dictionary:
-	for route in ROUTES:
-		if StringName(route.get("id", &"")) == route_id:
-			return route
-	return {}
-
-
-static func route_cost(route_id: StringName) -> int:
-	return int(route_by_id(route_id).get("cost", 0))
-
-
-## Rutes que queden obertes amb un conjunt d'ubicacions descobertes: una ruta
-## existeix quan els dos extrems són descoberts.
-static func route_ids_unlocked_by(discovered: Dictionary) -> Array[StringName]:
-	var out: Array[StringName] = []
-	for route in ROUTES:
-		var a: StringName = StringName(route.get("a", &""))
-		var b: StringName = StringName(route.get("b", &""))
-		if bool(discovered.get(String(a), false)) and bool(discovered.get(String(b), false)):
-			out.append(StringName(route.get("id", &"")))
-	return out
-
-
-## Cost mínim en racions entre dues ubicacions usant només les rutes obertes.
-## Retorna -1 si no hi ha cap camí.
-static func travel_cost(from_id: StringName, to_id: StringName, unlocked_routes: Dictionary) -> int:
+## Racions que costa anar d'un lloc a un altre, sempre pel camí directe; -1 si algun no existeix.
+## Entre províncies s'hi sumen els trams de cada lloc fins a la seva capital.
+static func travel_cost(from_id: StringName, to_id: StringName) -> int:
 	if not has_location(from_id) or not has_location(to_id):
 		return -1
 	if from_id == to_id:
 		return 0
-	var dist: Dictionary = {}
-	for location_id in ORDER:
-		dist[String(location_id)] = 1_000_000
-	dist[String(from_id)] = 0
-	var visited: Dictionary = {}
-	while true:
-		var current := ""
-		var best := 1_000_000
-		for location_id in ORDER:
-			var key := String(location_id)
-			if bool(visited.get(key, false)):
-				continue
-			if int(dist.get(key, 1_000_000)) < best:
-				best = int(dist.get(key, 1_000_000))
-				current = key
-		if current.is_empty() or best >= 1_000_000:
-			break
-		visited[current] = true
-		for route in ROUTES:
-			var route_id := StringName(route.get("id", &""))
-			if not bool(unlocked_routes.get(String(route_id), false)):
-				continue
-			var a := String(route.get("a", ""))
-			var b := String(route.get("b", ""))
-			var other := ""
-			if a == current:
-				other = b
-			elif b == current:
-				other = a
-			if other.is_empty():
-				continue
-			var candidate := best + int(route.get("cost", 0))
-			if candidate < int(dist.get(other, 1_000_000)):
-				dist[other] = candidate
-	var result := int(dist.get(String(to_id), 1_000_000))
-	return result if result < 1_000_000 else -1
+	return maxi(1, roundi(_travel_rations(from_id, to_id)))
+
+
+static func _travel_rations(from_id: StringName, to_id: StringName) -> float:
+	var from_province := province_of(from_id)
+	var to_province := province_of(to_id)
+	if from_province == to_province:
+		return _local_position(from_id).distance_to(_local_position(to_id)) * LOCAL_RATE
+	var road := _global_position(from_province).distance_to(_global_position(to_province))
+	var legs := _local_position(from_id).distance_to(_local_position(capital_of(from_province))) \
+		+ _local_position(to_id).distance_to(_local_position(capital_of(to_province)))
+	return GLOBAL_BASE + road * GLOBAL_RATE + legs * LOCAL_RATE
+
+
+static func _local_position(location_id: StringName) -> Vector2:
+	var data := location(location_id)
+	return Vector2(data.get("x", 0.5), float(data.get("y", 0.5)) * LOCAL_STRETCH)
+
+
+static func _global_position(province_id: StringName) -> Vector2:
+	var data: Dictionary = PROVINCES.get(province_id, {})
+	return Vector2(float(data.get("x", 0.5)) * BACKDROP.PENINSULA_RATIO, data.get("y", 0.5))
 
 
 static func travel_arrival(from_id: StringName, to_id: StringName) -> StringName:
@@ -315,11 +266,6 @@ static func capitals() -> Array[StringName]:
 	for province_id: StringName in PROVINCES:
 		out.append(capital_of(province_id))
 	return out
-
-
-## Cert si la ruta va d'una província a una altra.
-static func is_global_route(route: Dictionary) -> bool:
-	return province_of(route.get("a", &"")) != province_of(route.get("b", &""))
 
 
 ## Ubicació provincial corresponent a un mapa local de `MapScreen.MAPS`.

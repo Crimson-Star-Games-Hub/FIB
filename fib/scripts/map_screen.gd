@@ -24,7 +24,7 @@ extends Control
 ## i la paleta a `scripts/map_style.gd`.
 ##
 ## Els nivells global i provincial són una vista pròpia (`ProvincialMap`) amb el
-## viatge ràpid: el global uneix ciutats i el provincial, els llocs d'una província.
+## viatge ràpid: al global es trien ciutats i al provincial, els llocs d'una província.
 
 signal closed
 
@@ -159,6 +159,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				and (event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER):
 			_on_travel_pressed()
 			get_viewport().set_input_as_handled()
+
+
+## Obre el mapa directament al nivell global: ho fan les portes de camí de les ciutats.
+func open_travel() -> void:
+	open()
+	_set_view_mode("global")
 
 
 func open() -> void:
@@ -810,6 +816,10 @@ func _exits_for_map(map_id: String, floor_idx: int) -> Array:
 				"to_label": String(other.get("label", "")),
 				"desc": exit_desc,
 			})
+	for road: Dictionary in map_definition(map_id).get("camins", []):
+		if int(road.get("floor", 0)) == floor_idx:
+			out.append({"x": float(road["x"]), "z": float(road["z"]), "label": road["label"], "to_map": "", "to_label": "",
+				"desc": "Camí cap a fora: obre el mapa global per triar destinació."})
 	return out
 
 
@@ -940,18 +950,15 @@ func _refresh_provincial() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	var current: StringName = &""
 	var discovered: Dictionary = {}
-	var routes: Dictionary = {}
 	if gs != null:
 		if gs.has_method("current_provincial_location"):
 			current = StringName(gs.call("current_provincial_location"))
 		if gs.has_method("provincial_discovered_locations"):
 			discovered = gs.call("provincial_discovered_locations")
-		if gs.has_method("provincial_unlocked_routes"):
-			routes = gs.call("provincial_unlocked_routes")
 	if not ProvincialMapDataScript.has_location(_prov_selected):
 		_prov_selected = current if ProvincialMapDataScript.has_location(current) \
 			else ProvincialMapDataScript.STARTING_LOCATION
-	_provincial_map.call("set_state", current, discovered, routes, _prov_selected, _view_mode == "global")
+	_provincial_map.call("set_state", current, discovered, _prov_selected, _view_mode == "global")
 	_update_provincial_info(gs, current)
 
 
@@ -979,16 +986,22 @@ func _update_provincial_info(gs: Node, current: StringName) -> void:
 	elif not discovered:
 		var hint := String(data.get("discover_hint", ""))
 		lines.append(("Per descobrir. " + hint).strip_edges())
-		travel_text = "RUTA TANCADA"
+		travel_text = "PER DESCOBRIR"
 	elif gs != null and gs.has_method("evaluate_fast_travel"):
 		var check: Dictionary = gs.call("evaluate_fast_travel", current, _prov_selected)
 		if bool(check.get("ok", false)):
 			can_go = true
 			var cost := int(check.get("cost", 0))
 			var cost_text := "1 ració" if cost == 1 else "%d racions" % cost
+			var missing := int(check.get("missing", 0))
 			travel_text = "VIATJAR · %s" % cost_text
-			lines.append("Viatge des de %s · Cost: %s." % [
-				ProvincialMapDataScript.display_name(current), cost_text])
+			if missing > 0:
+				travel_text = "MARXA FORÇADA · -%d DE SALUT" % ceili(float(check["health_loss"]))
+				lines.append("Des de %s: %s, i te'n falten %d. Hi pots anar igualment, però hi arribaràs malferit." % [
+					ProvincialMapDataScript.display_name(current), cost_text, missing])
+			else:
+				lines.append("Viatge des de %s · Cost: %s." % [
+					ProvincialMapDataScript.display_name(current), cost_text])
 		else:
 			lines.append(String(check.get("reason", "No es pot viatjar.")))
 	if not _prov_feedback.is_empty():
