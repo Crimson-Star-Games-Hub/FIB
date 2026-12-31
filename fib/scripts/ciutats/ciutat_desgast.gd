@@ -135,7 +135,7 @@ func _try(spec: Array, rng: RandomNumberGenerator, areas: Array) -> Dictionary:
 			return {}
 		var n: Vector2 = wall["n"]
 		var on_wall: bool = spec[2] == "mur"
-		if on_wall and wall["top"] < at.y + size.y * 0.8:
+		if on_wall and wall["top"] < at.y + size.y:
 			return {}
 		p = wall["p"] + n * (half.y * (0.0 if on_wall else 0.9) + 0.03)
 		yaw = atan2(n.x, n.y) + (0.0 if on_wall else rng.randf_range(-0.25, 0.25) + (PI if rng.randf() < 0.5 else 0.0))

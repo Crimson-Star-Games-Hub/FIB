@@ -18,7 +18,9 @@ const THIN := 0.12
 
 var world: Node3D
 var night_lights: Array[Dictionary] = []
-var _sea: ShaderMaterial
+## Compartits per totes les ciutats: generar les textures de soroll de nou aturava el joc uns 80 ms.
+static var _sea: ShaderMaterial
+static var _hazes := {}
 
 
 func _init(owner: Node3D) -> void:
@@ -86,10 +88,12 @@ func add_collision_box(parent: Node3D, size: Vector3, pos: Vector3, yaw := 0.0, 
 
 ## Material de muntanya llunyana: sense boira de l'escena, que se la menjaria.
 func boirina(color: Color) -> Material:
-	var mat := PBR.make(&"concrete_dark") as StandardMaterial3D
-	mat.albedo_color = color
-	mat.disable_fog = true
-	return mat
+	if not _hazes.has(color):
+		var mat := PBR.make(&"concrete_dark") as StandardMaterial3D
+		mat.albedo_color = color
+		mat.disable_fog = true
+		_hazes[color] = mat
+	return _hazes[color]
 
 
 func _box(size: Vector3, pos: Vector3, material: String, node_name: String) -> void:

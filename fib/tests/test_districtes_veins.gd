@@ -77,3 +77,26 @@ func test_rect_subtraction_keeps_the_area() -> void:
 	for r in left:
 		area += r.get_area()
 	assert_true(is_equal_approx(area, 80.0))
+
+
+## El districte veí es munta sense crear cap jugador ni cap HUD: la resta ha de ser igual que l'escena.
+func test_the_shell_matches_the_scene() -> void:
+	var transit: Node = (load("res://scripts/ciutats/districte_transit.gd") as GDScript).new()
+	for id: String in ["zaragoza", "barcelona_port", "m_zero"]:
+		var packed := load(SceneTransitions.scene_path(id)) as PackedScene
+		var whole := packed.instantiate()
+		var shell: Node = transit.call("_shell", packed)
+		for node in whole.get_children():
+			if node.name in ["Player", "HUD"]:
+				assert_false(shell.has_node(NodePath(node.name)), "%s: hi sobra %s" % [id, node.name])
+				continue
+			var twin := shell.get_node_or_null(NodePath(node.name))
+			assert_true(twin != null, "%s: hi falta %s" % [id, node.name])
+			if twin != null:
+				assert_eq(twin.get_script(), node.get_script(), "%s/%s: un altre script" % [id, node.name])
+		assert_eq(shell.get_script(), whole.get_script(), "%s: un altre script d'arrel" % id)
+		assert_eq(shell.get_node("World").get("dades"), whole.get_node("World").get("dades"), "%s: una altra taula" % id)
+		assert_eq(shell.get_node("SkyWeather").get("weather_zone"), whole.get_node("SkyWeather").get("weather_zone"), "%s: un altre temps" % id)
+		whole.free()
+		shell.free()
+	transit.free()
