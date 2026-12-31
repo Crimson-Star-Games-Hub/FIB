@@ -16,6 +16,9 @@ const LOCATION_CAMP := &"camp_vandals"
 const LOCATION_CAOS := &"ciudad_caos"
 const LOCATION_GRANADA := &"granada"
 const LOCATION_ZARAGOZA := &"zaragoza"
+const LOCATION_PUERTO_HUNDIDO := &"puerto_hundido"
+const LOCATION_M_ZERO := &"m_zero"
+const LOCATION_BARCELONA := &"barcelona"
 
 ## Ordre geogràfic d'oest a est (nord a dalt, est a la dreta).
 const ORDER: Array[StringName] = [
@@ -25,6 +28,9 @@ const ORDER: Array[StringName] = [
 	LOCATION_NAUFRAGI,
 	LOCATION_GRANADA,
 	LOCATION_ZARAGOZA,
+	LOCATION_PUERTO_HUNDIDO,
+	LOCATION_M_ZERO,
+	LOCATION_BARCELONA,
 ]
 
 ## Ubicació coneguda des del primer moment: El Raso és el nucli del joc.
@@ -41,6 +47,9 @@ const PROVINCES := {
 	&"ciudad_caos": {"name": "Província de Ciudad Caos", "subtitle": "Costa de llevant", "capital": LOCATION_CAOS, "x": 0.649, "y": 0.746, "coast": true},
 	&"granada": {"name": "Província de Granada", "subtitle": "Terres del Tecnat d'Al-Andalus", "capital": LOCATION_GRANADA, "x": 0.457, "y": 0.849, "coast": false},
 	&"zaragoza": {"name": "Província de Zaragoza", "subtitle": "Terres de la Confederació de l'Ebre", "capital": LOCATION_ZARAGOZA, "x": 0.668, "y": 0.276, "coast": false},
+	&"puerto_hundido": {"name": "Província de Puerto Hundido", "subtitle": "Terres inundades de llevant", "capital": LOCATION_PUERTO_HUNDIDO, "x": 0.695, "y": 0.555, "coast": true},
+	&"m_zero": {"name": "Província de M-Zero", "subtitle": "Terres de la Segona Gran Horda", "capital": LOCATION_M_ZERO, "x": 0.452, "y": 0.433, "coast": false},
+	&"barcelona": {"name": "Província de Barcelona", "subtitle": "Costa que ningú no governa", "capital": LOCATION_BARCELONA, "x": 0.880, "y": 0.300, "coast": true},
 }
 
 const LOCATIONS := {
@@ -122,6 +131,45 @@ const LOCATIONS := {
 		"x": 0.50,
 		"y": 0.45,
 	},
+	LOCATION_PUERTO_HUNDIDO: {
+		"province": &"puerto_hundido",
+		"name": "Puerto Hundido",
+		"full_name": "Puerto Hundido",
+		"travel_title": "PUERTO HUNDIDO",
+		"subtitle": "La ciutat que la mar es va quedar",
+		"description": "L'antiga València, amb els carrers fets canals. Ningú no hi mana: la Horda i la Confederació se la miren de reüll.",
+		"discover_hint": "Ves a les vies de llevant de La Estación, a Ciudad Caos.",
+		"scene_id": "puerto_hundido",
+		"map_id": "puerto_hundido",
+		"x": 0.50,
+		"y": 0.45,
+	},
+	LOCATION_M_ZERO: {
+		"province": &"m_zero",
+		"name": "M-Zero",
+		"full_name": "M-Zero",
+		"travel_title": "M-ZERO",
+		"subtitle": "La capital de la Segona Gran Horda",
+		"description": "L'antic Madrid. La Horda hi desfila entre trofeus fins a la vora del cràter.",
+		"discover_hint": "Acosta't als corrals de la Horda de La Estación, a Ciudad Caos.",
+		"scene_id": "m_zero",
+		"map_id": "m_zero",
+		"x": 0.50,
+		"y": 0.45,
+	},
+	LOCATION_BARCELONA: {
+		"province": &"barcelona",
+		"name": "Barcelona",
+		"full_name": "Barcelona",
+		"travel_title": "BARCELONA",
+		"subtitle": "La cruïlla que ningú no governa",
+		"description": "La Confederació en té un carrer i el Sindicat Comercial, un altre. La resta és de qui hi arriba primer.",
+		"discover_hint": "Arriba al Dique de Puerto Hundido, d'on surten els vaixells.",
+		"scene_id": "barcelona",
+		"map_id": "barcelona",
+		"x": 0.50,
+		"y": 0.45,
+	},
 }
 
 ## Rutes. Les que uneixen dues províncies surten al mapa global; les altres, al provincial.
@@ -135,6 +183,10 @@ const ROUTES := [
 	{"id": &"raso_ciudad_caos", "a": LOCATION_RASO, "b": LOCATION_CAOS, "cost": 2},
 	{"id": &"ciudad_caos_granada", "a": LOCATION_CAOS, "b": LOCATION_GRANADA, "cost": 3},
 	{"id": &"ciudad_caos_zaragoza", "a": LOCATION_CAOS, "b": LOCATION_ZARAGOZA, "cost": 4},
+	{"id": &"ciudad_caos_puerto_hundido", "a": LOCATION_CAOS, "b": LOCATION_PUERTO_HUNDIDO, "cost": 3},
+	{"id": &"ciudad_caos_m_zero", "a": LOCATION_CAOS, "b": LOCATION_M_ZERO, "cost": 4},
+	{"id": &"puerto_hundido_barcelona", "a": LOCATION_PUERTO_HUNDIDO, "b": LOCATION_BARCELONA, "cost": 3},
+	{"id": &"zaragoza_barcelona", "a": LOCATION_ZARAGOZA, "b": LOCATION_BARCELONA, "cost": 3},
 ]
 
 ## Arribada de cada destinació, vingui d'on vingui. Totes són punts segurs fora dels passos.
@@ -145,6 +197,9 @@ const ARRIVALS := {
 	LOCATION_CAOS: &"fast_travel_caos",
 	LOCATION_GRANADA: &"fast_travel_granada",
 	LOCATION_ZARAGOZA: &"fast_travel_zaragoza",
+	LOCATION_PUERTO_HUNDIDO: &"fast_travel_puerto_hundido",
+	LOCATION_M_ZERO: &"fast_travel_m_zero",
+	LOCATION_BARCELONA: &"fast_travel_barcelona",
 }
 ## Excepcions (origen > destí): a El Raso s'hi entra pel costat d'on es ve.
 const TRAVEL_ARRIVALS := {

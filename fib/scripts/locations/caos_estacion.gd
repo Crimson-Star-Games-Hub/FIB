@@ -82,6 +82,15 @@ func _init() -> void:
 			"position": Vector3(0.0, 0.2, -38.2),
 			"yaw": PI,
 		},
+		# Per les vies s'arriba a les altres ciutats: a llevant, Puerto Hundido; pels corrals de la Horda, M-Zero.
+		"caos_estacion_from_puerto_hundido": {
+			"position": Vector3(38.0, 0.2, 4.0),
+			"yaw": 0.0,
+		},
+		"caos_estacion_from_m_zero": {
+			"position": Vector3(-9.0, 0.2, 34.0),
+			"yaw": PI,
+		},
 		"caos_estacion_from_almacen": {
 			"position": Vector3(28.0, 0.2, 30.6),
 			"yaw": 0.0,

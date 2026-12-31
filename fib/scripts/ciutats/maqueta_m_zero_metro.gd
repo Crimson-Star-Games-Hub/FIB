@@ -10,8 +10,11 @@ extends RefCounted
 const INTERIOR := true
 const HORA := 19.0
 const SOL := [52.0, 30.0, 2.6]
-const ARRIBADA := [-37.5, 0.4, 1.0, -90.0]
+const ARRIBADA := [-36.4, 0.4, 1.0, -90.0]
 const LIMITS := [40.0, -8.4, 8.4]
+const SORTIDES := [
+	["m_zero", &"m_zero_from_metro", "VÍA DE LOS TROFEOS", -39.7, 0.0, 0.0, 0.6, 7.0],
+]
 const COLOR_LLUM := Color(1.0, 0.50, 0.20)
 
 const MUR := "MAT_KcConcreteStained"

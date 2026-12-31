@@ -42,6 +42,17 @@ const LOCATION_SCRIPTS: Array = [
 	preload("res://scripts/locations/zaragoza.gd"),
 	preload("res://scripts/locations/zaragoza_aljaferia.gd"),
 	preload("res://scripts/locations/zaragoza_asamblea.gd"),
+	preload("res://scripts/locations/puerto_hundido.gd"),
+	preload("res://scripts/locations/puerto_hundido_cauce.gd"),
+	preload("res://scripts/locations/puerto_hundido_dique.gd"),
+	preload("res://scripts/locations/puerto_hundido_llotja.gd"),
+	preload("res://scripts/locations/m_zero.gd"),
+	preload("res://scripts/locations/m_zero_monumental.gd"),
+	preload("res://scripts/locations/m_zero_metro.gd"),
+	preload("res://scripts/locations/barcelona.gd"),
+	preload("res://scripts/locations/barcelona_vella.gd"),
+	preload("res://scripts/locations/barcelona_port.gd"),
+	preload("res://scripts/locations/barcelona_montjuic.gd"),
 ]
 
 static var _all: Array = _build()

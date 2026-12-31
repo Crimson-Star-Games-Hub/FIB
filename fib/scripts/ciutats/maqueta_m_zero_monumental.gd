@@ -10,7 +10,10 @@ extends RefCounted
 
 const HORA := 18.2
 const ARRIBADA := [0.0, 0.2, 57.0, 0.0]
-const LIMITS := [62.0, -58.0, 62.0]
+const LIMITS := [62.0, -58.0, 65.0]
+const SORTIDES := [
+	["m_zero", &"m_zero_from_monumental", "VÍA DE LOS TROFEOS", 0.0, 0.0, 63.6, 6.0, 1.4],
+]
 const COLOR_LLUM := Color(1.0, 0.46, 0.16)
 
 const TERRES := [
@@ -25,6 +28,8 @@ const TERRES := [
 ]
 
 const PECES := [
+	# --- Passos cap als altres llocs ---
+	["HOR_ArcoCuernos", 0, 0, 63.6, 0],
 	["MZ_PlazaFachada", 0, 0, 3.0, 0],
 	# --- L'arena ----------------------------------------------------------------------
 	["HOR_ToroChatarra", 0, 0, -24.0, 0],

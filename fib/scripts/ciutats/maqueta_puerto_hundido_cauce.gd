@@ -10,7 +10,10 @@ extends RefCounted
 
 const HORA := 17.6
 const ARRIBADA := [0.0, 0.6, 60.0, 0.0]
-const LIMITS := [52.0, -58.0, 62.0]
+const LIMITS := [52.0, -58.0, 66.0]
+const SORTIDES := [
+	["puerto_hundido", &"puerto_hundido_from_cauce", "EL CABANYAL", 0.0, 0.5, 64.6, 6.0, 1.4],
+]
 
 const RIBA := 0.5
 const BANC := 0.6
@@ -25,6 +28,8 @@ const TERRES := [
 const AIGUA := [[-460, 460, -31, 44, 0.38, "mar"]]
 
 const PECES := [
+	# --- Passos cap als altres llocs ---
+	["HOR_ArcoCuernos", 0, RIBA, 64.6, 0],
 	# --- L'eix: de la riba sud a les torres ------------------------------------------------
 	["VLC_PlataformaBidons", 0, 0, 41.9, 0],
 	["VLC_BusPont", 0, 0, 33.9, 90],

@@ -10,13 +10,19 @@ extends RefCounted
 
 const HORA := 16.6
 const ARRIBADA := [0.0, 0.2, 60.0, 0.0]
-const LIMITS := [54.0, -44.0, 63.0]
+const LIMITS := [54.0, -44.0, 66.0]
+const SORTIDES := [
+	["barcelona", &"barcelona_from_vella", "L'EIXAMPLE", 0.0, 0.0, 65.0, 6.0, 1.2],
+]
 
 const TERRES := [
 	[-58, 58, -46, 67, 0.0, "MAT_KcStoneMontjuic", -0.6, "MAT_KcStoneMontjuic"],
 ]
 
 const PECES := [
+	# --- Passos cap als altres llocs ---
+	["SCO_Garita", -3.8, 0, 64.4, 0],
+	["SCO_Garita", 3.8, 0, 64.4, 0],
 	# --- Cases dels carrerons ------------------------------------------------------------
 	["BCN_CasaGotica", 10.6, 0, 50.4, 0],
 	["BCN_CasaGotica", -10.6, 0, 50.4, 0],

@@ -8,7 +8,13 @@ extends RefCounted
 
 const HORA := 8.4
 const ARRIBADA := [6.0, 0.6, -60.0, 180.0]
-const LIMITS := [54.0, -63.0, 44.0]
+const LIMITS := [54.0, -67.0, 44.0]
+const DESCOBREIX := &"barcelona"
+const SORTIDES := [
+	["puerto_hundido", &"puerto_hundido_from_dique", "EL CABANYAL", 6.0, 0.5, -65.6, 6.0, 1.4],
+]
+## Peu de cada pas: s'hi ha de poder arribar caminant.
+const PASSOS := [[-10, 0.6, -18]]
 const COLOR_LLUM := Color(0.92, 0.95, 1.0)
 
 const MOLL := 0.5
@@ -21,6 +27,8 @@ const TERRES := [
 const AIGUA := [[-460, 460, -16, 460, 0.38, "mar"]]
 
 const PECES := [
+	# --- Passos cap als altres llocs ---
+	["CDE_PortaControl", 6.0, MOLL, -65.6, 180],
 	# --- La CdE vol recuperar la ciutat -----------------------------------------------------
 	["CDE_PortaControl", 6.0, MOLL, -52.0, 180],
 	["CDE_TorreGuaita", -4.0, MOLL, -46.6, 180],
@@ -87,6 +95,8 @@ const PECES := [
 ]
 
 const TIRES := [
+	["CDE_Mur", 0.0, MOLL, -65.6, 180, 14, [-4, 0, 0]],
+	["CDE_Mur", 12.0, MOLL, -65.6, 180, 11, [4, 0, 0]],
 	["CDE_Mur", 0.0, MOLL, -52.0, 180, 14, [-4, 0, 0]],
 	["CDE_Mur", 12.0, MOLL, -52.0, 180, 11, [4, 0, 0]],
 	# Aqüeducte: del bombeig cap al dipòsit

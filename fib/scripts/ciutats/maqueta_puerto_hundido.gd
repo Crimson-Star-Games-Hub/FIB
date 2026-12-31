@@ -12,6 +12,15 @@ extends RefCounted
 const HORA := 9.4
 const ARRIBADA := [0.0, 0.8, 39.0, 0.0]
 const LIMITS := [47.5, -62.0, 45.0]
+const DESCOBREIX := &"puerto_hundido"
+const SORTIDES := [
+	["caos_estacion", &"caos_estacion_from_puerto_hundido", "LA ESTACIÓN", 0.0, 0.5, 42.5, 6.0, 1.0],
+	["puerto_hundido_cauce", &"puerto_hundido_cauce_from_puerto_hundido", "EL CAUCE", 0.0, 0.5, -61.0, 6.0, 1.2],
+	["puerto_hundido_dique", &"puerto_hundido_dique_from_puerto_hundido", "EL DIQUE", 45.6, 0.5, -48.0, 1.4, 6.0],
+	["puerto_hundido_llotja", &"puerto_hundido_llotja_from_puerto_hundido", "LA LLOTJA DE LA SEDA", -36.8, 0.5, -42.3, 2.6, 1.4],
+]
+## Peu de cada pas: s'hi ha de poder arribar caminant.
+const PASSOS := [[0, 0.6, -57], [42.0, 0.6, -48], [-36.8, 0.6, -39]]
 const COLOR_LLUM := Color(1.0, 0.74, 0.44)
 
 const ILLA := 0.54  # terra ferma: 6 cm per sota dels llindars
@@ -25,6 +34,9 @@ const TERRES := [
 const AIGUA := [[-460, 460, -28, 460, 0.38, "mar"], [60, 460, -460, -28, 0.38, "mar"], [-460, -60, -460, -28, 0.38, "mar"]]
 
 const PECES := [
+	# --- Passos cap als altres llocs ---
+	["HOR_ArcoCuernos", 0, ILLA, -61.0, 0],
+	["CDE_PortaControl", 45.6, ILLA, -48.0, 90],
 	# --- L'estació fa de porta: s'hi arriba en barca pel sud --------------------
 	["VLC_EstacioTaronges", 0, 0, 39.6, 180],
 	["VLC_CasaBarcassa", 12, 0, 31.4, 0],

@@ -198,6 +198,12 @@ func _route_control(pa: Vector2, pb: Vector2, route_id: StringName) -> Vector2:
 	if route_id == &"ciudad_caos_zaragoza":
 		# Passa per terra i sense tapar els noms.
 		return mid + Vector2(-120.0, 0.0)
+	if route_id == &"ciudad_caos_puerto_hundido":
+		return mid + Vector2(130.0, 0.0)
+	if route_id == &"puerto_hundido_barcelona":
+		return mid + Vector2(60.0, 40.0)
+	if route_id == &"zaragoza_barcelona":
+		return mid + Vector2(0.0, -50.0)
 	if route_id == &"raso_naufragi":
 		return mid + Vector2(0.0, -14.0)
 	if route_id == &"raso_camp_vandals":

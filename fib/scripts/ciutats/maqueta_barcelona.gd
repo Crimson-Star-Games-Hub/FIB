@@ -12,7 +12,15 @@ extends RefCounted
 
 const HORA := 17.2
 const ARRIBADA := [0.0, 0.0, 63.0, 0.0]
-const LIMITS := [54.0, -98.0, 66.0]
+const LIMITS := [54.0, -98.0, 67.6]
+const DESCOBREIX := &"barcelona"
+const SORTIDES := [
+	["barcelona_port", &"barcelona_port_from_barcelona", "EL PORT", 0.0, -0.16, 66.7, 10.0, 1.2],
+	["barcelona_montjuic", &"barcelona_montjuic_from_barcelona", "MONTJUÏC", -53.2, -0.16, 5.0, 1.2, 6.0],
+	["barcelona_vella", &"barcelona_vella_from_barcelona", "LA CIUTAT VELLA", 52.8, -0.16, 0.0, 1.2, 6.0],
+]
+## Peu de cada pas: s'hi ha de poder arribar caminant.
+const PASSOS := [[-49.6, 0, 6.8], [49.4, 0, 0]]
 
 const CARRER := -0.16
 
@@ -38,6 +46,12 @@ const TERRES := [
 ]
 
 const PECES := [
+	# --- Passos cap als altres llocs ---
+	["CDE_PortaControl", -53.2, CARRER, 4.7, -90, {"clavada": true}],
+	["CDE_Mur", -53.2, CARRER, -1.4, 90, {"clavada": true}],
+	["CDE_Mur", -53.2, CARRER, -5.4, 90, {"clavada": true}],
+	["SCO_Garita", -5.4, CARRER, 66.0, 0],
+	["SCO_Garita", 5.4, CARRER, 66.0, 0],
 	# --- L'eix: arc, metro, pont entre illes i temple -------------------------------
 	["BCN_ArcTriomf", 0, CARRER, 57.0, 0],
 	["BCN_MurCarrer", 14.2, 0, 57.0, 180],

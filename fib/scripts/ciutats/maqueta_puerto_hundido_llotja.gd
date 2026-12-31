@@ -11,8 +11,11 @@ extends RefCounted
 const INTERIOR := true
 const HORA := 17.5
 const SOL := [34.0, 20.0, 3.2]
-const ARRIBADA := [3.0, 0.8, 12.4, 0.0]
+const ARRIBADA := [3.0, 0.8, 10.2, 0.0]
 const LIMITS := [15.4, -9.4, 14.0]
+const SORTIDES := [
+	["puerto_hundido", &"puerto_hundido_from_llotja", "LA ISLA", 3.0, 0.6, 13.5, 5.6, 0.8],
+]
 const COLOR_LLUM := Color(1.0, 0.70, 0.40)
 
 const PEDRA := "MAT_KcStoneGodella"

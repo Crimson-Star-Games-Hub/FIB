@@ -9,7 +9,13 @@ extends RefCounted
 
 const HORA := 18.4
 const ARRIBADA := [0.0, 0.2, -61.0, 180.0]
-const LIMITS := [58.0, -64.0, 48.0]
+const LIMITS := [58.0, -67.4, 48.0]
+const SORTIDES := [
+	["barcelona", &"barcelona_from_port", "L'EIXAMPLE", 0.0, 0.0, -66.4, 10.0, 1.2],
+	["puerto_hundido_dique", &"puerto_hundido_dique_from_barcelona", "EL DIQUE", 0.0, 0.0, 43.0, 10.0, 1.0],
+]
+## Peu de cada pas: s'hi ha de poder arribar caminant.
+const PASSOS := [[4.4, 0, 41.6]]
 
 const MAR := -1.3
 const GAVARRA := -1.85
@@ -26,6 +32,9 @@ const TERRES := [
 const AIGUA := [[-460, 460, 8, 460, MAR, "mar"]]
 
 const PECES := [
+	# --- Passos cap als altres llocs ---
+	["SCO_Garita", -5.4, 0, -65.6, 180],
+	["SCO_Garita", 5.4, 0, -65.6, 180],
 	# --- La Rambla ---------------------------------------------------------------------------
 	["BCN_QuioscFlors", 0, 0, -50.0, 180],
 	["BCN_QuioscFlors", 0, 0, -36.0, 180],

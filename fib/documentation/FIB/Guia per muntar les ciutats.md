@@ -6,7 +6,7 @@ tags: [guia, ciutats, maquetes, opencode]
 
 Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode amb DeepSeek**). Tot el que cal és al repositori. **No s'ha de modelar res:** les 259 peces estan fetes i una ciutat és només una taula que diu on va cada una.
 
-**Les cinc ciutats ja estan muntades, en catorze districtes i tres interiors, i Granada i Zaragoza ja són jugables.** El que queda és a la secció 8: fer jugables les altres tres, una per una, copiant el que tenen aquestes dues.
+**Les cinc ciutats ja són jugables: catorze districtes i tres interiors connectats, cada ciutat al centre de la seva província.** El que hi falta és gent, botí i missions (vegeu [[TO DO]]). La secció 8 serveix per afegir-hi districtes, interiors i ciutats noves.
 
 | Ciutat | Id | Districte | Serveix d'exemple de |
 | --- | --- | --- | --- |
@@ -141,6 +141,8 @@ El detall de cada kit és a `assets/models/ciutats_source/README.md`.
 ## 8. Encàrrecs per enganxar
 
 ### 8.1. Fer jugable una maqueta
+
+> Les disset maquetes d'ara ja ho són. Aquest encàrrec és per a les que afegiu a partir d'ara.
 
 És el pas següent i el més útil. Una ciutat per sessió, en aquest ordre recomanat: Puerto Hundido, Barcelona i M-Zero.
 

@@ -11,8 +11,11 @@ extends RefCounted
 ## La ciutat i el mar són 18 m més avall.
 
 const HORA := 9.0
-const ARRIBADA := [0.0, 0.2, 59.0, 0.0]
-const LIMITS := [48.0, -58.0, 61.0]
+const ARRIBADA := [0.0, 0.2, 58.6, 0.0]
+const LIMITS := [48.0, -58.0, 64.6]
+const SORTIDES := [
+	["barcelona", &"barcelona_from_montjuic", "L'EIXAMPLE", 0.0, 0.0, 63.4, 6.0, 1.2],
+]
 const COLOR_LLUM := Color(0.95, 0.94, 0.90)
 
 const A := 2.08
@@ -75,6 +78,8 @@ const TERRES := [
 const AIGUA := [[-460, 460, 90, 460, PLA - 1.2, "mar"]]
 
 const PECES := [
+	# --- Passos cap als altres llocs ---
+	["CDE_PortaControl", 0, 0, 63.2, 0],
 	# --- Jardins morts i control --------------------------------------------------------
 	["CDE_PortaControl", 0, 0, 44.0, 0],
 	["CDE_TorreGuaita", -10.0, 0, 40.0, 0],
@@ -124,6 +129,8 @@ const PECES := [
 ]
 
 const TIRES := [
+	["CDE_Mur", -6.0, 0, 63.2, 0, 11, [-4, 0, 0]],
+	["CDE_Mur", 6.2, 0, 63.2, 0, 11, [4, 0, 0]],
 	["CDE_Mur", -6.0, 0, 44.0, 0, 11, [-4, 0, 0]],
 	["CDE_Mur", 6.2, 0, 44.0, 0, 6, [4, 0, 0]],
 	["CDE_TancaCua", -2.7, 0, 49.0, 90, 4, [0, 0, 2]],

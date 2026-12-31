@@ -185,12 +185,12 @@ L'usuari vol afegir cinc ciutats més endavant i que els assets 3D i el disseny 
 - [x] **Ciutats · Granada jugable** — Fet el 2026-12-31: tres districtes connectats, plànols, so i ruta des de la Delegació del Tecnat.
 - [x] **Ciutats · Zaragoza jugable** — Fet el 2026-12-31: la Ribera, la Aljafería i l'interior de l'Assemblea connectats, plànols, so i ruta des de l'Embaixada de la Confederació.
 - [x] **Mapa global** — Fet el 2026-12-31: cada ciutat hi surt com a centre de la seva província, i Granada ja no és a la de Ciudad Caos.
-- [ ] **Províncies · Més llocs** — l'usuari vol afegir ubicacions al voltant de cada ciutat. Ara les de Granada i Zaragoza només tenen la capital. Cada lloc nou és una fila a `LOCATIONS` (amb `province`), una a `ROUTES` i una a `ARRIVALS`.
-- [ ] **Ciutats · Fer jugables les altres tres** — falta escena de joc, fitxa, plànol, so i província per a cada una, seguint l'exemple de Granada i Zaragoza. Ordre recomanat: Puerto Hundido, Barcelona i M-Zero. Encàrrec a la guia, secció 8.1.
-- [ ] **Ciutats · Gent i missions** — comenceu per Granada i Zaragoza, que ja són al joc però són buides: falten NPCs, botí, encàrrecs i enemics. L'ancoratge `npc` del catàleg diu on hi pot anar cadascú.
+- [ ] **Províncies · Més llocs** — l'usuari vol afegir ubicacions al voltant de cada ciutat. Ara, fora de la de Ciudad Caos, cada província només té la capital. Cada lloc nou és una fila a `LOCATIONS` (amb `province`), una a `ROUTES` i una a `ARRIVALS`.
+- [x] **Ciutats · Fer jugables les altres tres** — Fet el 2026-12-31: Puerto Hundido, M-Zero i Barcelona, amb els seus districtes, plànols, so, província i rutes.
+- [ ] **Ciutats · Gent i missions** — les cinc ciutats són al joc però buides: falten NPCs, botí, encàrrecs i enemics. Comenceu per Granada i Zaragoza. L'ancoratge `npc` del catàleg diu on hi pot anar cadascú.
 - [ ] **Ciutats · Rendiment** — Granada, mesurada el 2026-12-31 sense NPCs, va de 64 a 90 FPS a 1080p, com Ciudad Caos, i Zaragoza, de 75 a 87. Falta tornar-ho a mesurar amb gent, i les altres tres ciutats.
 - [x] **Ciutats · Interiors amb peces fetes** — Fet el 2026-12-31: Assemblea, Llotja i estació de metro, com a maquetes.
-- [ ] **Ciutats · Entrar als interiors** — l'Assemblea de Zaragoza ja hi és connectada. Quan Puerto Hundido i M-Zero siguin jugables, cal connectar-hi la Llotja i el metro amb una porta.
+- [x] **Ciutats · Entrar als interiors** — Fet el 2026-12-31: l'Assemblea de Zaragoza, la Llotja de Puerto Hundido i el metro de M-Zero.
 - [x] **Ciutats · Peces per repassar** — Fet el 2026-12-31: refets el plàtan, la font i la boca de metro de Barcelona, el terra vitrificat de M-Zero, la muralla romana de Zaragoza i el magraner de Granada, i corregits rètols, pneumàtics i peces que es travessaven.
 - [ ] **Sindicat Comercial de l'Onyer a `faction.gd`** — surt al lore però encara no és una facció del joc; cal quan Barcelona sigui jugable.
 

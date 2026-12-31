@@ -11,8 +11,16 @@ extends RefCounted
 ##                tram de vora que falta, just al final de l'avinguda.
 
 const HORA := 17.7
-const ARRIBADA := [0.0, 0.2, 60.0, 0.0]
+const ARRIBADA := [0.0, 0.2, 57.4, 0.0]
 const LIMITS := [47.0, -76.0, 62.0]
+const DESCOBREIX := &"m_zero"
+const SORTIDES := [
+	["caos_estacion", &"caos_estacion_from_m_zero", "LA ESTACIÓN", 0.0, 0.0, 61.2, 6.0, 1.2],
+	["m_zero_monumental", &"m_zero_monumental_from_m_zero", "LA MONUMENTAL", 45.6, 0.0, 41.0, 1.4, 5.0],
+	["m_zero_metro", &"m_zero_metro_from_m_zero", "EL METRO", 20.0, -1.0, 45.6, 2.6, 1.4],
+]
+## Peu de cada pas: s'hi ha de poder arribar caminant.
+const PASSOS := [[42.0, 0, 41.0], [20.0, 0, 52.0]]
 const COLOR_LLUM := Color(1.0, 0.46, 0.16)
 
 const VIA := -0.12
@@ -31,6 +39,9 @@ const TERRES := [
 ]
 
 const PECES := [
+	# --- Passos cap als altres llocs ---
+	["HOR_ArcoCuernos", 0, 0, 61.0, 0],
+	["HOR_ArcoCuernos", 45.6, 0, 41.0, 90],
 	# --- Plaza de la Independencia ------------------------------------------------
 	["MZ_PuertaAlcala", 0, 0, 47.6, 0],
 	["HOR_ToroChatarra", 0, VIA, 31.0, 0],
