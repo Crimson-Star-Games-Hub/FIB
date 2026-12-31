@@ -44,7 +44,7 @@ Les maquetes **no es registren** a `location_registry.gd`: no s'hi pot arribar j
 
 ## 3. Què ja existeix i no s'ha de repetir
 
-Tot això és en PRs oberts. **Han d'entrar a `main` abans de començar**, perquè els kits nous hi depenen.
+Tot això ja és a `main` (fusionat el 2026-12-31). Els kits nous en depenen.
 
 | Peça | PR | Què en fan servir les ciutats |
 | --- | --- | --- |
@@ -273,25 +273,23 @@ Una illa real fa [113,3 m de costat](https://www.slate.fr/story/209108/barcelone
 
 ### Fases
 
-- [ ] **0. Base comuna.** Fusionar els quatre PRs. Fer que `kit_lib.py` i `CityKit` acceptin més d'un kit (avui el prefix `KC_`, la carpeta i la llista de mòduls són fixos). Afegir la línia d'aigua i els estils de façana.
-- [ ] **1. Pilot: Granada sencera**, amb la capa del Tecnat. **Aquí cal la teva aprovació** abans de repetir el mètode.
-- [ ] **2. Capes de la CdE, la Horda i el Sindicat.**
-- [ ] **3. Els quatre kits que falten:** Puerto Hundido, M-Zero, Zaragoza i Barcelona.
-- [ ] **4. Les quatre maquetes**, en el mateix ordre, amb conjunts i volums grisos.
-- [ ] **5. Tancament.** Fitxes de ciutat, galeria, guia per muntar una zona sense Claude i una prova real: seguir la guia de cap a peus per activar una maqueta.
+- [x] **0. Base comuna.** El generador i `CityKit` accepten diversos kits, i hi ha 18 textures pròpies. Falten la línia d'aigua i els estils de façana, que es faran amb les maquetes.
+- [ ] **1. Capes de facció:** CdE (feta), Tecnat (fet), Sindicat (fet) i Horda.
+- [ ] **2. Els cinc kits de ciutat:** Granada, Puerto Hundido, M-Zero, Zaragoza i Barcelona.
+- [ ] **3. Les cinc maquetes**, amb conjunts i volums grisos.
+- [ ] **4. Tancament.** Fitxes de ciutat, galeria, guia per muntar una zona sense Claude i una prova real: seguir la guia de cap a peus per activar una maqueta.
 
-**Per què aquest ordre:** si l'accés s'acaba abans d'hora, primer ha d'estar fet el que no podries fer tu. Els models van davant de les maquetes, i cada fase acaba en un PR que ja serveix sol.
+**Per què aquest ordre:** l'usuari va decidir el 2026-12-31 fer primer tots els models i deixar les maquetes per al final, sense pilot de Granada. Si l'accés s'acaba abans d'hora, ja estarà fet el que no podria fer sense Claude.
 
 ### Temps
 
 | Fase | Temps de feina de Claude (estimació) |
 | --- | --- |
 | 0 | 1 h |
-| 1 | 4 h |
-| 2 | 2 h |
-| 3 | 5 h |
-| 4 | 6 h |
-| 5 | 2 h |
+| 1 | 3 h |
+| 2 | 6 h |
+| 3 | 8 h |
+| 4 | 2 h |
 | **Total** | **unes 20 h**, sense comptar les teves revisions |
 
 Surt de dues sessions reals: les 1.170 peces de reserva van sortir en menys de dues hores i els quatre districtes de Ciudad Caos 2.0 en unes cinc. Les fites d'aquest pla són més difícils que un moble, i per això el càlcul és més alt per peça.
@@ -318,7 +316,7 @@ Surt de dues sessions reals: les 1.170 peces de reserva van sortir en menys de d
 | Pregunta | Proposta |
 | --- | --- |
 | Quan perds l'accés? | És el que més canvia el pla. Amb menys d'una setmana: fases 0 a 3 i deixar les maquetes per a l'últim. |
-| Fem Granada primer? | Sí, perquè la història ja hi va. |
+| Fem Granada primer? | Decidit: primer tots els models, i les maquetes al final. |
 | Per què és enfonsada València? | Dics abandonats i mar alta, sense cap explosió. |
 | Hi ha hagut bombes a Madrid? | Sí, com diu el lore; el cràter és el centre de la ciutat. |
 | «Mutants» o «ghouls»? | «Mutants», com ja diuen els diàlegs. [[Lore del Joc]] encara diu «ghouls» i s'hauria d'unificar. |
