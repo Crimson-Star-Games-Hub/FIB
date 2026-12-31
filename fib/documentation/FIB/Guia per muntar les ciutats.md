@@ -4,7 +4,7 @@ tags: [guia, ciutats, maquetes, opencode]
 
 # Guia per muntar les ciutats
 
-Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode amb DeepSeek**). Tot el que cal és al repositori. **No s'ha de modelar res:** les 294 peces estan fetes i una ciutat és només una taula que diu on va cada una.
+Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode amb DeepSeek**). Tot el que cal és al repositori. **No s'ha de modelar res:** les 298 peces estan fetes i una ciutat és només una taula que diu on va cada una.
 
 **Les cinc ciutats ja són jugables: catorze districtes i quatre interiors connectats, cada ciutat al centre de la seva província.** El que hi falta és gent, botí i missions (vegeu [[TO DO]]). La secció 8 serveix per afegir-hi districtes, interiors i ciutats noves.
 

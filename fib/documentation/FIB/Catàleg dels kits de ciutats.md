@@ -4,7 +4,7 @@ tags: [assets, ciutats, cataleg]
 
 # Catàleg dels kits de ciutats
 
-294 peces per a les cinc ciutats futures i les quatre faccions, fetes servir a les maquetes de `scenes/maquetes/`. El disseny i els districtes són a [[Pla dels kits de ciutats]] i com es munten, a [[Guia per muntar les ciutats]].
+298 peces per a les cinc ciutats futures i les quatre faccions, fetes servir a les maquetes de `scenes/maquetes/`. El disseny i els districtes són a [[Pla dels kits de ciutats]] i com es munten, a [[Guia per muntar les ciutats]].
 
 Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metres: ample × alt × fons. La **petjada** i les **portes** són en coordenades de Godot respecte de l'origen de la peça, amb gir 0 (el davant mira al sud, +Z): serveixen per calcular on posar-la. A les descripcions, en canvi, les coordenades són les de Blender: la z és l'alçada i el davant mira a -Y.
 
@@ -259,7 +259,7 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `MZ_VagonMetro` | Vagó de metro abandonat | vehicle | 14.9 × 3.6 × 3.4 | -7.5 a 7.5 / -1.3 a 2.1 | – | 4124 | Vagó de 13,6 m (en X) i 2,5 m d'ample, travessable: portes de testera obertes i dues de costat a cada banda. El terra és a 1,08 m sobre z = 0, arran de les andanes, si es posa a la cota de l'estació i a y = ±1,75. |
 | `MZ_VigasRetorcidas` | Bigues retorçades | ruina | 7.9 × 4.4 × 5.2 | -4.2 a 3.8 / -2.2 a 3.1 | – | 5434 | Nus de sis bigues d'acer torçades per la calor, 7 × 5 m i 4,3 m d'alt, que surten d'un bloc de fonament. |
 
-## Zaragoza (`ZGZ_`, 27)
+## Zaragoza (`ZGZ_`, 31)
 
 | Peça | Què és | Grup | Mida | Petjada: x / z | Portes: x, y, z, cap a on | Triangles | Descripció |
 |---|---|---|---|---|---|---|---|
@@ -268,7 +268,9 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `ZGZ_Assut` | Assut amb comportes | infra | 21.8 × 10.6 × 10.7 | -10.9 a 10.9 / -5.2 a 5.4 | – | 23819 | Presa de 21,6 m amb tres comportes de cremallera; passera transitable a z = 5,00 de costat a costat. Aigua alta (z = 4,00) a +Y, baixa (1,00) a -Y. |
 | `ZGZ_BlocEnsorrat` | Bloc de totxo esllavissat | ruina | 14.1 × 17.9 × 11.4 | -7.1 a 7.0 / -5.2 a 6.2 | – | 23000 | 14 × 10 m, com `ZGZ_BlocRestaurat`. La meitat dreta és un vessant de runa i l'esquerra encara fa quatre plantes; 17 m. |
 | `ZGZ_BlocRestaurat` | Bloc restaurat amb pedaços de formigó | edifici | 14.8 × 19.9 × 10.9 | -7.6 a 7.2 / -5.2 a 5.7 | 0.0, 0.0, 5.0 sud; 0.0, 0.0, -5.0 nord | 18259 | Bloc de 14 × 10 m i cinc plantes; la cantonada dreta es va ensorrar i es va refer amb plafons de formigó numerats. |
+| `ZGZ_CapitellCaigut` | Capitell de la torre del Pilar, a terra | ruina | 14.5 × 5.5 × 7.6 | -7.7 a 6.8 / -3.8 a 3.8 | – | 8488 | El bulb de pissarra, la llanterna i les campanes de la torre, tombats sobre la seva runa: 13 × 8 m. Cau cap a -X; la llanterna és a l'esquerra. |
 | `ZGZ_CasaAlero` | Casa de totxo amb ràfec aragonès | edifici | 15.3 × 15.0 × 12.3 | -7.7 a 7.7 / -6.2 a 6.2 | 0.0, 0.0, 4.5 sud; 2.6, 0.0, -4.5 nord | 18764 | Casa palau de 12 × 9 m i 14 d'alt: portal de dovelles, balcons, galeria d'arquets i ràfec de fusta de metre i mig. |
+| `ZGZ_CasaAleroRuina` | Casa de ràfec esventrada | ruina | 12.1 × 12.6 × 10.6 | -6.1 a 6.0 / -4.7 a 6.0 | – | 19178 | 12 × 9 m, com `ZGZ_CasaAlero`. Ha perdut la coberta i mitja façana; a l'esquerra encara aguanten la galeria i un tros de ràfec. |
 | `ZGZ_Estrada` | Estrada presidencial | interior | 9.4 × 6.5 × 5.3 | -4.7 a 4.7 / -2.6 a 2.7 | – | 8538 | Estrada de 9 × 5 m i 6,6 d'alt: taula de cinc places, faristol i mur Art Déco amb dues làmines d'aigua que cauen a una pica. |
 | `ZGZ_Hemicicle` | Hemicicle: mòdul de grada | interior | 8.6 × 3.8 × 7.9 | -4.3 a 4.3 / -11.3 a -3.4 | – | 13338 | Falca de 45° amb quatre files (radis de 4 a 11,2 m) i passadís esglaonat; quatre mòduls girats 45° al voltant de l'origen fan el semicercle. |
 | `ZGZ_HortTestos` | Hort en testos numerats | carrer | 6.4 × 2.2 × 3.5 | -3.1 a 3.3 / -1.9 a 1.7 | – | 12953 | Hort de 6,4 × 4,2 m: dotze testos de formigó numerats, tutors, reg gota a gota des d'un dipòsit i taula de rec. |
@@ -281,9 +283,11 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `ZGZ_PatiFormacio` | Pati de formació | carrer | 14.0 × 8.8 × 14.0 | -7.0 a 7.0 / -7.0 a 7.0 | – | 14557 | Esplanada de 14 × 14 m pintada: 48 llocs numerats, tarima amb megafonia, bandera i tauler. La tarima és al fons. |
 | `ZGZ_Pilar` | Basílica del Pilar, cos i cúpules | edifici | 57.3 × 37.8 × 29.1 | -28.6 a 28.6 / -12.6 a 16.5 | -18.6, 0.0, 12.0 sud; 18.6, 0.0, 12.0 sud; 0.0, 0.3, 13.5 sud | 25749 | Cos de 56 × 24 m, cornisa a 13 m i llanterna major a 39 m; les torres `ZGZ_PilarTorre` van a (±32, ±8). |
 | `ZGZ_PilarTorre` | Torre del Pilar | edifici | 9.2 × 51.8 × 9.2 | -4.6 a 4.6 / -4.6 a 4.6 | 0.0, 0.0, 3.8 sud | 17114 | Torre de 8 × 8 m de base i 52 m: fust de totxo, cos de campanes, vuitavat i capitell bulbós. Quatre fan la basílica. |
+| `ZGZ_PilarTorreTrencada` | Torre del Pilar escapçada | ruina | 8.2 × 24.6 × 9.0 | -4.1 a 4.1 / -4.1 a 4.8 | – | 16960 | La mateixa base que `ZGZ_PilarTorre`, trencada per sobre del segon cos: 23 m al cantó dret i 12 a l'esquerre, cap on va caure. |
 | `ZGZ_PontCanonades` | Pont de canonades | infra | 16.0 × 9.2 × 4.5 | -8.0 a 8.0 / -2.3 a 2.3 | – | 9781 | Arc d'acer de 16 m que porta la canonada de la CdE (eix y = 0,40, z = 6,25) i dues més; passera transitable a z = 5,53. Substitueix dos trams d'aqüeducte. |
 | `ZGZ_PontPedra` | Pont de Pedra, tram | infra | 16.0 × 9.3 × 13.8 | -8.0 a 8.0 / -6.9 a 6.9 | – | 6578 | Tram de 16 m amb un arc apuntat d'11 m i mitja pila a cada cap; tauler transitable a z = 5,00. S'enrajola en X. |
 | `ZGZ_Porxos` | Porxos de passeig | modul | 8.3 × 16.3 × 9.8 | -4.2 a 4.2 / -9.1 a 0.7 | 1.2, 0.1, -4.9 sud | 11058 | Mòdul de 8 m de front i 9 de fons: porxo transitable de 4,2 m amb dos arcs i tres plantes a sobre. S'enrajola en X; el darrere és pla. |
+| `ZGZ_PorxosRuina` | Porxos de passeig ensorrats | ruina | 8.2 × 15.8 × 10.2 | -4.1 a 4.0 / -9.2 a 1.0 | – | 13850 | 8 m de front i 9 de fons, com `ZGZ_Porxos`: s'enrajola a la mateixa filera. Queden un arc sencer, mitja façana i la paret del fons. |
 | `ZGZ_Resclosa` | Resclosa de canal | infra | 8.9 × 8.7 × 17.1 | -4.5 a 4.5 / -8.5 a 8.6 | – | 9860 | Resclosa de 8,6 × 17 m amb dues portes de busca; cambra de 5 m d'ample. Es travessa a peu per damunt de les portes (z = 5,00). |
 | `ZGZ_Safareig` | Safareig col·lectiu | carrer | 9.8 × 4.9 × 6.3 | -4.9 a 4.9 / -3.2 a 3.2 | – | 8894 | Safareig cobert de 9 × 5 m: dues piques llargues amb vuit places numerades, aigua corrent i bugada estesa. |
 | `ZGZ_SalaTurbines` | Sala de turbines | edifici | 22.3 × 13.1 × 14.2 | -11.1 a 11.1 / -6.9 a 7.3 | 0.0, 5.0, -5.1 nord | 16988 | Central de 21 × 11 m: basament de 5 m al riu amb tres desguassos i, a sobre, la sala de vidre amb tres grups. S'hi entra pel darrere, a z = 5,00. |
