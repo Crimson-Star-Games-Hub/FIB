@@ -6,6 +6,8 @@ tags: [ciudad_caos, estacion, fase_4, documentacio]
 
 Cuarto distrito jugable de [[Pla de Ciudad Caos]] (Fase 4, 2026-12-24). És la cara bruta de la ciutat: el recinte ferroviari de l'antiga estació de Múrcia, amb andanes i marquesina de ferro, vies mortes, vagons rovellats, el Mercado Negro, els Talleres, els Corrales de la Horda i l'Almacén de la Estación.
 
+> **Ciudad Caos 2.0, fase 5 (2026-12-30):** aspecte definitiu, sense moure cap zona, porta ni NPC. Els mòduls són a «Aspecte 2.0», més avall; on contradiguin la resta de la pàgina, mana aquella secció.
+
 ## Accés i portals
 
 - **Des de El Ensanche:** el pas del sud, abans tallat, ara és un arc obert amb el rètol `ESTACIÓN` (`PasoALaEstacion` a `caos_ensanche_gate.gd`, conserva el nom antic). El trigger `SortidaEstacion` ocupa tota la boca sud i porta a `scenes/caos_estacion.tscn` amb l'arribada `caos_estacion_from_ensanche` a `(0, 0.2, -38.2)` mirant cap al sud (yaw PI).
@@ -58,23 +60,41 @@ L'objectiu de l'origen de l'esclavista continua sent `troba_nova_font_esclaus`, 
 
 ## Mapa, zona i ambient
 
-- **Mapa local (`scripts/map_data.gd`):** `caos_estacion` amb Acceso Norte, Estación, Mercado Negro, Andén Principal, Talleres, Vías y Vagones, Corrales de la Horda, Patio Sur i Almacén de la Estación; `caos_almacen` amb Muelle de Descarga i Nave del Almacén. El pas sud d'El Ensanche ja no consta com a tallat.
+- **Mapa local (`scripts/map_data.gd`):** `caos_estacion` amb Acceso Norte, Estación, Depósito de Agua, Mercado Negro, Andén Principal, Talleres, Boca del Túnel, Vías y Vagones, Corrales de la Horda, Almacén de la Estación; vagons i blocs del perímetre surten ratllats, sense nom; `caos_almacen` amb Muelle de Descarga i Nave del Almacén. El pas sud d'El Ensanche ja no consta com a tallat.
 - **Títols (`ZoneRegistry`):** `LA ESTACIÓN` / «Ciudad Caos · La Estación» i `ALMACÉN DE LA ESTACIÓN` / «Ciudad Caos · Almacén de la Estación».
 - **Paleta (`ZonePalette`):** `caos_estacion` (sutge i ferro, accent verd de coure, llum freda i glow vermell de senyal) i `caos_almacen` (maó i fusta, accent coure, llum freda). Àlies: `estacion`, `estacion_almacen`, `almacen`.
-- **Exterior:** cel `sky_dusk.tres`, ACES, SSAO/SSIL, boira i boira volumètrica, `ProbeEstacion`, `PostProcess`, `DecalPass` (olis, esquerdes, humitats i sang), `HeroDressing` (papers, herbes i lones), `AmbientLife` (pols, insectes, vent, brunzit i grills), `AdvancedLighting` (tres feixos `FogVolume` i tres focus amb projector `street`), `SkyWeather` amb clima compartit `estacion` (bassals) i `AmbientDirector` amb llit exterior/nit.
+- **Exterior:** cel `sky_dusk.tres`, ACES, SSAO/SSIL, boira i boira volumètrica, `ProbeEstacion`, `PostProcess`, `DecalPass` (olis, esquerdes, humitats i sang), `HeroDressing` (papers, herbes i lones), `AmbientLife` (pols, insectes, vent, brunzit i grills), `AdvancedLighting` (tres feixos `FogVolume` i tres focus amb projector `street`), `SkyWeather` amb clima compartit `estacion` (bassals) i `AmbientDirector` amb el llit de ciutat (`city`), de dia i de nit.
 - **Interior:** cel `sky_night.tres`, `ProbeAlmacen`, quatre fanals amb `FlickeringOmni`, `DecalPass` (oli, humitat, floridura, rovell, sang i una pintada), `HeroDressing`, `AmbientLife` (pols, vapor, gotes, cables, calaixeres i llums fredes), `AdvancedLighting` (tres feixos i dos focus amb projector `industrial`).
+- **So (`soundscape` de la fitxa):** sempre, vent a la marquesina, ferros que cruixen, boca del túnel, degoteig del dipòsit, braser i cadenes als Corrales. De dia, enclusa i motor als Talleres. De 10 a 3 h, xiuxiueig al Mercado Negro. De nit, grills a les vies.
 - **Consell de càrrega:** `LoadingScreen.MECHANIC_TIPS` inclou una pista de La Estación (Mercado Negro, Talleres i Almacén).
+
+## Aspecte 2.0
+
+| Mòdul (`scripts/`) | Què hi ha |
+| --- | --- |
+| `caos_estacion_edificio.gd` | Façana ocre de dues plantes, balustrada, frontó amb rellotge aturat a les 8:17 i tanca nord de ferro |
+| `caos_estacion_vestibul.gd` | Pas central: rajola, tres taquilles, horari de sortides, cassetons, globus i bancs |
+| `caos_estacion_canopy.gd` | Marquesina de fosa i xapa amb trams caiguts, rellotge penjat, rètols de via i equipatge |
+| `caos_estacion_tracks.gd` | Balast, travesses, carrils, topalls, semàfors, telègraf i boca del soterrament (X −41) |
+| `caos_estacion_wagons.gd` | Tres furgons, cisterna, cotxe de passatgers i dues plataformes |
+| `caos_estacion_tank.gd` | Dipòsit d'aigua de 19 m amb mural |
+| `caos_estacion_naves.gd` | Talleres amb dents de serra i Almacén exterior amb moll |
+| `caos_estacion_barrios.gd` | Mercado Negro (quatre parades i veles), Corrales i mobiliari del pati |
+| `caos_estacion_street.gd` | Paviments, vora de l'andana, palmeres, moreres, figueres de moro i fanals |
+| `caos_estacion_blocks.gd` i `caos_estacion_looks.gd` | Blocs de les vores amb el seu aspecte, tàpia del pati, plaques i fons |
+
+**Mides que cal respectar:** res del pas de vianants ni dels carrils no puja més de 12 cm; el jugador camina pel pla y = 0. Els vagons queden a més de mig metre del pas de taulons.
 
 ## Proves i auditories
 
+- **Suite d'aspecte:** `fib/tests/test_caos_estacion_acabats.gd` (8 proves) comprova el pas obert, el rellotge, les cotes de les vies, els vagons, el soterrament i el dipòsit.
 - **Suite:** `fib/tests/test_caos_estacion.gd` (6 proves) valida fitxers i estàndard visual, portals i obertura del pas de l'Ensanche, mapes/paletes/configs, diàlegs/botiga/perfils/registre, efectes d'alliberament i tancament de l'esclavista, i la construcció de les dues escenes amb els nodes i NPCs esperats.
 - **Auditories (filtrades a `caos_estacion`):**
   - `audit_overlaps_all`: **0 encavalcaments** a La Estación i a l'Almacén.
-  - `audit_light_signs_all`: **0 llums sobre rètols** (8 rètols i 25 llums a l'exterior; 0 rètols i 6 llums a l'interior).
+  - `audit_light_signs_all`: **0 llums sobre rètols** (63 rètols i 41 llums a l'exterior).
   - `audit_curtains_posters_all`: **0 conflictes**.
-  - `audit_zfight`: queden conflictes residuals propis de les unions de cubs, dels GLB reutilitzats i de les barres/vagons, pendents de la passada general de poliment.
+  - `audit_zfight`: 171 cares visibles, gairebé totes dins dels GLB reutilitzats (palets, bancs i prestatges).
 
 ## Pendents
 
-- Missions secundàries pròpies de La Estación, converses entre NPCs, veus i so posicional específic (vegeu la Fase 5 a [[Pla de Ciudad Caos]]).
-- Poliment de z-fighting residual dels vagons, barrots i cubs de formigó.
+- Missions secundàries pròpies de La Estación, converses entre NPCs i veus (vegeu la Fase 5 a [[Pla de Ciudad Caos]]).

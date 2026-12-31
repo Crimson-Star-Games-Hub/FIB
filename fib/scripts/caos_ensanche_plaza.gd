@@ -178,6 +178,7 @@ func _build_site_equipment(root: Node3D) -> void:
 	work.omni_range = 22.0
 	work.shadow_enabled = true
 	work.shadow_blur = 1.6
+	DistrictShadows.limit_light(work)
 	node.add_child(work)
 	_b.night_lights.append({"light": work, "energy": 4.0, "range": 22.0})
 	# Barreres, tanques i materials d'obra al voltant de la plaça.

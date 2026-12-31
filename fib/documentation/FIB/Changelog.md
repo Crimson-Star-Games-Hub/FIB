@@ -29,24 +29,28 @@ Regles:
 
 ---
 
-## [2026-12-30] Kit de reserva: 1.170 peces noves per a zones futures
+## [2026-12-31] La prova del terra de les beines ja no depèn de les altres
 
-- **Què:** un kit de models guardats i **sense col·locar enlloc**, per agafar-ne quan es facin zones noves.
-	- 1.170 peces en 20 famílies: mobles, bany i cuina, cotxes, furgonetes, camions, motos i recanvis, carrer i parc, bars i botigues, art déco i casino, llums, rètols i cartells, portes i façanes, refugi i defensa, indústria i obra, escola, oficina i presó, laboratori, fira i teatre, port i platja, plantes, runa i objectes petits.
-	- `ReservaAssets.spawn()` les posa, `find()` les busca per família o etiqueta i l'últim paràmetre en canvia els colors.
-	- Eines: `reserva_check.gd` (límits i cares coplanars), `reserva_showroom.gd` (fotos amb els materials del joc) i `reserva_catalog.gd` (genera la pàgina del catàleg).
-- **Per què:** tenir material fet per avançat quan calgui decorar llocs nous.
-- **Reutilització:** les peces surten dels ajudants de `furniture_source/furn_lib.py` i `pilot_car.py`; els materials, de `FurnitureMaterialLibrary._surface()` i `car_paint.gdshader`, amb les textures d'ambientCG que ja hi havia. Col·lisions amb `PropCollision`.
+- **Què:** `spent_casings / test_floor_is_prepared_before_the_first_shot` fallava a GitHub, també a `main`, i passava sola. Ara espera les seves tres rajoles i comença amb la memòria neta.
+- **Per què:** des que `VisibleMeshes` comparteix els triangles entre instàncies, la prova comptava també els que havien deixat altres suites i deixava d'esperar massa aviat. El joc no hi tenia cap error.
+- **Fitxers afectats:** `tests/test_spent_casings.gd`.
+- **Correcció:** l'entrada següent n'atribueix la fallada a la càrrega de l'ordinador. No era això.
+- **Mecàniques tocades:** cap.
+
+## [2026-12-31] Ciudad Caos 2.0, sobre el main actual
+
+- **Què:** la branca de Ciudad Caos 2.0 incorpora `main` per poder obrir la PR sense conflictes. El que es veu i es juga no canvia.
+- **Canvi de nom:** `main` i aquesta branca havien fet cadascun un `ShadowProxy` diferent. Es queda el nom el de `main`, que simplifica l'ombra peça per peça. El de Ciudad Caos, que ajunta les ombres de tot un districte, passa a dir-se `DistrictShadows`. Les entrades anteriors encara en diuen `ShadowProxy`.
+- **Com conviuen:** als quatre districtes, `StaticBatcher` se salta l'ombra peça per peça, perquè `DistrictShadows` ja les ajunta totes.
+- **Retrats:** es queda la solució de `main` per no dibuixar els retrats amb el panell tancat.
 - **Fitxers afectats:**
-	- `assets/models/reserva/` — models i fitxes (388 MB)
-	- `assets/models/reserva_source/` — generadors de Blender i `README.md`
-	- `assets/materials/reserva/` — 80 textures impreses pròpies (7 MB)
-	- `scripts/reserva_assets.gd`, `scripts/reserva_material_library.gd`, `tools/reserva_*.gd`, `tests/test_reserva_assets.gd`
-	- `AGENTS.md`, [[Assets de reserva]], [[Catàleg dels assets de reserva]], [[Inici]], [[TO DO]]
-- **Llicència:** obra pròpia. Només el bust i l'estàtua del carrer parteixen dels cossos CC0 de MakeHuman que el joc ja feia servir.
-- **Pendent:** els textos i noms dels rètols són inventats i s'han de validar ([[TO DO]]). Cap peça s'ha provat dins d'una escena del joc.
-- **Proves:** suite sencera, 1.587 proves i 0 fallades (5 de noves a `test_reserva_assets.gd`). Totes les peces passen els límits de triangles i materials i no tenen cares coplanars visibles. Les auditories de col·locació no s'han passat perquè no s'ha posat res a cap escena
-- **Mecàniques tocades:** cap
+	- `scripts/district_shadows.gd` i `tests/test_district_shadows.gd` — nom nou de les ombres conjuntes i les seves proves, amb una de nova.
+	- `scripts/static_batcher.gd` — comprova `DistrictShadows.covers()`.
+	- `scripts/caos_*_world.gd`, `caos_arrabal_market.gd`, `caos_ensanche_plaza.gd`, `caos_estacion_naves.gd`, `advanced_lighting.gd` — fan servir el nom nou.
+	- `scripts/caos_ensanche_barrios.gd` — la tenda del sud-est es mou 0,9 m: el model nou de `main` és més gran i entrava dins d'un bloc.
+	- `tests/audit_overlaps_all.gd` — contactes volguts de totes dues branques.
+- **Proves i auditories:** 1.759 proves. A la passada completa en va fallar una, `spent_casings / test_floor_is_prepared_before_the_first_shot`, que és de `main`: té un marge d'un segon i l'ordinador anava carregat; sola, passa. A Ciudad Caos, 0 encavalcaments, 0 peces flotants i 0 llums sobre rètols. `audit_zfight` baixa de 936 a 110 cares visibles, totes a El Casco Viejo. `audit_curtains_posters_all` dona cinc avisos per escena, que ja venien de `main` (decals d'impacte). Cinc vistes mesurades: com a molt 828 crides i 1,84 M de triangles.
+- **Mecàniques tocades:** [[Mecàniques del joc]] s'ha actualitzat: sí, la part de rendiment.
 
 ## [2026-12-31] El Changelog ja no conflicta entre PRs (`merge=union`)
 
@@ -94,6 +98,196 @@ Regles:
 - **Mecàniques tocades:** experiència per descobriments i nivell d'arribada, HUD amb pantalla oberta i caiguda amb física ([[Mecàniques del joc]] actualitzat: sí)
 
 
+## [2026-12-30] Kit de reserva: 1.170 peces noves per a zones futures
+
+- **Què:** un kit de models guardats i **sense col·locar enlloc**, per agafar-ne quan es facin zones noves.
+	- 1.170 peces en 20 famílies: mobles, bany i cuina, cotxes, furgonetes, camions, motos i recanvis, carrer i parc, bars i botigues, art déco i casino, llums, rètols i cartells, portes i façanes, refugi i defensa, indústria i obra, escola, oficina i presó, laboratori, fira i teatre, port i platja, plantes, runa i objectes petits.
+	- `ReservaAssets.spawn()` les posa, `find()` les busca per família o etiqueta i l'últim paràmetre en canvia els colors.
+	- Eines: `reserva_check.gd` (límits i cares coplanars), `reserva_showroom.gd` (fotos amb els materials del joc) i `reserva_catalog.gd` (genera la pàgina del catàleg).
+- **Per què:** tenir material fet per avançat quan calgui decorar llocs nous.
+- **Reutilització:** les peces surten dels ajudants de `furniture_source/furn_lib.py` i `pilot_car.py`; els materials, de `FurnitureMaterialLibrary._surface()` i `car_paint.gdshader`, amb les textures d'ambientCG que ja hi havia. Col·lisions amb `PropCollision`.
+- **Fitxers afectats:**
+	- `assets/models/reserva/` — models i fitxes (388 MB)
+	- `assets/models/reserva_source/` — generadors de Blender i `README.md`
+	- `assets/materials/reserva/` — 80 textures impreses pròpies (7 MB)
+	- `scripts/reserva_assets.gd`, `scripts/reserva_material_library.gd`, `tools/reserva_*.gd`, `tests/test_reserva_assets.gd`
+	- `AGENTS.md`, [[Assets de reserva]], [[Catàleg dels assets de reserva]], [[Inici]], [[TO DO]]
+- **Llicència:** obra pròpia. Només el bust i l'estàtua del carrer parteixen dels cossos CC0 de MakeHuman que el joc ja feia servir.
+- **Pendent:** els textos i noms dels rètols són inventats i s'han de validar ([[TO DO]]). Cap peça s'ha provat dins d'una escena del joc.
+- **Proves:** suite sencera, 1.587 proves i 0 fallades (5 de noves a `test_reserva_assets.gd`). Totes les peces passen els límits de triangles i materials i no tenen cares coplanars visibles. Les auditories de col·locació no s'han passat perquè no s'ha posat res a cap escena
+- **Mecàniques tocades:** cap
+
+## [2026-12-30] Ciudad Caos 2.0, fase 6: so, mapes i rendiment
+
+- **Què:** es tanca la ciutat. Cada districte sona diferent, els mapes segueixen les parets de debò i La Estación torna a entrar al límit de triangles.
+	- **So:** llit de ciutat propi, de dia i de nit, i entre tretze i quinze sons situats per districte, amb hores: mercat, motors, riu, coloms, públic a El Coso, enclusa, ferros de la marquesina, grills. La campana de la catedral toca a les 7, 12 i 20 h. Dins de La Colonia la ciutat gairebé no se sent.
+	- **Mapes:** els quatre plànols refets sobre les col·lisions reals. Els edificis on no s'entra surten ratllats i sense nom, i ja no compten a «Explorat». Els edificis tancats es descobreixen en acostar-s'hi. Entrar a l'Almacén el marca al mapa de La Estación.
+	- **Mapa, arreglat:** si dues zones se superposen, el ratolí mostra la més petita.
+	- **Rendiment:** el focus de l'andana i el llum dels Talleres refeien l'ombra de l'estació des de qualsevol lloc. Ara la fan només de prop.
+- **Per què:** fase 6 de [[Pla de Ciudad Caos 2.0]], demanada per l'usuari en aprovar La Estación. No hi ha missions ni personatges nous.
+- **Rendiment (nivell Mitjà, 1280 × 720):** La Estación baixa de 2,17 M a 1,53 M de triangles i de 886 a 704 crides com a màxim. En totes les vistes de la ciutat, com a molt 771 crides, 1,72 M de triangles i 1,6 GB de memòria gràfica, dins dels límits. Els FPS no s'han pogut mesurar bé: altres programes feien servir la targeta gràfica alhora.
+- **Correcció:** l'entrada de la fase 5 atribueix l'excés de triangles als sis personatges. No era així: amagar-los no canvia el recompte en aquelles vistes; eren les passades d'ombra.
+- **Reutilitza:** `LoopedAudio3D`, `AmbienceSoundLibrary`, `AmbientDirector`, `ShadowProxy.limit_light()` i els estils de `MapStyle`. `RasoHubAudio` passa a heretar de `ZoneAudio` i sona igual que abans.
+- **Fitxers afectats:**
+	- `scripts/zone_audio.gd` — nou: so d'un lloc a partir del camp `soundscape` de la fitxa.
+	- `tools/make_caos_sounds.gd` i `assets/Sounds/Ambiance/caos/` — nous: set WAV sintetitzats (obra pròpia, sense llicència externa, 2,9 MB) i el seu generador.
+	- `scripts/raso_hub_audio.gd`, `ambience_sound_library.gd`, `ambient_director.gd`, `looped_audio_3d.gd`, `location_scene.gd`, `locations/location_def.gd` — llit `city`, sons nous i camp `soundscape`.
+	- `scripts/locations/caos_arrabal.gd`, `caos_casco.gd`, `caos_ensanche.gd`, `caos_estacion.gd`, `caos_almacen.gd` — so i plànols.
+	- `scripts/map_data.gd`, `map_canvas.gd`, `map_screen.gd`, `map_style.gd`, `game_state.gd` — `blocks` i `reach`.
+	- `scripts/shadow_proxy.gd`, `advanced_lighting.gd`, `caos_estacion_naves.gd` — abast de les ombres.
+	- `tests/test_zone_audio.gd`, `test_caos_mapes.gd` — nous: tretze proves. `test_shadow_proxy.gd` en guanya una; `test_locations.gd`, `test_caos_casco.gd`, `test_caos_ensanche.gd` i `test_caos_estacion.gd` esperen el llit `city` i les zones noves.
+- **Proves i auditories:** 1.596 proves. A la passada completa en van fallar dues, que esperaven noms antics; corregides i tornades a passar, totes correctes. A les vuit escenes de la ciutat, 0 encavalcaments, 0 peces flotants, 0 llums sobre rètols i 0 cartells sota cortines. `audit_zfight` no canvia.
+- **Pendent:** ningú no ha escoltat encara els sons; només s'han comprovat amb mesures. Vegeu [[TO DO]].
+- **Mecàniques tocades:** [[Mecàniques del joc]] s'ha actualitzat: sí. Els quatre mapes canvien.
+
+## [2026-12-30] Ciudad Caos 2.0, fase 5: La Estación acabada
+
+- **Què:** La Estación passa de volums grisos a l'aspecte definitiu. Ja no queda cap districte gris.
+	- **Edifici:** façana ocre de dues plantes amb emmarcaments clars, reixes, balustrada i frontó amb rellotge aturat. El vestíbul té rajola, tres taquilles, l'horari de sortides, sostre de cassetons i bancs.
+	- **Andana:** columnes de fosa, encavallades, coberta de xapa amb trams caiguts, faldó retallat, rètols de via i equipatge abandonat.
+	- **Vies:** balast clar, travesses, carrils, topalls, semàfors de braç, pals de telègraf i la boca del soterrament a ponent. Set vagons refets, amb taules, rodes, ballestes i matrícula.
+	- **Dipòsit d'aigua:** torre de formigó de 19 m amb mural descolorit, visible des de tot el pati.
+	- **Barris:** Talleres amb coberta de dents de serra, Almacén de maó amb portes d'arc, Mercado Negro amb parades i veles, i Corrales amb filferro d'arç.
+	- **Vores:** darreres de blocs amb galeries i roba estesa, tàpia amb buguenvíl·lees, moreres, palmeres, figueres de moro i la serra al sud.
+- **Per què:** fase 5 de [[Pla de Ciudad Caos 2.0]], demanada per l'usuari en aprovar El Casco Viejo. No hi ha missions ni personatges nous, i tots els NPCs són on eren.
+- **Rendiment (nivell Mitjà, 1280 × 720):** entre 480 i 886 crides de dibuix, dins del límit de 1.000, i de 102 a 110 FPS. Els triangles arriben a 2,17 M, una mica per sobre del límit de 2 M: la major part són els sis personatges, no l'escenari.
+- **Reutilitza:** `caos_facade_detail.gd`, `caos_facade_mesh.gd`, `caos_stonework.gd`, `caos_scrap.gd`, `caos_street.gd`, `caos_plants.gd`, `caos_concrete_tower.gd` (la torre de l'Ensanche, vista de lluny), `StaticBatcher` i `ShadowProxy`.
+- **Fitxers afectats:**
+	- `scripts/caos_estacion_looks.gd`, `caos_estacion_street.gd`, `caos_estacion_vestibul.gd`, `caos_estacion_wagons.gd`, `caos_estacion_tank.gd`, `caos_estacion_naves.gd` — nous.
+	- `scripts/caos_estacion_edificio.gd`, `caos_estacion_canopy.gd`, `caos_estacion_tracks.gd`, `caos_estacion_barrios.gd`, `caos_estacion_blocks.gd` — refets; `caos_estacion_world.gd` i `caos_estacion_terrain.gd`, connectats.
+	- `scripts/caos_stonework.gd` — `spin()` (torn sobre qualsevol eix) i `pier()` (pilastra de maó); els caps plans ja no fan ombra de con.
+	- `scripts/caos_street.gd` — hi passa el fanal de ferro que tenia `caos_casco_street.gd`; `caos_scrap.gd` accepta el color de l'encavallada.
+	- `scripts/caos_signs.gd`, `caos_facade_materials.gd`, `caos_facade_mesh.gd` — rètols, mural i balast del barri.
+	- `scripts/caos_landmarks.gd` — se'n treu el dipòsit gris, que només feia servir La Estación.
+	- `assets/materials/caos_estacion/` i `tools/make_caos_estacion_textures.ps1` — atles de rètols i mural propis, amb el seu generador.
+	- `tests/test_caos_estacion_acabats.gd` — nou: vuit proves. `test_caos_facanes.gd`, `test_shadow_proxy.gd` i `test_caos_estacion.gd` inclouen els mòduls nous.
+	- `tests/audit_overlaps_all.gd` — la palla dels Corrales i les mates de la via són contactes volguts.
+- **Proves i auditories:** 1.582 proves, totes correctes. A La Estación, 0 encavalcaments, 0 peces flotants, 0 llums sobre rètols i 0 cartells sota cortines. `audit_zfight` hi compta 171 cares visibles (abans 708); gairebé totes són dins dels palets, bancs i prestatges reutilitzats.
+- **Mecàniques tocades:** [[Mecàniques del joc]] s'ha actualitzat: sí. El mapa no canvia.
+
+## [2026-12-30] Ciudad Caos 2.0, fase 4: El Casco Viejo acabat
+
+- **Què:** El Casco Viejo passa de volums grisos a l'aspecte definitiu. La Estación continua grisa.
+	- **Catedral i torre:** façana barroca corba de pedra, amb columnes, sants, petxina i vitralls trencats; la banda dreta ha caigut. La torre és sencera, amb campanes, rellotge aturat i un templet trencat.
+	- **Cases:** almagra, albero, crema, rosa i verd aigua, amb miradors, balcons, persianes per damunt de la barana, porticons i una torrella de xamfrà. Setze botigues amb nom i un edifici modern a la plaça, amb pilars de pedra desiguals.
+	- **Edificis singulars:** Palacio Episcopal, Hospital de la Caridad, plaça de toros de tres pisos i Pasaje del Cardenal Art Déco, tancat amb reixa.
+	- **Riu:** Puente de los Peligros amb dos arcs, tallamars, barana i capelleta il·luminada; mur, canyissars i aigua verda. La muralla té merlets i buguenvíl·lees.
+	- **Carrers:** llambordes a la Calle Mayor, lloses a la plaça, tarongers, palmeres, fanals de ferro, tendals de façana a façana i plaques de carrer.
+	- **Adoberías:** basses amb tint assecat i murs trencats, que ara tenen col·lisió (abans es travessaven).
+- **Per què:** fase 4 de [[Pla de Ciudad Caos 2.0]], demanada per l'usuari. No hi ha missions ni personatges nous.
+- **Rendiment (nivell Mitjà, 1280 × 720):** entre 297 i 581 crides de dibuix i 1,28 M de triangles com a màxim, dins del límit de 1.000 i 2 M.
+- **Reutilitza:** `caos_facade_detail.gd`, `caos_facade_mesh.gd`, `caos_shopfront.gd`, `caos_facade_life.gd`, `caos_plants.gd`, `caos_scrap.gd`, `caos_street.gd`, `StaticBatcher` i `ShadowProxy`.
+- **Fitxers afectats:**
+	- `scripts/caos_stonework.gd` — nou: murs de carreu, arcs de debò, cornises, columnes, estàtues, teulades i ruïnes.
+	- `scripts/caos_relief_casco.gd`, `caos_casco_looks.gd` — nous: relleu de les cases i aspecte de cadascuna.
+	- `scripts/caos_casco_tower.gd`, `caos_casco_palaces.gd`, `caos_casco_coso.gd`, `caos_casco_passage.gd`, `caos_casco_street.gd`, `caos_river_bridge.gd` — nous.
+	- `scripts/caos_casco_cathedral.gd`, `caos_casco_gate.gd`, `caos_river.gd` — refets; `caos_casco_barrios.gd`, `caos_casco_blocks.gd`, `caos_casco_world.gd` — connectats.
+	- `scripts/caos_facade_materials.gd`, `caos_facade_detail.gd`, `caos_shopfront.gd`, `caos_signs.gd` — dos estils nous (`carreu` i `vidriera`) i els rètols del barri.
+	- `shaders/river_water.gdshader` — nou: aigua quieta i opaca.
+	- `assets/materials/caos_casco/` i `tools/make_caos_casco_textures.ps1` — atles de rètols propi i el seu generador.
+	- `tests/test_caos_facanes.gd`, `test_shadow_proxy.gd` — inclouen El Casco Viejo; proves noves de la torre, la catedral i el pont.
+- **Proves i auditories:** 1.574 proves, totes correctes. A El Casco Viejo, 0 encavalcaments, 0 peces flotants, 0 llums sobre rètols i 0 cartells sota cortines. `audit_zfight` hi compta 131 conflictes visibles (abans 78): els que queden són vores enterrades o dins de parets.
+- **Mecàniques tocades:** [[Mecàniques del joc]] s'ha actualitzat: sí. El mapa no canvia.
+
+## [2026-12-30] Ciudad Caos 2.0: menys crides de dibuix a les avingudes
+
+- **Què:** El Ensanche i El Arrabal es dibuixen amb gairebé la meitat de crides, amb el mateix aspecte.
+	- **Ombres conjuntes:** les peces fixes d'un districte projecten l'ombra amb una sola malla invisible per cel·la de 16 m, en lloc d'una per material. Fulles, personatges i peces amb script continuen fent la seva.
+	- **Focs i focus:** la foguera del mercat i el focus de l'obra deixen de fer ombra a partir de 20 m. Cada un tornava a dibuixar gairebé tot el barri.
+	- **Previsualització del personatge:** només es dibuixa quan el panell és obert. Abans es dibuixava sempre, també amb el panell tancat, a tot el joc.
+- **Per què:** les avingudes passaven del límit de 1.000 crides del nivell Mitjà ([[TO DO]]).
+- **Reutilitza:** `StaticBatcher` (lots, malles pesants i metadades) i l'esvaïment de llums per distància que ja respecta `LightBudget`.
+- **Fitxers afectats:**
+	- `scripts/shadow_proxy.gd` — nou: `ShadowProxy.build_deferred()` i `limit_light()`.
+	- `scripts/caos_arrabal_world.gd`, `caos_ensanche_world.gd` — ajunten les ombres després de fusionar.
+	- `scripts/caos_arrabal_market.gd`, `caos_ensanche_plaza.gd` — límit d'ombra de la foguera i del focus.
+	- `scripts/character_preview.gd` — es dibuixa només si és visible.
+	- `tests/test_shadow_proxy.gd` — nou: cinc proves.
+- **Verificació:** 1.571 proves correctes. A Ciudad Caos, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines amb cartells; `audit_zfight` es queda a les mateixes 1.420 cares visibles. Les captures d'abans i de després coincideixen, de dia i de nit.
+- **Rendiment (Mitjà, 1280×720), crides abans → ara:** avinguda d'El Arrabal 1.205 → 771, avinguda d'El Ensanche 1.188 → 652 i la seva plaça 995 → 657. Triangles: 1,90 → 1,35 M, 1,83 → 1,22 M i 1,80 → 1,72 M. En passades alternades, la millor de cada versió puja de 83 a 104 FPS a El Arrabal i de 100 a 106 a la plaça; amb altres programes oberts la mesura balla molt.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: sí, apartat de crides de dibuix)
+
+## [2026-12-30] Ciudad Caos 2.0, fase 3: El Arrabal acabat
+
+- **Què:** El Arrabal passa dels volums grisos als acabats definitius, amb les mides aprovades.
+	- **Blocs:** dotze blocs populars de formigó vist, maó i guix crema o rosa, amb galeries, torres d'escala amb gelosia, roba estesa, tendals, vidres trencats i comerços inventats als baixos.
+	- **Murals:** «HUERTA VIVA» i un anunci vell de «Refrescos SEGURA», a les mitgeres del mig del barri, amb la pintura saltada.
+	- **Mercado de la Chapa:** la marquesina de gasolinera es canvia per un cobert de planxes desiguals sobre encavallades soldades, amb bombetes, cinc parades de fruita noves i lones que travessen l'avinguda.
+	- **Baixos:** El Cobertizo i la Posada són locals del mateix bloc que tenen a sobre, no models de gasolinera.
+	- **Carrer:** asfalt, voreres, plaça de llosa, plaques de carrer, dotze palmeres (quatre de seques), cinc moreres, fanals de columna, una pista de futbet i l'autobús 26 abandonat.
+	- **Barracas:** horts, tomaqueres, estenedors, figueres de pala, dipòsits d'aigua i barraques de planxes.
+	- **Entrada i fons:** pòrtic i tanca refets, horta de tarongers mig secs i serra amb relleu.
+- **Arreglat:** el rètol «CIUDAD CAOS» de la cara nord del pòrtic estava girat 3 graus en lloc de 180 i no es veia.
+- **Sense canvis:** cap missió ni cap personatge nou. El Ensanche es veu igual, i El Casco Viejo i La Estación continuen grisos.
+- **Per què:** fase 3 de [[Pla de Ciudad Caos 2.0]], un cop aprovat El Ensanche. Cal l'aprovació de l'usuari abans d'El Casco Viejo.
+- **Reutilitza:** tot el kit d'acabats de la fase 2, el terreny, les parades `RB_MarketStall`, la foguera, les tendes i la resta de props que ja hi havia. La base del carrer i el fanal de columna, que eren només d'El Ensanche, ara són compartits.
+- **Fitxers afectats:**
+	- `scripts/caos_arrabal_looks.gd`, `caos_arrabal_street.gd`, `caos_arrabal_yard.gd`, `caos_bus.gd` — nous: aspecte, carrers, horts i autobús d'El Arrabal.
+	- `scripts/caos_street.gd`, `caos_scrap.gd`, `caos_horta.gd` — nous i compartits: paviments i vores, obra de xapa, i horta amb serra.
+	- `scripts/caos_arrabal_blocks.gd`, `caos_arrabal_buildings.gd`, `caos_arrabal_market.gd`, `caos_arrabal_gate.gd`, `caos_arrabal_builder.gd` — connexió, baixos, cobert, pòrtic i fanals.
+	- `scripts/caos_facade_detail.gd`, `caos_relief_popular.gd`, `caos_shopfront.gd`, `caos_facade_materials.gd`, `caos_facade_mesh.gd`, `caos_signs.gd`, `caos_plants.gd`, `caos_skyline.gd` — kit ampliat: baixos sota blocs aixecats, comerços petits, murals, plantes noves i peces menudes sense ombra.
+	- `scripts/caos_ensanche_street.gd`, `caos_ensanche_builder.gd` — fan servir les peces compartides, amb el mateix resultat.
+	- `assets/materials/caos_arrabal/`, `tools/make_caos_arrabal_textures.ps1`, `tools/caos_texture_helpers.ps1` — nous: rètols i murals, obra pròpia (2 MB).
+	- `tests/test_caos_facanes.gd` — ara comprova els dos districtes acabats; `tests/audit_overlaps_all.gd` — el contacte dels cables amb els pals és volgut.
+- **Verificació:** 1.566 proves correctes, amb el recorregut a peu inclòs. A El Arrabal, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines amb cartells. `audit_zfight` es queda a les 8 cares visibles que ja hi havia.
+- **Rendiment (Mitjà, 1280×720):** 76 FPS a l'avinguda, 98 al mercat i 105 al pati (en gris: 109, 87 i 65; la mesura varia força d'una passada a l'altra). 1,91 M de triangles com a màxim i 1,43 GB de VRAM. L'avinguda fa 1.216 crides de dibuix (en gris, 1.148): continua per damunt del límit de 1.000 i queda a [[TO DO]].
+- **Mecàniques tocades:** cap; col·lisions noves de l'autobús, les parades, els arbres, l'hort i la pista ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Ciudad Caos 2.0, fase 2: El Ensanche acabat
+
+- **Què:** El Ensanche passa dels volums grisos als acabats definitius, amb les mides aprovades.
+	- **Avinguda i plaça:** façanes dels anys seixanta i setanta de maó, guix i gresite, amb persianes, balcons, tendals, aires condicionats, portals i setze rètols de comerços inventats. L'edifici de la Casa de Canvi és vell, amb balcons de ferro i cornisa.
+	- **Blocs populars:** galeries, torres d'escala amb gelosia, guix caigut, vidres trencats, roba estesa, galeries tancades amb alumini i grafits a les persianes dels baixos.
+	- **La Colonia:** quatre edificis Art Déco de pedra i llautó, reixa daurada sempre oberta, font amb aigua, tarongers, bardisses, buguenvíl·lea i llum càlida.
+	- **Peces úniques:** torre de formigó amb ampits en ziga-zaga i tramvia articulat de la línia 1.
+	- **Carrer:** asfalt, voreres de panot, llosa a la plaça, llambordins amb les vies, vuit palmeres, nou tarongers i fanals de columna.
+	- **Fons:** la ciutat llunyana que es veu des d'El Ensanche té finestres.
+- **Canviat:** la bossa de brossa que quedava davant del portal ric de llevant és ara a la cantonada nord-est de la plaça. `audit_zfight` també detecta dues peces del mateix material amb colors de vèrtex diferents.
+- **Sense canvis:** cap missió ni cap personatge nou, i els altres tres districtes continuen grisos.
+- **Per què:** és el pilot de [[Pla de Ciudad Caos 2.0]]: fixa el nivell abans de fer els altres districtes. Cal l'aprovació de l'usuari.
+- **Reutilitza:** `caos_facade_kit.gd` (volums i col·lisions), `PbrMaterialLibrary`, `GlassMaterial`, `foliage.gdshader`, `paving.gdshader` i l'asfalt d'El Raso, `lamp_column`, `StaticBatcher` i `StaticOccluder`.
+- **Fitxers afectats:**
+	- `shaders/caos_facade.gdshader` — nou: finestres, persianes, habitacions simulades, murs i desgast d'una façana sencera.
+	- `scripts/caos_facade_detail.gd`, `caos_facade_materials.gd`, `caos_facade_mesh.gd`, `caos_facade_face.gd`, `caos_facade_life.gd`, `caos_relief_popular.gd`, `caos_relief_avenue.gd`, `caos_relief_deco.gd`, `caos_shopfront.gd`, `caos_roofscape.gd`, `caos_signs.gd`, `caos_plants.gd` — nous: kit d'acabats, vàlid per a tots els districtes.
+	- `scripts/caos_ensanche_looks.gd`, `caos_ensanche_street.gd`, `caos_colonia.gd`, `caos_concrete_tower.gd`, `caos_tram.gd` — nous: aspecte, carrer i peces d'El Ensanche.
+	- `scripts/caos_ensanche_blocks.gd`, `caos_ensanche_builder.gd`, `caos_ensanche_barrios.gd`, `caos_skyline.gd`, `sky_weather.gd` — connexió, fanals, prop recol·locat, fons acabat i façanes que es mullen.
+	- `assets/materials/caos_ensanche/` i `tools/make_caos_textures.ps1` — nous: atles de rètols i de plantes, obra pròpia (1,2 MB).
+	- `tests/test_caos_facanes.gd` — nou; `tests/audit_zfight.gd` — ampliat.
+- **Verificació:** 1.561 proves correctes, amb el recorregut a peu inclòs. A Ciudad Caos, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines amb cartells. `audit_zfight` es queda a les 192 cares visibles que El Ensanche ja tenia: cap de nova.
+- **Rendiment (Mitjà, 1280×720):** de 91 a 109 FPS a les quatre vistes, 1,83 M de triangles com a màxim i 1,35 GB de VRAM. Les crides de dibuix passen de 1.097 a 1.184 a l'avinguda i de 1.139 a 1.178 al sud: continuen per damunt del límit de 1.000 i queden a [[TO DO]].
+- **Mecàniques tocades:** cap; col·lisions noves d'arbres i mobiliari ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Ciudad Caos 2.0, fase 1: volums grisos dels quatre districtes
+
+- **Què:** els quatre districtes ja són carrers tancats per edificis a escala real, de moment en gris i sense finestres ni textures pròpies.
+	- **El Ensanche:** avinguda de 18 m entre façanes de 9 a 12 plantes, blocs populars al sud, torre de formigó de 16 plantes, La Colonia (jardí tancat amb font i quatre edificis Art Déco), tramvia encallat i una sola obra sense acabar.
+	- **El Arrabal:** blocs de 5 a 12 plantes per les quatre bandes. El Cobertizo i la Posada queden als baixos de dos blocs.
+	- **El Casco Viejo:** el mapa creix 48 m cap al sud amb el riu Segura i el Puente de los Peligros. Calle Mayor de 7 m, plaça tancada, torre de la catedral de 62 m a l'esquerra, El Coso de tres pisos i el Pasaje del Cardenal, que només es veu des de fora.
+	- **La Estación:** darreres de blocs a llevant i ponent, dipòsit d'aigua i, al sud, horta morta i serra.
+	- **Skyline comú:** ciutat de fons, serra al sud i Cristo de Monteagudo.
+- **Canviat:** des d'El Arrabal s'arriba al Casco per la riba sud, a `(0, 0,2, 86)`, i la sortida és a la mateixa riba. S'han mogut els props que quedaven dins dels edificis nous i s'han tret les cases i l'skyline antics.
+- **Sense canvis:** cap missió ni cap personatge nou.
+- **Per què:** passejar la ciutat i corregir-ne la mida abans de modelar res ([[Pla de Ciudad Caos 2.0]]).
+- **Reutilitza:** `StaticBatcher`, `StaticOccluder`, `MeshFactory`, `PbrMaterialLibrary` i el terreny compartit `caos_district_terrain.gd`.
+- **Fitxers afectats:**
+	- `scripts/caos_facade_kit.gd`, `caos_landmarks.gd`, `caos_skyline.gd`, `caos_river.gd` — nous: edificis des d'una fitxa, fites, fons i riu.
+	- `scripts/caos_arrabal_blocks.gd`, `caos_casco_blocks.gd`, `caos_estacion_blocks.gd` — nous; `caos_ensanche_blocks.gd` — reescrit. Fitxes d'edificis de cada districte.
+	- `scripts/caos_arrabal_buildings.gd`, `caos_casco_barrios.gd`, `caos_casco_cathedral.gd`, `caos_casco_gate.gd`, `caos_casco_terrain.gd`, `caos_ensanche_barrios.gd`, `caos_ensanche_gate.gd`, `caos_ensanche_terrain.gd` i els quatre `caos_*_world.gd` — connexió i props recol·locats.
+	- `scripts/locations/caos_casco.gd`, `caos_ensanche.gd` — mapa, arribada i zones noves.
+	- `tests/test_caos_volums.gd` — nou: alçades, i recorregut a peu fins a cada persona, ronda, porta i arribada.
+	- `tools/benchmark_gpu.gd` — vistes noves dels quatre districtes.
+- **Verificació:** 1.553 proves correctes. Als quatre districtes, 0 encavalcaments, 0 flotants, 0 llums sobre rètols i 0 cortines amb cartells. `audit_zfight` dona les mateixes cares visibles que sense els volums (8, 78, 192 i 708): ja hi eren abans i queden a [[TO DO]].
+- **Rendiment (Mitjà, 1280×720):** els volums sumen de 2 a 141 crides de dibuix per vista. Quatre vistes passen de 1.000; les dues que s'han mesurat sense volums ja en passaven.
+- **Mecàniques tocades:** mapa i arribada d'El Casco Viejo ([[Mecàniques del joc]] s'ha actualitzat: sí)
+
+## [2026-12-30] Pla de Ciudad Caos 2.0
+
+- **Què:** proposta de redisseny visual de Ciudad Caos a partir de la Múrcia contemporània, amb blocs populars brutalistes i enclavaments Art Déco. Només documentació: no canvia cap escena ni cap script.
+- **Per què:** la ciutat actual són edificis solts sobre sorra i no es reconeix com a Múrcia. El pla gràfic només en preveia millorar materials i llum.
+- **Fitxers afectats:**
+	- `documentation/FIB/Pla de Ciudad Caos 2.0.md` — nou: referències, regles, districtes, producció i fases.
+	- `documentation/FIB/Pla de Ciudad Caos.md`, `Inici.md`, `TO DO.md` — enllaços i pendent.
+- **Mecàniques tocades:** cap ([[Mecàniques del joc]] s'ha actualitzat: no cal)
 ## [2026-12-30] Arreglat el crash en entrar a l'Ajuntament amb una arma equipada
 
 - **Què:** el joc petava amb una violació d'accés dins `TriangleMesh.intersect_segment()` en entrar a l'Ajuntament (i en qualsevol escena) quan el jugador portava una arma equipada. `VisibleMeshes` genera els triangles de les malles visibles en una tasca de fil a part, però cada instància (`SpentCasings`, `ImpactEffects` i `GroundProbe`) tenia la seva pròpia cua i memòria: dues instàncies podien demanar la mateixa malla alhora o una la tornava a generar mentre una altra ja feia servir el `TriangleMesh` anterior. Ara la cua, la tasca de fons i la memòria de triangles (amb `WeakRef` a la malla per no retenir escenes passades) són compartides per totes les instàncies de `VisibleMeshes`, i es buiden quan ja no en queda cap.

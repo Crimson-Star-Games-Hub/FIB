@@ -69,3 +69,9 @@ func brutalist(asset: String, pos: Vector3, yaw_deg: float = 0.0, scale_f: float
 		collide: bool = false, node_name: String = "", parent: Node3D = null) -> Node3D:
 	return BRUTALIST_ASSETS.spawn_bunker(parent if parent != null else scene_root, asset,
 		pos, yaw_deg, scale_f, collide, node_name)
+
+
+## A l'Ensanche tots els fanals són de columna.
+func street_lamp(pos: Vector3, yaw_deg: float = 0.0, energy: float = 2.2,
+		light_range: float = 12.0, parent: Node3D = null) -> Node3D:
+	return column_lamp(pos, yaw_deg, energy, light_range, parent)

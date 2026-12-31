@@ -104,10 +104,10 @@ func test_fase4_scripts_and_scenes_follow_visual_standard() -> void:
 		assert_false(src.contains("change_scene_to_file"),
 			"%s ha de passar per LoadingScreen" % path)
 	# Rètols físics en castellà (la interfície i els diàlegs van en català).
-	var edificio := _read_text(ESTACION_EDIFICIO)
+	var edificio := _read_text(ESTACION_EDIFICIO) + _read_text("res://scripts/caos_estacion_vestibul.gd")
 	for sign_text in ["ESTACIÓN", "ANDÉN 1", "SALIDA"]:
 		assert_contains(edificio, sign_text, "Falta el rètol físic '%s'" % sign_text)
-	var barris := _read_text(ESTACION_BARRIOS)
+	var barris := _read_text(ESTACION_BARRIOS) + _read_text("res://scripts/caos_estacion_naves.gd")
 	for sign_text in ["MERCADO NEGRO", "TALLERES", "CORRALES", "ALMACÉN"]:
 		assert_contains(barris, sign_text, "Falta el rètol físic '%s'" % sign_text)
 	assert_contains(_read_text(ENSANCHE_GATE), "ESTACIÓN",
@@ -176,8 +176,8 @@ func test_transitions_maps_zones_and_configs() -> void:
 	var sky_sites: Dictionary = load("res://scripts/sky_weather.gd").get("PUDDLE_ZONE_SITES")
 	assert_true(sky_sites.has("estacion") and (sky_sites["estacion"] as Array).size() >= 4,
 		"El clima de La Estación ha de tenir bassals")
-	assert_eq(load("res://scripts/locations/location_registry.gd").by_id("caos_estacion").ambience, &"exterior",
-		"El director d'ambient ha de tractar La Estación com a exterior")
+	assert_eq(load("res://scripts/locations/location_registry.gd").by_id("caos_estacion").ambience, &"city",
+		"El director d'ambient ha de donar a La Estación el llit de ciutat")
 	assert_contains(_read_text("res://scripts/loading_screen.gd"), "La Estación",
 		"La pantalla de càrrega ha de tenir un consell de La Estación")
 	assert_eq(ProvincialMapDataScript.location_for_map_id("caos_estacion"),
