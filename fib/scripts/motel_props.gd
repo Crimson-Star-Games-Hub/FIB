@@ -164,7 +164,7 @@ func build_doors(root: Node) -> void:
 	root.add_child(exit_door)
 
 	# Portes de les sis habitacions de baix.
-	_build_room_doors(ROOMS, root, 0.0, true)
+	_build_room_doors(ROOMS, root, 0.0)
 	# Porta única de la planta alta cap al balcó exterior (accés ràpid per
 	# l'escala exterior) i portes de les sis habitacions de dalt.
 	var balcony_door = DOOR_SCRIPT.new()
@@ -178,23 +178,25 @@ func build_doors(root: Node) -> void:
 	balcony_door.scene_path = SceneTransitionsScript.scene_path("raso")
 	balcony_door.transition_title = "EL RASO"
 	balcony_door.arrival_id = &"raso_from_motel_upper"
+	balcony_door.lock = MotelLocks.for_balcony()
 	root.add_child(balcony_door)
-	_build_room_doors(UPPER_ROOMS, root, UPPER_FLOOR_Y, false)
+	_build_room_doors(UPPER_ROOMS, root, UPPER_FLOOR_Y)
 
 
-func _build_room_doors(rooms: Array, root: Node, base_y: float, lock_room3: bool) -> void:
+func _build_room_doors(rooms: Array, root: Node, base_y: float) -> void:
 	for room in rooms:
 		var num := int(room["num"])
 		var side := int(room["side"])
 		var cx := ROOM_CENTERS[(num - 1) % 3]
 		var door = DOOR_SCRIPT.new()
+		door.name = "PortaHabitacio%d" % num
 		door.width = 1.1
 		door.height = DOOR_H
 		door.position = Vector3(cx, base_y + DOOR_H * 0.5, float(side) * CORRIDOR_Z)
 		door.open_angle = -float(side) * PI * 0.5
 		door.prompt_text = "Habitació %d [E]" % num
-		if lock_room3 and num == 3:
-			door.lock_flag = &"motel_encarrec_acceptat"
+		door.lock = MotelLocks.for_room(num)
+		door.lock_inside = float(side)
 		root.add_child(door)
 
 

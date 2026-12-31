@@ -4,7 +4,7 @@ tags: [mecanica, construccio]
 
 # Construcció
 
-Sistema de construcció a l'estil de Fallout 4: hi ha zones delimitades on el jugador posa, mou i desmunta peces fetes amb els models del joc. La primera zona és l'**habitació 6 del Motel** ([[Disseny del Motel]]).
+Sistema de construcció a l'estil de Fallout 4: hi ha zones delimitades on el jugador posa, mou i desmunta peces fetes amb els models del joc. La primera zona és l'**habitació 6 del Motel** ([[Disseny del Motel]]). És tancada: l'Elías en lloga la clau per 20 Vaines o la regala després del rescat, i també es pot forçar amb Mecànica 20.
 
 ## Com es juga
 

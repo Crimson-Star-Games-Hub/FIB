@@ -544,6 +544,11 @@ func _eval_condition(cond: Variant, ignore_attr := false) -> bool:
 		var gs2 := _game_state()
 		if gs2 == null or not gs2.has_item(item_id, minc):
 			return false
+	# Objecte que el jugador NO ha de tenir (per exemple, una clau perduda).
+	if c.has("lacks_item"):
+		var gs_l := _game_state()
+		if gs_l != null and gs_l.has_item(StringName(c["lacks_item"])):
+			return false
 	# Vaines mínimes (per a opcions com pagar un rescat de la butxaca).
 	if c.has("vaines"):
 		var min_vaines: int = int(c.get("vaines", 0))

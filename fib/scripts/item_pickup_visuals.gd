@@ -66,6 +66,9 @@ const ITEM_ASSETS := {
 	&"radio_alt_rang": &"field_radio",
 	&"nucli_sentinella": &"sentinel_core",
 	&"sant_crist_del_raso": &"crucifix",
+	&"ganzua": &"lock_picks",
+	&"clau_motel_3": &"motel_key_3",
+	&"clau_motel_6": &"motel_key_6",
 }
 
 

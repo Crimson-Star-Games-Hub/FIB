@@ -244,6 +244,8 @@ var house_witnesses: Array = []
 ## barrar. Una casa només està barrada durant aquell dia; l'endemà el
 ## propietari torna a obrir la porta.
 var barred_houses: Dictionary = {}
+## Panys de porta que el jugador ja ha obert, amb clau o forçant-los (`DoorLock`).
+var unlocked_doors: Dictionary = {}
 ## Registre d'enemics persistents morts: id -> {position, yaw}. Es conserva
 ## entre escenes perquè els gossos del clavegueram i del búnker no tornin a
 ## aparèixer si el jugador surt i torna a entrar.
@@ -300,6 +302,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	current_house = &""
 	house_witnesses = []
 	barred_houses.clear()
+	unlocked_doors.clear()
 	visited_zones.clear()
 	_discovered_map_rooms.clear()
 	_reset_provincial_map_state()
@@ -780,6 +783,15 @@ func is_house_barred(house_id: StringName) -> bool:
 
 ## Dia de joc actual segons `DayNight`. Si el rellotge no hi és (per exemple,
 ## en una prova aïllada), es considera el dia 1.
+func is_door_unlocked(lock_id: StringName) -> bool:
+	return unlocked_doors.has(String(lock_id))
+
+
+## Deixa oberta per sempre la porta (o portes) d'aquest pany.
+func unlock_door(lock_id: StringName) -> void:
+	unlocked_doors[String(lock_id)] = true
+
+
 func _current_game_day() -> int:
 	var clock := get_node_or_null("/root/DayNight")
 	if clock == null:
@@ -978,6 +990,7 @@ func to_save_data() -> Dictionary:
 			"building": building.to_save_data(),
 			"looted_items": looted_items.duplicate(true),
 			"barred_houses": barred_houses.duplicate(true),
+			"unlocked_doors": unlocked_doors.keys(),
 			"current_house": String(current_house),
 			"provincial_locations": _provincial_locations.duplicate(true),
 			"provincial_routes": _provincial_routes.duplicate(true),
@@ -1100,6 +1113,9 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	var loot: Dictionary = world.get("looted_items", {})
 	for key in loot.keys():
 		looted_items[String(key)] = loot[key]
+	unlocked_doors.clear()
+	for lock_id in world.get("unlocked_doors", []):
+		unlocked_doors[String(lock_id)] = true
 	barred_houses.clear()
 	var barred: Dictionary = world.get("barred_houses", {})
 	for key in barred.keys():

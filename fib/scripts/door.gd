@@ -17,6 +17,9 @@ const InteractionAimScript := preload("res://scripts/interaction_aim.gd")
 
 ## Llindar de mirada per obrir/tancar la porta (producte escalar amb la càmera).
 const LOOK_MIN_DOT := 0.8
+## Separació entre el rètol d'interacció i la cara de la fulla: al mig de la porta
+## la mateixa fulla el taparia.
+const PROMPT_GAP := 0.25
 
 ## Models HERO de Blender per a cada tipus de porta. Les mides són l'AABB real
 ## del GLB (amplada × alçada × gruix) i es fan servir per escalar-lo a les
@@ -108,11 +111,19 @@ const DOOR_SOUND_PITCH_JITTER := 0.04
 ## `heavy`, `manhole`). Buit = es tria sol segons `metal_door`, amplada i alçada.
 @export var door_style: StringName = &""
 
+## Pany amb clau o que s'ha de forçar (null = no en té).
+var lock: DoorLock = null
+## Costat (signe de la Z local) que és dins la sala: des d'allà el pestell gira
+## amb la mà i ningú no s'hi queda tancat. 0 = fa falta obrir-lo des de tots dos.
+var lock_inside := 0.0
+
 var _open := false
 var _locked := false
 var _player_nearby := false
 var _player: Node3D = null
 var _prompt: Label3D
+## Costat on és el jugador (signe de la Z local); el rètol el segueix.
+var _prompt_side := 0.0
 var _hinge: Node3D
 var _hinge_right: Node3D
 var _is_double := false
@@ -137,6 +148,7 @@ func _ready() -> void:
 	_build_prompt()
 	_build_detection_area()
 	_refresh_prompt()
+	set_process(false)
 	# El prompt del control d'armes ha de canviar quan el jugador es desarma o
 	# torna a equipar una arma mentre és a prop de la porta.
 	var gs := get_node_or_null("/root/GameState")
@@ -417,6 +429,9 @@ func _refresh_prompt() -> void:
 		_prompt.text = "Deixa les armes [E]"
 	elif _locked:
 		_prompt.text = "Bloquejada [E]"
+	elif _lock_closed():
+		_prompt.text = "%s\n%s" % [
+			"Obrir [E]" if prompt_text.is_empty() else prompt_text, lock.status()]
 	elif not prompt_text.is_empty():
 		_prompt.text = prompt_text
 	elif not placeholder_message.is_empty():
@@ -462,8 +477,10 @@ func _on_body_entered(body: Node3D) -> void:
 		_player_nearby = true
 		_player = body
 		if _prompt != null:
+			_follow_player_side()
 			_refresh_prompt()
 			_prompt.visible = true
+		set_process(true)
 
 
 func _on_body_exited(body: Node3D) -> void:
@@ -472,6 +489,26 @@ func _on_body_exited(body: Node3D) -> void:
 		_player = null
 		if _prompt != null:
 			_prompt.visible = false
+		set_process(false)
+
+
+## Només corre mentre el jugador és a prop.
+func _process(_delta: float) -> void:
+	if _follow_player_side():
+		_refresh_prompt()
+
+
+## Posa el rètol al costat de la porta on és el jugador. Cert si n'ha canviat:
+## des de dins, un pany ja no diu el mateix.
+func _follow_player_side() -> bool:
+	if _player == null or _prompt == null:
+		return false
+	var side := 1.0 if to_local(_player.global_position).z > 0.0 else -1.0
+	if side == _prompt_side:
+		return false
+	_prompt_side = side
+	_prompt.position.z = side * (thickness * 0.5 + PROMPT_GAP)
+	return true
 
 
 func _player_camera() -> Camera3D:
@@ -559,6 +596,8 @@ func _toggle() -> void:
 		else:
 			_refresh_prompt()
 			return
+	if _lock_closed() and not _open_lock():
+		return
 	_open = not _open
 	if _open:
 		_play_open_sound()
@@ -581,6 +620,36 @@ func _toggle() -> void:
 		_swing_tween.parallel().tween_property(_hinge_right, "rotation:y", _right_leaf_angle(target), SWING_TIME)
 	_swing_tween.tween_callback(_on_swing_finished)
 	_refresh_prompt()
+
+
+## Cert si el pany barra el pas al jugador des d'on és ara.
+func _lock_closed() -> bool:
+	if lock == null or not lock.is_closed():
+		return false
+	return _player == null or lock_inside == 0.0 \
+		or to_local(_player.global_position).z * lock_inside <= 0.0
+
+
+## Obre el pany amb la clau, si el jugador la porta. Si no, comença a forçar-lo
+## o diu què hi falta. Retorna cert si la porta ja es pot obrir.
+func _open_lock() -> bool:
+	if lock.has_key():
+		lock.unlock()
+		return true
+	var obstacle := lock.obstacle()
+	if not obstacle.is_empty():
+		_show_message(obstacle)
+		return false
+	var hud := get_tree().get_first_node_in_group("hud") if is_inside_tree() else null
+	if hud != null and hud.has_method("open_lock_pick"):
+		hud.open_lock_pick(lock, _on_lock_picked)
+	return false
+
+
+func _on_lock_picked() -> void:
+	lock.unlock()
+	GameState.gain_xp(XpRewards.for_door(lock.minimum))
+	_toggle()
 
 
 ## Cert quan el control d'armes ha de bloquejar l'entrada: el flag d'agressió
