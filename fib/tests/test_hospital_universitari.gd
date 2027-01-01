@@ -9,9 +9,14 @@ const ProvincialMapDataScript := preload("res://scripts/provincial_map_data.gd")
 const IDS := ["hospital_universitari", "hospital_universitari_interior"]
 ## Metres entre una arribada i qualsevol pas: menys, i es tornaria a marxar sense voler.
 const MIN_FROM_EXIT := 2.5
-## Kit `HUT_` (del PR 33): trams de façana de 8 m, terrat a 14,4 m.
+## Hospital genèric (`HOS_`): trams de façana de 8 m, terrat a 14,4 m.
 const BAY := 8.0
 const ROOF := 14.4
+## Hospital de Terrassa (`HUT_`): trams de tota la fondària i terrat a 33,1 m.
+const DEPTH := 14.0
+const HUT_ROOF := 33.1
+## Peça -> amplada. Totes es posen en fila i han de quadrar.
+const ROW := {"HUT_Tram": 8.0, "HUT_TramVell": 8.0, "HUT_TramEsfondrat": 8.0, "HUT_Escala": 4.0, "HUT_Testera": 4.0, "HUT_TesteraEsfondrada": 4.0}
 ## La façana pot sortir uns mil·límetres de la graella: el generador infla les peces.
 const SLACK := 0.03
 
@@ -122,34 +127,90 @@ func test_sounds_exist() -> void:
 			assert_true(Library.CALLS.has(row[0]), "%s: so desconegut %s" % [id, row[0]])
 
 
-# --- Kit `HUT_` (assets del PR 33, de Claude): mòduls, entrada i rètols --------------------
+# --- Hospital genèric `HOS_`: el primer kit, per a qualsevol hospital inventat ----------------
 func test_facade_modules_tile_every_eight_metres() -> void:
-	for row: Array in [["HUT_Facana", 1], ["HUT_FacanaVella", 1], ["HUT_Entrada", 2], ["HUT_Coberta", 1], ["HUT_CobertaTecnica", 1]]:
+	for row: Array in [["HOS_Facana", 1], ["HOS_FacanaVella", 1], ["HOS_Entrada", 2], ["HOS_Coberta", 1], ["HOS_CobertaTecnica", 1]]:
 		var box := CityKit.bounds(row[0])
 		assert_true(absf(box.size.x - BAY * int(row[1])) < SLACK, "%s fa %.3f m d'ample" % [row[0], box.size.x])
 		assert_true(absf(box.get_center().x) < SLACK, "%s no és centrat" % row[0])
 
 
 func test_facades_and_entrance_share_the_same_height() -> void:
-	var top := CityKit.bounds("HUT_Facana").end.y
+	var top := CityKit.bounds("HOS_Facana").end.y
 	assert_true(top > ROOF, "L'ampit ha de passar del terrat")
-	for asset: String in ["HUT_FacanaVella", "HUT_Entrada"]:
+	for asset: String in ["HOS_FacanaVella", "HOS_Entrada"]:
 		assert_true(absf(CityKit.bounds(asset).end.y - top) < SLACK, "%s no té la mateixa alçada" % asset)
-	assert_true(CityKit.bounds("HUT_Cantonada").end.y > top, "La cantonada ha de tapar el cap de l'ampit")
+	assert_true(CityKit.bounds("HOS_Cantonada").end.y > top, "La cantonada ha de tapar el cap de l'ampit")
 
 
-## Del carrer a cada porta, per sota la marquesina, ha de passar una persona amb una llitera al costat.
-func test_the_way_in_is_clear_under_the_canopy() -> void:
-	var doors := CityKit.anchors("HUT_Entrada", "door")
-	assert_eq(doors.size(), 2, "L'entrada té dues portes dobles")
-	for door in doors:
-		assert_true(float(door["width"]) >= 2.0, "La porta doble ha de deixar passar una llitera")
-		var from: Vector3 = door["position"]
-		var corridor := AABB(Vector3(from.x - 0.9, 0.1, 0.05), Vector3(1.8, 3.2, 7.0))
-		for raw: Array in CityKit.catalog()["HUT_Entrada"]["solids"]:
-			var size := Vector3(raw[3], raw[4], raw[5])
-			assert_false(AABB(Vector3(raw[0], raw[1], raw[2]) - size * 0.5, size).intersects(corridor),
-				"Una col·lisió tapa el camí de la porta x = %.2f" % from.x)
+## El genèric no pot dur el nom de cap hospital: només l'ancoratge on posar-l'hi.
+func test_the_generic_hospital_has_no_name() -> void:
+	assert_eq(CityKit.anchors("HOS_Entrada", "sign").size(), 1, "Cal un lloc on posar el nom")
+	var source := FileAccess.get_file_as_string("res://assets/models/hospital_universitari_source/hos_edifici.py")
+	assert_false(source.contains("Terrassa") or source.contains("words("), "El kit genèric no pot portar cap rètol escrit")
+
+
+# --- Hospital de Terrassa `HUT_` ----------------------------------------------------------------
+func test_blocks_line_up_and_share_roof_and_depth() -> void:
+	for asset: String in ROW:
+		var box := CityKit.bounds(asset)
+		assert_true(absf(box.size.x - float(ROW[asset])) < 0.1, "%s fa %.3f m d'ample" % [asset, box.size.x])
+		assert_true(box.position.z < -DEPTH + 0.05 and box.end.z > -0.05, "%s no arriba d'una façana a l'altra" % asset)
+		if not asset.contains("Esfondra"):
+			assert_true(box.end.y > HUT_ROOF and box.end.y < HUT_ROOF + 1.2, "%s no té l'alçada del bloc" % asset)
+
+
+func test_the_scene_rows_leave_no_gap_between_blocks() -> void:
+	var spans: Array[Vector2] = []
+	for row: Array in _table("hospital_universitari")["PECES"]:
+		if ROW.has(row[0]):
+			var half := float(ROW[row[0]]) * 0.5
+			spans.append(Vector2(float(row[1]) - half, float(row[1]) + half))
+	spans.sort()
+	assert_gt(spans.size(), 8, "El bloc ha de ser llarg com el de debò")
+	for i in range(1, spans.size()):
+		assert_true(absf(spans[i].x - spans[i - 1].y) < 0.001, "Forat o encavalcament al bloc, a x = %.2f" % spans[i].x)
+
+
+## Del carrer a cada porta, per sota del cos d'aletes, ha de passar una persona amb una llitera al costat.
+func test_the_way_in_is_clear_under_the_podium() -> void:
+	for asset: String in ["HUT_Podi", "HOS_Entrada"]:
+		var doors := CityKit.anchors(asset, "door")
+		assert_eq(doors.size(), 2, "%s té dues portes dobles" % asset)
+		for door in doors:
+			assert_true(float(door["width"]) >= 2.0, "La porta doble ha de deixar passar una llitera")
+			var from: Vector3 = door["position"]
+			var corridor := AABB(Vector3(from.x - 0.9, 0.1, from.z + 0.25), Vector3(1.8, 3.2, 7.0))
+			for raw: Array in CityKit.catalog()[asset]["solids"]:
+				var size := Vector3(raw[3], raw[4], raw[5])
+				assert_false(AABB(Vector3(raw[0], raw[1], raw[2]) - size * 0.5, size).intersects(corridor),
+					"%s: una col·lisió tapa el camí de la porta x = %.2f" % [asset, from.x])
+
+
+## La bandera és una tela pintada (groga amb l'emblema) i la mou el mateix vent que les altres.
+func test_terra_lliure_flag_waves_like_the_others() -> void:
+	var mat := CityMaterialLibrary.get_material("MAT_KcClothTerraLliure") as ShaderMaterial
+	assert_true(mat != null, "La bandera no té material")
+	if mat == null:
+		return
+	assert_true(mat.get_shader_parameter("grain_uv"), "El dibuix s'ha de llegir per les UV de la tela")
+	var face := mat.get_shader_parameter("albedo_tex") as Texture2D
+	assert_true(absf(face.get_size().aspect() - 1.25) < 0.01, "La bandera fa 5:4, com l'original")
+	for asset: String in ["HUT_Bandera", "HUT_BanderaTerrat"]:
+		var root := Node3D.new()
+		track(root)
+		var node := CityKit.spawn(root, asset, Vector3.ZERO, 0.0, false)
+		assert_eq(FlagWind.animate(node), 1, "%s ha de tenir un drap que es mou" % asset)
+		var cloth := node.find_child("Drap", true, false) as MeshInstance3D
+		assert_true(cloth != null, "%s no té drap" % asset)
+		if cloth == null:
+			continue
+		var moving := cloth.get_surface_override_material(0) as ShaderMaterial
+		assert_eq(moving.get_shader_parameter("sway_mode"), 4, "Va clavada al pal, no penjada")
+		assert_gt(float(moving.get_shader_parameter("sway_strength")), 0.0)
+		assert_eq(moving.get_shader_parameter("albedo_tex"), face, "En moure's no pot perdre el dibuix")
+		var arrays := cloth.mesh.surface_get_arrays(0)
+		assert_true(arrays[Mesh.ARRAY_TEX_UV] != null and arrays[Mesh.ARRAY_TANGENT] != null, "Sense UV ni tangents no s'hi veu l'emblema")
 
 
 func test_signs_carry_their_painted_face() -> void:

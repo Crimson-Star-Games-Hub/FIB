@@ -23,6 +23,8 @@ const STUCCO := {
 	"StuccoGreen": [Color(0.48, 0.52, 0.43), 0.80],
 	"StuccoGrey": [Color(0.55, 0.54, 0.50), 0.84],
 	"Whitewash": [Color(0.86, 0.84, 0.77), 0.90],
+	# Hospital de Terrassa: salmó menjat pel sol, amb la pintura que cau a clapes
+	"HutRender": [Color(0.61, 0.43, 0.345), 0.70],
 }
 ## Planxa pintada amb rovell a sota: color de la pintura.
 const PAINTED := {
@@ -151,6 +153,8 @@ static func _clean(mat_name: String) -> Material:
 		made = CityStyleMaterials.glass(mat_name, key)
 	elif CityStyleMaterials.SIGN.has(key):
 		made = CityStyleMaterials.sign_face(mat_name, key)
+	elif CityStyleMaterials.PAINTED_CLOTH.has(key):
+		made = CityStyleMaterials.painted_cloth(mat_name, key)
 	else:
 		made = PbrShaderMaterial.make(mat_name, _def(key))
 	if made == null:

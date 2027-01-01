@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://blmkqwauoht5x"
-path="res://.godot/imported/HUT_FacanaVella.glb-84479c15c33dba57fe596c298c851bf3.scn"
+uid="uid://c7bnl8f3e54bg"
+path="res://.godot/imported/HUT_MarquesinaTrencada.glb-475a8cb903b2738cdfe73805905ae690.scn"
 
 [deps]
 
-source_file="res://assets/models/hospital_universitari/HUT_FacanaVella.glb"
-dest_files=["res://.godot/imported/HUT_FacanaVella.glb-84479c15c33dba57fe596c298c851bf3.scn"]
+source_file="res://assets/models/hospital_universitari/HUT_MarquesinaTrencada.glb"
+dest_files=["res://.godot/imported/HUT_MarquesinaTrencada.glb-475a8cb903b2738cdfe73805905ae690.scn"]
 
 [params]
 

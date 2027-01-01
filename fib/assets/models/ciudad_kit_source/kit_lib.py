@@ -29,7 +29,7 @@ MODELS = os.path.normpath(os.path.join(HERE, ".."))
 # Prefix de les peces -> carpeta del kit. Ha de quadrar amb `CityKit.KITS`.
 KITS = {"KC_": "ciudad_kit"}
 KITS.update({p + "_": "ciutats/" + p.lower() for p in ("CDE", "HOR", "TEC", "SCO", "GRX", "VLC", "MZ", "ZGZ", "BCN")})
-KITS["HUT_"] = "hospital_universitari"
+KITS.update({"HUT_": "hospital_universitari", "HOS_": "hospital_generic"})
 
 
 def out_for(name):
