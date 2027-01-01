@@ -7,6 +7,8 @@ extends McpTestSuite
 ##   - reaccions de l'NPC en rebre mal, en morir i en atacar segons l'arma;
 ##   - la roba modular segueix les poses procedurals.
 
+## Separació mínima entre canells en moviment i en guàrdia (metres).
+const MIN_HAND_GAP := 0.32
 const WEAPON_LIB := "res://scripts/npc_weapon_library.gd"
 const ANIMATOR_SCRIPT := "res://scripts/character_animator.gd"
 
@@ -230,6 +232,43 @@ func test_animator_talk_attack_hit_and_death_poses() -> void:
 	var hand_after: Vector3 = skel.get_bone_global_pose(hand_r).origin
 	assert_true(hand_before.distance_to(hand_after) > 0.08, "Els braços han de canviar de posició en caure")
 	_free_npc(npc)
+
+
+## Cap postura no pot fer el «T-Rex»: colzes enganxats al cos i mans juntes al
+## davant del pit. Es mira al llarg d'uns quants segons de moviment.
+func test_arms_never_fold_into_t_rex_pose() -> void:
+	# Cas: [postura diària, hostil, arma, velocitat].
+	var cases := {
+		"treballant": [&"work", false, &"", 0.0], "en guàrdia": [&"", true, &"", 0.0],
+		"amb bat": [&"", true, &"bat_violencia", 0.0], "corrent": [&"", false, &"", 4.6],
+		"perseguint": [&"", true, &"", 4.6], "perseguint amb bat": [&"", true, &"bat_violencia", 4.6],
+		"acostant-se": [&"", true, &"", 1.9]}
+	for label: String in cases:
+		var info: Array = cases[label]
+		var npc := _spawn_npc(&"raso_vei", &"guarda_ajuntament", info[2], false)
+		var animator = npc.animator()
+		if info[1]:
+			npc.make_hostile()
+		animator.set_pose(info[0])
+		var skel: Skeleton3D = animator.skeleton()
+		animator.motion.gait.drive(Vector3(0.0, 0.0, info[3]), 0.0)
+		_step(animator, 1.5, skel)
+		var hands := INF
+		var elbows := INF
+		for i in 30:
+			animator.motion.gait.phase = fposmod(i / 15.0, 1.0)
+			_step(animator, 0.1, skel)
+			hands = minf(hands, _bone_gap(skel, "hand_l", "hand_r"))
+			elbows = minf(elbows, _bone_gap(skel, "lowerarm_l", "lowerarm_r"))
+		var shoulders := _bone_gap(skel, "upperarm_l", "upperarm_r")
+		assert_true(elbows > shoulders * 1.1, "%s: colzes massa junts (%.2f m)" % [label, elbows])
+		assert_true(hands > MIN_HAND_GAP, "%s: mans massa juntes (%.2f m)" % [label, hands])
+		_free_npc(npc)
+
+
+func _bone_gap(skel: Skeleton3D, left: String, right: String) -> float:
+	return skel.get_bone_global_pose(_bone(skel, left)).origin.distance_to(
+		skel.get_bone_global_pose(_bone(skel, right)).origin)
 
 
 func test_npc_hostile_equips_melee_and_fists() -> void:

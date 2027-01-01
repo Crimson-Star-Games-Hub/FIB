@@ -59,38 +59,40 @@ static func aim(d: Dictionary) -> void:
 	_turn(d, "hand_l", X_AXIS, -0.20)
 
 
+## Guàrdia: peu i mà esquerra al davant, colzes oberts més enllà de les
+## espatlles. Amb els colzes cap a dins i les mans al pit sembla un T-Rex.
 static func guard(d: Dictionary, armed: bool) -> void:
 	_turn(d, "spine_01", X_AXIS, 0.07)
 	_turn(d, "spine_02", X_AXIS, 0.04)
+	_turn(d, "spine_02", Y_AXIS, -0.10 if armed else -0.16)
 	_turn(d, "head", X_AXIS, 0.03)
 	if armed:
 		# Arma a la mà dreta, a punt per brandar; esquerra de guarda.
-		_turn(d, "spine_02", Y_AXIS, -0.10)
-		_turn(d, "upperarm_r", Z_AXIS, 0.30)
-		_turn(d, "upperarm_r", X_AXIS, -0.30)
-		_turn(d, "lowerarm_r", X_AXIS, -2.00)
-		_turn(d, "hand_r", X_AXIS, -2.00)
-		_turn(d, "upperarm_l", Z_AXIS, -0.40)
-		_turn(d, "upperarm_l", X_AXIS, -0.35)
-		_turn(d, "lowerarm_l", X_AXIS, -1.95)
-		_turn(d, "hand_l", X_AXIS, -1.95)
+		_arm(d, "_r", -0.28, -0.20, Vector3(-1.95, 0.12, 0.0))
+		_arm(d, "_l", -0.12, -0.70, Vector3(-1.85, 0.35, 0.0))
 	else:
-		# Punys: guarda de boxa amb els colzes avall i els punys a l'alçada
-		# de la cara. El canell acompanya el colze perquè el puny quedi recte.
-		_turn(d, "upperarm_r", Z_AXIS, 0.40)
-		_turn(d, "upperarm_r", X_AXIS, -0.30)
-		_turn(d, "lowerarm_r", X_AXIS, -2.15)
-		_turn(d, "hand_r", X_AXIS, -2.15)
-		_turn(d, "upperarm_l", Z_AXIS, -0.40)
-		_turn(d, "upperarm_l", X_AXIS, -0.30)
-		_turn(d, "lowerarm_l", X_AXIS, -2.15)
-		_turn(d, "hand_l", X_AXIS, -2.15)
+		# Punys: el de darrere a tocar de la barbeta i el de davant, avançat. El
+		# canell acompanya el colze perquè el puny quedi recte.
+		_arm(d, "_r", -0.12, -0.50, Vector3(-2.35, 0.62, 0.0))
+		_arm(d, "_l", -0.10, -0.72, Vector3(-2.10, 0.46, 0.0))
+
+
+## Braç sencer, igual per als dos costats: `open` obre el colze (negatiu, cap
+## enfora), `lift` aixeca el braç endavant i `fore` és l'avantbraç (x amunt, y
+## cap a dins, z obertura). La mà el segueix.
+static func _arm(d: Dictionary, side: String, open: float, lift: float, fore: Vector3) -> void:
+	var mirror := 1.0 if side == "_r" else -1.0
+	d["upperarm" + side] = Quaternion(X_AXIS, lift) * Quaternion(Z_AXIS, open * mirror)
+	var turn := Quaternion(Y_AXIS, fore.y * mirror) * Quaternion(X_AXIS, fore.x) \
+		* Quaternion(Z_AXIS, fore.z * mirror)
+	d["lowerarm" + side] = turn
+	d["hand" + side] = turn
 
 
 static func work(d: Dictionary, tm: float) -> void:
 	# Cicle de feina amb una pausa breu per aixecar el cap i mirar el client.
-	# Les mans treballen a l'alçada de la cintura, prop del cos, amb els colzes
-	# plegats i tancats; la dreta fa el gest principal i l'esquerra subjecta.
+	# Les mans treballen a l'alçada de la cintura, separades i endavant; la dreta
+	# fa el gest principal i l'esquerra subjecta.
 	var cycle := fposmod(tm, WORK_CYCLE)
 	var pause := smoothstep(WORK_PAUSE_START, WORK_PAUSE_FULL, cycle) \
 		* (1.0 - smoothstep(WORK_PAUSE_END, WORK_CYCLE - 0.2, cycle))
@@ -115,25 +117,15 @@ static func work(d: Dictionary, tm: float) -> void:
 	var work_r := sin(tm * 2.6) * busy
 	var work_l := sin(tm * 2.6 + 1.1) * busy
 	var detail := sin(tm * 5.2) * busy
-	# Braç dret: el que treballa més, amb el colze una mica obert i l'avantbraç
-	# creuat cap al centre perquè les dues mans treballin juntes davant del cos.
-	_turn(d, "upperarm_r", Z_AXIS, -0.10)
-	_turn(d, "upperarm_r", X_AXIS, -0.18 + work_r * 0.05 + breath * 0.02)
-	_turn(d, "lowerarm_r", X_AXIS, -1.12 + work_r * 0.16 + detail * 0.03)
-	_turn(d, "lowerarm_r", Z_AXIS, 0.15 + work_l * 0.05)
-	_turn(d, "lowerarm_r", Y_AXIS, 0.61 + work_l * 0.06)
-	_turn(d, "hand_r", X_AXIS, -1.04 + work_r * 0.14 + detail * 0.06)
-	_turn(d, "hand_r", Z_AXIS, 0.15 + work_l * 0.05)
-	_turn(d, "hand_r", Y_AXIS, 0.68 + work_r * 0.05)
-	# Braç esquerre: subjecta la peça o el drap amb un moviment més curt.
-	_turn(d, "upperarm_l", Z_AXIS, 0.12)
-	_turn(d, "upperarm_l", X_AXIS, -0.16 + work_l * 0.04 + breath * 0.02)
-	_turn(d, "lowerarm_l", X_AXIS, -1.02 + work_l * 0.08 - detail * 0.02)
-	_turn(d, "lowerarm_l", Z_AXIS, -0.15 + work_r * 0.04)
-	_turn(d, "lowerarm_l", Y_AXIS, -0.51 + work_r * 0.04)
-	_turn(d, "hand_l", X_AXIS, -0.94 + work_l * 0.08 - detail * 0.04)
-	_turn(d, "hand_l", Z_AXIS, -0.15 + work_r * 0.03)
-	_turn(d, "hand_l", Y_AXIS, -0.58 - work_r * 0.04)
+	# Braç dret: el que treballa. Va i ve per sobre del taulell, lluny del cos.
+	var reach := sin(tm * 0.9) * busy
+	_arm(d, "_r", -0.16, -0.46 - reach * 0.14 + work_r * 0.06 + breath * 0.02,
+		Vector3(-0.86 - reach * 0.10 + work_r * 0.10 + detail * 0.03, 0.20 + work_l * 0.20, 0.0))
+	d["hand_r"] = Quaternion(X_AXIS, 0.10 + detail * 0.06) * d["hand_r"]
+	# Braç esquerre: aguanta la peça o s'hi recolza, més quiet i més avall.
+	_arm(d, "_l", -0.18, -0.30 + work_l * 0.03 + breath * 0.02,
+		Vector3(-0.78 + work_l * 0.05, 0.10 + work_r * 0.03, 0.0))
+	d["hand_l"] = Quaternion(X_AXIS, 0.14 - detail * 0.03) * d["hand_l"]
 
 
 static func sit(d: Dictionary, tm: float, tuck_legs: bool) -> void:
@@ -182,14 +174,9 @@ static func lean(d: Dictionary, tm: float) -> void:
 	_turn(d, "neck_01", X_AXIS, 0.05)
 	_turn(d, "head", Y_AXIS, sin(tm * 0.55) * 0.28)
 	_turn(d, "head", X_AXIS, 0.04 + sin(tm * 0.9 + 0.4) * 0.025)
-	_turn(d, "upperarm_r", Z_AXIS, 0.34)
-	_turn(d, "upperarm_r", X_AXIS, -0.48)
-	_turn(d, "lowerarm_r", X_AXIS, -1.86)
-	_turn(d, "hand_r", X_AXIS, -1.45)
-	_turn(d, "upperarm_l", Z_AXIS, -0.34)
-	_turn(d, "upperarm_l", X_AXIS, -0.48)
-	_turn(d, "lowerarm_l", X_AXIS, -1.86)
-	_turn(d, "hand_l", X_AXIS, -1.45)
+	# Braços plegats de debò, un avantbraç per sobre de l'altre.
+	_arm(d, "_r", -0.10, -0.35, Vector3(-1.45, 1.25, 0.0))
+	_arm(d, "_l", -0.10, -0.50, Vector3(-1.58, 1.15, 0.0))
 
 
 static func hit(d: Dictionary, kind: StringName, t: float, s: float, lateral: float, time: float) -> void:

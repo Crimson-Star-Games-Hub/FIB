@@ -246,7 +246,8 @@ func flee_from_threat(threat_position: Vector3) -> void:
 	flee_run_t = 0.0
 	flee_hide_t = 0.0
 	flee_calm_t = 0.0
-	_lower_hands()
+	held_up = false
+	_set_stance(&"")
 	_startle_t = randf_range(STARTLE_TIME.x, STARTLE_TIME.y)
 	if npc._animator != null:
 		npc._animator.play_gesture(&"startle", _startle_t + 0.35)
@@ -259,6 +260,23 @@ func flee_from_threat(threat_position: Vector3) -> void:
 		npc._prompt.visible = false
 	if npc._name_label != null:
 		npc._name_label.visible = false
+
+
+## Deixa la por de cop per plantar cara: es redreça i abaixa les mans, sense
+## tornar a la rutina. Qui es torna hostil amagat o encanonat ha de passar per aquí.
+func drop_fear() -> void:
+	npc._fleeing = false
+	npc._flee_hidden = false
+	held_up = false
+	_gunpoint_t = 0.0
+	_relax_t = 0.0
+	_startle_t = 0.0
+	flee_run_t = 0.0
+	flee_hide_t = 0.0
+	flee_calm_t = 0.0
+	_set_stance(&"")
+	if npc._animator != null:
+		npc._animator.cancel_gesture()
 
 
 ## Deixa de fugir i torna a la rutina normal (patrulla, conversa...).

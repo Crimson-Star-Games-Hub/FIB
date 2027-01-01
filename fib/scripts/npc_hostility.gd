@@ -54,8 +54,7 @@ func make_hostile(unaware := false) -> void:
 	npc._routine.wake_for_event()
 	# Un NPC que es defensa deixa de fugir: el pànic és només per als qui no
 	# planten cara.
-	npc._fleeing = false
-	npc._flee_hidden = false
+	npc._fear.drop_fear()
 	npc._nav.reset()
 	npc._hostile = true
 	if unaware:

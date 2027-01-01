@@ -41,6 +41,11 @@ const SWING_T: Array[float] = [0.0, 0.20, 0.42, 0.66, 0.86, 1.0]
 const SWING_Z: Array[float] = [-0.58, -0.66, -0.20, 0.34, 0.52, 0.42]
 const SWING_Y: Array[float] = [0.13, 0.36, 0.40, 0.27, 0.11, 0.0]
 const SWING_PITCH: Array[float] = [0.75, 1.30, 1.05, 0.30, -0.15, -0.10]
+## Braceig corrent (radians): centre i amplada del vaivé, obertura i colze plegat.
+const RUN_ARM_BACK := 0.22
+const RUN_ARM_SWING := 0.84
+const RUN_ARM_OPEN := 0.08
+const RUN_ELBOW := 1.36
 
 ## Velocitat que es veu, en espai de l'esquelet (+Z endavant).
 var velocity := Vector3.ZERO
@@ -219,17 +224,17 @@ func lean() -> Vector3:
 	return out
 
 
-## Braços de cursa, com a girs absoluts respecte de la postura de repòs.
+## Braços de cursa, com a girs absoluts respecte de la postura de repòs. Els
+## colzes van una mica oberts: enganxats al cos, les mans s'ajunten al pit.
 func add_run_arms(d: Dictionary) -> void:
 	var swing := cos(phase * TAU)
 	for side: String in ["_r", "_l"]:
 		var s := swing if side == "_r" else -swing
 		var out := 1.0 if side == "_r" else -1.0
-		var shoulder := 0.18 - 0.82 * s
+		var shoulder := RUN_ARM_BACK - RUN_ARM_SWING * s
 		d["upperarm" + side] = Quaternion(Vector3.RIGHT, shoulder) \
-			* Quaternion(Vector3.BACK, 0.14 * out)
-		var elbow := Quaternion(Vector3.UP, 0.32 * out * maxf(s, 0.0)) \
-			* Quaternion(Vector3.RIGHT, shoulder - 1.45 - 0.25 * s) \
-			* Quaternion(Vector3.BACK, 0.10 * out)
+			* Quaternion(Vector3.BACK, -RUN_ARM_OPEN * out)
+		var elbow := Quaternion(Vector3.UP, 0.26 * out * maxf(s, 0.0)) \
+			* Quaternion(Vector3.RIGHT, shoulder - RUN_ELBOW - 0.22 * s)
 		d["lowerarm" + side] = elbow
 		d["hand" + side] = elbow
