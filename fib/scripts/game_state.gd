@@ -649,11 +649,18 @@ func reset_discovered_map_rooms() -> void:
 
 
 func is_provincial_location_discovered(location_id: StringName) -> bool:
-	return bool(_provincial_locations.get(String(location_id), false))
+	if bool(_provincial_locations.get(String(location_id), false)):
+		return true
+	# Partides desades abans que existís l'Hospital Universitari: tenen Barcelona
+	# descoberta, però l'hospital no és a la llista (la cascada no es torna a disparar).
+	return location_id == &"hospital_universitari" and bool(_provincial_locations.get("barcelona", false))
 
 
 func provincial_discovered_locations() -> Dictionary:
-	return _provincial_locations.duplicate(true)
+	var out: Dictionary = _provincial_locations.duplicate(true)
+	if bool(out.get("barcelona", false)) and ProvincialMapDataScript.has_location(&"hospital_universitari"):
+		out["hospital_universitari"] = true
+	return out
 
 
 ## Marca una ubicació com a descoberta: ja s'hi pot viatjar des d'on sigui.
@@ -1169,6 +1176,10 @@ func restore_from_save_data(data: Dictionary) -> bool:
 			var location_id := StringName(String(key))
 			if bool(saved_locations[key]) and ProvincialMapDataScript.has_location(location_id):
 				_provincial_locations[String(location_id)] = true
+	# Migració de partides velles: amb Barcelona descoberta, l'Hospital Universitari
+	# també hi és (no es pot esperar que es torni a descobrir la capital).
+	if _provincial_locations.has("barcelona") and ProvincialMapDataScript.has_location(&"hospital_universitari"):
+		_provincial_locations["hospital_universitari"] = true
 	if _provincial_locations.is_empty():
 		_provincial_locations[String(ProvincialMapDataScript.STARTING_LOCATION)] = true
 	current_house = StringName(String(world.get("current_house", "")))

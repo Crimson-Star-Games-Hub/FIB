@@ -190,7 +190,7 @@ const VENDORS := {
 			},
 		},
 	},
-	# El Ensanche (Ciudad Caos): Barons de Jerez i Tecnat. L'Assemblea de la CdE és a Zaragoza.
+	# El Ensanche (Ciudad Caos): Barons de Jerez i el taller independent de la Salma. L'Assemblea de la CdE és a Zaragoza.
 	"barones": {
 		"faction": &"barons_de_jerez",
 		"display_name": "El Cambista · Casa de Canvi de los Barons",
@@ -220,15 +220,14 @@ const VENDORS := {
 			},
 		},
 	},
-	"tecnat": {
-		"faction": &"tecnat_al_andalus",
-		"display_name": "Ingeniera Salma · Delegació del Tecnat",
+	"salma": {
+		"faction": &"arrabal",
+		"display_name": "La Salma · el seu taller",
 		"special": {
 			"arc_voltage": {"count": 1, "min": 30},
 			"armadura_antiavalots": {"count": 1, "min": 20},
 		},
 		"catalog": {
-			"radio_alt_rang": 1,
 			"bateria": 4,
 			"kit_reparacio": 2,
 			"cargols": 8,
@@ -238,11 +237,7 @@ const VENDORS := {
 		"overrides": {
 			"bateria": {
 				"buy_mult": 0.85, "sell_mult": 1.3,
-				"note": "Les bateries del Tecnat són les úniques que aguanten la humitat de la ciutat.",
-			},
-			"radio_alt_rang": {
-				"buy_mult": 1.0, "sell_mult": 1.1,
-				"note": "Una ràdio d'alt rang per a qui la sàpiga fer servir.",
+				"note": "Les bateries de la Salma són les úniques que aguanten la humitat de la ciutat. Diu.",
 			},
 		},
 	},

@@ -5,6 +5,8 @@ tags: [disseny, plan, ciudad_caos]
 # Pla de Ciudad Caos
 
 > **Canvi del 2027-01-01:** ni Terra Lliure ni l'Embaixada de la Confederació són ja a Ciudad Caos. La Confederació és a Zaragoza, el casino és una ruïna i els districtes es travessen caminant. Aquest pla es conserva tal com es va escriure.
+>
+> **Repoliment del 2027-01-01 (fases A–C aprovades per l'usuari):** el Tecnat tampoc hi té delegació — és aïllacionista. La Salma és una científica independent i boja que aixeca la seva torre per parlar amb el Tecnat pel seu compte; la ràdio d'alt rang la munta ella amb dos nuclis de sentinella i, amb ella, tots dos poden contactar-hi (la veu envia a Granada). Els Barons deixen el donatiu diari: la relació puja amb un compte per dipòsits i complint encàrrecs. La Horda hi queda reduïda a cel·la: només El Corralero (fase D feta — fora el Matón i la sentinella de l'Almacén; la gàbia és un negoci local de deutors, El Coso una plaça local i el germà Damián un predicador solitari sense facció). Ciudad Caos no té govern: hi manen els diners dels Barons, la caritat dels Jesuïtes i els blocs que s'ho fan sols.
 
 > **Redisseny visual proposat (2026-12-30):** [[Pla de Ciudad Caos 2.0]] substituirà la secció 4 (estil arquitectònic) quan s'aprovi.
 

@@ -88,7 +88,11 @@ func test_dead_sentinels_stay_dead() -> void:
 
 
 func test_scenes_use_them() -> void:
-	for scene in ["fabrica_hierros", "caos_almacen"]:
+	for scene in ["fabrica_hierros"]:
 		var text := FileAccess.get_file_as_string(SceneTransitions.scene_path(scene))
 		assert_contains(text, "sentinel_spawner.gd")
 		assert_contains(text, 'zone = &"%s"' % scene)
+	# L'Almacén de Ciudad Caos no en té cap: la vigila un guarda de la Horda.
+	var almacen := FileAccess.get_file_as_string(SceneTransitions.scene_path("caos_almacen"))
+	assert_false(almacen.contains("sentinel_spawner.gd"),
+		"La Horda no té màquines: cap sentinella a l'Almacén")

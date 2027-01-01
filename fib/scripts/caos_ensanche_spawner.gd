@@ -1,6 +1,7 @@
 extends "res://scripts/npc_roster_spawner.gd"
 ## Població d'**El Ensanche**: el Cambista dels Barons a la Casa de Canvi,
-## la Ingeniera Salma a la Delegació del Tecnat i el Capatàs de l'obra aturada.
+## la Salma a la seva torre-taller (no representa ningú: vol parlar amb el
+## Tecnat pel seu compte) i el Capatàs de l'obra aturada.
 
 
 func persistent_prefix() -> String:
@@ -20,9 +21,9 @@ func roster() -> Array:
 			"position": Vector3(24.5, 0.05, 5.0), "yaw": PI * 0.5,
 		},
 		{
+			# Sense facció: és una boja independent, no una delegada.
 			"id": "IngenieraSalma", "display_name": "Ingeniera Salma",
 			"model_id": &"ensanche_tecnico", "dialogue_id": &"ensanche_tecnico",
-			"faction": &"tecnat_al_andalus",
 			"position": Vector3(30.0, 0.05, -19.6), "yaw": PI,
 		},
 		{

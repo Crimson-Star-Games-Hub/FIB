@@ -14,7 +14,7 @@ const MAP_ROOMS: Array = [
 	{"name": "Antiguo Casino", "floor": 0, "x0": -14.0, "x1": 14.0, "z0": -42.0, "z1": -28.0, "label": "Antiguo Casino", "icon": "palace", "kind": "building", "reach": 6.0, "desc": "L'antic casino, cremat i mig ensorrat."},
 	{"name": "Casa de Cambio", "floor": 0, "x0": 22.8, "x1": 35.7, "z0": -1.7, "z1": 11.7, "label": "Casa de Cambio", "icon": "bank", "kind": "building", "reach": 3.0, "desc": "Casa de Canvi, a llevant."},
 	{"name": "Calle del Tecnat", "floor": 0, "x0": 22.8, "x1": 41.0, "z0": -35.2, "z1": -9.6, "label": false, "kind": "street", "desc": "Carrer del Tecnat."},
-	{"name": "Delegación del Tecnat", "floor": 0, "x0": 24.4, "x1": 35.6, "z0": -33.6, "z1": -22.4, "label": "Tecnat", "icon": "factory", "kind": "building", "reach": 3.0, "desc": "Delegació del Tecnat, al nord-est."},
+	{"name": "Torre de la Salma", "floor": 0, "x0": 24.4, "x1": 35.6, "z0": -33.6, "z1": -22.4, "label": "Taller", "icon": "factory", "kind": "building", "reach": 3.0, "desc": "La torre que la Salma aixeca per parlar amb el Tecnat."},
 	{"name": "La Colonia", "floor": 0, "x0": -42.0, "x1": -11.5, "z0": -34.0, "z1": -21.0, "label": "La Colonia", "icon": "palace", "kind": "plaza", "desc": "Jardí tancat dels rics, amb porta al passeig de l'Embaixada."},
 	{"name": "Obra Aturada", "floor": 0, "x0": -30.6, "x1": -19.0, "z0": -20.0, "z1": -9.2, "label": "Obra", "kind": "rubble", "reach": 3.0, "desc": "Esquelet de formigó d'un edifici que no es va acabar mai."},
 	{"name": "Torre de Hormigón", "floor": 0, "x0": 40.0, "x1": 46.0, "z0": -6.5, "z1": 8.5, "label": "Torre", "kind": "building", "reach": 5.0, "desc": "Torre de formigó de setze plantes."},

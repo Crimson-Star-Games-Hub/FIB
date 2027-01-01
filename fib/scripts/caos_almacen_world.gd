@@ -41,6 +41,7 @@ func _ready() -> void:
 	_build_lights()
 	_build_door()
 	_build_record_pickup()
+	_build_core_pickup()
 	StaticBatcherScript.bake_deferred(self)
 
 
@@ -91,10 +92,18 @@ func _build_shell() -> void:
 		"ColisioLlindaNordAlmacen")
 	_b.add_mesh_box(Vector3(DOOR_W + 0.2, DOOR_H + 0.1, 0.1),
 		Vector3(0.0, DOOR_H * 0.5, -HALF_Z - 0.16), dark, Vector3.ZERO, self)
-	# Sòcol de formigó a les parets i pilastres.
+	# Sòcol de formigó a les parets i pilastres. Al mur nord s'atura abans
+	# de l'obertura de la porta: si travessa, tapa el pas (i sembla un mur).
 	for side: float in [-1.0, 1.0]:
-		_b.add_mesh_box(Vector3(HALF_X * 2.0, 1.0, 0.1),
-			Vector3(0.0, 0.5, side * (HALF_Z - 0.06)), concrete, Vector3.ZERO, self)
+		if side < 0.0:
+			var seg_w := HALF_X - DOOR_W * 0.5 - 0.15
+			var seg_x := DOOR_W * 0.5 + 0.15 + seg_w * 0.5
+			for sgn: float in [-1.0, 1.0]:
+				_b.add_mesh_box(Vector3(seg_w, 1.0, 0.1),
+					Vector3(sgn * seg_x, 0.5, side * (HALF_Z - 0.06)), concrete, Vector3.ZERO, self)
+		else:
+			_b.add_mesh_box(Vector3(HALF_X * 2.0, 1.0, 0.1),
+				Vector3(0.0, 0.5, side * (HALF_Z - 0.06)), concrete, Vector3.ZERO, self)
 		_b.add_mesh_box(Vector3(0.1, 1.0, HALF_Z * 2.0),
 			Vector3(side * (HALF_X - 0.06), 0.5, 0.0), concrete, Vector3.ZERO, self)
 		# Finestres altes a les parets laterals (vidre brut i marc d'acer).
@@ -108,9 +117,12 @@ func _build_shell() -> void:
 				Vector3(wx - side * 0.04, 4.18, wz), _b.mat("steel"), Vector3.ZERO, self)
 			_b.add_mesh_box(Vector3(0.18, 1.45, 0.1),
 				Vector3(wx - side * 0.04, 4.85, wz), _b.mat("steel"), Vector3.ZERO, self)
-	# Encavallades i pilastres interiors d'acer.
+	# Encavallades i pilastres interiors d'acer. Al nord no n'hi ha cap a
+	# px = 0: quedaria plantada davant de la porta de sortida.
 	for px: float in [-10.8, -5.6, 0.0, 5.6, 10.8]:
 		for pz: float in [-7.4, 7.4]:
+			if pz < 0.0 and px == 0.0:
+				continue
 			_b.add_mesh_box(Vector3(0.34, WALL_H - 0.4, 0.34),
 				Vector3(px, (WALL_H - 0.4) * 0.5, pz), _b.mat("steel"), Vector3.ZERO, self)
 
@@ -240,4 +252,17 @@ func _build_record_pickup() -> void:
 	pickup.count = 1
 	pickup.persistent_id = &"estacion_registre_almacen"
 	pickup.position = Vector3(-6.4, 1.02, 5.8)
+	add_child(pickup)
+
+
+## El nucli de sentinella que guardava la màquina que hi havia abans: ara
+## és una peça morta sobre l'escriptori, perquè la Horda no té màquines
+## però el nucli encara val per a qui el sap muntar.
+func _build_core_pickup() -> void:
+	var pickup = ITEM_PICKUP_SCRIPT.new()
+	pickup.name = "NucliAlmacen"
+	pickup.item_id = &"nucli_sentinella"
+	pickup.count = 1
+	pickup.persistent_id = &"estacion_nucli_almacen"
+	pickup.position = Vector3(-7.3, 1.02, 5.8)
 	add_child(pickup)

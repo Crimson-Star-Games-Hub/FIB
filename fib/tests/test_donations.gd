@@ -1,11 +1,12 @@
 @tool
 extends McpTestSuite
 ## Donatius a les faccions: un per dia i amb un sostre (més amunt, amb fets).
+## Els Barons no hi són: el seu compte puja per dipòsits fets un cop i per
+## encàrrecs complerts (vegeu `test_side_content.gd`).
 
 const DONORS := {
 	&"caos_caridad": [&"jesuites", 5],
 	&"asamblea_clara": [&"confederacio_ebre", 8],
-	&"ensanche_cambista": [&"barons_de_jerez", 10],
 }
 const CAP := 50
 

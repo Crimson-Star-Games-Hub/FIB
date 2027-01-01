@@ -33,7 +33,7 @@
     },
     "coso": {
       "speaker": "El Mayoral",
-      "text": "Aquí l'arena parla més fort que qualsevol bandera. La Horda hi té mà, però també hi ha qui mira i paga. No et refiïs de qui somriu a la grada.",
+      "text": "Aquí l'arena parla més fort que qualsevol bandera. Això és una plaça del barri: hi mana qui paga l'arena i qui omple la grada. De tant en tant passa algun comprador de la Horda a mirar, com tothom. No et refiïs de qui somriu a la grada.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

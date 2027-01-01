@@ -1,7 +1,7 @@
 {
   "id": "origen_cientific",
   "name": "La ràdio d'alt rang",
-  "description": "El Tecnat d'Al-Andalus té la tecnologia que Portinatx necessita. Troba una ràdio d'alt rang funcional.",
+  "description": "Portinatx necessita tecnologia que arribi lluny. A Ciudad Caos hi ha una boja que munta ràdios d'alt rang: si li portes dos nuclis de sentinella, te'n farà una.",
   "auto_start": false,
   "objectives": [
     {"id": "troba_radio", "xp": 400, "description": "Trobar una ràdio d'alt rang funcional", "type": "item", "target": "radio_alt_rang", "count": 1}

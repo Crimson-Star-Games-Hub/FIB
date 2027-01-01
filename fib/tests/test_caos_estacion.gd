@@ -254,16 +254,16 @@ func test_rescue_and_slaver_origin_closure_effects() -> void:
 		"Alliberar el pres ha de marcar el flag estacion_preso_alliberat")
 	assert_eq(gs.get_faction_relation(Faction.ARRABAL), 5,
 		"Alliberar el pres ha de pujar la relació amb la gent d'El Arrabal")
-	assert_eq(gs.get_faction_relation(Faction.SEGONA_GRAN_HORDA), -5,
-		"Alliberar el pres ha de baixar la relació amb la Horda")
+	assert_eq(gs.get_faction_relation(Faction.SEGONA_GRAN_HORDA), 0,
+		"Alliberar el pres no toca la Horda: la gàbia és negoci local dels traficants")
 	# Tancament de l'origen de l'esclavista: només és possible després d'El Mayoral.
 	var closure := _find_choice_effects("estacion_corrales", "Sóc l'enllaç d'El Mayoral.")
 	assert_false(closure.is_empty(), "El Corralero ha de tenir l'opció de tancament de l'esclavista")
 	dm.apply_effects(closure)
 	assert_true(bool(dm.flags.get("estacion_esclavista_tancat", false)),
 		"El tancament de l'esclavista ha de marcar el flag estacion_esclavista_tancat")
-	assert_eq(gs.get_faction_relation(Faction.SEGONA_GRAN_HORDA), 0,
-		"El Corralero ha de pujar 5 punts la relació amb la Horda (-5 + 5)")
+	assert_eq(gs.get_faction_relation(Faction.SEGONA_GRAN_HORDA), 5,
+		"El Corralero ha de pujar 5 punts la relació amb la Horda")
 	var closed_text := _read_text("res://dialogues/estacion_corrales.json")
 	assert_contains(closed_text, "estacion_esclavista_tancat",
 		"El tancament de l'esclavista ha de quedar registrat al diàleg")
@@ -320,12 +320,17 @@ func test_fase4_scenes_build_with_required_places() -> void:
 		var spawner := estacion.get_node_or_null("EstacionSpawner")
 		assert_true(spawner != null, "Falta l'EstacionSpawner")
 		if spawner != null:
-			assert_eq(int(spawner.call("spawned_count")), 6,
-				"La Estación ha de tenir Corralero, Matón, La Sombra, Chapista, Nadia i Prisionero")
-		for npc_name in ["ElCorralero", "MatonHorda", "LaSombra", "ElChapista",
+			assert_eq(int(spawner.call("spawned_count")), 5,
+				"La Estación ha de tenir Corralero, La Sombra, Chapista, Nadia i Prisionero")
+		assert_true(estacion.get_node_or_null("EstacionSpawner/MatonHorda") == null,
+			"La Horda no ha de tenir pinxos a La Estación: només hi queda El Corralero")
+		for npc_name in ["ElCorralero", "LaSombra", "ElChapista",
 				"Nadia", "Prisionero"]:
 			assert_true(estacion.get_node_or_null("EstacionSpawner/" + npc_name) != null,
 				"Falta el NPC %s a La Estación" % npc_name)
+		var nadia := estacion.get_node_or_null("EstacionSpawner/Nadia") as Node3D
+		assert_true(nadia != null and nadia.global_position.z < 0.0,
+			"La Nadia ha d'estar a l'altra banda de la via, lluny dels corrals")
 	# --- Almacén de la Estación (interior) ---
 	var almacen_packed := load(ALMACEN_SCENE) as PackedScene
 	assert_true(almacen_packed != null, "S'ha de poder carregar caos_almacen.tscn")
@@ -354,7 +359,11 @@ func test_fase4_scenes_build_with_required_places() -> void:
 		var npcs := almacen.get_node_or_null("NPCs")
 		assert_true(npcs != null, "Falta el spawner de l'Almacén")
 		if npcs != null:
-			assert_eq(int(npcs.call("spawned_count")), 1,
-				"L'Almacén ha de tenir el Preso del Almacén")
+			assert_eq(int(npcs.call("spawned_count")), 2,
+				"L'Almacén ha de tenir el Preso del Almacén i el seu guarda")
 		assert_true(almacen.get_node_or_null("NPCs/PresoDelAlmacen") != null,
 			"Falta el Preso del Almacén")
+		assert_true(almacen.get_node_or_null("NPCs/GuardaDelAlmacen") != null,
+			"Falta el guarda de la Horda de l'Almacén")
+		assert_true(almacen.get_node_or_null("Sentinelles") == null,
+			"L'Almacén no ha de tenir sentinelles: la Horda no té màquines")

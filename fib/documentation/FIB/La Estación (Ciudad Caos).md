@@ -32,15 +32,14 @@ Límit jugable X −44..44, Z −44..44. El jugador arriba a l'accés nord i pas
 - **Almacén exterior (`World/BarriosEstacion/AlmacenExterior`):** nau de maó amb coberta de xapa, moll de càrrega lateral, porta metàl·lica `PortaAlmacen`, rètol `ALMACÉN`, llums de moll i caixes/palets al davant.
 - **Fons i carrer:** fanals de sodi, marquesina d'autobús, bancs, cotxe abandonat, contenidor, papereres i runa. No s'hi han posat GLB ni textures externes noves: tot el mobiliari surt de `RasoAssets`, `CampAssets`, `FactoryAssets` i `BrutalistAssets`; l'arquitectura, les vies, la marquesina i els vagons són geometria procedural amb els materials PBR del builder.
 
-### Població exterior (`EstacionSpawner`, 6 NPCs)
+### Població exterior (`EstacionSpawner`, 5 NPCs)
 
 | NPC | Perfil / model | Facció | Diàleg | Notes |
 | --- | --- | --- | --- | --- |
-| El Corralero | `estacion_corralero` | Segona Gran Horda | `estacion_corrales` | Tanca narrativament l'origen de l'esclavista |
-| Matón de la Horda | `estacion_horda` | Segona Gran Horda | `estacion_horda` | Pinxo que guarda el pas de les vies |
+| El Corralero | `estacion_corralero` | Segona Gran Horda | `estacion_corrales` | L'únic home de la Horda que queda a la ciutat; tanca narrativament l'origen de l'esclavista |
 | La Sombra | `estacion_traficante` | Barons de Jerez | `estacion_mercado` | Botiga `estacion` (mercat negre) |
 | El Chapista | `estacion_mecanico` | Arrabal | `estacion_mecanico` | Parla del banc de fabricació |
-| Nadia | `estacion_nadia` | Arrabal | `estacion_nadia` | Aiguadera que busca la seva germana; reconeix l'alliberament del pres |
+| Nadia | `estacion_nadia` | Arrabal | `estacion_nadia` | Aiguadera que busca la seva germana; reconeix l'alliberament del pres. Viu a l'altra banda de la via, lluny dels corrals: si la veuen xerrant amb algú, tots dos ho paguen |
 | Prisionero | `estacion_prisionero` | Arrabal | `estacion_prisionero` | Presoner tancat al Corral A |
 
 Tots tenen perfil a `CharacterStyleLibrary`, conjunt a `ClothingLibrary`, model modular a `NPC.MODELS` i persistència de mort `estacion_<id>`.
@@ -55,7 +54,7 @@ Interior de 24 × 16 m (X −12..12, Z −8..8, altura 6,5 m) amb solera de form
 
 - **Botí i existències (`World/ExistenciesAlmacen`):** prestatgeries `BK_StorageRack`, palets `FB_PalletCrates`, caixes de subministrament i municions `BK_SupplyCrate`/`BK_AmmoCrate`, barrils, ferralla, cartró i un generador. Els carregadors de kit els adjunten els seus `LootContainer` persistents.
 - **Escriptori i registre:** `EscriptoriAlmacen` a ponent amb el pickup **`RegistreEstacion`** (`registre_estacion`, nota llegible amb `NoteReader`, pes 0,1, persistència `estacion_registre_almacen`). El text esmenta lots numerats, noms ratllats i destinacions cap a El Coso i la Casa de Canvi.
-- **Gàbia (`World/JaulaAlmacen`):** gàbia de ferro al sud-est amb barrots, base de formigó i llitera; a dins hi ha el **Preso del Almacén** (`NPCs/PresoDelAlmacen`, perfil `estacion_prisionero`, diàleg `estacion_preso_almacen`, persistència `almacen_preso`).
+- **Gàbia (`World/JaulaAlmacen`):** gàbia de ferro al sud-est amb barrots, base de formigó i llitera; a dins hi ha el **Preso del Almacén** (`NPCs/PresoDelAlmacen`, perfil `estacion_prisionero`, diàleg `estacion_preso_almacen`, persistència `almacen_preso`). La vigila un **guarda del Almacén** (`NPCs/GuardaDelAlmacen`, perfil `estacion_horda`): un guarda local dels traficants que venen els presos —deutors i gent caiguda del Casco—, no un soldat de la Horda. I és un home, no una sentinella: la Horda no té màquines. Al costat del registre hi ha un **nucli de sentinella** mort sobre l'escriptori (`estacion_nucli_almacen`), peça per a qui la sap muntar (missió *Ulls de sentinella*).
 - **Alliberament:** l'opció «T'obre la gàbia.» del diàleg del pres fixa `estacion_preso_alliberat`, dona +5 de relació amb El Arrabal, −5 amb la Segona Gran Horda i +10 XP (una sola vegada). En tornar-hi, el diàleg arrenca directament al node `fora`.
 
 ## Tancament de l'origen de l'esclavista

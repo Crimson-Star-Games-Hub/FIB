@@ -177,8 +177,10 @@ static func munt(node: Node3D, wound: Dictionary, rng: RandomNumberGenerator) ->
 			var u := rng.randf_range(-1.0, 1.0) * half_u
 			var d := rng.randf_range(0.15, 1.0) * radius
 			var size := float(spec[2]) * rng.randf_range(0.7, 1.15)
-			var basis := Basis.from_euler(Vector3(rng.randf_range(-0.2, 0.2), rng.randf() * TAU, rng.randf_range(-0.2, 0.2))).scaled(Vector3.ONE * size)
-			copies.append([Transform3D(basis, face.at(float(wound["u"]) + u, maxf(height.call(u, d), 0.0) - 0.1, d)), Color.WHITE])
+			var basis := Basis.from_euler(Vector3(rng.randf_range(-0.1, 0.1), rng.randf() * TAU, rng.randf_range(-0.1, 0.1))).scaled(Vector3.ONE * size)
+			# Encastats al pendent: amb el centre just a la superfície, els
+			# trossos plans (lloses, bigues) pontifiquen i semblen flotar.
+			copies.append([Transform3D(basis, face.at(float(wound["u"]) + u, maxf(height.call(u, d), 0.0) - 0.12 - size * 0.22, d)), Color.WHITE])
 		CiutatDesgast.multi(node, spec[0], copies)
 	var a: Vector3 = face.at(float(wound["u"]) - half_u * 1.2, 0.0)
 	var b: Vector3 = face.at(float(wound["u"]) + half_u * 1.2, 0.0, radius * 1.2)

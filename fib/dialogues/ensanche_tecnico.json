@@ -6,52 +6,22 @@
   "nodes": {
     "greeting": {
       "speaker": "Ingeniera Salma",
-      "text": "Si busques una ràdio que funcioni de debò, has vingut al lloc adequat. La torre encara és a mitges, però els aparells ja xarxen.",
+      "text": "Aparta't del cable... Ai. Tu no ets un cable. Si busques una veu que arribi lluny, has vingut a la torre correcta.",
       "choices": [
         {"label": "Us falta alguna peça per a la torre?", "condition": {"flag": "salma_nuclis", "value": false}, "next": "nuclis"},
         {"label": "Et porto dos nuclis de sentinella.", "condition": {"all": [{"flag": "salma_nuclis", "value": true}, {"flag": "salma_nuclis_entregats", "value": false}, {"item": "nucli_sentinella", "min": 2}]}, "effects": [{"take_item": "nucli_sentinella", "count": 2}, {"flag": "salma_nuclis_entregats", "value": true}], "next": "nuclis_fet"},
+        {"label": "Munta'm la ràdio d'alt rang amb aquests nuclis.", "condition": {"all": [{"flag": "salma_nuclis_entregats", "value": true}, {"flag": "salma_radio_muntada", "value": false}]}, "effects": [{"item": "radio_alt_rang", "count": 1}, {"flag": "salma_radio_muntada", "value": true}, {"xp": 10}], "next": "radio"},
+        {"label": "Prova-ho. Contacta amb el Tecnat.", "condition": {"all": [{"flag": "salma_radio_muntada", "value": true}, {"flag": "salma_contacte_fet", "value": false}]}, "effects": [{"flag": "salma_contacte_fet", "value": true}, {"discover_location": "granada"}], "next": "contacte"},
         {"label": "La ràdio és per parlar amb Portinatx.", "condition": {"reward_pending": "origen_cientific"}, "next": "origen"},
-        {"label": "Busco una ràdio d'alt rang per al meu poble.", "condition": {"flag": "radio_alt_rang_lliurat", "value": false}, "effects": [{"item": "radio_alt_rang", "count": 1}, {"flag": "radio_alt_rang_lliurat", "value": true}, {"faction_relation": {"faction": "tecnat_al_andalus", "delta": 5}}, {"xp": 4}], "next": "radio"},
-        {"label": "Ja tinc la ràdio.", "condition": {"flag": "radio_alt_rang_lliurat", "value": true}, "next": "radio_ja"},
+        {"label": "Ja tinc la ràdio.", "condition": {"flag": "salma_radio_muntada", "value": true}, "next": "radio_ja"},
         {"label": "Què veneu?", "next": "comerc"},
-        {"label": "Què hi feu aquí?", "next": "tecnat"},
-        {"label": "Adéu.", "next": null}
-      ]
-    },
-    "radio": {
-      "speaker": "Ingeniera Salma",
-      "text": "Té-la. Banda alta, xassis blindat i antena plegable. No preguntaré per a qui és; si et paren amb ella, no em mencionis.",
-      "choices": [
-        {"label": "Què veneu?", "next": "comerc"},
-        {"label": "Adéu.", "next": null}
-      ]
-    },
-    "radio_ja": {
-      "speaker": "Ingeniera Salma",
-      "text": "Cuida-la. Si es trenca, aquí et podem vendre recanvis... o una altra.",
-      "choices": [
-        {"label": "Què veneu?", "next": "comerc"},
-        {"label": "Adéu.", "next": null}
-      ]
-    },
-    "comerc": {
-      "speaker": "Ingeniera Salma",
-      "text": "Bateries, eines i aparells. El Tecnat cobra el que val, però el que ven dura.",
-      "choices": [
-        {"label": "Obrir la botiga.", "action": "open_shop", "vendor": "tecnat"},
-        {"label": "Adéu.", "next": null}
-      ]
-    },
-    "tecnat": {
-      "speaker": "Ingeniera Salma",
-      "text": "Muntem una torre per tornar a connectar la ciutat. Encara falta gent i material; el que veus és el que hem pogut aixecar.",
-      "choices": [
+        {"label": "Què és aquesta torre?", "next": "torre"},
         {"label": "Adéu.", "next": null}
       ]
     },
     "nuclis": {
       "speaker": "Ingeniera Salma",
-      "text": "Ulls de sentinella. El sensor de dins encara enfoca millor que res que puguem fabricar. En vull dos. Arrencar-los és cosa teva.",
+      "text": "Dos ulls de sentinella. El sensor de dins encara enfoca millor que res que pugui fabricar jo: amb dos, el receptor pot enganxar-se a la banda alta sense cremar-se. Arrencar-los és cosa teva; en tinc prou amb els cadàvers.",
       "choices": [
         {"label": "Els tindràs.", "effects": [{"flag": "salma_nuclis", "value": true}], "next": null},
         {"label": "No m'hi jugo la pell.", "next": null}
@@ -59,8 +29,45 @@
     },
     "nuclis_fet": {
       "speaker": "Ingeniera Salma",
-      "text": "Aquest encara segueix el dit. No li miris de cara gaire estona. Té, i si en trobes més, la botiga te'ls compra.",
-      "effects": [{"claim_quest_reward": "ulls_de_sentinella"}, {"faction_relation": {"faction": "tecnat_al_andalus", "delta": 10}}],
+      "text": "Aquest encara segueix el dit. No li miris de cara gaire estona.\n\nAmb dos n'hi ha prou per muntar-te una ràdio d'alt rang que arribi lluny. Demana-m'ho i la munto.",
+      "effects": [{"claim_quest_reward": "ulls_de_sentinella"}],
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "radio": {
+      "speaker": "Ingeniera Salma",
+      "text": "Té-la. Banda alta, xassis blindat i antena plegable; els dos ulls fan d'orella. No preguntaré per a qui és.\n\nI ara ve el meu pecat: amb això i la torre, puc provar de parlar amb el Tecnat. Diràs que sí, oi?",
+      "choices": [
+        {"label": "Prova-ho ara. Contacta amb el Tecnat.", "effects": [{"flag": "salma_contacte_fet", "value": true}, {"discover_location": "granada"}], "next": "contacte"},
+        {"label": "Ara no. Un altre dia.", "next": null}
+      ]
+    },
+    "contacte": {
+      "speaker": "Ingeniera Salma",
+      "text": "Escolta... escolta! «...Granada...» És ells. És el Tecnat, que respon.\n\nDiu que les ràdios com aquesta no s'hi arriben per casualitat, i que si volem parlar de debò, anem a Granada i preguntem per la registradora que té la llista del Consell. Que ella ens hi farà entrar quan jo em presenti. M'has sentit? Ens han respost.",
+      "choices": [
+        {"label": "Et crec. Anirem a Granada.", "next": null}
+      ]
+    },
+    "radio_ja": {
+      "speaker": "Ingeniera Salma",
+      "text": "Cuida-la. Si es trenca, porta-me-la i la torno a muntar; els ulls no es gasten.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "comerc": {
+      "speaker": "Ingeniera Salma",
+      "text": "Bateries, eines i trastos que trobo sota les runes. Jo cobro el que val; si no et dura, torna i digues-me boja.",
+      "choices": [
+        {"label": "Obrir la botiga.", "action": "open_shop", "vendor": "salma"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "torre": {
+      "speaker": "Ingeniera Salma",
+      "text": "La meva torre. Puja des dels baixos d'un edifici mort perquè ningú no me la renyi.\n\nNingú no m'ha enviat aquí. Soc jo sola, contra tot el silenci del món, perquè el Tecnat és l'únic poder que encara fabrica coses que funcionen, i vull parlar-hi. Quan pugui, m'hi sentiré a una taula d'ells. Tu no mires una eina i t'enamores?",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

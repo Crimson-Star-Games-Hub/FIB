@@ -4,7 +4,7 @@ tags: [disseny, ciudad_caos, ensanche, scene, assets, fase3]
 
 # El Ensanche (Ciudad Caos)
 
-Tercer districte jugable de [[Pla de Ciudad Caos]] (**Fase 3**, 2026-12-24). És el barri de la reconstrucció fallida: grans avingudes i places de formigó fred, bloques inacabats, una grua morta i l'obra aturada del monument de la plaça. Al nord hi ha l'**antic casino**, cremat i mig ensorrat, amb els pisos a la vista. A llevant, la **Casa de Canvi dels Barons** i la **Delegació del Tecnat d'Al-Andalus**.
+Tercer districte jugable de [[Pla de Ciudad Caos]] (**Fase 3**, 2026-12-24). És el barri de la reconstrucció fallida: grans avingudes i places de formigó fred, bloques inacabats, una grua morta i l'obra aturada del monument de la plaça. Al nord hi ha l'**antic casino**, cremat i mig ensorrat, amb els pisos a la vista. A llevant, la **Casa de Canvi dels Barons** i la **torre de la Salma**. El Tecnat no hi té cap delegació: és aïllacionista. La Salma hi aixeca la torre pel seu compte per poder-hi parlar; ningú no l'hi ha enviat.
 
 > **Retirada de l'Embaixada (2027-01-01):** la Confederació ja no té seu a Ciudad Caos. L'Embajadora Clara és ara la **Delegada Clara**, a l'Assemblea de Zaragoza, amb la botiga, l'aliança i els dos guàrdies. L'escena `caos_embajada` ja no existeix; una partida desada a dins s'obre a El Ensanche (`RETIRED_SCENES` a `save_game.gd`).
 
@@ -35,8 +35,8 @@ El jugador apareix al portal de ponent a `(−37,5, 0,2, 0,0)` mirant a l'est.
 | Paseo del Casino | −11,5..15,2 | −28..−16 | Passeig cap a l'antic casino |
 | Antiguo Casino | −14..14 | −42..−28 | Façana Art Déco amb dos forats grossos i la runa al peu; no s'hi entra |
 | Casa de Cambio | 22,8..35,7 | −1,7..11,7 | Finestra enreixada, taulell i rebedor dels Barons de Jerez |
-| Calle del Tecnat | 22,8..41 | −35,2..−9,6 | Accés a la torre del Tecnat |
-| Delegación del Tecnat | 24,4..35,6 | −33,6..−22,4 | Torre mig construïda, antena, ràdio i generador |
+| Calle del Taller | 22,8..41 | −35,2..−9,6 | Accés a la torre de la Salma |
+| Torre de la Salma | 24,4..35,6 | −33,6..−22,4 | Torre mig construïda, antena, ràdio i generador |
 | La Colonia | −42..−11,5 | −34..−21 | Enclavament ric, amb reixa, font i jardí |
 | Obra Aturada | −30,6..−19 | −20..−9,2 | Edifici a mig fer, tancat |
 | Torre de Hormigón | 40..46 | −6,5..8,5 | Torre residencial de formigó, tancada |
@@ -56,7 +56,7 @@ El declara el camp `soundscape` de `scripts/locations/caos_ensanche.gd`, amb el 
 - `scripts/caos_ensanche_terrain.gd` — reutilitza `caos_district_terrain.gd`: formigó fred a avingudes, plaça, passeig i esplanada est; terra i grava a la resta.
 - `scripts/caos_ensanche_plaza.gd` — Plaza de la Reconstrucción: monument inacabat amb formigó i ferros, bastida de tubs, grua torre aturada amb balisa vermella, generador i focus d'obra, tanques, caixes, runa, contenidor, cotxe sinistrat i fanals.
 - **Antic casino:** és l'edifici `CasinoEnRuines` de `caos_ensanche_blocks.gd`; l'aspecte és a `caos_ensanche_looks.gd` i els forats, a `caos_ruina.gd`.
-- `scripts/caos_ensanche_barrios.gd` — Casa de Canvi (façana de pedra, finestra amb reixa, taulell de fusta i llautó, caixa forta i prestatgeries a dins) i Delegació del Tecnat (torre de formigó amb estructura oberta, antena de 10 m amb plats, balisa vermella, porta metàl·lica cegada, generador, taula amb `BK_RadioUnit` i llums fredes) més fanals, vehicles, marquesina de bus, bancs, brossa, tendes i barreres.
+- `scripts/caos_ensanche_barrios.gd` — Casa de Canvi (façana de pedra, finestra amb reixa, taulell de fusta i llautó, caixa forta i prestatgeries a dins) i la torre de la Salma (torre de formigó amb estructura oberta, antena de 10 m amb plats, balisa vermella, porta metàl·lica cegada, generador, taula amb `BK_RadioUnit` i llums fredes; rètol pintat a mà `TALLER`) més fanals, vehicles, marquesina de bus, bancs, brossa, tendes i barreres.
 - `scripts/caos_ensanche_blocks.gd` — mides de cada edifici, torre de formigó, La Colonia, carrer, tramvia i skyline.
 - `scripts/location_scene.gd`, `caos_ensanche_world.gd` i `caos_ensanche_spawner.gd` — directora, orquestrador (terreny, passos, plaça, barris, blocs, ferides i llums nocturns) i població.
 
@@ -76,7 +76,7 @@ El contrast entre rics i pobres es llegeix a cada façana: els blocs tenen vidre
 
 ## Ruïna
 
-Els edificis tenen **ferides**: forats amb els pisos, els envans i els ferros a la vista, i la runa al peu. Aquí n'hi ha a la Gran Via, a la plaça, al Tecnat, als blocs populars i, sobretot, a l'antic casino.
+Els edificis tenen **ferides**: forats amb els pisos, els envans i els ferros a la vista, i la runa al peu. Aquí n'hi ha a la Gran Via, a la plaça, als blocs de llevant, als blocs populars i, sobretot, a l'antic casino.
 
 - **On i com de grosses:** taula `FERIDES` de `caos_ruina.gd`. Una fila per forat.
 - **Com es fan:** `caos_ferida.gd` posa el que hi ha al darrere i `caos_facade_ferida.gdshader` deixa de dibuixar la façana dins del forat.
@@ -87,13 +87,13 @@ Els edificis tenen **ferides**: forats amb els pisos, els envans i els ferros a 
 
 | NPC | On | Model | Diàleg | Botiga / funció |
 | --- | --- | --- | --- | --- |
-| **El Cambista** | Casa de Canvi (`24,5, 5,0`) | `ensanche_cambista` | `ensanche_cambista` | Botiga `barones`; dipòsit de 25 Vaines → +10 relació amb els Barons de Jerez (repetible) |
-| **Ingeniera Salma** | Delegació del Tecnat (`30,0, −19,6`) | `ensanche_tecnico` | `ensanche_tecnico` | Botiga `tecnat`; lliura la `radio_alt_rang` una vegada (+5 relació Tecnat, +4 XP) |
+| **El Cambista** | Casa de Canvi (`24,5, 5,0`) | `ensanche_cambista` | `ensanche_cambista` | Botiga `barones`; compte amb saldo per trams (100 i 250 Vaines, un cop cadascun → +10 relació amb els Barons, sostre 50). També paga en efectiu el Contracte GA, però és un contracte de la Guàrdia Atlàntica: no dona relació amb els Barons |
+| **Ingeniera Salma** | Torre de la Salma (`30,0, −19,6`) | `ensanche_tecnico` | `ensanche_tecnico` | Sense facció. Botiga `salma` (el seu taller); amb dos nuclis de sentinella munta la `radio_alt_rang` i prova de contactar amb el Tecnat |
 | **El Capataz** | Plaza de la Reconstrucción | `ensanche_obrero` | `ensanche_obrero` | Obrer de l'obra aturada; conversa ambiental |
 
 - **Origen diplomàtic:** ja no es resol aquí, sinó a l'Assemblea de Zaragoza. El Cambista diu on és.
-- **Objectiu d'origen científic (`origen_cientific`):** nou objecte `radio_alt_rang` («Ràdio d'alt rang», pes 1,2, valor 220, icona de bateria reutilitzada) a `ItemDB`; el dona la Ingeniera Salma amb el diàleg o es compra a la botiga `tecnat` per 180 Vaines (amb sobrepreu). En tenir-lo a l'inventari es completa `troba_radio`.
-- **Objectiu d'origen mercader:** els Barons de Jerez compten com a facció secundària amb la Casa de Canvi (`faction_relation` +10 per 25 Vaines).
+- **Objectiu d'origen científic (`origen_cientific`):** objecte `radio_alt_rang` («Ràdio d'alt rang», pes 1,2, valor 220, icona de bateria reutilitzada) a `ItemDB`. **No es regala ni es ven:** la Salma la munta quan li portes dos `nucli_sentinella` (missió *Ulls de sentinella*: Hierros del Mar o l'Almacén de l'Estació). La pista per trobar-la és a El Raso (opció de diàleg del veïnat: «Saps de cap ràdio que arribi lluny?»). Amb la ràdio muntada, la Salma pot provar el contacte amb el Tecnat: la veu respon i envia a Granada a preguntar per la registradora del Consell (vegeu *TO DO*). En tenir la ràdio a l'inventari es completa `troba_radio`.
+- **Objectiu d'origen mercader:** els Barons de Jerez compten com a facció secundària amb la Casa de Canvi. La relació hi puja amb el compte (dipòsits únics, sostre 50: obrir-lo i fer-lo gros) i amb l'origen mercader; ja no hi ha donatiu diari. El Contracte GA no hi compta: és un contracte de la **Guàrdia Atlàntica** (d'aquí les sigles) que la Casa de Canvi només paga en efectiu anònim; la seva branca de missions és pendent (vegeu *TO DO*).
 - **Botigues a `ShopManager`:** `barones` (licors, tabac, pólvora, munició, reparació i cuir) i `tecnat` (ràdio d'alt rang, bateries, reparació, cargols i plàstic).
 - **Perfils i models:** `ensanche_cambista`, `ensanche_tecnico` i `ensanche_obrero`, amb persistència de mort `ensanche_*`.
 

@@ -12,7 +12,7 @@
       "text": "M'han tancat aquí fins que decideixin a qui em venen. Si has vingut a comptar-me, ja pots marxar.",
       "choices": [
         {"label": "Qui ets?", "next": "qui"},
-        {"label": "T'obre la gàbia.", "condition": {"flag": "estacion_preso_alliberat", "value": false}, "effects": [{"flag": "estacion_preso_alliberat", "value": true}, {"faction_relation": {"faction": "arrabal", "delta": 5}}, {"faction_relation": {"faction": "segona_gran_horda", "delta": -5}}, {"xp": 10}], "next": "lliure"},
+        {"label": "T'obre la gàbia.", "condition": {"flag": "estacion_preso_alliberat", "value": false}, "effects": [{"flag": "estacion_preso_alliberat", "value": true}, {"faction_relation": {"faction": "arrabal", "delta": 5}}, {"xp": 10}], "next": "lliure"},
         {"label": "Adéu.", "next": null}
       ]
     },
@@ -20,7 +20,7 @@
       "speaker": "Preso del Almacén",
       "text": "Un dels presos que baixen dels corrals. Aquí esperen els que valen més sencers que no pas a l'arena.",
       "choices": [
-        {"label": "T'obre la gàbia.", "condition": {"flag": "estacion_preso_alliberat", "value": false}, "effects": [{"flag": "estacion_preso_alliberat", "value": true}, {"faction_relation": {"faction": "arrabal", "delta": 5}}, {"faction_relation": {"faction": "segona_gran_horda", "delta": -5}}, {"xp": 10}], "next": "lliure"},
+        {"label": "T'obre la gàbia.", "condition": {"flag": "estacion_preso_alliberat", "value": false}, "effects": [{"flag": "estacion_preso_alliberat", "value": true}, {"faction_relation": {"faction": "arrabal", "delta": 5}}, {"xp": 10}], "next": "lliure"},
         {"label": "Adéu.", "next": null}
       ]
     },
