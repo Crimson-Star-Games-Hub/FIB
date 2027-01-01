@@ -13,11 +13,13 @@ var terreny: Node
 const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
 const ENVOY_POS := Vector3(10.0, 0.8, -26.0)
 
+## Passada la reixa, entre les bombes i el dic sec: qui entra pel Cabanyal o ve
+## de Barcelona els veu abans que ells no el tinguin a tret.
 const RAIDERS := [
-	{"kind": &"horda", "ruta": [Vector3(5.5, 0.6, -57.0), Vector3(-2.0, 0.6, -57.0)]},
-	{"kind": &"portuari", "ruta": [Vector3(10.0, 0.6, -62.0)], "gir": PI},
-	{"kind": &"horda", "ruta": [Vector3(0.0, 0.6, -62.0), Vector3(2.0, 0.6, -67.0)]},
-	{"kind": &"portuari", "ruta": [Vector3(14.0, 0.6, -57.0)], "gir": PI * 0.5},
+	{"kind": &"horda", "ruta": [Vector3(2.0, 0.6, -40.0), Vector3(-4.0, 0.6, -40.0)]},
+	{"kind": &"portuari", "ruta": [Vector3(10.0, 0.6, -38.0)], "gir": PI},
+	{"kind": &"horda", "ruta": [Vector3(4.0, 0.6, -36.0), Vector3(12.0, 0.6, -34.0)]},
+	{"kind": &"portuari", "ruta": [Vector3(20.0, 0.6, -38.0)], "gir": PI * 0.5},
 ]
 ## Els que no hi són si ja ningú no els avisa de quina barcassa va plena.
 const WARNED := 1

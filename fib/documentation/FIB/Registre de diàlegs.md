@@ -149,7 +149,7 @@ tags: [diàlegs, revisió]
 
 | | Diàleg | Nom | Nodes | Origen (fitxer) | Estat |
 |---|---|---|---|---|---|
-| - [ ] | `asamblea_clara` | Delegada Clara | 24 | LibSoc67 2026-12-26 | pending |
+| - [ ] | `asamblea_clara` | Delegada Clara | 23 | LibSoc67 2026-12-26 | pending |
 | - [ ] | `asamblea_guardia` | Guàrdia de la CdE | 3 | martinator-cmd 2027-01-01 | pending |
 | - [ ] | `asamblea_president` | President Carles Soler i Puig | 4 | 2027-01-01 | pending |
 | - [ ] | `presa_capatas` | Capatàs Rejón | 12 | 2027-01-01 | pending |
@@ -161,7 +161,10 @@ tags: [diàlegs, revisió]
 
 | | Diàleg | Nom | Nodes | Origen (fitxer) | Estat |
 |---|---|---|---|---|---|
+| - [ ] | `hospital_doctora` | Doctora Vila | 5 | 2027-01-01 | pending |
 | - [ ] | `hospital_universitari` | Personal de l'hospital | 3 | Crimson-Star-Games-Hub 2027-01-01 | pending |
+| - [ ] | `terra_campus` | Armari del transformador | 2 | 2027-01-01 | pending |
+| - [ ] | `terra_magatzem` | Caixes del magatzem | 3 | 2027-01-01 | pending |
 
 ## Converses ambientals i sistema
 

@@ -22,6 +22,8 @@ const BACKGROUND_FOLDERS: Array[String] = [
 
 ## Consells de mecàniques importants. Cada càrrega en mostra un a l'atzar.
 const MECHANIC_TIPS: Array[String] = [
+	"LA PRESA · Un lloc només cau si hi ha atacants i ningú que el defensi. Mentre hi siguis tu, aguanta.",
+	"LA PRESA · Abans de la batalla, el combustible reforça les comportes i les farmacioles curen els teus. L'oficial accepta qualsevol de les dues coses.",
 	"CONSTRUCCIÓ · A l'habitació 6 del Motel pots construir (l'Elías en té la clau): prem [B], tria una peça amb [Q], gira-la amb la roda i posa-la amb el clic.",
 	"CONSTRUCCIÓ · Desmunta els mobles que no vulguis amb [R] per recuperar-ne materials, o desa'ls al magatzem amb [G] per posar-los més tard de franc.",
 	"MIRES · Amb una mira telescòpica, apunta amb el botó dret per mirar pel tub. Si en té diversos augments, canvia'ls amb la roda.",

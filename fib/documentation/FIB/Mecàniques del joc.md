@@ -665,6 +665,17 @@ Definit a `scripts/npc.gd` (`NPC.make_companion`, `end_companion`, `take_damage_
 - **Diàlegs del camp:** `dialogues/vandal_lider.json` (Javier: presentació, camí de Javier amb espera fins a la nit i assalt, proposta de treva de Garcia, victòria i epíleg) i `dialogues/vandal_guarda.json` (permís de pas, amb inici automàtic a la porta com s'ha descrit). El brètol i el químic continuen sense diàleg.
 - **Proves:** `fib/tests/test_companions.gd` i `fib/tests/test_successio.gd`.
 
+## La guerra per la presa
+
+Resum; els detalls, a [[Missions principals]].
+
+- **Tres llocs** (pont, comportes i sala). Amb atacants i sense cap defensor, un lloc perd resistència; amb un de sol, aguanta. El marcador de dalt diu l'estat de cada lloc amb paraules i percentatge, mai només amb color.
+- **Amb la CdE** s'aguanten tres onades; **amb la Horda** es prenen els tres llocs abans de deu minuts. Es pot perdre, i la història continua.
+- **Suports**: depenen de qui governa El Raso, de Terra Lliure, del Tecnat, de les gestes i de qui mana a la Horda (`presa_forces.gd`).
+- **Subministraments**: el combustible reforça les comportes; les farmacioles curen els aliats.
+- **Campana de l'arena** i **penitència**: la primera deixa anar un ós; la segona passa hores i treu salut (efecte de diàleg `ordeal`), sense matar mai.
+- **Final de la Guàrdia**: en tancar la crònica s'acaba la partida i no es desa a sobre.
+
 ## Persistència de mort dels NPCs
 
 Definit a `scripts/npc_persistence.gd` (`NpcPersistence`), `scripts/npc.gd`, `scripts/game_state.gd` i els spawners:

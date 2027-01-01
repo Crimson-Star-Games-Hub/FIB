@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "catalunya", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "pending", "zone": "terrassa", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
   "npc_id": "hospital_doctora",
   "display_name": "Doctora Vila",
   "start_node": "greeting",

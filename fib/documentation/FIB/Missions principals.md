@@ -19,13 +19,19 @@ El transport al *CSCL Europa* era l'intent del Tecnat d'aconseguir la peça en s
 3. **L'emboscada** (fet, fase 1): unes hores després de marxar —6 h de joc, abans que cap viatge no arribi a Granada— els androides de la Guàrdia el maten al camí del sud i s'enduen només la peça. El cos queda **intacte** on ha caigut, a la clara entre les fàbriques (X 24, Z 99, al camí de les fàbriques): sense saquejar, sense ràbia; només el tall net de la bossa. El silenci, les branques cauteritzades i un fragment marcat ZEM-056 són tota la presentació de l'enemic nou: avançat, deshumanitzat i desconegut.
 4. **`rastre_alcalde`** (fet, fase 1): en activar-se `alcalde_emboscat`, s'inicia la missió. Dos objectius: trobar el cos (`trobar_cos`, àrea `clara_alcalde` a la fitxa d'El Raso) i agafar l'**`itinerari_alcalde`** del cadàver (objectiu d'ítem; llegir-lo descobreix Granada). El cadàver el crea `raso_npc_spawner` com a `spawn_as_corpse`, persistent, amb l'Arc Voltage com a botí d'arma —que només surt del seu cadàver.
 5. **A Granada, mai no hi és**: `granada_spawner` ja no crea l'Alcalde viu un cop emboscat (només la trampa del menú F1 el força). El 4.112 de la cua queda orfe: la registradora pot confirmar que mai es va presentar. La missió `torn_granada` i el diàleg `granada_alcalde.json` queden com a contingut de la trampa; la seva refosa com a investigació és pendent (vegeu el TO DO).
-6. **Recuperar la peça** (pendent): els robots la treuen cap a la costa per a una recollida marítima o aèria. El rastre és una estela electromagnètica que la Salma pot detectar amb la ràdio. A la platja o al Dique, de nit, hi ha l'escorta —un android avançat que reutilitza la classe `Sentinel` (`is_robot`: no es deixa intimidar, sense barks) amb model i constants propis— i la peça és dins del seu xassís de transport. És el primer combat contra un android de la Guàrdia de veritat.
-7. **Tres sortides, excloents** (pendent):
+6. **Recuperar la peça** (fet): els robots la treuen cap a la costa per a una recollida marítima o aèria. El rastre és una estela electromagnètica que la Salma pot detectar amb la ràdio. A la platja o al Dique, de nit, hi ha l'escorta —un android avançat que reutilitza la classe `Sentinel` (`is_robot`: no es deixa intimidar, sense barks) amb model i constants propis— i la peça és dins del seu xassís de transport. És el primer combat contra un android de la Guàrdia de veritat.
+7. **Tres sortides, excloents** (fet):
    - **Al Tecnat** (Sacromonte): el Consell activa els orbitals contra ZEM-005. La Guàrdia queda destruïda i el Tecnat entra fort a la guerra de l'Ebre —o es queda al marge si la relació no acompanya.
-   - **A la Guàrdia** (final ocult i terminal): contacte només pel Cambista (prova: haver destruït l'Inhibidor o Mercat negre alt), trobada al Dique de Puerto Hundido. Ells creuen que els canons són de precisió; la plataforma, degradada, marca tot senyal irradiat = tothom. **La península crema i el joc s'acaba**: no hi ha batalla de la Presa.
+   - **A la Guàrdia** (final ocult i terminal): contacte només pel Cambista (prova: haver destruït l'Inhibidor o Mercat negre alt), trobada al Dique de Puerto Hundido. Ells creuen que els canons són de precisió; la plataforma, degradada, marca tot senyal irradiat = tothom. **La península crema i el joc s'acaba**: no hi ha batalla de la Presa; en tancar la crònica es torna al menú i aquell moment no es desa.
    - **Destruir-la/amagar-la**: Electrònica alta o la Salma; a la bodega del naufragi. Ni un ni altre dispara mai; el Tecnat et retira la paraula.
 
-Variant de seguretat: si el jugador mata l'Alcalde a El Raso abans que marxi (`alcalde_mort`), no hi ha emboscada ni cadàver al bosc, i el rastre es resol al poble (pendent d'implementar la branca; la successió ja hi funciona).
+Variant de seguretat: si el jugador mata l'Alcalde a El Raso abans que marxi (`alcalde_mort`), no hi ha emboscada ni cos al bosc. L'itinerari és al seu cadàver (`ajuntament_spawner`) i la trama continua des d'allà.
+
+**El clar** té un punt que es mira amb [E] (`alcalde_rastre`): branques tallades i cremades, tres marques rodones sense petjades, la bossa amb els diners dins i el buit de la peça. Un cop vist (`alcalde_vist`), es pot explicar a en Carlos, que entén qui ha estat i vol que no se sàpiga.
+
+**Qui pot apuntar i qui no.** La clau diu *on*; el relé de Morón en corregeix el tret. El Tecnat té totes dues coses i pot triar un blanc. La Guàrdia només té la clau: la plataforma dispara sobre cada senyal irradiat.
+
+**El tret del Tecnat** (`orbital_objectiu`: `zem005`, `horda` o `amenaca`) n'és un de sol i costa tres setmanes sense dessalar a Granada. Contra la Horda, treu atacants de cada onada.
 
 ## Trama B — La guerra per l'Ebre
 
@@ -34,12 +40,37 @@ El fil conductor és logístic, com a *New Vegas* però sense Hoover: la columna
 1. **Contacte**: entrar a les tres capitals (Assemblea de Zaragoza, corrals de M-Zero, Consell de Granada) i esbrinar què demana cadascú. Les missions d'origen ja hi apunten.
 2. **Feines i sabotatges paral·lels**: combois d'aigua/energia per a la CdE, nuclis de sentinella per a la Horda, sabotejar les comportes o els pastors de l'altre bàndol. Cada feina mou relació **i** deixa un flag de suport, no només un número.
 3. **Escaramusses**: combats a la carretera que, guanyats o perduts, consumeixen tropes d'un bàndol abans de la batalla.
-4. **Suports** (es calculen en obrir l'última fase):
-   - `govern_raso`: Javier/Vàndalos → homes per a la SGH; Carlos → guàrdia professional per a la CdE; Garcia → metges, només bonus; Andrés → refugiats, cap tropa.
-   - **Tecnat**: orbitals actius → bombardeja la rereguarda de la Horda; peça destruïda → neutralitat històrica.
-   - **Terra Lliure**: quan Terrassa/Hospital existeixin —si la CdE l'ha exterminat amb la teva ajuda, no ve ningú; si has fet la treva, lluita contra la Horda al costat de la CdE; si has exposat els secrets de la presa, ataca **tots dos** bàndols.
-   - Barons (subministrament pagat) i Jesuïtes (evacuació civil).
-5. **La batalla de la Presa**: nou escenari a la presa de l'Ebre (la maqueta de Zaragoza ja té la peça `9_presa`). Objectius jugables: assegurar/tallar comportes, deixar sense llum la casa de control i aguantar el pont. Els suports entren com a grups amb els sistemes de combat existents. Resultat: la CdE aguanta, la Horda pren la presa, o —si s'han sabotejat les comportes— **la presa es trenca i els dos exèrcits perden**.
+4. **Suports** — la taula és a `scripts/war/presa_forces.gd`, i cada contingent hi té el perquè:
+
+| Bàndol | Contingent | Hi és si... | Per què hi va |
+|---|---|---|---|
+| CdE | Guarnició (3; 2 si s'ha exposat Terra Lliure) | sempre | hi viuen |
+| CdE | El Raso (2) | `govern_raso` = `carlos` | vol cable elèctric |
+| CdE | Terra Lliure (2) | `terra_lliure_treva` | l'hospital va amb aquesta llum |
+| CdE | Tecnat (1) | audiència feta, i la clau ni destruïda ni donada a la Guàrdia | compra blat de l'Ebre |
+| CdE | Ports (1 + 1) | gestes de Barcelona i de Puerto Hundido | els combois tornen a arribar |
+| Horda | Colla d'en Brama (3; 2 amb el tret orbital) | sempre | qui pren el riu beu primer |
+| Horda | Vàndalos (2) | `govern_raso` = `vandalo` | en Javier paga protecció |
+| Horda | Matadores (2, +1 si dominen) i penitents (1, +1 si dominen) | les audiències | botí, i decidir què es fa amb l'aigua |
+
+   El que tingui l'enemic també es compta: reforça les onades o la guarnició.
+5. **La batalla de la Presa** (`PresaBattle`, a Zaragoza i en viu):
+   - **Tres llocs**: el Puente de Piedra, les comportes i la sala de turbines. Un lloc perd resistència quan hi ha atacants i ningú que el defensi; si en cau un, els atacants van cap a la sala.
+   - **Amb la CdE**, s'aguanten tres onades. **Amb la Horda**, es prenen els tres llocs en deu minuts. Es pot perdre.
+   - **Com passa la Horda**: pel pont i per un empostissat que munta damunt la resclosa (`SiegeGangway`).
+   - **Abans**: cal guanyar l'escaramussa del pont i portar a l'oficial (Capitana Gascón o Capatàs Rejón) **20 L de combustible** (les comportes resisteixen més) o **4 farmacioles** (els aliats es curen). També es tria on van els reforços.
+   - **Sabotatge**: als quadres de la passera, amb 3 de pólvora o Mecànica 40. Es pot desfer fins que comença la batalla.
+6. **Què se'n fa de la presa** — ho decideix qui guanya, al quadre general (`presa_decisio`): `assemblea`, `comuna` (cal la treva), `tribut`, `purga` (cal que el Vicari mani) o `trencada`. Cada decisió canvia qui guarda la presa i té crònica pròpia a `scripts/war/war_chronicles.gd`, amb paràgrafs segons el que s'ha fet abans.
+
+### Les gestes
+
+Es demanen a la Clara amb relació 10 o més. Caminar fins al lloc no n'hi ha prou:
+
+- **Barcasses buides** (Puerto Hundido): fer fora qui ocupa el Cauce i el Dique. Si s'ha denunciat l'Amparo i en Vicent, n'hi ha un menys a cada lloc.
+- **Tres camions de tres** (Barcelona): recuperar el control de Montjuïc i la torre del telefèric.
+- **Sota les benes** (Terrassa): dues proves per mirar i tres coses a dir-ne. Exposar-los (`terra_lliure_exposada`), portar la treva que demana la Doctora Vila (`terra_lliure_treva`) o callar (`terra_lliure_callada`, que no obre l'audiència).
+- **L'ós de la Monumental** (Horda): tocar la campana, vèncer l'ós i lliurar dos nuclis.
+- **Vuit hores de vidre** (Purgatorio): la penitència fa passar vuit hores i treu el 45 % de la salut; amb Astúcia 25 es pot fingir, i el Vicari ho sap.
 
 ## Decisions tancades
 
@@ -47,17 +78,33 @@ El fil conductor és logístic, com a *New Vegas* però sense Hoover: la columna
 - Hi ha **tercera sortida** per a la peça: destruir-la o amagar-la.
 - La batalla final és a **la Presa de l'Ebre**, no a una ciutat.
 - Els Ghouls del Tecnat i el món d'abans: pendent de decidir (vegeu el TO DO, «Granada · què recorden els Ghouls»); el Consell pot explicar què són els orbitals sense memòria personal de la Guerra.
-- **El jugador és petit**: cap líder de gran facció no parla amb desconeguts. L'accés és una escala (desconegut → conegut → de confiança → audiència per convocatòria després d'una gesta), i els líders només existeixen a l'escena convocada.
+- **El jugador és petit**: cap líder de gran facció no parla amb desconeguts. L'accés és una escala (desconegut → conegut → de confiança → audiència per convocatòria després d'una gesta), i els líders no es deixen veure fins que et convoquen.
 - **Les tres gestes de la CdE són alternatives lliures** (Puerto Hundido, Barcelona, Terra Lliure): capturar-ne una n'hi ha prou per a l'audiència, com Tarragona va bastar als Escipions. Dóna llibertat i rejugabilitat.
 - **El President actual és Carles Soler i Puig** (l'anterior, Don Juan Francisco García, pertany a l'època de la Honorable Conquista).
 - **El Consell del Tecnat no es veu mai**: parla la Subh per ell, darrere la porta.
-- **SGH: les dues audiències no són excloents**, però hi ha tensió —cada fracàs és culpa de l'altre—. La ruta fàcil és la **coexistència fràgil**: el Vicari necessita la força bruta dels Matadores i el Gran Matador el control social del Purgatorio. Queda una subruta per dissenyar: que un dels dos pugui manar sobre l'altre.
+- **SGH: les dues audiències no són excloents**, però hi ha tensió —cada fracàs és culpa de l'altre—. La ruta fàcil és la **coexistència fràgil**: el Vicari necessita la força bruta dels Matadores i el Gran Matador el control social del Purgatorio. Amb totes dues audiències fetes, es pot empènyer un dels dos a manar sobre l'altre; només un.
 
 ## Estat d'implementació
 
-- [x] **Fase 1 — L'emboscada i el rastre**: flags `alcalde_emboscat` / `alcalde_emboscada_objectiu_h` resolts per rellotge a `DialogueManager` (`resolve_mayor_ambush()`, 6 h després de la marxa); cadàver persistent intacte a la clara del camí del sud; `granada_spawner` sense Alcalde viu; missió `rastre_alcalde` amb waypoint; suite `test_rastre_alcalde.gd`.
-- [x] **Fase 2 — La peça**: ítem `clau_orbital` (model provisional de nucli, icona pendent de renderitzar amb GPU), missió `estela_peca` que s'inicia en portar l'itinerari, diàleg nou de la Salma (`estela`, activa `salma_estela_fet`), escort `GuardiaAndroid` (variant de `Sentinel`: 240 PV, ull vermell, xapa fosca) que només espera a la platja un cop l'estela s'ha sentit, i la clau com a botí segur del cadàver. Suite `test_estela_peca.gd`.
-- [x] **Fase 3 — Les tres sortides**: la peça es lliura a la registradora Subh a Granada (`peca_entregada_tecnat` + `orbital_tecnat_actiu`, +60 Tecnat), la destrueix la Salma amb Electrònica 40 (`peca_destruida`), o es porta a la Guàrdia pel Cambista —amb prova (Inhibidor destruït) o Mercat negre 30— i l'oficial del Dique (`puerto_dique_spawner`, diàleg `guardia_enviat`): activa `final_guarda_actiu`, mostra l'epíleg `final_guarda` de `SuccessionRegistry` i bloqueja tot viatge (`Journey.start` i `try_fast_travel`). `torn_granada` refosa com a investigació del 4.112 que mai no es va presentar, resolta amb la Subh. Suite `test_decisio_peca.gd`. Pendent de poliment: bloquejar també els portals a peu després del final.
-- [x] **Fase 4 (primera part) — L'escala d'accés i les gestes**: la Delegada Clara ofereix les tres gestes (`gesta_puerto`, `gesta_barcelona`, `gesta_terra`; àrees a Puerto, Montjuïc i l'Hospital) i cobra la feta amb `gesta_cde`; convocatòria a l'Estrado i audiència del **President Carles Soler i Puig** (`asamblea_president`, només amb `cde_audiencia_convocada`), que felicita i assigna `preparacio_cde` (parlar amb la Clara + inspeccionar la presa). A M-Zero: spawner nou amb cacique, general i predicador diaris; `gesta_horda` (arena + 2 nuclis) → el General convoca el **Gran Matador** (`audiencia_gran_matador`, deixa `tensio_vicari_matador`); `penitencia_horda` (Zona Cero) → convocatòria del **Vicari** (`audiencia_vicari`), amb variant freda si el Matador ja t'ha rebut. Les audiències no s'exclouen. Suite `test_fase4.gd`.
-- [x] **Fase 4 (segona part) — La guerra de l'Ebre**: cadena `marxa_ebre` (tria de bàndol amb la Clara o amb el General —una sola vegada—, escaramussa del Puente de Piedra amb `AssaultEncounter`, subministrament de combustible de la ruta dels albarans); el torn del Tecnat progressa amb la Subh fins a l'audiència formal (`tecnat_audiencia_feta`, si hi ha la peça o la presentació de la Salma i relació ≥40; el Consell continua sense veure's); la subruta de domini Matador↔Vicari (`matador_domina_vicari` / `vicari_domina_matador`); i les conseqüències físiques de les gestes (guàrdies confederats al Dique i a Montjuïc, vigilància a la porta de l'Hospital si Terra Lliure ha estat exposada). Suite `test_fase4b.gd`.
-- [x] **Fase 5 (esquelet jugable) — La batalla de la Presa**: a la sala de la Presa i l'Esclusa de Zaragoza, l'`Oficial de la Presa` (`zaragoza_batalla_spawner`) permet sabotejar les comportes o armar la batalla; la missió `batalla_presa` demana les tres àrees (comportes, casa de control, pont) i guanyar l'encontre, amb suports calculats dels flags (`supports_for`: govern del Raso, orbitals/audiència del Tecnat, Terra Lliure exposada, Barons; o bé Vàndalos, audiències de la SGH i domini). Tres epílegs nous (`presa_cde`, `presa_horda`, `presa_trencada`). **Pendent de partida a mà**: calibrar posicions/alçades i combatents.
+Totes les fases es poden jugar de punta a punta. Proves: `test_rastre_alcalde`, `test_estela_peca`, `test_decisio_peca`, `test_fase4`, `test_fase4b` i `test_presa_batalla`. La batalla sencera se simula amb `tools/presa_batalla_check.gd -- cde` o `-- horda`.
+
+Falta (vegeu el [[TO DO]]):
+
+- Jugar-la a mà per calibrar-ne la dificultat i la durada.
+- Revisar tots els textos nous, que són de la IA i consten com a `pending` al registre.
+- Model i icona propis de la clau orbital.
+
+### On és cada cosa
+
+| Peça | Fitxer |
+|---|---|
+| Qui hi va i onades | `scripts/war/presa_forces.gd` |
+| Resistència dels llocs | `scripts/war/presa_front.gd` |
+| Coordenades | `scripts/war/presa_ground.gd` |
+| Direcció de la batalla i marcador | `scripts/war/presa_battle.gd`, `presa_status.gd` |
+| Com queda la presa | `scripts/war/presa_aftermath.gd` |
+| Combatents per tipus | `scripts/war/war_fighters.gd` |
+| Escaramussa per flags | `scripts/war/war_skirmish.gd` |
+| Cosa que s'examina amb [E] | `scripts/war/dialogue_point.gd` |
+| Arena i penitència | `scripts/war/arena_trial.gd`, `scripts/m_zero_crater_spawner.gd` |
+| Cròniques | `scripts/war/war_chronicles.gd` |

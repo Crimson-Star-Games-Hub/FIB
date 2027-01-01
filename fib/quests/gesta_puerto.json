@@ -5,7 +5,7 @@
   "auto_start": false,
   "objectives": [
     {"id": "netejar_cauce", "xp": 250, "description": "Fes fora els qui ocupen el Pas del Cauce, a Puerto Hundido", "type": "flag", "target": "cauce_puerto_net", "value": true},
-    {"id": "assegurar_dique", "xp": 250, "description": "Fes fora els qui ocupen el control del Dique", "type": "flag", "target": "dique_control_net", "value": true}
+    {"id": "assegurar_dique", "xp": 250, "description": "Fes fora els qui ocupen el Dique, passada la reixa", "type": "flag", "target": "dique_control_net", "value": true}
   ],
   "rewards": {"xp": 0, "vaines": 200},
   "reward_giver": "asamblea_clara",

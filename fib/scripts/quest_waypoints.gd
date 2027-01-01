@@ -58,7 +58,7 @@ const WAYPOINTS := {
 	},
 	"gesta_puerto": {
 		"netejar_cauce": {"map": "puerto_hundido_cauce", "floor": 0, "x": 0.0, "z": 10.0, "label": "Pas del Cauce"},
-		"assegurar_dique": {"map": "puerto_hundido_dique", "floor": 0, "x": 5.9, "z": -58.0, "label": "Control del Dique"},
+		"assegurar_dique": {"map": "puerto_hundido_dique", "floor": 0, "x": 6.0, "z": -39.0, "label": "Control del Dique"},
 	},
 	"gesta_barcelona": {
 		"ocupar_control": {"map": "barcelona_montjuic", "floor": 0, "x": 0.0, "z": 43.0, "label": "Control de Montjuïc"},

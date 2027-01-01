@@ -7,7 +7,7 @@ const DONE_FLAG := "gesta_barcelona_feta"
 const SKIRMISHES: Array[Dictionary] = [
 	{"id": "montjuic_control", "arma": "gesta_barcelona_iniciada", "guanyada": "montjuic_control_net", "enemics": [
 		{"kind": &"vandalo", "ruta": [Vector3(0.0, 0.1, 40.5), Vector3(-5.0, 0.1, 37.0)]},
-		{"kind": &"vandalo", "ruta": [Vector3(4.0, 0.1, 47.5), Vector3(-3.0, 0.1, 47.5)], "gir": PI},
+		{"kind": &"vandalo", "ruta": [Vector3(5.0, 0.1, 37.0), Vector3(0.0, 0.1, 36.5)], "gir": PI},
 		{"kind": &"vandalo", "ruta": [Vector3(7.0, 0.1, 40.0)], "gir": PI * 0.5}]},
 	{"id": "montjuic_torre", "arma": "gesta_barcelona_iniciada", "guanyada": "montjuic_torre_neta", "enemics": [
 		{"kind": &"vandalo", "ruta": [Vector3(38.0, 0.1, 42.5), Vector3(31.0, 0.1, 42.0)]},

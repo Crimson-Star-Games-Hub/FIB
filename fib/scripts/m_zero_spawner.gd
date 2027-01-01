@@ -29,7 +29,7 @@ func roster() -> Array:
 		{
 			"id": "General", "display_name": "General Farruco",
 			"model_id": &"general_matador", "dialogue_id": &"mzero_general",
-			"position": Vector3(2.2, 0.2, 7.4), "yaw": 0.0,
+			"position": Vector3(2.2, 0.2, 7.4), "yaw": PI,
 		},
 		{
 			"id": "Predicador", "display_name": "Predicador del Purgatorio",

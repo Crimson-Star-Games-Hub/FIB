@@ -5,11 +5,14 @@ extends McpTestSuite
 ## batalla sencera, en viu, la simula `tools/presa_batalla_check.gd`.
 
 const BattleSpawner := preload("res://scripts/zaragoza_batalla_spawner.gd")
+const LocationRegistry := preload("res://scripts/locations/location_registry.gd")
 ## Mitja amplada útil de la passera i del pont, per a un cos.
 const WALKWAY_X := Vector2(-46.3, -44.3)
 const BRIDGE_X := Vector2(42.7, 49.3)
 const DAM_Z := Vector2(-42.5, -0.5)
 const PARAPET_TOP := 6.1
+## Ningú no ha d'aparèixer a tret d'una colla que encara no ha vist.
+const SAFE_ARRIVAL := 15.0
 
 
 func suite_name() -> String:
@@ -107,3 +110,17 @@ func test_the_android_reaches_as_far_as_it_sees_you() -> void:
 	assert_eq(android.attack_range, 17.0)
 	assert_eq(android._eye_normal_color, GuardiaAndroid.EYE_RED)
 	android.free()
+
+
+func test_no_skirmish_starts_on_top_of_an_arrival() -> void:
+	var places := {"puerto_hundido_dique": [preload("res://scripts/puerto_dique_spawner.gd").skirmish()],
+		"puerto_hundido_cauce": [{"enemics": preload("res://scripts/puerto_cauce_spawner.gd").RAIDERS}],
+		"barcelona_montjuic": preload("res://scripts/barcelona_montjuic_spawner.gd").SKIRMISHES}
+	for id: String in places:
+		var arrivals: Dictionary = LocationRegistry.by_id(id).arrivals
+		for sheet: Dictionary in places[id]:
+			for row: Dictionary in sheet["enemics"]:
+				for spot: Vector3 in row["ruta"]:
+					for arrival: Dictionary in arrivals.values():
+						var gap := Vector2(spot.x - arrival["position"].x, spot.z - arrival["position"].z).length()
+						assert_gt(gap, SAFE_ARRIVAL, "%s: %s és a %.1f m d'una arribada" % [id, spot, gap])
