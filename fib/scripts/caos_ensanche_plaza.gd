@@ -10,7 +10,7 @@ const LAMP_WORK_POS := Vector3(0.0, 6.4, 0.0)
 
 const LAMPS := [
 	[-16.4, -14.0, 20.0], [16.4, -14.0, -20.0],
-	[-16.4, 14.0, 160.0], [16.4, 14.0, -160.0],
+	[-12.8, 14.0, 160.0], [16.4, 14.0, -160.0],
 	[-27.5, 6.2, 0.0], [-27.5, -6.2, 0.0],
 ]
 
@@ -199,7 +199,7 @@ func _build_site_equipment(root: Node3D) -> void:
 	_b.raso("rubble", Vector3(11.4, 0.0, 4.4), -15.0, 0.85, false, "RunaObraB", node)
 	_b.raso("rubble", Vector3(-13.4, 0.0, 3.2), 40.0, 0.9, false, "RunaObraC", node)
 	# Caseta de obra de xapa i bigues abandonades.
-	_b.raso("container", Vector3(-14.6, 0.0, 10.0), 10.0, 1.0, true, "ContenidorObra", node)
+	_b.raso("container", Vector3(-24.0, 0.0, 23.0), 10.0, 1.0, true, "ContenidorObra", node)
 	_b.raso("car_wreck", Vector3(-3.8, 0.0, 13.2), 28.0, 0.95, true, "CotxeObra", node)
 	for i in range(4):
 		_b.add_mesh_box(Vector3(4.4, 0.16, 0.16),

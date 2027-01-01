@@ -1,4 +1,5 @@
 {
+  "_review": {"state": "pending", "zone": "carretera", "origin_author": "martinator-cmd", "origin_since": "2026-12-31", "by": "", "date": "", "notes": ""},
   "npc_id": "carretera_nando",
   "display_name": "Nando",
   "start_node": "inici",

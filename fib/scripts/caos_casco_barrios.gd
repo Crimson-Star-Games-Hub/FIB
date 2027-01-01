@@ -5,7 +5,6 @@ extends RefCounted
 ## curtidora i el mobiliari urbà. Les cases i l'skyline són a `caos_casco_blocks.gd`.
 
 const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
-const RASO_MATS := preload("res://scripts/raso_material_library.gd")
 const DOOR_SCRIPT := preload("res://scripts/door.gd")
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const MATERIALS := preload("res://scripts/caos_facade_materials.gd")

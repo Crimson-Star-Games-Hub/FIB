@@ -18,7 +18,6 @@ const ARC := 10
 const TILE := 1.12
 const WHITE := Color.WHITE
 const CREAM := Color(0.80, 0.75, 0.64)
-const BLACK := Color(0.09, 0.09, 0.10)
 const BAR_EVERY := 0.18
 const GATE_TOP := 4.3
 const LAMPS := [26.0, 32.0, 38.0]

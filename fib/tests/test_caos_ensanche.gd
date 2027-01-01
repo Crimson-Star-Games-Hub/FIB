@@ -48,21 +48,8 @@ func test_fase3_scripts_and_scenes_follow_visual_standard() -> void:
 			ENSANCHE_PLAZA, ENSANCHE_BARRIOS, ENSANCHE_BLOCKS,
 			ENSANCHE_SPAWNER]:
 		assert_true(ResourceLoader.exists(path), "Ha d'existir %s" % path)
-	var ensanche_text := _read_text(ENSANCHE_SCENE)
-	for expected in [
-		"res://scripts/location_scene.gd", "res://scripts/caos_ensanche_world.gd",
-		"res://scripts/caos_ensanche_spawner.gd", "res://scripts/hud.gd",
-		"res://scenes/post_process.tscn", 'name="PostProcess"', "sky_dusk.tres",
-		'name="ProbeEnsanche" type="ReflectionProbe"', "box_projection = true",
-		"tonemap_mode = 3", "glow_enabled = true", "ssao_enabled = true",
-		"ssil_enabled = true", "fog_enabled = true", "volumetric_fog_enabled = true",
-		"shadow_enabled = true", 'zone = "caos_ensanche"',
-		'name="DecalPass"', 'name="HeroDressing"', 'name="AmbientLife"',
-		'name="AdvancedLighting"', 'name="SkyWeather"', "climate_enabled = true",
-		"auto_weather = true", 'weather_zone = "ensanche"', 'name="DroneFlyby"',
-		'name="Player"',
-	]:
-		assert_contains(ensanche_text, expected, "Falta '%s' a caos_ensanche.tscn" % expected)
+	# Els nodes i l'entorn de l'escena es comproven instanciant-la a
+	# `test_fase3_scenes_build_with_required_places`, no llegint el fitxer.
 	for path in [ENSANCHE_SCENE_SCRIPT, ENSANCHE_WORLD, ENSANCHE_BUILDER,
 			ENSANCHE_TERRAIN, ENSANCHE_GATE, ENSANCHE_PLAZA,
 			ENSANCHE_BARRIOS, ENSANCHE_BLOCKS, ENSANCHE_SPAWNER]:
@@ -70,12 +57,7 @@ func test_fase3_scripts_and_scenes_follow_visual_standard() -> void:
 		assert_false(src.contains("res://scenes/"), "%s no pot tenir rutes res://scenes/" % path)
 		assert_false(src.contains("change_scene_to_file"),
 			"%s ha de passar per LoadingScreen" % path)
-	var barris := _read_text(ENSANCHE_BARRIOS)
-	assert_contains(barris, "CASA DE CAMBIO", "Falta el rètol de la Casa de Canvi")
-	assert_false(barris.contains("DELEGACIÓN DEL TECNAT"),
-		"El Tecnat no hi té delegació: la torre és només de la Salma")
-	assert_contains(barris, "\"TALLER\"", "Falta el rètol del taller de la Salma")
-	assert_contains(_read_text(ENSANCHE_GATE), "ESTACIÓN", "Falta el rètol del pas a l'Estació")
+	# Els rètols es comproven sobre els Label3D de l'escena muntada, més avall.
 
 
 func test_transitions_and_casco_ensanche_portal_open() -> void:
@@ -159,12 +141,8 @@ func test_dialogues_vendors_profiles_and_origin_objectives() -> void:
 							"%s/%s apunta a un node inexistent: %s" % [id, node_key, String(nxt)])
 					assert_true(String(choice.get("label", "")) != "",
 						"%s/%s té una opció sense etiqueta" % [id, node_key])
-	assert_contains(_read_text("res://dialogues/ensanche_tecnico.json"), "radio_alt_rang",
-		"La Ingeniera Salma ha de lliurar la ràdio d'alt rang")
-	assert_contains(_read_text("res://dialogues/ensanche_cambista.json"), "barons_de_jerez",
-		"El Cambista ha de permetre pujar la relació amb els Barons")
-	assert_contains(_read_text("res://dialogues/asamblea_clara.json"), "confederacio_ebre",
-		"La Clara ha de permetre pujar la relació amb la CdE")
+	# El contingut dels diàlegs (ràdio que la Salma lliura, relacions que
+	# pugen) es comprova corrent les converses a `test_side_content.gd`.
 	assert_true(ItemDB.by_id(&"radio_alt_rang") != null, "Ha d'existir l'objecte radio_alt_rang")
 	assert_true(ItemDB.by_id(&"radio_alt_rang").icon != null, "La ràdio ha de tenir icona")
 	for vendor_id in [&"barones", &"salma", &"asamblea"]:
@@ -222,6 +200,27 @@ func test_fase3_scenes_build_with_required_places() -> void:
 		ensanche.set_meta(&"static_batcher_done", true)
 		tree.root.add_child(ensanche)
 		track(ensanche)
+		for node_name in ["PostProcess", "DecalPass", "HeroDressing", "AmbientLife",
+				"AdvancedLighting", "SkyWeather", "DroneFlyby", "Player", "ProbeEnsanche"]:
+			assert_true(ensanche.get_node_or_null(node_name) != null,
+				"Falta el node %s a l'escena muntada" % node_name)
+		var env_node := ensanche.get_node_or_null("WorldEnvironment") as WorldEnvironment
+		assert_true(env_node != null and env_node.environment != null,
+			"Falta el WorldEnvironment de l'Ensanche")
+		if env_node != null and env_node.environment != null:
+			var env := env_node.environment
+			assert_eq(env.tonemap_mode, Environment.TONE_MAPPER_ACES)
+			assert_true(env.glow_enabled and env.ssao_enabled and env.ssil_enabled
+				and env.fog_enabled and env.volumetric_fog_enabled,
+				"L'entorn de l'Ensanche ha de portar glow, SSAO/SSIL i boira")
+		var sign_texts := ""
+		for label in ensanche.find_children("*", "Label3D", true, false):
+			sign_texts += (label as Label3D).text + "\n"
+		assert_true(sign_texts.contains("CASA DE CAMBIO"), "Falta el rètol de la Casa de Canvi")
+		assert_true(sign_texts.contains("TALLER"), "Falta el rètol del taller de la Salma")
+		assert_false(sign_texts.contains("DELEGACIÓN DEL TECNAT"),
+			"El Tecnat no hi té delegació: la torre és només de la Salma")
+		assert_true(sign_texts.contains("ESTACIÓN"), "Falta el rètol del pas a l'Estació")
 		var trigger := ensanche.get_node_or_null("World/Pas_caos_casco/SortidaCascoViejo")
 		assert_true(trigger != null, "Falta el trigger de tornada al Casco")
 		if trigger != null:

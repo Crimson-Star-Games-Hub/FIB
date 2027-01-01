@@ -22,8 +22,8 @@ Ciudad Caos és l'antiga **Múrcia**, la ciutat que, segons el Doctor Garcia, «
 | Com hi va? | Un cop desbloquejat, per la **carretera/portal de llevant d'El Raso** (nou control a la perifèria est, separat del camí de la platja). L'epíleg ofereix marxar-hi directament. També s'obre com a **ubicació provincial** amb viatge ràpid (2 racions des d'El Raso). |
 | És una sola ubicació? | **No.** Al mapa provincial és **una sola ubicació** (`ciudad_caos`), però al món són **4 districtes en escenes separades** + interiors, com ja passa a El Raso. |
 | Quins districtes? | **El Arrabal** (entrada i hub), **El Casco Viejo** (ruïnes antigues, Jesuïtes i El Coso), **El Ensanche** (reconstrucció fallida, Embaixada de la CdE, Barons i Tecnat) i **La Estación** (indústria ferroviària, mercat negre i Horda). |
-| Estil arquitectònic? | Ruïna urbana de Múrcia en **tres capes**: barroc/neoclàssic ruïnós + racionalisme/brutalisme de reconstrucció fallida + ocupació de xapa i runa. **L'Art Deco només** a l'illa daurada de l'Embaixada de la CdE (antic casino/banc). |
-| Faccions? | Confederació de l'Ebre, Barons de Jerez, Jesuïtes, Terra Lliure, Segona Gran Horda (Purgatorio/Matadores) i una delegació del Tecnat. La Guàrdia Atlàntica no hi té seu (només drons o ràdio com a rerefons). |
+| Estil arquitectònic? | Ruïna urbana de Múrcia en **tres capes**: barroc/neoclàssic ruïnós + racionalisme/brutalisme de reconstrucció fallida + ocupació de xapa i runa. L'antic casino de l'Ensanche és una ruïna Art Deco cremada, no una illa habitada. |
+| Faccions? | Cap govern: els Barons de Jerez (diners), els Jesuïtes (caritat), la gent del barri i una sola cel·la de la Segona Gran Horda (El Corralero). Ni la Confederació de l'Ebre (a Zaragoza), ni Terra Lliure, ni el Tecnat (aïllacionista) hi tenen seu. La Guàrdia Atlàntica no hi té seu (només drons o ràdio com a rerefons). |
 | Rètols? | Tots els cartells físics en **castellà**; interfície, diàlegs i títols en **català**. |
 
 ---
@@ -32,15 +32,12 @@ Ciudad Caos és l'antiga **Múrcia**, la ciutat que, segons el Doctor Garcia, «
 
 ### 1.1. Desbloqueig (quan)
 
-- El camí a Ciudad Caos està **tancat fins que es resol la Successió**. Mentre la missió és oberta, el control de la carretera està barrat i no dona pas (una barrera física i un diàleg curt ho expliquen; no cal cap cartell que descrigui l'estat).
-- **Condició única de desbloqueig:** el flag `caos_desbloquejat`, que s'activa en demanar/mostrar qualsevol dels epílegs de la Successió (`carlos`, `carlos_auto`, `andres`, `garcia`, `vandalo` i `anarquia`). Així tots els finals —inclòs el fracàs per termini o l'anarquia— obren Ciudad Caos, tal com ja diuen els textos.
-- El flag es desa amb la partida (com els de `DialogueManager`) i es reinicia a `GameState.start_new_character()` / `start_intro_character()`.
-- `SuccessionRegistry` pot exposar un auxiliar `can_travel_to_caos(flags)` perquè el portal, el mapa i les proves consultin el mateix criteri.
+- El camí a Ciudad Caos és **obert des del primer dia** (ho va canviar la reordenació de viatges i vehicles; el test `test_ciudad_caos` ho asserta: el gate no conté cap `required_flag`). La barrera del control és decorativa i sempre alçada. Ja no existeix el flag `caos_desbloquejat`.
 
 ### 1.2. El viatge (com)
 
 - **Nou portal a El Raso:** un brancal propi a la perifèria de llevant d'El Raso, separat del Camí de la platja (per exemple, des de l'Esplanada industrial o un curt ramal nou), amb el rètol físic `CARRETERA A CIUDAD CAOS` i un control de pas. Així encaixa amb el text dels epílegs («el portal de llevant cap a Ciudad Caos») sense tocar el portal de la Platja del Naufragi.
-- **Primera arribada:** en tancar l'epíleg, el botó final de la crònica passa a ser **MARXAR CAP A CIUDAD CAOS** i carrega directament `scenes/caos_arrabal.tscn` amb l'arribada `caos_arrabal_from_epilogue` (el jugador apareix al control d'entrada, mirant cap a la ciutat). També queda obert el portal d'El Raso per si vol tornar-hi a peu.
+- **Primera arribada:** a peu pel portal de llevant d'El Raso (trigger `road_to` a `scene_exit_trigger.gd`), que descobreix la ubicació provincial i obre el mapa de carretera. Els epílegs de la Successió hi apunten com a destí, però ja no en són la porta.
 - **Ubicació provincial:** `ProvincialMapData` afegeix `LOCATION_CAOS := &"ciudad_caos"` (`name: "Ciudad Caos"`, `scene_id: "caos_arrabal"`, `map_id: "caos_arrabal"`, al nord d'El Raso). La fita `FitaCiudadCaos` (`TravelLandmark` a l'entrada d'El Arrabal) descobreix la ubicació i obre les rutes.
 - **Rutes i cost:** `El Raso ↔ Ciudad Caos` costa **2 racions** (és el viatge més llarg de la província). La resta de rutes cap a Ciudad Caos (Naufragi, Camp) es calculen per El Raso amb el cost acumulat; cal declarar les arribades `travel_arrival()` per a tots els parells possibles, totes apuntant a l'entrada d'El Arrabal o a la tornada corresponent.
 - **Tornada:** es pot tornar a El Raso a peu pel mateix portal o amb viatge ràpid des de la fita (2 racions). El Raso conserva l'estat del govern (`govern_raso`, `anarquia_raso`…).
@@ -48,7 +45,7 @@ Ciudad Caos és l'antiga **Múrcia**, la ciutat que, segons el Doctor Garcia, «
 
 ### 1.3. Rampes de dificultat i moment del dia
 
-- És contingut **post-Successió**: pensat per a personatges amb equipament mitjà-bó. L'ordre natural de visita és Arrabal → Casco Viejo → Ensanche → Estación, amb enemics i perills creixents.
+- És accessible des del primer dia, tot i que està pensat per a personatges amb equipament mitjà-bó. L'ordre natural de visita és Arrabal → Casco Viejo → Ensanche → Estación, amb enemics i perills creixents.
 - Tots els districtes comparteixen el cicle `DayNight`. De dia hi ha mercat, veïns i patrulles; de nit hi ha més bandes, gossos mutants i llums de sodi/generadors. El clima compartit (`SkyWeather` amb `weather_zone = "ciudad_caos"`) ja està preparat per a tempesta al vespre i boira a l'alba.
 
 ---
@@ -93,23 +90,23 @@ Tota la ciutat en una sola escena seria massa gran, pesada i difícil de manteni
   - *El Coso* (Plaça de Toros): recinte emmurallat amb porta; a dins, `scenes/caos_coso.tscn` amb arena i galeries. Seu de la cel·la dels Matadores i els predicadors d'El Purgatorio.
   - *Barrio de las Adoberies*: carrerons, adoberies en ruïnes i una casa segura clandestina de Terra Lliure.
 - **Estil:** **barroc i neoclàssic murcià en ruïnes** — pedra calcària, estuc escrostonat, arcs, balcons de ferro forjat, teula àrab esfondrada, campanar, patis amb tarongers secs — amb afegits racionalistes posteriors. Paleta de pedra, terrissa apagada i vermell fosc.
-- **Faccions:** Jesuïtes (Hospital de la Caridad), Terra Lliure (cèl·lula al barri), Segona Gran Horda (Purgatorio i Matadores a El Coso). A l'antic seminari hi pot haver rastres de l'antiga diòcesi.
-- **Perills:** saquejadors i gossos a les ruïnes; zeladors de la Horda a El Coso. L'hospital és refugi neutral.
-- **Ganxo de missió:** font d'esclaus per a l'origen de l'esclavista (contacte de la Horda a El Coso, flag `troba_nova_font_esclaus`).
+- **Faccions:** Jesuïtes (Hospital de la Caridad) i la gent del barri. El germà Damián és un predicador solitari sense facció; El Coso és una arena local on mana qui paga, amb compradors ocasionals de la Horda. A l'antic seminari hi pot haver rastres de l'antiga diòcesi.
+- **Perills:** saquejadors i gossos a les ruïnes. L'hospital és refugi neutral.
+- **Ganxo de missió:** el mercat local de deutors d'El Mayoral per a l'origen de l'esclavista (flag `troba_nova_font_esclaus`).
 
 ### 3.3. El Ensanche (`scenes/caos_ensanche.tscn`) — Fase 3
 
-**Funció:** el poder econòmic i diplomàtic; la reconstrucció que no es va acabar.
+**Funció:** el poder econòmic; la reconstrucció que no es va acabar.
 
 - **Zones interiors del districte:**
   - *Plaza de la Reconstrucción*: gran plaça dura amb una obra aturada al centre.
   - *Bloques del Ensanche*: blocs de formigó, galeries, passarel·les i torres inacabades; carrers amples i buits.
-  - *Antic Casino de Murcia = Embaixada de la Confederació de l'Ebre* (`scenes/caos_embajada.tscn`): l'única illa Art Deco de la ciutat, preservada i guardada. Aquí es compleix l'objectiu `embaixada_cde_ciudad_caos` de l'origen diplomàtic.
-  - *Casa de Canvi de los Barones*: taulell i magatzem dels Barons de Jerez (contraban, objectes rars, favors i deutes); pot ser exterior amb taulell i un petit interior.
-  - *Delegación del Tecnat*: torre mig construïda amb antena i dron ocasional. Hi ha la ràdio d'alt rang per a l'origen científic (`radio_alt_rang`).
-- **Estil:** **racionalista i brutalista de reconstrucció fallida** — formigó vist, gelosies, balcons correguts, blocs d'habitatges, ferralla i obres aturades — amb una sola peça **Art Deco negre i daurat** (marbre, llautó, vitralls) que és l'Embaixada. Aquesta illa daurada és l'únic lloc on es fa servir l'Art Deco, reservat a l'elit com a la resta del joc; la seva netedat ressalta encara més el voltant en ruïnes.
-- **Faccions:** Confederació de l'Ebre (Embaixada), Barons de Jerez (Casa de Canvi), delegació del Tecnat. Patrulles armades de la CdE i mercenaris dels Barons (neutrals fins que es provoquen).
-- **Ganxos:** origen diplomàtic i científic; pujar relació amb els Barons per a l'origen del mercader.
+  - *Antic Casino de Murcia*: ruïna Art Deco cremada i mig ensorrada (sense interior jugable). Ja no és l'Embaixada de la CdE: la Confederació és a Zaragoza.
+  - *Casa de Canvi de los Barones*: taulell i magatzem dels Barons de Jerez (contraban, objectes rars, favors i deutes); exterior amb taulell i un petit interior.
+  - *Torre de la Salma*: torre mig construïda amb antena que una científica independent aixeca pel seu compte per parlar amb el Tecnat. Amb dos nuclis de sentinella hi munta la ràdio d'alt rang de l'origen científic (`radio_alt_rang`).
+- **Estil:** **racionalista i brutalista de reconstrucció fallida** — formigó vist, gelosies, balcons correguts, blocs d'habitatges, ferralla i obres aturades — amb les restes **Art Deco negre i daurat** del casino com a ferida més gran del districte.
+- **Faccions:** Barons de Jerez (Casa de Canvi) i la Salma, independent i sense facció.
+- **Ganxos:** origen científic (la ràdio de la Salma); pujar relació amb els Barons per a l'origen del mercader. L'origen diplomàtic es resol a l'Assemblea de Zaragoza.
 
 ### 3.4. La Estación (`scenes/caos_estacion.tscn`) — Fase 4
 
@@ -122,8 +119,8 @@ Tota la ciutat en una sola escena seria massa gran, pesada i difícil de manteni
   - *Corrales de la Horda*: closos i gàbies on els Matadores guarden presoners; nexe amb l'origen de l'esclavista i amb El Coso.
   - *Magatzem de l'Estació* (`scenes/caos_almacen_estacion.tscn`): interior de magatzem amb botí, registres i una possible missió de rescat/alliberament.
 - **Estil:** **industrial racionalista ferroviari** — maó i ferro, marquesina, vies i vagons rovellats, sitges, dipòsits, grues i tanques — amb sutge, oli, òxid i verd de coure. Paleta fosca i freda amb llums de senyal vermells.
-- **Faccions:** Segona Gran Horda (Matadores/Purgatorio als corrals), Barons de Jerez (contraban), presoners i xerraires. Possible presència discreta de Terra Lliure alliberant presos.
-- **Perills:** gossos mutants entre vagons, pinxos de la Horda, traficants; zona de més risc de la ciutat.
+- **Faccions:** El Corralero és l'únic home de la Segona Gran Horda que queda a la ciutat; la resta són traficants locals (els Barons al mercat negre, els venedors de presos de l'Almacén) i la gent del barri. Sense govern.
+- **Perills:** gossos mutants entre vagons i traficants; zona de més risc de la ciutat.
 
 ### 3.5. Resum d'escenes
 
@@ -132,11 +129,10 @@ Tota la ciutat en una sola escena seria massa gran, pesada i difícil de manteni
 | `caos_arrabal.tscn` | Exterior | — | 1 | Entrada, hub i mercat |
 | `caos_casco.tscn` | Exterior | — | 2 | Ruïnes antigues, Jesuïtes, El Coso |
 | `caos_caridad.tscn` | Interior | Casco Viejo | 2 | Hospital dels Jesuïtes |
-| `caos_coso.tscn` | Interior | Casco Viejo | 2/4 | Arena i galeries de la Horda |
-| `caos_ensanche.tscn` | Exterior | — | 3 | Blocs, Embaixada, Barons, Tecnat |
-| `caos_embajada.tscn` | Interior | Ensanche | 3 | Embaixada de la CdE (Art Deco) |
+| `caos_coso.tscn` | Interior | Casco Viejo | 2/4 | Arena local i galeries |
+| `caos_ensanche.tscn` | Exterior | — | 3 | Blocs, casino en ruïnes, Barons, torre de la Salma |
 | `caos_estacion.tscn` | Exterior | — | 4 | Estació, mercat negre, corrals |
-| `caos_almacen_estacion.tscn` | Interior | Estación | 4 | Magatzem i botí |
+| `caos_almacen.tscn` | Interior | Estación | 4 | Magatzem, botí i gàbia |
 
 Els interiors de la Casa de Canvi i de la Posada poden ser taulells exteriors en la primera passada i convertir-se en escena pròpia més endavant si el contingut ho demana.
 
@@ -172,14 +168,14 @@ Ciudad Caos no és una ciutat reconstruïda sinó **una ciutat que va quedar a m
 
 | Faccions / lloc | Districte | Utilitat de joc |
 | --- | --- | --- |
-| **Confederació de l'Ebre** (Embaixada) | Ensanche | Tanca l'origen diplomàtic (`troba_embaixada`, àrea `embaixada_cde_ciudad_caos`); relació i encàrrecs de facció. |
-| **Barons de Jerez** (Casa de Canvi) | Ensanche / Estación | Comerç de contraban, favors, relació per a l'origen del mercader. |
+| **Barons de Jerez** (Casa de Canvi) | Ensanche / Estación | Comerç de contraban, compte amb saldo, relació per a l'origen del mercader. |
 | **Jesuïtes** (Hospital de la Caridad) | Casco Viejo | Curador, medicines, caritat; relació per a l'origen del mercader. |
-| **Terra Lliure** (casa segura) | Casco Viejo / Arrabal | Refugi de fugitius, encàrrecs de sabotatge; relació per a l'origen del mercader. |
-| **Segona Gran Horda** (Purgatorio/Matadores) | Casco Viejo (Coso) / Estación | Font d'esclaus per a l'origen de l'esclavista (`troba_nova_font_esclaus`); perill i conflicte. |
-| **Tecnat d'Al-Andalus** (delegació) | Ensanche | Ràdio d'alt rang per a l'origen científic (`radio_alt_rang`); comerç tecnològic. |
+| **Segona Gran Horda** (cel·la mínima) | Estación (El Corralero) | Contacte de l'origen de l'esclavista (`troba_nova_font_esclaus` via El Mayoral, mercat local de deutors). |
+| **La Salma** (independent, sense facció) | Ensanche | Munta la ràdio d'alt rang de l'origen científic (`radio_alt_rang`) amb dos nuclis de sentinella i contacta amb el Tecnat. |
 
-- Les missions d'origen existents ja tenen els objectius definits a `fib/quests/origens/`: Ciudad Caos els dona el lloc físic on es compleixen, sense canviar-ne la lògica.
+La Confederació de l'Ebre és a Zaragoza (origen diplomàtic), Terra Lliure no surt enlloc de moment i el Tecnat no té delegació fora de les seves fronteres.
+
+- Les missions d'origen tenen els objectius a `fib/quests/origens/`. Tres es poden completar des de Caos (científic, esclavista, mercader); la diplomàtica es resol a Zaragoza. El Contracte GA és de la Guàrdia Atlàntica: la Casa de Canvi només en paga l'efectiu, sense relació amb els Barons.
 - Les missions secundàries i els diàlegs s'escriuran seguint la [[Guia de diàlegs i lore]]: 150 anys després de l'Apocalipsi, ningú no recorda el món antic, res de lore dump, cada facció sap només la seva part i la ciutat no té un govern únic (canon del Doctor Garcia).
 - Possibles fils de contingut (a validar quan s'escriguin): la lluita dels Jesuïtes per mantenir obert el dispensari, el deute d'un veí amb els Barons, un pres dels corrals de l'Estació, i el pulso entre la CdE i Terra Lliure.
 
@@ -188,8 +184,7 @@ Ciudad Caos no és una ciutat reconstruïda sinó **una ciutat que va quedar a m
 ## 6. Integració tècnica (què es toca)
 
 - **Registres centrals:** `SceneTransitions` (`SCENES`, `ARRIVALS`, `PORTAL_LINKS`), `ProvincialMapData` (`LOCATION_CAOS`, `ORDER`, `LOCATIONS`, `ROUTES`, `TRAVEL_ARRIVALS`, `location_for_map_id`, `location_for_scene_path`), `MapScreen.MAPS` (un plànol per districte), `ZoneRegistry` (`TITLES`, `CARD_TITLES`), `ZonePalette` (`ZONES`).
-- **Portal d'El Raso:** nova àrea de sortida amb `scene_exit_trigger.gd` condicionada a `caos_desbloquejat`; sense el flag, barrera física i diàleg curt d'un control.
-- **Epíleg:** `HUD`/`NoteReader` (el botó de tancar passa a «MARXAR CAP A CIUDAD CAOS» quan és un epíleg de Successió) i `DialogueManager` fixa `caos_desbloquejat` en mostrar-lo; `GameState` el reinicia en personatge nou.
+- **Portal d'El Raso:** `scene_exit_trigger.gd` amb `road_to = ciudad_caos`, sense flag; la barrera és decorativa i sempre alçada.
 - **Viatge provincial:** `GameState` ja té `discover_provincial_location()`, `evaluate_fast_travel()` i `try_fast_travel()`; només calen les dades noves a `ProvincialMapData` i les proves.
 - **Estructures de món:** seguir el patró `*_world.gd` / `*_shell.gd` / `*_props.gd` / `*_scene.gd` amb *builders* reutilitzables, scripts per sota de ~400–500 línies. Reutilitzar `MansionAssets`/`HeroMaterialLibrary` per a l'Embaixada Art Deco, `BrutalistAssets`/`HospitalShell` per als interiors, `RasoAssets`/`CampAssets` per a barraques i runa, `FactoryAssets`/`factory_common_props` per a l'Estació, `ChurchShell`/`church_props` com a base del Casco i `HeroDressing`/`PropDresser` per a la decoració.
 - **Assets nous:** kits de Blender amb `mansion_builder_lib.py` (weighted normals, `resolve_coplanar_faces`, AO de vèrtex), PBR incrustat o triplanar, pressupost de triangles similar a les zones hero actuals, `.import`/`.uid` conservats i pàgines d'assets documentades.
@@ -214,3 +209,4 @@ Ciudad Caos no és una ciutat reconstruïda sinó **una ciutat que va quedar a m
 - **Cobertizo i Posada:** en la primera passada són exteriors amb taulell i banc funcionals (sense interior); l'interior queda per a fases posteriors.
 - **Ordre de producció:** Arrabal → Casco → Ensanche → Estación; les Fases 1, 2, 3 i 4 ja són fetes.
 - Segueix obert si es volen interiors de la Posada/Cobertizo i el nom definitiu dels districtes en el moment d'implementar-los.
+- **Repoliment 2027-01-01 (fases A–D, aprovades per l'usuari):** accés obert des del primer dia; sense Embaixada de la CdE (a Zaragoza), sense Terra Lliure i sense delegació del Tecnat (aïllacionista: la Salma hi contacta pel seu compte i la veu envia a Granada); els Barons pugen per compte amb dipòsits i feina, no per donatius; la Horda queda reduïda a El Corralero, amb la gàbia com a negoci local de deutors i El Coso com a plaça local. El Contracte GA és de la Guàrdia Atlàntica. La ciutat no té govern: és el mercat on es converteixen diners, informació i gent entre els tres poders.

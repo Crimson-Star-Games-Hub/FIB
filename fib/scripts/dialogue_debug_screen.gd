@@ -27,6 +27,8 @@ var _node_ids: Array = []
 var _node_index := 0
 
 var _search: LineEdit
+var _state_filter: OptionButton
+var _review_filter := "all"
 var _npc_count: Label
 var _npc_list: VBoxContainer
 var _npc_buttons: Array = []
@@ -120,11 +122,16 @@ func _load_catalog() -> void:
 				if _is_viewable_dialogue(dlg):
 					var id := fname.get_basename()
 					var display := String(dlg.get("display_name", id))
+					var rev: Dictionary = dlg.get("_review", {}) if dlg.get("_review") is Dictionary else {}
 					_entries.append({
 						"id": id,
 						"display_name": display,
 						"path": path,
 						"node_count": (dlg.get("nodes", {}) as Dictionary).size(),
+						"review_state": String(rev.get("state", "pending")),
+						"review_zone": String(rev.get("zone", "")),
+						"review_by": String(rev.get("by", "")),
+						"review_date": String(rev.get("date", "")),
 						"sort_key": MenuStyle.search_key(display) + " " + MenuStyle.search_key(id),
 					})
 			fname = dir.get_next()
@@ -311,8 +318,15 @@ func _render_node() -> void:
 		if raw_cond is Array:
 			cond_count = (raw_cond as Array).size()
 		var extra := (" · %d entrades condicionals" % cond_count) if cond_count > 0 else ""
-		_header_meta.text = "%s · %d nodes · inici: %s%s" % [
-			_selected_npc_id, _node_ids.size(), start_node, extra,
+		var rev: Dictionary = _dialogue.get("_review", {}) if _dialogue.get("_review") is Dictionary else {}
+		var rev_state := String(rev.get("state", "pending"))
+		var rev_extra := " · revisió: %s" % rev_state
+		if String(rev.get("zone", "")) != "":
+			rev_extra += " (%s)" % String(rev.get("zone", ""))
+		if String(rev.get("by", "")) != "":
+			rev_extra += " — %s %s" % [String(rev.get("by", "")), String(rev.get("date", ""))]
+		_header_meta.text = "%s · %d nodes · inici: %s%s%s" % [
+			_selected_npc_id, _node_ids.size(), start_node, extra, rev_extra,
 		]
 	if _nav_label != null:
 		_nav_label.text = "%d / %d" % [_node_index + 1, _node_ids.size()]
@@ -703,6 +717,15 @@ func _build_npc_column() -> VBoxContainer:
 	_search.text_submitted.connect(_on_search_submitted)
 	col.add_child(_search)
 
+	_state_filter = OptionButton.new()
+	_state_filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_state_filter.custom_minimum_size = Vector2(0, 34)
+	for label in ["Tots els estats", "Pendents", "En revisió", "Revisats", "Tancats"]:
+		_state_filter.add_item(label)
+	_state_filter.tooltip_text = "Filtra per l'estat de revisió del camp `_review` del JSON"
+	_state_filter.item_selected.connect(_on_state_filter_selected)
+	col.add_child(_state_filter)
+
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -807,21 +830,44 @@ func _rebuild_npc_list() -> void:
 		var entry: Dictionary = raw as Dictionary
 		if query != "" and not String(entry.get("sort_key", "")).contains(query):
 			continue
+		if _review_filter != "all" and String(entry.get("review_state", "pending")) != _review_filter:
+			continue
 		count += 1
 		_npc_list.add_child(_make_npc_button(entry))
 	if count == 0:
 		_npc_list.add_child(MenuStyle.label("Cap NPC coincideix amb la cerca.", 14, GOLD_DIM))
 	if _npc_count != null:
-		_npc_count.text = ("%d / %d NPCs" % [count, _entries.size()]) if query != "" \
+		_npc_count.text = ("%d / %d NPCs" % [count, _entries.size()]) \
+			if query != "" or _review_filter != "all" \
 			else "%d NPCs" % _entries.size()
+
+
+const STATE_FILTERS := ["all", "pending", "draft", "reviewed", "locked"]
+
+
+## Filtra la llista per l'estat de revisió (`_review.state` del JSON):
+## "all", "pending", "draft", "reviewed" o "locked".
+func set_review_filter(state: String) -> void:
+	_review_filter = state if state in STATE_FILTERS else "all"
+	if _state_filter != null:
+		_state_filter.select(STATE_FILTERS.find(_review_filter))
+	_rebuild_npc_list()
+
+
+func _on_state_filter_selected(index: int) -> void:
+	if index < 0 or index >= STATE_FILTERS.size():
+		return
+	_review_filter = STATE_FILTERS[index]
+	_rebuild_npc_list()
 
 
 func _make_npc_button(entry: Dictionary) -> Button:
 	var id := String(entry.get("id", ""))
 	var btn := Button.new()
 	btn.text = String(entry.get("label", entry.get("display_name", id)))
-	btn.tooltip_text = "%s · %d nodes\n%s" % [
-		id, int(entry.get("node_count", 0)), String(entry.get("path", "")),
+	btn.tooltip_text = "%s · %d nodes · revisió: %s\n%s" % [
+		id, int(entry.get("node_count", 0)),
+		String(entry.get("review_state", "pending")), String(entry.get("path", "")),
 	]
 	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -7,7 +7,6 @@ const PORTAL_X := -41.2
 const PORTAL_HALF_Z := 5.4
 const PORTAL_HEIGHT := 5.6
 const ESTACION_Z := 41.0
-const ESTACION_HALF_X := 4.4
 
 var _b
 
