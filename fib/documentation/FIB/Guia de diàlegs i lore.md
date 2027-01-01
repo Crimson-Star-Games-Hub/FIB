@@ -128,4 +128,15 @@ python3 fib/tools/dialogue_review.py register      # regenera [[Registre de dià
 
 El bucle per NPC: triar el següent pendent al registre → reescriure només textos, etiquetes i variants (no tocar `next`, `condition`, `effects` ni `check` si no és un arranjament anotat) → comprovar-ho al joc (el visor de diàlegs del menú de trampes serveix per llegir tots els nodes) → `mark-reviewed` + `register` → commit petit per NPC o zona. `check --strict` també falla amb els avisos (p. ex. nodes no arribables des de l'inici, que sovint entren per efectes o `start_dialogue_at`).
 
-Amb un diàleg nou cal `seed` + `register` perquè el registre no quedi antiquat; la prova `test_dialogue_review.gd` falla si el registre no conté el seu id. Si un fitxer nou no cau en cap zona automàtica, afegeix-lo a `ZONE_BY_ID` o `ZONE_PREFIX` de l'eina.
+Amb un diàleg nou cal `seed` + `register` perquè el registre no quedi antiquat; la prova `test_dialogue_review.gd` falla si el registre no conté el seu id, i el `check` falla si el registre escrit no és el que es generaria ara. Si un fitxer nou no cau en cap zona automàtica, afegeix-lo a `ZONE_BY_ID` o `ZONE_PREFIX` de l'eina.
+
+#### Editor local de textos
+
+Per reescriure sense editar JSON cru:
+
+```bash
+python3 fib/tools/dialogue_editor.py            # obre http://127.0.0.1:8765
+python3 fib/tools/dialogue_editor.py --self-test # prova les substitucions sense servidor
+```
+
+L'editor llista els diàlegs per zona amb cerca i filtre d'estat, i per a cada NPC només deixa editar els textos: `text`, `speaker`, l'etiqueta de cada resposta, els `text_variants` i les línies de les converses ambientals (cada conversa és una targeta, amb els dos parlants resolts pel seu nom). L'estructura (`next`, `condition`, `effects`, `check`, `paragraph_speakers`...) es mostra en lectura, amb un candau, i **mai no s'escriu**: el desat substitueix només els literals JSON dels camps editats, de manera que a git només es veu el text canviat. Després de desar valida el fitxer i mostra els avisos; els botons «Revisat» i «Torna a pendent» escriuen el camp `_review` (amb el nom que posis al camp «El teu nom») i regeneren el registre. El visor de diàlegs del menú de trampes (F1) té el mateix filtre d'estat i mostra l'estat a la capçalera de cada NPC.

@@ -357,6 +357,10 @@ def cmd_check(args) -> int:
             print(f"avís   {path.name}: {msg}")
         n_err += len(errors)
         n_warn += len(warnings)
+    stale = registry_stale_error()
+    if stale:
+        print(f"ERROR  Registre de diàlegs.md: {stale}")
+        n_err += 1
     print(f"\n{n_err} errors, {n_warn} avisos, {len(dialogue_files())} fitxers.")
     return 1 if n_err or (args.strict and n_warn) else 0
 
@@ -401,8 +405,10 @@ def cmd_status(_args) -> int:
     return 0
 
 
-def cmd_register(_args) -> int:
-    rows = read_all()
+def render_registry(rows=None) -> str:
+    """Contingut del registre generat (el fa servir `register` i el `check`)."""
+    if rows is None:
+        rows = read_all()
     refs = referenced_ids()
     present = {r["id"] for r in rows} | {r["stem"] for r in rows}
     missing = sorted(refs - present)
@@ -471,9 +477,29 @@ def cmd_register(_args) -> int:
         for row in not_referenced:
             lines.append(f"- `{row['id']}`")
         lines.append("")
-    REGISTRY.write_text("\n".join(lines), encoding="utf-8")
-    print(f"Registre generat: {REGISTRY.relative_to(ROOT)} ({total} diàlegs, {done} revisats).")
+    return "\n".join(lines)
+
+
+def cmd_register(_args) -> int:
+    text = render_registry()
+    REGISTRY.write_text(text, encoding="utf-8")
+    rows = read_all()
+    done = sum(1 for r in rows if r["review"].get("state") in ("reviewed", "locked"))
+    print(f"Registre generat: {REGISTRY.relative_to(ROOT)} ({len(rows)} diàlegs, {done} revisats).")
     return 0
+
+
+def registry_stale_error() -> str:
+    """Error si el registre escrit no és el que es generaria ara mateix."""
+    if not REGISTRY.exists():
+        return "falta el registre de diàlegs (executa `register`)"
+    try:
+        current = REGISTRY.read_text(encoding="utf-8")
+    except Exception as exc:
+        return f"no es pot llegir el registre: {exc}"
+    if current != render_registry():
+        return "el registre de diàlegs està desactualitzat (executa `register`)"
+    return ""
 
 
 def main() -> int:

@@ -99,6 +99,41 @@ func test_catalog_lists_npc_dialogues_and_filters() -> void:
 		"Sense cerca han de sortir tots els NPCs")
 
 
+## El filtre per estat de revisió (`_review` del JSON) només deixa els NPCs
+## d'aquell estat, es pot tornar a «tots» i l'estat es veu a la capçalera.
+func test_review_filter_keeps_only_matching_states() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or not tree.root.is_inside_tree():
+		skip("No hi ha SceneTree disponible")
+		return
+	var screen = _make_screen(tree)
+	var state_by_id := {}
+	for raw in screen._entries:
+		var entry: Dictionary = raw as Dictionary
+		assert_true(entry.has("review_state"),
+			"Cada entrada del catàleg ha de dur l'estat de revisió")
+		state_by_id[String(entry.get("id", ""))] = String(entry.get("review_state", "pending"))
+
+	for wanted in ["pending", "reviewed"]:
+		screen.set_review_filter(wanted)
+		assert_eq(screen._review_filter, wanted, "El filtre ha de quedar «%s»" % wanted)
+		for raw in screen._npc_buttons:
+			var btn: Button = raw as Button
+			var npc_id := String(btn.get_meta("npc_id", ""))
+			assert_eq(String(state_by_id.get(npc_id, "?")), wanted,
+				"Amb el filtre «%s» no hi ha d'haver NPCs d'un altre estat" % wanted)
+
+	screen.set_review_filter("all")
+	assert_eq(screen._npc_buttons.size(), screen._entries.size(),
+		"Amb el filtre «all» han de sortir tots els NPCs")
+
+	assert_true(screen.select_npc("raso_pescador"), "S'ha de poder seleccionar el Pescador")
+	var pescador_state := String(state_by_id.get("raso_pescador", "pending"))
+	var meta_text := String(screen._header_meta.text)
+	assert_contains(meta_text, "revisió: %s" % pescador_state,
+		"La capçalera ha de mostrar l'estat de revisió del Pescador")
+
+
 ## Els nodes es mostren en l'ordre del JSON i es poden recórrer amb anterior i
 ## següent, aturant-se als extrems.
 func test_nodes_follow_script_order_and_navigate() -> void:

@@ -100,6 +100,8 @@ func test_workflow_is_documented_and_indexed() -> void:
 		"La guia ha d'explicar l'eina de revisió de diàlegs")
 	assert_contains(guide, "mark-reviewed",
 		"La guia ha d'explicar com es marca un diàleg revisat")
+	assert_contains(guide, "dialogue_editor.py",
+		"La guia ha d'explicar l'editor local de textos")
 	var index := _read_text(INDEX_PATH)
 	assert_contains(index, "Registre de diàlegs",
 		"El registre ha d'estar enllaçat a Inici.md")
