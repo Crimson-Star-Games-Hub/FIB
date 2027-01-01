@@ -83,6 +83,19 @@ func test_it_belongs_to_the_barcelona_province_and_is_discovered_with_it() -> vo
 	GameState.start_new_character("Prova hospital", GameState.GENDER_MALE, {})
 
 
+func test_an_old_save_with_barcelona_sees_the_hospital() -> void:
+	# Partida desada abans que existís l'hospital: Barcelona hi és, ell no.
+	GameState.start_new_character("Prova hospital", GameState.GENDER_MALE, {})
+	GameState._provincial_locations = {"raso": true, "barcelona": true}
+	assert_true(GameState.is_provincial_location_discovered(&"hospital_universitari"),
+		"Amb Barcelona descoberta, l'hospital també hi és en una partida vella")
+	assert_true(bool(GameState.provincial_discovered_locations().get("hospital_universitari", false)),
+		"El mapa provincial el rep com a descobert (amb nom)")
+	GameState.start_new_character("Prova hospital", GameState.GENDER_MALE, {})
+	assert_false(GameState.is_provincial_location_discovered(&"hospital_universitari"),
+		"En un personatge nou, sense Barcelona, l'hospital no hi és")
+
+
 func test_people_are_generic_and_the_dialogue_exists() -> void:
 	assert_true(ResourceLoader.exists("res://dialogues/hospital_universitari.json"))
 	for id: String in IDS:
