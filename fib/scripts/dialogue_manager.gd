@@ -74,6 +74,17 @@ const MAYOR_LEAVING_FLAG := "alcalde_sortida_pendent"
 const MAYOR_LEFT_FLAG := "alcalde_marxat"
 const MAYOR_DEPARTURE_DEADLINE_FLAG := "alcalde_sortida_objectiu_h"
 const MAYOR_DEPARTURE_HOURS := 24.0
+## L'emboscada del camí del sud: unes hores després de deixar El Raso (i abans
+## que cap viatge no arribi a Granada), els androides de la Guàrdia Atlàntica
+## el maten i s'enduen només la peça. Vegeu [[Missions principals]].
+const MAYOR_AMBUSH_FLAG := "alcalde_emboscat"
+const MAYOR_AMBUSH_DEADLINE_FLAG := "alcalde_emboscada_objectiu_h"
+const MAYOR_AMBUSH_HOURS := 6.0
+## Raça del cadàver persistent i on cau: la clara del camí de les fàbriques,
+## a la sortida sud del poble. El mateix punt el fa servir `raso_npc_spawner`.
+const MAYOR_CORPSE_ID := &"alcalde_bosc"
+const MAYOR_CORPSE_POS := Vector3(24.0, 0.5, 99.0)
+const MAYOR_CORPSE_SCENE := "res://scenes/raso.tscn"
 
 ## Mòdul del tema compartit dels drons. Es carrega per ruta perquè funcioni
 ## també en execucions headless sense la caché de classes globals de l'editor.
@@ -112,10 +123,14 @@ func _process(_delta: float) -> void:
 	if bool(flags.get(MAYOR_LEAVING_FLAG, false)) \
 			and not bool(flags.get(MAYOR_LEFT_FLAG, false)):
 		resolve_mayor_departure()
+	if bool(flags.get(MAYOR_LEFT_FLAG, false)) \
+			and not bool(flags.get(MAYOR_AMBUSH_FLAG, false)):
+		resolve_mayor_ambush()
 
 
 func _on_day_night_hour_changed(_hour: int, _day: int) -> void:
 	resolve_mayor_departure()
+	resolve_mayor_ambush()
 
 
 # --- Càrrega -----------------------------------------------------------------
@@ -147,6 +162,7 @@ func start_dialogue(npc_id: StringName, npc_name: String = "") -> bool:
 	# abans de resoldre el node inicial. El simple fet de ser fora de
 	# l'Ajuntament no l'avança.
 	resolve_mayor_departure()
+	resolve_mayor_ambush()
 	var dlg := load_dialogue(npc_id)
 	if dlg.is_empty():
 		return false
@@ -168,6 +184,7 @@ func start_dialogue_at(npc_id: StringName, npc_name: String, node_id: String) ->
 ## sense obrir cap diàleg ni modificar l'estat actual.
 func peek_start_node(npc_id: StringName) -> String:
 	resolve_mayor_departure()
+	resolve_mayor_ambush()
 	var dlg := load_dialogue(npc_id)
 	if dlg.is_empty():
 		return ""
@@ -913,8 +930,45 @@ func resolve_mayor_departure() -> bool:
 	var now := float(clock.call("total_hours"))
 	if now >= float(raw_deadline) - 0.0001:
 		set_flag(MAYOR_LEFT_FLAG, true)
+		# L'emboscada ve després, enmig del trajecte: si s'arma ara perquè no
+		# depengui que cap codi posterior recordi quan va marxar.
+		if not flags.has(MAYOR_AMBUSH_DEADLINE_FLAG):
+			set_flag(MAYOR_AMBUSH_DEADLINE_FLAG,
+				float(raw_deadline) + MAYOR_AMBUSH_HOURS)
 		return true
 	return false
+
+
+## Comprova si ha arribat l'hora de l'emboscada. Sempre és la mateixa: els
+## androides de la Guàrdia, immunes a l'Inhibidor, el maten al camí del sud i
+## s'enduen només la peça; el cos queda intacte on ha caigut. Si l'Alcalde ha
+## mort abans a El Raso (`alcalde_mort`), no hi ha emboscada al bosc.
+func resolve_mayor_ambush() -> bool:
+	if bool(get_flag(MAYOR_AMBUSH_FLAG, false)):
+		return true
+	if not bool(get_flag(MAYOR_LEFT_FLAG, false)):
+		return false
+	if bool(get_flag("alcalde_mort", false)):
+		return false
+	var clock := _day_night()
+	if clock == null or not clock.has_method("total_hours"):
+		return false
+	var now := float(clock.call("total_hours"))
+	# Partides desades d'abans d'aquesta mecànica: ja havia marxat però el
+	# termini de l'emboscada no es va armar mai. Se li'n dona un de curt.
+	if not flags.has(MAYOR_AMBUSH_DEADLINE_FLAG):
+		set_flag(MAYOR_AMBUSH_DEADLINE_FLAG, now + MAYOR_AMBUSH_HOURS)
+		return false
+	if now < float(flags[MAYOR_AMBUSH_DEADLINE_FLAG]) - 0.0001:
+		return false
+	set_flag(MAYOR_AMBUSH_FLAG, true)
+	# El cadàver persistent a la clara: `raso_npc_spawner` el crea com a
+	# cadàver saquejable (amb l'itinerari a sobre) quan aquest flag és actiu.
+	var gs := _game_state()
+	if gs != null and gs.has_method("mark_enemy_dead"):
+		gs.call("mark_enemy_dead", MAYOR_CORPSE_ID, MAYOR_CORPSE_POS, 2.6,
+			MAYOR_CORPSE_SCENE)
+	return true
 
 
 ## Reinicia el compte enrere de sortida de l'Alcalde (personatge nou o neteja).
@@ -922,6 +976,8 @@ func reset_mayor_departure() -> void:
 	flags.erase(MAYOR_LEAVING_FLAG)
 	flags.erase(MAYOR_LEFT_FLAG)
 	flags.erase(MAYOR_DEPARTURE_DEADLINE_FLAG)
+	flags.erase(MAYOR_AMBUSH_FLAG)
+	flags.erase(MAYOR_AMBUSH_DEADLINE_FLAG)
 
 
 ## Defineix un flag de missió.

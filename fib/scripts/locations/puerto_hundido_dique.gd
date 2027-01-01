@@ -26,6 +26,8 @@ func _init() -> void:
 		_sala("Far del Port", [36.9, 44.9, 18.0, 26.0], "Far", "building", "Far curt, a la bocana.", {"icon": "tower", "reach": 2.0}),
 	], MAP_BLOCKS)
 	default_arrival = &"puerto_hundido_dique_from_puerto_hundido"
+	people = "res://scripts/puerto_dique_spawner.gd"
+	quest_areas = [[&"dique_control", Vector3(5.9, 0.8, -58.0), 6.0]]
 	arrivals = {
 		"puerto_hundido_dique_from_puerto_hundido": {"position": Vector3(6.0, 0.8, -60.0), "yaw": PI},
 		"puerto_hundido_dique_from_barcelona": {"position": Vector3(-10.0, 0.8, -19.0), "yaw": 0.0},

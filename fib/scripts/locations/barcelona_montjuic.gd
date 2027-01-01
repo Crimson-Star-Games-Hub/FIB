@@ -23,6 +23,9 @@ func _init() -> void:
 		_sala("Pati d'Armes", [-30.0, 30.0, -46.0, -14.2], "Pati d'armes", "plaza", "Pati del castell, amb la guarnició.", {"icon": "camp"}),
 	], MAP_BLOCKS)
 	default_arrival = &"barcelona_montjuic_from_barcelona"
+	people = "res://scripts/barcelona_montjuic_spawner.gd"
+	quest_areas = [[&"montjuic_control", Vector3(0.0, 0.2, 43.0), 5.0],
+		[&"torre_telefonic", Vector3(38.0, 0.2, 48.0), 5.0]]
 	arrivals = {
 		"barcelona_montjuic_from_barcelona": {"position": Vector3(0.0, 0.2, 58.6), "yaw": 0.0},
 	}

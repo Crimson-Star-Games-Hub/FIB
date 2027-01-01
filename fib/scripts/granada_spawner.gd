@@ -85,12 +85,16 @@ static func curro(at: Vector3, yaw: float) -> Dictionary:
 	}
 
 
-## Cert si l'Alcalde ja ha tingut temps d'arribar-hi i és viu.
+## Cert si l'Alcalde ja ha tingut temps d'arribar-hi i és viu. Amb
+## l'emboscada del camí del sud no hi arriba mai: el seu cadàver és a El Raso
+## (vegeu `raso_npc_spawner`). La trampa del menú F1 el força igualment.
 static func mayor_is_here() -> bool:
 	if _flag("alcalde_mort"):
 		return false
 	if _flag(FORCED_FLAG):
 		return true
+	if _flag(DialogueManager.MAYOR_AMBUSH_FLAG):
+		return false
 	if not _flag("alcalde_marxat"):
 		return false
 	var left := float(DialogueManager.get_flag(DialogueManager.MAYOR_DEPARTURE_DEADLINE_FLAG, 0.0))

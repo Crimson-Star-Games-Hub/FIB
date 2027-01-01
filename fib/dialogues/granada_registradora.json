@@ -28,6 +28,84 @@
       ],
       "choices": [
         {
+          "label": "El 4.112 era l'Alcalde d'El Raso. Ho sap, el Consell, que mai no va comparèixer?",
+          "condition": {
+            "all": [
+              {
+                "flag": "alcalde_emboscat",
+                "value": true
+              },
+              {
+                "flag": "granada_4112_conegut",
+                "value": false
+              }
+            ]
+          },
+          "effects": [
+            {
+              "flag": "granada_4112_conegut"
+            },
+            {
+              "flag": "granada_torn_fet"
+            }
+          ],
+          "next": "4112_absent"
+        },
+        {
+          "label": "Com va el meu torn, ara?",
+          "condition": {
+            "all": [
+              {
+                "flag": "granada_4112_conegut",
+                "value": true
+              },
+              {
+                "flag": "tecnat_audiencia_feta",
+                "value": false
+              }
+            ]
+          },
+          "next": "torn_estat"
+        },
+        {
+          "label": "Tinc la peça que el Consell va pagar als sicilians. La clau de designació.",
+          "condition": {
+            "all": [
+              {
+                "item": "clau_orbital",
+                "min": 1
+              },
+              {
+                "flag": "peca_entregada_tecnat",
+                "value": false
+              }
+            ]
+          },
+          "effects": [
+            {
+              "take_item": "clau_orbital",
+              "count": 1
+            },
+            {
+              "flag": "peca_entregada_tecnat"
+            },
+            {
+              "flag": "orbital_tecnat_actiu"
+            },
+            {
+              "faction_relation": {
+                "faction": "tecnat_al_andalus",
+                "delta": 60,
+                "cap": 100
+              }
+            },
+            {
+              "xp": 300
+            }
+          ],
+          "next": "peca_tecnat"
+        },
+        {
           "label": "El 38 no vindrà.",
           "condition": {
             "all": [
@@ -134,6 +212,83 @@
         },
         {
           "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "4112_absent": {
+      "speaker": "Subh",
+      "text": "El 4.112... Ahir vaig passar la llista tres cops. Aquest número no hi surt com a presentat, ni com a retirat. Va quedar encallat al mig: ni rebut pel Consell, ni tornat a la màquina.\n\nHo anotaré ara com a absent. Si el Consell va pagar algú per esperar aquell torn, aquest paper és tot el que hi havia a esperar.",
+      "effects": [
+        {
+          "claim_quest_reward": "torn_granada"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Gràcies per mirar-ho.",
+          "next": null
+        }
+      ]
+    },
+    "torn_estat": {
+      "speaker": "Subh",
+      "text": "El teu número ha pujat. Ja no ets del fons de la llista: ets dels que el Consell pot rebre si cal.\n\nSi has portat la clau orbital, o si la veu de la torre de la Salma et presenta, demana audiència formal i t'hi faré passar la veu. El Consell no es deixa veure; es deixa sentir, quan vol.",
+      "text_variants": [
+        {
+          "condition": {"flag": "peca_entregada_tecnat", "value": true},
+          "text": "Amb la peça entregada, el teu nom ha canviat de llista. El Consell ja no et compta com a visita: et compta com a creditor.\n\nDemana audiència formal si vols sentir la seva resposta en veu alta."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Demano audiència formal al Consell.",
+          "condition": {
+            "all": [
+              {
+                "any": [
+                  {"flag": "peca_entregada_tecnat", "value": true},
+                  {"flag": "salma_contacte_fet", "value": true}
+                ]
+              },
+              {
+                "relation": {"faction": "tecnat_al_andalus", "min": 40}
+              },
+              {
+                "flag": "tecnat_audiencia_feta",
+                "value": false
+              }
+            ]
+          },
+          "effects": [
+            {"flag": "tecnat_audiencia_feta", "value": true},
+            {"faction_relation": {"faction": "tecnat_al_andalus", "delta": 20, "cap": 80}},
+            {"xp": 100}
+          ],
+          "next": "audiencia_tecnat"
+        },
+        {
+          "label": "Esperaré el meu torn.",
+          "next": null
+        }
+      ]
+    },
+    "audiencia_tecnat": {
+      "speaker": "Subh",
+      "text": "Passa la veu per la reixa, Efímer, i escolta. ...El Consell ha parlat. Diu que el teu nom és ara a la llista dels que compten, i que la seva resposta a la guerra de l'Ebre serà la que la teva relació faci possible.\n\nAixò és tot el que un Efímer sent mai del Consell en veu alta. Torna a baixar, que la cua t'espera.",
+      "choices": [
+        {
+          "label": "Ho he sentit.",
+          "next": null
+        }
+      ]
+    },
+    "peca_tecnat": {
+      "speaker": "Subh",
+      "text": "Dona-me-la amb les dues mans, Efímer. ...És ella. La que els sicilians van treure de la ZEM-056 i que el nostre vaixell no va poder portar mai a casa.\n\nEl Consell la testarà a la sala de dalt. Si els canons orbiten on diuen els vells mapes, ZEM-005 deixarà de ser un nom que es parla en veu baixa. Has fet el que el teu Alcalde no va poder acabar.",
+      "choices": [
+        {
+          "label": "Que aprofiti.",
           "next": null
         }
       ]

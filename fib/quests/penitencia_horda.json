@@ -1,0 +1,10 @@
+{
+  "id": "penitencia_horda",
+  "name": "La penitència de Zona Cero",
+  "description": "El predicador del Purgatorio no rep audiències de curiosos. Baixa a Zona Cero, al cràter vitrificat on prediquen els penitents, i aguanta-hi la pols i el silenci fins que et cridin.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "baixar_zona_cero", "xp": 300, "description": "Baixa fins al cor de Zona Cero, a M-Zero", "type": "area", "target": "zona_cero_penitencia"}
+  ],
+  "rewards": {"xp": 100, "vaines": 0}
+}

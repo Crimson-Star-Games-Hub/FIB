@@ -47,6 +47,49 @@ const WAYPOINTS := {
 	"contracte_ga": {
 		"destruir": {"map": "bunker", "floor": 0, "x": 0.0, "z": -24.0, "label": "Inhibidor"},
 	},
+	"marxa_ebre": {
+		"triar_costat": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
+		"escaramussa": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
+		"subministrar": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
+	},
+	"batalla_presa": {
+		"comportes": {"map": "zaragoza", "floor": 0, "x": -48.0, "z": -40.0, "label": "Comportes"},
+		"casa_control": {"map": "zaragoza", "floor": 0, "x": -48.0, "z": -26.0, "label": "Casa de control"},
+		"pont": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
+		"vencer": {"map": "zaragoza", "floor": 0, "x": -48.0, "z": -26.0, "label": "La Presa"},
+	},
+	"gesta_puerto": {
+		"netejar_cauce": {"map": "puerto_hundido_cauce", "floor": 0, "x": 0.0, "z": 10.0, "label": "Pas del Cauce"},
+		"assegurar_dique": {"map": "puerto_hundido_dique", "floor": 0, "x": 5.9, "z": -58.0, "label": "Control del Dique"},
+	},
+	"gesta_barcelona": {
+		"ocupar_control": {"map": "barcelona_montjuic", "floor": 0, "x": 0.0, "z": 43.0, "label": "Control de Montjuïc"},
+		"ocupar_torre": {"map": "barcelona_montjuic", "floor": 0, "x": 38.0, "z": 48.0, "label": "Torre del Telefèric"},
+	},
+	"gesta_terra": {
+		"proves_campus": {"map": "hospital_universitari", "floor": 0, "x": 0.0, "z": 0.0, "label": "Explanada de l'Hospital"},
+		"proves_magatzem": {"map": "hospital_universitari", "floor": 0, "x": -28.0, "z": -15.0, "label": "Magatzem de servei"},
+	},
+	"preparacio_cde": {
+		"parlar_clara": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
+		"inspeccionar_presa": {"map": "zaragoza", "floor": 0, "x": -48.0, "z": -26.0, "label": "Presa i Esclusa"},
+	},
+	"gesta_horda": {
+		"entrar_arena": {"map": "m_zero_monumental", "floor": 0, "x": 0.0, "z": -24.0, "label": "La Arena"},
+		"portar_nuclis": {"map": "m_zero_monumental", "floor": 0, "x": -8.0, "z": 30.0, "label": "Cacique de l'Explanada"},
+	},
+	"penitencia_horda": {
+		"baixar_zona_cero": {"map": "m_zero", "floor": 0, "x": 0.0, "z": -40.0, "label": "Zona Cero"},
+	},
+	"estela_peca": {
+		"parlar_salma": {"map": "caos_ensanche", "floor": 0, "x": 30.0, "z": -19.6, "label": "Ingeniera Salma"},
+		"detectar_estela": {"map": "platja_naufragi", "floor": 0, "x": 16.0, "z": -16.0, "label": "Punt de recollida"},
+		"recuperar_peca": {"map": "platja_naufragi", "floor": 0, "x": 16.0, "z": -16.0, "label": "Punt de recollida"},
+	},
+	"rastre_alcalde": {
+		"trobar_cos": {"map": "raso", "floor": 0, "x": 24.0, "z": 99.0, "label": "Camí del sud"},
+		"agafar_itinerari": {"map": "raso", "floor": 0, "x": 24.0, "z": 99.0, "label": "Camí del sud"},
+	},
 	"financament_empresa": {
 		"puja_segona_planta": {"map": "mansion", "floor": 1, "x": 0.0, "z": -6.5, "label": "Galeria nord"},
 		"convencer_guarda": {"map": "mansion", "floor": 1, "x": -17.5, "z": -20.5, "label": "Despatx VIP"},

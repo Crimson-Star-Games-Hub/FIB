@@ -1,0 +1,37 @@
+{
+  "_review": {"state": "pending", "zone": "zaragoza", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "asamblea_president",
+  "display_name": "President Carles Soler i Puig",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "President Carles Soler i Puig",
+      "text": "Parla baix, que l'Estrado escolta molt. La Delegada m'ha passat el teu nom amb una gesta a sota, i això no passa cada dia.",
+      "text_variants": [
+        {
+          "condition": {"flag": "cde_audiencia_feta", "value": true},
+          "text": "La feina de la presa no s'acaba perquè ja t'hagi vist una vegada. Continua-la."
+        }
+      ],
+      "choices": [
+        {"label": "Gràcies per rebre'm, President.", "condition": {"flag": "cde_audiencia_feta", "value": false}, "effects": [{"flag": "cde_audiencia_feta", "value": true}, {"start_quest": "preparacio_cde"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 20, "cap": 70}}, {"xp": 100}], "next": "encarrec"},
+        {"label": "Qui sou, vós?", "next": "qui"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "encarrec": {
+      "speaker": "President Carles Soler i Puig",
+      "text": "No et faré cap promesa de les que es fan des d'aquest seient. Has guanyat sentir el que hi ha a guanyar: feina.\n\nLa Horda baixa cap a la presa. Vull la presa inspeccionada palmo a palmo i la Delegada sabia de què li falta. Després, quan l'Assemblea voti, ja veurem on et posem. Ara, a treballar.",
+      "choices": [
+        {"label": "A les ordres.", "next": null}
+      ]
+    },
+    "qui": {
+      "speaker": "President Carles Soler i Puig",
+      "text": "Carles Soler i Puig. President de la Confederació des que l'anterior va deixar de poder seure aquí.\n\nNo et queda res més per saber de mi. El que importi d'aquest seient és el que fa, no qui hi seu.",
+      "choices": [
+        {"label": "Entès.", "next": null}
+      ]
+    }
+  }
+}

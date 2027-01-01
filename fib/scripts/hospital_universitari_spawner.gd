@@ -15,13 +15,24 @@ func defaults() -> Dictionary:
 
 
 func roster() -> Array:
-	return [
+	var out: Array = [
 		_staff("InfermeraPorta", "Infermera de porta", 7101, Vector3(-7.3, 0.05, -33.4), PI),
 		_person("PacientCrosses", "Pacient", 7102,
 			[Vector3(-12.0, 0.0, -28.0), Vector3(-12.0, 0.0, -8.0)]),
 		_person("Visitant", "Visitant", 7103,
 			[Vector3(6.0, 0.0, -20.0), Vector3(6.0, 0.0, 20.0)]),
 	]
+	# Conseqüència de l'exposició: la Confederació vigila la porta.
+	if bool(DialogueManager.get_flag("terra_lliure_exposada", false)):
+		out.append({
+			"id": "GuardaHospital", "display_name": "Guàrdia de la CdE",
+			"model_id": &"guarda", "dialogue_id": &"",
+			"faction": &"confederacio_ebre",
+			"position": Vector3(-2.0, 0.05, -31.0), "yaw": PI,
+			"sleeps_at_night": false, "faction_guard": true,
+			"combat_weapon": &"pistola_plom",
+		})
+	return out
 
 
 ## Personal amb bata, però cara i roba barrejades com la resta de genèrics.

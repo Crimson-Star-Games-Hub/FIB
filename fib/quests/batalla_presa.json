@@ -1,0 +1,14 @@
+{
+  "id": "batalla_presa",
+  "name": "La batalla de la Presa",
+  "description": "Els dos exèrcits es troben a la presa i l'esclusa de Zaragoza. Aguanta les comportes, la casa de control i el pont: qui tingui la presa, ho té tot.",
+  "auto_start": false,
+  "start_on_flag": "batalla_presa_armada",
+  "objectives": [
+    {"id": "comportes", "xp": 200, "description": "Aguanta les comportes de la presa", "type": "area", "target": "presa_comportes"},
+    {"id": "casa_control", "xp": 200, "description": "Aguanta la casa de control i les turbines", "type": "area", "target": "presa_control"},
+    {"id": "pont", "xp": 200, "description": "Aguanta el pont de pedra contra l'atac", "type": "area", "target": "presa_pont"},
+    {"id": "vencer", "xp": 300, "description": "Trenca l'atac enemic i guanya la batalla de la Presa", "type": "flag", "target": "batalla_presa_guanyada", "value": true}
+  ],
+  "rewards": {"xp": 0, "vaines": 0}
+}

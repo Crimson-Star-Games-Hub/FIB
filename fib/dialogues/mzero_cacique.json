@@ -1,0 +1,32 @@
+{
+  "_review": {"state": "pending", "zone": "altres", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "mzero_cacique",
+  "display_name": "Cacique Brama",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Cacique Brama",
+      "text": "No miris tant. Aquí qui no s'ha guanyat res és gra de sorra, i la sorra no parla.\n\nSi vols que el teu nom soni més enllà de l'Explanada, demostra alguna cosa.",
+      "choices": [
+        {"label": "Què he de demostrar?", "condition": {"flag": "gesta_horda_iniciada", "value": false}, "effects": [{"flag": "gesta_horda_iniciada", "value": true}, {"start_quest": "gesta_horda"}], "next": "prova"},
+        {"label": "Ja he entrat a l'arena i porto els nuclis.", "condition": {"reward_pending": "gesta_horda"}, "next": "fet"},
+        {"label": "Només mirava.", "next": null}
+      ]
+    },
+    "prova": {
+      "speaker": "Cacique Brama",
+      "text": "Entra a l'arena i queda't dret quan tothom esperi que caiguis. I porta'm dos ulls de sentinella encara tebis.\n\nSi ho fas, el General sentirà el teu nom. Potser.",
+      "choices": [
+        {"label": "Ho faré.", "next": null}
+      ]
+    },
+    "fet": {
+      "speaker": "Cacique Brama",
+      "text": "Dret a l'arena i ulls a la mà. Això ja és més del que fan molts amb tribu sencera.\n\nEl General Farruco és a la Puerta Grande. Digues-li que el Brama t'ha vist aguantar. La resta ja és cosa seva.",
+      "effects": [{"claim_quest_reward": "gesta_horda"}, {"flag": "gesta_horda_feta", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 15}}],
+      "choices": [
+        {"label": "Hi aniré.", "next": null}
+      ]
+    }
+  }
+}

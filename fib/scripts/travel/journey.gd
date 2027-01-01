@@ -50,6 +50,13 @@ static func start(from_id: StringName, to_id: StringName, travel_mode: StringNam
 	out.from = from_id
 	out.to = to_id
 	out.mode = travel_mode
+	# Final ocult de la Guàrdia: amb la península en flames no hi ha viatge.
+	var dm: Node = Engine.get_main_loop().root.get_node_or_null("DialogueManager") \
+		if Engine.get_main_loop() != null else null
+	if dm != null and bool(dm.call("get_flag", "final_guarda_actiu", false)):
+		out.result = {"ok": false,
+			"reason": "El cel és en flames. No hi ha cap camí que porti enlloc."}
+		return out
 	var eaten := GameState.inventory.count_of(PDATA.RATION_ID)
 	out.result = TravelInfo.trip(from_id, to_id, travel_mode)
 	if not out.result["ok"]:

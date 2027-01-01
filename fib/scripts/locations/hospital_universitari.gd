@@ -25,6 +25,8 @@ func _init() -> void:
 	_cami(0.0, 65.5)
 	default_arrival = &"fast_travel_hospital_universitari"
 	people = "res://scripts/hospital_universitari_spawner.gd"
+	quest_areas = [[&"hospital_campus", Vector3(0.0, 0.2, 0.0), 7.0],
+		[&"hospital_magatzem", Vector3(-28.0, 0.0, -15.0), 6.0]]
 	parking = {"position": Vector3(-8.5, -0.16, 40.0), "yaw": 0.0}
 	parking_more = [[8.5, -0.16, 40.0, 0.0]]
 	arrivals = {

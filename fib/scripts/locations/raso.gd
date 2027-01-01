@@ -49,6 +49,10 @@ func _init() -> void:
 	footsteps = &"concrete"
 	ambience = &"exterior"
 	provincial = &"raso"
+	# La clara del camí de les fàbriques on cau l'Alcalde a l'emboscada
+	# (missió `rastre_alcalde`); el mateix punt que `DialogueManager.MAYOR_CORPSE_POS`.
+	quest_areas = [[&"clara_alcalde", Vector3(24.0, 0.5, 99.0), 6.0]]
+
 	parking = {"position": Vector3(74.0, 0.0, 64.5), "yaw": 0.0}
 	parking_more = [[70.0, 0.0, 65.0, 0.0], [66.0, 0.0, 60.0, 0.0], [62.0, 0.0, 60.0, 0.0], [78.0, 0.0, 64.5, 0.0], [70.0, 0.0, 56.5, 0.0]]
 
