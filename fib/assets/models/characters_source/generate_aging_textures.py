@@ -49,28 +49,37 @@ FOREHEAD_LINES = [
 # l'escala vertical de sobre els ulls és `eye_y - top_y` (~0,105 m), semblant
 # a la de sota (`eye_y - chin_y`); calculem la conversió al generar.
 CROW_FEET = [
-    ([(-0.57, 0.02), (-0.69, -0.02)], 0.0011, 0.72),
-    ([(-0.57, 0.06), (-0.72, 0.07)], 0.0010, 0.64),
-    ([(-0.56, 0.10), (-0.68, 0.17)], 0.0010, 0.55),
-    ([(0.57, 0.02), (0.69, -0.02)], 0.0011, 0.72),
-    ([(0.57, 0.06), (0.72, 0.07)], 0.0010, 0.64),
-    ([(0.56, 0.10), (0.68, 0.17)], 0.0010, 0.55),
+    ([(-0.57, 0.02), (-0.69, -0.02)], 0.0010, 0.50),
+    ([(-0.57, 0.06), (-0.72, 0.07)], 0.0009, 0.45),
+    ([(-0.56, 0.10), (-0.68, 0.17)], 0.0009, 0.38),
+    ([(0.57, 0.02), (0.69, -0.02)], 0.0010, 0.50),
+    ([(0.57, 0.06), (0.72, 0.07)], 0.0009, 0.45),
+    ([(0.56, 0.10), (0.68, 0.17)], 0.0009, 0.38),
 ]
 UNDER_EYE = [
-    ([(-0.50, 0.16), (-0.38, 0.21), (-0.24, 0.20)], 0.0012, 0.58),
-    ([(-0.47, 0.23), (-0.34, 0.27), (-0.22, 0.25)], 0.0010, 0.42),
-    ([(0.50, 0.16), (0.38, 0.21), (0.24, 0.20)], 0.0012, 0.58),
-    ([(0.47, 0.23), (0.34, 0.27), (0.22, 0.25)], 0.0010, 0.42),
+    ([(-0.50, 0.16), (-0.38, 0.21), (-0.24, 0.20)], 0.0013, 0.50),
+    ([(-0.47, 0.23), (-0.34, 0.27), (-0.22, 0.25)], 0.0012, 0.32),
+    ([(0.50, 0.16), (0.38, 0.21), (0.24, 0.20)], 0.0013, 0.50),
+    ([(0.47, 0.23), (0.34, 0.27), (0.22, 0.25)], 0.0012, 0.32),
 ]
+# De l'aleta del nas (tx 0,18) fins just a fora de la comissura (tx 0,28): si
+# s'allarguen cap a la galta semblen pintades.
 NASOLABIAL = [
-    ([(-0.20, 0.25), (-0.30, 0.39), (-0.44, 0.53), (-0.47, 0.61)], 0.0017, 0.82),
-    ([(0.20, 0.25), (0.30, 0.39), (0.44, 0.53), (0.47, 0.61)], 0.0017, 0.82),
+    ([(-0.18, 0.30), (-0.25, 0.39), (-0.33, 0.49), (-0.37, 0.60)], 0.0019, 0.80),
+    ([(0.18, 0.30), (0.25, 0.39), (0.33, 0.49), (0.37, 0.60)], 0.0019, 0.80),
 ]
 MOUTH_LINES = [
-    ([(-0.49, 0.57), (-0.55, 0.69)], 0.0012, 0.55),
-    ([(0.49, 0.57), (0.55, 0.69)], 0.0012, 0.55),
-    ([(-0.17, 0.80), (-0.08, 0.86), (0.0, 0.87), (0.08, 0.86), (0.17, 0.80)], 0.0012, 0.42),
+    ([(-0.31, 0.62), (-0.35, 0.76)], 0.0014, 0.45),
+    ([(0.31, 0.62), (0.35, 0.76)], 0.0014, 0.45),
+    ([(-0.17, 0.80), (-0.08, 0.86), (0.0, 0.87), (0.08, 0.86), (0.17, 0.80)], 0.0014, 0.30),
 ]
+# Una arruga és un solc fi dins d'una ombra ampla i suau, que mor als extrems.
+FOLD_WIDTH, FOLD_SHARE = 2.6, 0.55
+# Quant enfosqueixen la pell les arrugues i les taques, i quant tenyeix la taca.
+WRINKLE_DARK, SPOT_DARK, SPOT_TINT = 0.34, 0.05, 0.18
+WRINKLE_DEPTH = 0.95
+# La cara a la textura, en píxels de la màscara: la resta és cos, dents i llengua.
+FACE_UV_LEFT, FACE_UV_BOTTOM = 560, 840
 # Cicatrius: (nom, polilínia (tx, t), gruix en metres, força).
 SCARS = [
     ("cheek", [(0.30, 0.20), (0.44, 0.33), (0.56, 0.44), (0.62, 0.53)], 0.0017, 0.95),
@@ -203,6 +212,8 @@ def face_coords(info):
     tx = x / 0.088
     t_lower = (eye_y - y) / max(eye_y - chin_y, 1e-4)
     t_upper = (eye_y - y) / max(top_y - eye_y, 1e-4)
+    valid[:, :FACE_UV_LEFT] = False
+    valid[FACE_UV_BOTTOM:] = False
     front = valid & (z > info["eye_z"] - 0.052) & (y > chin_y - 0.012) & (y < top_y - 0.006)
     return tx, y, t_lower, t_upper, front
 
@@ -229,25 +240,45 @@ def polyline_mask(tx, y, info, points, width_m, strength, t_scale, upper=False):
     return strength * np.exp(-min_d2 / (width_m * width_m))
 
 
+def fold_mask(tx, y, info, points, width_m, strength, t_scale):
+    """Arruga suau: solc fi i ombra ampla que s'esvaeixen cap als extrems."""
+    pts = [np.array([a * 0.088, info["eye_y"] - b * t_scale]) for a, b in points]
+    lengths = [np.linalg.norm(b - a) for a, b in zip(pts[:-1], pts[1:])]
+    total, done = sum(lengths), 0.0
+    px = tx * 0.088
+    best = np.full(tx.shape, 1e9)
+    along = np.zeros(tx.shape)
+    for a, b, length in zip(pts[:-1], pts[1:], lengths):
+        d = (b - a) / length
+        u = np.clip((px - a[0]) * d[0] + (y - a[1]) * d[1], 0.0, length)
+        d2 = (px - a[0] - u * d[0]) ** 2 + (y - a[1] - u * d[1]) ** 2
+        along = np.where(d2 < best, (done + u) / total, along)
+        best = np.minimum(best, d2)
+        done += length
+    fade = np.sin(np.pi * np.clip(along, 0.0, 1.0)) ** 0.8
+    wide = np.exp(-best / (width_m * FOLD_WIDTH) ** 2)
+    return strength * fade * (FOLD_SHARE * wide + (1.0 - FOLD_SHARE) * np.exp(-best / width_m ** 2))
+
+
 def build_wrinkles(info, tx, y, t_lower, t_upper, front):
     lower_scale = info["eye_y"] - info["chin_y"]
     upper_scale = info["top_y"] - info["eye_y"]
     w = np.zeros(tx.shape, dtype=np.float32)
     # Arrugues del front (t negatiu respecte la línia dels ulls, en escala superior).
     for pts, width, strength in FOREHEAD_LINES:
-        mask = polyline_mask(tx, y, info, pts, width, strength, upper_scale)
+        mask = fold_mask(tx, y, info, pts, width, strength, upper_scale)
         w = np.maximum(w, np.where(front & (t_upper > 0.12) & (t_upper < 0.94), mask, 0.0))
     for pts, width, strength in CROW_FEET:
-        mask = polyline_mask(tx, y, info, pts, width, strength, lower_scale)
+        mask = fold_mask(tx, y, info, pts, width, strength, lower_scale)
         w = np.maximum(w, np.where(front & (np.abs(tx) > 0.50) & (t_lower > -0.25) & (t_lower < 0.30), mask, 0.0))
     for pts, width, strength in UNDER_EYE:
-        mask = polyline_mask(tx, y, info, pts, width, strength, lower_scale)
+        mask = fold_mask(tx, y, info, pts, width, strength, lower_scale)
         w = np.maximum(w, np.where(front, mask, 0.0))
     for pts, width, strength in NASOLABIAL:
-        mask = polyline_mask(tx, y, info, pts, width, strength, lower_scale)
+        mask = fold_mask(tx, y, info, pts, width, strength, lower_scale)
         w = np.maximum(w, np.where(front, mask, 0.0))
     for pts, width, strength in MOUTH_LINES:
-        mask = polyline_mask(tx, y, info, pts, width, strength, lower_scale)
+        mask = fold_mask(tx, y, info, pts, width, strength, lower_scale)
         w = np.maximum(w, np.where(front, mask, 0.0))
     # Petit trencat orgànic perquè les línies no semblin dibuixades amb regle.
     wobble = 0.82 + 0.18 * np.sin(tx * 41.0 + y * 133.0) * np.sin(tx * 17.0 - y * 73.0)
@@ -302,29 +333,28 @@ def save_aged_skin(gender, prefix, tone, wrinkle, spots):
     folder = os.path.join(SKINS_DIR, gender)
     base_path = os.path.join(folder, f"{prefix}_{tone}.jpg")
     base = np.asarray(Image.open(base_path).convert("RGB")).astype(np.float32) / 255.0
-    w_img = Image.fromarray(np.uint8(np.clip(wrinkle * 255.0, 0, 255)))
-    s_img = Image.fromarray(np.uint8(np.clip(spots * 255.0, 0, 255)))
-    w2k = np.asarray(w_img.resize((SKIN_SIZE, SKIN_SIZE), Image.BICUBIC)).astype(np.float32) / 255.0
-    s2k = np.asarray(s_img.resize((SKIN_SIZE, SKIN_SIZE), Image.BICUBIC)).astype(np.float32) / 255.0
+    w_img = Image.fromarray(wrinkle.astype(np.float32))
+    s_img = Image.fromarray(spots.astype(np.float32))
+    w2k = np.asarray(w_img.resize((SKIN_SIZE, SKIN_SIZE), Image.BICUBIC))
+    s2k = np.asarray(s_img.resize((SKIN_SIZE, SKIN_SIZE), Image.BICUBIC))
     # Envelliment cromàtic suau: menys saturació i un punt més càlid.
     lum = base.mean(axis=2, keepdims=True)
     aged = lum + (base - lum) * 0.90
     aged *= np.array([0.995, 0.968, 0.935], dtype=np.float32)
-    # Arrugues: solc fosc i càlid.
-    dark = 0.34 * w2k + 0.10 * s2k
-    aged[..., 0] *= 1.0 - dark * 0.85
+    # Arrugues: ombra càlida, mai negra.
+    dark = WRINKLE_DARK * w2k + SPOT_DARK * s2k
+    aged[..., 0] *= 1.0 - dark * 0.75
     aged[..., 1] *= 1.0 - dark * 1.05
     aged[..., 2] *= 1.0 - dark * 1.25
     # Taques d'edat: taca marró suau.
     spot_col = np.array([0.52, 0.38, 0.27], dtype=np.float32)
-    sm = (0.28 * s2k)[..., None]
+    sm = (SPOT_TINT * s2k)[..., None]
     aged = aged * (1.0 - sm) + spot_col * sm
     aged = np.clip(aged, 0.0, 1.0)
     Image.fromarray(np.uint8(aged * 255.0)).save(
         os.path.join(folder, f"{prefix}_{tone}_old.jpg"), quality=92)
     # Mapa de normals: les arrugues són solcs (alçada negativa).
-    s1024 = np.asarray(s_img).astype(np.float32) / 255.0
-    height = -wrinkle * 0.55 + s1024 * 0.08
+    height = -wrinkle * WRINKLE_DEPTH + spots * 0.04
     nrm = normal_from_height(height, 2.4)
     base_np = np.asarray(Image.open(os.path.join(folder, f"{prefix}_{tone}_n.jpg")).convert("RGB")).astype(np.float32) / 255.0
     if base_np.shape[0] != 1024:

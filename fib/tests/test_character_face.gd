@@ -3,6 +3,14 @@ extends McpTestSuite
 ## Cares: parpelleig, boca en parlar, roba interior i color de la pell.
 
 const BASES := ["res://assets/models/characters/base_male.glb", "res://assets/models/characters/base_female.glb"]
+## Més enllà d'això (en metres, sense comptar l'alçada) la cara deixa de ser
+## plausible: galtes foradades, pòmuls com boles o mandíbules de bloc.
+const FACE_LIMIT := 0.011
+## Dues formes que no se separin ni això semblen la mateixa cara.
+const FACE_DIFFERENCE := 0.002
+const FACE_SEEDS := 12
+## Es mira un de cada tants punts: els desplaçaments són suaus.
+const FACE_STEP := 5
 
 
 func suite_name() -> String:
@@ -41,6 +49,62 @@ func test_base_models_have_expressions() -> void:
 		assert_gt(_shape_offset(lashes.mesh, "Blink")[0], 10, "Les pestanyes baixen amb la parpella")
 		assert_true(CharacterFace.new(root).has_expressions())
 		root.free()
+
+
+## Desplaçaments de cada forma i tret, només als punts que alguna forma mou.
+func _face_offsets(mesh: ArrayMesh) -> Dictionary:
+	var base: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var targets := mesh.surface_get_blend_shape_arrays(0)
+	var relative := mesh.blend_shape_mode == Mesh.BLEND_SHAPE_MODE_RELATIVE
+	var full := {}
+	for i in range(mesh.get_blend_shape_count()):
+		var key := String(mesh.get_blend_shape_name(i))
+		if CharacterStyleLibrary.FACE_NODE_NAMES.has(key) or CharacterStyleLibrary.FACE_TRAIT_NAMES.has(key):
+			full[key] = targets[i][Mesh.ARRAY_VERTEX]
+	var out := {}
+	for key: String in full:
+		out[key] = PackedVector3Array()
+	for v in range(0, base.size(), FACE_STEP):
+		var moves := false
+		for key: String in full:
+			moves = moves or (full[key][v] if relative else full[key][v] - base[v]).length() > 0.0003
+		if moves:
+			for key: String in full:
+				out[key].append(full[key][v] if relative else full[key][v] - base[v])
+	return out
+
+
+func test_no_combination_of_shape_age_and_traits_is_grotesque() -> void:
+	for path: String in BASES:
+		var root := (load(path) as PackedScene).instantiate()
+		var offsets := _face_offsets((root.find_child("Body", true, false) as MeshInstance3D).mesh)
+		root.free()
+		assert_eq(offsets.size(), CharacterStyleLibrary.FACE_NODE_NAMES.size() + CharacterStyleLibrary.FACE_TRAIT_NAMES.size())
+		for shape: String in CharacterStyleLibrary.FACE_NODE_NAMES:
+			var most := 0.0
+			for run in range(FACE_SEEDS * CharacterLooks.AGE_WEIGHTS.size()):
+				var weights := CharacterLooks.trait_weights(run, run % CharacterLooks.AGE_WEIGHTS.size())
+				weights[shape] = ModularCharacter.FACE_SHAPE_STRENGTH
+				for v in range(offsets[shape].size()):
+					var sum := Vector3.ZERO
+					for key: String in weights:
+						sum += offsets[key][v] * float(weights[key])
+					most = maxf(most, Vector2(sum.x, sum.z).length())
+			assert_true(most < FACE_LIMIT, "%s: '%s' arriba a deformar %.1f mm" % [path, shape, most * 1000.0])
+
+
+func test_every_face_shape_is_a_different_face() -> void:
+	for path: String in BASES:
+		var root := (load(path) as PackedScene).instantiate()
+		var offsets := _face_offsets((root.find_child("Body", true, false) as MeshInstance3D).mesh)
+		root.free()
+		var names := CharacterStyleLibrary.FACE_NODE_NAMES
+		for a in range(names.size()):
+			for b in range(a):
+				var most := 0.0
+				for v in range(offsets[names[a]].size()):
+					most = maxf(most, offsets[names[a]][v].distance_to(offsets[names[b]][v]))
+				assert_gt(most, FACE_DIFFERENCE, "%s: '%s' i '%s' gairebé són iguals" % [path, names[a], names[b]])
 
 
 func test_beards_follow_the_jaw() -> void:

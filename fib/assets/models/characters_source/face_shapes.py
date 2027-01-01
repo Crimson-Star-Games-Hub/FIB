@@ -27,45 +27,51 @@ MESHES = ("Body", "Eyebrows", "Eyelashes", "BeardScruffy", "BeardFull", "BeardMo
 LANDMARKS = {"male": (-0.036, -0.050, -0.068, -0.104), "female": (-0.026, -0.040, -0.057, -0.088)}
 EYE_X = 0.029
 
-# Valors en metres, excepte els acabats en `_w`, que són proporcions.
+# Valors en metres, excepte els acabats en `_w`, que són proporcions. Són variacions
+# de gent real: els pòmuls i el buit de la galta no passen d'uns 4 mm, perquè a sobre
+# s'hi sumen l'edat i els trets, i la suma també ha de ser una cara plausible.
+# `test_character_face.gd` en comprova totes les combinacions.
 SHAPES = {
-    "FaceOval": dict(jaw_w=-0.07, face_len=0.004, cheekbone=0.0015, nose_w=-0.08, lips=0.0008, eye_open=0.0006),
-    "FaceRound": dict(jaw_w=0.10, chin_w=0.10, face_len=-0.009, cheek_full=0.0060, nose_w=0.24, nose_len=-0.003,
-                      nose_fwd=-0.003, tip_up=0.003, bridge=-0.002, brow_ridge=-0.002, brow_drop=-0.002,
-                      lips=0.0010, eye_open=0.0010, double_chin=0.007),
-    "FaceSquare": dict(jaw_w=0.15, jaw_drop=0.010, chin_w=0.30, chin_fwd=0.004, brow_ridge=0.0045, brow_drop=0.0025,
-                       nose_w=0.16, bridge=0.001, lips=-0.0010, mouth_w=0.10, eye_open=-0.0008, cheek_full=-0.001),
-    "FaceSharp": dict(jaw_w=-0.12, chin_w=-0.19, chin_down=0.006, chin_fwd=0.005, cheekbone=0.004, cheek_full=-0.005,
-                      nose_w=-0.20, nose_len=0.004, nose_fwd=0.004, tip_up=0.001, brow_tilt=0.003, eye_tilt=0.0018,
-                      lips=-0.0006, temple=-0.03),
-    "FaceLong": dict(face_len=0.016, jaw_w=-0.08, nose_len=0.009, nose_w=-0.06, nose_fwd=0.002, bridge=0.002,
-                     cheek_full=-0.004, brow_drop=-0.001, eye_tilt=-0.0014, ear_size=0.10, chin_down=0.003, lid=0.0012),
-    "FaceDiamond": dict(cheekbone=0.0062, jaw_w=-0.10, chin_w=-0.13, temple=-0.06, cheek_full=-0.003, nose_w=0.10,
-                        bridge=-0.0015, eye_tilt=0.0026, lips=0.0018, brow_tilt=0.0015),
-    "FaceAquiline": dict(bridge=0.0075, nose_fwd=0.006, nose_len=0.006, nose_w=-0.04, tip_up=-0.003, brow_ridge=0.004,
-                         brow_drop=0.002, chin_fwd=-0.004, lips=-0.0008, jaw_w=-0.04, eye_deep=0.002, eye_open=-0.0006),
-    "FaceGaunt": dict(cheek_full=-0.0115, cheekbone=0.0045, eye_deep=0.0045, temple=-0.07, jaw_w=-0.05, chin_w=-0.05,
-                      nose_w=-0.06, nose_len=0.003, brow_ridge=0.0025, lips=-0.0012, ear_out=0.006, neck_w=-0.08),
-    "FaceBroad": dict(cheek_full=0.0040, cheekbone=0.004, jaw_w=0.12, jaw_drop=0.004, nose_w=0.42, nose_fwd=0.002,
-                      bridge=-0.002, lips=0.0030, mouth_w=0.16, brow_ridge=0.003, face_len=0.002, neck_w=0.06,
-                      double_chin=0.004, chin_w=0.10),
-    "FaceSoft": dict(chin_fwd=-0.007, chin_down=-0.003, jaw_w=-0.04, tip_up=0.0055, nose_len=-0.004, nose_w=0.04,
-                     bridge=-0.0035, eye_open=0.0018, brow_drop=-0.003, brow_ridge=-0.003, lips=0.0016,
-                     cheek_full=0.003, mouth_w=-0.08, ear_out=0.003),
+    "FaceOval": dict(jaw_w=-0.04, face_len=0.002, cheekbone=0.0008, nose_w=-0.05, lips=0.0006, eye_open=0.0004),
+    "FaceRound": dict(jaw_w=0.035, chin_w=0.05, face_len=-0.007, cheek_full=0.0048, nose_w=0.13, nose_len=-0.002,
+                      nose_fwd=-0.0015, tip_up=0.0015, bridge=-0.001, brow_ridge=-0.0015, brow_drop=-0.0015,
+                      lips=0.0008, eye_open=0.0006, double_chin=0.004),
+    "FaceSquare": dict(jaw_w=0.065, jaw_drop=0.004, chin_w=0.15, chin_fwd=0.0025, brow_ridge=0.0025, brow_drop=0.0015,
+                       nose_w=0.08, bridge=0.0008, lips=-0.0006, mouth_w=0.05, eye_open=-0.0004, cheek_full=-0.0005),
+    "FaceSharp": dict(jaw_w=-0.08, chin_w=-0.10, chin_down=0.003, chin_fwd=0.003, cheekbone=0.0015, cheek_full=-0.0015,
+                      nose_w=-0.11, nose_len=0.002, nose_fwd=0.002, brow_tilt=0.0015, eye_tilt=0.0008,
+                      lips=-0.0004, temple=-0.01),
+    "FaceLong": dict(face_len=0.010, jaw_w=-0.06, nose_len=0.0035, nose_w=-0.04, nose_fwd=0.001, bridge=0.001,
+                     cheek_full=-0.0012, brow_drop=-0.001, eye_tilt=-0.0007, ear_size=0.05, chin_down=0.002, lid=0.0006),
+    "FaceDiamond": dict(cheekbone=0.0026, jaw_w=-0.07, chin_w=-0.07, temple=-0.02, cheek_full=-0.0004, nose_w=0.04,
+                        bridge=-0.0008, eye_tilt=0.0011, lips=0.0012, brow_tilt=0.0008),
+    "FaceAquiline": dict(bridge=0.0038, nose_fwd=0.0025, nose_len=0.0025, nose_w=-0.03, tip_up=-0.0012, brow_ridge=0.002,
+                         brow_drop=0.001, chin_fwd=-0.0015, lips=-0.0005, jaw_w=-0.04, eye_deep=0.001, eye_open=-0.0003),
+    "FaceGaunt": dict(cheek_full=-0.0036, cheekbone=0.0012, eye_deep=0.0020, temple=-0.025, jaw_w=-0.05, chin_w=-0.03,
+                      nose_w=-0.04, nose_len=0.0012, brow_ridge=0.0012, lips=-0.0007, ear_out=0.003, neck_w=-0.05),
+    "FaceBroad": dict(cheek_full=0.0022, cheekbone=0.0020, jaw_w=0.055, jaw_drop=0.0015, nose_w=0.22, nose_fwd=0.001,
+                      bridge=-0.001, lips=0.0018, mouth_w=0.08, brow_ridge=0.0015, neck_w=0.04,
+                      double_chin=0.002, chin_w=0.06),
+    "FaceSoft": dict(chin_fwd=-0.003, chin_down=-0.0015, jaw_w=-0.05, tip_up=0.0025, nose_len=-0.002, nose_w=0.02,
+                     bridge=-0.0018, eye_open=0.0008, brow_drop=-0.0015, brow_ridge=-0.0018, lips=0.0012,
+                     cheek_full=0.002, mouth_w=-0.04, ear_out=0.0015),
 }
+# Correcció de cada base, sumada a totes les formes: la mandíbula de l'home surt
+# més ampla que les temples i, sense això, totes les cares semblen un bloc.
+BASE = {"male": dict(jaw_w=-0.06, chin_w=-0.03), "female": {}}
 TRAITS = {
-    "TraitNose": dict(nose_w=0.24, nose_fwd=0.004, nose_len=0.004, bridge=0.0025),
-    "TraitNoseTip": dict(tip_up=0.005, bridge=-0.004, nose_len=-0.002),
-    "TraitBrow": dict(brow_ridge=0.0045, brow_drop=0.0035, eye_deep=0.0015, temple=-0.02),
-    "TraitEyes": dict(eye_open=0.0016, eye_tilt=0.0022, lid=-0.0010),
-    "TraitMouth": dict(mouth_w=0.14, lips=0.0022, corner=-0.0015),
-    "TraitJaw": dict(jaw_w=0.10, chin_w=0.16, chin_down=0.005, chin_fwd=0.004),
-    "TraitCheeks": dict(cheek_full=0.006, cheekbone=-0.002, double_chin=0.003),
-    "TraitEars": dict(ear_out=0.009, ear_size=0.12),
+    "TraitNose": dict(nose_w=0.15, nose_fwd=0.0025, nose_len=0.0025, bridge=0.0015),
+    "TraitNoseTip": dict(tip_up=0.0025, bridge=-0.002, nose_len=-0.001),
+    "TraitBrow": dict(brow_ridge=0.003, brow_drop=0.0025, eye_deep=0.001, temple=-0.01),
+    "TraitEyes": dict(eye_open=0.0010, eye_tilt=0.0013, lid=-0.0007),
+    "TraitMouth": dict(mouth_w=0.09, lips=0.0016, corner=-0.0010),
+    "TraitJaw": dict(jaw_w=0.05, chin_w=0.09, chin_down=0.003, chin_fwd=0.0025),
+    "TraitCheeks": dict(cheek_full=0.0028, cheekbone=-0.0006, double_chin=0.002),
+    "TraitEars": dict(ear_out=0.006, ear_size=0.08),
     # Cap cara és simètrica: es tomba el nas, una cella puja i la boca cau d'un costat.
-    "TraitSkew": dict(skew=1.0),
-    "TraitAge": dict(jowl=0.007, cheek_full=-0.005, eye_deep=0.0032, nose_len=0.0035, tip_up=-0.0025, ear_size=0.10,
-                     lid=0.0018, lips=-0.0014, corner=-0.0028, temple=-0.035, double_chin=0.004, brow_drop=0.0015),
+    "TraitSkew": dict(skew=0.6),
+    "TraitAge": dict(jowl=0.0030, cheek_full=-0.0014, eye_deep=0.0020, nose_len=0.0018, tip_up=-0.0014, ear_size=0.08,
+                     lid=0.0013, lips=-0.0011, corner=-0.0018, temple=-0.012, double_chin=0.003, brow_drop=0.0012),
 }
 
 
@@ -92,7 +98,8 @@ def displace(pos, eye, gender, p):
     under = smooth(chin - 0.050, chin - 0.010, y)
 
     # Mandíbula, mentó i llargada.
-    jaw = smooth(-0.012, mouth, y) * under * face
+    # Comença als pòmuls: si arrenca de cop a mitja galta, hi deixa un esglaó.
+    jaw = smooth(0.012, mouth - 0.010, y) * under * face
     d[:, 0] += x * k("jaw_w") * jaw
     d[:, 1] -= k("jaw_drop") * bell(ax, 0.056, 0.020) * bell(y, mouth - 0.012, 0.024) * face
     tipc = bell(ax, 0.0, 0.026) * bell(y, chin, 0.020) * front
@@ -102,13 +109,15 @@ def displace(pos, eye, gender, p):
     d[:, 1] -= k("face_len") * np.clip((-y - 0.008) / (-chin - 0.008), 0.0, 1.0) * under * face
     d += out * (k("double_chin") * bell(ax, 0.0, 0.034) * bell(y, chin - 0.016, 0.016) * smooth(-0.085, -0.03, z))[:, None]
     d[:, 0] += x * k("neck_w") * smooth(chin, chin - 0.03, y) * smooth(chin - 0.10, chin - 0.05, y)
-    sag = bell(ax, 0.044, 0.015) * bell(y, mouth - 0.022, 0.016) * face
+    sag = bell(ax, 0.040, 0.020) * bell(y, mouth - 0.020, 0.022) * face
     d[:, 1] -= k("jowl") * sag
-    d += out * (k("jowl") * 0.55 * sag)[:, None]
+    d += out * (k("jowl") * 0.35 * sag)[:, None]
 
-    # Galtes, pòmuls i temples.
-    d += out * (k("cheek_full") * bell(ax, 0.043, 0.019) * bell(y, (base + mouth) * 0.5, 0.023) * face)[:, None]
-    d += out * (k("cheekbone") * bell(ax, 0.052, 0.017) * bell(y, -0.022, 0.013) * face)[:, None]
+    # Galtes, pòmuls i temples. Campanes amples: amb unes d'estretes, el pòmul era una
+    # bola i la galta un forat. El buit es nota davant, no al contorn de la cara.
+    cheek = bell(ax, 0.041, 0.022) * bell(y, (base + mouth) * 0.5, 0.030) * (1.0 - 0.45 * smooth(0.046, 0.064, ax))
+    d += out * (k("cheek_full") * cheek * face)[:, None]
+    d += out * (k("cheekbone") * bell(ax, 0.052, 0.024) * bell(y, -0.020, 0.024) * face)[:, None]
     d[:, 0] += x * k("temple") * bell(y, 0.022, 0.022) * smooth(0.035, 0.055, ax) * smooth(-0.07, -0.02, z)
 
     # Nas.
@@ -165,13 +174,18 @@ def displace(pos, eye, gender, p):
     return d
 
 
+def with_base(p, gender):
+    extra = BASE[gender]
+    return {**p, **{name: p.get(name, 0.0) + value for name, value in extra.items()}}
+
+
 def inject(gender):
     path = os.path.join(CHARACTERS, "base_%s.glb" % gender)
     j, b = ge.load_glb(path)
     nodes, chunks = ge.mesh_nodes(j), [bytes(b)]
     eyes = ge.read(j, b, j["meshes"][nodes["Eyes"]["mesh"]]["primitives"][0]["attributes"]["POSITION"]).astype(float)
     eye = (eyes.min(axis=0) + eyes.max(axis=0)) * 0.5
-    keys = {**SHAPES, **TRAITS}
+    keys = {**{name: with_base(p, gender) for name, p in SHAPES.items()}, **TRAITS}
     for name in MESHES:
         if name not in nodes:
             continue
@@ -192,7 +206,7 @@ def inject(gender):
             delta = displace(pos, eye, gender, p)
             target = {"POSITION": ge.add_sparse(j, chunks, delta)}
             turn = ge.vertex_normals(pos + delta, tris) - flat if name == "Body" else np.zeros_like(delta)
-            target["NORMAL"] = ge.add_sparse(j, chunks, turn, 1e-4)
+            target["NORMAL"] = ge.add_sparse(j, chunks, turn, 2e-3)
             targets.append(target)
         prim["targets"] = targets
         mesh["extras"]["targetNames"] = [names[i] for i in kept] + list(keys)

@@ -8,6 +8,10 @@ const GAME_STATE_SCRIPT := "res://scripts/game_state.gd"
 const BASE_MALE := "res://assets/models/characters/base_male.glb"
 const BASE_FEMALE := "res://assets/models/characters/base_female.glb"
 const SKINS_DIR := "res://assets/models/characters/skins"
+## Zona de la cara a la textura de pell (reduïda a 512 px) i llindars de les arrugues.
+const FACE_UV := Rect2i(280, 0, 232, 420)
+const PAINTED_LINE := 0.13
+const PAINTED_MAX := 40
 
 
 func suite_name() -> String:
@@ -170,6 +174,40 @@ func test_modular_character_applies_age_scar_face_shape_and_colors() -> void:
 		if young_mat != null:
 			assert_true((young_mat.get_shader_parameter("albedo_tex") as Texture2D).resource_path.ends_with("m_0.jpg"),
 				"Un personatge adult sense edat gran ha de fer servir la pell normal")
+
+
+## Cap arruga no ha de semblar una ratlla pintada: compara la pell gran amb la
+## jove i compta els punts molt més foscos que la pell de banda i banda.
+func test_wrinkles_look_like_folds_not_painted_lines() -> void:
+	for gender in ["male", "female"]:
+		# El to 5 porta les mateixes arrugues, però de tan fosc el soroll del JPEG les tapa.
+		for tone in range(5):
+			var path := "%s/%s/%s_%d" % [SKINS_DIR, gender, "m" if gender == "male" else "f", tone]
+			var young := _skin_luminance(path + ".jpg")
+			var old := _skin_luminance(path + "_old.jpg")
+			var ratio := PackedFloat32Array()
+			ratio.resize(young.size())
+			for i in range(young.size()):
+				ratio[i] = float(old[i]) / maxf(float(young[i]), 1.0)
+			var painted := 0
+			for y in range(12, FACE_UV.size.y - 12):
+				for x in range(12, FACE_UV.size.x - 12):
+					var i := y * FACE_UV.size.x + x
+					var across := minf(ratio[i - 4], ratio[i + 4])
+					var along := minf(ratio[i - 4 * FACE_UV.size.x], ratio[i + 4 * FACE_UV.size.x])
+					if maxf(across, along) - ratio[i] > PAINTED_LINE:
+						painted += 1
+			assert_true(painted < PAINTED_MAX, "%s_old: %d punts de ratlla pintada" % [path.get_file(), painted])
+
+
+func _skin_luminance(path: String) -> PackedByteArray:
+	# El fitxer font i no la textura importada: la compressió hi posa soroll.
+	var image := Image.new()
+	assert_eq(image.load_jpg_from_buffer(FileAccess.get_file_as_bytes(path)), OK, path)
+	image.resize(1024, 1024, Image.INTERPOLATE_BILINEAR)
+	image.resize(512, 512, Image.INTERPOLATE_BILINEAR)
+	image.convert(Image.FORMAT_L8)
+	return image.get_region(FACE_UV).get_data()
 
 
 func test_aging_and_scar_assets_exist_and_profiles_are_old() -> void:

@@ -7,6 +7,11 @@ extends RefCounted
 const DIR := "res://assets/models/characters/gear/%s/%s.glb"
 ## Sota una màscara la cara s'acosta a la neutra: ningú no la veu i hi cap.
 const MASKED_FACE := 0.25
+## Shape keys dels pentinats (`hair/under_hat.py`): el cabell s'aplana sota el
+## barret en lloc de tallar-se. `HatLow` és per als que arriben al clatell.
+const HAT_HIGH := "HatHigh"
+const HAT_LOW := "HatLow"
+const LOW_HATS: Array[StringName] = [&"hat_beanie", &"hat_hood", &"helmet_combat", &"helmet_scrap", &"helmet_riot"]
 
 
 static func path_for(mesh: StringName, gender: StringName) -> String:
@@ -32,15 +37,20 @@ static func instance_for(item_id: StringName, gender: StringName) -> Node3D:
 
 ## Adapta cabell, barba i cara al que es porta posat.
 static func fit_head(meshes: Array[MeshInstance3D], gear: Dictionary, beard_style: int) -> bool:
-	var hat := false
+	var hat := ""
 	var mask := false
 	for id: StringName in gear.values():
-		hat = hat or GearLibrary.is_hat(id)
+		if GearLibrary.is_hat(id):
+			hat = HAT_LOW if LOW_HATS.has(GearLibrary.ITEMS[id]["mesh"]) else HAT_HIGH
 		mask = mask or GearLibrary.is_mask(id)
 	for mi in meshes:
 		var role := String(mi.name)
 		if CharacterStyleLibrary.HAIR_NODE_NAMES.has(role):
-			mi.set_instance_shader_parameter(&"under_hat", 1.0 if hat else 0.0)
+			# Els pentinats amagats no gasten res.
+			for key in [HAT_HIGH, HAT_LOW]:
+				var shape := mi.find_blend_shape_by_name(key)
+				if shape >= 0:
+					mi.set_blend_shape_value(shape, 1.0 if key == hat and mi.visible else 0.0)
 		var beard := CharacterStyleLibrary.BEARD_NODE_NAMES.find(role)
 		if beard >= 0:
 			mi.visible = beard_style == beard + 1 and not mask
