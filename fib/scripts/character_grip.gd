@@ -29,6 +29,13 @@ const RELOAD_KEYS := [[0.0, 0.0], [0.16, 0.0], [0.34, 1.0], [0.46, 1.0], [0.66, 
 const POCKET := Vector3(0.17, 0.96, 0.10)
 ## Mans al cap: lloc de cada canell respecte de l'os del cap.
 const SHIELD := Vector3(0.12, 0.07, 0.03)
+## Mà tancada en puny: gir de cada falange, de l'arrel a la punta. Els nusos dels
+## dits giren sobre l'eix X de l'os, igual a les dues mans: sobre el Z es torcen de
+## costat. El polze, a més, creua el palmell (Y, mirallat) i es posa sobre els dits.
+const FINGERS: Array[String] = ["index", "middle", "ring", "pinky"]
+const FINGER_CURL: Array[float] = [1.30, 1.70, 0.30]
+const THUMB_CURL: Array[float] = [0.30, 0.80, 0.80]
+const THUMB_ACROSS := -0.35
 const RECOIL_BACK := 0.055
 const RECOIL_RISE := 0.20
 
@@ -93,6 +100,31 @@ static func shield_head(animator, weight: float) -> void:
 		var now := skel.get_bone_global_pose(hand).basis.get_rotation_quaternion()
 		_reach(animator, skel, side, head.origin + turn * Vector3(SHIELD.x * out, SHIELD.y, SHIELD.z),
 			Quaternion(Vector3.BACK, out * 0.8) * now, Vector3(out * 0.8, -0.3, 0.6), weight)
+
+
+## Afegeix a `out` (os → [gir local, pes]) els dits d'una mà: a `weight` 0 queda com
+## al clip i a 1, puny tancat. El puny surt del repòs de l'os i no del clip, que ja
+## porta els dits mig plegats: sumant-los, les puntes sortien pel dors de la mà.
+static func close_hand(animator, out: Dictionary, side: String, weight: float) -> void:
+	if weight <= 0.001:
+		return
+	for joint in FINGER_CURL.size():
+		var curl := Quaternion(Vector3.RIGHT, FINGER_CURL[joint])
+		for finger in FINGERS:
+			_curl(animator, out, "%s_0%d%s" % [finger, joint + 1, side], curl, weight)
+		var thumb := Quaternion(Vector3.RIGHT, THUMB_CURL[joint])
+		if joint == 0:
+			thumb = Quaternion(Vector3.UP,
+				THUMB_ACROSS * (1.0 if side == "_r" else -1.0)) * thumb
+		_curl(animator, out, "thumb_0%d%s" % [joint + 1, side], thumb, weight)
+
+
+static func _curl(animator, out: Dictionary, bone: String, turn: Quaternion,
+		weight: float) -> void:
+	var index: int = animator.bone_index(bone)
+	if index >= 0:
+		var rest: Quaternion = animator.skeleton().get_bone_rest(index).basis.get_rotation_quaternion()
+		out[index] = [(rest * turn).normalized(), minf(weight, 1.0)]
 
 
 static func _pocket(t: float) -> float:

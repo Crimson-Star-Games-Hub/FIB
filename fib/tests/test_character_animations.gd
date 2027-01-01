@@ -394,3 +394,36 @@ func test_director_alternates_speakers_in_ambient_conversation() -> void:
 func _garment_skeleton(garment: Node) -> Node:
 	var mesh := garment.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	return mesh.get_node_or_null(mesh.skeleton)
+
+
+## En guàrdia, les dues mans han de ser punys: cada punta de dit torna cap al
+## palmell i no es torça de costat (abans els dits giraven sobre l'eix equivocat).
+func test_unarmed_guard_closes_both_fists() -> void:
+	for role: StringName in [&"doctor_garcia", &"infermera"]:
+		var npc := _spawn_npc(role, role, &"")
+		var animator = npc.animator()
+		if animator == null:
+			_free_npc(npc)
+			continue
+		var skel := npc.modular_character().skeleton()
+		animator.set_combat_ready(true)
+		_step(animator, 1.0, skel)
+		for side: String in ["_r", "_l"]:
+			var hand := skel.get_bone_global_pose(_bone(skel, "hand" + side)).origin
+			var index := skel.get_bone_global_pose(_bone(skel, "index_01" + side)).origin
+			var pinky := skel.get_bone_global_pose(_bone(skel, "pinky_01" + side)).origin
+			var across := (pinky - index).normalized()
+			for finger: String in ["index", "middle", "ring", "pinky"]:
+				var base := skel.get_bone_global_pose(_bone(skel, finger + "_01" + side)).origin
+				var middle := skel.get_bone_global_pose(_bone(skel, finger + "_02" + side)).origin
+				var tip := skel.get_bone_global_pose(_bone(skel, finger + "_03" + side)).origin
+				var what := "%s: %s%s" % [role, finger, side]
+				var palm := (base - hand).cross(across) * (1.0 if side == "_r" else -1.0)
+				assert_true((middle - base).normalized().dot(palm.normalized()) > 0.6,
+					"%s es plega cap al palmell" % what)
+				assert_true((tip - middle).dot(base - hand) < 0.0, "%s torna enrere" % what)
+				assert_true((tip - base).dot(palm.normalized()) > 0.0,
+					"%s no travessa la mà fins al dors" % what)
+				assert_true(absf((tip - base).normalized().dot(across)) < 0.5,
+					"%s no es torça de costat" % what)
+		_free_npc(npc)
