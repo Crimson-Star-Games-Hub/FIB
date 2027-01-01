@@ -16,12 +16,16 @@ func test_shot_puts_head_above_the_panel() -> void:
 	assert_true(local.y > 0.0, "el cap queda a la meitat de dalt, lliure del panell")
 
 
-func test_shot_never_moves_away_from_a_close_player() -> void:
+func test_shot_never_gets_too_close_to_the_head() -> void:
 	var head := Vector3(0.0, 1.6, 0.0)
-	var shot := DialogueCamera.shot_for(head, Vector3(0.0, 1.6, 0.9))
-	assert_true(shot.origin.z <= 0.95, "no recula més enllà del jugador")
+	for gap in [0.2, 0.9]:
+		var shot := DialogueCamera.shot_for(head, Vector3(0.0, 1.6, gap))
+		assert_true(shot.origin.distance_to(head) >= DialogueCamera.MIN_DISTANCE,
+				"amb el jugador a %s m, el pla no s'enganxa a la cara" % gap)
 	var on_top := DialogueCamera.shot_for(head, head)
 	assert_true(on_top.is_finite(), "sense direcció, el pla continua sent vàlid")
+	assert_true(on_top.origin.distance_to(head) >= DialogueCamera.MIN_DISTANCE,
+			"ni damunt del cap s'hi acosta massa")
 
 
 func test_camera_without_speaker_does_nothing() -> void:
