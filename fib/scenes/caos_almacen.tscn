@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/location_scene.gd" id="2_root"]
@@ -11,7 +11,6 @@
 [ext_resource type="Script" path="res://scripts/hero_dressing.gd" id="9_dressing"]
 [ext_resource type="Script" path="res://scripts/ambient_life.gd" id="10_ambient"]
 [ext_resource type="Script" path="res://scripts/advanced_lighting.gd" id="11_lighting"]
-[ext_resource type="Script" path="res://scripts/sentinel_spawner.gd" id="Sentinelles"]
 
 [sub_resource type="Environment" id="Env_almacen"]
 background_mode = 1
@@ -104,7 +103,3 @@ zone = "caos_almacen"
 [node name="AdvancedLighting" type="Node3D" parent="."]
 script = ExtResource("11_lighting")
 zone = "caos_almacen"
-
-[node name="Sentinelles" type="Node3D" parent="."]
-script = ExtResource("Sentinelles")
-zone = &"caos_almacen"

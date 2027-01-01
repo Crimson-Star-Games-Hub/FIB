@@ -42,6 +42,14 @@
         {"label": "Com us ho feu per sobreviure?", "next": "sobreviure"},
         {"label": "Què ha passat amb l'hospital?", "next": "hospital"},
         {"label": "Què se sap de la història del Raso?", "next": "passat"},
+        {"label": "Saps de cap ràdio que arribi lluny?", "next": "radio"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "radio": {
+      "speaker": "Veïnat de El Raso",
+      "text": "Els traginers ho diuen: a Ciudad Caos, a l'Ensanche, hi ha una dona que aixeca una torre de formigó peça a peça i munta ràdios que semblen temples. Vol parlar amb el Tecnat, diuen. Boja, però si algú sap fer una ràdio que arribi lluny, és ella.",
+      "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },

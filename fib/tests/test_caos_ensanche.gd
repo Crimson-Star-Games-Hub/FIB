@@ -1,7 +1,8 @@
 extends McpTestSuite
 ## Proves de la **Fase 3 de Ciudad Caos**: El Ensanche, amb els
 ## portals des del Casco, el casino en ruïnes, la Casa de Canvi dels Barons, la
-## Delegació del Tecnat, els objectius d'origen, botigues i perfils.
+## torre independent de la Salma (sense delegació del Tecnat), els objectius
+## d'origen, botigues i perfils.
 
 const ENSANCHE_SCENE := "res://scenes/caos_ensanche.tscn"
 const CASCO_SCENE := "res://scenes/caos_casco.tscn"
@@ -71,7 +72,9 @@ func test_fase3_scripts_and_scenes_follow_visual_standard() -> void:
 			"%s ha de passar per LoadingScreen" % path)
 	var barris := _read_text(ENSANCHE_BARRIOS)
 	assert_contains(barris, "CASA DE CAMBIO", "Falta el rètol de la Casa de Canvi")
-	assert_contains(barris, "DELEGACIÓN DEL TECNAT", "Falta el rètol de la Delegació del Tecnat")
+	assert_false(barris.contains("DELEGACIÓN DEL TECNAT"),
+		"El Tecnat no hi té delegació: la torre és només de la Salma")
+	assert_contains(barris, "\"TALLER\"", "Falta el rètol del taller de la Salma")
 	assert_contains(_read_text(ENSANCHE_GATE), "ESTACIÓN", "Falta el rètol del pas a l'Estació")
 
 
@@ -106,7 +109,7 @@ func test_map_zone_palette_and_ambient_configs() -> void:
 	for r in MapScreen.rooms_in_map("caos_ensanche"):
 		names.append(String((r as Dictionary).name))
 	for expected in ["Portal del Ensanche", "Plaza de la Reconstrucción",
-			"Antiguo Casino", "Casa de Cambio", "Delegación del Tecnat",
+			"Antiguo Casino", "Casa de Cambio", "Torre de la Salma",
 			"La Colonia", "Obra Aturada", "Paso a la Estación"]:
 		assert_true(names.has(expected), "Falta la zona '%s' al mapa de l'Ensanche" % expected)
 	assert_eq(String(ZoneRegistry.title_for_scene(ENSANCHE_SCENE)), "EL ENSANCHE")
@@ -164,7 +167,7 @@ func test_dialogues_vendors_profiles_and_origin_objectives() -> void:
 		"La Clara ha de permetre pujar la relació amb la CdE")
 	assert_true(ItemDB.by_id(&"radio_alt_rang") != null, "Ha d'existir l'objecte radio_alt_rang")
 	assert_true(ItemDB.by_id(&"radio_alt_rang").icon != null, "La ràdio ha de tenir icona")
-	for vendor_id in [&"barones", &"tecnat", &"asamblea"]:
+	for vendor_id in [&"barones", &"salma", &"asamblea"]:
 		assert_true(ShopManager.has_vendor(vendor_id), "Falta el venedor %s" % vendor_id)
 		for item_id in ShopManager.vendor_def(vendor_id).get("catalog", {}).keys():
 			assert_true(ItemDB.by_id(StringName(item_id)) != null,
@@ -241,8 +244,11 @@ func test_fase3_scenes_build_with_required_places() -> void:
 			"World/EdificisEnsanche/CasaDeCambio") != null,
 			"Falta la Casa de Canvi de los Barons")
 		assert_true(ensanche.get_node_or_null(
-			"World/EdificisEnsanche/DelegacioDelTecnat") != null,
-			"Falta la Delegació del Tecnat")
+			"World/EdificisEnsanche/TorreDeLaSalma") != null,
+			"Falta la torre de la Salma")
+		assert_true(ensanche.get_node_or_null(
+			"World/EdificisEnsanche/DelegacioDelTecnat") == null,
+			"No hi pot haver cap delegació del Tecnat a Ciudad Caos")
 		assert_true(ensanche.get_node_or_null("World/BloquesDelEnsanche") != null,
 			"Falten els bloques de l'Ensanche")
 		var spawner := ensanche.get_node_or_null("EnsancheSpawner")

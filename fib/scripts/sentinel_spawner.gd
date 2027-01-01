@@ -15,11 +15,8 @@ const ZONES := {
 		{"patrol": [Vector3(5.6, 0.0, 2.4), Vector3(-1.0, 0.0, 1.2), Vector3(5.8, 0.0, 3.6)]},
 		{"patrol": [Vector3(10.0, 0.0, -6.4), Vector3(12.0, 0.0, -6.4)]},
 	],
-	# L'Almacén: la Horda n'hi té una perquè ningú no s'acosti a la gàbia.
-	"caos_almacen": [
-		{"patrol": [Vector3(0.0, 0.0, 6.2), Vector3(0.0, 0.0, 3.0), Vector3(-2.2, 0.0, 5.6)],
-			"sight": 9.0},
-	],
+	# L'Almacén no en té cap: la Horda no té màquines i la gàbia la guarda
+	# un home (vegeu `caos_almacen_spawner.gd`).
 }
 
 

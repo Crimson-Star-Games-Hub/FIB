@@ -1,20 +1,20 @@
 {
   "npc_id": "estacion_horda",
   "drone_topic": "ignorant",
-  "display_name": "Matón de la Horda",
+  "display_name": "Guarda del Almacén",
   "start_node": "greeting",
   "nodes": {
     "greeting": {
-      "speaker": "Matón de la Horda",
-      "text": "No passis dels rails sense mirar. Aquí la Horda no avisa dues vegades.",
+      "speaker": "Guarda del Almacén",
+      "text": "Atura't on ets. El magatzem no és una visita i la gàbia no és per mirar-s'hi de prop. Si no véns a comprar, no véns a res.",
       "choices": [
-        {"label": "Qui mana als corrals?", "next": "corralero"},
+        {"label": "Qui mana aquí?", "next": "corralero"},
         {"label": "Adéu.", "next": null}
       ]
     },
     "corralero": {
-      "speaker": "Matón de la Horda",
-      "text": "El Corralero. Si has de parlar amb algú dels presos, parla amb ell, no amb mi.",
+      "speaker": "Guarda del Almacén",
+      "text": "Aquí no mana ningú amb bandera. El magatzem el porten els que venen el que baixa dels corrals —deutors, gent que no ha pagat—, i jo guardo la porta perquè ningú no s'emporti la mercaderia. Si has de parlar de presos, parla amb El Corralero.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

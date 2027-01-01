@@ -155,6 +155,27 @@ func test_each_district_has_an_errand() -> void:
 	assert_true(_qm.is_reward_claimed(&"ulls_de_sentinella"))
 	assert_false(GameState.has_item(&"nucli_sentinella"))
 
+	# Amb els nuclis, la Salma munta la ràdio; amb la ràdio, prova el contacte
+	# amb el Tecnat (ella sola, sense cap delegació pel mig).
+	assert_true(_say(&"ensanche_tecnico", ["Munta'm la ràdio"]))
+	assert_true(GameState.has_item(&"radio_alt_rang"),
+		"La Salma ha de muntar la ràdio d'alt rang amb els nuclis")
+	assert_true(_say(&"ensanche_tecnico", ["Prova-ho. Contacta"]))
+	assert_true(bool(DialogueManager.get_flag("salma_contacte_fet", false)),
+		"El contacte amb el Tecnat s'ha de poder provar des del diàleg")
+
+	# El compte dels Barons: dipòsits per trams que pugen la relació, no un
+	# donatiu diari sense límit.
+	GameState.inventory.vaines = 400
+	assert_true(_say(&"ensanche_cambista", ["Vull obrir un compte"]))
+	assert_true(bool(DialogueManager.get_flag("barons_compte", false)))
+	assert_eq(GameState.inventory.vaines, 300)
+	assert_true(_say(&"ensanche_cambista", ["Fer un dipòsit gros"]))
+	assert_true(bool(DialogueManager.get_flag("barons_compte_gran", false)))
+	assert_eq(GameState.inventory.vaines, 50)
+	assert_true(GameState.get_faction_relation(&"barons_de_jerez") >= 20,
+		"Els dos dipòsits han de pujar la relació amb els Barons")
+
 	assert_true(_say(&"estacion_nadia", ["Et puc", "El buscaré"]))
 	_give(&"registre_estacion", 1)
 	assert_true(_say(&"estacion_nadia", ["Tinc el registre"]))
@@ -202,7 +223,11 @@ func _origin(id: StringName) -> void:
 
 func test_every_origin_quest_ends_with_someone_paying() -> void:
 	_origin(&"origen_cientific")
-	assert_true(_say(&"ensanche_tecnico", ["Busco una ràdio"]))
+	# La ràdio no es regala: la Salma la munta amb dos nuclis de sentinella.
+	assert_true(_say(&"ensanche_tecnico", ["Us falta alguna", "Els tindràs"]))
+	_give(&"nucli_sentinella", 2)
+	assert_true(_say(&"ensanche_tecnico", ["Et porto dos"]))
+	assert_true(_say(&"ensanche_tecnico", ["Munta'm la ràdio"]))
 	assert_true(_say(&"ensanche_tecnico", ["La ràdio és per"]))
 	_origin(&"origen_diplomatic")
 	_qm.notify_area(&"asamblea_cde_zaragoza")
@@ -219,7 +244,7 @@ func test_every_origin_quest_ends_with_someone_paying() -> void:
 	GameState.inventory.add_vaines(5000)
 	GameState.relations.set_relation(&"jesuites", 60)
 	GameState.relations.set_relation(&"terra_lliure", 60)
-	assert_true(_say(&"ensanche_cambista", ["Vull obrir un compte"]))
+	assert_true(_say(&"ensanche_cambista", ["Vull obrir un compte. De cinc mil"]))
 	for id in [&"origen_cientific", &"origen_diplomatic", &"origen_esclavista", &"origen_mercader"]:
 		assert_true(_qm.is_reward_claimed(id), "%s no s'ha cobrat" % id)
 
@@ -248,6 +273,8 @@ func test_the_contract_pays_and_makes_an_enemy() -> void:
 	var before := GameState.inventory.vaines
 	assert_true(_say(&"ensanche_cambista", ["Tinc un contracte"]))
 	assert_eq(GameState.inventory.vaines, before + 500)
+	assert_eq(GameState.get_faction_relation(&"barons_de_jerez"), 0,
+		"El Contracte GA és de la Guàrdia Atlàntica: no puja relació amb els Barons")
 	GameState.crimes.add(&"raso", 200.0)
 	GameState.crimes.forgive(&"raso")
 	assert_true(bool(DialogueManager.get_flag("alcalde_atacat", false)),

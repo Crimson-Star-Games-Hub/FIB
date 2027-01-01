@@ -1,7 +1,9 @@
 extends "res://scripts/npc_roster_spawner.gd"
-## Personatges d'**El Coso**: El Mayoral (contacte de la Gran Horda, font
-## d'informació sobre el mercat d'esclaus per a l'origen de l'esclavista) i el
-## Cautivo, un presoner que espera el seu torn a l'arena.
+## Personatges d'**El Coso**: El Mayoral (tractant lliure de l'arena que
+## compra i ven gent del Casco —deutors, carrers— a qui pagui, inclosa de
+## tant en tant la Gran Horda; és el contacte de l'origen de l'esclavista) i
+## el Cautivo, un deutor que espera el seu torn a l'arena. El Coso és una
+## plaça local: la Horda no hi mana.
 
 
 func persistent_prefix() -> String:
@@ -9,7 +11,7 @@ func persistent_prefix() -> String:
 
 
 func defaults() -> Dictionary:
-	return {"faction": &"segona_gran_horda", "sleeps_at_night": false, "detection_radius": 4.5}
+	return {"sleeps_at_night": false, "detection_radius": 4.5}
 
 
 func roster() -> Array:

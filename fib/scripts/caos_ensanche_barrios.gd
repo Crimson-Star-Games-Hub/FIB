@@ -1,14 +1,16 @@
 extends RefCounted
-## **Casa de Canvi de los Barons**, **Delegació del Tecnat** i mobiliari urbà
+## **Casa de Canvi de los Barons**, **la torre de la Salma** i mobiliari urbà
 ## d'El Ensanche. La Casa de Canvi és un taulell exterior amb finestra enreixada
-## i un petit rebedor tancat; la Delegació és una torre de formigó a mig fer amb
-## antena, ràdio i generador.
+## i un petit rebedor tancat; la torre és l'obsessió personal de la Salma —una
+## torre de formigó a mig fer amb antena, ràdio i generador per parlar amb el
+## Tecnat—, no cap delegació oficial: el Tecnat és aïllacionista i no té seu
+## enlloc més enllà de les seves fronteres.
 
 const CASA_CENTER := Vector3(29.0, 0.0, 5.0)
 const CASA_COUNTER_POS := Vector3(22.65, 0.21, 5.0)
-const TECNAT_CENTER := Vector3(30.0, 0.0, -28.0)
-const TECNAT_FRONT_Z := -23.0
-const TECNAT_RADIO_POS := Vector3(33.0, 0.96, -20.4)
+const TORRE_CENTER := Vector3(30.0, 0.0, -28.0)
+const TORRE_FRONT_Z := -23.0
+const TORRE_RADIO_POS := Vector3(33.0, 0.96, -20.4)
 
 var _b
 
@@ -23,7 +25,7 @@ func build(parent: Node3D) -> void:
 	parent.add_child(root)
 	_build_casa_de_cambio(root)
 	await _b.respira()
-	_build_tecnat(root)
+	_build_torre_salma(root)
 	await _b.respira()
 	_build_street_props(root)
 	await _b.respira()
@@ -123,12 +125,12 @@ func _build_casa_de_cambio(root: Node3D) -> void:
 
 
 # ============================================================================
-#  Delegació del Tecnat d'Al-Andalus
+#  La torre de la Salma (ningú no l'hi ha enviada)
 # ============================================================================
 
-func _build_tecnat(root: Node3D) -> void:
+func _build_torre_salma(root: Node3D) -> void:
 	var node := Node3D.new()
-	node.name = "DelegacioDelTecnat"
+	node.name = "TorreDeLaSalma"
 	root.add_child(node)
 	var concrete: Material = _b.mat("concrete_cold")
 	var pale: Material = _b.mat("concrete_pale")
@@ -139,7 +141,7 @@ func _build_tecnat(root: Node3D) -> void:
 	_b.add_mesh_box(Vector3(10.0, 14.0, 10.0), Vector3(30.0, 7.0, -28.0), concrete,
 		Vector3.ZERO, node)
 	_b.add_collision_box(node, Vector3(11.2, 20.0, 11.2), Vector3(30.0, 10.0, -28.0),
-		0.0, "ColisioTecnat")
+		0.0, "ColisioSalma")
 	_b.add_mesh_box(Vector3(11.0, 0.32, 11.0), Vector3(30.0, 14.1, -28.0), pale,
 		Vector3.ZERO, node)
 	_b.add_mesh_box(Vector3(10.8, 0.3, 10.8), Vector3(30.0, 17.8, -28.0), pale,
@@ -175,40 +177,40 @@ func _build_tecnat(root: Node3D) -> void:
 	_b.add_mesh_box(Vector3(0.28, 0.28, 0.28), Vector3(30.0, 32.2, -28.0),
 		_b.mat("red_lamp"), Vector3.ZERO, node)
 	var beacon := OmniLight3D.new()
-	beacon.name = "BalisaTecnat"
+	beacon.name = "BalisaSalma"
 	beacon.position = Vector3(30.0, 32.2, -28.0)
 	beacon.light_color = Color(1.0, 0.2, 0.12)
 	beacon.light_energy = 3.0
 	beacon.omni_range = 15.0
 	beacon.shadow_enabled = false
 	node.add_child(beacon)
-	# Rètol DELEGACIÓN DEL TECNAT a la façana sud.
-	_b.add_sign("DELEGACIÓN DEL TECNAT", Vector3(30.0, 5.9, TECNAT_FRONT_Z + 0.12),
+	# Rètol del taller, pintat a mà: ningú de seriós no hi tindria una placa.
+	_b.add_sign("TALLER", Vector3(30.0, 5.9, TORRE_FRONT_Z + 0.12),
 		0.0, 24, Color(0.8, 0.9, 1.0), node)
 	# Porta metàl·lica tancada i panell de control.
-	_b.add_mesh_box(Vector3(2.4, 3.2, 0.14), Vector3(30.0, 1.6, TECNAT_FRONT_Z + 0.08),
+	_b.add_mesh_box(Vector3(2.4, 3.2, 0.14), Vector3(30.0, 1.6, TORRE_FRONT_Z + 0.08),
 		dark, Vector3.ZERO, node)
 	for sx: float in [-1.35, 1.35]:
 		_b.add_mesh_box(Vector3(0.22, 3.5, 0.22),
-			Vector3(30.0 + sx, 1.75, TECNAT_FRONT_Z + 0.16), steel, Vector3.ZERO, node)
-	_b.add_mesh_box(Vector3(2.9, 0.24, 0.24), Vector3(30.0, 3.55, TECNAT_FRONT_Z + 0.16),
+			Vector3(30.0 + sx, 1.75, TORRE_FRONT_Z + 0.16), steel, Vector3.ZERO, node)
+	_b.add_mesh_box(Vector3(2.9, 0.24, 0.24), Vector3(30.0, 3.55, TORRE_FRONT_Z + 0.16),
 		steel, Vector3.ZERO, node)
 	# Generador i taula amb ràdio fora de la torre.
 	_b.brutalist("generator", Vector3(24.8, 0.0, -20.2), 20.0, 1.0, true,
-		"GeneradorTecnat", node)
-	_b.add_mesh_box(Vector3(2.0, 0.12, 1.0), Vector3(TECNAT_RADIO_POS.x, 0.88,
-		TECNAT_RADIO_POS.z), steel, Vector3.ZERO, node)
+		"GeneradorSalma", node)
+	_b.add_mesh_box(Vector3(2.0, 0.12, 1.0), Vector3(TORRE_RADIO_POS.x, 0.88,
+		TORRE_RADIO_POS.z), steel, Vector3.ZERO, node)
 	for sx: float in [-0.85, 0.85]:
 		_b.add_mesh_box(Vector3(0.1, 0.86, 0.1),
-			Vector3(TECNAT_RADIO_POS.x + sx, 0.43, TECNAT_RADIO_POS.z), steel,
+			Vector3(TORRE_RADIO_POS.x + sx, 0.43, TORRE_RADIO_POS.z), steel,
 			Vector3.ZERO, node)
 	_b.add_collision_box(node, Vector3(2.0, 0.98, 1.0),
-		Vector3(TECNAT_RADIO_POS.x, 0.49, TECNAT_RADIO_POS.z), 0.0, "ColisioTaulaTecnat")
-	_b.brutalist("radio", TECNAT_RADIO_POS, 0.0, 1.0, false, "RadioTecnat", node)
+		Vector3(TORRE_RADIO_POS.x, 0.49, TORRE_RADIO_POS.z), 0.0, "ColisioTaulaSalma")
+	_b.brutalist("radio", TORRE_RADIO_POS, 0.0, 1.0, false, "RadioSalma", node)
 	# Llums de treball fredes.
 	for spec in [[30.0, 4.6, -20.8, 2.3], [25.5, 3.2, -31.5, 1.4]]:
 		var light := OmniLight3D.new()
-		light.name = "LlumTecnat"
+		light.name = "LlumSalma"
 		light.position = Vector3(float(spec[0]), float(spec[1]), float(spec[2]))
 		light.light_color = Color(0.68, 0.84, 1.0)
 		light.light_energy = float(spec[3])

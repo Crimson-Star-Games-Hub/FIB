@@ -11,7 +11,9 @@
         {"label": "Vull obrir un compte. De cinc mil.", "condition": {"reward_pending": "origen_mercader"}, "next": "compte"},
         {"label": "Tinc un contracte per cobrar. GA 01502.", "condition": {"reward_pending": "contracte_ga"}, "next": "contracte"},
         {"label": "Què veneu?", "next": "comerc"},
-        {"label": "Vull deixar diners a la caixa dels Barons [25 Vaines]", "condition": {"all": [{"vaines": 25}, {"daily": "donatiu_barons"}, {"relation": {"faction": "barons_de_jerez", "max": 49}}]}, "effects": [{"spend_vaines": 25}, {"daily": "donatiu_barons"}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 10, "cap": 50}}], "next": "diposit"},
+        {"label": "Vull obrir un compte [100 Vaines de dipòsit]", "condition": {"all": [{"vaines": 100}, {"flag": "barons_compte", "value": false}]}, "effects": [{"spend_vaines": 100}, {"flag": "barons_compte", "value": true}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 10, "cap": 50}}], "next": "compte_obert"},
+        {"label": "Fer un dipòsit gros al compte [250 Vaines]", "condition": {"all": [{"vaines": 250}, {"flag": "barons_compte", "value": true}, {"flag": "barons_compte_gran", "value": false}]}, "effects": [{"spend_vaines": 250}, {"flag": "barons_compte_gran", "value": true}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 10, "cap": 50}}], "next": "compte_gran"},
+        {"label": "Com va el meu compte?", "condition": {"flag": "barons_compte", "value": true}, "next": "compte_estat"},
         {"label": "Feu tractes amb la gent de l'Ebre?", "condition": {"knows": "zaragoza", "value": false}, "next": "ebre"},
         {"label": "Qui mana aquí?", "next": "barons"},
         {"label": "Adéu.", "next": null}
@@ -25,11 +27,29 @@
         {"label": "Adéu.", "next": null}
       ]
     },
-    "diposit": {
+    "compte_obert": {
       "speaker": "El Cambista",
-      "text": "Fet. Els Barons no obliden qui els deixa diners a la caixa. Torna quan vulguis.",
+      "text": "Cent. Queden a la caixa amb el teu nom al llibre: no és caritat, és un saldo. A partir d'ara ets dels que no fan cua a la finestra.\n\nSi hi afegeixes un dipòsit gros, el compte creix i els Barons t'escolten més amunt. I si compleixes els meus encàrrecs, encara més.",
       "choices": [
         {"label": "Què veneu?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "compte_gran": {
+      "speaker": "El Cambista",
+      "text": "Doscents cinquanta més. El teu nom ara ocupa dues línies al llibre.\n\nAmb aquest saldo, als Barons els surt a compte escoltar-te. La resta s'hi guanya fent feina per a la Casa, no pagant.",
+      "choices": [
+        {"label": "Què veneu?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "compte_estat": {
+      "speaker": "El Cambista",
+      "text": "El teu compte hi és, obert i amb el saldo que hi vas deixar.",
+      "text_variants": [
+        {"condition": {"flag": "barons_compte_gran", "value": true}, "text": "Compte gros: hi tens el dipòsit inicial i el dipòsit gros. Els Barons et coneixen pel nom, que ja és més del que tenen molts.\n\nEl que pugi d'aquí endavant, s'ha de guanyar fent feina per a la Casa."}
+      ],
+      "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },
@@ -58,7 +78,7 @@
     },
     "contracte": {
       "speaker": "El Cambista",
-      "text": "GA 01502. Fa temps que ningú no en venia a cobrar cap, d'aquests.\n\nEls diners són aquí des del primer dia. Qui els hi va deixar no va dir el nom, i jo no li vaig preguntar.",
+      "text": "GA 01502. Fa temps que ningú no en venia a cobrar cap, d'aquests.\n\nEls diners van arribar en efectiu, sense nom, fa anys. Jo només guardo la caixa i pago qui tingui la nota. No sé qui contracta, i no ho vull saber.",
       "effects": [{"claim_quest_reward": "contracte_ga"}],
       "choices": [
         {"label": "Jo tampoc.", "next": null}

@@ -1,6 +1,6 @@
 extends "res://scripts/npc_roster_spawner.gd"
-## Població del **Casco Viejo**: Rocío (curtidora de les Adoberies), el germà Damián (predicador d'El Purgatorio vora
-## El Coso) i Doña Carmen (veïna que volta la plaça del Cardenal). Si el jugador
+## Població del **Casco Viejo**: Rocío (curtidora de les Adoberies), el germà Damián (un predicador solitari vora
+## El Coso: no representa cap exèrcit) i Doña Carmen (veïna que volta la plaça del Cardenal). Si el jugador
 ## ha alliberat el Preso del Almacén, també hi viu ell.
 
 
@@ -34,9 +34,9 @@ func _residents() -> Array:
 			"position": Vector3(-37.6, 0.05, 22.0), "yaw": -PI * 0.5,
 		},
 		{
+			# Sense facció: un home sol amb un sermó, no una presència de la Horda.
 			"id": "Damian", "display_name": "Hermano Damián",
 			"model_id": &"casco_predicador", "dialogue_id": &"casco_predicador",
-			"faction": &"segona_gran_horda",
 			"position": Vector3(22.0, 0.05, -7.6), "yaw": PI * 0.8,
 		},
 		{

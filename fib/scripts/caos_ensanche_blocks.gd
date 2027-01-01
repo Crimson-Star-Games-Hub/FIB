@@ -32,8 +32,8 @@ const BLOCKS: Array = [
 	{"n": "PlazaSudEst", "x": [25.0, 44.0], "z": [11.9, 20.0], "pl": 8, "fam": &"avinguda", "cares": "ws"},
 	{"n": "CasaDeCambioAlta", "x": [23.4, 35.7], "z": [-1.7, 11.7], "y": 5.3, "pl": 3, "fam": &"historic", "cares": "w"},
 	{"n": "PlazaNordEst", "x": [24.0, 40.8], "z": [-9.6, -1.9], "pl": 6, "fam": &"avinguda", "cares": "wn"},
-	{"n": "TecnatEst", "x": [41.0, 60.0], "z": [-48.0, -7.4], "pl": 9, "fam": &"popular", "cares": "w"},
-	{"n": "TecnatNord", "x": [16.0, 41.0], "z": [-50.0, -35.2], "pl": 8, "fam": &"avinguda", "cares": "s"},
+	{"n": "LlevantEst", "x": [41.0, 60.0], "z": [-48.0, -7.4], "pl": 9, "fam": &"popular", "cares": "w"},
+	{"n": "LlevantNord", "x": [16.0, 41.0], "z": [-50.0, -35.2], "pl": 8, "fam": &"avinguda", "cares": "s"},
 	{"n": "FonsCasino", "x": [-14.0, 16.0], "z": [-64.0, -48.0], "pl": 10, "fam": &"avinguda", "cares": "s", "fons": true},
 	# L'antic Casino, al nord de la plaça: va cremar i mitja façana és a terra.
 	{"n": "CasinoEnRuines", "x": [-14.0, 14.0], "z": [-42.0, -28.0], "pl": 5, "fam": &"deco", "cares": "s"},

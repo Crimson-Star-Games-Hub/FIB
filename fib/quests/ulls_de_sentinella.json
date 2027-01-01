@@ -1,7 +1,7 @@
 {
   "id": "ulls_de_sentinella",
   "name": "Ulls de sentinella",
-  "description": "Al Tecnat li calen dos nuclis de sentinella per a la torre. N'hi ha a Hierros del Mar i a l'Almacén.",
+  "description": "La boja de l'Ensanche necessita dos nuclis de sentinella per muntar una ràdio que arribi lluny. N'hi ha a Hierros del Mar i a l'Almacén.",
   "auto_start": false,
   "start_on_flag": "salma_nuclis",
   "fail_on_flags": ["ensanche_ingenierasalma_mort"],

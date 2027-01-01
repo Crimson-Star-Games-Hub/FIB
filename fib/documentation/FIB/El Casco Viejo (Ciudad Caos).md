@@ -4,7 +4,7 @@ tags: [disseny, ciudad_caos, casco, coso, caridad, scene, assets, fase2]
 
 # El Casco Viejo (Ciudad Caos)
 
-Segon districte jugable de [[Pla de Ciudad Caos]] (**Fase 2**, 2026-12-24). És el nucli antic de Ciudad Caos (l'antiga Múrcia): arquitectura barroca i neoclàssica en ruïnes, l'Hospital de la Caritat dels Jesuïtes, el recinte d'El Coso de la Gran Horda, el Palau Episcopal i el barri de les Adoberies. S'hi passa caminant des d'[[El Arrabal (Ciudad Caos)]] i cap a [[El Ensanche (Ciudad Caos)]].
+Segon districte jugable de [[Pla de Ciudad Caos]] (**Fase 2**, 2026-12-24). És el nucli antic de Ciudad Caos (l'antiga Múrcia): arquitectura barroca i neoclàssica en ruïnes, l'Hospital de la Caritat dels Jesuïtes, el recinte d'El Coso (arena local: qui hi mana és qui paga l'arena, no cap bandera), el Palau Episcopal i el barri de les Adoberies. S'hi passa caminant des d'[[El Arrabal (Ciudad Caos)]] i cap a [[El Ensanche (Ciudad Caos)]].
 
 > **Ciudad Caos 2.0, fase 4 (2026-12-30):** aspecte definitiu. El mapa arriba a Z 92 i s'hi entra per la riba sud, a `(0, 0,2, 86)`. La catedral només té una torre, a l'esquerra. Els mòduls són a «Aspecte 2.0», més avall; on contradiguin la resta de la pàgina, mana aquella secció.
 
@@ -103,10 +103,10 @@ Plaça de toros interior de 32 × 32 m: arena de sorra PBR, barrera de fusta amb
 | NPC | On | Model | Diàleg | Funció |
 | --- | --- | --- | --- | --- |
 | **Rocío** | Taller de les Adoberies (`−37,6, 22,0`) | `casco_curtidora` | `casco_curtidora` | Curtidora; té el nebot tancat a l'Almacén (`porta_oberta`). Ajuda única, +5 amb El Arrabal |
-| **Hermano Damián** | Vora El Coso (`22,0, −7,6`) | `casco_predicador` | `casco_predicador` | Predicador d'El Purgatorio; parla del dolor i de l'arena |
+| **Hermano Damián** | Vora El Coso (`22,0, −7,6`) | `casco_predicador` | `casco_predicador` | Predicador solitari sense facció; parla del dolor i de l'arena |
 | **Doña Carmen** | Volta per la plaça del Cardenal | `casco_vecina` | `casco_vecina` | Veïna del Casc; parla de la catedral i de l'Ensanche |
 | **Hermana Ángeles** | Hospital de la Caridad | `casco_hermana` | `caos_caridad` | Botiga `caridad`, cura completa per 20 Vaines i almoina de 10 Vaines (+5 relació amb Jesuïtes) |
-| **El Mayoral** | Palco d'El Coso | `casco_mayoral` | `coso_mayoral` | Contacte de la Gran Horda; fixa `troba_nova_font_esclaus` i dona +8 de relació amb la Horda (una vegada) |
+| **El Mayoral** | Palco d'El Coso | `casco_mayoral` | `coso_mayoral` | Tractant lliure de l'arena: compra i ven gent del Casco (deutors) a qui pagui, inclosa de tant en tant la Gran Horda; fixa `troba_nova_font_esclaus` i dona +8 de relació amb la Horda (una vegada) |
 | **El Cautivo** | Costat de la gàbia d'El Coso | `casco_cautivo` | `coso_cautivo` | Presoner que espera el seu torn (ambientació, sense lore dump) |
 
 - Tots els perfils són a `CharacterStyleLibrary.ROLE_PROFILES`, els conjunts a `ClothingLibrary.ROLE_OUTFITS` i els models a `NPC.MODELS`; tenen `persistent_id` (`casco_*`, `caridad_hermana`, `coso_*`) i `NpcPersistence`.
