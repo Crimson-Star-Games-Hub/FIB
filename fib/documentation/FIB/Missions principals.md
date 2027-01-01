@@ -51,7 +51,7 @@ El fil conductor és logístic, com a *New Vegas* però sense Hoover: la columna
 ## Estat d'implementació
 
 - [x] **Fase 1 — L'emboscada i el rastre**: flags `alcalde_emboscat` / `alcalde_emboscada_objectiu_h` resolts per rellotge a `DialogueManager` (`resolve_mayor_ambush()`, 6 h després de la marxa); cadàver persistent intacte a la clara del camí del sud; `granada_spawner` sense Alcalde viu; missió `rastre_alcalde` amb waypoint; suite `test_rastre_alcalde.gd`.
-- [ ] **Fase 2 — La peça**: ítem i model de la clau orbital, estela de la Salma, escort android a la costa (variant de `Sentinel`) i recuperació.
+- [x] **Fase 2 — La peça**: ítem `clau_orbital` (model provisional de nucli, icona pendent de renderitzar amb GPU), missió `estela_peca` que s'inicia en portar l'itinerari, diàleg nou de la Salma (`estela`, activa `salma_estela_fet`), escort `GuardiaAndroid` (variant de `Sentinel`: 240 PV, ull vermell, xapa fosca) que només espera a la platja un cop l'estela s'ha sentit, i la clau com a botí segur del cadàver. Suite `test_estela_peca.gd`.
 - [ ] **Fase 3 — Les tres sortides**: lliuraments al Tecnat i a la Guàrdia (final ocult), destrucció de la peça, i refosa de `torn_granada`/Granada sense l'Alcalde viu.
 - [ ] **Fase 4 — La guerra de l'Ebre**: cadena `marxa_ebre` sobre `tres_albarans`, flags de suport i escaramusses.
 - [ ] **Fase 5 — La batalla de la Presa**: escenari, objectius de comportes/energia/pont i epílegs segons suports.

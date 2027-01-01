@@ -13,6 +13,7 @@
         {"label": "Et porto dos nuclis de sentinella.", "condition": {"all": [{"flag": "salma_nuclis", "value": true}, {"flag": "salma_nuclis_entregats", "value": false}, {"item": "nucli_sentinella", "min": 2}]}, "effects": [{"take_item": "nucli_sentinella", "count": 2}, {"flag": "salma_nuclis_entregats", "value": true}], "next": "nuclis_fet"},
         {"label": "Munta'm la ràdio d'alt rang amb aquests nuclis.", "condition": {"all": [{"flag": "salma_nuclis_entregats", "value": true}, {"flag": "salma_radio_muntada", "value": false}]}, "effects": [{"item": "radio_alt_rang", "count": 1}, {"flag": "salma_radio_muntada", "value": true}, {"xp": 10}], "next": "radio"},
         {"label": "Prova-ho. Contacta amb el Tecnat.", "condition": {"all": [{"flag": "salma_radio_muntada", "value": true}, {"flag": "salma_contacte_fet", "value": false}]}, "effects": [{"flag": "salma_contacte_fet", "value": true}, {"discover_location": "granada"}], "next": "contacte"},
+        {"label": "Mira el que duia l'Alcalde a sobre. Una cosa hi fa pessigolles a la torre.", "condition": {"all": [{"item": "itinerari_alcalde", "min": 1}, {"flag": "salma_estela_fet", "value": false}]}, "effects": [{"flag": "salma_estela_fet", "value": true}], "next": "estela"},
         {"label": "La ràdio és per parlar amb Portinatx.", "condition": {"reward_pending": "origen_cientific"}, "next": "origen"},
         {"label": "Ja tinc la ràdio.", "condition": {"flag": "salma_radio_muntada", "value": true}, "next": "radio_ja"},
         {"label": "Què veneu?", "next": "comerc"},
@@ -49,6 +50,13 @@
       "text": "Escolta... escolta! «...Granada...» És ells. És el Tecnat, que respon.\n\nDiu que les ràdios com aquesta no s'hi arriben per casualitat, i que si volem parlar de debò, anem a Granada i preguntem per la registradora que té la llista del Consell. Que ella ens hi farà entrar quan jo em presenti. M'has sentit? Ens han respost.",
       "choices": [
         {"label": "Et crec. Anirem a Granada.", "next": null}
+      ]
+    },
+    "estela": {
+      "speaker": "Ingeniera Salma",
+      "text": "Espera... no el toquis. Sents? No és estàtica: hi ha una portadora amagada sota el xiulet, molt fina, molt constant. Una balisa de recuperació. La peça que duia aquest paper emet sola, com un cor que no s'atura mai.\n\nI l'estela és a la Platja del Naufragi, davant del buc. Algú l'ha deixada allà esperant que la recollissin — algú que no fa petjades. Si la vols abans que se l'enduguin cap a les illes, vés-hi de nit, amb alguna cosa que talli la càrrega abans que dispari. I no parlis amb la màquina: no escolta.",
+      "choices": [
+        {"label": "Aniré a la platja.", "next": null}
       ]
     },
     "radio_ja": {

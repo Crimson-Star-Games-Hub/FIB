@@ -69,6 +69,8 @@ const ITEM_ASSETS := {
 	&"vaines": &"coin_pile",
 	&"radio_alt_rang": &"field_radio",
 	&"nucli_sentinella": &"sentinel_core",
+	# Provisional: model propi per a la clau orbital pendent del kit de pickups.
+	&"clau_orbital": &"sentinel_core",
 	&"sant_crist_del_raso": &"crucifix",
 	&"ganzua": &"lock_picks",
 	&"clau_motel_3": &"motel_key_3",

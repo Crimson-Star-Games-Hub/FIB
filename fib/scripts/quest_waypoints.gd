@@ -47,6 +47,11 @@ const WAYPOINTS := {
 	"contracte_ga": {
 		"destruir": {"map": "bunker", "floor": 0, "x": 0.0, "z": -24.0, "label": "Inhibidor"},
 	},
+	"estela_peca": {
+		"parlar_salma": {"map": "caos_ensanche", "floor": 0, "x": 30.0, "z": -19.6, "label": "Ingeniera Salma"},
+		"detectar_estela": {"map": "platja_naufragi", "floor": 0, "x": 16.0, "z": -16.0, "label": "Punt de recollida"},
+		"recuperar_peca": {"map": "platja_naufragi", "floor": 0, "x": 16.0, "z": -16.0, "label": "Punt de recollida"},
+	},
 	"rastre_alcalde": {
 		"trobar_cos": {"map": "raso", "floor": 0, "x": 24.0, "z": 99.0, "label": "Camí del sud"},
 		"agafar_itinerari": {"map": "raso", "floor": 0, "x": 24.0, "z": 99.0, "label": "Camí del sud"},

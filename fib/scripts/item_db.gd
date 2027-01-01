@@ -559,6 +559,17 @@ static func nota_contracte() -> ItemDef:
 	))
 
 
+## La clau de designació orbital: sense ella, els canons orbitals previs al
+## virus són cecs. L'escorta android la duia al xassís de transport.
+static func clau_orbital() -> ItemDef:
+	return ItemDef.create(
+		&"clau_orbital", "Clau de designació orbital", ItemDef.Category.MISC,
+		1.4, 0, 1, &"", 0.0, 0.0,
+		"Un nucli quadrat, fred i perfectament mort fins que se'l connecta a una antena prou antiga. El que duien al CSCL Europa sense que ningú del vaixell ho sabés.",
+		ItemModel.icon(&"clau_orbital")
+	)
+
+
 ## Camí dibuixat a mà que porta l'Alcalde a sobre: és com se sap de Granada si mor abans de dir-ho.
 static func itinerari_alcalde() -> ItemDef:
 	return _as_note(ItemDef.create(
@@ -632,7 +643,7 @@ static func all() -> Array[ItemDef]:
 		vi_blanc(), vi_negre(), cervesa(), caviar(), filets(), champagne(),
 		cognac(), whiskey(), vodka(), xocolates(), racio(),
 		llet(), ous(), formatge(), verdures(),
-		radio_alt_rang(), paper_contrasenya(), registre_estacion(), nota_contracte(), itinerari_alcalde(), full_quadern_bord(), tiza(), vaines(),
+		radio_alt_rang(), paper_contrasenya(), registre_estacion(), nota_contracte(), itinerari_alcalde(), clau_orbital(), full_quadern_bord(), tiza(), vaines(),
 		nucli_sentinella(), reliquiari(),
 		ganzua(), clau_motel(3), clau_motel(6),
 	]

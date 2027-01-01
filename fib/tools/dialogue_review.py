@@ -18,6 +18,14 @@ Subcomandes:
     status          recompte per estat i zona
     mark-reviewed ID... [--zone Z] [--origin-author A] [--by NOM]
     mark-pending   ID... [--zone Z]
+    baseline       guarda el hash de cada línia dels diàlegs revisats
+    changed        llista les línies editades o noves des de la revisió
+
+Revisió per línia: quan un diàleg es marca revisat, `baseline` desa a
+`tools/review_baseline.json` el hash de cada text (`tools/review_baseline.json`
+no és part del joc). Si després algú edita una línia d'un diàleg revisat,
+`check` ho avisa per aquella línia concreta i l'editor local la marca
+per revisar — caldrà repassar només la línia, no tot el diàleg.
 
 Només biblioteca estàndard. S'executa des de l'arrel del repo:
     python3 fib/tools/dialogue_review.py check
@@ -25,6 +33,7 @@ Només biblioteca estàndard. S'executa des de l'arrel del repo:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -36,6 +45,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DIALOGUES = ROOT / "fib" / "dialogues"
 SCRIPTS = ROOT / "fib" / "scripts"
 REGISTRY = ROOT / "fib" / "documentation" / "FIB" / "Registre de diàlegs.md"
+# Hash de cada línia tal com era quan es va marcar revisada, per fitxer.
+BASELINE_PATH = ROOT / "fib" / "tools" / "review_baseline.json"
 
 STATES = ("pending", "draft", "reviewed", "locked")
 
@@ -174,6 +185,134 @@ def review_of(dlg: dict) -> dict:
     return rev if isinstance(rev, dict) else {}
 
 
+# ------------------------------------------------- revisió per línia (hashs)
+def line_hash(text: str) -> str:
+    return hashlib.sha1((text or "").encode("utf-8")).hexdigest()[:12]
+
+
+def paragraph_lines(dlg: dict) -> dict[str, str]:
+    """Clau estable de cada línia editable -> text actual.
+
+    Nodes: el `text` sencer del node (clau = id del node) i cada variant
+    (`node#v0`, `node#v1`...). Converses ambientals: `conversa#índex`.
+    """
+    out: dict[str, str] = {}
+    if isinstance(dlg.get("conversations"), list):
+        for conv in dlg["conversations"]:
+            if not isinstance(conv, dict):
+                continue
+            for i, ln in enumerate(conv.get("lines") or []):
+                if isinstance(ln, dict):
+                    out[f"{conv.get('id', '?')}#{i}"] = str(ln.get("text", ""))
+        return out
+    for node_id, node in (dlg.get("nodes") or {}).items():
+        if not isinstance(node, dict):
+            continue
+        if "text" in node:
+            out[str(node_id)] = str(node.get("text", ""))
+        for i, variant in enumerate(node.get("text_variants") or []):
+            if isinstance(variant, dict) and "text" in variant:
+                out[f"{node_id}#v{i}"] = str(variant.get("text", ""))
+    return out
+
+
+def hashes_of(dlg: dict) -> dict[str, str]:
+    return {k: line_hash(v) for k, v in paragraph_lines(dlg).items()}
+
+
+def load_baseline() -> dict:
+    try:
+        data = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_baseline(baseline: dict) -> None:
+    BASELINE_PATH.write_text(
+        json.dumps(baseline, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+        encoding="utf-8")
+
+
+def compute_changed(dlg: dict, baseline_entry: dict | None) -> dict[str, str]:
+    """{clau: 'editada'|'nova'|'esborrada'} contra la línia base revisada."""
+    if not baseline_entry:
+        return {}
+    current = hashes_of(dlg)
+    out: dict[str, str] = {}
+    for key, h in current.items():
+        if key not in baseline_entry:
+            out[key] = "nova"
+        elif baseline_entry[key] != h:
+            out[key] = "editada"
+    for key in baseline_entry:
+        if key not in current:
+            out[key] = "esborrada"
+    return out
+
+
+def changed_for(stem: str, dlg: dict, baseline: dict | None = None) -> dict[str, str]:
+    """Canvis des de la revisió; buit si el fitxer no està revisat/en té base."""
+    rev = review_of(dlg)
+    if rev.get("state") not in ("reviewed", "locked"):
+        return {}
+    base = load_baseline() if baseline is None else baseline
+    return compute_changed(dlg, base.get(stem))
+
+
+def accept_lines(stem: str, dlg: dict, keys: list[str]) -> None:
+    """Marca unes línies concretes com a revisades (des de l'editor local)."""
+    current = hashes_of(dlg)
+    baseline = load_baseline()
+    entry = dict(baseline.get(stem) or {})
+    for key in keys:
+        if key in current:
+            entry[key] = current[key]
+        else:
+            entry.pop(key, None)
+    baseline[stem] = entry
+    save_baseline(baseline)
+
+
+def refresh_baseline(stem: str, dlg: dict) -> None:
+    baseline = load_baseline()
+    baseline[stem] = hashes_of(dlg)
+    save_baseline(baseline)
+
+
+def cmd_baseline(_args) -> int:
+    baseline = load_baseline()
+    made = 0
+    for path in dialogue_files():
+        try:
+            dlg = load(path)
+        except Exception:
+            continue
+        if review_of(dlg).get("state") in ("reviewed", "locked"):
+            baseline[path.stem] = hashes_of(dlg)
+            made += 1
+    save_baseline(baseline)
+    print(f"Línia base guardada per a {made} diàlegs revisats a {BASELINE_PATH.relative_to(ROOT)}.")
+    return 0
+
+
+def cmd_changed(_args) -> int:
+    baseline = load_baseline()
+    total = 0
+    for path in dialogue_files():
+        try:
+            dlg = load(path)
+        except Exception:
+            continue
+        changed = changed_for(path.stem, dlg, baseline)
+        if changed:
+            total += len(changed)
+            detail = ", ".join(f"{k} ({v})" for k, v in sorted(changed.items()))
+            print(f"⚠ {path.stem}: {len(changed)} línies per revisar: {detail}")
+    print(f"\n{total} línies editades o noves en diàlegs revisats.")
+    return 0
+
+
 def count_of(dlg: dict) -> int:
     if isinstance(dlg.get("conversations"), list):
         return len(dlg["conversations"])
@@ -255,10 +394,15 @@ def cmd_mark(args) -> int:
         for path in targets:
             _set_review_fields(path, state="reviewed", date=today,
                                **({"by": args.by} if args.by else {}))
+            # La línia base per línia queda amb el text tal com s'ha revisat.
+            refresh_baseline(path.stem, load(path))
         print(f"{len(targets)} diàlegs marcats com a revisats ({today}).")
     else:
+        baseline = load_baseline()
         for path in targets:
             _set_review_fields(path, state="pending", date="", by="")
+            baseline.pop(path.stem, None)
+        save_baseline(baseline)
         print(f"{len(targets)} diàlegs tornats a pendents.")
     return 0
 
@@ -289,6 +433,11 @@ def validate(path: Path) -> tuple[list[str], list[str]]:
                 warnings.append("revisat sense autor (`_review.by` buit)")
             if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(rev.get("date", ""))):
                 warnings.append("revisat sense data (`_review.date`)")
+            changed = changed_for(stem, dlg)
+            if changed:
+                detail = ", ".join(f"{k} ({v})" for k, v in sorted(changed.items()))
+                warnings.append(f"{len(changed)} línies editades o noves des de "
+                                f"la revisió, per repassar: {detail}")
 
     if isinstance(dlg.get("conversations"), list):
         for conv in dlg["conversations"]:
@@ -368,6 +517,7 @@ def cmd_check(args) -> int:
 # ---------------------------------------------------------------- status/register
 def read_all():
     rows = []
+    baseline = load_baseline()
     for path in dialogue_files():
         try:
             dlg = load(path)
@@ -382,6 +532,7 @@ def read_all():
             "kind": "converses" if "conversations" in dlg else "nodes",
             "review": rev,
             "zone": str(rev.get("zone") or "altres"),
+            "changed": changed_for(path.stem, dlg, baseline),
         })
     return rows
 
@@ -508,6 +659,8 @@ def main() -> int:
     sub.add_parser("seed", help="afegeix `_review` als fitxers que no en tenen")
     sub.add_parser("register", help="genera el registre de diàlegs")
     sub.add_parser("status", help="recompte per estat i zona")
+    sub.add_parser("baseline", help="guarda el hash de cada línia dels diàlegs revisats")
+    sub.add_parser("changed", help="llista les línies editades o noves des de la revisió")
     p_check = sub.add_parser("check", help="valida tots els diàlegs")
     p_check.add_argument("--strict", action="store_true",
                          help="també falla amb avisos")
@@ -520,6 +673,7 @@ def main() -> int:
     args = parser.parse_args()
     handler = {
         "seed": cmd_seed, "register": cmd_register, "status": cmd_status,
+        "baseline": cmd_baseline, "changed": cmd_changed,
         "check": cmd_check, "mark-reviewed": cmd_mark, "mark-pending": cmd_mark,
     }[args.command]
     return handler(args)
