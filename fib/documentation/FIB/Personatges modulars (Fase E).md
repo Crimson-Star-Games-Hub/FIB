@@ -11,7 +11,7 @@ Sistema de personatges modulars realistes i roba intercanviable amb **base human
 Aquest apartat descriu l'estat actual; on contradigui els de sota, mana aquest.
 
 - **Pell:** `character_skin.gdshader` llegeix quatre capes cuites als vèrtexs (`skin_bake.py`): ombra, greix, sang i barba. El front i el nas brillen, les galtes no; hi ha porus, pigues, barba de dos dies i brutícia per persona. És el que treia l'aspecte de cera.
-- **Cares:** 10 formes que canvien tot el rostre i 10 trets que es barregen per persona (`face_shapes.py`, `CharacterLooks`). L'edat també canvia la forma, no només la textura.
+- **Cares:** 10 formes que canvien tot el rostre i 10 trets que es barregen per persona (`face_shapes.py`, `CharacterLooks`). L'edat també canvia la forma, no només la textura. Des de l'1 de gener de 2027 totes són variacions moderades de gent real: l'edat i els trets se sumen a la forma, i abans la suma feia pòmuls com boles, galtes foradades i mandíbules de bloc. `test_character_face.gd` posa el límit (11 mm en horitzontal per a qualsevol combinació) i comprova que cap forma no s'assembli massa a una altra.
 - **Cossos:** 5 complexions (`CharacterBuild`) i espatlles masculines més estretes (`refine_body.py`).
 - **Cabell:** 34 pentinats (17 per a home, 20 per a dona, tres de compartits), 6 barbes, i celles i pestanyes pèl a pèl.
 - **Roba:** 30 malles per gènere i 51 objectes. Els plecs surten d'una simulació de tela feta un sol cop a Blender (`cloth/`). `CharacterWardrobe` posa la camisa per dins i retalla el que queda tapat.
