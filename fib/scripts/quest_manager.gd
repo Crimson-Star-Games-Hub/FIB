@@ -556,7 +556,9 @@ func restore_from_save_data(data: Dictionary) -> bool:
 		var def = quests[key]
 		if def is Dictionary:
 			register_quest(def)
-	_status.clear()
+	_register_current_quests()
+	for qid in _quests:
+		_status[qid] = Status.AVAILABLE
 	var status: Dictionary = data.get("status", {})
 	for key in status.keys():
 		var qid := StringName(String(key))
@@ -604,6 +606,14 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	_follow_next_quest()
 	quest_log_changed.emit()
 	return true
+
+
+## Les missions generals es llegeixen sempre del joc i no de la partida: si no, una partida desada amb una versió
+## anterior no tindria les missions noves ni els canvis de les que ja hi havia.
+func _register_current_quests() -> void:
+	for file in DirAccess.get_files_at(QUEST_DIR):
+		if file.ends_with(".json"):
+			_load_quest(StringName(file.get_basename()), QUEST_DIR)
 
 
 ## Partides desades quan seguir una missió aturava les altres: les que ja tenien

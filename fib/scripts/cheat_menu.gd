@@ -2,21 +2,14 @@ class_name CheatMenu
 extends Control
 ## Menú de trampes de desenvolupament (art decó negre i daurat).
 ##
-## S'obre amb **F1** des del HUD i deixa el joc en mode modal, igual que
-## l'inventari: el jugador no es mou i el ratolí queda lliure. Permet activar
-## invencibilitat, super velocitat, invisibilitat i no clip (volar i travessar
-## parets), agafar tot el botí de la zona actual, curar-se, guanyar XP i
-## Vaines, superar tots els speech checks, construir sense gastar materials,
-## avançar el rellotge de `DayNight`, viatjar de franc a qualsevol lloc
-## (`cheat_travel.gd`) i obtenir qualsevol objecte de `ItemDB`
-## ignorant el límit de pes, amb cercador i filtre per categories.
+## S'obre amb **F1** des del HUD i deixa el joc en mode modal, igual que l'inventari. Va per pestanyes:
+## **Esdeveniments** (`cheats/cheat_events.gd`, moments importants de la història), **Jugador** (interruptors i
+## progrés, aquí mateix), **Llocs i temps** (`cheat_travel.gd` i `cheats/cheat_clock.gd`) i **Objectes**
+## (`cheats/cheat_items.gd`). El botó de diàlegs obre el visor de `dialogue_debug_screen.gd`, que llegeix els JSON
+## sense tocar la partida. Una trampa nova va a la pestanya que li toca, no a una de més.
 ##
-## Les trampes són estat persistent de `GameState` (es reinicien en crear un
-## personatge nou) i cada sistema les consulta des d'allà: `player.gd` per a la
-## velocitat i el no clip, `enemy.gd` i `npc.gd` per a la invisibilitat i
-## `GameState` per a la invencibilitat. També obre el visor de diàlegs en mode
-## debug (`dialogue_debug_screen.gd`), que llegeix els JSON sense tocar la
-## lògica dels diàlegs.
+## Les trampes són estat de `GameState` (es reinicien en crear un personatge nou) i cada sistema les consulta des
+## d'allà: `player.gd`, `enemy.gd`, `npc_hostility.gd`...
 
 signal closed
 
@@ -26,48 +19,16 @@ const GOLD := Color(0.83, 0.65, 0.25)
 const GOLD_DIM := Color(0.55, 0.43, 0.16)
 const TEXT_SOFT := Color(0.9, 0.85, 0.75)
 
-const PANEL_SIZE := Vector2(980, 640)
-const LEFT_COLUMN_WIDTH := 300
-const ITEM_ICON_SIZE := 24
+const PANEL_SIZE := Vector2(1100, 800)
+const PLAYER_COLUMN_WIDTH := 500
 
-## Id del filtre «Totes les categories» (evita el 0, que és `MISC`).
-const ITEM_FILTER_ALL := -100
-## Categories de `ItemDef` que es poden filtrar al catàleg d'objectes.
-const ITEM_CATEGORIES := [
-	ItemDef.Category.WEAPON,
-	ItemDef.Category.ARMOR,
-	ItemDef.Category.CONSUMABLE,
-	ItemDef.Category.AMMO,
-	ItemDef.Category.JUNK,
-	ItemDef.Category.MISC,
-]
-## Lletres accentuades que la cerca ha de tractar com la seva versió simple.
-const ACCENT_MAP := {
-	"à": "a", "á": "a", "â": "a", "ä": "a",
-	"è": "e", "é": "e", "ê": "e", "ë": "e",
-	"ì": "i", "í": "i", "î": "i", "ï": "i",
-	"ò": "o", "ó": "o", "ô": "o", "ö": "o",
-	"ù": "u", "ú": "u", "û": "u", "ü": "u",
-	"ç": "c", "ñ": "n", "·": " ",
-}
-
+## Pestanyes, en l'ordre del menú.
+const TABS: Array[String] = ["ESDEVENIMENTS", "JUGADOR", "LLOCS I TEMPS", "OBJECTES"]
 const XP_SMALL := 100
 const XP_BIG := 1000
 const VAINES_SMALL := 100
 const VAINES_BIG := 1000
 const VAINES_HUGE := 10000
-
-## Salts de temps predefinits (en hores del joc) del panell de rellotge.
-const TIME_JUMP_HALF_HOUR := 0.5
-const TIME_JUMP_HOUR := 1.0
-const TIME_JUMP_HALF_DAY := 12.0
-const TIME_JUMP_DAY := 24.0
-## Salt personalitzat: de 0 a 720 hores més 0–59 minuts.
-const TIME_CUSTOM_MIN := 0.0
-const TIME_CUSTOM_MAX := 720.0
-const TIME_CUSTOM_STEP := 1.0
-const TIME_CUSTOM_DEFAULT := 6.0
-const TIME_CUSTOM_MINUTES_MAX := 59
 
 var _invincible: CheckButton
 var _super_speed: CheckButton
@@ -76,16 +37,16 @@ var _noclip: CheckButton
 var _speech_checks: CheckButton
 var _free_build: CheckButton
 var _travel: CheatTravel
-var _quantity: SpinBox
-var _time_hours: SpinBox
-var _time_minutes: SpinBox
-var _search: LineEdit
-var _category_filter: OptionButton
-var _items_list: VBoxContainer
-var _items_count: Label
-## Objectes que passen el filtre actual; Enter dona el primer.
-var _filtered_defs: Array[ItemDef] = []
+var _items: CheatItems
+var _clock: CheatClock
+var _events: CheatEvents
 var _status: Label
+## Quines trampes hi ha enceses, a la capçalera: es veu des de qualsevol pestanya.
+var _active: Label
+var _tabs: Array[Button] = []
+var _pages: Array[Control] = []
+## Última pestanya oberta: en tornar a prémer F1 (i en canviar d'escena) hi torna.
+static var _last_tab := 0
 var _dialogue_debug = null
 
 
@@ -265,56 +226,6 @@ func _on_gain_vaines(amount: int) -> void:
 	_set_status("+%d Vaines" % amount)
 
 
-func _on_advance_time(hours: float) -> void:
-	var clock := get_node_or_null("/root/DayNight")
-	if clock == null or not clock.has_method("advance_hours"):
-		_set_status("El rellotge del món no està disponible")
-		return
-	clock.advance_hours(hours)
-	_set_status("Temps avançat %s  ·  %s" % [_format_duration(hours), clock.clock_text()])
-
-
-func _on_advance_custom_time() -> void:
-	var hours := float(_time_hours.value) + float(_time_minutes.value) / 60.0
-	if hours <= 0.0:
-		_set_status("Indica quantes hores o minuts vols avançar")
-		return
-	_on_advance_time(hours)
-
-
-func _format_duration(hours: float) -> String:
-	if hours < 1.0:
-		return "%d min" % roundi(hours * 60.0)
-	if absf(hours - 1.0) < 0.01:
-		return "1 hora"
-	if absf(hours - roundf(hours)) < 0.01:
-		return "%d hores" % roundi(hours)
-	return "%.1f hores" % hours
-
-
-func _on_give_item(def: ItemDef) -> void:
-	var count := int(_quantity.value)
-	if GameState.force_add_item(def, count):
-		_set_status("+%d × %s" % [count, def.display_name])
-	else:
-		_set_status("No s'ha pogut afegir %s" % def.display_name)
-
-
-func _on_item_search_changed(_text: String) -> void:
-	_rebuild_item_buttons()
-
-
-func _on_item_category_selected(_index: int) -> void:
-	_rebuild_item_buttons()
-
-
-## Enter al cercador: dona el primer objecte que coincideix amb el filtre.
-func _on_item_search_submitted(text: String) -> void:
-	if text.strip_edges().is_empty() or _filtered_defs.is_empty():
-		return
-	_on_give_item(_filtered_defs[0])
-
-
 func _on_reset_cheats() -> void:
 	GameState.cheat_invincible = false
 	GameState.cheat_super_speed = false
@@ -342,11 +253,25 @@ func _sync_from_state() -> void:
 		_free_build.set_pressed_no_signal(GameState.cheat_free_build)
 	if _travel != null:
 		_travel.sync()
+	_refresh_active()
 
 
+## Tota acció acaba dient alguna cosa, i és aquí on es torna a mirar què queda encès.
 func _set_status(text: String) -> void:
 	if _status != null:
 		_status.text = text
+	_refresh_active()
+
+
+func _refresh_active() -> void:
+	if _active == null:
+		return
+	var names := {"invencible": GameState.cheat_invincible, "super velocitat": GameState.cheat_super_speed,
+		"invisible": GameState.cheat_invisible, "no clip": GameState.cheat_noclip,
+		"speech checks": GameState.cheat_pass_speech_checks, "construcció gratuïta": GameState.cheat_free_build,
+		"viatge lliure": GameState.cheat_free_travel, "esdeveniment (no es desa)": GameState.cheat_event != &""}
+	var on := names.keys().filter(func(cheat: String) -> bool: return names[cheat])
+	_active.text = "" if on.is_empty() else "Actiu: " + ", ".join(on)
 
 
 # --- Construcció de la interfície -------------------------------------------
@@ -379,18 +304,15 @@ func _build_ui() -> void:
 	var title := MenuStyle.label("TRAMPES", 28, GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	header.add_theme_constant_override("separation", 18)
+	_active = MenuStyle.label("", 14, TEXT_SOFT)
+	header.add_child(_active)
 	header.add_child(MenuStyle.label("[F1] tancar", 13, GOLD_DIM))
 
+	root.add_child(_build_tabs())
 	root.add_child(MenuStyle.separator())
-
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 18)
-	root.add_child(body)
-
-	body.add_child(_build_state_column())
-	body.add_child(MenuStyle.vseparator())
-	body.add_child(_build_items_column())
+	root.add_child(_build_pages())
+	_show_tab(_last_tab)
 
 	root.add_child(MenuStyle.separator())
 	var footer := HBoxContainer.new()
@@ -406,220 +328,100 @@ func _build_ui() -> void:
 	footer.add_child(close)
 
 
-func _build_state_column() -> VBoxContainer:
-	var col := VBoxContainer.new()
-	col.custom_minimum_size = Vector2(LEFT_COLUMN_WIDTH, 0)
-	col.add_theme_constant_override("separation", 8)
-
-	col.add_child(MenuStyle.label("ESTAT DEL JUGADOR", 17, GOLD))
-	_invincible = _add_check(
-		col, "Invencible (cap mal)", _on_toggle_invincible
-	)
-	_super_speed = _add_check(
-		col, "Super velocitat (24 m/s)", _on_toggle_super_speed
-	)
-	_invisible = _add_check(
-		col, "Invisible per a enemics i NPCs", _on_toggle_invisible
-	)
-	_noclip = _add_check(
-		col, "No clip (volar i travessar parets)", _on_toggle_noclip
-	)
-	_speech_checks = _add_check(
-		col, "Superar tots els speech checks", _on_toggle_speech_checks
-	)
-	_free_build = _add_check(
-		col, "Construcció gratuïta", _on_toggle_free_build
-	)
-
-	col.add_child(MenuStyle.spacer(4))
-	col.add_child(MenuStyle.label("PROGRÉS", 17, GOLD))
-	_add_action(col, "AGAFAR TOT EL BOTÍ DE LA ZONA", _on_take_zone_loot)
-	_add_action(col, "CURAR AL MÀXIM", _on_full_heal)
-	_add_action(col, "+%d XP" % XP_SMALL, _on_gain_xp.bind(XP_SMALL))
-	_add_action(col, "+%d XP" % XP_BIG, _on_gain_xp.bind(XP_BIG))
-	_add_action(col, "+%d VAINES" % VAINES_SMALL, _on_gain_vaines.bind(VAINES_SMALL))
-	_add_action(col, "+%d VAINES" % VAINES_BIG, _on_gain_vaines.bind(VAINES_BIG))
-	_add_action(col, "+%d VAINES" % VAINES_HUGE, _on_gain_vaines.bind(VAINES_HUGE))
-
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_child(spacer)
-	_add_action(col, "DESACTIVAR TOTES LES TRAMPES", _on_reset_cheats)
-	return col
+## Cada pestanya és una pàgina; els diàlegs no en tenen perquè el visor ja omple tota la pantalla.
+func _build_tabs() -> Control:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 8)
+	for i in TABS.size():
+		var tab := Button.new()
+		tab.text = TABS[i]
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.pressed.connect(_show_tab.bind(i))
+		bar.add_child(tab)
+		_tabs.append(tab)
+	var dialogues := _add_action(bar, "DIÀLEGS (DEBUG)", _on_open_dialogue_debug)
+	dialogues.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dialogues.tooltip_text = "Veure tots els nodes dels diàlegs d'un NPC"
+	return bar
 
 
-func _build_items_column() -> VBoxContainer:
-	var col := VBoxContainer.new()
-	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	col.add_theme_constant_override("separation", 8)
+func _build_pages() -> Control:
+	var holder := MarginContainer.new()
+	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_events = CheatEvents.new()
+	_events.said.connect(_set_status)
+	_events.leaving.connect(_close)
+	_items = CheatItems.new()
+	_items.said.connect(_set_status)
+	_pages = [_events, _build_player_page(), _build_places_page(), _items]
+	for page in _pages:
+		holder.add_child(page)
+	return holder
 
-	col.add_child(_build_time_section())
-	col.add_child(MenuStyle.separator())
 
+func _show_tab(index: int) -> void:
+	_last_tab = index
+	for i in _pages.size():
+		_pages[i].visible = i == index
+		MenuStyle.style_choice_button(_tabs[i], 16, i == index)
+
+
+func _build_player_page() -> Control:
+	var page := HBoxContainer.new()
+	page.add_theme_constant_override("separation", 18)
+
+	var state := _column(page)
+	state.add_child(MenuStyle.label("ESTAT DEL JUGADOR", 17, GOLD))
+	_invincible = _add_check(state, "Invencible (cap mal)", _on_toggle_invincible)
+	_super_speed = _add_check(state, "Super velocitat (24 m/s)", _on_toggle_super_speed)
+	_invisible = _add_check(state, "Invisible per a enemics i NPCs", _on_toggle_invisible)
+	_noclip = _add_check(state, "No clip (volar i travessar parets)", _on_toggle_noclip)
+	_speech_checks = _add_check(state, "Superar tots els speech checks", _on_toggle_speech_checks)
+	_free_build = _add_check(state, "Construcció gratuïta", _on_toggle_free_build)
+	state.add_child(MenuStyle.spacer(8))
+	_add_action(state, "DESACTIVAR TOTES LES TRAMPES", _on_reset_cheats)
+
+	page.add_child(MenuStyle.vseparator())
+	var progress := _column(page)
+	progress.add_child(MenuStyle.label("PROGRÉS", 17, GOLD))
+	_add_action(progress, "CURAR AL MÀXIM", _on_full_heal)
+	_add_action(progress, "AGAFAR TOT EL BOTÍ DE LA ZONA", _on_take_zone_loot)
+	_add_amounts(progress, "XP", [XP_SMALL, XP_BIG], _on_gain_xp)
+	_add_amounts(progress, "VAINES", [VAINES_SMALL, VAINES_BIG, VAINES_HUGE], _on_gain_vaines)
+	return page
+
+
+func _build_places_page() -> Control:
+	var page := VBoxContainer.new()
+	page.add_theme_constant_override("separation", 12)
 	_travel = CheatTravel.new()
 	_travel.said.connect(_set_status)
 	_travel.leaving.connect(_close)
-	col.add_child(_travel)
-	col.add_child(MenuStyle.separator())
+	page.add_child(_travel)
+	page.add_child(MenuStyle.separator())
+	_clock = CheatClock.new()
+	_clock.said.connect(_set_status)
+	page.add_child(_clock)
+	return page
 
-	_add_action(col, "DIÀLEGS (DEBUG) · VEURE TOTS ELS NODES D'UN NPC", _on_open_dialogue_debug)
-	col.add_child(MenuStyle.separator())
 
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 10)
-	var title := MenuStyle.label("OBJECTES DEL JOC", 17, GOLD)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
-	_items_count = MenuStyle.label("", 13, GOLD_DIM)
-	head.add_child(_items_count)
-	head.add_child(MenuStyle.label("Quantitat", 14, GOLD_DIM))
-	_quantity = SpinBox.new()
-	_quantity.min_value = 1
-	_quantity.max_value = 999
-	_quantity.step = 1
-	_quantity.value = 1
-	_quantity.custom_minimum_size = Vector2(96, 0)
-	head.add_child(_quantity)
-	col.add_child(head)
-
-	var filters := HBoxContainer.new()
-	filters.add_theme_constant_override("separation", 8)
-	_search = LineEdit.new()
-	_search.placeholder_text = "Cercar objecte (nom, id o descripció)…"
-	_search.clear_button_enabled = true
-	_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_search.custom_minimum_size = Vector2(0, 36)
-	_search.tooltip_text = "Filtra la llista a l'instant. Enter per obtenir el primer resultat."
-	_search.add_theme_font_size_override("font_size", 15)
-	_search.add_theme_color_override("font_color", TEXT_SOFT)
-	_search.add_theme_color_override("font_placeholder_color", GOLD_DIM)
-	_search.add_theme_color_override("caret_color", GOLD)
-	_search.text_changed.connect(_on_item_search_changed)
-	_search.text_submitted.connect(_on_item_search_submitted)
-	filters.add_child(_search)
-
-	_category_filter = OptionButton.new()
-	_category_filter.add_item("Totes les categories", ITEM_FILTER_ALL)
-	for category in ITEM_CATEGORIES:
-		_category_filter.add_item(_category_name(category).capitalize(), int(category))
-	_category_filter.select(0)
-	MenuStyle.style_button(_category_filter, 14)
-	_category_filter.item_selected.connect(_on_item_category_selected)
-	filters.add_child(_category_filter)
-	col.add_child(filters)
-
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(scroll)
-
-	_items_list = VBoxContainer.new()
-	_items_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_items_list.add_theme_constant_override("separation", 4)
-	scroll.add_child(_items_list)
-	_rebuild_item_buttons()
+func _column(parent: Control) -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(PLAYER_COLUMN_WIDTH, 0)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 8)
+	parent.add_child(col)
 	return col
 
 
-## Reconstrueix la llista d'objectes segons la cerca i la categoria triada.
-func _rebuild_item_buttons() -> void:
-	if _items_list == null:
-		return
-	for child in _items_list.get_children():
-		_items_list.remove_child(child)
-		child.queue_free()
-	_filtered_defs.clear()
-
-	var query := _normalize_text(_search.text) if _search != null else ""
-	var category_id := -1
-	if _category_filter != null and _category_filter.selected >= 0:
-		category_id = _category_filter.get_item_id(_category_filter.selected)
-
-	for def in ItemDB.all():
-		if category_id >= 0 and int(def.category) != category_id:
-			continue
-		if not query.is_empty() and not _matches_query(def, query):
-			continue
-		_filtered_defs.append(def)
-		_items_list.add_child(_make_item_button(def))
-
-	if _items_count != null:
-		_items_count.text = "%d objectes" % _filtered_defs.size()
-	if _filtered_defs.is_empty():
-		_items_list.add_child(
-			MenuStyle.label("Cap objecte coincideix amb el filtre.", 15, GOLD_DIM)
-		)
-
-
-func _make_item_button(def: ItemDef) -> Button:
-	var btn := Button.new()
-	btn.custom_minimum_size = Vector2(0, 40)
-	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	btn.icon = def.icon
-	btn.add_theme_constant_override("icon_max_width", ITEM_ICON_SIZE)
-	btn.text = "  %s   ·   %s" % [def.display_name, _category_name(def.category)]
-	btn.tooltip_text = def.description
-	MenuStyle.style_button(btn, 15)
-	btn.pressed.connect(_on_give_item.bind(def))
-	return btn
-
-
-## Cerca tolerant a majúscules i accents pel nom, l'id i la descripció.
-func _matches_query(def: ItemDef, query: String) -> bool:
-	return (
-		_normalize_text(def.display_name).contains(query)
-		or _normalize_text(String(def.id)).contains(query)
-		or _normalize_text(def.description).contains(query)
-	)
-
-
-func _normalize_text(text: String) -> String:
-	var normalized := text.to_lower()
-	for accented in ACCENT_MAP:
-		normalized = normalized.replace(accented, str(ACCENT_MAP[accented]))
-	return normalized
-
-
-func _build_time_section() -> VBoxContainer:
-	var section := VBoxContainer.new()
-	section.add_theme_constant_override("separation", 6)
-
-	section.add_child(MenuStyle.label("TEMPS DEL MÓN", 17, GOLD))
-
-	var jumps := HBoxContainer.new()
-	jumps.add_theme_constant_override("separation", 6)
-	_add_action(jumps, "+30 MIN", _on_advance_time.bind(TIME_JUMP_HALF_HOUR))
-	_add_action(jumps, "+1 HORA", _on_advance_time.bind(TIME_JUMP_HOUR))
-	_add_action(jumps, "+12 HORES", _on_advance_time.bind(TIME_JUMP_HALF_DAY))
-	_add_action(jumps, "+24 HORES", _on_advance_time.bind(TIME_JUMP_DAY))
-	section.add_child(jumps)
-
-	var custom := HBoxContainer.new()
-	custom.add_theme_constant_override("separation", 8)
-	custom.add_child(MenuStyle.label("Hores:", 15, GOLD_DIM))
-	_time_hours = SpinBox.new()
-	_time_hours.min_value = TIME_CUSTOM_MIN
-	_time_hours.max_value = TIME_CUSTOM_MAX
-	_time_hours.step = TIME_CUSTOM_STEP
-	_time_hours.value = TIME_CUSTOM_DEFAULT
-	_time_hours.custom_minimum_size = Vector2(90, 0)
-	custom.add_child(_time_hours)
-	custom.add_child(MenuStyle.label("Minuts:", 15, GOLD_DIM))
-	_time_minutes = SpinBox.new()
-	_time_minutes.min_value = 0
-	_time_minutes.max_value = TIME_CUSTOM_MINUTES_MAX
-	_time_minutes.step = 1
-	_time_minutes.value = 0
-	_time_minutes.custom_minimum_size = Vector2(76, 0)
-	custom.add_child(_time_minutes)
-	var go := _add_action(custom, "AVANÇAR", _on_advance_custom_time)
-	go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	section.add_child(custom)
-
-	return section
+## Una fila de botons «+quantitat unitat».
+func _add_amounts(parent: Control, unit: String, amounts: Array, callback: Callable) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	parent.add_child(row)
+	for amount: int in amounts:
+		var button := _add_action(row, "+%d %s" % [amount, unit], callback.bind(amount))
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 func _add_check(parent: Control, text: String, callback: Callable) -> CheckButton:
@@ -640,13 +442,3 @@ func _add_action(parent: Control, text: String, callback: Callable) -> Button:
 	btn.pressed.connect(callback)
 	parent.add_child(btn)
 	return btn
-
-
-func _category_name(category: ItemDef.Category) -> String:
-	match category:
-		ItemDef.Category.WEAPON: return "arma"
-		ItemDef.Category.ARMOR: return "armadura"
-		ItemDef.Category.CONSUMABLE: return "consumible"
-		ItemDef.Category.AMMO: return "munició"
-		ItemDef.Category.JUNK: return "ferralla"
-		_: return "varis"

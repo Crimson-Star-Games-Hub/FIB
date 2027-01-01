@@ -356,7 +356,9 @@ func test_speech_check_cheat_overrides_only_attribute_requirements() -> void:
 func test_cheat_menu_actions_and_item_catalog() -> void:
 	var script = load(CHEAT_MENU_SCRIPT)
 	assert_true(script != null, "Ha d'existir scripts/cheat_menu.gd")
-	var text := _read_text(CHEAT_MENU_SCRIPT)
+	# El menú va per pestanyes i cada una pot viure al seu fitxer.
+	var text := _read_text(CHEAT_MENU_SCRIPT) + _read_text("res://scripts/cheats/cheat_items.gd") \
+		+ _read_text("res://scripts/cheats/cheat_clock.gd")
 	assert_contains(text, "MenuStyle", "El menú ha de fer servir l'estil art decó compartit")
 	assert_contains(text, "ItemDB.all()", "El menú ha de llistar tots els objectes del joc")
 	assert_contains(text, "force_add_item", "Els objectes s'han de poder obtenir sense límit de pes")
@@ -469,17 +471,17 @@ func test_cheat_menu_advances_the_clock() -> void:
 	track(menu)
 	clock.day = 1
 	clock.set_time(8.0)
-	menu._on_advance_time(12.0)
+	menu._clock._on_advance_time(12.0)
 	assert_true(absf(clock.time_of_day - 20.0) < 0.01,
 		"El menú ha d'avançar 12 hores del joc")
 	assert_eq(clock.day, 1, "Mig dia no ha de canviar de data")
-	menu._on_advance_time(24.0)
+	menu._clock._on_advance_time(24.0)
 	assert_eq(clock.day, 2, "24 hores han de passar al dia següent")
 	assert_true(absf(clock.time_of_day - 20.0) < 0.01,
 		"24 hores han de mantenir l'hora del dia")
-	menu._time_hours.value = 0
-	menu._time_minutes.value = 45
-	menu._on_advance_custom_time()
+	menu._clock._time_hours.value = 0
+	menu._clock._time_minutes.value = 45
+	menu._clock._on_advance_custom_time()
 	assert_true(absf(clock.time_of_day - 20.75) < 0.01,
 		"El salt a mida ha de combinar hores i minuts")
 	clock.set_time(12.0)
@@ -496,38 +498,38 @@ func test_cheat_menu_filters_items_by_text_and_category() -> void:
 	tree.root.add_child(menu)
 	track(menu)
 
-	menu._search.text = "municio"
-	menu._on_item_search_changed("municio")
-	assert_true(menu._filtered_defs.size() > 0,
+	menu._items._search.text = "municio"
+	menu._items._on_item_search_changed("municio")
+	assert_true(menu._items._filtered_defs.size() > 0,
 		"La cerca sense accents ha de trobar «Munició»")
-	for def in menu._filtered_defs:
-		assert_true(menu._matches_query(def, "municio"),
+	for def in menu._items._filtered_defs:
+		assert_true(menu._items._matches_query(def, "municio"),
 			"%s no hauria de passar el filtre" % def.display_name)
 
-	menu._search.text = ""
-	menu._on_item_search_changed("")
-	assert_eq(menu._filtered_defs.size(), ItemDB.all().size(),
+	menu._items._search.text = ""
+	menu._items._on_item_search_changed("")
+	assert_eq(menu._items._filtered_defs.size(), ItemDB.all().size(),
 		"Sense filtre han de sortir tots els objectes")
 
 	var ammo_index := 0
-	for i in range(menu._category_filter.item_count):
-		if menu._category_filter.get_item_id(i) == int(ItemDef.Category.AMMO):
+	for i in range(menu._items._category_filter.item_count):
+		if menu._items._category_filter.get_item_id(i) == int(ItemDef.Category.AMMO):
 			ammo_index = i
-	menu._category_filter.select(ammo_index)
-	menu._on_item_category_selected(ammo_index)
-	assert_true(menu._filtered_defs.size() > 0, "Hi ha d'haver municions")
-	for def in menu._filtered_defs:
+	menu._items._category_filter.select(ammo_index)
+	menu._items._on_item_category_selected(ammo_index)
+	assert_true(menu._items._filtered_defs.size() > 0, "Hi ha d'haver municions")
+	for def in menu._items._filtered_defs:
 		assert_eq(int(def.category), int(ItemDef.Category.AMMO),
 			"%s no és de la categoria municions" % def.display_name)
 
-	menu._search.text = "plom"
-	menu._on_item_search_changed("plom")
-	assert_true(menu._filtered_defs.size() > 0,
+	menu._items._search.text = "plom"
+	menu._items._on_item_search_changed("plom")
+	assert_true(menu._items._filtered_defs.size() > 0,
 		"La munició de Plom ha de passar els dos filtres")
-	for def in menu._filtered_defs:
+	for def in menu._items._filtered_defs:
 		assert_eq(int(def.category), int(ItemDef.Category.AMMO),
 			"%s ha de ser munició" % def.display_name)
-		assert_true(menu._matches_query(def, "plom"),
+		assert_true(menu._items._matches_query(def, "plom"),
 			"%s ha de coincidir amb «plom»" % def.display_name)
 
 

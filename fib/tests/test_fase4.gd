@@ -133,6 +133,7 @@ func test_the_president_assigns_a_real_inspection() -> void:
 	assert_eq(QuestManager.get_status(&"preparacio_cde"), QuestManager.Status.ACTIVE)
 	assert_false(GameState.get_faction_relation(&"confederacio_ebre") > 70,
 		"Una audiència no et fa íntim del President")
+	assert_true(_sheets(AsambleaSpawner).has("President"), "Un cop rebut, el President no s'esfuma")
 	assert_gt(GameState.get_faction_relation(&"confederacio_ebre"), relation_before)
 	assert_true(_say(&"asamblea_clara", ["El President em vol"]))
 	assert_true(_say(&"presa_comportes", ["Provar el volant", "Apuntar-ho"]))

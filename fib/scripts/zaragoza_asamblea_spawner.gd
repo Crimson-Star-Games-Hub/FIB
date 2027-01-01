@@ -22,10 +22,10 @@ func roster() -> Array:
 		_guard("GuardiaB", 2.9),
 	]
 	# El President només és a l'Estrado quan la Delegada l'ha convocat per a
-	# una audiència guanyada amb una gesta, i desapareix un cop feta: un
-	# desconegut no hi parla mai de passada. Vegeu [[Missions principals]].
-	if bool(DialogueManager.get_flag("cde_audiencia_convocada", false)) \
-			and not bool(DialogueManager.get_flag("cde_audiencia_feta", false)):
+	# una audiència guanyada amb una gesta: un desconegut no hi parla mai de
+	# passada. Un cop rebut hi continua, perquè el seu diàleg parla de la
+	# batalla i de com ha acabat. Vegeu [[Missions principals]].
+	if bool(DialogueManager.get_flag("cde_audiencia_convocada", false)):
 		out.append({
 			"id": "President", "display_name": "President Carles Soler i Puig",
 			"model_id": &"president_cde", "dialogue_id": &"asamblea_president",
