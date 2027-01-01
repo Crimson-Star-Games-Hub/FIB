@@ -216,12 +216,15 @@ def project(stem: str) -> dict:
                 continue
             choices.append({
                 "label": choice.get("label", ""),
+                "has_label": "label" in choice,
                 "structure": {k: v for k, v in choice.items() if k != "label"},
             })
         base["nodes"].append({
             "id": node_id,
             "speaker": node.get("speaker", ""),
+            "has_speaker": "speaker" in node,
             "text": node.get("text", ""),
+            "has_text": "text" in node,
             "paragraph_speakers": node.get("paragraph_speakers"),
             "variants": [{"condition": v.get("condition"),
                           "text": v.get("text", "")}
@@ -246,20 +249,25 @@ def edits_from_payload(payload: dict, dlg: dict) -> dict[tuple, str]:
             if len(texts) != len(conv.get("lines", [])):
                 raise ValueError(f"{conv_id}: nombre de línies no coincideix")
             for line_no, text in enumerate(texts):
-                edits[("conversations", index, "lines", line_no, "text")] = text
+                if "text" in conv["lines"][line_no]:
+                    edits[("conversations", index, "lines", line_no, "text")] = text
         return edits
 
     nodes = dlg.get("nodes") or {}
     for node_id, data in (payload.get("nodes") or {}).items():
         node = nodes[node_id]
-        if "speaker" in data:
+        # Camps absents al JSON (p. ex. un node sense `speaker` que parla per
+        # `paragraph_speakers`): no es poden crear per spans, se salten.
+        if "speaker" in data and "speaker" in node:
             edits[("nodes", node_id, "speaker")] = data["speaker"]
-        if "text" in data:
+        if "text" in data and "text" in node:
             edits[("nodes", node_id, "text")] = data["text"]
         for var_no, text in enumerate(data.get("variants", [])):
-            edits[("nodes", node_id, "text_variants", var_no, "text")] = text
+            if "text" in (node.get("text_variants") or [])[var_no]:
+                edits[("nodes", node_id, "text_variants", var_no, "text")] = text
         for choice_no, label in enumerate(data.get("labels", [])):
-            edits[("nodes", node_id, "choices", choice_no, "label")] = label
+            if "label" in (node.get("choices") or [])[choice_no]:
+                edits[("nodes", node_id, "choices", choice_no, "label")] = label
     return edits
 
 
@@ -408,14 +416,14 @@ function openDlg(id){
         const card=el('div','card'); card.dataset.node=n.id;
         const head=el('h3','','node «'+n.id+'»');
         card.append(head);
-        const sp=addField(card,'Parlant',n.speaker,{kind:'speaker',node:n.id},1);
-        addField(card,'Text',n.text,{kind:'text',node:n.id},Math.min(10,Math.max(3,n.text.split('\n').length)));
+        if(n.has_speaker)addField(card,'Parlant',n.speaker,{kind:'speaker',node:n.id},1);
+        if(n.has_text)addField(card,'Text',n.text,{kind:'text',node:n.id},Math.min(10,Math.max(3,n.text.split('\n').length)));
         n.variants.forEach((v,i)=>{
           addField(card,'Variant si '+JSON.stringify(v.condition),v.text,{kind:'variant',node:n.id,var:i},3);
         });
         n.choices.forEach((ch,i)=>{
           const box=el('div','choice');
-          addField(box,'Resposta '+(i+1),ch.label,{kind:'label',node:n.id,choice:i},1);
+          if(ch.has_label)addField(box,'Resposta '+(i+1),ch.label,{kind:'label',node:n.id,choice:i},1);
           const st=structText(ch.structure); if(st)box.append(el('div','meta',st));
           card.append(box);
         });
@@ -578,6 +586,14 @@ def self_test() -> int:
              ("nodes", "fi", "text")]
     assert strip(raw, paths) == strip(out, paths), "la resta ha de quedar intacta"
     assert "before" not in after
+    # Node sense `speaker` (parla per paragraph_speakers): el payload el pot
+    # dur buit igualment; s'ha de saltar, no fer explotar tot el desat.
+    payload = {"nodes": {"fi": {"speaker": "", "text": "Fins aviat."}}}
+    edits = edits_from_payload(payload, json.loads(raw))
+    assert ("nodes", "fi", "speaker") not in edits
+    out2 = apply_text_edits(raw, edits)
+    assert json.loads(out2)["nodes"]["fi"]["text"] == "Fins aviat."
+    assert "speaker" not in json.loads(out2)["nodes"]["fi"]
     print("self-test OK: només canvien els literals demanats; l'estructura queda intacta.")
     return 0
 
