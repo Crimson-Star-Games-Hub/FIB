@@ -84,6 +84,8 @@ mira es veu a l'arma, tant en primera persona com a la fitxa 3D.
 La variable, la nocturna i la tèrmica són de final de partida: posant **tots** els punts a
 Mecànica, el 75 s'assoleix al nivell 14 i el 80 al 15. La història principal acaba entre
 el nivell 7 i el 10, o sigui que arriben amb les ciutats, els viatges i els encàrrecs.
+És volgut (decisió de l'usuari, 2027-01-01): falten per fer un centenar de missions, i
+amb elles s'hi arribarà sense esforç. No s'abaixen.
 
 Com s'hi apunta i on viu el codi: [[Mecàniques del joc]], apartat *Mires*.
 
