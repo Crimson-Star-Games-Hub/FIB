@@ -37,8 +37,7 @@ func make_companion(team: StringName = &"player", essential: bool = false) -> vo
 	npc.essential_companion = essential
 	npc._hostile = false
 	npc._hostile_by_faction = false
-	npc._fleeing = false
-	npc._flee_hidden = false
+	npc._fear.drop_fear()
 	npc._sleeping = false
 	npc._going_home = false
 	npc._returning_to_post = false
@@ -68,15 +67,9 @@ func end_companion() -> void:
 	npc.remove_from_group("companions")
 	# Un acompanyant no pot quedar-se amb un estat de fugida o pànic heretat del
 	# combat: en deixar de ser-ho ha de poder parlar amb el jugador a l'instant.
-	npc._fleeing = false
-	npc._flee_hidden = false
-	npc._fear.flee_run_t = 0.0
-	npc._fear.flee_hide_t = 0.0
-	npc._fear.flee_calm_t = 0.0
+	npc._fear.drop_fear()
 	npc._hostility.combat_target = null
 	npc._tactics.disengage()
-	if npc._animator != null:
-		npc._animator.set_stance(&"")
 	npc.velocity = Vector3.ZERO
 	_companion_nav_target = null
 	npc._nav.reset()

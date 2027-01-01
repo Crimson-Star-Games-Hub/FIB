@@ -349,6 +349,11 @@ func play_gesture(gesture: StringName, duration: float = GESTURE_DURATION) -> vo
 	_gesture_dur = maxf(0.2, duration)
 
 
+## Talla el gest en marxa (qui s'espantava i ara planta cara).
+func cancel_gesture() -> void:
+	_gesture = &""
+
+
 func current_gesture() -> StringName:
 	return _gesture
 

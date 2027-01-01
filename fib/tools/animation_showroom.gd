@@ -19,10 +19,13 @@ const ACTIONS := {
 	"puny": [0.8, 0.07], "bat": [0.8, 0.09], "ganivet": [0.8, 0.08], "pistola": [0.8, 0.07],
 	"escopeta": [0.8, 0.09], "cop": [0.8, 0.06], "mort": [0.5, 0.2], "cadaver": [0.5, 0.2], "amagat": [1.5, 0.3],
 	"mans_enlaire": [1.2, 0.2], "recarrega": [0.8, 0.25], "ajupit": [1.2, 0.14],
-	"ferit": [1.2, 0.14], "assenyala": [0.4, 0.15],
+	"ferit": [1.2, 0.14], "assenyala": [0.4, 0.15], "treballa": [1.0, 0.35], "recolzat": [1.0, 0.5],
+	"guardia": [1.0, 0.3], "persegueix": [1.5, 0.085], "persegueix_bat": [1.5, 0.085],
+	"envesteix": [1.5, 0.08], "planta_cara": [1.5, 0.12],
 }
 const WEAPONS := {"bat": &"bat_violencia", "ganivet": &"ganivet", "pistola": &"pistola_plom",
-	"escopeta": &"escopeta_rovell", "recarrega": &"escopeta_rovell", "puny": &"", "cop": &""}
+	"escopeta": &"escopeta_rovell", "recarrega": &"escopeta_rovell", "puny": &"", "cop": &"",
+	"guardia": &"", "persegueix": &"", "persegueix_bat": &"bat_violencia", "envesteix": &""}
 
 var _out := "user://"
 var _only: PackedStringArray = []
@@ -106,8 +109,12 @@ func _begin(npc, action: String) -> void:
 	match action:
 		"parla":
 			npc.set_speaking(true)
-		"amagat":
+		"amagat", "planta_cara":
 			_stance(npc, &"cower")
+		"treballa":
+			npc.animator().set_pose(&"work")
+		"recolzat":
+			npc.animator().set_pose(&"lean")
 		"mans_enlaire":
 			_stance(npc, &"hands_up")
 		"ajupit":
@@ -122,8 +129,10 @@ func _stance(npc, stance: StringName) -> void:
 func _trigger(npc, action: String) -> void:
 	var animator = npc.animator()
 	match action:
-		"puny":
+		"puny", "envesteix":
 			animator.play_attack(&"punch")
+		"planta_cara":
+			npc.make_hostile()
 		"bat", "ganivet":
 			animator.play_attack(&"melee")
 		"pistola", "escopeta":
@@ -152,10 +161,16 @@ func _trigger(npc, action: String) -> void:
 func _advance(npc, action: String, seconds: float) -> void:
 	var speed := {"camina": Vector3(0, 0, -1.4), "corre": Vector3(0, 0, -4.6),
 		"enrere": Vector3(0, 0, 1.8), "costat": Vector3(1.8, 0, 0), "ajupit": Vector3(0, 0, -1.6),
-		"ferit": Vector3(0, 0, -1.8)}
+		"ferit": Vector3(0, 0, -1.8), "persegueix": Vector3(0, 0, -4.6),
+		"persegueix_bat": Vector3(0, 0, -4.6), "envesteix": Vector3(0, 0, -4.6)}
 	if action == "ferit" and npc.animator().has_method("set_wounded"):
 		npc.animator().set_wounded(1.0)
 	var character = npc.modular_character()
+	if action == "envesteix" and npc.animator().current_attack() != &"":
+		# En ser-hi a tocar, es planta i pega.
+		speed.erase(action)
+	elif action == "planta_cara" and npc.is_hostile():
+		speed[action] = Vector3(0, 0, -4.6)
 	for i in int(round(seconds / TICK)):
 		npc.velocity = npc.global_basis * (speed.get(action, Vector3.ZERO) as Vector3)
 		npc.global_position += npc.velocity * TICK

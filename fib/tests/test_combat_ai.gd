@@ -200,6 +200,47 @@ func test_finding_the_player_alerts_nearby_allies() -> void:
 	_clean()
 
 
+## Qui s'amagava amb les mans al cap i rep un cop es redreça per lluitar: no pot
+## perseguir ningú encongit.
+func test_hiding_civilian_stands_up_to_fight() -> void:
+	var player := _setup()
+	var npc := _npc(Vector3(0, 0, -6))
+	npc.flee_from_threat(player.global_position)
+	npc._fear._begin_hiding()
+	assert_eq(npc.animator().current_stance(), &"cower", "Amagat, s'encongeix")
+	npc.take_damage(Attribute.VIOLENCIA, 1.0)
+	assert_true(npc.is_hostile(), "Si li pegues, planta cara")
+	assert_eq(npc.animator().current_stance(), &"", "I s'ha de redreçar")
+	assert_eq(npc.animator().current_gesture(), &"", "Sense l'ensurt a mitges")
+	for i in 30:
+		npc.animator().advance(STEP)
+	assert_eq(npc.animator().motion.stance_blend(), 0.0, "Del tot dret al cap de mig segon")
+	_clean()
+
+
+func test_held_up_civilian_lowers_hands_to_fight() -> void:
+	_setup()
+	var npc := _npc(Vector3(0, 0, -3))
+	npc._fear.held_up = true
+	npc.animator().set_stance(&"hands_up")
+	npc.make_hostile()
+	assert_false(npc.is_held_up(), "Ja no es rendeix")
+	assert_eq(npc.animator().current_stance(), &"", "No pot lluitar amb les mans enlaire")
+	_clean()
+
+
+## Tornar a fugir des de l'amagatall: corre dret, no encongit.
+func test_fleeing_again_stands_up() -> void:
+	var player := _setup()
+	var npc := _npc(Vector3(0, 0, -6))
+	npc.flee_from_threat(player.global_position)
+	npc._fear._begin_hiding()
+	npc.flee_from_threat(player.global_position)
+	assert_false(npc.is_hiding(), "Torna a córrer")
+	assert_eq(npc.animator().current_stance(), &"", "Dret")
+	_clean()
+
+
 func test_civilian_raises_hands_at_gunpoint() -> void:
 	var player := _setup()
 	var camera := Camera3D.new()
