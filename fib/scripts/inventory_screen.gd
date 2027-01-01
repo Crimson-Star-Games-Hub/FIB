@@ -103,6 +103,9 @@ var _cat_label: Label
 var _desc_label: Label
 var _stats_label: Label
 var _action_btn: Button
+var _hotkey_box: VBoxContainer
+var _hotkey_buttons: Array[Button] = []
+var _hotkey_assign_label: Label
 var _drop_btn: Button
 var _empty_label: Label
 var _list: VBoxContainer
@@ -125,6 +128,7 @@ func _ready() -> void:
 	_build_confirm_junk()
 	GameState.inventory_changed.connect(_on_contents)
 	GameState.equipment_changed.connect(_on_equipment)
+	GameState.hotbar_changed.connect(_on_hotbar_changed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -140,6 +144,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
+		var code := int(event.keycode)
+		if code >= int(KEY_1) and code <= int(KEY_9):
+			_toggle_hotbar_selected(code - int(KEY_1) + 1)
+			get_viewport().set_input_as_handled()
+			return
 		match event.keycode:
 			KEY_I, KEY_ESCAPE:
 				_close()
@@ -318,6 +327,22 @@ func _primary_action() -> void:
 		var coming := GameState.eat(def)
 		_flash_header("+%.0f PV A POC A POC" % coming if coming > 0.0 else "ARA NO TENS GANA")
 	# El inventari canvia (consumeix), així que _on_contents ja refresca.
+
+
+## Assigna o treu l'objecte seleccionat de la ranura ràpida indicada (1-9).
+func _toggle_hotbar_selected(slot: int) -> void:
+	var def := _selected_def()
+	if def == null:
+		return
+	if not GameState.can_assign_hotbar(def):
+		_flash_header("NOMÉS ARMA O CONSUMIBLE A LES RANURES RÀPIDES")
+		return
+	var uid := _selected_uid()
+	if GameState.is_hotbar_assigned(slot, def, uid):
+		GameState.clear_hotbar(slot)
+		_flash_header("RANURA %d ALLIBERADA" % slot)
+	elif GameState.assign_hotbar(slot, def, uid):
+		_flash_header("RANURA %d · %s" % [slot, def.display_name.to_upper()])
 
 
 func _drop_selected() -> void:
@@ -685,6 +710,28 @@ func _build_ui() -> void:
 	_action_btn.pressed.connect(_primary_action)
 	detail.add_child(_action_btn)
 
+	# Ranures ràpides 1-9: només surten per a armes, consumibles i menjar.
+	_hotkey_box = VBoxContainer.new()
+	_hotkey_box.add_theme_constant_override("separation", 4)
+	_hotkey_box.visible = false
+	detail.add_child(_hotkey_box)
+	_hotkey_box.add_child(MenuStyle.label("RANURES RÀPIDES  [1-9]", 12, TEXT_MUTED))
+	var hotkey_row := HBoxContainer.new()
+	hotkey_row.add_theme_constant_override("separation", 4)
+	_hotkey_box.add_child(hotkey_row)
+	for i in range(GameState.HOTBAR_SLOTS):
+		var key_btn := Button.new()
+		key_btn.text = str(i + 1)
+		key_btn.custom_minimum_size = Vector2(0, 30)
+		key_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		key_btn.focus_mode = Control.FOCUS_NONE
+		key_btn.pressed.connect(_toggle_hotbar_selected.bind(i + 1))
+		hotkey_row.add_child(key_btn)
+		_hotkey_buttons.append(key_btn)
+	_hotkey_assign_label = MenuStyle.label("", 11, TEXT_MUTED)
+	_hotkey_assign_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hotkey_box.add_child(_hotkey_assign_label)
+
 	var minor := HBoxContainer.new()
 	minor.add_theme_constant_override("separation", 8)
 	detail.add_child(minor)
@@ -718,7 +765,8 @@ func _build_ui() -> void:
 
 	root.add_child(MenuStyle.label(
 		"[↑↓] triar  ·  [←→ / Tab] categoria  ·  [E] usar/equipar  ·  "
-		+ "[X] marcar brossa  ·  [Q] descartar  ·  [I / Esc] tancar",
+		+ "[1-9] ranura ràpida  ·  [X] marcar brossa  ·  [Q] descartar  ·  "
+		+ "[I / Esc] tancar",
 		13, TEXT_MUTED
 	))
 
@@ -807,6 +855,9 @@ func _row_button(def: ItemDef, stack: Dictionary, selected: bool) -> Button:
 	var manual_junk := bool(stack.get("junk", false)) and def.category != ItemDef.Category.JUNK
 	if manual_junk:
 		tags.append("BROSSA")
+	if GameState.can_assign_hotbar(def):
+		for slot_num in GameState.hotbar_slots_for(def, uid):
+			tags.append("RÀPIDA %d" % slot_num)
 	if not tags.is_empty():
 		var tag_color := BROKEN_COLOR if broken else GOLD
 		var tag_label := MenuStyle.label(" · ".join(tags), 11, tag_color)
@@ -854,6 +905,8 @@ func _update_details() -> void:
 		_desc_label.text = ""
 		_stats_label.text = ""
 		_action_btn.visible = false
+		if _hotkey_box != null:
+			_hotkey_box.visible = false
 		_drop_btn.visible = false
 		if _junk_mark_btn != null:
 			_junk_mark_btn.visible = false
@@ -970,6 +1023,7 @@ func _update_details() -> void:
 	else:
 		_action_btn.visible = false
 
+	_update_hotkey_row(def)
 	_drop_btn.visible = true
 	_drop_btn.text = "Descartar 1  [Q]"
 	if _junk_mark_btn != null:
@@ -982,6 +1036,42 @@ func _update_details() -> void:
 			_junk_mark_btn.text = "Treure de la brossa  [X]" \
 				if bool(_stacks[_selected].get("junk", false)) \
 				else "Marcar com a brossa  [X]"
+
+
+## Pinta els botons 1-9 segons l'objecte seleccionat i l'estat de cada ranura.
+func _update_hotkey_row(def: ItemDef) -> void:
+	if _hotkey_box == null:
+		return
+	var assignable := GameState.can_assign_hotbar(def)
+	_hotkey_box.visible = assignable
+	if not assignable:
+		return
+	var uid := _selected_uid()
+	var parts: Array[String] = []
+	for i in range(_hotkey_buttons.size()):
+		var slot := i + 1
+		var btn := _hotkey_buttons[i]
+		var entry := GameState.hotbar_entry(slot)
+		var occupied := not entry.is_empty()
+		var assigned_here := GameState.is_hotbar_assigned(slot, def, uid)
+		var other := GameState.hotbar_def(slot) if occupied else null
+		btn.tooltip_text = "%d: %s" % [
+			slot, other.display_name if other != null else "buit",
+		]
+		if assigned_here:
+			MenuStyle.style_choice_button(btn, 13, true)
+		elif occupied:
+			MenuStyle.style_button(btn, 13, false)
+		else:
+			MenuStyle.style_button(btn, 13, true)
+		if occupied:
+			var item_name := other.display_name if other != null \
+				else String(entry.get("id", ""))
+			parts.append("%d %s" % [slot, item_name])
+	if parts.is_empty():
+		_hotkey_assign_label.text = "Cap ranura ràpida assignada."
+	else:
+		_hotkey_assign_label.text = "Assignades: " + "  ·  ".join(parts)
 
 
 func _slot_key(equipped: bool) -> String:
@@ -1011,6 +1101,11 @@ func _on_contents() -> void:
 
 
 func _on_equipment(_slot: StringName, _id: StringName) -> void:
+	if visible:
+		_refresh()
+
+
+func _on_hotbar_changed() -> void:
 	if visible:
 		_refresh()
 

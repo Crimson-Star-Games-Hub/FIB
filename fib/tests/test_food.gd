@@ -57,9 +57,13 @@ func test_nobody_eats_for_nothing_but_can_drink() -> void:
 	assert_eq(GameState.inventory.count_of(&"cervesa"), 0)
 
 
-func test_quick_heal_never_eats() -> void:
-	assert_false(bool(GameState.quick_use_healing().get("ok", false)))
-	assert_eq(GameState.inventory.count_of(&"filets"), 3)
+func test_hotbar_healing_slot_does_not_eat_food() -> void:
+	GameState.health.set_current_hp(25.0)
+	GameState.inventory.force_add_item(ItemDB.banda_medicinal(), 1)
+	assert_true(GameState.assign_hotbar(1, ItemDB.banda_medicinal()))
+	assert_true(bool(GameState.use_hotbar(1).get("ok", false)))
+	assert_eq(GameState.inventory.count_of(&"filets"), 3,
+		"Usar una ranura de curació no ha de menjar el menjar de l'inventari")
 
 
 func test_the_inventory_offers_to_eat() -> void:

@@ -119,19 +119,49 @@ const ACTIONS: Array[Dictionary] = [
 		"pad": {"type": "joy_button", "button": JOY_BUTTON_Y},
 	},
 	{
-		"action": &"quick_heal", "label": "Curació ràpida", "group": GROUP_COMBAT,
-		"kb": {"type": "key", "code": KEY_H},
-		"pad": {"type": "joy_button", "button": JOY_BUTTON_DPAD_UP},
-	},
-	{
-		"action": &"weapon_1", "label": "Arma ràpida 1", "group": GROUP_COMBAT,
+		"action": &"hotbar_1", "label": "Ranura ràpida 1", "group": GROUP_COMBAT,
 		"kb": {"type": "key", "code": KEY_1},
 		"pad": {"type": "joy_button", "button": JOY_BUTTON_DPAD_LEFT},
 	},
 	{
-		"action": &"weapon_2", "label": "Arma ràpida 2", "group": GROUP_COMBAT,
+		"action": &"hotbar_2", "label": "Ranura ràpida 2", "group": GROUP_COMBAT,
 		"kb": {"type": "key", "code": KEY_2},
 		"pad": {"type": "joy_button", "button": JOY_BUTTON_DPAD_RIGHT},
+	},
+	{
+		"action": &"hotbar_3", "label": "Ranura ràpida 3", "group": GROUP_COMBAT,
+		"kb": {"type": "key", "code": KEY_3},
+		"pad": {"type": "joy_button", "button": JOY_BUTTON_DPAD_UP},
+	},
+	{
+		"action": &"hotbar_4", "label": "Ranura ràpida 4", "group": GROUP_COMBAT,
+		"kb": {"type": "key", "code": KEY_4},
+		"pad": null,
+	},
+	{
+		"action": &"hotbar_5", "label": "Ranura ràpida 5", "group": GROUP_COMBAT,
+		"kb": {"type": "key", "code": KEY_5},
+		"pad": null,
+	},
+	{
+		"action": &"hotbar_6", "label": "Ranura ràpida 6", "group": GROUP_COMBAT,
+		"kb": {"type": "key", "code": KEY_6},
+		"pad": null,
+	},
+	{
+		"action": &"hotbar_7", "label": "Ranura ràpida 7", "group": GROUP_COMBAT,
+		"kb": {"type": "key", "code": KEY_7},
+		"pad": null,
+	},
+	{
+		"action": &"hotbar_8", "label": "Ranura ràpida 8", "group": GROUP_COMBAT,
+		"kb": {"type": "key", "code": KEY_8},
+		"pad": null,
+	},
+	{
+		"action": &"hotbar_9", "label": "Ranura ràpida 9", "group": GROUP_COMBAT,
+		"kb": {"type": "key", "code": KEY_9},
+		"pad": null,
 	},
 	{
 		"action": &"flashlight", "label": "Llanterna", "group": GROUP_INTERACCIO,

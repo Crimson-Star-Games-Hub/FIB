@@ -306,19 +306,25 @@ func test_equipped_duplicate_weapon_keeps_its_own_durability() -> void:
 		"La barra nova ha de conservar el seu desgast propi")
 
 
-func test_quick_swap_selects_the_exact_duplicate_weapon() -> void:
+func test_hotbar_selects_the_exact_duplicate_weapon() -> void:
 	var bar := ItemDB.barra_ferro()
 	GameState.inventory.force_add_item(bar, 1)
+	var broken_uid := GameState.inventory.uid_at(0)
 	GameState.inventory.set_durability_at(0, 0.0)
 	GameState.inventory.force_add_item(bar, 1)
 	var fresh_uid := GameState.inventory.uid_at(1)
-	var swapped := GameState.quick_swap_weapon(2)
-	assert_true(swapped != null and swapped.id == bar.id,
-		"El canvi ràpid ha de poder triar el segon exemplar del mateix id")
+	assert_true(GameState.assign_hotbar(1, bar, broken_uid))
+	assert_true(GameState.assign_hotbar(2, bar, fresh_uid))
+	var result := GameState.use_hotbar(2)
+	assert_true(bool(result.get("ok", false)) and
+		GameState.equipped_id(GameState.SLOT_WEAPON) == bar.id,
+		"La ranura ràpida ha de poder triar el segon exemplar del mateix id")
 	assert_eq(GameState.equipped_weapon_uid(), fresh_uid,
-		"El canvi ràpid 2 ha d'equipar la barra nova")
+		"La ranura ràpida 2 ha d'equipar la barra nova")
 	assert_false(WeaponDurability.is_broken(bar),
-		"El canvi ràpid a la barra nova no ha de detectar-la com a trencada")
+		"La ranura ràpida a la barra nova no ha de detectar-la com a trencada")
+	assert_true(GameState.is_hotbar_assigned(1, bar, broken_uid),
+		"L'altre exemplar del mateix id ha de conservar la seva ranura")
 
 
 func test_removing_the_equipped_copy_retargets_the_slot() -> void:

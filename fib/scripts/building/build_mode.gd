@@ -19,7 +19,9 @@ const FRAME_THICKNESS := 0.02
 const MESSAGE_SECONDS := 3.0
 ## Accions que el mode es queda encara que no hi facin res.
 const SWALLOWED: Array[StringName] = [
-	&"attack", &"aim", &"block", &"reload", &"throw", &"interact", &"weapon_1", &"weapon_2",
+	&"attack", &"aim", &"block", &"reload", &"throw", &"interact",
+	&"hotbar_1", &"hotbar_2", &"hotbar_3", &"hotbar_4", &"hotbar_5",
+	&"hotbar_6", &"hotbar_7", &"hotbar_8", &"hotbar_9",
 ]
 
 var zone: BuildZone

@@ -7,7 +7,7 @@ extends McpTestSuite
 
 const HUD_SCRIPT := "res://scripts/hud.gd"
 const ITEM_PICKUP_SCRIPT := "res://scripts/item_pickup.gd"
-const NO_WEAPON := "No tens cap arma en aquesta ranura ràpida."
+const NO_WEAPON := "La ranura ràpida 3 és buida."
 
 
 func suite_name() -> String:
@@ -119,20 +119,21 @@ func test_item_added_does_not_show_center_toast() -> void:
 	_free_hud(hud)
 
 
-func test_successful_weapon_swap_does_not_show_toast() -> void:
+func test_successful_hotbar_weapon_does_not_show_toast() -> void:
 	var hud := _make_hud()
 	if hud == null:
 		skip("No hi ha SceneTree disponible")
 		return
 	GameState.inventory.force_add_item(ItemDB.bat_violencia(), 1)
 	GameState.inventory.force_add_item(ItemDB.pistola_plom(), 1)
-	hud._quick_swap_weapon(1)
+	assert_true(GameState.assign_hotbar(1, ItemDB.bat_violencia()))
+	hud._use_hotbar(1)
 	assert_true(GameState.equipped_weapon() != null,
-		"La tecla 1 ha d'equipar la primera arma de l'inventari")
+		"La tecla 1 ha d'equipar l'arma assignada a la ranura")
 	assert_false(hud._feedback_active,
-		"Canviar d'arma amb les tecles ràpides no ha de mostrar cap toast central")
+		"Canviar d'arma amb les ranures ràpides no ha de mostrar cap toast central")
 	assert_eq(hud._feedback.text, "", "El canvi d'arma no ha de deixar text al toast central")
-	hud._quick_swap_weapon(3)
+	hud._use_hotbar(3)
 	assert_eq(hud._feedback.text, NO_WEAPON,
 		"Una ranura ràpida buida encara ha d'avisar el jugador")
 	_free_hud(hud)

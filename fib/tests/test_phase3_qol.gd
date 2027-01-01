@@ -32,38 +32,42 @@ func _give(id: StringName, count: int) -> void:
 
 # --- Accions ràpides ---------------------------------------------------------
 
-func test_quick_heal_uses_the_best_consumable() -> void:
+func test_hotbar_uses_assigned_consumable() -> void:
 	GameState.health.take_damage(Attribute.PLOM, 45.0)
 	var hp_before := GameState.health.current_hp()
 	_give(&"banda_medicinal", 1)
-	var result := GameState.quick_use_healing()
-	assert_true(bool(result.get("ok", false)), "La curació ràpida ha de funcionar ferit")
+	assert_true(GameState.assign_hotbar(1, ItemDB.banda_medicinal()),
+		"Una banda medicinal s'ha de poder assignar a la ranura 1")
+	var result := GameState.use_hotbar(1)
+	assert_true(bool(result.get("ok", false)), "La ranura ràpida ha de curar ferit")
 	assert_eq(GameState.inventory.count_of(&"banda_medicinal"), 0,
-		"La curació ràpida ha de consumir el remei")
+		"La ranura ràpida ha de consumir el remei assignat")
 	assert_gt(GameState.health.current_hp(), hp_before,
-		"La curació ràpida ha de pujar els PV")
+		"La ranura ràpida ha de pujar els PV")
 
 
-func test_quick_heal_refuses_when_health_is_full() -> void:
+func test_hotbar_consumable_refuses_when_health_is_full() -> void:
+	GameState.health.set_current_hp(GameState.health.max_hp())
 	_give(&"banda_medicinal", 1)
-	var result := GameState.quick_use_healing()
+	assert_true(GameState.assign_hotbar(2, ItemDB.banda_medicinal()))
+	var result := GameState.use_hotbar(2)
 	assert_false(bool(result.get("ok", false)), "Amb la salut plena no s'ha de gastar res")
 	assert_eq(GameState.inventory.count_of(&"banda_medicinal"), 1,
 		"Amb la salut plena el remei s'ha de conservar")
 
 
-func test_quick_weapon_swap_uses_distinct_weapons() -> void:
+func test_hotbar_weapon_slots_equip_assigned_weapons() -> void:
 	_give(&"pistola_plom", 1)
 	_give(&"escopeta_rovell", 1)
-	var first := GameState.quick_swap_weapon(1)
-	var second := GameState.quick_swap_weapon(2)
-	assert_true(first != null, "La primera arma ràpida ha d'existir")
-	assert_true(second != null, "La segona arma ràpida ha d'existir")
-	if first != null:
-		assert_eq(first.id, &"pistola_plom", "La ranura 1 ha de ser la pistola")
-	if second != null:
-		assert_eq(second.id, &"escopeta_rovell", "La ranura 2 ha de ser l'escopeta")
-	assert_true(GameState.quick_swap_weapon(3) == null,
+	assert_true(GameState.assign_hotbar(1, ItemDB.pistola_plom()))
+	assert_true(GameState.assign_hotbar(2, ItemDB.escopeta_rovell()))
+	assert_true(bool(GameState.use_hotbar(1).get("ok", false)))
+	assert_eq(GameState.equipped_id(GameState.SLOT_WEAPON), &"pistola_plom",
+		"La ranura 1 ha d'equipar la pistola")
+	assert_true(bool(GameState.use_hotbar(2).get("ok", false)))
+	assert_eq(GameState.equipped_id(GameState.SLOT_WEAPON), &"escopeta_rovell",
+		"La ranura 2 ha d'equipar l'escopeta")
+	assert_false(bool(GameState.use_hotbar(3).get("ok", false)),
 		"Una ranura buida no ha d'equipar res")
 
 
@@ -93,9 +97,11 @@ func test_inventory_equips_the_selected_duplicate_weapon() -> void:
 
 
 func test_quick_actions_are_in_the_input_map() -> void:
-	assert_true(InputMap.has_action("quick_heal"), "H ha de ser una acció del joc")
-	assert_true(InputMap.has_action("weapon_1"), "1 ha de ser una acció del joc")
-	assert_true(InputMap.has_action("weapon_2"), "2 ha de ser una acció del joc")
+	for i in range(1, 10):
+		assert_true(InputMap.has_action("hotbar_%d" % i),
+			"%d ha de ser una acció de ranura ràpida" % i)
+	assert_false(InputMap.has_action("quick_heal"),
+		"H ja no ha de ser l'acció de curació ràpida")
 
 
 # --- Inventari ---------------------------------------------------------------
@@ -551,21 +557,20 @@ func test_dialogue_auto_advance_setting_and_continue_indicator() -> void:
 	GameSettings.reset_defaults()
 
 
-## Una ferida petita no ha de gastar el kit gran, i una de gran no s'ha de
-## tapar amb una bena.
-func test_quick_heal_uses_the_item_that_fits_best() -> void:
+## La ranura ràpida usa exactament l'objecte que hi ha assignat, encara que
+## n'hi hagi un altre de millor a l'inventari.
+func test_hotbar_uses_exactly_the_assigned_consumable() -> void:
 	GameState.inventory.clear(true)
 	GameState.inventory.force_add_item(ItemDB.kit_primers_auxilis(), 1)
 	GameState.inventory.force_add_item(ItemDB.banda_medicinal(), 1)
 	GameState.health.revive(1.0)
 	var full := GameState.health.max_hp()
-	GameState.health.revive((full - 30.0) / full)
-	GameState.quick_use_healing()
-	assert_eq(GameState.inventory.count_of(&"kit_primers_auxilis"), 1, "Per 30 PV no es gasta el kit")
-	assert_eq(GameState.inventory.count_of(&"banda_medicinal"), 0, "Per 30 PV toca la bena")
-	GameState.inventory.force_add_item(ItemDB.banda_medicinal(), 1)
 	GameState.health.revive((full - 75.0) / full)
-	GameState.quick_use_healing()
-	assert_eq(GameState.inventory.count_of(&"kit_primers_auxilis"), 0, "Per 75 PV toca el kit")
+	assert_true(GameState.assign_hotbar(4, ItemDB.banda_medicinal()))
+	assert_true(bool(GameState.use_hotbar(4).get("ok", false)))
+	assert_eq(GameState.inventory.count_of(&"banda_medicinal"), 0,
+		"La ranura ràpida ha de gastar la banda assignada")
+	assert_eq(GameState.inventory.count_of(&"kit_primers_auxilis"), 1,
+		"El kit que no estava assignat no s'ha de tocar")
 	GameState.inventory.clear(true)
 	GameState.health.revive(1.0)
