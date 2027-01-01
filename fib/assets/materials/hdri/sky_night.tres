@@ -1,12 +1,11 @@
-[gd_resource type="Sky" load_steps=3 format=3]
+[gd_resource type="Sky" format=3 uid="uid://dwfwe1uxbt32f"]
 
-[ext_resource type="Texture2D" path="res://assets/materials/hdri/satara_night_no_lamps_2k.hdr" id="1_pano"]
+[ext_resource type="Texture2D" uid="uid://ddpullqadners" path="res://assets/materials/hdri/satara_night_no_lamps_2k.hdr" id="1_pano"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoMat_night"]
 panorama = ExtResource("1_pano")
-energy_multiplier = 1.0
 
 [resource]
 sky_material = SubResource("PanoMat_night")
-radiance_size = 4
 process_mode = 1
+radiance_size = 4

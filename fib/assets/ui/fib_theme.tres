@@ -1,12 +1,12 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://coobecklmmeje"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/switch_on.svg" id="1_uk3st"]
-[ext_resource type="Texture2D" path="res://assets/ui/switch_off.svg" id="2_cyqf5"]
-[ext_resource type="Texture2D" path="res://assets/ui/slider_grabber.svg" id="3_jwemc"]
-[ext_resource type="Texture2D" path="res://assets/ui/slider_grabber_hover.svg" id="4_l77ke"]
-[ext_resource type="Texture2D" path="res://assets/ui/arrow_down.svg" id="5_i18yg"]
-[ext_resource type="FontFile" path="res://assets/fonts/Limelight-Regular.ttf" id="6_kjt5w"]
-[ext_resource type="FontFile" path="res://assets/fonts/Barlow-Medium.ttf" id="7_psiw3"]
+[ext_resource type="Texture2D" uid="uid://yr8g1p8gkm7m" path="res://assets/ui/switch_on.svg" id="1_uk3st"]
+[ext_resource type="Texture2D" uid="uid://cva41blhhdbb4" path="res://assets/ui/switch_off.svg" id="2_cyqf5"]
+[ext_resource type="Texture2D" uid="uid://b7wsqm6eoka7s" path="res://assets/ui/slider_grabber.svg" id="3_jwemc"]
+[ext_resource type="Texture2D" uid="uid://b70ud3drepsty" path="res://assets/ui/slider_grabber_hover.svg" id="4_l77ke"]
+[ext_resource type="Texture2D" uid="uid://neqa606w0aaa" path="res://assets/ui/arrow_down.svg" id="5_i18yg"]
+[ext_resource type="FontFile" uid="uid://cpogq7ed7ivu7" path="res://assets/fonts/Limelight-Regular.ttf" id="6_kjt5w"]
+[ext_resource type="FontFile" uid="uid://d0adp2te2c5ue" path="res://assets/fonts/Barlow-Medium.ttf" id="7_psiw3"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uk3st"]
 content_margin_left = 18.0

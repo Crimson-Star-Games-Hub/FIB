@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "pilar",
   "drone_topic": "ha_sentit",
   "display_name": "Pilar",
@@ -10,25 +10,25 @@
   "nodes": {
     "successio_andres": {
       "speaker": "Pilar",
-      "text": "Així que vols que sigui el Rector qui prengui les regnes... Jo hi estic d'acord. És l'única persona que encara ens parla com a persones i no com a escombraries.\n\nDigues-li que la congregació hi serà.",
+      "text": "Així que vols que sigui el Rector qui governi... Estic d'acord.\n\nDigues-li que la congregació hi serà.",
       "effects": [{"flag": "successio_andres_congregacio", "value": true}],
       "choices": [
-        {"label": "Per què el Rector i no un altre?", "next": "successio_andres_perque"},
-        {"label": "Li ho diré.", "next": null}
+        {"label": "Que en penses d'ell?", "next": "successio_andres_perque"},
+        {"label": "Li diré.", "next": null}
       ]
     },
     "successio_andres_perque": {
       "speaker": "Pilar",
-      "text": "Perquè el Rector Andrés no ens mira com a números. Quan la gent no tenia res per menjar, ell va buidar la dispensa de l'església sense preguntar qui resava i qui no.\n\nEn Carlos ens faria dormir amb por, i el Doctor Garcia és bona gent, però no sap com es governa un poble. El Rector, almenys, escolta abans de condemnar. Digues-li que la congregació hi serà.",
+      "text": "El Rector Andrés es preocupa de veritat per nosaltres. Quan la gent no tenia res per menjar, ell va buidar la dispensa de l'església, a tothom per igual.\n\nEn Carlos és un salvatge, igual que ho era l'Alcalde, i el Doctor Garcia és bona gent, però no sap com es governa un poble. ",
       "choices": [
-        {"label": "Li ho diré.", "next": null}
+        {"label": "Estic d'acord.", "next": null}
       ]
     },
     "inici": {
       "speaker": "Pilar",
-      "text": "Si véns a esperar l'autobús, seu. Fa anys que no passa, però jo segueixo aquí cada dia. Algú ha de mantenir la parada viva.",
+      "text": "M'agrada aquesta parada de bus. La meva àvia deia que per aquí passava un que et portava cap a la ciutat.\n\nJo m'assec aquí perquè hi ha ombra.",
       "choices": [
-        {"label": "Per què hi continues esperant?", "next": "bus"},
+        {"label": "No tens res més a fer?", "next": "bus"},
         {"label": "Et vaig veure a l'església.", "next": "esglesia"},
         {"label": "Què se sap de la història del Raso?", "next": "passat"},
         {"label": "Adéu.", "next": null}
@@ -36,21 +36,21 @@
     },
     "bus": {
       "speaker": "Pilar",
-      "text": "Perquè si deixo d'esperar, vol dir que accepto que no queda cap lloc on anar. A més, mentre espero vigilo el carrer. La gent del Raso no ho diu, però agraeix que algú miri per tots nosaltres.",
+      "text": "No, res més. Les meves mans ja no donen per més, i els meus genolls tremolen. \n\nA més, mentre espero vigilo el carrer.",
       "choices": [
         {"label": "Continuar.", "next": "inici"}
       ]
     },
     "esglesia": {
       "speaker": "Pilar",
-      "text": "Sí. A mig matí i al capvespre vaig a l'església a resar una estona. El rector Andrés és l'única persona que encara ens parla com si no fóssim escombraries.\n\nLa resta del dia sóc aquí. Els morts ja tenen prou companyia allà baix.",
+      "text": "Sí. A mig matí i al capvespre vaig a l'església a resar una estona. El rector Andrés és l'única persona que encara ens parla com si no fóssim escombraries.\n\nLa resta del dia sóc aquí.",
       "choices": [
         {"label": "Continuar.", "next": "inici"}
       ]
     },
     "passat": {
       "speaker": "Pilar",
-      "text": "Quan manaven els Vàndalos, no podies ni pujar a un autobús sense el seu permís. Després van arribar l'Alcalde i en Carlos i els van fer fora. La gent diu que ens van salvar, i potser és veritat.\n\nPerò ningú no sap d'on surten ni què volen de debò. Jo els dono les gràcies i no els giro l'esquena. No és el mateix que fiar-se'n.",
+      "text": "Suposo que ja t'ho hauran explicat. Prefereixo no pensar-hi. Va ser una època molt dura.\n\nTot va canviar quan van arribar l'Alcalde i en Carlos i van fer fora els Vàndalos.\n\n",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

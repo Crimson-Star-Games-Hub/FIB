@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "raso_guarda",
   "display_name": "Guàrdia de El Raso",
   "start_node": "greeting",
@@ -22,7 +22,7 @@
     },
     "alcalde": {
       "speaker": "Guàrdia",
-      "text": "L'Alcalde. Té l'Ajuntament, el grup electrogen i les claus del poble. No t'hi enfrontis a la lleugera... però tampoc li ho posis massa fàcil.",
+      "text": "L'Alcalde. Té l'Ajuntament. No t'hi enfrontis a la lleugera... és un home fort i astut.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

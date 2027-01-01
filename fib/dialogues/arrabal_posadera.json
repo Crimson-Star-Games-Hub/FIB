@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "caos_arrabal", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "caos_arrabal", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "arrabal_posadera",
   "drone_topic": "ignorant",
   "display_name": "La Encarna",
@@ -26,7 +26,7 @@
     },
     "paquet": {
       "speaker": "La Encarna",
-      "text": "Hi diu «La Sombra, estación». I pesa com pesen els remeis, que n'he carregat prou. La Tomasa, aquí al costat, en faria més profit.\n\nJo no l'he obert ni et dic què n'has de fer. Que desaparegui, i la moto és teva.",
+      "text": "Hi diu «La Sombra, estación». I pesa com pesen els pecats, que n'he carregat prou. La Tomasa, aquí al costat, en faria més profit.\n\nJo no l'he obert ni et dic què n'has de fer. Que desaparegui, i la moto és teva.",
       "choices": [
         {"label": "Dona-me'l.", "effects": [{"flag": "paquet_encarrec"}], "next": null},
         {"label": "M'ho pensaré.", "next": null}
@@ -34,7 +34,7 @@
     },
     "moto_teva": {
       "speaker": "La Encarna",
-      "text": "No em diguis a qui. Si no ho sé, no se m'escaparà.\n\nLa moto és a l'entrada del barri, que l'he feta treure del corral. Les gallines ponien al sidecar: mira-hi abans de seure.",
+      "text": "No em diguis a qui. Si no ho sé, no se m'escaparà.\n\nLa moto és a l'entrada del barri, que l'he feta treure del corral. Les gallines ponien ous al sidecar: mira bé abans de seure.",
       "effects": [{"flag": "moto_donada"}, {"claim_quest_reward": "paquet_perdut"}, {"give_vehicle": "moto"}],
       "choices": [
         {"label": "Gràcies, Encarna.", "next": null}
@@ -50,7 +50,7 @@
     },
     "dormir": {
       "speaker": "La Encarna",
-      "text": "Aquí s'hi menja i es descansa una estona. Per dormir són deu vaines, i la barraca la tens compartida amb tres desconeguts.",
+      "text": "Aquí s'hi menja i es descansa una estona. Per dormir són deu vaines, i la barraca és compartida amb tres persones més.",
       "choices": [
         {"label": "Dormir fins al matí. [10 Vaines]", "condition": {"vaines": 10, "can_rest": true}, "next": null, "effects": [{"spend_vaines": 10}, {"rest": 7}]},
         {"label": "Dormir fins al vespre. [10 Vaines]", "condition": {"vaines": 10, "can_rest": true}, "next": null, "effects": [{"spend_vaines": 10}, {"rest": 20}]},

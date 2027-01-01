@@ -5,432 +5,432 @@
   "display_name": "Manuela",
   "start_node": "inici",
   "nodes": {
-    "inici": {
-      "speaker": "Manuela",
-      "text": "Una ració per persona i dia. Si dius que no has menjat, t'ho apuntaré igualment.",
-      "text_variants": [
-        {
-          "condition": {
-            "flag": "camioneta_robada"
-          },
-          "text": "Per a tu no hi ha ració. Diré que s'ha acabat, i tu diràs que ho entens."
-        },
-        {
-          "condition": {
-            "flag": "manuela_cobrat"
-          },
-          "text": "Avui hi ha taronja al sac. Me n'he quedat la pell, que fa olor de casa."
-        },
-        {
-          "condition": {
-            "all": [
-              {
-                "flag": "camioneta_engegada"
-              },
-              {
-                "flag": "manuela_pare",
-                "value": false
-              }
-            ]
-          },
-          "text": "L'he sentit des d'aquí. Aquell motor.\n\nHe sortit corrents, i no era ell."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Doncs dóna-me-la.",
-          "condition": {
-            "all": [
-              {
-                "daily": "racio_granada"
-              },
-              {
-                "flag": "camioneta_robada",
-                "value": false
-              }
-            ]
-          },
-          "effects": [
-            {
-              "daily": "racio_granada"
-            },
-            {
-              "item": "racio",
-              "count": 1
-            }
-          ],
-          "next": "racio"
-        },
-        {
-          "label": "De qui és la camioneta del carrer?",
-          "condition": {
-            "all": [
-              {
-                "flag": "manuela_pare",
-                "value": false
-              },
-              {
-                "flag": "camioneta_engegada",
-                "value": false
-              }
-            ]
-          },
-          "next": "camioneta"
-        },
-        {
-          "label": "La camioneta era del teu pare?",
-          "condition": {
-            "all": [
-              {
-                "flag": "camioneta_engegada"
-              },
-              {
-                "flag": "manuela_pare",
-                "value": false
-              }
-            ]
-          },
-          "next": "camioneta_presa"
-        },
-        {
-          "label": "Abans parlaves d'uns pinyols.",
-          "condition": {
-            "all": [
-              {
-                "flag": "manuela_pare"
-              },
-              {
-                "flag": "granada_llavors_encarrec",
-                "value": false
-              },
-              {
-                "flag": "camioneta_robada",
-                "value": false
-              }
-            ]
-          },
-          "next": "favor"
-        },
-        {
-          "label": "Els pinyols ja són a terra.",
-          "condition": {
-            "reward_pending": "llavors_taronger"
-          },
-          "next": "fet"
-        },
-        {
-          "label": "No ha quedat ningú per plantar-les.",
-          "condition": {
-            "all": [
-              {
-                "flag": "granada_llavors_encarrec"
-              },
-              {
-                "flag": "llavors_entregades",
-                "value": false
-              },
-              {
-                "flag": "paco_mort"
-              },
-              {
-                "flag": "arrabal_latomasa_mort"
-              }
-            ]
-          },
-          "next": "ningu"
-        },
-        {
-          "label": "Busco un home que ve d'El Raso.",
-          "condition": {
-            "all": [
-              {
-                "any": [
-                  {
-                    "flag": "alcalde_marxat"
-                  },
-                  {
-                    "flag": "granada_alcalde_trampa"
-                  }
-                ]
-              },
-              {
-                "flag": "alcalde_mort",
-                "value": false
-              }
-            ]
-          },
-          "next": "home"
-        },
-        {
-          "label": "Tothom menja de franc?",
-          "next": "franc"
-        },
-        {
-          "label": "Adéu.",
-          "next": null
-        }
-      ]
-    },
-    "racio": {
-      "speaker": "Manuela",
-      "text": "Signa. Una creu també val; la meitat signen amb una creu i saben escriure.",
-      "choices": [
-        {
-          "label": "Una altra cosa.",
-          "next": "inici"
-        },
-        {
-          "label": "Gràcies.",
-          "next": null
-        }
-      ]
-    },
-    "franc": {
-      "speaker": "Manuela",
-      "text": "Ningú no menja de franc. Aquí es paga no preguntant.\n\nTu ja en deus un.",
-      "choices": [
-        {
-          "label": "Una altra cosa.",
-          "next": "inici"
-        }
-      ]
-    },
-    "home": {
-      "speaker": "Manuela",
-      "text": "D'El Raso no n'ha arribat cap. Quan arriben de fora passen per aquí primer, perquè vénen amb gana.",
-      "text_variants": [
-        {
-          "condition": {
-            "flag": "granada_alcalde_mort"
-          },
-          "text": "Ja no el trobaràs. M'han fet tornar la seva ració al sac."
-        },
-        {
-          "condition": {
-            "flag": "granada_alcalde_hi_es"
-          },
-          "text": "Un que renega? Va passar per aquí i va voler pagar la ració. Li vaig dir que era gratis i es va ofendre.\n\nPuja fins a dalt de tot. Seu al banc de davant del Consell."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Una altra cosa.",
-          "next": "inici"
-        }
-      ]
-    },
-    "camioneta": {
-      "speaker": "Manuela",
-      "text": "Del meu pare. Portava taronges de La Vega cada dijous.",
-      "effects": [],
-      "choices": [
-        {
-          "label": "I on és ara?",
-          "next": "pare"
-        },
-        {
-          "label": "Una altra cosa.",
-          "next": "inici"
-        }
-      ]
-    },
-    "camioneta_presa": {
-      "speaker": "Manuela",
-      "text": "Sí. Portava taronges de La Vega cada dijous. Jo li deia que aquell motor el mataria.\n\nNo ho va fer el motor.",
-      "choices": [
-        {
-          "label": "No sabia que era teva. Què li va passar?",
-          "next": "pare"
-        },
-        {
-          "label": "Ara és meva.",
-          "effects": [
-            {
-              "flag": "camioneta_robada"
-            },
-            {
-              "flag": "manuela_pare"
-            }
-          ],
-          "next": "robada"
-        }
-      ]
-    },
-    "robada": {
-      "speaker": "Manuela",
-      "text": "D'acord.\n\nEl següent.",
-      "choices": [
-        {
-          "label": "…",
-          "next": null
-        }
-      ]
-    },
-    "pare": {
-      "speaker": "Manuela",
-      "text": "Un matí va pujar pel seu peu amb la mà a la butxaca, i el van baixar entre dos. Al paper hi diu «cor».\n\nA la butxaca hi portava pinyols. De taronja. Les taronges poden sortir de Granada; els pinyols, no.",
-      "effects": [
-        {
-          "flag": "manuela_pare"
-        }
-      ],
-      "choices": [
-        {
-          "label": "I els pinyols?",
-          "next": "favor"
-        },
-        {
-          "label": "Ho sento.",
-          "next": "sento"
-        }
-      ]
-    },
-    "sento": {
-      "speaker": "Manuela",
-      "text": "Ja. Aquí tothom ho sent molt, i molt fluix.",
-      "choices": [
-        {
-          "label": "I els pinyols?",
-          "next": "favor"
-        },
-        {
-          "label": "Adéu.",
-          "next": null
-        }
-      ]
-    },
-    "favor": {
-      "speaker": "Manuela",
-      "text": "Me'ls van tornar amb la roba. No els van comptar: els guàrdies són de ciutat.\n\nEn tinc onze. Vull que siguin a terra, en algun lloc on ningú els hagi de demanar permís. Un home amb un hort, una dona que curi gent. M'és igual.\n\nI la camioneta, si la fas anar, te la quedes. Li vaig treure la corretja perquè ningú no se l'emportés.",
-      "text_variants": [
-        {
-          "condition": {
-            "flag": "camioneta_engegada"
-          },
-          "text": "Me'ls van tornar amb la roba. No els van comptar: els guàrdies són de ciutat.\n\nEn tinc onze. Vull que siguin a terra, en algun lloc on ningú els hagi de demanar permís. Un home amb un hort, una dona que curi gent. M'és igual.\n\nLa camioneta queda-te-la. Però porta'ls amb ella."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Dóna-me'ls.",
-          "effects": [
-            {
-              "flag": "granada_llavors_encarrec"
-            },
-            {
-              "flag": "camioneta_permis"
-            },
-            {
-              "item": "corretja_motor",
-              "count": 1
-            }
-          ],
-          "next": "accepta"
-        },
-        {
-          "label": "És massa risc.",
-          "next": "risc"
-        }
-      ]
-    },
-    "accepta": {
-      "speaker": "Manuela",
-      "text": "Dins del pa. Ningú no mira mai dins del pa del Tecnat, perquè tothom ja sap què hi ha.\n\nI aquí tens la corretja. Tensa-la bé. Ell sempre se'n descuidava.",
-      "text_variants": [
-        {
-          "condition": {
-            "flag": "camioneta_engegada"
-          },
-          "text": "Dins del pa. Ningú no mira mai dins del pa del Tecnat, perquè tothom ja sap què hi ha.\n\nI té la corretja vella, de recanvi. Ell sempre en portava dues."
-        }
-      ],
-      "choices": [
-        {
-          "label": "Hi seran.",
-          "next": null
-        }
-      ]
-    },
-    "risc": {
-      "speaker": "Manuela",
-      "text": "Sí. Ell també ho deia, cada dijous.",
-      "choices": [
-        {
-          "label": "Una altra cosa.",
-          "next": "inici"
-        },
-        {
-          "label": "Adéu.",
-          "next": null
-        }
-      ]
-    },
-    "ningu": {
-      "speaker": "Manuela",
-      "text": "Doncs llença'ls pel camí. De debò. Per la finestra, on hi hagi terra.\n\nAlgun sortirà tort. Com tot.",
-      "effects": [
-        {
-          "flag": "llavors_entregades"
-        },
-        {
-          "flag": "llavors_desti",
-          "value": "cami"
-        }
-      ],
-      "choices": [
-        {
-          "label": "Ho faré.",
-          "next": null
-        }
-      ]
-    },
-    "fet": {
-      "speaker": "Manuela",
-      "text": "On?",
-      "choices": [
-        {
-          "label": "Pel camí.",
-          "condition": {
-            "flag": "llavors_desti",
-            "value": "cami"
-          },
-          "next": "fet_fi"
-        },
-        {
-          "label": "A l'hort d'en Paco, a El Raso. Amb una vaca que se'ls mira.",
-          "condition": {
-            "flag": "llavors_desti",
-            "value": "paco"
-          },
-          "next": "fet_fi"
-        },
-        {
-          "label": "A El Arrabal, darrere de la barraca d'una curandera.",
-          "condition": {
-            "flag": "llavors_desti",
-            "value": "tomasa"
-          },
-          "next": "fet_fi"
-        }
-      ]
-    },
-    "fet_fi": {
-      "speaker": "Manuela",
-      "text": "No ploro. És la taronja, que esquitxa.\n\nTé. És el que m'hauria gastat en flors, i aquí les flors les posen ells.",
-      "effects": [
-        {
-          "claim_quest_reward": "llavors_taronger"
-        },
-        {
-          "flag": "manuela_cobrat"
-        }
-      ],
-      "choices": [
-        {
-          "label": "Cuida't.",
-          "next": null
-        }
-      ]
-    }
+	"inici": {
+	  "speaker": "Manuela",
+	  "text": "Una ració per persona i dia. Si dius que no has menjat, t'ho apuntaré igualment.",
+	  "text_variants": [
+		{
+		  "condition": {
+			"flag": "camioneta_robada"
+		  },
+		  "text": "Per a tu no hi ha ració. Diré que s'ha acabat, i tu diràs que ho entens."
+		},
+		{
+		  "condition": {
+			"flag": "manuela_cobrat"
+		  },
+		  "text": "Avui hi ha taronja al sac. Me n'he quedat la pell, que fa olor de casa."
+		},
+		{
+		  "condition": {
+			"all": [
+			  {
+				"flag": "camioneta_engegada"
+			  },
+			  {
+				"flag": "manuela_pare",
+				"value": false
+			  }
+			]
+		  },
+		  "text": "L'he sentit des d'aquí. Aquell motor.\n\nHe sortit corrents, i no era ell."
+		}
+	  ],
+	  "choices": [
+		{
+		  "label": "Doncs dóna-me-la.",
+		  "condition": {
+			"all": [
+			  {
+				"daily": "racio_granada"
+			  },
+			  {
+				"flag": "camioneta_robada",
+				"value": false
+			  }
+			]
+		  },
+		  "effects": [
+			{
+			  "daily": "racio_granada"
+			},
+			{
+			  "item": "racio",
+			  "count": 1
+			}
+		  ],
+		  "next": "racio"
+		},
+		{
+		  "label": "De qui és la camioneta del carrer?",
+		  "condition": {
+			"all": [
+			  {
+				"flag": "manuela_pare",
+				"value": false
+			  },
+			  {
+				"flag": "camioneta_engegada",
+				"value": false
+			  }
+			]
+		  },
+		  "next": "camioneta"
+		},
+		{
+		  "label": "La camioneta era del teu pare?",
+		  "condition": {
+			"all": [
+			  {
+				"flag": "camioneta_engegada"
+			  },
+			  {
+				"flag": "manuela_pare",
+				"value": false
+			  }
+			]
+		  },
+		  "next": "camioneta_presa"
+		},
+		{
+		  "label": "Abans parlaves d'uns pinyols.",
+		  "condition": {
+			"all": [
+			  {
+				"flag": "manuela_pare"
+			  },
+			  {
+				"flag": "granada_llavors_encarrec",
+				"value": false
+			  },
+			  {
+				"flag": "camioneta_robada",
+				"value": false
+			  }
+			]
+		  },
+		  "next": "favor"
+		},
+		{
+		  "label": "Els pinyols ja són a terra.",
+		  "condition": {
+			"reward_pending": "llavors_taronger"
+		  },
+		  "next": "fet"
+		},
+		{
+		  "label": "No ha quedat ningú per plantar-les.",
+		  "condition": {
+			"all": [
+			  {
+				"flag": "granada_llavors_encarrec"
+			  },
+			  {
+				"flag": "llavors_entregades",
+				"value": false
+			  },
+			  {
+				"flag": "paco_mort"
+			  },
+			  {
+				"flag": "arrabal_latomasa_mort"
+			  }
+			]
+		  },
+		  "next": "ningu"
+		},
+		{
+		  "label": "Busco un home que ve d'El Raso.",
+		  "condition": {
+			"all": [
+			  {
+				"any": [
+				  {
+					"flag": "alcalde_marxat"
+				  },
+				  {
+					"flag": "granada_alcalde_trampa"
+				  }
+				]
+			  },
+			  {
+				"flag": "alcalde_mort",
+				"value": false
+			  }
+			]
+		  },
+		  "next": "home"
+		},
+		{
+		  "label": "Tothom menja de franc?",
+		  "next": "franc"
+		},
+		{
+		  "label": "Adéu.",
+		  "next": null
+		}
+	  ]
+	},
+	"racio": {
+	  "speaker": "Manuela",
+	  "text": "Signa. Una creu també val; la meitat signen amb una creu i saben escriure.",
+	  "choices": [
+		{
+		  "label": "Una altra cosa.",
+		  "next": "inici"
+		},
+		{
+		  "label": "Gràcies.",
+		  "next": null
+		}
+	  ]
+	},
+	"franc": {
+	  "speaker": "Manuela",
+	  "text": "Ningú no menja de franc. Aquí es paga no preguntant.\n\nTu ja en deus un.",
+	  "choices": [
+		{
+		  "label": "Una altra cosa.",
+		  "next": "inici"
+		}
+	  ]
+	},
+	"home": {
+	  "speaker": "Manuela",
+	  "text": "D'El Raso no n'ha arribat cap. Quan arriben de fora passen per aquí primer, perquè vénen amb gana.",
+	  "text_variants": [
+		{
+		  "condition": {
+			"flag": "granada_alcalde_mort"
+		  },
+		  "text": "Ja no el trobaràs. M'han fet tornar la seva ració al sac."
+		},
+		{
+		  "condition": {
+			"flag": "granada_alcalde_hi_es"
+		  },
+		  "text": "Un que renega? Va passar per aquí i va voler pagar la ració. Li vaig dir que era gratis i es va ofendre.\n\nPuja fins a dalt de tot. Seu al banc de davant del Consell."
+		}
+	  ],
+	  "choices": [
+		{
+		  "label": "Una altra cosa.",
+		  "next": "inici"
+		}
+	  ]
+	},
+	"camioneta": {
+	  "speaker": "Manuela",
+	  "text": "Del meu pare. Portava taronges de La Vega cada dijous.",
+	  "effects": [],
+	  "choices": [
+		{
+		  "label": "I on és ara?",
+		  "next": "pare"
+		},
+		{
+		  "label": "Una altra cosa.",
+		  "next": "inici"
+		}
+	  ]
+	},
+	"camioneta_presa": {
+	  "speaker": "Manuela",
+	  "text": "Sí. Portava taronges de La Vega cada dijous. Jo li deia que aquell motor el mataria.\n\nNo ho va fer el motor.",
+	  "choices": [
+		{
+		  "label": "No sabia que era teva. Què li va passar?",
+		  "next": "pare"
+		},
+		{
+		  "label": "Ara és meva.",
+		  "effects": [
+			{
+			  "flag": "camioneta_robada"
+			},
+			{
+			  "flag": "manuela_pare"
+			}
+		  ],
+		  "next": "robada"
+		}
+	  ]
+	},
+	"robada": {
+	  "speaker": "Manuela",
+	  "text": "D'acord.\n\nEl següent.",
+	  "choices": [
+		{
+		  "label": "…",
+		  "next": null
+		}
+	  ]
+	},
+	"pare": {
+	  "speaker": "Manuela",
+	  "text": "Un matí va pujar pel seu peu amb la mà a la butxaca, i el van baixar entre dos. Al paper hi diu «cor».\n\nA la butxaca hi portava pinyols. De taronja. Les taronges poden sortir de Granada; els pinyols, no.",
+	  "effects": [
+		{
+		  "flag": "manuela_pare"
+		}
+	  ],
+	  "choices": [
+		{
+		  "label": "I els pinyols?",
+		  "next": "favor"
+		},
+		{
+		  "label": "Ho sento.",
+		  "next": "sento"
+		}
+	  ]
+	},
+	"sento": {
+	  "speaker": "Manuela",
+	  "text": "Ja. Aquí tothom ho sent molt, i molt fluix.",
+	  "choices": [
+		{
+		  "label": "I els pinyols?",
+		  "next": "favor"
+		},
+		{
+		  "label": "Adéu.",
+		  "next": null
+		}
+	  ]
+	},
+	"favor": {
+	  "speaker": "Manuela",
+	  "text": "Me'ls van tornar amb la roba. No els van comptar: els guàrdies són de ciutat.\n\nEn tinc onze. Vull que siguin a terra, en algun lloc on ningú els hagi de demanar permís. Un home amb un hort, una dona que curi gent. M'és igual.\n\nI la camioneta, si la fas anar, te la quedes. Li vaig treure la corretja perquè ningú no se l'emportés.",
+	  "text_variants": [
+		{
+		  "condition": {
+			"flag": "camioneta_engegada"
+		  },
+		  "text": "Me'ls van tornar amb la roba. No els van comptar: els guàrdies són de ciutat.\n\nEn tinc onze. Vull que siguin a terra, en algun lloc on ningú els hagi de demanar permís. Un home amb un hort, una dona que curi gent. M'és igual.\n\nLa camioneta queda-te-la. Però porta'ls amb ella."
+		}
+	  ],
+	  "choices": [
+		{
+		  "label": "Dóna-me'ls.",
+		  "effects": [
+			{
+			  "flag": "granada_llavors_encarrec"
+			},
+			{
+			  "flag": "camioneta_permis"
+			},
+			{
+			  "item": "corretja_motor",
+			  "count": 1
+			}
+		  ],
+		  "next": "accepta"
+		},
+		{
+		  "label": "És massa risc.",
+		  "next": "risc"
+		}
+	  ]
+	},
+	"accepta": {
+	  "speaker": "Manuela",
+	  "text": "Dins del pa. Ningú no mira mai dins del pa del Tecnat, perquè tothom ja sap què hi ha.\n\nI aquí tens la corretja. Tensa-la bé. Ell sempre se'n descuidava.",
+	  "text_variants": [
+		{
+		  "condition": {
+			"flag": "camioneta_engegada"
+		  },
+		  "text": "Dins del pa. Ningú no mira mai dins del pa del Tecnat, perquè tothom ja sap què hi ha.\n\nI té la corretja vella, de recanvi. Ell sempre en portava dues."
+		}
+	  ],
+	  "choices": [
+		{
+		  "label": "Hi seran.",
+		  "next": null
+		}
+	  ]
+	},
+	"risc": {
+	  "speaker": "Manuela",
+	  "text": "Sí. Ell també ho deia, cada dijous.",
+	  "choices": [
+		{
+		  "label": "Una altra cosa.",
+		  "next": "inici"
+		},
+		{
+		  "label": "Adéu.",
+		  "next": null
+		}
+	  ]
+	},
+	"ningu": {
+	  "speaker": "Manuela",
+	  "text": "Doncs llença'ls pel camí. De debò. Per la finestra, on hi hagi terra.\n\nAlgun sortirà tort. Com tot.",
+	  "effects": [
+		{
+		  "flag": "llavors_entregades"
+		},
+		{
+		  "flag": "llavors_desti",
+		  "value": "cami"
+		}
+	  ],
+	  "choices": [
+		{
+		  "label": "Ho faré.",
+		  "next": null
+		}
+	  ]
+	},
+	"fet": {
+	  "speaker": "Manuela",
+	  "text": "On?",
+	  "choices": [
+		{
+		  "label": "Pel camí.",
+		  "condition": {
+			"flag": "llavors_desti",
+			"value": "cami"
+		  },
+		  "next": "fet_fi"
+		},
+		{
+		  "label": "A l'hort d'en Paco, a El Raso. Amb una vaca que se'ls mira.",
+		  "condition": {
+			"flag": "llavors_desti",
+			"value": "paco"
+		  },
+		  "next": "fet_fi"
+		},
+		{
+		  "label": "A El Arrabal, darrere de la barraca d'una curandera.",
+		  "condition": {
+			"flag": "llavors_desti",
+			"value": "tomasa"
+		  },
+		  "next": "fet_fi"
+		}
+	  ]
+	},
+	"fet_fi": {
+	  "speaker": "Manuela",
+	  "text": "No ploro. És la taronja, que esquitxa.\n\nTé. És el que m'hauria gastat en flors, i aquí les flors les posen ells.",
+	  "effects": [
+		{
+		  "claim_quest_reward": "llavors_taronger"
+		},
+		{
+		  "flag": "manuela_cobrat"
+		}
+	  ],
+	  "choices": [
+		{
+		  "label": "Cuida't.",
+		  "next": null
+		}
+	  ]
+	}
   }
 }

@@ -348,6 +348,23 @@ def dialogue_display_name(path: Path) -> str:
     return str(data.get("display_name", ""))
 
 
+def _same_speaker(speaker: str, display_name: str) -> bool:
+    """El `speaker` del node pot ser el nom curt del mateix NPC («Jove» per a
+    «Jove de El Raso», «Guàrdia» per a «Guàrdia de l'Alcalde»): compta com el
+    mateix si un nom normalitzat és prefix de l'altre. Un tercer personatge
+    («Voluntària de la parròquia» en un node de «Gent del govern») no ho és.
+    """
+    def norm(s: str) -> str:
+        s = s.strip().lower()
+        for a, b in (("à", "a"), ("è", "e"), ("é", "e"), ("í", "i"),
+                     ("ï", "i"), ("ò", "o"), ("ó", "o"), ("ú", "u")):
+            s = s.replace(a, b)
+        return " ".join(s.split())
+
+    sp, dn = norm(speaker), norm(display_name)
+    return sp == dn or dn.startswith(sp + " ") or sp.startswith(dn + " ")
+
+
 def collect_paragraphs(npc_id: str) -> list[tuple[str, int, str]]:
     """Retorna [(node_id, índex, text)] del diàleg d'un NPC.
 
@@ -377,7 +394,7 @@ def collect_paragraphs(npc_id: str) -> list[tuple[str, int, str]]:
                     speaker = override
             if speaker.strip().lower() == "narrador":
                 continue
-            if display_name and speaker != display_name:
+            if display_name and not _same_speaker(speaker, display_name):
                 continue
             out.append((node_id, index, paragraph))
     return out

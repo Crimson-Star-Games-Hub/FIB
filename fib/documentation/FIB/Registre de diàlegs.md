@@ -7,40 +7,40 @@ tags: [diàlegs, revisió]
 > [!warning] Pàgina generada — no l'editis a mà
 > La genera `python3 fib/tools/dialogue_review.py register`. L'estat de cada diàleg viu al camp `_review` del seu JSON a `fib/dialogues/`; actualitza'l amb `mark-reviewed`/`mark-pending` i torna a generar aquesta pàgina.
 
-**0/89 diàlegs revisats.** Flux de treball: [[Guia de diàlegs i lore]] §8.
+**31/89 diàlegs revisats.** Flux de treball: [[Guia de diàlegs i lore]] §8.
 
 ## El Raso
 
 | | Diàleg | Nom | Nodes | Origen (fitxer) | Estat |
 |---|---|---|---|---|---|
 | - [ ] | `acte_public_andres` | Acte públic del Rector Andrés | 9 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `alcalde` | Alcalde | 48 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `caos_control` | Vigilante de carreteres | 4 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `capella` | Rector Andrés | 45 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `carlos` | Carlos | 41 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `casa_intrusio` | Propietari | 1 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `casa_intrusio_reincident` | Propietari | 1 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `casa_intrusio_suborn_25` | Propietari | 2 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `casa_intrusio_suborn_40` | Propietari | 2 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `casa_intrusio_suborn_60` | Propietari | 2 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `conserves_nuria` | Nuria | 5 | martinator-cmd 2026-12-30 | pending |
-| - [ ] | `conserves_obrer` | Obrer de la conservera | 2 | martinator-cmd 2026-12-30 | pending |
-| - [ ] | `doctor_garcia` | Doctor Garcia | 59 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `feligres` | Feligrès | 5 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `guarda_ajuntament` | Guàrdia de l'Alcalde | 7 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `habitant_raso` | Habitant del Raso | 3 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `paco` | Paco | 7 | martinator-cmd 2026-12-31 | pending |
-| - [ ] | `pilar` | Pilar | 6 | LibSoc67 2026-12-26 | pending |
+| - [x] | `alcalde` | Alcalde | 48 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `caos_control` | Vigilante de carreteres | 4 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `capella` | Rector Andrés | 45 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `carlos` | Carlos | 41 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `casa_intrusio` | Propietari | 1 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `casa_intrusio_reincident` | Propietari | 1 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `casa_intrusio_suborn_25` | Propietari | 2 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `casa_intrusio_suborn_40` | Propietari | 2 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `casa_intrusio_suborn_60` | Propietari | 2 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `conserves_nuria` | Nuria | 5 | martinator-cmd 2026-12-30 | reviewed (2027-01-01, Marti) |
+| - [x] | `conserves_obrer` | Obrer de la conservera | 2 | martinator-cmd 2026-12-30 | reviewed (2027-01-01, Marti) |
+| - [x] | `doctor_garcia` | Doctor Garcia | 59 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `feligres` | Feligrès | 5 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `guarda_ajuntament` | Guàrdia de l'Alcalde | 7 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `habitant_raso` | Habitant del Raso | 3 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `paco` | Paco | 7 | martinator-cmd 2026-12-31 | reviewed (2027-01-01, Marti) |
+| - [x] | `pilar` | Pilar | 6 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
 | - [ ] | `raso_govern` | Gent del govern | 4 | martinator-cmd 2026-12-30 | pending |
-| - [ ] | `raso_guarda` | Guàrdia de El Raso | 3 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `raso_jove` | Jove de El Raso | 6 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `raso_pescador` | Pescador de El Raso | 9 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `raso_saunquejador` | Saquejador de El Raso | 6 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `raso_treballador` | Treballador del polígon | 6 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `raso_vei` | Veïnat de El Raso | 9 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `sargento` | Sargento | 24 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `vandal_guarda` | Vàndal vigilant | 7 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `vandal_lider` | Javier | 28 | LibSoc67 2026-12-26 | pending |
+| - [x] | `raso_guarda` | Guàrdia de El Raso | 3 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `raso_jove` | Jove de El Raso | 6 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `raso_pescador` | Pescador de El Raso | 9 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `raso_saunquejador` | Saquejador de El Raso | 6 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `raso_treballador` | Treballador del polígon | 6 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `raso_vei` | Veïnat de El Raso | 9 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `sargento` | Sargento | 24 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `vandal_guarda` | Vàndal vigilant | 7 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `vandal_lider` | Javier | 28 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
 
 ## La mansió · El Banquet
 
@@ -83,11 +83,11 @@ tags: [diàlegs, revisió]
 
 | | Diàleg | Nom | Nodes | Origen (fitxer) | Estat |
 |---|---|---|---|---|---|
-| - [ ] | `arrabal_curandera` | La Tomasa | 7 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `arrabal_mercader` | Mateo | 3 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `arrabal_posadera` | La Encarna | 6 | LibSoc67 2026-12-26 | pending |
-| - [ ] | `arrabal_vecina` | Supervivent de Ciudad Caos | 2 | martinator-cmd 2027-01-01 | pending |
-| - [ ] | `arrabal_vecino` | Supervivent de Ciudad Caos | 2 | LibSoc67 2026-12-26 | pending |
+| - [x] | `arrabal_curandera` | La Tomasa | 7 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `arrabal_mercader` | Mateo | 3 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `arrabal_posadera` | La Encarna | 6 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
+| - [x] | `arrabal_vecina` | Supervivent de Ciudad Caos | 2 | martinator-cmd 2027-01-01 | reviewed (2027-01-01, Marti) |
+| - [x] | `arrabal_vecino` | Supervivent de Ciudad Caos | 2 | LibSoc67 2026-12-26 | reviewed (2027-01-01, Marti) |
 
 ## Ciudad Caos · El Casco Viejo
 

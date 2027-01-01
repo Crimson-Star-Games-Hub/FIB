@@ -276,7 +276,7 @@ func test_director_plays_act_ambientally_and_handles_decision() -> void:
 	director._advance_beat()
 	assert_eq(director.last_subtitle_speaker, "Dona gran",
 		"La dona gran parla en el segon beat")
-	assert_contains(director.last_subtitle_text, "No volem canviar un Alcalde per un rector",
+	assert_contains(director.last_subtitle_text, "canviar un Alcalde per un rector",
 		"La frase del públic surt com a rèplica de la dona gran")
 	assert_eq(director.last_focus_role, "dona_gran",
 		"La mirada enfoca la dona gran quan parla")

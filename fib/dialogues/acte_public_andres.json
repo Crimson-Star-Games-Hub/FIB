@@ -15,7 +15,7 @@
 	"successio_andres_acte": {
 	  "beats": [
 		{"speaker": "rector", "text": "La Pilar ha parlat amb mi. Gran primer pas. La congregació és aquí darrere."},
-		{"speaker": "dona_gran", "text": "No volem canviar un Alcalde per un rector."},
+		{"speaker": "dona_gran", "text": "Que proposes, canviar un Alcalde per un rector?"},
 		{"speaker": "congregacio", "focus": "congregacio", "action": "murmur"}
 	  ],
 	  "decision": {"speaker": "rector", "prompt": "I jo també."}

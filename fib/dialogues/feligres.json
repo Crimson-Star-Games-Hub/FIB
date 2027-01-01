@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "feligres",
   "drone_topic": "ha_sentit",
   "display_name": "Feligrès",
@@ -10,7 +10,7 @@
   "nodes": {
     "primer": {
       "speaker": "Feligrès",
-      "text": "No ens miris així, foraster. Aquí no hi ha res a robar que no sigui fe.\n\nEsperem que el rector comenci la missa. És l'única hora de la setmana que no fa por.",
+      "text": "No ens miris així, foraster. Aquí no hi ha res per robar.\n\nEsperem que el rector comenci la missa. És l'única hora de la setmana en què ens sentim esperançats.",
       "choices": [
         {"label": "Què hi feu, aquí?", "next": "perque"},
         {"label": "Què se sap dels Vàndalos?", "next": "passat"},
@@ -19,14 +19,14 @@
     },
     "perque": {
       "speaker": "Feligrès",
-      "text": "Resar, fill meu. I escoltar. El rector diu que els morts no necessiten que els plorem, sinó que els recordem.\n\nNosaltres recordem els nostres. És l'únic que ens queda.",
+      "text": "Resar, fill meu. I escoltar. El rector diu que els morts necessiten que els recordem.\n\nI això fem. Recordem els nostres. Què més podem fer?",
       "choices": [
         {"label": "Continuar.", "next": "primer"}
       ]
     },
     "despres": {
       "speaker": "Feligrès",
-      "text": "Has baixat a les catacumbes? Llavors ja deus haver vist el que hi ha sota aquest poble.\n\nEl rector diu que els morts no fan mal. Jo no n'estic tan segur. Però mentre la campana soni, aquí dalt encara som vius.",
+      "text": "Has baixat a les catacumbes? Llavors ja deus haver vist el que hi ha sota aquest poble.\n\nNo et sabria dir si hi ha més mort abaix o a la superfície.",
       "choices": [
         {"label": "Què diu la gent de les catacumbes?", "next": "llegendes"},
         {"label": "Què se sap dels Vàndalos?", "next": "passat"},
@@ -42,7 +42,7 @@
     },
     "llegendes": {
       "speaker": "Feligrès",
-      "text": "Diuen que abans hi havia un passadís que arribava fins al mar. I que els primers rectors hi amagaven els nens quan els pirates atacaven El Raso.\n\nAra només hi queden ossos i espelmes. I, si em preguntes, millor que hi continuïn.",
+      "text": "Diuen que abans hi havia un passadís que arribava fins al mar. I que els primers rectors hi amagaven els nens quan els pirates atacaven El Raso.\n\nAra només hi queden ossos i espelmes.",
       "choices": [
         {"label": "Continuar.", "next": null}
       ]

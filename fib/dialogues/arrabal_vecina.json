@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "caos_arrabal", "origin_author": "martinator-cmd", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "caos_arrabal", "origin_author": "martinator-cmd", "origin_since": "2027-01-01", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "arrabal_vecina",
   "drone_topic": "ignorant",
   "display_name": "Supervivent de Ciudad Caos",
@@ -7,15 +7,15 @@
   "nodes": {
     "greeting": {
       "speaker": "Supervivent de Ciudad Caos",
-      "text": "Si vens per la font, fes cua com tothom. Si vens a mirar, mira cap amunt: dels balcons encara en cau algun tros.",
+      "text": "Si vens per agafar aigua de la font, fes cua com tothom. Si no, vigila i mira cap amunt, que de tant en tant cau algun tros dels balcons.",
       "choices": [
-        {"label": "Hi viu gent, allà dalt?", "next": "balcons"},
+        {"label": "Hi viu gent allà dalt?", "next": "balcons"},
         {"label": "Adéu.", "next": null}
       ]
     },
     "balcons": {
       "speaker": "Supervivent de Ciudad Caos",
-      "text": "Fins al quart, sí. Més amunt no hi puja ni l'aigua ni ningú que tingui dos dits de front. Quan plou, es triga una estona a saber quina escala ha sigut.",
+      "text": "Fins al quart, sí. Més amunt no hi puja ningú que tingui dos dits de front. No m'estranyaria que un dia d'aquests es caigui tot.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

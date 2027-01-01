@@ -1,24 +1,22 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "casa_intrusio_suborn_60",
   "display_name": "Propietari",
   "start_node": "inici",
   "nodes": {
     "inici": {
-      "text": "Aquesta casa no és teva. Què hi fas, aquí dins?\n\nTé les mans brutes de greix i no sembla tenir pressa a fer-te fora.",
-      "paragraph_speakers": ["Propietari", "narrador"],
+      "text": "Aquesta casa no és teva. Què hi fas, aquí dins?",
       "choices": [
-        {"label": "Sortir de la casa ara mateix.", "next": null, "action": "leave_house"},
+        {"label": "[ Sortir de la casa ]", "next": null, "action": "leave_house"},
         {"label": "No penso marxar. (ATACAR)", "next": null, "action": "combat"},
         {"label": "[ 60 Vaines ] Pren això i oblida't de mi.", "condition": {"vaines": 60}, "effects": [{"spend_vaines": 60}, {"flag": "casa_suborn_acceptat", "value": true}], "next": "suborn"}
       ]
     },
     "suborn": {
-      "text": "Es mira els diners i després a tu.\n\nSeixanta. Per això tanco els ulls una estona.\n\nPerò no em trenquis res. Si em trenques res, ho pagaràs tu.",
-      "paragraph_speakers": ["narrador", "Propietari", "Propietari"],
+      "text": "Seixanta. Bé.",
       "choices": [
-        {"label": "Sortir de la casa.", "next": null, "action": "leave_house"},
-        {"label": "Quedar-me a remenar.", "next": null}
+        {"label": "[ Sortir de la casa ]", "next": null, "action": "leave_house"},
+        {"label": "[ Quedar-se a furgar ]", "next": null}
       ]
     }
   }

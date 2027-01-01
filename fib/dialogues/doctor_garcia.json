@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "doctor_garcia",
   "drone_topic": "evasiu",
   "display_name": "Doctor Garcia",
@@ -46,7 +46,7 @@
   "nodes": {
 	"marxat_fi": {
 	  "speaker": "Doctor Garcia",
-	  "text": "M'han dit que l'Alcalde ha marxat del poble. Sigui quina sigui la feina que et va encarregar, sembla que la vas acabar. Me'n alegro per tu.\n\nAra el Raso haurà d'aprendre a viure sense ell.",
+	  "text": "M'han dit que l'Alcalde ha marxat del poble. Sigui quina sigui la feina que et va encarregar, sembla que la vas acabar. Me n'alegro per tu.\n\nAra el Raso haurà d'aprendre a viure sense ell.",
 	  "choices": [
 		{"label": "Adéu.", "next": null}
 	  ]
@@ -62,7 +62,7 @@
 	  "speaker": "Doctor Garcia",
 	  "text": "Hostia mira qui ha decidit despertar-se! Ei, ei, tranquil. No facis moviments bruscos. Portes una setmana en coma.",
 	  "choices": [
-		{"label": "Que... Que faig aquí?", "next": "explicacio"},
+		{"label": "Què... Què faig aquí?", "next": "explicacio"},
 		{"label": "Qui... Qui ets?", "next": "qui_ets"},
 		{"label": "Com em facis mal veuràs!", "next": "amenaca"}
 	  ]
@@ -84,14 +84,14 @@
 	},
 	"amenaca": {
 	  "speaker": "Doctor Garcia",
-	  "text": "No t'aconsello posar-te violent. Almenys, encara no, tenint en compte l'estat en el que estàs.\n\nA més, no et faré res. Si et volguessim mort, t'haguéssim deixat morir a la costa com tots els altres.",
+	  "text": "No t'aconsello posar-te violent. Almenys, encara no, tenint en compte l'estat en el que estàs.\n\nA més, no et faré res. Si et volguéssim mort, t'haguéssim deixat morir a la costa com tots els altres.",
 	  "choices": [
 		{"label": "Continuar.", "next": "wake"}
 	  ]
 	},
 	"seguir": {
 	  "speaker": "Doctor Garcia",
-	  "text": "De totes formes, et vam decidir rescatar. No va ser una decisió fàcil, la majoria volia matar-te i saquejar el vaixell. Però l'alcalde va insistir en donar-te un tractament fins que milloressis. Vaig acceptar.\n\nSabia que l'Alcalde et volia viu. Per això et vaig portar aquí, a casa meva, i et vaig deixar dormir al meu llit. Era la millor manera de protegir-te.\n\nL'Alcalde vol veure't. Ves a veure'l. Dirigeix-te a l'ajuntament, l'edifici de totxos de 4 plantes situat a la plaça, a la dreta de l'església. Allà t'estarà esperant.\n\nNo el facis esperar molt. No estic segur, però em sembla que pot saber alguna cosa del teu naufragi.",
+	  "text": "De totes formes, vam decidir rescatar-te. No va ser una decisió fàcil, la majoria volia matar-te i saquejar el vaixell. Però l'alcalde va insistir en donar-te un tractament fins que milloressis. Vaig acceptar.\n\nSabia que l'Alcalde et volia viu. Per això et vaig portar aquí, a casa meva, i et vaig deixar dormir al meu llit. Era la millor manera de protegir-te.\n\nL'Alcalde vol veure't. Ves a veure'l. Dirigeix-te a l'ajuntament, l'edifici de totxos de 4 plantes situat a la plaça, a la dreta de l'església. Allà t'estarà esperant.\n\nNo el facis esperar molt. No estic segur, però em sembla que pot saber alguna cosa del teu naufragi.",
 	  "effects": [{"flag": "knows_mayor", "value": true}, {"start_quest": "despertar"}],
 	  "choices": [
 		{"label": "D'acord, me'n vaig ja", "next": "reveure"},
@@ -137,14 +137,14 @@
 	},
 	"balas_fail": {
 	  "speaker": "Doctor Garcia",
-	  "text": "[ FRACÀS ] No, tinc por de que et disparis al peu amb aquestes bales.\n\nCuida't.",
+	  "text": "[ FRACÀS ] No, tinc por que et disparis al peu amb aquestes bales.\n\nCuida't.",
 	  "choices": [
 		{"label": "Adéu.", "next": null}
 	  ]
 	},
 	"after": {
 	  "speaker": "Doctor Garcia",
-	  "text": "Ja estàs dempeus. Me'n alegro. L'Alcalde t'espera a la recepció de l'ala est; no li agrada esperar. Si necessites alguna cosa, sóc aquí. I vigila amb qui et creues per aquests passadissos.",
+	  "text": "Ja estàs dempeus. Me n'alegro. L'Alcalde t'espera a la recepció de l'ala est; no li agrada esperar. Si necessites alguna cosa, sóc aquí. I vigila amb qui et creues per aquests passadissos.",
 	  "choices": [
 		{"label": "Qui és l'Alcalde?", "next": "mayor"},
 		{"label": "On és la recepció?", "next": "reception"},
@@ -177,16 +177,16 @@
 	  "speaker": "Doctor Garcia",
 	  "text": "Tornes a ser tu.",
 	  "choices": [
-		{"label": "Explica'm una mica més que és aquest lloc", "next": "lloc"},
-		{"label": "Explica'm una mica més de tu.", "next": "tu"},
-		{"label": "Adeu!", "condition": {"any": [{"flag": "doctor_garcia_gave_things", "value": true}, {"flag": "alcalde_marxat", "value": true}]}, "next": "comiat"},
-		{"label": "Adeu!", "condition": {"all": [{"flag": "alcalde_marxat", "value": false}, {"flag": "talked_president", "value": false}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "comiat_alcalde"},
-		{"label": "Adeu!", "condition": {"all": [{"flag": "alcalde_marxat", "value": false}, {"flag": "talked_president", "value": true}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "givethings_intro"}
+		{"label": "Explica'm una mica més què és aquest lloc?", "next": "lloc"},
+		{"label": "Explica'm una mica més de tu?", "next": "tu"},
+		{"label": "Adéu!", "condition": {"any": [{"flag": "doctor_garcia_gave_things", "value": true}, {"flag": "alcalde_marxat", "value": true}]}, "next": "comiat"},
+		{"label": "Adéu!", "condition": {"all": [{"flag": "alcalde_marxat", "value": false}, {"flag": "talked_president", "value": false}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "comiat_alcalde"},
+		{"label": "Adéu!", "condition": {"all": [{"flag": "alcalde_marxat", "value": false}, {"flag": "talked_president", "value": true}, {"flag": "doctor_garcia_gave_things", "value": false}]}, "next": "givethings_intro"}
 	  ]
 	},
 	"lloc": {
 	  "speaker": "Doctor Garcia",
-	  "text": "Això és el Raso, noi. No és l'infern, però tampoc s'allunya massa. La ciutat està plena de gent que només li importa els diners. Tampoc els culpo, el món és cruel.\n\nNingú ho admetrà, però som una colla de desesperats que intenta sobreviure com pot.\n\nEl Raso és bastant petit. Però no gaire lluny està Ciudad Caos. Em sembla que antigament, Ciudad Caos es deia \"Múrcia\" o alguna cosa per l'estil.",
+	  "text": "Això és el Raso, noi. No és l'infern, però tampoc s'allunya massa. La ciutat està plena de gent que només li importen els diners. Tampoc els culpo, el món és cruel.\n\nNingú ho admetrà, però som una colla de desesperats que intenta sobreviure com pot.\n\nEl Raso és bastant petit. Però no gaire lluny està Ciudad Caos. Em sembla que antigament, Ciudad Caos es deia \"Múrcia\" o alguna cosa per l'estil.",
 	  "choices": [
 		{"label": "Continuar.", "next": "pregunta2"}
 	  ]
@@ -216,7 +216,7 @@
 	},
 	"tu": {
 	  "speaker": "Doctor Garcia",
-	  "text": "Jej, no hi ha molt a dir. Vaig neixer a Torrevieja, a prop d'aquí. La meva família són Jesuïtes, i durant uns quants anys he estat el metge de capçalera dels Jesuïtes.\n\nEntre altres coses, els Jesuïtes tenen un programa gratuït de salut. Creuen que amb actes de Caritat accediran al paradís quan morin.",
+	  "text": "Jej, no hi ha molt a dir. Vaig néixer a Torrevieja, a prop d'aquí. La meva família són Jesuïtes, i durant uns quants anys he estat el metge de capçalera dels Jesuïtes.\n\nEntre altres coses, els Jesuïtes tenen un programa gratuït de salut. Creuen que amb actes de Caritat accediran al paradís quan morin.",
 	  "choices": [
 		{"label": "Creus que Déu existeix?", "next": "deu"},
 		{"label": "Sincerament, m'és igual.", "next": "igual"}
@@ -261,7 +261,7 @@
 	},
 	"givethings_intro": {
 	  "speaker": "Doctor Garcia",
-	  "text": "M'han dit que ja has parlat amb l'Alcalde. Espero que hagi anat bé. Sé que es millor no preguntar que t'ha demanat.",
+	  "text": "M'han dit que ja has parlat amb l'Alcalde. Espero que hagi anat bé. Sé que és millor no preguntar que t'ha demanat.",
 	  "choices": [
 		{"label": "He d'anar a un lloc perillós.", "next": "givethings_1"},
 		{"label": "No t'ho puc dir.", "next": "givethings_2"},
@@ -277,7 +277,7 @@
 	},
 	"givethings_2": {
 	  "speaker": "Doctor Garcia",
-	  "text": "Hm. Ho imaginava. L'Alcalde t'haurà demanat màxim secretisme.\n\nImagino que no serà alguna cosa fàcil, i que probablement tindràs alguna que altre ferida.\n\nDoncs per tal d'assegurar que acabis aquesta missió, tinc algunes coses que et poden anar bé.",
+	  "text": "Hm. Ho imaginava. L'Alcalde t'haurà demanat màxim secretisme.\n\nImagino que no serà alguna cosa fàcil, i que probablement tindràs alguna que altra ferida.\n\nDoncs per tal d'assegurar que acabis aquesta missió, tinc algunes coses que et poden anar bé.",
 	  "choices": [
 		{"label": "Continuar.", "next": "givethings_exec"}
 	  ]
@@ -366,7 +366,7 @@
 	},
 	"successio_garcia_disidents": {
 	  "speaker": "Doctor Garcia",
-	  "text": "Si et refereixes a la gent del camp, aquests Vàndals, tenen una porta oberta: deixar les armes i seure a taula. Si et refereixes als qui s'han acostumat a robar, se'ls jutgarà.",
+	  "text": "Si et refereixes a la gent del camp, aquests Vàndalos, tenen una porta oberta: deixar les armes i seure a taula. Si et refereixes als qui s'han acostumat a robar, se'ls jutgarà.",
 	  "choices": [
 		{"label": "Tornar a les preguntes.", "next": "successio_garcia_hub"}
 	  ]
@@ -469,7 +469,7 @@
 	},
 	"garcia_suport_vandals": {
 	  "speaker": "Doctor Garcia",
-	  "text": "Fas amb els Vàndalos? Així que vols que els doni suport. Saps que vaig ser el seu metge, oi?\n\n...\n\nSi és per aturar una massacre, pots comptar amb mi. Però no et pensis que això em converteix en un dels seus.",
+	  "text": "Comptes amb els Vàndalos? Així que vols que els doni suport. Saps que vaig ser el seu metge, oi?\n\n...\n\nSi és per aturar una massacre, pots comptar amb mi. Però no et pensis que això em converteix en un dels seus.",
 	  "choices": [
 		{"label": "[ Autoritat 15 o Medicina 10 ] En Javier necessita algú que els curi quan caiguin.", "condition": {"flag": "successio_garcia_suport_fallit", "value": false}, "check": {"any": [{"attr": "autoritat", "min": 15}, {"attr": "medicina", "min": 10}]}, "next": "garcia_suport_si", "next_fail": "garcia_suport_no", "effects": [{"flag": "successio_garcia_suport_via", "value": "skill"}], "fail_effects": [{"flag": "successio_garcia_suport_fallit", "value": true}]},
 		{"label": "[ 50 Vaines ] Pren això per comprar medicines i ajuda els ferits quan caiguin.", "condition": {"vaines": 50}, "next": "garcia_suport_si", "effects": [{"spend_vaines": 50}, {"flag": "successio_garcia_suport_via", "value": "pagat"}, {"flag": "successio_garcia_suport_vandals", "value": true}]},
@@ -487,7 +487,7 @@
 	},
 	"garcia_suport_perque": {
 	  "speaker": "Doctor Garcia",
-	  "text": "Perquè els vaig veure caure malalts i morir. Quan vaig arribar a El Raso, ells encara no eren el que van arribar a ser, i jo els vaig cosir les ferides quan la resta del poble els hauria executat.\n\nNo els absoldré del que van fer. Però si el que vols és impedir una massacre, algú haurà de ser a prop quan caiguin. Aquest algú soc jo.",
+	  "text": "Perquè els vaig veure caure malalts i morir. Quan vaig arribar a El Raso, ells encara no eren el que van arribar a ser, i jo els vaig cosir les ferides quan la resta del poble els hauria executat.\n\nNo els absoldré del que van fer. Però si el que vols és impedir una massacre, algú haurà de ser a prop quan caiguin. Aquest algú sóc jo.",
 	  "choices": [
 		{"label": "Entesos.", "next": "garcia_suport_vandals"}
 	  ]

@@ -158,7 +158,7 @@ func test_nodes_follow_script_order_and_navigate() -> void:
 	assert_contains(first_text, "NODE 1 / 9", "Ha de mostrar la posició del node")
 	assert_contains(first_text, "alcalde_marxat", "Ha de mostrar l'id del node")
 	assert_contains(first_text, "PESCADOR", "Ha de mostrar el parlant")
-	assert_contains(first_text, "Ara l'Ajuntament",
+	assert_contains(first_text, "No entenc què li ha passat a l'Alcalde",
 		"Ha de mostrar el text del node")
 
 	assert_true(screen.step_node(1), "Ha de poder avançar al node següent")

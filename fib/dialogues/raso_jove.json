@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "raso_jove",
   "drone_topic": "ignorant",
   "display_name": "Jove de El Raso",
@@ -11,9 +11,9 @@
   "nodes": {
     "alcalde_marxat": {
       "speaker": "Jove",
-      "text": "L'Alcalde ha marxat. Els grans diuen que no sé què serà del Raso, però jo només sé que l'Ajuntament ja no fa por com abans.\n\nNo entenc per què ha volgut deixar-nos. Ell era l'únic que semblava saber què fer.",
+      "text": "L'Alcalde ha marxat. No sé si tinc més por, o menys.\n\nNo entenc per què ha volgut deixar-nos. Ell era l'únic que semblava saber què fer.",
       "text_variants": [
-        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "L'Alcalde és mort. Els grans diuen que no sé què serà del Raso, però jo només sé que l'Ajuntament ja no fa por com abans.\n\nEll era l'únic que semblava saber què fer."}
+        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "L'Alcalde és mort. No sé si tinc més por, o menys.\n\nEll era l'únic que semblava saber què fer."}
       ],
       "choices": [
         {"label": "Què saps dels Vàndalos?", "next": "passat"},
@@ -23,16 +23,16 @@
     },
     "successio_opina": {
       "speaker": "Jove",
-      "text": "Els grans diuen que abans manaven els Vàndalos i mira com acabava tot. Jo no me'n recordo, però els que queden al bosc em fan més por que en Carlos.\n\nSi el Rector obre l'església i ens deixa entrar a tots, per mi endavant. Però que no ens obligui a resar.",
+      "text": "Els grans diuen que abans manaven els Vàndalos i mira com acabava tot. Jo no me'n recordo, però els que queden al bosc em fan més por que en Carlos.\n\nSi el Rector obre l'església i ens deixa entrar a tots, per mi endavant. Però ja aviso que no resaré.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },
     "greeting": {
       "speaker": "Jove",
-      "text": "No recordo com era el món abans. Els vells me'n parlen, però jo només he vist ruïnes i contenidors. Diuen que hi havia música a la plaça. De debò?",
+      "text": "M'agradaria haver vist aquesta plaça abans que passés tot això. Abans que s'acabés el món, vull dir.\n\nDiuen que hi havia música a la plaça. Com voldria sentir música ara mateix.",
       "choices": [
-        {"label": "Sí, abans hi havia música.", "next": "musica"},
+        {"label": "A mi també m'agrada la música.", "next": "musica"},
         {"label": "Per què no marxes del poble?", "next": "marxar"},
         {"label": "Què saps dels Vàndalos?", "next": "passat"},
         {"label": "Adéu.", "next": null}
@@ -40,21 +40,21 @@
     },
     "passat": {
       "speaker": "Jove",
-      "text": "Els grans en parlen com si fos un conte de por. Diuen que abans manaven els Vàndalos i que la gent desapareixia si els mirava malament.\n\nDesprés van venir l'Alcalde i en Carlos i els van fer fora. A mi em sembla una història massa neta. Ningú no t'explica com ho van fer.\n\nLa meva mare deia que, quan era jove, encara es trobaven ossos a les afores. Però potser s'ho inventava.",
+      "text": "Els grans en parlen com si fossin el pitjor del pitjor. Diuen que abans manaven els Vàndalos i que la gent desapareixia si els mirava malament.\n\nDesprés van venir l'Alcalde i en Carlos i els van fer fora. No sé, potser em sembla una història massa neta? Ningú no t'explica com ho van fer.\n\nLa meva mare deia que, quan era jove, encara es trobaven ossos a les afores. Però potser s'ho inventava.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },
     "musica": {
       "speaker": "Jove",
-      "text": "Llavors per què no en poses? Una ràdio, un tambor, qualsevol cosa. Si ningú no fa soroll, sembla que el poble ja estigui mort del tot.",
+      "text": "Llavors per què no en poses? Una ràdio, un tambor, qualsevol cosa. Necessitem soroll, que si no, sembla que el poble ja estigui mort del tot.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },
     "marxar": {
       "speaker": "Jove",
-      "text": "I anar on? Fora hi ha el mateix o pitjor. A més, algú ha de cuidar la Remedios i el Joaquín. Són els únics que em van ensenyar a llegir.",
+      "text": "I anar on? Fora hi ha el mateix o pitjor. A més, algú ha de cuidar la Remedios i el Joaquín. Em van ensenyar a llegir.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

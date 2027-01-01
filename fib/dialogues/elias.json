@@ -6,8 +6,10 @@
   "start_node": "arribada",
   "condition_start": [
     {"condition": {"flag": "motel_recompensa_rebuda", "value": true}, "node": "recompensa_rebuda"},
-    {"condition": {"flag": "motel_pagat", "value": true}, "node": "critica_pagat"},
+    {"condition": {"flag": "motel_pagat_regatejat", "value": true}, "node": "critica_pagat_regatejat"},
     {"condition": {"flag": "motel_executat", "value": true}, "node": "lloanca_traicio"},
+    {"condition": {"flag": "motel_jonatan_marxa", "value": true}, "node": "agraiment_sense_sang"},
+    {"condition": {"flag": "motel_pagat", "value": true}, "node": "critica_pagat"},
     {"condition": {"flag": "motel_resolt", "value": true}, "node": "agraiment"},
     {"condition": {"flag": "motel_encarrec_acceptat", "value": true}, "node": "espera"}
   ],
@@ -39,8 +41,36 @@
           {"flag": "motel_encarrec_acceptat", "value": true}, {"item": "clau_motel_3"}
         ]},
         {"label": "Quant pagues exactament?", "next": "paga"},
+        {"label": "I en Jonatan? Com és, quan beu?", "condition": {"flag": "motel_elias_avis", "value": false}, "next": "jonatan_info", "effects": [{"flag": "motel_elias_avis", "value": true}]},
+        {"label": "[ Mercat negre 10 ] Trenta vaines és poc per jugar-me-la. Vint per avançat.", "condition": {"all": [{"flag": "motel_regateig_elias", "value": false}, {"flag": "motel_regateig_elias_fallit", "value": false}]}, "check": {"attr": "mercat_negre", "min": 10}, "next": "regateig_elias_si", "next_fail": "regateig_elias_no", "effects": [{"vaines": 20}, {"flag": "motel_regateig_elias", "value": true}, {"xp": 4}], "fail_effects": [{"flag": "motel_regateig_elias_fallit", "value": true}]},
         {"label": "Per què no hi vas tu?", "next": "por"},
         {"label": "No és el meu problema.", "next": "comiat"}
+      ]
+    },
+    "jonatan_info": {
+      "speaker": "Elías",
+      "text": "En Jonatan és un client normal fins que beu. Després és un client amb opinions. I amb la pistola a la mà, que és el seu orgull.\n\nSentimental, això sí. Si l'escoltes i li dius que sí a tot, se li baixa l'escuma. Però escolta'm bé: sempre porta un ganivet a la bota. Sempre. Fins i tot quan somriu. Sobretot quan somriu.",
+      "choices": [
+        {"label": "Torna al que m'has demanat.", "next": "problema"},
+        {"label": "Me n'encarrego.", "condition": {"flag": "motel_encarrec_acceptat", "value": false}, "next": "tracte", "effects": [
+          {"start_quest": "rescat_motel"},
+          {"flag": "motel_encarrec_acceptat", "value": true}, {"item": "clau_motel_3"}
+        ]},
+        {"label": "Hi vaig.", "condition": {"flag": "motel_encarrec_acceptat", "value": true}, "next": null}
+      ]
+    },
+    "regateig_elias_si": {
+      "speaker": "Elías",
+      "text": "Vint per avançat...! M'estàs robant amb una educació exquisida. Té, els vint.\n\nI les trenta i la Tiza quan treguis la María, ni un cèntim més. Si surts viu. Si surts mort, em quedo els vint i la Tiza també.",
+      "choices": [
+        {"label": "Torna al que m'has demanat.", "next": "problema"}
+      ]
+    },
+    "regateig_elias_no": {
+      "speaker": "Elías",
+      "text": "Per avançat?! Aquest motel no avança res! Aquest motel avança com pot, que és poc i enrere!\n\nTrenta i la Tiza en acabar, i gràcies. Ni un cèntim més, i no em tornis a demanar bestretes.",
+      "choices": [
+        {"label": "Torna al que m'has demanat.", "next": "problema"}
       ]
     },
     "paga": {
@@ -80,6 +110,7 @@
       "choices": [
         {"label": "Hi vaig.", "next": null},
         {"label": "Recorda'm el tracte.", "next": "recordar"},
+        {"label": "I en Jonatan? Com és, quan beu?", "condition": {"flag": "motel_elias_avis", "value": false}, "next": "jonatan_info", "effects": [{"flag": "motel_elias_avis", "value": true}]},
         {"label": "No tinc la clau.", "condition": {"lacks_item": "clau_motel_3"}, "next": "clau_perduda"},
         {"label": "Busco habitació.", "condition": {"lacks_item": "clau_motel_6"}, "next": "habitacio"}
       ]
@@ -105,7 +136,7 @@
     },
     "lloanca_traicio": {
       "speaker": "Elías",
-      "text": "Això! Això és el que m'agrada! Li has pres l'arma, li has somrigut... i després li has buidat el cap!\n\nEts un artista. Un covard no: un artista. La María t'ho agrairà, o et tindrà por. Les dues coses són bones per al negoci.",
+      "text": "Això! Li has pres l'arma, li has somrigut... i després li has buidat el cap! Eficient. Molt eficient.\n\nLa María no et mira gaire. Diu que té por i que no torni a mirar-la així. Per al negoci és dolent, això. Però l'habitació és neta i els clients no tornaran a fer història. Ets un artista... d'aquells que deixen la sala buida.",
       "effects": [
         {"claim_quest_reward": "rescat_motel"},
         {"flag": "motel_recompensa_rebuda", "value": true}
@@ -120,6 +151,30 @@
       "text": "No, no ho faràs. Però m'agrada que ho diguis.\n\nVa, agafa les trenta vaines i la Tiza abans que canviï d'opinió.",
       "choices": [
         {"label": "Fins la propera.", "next": null}
+      ]
+    },
+    "critica_pagat_regatejat": {
+      "speaker": "Elías",
+      "text": "Seixanta... li has tret la María per seixanta. La meva estrella valia cent vint i tu l'has rebaixada a la meitat com qui compra sabates.\n\nAlmenys no has pagat sencer. Ets un covard, però un covard que sap negociar. Pren les trenta i la Tiza. I no regategeu amb mi, que ja em faig jo el descompte sol.",
+      "effects": [
+        {"claim_quest_reward": "rescat_motel"},
+        {"flag": "motel_recompensa_rebuda", "value": true}
+      ],
+      "choices": [
+        {"label": "Almenys ella està viva.", "next": null},
+        {"label": "Fins aviat.", "next": null}
+      ]
+    },
+    "agraiment_sense_sang": {
+      "speaker": "Elías",
+      "text": "La María ha tornat a la barra i en Jonatan se n'ha anat amb les seves coses i les seves paraules. Sense sang a la catifa!\n\nNo sé com ho has fet, i no ho vull saber. Ets un professional. O un encantador de borratxos. Per al negoci, les dues coses valen igual.\n\nPren les trenta vaines i la Tiza.",
+      "effects": [
+        {"claim_quest_reward": "rescat_motel"},
+        {"flag": "motel_recompensa_rebuda", "value": true}
+      ],
+      "choices": [
+        {"label": "Gràcies.", "next": null},
+        {"label": "Què faràs amb la María?", "next": "maria_futur"}
       ]
     },
     "critica_pagat": {

@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "martinator-cmd", "origin_since": "2026-12-31", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "martinator-cmd", "origin_since": "2026-12-31", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "paco",
   "drone_topic": "ignorant",
   "display_name": "Paco",
@@ -7,9 +7,9 @@
   "nodes": {
     "inici": {
       "speaker": "Paco",
-      "text": "Tanca la porta del clos si hi passes. La vaca no torna sola.",
+      "text": "Tanca la porta de la tanca. La vaca no torna sola.",
       "text_variants": [
-        {"condition": {"flag": "cotxe_claus", "value": true}, "text": "Encara roda? Doncs ja ha fet més que jo aquest matí."}
+        {"condition": {"flag": "cotxe_claus", "value": true}, "text": "Encara roda? Això sí que em dona una alegria! I jo que ho donava per perdut."}
       ],
       "choices": [
         {"label": "Vull comprar.", "action": "open_shop", "vendor": "paco"},
@@ -23,10 +23,10 @@
     },
     "llavors": {
       "speaker": "Paco",
-      "text": "Onze pinyols dins d'un pa. He vist coses més mal embolicades.\n\nDarrere del cobert hi toca el sol i la vaca no hi arriba. Trigaran anys, eh? Jo ja sóc aquí igualment.",
+      "text": "Onze pinyols dins d'un pa. He vist coses més mal embolicades.\n\nDarrere del cobert hi toca el sol i la vaca no s'ho podrà menjar. Trigaran anys, eh? Però no et preocupis, jo seré aquí igualment.",
       "choices": [
         {"label": "Són teus.", "effects": [{"flag": "llavors_entregades"}, {"flag": "llavors_desti", "value": "paco"}], "next": null},
-        {"label": "Encara m'ho penso.", "next": null}
+        {"label": "Dona-me'ls un segon.", "next": null}
       ]
     },
     "lona": {
@@ -39,7 +39,7 @@
     },
     "tracte": {
       "speaker": "Paco",
-      "text": "Si el fas anar, és teu. A mi m'ocupa el lloc de la llenya.\n\nPerò no em vinguis a buscar perquè t'aguanti el llum. Tinc una vaca per munyir.",
+      "text": "Si el fas anar, és teu. A mi m'ocupa el lloc de la llenya.\n\nPerò no puc perdre temps amb això. Tinc una vaca per munyir.",
       "effects": [{"flag": "cotxe_encarrec", "value": true}],
       "choices": [
         {"label": "Què li falta?", "next": "peces"},
@@ -55,7 +55,7 @@
     },
     "claus": {
       "speaker": "Paco",
-      "text": "L'he sentit des de la parada. La vaca també, i m'ha tombat la galleda.\n\nTé, les claus. I això per al camí. Si tornes per aquí, aparca'l lluny del clos.",
+      "text": "L'he sentit des de la parada. La vaca també, i m'ha tombat la galleda.\n\nTé, les claus. I això per al camí. Si tornes per aquí, aparca'l lluny de la tanca, que m'espantes l'animal.",
       "effects": [{"claim_quest_reward": "sota_lona"}],
       "choices": [
         {"label": "Gràcies, Paco.", "next": null}
@@ -63,7 +63,7 @@
     },
     "sol": {
       "speaker": "Paco",
-      "text": "Amb la vaca. No discuteix i no demana crèdit.\n\nAl poble hi baixo a vendre i torno. Prou.",
+      "text": "Amb la vaca. No discuteix.\n\nAl poble hi baixo a vendre i torno. Prou.",
       "choices": [
         {"label": "Ja t'entenc.", "next": null}
       ]

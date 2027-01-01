@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "guarda_ajuntament",
   "drone_topic": "evasiu",
   "display_name": "Guàrdia de l'Alcalde",
@@ -24,14 +24,14 @@
     },
     "marxat_2": {
       "speaker": "Guàrdia",
-      "text": "Res. Ningú no ens va dir res. Un dia era aquí i l'endemà no. En Carlos deu saber-ne més, però no en treu res.\n\nA mi només em queda fer la feina i esperar que el poble aguanti.",
+      "text": "Res. Ningú no ens va dir res. Un dia era aquí i l'endemà no. En Carlos deu saber-ne més, però no ens vol dir res.\n\nA mi només em queda fer la feina i esperar que el poble aguanti.",
       "choices": [
-        {"label": "Ho entenc.", "next": null}
+        {"label": "Gràcies.", "next": null}
       ]
     },
     "greeting": {
       "speaker": "Guàrdia",
-      "text": "L'Alcalde rep a dalt de tot. Jo només miro que ningú no pugi amb males intencions.\n\nSi vens a parlar, puja. Si vens a robar o a fer mal, pensa-t'ho dues vegades.",
+      "text": "L'Alcalde està a dalt de tot.\n\nSi vens a parlar, puja. Si vens a robar o a fer-nos mal, pensa-t'ho dues vegades.",
       "choices": [
         {"label": "Només vinc a parlar amb l'Alcalde.", "next": "passar"},
         {"label": "Què hi feu vosaltres aquí?", "next": "feina"},
@@ -41,7 +41,7 @@
     },
     "passat": {
       "speaker": "Guàrdia",
-      "text": "El que sap tothom. L'Alcalde va arribar fa anys amb en Carlos, es va carregar els Vàndalos i va ocupar l'Ajuntament. Des d'aleshores mana.\n\nD'on ve, qui és de veritat... això no ho sap ningú. I els que han preguntat massa no han tornat a preguntar.",
+      "text": "El que sap tothom. L'Alcalde va arribar fa anys amb en Carlos, es va carregar els Vàndalos i va ocupar l'Ajuntament. Des d'aleshores mana.\n\nD'on ve, qui és de veritat... això no ho sap ningú.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
