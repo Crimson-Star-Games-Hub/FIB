@@ -48,6 +48,14 @@ const TOGETHER := [
 	["MZ_TunelCurva", "MZ_TunelCurva"], ["MZ_TunelCurva", "MZ_TunelCerrado"],
 	["MZ_TunelCurva", "MZ_TunelMetro"], ["MZ_TunelCurva", "MZ_TunelPuerta"], ["MZ_TunelCerrado", "MZ_DerrumbeMetro"],
 	["MZ_PlazaFachada", "MZ_PlazaGradas"], ["MZ_PlazaGradas", "MZ_PlazaGradas"], ["MZ_SalaTrono", "MZ_PlazaGradas"],
+	# Hospital Universitari de Terrassa: el generador infla les peces ~0,4 m i les unions
+	# de cantonada i de ràfec queden muntades així (vegeu el README del kit HUT_).
+	["HUT_Facana", "HUT_Facana"], ["HUT_FacanaVella", "HUT_FacanaVella"], ["HUT_Facana", "HUT_FacanaVella"],
+	["HUT_Facana", "HUT_Cantonada"], ["HUT_FacanaVella", "HUT_Cantonada"],
+	["HUT_Facana", "HUT_Coberta"], ["HUT_Facana", "HUT_CobertaTecnica"],
+	["HUT_FacanaVella", "HUT_Coberta"], ["HUT_FacanaVella", "HUT_CobertaTecnica"],
+	["HUT_Entrada", "HUT_Coberta"], ["HUT_Entrada", "HUT_CobertaTecnica"],
+	["HUT_Cantonada", "HUT_Coberta"], ["HUT_Cantonada", "HUT_CobertaTecnica"],
 ]
 
 ## Principi del nom de les peces que no són del Kit Ciudad: la reserva i El Raso.

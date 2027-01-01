@@ -222,7 +222,7 @@ func test_assault_victory_kills_sargento_persistently() -> void:
 		assert_eq(String(record.get("scene", "")), "res://scenes/raso.tscn",
 			"El cadàver del Sargento ha de pertànyer a l'escena d'El Raso")
 		var pos := record.get("position", Vector3.ZERO) as Vector3
-		assert_true(pos.distance_to(Vector3(16.5, 0.1, -29.5)) < 0.01,
+		assert_true(pos.distance_to(Vector3(16.5, 0.1, -27.6)) < 0.01,
 			"El Sargento ha de caure al seu lloc de la façana de l'Ajuntament")
 		# Una segona victòria no ha de sobreescriure una posició de mort anterior.
 		record["position"] = Vector3(1.0, 2.0, 3.0)

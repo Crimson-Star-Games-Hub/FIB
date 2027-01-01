@@ -290,6 +290,15 @@ func refresh_pose_now() -> void:
 		_animator.apply_to(_skeleton)
 
 
+## Deixa un cadàver estàtic sense animador amb la cara de mort (parpelles a
+## mitges, boca tancada) i atura el processament perquè no parpellegi ni mogui
+## els ulls com si fos viu.
+func freeze_as_dead() -> void:
+	if _face != null:
+		_face.update(0.0, false, true)
+	set_process(false)
+
+
 ## Equipa una peça de dalt (id d'ItemDB o buit per deixar-lo en roba interior).
 func set_top_item(item_id: StringName) -> void:
 	top_item = _set_garment(SLOT_TOP, item_id)

@@ -43,6 +43,8 @@ const SCENES := {
 	"res://scenes/barcelona_port.tscn": "barcelona_port",
 	"res://scenes/barcelona_montjuic.tscn": "barcelona_montjuic",
 	"res://scenes/barcelona_metro.tscn": "barcelona_metro",
+	"res://scenes/hospital_universitari.tscn": "hospital_universitari",
+	"res://scenes/hospital_universitari_interior.tscn": "hospital_universitari_interior",
 	"res://scenes/caos_estacion.tscn": "caos_estacion",
 	"res://scenes/caos_almacen.tscn": "caos_almacen",
 }
@@ -110,7 +112,7 @@ func test_positional_audio_registry_and_loops() -> void:
 func test_ambient_life_nodes_in_all_scenes() -> void:
 	assert_true(ResourceLoader.exists(AMBIENT_LIFE_PATH), "Ha d'existir ambient_life.gd")
 	var cfg := _zone_config()
-	assert_eq(cfg.size(), 41, "ZONE_CONFIG ha de tenir les 41 zones (disset són de les cinc ciutats)")
+	assert_eq(cfg.size(), 43, "ZONE_CONFIG ha de tenir les 43 zones (disset són de les cinc ciutats)")
 	for scene in SCENES:
 		var text := _text(scene)
 		assert_contains(text, '[node name="AmbientLife" type="Node3D" parent="."]',

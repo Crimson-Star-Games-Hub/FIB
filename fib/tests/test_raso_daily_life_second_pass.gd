@@ -116,6 +116,21 @@ func test_unique_work_routines() -> void:
 	assert_eq(StringName(j0.get("pose")), &"work", "En Joaquín ha de treballar dempeus")
 	var sargento := CommunityScript.work_routine_for("Sargento")
 	assert_true(sargento.size() >= 2, "El Sargento ha de tenir fases de guàrdia i ronda")
+	# Regressió: els extrems de la guàrdia eren els centres de les columnes del
+	# porxo (16,45,-29,6) i (21,55,-29,6); l'arribada (< 0,3 m) hi era
+	# inabastable amb la col·lisió del pilar i el Sargento orbitava al voltant
+	# de cada columna. Cap punt de la rutina no hi pot caure a sobre.
+	var column_centres := [Vector2(16.45, -29.6), Vector2(21.55, -29.6)]
+	for raw_band in sargento:
+		var band: Dictionary = raw_band as Dictionary
+		var points: Array = [band.get("position", Vector3.ZERO)]
+		points.append_array(band.get("route", []))
+		for point in points:
+			var p := point as Vector3
+			for centre in column_centres:
+				var flat := Vector2(p.x, p.z).distance_to(centre)
+				assert_true(flat >= 1.0,
+					"El Sargento no pot tenir punts de ruta sobre les columnes del porxo")
 	var spawner := _text(RASO_SPAWNER)
 	assert_contains(spawner, "CommunityScript.work_routine_for",
 		"El spawner ha d'aplicar les rutines de feina")

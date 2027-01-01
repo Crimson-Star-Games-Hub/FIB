@@ -859,16 +859,31 @@ func _apply_retro_filter() -> void:
 	_retro_layer.visible = retro_filter
 
 
+## Mode de `DisplayServer` per a un mode de finestra del joc. Amb la finestra
+## incrustada a l'editor («Embed Game on Play») només s'hi admet el mode
+## finestra: demanar-hi pantalla completa a Linux la deixa a mig fer (la
+## finestra flotant creix però no omple la pantalla, amb la franja grisa de
+## l'editor al voltant). La preferència es conserva intacta: en execució
+## separada o exportada la pantalla completa s'aplica igual.
+static func display_mode_for(p_window_mode: int, p_embedded: bool) -> DisplayServer.WindowMode:
+	if p_embedded:
+		return DisplayServer.WINDOW_MODE_WINDOWED
+	match p_window_mode:
+		WINDOW_FULLSCREEN:
+			return DisplayServer.WINDOW_MODE_FULLSCREEN
+		WINDOW_EXCLUSIVE_FULLSCREEN:
+			return DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+		_:
+			return DisplayServer.WINDOW_MODE_WINDOWED
+
+
 func _apply_window_mode() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	match window_mode:
-		WINDOW_FULLSCREEN:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-		WINDOW_EXCLUSIVE_FULLSCREEN:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
-		_:
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	var embedded := Engine.is_embedded_in_editor()
+	if not embedded and is_inside_tree() and get_tree() != null and get_tree().root != null:
+		embedded = get_tree().root.is_embedded()
+	DisplayServer.window_set_mode(display_mode_for(window_mode, embedded))
 
 
 func _apply_vsync() -> void:

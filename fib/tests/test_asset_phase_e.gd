@@ -87,7 +87,7 @@ func _find_anim(node: Node) -> AnimationPlayer:
 
 func test_zone_palettes_have_six_colors_and_are_distinct() -> void:
 	var zones := ZonePalette.zone_names()
-	assert_eq(zones.size(), 41, "Hi ha d'haver paletes per a les 41 zones (disset són de les cinc ciutats)")
+	assert_eq(zones.size(), 43, "Hi ha d'haver paletes per a les 43 zones (disset són de les cinc ciutats)")
 	var primaries: Dictionary = {}
 	for z in zones:
 		var p := ZonePalette.palette(z)

@@ -654,6 +654,10 @@ func discover_provincial_location(location_id: StringName, source := "") -> bool
 		return false
 	_provincial_locations[String(location_id)] = true
 	provincial_location_discovered.emit(location_id, source)
+	# En descobrir Barcelona també es descobreix l'Hospital Universitari de
+	# Terrassa, que és a tocar de la ciutat i de camí cap a Terrassa i Sabadell.
+	if location_id == &"barcelona":
+		discover_provincial_location(&"hospital_universitari", source)
 	return true
 
 

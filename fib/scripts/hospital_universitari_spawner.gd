@@ -1,0 +1,45 @@
+extends "res://scripts/npc_roster_spawner.gd"
+## Gent genèrica del **campus de l'Hospital Universitari de Terrassa**: personal
+## de porta, un pacient que fa crosses i un visitant. Cap personatge únic: els
+## únics de l'hospital es faran en una sessió posterior.
+
+const DIA := &"hospital_universitari"
+
+
+func persistent_prefix() -> String:
+	return "hospital_universitari"
+
+
+func defaults() -> Dictionary:
+	return {"faction": &"terra_lliure", "sleeps_at_night": false, "detection_radius": 4.0}
+
+
+func roster() -> Array:
+	return [
+		_staff("InfermeraPorta", "Infermera de porta", 7101, Vector3(-6.9, 0.05, -33.4), PI),
+		_person("PacientCrosses", "Pacient", 7102,
+			[Vector3(-12.0, 0.0, -28.0), Vector3(-12.0, 0.0, -8.0)]),
+		_person("Visitant", "Visitant", 7103,
+			[Vector3(6.0, 0.0, -20.0), Vector3(6.0, 0.0, 20.0)]),
+	]
+
+
+## Personal amb bata, però cara i roba barrejades com la resta de genèrics.
+static func _staff(id: String, nom: String, seed_value: int, at: Vector3, yaw: float) -> Dictionary:
+	var profile := CharacterStyleLibrary.habitant_profile(seed_value)
+	profile.merge({"top": &"bata_metge", "bottom": &"pantalons_grisos", "dirt": 0.15}, true)
+	return {
+		"id": id, "display_name": nom,
+		"model_id": RasoCommunity.GENERIC_MODEL, "style_profile": profile,
+		"dialogue_id": DIA, "position": at, "yaw": yaw,
+	}
+
+
+static func _person(id: String, nom: String, seed_value: int, route: Array) -> Dictionary:
+	return {
+		"id": id, "display_name": nom,
+		"model_id": RasoCommunity.GENERIC_MODEL,
+		"style_profile": CharacterStyleLibrary.habitant_profile(seed_value),
+		"dialogue_id": DIA, "position": route[0], "yaw": 0.0,
+		"patrol_route": route, "patrol_speed": 0.7, "patrol_wait": 5.0,
+	}

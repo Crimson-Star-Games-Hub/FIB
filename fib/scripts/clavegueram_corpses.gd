@@ -93,6 +93,7 @@ static func _build_body(root: Node3D, missing_leg: bool, seed_v: int) -> Modular
 	if ap != null:
 		ap.stop(true)
 		ap.active = false
+	character.freeze_as_dead()
 	var skel := character.skeleton()
 	if skel != null:
 		_reset_pose(skel)
