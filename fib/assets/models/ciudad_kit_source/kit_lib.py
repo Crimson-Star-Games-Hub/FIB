@@ -29,6 +29,7 @@ MODELS = os.path.normpath(os.path.join(HERE, ".."))
 # Prefix de les peces -> carpeta del kit. Ha de quadrar amb `CityKit.KITS`.
 KITS = {"KC_": "ciudad_kit"}
 KITS.update({p + "_": "ciutats/" + p.lower() for p in ("CDE", "HOR", "TEC", "SCO", "GRX", "VLC", "MZ", "ZGZ", "BCN")})
+KITS["HUT_"] = "hospital_universitari"
 
 
 def out_for(name):
@@ -113,7 +114,7 @@ def asset(name, title, group, style, prop=False, budget=15000):
     """Registra una peça. `group`: edifici, ruina, modul, carrer, vehicle, infra, natura o interior.
 
     `style`: casco, ensanche, estacion, arrabal, rural, militar, comu, o el d'un kit de ciutat o
-    de facció (cde, horda, tecnat, sindicat, granada, valencia, madrid, zaragoza, barcelona). `prop`: peça
+    de facció (cde, horda, tecnat, sindicat, granada, valencia, madrid, zaragoza, barcelona, terrassa). `prop`: peça
     petita (oclusió més marcada). La funció modela directament sobre `P`.
     """
     def deco(fn):
@@ -151,11 +152,15 @@ def grow(k):
         a[5:7] = [round(v * k, 3) for v in a[5:7]]
 
 
-def text(string, loc, height, mat, depth=0.02, rot=(pi / 2, 0, 0), align="CENTER", res=2, squeeze=1.0):
-    """Lletres de volum (rètols, en castellà). Miren a -Y; `loc` és el centre de la base."""
+def text(string, loc, height, mat, depth=0.02, rot=(pi / 2, 0, 0), align="CENTER", res=2, squeeze=1.0, font=None):
+    """Lletres de volum (rètols, en castellà fora de Catalunya i València). Miren a -Y; `loc` és el centre de la base.
+
+    `font`: fitxer de `assets/fonts/`; sense, la lletra de Blender."""
     curve = bpy.data.curves.new("Lletres", "FONT")
     curve.body, curve.align_x, curve.size = string, align, height / 0.69
     curve.extrude, curve.resolution_u = depth / 2, max(res, 2)  # amb menys, la O surt un rombe
+    if font:
+        curve.font = bpy.data.fonts.load(os.path.join(MODELS, "..", "fonts", font), check_existing=True)
     obj = bpy.data.objects.new("Lletres", curve)
     bpy.context.scene.collection.objects.link(obj)
     obj.location, obj.rotation_euler, obj.scale = loc, rot, (squeeze, 1, 1)

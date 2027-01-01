@@ -35,13 +35,15 @@ SPLIT = 0.18  # gruix de la fulla de fora; la resta és el revestiment de dins
 RISE = 1.5    # pujada de la teulada en un tram de fondària
 
 _plain_masks = L.vertex_masks
+# Començaments de nom de les peces que es posen de costat; altres kits n'hi afegeixen.
+SEAMLESS = ["KC_Mod"]
 
 
 def _even_masks(obj, edge_scale=1.0):
     """Als mòduls, la brutícia i el to del vèrtex no poden dependre de x: el cap d'una
     peça ha de lligar amb el començament de la següent."""
     _plain_masks(obj, edge_scale)
-    if not obj.name.startswith("KC_Mod"):
+    if not obj.name.startswith(tuple(SEAMLESS)):
         return
     attr = obj.data.color_attributes["Col"].data
     top = max(v.co.z for v in obj.data.vertices)

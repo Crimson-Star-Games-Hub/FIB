@@ -5,11 +5,12 @@ extends SceneTree
 ## No s'edita a mà: es torna a generar quan s'hi afegeixen peces.
 
 const PAGE := "res://documentation/FIB/Catàleg dels kits de ciutats.md"
-const SOURCES := "res://assets/models/ciutats_source/"
+const SOURCES: Array[String] = ["res://assets/models/ciutats_source/", "res://assets/models/hospital_universitari_source/"]
 const TITLES := {
 	"CDE_": "Confederació de l'Ebre", "HOR_": "Segona Gran Horda", "TEC_": "Tecnat d'Al-Andalus",
 	"SCO_": "Sindicat Comercial de l'Onyer", "GRX_": "Granada", "VLC_": "Puerto Hundido (València)",
 	"MZ_": "M-Zero (Madrid)", "ZGZ_": "Zaragoza", "BCN_": "Barcelona",
+	"HUT_": "Hospital Universitari de Terrassa",
 }
 
 
@@ -35,7 +36,7 @@ func _process(_delta: float) -> bool:
 		body.append("")
 	var head := PackedStringArray([
 		"---", "tags: [assets, ciutats, cataleg]", "---", "", "# Catàleg dels kits de ciutats", "",
-		"%d peces per a les cinc ciutats futures i les quatre faccions, fetes servir a les maquetes de `scenes/maquetes/`. El disseny i els districtes són a [[Pla dels kits de ciutats]] i com es munten, a [[Guia per muntar les ciutats]]." % total, "",
+		"%d peces per a les cinc ciutats, les quatre faccions i l'Hospital Universitari de Terrassa, la majoria fetes servir a les maquetes de `scenes/maquetes/`. El disseny i els districtes són a [[Pla dels kits de ciutats]] i com es munten, a [[Guia per muntar les ciutats]]." % total, "",
 		"Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metres: ample × alt × fons. La **petjada** i les **portes** són en coordenades de Godot respecte de l'origen de la peça, amb gir 0 (el davant mira al sud, +Z): serveixen per calcular on posar-la. A les descripcions, en canvi, les coordenades són les de Blender: la z és l'alçada i el davant mira a -Y.", "",
 	])
 	var file := FileAccess.open(PAGE, FileAccess.WRITE)
@@ -60,11 +61,12 @@ func _notes() -> Dictionary:
 	var found := {}
 	var text_of := RegEx.create_from_string("def \\w+\\([^)]*\\):\\s*\"\"\"([\\s\\S]*?)\"\"\"")
 	var spaces := RegEx.create_from_string("\\s+")
-	for name in DirAccess.get_files_at(SOURCES):
-		if not name.ends_with(".py"):
-			continue
-		for block in FileAccess.get_file_as_string(SOURCES + name).split("@asset(\"").slice(1):
-			var hit := text_of.search(block)
-			if hit != null:
-				found[block.get_slice("\"", 0)] = spaces.sub(hit.get_string(1).strip_edges(), " ", true).replace("|", "/")
+	for folder in SOURCES:
+		for name in DirAccess.get_files_at(folder):
+			if not name.ends_with(".py"):
+				continue
+			for block in FileAccess.get_file_as_string(folder + name).split("@asset(\"").slice(1):
+				var hit := text_of.search(block)
+				if hit != null:
+					found[block.get_slice("\"", 0)] = spaces.sub(hit.get_string(1).strip_edges(), " ", true).replace("|", "/")
 	return found

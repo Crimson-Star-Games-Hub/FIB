@@ -4,7 +4,8 @@
     blender --background --python assets/models/ciudad_kit_source/build_city_kit.py [-- kit_casco | KC_Nom ...]
 
 Exporta els GLB a la carpeta del kit (`kit_lib.KITS`) i les mides, col·lisions i ancoratges al seu `catalog/`.
-Els kits de facció i de ciutat tenen els mòduls a `../ciutats_source/` (`<prefix>_*.py`).
+Els kits de facció i de ciutat tenen els mòduls a `../ciutats_source/` (`<prefix>_*.py`), i els de
+l'Hospital Universitari de Terrassa, a `../hospital_universitari_source/` (`hut_*.py`).
 """
 import glob
 import importlib
@@ -15,12 +16,14 @@ import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CITIES = os.path.normpath(os.path.join(HERE, "..", "ciutats_source"))
-sys.path[:0] = [HERE, CITIES]
+HUT = os.path.normpath(os.path.join(HERE, "..", "hospital_universitari_source"))
+sys.path[:0] = [HERE, CITIES, HUT]
 import kit_lib  # noqa: E402
 
 MODULES = sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(HERE, "kit_*.py")) if not f.endswith("kit_lib.py"))
 # `*_parts.py` són ajudants, no mòduls de peces.
 MODULES += sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(CITIES, "*_*.py")) if not f.endswith("_parts.py"))
+MODULES += sorted(os.path.basename(f)[:-3] for f in glob.glob(os.path.join(HUT, "hut_*.py")))
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 only = [a for a in args if a in MODULES]
 # Amb noms de peces només cal carregar els mòduls del seu prefix.

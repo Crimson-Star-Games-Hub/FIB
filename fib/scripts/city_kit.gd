@@ -34,6 +34,8 @@ const KITS := {
 	"BCN_": {"root": "res://assets/models/ciutats/bcn/", "modules": [
 		"bcn_arbrat", "bcn_carrer", "bcn_eixample", "bcn_escates", "bcn_fites", "bcn_fites2", "bcn_illa", "bcn_interior",
 		"bcn_metro", "bcn_modernisme", "bcn_patis", "bcn_port", "bcn_portals", "bcn_ruina", "bcn_vella"]},
+	# Hospital Universitari de Terrassa (generador a `hospital_universitari_source/`)
+	"HUT_": {"root": "res://assets/models/hospital_universitari/", "modules": ["hut_edifici", "hut_equipament"]},
 }
 const MODULES: Array[String] = [
 	"kit_arrabal", "kit_arrabal_mercado", "kit_calle", "kit_calle2", "kit_carretera", "kit_casco",
@@ -43,7 +45,7 @@ const MODULES: Array[String] = [
 ]
 const GROUPS: Array[String] = ["edifici", "ruina", "modul", "carrer", "vehicle", "infra", "natura", "interior"]
 const STYLES: Array[String] = ["casco", "ensanche", "estacion", "arrabal", "rural", "militar", "comu",
-	"cde", "horda", "tecnat", "sindicat", "granada", "valencia", "madrid", "zaragoza", "barcelona"]
+	"cde", "horda", "tecnat", "sindicat", "granada", "valencia", "madrid", "zaragoza", "barcelona", "terrassa"]
 
 ## Combinacions de color per repetir un edifici sense que es noti: [paret, fusteria, pintura, tela].
 const PALETTES: Array[Array] = [
