@@ -59,7 +59,7 @@
     },
     "remeis_fet": {
       "speaker": "La Tomasa",
-      "text": "Amb això passo el mes. En Ciriaco i els altres no ho sabran mai, que els has salvat la pell. Jo sí.",
+      "text": "Amb això passo el mes. Els veïns no ho sabran mai, que els has salvat la pell. Jo sí.",
       "effects": [{"heal": 100}, {"claim_quest_reward": "remeis_arrabal"}],
       "choices": [
         {"label": "Cuida't.", "next": null}

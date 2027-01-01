@@ -4,9 +4,18 @@ extends "res://scripts/npc_roster_spawner.gd"
 ## del Control. Tots són `NPC` modulars amb perfils fixos de
 ## `CharacterStyleLibrary`, persistència de mort (`NpcPersistence`) i diàlegs
 ## curts en català (vegeu `dialogues/arrabal_*.json`).
+##
+## Els noms personals són només per als NPCs únics (Mateo, La Encarna i
+## La Tomasa, amb botiga, posada i cures): els quatre veïns són genèrics,
+## comparteixen diàleg i es diuen tots `GENERIC_NAME`, igual que els
+## «Habitant del Raso». Els `id` interns es mantenen perquè la persistència
+## de mort de les partides guardades els fa servir.
 
 
 const GranadaSpawner := preload("res://scripts/granada_spawner.gd")
+
+## Nom visible de tots els NPCs genèrics de Ciudad Caos.
+const GENERIC_NAME := "Supervivent de Ciudad Caos"
 
 
 func persistent_prefix() -> String:
@@ -35,28 +44,28 @@ func roster() -> Array:
 			"position": Vector3(-22.8, 0.05, 18.8), "yaw": 2.4,
 		},
 		{
-			"id": "Ciriaco", "display_name": "Ciriaco",
+			"id": "Ciriaco", "display_name": GENERIC_NAME,
 			"model_id": &"arrabal_vecino", "dialogue_id": &"arrabal_vecino",
 			"position": Vector3(-25.0, 0.05, 21.8), "yaw": -PI * 0.5,
 			"patrol_route": [Vector3(-25.0, 0.05, 21.8), Vector3(-8.6, 0.05, 21.8)],
 			"patrol_speed": 0.7, "patrol_wait": 2.2,
 		},
 		{
-			"id": "Consuelo", "display_name": "Consuelo",
+			"id": "Consuelo", "display_name": GENERIC_NAME,
 			"model_id": &"arrabal_vecina", "dialogue_id": &"arrabal_vecina",
 			"position": Vector3(11.6, 0.05, -11.4), "yaw": PI * 0.5,
 			"patrol_route": [Vector3(11.6, 0.05, -11.4), Vector3(18.6, 0.05, -11.4)],
 			"patrol_speed": 0.65, "patrol_wait": 2.6,
 		},
 		{
-			"id": "Tobias", "display_name": "Tobías",
+			"id": "Tobias", "display_name": GENERIC_NAME,
 			"model_id": &"arrabal_vecino", "dialogue_id": &"arrabal_vecino",
 			"position": Vector3(17.0, 0.05, 18.8), "yaw": PI * 0.5,
 			"patrol_route": [Vector3(17.0, 0.05, 18.8), Vector3(24.5, 0.05, 20.2)],
 			"patrol_speed": 0.75, "patrol_wait": 2.0,
 		},
 		{
-			"id": "Rosa", "display_name": "Rosa",
+			"id": "Rosa", "display_name": GENERIC_NAME,
 			"model_id": &"arrabal_rosa", "dialogue_id": &"arrabal_vecina",
 			"position": Vector3(4.4, 0.05, 30.0), "yaw": 0.0,
 			"patrol_route": [Vector3(4.4, 0.05, 30.0), Vector3(4.4, 0.05, 39.0)],
