@@ -28,7 +28,7 @@ const WALL_DEPTH := 0.4
 const WALL_HALF_X := 44.0
 const WALL_Z := 43.4
 const TRIGGER_Z := 45.2
-const TRIGGER_SIZE := Vector3(10.0, 4.0, 1.6)
+const TRIGGER_SIZE := Vector3(12.2, 4.0, 1.6)
 const ROAD_TO := &"raso"
 const TURN_BACK := &"caos_arrabal_from_raso"
 const LANDMARK_POS := Vector3(0.0, 1.6, 38.2)
@@ -47,10 +47,15 @@ func build(parent: Node3D) -> void:
 	root.name = "ControlDeLaCarretera"
 	parent.add_child(root)
 	_build_arch(root)
+	await _b.respira()
 	_build_wall(root)
+	await _b.respira()
 	_build_exit_trigger(root)
+	await _b.respira()
 	_build_landmark(root)
+	await _b.respira()
 	CityKit.spawn(root, "SCO_CamionCaravana", CARAVAN_POS, 180.0)
+	await _b.respira()
 
 
 func _build_arch(root: Node3D) -> void:

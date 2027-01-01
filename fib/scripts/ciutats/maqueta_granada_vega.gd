@@ -9,6 +9,7 @@ extends RefCounted
 
 const HORA := 9.8
 const ARRIBADA := [0.0, 0.2, 57.5, 0.0]
+const PERIMETRE := {"nord": "terra", "sud": "", "ponent": "filat", "llevant": "filat"}
 const LIMITS := [50.0, -58.0, 66.0]
 const SORTIDES := [
 	["granada", &"granada_from_vega", "GRANADA", 0.0, 0.0, 64.4, 6.0, 1.4],
@@ -78,6 +79,11 @@ const TIRES := [
 	["GRX_Acequia", -46.0, 0, 14.0, 0, 10, [4, 0, 0]],
 	["GRX_Acequia", -46.0, 0, -6.0, 0, 10, [4, 0, 0]],
 	["GRX_Acequia", -46.0, 0, -26.0, 0, 10, [4, 0, 0]],
+	# A llevant moren en una arqueta; a ponent vénen de més enllà del filat
+	["GRX_AcequiaArqueta", -7.1, 0, 14.0, 0, 3, [0, 0, -20]],
+	["GRX_Acequia", -50.0, 0, 14.0, 0, 11, [-4, 0, 0], {"fons": true}],
+	["GRX_Acequia", -50.0, 0, -6.0, 0, 11, [-4, 0, 0], {"fons": true}],
+	["GRX_Acequia", -50.0, 0, -26.0, 0, 11, [-4, 0, 0], {"fons": true}],
 	["GRX_Granado", -44.0, 0, 7.0, 0, 6, [7, 0, 0]],
 	["GRX_Granado", -41.0, 0, 1.0, 120, 5, [7, 0, 0]],
 	["GRX_Granado", -44.0, 0, -13.0, 60, 6, [7, 0, 0]],
@@ -96,11 +102,30 @@ const TIRES := [
 	["GRX_MuroTapial", -120.0, 15.0, -93.0, 0, 30, [8, 0, 0], {"fons": true}],
 ]
 
+## La vega continua a banda i banda del filat, fins on arriba la vista.
+const CAMPS := [
+	[-48.0, -7.4, -3.4, 11.4, "col"],
+	[-48.0, -7.4, -23.4, -8.6, "faves"],
+	[-94.0, -52.5, -3.4, 11.4, "blat"],
+	[-94.0, -52.5, -23.4, -8.6, "col"],
+	[-94.0, -52.5, -58.0, -28.6, "blat"],
+	[-94.0, -52.5, 16.6, 40.0, "faves"],
+	[-94.0, -52.5, 43.0, 68.0, "guaret"],
+	[-150.0, -98.0, -70.0, -30.0, "guaret"],
+	[-150.0, -98.0, -26.0, 12.0, "blat"],
+	[-150.0, -98.0, 18.0, 60.0, "col"],
+	[53.0, 96.0, -60.0, -26.0, "blat"],
+	[53.0, 96.0, -22.0, 8.0, "faves"],
+	[53.0, 96.0, 12.0, 42.0, "blat"],
+	[100.0, 150.0, -66.0, -10.0, "guaret"],
+	[100.0, 150.0, -4.0, 46.0, "blat"],
+]
+
 const FONS := {
 	"terra": "MAT_KcEarth", "forat": [-54, 54, -62, 70],
 	"barri": {"pas": 22.0, "radi": 215.0, "mida": [9, 12], "alt": [5.0, 8.0], "buit": 0.55, "marge": 8.0,
 		"paret": "MAT_KcStuccoWhite", "teulada": "MAT_RoofTile", "sense": [[-140, 140, -460, -80]]},
-	"serra": {"baix": 50.0, "alt": 95.0},
+	"serra": {"baix": 50.0, "alt": 95.0, "neu": 0.80},
 }
 
 const VISTES := {

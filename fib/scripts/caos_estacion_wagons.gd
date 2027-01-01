@@ -39,11 +39,16 @@ func _init(builder = null) -> void:
 func build(root: Node3D) -> void:
 	for w: Array in BOXCARS:
 		_boxcar(root, w)
+		await _b.respira()
 	_tanker(root, "CisternaVerd", Vector3(24.0, 0.0, 12.0), 8.8)
+	await _b.respira()
 	coach(root, "CotxePassatgers", Vector3(22.5, 0.0, 17.0), 13.4)
+	await _b.respira()
 	_flatbed(root, "PlataformaCàrrega", Vector3(-25.5, 0.0, 17.0), 11.0, false)
+	await _b.respira()
 	# Contra el topall: la quarta via ha de quedar lliure per al tren (`TrainCar`).
 	_flatbed(root, "PlataformaFerros", Vector3(33.0, 0.0, 27.0), 10.8, true)
+	await _b.respira()
 
 
 func _start(root: Node3D, name: String, pos: Vector3, size: Vector3) -> Array:

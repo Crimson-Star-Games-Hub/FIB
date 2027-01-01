@@ -66,6 +66,16 @@ func test_every_roster_is_valid() -> void:
 	probe.free()
 
 
+## La Rosa d'El Arrabal sortia calba i amb roba d'home perquè comparteix diàleg amb un veí.
+func test_looks_come_from_the_model_not_from_the_dialogue() -> void:
+	var woman: NPC = Factory.build({"display_name": "Prova", "model_id": &"arrabal_vecina",
+		"dialogue_id": &"arrabal_vecino", "position": Vector3.ZERO})
+	track(woman)
+	(Engine.get_main_loop() as SceneTree).root.add_child(woman)
+	assert_eq(woman.top_item, CharacterStyleLibrary.ROLE_PROFILES["arrabal_vecina"]["top"])
+	assert_eq(woman.bottom_item, CharacterStyleLibrary.ROLE_PROFILES["arrabal_vecina"]["bottom"])
+
+
 func _check_sheet(file: String, sheet: Dictionary, probe: NPC, ids: Dictionary) -> void:
 	var who := "%s: %s" % [file, sheet.get("display_name", "sense nom")]
 	for key in ["display_name", "position"]:

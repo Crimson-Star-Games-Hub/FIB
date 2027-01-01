@@ -9,7 +9,7 @@ const LAGOON := {
 	"foam_color": Color(0.50, 0.52, 0.46), "wave_amp": 0.02, "wave_speed": 0.3, "normal_strength": 1.8,
 	"roughness_v": 0.12, "absorption": 3.2, "caustic_strength": 0.08,
 }
-const PBR := preload("res://scripts/pbr_material_library.gd")
+const TERRENY := preload("res://scripts/ciutats/maqueta_terreny.gd")
 ## Llosa de dalt de cada terra: gruix i vol sobre els costats, perquè no comparteixin pla.
 const CAP := 0.08
 const LIP := 0.05
@@ -17,18 +17,23 @@ const LIP := 0.05
 const THIN := 0.12
 
 var world: Node3D
+## Relleu de la ciutat (o null) i files d'`AIGUA` de la taula.
+var relleu: CiutatRelleu
+var aigues: Array = []
 var night_lights: Array[Dictionary] = []
 ## Compartits per totes les ciutats: generar les textures de soroll de nou aturava el joc uns 80 ms.
 static var _sea: ShaderMaterial
-static var _hazes := {}
 
 
 func _init(owner: Node3D) -> void:
 	world = owner
 
 
-## [x0, x1, z0, z1, dalt, material, baix, material_costats]: bloc macís amb la llosa a dalt.
+## [x0, x1, z0, z1, dalt, material, baix, material_costats, "pla"?]: bloc macís amb la llosa a dalt.
 func terra(row: Array) -> void:
+	if relleu != null and not (row.size() > 8 and row[8] == "pla") and TERRENY.cal(self, row):
+		TERRENY.terra(self, row)
+		return
 	var size := Vector3(row[1] - row[0], row[4] - row[6], row[3] - row[2])
 	var center := Vector3((row[0] + row[1]) * 0.5, 0.0, (row[2] + row[3]) * 0.5)
 	var thin := size.y <= THIN
@@ -38,6 +43,11 @@ func terra(row: Array) -> void:
 		_box(Vector3(size.x, size.y - CAP, size.z), center + Vector3.UP * (row[6] + (size.y - CAP) * 0.5), row[7], "Costats")
 	_box(top, center + Vector3.UP * (row[4] - top.y * 0.5), row[5], "Terra")
 	add_collision_box(world, size, center + Vector3.UP * (row[6] + size.y * 0.5), 0.0, "TerraCol")
+
+
+## Si aquest lloc es pot tocar: col·lisió dels terres i aigua on es neda (al districte veí, no).
+func terreny_toca() -> bool:
+	return true
 
 
 ## [quantes, dx, dy, dz, fila de `terra`]: el mateix bloc repetit a passos iguals.
@@ -54,6 +64,8 @@ func aigua(row: Array) -> void:
 	var mi := lamina(Rect2(row[0], row[2], row[1] - row[0], row[3] - row[2]), row[4], "", "Aigua")
 	mi.material_override = _sea_material() if row[5] == "mar" else CityMaterialLibrary.get_material(row[5])
 	mi.set_meta(&"static_batcher_keep", true)
+	if terreny_toca() and row[5] == "mar":
+		WaterLevel.add(world, Rect2(row[0], row[2], row[1] - row[0], row[3] - row[2]), row[4])
 
 
 func lamina(area: Rect2, y: float, material: String, node_name: String) -> MeshInstance3D:
@@ -87,15 +99,6 @@ func add_collision_box(parent: Node3D, size: Vector3, pos: Vector3, yaw := 0.0, 
 
 
 ## Material de muntanya llunyana: sense boira de l'escena, que se la menjaria.
-func boirina(color: Color) -> Material:
-	if not _hazes.has(color):
-		var mat := PBR.make(&"concrete_dark") as StandardMaterial3D
-		mat.albedo_color = color
-		mat.disable_fog = true
-		_hazes[color] = mat
-	return _hazes[color]
-
-
 func _box(size: Vector3, pos: Vector3, material: String, node_name: String) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = size

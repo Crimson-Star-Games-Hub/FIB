@@ -11,6 +11,8 @@ extends RefCounted
 const READ_MS := 4.0
 const MAX_JOBS := 3
 const FREE_PER_PAUSE := 60
+## Grup que es fusiona a part del món, tot en un bloc (`CaosFacadeKit.merge`).
+const GROUP_META := &"fib_merge_group"
 
 
 ## Superfície ja llegida, perquè `SurfaceTool` la pugui ajuntar des d'un altre fil.
@@ -42,6 +44,7 @@ class Lectura extends Mesh:
 ## Superfícies llegides: "id de malla|superfície" -> Lectura.
 var _read: Dictionary = {}
 var _root: Node3D
+var _chunk := StaticBatcher.DEFAULT_CHUNK_SIZE
 var _tree: SceneTree
 var _pause: Callable
 var _read_start := 0
@@ -56,6 +59,16 @@ static func finish(root: Node3D, pause: Callable) -> void:
 	work._pause = pause
 	root.set_meta(StaticBatcher.BATCH_META, true)
 	root.set_meta(DistrictShadows.JOIN_META, true)
+	var groups := root.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.has_meta(GROUP_META))
+	for group: Variant in groups:
+		if is_instance_valid(group):
+			(group as Node3D).set_meta(StaticBatcher.BATCH_META, true)
+			work._root = group as Node3D
+			work._chunk = 0.0
+			await work._merge_all()
+			if FeinaAPart.tancant: return
+	work._root = root
+	work._chunk = StaticBatcher.DEFAULT_CHUNK_SIZE
 	await work._merge_all()
 	if FeinaAPart.tancant: return
 	await work._shadows()
@@ -66,7 +79,7 @@ func _merge_all() -> void:
 	var to_root := _root.global_transform.affine_inverse()
 	var buckets: Dictionary = {}
 	for child in _root.get_children():
-		StaticBatcher._collect_one(child, buckets, StaticBatcher.DEFAULT_CHUNK_SIZE, to_root)
+		StaticBatcher._collect_one(child, buckets, _chunk, to_root)
 		await _pause.call()
 		if FeinaAPart.tancant: return
 	StaticBatcher._consolidate_small_materials(buckets, StaticBatcher.SMALL_MATERIAL_TRIS)
@@ -97,6 +110,10 @@ func _source(mesh: Mesh, surface: int) -> Lectura:
 	var key := "%d|%d" % [mesh.get_instance_id(), surface]
 	if not _read.has(key):
 		var found := Lectura.new()
+		if mesh.has_meta(StaticBatcher.ARRAYS_META):
+			found.arrays = mesh.get_meta(StaticBatcher.ARRAYS_META)
+			_read[key] = found
+			return found
 		found.arrays = mesh.surface_get_arrays(surface)
 		var indices: Variant = found.arrays[Mesh.ARRAY_INDEX]
 		if indices == null or (indices as PackedInt32Array).is_empty():

@@ -4,7 +4,7 @@ tags: [guia, ciutats, maquetes, opencode]
 
 # Guia per muntar les ciutats
 
-Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode amb DeepSeek**). Tot el que cal és al repositori. **No s'ha de modelar res:** les 298 peces estan fetes i una ciutat és només una taula que diu on va cada una.
+Per a qui continuï la feina sense Claude: l'usuari o una altra IA (**OpenCode amb DeepSeek**). Tot el que cal és al repositori. **No s'ha de modelar res:** les 301 peces estan fetes i una ciutat és només una taula que diu on va cada una.
 
 **Les cinc ciutats ja són jugables: catorze districtes i quatre interiors connectats, cada ciutat al centre de la seva província.** El que hi falta és gent, botí i missions (vegeu [[TO DO]]). La secció 8 serveix per afegir-hi districtes, interiors i ciutats noves.
 
@@ -69,7 +69,8 @@ Primer escriu els defectes i després deixa les captures a `temp\maquetes`. Una 
 | `ENTERRADA` | Una terrassa més alta la talla | Allunyeu-la del mur de contenció. Si és volgut (molls, fonaments), `{"clavada": true}` |
 | `ENCAVALCADA` | Dues peces es claven | Separeu-les els metres que diu, i 0,3 m més |
 | `FORA` | Surt dels `LIMITS` | Entreu-la o poseu-hi `{"fons": true}` (decorat: sense col·lisió ni comprovacions) |
-| `TANCADA` | No s'hi arriba a peu | Hi ha una peça davant la porta, o falta una escala |
+| `TANCADA` | No s'hi arriba a peu ni nedant | Hi ha una peça davant la porta, o falta una escala |
+| `VORA` | Es pot sortir del lloc sense que res visible ho aturi | Poseu un tram a `PERIMETRE` |
 
 Una ciutat està bé quan diu `DEFECTES 0` i `run_tests.bat maquetes` surt en verd.
 
@@ -94,14 +95,32 @@ Una ciutat està bé quan diu `DEFECTES 0` i `run_tests.bat maquetes` surt en ve
 5. **Fites**, després **edificis en filera**, després **mobiliari**. Passeu el comprovador cada 10 o 15 peces, no al final.
 6. **`TIRES`** per a tot el que es repeteix: murs, vies, paviments, voreres.
 7. **`FONS`**: el color del terra llunyà, la ciutat llunyana (`barri`) i la serra, si n'hi ha.
-8. **`VISTES`**: cinc o més. La primera, des de l'arribada, a 1,7 m d'alçada.
-9. Comprovador a zero, captures, commit i PR.
+8. **`PERIMETRE`**: què tanca cada costat, a la vista. Mai un mur invisible. **`RELLEU`**: una o dues pujades suaus, si la ciutat real en té.
+9. **`VISTES`**: cinc o més. La primera, des de l'arribada, a 1,7 m d'alçada.
+10. Comprovador a zero, captures, commit i PR.
 
 **Un interior** es fa igual, amb quatre camps més: `INTERIOR := true` (llums sempre encesos), `SOL` (alçada, gir i energia del sol que entra), `LLUMS` (llums solts) i `PASSOS` (quatre punts o més on s'ha de poder arribar a peu). Parets i sostres són caixes de `TERRES`; el que es repeteix, com pilastres o bigues, va a `FILERES`. Copieu `maqueta_interior.tscn`, no `maqueta_base.tscn`.
 
 **Mides que funcionen:** carrer de vianants 6 a 8 m; avinguda 14 a 20 m; plaça 25 a 35 m; entre edificis que no es toquen, 1,5 m o bé res. Districte sencer: uns 90 m d'ample i de 90 a 130 de llarg.
 
 **Pressupost:** fins a 1,5 milions de triangles sumant les peces (ho diu el comprovador). Les fites grosses en fan 25.000 cada una. Les pitjors vistes de les maquetes fan de 2 a 3 milions de triangles i unes 2.300 crides de dibuix, comptant-hi les ombres.
+
+### 5.1. Vores, relleu, aigua i camps
+
+| Camp | Format | Què fa |
+| --- | --- | --- |
+| `PERIMETRE` | `{"nord": "runa", "ponent": [["terra", -58, 10], ["roques", 10, 66, {"alt": 4.0}]], "sud": ""}` | Tanca cada costat de `LIMITS`. Estils: `runa`, `terra`, `roques` (també dins de l'aigua), `estacada` (pals, per a l'aigua), `filat` i `mur` (una peça repetida). Buit, només si ja hi ha edificis o un mur. Davant de cada sortida hi queda el pas lliure |
+| `RELLEU` | `[[x, z, radi x, radi z, alçada], ...]` | Pujades, i clots amb alçada negativa. Tot hi puja sol; sota cada edifici queda una esplanada, i prop de les sortides torna a zero |
+| `LLIT` | `{"fons": -1.7, "riba": 6.0, "vora": 0.24, "bancs": [[x, z, radi x, radi z, cota]]}` | Fons de l'aigua: fondària, metres fins a arribar-hi des de terra, i sorra acumulada a la vora. `bancs` són illes de fang. Sense `LLIT`, el fons és pla |
+| `CAMPS` | `[[x0, x1, z0, z1, conreu], ...]` | Solcs i plantes: `col`, `blat`, `faves` o `guaret`. Els de fora de `LIMITS` fan que els camps no s'acabin de cop |
+| `FONS.serra` | `"neu": 0.74` | A partir de quina part de l'alçada hi ha neu |
+
+- **Porta d'edifici:** un novè valor `"porta"` a la fila de `SORTIDES`. S'hi entra amb [E].
+- **Peces de reserva (`RV_`) que han d'aturar el jugador:** `{"solida": true}`.
+- **Peces que suren** (barques, plataformes): si en feu de noves, afegiu-les a `AFLOAT` de `ciutat_relleu.gd`, o s'hi farà una illa de fang a sota.
+- **Gent:** camp `people` de la fitxa. `puerto_hundido_spawner.gd` n'és un exemple curt.
+
+Totes cinc es veuen a `maqueta_puerto_hundido_cauce.gd` (aigua), `maqueta_granada_vega.gd` (camps) i `maqueta_barcelona.gd` (relleu).
 
 ## 6. Materials de terra
 
@@ -172,12 +191,13 @@ Després, en sessions a part: NPCs ([[Afegir un NPC nou]]), so (`soundscape` de 
 
 Tot el que tenia peces ja està muntat. El que queda és connectar els tres interiors amb una porta quan la seva ciutat sigui jugable:
 
-- L'Assemblea s'obre des de `ZGZ_Assemblea`; la Llotja, des de `VLC_LlotjaSeda`; el metro, des de `MZ_BocaMetro`.
+- L'Assemblea s'obre des de `ZGZ_Assemblea`; la Llotja, des de `VLC_LlotjaSeda`; el metro, des de `MZ_BocaMetro`. Ja estan connectats: serveixen d'exemple.
 
 ### 8.4. Errors típics d'una IA en aquesta feina
 
 - **Inventar-se noms de peces.** El comprovador ho diu amb `FALTA`.
 - **Girar al revés.** Si una façana queda d'esquena al carrer, canvieu el signe del gir (90 per -90).
+- **Fer desnivells a mà.** Les taules s'escriuen planes. El relleu ja puja cada casa, cada persona i cada llum.
 - **Omplir-ho tot.** Una plaça buida amb una fita es llegeix millor que una plaça amb vint coses.
 - **Tocar el motor per arreglar una taula.** Si sembla que cal, gairebé sempre és una coordenada.
 - **Barrejar faccions.** Banyes i vermell només on hi ha la Horda; formigó numerat, on hi ha la CdE; vidre turquesa, al Tecnat; ratlles verdes, al Sindicat.

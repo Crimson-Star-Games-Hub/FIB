@@ -24,6 +24,11 @@ const CIUTATS := {
 	"barcelona_port": {"decay": 0.9, "molsa": 0.5, "runa": 1.0, "brossa": 1.1, "verd": 1.0, "cotxes": 0.9},
 	"barcelona_montjuic": {"decay": 0.75, "molsa": 0.8, "runa": 0.7, "brossa": 0.4, "verd": 2.0, "cotxes": 0.3},
 	"barcelona_metro": {"decay": 0.95, "molsa": 0.4, "runa": 0.9, "brossa": 1.4},
+	"caos_arrabal": {"runa": 1.5, "brossa": 1.8, "verd": 1.0, "cotxes": 1.2},
+	"caos_casco": {"runa": 1.5, "brossa": 1.0, "verd": 1.2, "cotxes": 0.5},
+	"caos_ensanche": {"runa": 1.8, "brossa": 1.2, "verd": 1.0, "cotxes": 1.3,
+		"net": [[-42.0, -11.5, -34.0, -21.0]]},
+	"caos_estacion": {"runa": 1.4, "brossa": 1.4, "verd": 1.3, "cotxes": 0.9},
 }
 
 ## Peces que es repinten senceres: la sorra de la reserva és de platja i aquí hi ha terra.

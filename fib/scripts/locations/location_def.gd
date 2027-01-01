@@ -54,6 +54,8 @@ var caravan: Dictionary = {}
 ## taula: no el posa l'escena perquè s'hi pot arribar caminant des del districte del costat. Amb
 ## `place` = `id`, també s'hi senten converses de `converses_npc.json`.
 var people := ""
+## Llocs que compten per a una missió (objectiu `area`): [[id, posició, radi], ...]
+var quest_areas: Array = []
 ## Parada del tren (`TrainLine`): `position` i `yaw` del cotxe, i `arrival`, on baixa el jugador. Amb
 ## `trestle`, de quina a quina X (local) va el pont de fusta que porta la via.
 var train: Dictionary = {}

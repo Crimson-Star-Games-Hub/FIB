@@ -32,7 +32,6 @@ const ZONE_TO_SCENE := {
 	"fabrica_textiles": "fabrica_textiles",
 	"caos_caridad": "caos_caridad",
 	"caos_coso": "caos_coso",
-	"caos_embajada": "caos_embajada",
 	"caos_almacen": "caos_almacen",
 }
 const GI_DIR := "res://assets/lighting/voxel_gi/"

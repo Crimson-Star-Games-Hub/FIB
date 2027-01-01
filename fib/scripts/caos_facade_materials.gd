@@ -5,8 +5,10 @@ extends RefCounted
 ## els dibuixa tots amb un sol material. Afegir un tipus d'edifici és afegir una
 ## fila a `STYLES`; el color i la llavor surten de la fitxa de cada edifici.
 
+const RUINA := preload("res://scripts/caos_ruina.gd")
 const PBR := preload("res://scripts/pbr_material_library.gd")
 const SHADER := preload("res://shaders/caos_facade.gdshader")
+const WOUNDED_SHADER := preload("res://shaders/caos_facade_ferida.gdshader")
 const FOLIAGE := preload("res://shaders/foliage.gdshader")
 const TEX := "res://assets/materials/caos_ensanche/"
 const TEX_ARRABAL := "res://assets/materials/caos_arrabal/"
@@ -102,7 +104,26 @@ static func skin() -> ShaderMaterial:
 		var c := (STYLES[style]["frame"] as Color).srgb_to_linear()
 		frames.append(Vector4(c.r, c.g, c.b, 1.0))
 	mat.set_shader_parameter("frame_color", frames)
+	mat.set_shader_parameter("ruin", RUINA.ESTAT)
 	_shared[&"skin"] = mat
+	return mat
+
+
+## Pell pròpia d'un edifici amb ferides (`caos_ferida.gd`).
+static func wounded_skin(wounds: Array) -> ShaderMaterial:
+	var mat := skin().duplicate() as ShaderMaterial
+	mat.shader = WOUNDED_SHADER
+	var at := PackedVector3Array()
+	var size := PackedVector3Array()
+	for w: Dictionary in wounds:
+		at.append(w["centre"])
+		size.append(w["radis"])
+	at.resize(RUINA.MAX_WOUNDS)
+	size.resize(RUINA.MAX_WOUNDS)
+	mat.set_shader_parameter("wounds", wounds.size())
+	mat.set_shader_parameter("ruin", 1.0)
+	mat.set_shader_parameter("wound_at", at)
+	mat.set_shader_parameter("wound_size", size)
 	return mat
 
 

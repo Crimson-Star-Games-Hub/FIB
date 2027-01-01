@@ -4,6 +4,7 @@ Es creuen herois d'una festa que ningú no recorda bé: ho copien tot, però amb
 """
 from hor_parts import *  # noqa: F401,F403
 from hor_parts import A
+import estatues
 
 
 def montera(loc, s=1.0, yaw=0.0):
@@ -16,17 +17,10 @@ def montera(loc, s=1.0, yaw=0.0):
 
 def golden_bull(loc, yaw=0.0, s=1.0, mat=GOLD):
     """Toro daurat d'1,5 m de llarg, plantat; sencer i llis, l'única cosa ben feta del carro."""
-    with group(loc, (0, 0, yaw), s):
-        core(body_surf([(0.72, 0.86, .05, .08), (0.68, 0.86, .17, .22), (0.45, 0.84, .22, .26), (0.15, 0.80, .20, .24), (-0.18, 0.85, .25, .30), (-0.42, 0.92, .25, .34), (-0.62, 0.95, .18, .25), (-0.74, 0.96, .12, .16)]), 1.0, mat, 16, 14)
+    with group(loc, (0, 0, yaw), s * 0.80):
+        add(estatues.bull(mat, 5100))
         for q in (-1, 1):
-            for path in (((q * 0.13, 0.52, 0.84), (q * 0.17, 0.42, 0.55), (q * 0.17, 0.58, 0.30), (q * 0.17, 0.54, 0.0)), ((q * 0.14, -0.36, 0.86), (q * 0.17, -0.42, 0.50), (q * 0.17, -0.37, 0.28), (q * 0.17, -0.40, 0.0))):
-                L._shade(add(tube(path, 0.135, mat, 4, 9, 0.045)), 60.0)
-        with group((0, -0.72, 0.98), (0.75, 0, 0)):
-            core(body_surf([(0.08, 0, .12, .14), (-0.04, 0, .15, .15), (-0.18, -0.02, .12, .12), (-0.34, -0.03, .085, .085), (-0.42, -0.03, .06, .06)], 0.85), 1.0, mat, 9, 12)
-        for q in (-1, 1):
-            horn((q * 0.10, -0.76, 1.06), (q * 0.34, -0.90, 1.36), 0.036, (q * 0.13, -0.04, -0.06), BONE, 7)
-            spike((q * 0.12, -0.70, 1.03), (q * 0.30, -0.66, 0.98), 0.040, mat, 0.12, 5)
-        add(tube([(0, 0.70, 0.98), (0.02, 0.84, 0.92), (0.04, 0.86, 0.55), (0.03, 0.88, 0.32)], 0.022, mat, 4, 6))
+            horn((q * 0.115, -0.935, 1.095), (q * 0.37, -1.13, 1.42), 0.046, (q * 0.17, -0.05, -0.07), BONE, 8)
 
 
 @asset("HOR_BarreraArena", "Barrera d'arena amb burladero", "modul", "horda", budget=9000)
@@ -155,7 +149,7 @@ def trono():
     anchor("npc", (0, 0.45, z0 + 0.58))
 
 
-@asset("HOR_CarroDesfile", "Carro de desfilada", "vehicle", "horda", budget=23000)
+@asset("HOR_CarroDesfile", "Carro de desfilada", "vehicle", "horda", budget=26000)
 def carro_desfile():
     """Remolc de 5,6 m amb el toro daurat, tambors i torxes; el timó surt cap a -Y per a qui l'arrossegui."""
     zd = 0.92

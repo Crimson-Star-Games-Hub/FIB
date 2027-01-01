@@ -12,7 +12,7 @@ tags: [disseny, plan, ciutats, assets, blender]
 | Ciutat | Ciutat real | Qui hi mana | Idea visual | Peces pròpies |
 | --- | --- | --- | --- | --- |
 | **Granada** | Granada | Tecnat d'Al-Andalus (capital) | A dalt, palaus nassarites amb tecnologia; a baix, barris blancs, senzills i nets | 30 |
-| **Puerto Hundido** | València | Ningú. Presència de la CdE i de la Horda | La mar s'ha menjat la ciutat: carrers d'aigua, passeres i barques | 33 |
+| **Puerto Hundido** | València | Ningú. Presència de la CdE, i dos espies de la Horda | La mar s'ha menjat la ciutat: carrers d'aigua, passeres i barques | 33 |
 | **M-Zero** | Madrid | Segona Gran Horda (capital) | Monuments apedaçats amb ferralla, banyes i trofeus al voltant d'un cràter | 30 |
 | **Zaragoza** | Saragossa | Confederació de l'Ebre | Reconstruïda, austera i funcional: formigó, totxo i aigua canalitzada | 26 |
 | **Barcelona** | Barcelona | Ningú. Presència de la CdE i del Sindicat Comercial | L'Eixample partit en illes fortificades: cada illa és un poble | 32 |
@@ -58,7 +58,7 @@ Comprovat el 2026-12-31: el FIB#22 xoca amb el FIB#20 a `AGENTS.md` i a `test_sp
 **Límits que venen d'aquests kits:**
 
 - Els edificis `KC_*` són només façana. Per això cada ciutat porta **un interior propi**.
-- El joc no té natació. A Puerto Hundido l'aigua on es camina fa com a molt 0,5 m; la fonda queda barrada per la col·lisió.
+- Des del 2027-01-01 es pot nedar: l'aigua de Puerto Hundido té fons de fang i fins a 2 m de fondària.
 - No hi ha cap bandera de facció feta. Entren a les capes de facció.
 
 ## 4. Regles comunes
@@ -169,7 +169,7 @@ Prefixos: `CDE_`, `HOR_`, `TEC_` i `SCO_`. Totes les peces de mur i de terra enc
 | **El Cabanyal** (maqueta) | Cases baixes de rajola, vora la mar | Poble d'aigua: passeres, barques i mercat flotant |
 | **La Isla** | Torres de Serrans, Micalet, Llotja, Mercat Central | Terra ferma disputada, sense amo |
 | **El Dique** | El Grau i el port | Vaixell encallat, grues i l'estació de bombeig de la CdE, que vol recuperar la ciutat |
-| **El Cauce** | Llit del Túria i ciutat de la ciència | Closques blanques mig enfonsades i campament de la Horda a la plaça de bous |
+| **El Cauce** | Llit del Túria i ciutat de la ciència | Closques blanques mig enfonsades i el banc dels canyissers, una illa de fang |
 
 | Grup | Peces | n |
 | --- | --- | --- |

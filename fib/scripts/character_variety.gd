@@ -41,16 +41,16 @@ const ROLES := {
 	"vandalo_lider": {"armor": &"cuirassa_cuir", "build": 0, "dirt": 0.4},
 	"vandalo_bruto": {"armor": &"armadura_pneumatic", "head": &"casc_ferralla", "build": 3, "dirt": 0.7},
 	"vandalo_quimic": {"head": &"mocador_cap", "face": &"ulleres_proteccio", "build": 4, "dirt": 0.6},
-	"ensanche_guardia": {"armor": &"armadura_antiavalots", "head": &"casc_antiavalots", "build": 2, "dirt": 0.08},
+	"asamblea_guardia": {"armor": &"armadura_antiavalots", "head": &"casc_antiavalots", "build": 2, "dirt": 0.08},
 	"ensanche_obrero": {"head": &"casc_obra"},
 	"ensanche_tecnico": {"face": &"ulleres_proteccio", "dirt": 0.05},
 	"estacion_corralero": {"armor": &"cuirassa_cuir", "head": &"barret_feltre"},
 	"estacion_horda": {"armor": [&"cuirassa_ferralla", &"armadura_pneumatic", &"cuirassa_cuir"],
 		"head": [&"casc_ferralla", &"", &"mocador_cap"], "face": [&"", &"mocador_cara", &"mocador_cara_negre"], "dirt": 0.75},
 	"estacion_mecanico": {"face": &"ulleres_proteccio", "head": &"gorra_oliva", "dirt": 0.6},
-	"estacion_terraliure": {"head": &"boina", "face": &"bufanda"},
+	"estacion_nadia": {"head": &"mocador_cap", "face": &"bufanda"},
 	"estacion_prisionero": {"build": 4, "dirt": 0.8},
-	"casco_terraliure": {"head": &"boina"},
+	"casco_curtidora": {"head": &"mocador_cap"},
 	"casco_mayoral": {"head": &"barret_feltre", "build": 2},
 	"casco_cautivo": {"build": 4, "dirt": 0.8},
 	"arrabal_mercader": {"head": &"boina", "build": 3},
@@ -67,9 +67,13 @@ const ROLES := {
 	"granada_angustias": {"head": &"mocador_cap", "build": 1, "dirt": 0.0, "wear": WELL_KEPT},
 	"granada_manuela": {"build": 0, "dirt": 0.0, "wear": WELL_KEPT},
 	"granada_curro": {"build": 1, "dirt": 0.0, "wear": WELL_KEPT},
+	"puerto_salaonera": {"head": &"mocador_cap", "build": 3, "dirt": 0.2},
+	"puerto_barquera": {"head": &"gorra_llana", "build": 1, "dirt": 0.2},
+	"puerto_canyisser": {"head": &"barret_palla", "build": 4, "dirt": 0.5},
+	"puerto_paradista": {"head": &"boina", "build": 3, "dirt": 0.2},
 }
 ## Rols que comparteixen diverses persones: cadascuna té cara i cabell propis.
-const SHARED_ROLES: Array[String] = ["guarda", "guarda_vip", "guarda_despatx", "vandalo_guarda", "ensanche_guardia", "estacion_horda", "granada_guarda"]
+const SHARED_ROLES: Array[String] = ["guarda", "guarda_vip", "guarda_despatx", "vandalo_guarda", "asamblea_guardia", "estacion_horda", "granada_guarda"]
 
 
 ## Afegeix al perfil el que hi falta. `person` identifica la persona (no el rol).

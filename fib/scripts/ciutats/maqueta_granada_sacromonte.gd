@@ -10,6 +10,7 @@ extends RefCounted
 
 const HORA := 18.6
 const ARRIBADA := [0.0, 0.2, 56.5, 0.0]
+const PERIMETRE := {"sud": "", "ponent": "terra", "llevant": "terra"}
 const LIMITS := [48.0, -61.0, 64.0]
 const SORTIDES := [["granada", &"granada_from_sacromonte", "GRANADA", 0.0, 0.0, 62.4, 6.0, 1.4]]
 const COLOR_LLUM := Color(1.0, 0.70, 0.40)
@@ -111,7 +112,7 @@ const FONS := {
 	"terra": "MAT_KcEarth", "forat": [-52, 52, -66, 68],
 	"barri": {"pas": 16.0, "radi": 215.0, "mida": [8, 11], "alt": [5.0, 8.0], "buit": 0.35, "marge": 6.0,
 		"paret": "MAT_KcStuccoWhite", "teulada": "MAT_RoofTile", "sense": [[-460, 460, -460, 0]]},
-	"serra": {"baix": 50.0, "alt": 95.0},
+	"serra": {"baix": 50.0, "alt": 95.0, "neu": 0.80},
 }
 
 const VISTES := {

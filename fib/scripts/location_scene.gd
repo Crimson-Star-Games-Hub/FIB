@@ -33,6 +33,7 @@ func _ready() -> void:
 	_build_vehicles()
 	_build_train()
 	_build_people()
+	_build_quest_areas()
 	_after_arrival(arrival_id, arrived)
 
 
@@ -45,7 +46,8 @@ func arriba_caminant() -> void:
 	_build_caravan()
 	_build_vehicles()
 	_build_train()
-	_build_people()
+	_build_people(true)
+	_build_quest_areas()
 	_after_arrival(arrival_id, true)
 
 
@@ -66,11 +68,13 @@ func _build_caravan() -> void:
 	var def := LocationRegistryScript.by_scene(scene_file_path)
 	if def == null or def.caravan.is_empty():
 		return
+	var world := get_node_or_null("World")
+	var spot: Vector3 = def.caravan["position"]
 	NpcFactoryScript.spawn(self, {
 		"id": "Traginer", "display_name": "Traginer", "model_id": RasoCommunity.GENERIC_MODEL,
 		"style_profile": CharacterStyleLibrary.habitant_profile(int(def.caravan["look"])),
 		"dialogue_id": &"caravana", "sleeps_at_night": false, "detection_radius": 4.2,
-		"position": def.caravan["position"], "yaw": def.caravan["yaw"],
+		"position": world.call("puja", spot) if world != null and world.has_method("puja") else spot, "yaw": def.caravan["yaw"],
 	})
 
 
@@ -83,14 +87,32 @@ func _build_train() -> void:
 		add_child(car)
 
 
+## Llocs on una missió demana arribar.
+func _build_quest_areas() -> void:
+	var def := LocationRegistryScript.by_scene(scene_file_path)
+	if def == null:
+		return
+	for row: Array in def.quest_areas:
+		var area := QuestTrigger.new()
+		area.name = "Area_%s" % row[0]
+		area.area_id = row[0]
+		area.radius = row[2]
+		area.position = row[1]
+		add_child(area)
+
+
 ## La gent de la ciutat i les seves converses de fons, si la fitxa diu qui n'hi ha.
-func _build_people() -> void:
+func _build_people(slowly := false) -> void:
 	var def := LocationRegistryScript.by_scene(scene_file_path)
 	if def == null or def.people.is_empty():
 		return
 	var spawner := Node3D.new()
 	spawner.name = "Gent"
 	spawner.set_script(load(def.people))
+	spawner.set("a_poc_a_poc", slowly)
+	var world := get_node_or_null("World")
+	if world != null and world.has_method("assenta_un"):
+		spawner.set("terreny", world)
 	add_child(spawner)
 	var chatter := ConversationDirector.new()
 	chatter.name = "Converses"

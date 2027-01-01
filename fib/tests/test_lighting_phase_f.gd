@@ -18,7 +18,7 @@ const SCENES := {
 	"fabrica_textiles": "fabrica_textiles", "game": "hospital", "main": "mansion",
 	"motel": "motel", "platja_naufragi": "platja", "raso": "raso",
 	"caos_caridad": "caos_caridad", "caos_coso": "caos_coso",
-	"caos_embajada": "caos_embajada", "caos_almacen": "caos_almacen",
+	"caos_almacen": "caos_almacen",
 }
 
 
@@ -248,7 +248,7 @@ func test_scenes_declare_advanced_lighting_node() -> void:
 
 func test_voxel_gi_baked_data_covers_static_interiors() -> void:
 	var gi_zones: Array = AdvancedLightingScript.gi_zones()
-	assert_eq(gi_zones.size(), 16, "Hi ha d'haver 16 interiors estàtics amb VoxelGI cuit")
+	assert_eq(gi_zones.size(), 15, "Hi ha d'haver 15 interiors estàtics amb VoxelGI cuit")
 	for zone in gi_zones:
 		var path: String = AdvancedLightingScript.gi_data_path(String(zone))
 		assert_true(FileAccess.file_exists(path), "Falta la GI cuita de %s (%s)" % [zone, path])
@@ -286,7 +286,7 @@ func test_scene_builds_voxel_gi_fog_shafts_and_projectors() -> void:
 		"fabrica_conserves": "fabrica_conserves", "platja_naufragi": "platja",
 		"motel": "motel",
 		"caos_caridad": "caos_caridad", "caos_coso": "caos_coso",
-		"caos_embajada": "caos_embajada", "caos_almacen": "caos_almacen",
+		"caos_almacen": "caos_almacen",
 	}
 	for scene_name in cases:
 		var zone: String = cases[scene_name]

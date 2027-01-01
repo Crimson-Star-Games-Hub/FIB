@@ -48,13 +48,17 @@ func build(root: Node3D) -> void:
 	root.add_child(_node)
 	_mesh = MESH.new(_node, "Jardi", MATERIALS.pieces())
 	_walls()
+	await _b.respira()
 	_gate()
 	_fountain()
+	await _b.respira()
 	for spec: Array in TREES:
+		await _b.respira()
 		_tree(Vector3(float(spec[0]), 0.0, float(spec[1])))
 	for spec: Array in LAMPS:
 		_lamp(Vector3(float(spec[0]), 0.0, float(spec[1])))
 	_furniture()
+	await _b.respira()
 	_mesh.commit()
 
 

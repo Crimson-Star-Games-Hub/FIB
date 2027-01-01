@@ -48,8 +48,10 @@ func _init(builder) -> void:
 
 ## `root` és el node dels barris.
 func build(root: Node3D) -> void:
-	_talleres(root)
-	_almacen(root)
+	await _talleres(root)
+	await _b.respira()
+	await _almacen(root)
+	await _b.respira()
 
 
 # --- Talleres --------------------------------------------------------------------------
@@ -73,11 +75,16 @@ func _talleres(root: Node3D) -> void:
 		for i in 3:
 			var x := (i - 1.0) * 4.6
 			STONE.window(mesh, f, STONE.opening(x, 2.3, 1.55, 2.55, 0.42), 0.0, TRIM, IRON)
+			await _b.respira()
 			STONE.fill(mesh, &"vidre", inner, STONE.opening(-x, 2.3, 1.55, 2.55, 0.42), 0.02, Color.WHITE)
+			await _b.respira()
 			STONE.trail(mesh, &"metall", inner, STONE.opening(-x, 2.3, 1.55, 2.55, 0.42), 0.10, -0.03, 0.05, IRON)
+			await _b.respira()
 		for i in 4:
 			STONE.pier(mesh, f, (i - 1.5) * 4.55, -0.06, SHOP_WALL - 0.02, 0.52, 0.17, &"maons", BRICK_DARK)
+			await _b.respira()
 		STONE.sweep(mesh, &"obra", f, STONE.straight(-long * 0.5 + 0.02, long * 0.5 - 0.02), SHOP_WALL - 0.10, STONE.cornice(0.34, 0.26), TRIM)
+		await _b.respira()
 		mesh.box(&"obra", Vector3(cx, SHOP_WALL + 0.22, z - s * SHOP_THICK * 0.5), Vector3(long - 0.05, 0.10, SHOP_THICK + 0.05), TRIM)
 		# Cap del mur a la boca de la nau.
 		mesh.box(&"formigo", Vector3(SHOP_X.x - 0.04, SHOP_WALL * 0.5, z - s * SHOP_THICK * 0.5), Vector3(0.40, SHOP_WALL + 0.06, SHOP_THICK + 0.12), STONE_GREY)
@@ -87,10 +94,14 @@ func _talleres(root: Node3D) -> void:
 	STONE.wall(mesh, STONE.frame(Vector3(SHOP_X.y, 0.0, cz), Vector3.RIGHT), -deep * 0.5, deep * 0.5, -0.06, SHOP_WALL + TOOTH, &"maons", BRICK, 0.2)
 	_b.add_collision_box(node, Vector3(0.5, SHOP_WALL, deep), Vector3(SHOP_X.y - 0.1, SHOP_WALL * 0.5, cz), 0.0, "ColisioFonsTallers")
 	_iron_frame(node, mesh, cz, deep)
+	await _b.respira()
 	_saw_roof(mesh, cx, long, deep)
+	await _b.respira()
 	mesh.commit()
+	await _b.respira()
 	_b.add_sign("TALLERES", Vector3(SHOP_X.x - 0.34, 4.62, cz), -90.0, 40, Color(0.92, 0.86, 0.72), node)
 	_workshop(node)
+	await _b.respira()
 
 
 ## Columnes de fosa, jàssera de la boca i encavallades.
@@ -191,10 +202,15 @@ func _almacen(root: Node3D) -> void:
 	var hz := WAREHOUSE_SIZE.z * 0.5
 	for s: float in [-1.0, 1.0]:
 		_long_side(node, mesh, STONE.frame(c + Vector3(0.0, 0.0, s * hz), Vector3(0.0, 0.0, s)), hx, s < 0.0)
+		await _b.respira()
 		_gable(node, mesh, STONE.frame(c + Vector3(s * hx, 0.0, 0.0), Vector3(s, 0.0, 0.0)), hz, s < 0.0)
+		await _b.respira()
 	_roof(mesh, c, hx, hz)
+	await _b.respira()
 	_dock(node, mesh)
+	await _b.respira()
 	mesh.commit()
+	await _b.respira()
 	_b.add_collision_box(node, WAREHOUSE_SIZE, c + Vector3.UP * WAREHOUSE_SIZE.y * 0.5, 0.0, "ColisioAlmacenExterior")
 	var door = DOOR_SCRIPT.new()
 	door.name = "PortaAlmacen"

@@ -4,7 +4,7 @@ extends McpTestSuite
 
 const DONORS := {
 	&"caos_caridad": [&"jesuites", 5],
-	&"embajada_cde": [&"confederacio_ebre", 8],
+	&"asamblea_clara": [&"confederacio_ebre", 8],
 	&"ensanche_cambista": [&"barons_de_jerez", 10],
 }
 const CAP := 50

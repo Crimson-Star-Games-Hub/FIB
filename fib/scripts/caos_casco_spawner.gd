@@ -1,6 +1,5 @@
 extends "res://scripts/npc_roster_spawner.gd"
-## Població del **Casco Viejo**: Rocío (contacte de Terra Lliure a la casa
-## segura de les Adoberies), el germà Damián (predicador d'El Purgatorio vora
+## Població del **Casco Viejo**: Rocío (curtidora de les Adoberies), el germà Damián (predicador d'El Purgatorio vora
 ## El Coso) i Doña Carmen (veïna que volta la plaça del Cardenal). Si el jugador
 ## ha alliberat el Preso del Almacén, també hi viu ell.
 
@@ -30,8 +29,8 @@ func _residents() -> Array:
 	return [
 		{
 			"id": "Rocio", "display_name": "Rocío",
-			"model_id": &"casco_terraliure", "dialogue_id": &"casco_terraliure",
-			"faction": &"terra_lliure",
+			"model_id": &"casco_curtidora", "dialogue_id": &"casco_curtidora",
+			"faction": &"arrabal",
 			"position": Vector3(-37.6, 0.05, 22.0), "yaw": -PI * 0.5,
 		},
 		{

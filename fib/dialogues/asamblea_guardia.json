@@ -1,0 +1,31 @@
+{
+  "npc_id": "asamblea_guardia",
+  "drone_topic": "ignorant",
+  "display_name": "Guàrdia de la CdE",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Guàrdia de la CdE",
+      "text": "Aquí dins no es crida, no es fuma i no es treu cap arma. La resta, ho decideixen els escons.",
+      "choices": [
+        {"label": "Puc passejar-m'hi?", "next": "entrar"},
+        {"label": "Amb qui he de parlar, si vinc de fora?", "next": "delegada"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "entrar": {
+      "speaker": "Guàrdia de la CdE",
+      "text": "Mentre no hi hagi sessió, sí. L'estrada no es trepitja, i els papers de les urnes no es toquen.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "delegada": {
+      "speaker": "Guàrdia de la CdE",
+      "text": "Amb la Clara, al peu de l'estrada. Porta els tractes amb la gent de fora i no li agraden les visites sense modals.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

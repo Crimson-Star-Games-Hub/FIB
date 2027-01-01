@@ -8,6 +8,12 @@ extends RefCounted
 
 const HORA := 8.4
 const ARRIBADA := [6.0, 0.6, -60.0, 180.0]
+const PERIMETRE := {
+	"nord": [["runa", -58, -50], ["runa", 50, 58]],
+	"ponent": [["runa", -70, -14], ["estacada", -17, 47]],
+	"llevant": [["runa", -70, -14, {"cases": ["VLC_CasaSenseSostre", "VLC_CasaEsventrada"]}], ["roques", -17, 47]],
+	"sud": [["roques", 10, 57], ["estacada", -57, 11]],
+}
 const LIMITS := [54.0, -67.8, 44.0]
 const DESCOBREIX := &"barcelona"
 const SORTIDES := [
@@ -24,6 +30,7 @@ const TERRES := [
 	[-460, 460, -68, -16, MOLL, "MAT_KcCdeConcrete", -0.6, "MAT_KcSeaweedWall"],
 ]
 
+const LLIT := {"fons": -1.9, "riba": 7.0, "vora": 0.28}
 const AIGUA := [[-460, 460, -16, 460, 0.38, "mar"]]
 
 const PECES := [
@@ -67,6 +74,7 @@ const PECES := [
 	["VLC_PlataformaBidons", -5.3, 0, -2.1, 0],
 	["VLC_PontBarques", -9.3, 0, 3.9, 90],
 	["VLC_PlataformaBidons", -11.6, 0, 9.9, 0],
+	["VLC_PlataformaBidons", -7.6, 0, 9.9, 0],
 	["VLC_PlataformaBidons", -11.6, 0, 13.9, 0],
 	["VLC_PlataformaBidons", -11.6, 0, 17.9, 90],
 	["VLC_PlataformaBidons", -11.6, 0, 21.9, 0],

@@ -4,7 +4,7 @@ tags: [assets, ciutats, cataleg]
 
 # Catàleg dels kits de ciutats
 
-298 peces per a les cinc ciutats futures i les quatre faccions, fetes servir a les maquetes de `scenes/maquetes/`. El disseny i els districtes són a [[Pla dels kits de ciutats]] i com es munten, a [[Guia per muntar les ciutats]].
+301 peces per a les cinc ciutats futures i les quatre faccions, fetes servir a les maquetes de `scenes/maquetes/`. El disseny i els districtes són a [[Pla dels kits de ciutats]] i com es munten, a [[Guia per muntar les ciutats]].
 
 Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metres: ample × alt × fons. La **petjada** i les **portes** són en coordenades de Godot respecte de l'origen de la peça, amb gir 0 (el davant mira al sud, +Z): serveixen per calcular on posar-la. A les descripcions, en canvi, les coordenades són les de Blender: la z és l'alçada i el davant mira a -Y.
 
@@ -53,7 +53,7 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `HOR_CadenadoPenitentes` | Cadenat de penitents | carrer | 4.3 × 3.3 × 3.6 | -2.1 a 2.2 / -1.3 a 2.3 | – | 18476 | Tram de 4 m: un cadenat d'1,1 m entre dos pals i cadenes on cada penitent deixa el seu; es resa de genolls. |
 | `HOR_CamionAriete` | Camió ariet | vehicle | 3.6 × 5.0 × 8.8 | -1.8 a 1.8 / -4.1 a 4.7 | – | 25474 | Camió de 8,6 m amb una biga d'ariet, crani d'acer i banyes de xapa; la caixa porta parapets i foc. |
 | `HOR_CampanaGrua` | Campana penjada d'una grua | infra | 3.7 × 8.2 × 7.1 | -1.8 a 1.9 / -4.2 a 2.9 | – | 10682 | Campana robada d'1,6 m de boca penjada d'una ploma de grua de 9 m; la fan sonar a cops de biga. |
-| `HOR_CarroDesfile` | Carro de desfilada | vehicle | 3.4 × 4.5 × 6.6 | -1.7 a 1.7 / -2.5 a 4.1 | – | 22616 | Remolc de 5,6 m amb el toro daurat, tambors i torxes; el timó surt cap a -Y per a qui l'arrossegui. |
+| `HOR_CarroDesfile` | Carro de desfilada | vehicle | 3.4 × 4.5 × 6.6 | -1.7 a 1.7 / -2.5 a 4.1 | – | 25916 | Remolc de 5,6 m amb el toro daurat, tambors i torxes; el timó surt cap a -Y per a qui l'arrossegui. |
 | `HOR_CarroGuerra` | Carro de guerra | vehicle | 3.4 × 3.2 × 5.9 | -1.7 a 1.7 / -2.2 a 3.8 | – | 13586 | Carro de dues rodes i 5,6 m amb barana de capó, fulles als eixos i timó amb jou; el puntal l'aguanta sol. |
 | `HOR_CocinaAsador` | Cuina d'ast | carrer | 5.2 × 4.0 × 2.6 | -2.7 a 2.5 / -1.4 a 1.2 | – | 9638 | Ast de 2,2 m amb un porc senglar sencer, manivela de bicicleta i taula feta amb un capó. |
 | `HOR_ContrafuerteCoches` | Contrafort de cotxes apilats | modul | 4.3 × 6.1 × 4.5 | -2.1 a 2.1 / -0.0 a 4.5 | – | 19182 | Falca de 4 m d'ample i 5 m d'alt; l'esquena (y = 0) va contra el mur i la pila baixa cap a -Y. |
@@ -132,11 +132,12 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `SCO_Pabellon` | Pavelló plegable de lona | edifici | 6.3 × 4.7 × 5.3 | -3.2 a 3.2 / -2.6 a 2.7 | – | 17884 | Tenda de comerç de 6 × 5 m, alçada lliure de 2,5 m, oberta per davant i amb taulell als costats. |
 | `SCO_TarimaSubasta` | Tarima de subhasta | carrer | 6.0 × 3.6 × 3.0 | -2.5 a 3.4 / -1.5 a 1.5 | – | 8104 | Escenari plegable de 5 × 3 m amb faristol, cortina i graons laterals; el terra és a 0,68 m. |
 
-## Granada (`GRX_`, 34)
+## Granada (`GRX_`, 35)
 
 | Peça | Què és | Grup | Mida | Petjada: x / z | Portes: x, y, z, cap a on | Triangles | Descripció |
 |---|---|---|---|---|---|---|---|
 | `GRX_Acequia` | Sèquia amb comporta | modul | 4.0 × 2.1 × 3.2 | -2.0 a 2.0 / -1.6 a 1.6 | – | 2720 | Tram de 4 m de sèquia de la vega (es repeteix en X) amb comporta de volant i un partidor cap al bancal. |
+| `GRX_AcequiaArqueta` | Arqueta de sèquia | modul | 2.3 × 0.8 × 2.3 | -1.1 a 1.2 / -1.1 a 1.2 | – | 612 | Final de sèquia: bassa de pedra d'1,8 × 1,9 m que recull l'aigua i l'enfonsa per una reixa. La sèquia hi entra per -X, a 0,9 m del centre. |
 | `GRX_AlbercaArrayanes` | Bassa llarga amb murta | modul | 14.7 × 1.1 × 7.7 | -7.3 a 7.3 / -3.8 a 3.8 | – | 11572 | Tarima de marbre de 14 × 7 m i 0,32 m d'alt amb la bassa, dues bardisses de murta i una font rodona a cada cap. |
 | `GRX_Alfarje` | Alfarge de fusta | modul | 4.0 × 0.5 × 4.0 | -2.0 a 2.0 / -2.0 a 2.0 | – | 6320 | Sostre pla de 4 × 4 m i 0,40 m de gruix: jàsseres, llaceria d'estels i arrocab; a sobre es pot caminar. |
 | `GRX_Aljibe` | Aljub amb arc | edifici | 4.1 × 4.3 × 4.4 | -2.0 a 2.0 / -2.1 a 2.3 | – | 3850 | Aljub de barri de 3,8 × 3,4 m i 3,9 m d'alt: arc de ferradura apuntat, reixa i aigua a dins; pica i brocs a fora. |
@@ -232,7 +233,7 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `MZ_FachadaMonumental` | Façana monumental de deu plantes | modul | 12.1 × 38.0 × 5.2 | -6.0 a 6.0 / -4.1 a 1.1 | 0.0, 0.0, 0.0 sud | 14508 | 12 m d'ample, 4 m de fons, 33,6 m fins al terrat: sòcol de granit de dos pisos, cos de finestres, ordre gegant i frontó. S'encaixa entre mitgeres. |
 | `MZ_FachadaSombras` | Façana ombrejada per l'explosió | ruina | 12.0 × 9.6 × 5.3 | -6.0 a 6.0 / -3.6 a 1.7 | -4.3, 0.0, 0.0 sud | 7142 | Pany de façana de 12 m d'ample i 9,6 m d'alt, tot fumat menys on hi havia algú o alguna cosa: silueta d'una família, un ciclista, un fanal i un arbre. |
 | `MZ_FachadaTemplete` | Façana amb templet al terrat | modul | 8.2 × 36.0 × 5.3 | -4.1 a 4.1 / -4.1 a 1.2 | 0.0, 0.0, 0.0 sud | 13664 | 8 m d'ample, 4 m de fons: totxo i pedra, tribuna corba de cinc pisos i un templet de columnes i cúpula al terrat (27,2 m; 35 m amb el templet). |
-| `MZ_GrupoEscultorico` | Grup escultòric de terrat | carrer | 5.2 × 5.9 × 3.6 | -2.6 a 2.6 / -1.8 a 1.8 | – | 12431 | Victòria en un carro tirat per dos cavalls encabritats, sobre un sòcol de 5 × 3 m que s'assenta en un terrat o en una plaça. 5,9 m d'alt. |
+| `MZ_GrupoEscultorico` | Grup escultòric de terrat | carrer | 5.2 × 5.7 × 3.6 | -2.6 a 2.6 / -1.8 a 1.8 | – | 25732 | Victòria en un carro tirat per dos cavalls encabritats, sobre un sòcol de 5 × 3 m que s'assenta en un terrat o en una plaça. 5,9 m d'alt. |
 | `MZ_HuecoChapa` | Forat de façana tapat amb xapa | modul | 4.0 × 3.2 × 1.0 | -2.0 a 2.0 / -0.5 a 0.5 | – | 2586 | Pany de 4 × 3,2 m i 0,4 m de gruix que s'encaixa en una planta (`FL`): forat d'obús amb la vora de totxo, tapat amb xapes, una porta de cotxe i un parabrisa que fa de finestra. |
 | `MZ_MedianeraAbierta` | Mitgera oberta amb pisos habitats | ruina | 10.0 × 13.7 × 7.0 | -5.0 a 5.0 / -2.6 a 4.5 | – | 7640 | Mitja casa partida pel mig: 10 m d'ample, 4,6 m de fons i quatre plantes obertes a -Y, cadascuna habitada. Darrere, façana tapiada. 14,2 m d'alt. |
 | `MZ_NaveEstacion` | Nau d'estació de ferro i vidre, tram | edifici | 27.7 × 15.5 × 8.0 | -13.9 a 13.9 / -4.0 a 4.0 | 13.4, 0.0, 2.0 est | 10268 | Tram de 8 m de llarg (en Y) i 26 m de llum, 14,5 m d'alt: dues encavallades de ferro sobre murs de totxo. S'encadena en Y; el vidre mancat deixa veure el cel. |
@@ -295,7 +296,7 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `ZGZ_TorreAgua` | Torre de l'aigua | edifici | 14.2 × 34.2 × 13.2 | -6.6 a 7.6 / -6.6 a 6.6 | 0.0, 0.3, 2.8 sud | 12202 | Gota de 34 m de lamel·les d'acer girades al voltant d'un dipòsit de vidre, sobre tres peus de formigó; hi arriba una canonada a z = 6,25. |
 | `ZGZ_TorreMudejar` | Torre mudèjar | edifici | 7.8 × 31.4 × 7.8 | -3.9 a 3.9 / -3.9 a 3.9 | 0.0, 0.0, 3.3 sud | 24842 | Torre campanar de 6,6 m de costat i 31 m: panys d'arcs mixtilinis entrellaçats, rombes i ceràmica verda i blanca. |
 
-## Barcelona (`BCN_`, 51)
+## Barcelona (`BCN_`, 53)
 
 | Peça | Què és | Grup | Mida | Petjada: x / z | Portes: x, y, z, cap a on | Triangles | Descripció |
 |---|---|---|---|---|---|---|---|
@@ -309,7 +310,7 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `BCN_CasaGotica` | Casa gòtica amb torre | edifici | 11.5 × 19.0 × 10.4 | -5.7 a 5.8 / -5.2 a 5.2 | -0.9, 0.0, 4.5 sud; 2.4, 0.0, -4.5 nord | 14898 | 10 × 9 m; la casa fa 10,5 m i la torre 16. Portal de dovelles, finestres coronelles i galeria sota teulada. Porta al davant i porta falsa al darrere. |
 | `BCN_CasaGoticaRuina` | Casa gòtica esbotzada | ruina | 10.0 × 9.9 × 10.1 | -5.0 a 5.0 / -4.7 a 5.4 | – | 11188 | 10 × 9 m, com `BCN_CasaGotica`. Carreus de pedra, sense teulada i amb la cantonada caiguda. |
 | `BCN_CasaOnades` | Casa ondulada de pedra | edifici | 22.9 × 23.3 × 15.0 | -11.2 a 11.6 / -6.9 a 8.0 | 2.6, 0.0, 7.4 sud | 25926 | Cantonada exempta de 21 × 14 m i 25 m amb les xemeneies: la pedra fa onades i cada balcó és diferent. |
-| `BCN_ColumnaNavegant` | Columna del navegant | edifici | 12.0 × 35.7 × 12.0 | -6.0 a 6.0 / -6.0 a 6.0 | – | 19394 | 12 m de diàmetre i 38 m d'alt. Graderia, vuit lleons i fust de ferro colat; a la corona hi ha un punt de guaita. |
+| `BCN_ColumnaNavegant` | Columna del navegant | edifici | 12.0 × 35.7 × 12.0 | -6.0 a 6.0 / -6.0 a 6.0 | – | 25486 | 12 m de diàmetre i 38 m d'alt. Graderia, vuit relleus de bronze i fust de ferro colat (els lleons són `BCN_LleoNavegant`); a la corona hi ha un punt de guaita. |
 | `BCN_CoronamentTrencadis` | Coronament de trencadís | modul | 8.0 × 5.2 × 1.4 | -4.0 a 4.0 / -1.2 a 0.2 | – | 2854 | 8 m d'ample i 4 d'alt. Es posa sobre l'ampit d'una façana de 8 m: origen a z = 21,77 (`BCN_FacanaRenda`). |
 | `BCN_EntradaMetro` | Boca de metro | infra | 5.5 × 7.0 × 7.2 | -3.4 a 2.1 / -3.2 a 4.0 | 0.0, -2.6, -2.7 sud | 6924 | 3,6 × 6,4 m i 4,6 d'alt. Setze graons baixen fins al replà (z = -2,56), on les portes d'un vagó tanquen l'andana i hi ha l'ancoratge `door`. El terreny hi necessita un forat de 3,1 × 6 m. |
 | `BCN_EscalaMetro` | Escala de sortida del metro | infra | 3.6 × 5.7 × 10.9 | -1.8 a 1.8 / -10.5 a 0.4 | – | 2098 | 3 m d'ample i 10,2 de llarg cap enrere (+Y): setze graons pugen 2,56 m fins al replà de les portes de vagó de `BCN_EntradaMetro`. Origen a la cota de l'andana, a la cara de fora de la paret. |
@@ -323,6 +324,7 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `BCN_FanalBanc` | Fanal-banc de forja i trencadís | carrer | 3.5 × 6.4 × 1.8 | -1.6 a 1.9 / -0.9 a 0.9 | – | 4482 | 3,4 × 1,9 m i 6,4 m d'alt: dos bancs d'esquena amb el respatller en onada, i una tija de forja que en surt i s'arrissa. |
 | `BCN_FontFigures` | Font de quatre figures | carrer | 2.4 × 3.5 × 1.9 | -0.8 a 1.7 / -0.8 a 1.1 | – | 14810 | 1,5 m de diàmetre i 3,3 d'alt: foneria verda, quatre dones que aguanten una cúpula d'escates i un raig al mig. |
 | `BCN_HortPati` | Hort de pati d'illa | modul | 8.1 × 4.1 × 8.1 | -4.0 a 4.1 / -4.1 a 4.0 | – | 14032 | 8 × 8 m, repetible en totes direccions: bancals amb corredors d'1,2 m, un llimoner, banyeres i un espantaocells. |
+| `BCN_LleoNavegant` | Lleó de bronze de la columna | carrer | 1.0 × 2.4 × 2.2 | -0.5 a 0.5 / -1.1 a 1.1 | – | 15732 | Lleó plantat de 2,2 m sobre el seu sòcol de pedra de 0,95 × 2,1 m. N'hi ha vuit a la columna del navegant: la taula els posa en rotllana. |
 | `BCN_MagatzemPort` | Magatzem del port amb porxos | edifici | 20.7 × 13.1 × 13.1 | -10.3 a 10.3 / -5.8 a 7.2 | -8.0, 0.0, 2.5 sud; 0.0, 0.0, 2.5 sud; 8.0, 0.0, 2.5 sud | 11510 | 20 × 11 m i 12,5 d'alt: porxo d'arcs de 3 m al llarg del moll, dues plantes de maó i politges. S'entra per tres portes sota el porxo. |
 | `BCN_MercatBorn` | Tram de mercat de ferro | modul | 16.4 × 13.5 × 6.4 | -8.2 a 8.2 / -3.2 a 3.2 | – | 12124 | 16 m d'ample × 6 de fons i 13,6 d'alt, repetible en Y: nau alta de 9 m i dues naus baixes, amb persianes de lamel·les. S'hi dorm i s'hi ven. |
 | `BCN_MercatPati` | Coberta de mercat de pati | modul | 12.1 × 5.7 × 8.2 | -6.0 a 6.0 / -4.1 a 4.1 | – | 13764 | 12 × 8 m i 5,6 d'alt, oberta pels quatre costats: columnes de foneria, coberta apedaçada i quatre parades. Corredor central de 2,4 m. |
@@ -335,7 +337,8 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `BCN_RetolColom` | Rètol d'estació: Colom | carrer | 3.4 × 0.8 × 0.1 | -1.7 a 1.7 / 0.0 a 0.1 | – | 952 | Placa de l'estació del port. |
 | `BCN_RetolSantaMaria` | Rètol d'estació: Santa Maria | carrer | 3.4 × 0.8 × 0.1 | -1.7 a 1.7 / 0.0 a 0.1 | – | 648 | Placa de l'estació de la Ciutat Vella. |
 | `BCN_SantaMariaMar` | Santa Maria del Mar, façana | edifici | 21.4 × 30.8 × 8.6 | -10.7 a 10.7 / -5.4 a 3.2 | 0.0, 0.5, 2.1 sud | 19022 | 21,5 × 8 m i 31 m d'alt. El portal és obert: es passa cap a la nau, que comença a l'esquena i està esfondrada. |
-| `BCN_TempleInacabat` | Temple inacabat amb grues | edifici | 30.1 × 40.8 × 28.1 | -18.6 a 11.5 / -18.4 a 9.7 | 0.0, 0.5, 4.6 sud; -5.8, 0.5, 4.6 sud; 5.8, 0.5, 4.6 sud | 25976 | 24 × 24 m i 43 m d'alt. Es passa pels tres portals fins a la nau, oberta al cel; pel darrere se'n surt per banda i banda de l'absis. |
+| `BCN_TempleCimbori` | Torre central del temple inacabat | edifici | 40.3 × 94.6 × 20.6 | -28.8 a 11.5 / -21.7 a -1.1 | – | 11594 | La torre gran, aturada a 78 m amb la grua a dins, i les dues torres de l'absis. Va al mateix punt i amb el mateix gir que `BCN_TempleInacabat`. |
+| `BCN_TempleInacabat` | Temple inacabat amb grues | edifici | 35.7 × 58.9 × 43.6 | -17.8 a 17.8 / -28.6 a 15.0 | 0.0, 0.8, 7.1 sud; -8.9, 0.8, 7.1 sud; 8.9, 0.8, 7.1 sud | 23580 | 36 × 36 m i 63 m d'alt; la torre central, de 78 m, és `BCN_TempleCimbori`. Es passa pels tres portals fins a la nau, oberta al cel; pel darrere se'n surt per banda i banda de l'absis. |
 | `BCN_TestaAndana` | Testera d'estació de metro | infra | 3.0 × 6.0 × 15.1 | -1.5 a 1.5 / -7.6 a 7.6 | – | 2000 | 3 m: tanca l'estació per -X amb la boca del túnel, i baixa de les dues andanes a la via amb graons. |
 | `BCN_TorreAiguaIlla` | Torre d'aigües del pati | infra | 7.2 × 19.8 × 7.1 | -3.6 a 3.6 / -3.6 a 3.6 | 0.0, 0.7, 2.3 sud | 10494 | 6,5 × 6,5 m de base i 19 m d'alt: la vella torre de maó del pati d'illa, que ara reparteix aigua per canonades als pisos. |
 | `BCN_TorreTeleferic` | Torre de telefèric trencat | infra | 14.2 × 49.7 × 10.5 | -6.8 a 7.4 / -5.3 a 5.3 | – | 10522 | Peu de 9 × 9 m i 48 m d'alt. Gelosia de ferro que s'aprima, estació vuitavada a dalt i els cables trencats. L'escala del nucli no té col·lisió: l'ancoratge `climb` diu on comença. |

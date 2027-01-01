@@ -18,7 +18,7 @@ extends Node3D
 const WET_SHADERS: Array[String] = ["res://shaders/hero_pbr.gdshader",
 	"res://shaders/hero_pbr_simple.gdshader", "res://shaders/road_asphalt.gdshader",
 	"res://shaders/ground_blend.gdshader", "res://shaders/paving.gdshader",
-	"res://shaders/car_paint.gdshader", "res://shaders/caos_facade.gdshader"]
+	"res://shaders/car_paint.gdshader", "res://shaders/caos_facade.gdshader", "res://shaders/caos_facade_ferida.gdshader"]
 const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
 const SKY_SHADER := preload("res://shaders/sky_weather.gdshader")
 const DayNightScript := preload("res://scripts/day_night.gd")

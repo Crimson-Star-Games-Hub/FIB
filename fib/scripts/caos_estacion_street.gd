@@ -52,28 +52,37 @@ func build(root: Node3D) -> void:
 	root.add_child(node)
 	var mesh = _ground_mesh(node, {&"passeig": PILOT.paving(&"slabs")})
 	_lay(mesh, SURFACES, KERBS)
+	await _b.respira()
 	for r: Array in RIBBONS:
 		mesh.quad(&"llambordins", Vector3(r[0], RIBBON_Y, r[3]), Vector3(r[2], RIBBON_Y, r[3]), Vector3(r[2], RIBBON_Y, r[1]), Vector3(r[0], RIBBON_Y, r[1]), Color.WHITE)
 	_platform_edge(mesh)
+	await _b.respira()
 	mesh.commit()
+	await _b.respira()
 	var trees = MESH.new(node, "Arbres", MATERIALS.pieces())
 	for p: Array in PALMS:
 		_pit(trees, p[0], p[1])
 		PLANTS.palm(trees, Vector3(p[0], 0.0, p[1]), p[2], _rng, p[3])
+		await _b.respira()
 		_trunk(node, p[0], p[1])
 	for t: Array in MULBERRIES:
 		_pit(trees, t[0], t[1])
 		PLANTS.mulberry(trees, Vector3(t[0], 0.0, t[1]), t[2], t[3], _rng)
+		await _b.respira()
 		_trunk(node, t[0], t[1])
 	for c: Array in PEARS:
 		PLANTS.prickly_pear(trees, Vector3(c[0], 0.0, c[1]), c[2], _rng)
+		await _b.respira()
 	trees.commit()
+	await _b.respira()
 	# Una malla per fanal: `StaticBatcher` les fusiona, i l'auditoria de rètols en té la caixa real.
 	for i in LANTERNS.size():
 		var l: Array = LANTERNS[i]
 		var iron = MESH.new(node, "Fanal%d" % i, MATERIALS.pieces())
 		_lantern(node, iron, Vector3(l[0], 0.0, l[1]), l[2], l[3], l[4])
+		await _b.respira()
 		iron.commit()
+		await _b.respira()
 
 
 ## Vora de l'andana: lloses de granit d'un metre i la franja groga gastada.

@@ -31,6 +31,9 @@ const WILD := Vector2(62.0, 116.0)
 const CLEAR := 1.4
 const WALK_CLEAR := 2.2
 const TRUNK_RADIUS := 0.07
+## Mig pas que els filats deixen obert per a la carretera.
+const ROAD_GAP := 6.0
+const ROAD_TAIL := 6.0
 ## Herba seca de la mateixa mata que els solars d'El Raso: quantes, a clapes, i fins on es veuen.
 const GRASS := 5200
 const GRASS_FROM := 5.0
@@ -82,6 +85,12 @@ func taula(key: String, other: Variant) -> Variant:
 			common = common.filter(func(row: Array) -> bool: return not _in_yard(row))
 		own = common + (own as Array) if dades != BASE and _own_has(key) else common
 	match key:
+		"PERIMETRE":
+			return _filats()
+		"CAPS_OBERTS":
+			var lim: Array = taula("LIMITS", [])
+			return [lim[1], lim[2]].map(func(z: float) -> Rect2:
+				return Rect2(RoadTerrain.center(z) - ROAD_GAP, z - 7.0, ROAD_GAP * 2.0, 14.0))
 		"PASSOS":
 			return (own as Array).map(func(p: Array) -> Array:
 				var at := RoadTerrain.at(p[0], p[2], p[1])
@@ -90,6 +99,26 @@ func taula(key: String, other: Variant) -> Variant:
 			var at := RoadTerrain.at(own[0], own[2], own[1])
 			return [at.x, at.y, at.z, float(own[3]) + RoadTerrain.yaw_at(own[2])]
 	return own
+
+
+## El que tanca l'escena a la vista: un filat de finca a banda i banda, obert només on passa la carretera.
+func _filats() -> Dictionary:
+	var lim: Array = taula("LIMITS", [])
+	var far: float = lim[0]
+	var out := {"ponent": [["filat", float(lim[1]) - 1.0, float(lim[2]) + 1.0]], "llevant": [["filat", float(lim[1]) - 1.0, float(lim[2]) + 1.0]]}
+	for side: Array in [["nord", lim[1]], ["sud", lim[2]]]:
+		var middle := RoadTerrain.center(side[1])
+		out[side[0]] = [["filat", -far - 1.0, middle - ROAD_GAP], ["filat", middle + ROAD_GAP, far + 1.0]]
+		# El filat segueix la carretera enllà dels caps: des de l'asfalt tampoc no es pot fer la volta.
+		var a := minf(side[1], float(side[1]) + signf(side[1]) * ROAD_TAIL)
+		var b := maxf(side[1], float(side[1]) + signf(side[1]) * ROAD_TAIL)
+		out["ponent"].append(["filat", a, b, {"linia": middle - ROAD_GAP}])
+		out["llevant"].append(["filat", a, b, {"linia": middle + ROAD_GAP}])
+	return out
+
+
+func cota_terra(p: Vector2) -> float:
+	return RoadTerrain.ground(p.x, p.y)
 
 
 ## Si una fila de la base (una peça o una tira sencera) aniria a parar a l'esplanada.

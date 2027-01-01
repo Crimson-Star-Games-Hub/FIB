@@ -146,9 +146,12 @@ def tree_column(x, y, z, h, spread, seed=0, arms=(1, 1, 1, 1)):
     solid((0.95, 0.95, h + 1.5), (x, y, z + (h + 1.5) / 2))
 
 
+TEMPLE = 1.55      # el temple es dibuixa a mida petita i creix sencer; la torre central l'ha de seguir
+
+
 @asset("BCN_TempleInacabat", "Temple inacabat amb grues", "edifici", "barcelona", budget=26000)
 def temple():
-    """24 × 24 m i 43 m d'alt. Es passa pels tres portals fins a la nau, oberta al cel; pel darrere se'n surt per banda i banda de l'absis."""
+    """36 × 36 m i 63 m d'alt; la torre central, de 78 m, és `BCN_TempleCimbori`. Es passa pels tres portals fins a la nau, oberta al cel; pel darrere se'n surt per banda i banda de l'absis."""
     z0 = 0.51
     for i in range(3):
         k = 0.4 * (2 - i)
@@ -224,36 +227,57 @@ def temple():
     for x, y in ((-3.1, 1.6),):
         fn = lambda a, b: Vector((x + (a - .5) * 5.0, y + (b - .5) * 4.6, z0 + 10.25 + 0.9 * ((a - .5) ** 2 + (b - .5) ** 2) * 4 * (0.6 + 0.4 * cos(8 * (a - .5)))))
         sheet(fn, 8, 8, 0.22, PALE)
-    # Absis: tambor de la torre gran, aturat a mitja alçada, amb la grua a dins
-    fn, _ = jag(5, 0.0, 1.0, 0, 1)
-    rng = Random(8)
-    hs = [18.0 + 3.6 * (0.5 + 0.5 * sin(i * 0.8)) + rng.uniform(-0.5, 0.5) for i in range(20)]
-    us, zs = [tau * i / 20 for i in range(21)], [0.4, 4.0, 9.0, 13.0, 15.5, 18.0]
-    drum = lambda u, z, o: Vector((2.95 * cos(u) + o * cos(u), 9.0 + (2.95 + o) * sin(u), z if z < 17.9 else hs[round(u / tau * 20) % 20]))
-    skin(drum, us, zs, [(us[i], us[i + 1], 9.0, 13.0) for i in range(0, 20, 2)], 0.55, MONT, back=True, closed=True)
-    turn([(2.2, 0.5), (2.2, 15.4), (0, 15.4)], DARK, (0, 9.0, 0), segs=14)
-    for z in (4.0, 8.7, 13.1):
-        turn([(2.9, 0), (3.2, 0), (3.28, 0.2), (3.1, 0.4), (2.9, 0.4)], PALE, (0, 9.0, z), segs=20, angle=30)
-    bars([([Vector((3.05 * cos(a), 9.0 + 3.05 * sin(a), z)) for z in (0.5, 8.7, 17.6)], (cos(a), sin(a), 0)) for a in us[1::4]], 0.6, PALE, 0.7, caps=True)
-    solid((5.4, 5.4, 18.0), (0, 9.0, 9.0))
-    crane(0, 9.0, 15.3, 22.5, radians(203), 20.0, 7.0)
     crane(9.6, 7.6, z0, 24.0, radians(100), 17.0, broken=True)
-    # Qui hi viu: tela entre campanars, passarel·la i foc a la nau
-    for (a, b, za, zb, mat) in (((-8.6, -2.3), (-4.4, -2.4), 14.4, 16.2, SAND), ((-7.0, 3.6), (-2.9, 6.2), 5.6, 6.3, "MAT_KcSailCloth")):
+    grow(TEMPLE)
+    # Qui hi viu, a mida de persona: passarel·les de corda, lones, llums i foc a la nau
+    z0 *= TEMPLE
+    for (a, b, za, zb, mat) in (((-13.3, -3.6), (-6.8, -3.7), 22.3, 25.1, SAND), ((-10.4, 5.6), (-5.0, 9.6), 6.6, 7.6, "MAT_KcSailCloth"), ((5.2, 2.6), (10.3, 7.0), 7.4, 6.2, SAND)):
         p, q = Vector((*a, za)), Vector((*b, zb))
         n = (q - p).cross(Vector((0, 0, 1))).normalized()
-        sheet(lambda s, t: p.lerp(q, s) + n * (t - .5) * 2.6 + Vector((0, 0, -0.7 * sin(pi * s) + 0.2 * cos(pi * t))), 8, 4, 0.015, mat)
-    f("s", -6.4, 2.3, 12.35, 4.4, 0.9, 0.08, PLANK, 0.0)
-    for o in (1.9, 2.7):
-        bars([[place("s", -8.2, o, 13.4), place("s", -6.4, o, 13.2), place("s", -4.6, o, 13.4)]] + [[place("s", u, o, 12.3), place("s", u, o, 13.3)] for u in (-7.6, -6.4, -5.2)], 0.04, ROPE)
-    for u in (-5.75, 5.75):
-        wall_lamp("s", u + 1.75, 4.4, z0 + 3.0)
-    flames(-0.2, 4.2, z0 + 0.02, 0.38, 0.8, 7, 4)
-    ring(0.55, 0.12, (-0.2, 4.2, z0 + 0.08), PALE, a=10, b=5)
-    for u, w in ((0, 4.4), (-5.75, 2.5), (5.75, 2.5)):
-        anchor("door", (u, -4.6, z0), 0, w, 5.0)
-    for p in ((1.3, 4.0, z0), (-5.0, 4.6, z0), (2.0, -6.2, z0)):
+        sheet(lambda s, t: p.lerp(q, s) + n * (t - .5) * 3.4 + Vector((0, 0, -0.9 * sin(pi * s) + 0.2 * cos(pi * t))), 8, 4, 0.015, mat)
+    for u in (-8.9, 8.9):
+        wall_lamp("s", u + 2.7, 6.82, z0 + 3.2)
+    flames(-0.3, 6.5, z0 + 0.02, 0.38, 0.8, 7, 4)
+    ring(0.55, 0.12, (-0.3, 6.5, z0 + 0.08), PALE, a=10, b=5)
+    for u, w in ((0, 6.8), (-8.9, 3.9), (8.9, 3.9)):
+        anchor("door", (u, -7.1, z0), 0, w, 7.5)
+    for p in ((2.0, 6.2, z0), (-7.7, 7.1, z0), (3.1, -9.6, z0)):
         anchor("npc", p)
+
+
+@asset("BCN_TempleCimbori", "Torre central del temple inacabat", "edifici", "barcelona", budget=24000)
+def cimbori():
+    """La torre gran, aturada a 78 m amb la grua a dins, i les dues torres de l'absis. Va al mateix punt i amb el mateix gir que `BCN_TempleInacabat`."""
+    cx, cy, R, H, TOP, n = 0.0, 9.0, 3.25, 66.0, 49.0, 16
+    rad = lambda z: tower_r(z, R, H)
+    rng = Random(8)
+    us = [tau * i / n for i in range(n + 1)]
+    zs = [0.4, 4.0, 9.0, 13.0, 16.5, 20.0, 23.5, 27.0, 30.5, 34.0, 37.5, 41.0, 44.5, 47.0]
+    hs = [TOP + 2.2 * sin(i * 0.9) + rng.uniform(-0.6, 0.6) for i in range(n)]
+    drum = lambda u, z, o: Vector((cx + (rad(z) + o) * cos(u), cy + (rad(z) + o) * sin(u), z if z < 46.9 else hs[round(u / tau * n) % n]))
+    holes = [(us[i], us[i + 1], zs[k], zs[k + 1]) for k in range(2, 12) if k != 7 for i in range(k % 2, n, 2)]
+    skin(drum, us, zs, holes, 0.5, MONT, back=True, closed=True)
+    turn([(rad(z) - 0.75, z) for z in (0.5, 12.0, 24.0, 34.0, 43.0)] + [(0, 43.0)], DARK, (cx, cy, 0), segs=12)
+    for z in (4.0, 8.8, 19.8, 30.3, 40.8):
+        q = rad(z)
+        turn([(q - 0.1, 0), (q + 0.26, 0), (q + 0.34, 0.2), (q + 0.16, 0.4), (q - 0.1, 0.4)], PALE, (cx, cy, z), segs=n, angle=30)
+    bars([([Vector((cx + (rad(z) + 0.10) * cos(a), cy + (rad(z) + 0.10) * sin(a), z)) for z in (0.5, 8.7, 17.6, 27.0, 36.0, 45.5)], (cos(a), sin(a), 0)) for a in us[:-1:2]], 0.46, PALE, 0.55, caps=True)
+    for i in range(n):      # armadures a l'aire
+        a = us[i] + 0.1
+        p = Vector((cx + (rad(TOP) - 0.22) * cos(a), cy + (rad(TOP) - 0.22) * sin(a), hs[i] - 1.3))
+        bars([[p, p + Vector((0, 0, 1.9)), p + Vector((rng.uniform(-.3, .3), rng.uniform(-.3, .3), rng.uniform(2.4, 3.3)))]], 0.05, RUST)
+    # Mènsules on havien d'anar les escultures
+    for i in range(0, n, 2):
+        a = us[i]
+        with group((cx, cy, 0), (0, 0, a + pi / 2)):
+            f("s", 0, rad(13.2) + 0.35, 13.3, 0.7, 0.7, 0.35, PALE, 0.03)
+    solid((R * 1.75, R * 1.75, 18.0), (cx, cy, 9.0))
+    solid((R * 1.45, R * 1.45, TOP - 18.0), (cx, cy, (TOP + 18.0) / 2))
+    crane(cx, cy, 42.5, 15.5, radians(203), 20.0, 9.0)
+    # Torres de l'absis: una d'acabada i l'altra a mitges
+    bell_tower(-5.7, 12.3, 1.55, 42.0, 13.0, finial_=2)
+    bell_tower(5.7, 12.3, 1.55, 42.0, 13.0, cut=29.0, seed=5)
+    grow(TEMPLE)
 
 
 # --- Casa ondulada ---------------------------------------------------------------------

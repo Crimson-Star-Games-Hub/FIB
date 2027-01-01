@@ -73,26 +73,32 @@ func build(parent: Node3D) -> void:
 	var root := Node3D.new()
 	root.name = "BloquesDeLaEstacion"
 	parent.add_child(root)
-	_kit.build_all(root, BLOCKS)
+	await _kit.build_all(root, BLOCKS)
+	await _b.respira()
 	TANK.build(_b, root, TANK_POS)
-	STREET.new(_b).build(root)
+	await _b.respira()
+	await STREET.new(_b).build(root)
+	await _b.respira()
 	_yard_wall(root)
+	await _b.respira()
 	_street_life(root)
+	await _b.respira()
 	KIT.merge(root)
-	var far := SKYLINE.build(_b, parent, SKYLINE_CFG)
+	await _b.respira()
+	var far := await SKYLINE.build(_b, parent, SKYLINE_CFG)
 	TOWER.build(_b, far, CONCRETE_TOWER_POS)
+	await _b.respira()
 	_clear_sierra(far)
+	await _b.respira()
 
 
 ## Al sud la serra queda a contrallum: sense ombra pròpia no hi surten taques.
 func _clear_sierra(far: Node3D) -> void:
 	for mi: MeshInstance3D in far.find_children("Sierra*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mat := mi.material_override.duplicate() as BaseMaterial3D
-		mat.albedo_color = mat.albedo_color.lerp(HAZE, 0.6)
-		mat.disable_receive_shadows = true
-		mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
-		mat.normal_enabled = false
+		var mat := mi.material_override.duplicate() as ShaderMaterial
+		mat.set_shader_parameter("haze", (mat.get_shader_parameter("haze") as Color).lerp(HAZE, 0.6))
+		mat.set_shader_parameter("haze_high", 0.62)
 		mi.material_override = mat
 
 

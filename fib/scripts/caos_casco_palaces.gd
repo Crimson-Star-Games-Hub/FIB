@@ -30,7 +30,9 @@ func _init(builder) -> void:
 
 func build(root: Node3D) -> void:
 	_fountain(root)
+	await _b.respira()
 	_palacio(root)
+	await _b.respira()
 
 
 func _fountain(root: Node3D) -> void:

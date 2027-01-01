@@ -22,8 +22,11 @@ func build(parent: Node3D) -> void:
 	root.name = "EdificisEnsanche"
 	parent.add_child(root)
 	_build_casa_de_cambio(root)
+	await _b.respira()
 	_build_tecnat(root)
+	await _b.respira()
 	_build_street_props(root)
+	await _b.respira()
 
 
 # ============================================================================

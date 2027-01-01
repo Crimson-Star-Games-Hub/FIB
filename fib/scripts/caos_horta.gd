@@ -3,6 +3,7 @@ extends RefCounted
 ## acabat: bancals de terra, tarongers mig secs i la Cresta del Gallo amb relleu
 ## suau. Sense col·lisions; només es veu de lluny.
 
+const SIERRA := preload("res://shaders/far_sierra.gdshader")
 const PLANTS := preload("res://scripts/caos_plants.gd")
 
 const EARTH := Color(0.47, 0.36, 0.23)
@@ -12,15 +13,18 @@ const DEAD_SHARE := 0.45
 const SKIP := 0.22
 const ROAD_HALF := 7.0
 const SIDES := 7
-const SIERRA_ROWS := 6
-const SIERRA_STEPS := 150
+const SIERRA_ROWS := 14
+const SIERRA_STEPS := 320
 const RIDGE := 15.0
 
 
 ## Tarongers en fileres, amb el camí de la carretera lliure.
-static func grove(mesh, rng: RandomNumberGenerator, z0: float, half_x: float, depth: float, step: float) -> void:
+static func grove(mesh, rng: RandomNumberGenerator, z0: float, half_x: float, depth: float, step: float,
+		pause := Callable()) -> void:
 	var x := -half_x
 	while x <= half_x:
+		if pause.is_valid():
+			await pause.call()
 		var z := z0
 		while z < z0 + depth:
 			var pos := Vector3(x + rng.randf_range(-0.7, 0.7), -0.15, z + rng.randf_range(-0.7, 0.7))
@@ -81,7 +85,8 @@ static func sierra_arrays(radius: float, depth: float, height: Vector2, arc: flo
 		for k in SIERRA_ROWS + 1:
 			var t := float(k) / SIERRA_ROWS
 			var cut := gully.get_noise_2d(a * 7.0, t * 0.9) * RIDGE * sin(PI * minf(t * 0.8 + 0.1, 1.0)) * fade
-			st.set_uv(Vector2(float(i) * 0.6, t * 6.0))
+			cut += gully.get_noise_2d(a * 24.0, t * 2.6 + 9.0) * RIDGE * 0.35 * sin(PI * t) * fade
+			st.set_uv(Vector2(a * 64.0, t * 6.0))
 			st.add_vertex(dir * (radius + depth * t - cut * 0.8) + Vector3.UP * (-2.0 + crest * pow(t, 0.85) + cut * t * 0.55))
 	for i in SIERRA_STEPS:
 		for k in SIERRA_ROWS:
@@ -92,6 +97,18 @@ static func sierra_arrays(radius: float, depth: float, height: Vector2, arc: flo
 	st.generate_normals()
 	st.generate_tangents()
 	return st.commit_to_arrays()
+
+
+## Roca, matoll i boirina de la distància. `snow`: part de l'alçada on comença la neu (més d'1, sense neu).
+static func sierra_material(haze: Color, top: float, snow := 2.0) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = SIERRA
+	mat.resource_name = "SerraLlunyana"
+	mat.set_shader_parameter("mask", CityMaterialLibrary.DECAY_MASK)
+	mat.set_shader_parameter("haze", haze)
+	mat.set_shader_parameter("top", top)
+	mat.set_shader_parameter("snow", snow)
+	return mat
 
 
 static func place_sierra(root: Node3D, material: Material, arrays: Array) -> void:

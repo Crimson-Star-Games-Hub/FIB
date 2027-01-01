@@ -1,0 +1,23 @@
+{
+  "npc_id": "arrabal_vecina",
+  "drone_topic": "ignorant",
+  "display_name": "Veïna de El Arrabal",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Veïna",
+      "text": "Si vens per la font, fes cua com tothom. Si vens a mirar, mira cap amunt: dels balcons encara en cau algun tros.",
+      "choices": [
+        {"label": "Hi viu gent, allà dalt?", "next": "balcons"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "balcons": {
+      "speaker": "Veïna",
+      "text": "Fins al quart, sí. Més amunt no hi puja ni l'aigua ni ningú que tingui dos dits de front. Quan plou, es triga una estona a saber quina escala ha sigut.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

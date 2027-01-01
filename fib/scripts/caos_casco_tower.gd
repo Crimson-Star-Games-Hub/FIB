@@ -27,9 +27,12 @@ static func build(b, parent: Node3D, pos: Vector3) -> Node3D:
 	var mesh = MESH.new(node, "Torre", MATERIALS.pieces())
 	var w: float = LANDMARKS.CATHEDRAL_TOWER_WIDTH
 	_first(mesh, pos, w)
+	await b.respira()
 	_second(mesh, pos, w * 0.9)
+	await b.respira()
 	_belfry(mesh, pos, w * 0.68)
 	_pavilions(mesh, pos, w * 0.41)
+	await b.respira()
 	_dome(mesh, pos, w)
 	mesh.commit()
 	b.add_collision_box(node, Vector3(w, FIRST, w), pos + Vector3.UP * FIRST * 0.5, 0.0, "ColisioTorreCatedral")

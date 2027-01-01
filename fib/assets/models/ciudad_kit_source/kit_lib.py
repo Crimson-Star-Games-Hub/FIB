@@ -138,6 +138,19 @@ def anchor(kind, loc, yaw=0.0, w=0.0, h=0.0):
     _anchors.append([kind] + [round(v, 3) for v in (loc[0], loc[2], -loc[1], yaw, w, h)])
 
 
+def grow(k):
+    """Engrandeix tot el que porta fet la peça, amb col·lisions i ancoratges. El que ha de quedar a mida de persona
+    (llums, focs, lones) s'hi afegeix després."""
+    for obj in P:
+        obj.data.transform(Matrix.Scale(k, 4) @ obj.matrix_basis)
+        obj.matrix_basis = Matrix.Identity(4)
+    for s in _solids:
+        s[:6] = [round(v * k, 3) for v in s[:6]]
+    for a in _anchors:
+        a[1:4] = [round(v * k, 3) for v in a[1:4]]
+        a[5:7] = [round(v * k, 3) for v in a[5:7]]
+
+
 def text(string, loc, height, mat, depth=0.02, rot=(pi / 2, 0, 0), align="CENTER", res=2, squeeze=1.0):
     """Lletres de volum (rètols, en castellà). Miren a -Y; `loc` és el centre de la base."""
     curve = bpy.data.curves.new("Lletres", "FONT")

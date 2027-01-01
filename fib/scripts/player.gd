@@ -22,9 +22,12 @@ const BOB_AMP := 0.05
 const BOB_FREQ := 9.0
 # Pujada automàtica d'esglaons petits (escales, vorades, llindars).
 const STEP_UP_HEIGHT := 0.6
-const STEP_UP_DIST := 0.6
 # Durada de la pujada suau d'un esglaó (en segons); com més gran, més gradual.
 const STEP_UP_TIME := 0.15
+## Un graó baix es puja en menys temps, però mai en menys d'aquesta part.
+const STEP_UP_MIN_SHARE := 0.35
+## Marge per deixar de nedar: a la vora no s'alterna a cada fotograma entre nedar i caminar.
+const SWIM_HOLD := 0.12
 
 # --- Ajupir-se (Ctrl) --------------------------------------------------------
 ## Velocitat mentre el jugador està ajupit (no es pot esprintar).
@@ -101,6 +104,9 @@ var _aiming := false
 var _climb_from_y := 0.0
 var _climb_to_y := 0.0
 var _climb_t := 0.0
+var _climb_time := STEP_UP_TIME
+## No toca fons: sura i avança a braçades.
+var _swimming := false
 var _default_floor_snap := 0.1
 # Màscara de col·lisions normal, per restaurar-la en desactivar el no clip.
 var _default_collision_mask := 1
@@ -287,10 +293,15 @@ func _physics_process(delta: float) -> void:
 	if noclip:
 		_process_noclip(delta)
 		return
+	var water := WaterLevel.depth(self, global_position)
+	_swimming = water >= WaterLevel.SWIM_DEPTH - (SWIM_HOLD if _swimming else 0.0)
 	if _climb_t > 0.0:
 		# Durant una pujada suau controlem la vertical manualment: desactivem
 		# gravetat i salt perquè no interfereixin amb la interpolació.
 		velocity.y = 0.0
+		_reset_fall_tracking()
+	elif _swimming:
+		velocity.y = WaterLevel.float_speed(water)
 		_reset_fall_tracking()
 	else:
 		if not is_on_floor():
@@ -306,7 +317,7 @@ func _physics_process(delta: float) -> void:
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if sprinting and input_dir != Vector2.ZERO:
 		sprinting = _pay_sprint(delta)
-	var speed := _move_speed_value(sprinting)
+	var speed := _move_speed_value(sprinting) * WaterLevel.speed_factor(water)
 	var direction := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 
 	if direction:
@@ -355,9 +366,10 @@ func _physics_process(delta: float) -> void:
 				push_dir.y = 0.0
 				if push_dir.length() > 0.01:
 					npc.apply_push(push_dir, push_speed)
-	if is_on_floor() and direction != Vector3.ZERO and _climb_t <= 0.0:
-		if _detect_step(direction):
-			_start_climb()
+	if (is_on_floor() or _swimming) and direction != Vector3.ZERO and _climb_t <= 0.0:
+		var step := PlayerStep.height(self, direction, WaterLevel.CLIMB_OUT if _swimming else STEP_UP_HEIGHT)
+		if step > 0.0:
+			_start_climb(step)
 	_update_step_climb(delta, direction != Vector3.ZERO)
 	_head_bob(delta, direction)
 	_update_shake(delta)
@@ -456,32 +468,14 @@ func _reload_duration_for(weapon: ItemDef) -> float:
 	return maxf(0.1, time)
 
 
-## Detecta si davant del jugador hi ha un esglaó pujable (obstacle baix a
-## l'altura dels peus amb espai lliure a sobre), per no haver de saltar a cada
-## graó de l'escala.
-func _detect_step(direction: Vector3) -> bool:
-	var space := get_world_3d().direct_space_state
-	var fwd := direction.normalized()
-	var origin := global_position + Vector3(0.0, 0.15, 0.0)
-	var low := PhysicsRayQueryParameters3D.create(
-		origin, origin + fwd * STEP_UP_DIST, 1, [get_rid()]
-	)
-	if space.intersect_ray(low).is_empty():
-		return false
-	var high_origin := origin + Vector3(0.0, STEP_UP_HEIGHT, 0.0)
-	var high := PhysicsRayQueryParameters3D.create(
-		high_origin, high_origin + fwd * STEP_UP_DIST, 1, [get_rid()]
-	)
-	return space.intersect_ray(high).is_empty()
-
-
 ## Comença una pujada suau: de la posició actual fins al cim de l'esglaó.
 ## Desactiva el *floor snap* mentre dura perquè no estiri el cos cap avall
 ## durant la interpolació.
-func _start_climb() -> void:
+func _start_climb(height: float) -> void:
 	_climb_from_y = global_position.y
-	_climb_to_y = global_position.y + STEP_UP_HEIGHT + 0.05
-	_climb_t = STEP_UP_TIME
+	_climb_to_y = global_position.y + height
+	_climb_time = STEP_UP_TIME * maxf(height / STEP_UP_HEIGHT, STEP_UP_MIN_SHARE)
+	_climb_t = _climb_time
 	floor_snap_length = 0.0
 
 
@@ -501,7 +495,7 @@ func _update_step_climb(delta: float, moving: bool) -> void:
 		global_position.y = _climb_to_y
 		floor_snap_length = _default_floor_snap
 		return
-	var t := 1.0 - _climb_t / STEP_UP_TIME
+	var t := 1.0 - _climb_t / _climb_time
 	var eased := smoothstep(0.0, 1.0, t)
 	global_position.y = lerpf(_climb_from_y, _climb_to_y, eased)
 

@@ -42,16 +42,21 @@ func build(root: Node3D) -> Node3D:
 	root.add_child(node)
 	var mesh = MESH.new(node, "Horts", MATERIALS.pieces())
 	for r: Array in ROWS:
+		await _b.respira()
 		PLANTS.crop_row(mesh, Vector3(r[0], 0.0, r[2]), Vector3(r[1], 0.0, r[2]), r[3], _rng)
 		if r[3]:
 			_b.add_collision_box(node, Vector3(float(r[1]) - float(r[0]), 1.4, 0.5), Vector3((r[0] + r[1]) * 0.5, 0.7, r[2]), 0.0, "ColisioCanyes")
 	for l: Array in LINES:
+		await _b.respira()
 		_washing(node, mesh, l[0], l[1], l[2])
 	for p: Array in PEARS:
+		await _b.respira()
 		PLANTS.prickly_pear(mesh, Vector3(p[0], 0.0, p[1]), p[2], _rng)
 		_b.add_collision_box(node, Vector3(1.0, 1.4, 1.0) * float(p[2]), Vector3(p[0], 0.7 * float(p[2]), p[1]), 0.0, "ColisioFigueraDePala")
 	for t: Array in TANKS:
+		await _b.respira()
 		_tank(node, mesh, Vector3(t[0], 0.0, t[1]))
+	await _b.respira()
 	mesh.commit()
 	return node
 

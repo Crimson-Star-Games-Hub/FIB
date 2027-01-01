@@ -54,7 +54,7 @@ func suite_name() -> String:
 
 func test_styles_fit_the_shader() -> void:
 	assert_true(MATERIALS.STYLES.size() <= SHADER_ROWS, "Massa estils per a les taules del shader")
-	assert_contains(MATERIALS.SHADER.code, "STYLES = %d" % SHADER_ROWS, "La mida de la taula ha canviat")
+	assert_contains(FileAccess.get_file_as_string("res://shaders/caos_facade_body.gdshaderinc"), "STYLES = %d" % SHADER_ROWS, "La mida de la taula ha canviat")
 	for id: StringName in MATERIALS.STYLES:
 		var s: Dictionary = MATERIALS.STYLES[id]
 		for field: String in ["opening", "joinery", "life", "wall"]:
@@ -83,6 +83,8 @@ func test_signs_are_in_the_atlas() -> void:
 	for district: String in FINISHED:
 		var looks: Dictionary = FINISHED[district][0]
 		for id: String in looks:
+			if looks[id].has("name"):
+				assert_true(SIGNS.rect_of(looks[id]["name"]).has_area(), "El rètol «%s» no és a l'atles" % looks[id]["name"])
 			var shops: Variant = looks[id].get("shops", [])
 			var rows: Array = (shops as Dictionary).values() if shops is Dictionary else [shops]
 			for row: Array in rows:
@@ -166,16 +168,19 @@ func _world() -> Node3D:
 func _check_buildings(looks: Dictionary, blocks: Array) -> void:
 	var world := _world()
 	var kit = DETAIL.new(BUILDER.new(world), looks)
-	var known: Array = MATERIALS.pieces().values() + [MATERIALS.arrabal_signs(), MATERIALS.casco_signs(), MATERIALS.estacion_signs(), MATERIALS.murals()]
+	var known: Array = MATERIALS.pieces().values() + [MATERIALS.arrabal_signs(), MATERIALS.casco_signs(), MATERIALS.estacion_signs(), MATERIALS.murals(), CityMaterialLibrary.get_material(load("res://scripts/caos_ferida.gd").HEAP)]
 	for spec: Dictionary in blocks:
-		var node: Node3D = kit.build(world, spec)
+		var node: Node3D = await kit.build(world, spec)
 		var total := 0
 		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			if mi.owner != null or String(mi.name).begins_with("RV_"):
+				continue  # Mobles i runa del catàleg de reserva: ja tenen les seves proves.
 			var arrays := mi.mesh.surface_get_arrays(0)
 			var tris := (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 			total += tris
 			assert_true(tris <= StaticBatcher.HEAVY_MESH_TRIS, "%s/%s no es fusionaria" % [spec["n"], mi.name])
-			assert_true(mi.material_override in known, "%s/%s té un material solt" % [spec["n"], mi.name])
+			var wounded: bool = mi.material_override is ShaderMaterial and (mi.material_override as ShaderMaterial).shader == MATERIALS.WOUNDED_SHADER
+			assert_true(wounded or mi.material_override in known, "%s/%s té un material solt" % [spec["n"], mi.name])
 		assert_true(total > 0 and total <= MAX_BUILDING_TRIS, "%s fa %d triangles" % [spec["n"], total])
 		if not spec.get("fons", false):
 			assert_true(node.find_children("Colisio*", "", true, false).size() > 0, "%s no té col·lisió" % spec["n"])
@@ -250,7 +255,7 @@ func test_the_gate_signs_face_both_ways() -> void:
 func test_the_near_tower_matches_the_far_one() -> void:
 	var world := _world()
 	var builder = load("res://scripts/caos_casco_builder.gd").new(world)
-	var near := _bounds(TOWER.build(builder, world, Vector3.ZERO))
+	var near := _bounds(await TOWER.build(builder, world, Vector3.ZERO))
 	assert_true(near.end.y > 60.0 and near.end.y < 64.0, "La torre fa %.1f m" % near.end.y)
 	assert_true(near.size.x > LANDMARKS.CATHEDRAL_TOWER_WIDTH and near.size.x < LANDMARKS.CATHEDRAL_TOWER_WIDTH + 2.5, "La torre fa %.1f m d'ample" % near.size.x)
 
@@ -268,7 +273,7 @@ func test_the_cathedral_front_is_curved_and_broken() -> void:
 func test_the_bridge_reaches_both_banks() -> void:
 	assert_eq([BRIDGE.Z0, BRIDGE.Z1, BRIDGE.BED_Y], [RIVER.Z0, RIVER.Z1, RIVER.BED_Y], "El pont i el riu no fan la mateixa mida")
 	var world := _world()
-	RIVER.new(load("res://scripts/caos_casco_builder.gd").new(world)).build(world)
+	await RIVER.new(load("res://scripts/caos_casco_builder.gd").new(world)).build(world)
 	for id: String in ["ColisioPont", "ColisioBaranaPont", "ColisioAmpitRiu", "ColisioCapella"]:
 		assert_true(world.find_child(id, true, false) != null, "Falta %s" % id)
 	assert_gt(RIVER.WATER_Y, RIVER.bed_height(67.0), "L'aigua ha de cobrir el fons")

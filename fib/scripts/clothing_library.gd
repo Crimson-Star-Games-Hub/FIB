@@ -412,24 +412,25 @@ const ROLE_OUTFITS := {
 	"arrabal_curandera": [&"camiseta_blanca", &"pantalons_grisos"],
 	"arrabal_vecino": [&"camisa_estripada", &"texans_gastats"],
 	"arrabal_vecina": [&"jaqueta_marro", &"pantalons_bruts"],
+	"arrabal_rosa": [&"camisa_rustica", &"pantalons_bruts"],
 	# Ciudad Caos · El Casco Viejo, la Caridad i El Coso.
-	"casco_terraliure": [&"jaqueta_marro", &"pantalons_foscos"],
+	"casco_curtidora": [&"camisa_rustica", &"pantalons_foscos"],
 	"casco_predicador": [&"abric_desgastat", &"pantalons_negres"],
 	"casco_vecina": [&"camisa_grisa", &"pantalons_negres"],
 	"casco_hermana": [&"camiseta_blanca", &"pantalons_grisos"],
 	"casco_mayoral": [&"abric_desgastat", &"pantalons_negres"],
 	"casco_cautivo": [&"camisa_estripada", &"texans_estripats"],
-	# Ciudad Caos · El Ensanche i l'Embaixada de la CdE.
+	# Ciudad Caos · El Ensanche, i l'Assemblea de Zaragoza.
 	"ensanche_cambista": [&"camisa_grisa", &"pantalons_negres"],
 	"ensanche_tecnico": [&"bata_metge", &"pantalons_grisos"],
 	"ensanche_obrero": [&"camisa_rustica", &"pantalons_feina"],
-	"ensanche_guardia": [&"jaqueta_cuir_blava", &"pantalons_negres"],
-	"embajada_cde": [&"jaqueta_marro", &"pantalons_negres"],
+	"asamblea_guardia": [&"jaqueta_cuir_blava", &"pantalons_negres"],
+	"asamblea_clara": [&"jaqueta_marro", &"pantalons_negres"],
 	# Ciudad Caos · La Estación.
 	"estacion_corralero": [&"abric_desgastat", &"pantalons_negres"],
 	"estacion_horda": [&"camisa_estripada", &"pantalons_bruts"],
 	"estacion_traficante": [&"jaqueta_marro", &"pantalons_foscos"],
-	"estacion_terraliure": [&"camisa_grisa", &"pantalons_negres"],
+	"estacion_nadia": [&"camisa_grisa", &"pantalons_negres"],
 	"estacion_mecanico": [&"camisa_rustica", &"pantalons_feina"],
 	"estacion_prisionero": [&"camisa_estripada", &"texans_estripats"],
 }

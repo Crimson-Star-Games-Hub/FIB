@@ -49,8 +49,8 @@ for ($i = 0; $i -lt 8; $i++) {
 	Add-Wear $g $x 1280 256 256
 }
 # Plaques de carrer de ceràmica blanca i blava.
-$plates = @('AVENIDA DE LA|RECONSTRUCCIÓN', 'PLAZA DE LA|RECONSTRUCCIÓN', 'PASEO DE LOS|NARANJOS', 'CALLE DEL|INGENIERO', 'CALLE DE LA|ACEQUIA', 'CALLE DE LA|ESTACIÓN', 'CALLE DEL|AZAHAR', 'CALLE DEL|TRANVÍA')
-for ($i = 0; $i -lt 8; $i++) {
+$plates = @('AVENIDA DE LA|RECONSTRUCCIÓN', 'PLAZA DE LA|RECONSTRUCCIÓN', 'PASEO DE LOS|NARANJOS', 'CALLE DEL|INGENIERO', 'CALLE DE LA|ACEQUIA', 'CALLE DE LA|ESTACIÓN', 'CALLE DEL|AZAHAR')
+for ($i = 0; $i -lt 7; $i++) {
 	$x = 512 * ($i % 4); $y = 1536 + 160 * [Math]::Floor($i / 4)
 	Add-Board $g $x $y 512 160 '#e6e4d8'
 	$g.DrawRectangle([Drawing.Pen]::new((Get-Tone '#1c3f7d'), 8), $x + 14, $y + 14, 484, 132)
@@ -59,6 +59,11 @@ for ($i = 0; $i -lt 8; $i++) {
 	Add-Text $g $l[1] 'Georgia' 'Bold' '#1c3f7d' ($x + 40) ($y + 78) 432 48
 	Add-Wear $g $x $y 512 160 0.45
 }
+# El casino, al lloc de l'última placa.
+Add-Board $g 1536 1696 512 160 '#100f10'
+$g.DrawRectangle([Drawing.Pen]::new((Get-Tone '#d9a441'), 5), 1552, 1712, 480, 128)
+Add-Text $g 'CASINO' 'Broadway' 'Regular' '#d9a441' 1596 1734 392 84
+Add-Wear $g 1536 1696 512 160 0.7
 # Tramvia i La Colonia.
 Add-Board $g 0 1856 1024 96 '#15130f'
 Add-Text $g '1  PLAZA CIRCULAR' 'OCR A Extended' 'Bold' '#d98a2b' 60 1876 904 56

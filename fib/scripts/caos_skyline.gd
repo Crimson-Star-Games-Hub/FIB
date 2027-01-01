@@ -64,8 +64,10 @@ static func build(b, parent: Node3D, cfg: Dictionary) -> Node3D:
 	root.name = "SkylineCiutat"
 	parent.add_child(root)
 	_ground(b, root, cfg)
+	await b.respira()
 	var finished := bool(cfg.get("acabat", false))
-	_city(b, root, cfg, MESH.new(root, "Fons", MATERIALS.pieces()) if finished else null)
+	await _city(b, root, cfg, MESH.new(root, "Fons", MATERIALS.pieces()) if finished else null)
+	await b.respira()
 	if finished and cfg.has("fields_from"):
 		var from := float(cfg["fields_from"])
 		b.add_mesh_box(Vector3(FIELD_HALF_X * 2.4, 0.2, FIELD_DEPTH * 1.6), Vector3(0.0, GROUND_Y + 0.12, from + FIELD_DEPTH * 0.8),
@@ -73,24 +75,29 @@ static func build(b, parent: Node3D, cfg: Dictionary) -> Node3D:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(cfg.get("seed", 1)) + 7
 		var grove = MESH.new(root, "Horta", MATERIALS.pieces())
-		HORTA.grove(grove, rng, from + 6.0, FIELD_HALF_X, FIELD_DEPTH, FIELD_STEP * 0.72)
+		await HORTA.grove(grove, rng, from + 6.0, FIELD_HALF_X, FIELD_DEPTH, FIELD_STEP * 0.72, b.respira)
+		await b.respira()
 		grove.commit()
+		await b.respira()
 		HORTA.sierra(root, _haze_material(), SIERRA_RADIUS, SIERRA_DEPTH, SIERRA_HEIGHT, SIERRA_ARC)
 	else:
 		if cfg.has("fields_from"):
 			_fields(b, root, cfg)
 		_sierra(root)
+	await b.respira()
 	var marks: Dictionary = cfg.get("landmarks", {})
 	if marks.has("cathedral"):
 		var tower := LANDMARKS.cathedral_tower(b, root, marks["cathedral"])
 		if finished:
 			for mi: MeshInstance3D in tower.find_children("*", "MeshInstance3D", true, false):
 				mi.material_override = _stone()
+	await b.respira()
 	if marks.has("concrete"):
 		var block := LANDMARKS.concrete_tower(b, root, marks["concrete"])
 		if finished:
 			for mi: MeshInstance3D in block.find_children("*", "MeshInstance3D", true, false):
 				mi.material_override = _far_paint("MAT_CaosFormigoLlunya", FAR_CONCRETE)
+	await b.respira()
 	LANDMARKS.monteagudo(b, root, MONTEAGUDO_POS)
 	KIT.merge(root, false)
 	return root
@@ -113,6 +120,7 @@ static func _city(b, root: Node3D, cfg: Dictionary, skin = null) -> void:
 	var hole: Array = cfg["hole"]
 	var steps := int(ceil(RADIUS / CELL))
 	for ix in range(-steps, steps + 1):
+		await b.respira()
 		for iz in range(-steps, steps + 1):
 			var pos := Vector3((ix + 0.5) * CELL, 0.0, (iz + 0.5) * CELL)
 			# Els valors es treuen sempre: canviar el forat no canvia la resta.
@@ -133,6 +141,7 @@ static func _city(b, root: Node3D, cfg: Dictionary, skin = null) -> void:
 			b.add_mesh_box(Vector3(3.5, 2.6, 3.5), pos + Vector3(size.x * 0.2, size.y + 0.8, 0.0),
 				KIT.grey([0.42, 0.52, 0.6][tone]), Vector3.ZERO, root)
 	if skin != null:
+		await b.respira()
 		skin.commit()
 
 
@@ -246,8 +255,4 @@ static func _sierra(root: Node3D) -> void:
 
 
 static func _haze_material() -> Material:
-	var mat := KIT.PBR.make(&"concrete_dark")
-	mat.albedo_color = SIERRA_COLOR
-	mat.disable_fog = true
-	mat.resource_name = "SerraLlunyana"
-	return mat
+	return HORTA.sierra_material(SIERRA_COLOR, SIERRA_HEIGHT.y)

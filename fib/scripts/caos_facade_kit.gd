@@ -90,8 +90,19 @@ static func merge(root: Node3D, casts_shadow: bool = true) -> void:
 	if not casts_shadow:
 		for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if above == null:
+	if above == null and not _in_slices(root):
 		StaticBatcher.bake_deferred(root, 0.0)
+
+
+## Si el districte es munta mentre es juga, el grup espera que el fusionin a trossos (`WorldSlices`).
+static func _in_slices(root: Node3D) -> bool:
+	var above: Node = root
+	while above != null:
+		if above.get("per_trams") == true:
+			root.set_meta(WorldSlices.GROUP_META, true)
+			return true
+		above = above.get_parent()
+	return false
 
 
 ## Alçada total de l'edifici, comptada des del terra.
@@ -116,7 +127,8 @@ func _put(parent: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
 
 func build_all(parent: Node3D, specs: Array) -> void:
 	for spec: Dictionary in specs:
-		build(parent, spec)
+		await build(parent, spec)
+		await _b.respira()
 
 
 func build(parent: Node3D, spec: Dictionary) -> Node3D:
@@ -125,14 +137,16 @@ func build(parent: Node3D, spec: Dictionary) -> Node3D:
 	parent.add_child(node)
 	var box := _box_of(spec)
 	if spec.get("estat", &"habitat") == &"esquelet":
-		_skeleton(node, spec, box)
+		await _skeleton(node, spec, box)
 		return node
 	if spec["fam"] == &"deco":
-		_stepped(node, spec, box)
+		await _stepped(node, spec, box)
 		return node
 	var fronts := _masses(node, spec, box)
 	for front: Array in fronts:
-		_relief(node, spec, front[0], front[1])
+		await _b.respira()
+		await _relief(node, spec, front[0], front[1])
+	await _b.respira()
 	_roof(node, spec, box)
 	_pilotis(node, spec, box)
 	return node

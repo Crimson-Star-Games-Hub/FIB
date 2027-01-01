@@ -51,7 +51,6 @@ func test_cities_share_the_generated_textures() -> void:
 	var a: RefCounted = builder.new(null)
 	var b: RefCounted = builder.new(null)
 	assert_eq(a.call("_sea_material"), b.call("_sea_material"), "L'aigua no s'ha de generar per a cada districte")
-	assert_eq(a.call("boirina", Color.GRAY), b.call("boirina", Color.GRAY), "La boirina tampoc")
 
 
 ## Si algú espera `process_frame` en una feina llarga, sortir del joc en aquell moment el fa petar.

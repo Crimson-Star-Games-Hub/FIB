@@ -1,7 +1,7 @@
 extends "res://scripts/npc_roster_spawner.gd"
 ## Població exterior de **La Estación**: El Corralero i un Matón de la Horda,
 ## La Sombra (venedora del mercado negre), El Chapista dels tallers, Nadia
-## (Terra Lliure) i un Prisionero dels corrals.
+## (aiguadera) i un Prisionero dels corrals.
 
 
 func persistent_prefix() -> String:
@@ -36,8 +36,8 @@ func roster() -> Array:
 		},
 		{
 			"id": "Nadia", "display_name": "Nadia",
-			"model_id": &"estacion_terraliure", "dialogue_id": &"estacion_terraliure",
-			"faction": &"terra_lliure", "position": Vector3(-11.6, 0.05, 32.0), "yaw": -PI * 0.5,
+			"model_id": &"estacion_nadia", "dialogue_id": &"estacion_nadia",
+			"faction": &"arrabal", "position": Vector3(-11.6, 0.05, 32.0), "yaw": -PI * 0.5,
 		},
 		{
 			"id": "Prisionero", "display_name": "Prisionero",

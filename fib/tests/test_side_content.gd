@@ -121,10 +121,10 @@ func test_each_district_has_an_errand() -> void:
 	assert_true(_say(&"arrabal_curandera", ["Et porto els remeis"]))
 	assert_true(_qm.is_reward_claimed(&"remeis_arrabal"))
 
-	assert_true(_say(&"casco_terraliure", ["Puc fer alguna cosa"]))
-	assert_false(_say(&"casco_terraliure", ["El noi"]))
+	assert_true(_say(&"casco_curtidora", ["Puc fer alguna cosa"]))
+	assert_false(_say(&"casco_curtidora", ["El noi"]))
 	DialogueManager.set_flag("estacion_preso_alliberat", true)
-	assert_true(_say(&"casco_terraliure", ["El noi"]))
+	assert_true(_say(&"casco_curtidora", ["El noi"]))
 	assert_true(_qm.is_reward_claimed(&"porta_oberta"))
 
 	assert_true(_say(&"ensanche_tecnico", ["Us falta alguna", "Els tindràs"]))
@@ -133,17 +133,17 @@ func test_each_district_has_an_errand() -> void:
 	assert_true(_qm.is_reward_claimed(&"ulls_de_sentinella"))
 	assert_false(GameState.has_item(&"nucli_sentinella"))
 
-	assert_true(_say(&"estacion_terraliure", ["Com us puc", "El buscaré"]))
+	assert_true(_say(&"estacion_nadia", ["Et puc", "El buscaré"]))
 	_give(&"registre_estacion", 1)
-	assert_true(_say(&"estacion_terraliure", ["Tinc el registre"]))
+	assert_true(_say(&"estacion_nadia", ["Tinc el registre"]))
 	assert_true(_qm.is_reward_claimed(&"registre_de_noms"))
 
 
 ## Qui ja havia obert la gàbia abans de parlar amb la Rocío també cobra.
 func test_freeing_the_prisoner_first_also_counts() -> void:
 	DialogueManager.set_flag("estacion_preso_alliberat", true)
-	assert_true(_say(&"casco_terraliure", ["Puc fer alguna cosa"]))
-	assert_true(_say(&"casco_terraliure", ["El noi"]))
+	assert_true(_say(&"casco_curtidora", ["Puc fer alguna cosa"]))
+	assert_true(_say(&"casco_curtidora", ["El noi"]))
 
 
 func test_there_are_enough_sentinels_for_the_errand() -> void:
@@ -166,11 +166,11 @@ func test_every_origin_quest_ends_with_someone_paying() -> void:
 	assert_true(_say(&"ensanche_tecnico", ["Busco una ràdio"]))
 	assert_true(_say(&"ensanche_tecnico", ["La ràdio és per"]))
 	_origin(&"origen_diplomatic")
-	_qm.notify_area(&"embaixada_cde_ciudad_caos")
-	assert_true(_say(&"embajada_cde", ["Vinc a buscar"]))
-	assert_true(_say(&"embajada_cde", ["Què falta"]), "Una visita sola no tanca res")
+	_qm.notify_area(&"asamblea_cde_zaragoza")
+	assert_true(_say(&"asamblea_clara", ["Vinc a buscar"]))
+	assert_true(_say(&"asamblea_clara", ["Què falta"]), "Una visita sola no tanca res")
 	GameState.relations.set_relation(&"confederacio_ebre", 30)
-	assert_true(_say(&"embajada_cde", ["Signem"]))
+	assert_true(_say(&"asamblea_clara", ["Signem"]))
 	_origin(&"origen_esclavista")
 	assert_true(_say(&"coso_mayoral", ["Busco mà"]))
 	assert_false(_say(&"coso_mayoral", ["El Corralero"]))

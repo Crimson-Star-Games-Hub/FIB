@@ -12,6 +12,7 @@ extends RefCounted
 
 const HORA := 17.7
 const ARRIBADA := [0.0, 0.2, 57.4, 0.0]
+const PERIMETRE := {"nord": "runa", "sud": "runa", "ponent": "runa", "llevant": "runa"}
 const LIMITS := [48.0, -76.0, 62.0]
 const DESCOBREIX := &"m_zero"
 const SORTIDES := [
@@ -24,6 +25,9 @@ const PASSOS := [[42.0, 0, 41.0], [20.0, 0, 52.0]]
 const COLOR_LLUM := Color(1.0, 0.46, 0.16)
 
 const VIA := -0.12
+
+## La Gran Vía fa pujada fins a la cantonada del ponent i cau cap a llevant.
+const RELLEU := [[-26.0, 14.0, 34.0, 44.0, 3.0], [32.0, 10.0, 24.0, 30.0, -1.6]]
 
 const TERRES := [
 	[-52, 52, -80, -14, 0.0, "MAT_KcHordeAsh", -0.6, "MAT_KcHordeAsh"],

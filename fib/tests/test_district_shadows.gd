@@ -74,6 +74,7 @@ func test_shaders_are_sorted_by_what_they_do() -> void:
 	var expected := {
 		"hero_pbr": PROXY.Kind.ONE_SIDED,
 		"caos_facade": PROXY.Kind.ONE_SIDED,
+		"caos_facade_ferida": PROXY.Kind.SKIP,
 		"foliage": PROXY.Kind.SKIP,
 	}
 	for id: String in expected:
@@ -85,8 +86,10 @@ func test_shaders_are_sorted_by_what_they_do() -> void:
 func test_finished_districts_join_their_shadows() -> void:
 	for id: String in JOINED:
 		var source := FileAccess.get_file_as_string("res://scripts/%s_world.gd" % id)
-		var baked := source.find("StaticBatcherScript.bake_deferred(self)")
-		assert_true(baked >= 0 and source.find("DistrictShadowsScript.build_deferred(self") > baked, "%s ha d'ajuntar les ombres després de fusionar" % id)
+		assert_contains(source, "_munta_districte(\"%s\"" % id, "%s s'ha de muntar com els altres" % id)
+	var base := FileAccess.get_file_as_string("res://scripts/district_world.gd")
+	var baked := base.find("StaticBatcher.bake_deferred(self)")
+	assert_true(baked >= 0 and base.find("DistrictShadows.build_deferred(self") > baked, "S'han d'ajuntar les ombres després de fusionar")
 
 
 func test_fire_shadows_stop_far_away() -> void:

@@ -95,6 +95,8 @@ const DECAY_SHARE := {
 static var _cache: Dictionary = {}
 ## Variants per abandonament: "nom|decay|molsa|cota". Cap ciutat no toca el material d'una altra.
 static var _decayed: Dictionary = {}
+## Taques, esquerdes i regalims; la pinta `ciutats_source/paint_desgast.py`.
+const DECAY_MASK := preload("res://assets/materials/desgast/desgast_mask.png")
 ## Abandonament dels materials que es demanen ara. El posa i el treu `CiutatDesgast`
 ## mentre es munta una ciutat; fora d'això sempre és 0.
 static var decay := 0.0
@@ -120,7 +122,7 @@ static func get_material(mat_name: String) -> Material:
 		return clean
 	var key := "%s|%.2f|%.2f|%.2f" % [mat_name, decay, decay_moss, decay_ground]
 	if not _decayed.has(key):
-		_decayed[key] = PbrShaderMaterial.variant(clean, {"decay": decay * share, "decay_moss": decay_moss, "decay_ground": decay_ground,
+		_decayed[key] = PbrShaderMaterial.variant(clean, {"decay": decay * share, "decay_moss": decay_moss, "decay_ground": decay_ground, "decay_mask": DECAY_MASK,
 			"decay_under": _under(mat_name.trim_prefix(PREFIX))})
 	return _decayed[key]
 

@@ -61,18 +61,24 @@ func build(root: Node3D) -> void:
 	root.add_child(node)
 	var mesh = _ground_mesh(node, {&"passeig": _polished()})
 	_lay(mesh, SURFACES, KERBS)
+	await _b.respira()
 	_tracks(mesh)
+	await _b.respira()
 	mesh.commit()
+	await _b.respira()
 	var trees = MESH.new(node, "Arbres", MATERIALS.pieces())
 	for p: Array in PALMS:
 		_pit(trees, p[0], p[1])
 		PLANTS.palm(trees, Vector3(p[0], 0.0, p[1]), p[2], _rng)
+		await _b.respira()
 		_trunk(node, p[0], p[1])
 	for t: Array in ORANGE_TREES:
 		_pit(trees, t[0], t[1])
 		PLANTS.orange_tree(trees, Vector3(t[0], 0.0, t[1]), t[2], _rng)
+		await _b.respira()
 		_trunk(node, t[0], t[1])
 	trees.commit()
+	await _b.respira()
 
 
 func _tracks(mesh) -> void:
@@ -84,7 +90,7 @@ func _tracks(mesh) -> void:
 			mesh.box(&"metall", Vector3(cx, RAIL_TOP - 0.05, z + side * RAIL_GAUGE), Vector3(length, 0.10, 0.07), RAIL_COLOR)
 
 
-## Lloses grans, clares i netes: només les tenen l'Embaixada i La Colonia.
+## Lloses grans, clares i netes: només les tenen el passeig del casino i La Colonia.
 static func _polished() -> ShaderMaterial:
 	if _colonia_paving == null:
 		_colonia_paving = PILOT.paving(&"slabs").duplicate() as ShaderMaterial

@@ -61,8 +61,11 @@ func build(parent: Node3D) -> void:
 	root.name = "RioSegura"
 	parent.add_child(root)
 	_channel(root)
+	await _b.respira()
 	_banks(root)
-	BRIDGE.new(_b).build(root)
+	await _b.respira()
+	await BRIDGE.new(_b).build(root)
+	await _b.respira()
 
 
 func _channel(root: Node3D) -> void:

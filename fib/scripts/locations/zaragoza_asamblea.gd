@@ -21,6 +21,8 @@ func _init() -> void:
 	], [])
 	map["floors"] = ["PLANTA ÚNICA"]
 	visit_zones = [{"map": "zaragoza", "room": "Asamblea de la Confederación"}]
+	people = "res://scripts/zaragoza_asamblea_spawner.gd"
+	quest_areas = [[&"asamblea_cde_zaragoza", Vector3(0.0, 1.0, 12.0), 4.0]]
 	default_arrival = &"zaragoza_asamblea_from_zaragoza"
 	arrivals = {
 		"zaragoza_asamblea_from_zaragoza": {"position": Vector3(0.0, 0.2, 17.0), "yaw": 0.0},

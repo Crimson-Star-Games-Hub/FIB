@@ -4,16 +4,19 @@ tags: [ciudad_caos, estacion, fase_4, documentacio]
 
 # La Estación (Ciudad Caos)
 
-Cuarto distrito jugable de [[Pla de Ciudad Caos]] (Fase 4, 2026-12-24). És la cara bruta de la ciutat: el recinte ferroviari de l'antiga estació de Múrcia, amb andanes i marquesina de ferro, vies mortes, vagons rovellats, el Mercado Negro, els Talleres, els Corrales de la Horda i l'Almacén de la Estación.
+Quart districte jugable de [[Pla de Ciudad Caos]] (Fase 4, 2026-12-24). És la cara bruta de la ciutat: el recinte ferroviari de l'antiga estació de Múrcia, amb andanes i marquesina de ferro, vies mortes, vagons rovellats, el Mercado Negro, els Talleres, els Corrales de la Horda i l'Almacén de la Estación.
 
 > **Ciudad Caos 2.0, fase 5 (2026-12-30):** aspecte definitiu, sense moure cap zona, porta ni NPC. Els mòduls són a «Aspecte 2.0», més avall; on contradiguin la resta de la pàgina, mana aquella secció.
 
 ## Accés i portals
 
-- **Des de El Ensanche:** el pas del sud, abans tallat, ara és un arc obert amb el rètol `ESTACIÓN` (`PasoALaEstacion` a `caos_ensanche_gate.gd`, conserva el nom antic). El trigger `SortidaEstacion` ocupa tota la boca sud i porta a `scenes/caos_estacion.tscn` amb l'arribada `caos_estacion_from_ensanche` a `(0, 0.2, -38.2)` mirant cap al sud (yaw PI).
-- **Tornada a El Ensanche:** el trigger `SortidaElEnsanche` és a la tanca nord de l'estació (`World/EdificioEstacion/SortidaElEnsanche`) i porta a `caos_ensanche` amb l'arribada `caos_ensanche_from_estacion` a `(0, 0.2, 36.0)` mirant cap al nord.
+- **El Ensanche:** passadís cobert al nord (Z −55,4), que es travessa caminant i sense pantalla de càrrega, d'anada i de tornada. Vegeu «Passos i vores» a [[Mecàniques del joc]].
 - **Almacén de la Estación:** la porta `PortaAlmacen` de la façana nord de l'Almacén exterior (sud-est) obre `scenes/caos_almacen.tscn` amb `caos_almacen_from_estacion`. La porta interior `PortaSortidaAlmacen` torna a l'estació amb `caos_estacion_from_almacen` a `(28, 0.2, 30.6)` mirant al nord.
 - Tots els vincles són a `scripts/scene_transitions.gd` (`caos_estacion`, `caos_almacen`; portals `ensanche_estacion` i `estacion_almacen`). La ubicació provincial continua sent `ciudad_caos` (`ProvincialMapData`).
+
+## Ruïna
+
+Els blocs de ponent i de llevant tenen forats amb els pisos a la vista (`caos_ruina.gd`), i hi ha runa, brossa i herba pel recinte (`caos_desgast.gd`). Vegeu «Ruïna» a [[El Ensanche (Ciudad Caos)]].
 
 ## Escena exterior: `scenes/caos_estacion.tscn`
 
@@ -37,7 +40,7 @@ Límit jugable X −44..44, Z −44..44. El jugador arriba a l'accés nord i pas
 | Matón de la Horda | `estacion_horda` | Segona Gran Horda | `estacion_horda` | Pinxo que guarda el pas de les vies |
 | La Sombra | `estacion_traficante` | Barons de Jerez | `estacion_mercado` | Botiga `estacion` (mercat negre) |
 | El Chapista | `estacion_mecanico` | Arrabal | `estacion_mecanico` | Parla del banc de fabricació |
-| Nadia | `estacion_terraliure` | Terra Lliure | `estacion_terraliure` | Contacte discret; reconeix l'alliberament del pres |
+| Nadia | `estacion_nadia` | Arrabal | `estacion_nadia` | Aiguadera que busca la seva germana; reconeix l'alliberament del pres |
 | Prisionero | `estacion_prisionero` | Arrabal | `estacion_prisionero` | Presoner tancat al Corral A |
 
 Tots tenen perfil a `CharacterStyleLibrary`, conjunt a `ClothingLibrary`, model modular a `NPC.MODELS` i persistència de mort `estacion_<id>`.
@@ -53,7 +56,7 @@ Interior de 24 × 16 m (X −12..12, Z −8..8, altura 6,5 m) amb solera de form
 - **Botí i existències (`World/ExistenciesAlmacen`):** prestatgeries `BK_StorageRack`, palets `FB_PalletCrates`, caixes de subministrament i municions `BK_SupplyCrate`/`BK_AmmoCrate`, barrils, ferralla, cartró i un generador. Els carregadors de kit els adjunten els seus `LootContainer` persistents.
 - **Escriptori i registre:** `EscriptoriAlmacen` a ponent amb el pickup **`RegistreEstacion`** (`registre_estacion`, nota llegible amb `NoteReader`, pes 0,1, persistència `estacion_registre_almacen`). El text esmenta lots numerats, noms ratllats i destinacions cap a El Coso i la Casa de Canvi.
 - **Gàbia (`World/JaulaAlmacen`):** gàbia de ferro al sud-est amb barrots, base de formigó i llitera; a dins hi ha el **Preso del Almacén** (`NPCs/PresoDelAlmacen`, perfil `estacion_prisionero`, diàleg `estacion_preso_almacen`, persistència `almacen_preso`).
-- **Alliberament:** l'opció «T'obre la gàbia.» del diàleg del pres fixa `estacion_preso_alliberat`, dona +5 de relació amb Terra Lliure, −5 amb la Segona Gran Horda i +10 XP (una sola vegada). En tornar-hi, el diàleg arrenca directament al node `fora`.
+- **Alliberament:** l'opció «T'obre la gàbia.» del diàleg del pres fixa `estacion_preso_alliberat`, dona +5 de relació amb El Arrabal, −5 amb la Segona Gran Horda i +10 XP (una sola vegada). En tornar-hi, el diàleg arrenca directament al node `fora`.
 
 ## Tancament de l'origen de l'esclavista
 

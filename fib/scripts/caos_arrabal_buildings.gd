@@ -14,8 +14,6 @@ const LOOKS := preload("res://scripts/caos_arrabal_looks.gd")
 const SCRAP := preload("res://scripts/caos_scrap.gd")
 const YARD := preload("res://scripts/caos_arrabal_yard.gd")
 const CRAFTING_BENCH_SCRIPT := preload("res://scripts/crafting_bench.gd")
-const EXIT_TRIGGER_SCRIPT := preload("res://scripts/scene_exit_trigger.gd")
-const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 
 const COBERTIZO_POS := Vector3(-38.0, 0.0, 4.5)
 const POSADA_POS := Vector3(16.0, 0.0, -21.5)
@@ -43,10 +41,15 @@ func build(parent: Node3D) -> void:
 	root.name = "EdificisArrabal"
 	parent.add_child(root)
 	_build_cobertizo(root)
+	await _b.respira()
 	_build_posada(root)
+	await _b.respira()
 	_build_barracas(root)
+	await _b.respira()
 	_build_casco_portal(root)
+	await _b.respira()
 	_build_street_props(root)
+	await _b.respira()
 
 
 # ============================================================================
@@ -240,15 +243,6 @@ func _build_casco_portal(root: Node3D) -> void:
 	lamp.shadow_enabled = false
 	node.add_child(lamp)
 	_b.night_lights.append({"light": lamp, "energy": 2.0, "range": 10.5})
-	# Sortida automàtica cap al Casco Viejo.
-	var trigger = EXIT_TRIGGER_SCRIPT.new()
-	trigger.name = "SortidaCascoViejo"
-	trigger.scene_path = SceneTransitionsScript.scene_path("caos_casco")
-	trigger.transition_title = "CASCO VIEJO"
-	trigger.arrival_id = &"caos_casco_from_arrabal"
-	trigger.size = Vector3(5.9, 4.0, 2.0)
-	trigger.position = Vector3(0.0, 2.0, -37.2)
-	node.add_child(trigger)
 	# Runa a banda i banda de l'arc, enfora del pas i dels murs.
 	_b.raso("rubble", Vector3(-10.4, 0.0, -31.4), 15.0, 0.85, false, "RunaPortalCascoA", node)
 	_b.raso("rubble", Vector3(7.9, 0.0, -32.4), -20.0, 0.85, false, "RunaPortalCascoB", node)

@@ -1,0 +1,82 @@
+{
+  "npc_id": "asamblea_clara",
+  "drone_topic": "ignorant",
+  "display_name": "Delegada Clara",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Delegada Clara",
+      "text": "Porto els afers de fora de la Confederació. Avui no hi ha sessió, i per això encara es pot parlar sense cridar; aprofita-ho.",
+      "choices": [
+        {"label": "Què falta per tancar l'acord amb Portinatx?", "condition": {"all": [{"reward_pending": "origen_diplomatic"}, {"flag": "embajada_alianca_parlada", "value": true}, {"relation": {"faction": "confederacio_ebre", "max": 29}}]}, "next": "acord_falta"},
+        {"label": "Signem l'acord amb Portinatx.", "condition": {"all": [{"reward_pending": "origen_diplomatic"}, {"flag": "embajada_alianca_parlada", "value": true}, {"relation": {"faction": "confederacio_ebre", "min": 30}}]}, "next": "acord"},
+        {"label": "Vinc a buscar suport per al meu poble.", "condition": {"flag": "embajada_alianca_parlada", "value": false}, "effects": [{"flag": "embajada_alianca_parlada", "value": true}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 15}}, {"xp": 8}], "next": "alianca"},
+        {"label": "Vull aportar recursos a la Confederació [25 Vaines]", "condition": {"all": [{"vaines": 25}, {"daily": "donatiu_cde"}, {"relation": {"faction": "confederacio_ebre", "max": 49}}]}, "effects": [{"spend_vaines": 25}, {"daily": "donatiu_cde"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 8, "cap": 50}}], "next": "aportacio"},
+        {"label": "A Puerto Hundido hi ha qui compta les vostres barcasses.", "condition": {"all": [{"flag": "puerto_agents_sabuts"}, {"flag": "puerto_agents_callat", "value": false}, {"flag": "puerto_agents_denunciats", "value": false}]}, "effects": [{"flag": "puerto_agents_denunciats", "value": true}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 10}}, {"xp": 20}], "next": "barcasses"},
+        {"label": "Teniu res per vendre?", "next": "comerc"},
+        {"label": "Qui és la Confederació?", "next": "cde"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "barcasses": {
+      "speaker": "Delegada Clara",
+      "text": "No me'n diguis els noms aquí dins. Escriu-los.\n\nFa mesos que perdem barcasses sempre el dia que van plenes, i en aquesta sala s'ha votat dues vegades que era mala sort. Hi enviaré algú que sàpiga nedar.",
+      "choices": [
+        {"label": "Què els passarà?", "next": "barcasses_despres"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "barcasses_despres": {
+      "speaker": "Delegada Clara",
+      "text": "Els faran preguntes. Després ho votarem.\n\nNo facis aquesta cara. Hi ha llocs on no es vota.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "alianca": {
+      "speaker": "Delegada Clara",
+      "text": "Els recursos no es regalen; es negocien. Si el teu poble pot mantenir una ruta o pagar el que convingui, parla amb mi quan tinguis quelcom concret. Per ara, queda constància que has vingut a seure a taula.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "aportacio": {
+      "speaker": "Delegada Clara",
+      "text": "La Confederació pren nota de qui ajuda. No et prometo favors, però la teva visita valdrà una mica més la propera vegada.",
+      "choices": [
+        {"label": "Teniu res per vendre?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "comerc": {
+      "speaker": "Delegada Clara",
+      "text": "Productes de la Confederació: conserves, begudes i material sanitari. Res que no puguem permetre'ns perdre.",
+      "choices": [
+        {"label": "Obrir la botiga.", "action": "open_shop", "vendor": "asamblea"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "cde": {
+      "speaker": "Delegada Clara",
+      "text": "Pobles i milícies que controlen el curs del riu. Cada un envia qui vol a aquests escons, i tot el que jo signo ho han de votar ells.\n\nEl dia que hi són tots no s'entén res. Però quan es tracta d'obrir o tancar una ruta, riu avall ens fan cas.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "acord_falta": {
+      "speaker": "Delegada Clara",
+      "text": "Confiança. No signo rutes amb algú que només he vist una vegada. Aporta alguna cosa a la Confederació uns quants dies, i tornem a seure.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "acord": {
+      "speaker": "Delegada Clara",
+      "text": "Una barcassa cada dos mesos fins a Portinatx, i ells ens hi deixen carregar aigua. No és una aliança de les que surten als llibres, però flota.\n\nSigna aquí. I això és per al viatge.",
+      "effects": [{"claim_quest_reward": "origen_diplomatic"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 10}}],
+      "choices": [
+        {"label": "Signar.", "next": null}
+      ]
+    }
+  }
+}

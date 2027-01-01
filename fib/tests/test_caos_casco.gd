@@ -119,10 +119,6 @@ func test_transitions_and_arrabal_portal_are_open() -> void:
 	var buildings := _read_text(ARRABAL_BUILDINGS)
 	assert_contains(buildings, "PortalAlCascoViejo",
 		"El portal nord d'El Arrabal ha d'estar obert cap al Casco Viejo")
-	assert_contains(buildings, "SortidaCascoViejo",
-		"El portal ha de tenir el trigger de sortida cap al Casco")
-	assert_contains(buildings, "caos_casco_from_arrabal",
-		"El trigger ha d'usar l'arribada caos_casco_from_arrabal")
 	assert_false(buildings.contains("PasTancatCascoViejo"),
 		"Ja no hi pot haver el pas tancat al Casco Viejo")
 	assert_false(buildings.contains("ColisioPasCasco"),
@@ -174,7 +170,7 @@ func test_map_zone_palette_and_ambient_configs() -> void:
 
 
 func test_dialogues_vendors_profiles_and_faction_effects() -> void:
-	for id in ["caos_caridad", "casco_terraliure", "casco_predicador",
+	for id in ["caos_caridad", "casco_curtidora", "casco_predicador",
 			"casco_vecina", "coso_mayoral", "coso_cautivo"]:
 		var path := "res://dialogues/%s.json" % id
 		assert_true(FileAccess.file_exists(path), "Falta el diàleg %s" % path)
@@ -200,7 +196,7 @@ func test_dialogues_vendors_profiles_and_faction_effects() -> void:
 	for item_id in ShopManager.vendor_def(&"caridad").get("catalog", {}).keys():
 		assert_true(ItemDB.by_id(StringName(item_id)) != null,
 			"El venedor caridad ven un objecte inexistent: %s" % item_id)
-	for role in ["casco_terraliure", "casco_predicador", "casco_vecina",
+	for role in ["casco_curtidora", "casco_predicador", "casco_vecina",
 			"casco_hermana", "casco_mayoral", "casco_cautivo"]:
 		assert_true(NPC.MODELS.has(role), "Falta el model modular %s" % role)
 		assert_true(CharacterStyleLibrary.has_role_profile(role), "Falta el perfil %s" % role)
@@ -219,9 +215,6 @@ func test_dialogues_vendors_profiles_and_faction_effects() -> void:
 	DialogueManager.apply_effects([{"faction_relation": {"faction": "jesuites", "delta": 5}}])
 	assert_eq(GameState.get_faction_relation(Faction.JESUITES), 5,
 		"L'efecte faction_relation ha de pujar la relació amb els Jesuïtes")
-	DialogueManager.apply_effects([{"faction_relation": {"faction": "terra_lliure", "delta": 8}}])
-	assert_eq(GameState.get_faction_relation(Faction.TERRA_LLIURE), 8,
-		"L'efecte faction_relation ha de pujar la relació amb Terra Lliure")
 	DialogueManager.apply_effects([{"faction_relation": {"faction": "segona_gran_horda", "delta": 999}}])
 	assert_eq(GameState.get_faction_relation(Faction.SEGONA_GRAN_HORDA), 100,
 		"La relació de facció no pot passar del màxim")
@@ -243,7 +236,7 @@ func test_fase2_scenes_build_with_required_places() -> void:
 		track(casco)
 		assert_true(casco.get_node_or_null("World/PortalDelCasco") != null,
 			"Falta el portal sud del Casco")
-		assert_true(casco.get_node_or_null("World/PortalDelCasco/SortidaElArrabal") != null,
+		assert_true(casco.get_node_or_null("World/Pas_caos_arrabal/SortidaElArrabal") != null,
 			"Falta el trigger de tornada a El Arrabal")
 		assert_true(casco.get_node_or_null("World/PortalDelCasco/PasoAlEnsanche") != null,
 			"Falta el carreró tallat cap a l'Ensanche")
@@ -272,8 +265,8 @@ func test_fase2_scenes_build_with_required_places() -> void:
 				SceneTransitionsScript.scene_path("caos_coso"),
 				"La porta d'El Coso ha d'anar a caos_coso")
 		assert_true(casco.get_node_or_null(
-			"World/BarrisDelCasco/Adoberias/CasaSeguraTerraLliure") != null,
-			"Falta la casa segura de Terra Lliure a les Adoberies")
+			"World/BarrisDelCasco/Adoberias/CasaDeLaCurtidora") != null,
+			"Falta la casa de la curtidora a les Adoberies")
 		var casco_spawner := casco.get_node_or_null("CascoSpawner")
 		assert_true(casco_spawner != null, "Falta el CascoSpawner")
 		if casco_spawner != null:
@@ -287,7 +280,7 @@ func test_fase2_scenes_build_with_required_places() -> void:
 		tree.root.add_child(arrabal)
 		track(arrabal)
 		assert_true(arrabal.get_node_or_null(
-			"World/EdificisArrabal/PortalAlCascoViejo/SortidaCascoViejo") != null,
+			"World/Pas_caos_casco/SortidaCascoViejo") != null,
 			"El portal del nord d'El Arrabal ha d'estar obert i tenir trigger")
 		assert_true(arrabal.get_node_or_null(
 			"World/EdificisArrabal/PasTancatCascoViejo") == null,

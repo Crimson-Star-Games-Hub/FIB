@@ -3,15 +3,15 @@ extends "res://scripts/locations/location_def.gd"
 
 # --- Plànol d'El Ensanche (exterior) -----------------------------------------
 # Coordenades de `scripts/caos_ensanche_world.gd` (X −44..+44, Z −44..+44).
-# Portal de ponent des del Casco, plaça de la Reconstrucció al centre, Embaixada
-# al nord amb La Colonia a ponent, Casa de Canvi i torre de formigó a llevant,
+# Portal de ponent des del Casco, plaça de la Reconstrucció al centre, casino en
+# ruïnes al nord amb La Colonia a ponent, Casa de Canvi i torre de formigó a llevant,
 # Tecnat al nord-est, i entre blocs populars el pas a La Estación, al sud.
 const MAP_ROOMS: Array = [
 	{"name": "Portal del Ensanche", "floor": 0, "x0": -44.0, "x1": -38.0, "z0": -8.8, "z1": 8.8, "label": "Portal", "icon": "gate", "kind": "street", "desc": "Portal de ponent de l'Ensanche."},
 	{"name": "Avenida de la Reconstrucción", "floor": 0, "x0": -38.0, "x1": -18.0, "z0": -8.8, "z1": 8.8, "label": "Avenida", "kind": "street", "desc": "Avinguda del tramvia, que duu del portal a la plaça."},
 	{"name": "Plaza de la Reconstrucción", "floor": 0, "x0": -19.0, "x1": 25.0, "z0": -20.6, "z1": 20.0, "label": "Plaza de la Reconstrucción", "icon": "plaza", "kind": "plaza", "desc": "Plaça de la Reconstrucció, centre de l'Ensanche."},
-	{"name": "Paseo de la Embajada", "floor": 0, "x0": -11.5, "x1": 15.2, "z0": -28.0, "z1": -16.0, "label": false, "kind": "street", "desc": "Passeig cap a l'Embaixada."},
-	{"name": "Embajada de la CdE", "floor": 0, "x0": -14.0, "x1": 14.0, "z0": -42.0, "z1": -28.0, "label": "Embajada de la CdE", "icon": "palace", "kind": "building", "desc": "Embajada de la Confederació de l'Ebre, al nord."},
+	{"name": "Paseo del Casino", "floor": 0, "x0": -11.5, "x1": 15.2, "z0": -28.0, "z1": -16.0, "label": false, "kind": "street", "desc": "Passeig cap a l'antic casino."},
+	{"name": "Antiguo Casino", "floor": 0, "x0": -14.0, "x1": 14.0, "z0": -42.0, "z1": -28.0, "label": "Antiguo Casino", "icon": "palace", "kind": "building", "reach": 6.0, "desc": "L'antic casino, cremat i mig ensorrat."},
 	{"name": "Casa de Cambio", "floor": 0, "x0": 22.8, "x1": 35.7, "z0": -1.7, "z1": 11.7, "label": "Casa de Cambio", "icon": "bank", "kind": "building", "reach": 3.0, "desc": "Casa de Canvi, a llevant."},
 	{"name": "Calle del Tecnat", "floor": 0, "x0": 22.8, "x1": 41.0, "z0": -35.2, "z1": -9.6, "label": false, "kind": "street", "desc": "Carrer del Tecnat."},
 	{"name": "Delegación del Tecnat", "floor": 0, "x0": 24.4, "x1": 35.6, "z0": -33.6, "z1": -22.4, "label": "Tecnat", "icon": "factory", "kind": "building", "reach": 3.0, "desc": "Delegació del Tecnat, al nord-est."},
@@ -80,15 +80,9 @@ func _init() -> void:
 	}
 
 	arrivals = {
-		# El Ensanche i l'Embaixada de la CdE (Fase 3): s'entra des del portal de
-		# ponent del Casco Viejo i la porta de l'Embaixada dona a l'interior Art Deco.
 		"caos_ensanche_from_casco": {
 			"position": Vector3(-37.5, 0.2, 0.0),
 			"yaw": -PI * 0.5,
-		},
-		"caos_ensanche_from_embajada": {
-			"position": Vector3(0.0, 0.2, -23.6),
-			"yaw": PI,
 		},
 		"caos_ensanche_from_estacion": {
 			"position": Vector3(0.0, 0.2, 36.0),
@@ -116,11 +110,9 @@ func _init() -> void:
 	light_shafts = [
 		{"from": Vector3(0.0, 9.5, 0.0), "to": Vector3(0.0, 0.3, 0.0), "width": 6.0, "density": 0.009, "color": "light", "emission": 0.012},
 		{"from": Vector3(-27.5, 5.3, 6.2), "to": Vector3(-27.5, 0.2, 6.2), "width": 2.6, "density": 0.010, "color": "glow", "emission": 0.014},
-		{"from": Vector3(0.0, 6.5, -27.6), "to": Vector3(0.0, 0.2, -25.2), "width": 5.0, "density": 0.010, "color": "accent", "emission": 0.016},
 	]
 	focal_lights = [
 		{"name": "FocalObraEnsanche", "pos": Vector3(0.0, 8.0, 2.5), "target": Vector3(0.0, 0.2, 0.0), "color": "light", "energy": 1.3, "range": 22.0, "angle": 58.0, "projector": &"street", "volumetric": 1.1},
-		{"name": "FocalEmbajadaEnsanche", "pos": Vector3(0.0, 5.5, -21.0), "target": Vector3(0.0, 4.0, -27.8), "color": "glow", "energy": 1.5, "range": 22.0, "angle": 50.0, "projector": &"deco", "volumetric": 1.0},
 	]
 	ambient_life = {
 		"seed": 4206, "exterior": true, "dust": 3, "insects": 1, "steam": 0, "drips": 0,

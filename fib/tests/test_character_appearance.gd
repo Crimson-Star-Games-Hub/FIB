@@ -459,7 +459,7 @@ func test_pilar_npc_uses_old_profile_and_new_fields() -> void:
 	var npc := NPC.new()
 	track(npc)
 	npc.display_name = "Pilar"
-	npc.model_id = &"raso_veina"
+	npc.model_id = &"pilar"
 	npc.dialogue_id = &"pilar"
 	npc.position = Vector3(30.0, 0.0, 30.0)
 	tree.root.add_child(npc)
@@ -469,7 +469,7 @@ func test_pilar_npc_uses_old_profile_and_new_fields() -> void:
 		var profile := CharacterStyleLibrary.profile_for("pilar", "raso")
 		assert_eq(ch.gender, CharacterStyleLibrary.GENDER_FEMALE)
 		assert_eq(ch.age, CharacterStyleLibrary.AGE_OLD,
-			"La Pilar ha de ser gran encara que comparteixi model amb una altra veïna")
+			"La Pilar ha de ser gran")
 		assert_eq(ch.hair_tone, int(profile["hair_tone"]))
 		assert_eq(ch.face_shape, int(profile["face_shape"]))
 		assert_eq(ch.scar, int(profile["scar"]))

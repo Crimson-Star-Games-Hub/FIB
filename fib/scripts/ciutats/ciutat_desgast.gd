@@ -181,7 +181,9 @@ func _read_world(id: String) -> void:
 	for p: Dictionary in _world.get("posades"):
 		if p["fons"]:
 			continue
+		# El repartiment es fa sobre la taula plana; el relleu s'hi suma en posar cada cosa.
 		var xf: Transform3D = p["node"].transform
+		xf.origin.y -= float(p.get("puja", 0.0))
 		if String(p["nom"]).begins_with("RV_"):
 			_keep.append([Vector2(xf.origin.x, xf.origin.z), 1.0, false])
 			continue
@@ -355,6 +357,10 @@ func _build(items: Array[Dictionary], pause := Callable()) -> void:
 	root.add_child(solids)
 	var groups := {}
 	for item in items:
+		if item["lloc"] != "aigua":
+			var xf: Transform3D = item["xf"]
+			xf.origin = _world.call("puja", xf.origin)
+			item["xf"] = xf
 		if not groups.has(item["nom"]):
 			groups[item["nom"]] = []
 		groups[item["nom"]].append([item["xf"], Color.WHITE])

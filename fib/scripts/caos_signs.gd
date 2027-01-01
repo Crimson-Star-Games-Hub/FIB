@@ -17,11 +17,11 @@ const BLADES: Array[String] = ["BAR", "+", "HOTEL", "CAFÉ", "P", "PAN", "FOTO",
 const PLATES: Array[String] = [
 	"AVENIDA DE LA RECONSTRUCCIÓN", "PLAZA DE LA RECONSTRUCCIÓN", "PASEO DE LOS NARANJOS",
 	"CALLE DEL INGENIERO", "CALLE DE LA ACEQUIA", "CALLE DE LA ESTACIÓN", "CALLE DEL AZAHAR",
-	"CALLE DEL TRANVÍA",
 ]
 const WIDE := {
 	"1 PLAZA CIRCULAR": Rect2(0, 1856, 1024, 96), "TRANVÍA DE LEVANTE": Rect2(0, 1952, 1024, 96),
 	"LA COLONIA": Rect2(1024, 1856, 1024, 96), "EDIFICIO AZAHAR": Rect2(1024, 1952, 1024, 96),
+	"CASINO": Rect2(1536, 1696, 512, 160),
 }
 ## El Arrabal: la mateixa disposició en un altre atles.
 const ARRABAL_TEXTS: Array[String] = [
@@ -114,6 +114,9 @@ static func _cell(text: String, texts: Array[String], blades: Array[String], pla
 static func place(parent: Node3D, mesh, text: String, pos: Vector3, basis: Basis, width: float,
 		depth := 0.08) -> float:
 	var rect := rect_of(text)
+	if not rect.has_area():
+		push_error("El rètol «%s» no és a cap atles" % text)
+		return 0.0
 	var height := width * rect.size.y / rect.size.x
 	if mesh != null:
 		mesh.box(&"metall", pos, Vector3(width + 0.06, height + 0.06, depth), PLATE_COLOR, basis)

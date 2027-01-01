@@ -1,7 +1,7 @@
 @tool
 extends McpTestSuite
 ## Zaragoza jugable: la Ribera, la Aljafería i l'interior de l'Assemblea, la seva descoberta a
-## l'Embaixada de la Confederació i els passos entre els uns i els altres.
+## La Estación, la gent de l'Assemblea i els passos entre els uns i els altres.
 
 const Registry := preload("res://scripts/locations/location_registry.gd")
 const Library := preload("res://scripts/ambience_sound_library.gd")
@@ -70,13 +70,15 @@ func test_arrivals_are_inside_and_away_from_exits() -> void:
 func test_world_builds_exits_and_landmark() -> void:
 	var world := MaquetaCheck.open_world("zaragoza", Engine.get_main_loop().root)
 	var exits := world.get_children().filter(func(n: Node) -> bool: return n.get_script() == Exit)
-	assert_eq(exits.size(), 2, "Zaragoza té dos passos a més de la porta de camí")
+	assert_eq(exits.size(), 1, "El pas cap a l'Aljafería es travessa caminant")
+	var doors := world.get_children().filter(func(n: Node) -> bool: return n is SceneDoor)
+	assert_eq(doors.size(), 1, "La porta de l'Asamblea s'obre amb [E]")
 	assert_true(world.has_node("PortaCami"))
 	assert_eq(world.get_node("FitaViatge").get("location_id"), &"zaragoza")
 	world.free()
 
 
-func test_embassy_opens_the_route() -> void:
+func test_station_opens_the_route() -> void:
 	GameState.start_new_character("Prova Zaragoza", GameState.GENDER_MALE, {})
 	assert_false(GameState.is_provincial_location_discovered(&"zaragoza"))
 	GameState.discover_provincial_location(&"ciudad_caos")
@@ -85,8 +87,18 @@ func test_embassy_opens_the_route() -> void:
 	var trip := Caravan.depart(&"ciudad_caos", &"zaragoza")
 	assert_true(bool(trip["ok"]), "Un cop descoberta, la caravana hi ha de portar")
 	assert_eq(GameState.take_pending_arrival(), &"fast_travel_zaragoza")
-	assert_contains(FileAccess.get_file_as_string("res://scripts/caos_ensanche_world.gd"), "FitaViatgeZaragoza")
+	assert_contains(FileAccess.get_file_as_string("res://scripts/caos_estacion_world.gd"), "FitaViatgeZaragoza")
 	GameState.start_new_character("Prova Zaragoza", GameState.GENDER_MALE, {})
+
+
+## La Clara hi és des que es va tancar l'Embaixada de Ciudad Caos, i l'origen diplomàtic s'hi cobra.
+func test_assembly_has_people_and_the_quest_area() -> void:
+	var sheet = Registry.by_id("zaragoza_asamblea")
+	var spawner: Node = track((load(sheet.people) as GDScript).new())
+	var ids: Array = spawner.call("roster").map(func(r: Dictionary) -> String: return r["id"])
+	assert_true(ids.has("Clara"))
+	assert_eq(sheet.quest_areas[0][0], &"asamblea_cde_zaragoza")
+	assert_contains(FileAccess.get_file_as_string("res://quests/origens/origen_diplomatic.json"), "asamblea_cde_zaragoza")
 
 
 func test_sounds_exist() -> void:

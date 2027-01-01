@@ -58,7 +58,6 @@ const SCENES := [
 	["BarcelonaPort", "res://scenes/barcelona_port.tscn"],
 	["BarcelonaMontjuic", "res://scenes/barcelona_montjuic.tscn"],
 	["BarcelonaMetro", "res://scenes/barcelona_metro.tscn"],
-	["Ciudad Caos · Embaixada de la CdE", "res://scenes/caos_embajada.tscn"],
 	["Ciudad Caos - La Estacion", "res://scenes/caos_estacion.tscn"],
 	["Ciudad Caos - Almacen", "res://scenes/caos_almacen.tscn"],
 ]

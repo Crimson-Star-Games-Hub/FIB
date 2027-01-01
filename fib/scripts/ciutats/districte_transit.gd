@@ -9,11 +9,16 @@ const NODE_NAME := "DistricteTransit"
 const REGISTRY := preload("res://scripts/locations/location_registry.gd")
 const UNIO := preload("res://scripts/ciutats/districte_unio.gd")
 const DESGAST := preload("res://scripts/ciutats/ciutat_desgast_dades.gd")
+const FERIDA := preload("res://scripts/caos_ferida.gd")
 ## Escena base de les ciutats, sense el jugador ni el HUD. No pot ser cap `preload`: `maqueta_world.gd` acaba
 ## carregant aquest script, i si l'escena es llegeix mentre ell es compila, el món hi queda sense script.
 const LLOC := "res://scenes/maquetes/maqueta_lloc.tscn"
 ## Nodes que passen d'una escena a l'altra.
 const CARRIED: Array[String] = ["Player", "HUD"]
+## El que es nota si falta un sol fotograma. La resta (gent, decorat solt, decals, llums afegits) hi va entrant
+## després, d'un en un: de cop, costava mig segon.
+const AT_ONCE: Array[String] = ["WorldEnvironment", "Sunlight", "PostProcess", "SkyWeather"]
+const ADD_EVERY := 3
 const FREE_PER_FRAME := 40
 const MATERIAL_USEC := 1500
 const AUTOSAVE_DELAY := 1.5
@@ -39,6 +44,8 @@ var _working := false
 var _held: Array[Resource] = []
 ## El que queda de l'escena que s'acaba de deixar: s'esborra a poc a poc.
 var _leaving: Array[Node] = []
+## El que encara ha d'entrar a l'escena on s'acaba d'arribar.
+var _entering: Array[Node] = []
 
 
 static func of(tree: SceneTree) -> Node:
@@ -178,8 +185,10 @@ func _materials(models: Array[Resource]) -> void:
 ## Escena del lloc sense el jugador ni el HUD: hi aniran els d'ara, i crear-ne uns de nous només per
 ## llençar-los costava 80 ms. Surt de `maqueta_lloc.tscn` amb els valors que hi canvia l'escena del lloc.
 func _shell(packed: PackedScene) -> Node3D:
-	var scene := (load(LLOC) as PackedScene).instantiate() as Node3D
 	var state := packed.get_state()
+	if state.get_node_instance(0) == null:
+		return _shell_sencer(state)
+	var scene := (load(LLOC) as PackedScene).instantiate() as Node3D
 	for n in state.get_node_count():
 		var path := state.get_node_path(n)
 		var node := scene.get_node_or_null(path)
@@ -193,6 +202,26 @@ func _shell(packed: PackedScene) -> Node3D:
 	return scene
 
 
+## El mateix per a una escena que no surt de cap altra, com les de Ciudad Caos.
+func _shell_sencer(state: SceneState) -> Node3D:
+	var scene: Node3D
+	for n in state.get_node_count():
+		if String(state.get_node_name(n)) in CARRIED:
+			continue
+		var inner := state.get_node_instance(n)
+		var node: Node = inner.instantiate() if inner != null else ClassDB.instantiate(state.get_node_type(n))
+		node.name = state.get_node_name(n)
+		for k in state.get_node_property_count(n):
+			# L'arrel que queda és la d'ara: aquesta només porta els fills.
+			if n > 0 or state.get_node_property_name(n, k) != &"script":
+				node.set(state.get_node_property_name(n, k), state.get_node_property_value(n, k))
+		if scene == null:
+			scene = node as Node3D
+		else:
+			scene.get_node(state.get_node_path(n, true)).add_child(node)
+	return scene
+
+
 func _pieces(id: String) -> Dictionary:
 	var names := {}
 	var data := UNIO.table(id)
@@ -203,6 +232,9 @@ func _pieces(id: String) -> Dictionary:
 	if DESGAST.CIUTATS.has(id):
 		for row: Array in DESGAST.PECES:
 			names[row[0]] = true
+	if UNIO.CAOS.PASSOS.has(id):
+		for nom: String in FERIDA.LEFTOVERS:
+			names[nom] = true
 	return names
 
 
@@ -227,10 +259,14 @@ func creua(link: Dictionary, player: Node3D) -> void:
 	if _world.get_parent() != null:
 		_world.get_parent().remove_child(_world)
 	root.add_child(_world)
+	var later: Array[Node] = []
 	for node in _scene.get_children():
 		node.owner = null
 		_scene.remove_child(node)
-		root.add_child(node)
+		if String(node.name) in AT_ONCE:
+			root.add_child(node)
+		else:
+			later.append(node)
 	_scene.free()
 	GameState.set_pending_arrival(link["arrival"])
 	root.call("arriba_caminant")
@@ -243,6 +279,7 @@ func creua(link: Dictionary, player: Node3D) -> void:
 	NpcPanic.reset()
 	GameSettings.scene_swapped()
 	durada_ms = (Time.get_ticks_usec() - start) / 1000.0
+	_afegeix(root, later)
 	_guarda(leaving, old_id, old_path)
 	LoadingScreen.scene_loaded.emit()
 	var hud := root.get_node_or_null("HUD")
@@ -251,6 +288,25 @@ func creua(link: Dictionary, player: Node3D) -> void:
 	var save := get_node_or_null("/root/SaveGame")
 	if save != null and save.has_method("request_autosave") and not bool(save.call("is_loading")):
 		save.call("request_autosave", AUTOSAVE_DELAY)
+
+
+func _afegeix(root: Node3D, nodes: Array[Node]) -> void:
+	var path := root.scene_file_path
+	_entering = nodes
+	while not nodes.is_empty():
+		for i in ADD_EVERY:
+			await FeinaAPart.tic(get_tree())
+			if FeinaAPart.tancant: return
+		# Ja s'ha tornat enrere, o s'ha canviat d'escena: el que no hi ha entrat ja no cal.
+		if not is_instance_valid(root) or root.scene_file_path != path or not root.is_inside_tree():
+			for node in nodes:
+				node.free()
+			nodes.clear()
+			return
+		var node: Node = nodes.pop_front()
+		if node.get("a_poc_a_poc") != null:
+			node.set("a_poc_a_poc", true)
+		root.add_child(node)
 
 
 ## El món que s'ha deixat queda a punt per tornar-hi; la resta de l'escena vella s'allibera.
@@ -326,6 +382,9 @@ func _buida(world: Node3D) -> void:
 
 
 func _exit_tree() -> void:
+	for node: Variant in _entering:
+		if is_instance_valid(node) and not (node as Node).is_inside_tree():
+			node.free()
 	for node: Variant in _leaving:
 		if is_instance_valid(node) and node != _world:
 			node.free()

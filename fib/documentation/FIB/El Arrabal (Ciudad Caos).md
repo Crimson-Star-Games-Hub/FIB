@@ -33,6 +33,8 @@ Primer districte de [[Pla de Ciudad Caos]] i única zona jugable de la **Fase 1*
 - **Autobús 26:** abandonat a l'avinguda, a `(-3,1, 0, 29,4)`.
 - **Pati de les Barracas:** horts, tomaqueres, estenedors, figueres de pala i dipòsits d'aigua.
 - **Fora del barri:** tarongers mig secs i serra, sense col·lisió.
+- **Ruïna:** set blocs amb forats i els pisos a la vista (`caos_ruina.gd`), i runa, brossa i herba pel carrer (`caos_desgast.gd`).
+- **Vores:** les ales del control (`caos_tapies.gd`) no deixen fer la volta a la sortida.
 
 ## Plànol d'El Arrabal
 
@@ -49,7 +51,7 @@ El jugador apareix a `(0, 0,2, 40,5)` mirant al nord, davant del Control de la C
 | Plaza del Arrabal | 4,6..24 | −16,8..13,4 | Plaça oberta entre el mercat, les barraques i la posada |
 | Barracas del Barranco | 17,4..43,5 | −12,8..27,5 | Tendes de retalls, barraques de xapa, cotxe i ferralla |
 | Posada | 10..22,2 | −34,4..−17,1 | Posada amb taulell exterior, toldilla i la posada Encarna |
-| Paso al Casco Viejo | −9,2..30 | −38..−9 | Portal `CASCO VIEJO` obert cap a la Fase 2 amb arc, llum i trigger |
+| Paso al Casco Viejo | −9,2..30 | −38..−9 | Passadís cobert cap a El Casco Viejo, sense pantalla de càrrega |
 
 Els edificis on no s'entra són `MAP_BLOCKS` de la fitxa: surten ratllats, sense nom.
 
@@ -67,7 +69,7 @@ El declara el camp `soundscape` de `scripts/locations/caos_arrabal.gd`, amb el l
 - `scripts/caos_arrabal_yard.gd` — horts i barraques del pati.
 - `scripts/caos_scrap.gd` — planxes, encavallades, lones, bombetes i parades.
 - `scripts/caos_arrabal_market.gd` — Mercado de la Chapa: cobert de planxes, cinc parades de fruita, quatre `RB_MarketStall`, prestatgeries, caixes de fruita, barrils, tres bancs i una foguera amb flama animada de `CampFire`/`CampFlame`.
-- `scripts/caos_arrabal_buildings.gd` — Cobertizo (baixos `CobertizoModel` + `CraftingBench` funcional `BancFabricacio` a `(-31,3, 0, 4,5)`), Posada (baixos `PosadaModel` + taulell `RB_MotelReceptionDesk` + toldilla de xapa), Barracas (tendes `PB_ScavTent` i `CV_Tent`, dues barraques de xapa, cotxe, contenidor, runa) i portal obert cap al Casco Viejo (`PortalAlCascoViejo`, amb arc, llum i trigger).
+- `scripts/caos_arrabal_buildings.gd` — Cobertizo (baixos `CobertizoModel` + `CraftingBench` funcional `BancFabricacio` a `(-31,3, 0, 4,5)`), Posada (baixos `PosadaModel` + taulell `RB_MotelReceptionDesk` + toldilla de xapa), Barracas (tendes `PB_ScavTent` i `CV_Tent`, dues barraques de xapa, cotxe, contenidor, runa).
 - `scripts/caos_arrabal_spawner.gd` — node `ArrabalSpawner` amb els 7 NPCs.
 - `scripts/raso_caos_gate.gd` — carretera, pòrtic, garita, barrera i trigger a El Raso (muntat des de `raso_world.gd`).
 
@@ -78,7 +80,7 @@ El declara el camp `soundscape` de `scripts/locations/caos_arrabal.gd`, amb el l
 | **Mateo** | `arrabal_mercader` | `arrabal_mercader` | Parada del mercat; botiga `arrabal` (racions, menjar, munició, bateries, ferralla, reparació) |
 | **La Encarna** | `arrabal_posadera` | `arrabal_posadera` | Taulell de la Posada; botiga `posada` (cervesa, filets, formatge, ous, vi negre) |
 | **La Tomasa** | `arrabal_curandera` | `arrabal_curandera` | Curandera al mercat; cura 25 PV amb una opció del diàleg |
-| **Ciriaco, Consuelo, Tobías i Rosa** | `arrabal_vecino` / `arrabal_vecina` | `arrabal_vecino` | Quatre veïns que volten pel mercat, la posada i el carrer |
+| **Ciriaco, Consuelo, Tobías i Rosa** | `arrabal_vecino` (ells) / `arrabal_vecina` (elles) | `arrabal_vecino` / `arrabal_vecina` | Quatre veïns que volten pel mercat, la posada i el carrer |
 
 - Els perfils són a `CharacterStyleLibrary.ROLE_PROFILES`, els conjunts a `ClothingLibrary.ROLE_OUTFITS` i les entrades a `NPC.MODELS`. Tots tenen `persistent_id` (`arrabal_<id>`) i `NpcPersistence`; moren de forma persistent com la resta d'NPCs.
 - Els textos dels diàlegs són en català, curts i sense lore dump; els rètols físics (`CIUDAD CAOS`, `ARRABAL`, `CONTROL DE ACCESO`, `MERCADO DE LA CHAPA`, `COBERTIZO`, `POSADA`, `CASCO VIEJO`) són en castellà.
@@ -101,4 +103,4 @@ No hi ha cap GLB propi; els rètols i murals són a `assets/materials/caos_arrab
 
 ## Pendents
 
-La resta de districtes (La Estación), els interiors de la Posada i el Cobertizo i el contingut de la Fase 5 són a [[Pla de Ciudad Caos]] i al [[TO DO]]. La Fase 2 ([[El Casco Viejo (Ciudad Caos)]]) i la Fase 3 ([[El Ensanche i l'Embaixada (Ciudad Caos)]]) ja són jugables des del portal nord.
+La resta de districtes (La Estación), els interiors de la Posada i el Cobertizo i el contingut de la Fase 5 són a [[Pla de Ciudad Caos]] i al [[TO DO]]. Els altres tres districtes ja són jugables.

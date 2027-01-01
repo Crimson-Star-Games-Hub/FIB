@@ -1,0 +1,50 @@
+{
+  "npc_id": "casco_curtidora",
+  "drone_topic": "ignorant",
+  "display_name": "Rocío",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Rocío",
+      "text": "Compte amb la bassa, que l'anyil no se'n va ni amb lleixiu. Si vens per pells, avui no en tinc cap de seca.",
+      "choices": [
+        {"label": "El noi de l'Almacén ja és fora.", "condition": {"reward_pending": "porta_oberta"}, "next": "noi_fora"},
+        {"label": "Hi treballes sola?", "next": "sola"},
+        {"label": "Puc fer alguna cosa?", "condition": {"flag": "rocio_ajuda", "value": false}, "effects": [{"flag": "rocio_ajuda", "value": true}, {"faction_relation": {"faction": "arrabal", "delta": 5}}], "next": "ajuda"},
+        {"label": "Què hi ha a la resta del Casco?", "next": "barris"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "sola": {
+      "speaker": "Rocío",
+      "text": "Ara sí. El meu nebot portava les pells a l'Estación, a vendre-les. Un dia va tornar el carro i ell no.",
+      "choices": [
+        {"label": "Puc fer alguna cosa?", "condition": {"flag": "rocio_ajuda", "value": false}, "effects": [{"flag": "rocio_ajuda", "value": true}, {"faction_relation": {"faction": "arrabal", "delta": 5}}], "next": "ajuda"},
+        {"label": "Què hi ha a la resta del Casco?", "next": "barris"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "ajuda": {
+      "speaker": "Rocío",
+      "text": "El tenen engabiat a l'Almacén de l'Estación. El vigila una màquina, no pas gent: amb una persona encara s'hi pot parlar. Treu-lo d'allà i en aquesta casa tindràs sempre una porta oberta.",
+      "choices": [
+        {"label": "Ho recordaré.", "next": null}
+      ]
+    },
+    "barris": {
+      "speaker": "Rocío",
+      "text": "A l'est hi ha l'Hospital de la Caridad; les germanes encara curen qui poden. Al nord-est, El Coso: la Horda hi fa les seves baralles i els seus negocis. I a l'Ensanche, millor no anar-hi sense saber què vols.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "noi_fora": {
+      "speaker": "Rocío",
+      "text": "Ja l'he vist. No parla gaire, però menja. Això ho guardava per pagar-ne el rescat; val més que t'ho quedis tu.",
+      "effects": [{"claim_quest_reward": "porta_oberta"}, {"faction_relation": {"faction": "arrabal", "delta": 10}}],
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

@@ -232,11 +232,16 @@ const ROLE_PROFILES := {
 		"beard_style": BEARD_NONE, "top": &"jaqueta_marro", "bottom": &"faldilla_llana",
 		"age": AGE_ADULT, "face_shape": 1, "scar": SCAR_NONE,
 	},
+	"arrabal_rosa": {
+		"gender": GENDER_FEMALE, "skin_tone": 2, "hair_style": 15, "hair_tone": 1,
+		"beard_style": BEARD_NONE, "top": &"camisa_rustica", "bottom": &"faldilla_llana",
+		"age": AGE_ADULT, "face_shape": 0, "scar": SCAR_NONE,
+	},
 	# Ciudad Caos · El Casco Viejo i els seus interiors (Fase 2).
-	"casco_terraliure": {
+	"casco_curtidora": {
 		"gender": GENDER_FEMALE, "skin_tone": 1, "hair_style": 28, "hair_tone": 0,
-		"beard_style": BEARD_NONE, "top": &"armilla_encoixinada", "bottom": &"pantalons_botes",
-		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_CHEEK,
+		"beard_style": BEARD_NONE, "top": &"camisa_rustica", "bottom": &"pantalons_botes",
+		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_NONE,
 	},
 	"casco_predicador": {
 		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 22, "hair_tone": 1,
@@ -263,7 +268,7 @@ const ROLE_PROFILES := {
 		"beard_style": BEARD_SCRUFFY, "top": &"camisa_estripada", "bottom": &"texans_estripats",
 		"age": AGE_ADULT, "face_shape": 5, "scar": SCAR_NONE,
 	},
-	# Ciudad Caos · El Ensanche i l'Embaixada de la CdE (Fase 3).
+	# Ciudad Caos · El Ensanche (Fase 3). La Clara i la guàrdia són a l'Assemblea de Zaragoza.
 	"ensanche_cambista": {
 		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 23, "hair_tone": 2,
 		"beard_style": BEARD_MOUSTACHE, "top": &"camisa_grisa", "bottom": &"pantalons_negres",
@@ -279,12 +284,12 @@ const ROLE_PROFILES := {
 		"beard_style": BEARD_SCRUFFY, "top": &"camisa_rustica", "bottom": &"granota_texana",
 		"age": AGE_ADULT, "face_shape": 4, "scar": SCAR_NONE,
 	},
-	"ensanche_guardia": {
+	"asamblea_guardia": {
 		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 2, "hair_tone": 1,
 		"beard_style": BEARD_NONE, "top": &"jaqueta_cuir_blava", "bottom": &"pantalons_negres",
 		"age": AGE_ADULT, "face_shape": 3, "scar": SCAR_NONE,
 	},
-	"embajada_cde": {
+	"asamblea_clara": {
 		"gender": GENDER_FEMALE, "skin_tone": 0, "hair_style": 12, "hair_tone": 0,
 		"beard_style": BEARD_NONE, "top": &"jaqueta_marro", "bottom": &"pantalons_negres",
 		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_NONE,
@@ -305,7 +310,7 @@ const ROLE_PROFILES := {
 		"beard_style": BEARD_NONE, "top": &"gavardina", "bottom": &"pantalons_foscos",
 		"age": AGE_ADULT, "face_shape": 1, "scar": SCAR_NONE,
 	},
-	"estacion_terraliure": {
+	"estacion_nadia": {
 		"gender": GENDER_FEMALE, "skin_tone": 1, "hair_style": 28, "hair_tone": 1,
 		"beard_style": BEARD_NONE, "top": &"camisa_grisa", "bottom": &"pantalons_botes",
 		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_NONE,
@@ -350,6 +355,27 @@ const ROLE_PROFILES := {
 		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 24, "hair_tone": 2,
 		"beard_style": BEARD_NONE, "top": &"camisa_grisa", "bottom": &"pantalons_grisos",
 		"age": AGE_YOUNG, "face_shape": 4, "scar": SCAR_NONE,
+	},
+	# Puerto Hundido.
+	"puerto_salaonera": {
+		"gender": GENDER_FEMALE, "skin_tone": 2, "hair_style": 8, "hair_tone": 1,
+		"beard_style": BEARD_NONE, "top": &"jersei_llana", "bottom": &"faldilla_llana",
+		"age": AGE_ADULT, "face_shape": 1, "scar": SCAR_NONE,
+	},
+	"puerto_barquera": {
+		"gender": GENDER_FEMALE, "skin_tone": 3, "hair_style": 15, "hair_tone": 2,
+		"beard_style": BEARD_NONE, "top": &"jaqueta_marro", "bottom": &"pantalons_botes",
+		"age": AGE_OLD, "face_shape": 0, "scar": SCAR_NONE,
+	},
+	"puerto_canyisser": {
+		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 24, "hair_tone": 1,
+		"beard_style": BEARD_NONE, "top": &"camisa_rustica", "bottom": &"texans_gastats",
+		"age": AGE_YOUNG, "face_shape": 4, "scar": SCAR_NONE,
+	},
+	"puerto_paradista": {
+		"gender": GENDER_MALE, "skin_tone": 3, "hair_style": 21, "hair_tone": 0,
+		"beard_style": BEARD_SCRUFFY, "top": &"camisa_grisa", "bottom": &"pantalons_grisos",
+		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_NONE,
 	},
 }
 

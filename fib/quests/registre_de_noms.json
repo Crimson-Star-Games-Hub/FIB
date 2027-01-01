@@ -1,7 +1,7 @@
 {
   "id": "registre_de_noms",
   "name": "Quaranta-dos noms",
-  "description": "La Nadia vol el registre on la Horda apunta a qui ven des de l'Almacén.",
+  "description": "La Nadia busca la seva germana. La Horda apunta a qui ven en un registre, a l'Almacén.",
   "auto_start": false,
   "start_on_flag": "nadia_registre",
   "fail_on_flags": ["estacion_nadia_mort"],
@@ -9,6 +9,6 @@
     {"id": "registre", "xp": 120, "description": "Porta el registre de l'Almacén a la Nadia", "type": "flag", "target": "registre_entregat", "value": true}
   ],
   "rewards": {"xp": 0, "vaines": 50, "items": [{"id": "municio_plom", "count": 20}]},
-  "reward_giver": "estacion_terraliure",
+  "reward_giver": "estacion_nadia",
   "reward_giver_name": "Nadia"
 }
