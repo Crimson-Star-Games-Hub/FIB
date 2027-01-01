@@ -127,22 +127,24 @@ func test_the_cambista_refuses_without_proof_or_black_market() -> void:
 func test_the_envoy_waits_at_the_dique_only_with_the_appointment() -> void:
 	var spawner: Node3D = DiqueSpawner.new()
 	spawner._ready()
-	assert_eq(spawner.get_child_count(), 0)
+	assert_eq(spawner.find_children("*", "NPC", false, false).size(), 0)
 	DialogueManager.set_flag("cambista_cita_guarda", true)
 	spawner._ready()
-	assert_eq(spawner.get_child_count(), 1, "Amb la cita, l'oficial espera al moll")
-	assert_eq(spawner.get_child(0).get("persistent_id"), &"guardia_enviat")
+	var people := spawner.find_children("*", "NPC", false, false)
+	assert_eq(people.size(), 1, "Amb la cita, l'oficial espera al moll")
+	assert_eq(people[0].get("persistent_id"), &"guardia_enviat")
 	spawner.free()
 
 
 func test_handing_the_key_to_the_guardia_ends_the_world() -> void:
 	_give_key()
-	assert_true(_say(&"guardia_enviat", ["Aquí tens la clau", "Mirar el cel"]))
+	assert_true(_say(&"guardia_enviat", ["Aquí tens la clau", "Agafa-la", "Mirar el cel"]))
 	assert_false(GameState.has_item(&"clau_orbital", 1))
 	assert_true(_flag("peca_entregada_guarda"))
 	assert_true(_flag("final_guarda_actiu"))
 	assert_false(SuccessionRegistry.epilogue_title(&"final_guarda").is_empty(),
 		"El final ocult ha de tenir el seu epíleg")
+	assert_false(SaveGame.can_save(), "El final no es desa a sobre de la partida")
 	# El món s'acaba: no es pot sortir de viatge de cap de les maneres.
 	var journey: Journey = Journey.start(&"raso", &"granada", &"caravana")
 	assert_false(bool(journey.result.get("ok", true)))

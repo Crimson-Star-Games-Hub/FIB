@@ -1,0 +1,39 @@
+{
+  "_review": {"state": "pending", "zone": "altres", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "zona_cero_genolls",
+  "display_name": "Pla de vidre",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "narrador",
+      "text": "El terra és de vidre verd, rodó, i fa olor de moneda. Hi ha dues marques fondes, una al costat de l'altra, de genolls que no són els teus.",
+      "choices": [
+        {"label": "Agenollar-s'hi vuit hores.", "condition": {"flag": "penitencia_feta", "value": false}, "effects": [{"ordeal": {"hours": 8, "hp": 0.45}}, {"flag": "penitencia_feta"}], "next": "vuit"},
+        {"label": "[ Astúcia 25 ] Fregar-se pols als genolls i esperar a l'ombra.", "condition": {"all": [{"flag": "penitencia_feta", "value": false}, {"flag": "penitencia_engany_provat", "value": false}]}, "check": {"attr": "astucia", "min": 25}, "effects": [{"flag": "penitencia_engany_provat"}, {"flag": "penitencia_fingida"}, {"flag": "penitencia_feta"}], "fail_effects": [{"flag": "penitencia_engany_provat"}], "next": "engany", "next_fail": "engany_no"},
+        {"label": "Marxar.", "next": null}
+      ]
+    },
+    "vuit": {
+      "speaker": "narrador",
+      "text": "La primera hora penses en les cames. La tercera, en aigua. A la sisena ja no penses en res, i és la millor de totes.\n\nQuan t'aixeques, el sol és en un altre lloc i tens sang als mitjons.",
+      "choices": [
+        {"label": "Tornar.", "next": null}
+      ]
+    },
+    "engany": {
+      "speaker": "narrador",
+      "text": "Seus a l'ombra d'una biga, et fregues pols als pantalons i menges una mica. Ningú no ho ha vist.\n\nDes d'aquí se sent una dona que resa, al fons del cràter. No s'atura en tota l'estona.",
+      "choices": [
+        {"label": "Tornar.", "next": null}
+      ]
+    },
+    "engany_no": {
+      "speaker": "narrador",
+      "text": "Una penitent t'aguanta la mirada des de l'altra banda del cràter. No diu res. S'aparta una mica, per deixar-te lloc al costat.",
+      "choices": [
+        {"label": "Tornar al pla de vidre.", "next": "greeting"},
+        {"label": "Marxar.", "next": null}
+      ]
+    }
+  }
+}

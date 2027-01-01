@@ -71,6 +71,16 @@ const ROLES := {
 	"puerto_barquera": {"head": &"gorra_llana", "build": 1, "dirt": 0.2},
 	"puerto_canyisser": {"head": &"barret_palla", "build": 4, "dirt": 0.5},
 	"puerto_paradista": {"head": &"boina", "build": 3, "dirt": 0.2},
+	"president_cde": {"build": 3, "dirt": 0.0, "wear": WELL_KEPT},
+	"capitana_presa": {"armor": &"armilla_antibales", "head": &"gorra_oliva", "build": 2, "dirt": 0.3},
+	"doctora_vila": {"build": 4, "dirt": 0.1},
+	"oficial_illes": {"face": &"mascara_gas", "build": 1, "dirt": 0.0, "wear": WELL_KEPT},
+	"cacique_horda": {"armor": &"armadura_pneumatic", "build": 3, "dirt": 0.6},
+	"capatas_horda": {"armor": &"cuirassa_cuir", "head": &"barret_feltre", "build": 2, "dirt": 0.5},
+	"general_matador": {"armor": &"cuirassa_cuir", "build": 2, "dirt": 0.3},
+	"gran_matador": {"armor": &"cuirassa_daurada", "build": 2, "dirt": 0.1},
+	"penitent_horda": {"head": &"mocador_cap", "build": 4, "dirt": 0.85},
+	"vicari_purgatorio": {"head": &"mocador_cap", "build": 4, "dirt": 0.3},
 }
 ## Rols que comparteixen diverses persones: cadascuna té cara i cabell propis.
 const SHARED_ROLES: Array[String] = ["guarda", "guarda_vip", "guarda_despatx", "vandalo_guarda", "asamblea_guardia", "estacion_horda", "granada_guarda"]

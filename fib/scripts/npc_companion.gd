@@ -13,6 +13,9 @@ const COMPANION_WALK_SPEED := 2.6
 const COMPANION_CATCHUP_DISTANCE := 13.0
 ## Distància màxima perquè un acompanyant triï un hostil com a blanc.
 const COMPANION_ENGAGE_RANGE := 38.0
+## Qui guarda un lloc no el deixa per perseguir ningú més lluny d'això.
+const POST_LEASH := 15.0
+const POST_ARRIVE := 0.6
 
 var npc: NPC
 ## Estat intern del seguiment d'acompanyant.
@@ -64,6 +67,7 @@ func end_companion() -> void:
 		return
 	npc.is_companion = false
 	npc.essential_companion = false
+	npc.companion_post = null
 	npc.remove_from_group("companions")
 	# Un acompanyant no pot quedar-se amb un estat de fugida o pànic heretat del
 	# combat: en deixar de ser-ho ha de poder parlar amb el jugador a l'instant.
@@ -97,6 +101,9 @@ func companion_tick(delta: float) -> void:
 		_companion_combat_tick(target, delta)
 		return
 	npc._tactics.disengage()
+	if npc.companion_post != null:
+		npc._step_towards(npc.companion_post, _companion_follow_speed, POST_ARRIVE, delta)
+		return
 	_companion_follow_tick(delta)
 
 
@@ -114,6 +121,8 @@ func _nearest_hostile_npc() -> NPC:
 		if absf(other.global_position.y - npc.global_position.y) > NPC.COMPANION_CATCHUP_HEIGHT:
 			continue
 		var d := npc.global_position.distance_to(other.global_position)
+		if npc.companion_post != null and other.global_position.distance_to(npc.companion_post) > POST_LEASH:
+			continue
 		if d < best_dist and npc._hostility.has_clear_shot_to(other):
 			best_dist = d
 			best = other

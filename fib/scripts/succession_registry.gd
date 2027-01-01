@@ -56,22 +56,6 @@ const EPILOGUES := {
 		"title": "Crònica d'El Raso — L'Orde de Ferro",
 		"body": "Ningú no va triar a temps, i en Carlos no va esperar cap cerimònia.\n\nUna setmana després que l'Alcalde marxés, els guàrdies del Raso van creuar el bosc de ponent i van arrasar el camp dels Vàndalos. En Javier i els seus van caure aquella mateixa nit. Ningú no va preguntar qui havia donat l'ordre: tothom sabia que només hi havia un home disposat a donar-la.\n\nEn Carlos va ocupar el despatx de la planta tercera i va imposar la llei marcial. El Raso va tornar a tenir carrers nets i por a la nit. Tu no vas rebre cap arma, ni cap medalla, ni cap recompensa: només la sospita que, per a ell, ja has vist massa."
 	},
-	&"final_guarda": {
-		"title": "Crònica de la Península — El Cel Obert",
-		"body": "La clau va arribar a les illes, i els canons van obrir foc.\n\nLa Guàrdia Atlàntica creia disparar amb precisió: un tret per cada niu de mutants, una neteja. Però un segle i mig d'òrbita havia rovellat la punteria, i la plataforma no distingia un exèrcit d'una ciutat, ni una ciutat d'un hospital. Distingia senyals irradiats. I la península sencera brillava com un sol que ningú no havia sabut apagar.\n\nEl primer impacte va caure sobre el mar. El segon, sobre la llum. Després van venir els altres, un rere l'altre, fins que el cel de sobre de la península va ser una segona posta de sol que no es ponia mai.\n\nEl Raso, Ciudad Caos, Zaragoza, Granada: noms que ja no els diu ningú. A les illes, en canvi, algú va apuntar en un llibre que la neteja havia començat. El llibre era l'única cosa que hi quedava en peu."
-	},
-	&"presa_cde": {
-		"title": "Crònica de la Presa — L'Aigua Queda",
-		"body": "La batalla de la presa va durar el que dura un riu baixant del nord: prou per decidir-ho tot.\n\nLa Confederació va aguantar les comportes, la casa de control i el pont, i la Horda va haver de retrocedir amb les banderes mullades. L'aigua i la llum van continuar sent de qui les vota i les reparteix.\n\nAl marge del riu, entre els que havien aguantat, hi havia un nom que l'acta de l'Assemblea ja coneixia. No era un general. Era una peça petita que havia estat al lloc correcte quan el riu va decidir."
-	},
-	&"presa_horda": {
-		"title": "Crònica de la Presa — La Plaça és del Riu",
-		"body": "La batalla de la presa va durar el que dura un riu baixant del nord: prou per decidir-ho tot.\n\nEls Matadores van prendre les comportes a l'alba, el Purgatorio va beneir les banderes a la casa de control, i el pont va canviar de mans abans que el sol hi fes ombra. L'aigua i la llum van passar a qui les pren amb les mans.\n\nLa Confederació va tancar files cap a la ciutat amb l'aixeta tancada. I enmig de la pols del pont hi havia algú que havia arribat allà amb el bàndol guanyador, i que ara entenia què vol dir ser-ne."
-	},
-	&"presa_trencada": {
-		"title": "Crònica de la Presa — La Ruïna Compartida",
-		"body": "Algú havia sabotejat les comportes abans que comencés la batalla, i quan els exèrcits es van trobar a la presa, el riu ja no era de ningú.\n\nL'aigua va baixar sense demanar permís a cap bandera. Les comportes van aguantar el que van poder, la casa de control va quedar sense llum, i el pont va veure passar, per sota, tot el que les dues causes havien vingut a guanyar.\n\nCap dels dos exèrcits no va guanyar la presa. La va perdre el riu, que és l'única cosa que hi havia guanyat mai."
-	},
 	&"anarquia": {
 		"title": "Crònica d'El Raso — El Buit",
 		"body": "El Raso es va quedar sense cap home fort a qui seguir.\n\nSense cap dels quatre candidats, les poques lleialtats que quedaven es van trencar. Els guàrdies van deixar de respondre a ningú, les cases es van tancar i les armes van començar a parlar per elles soles. Els Vàndalos del bosc van aprofitar el caos per fer-se forts a les afores, i ningú no va gosar anar-hi a plantar-los cara.\n\nAl poble, totes les mirades et reconeixen. Ets el foraster que va deixar El Raso sense líder. Ara cada veí, cada guàrdia i cada home del poble et mira com el que ets: un enemic.\n\nEl Raso ja no tornarà a ser mai el mateix."
@@ -80,6 +64,8 @@ const EPILOGUES := {
 
 
 static func epilogue_title(id: StringName) -> String:
+	if WarChronicles.has(id):
+		return WarChronicles.title(id)
 	var entry: Variant = EPILOGUES.get(id, null)
 	if entry is Dictionary:
 		return String((entry as Dictionary).get("title", ""))
@@ -87,6 +73,8 @@ static func epilogue_title(id: StringName) -> String:
 
 
 static func epilogue_body(id: StringName) -> String:
+	if WarChronicles.has(id):
+		return WarChronicles.body(id)
 	var entry: Variant = EPILOGUES.get(id, null)
 	if entry is Dictionary:
 		return String((entry as Dictionary).get("body", ""))
@@ -193,6 +181,9 @@ static func epilogue_bonus_paragraphs(id: StringName, flags: Dictionary) -> Arra
 
 
 static func epilogue_full_body(id: StringName, flags: Dictionary, away := false) -> String:
+	if WarChronicles.has(id):
+		# La guerra no és cap notícia d'El Raso: s'hi és, o la porta el riu.
+		return "\n\n".join(PackedStringArray([WarChronicles.body(id, flags)] + WarChronicles.extras(id, flags)))
 	var body := epilogue_body(id)
 	if body.is_empty():
 		return ""

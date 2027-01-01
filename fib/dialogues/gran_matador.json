@@ -6,25 +6,54 @@
   "nodes": {
     "greeting": {
       "speaker": "El Gran Matador",
-      "text": "T'han fet passar perquè has aguantat dret a l'arena. No et faré preguntes de nom: aquí ningú no es recorda d'un nom que no ha sagnat.\n\nEscoltaràs el que toca, i faràs el que toca. Així funciona la plaça.",
+      "text": "Has matat el meu ós.\n\nEm va costar sis homes portar-lo. Feia un any que la gent venia a veure'l i es girava d'esquena al bidó de l'aigua. Ara m'hauré d'inventar una altra cosa.",
+      "text_variants": [
+        {"condition": {"flag": "vicari_domina_matador", "value": true}, "text": "Ara demano permís per omplir una copa. A la meva sala. No em miris així."},
+        {"condition": {"flag": "presa_decisio", "value": "tribut"}, "text": "Escolta. ...Res. Ningú no crida. Saps quant feia que no sentia aquesta plaça sense ningú demanant aigua?"},
+        {"condition": {"flag": "matador_domina_vicari", "value": true}, "text": "Els del foc ja no toquen el bidó. Ara ho fa el Brama, que roba, però poc."},
+        {"condition": {"flag": "audiencia_gran_matador", "value": true}, "text": "Torna al riu, que és on fas falta. Aquí ja hi ha prou gent dreta."}
+      ],
       "choices": [
-        {"label": "Escoltaré.", "condition": {"flag": "audiencia_gran_matador", "value": false}, "effects": [{"flag": "audiencia_gran_matador", "value": true}, {"flag": "tensio_vicari_matador", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10, "cap": 70}}, {"xp": 100}], "next": "encarrec"},
-        {"label": "El Vicari us frena. Manau vosaltres, o no manareu.", "condition": {"all": [{"flag": "audiencia_vicari", "value": true}, {"flag": "matador_domina_vicari", "value": false}]}, "effects": [{"flag": "matador_domina_vicari", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10}}], "next": "domina"},
-        {"label": "Adéu.", "next": null}
-      ]
-    },
-    "domina": {
-      "speaker": "El Gran Matador",
-      "text": "Ho has dit en veu alta, i per això compta. Els predicadors beneiran el que jo manı sortir.\n\nQue el Vicari ho senti bé: el foc és seu, però les carreres són meves.",
-      "choices": [
-        {"label": "Així serà.", "next": null}
+        {"label": "La presa, per exemple.", "condition": {"flag": "audiencia_gran_matador", "value": false}, "effects": [{"flag": "audiencia_gran_matador"}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10, "cap": 70}}, {"xp": 100}], "next": "encarrec"},
+        {"label": "El Vicari us reparteix l'aigua i diu que és un càstig. Qui mana, aquí?", "condition": {"all": [{"flag": "audiencia_gran_matador", "value": true}, {"flag": "audiencia_vicari", "value": true}, {"flag": "matador_domina_vicari", "value": false}, {"flag": "vicari_domina_matador", "value": false}]}, "next": "domina"},
+        {"label": "Me'n vaig.", "next": null}
       ]
     },
     "encarrec": {
       "speaker": "El Gran Matador",
-      "text": "La presa de l'Ebre és la plaça més gran que queda. Allà hi anirem quan arribi l'hora, i hi anirà tothom que compti com a meu.\n\nEls predicadors ja beneiran les banderes; la força la posarem nosaltres. Quan et cridin a preparar el camí, hi seràs. Això és tot el que un home com tu pot esperar d'aquesta sala: que el cridin.",
+      "text": "La presa. Amb aigua no em caldrien óssos.\n\nHi enviaré la meva quadrilla, si hi vas tu. No perquè siguis bo: perquè si surt malament, la gent necessitarà un foraster a qui donar la culpa. T'ho dic ara perquè no et vingui de nou.",
       "choices": [
-        {"label": "Hi seré.", "next": null}
+        {"label": "I el Vicari?", "next": "vicari"},
+        {"label": "M'agrada saber-ho.", "next": null}
+      ]
+    },
+    "vicari": {
+      "speaker": "El Gran Matador",
+      "text": "Resa. Mentre resen no es maten, i per això li deixo posar-se al costat del tron. El dia que es pensi que és seu, parlarem.",
+      "choices": [
+        {"label": "Entesos.", "next": null}
+      ]
+    },
+    "domina": {
+      "speaker": "El Gran Matador",
+      "text": "Alerta, foraster.\n\n...Ell té la llista de qui beu. Jo tinc la porta. Si li prenc la llista, els seus deixaran de dejunar i em faltaran mil gots cada dia. Si no la hi prenc, qualsevol any d'aquests m'aixecaré i la porta també serà seva.",
+      "choices": [
+        {"label": "Preneu-la ara, abans de la presa. Després ja hi haurà aigua.", "effects": [{"flag": "matador_domina_vicari"}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10}}], "next": "domina_si"},
+        {"label": "Deixeu-ho estar. Us necessiteu.", "next": "domina_no"}
+      ]
+    },
+    "domina_si": {
+      "speaker": "El Gran Matador",
+      "text": "Farruco! Busca el Brama i que porti un cadenat.\n\nSi a la presa no hi ha aigua, foraster, aquesta conversa no l'hauràs tinguda amb mi. L'hauràs tinguda amb mil assedegats.",
+      "choices": [
+        {"label": "N'hi haurà.", "next": null}
+      ]
+    },
+    "domina_no": {
+      "speaker": "El Gran Matador",
+      "text": "Això mateix em dic cada nit. I cada nit dormo una mica menys.",
+      "choices": [
+        {"label": "Me'n vaig.", "next": null}
       ]
     }
   }

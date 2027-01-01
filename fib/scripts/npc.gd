@@ -280,6 +280,8 @@ var is_companion := false
 var combat_team: StringName = &""
 ## Els acompanyants essencials no poden morir: es queden a 1 PV.
 var essential_companion := false
+## Lloc que guarda un acompanyant (`Vector3`) en comptes de seguir el jugador; `null`, el segueix.
+var companion_post: Variant = null
 ## Els robots no es deixen intimidar per l'Autoritat del jugador.
 var is_robot := false
 ## Estat d'intimidació mentre l'NPC és hostil (compartit amb `Enemy`).
@@ -1079,6 +1081,13 @@ func is_in_combat() -> bool:
 
 func effective_sight_range() -> float:
 	return _hostility.effective_sight_range()
+
+
+## Deixa les armes encara que la baralla no vingués d'una alerta de facció: qui dirigeix una batalla el fa
+## tornar a marxar o retirar-se.
+func stand_down() -> void:
+	_hostile_by_faction = _hostile
+	_hostility.calm_from_faction()
 
 
 func calm_from_faction() -> void:

@@ -1,5 +1,13 @@
 {
-  "_review": {"state": "pending", "zone": "granada", "origin_author": "martinator-cmd", "origin_since": "2026-12-31", "by": "", "date": "", "notes": ""},
+  "_review": {
+    "state": "pending",
+    "zone": "granada",
+    "origin_author": "martinator-cmd",
+    "origin_since": "2026-12-31",
+    "by": "",
+    "date": "",
+    "notes": ""
+  },
   "npc_id": "granada_registradora",
   "drone_topic": "evasiu",
   "display_name": "Subh",
@@ -54,14 +62,50 @@
         {
           "label": "Com va el meu torn, ara?",
           "condition": {
-            "all": [
+            "any": [
               {
-                "flag": "granada_4112_conegut",
-                "value": true
+                "all": [
+                  {
+                    "flag": "granada_4112_conegut",
+                    "value": true
+                  },
+                  {
+                    "flag": "tecnat_audiencia_feta",
+                    "value": false
+                  }
+                ]
               },
               {
-                "flag": "tecnat_audiencia_feta",
-                "value": false
+                "all": [
+                  {
+                    "flag": "peca_entregada_tecnat",
+                    "value": true
+                  },
+                  {
+                    "any": [
+                      {
+                        "flag": "tecnat_audiencia_feta",
+                        "value": false
+                      },
+                      {
+                        "flag": "orbital_objectiu_triat",
+                        "value": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "flag": "salma_contacte_fet",
+                    "value": true
+                  },
+                  {
+                    "flag": "tecnat_audiencia_feta",
+                    "value": false
+                  }
+                ]
               }
             ]
           },
@@ -218,7 +262,7 @@
     },
     "4112_absent": {
       "speaker": "Subh",
-      "text": "El 4.112... Ahir vaig passar la llista tres cops. Aquest número no hi surt com a presentat, ni com a retirat. Va quedar encallat al mig: ni rebut pel Consell, ni tornat a la màquina.\n\nHo anotaré ara com a absent. Si el Consell va pagar algú per esperar aquell torn, aquest paper és tot el que hi havia a esperar.",
+      "text": "El 4.112. Ahir vaig passar la llista tres cops i no hi surt ni com a presentat ni com a retirat. Aquí la gent mor a la cua, però avisa.\n\nHo anotaré com a absent. Hi ha un pagament a nom seu, sense concepte. Un pagament sense concepte, en aquesta casa, és com un crit.",
       "effects": [
         {
           "claim_quest_reward": "torn_granada"
@@ -233,26 +277,54 @@
     },
     "torn_estat": {
       "speaker": "Subh",
-      "text": "El teu número ha pujat. Ja no ets del fons de la llista: ets dels que el Consell pot rebre si cal.\n\nSi has portat la clau orbital, o si la veu de la torre de la Salma et presenta, demana audiència formal i t'hi faré passar la veu. El Consell no es deixa veure; es deixa sentir, quan vol.",
+      "text": "El teu número ha pujat. Ja no ets al fons de la llista.\n\nEl Consell rep els qui porten una cosa que necessita o els qui recomana algú que necessita. De moment, a tu et coneix la màquina.",
       "text_variants": [
         {
-          "condition": {"flag": "peca_entregada_tecnat", "value": true},
-          "text": "Amb la peça entregada, el teu nom ha canviat de llista. El Consell ja no et compta com a visita: et compta com a creditor.\n\nDemana audiència formal si vols sentir la seva resposta en veu alta."
+          "condition": {
+            "flag": "peca_entregada_tecnat",
+            "value": true
+          },
+          "text": "T'han canviat de llista. Abans eres una visita; ara ets un deute.\n\nEl Consell vol parlar amb tu. Bé: vol que jo parli i tu escoltis."
         }
       ],
       "choices": [
+        {
+          "label": "Sobre la clau...",
+          "condition": {
+            "all": [
+              {
+                "flag": "peca_entregada_tecnat",
+                "value": true
+              },
+              {
+                "flag": "orbital_objectiu_triat",
+                "value": false
+              }
+            ]
+          },
+          "next": "orbital"
+        },
         {
           "label": "Demano audiència formal al Consell.",
           "condition": {
             "all": [
               {
                 "any": [
-                  {"flag": "peca_entregada_tecnat", "value": true},
-                  {"flag": "salma_contacte_fet", "value": true}
+                  {
+                    "flag": "peca_entregada_tecnat",
+                    "value": true
+                  },
+                  {
+                    "flag": "salma_contacte_fet",
+                    "value": true
+                  }
                 ]
               },
               {
-                "relation": {"faction": "tecnat_al_andalus", "min": 40}
+                "relation": {
+                  "faction": "tecnat_al_andalus",
+                  "min": 40
+                }
               },
               {
                 "flag": "tecnat_audiencia_feta",
@@ -261,9 +333,20 @@
             ]
           },
           "effects": [
-            {"flag": "tecnat_audiencia_feta", "value": true},
-            {"faction_relation": {"faction": "tecnat_al_andalus", "delta": 20, "cap": 80}},
-            {"xp": 100}
+            {
+              "flag": "tecnat_audiencia_feta",
+              "value": true
+            },
+            {
+              "faction_relation": {
+                "faction": "tecnat_al_andalus",
+                "delta": 20,
+                "cap": 80
+              }
+            },
+            {
+              "xp": 100
+            }
           ],
           "next": "audiencia_tecnat"
         },
@@ -275,20 +358,44 @@
     },
     "audiencia_tecnat": {
       "speaker": "Subh",
-      "text": "Passa la veu per la reixa, Efímer, i escolta. ...El Consell ha parlat. Diu que el teu nom és ara a la llista dels que compten, i que la seva resposta a la guerra de l'Ebre serà la que la teva relació faci possible.\n\nAixò és tot el que un Efímer sent mai del Consell en veu alta. Torna a baixar, que la cua t'espera.",
+      "text": "Queda't aquí, a la reixa. Ells no surten. Jo repeteixo.\n\n...Diuen que tenen aigua dessalada per a cent mil persones i nuclis per a sis mesos. Que els nuclis vénen per l'Ebre. Que per això, i no per cap altra cosa, els importa qui guanyi la presa.",
       "choices": [
         {
-          "label": "Ho he sentit.",
+          "label": "La clau ja és vostra. Què en fareu?",
+          "condition": {
+            "all": [
+              {
+                "flag": "peca_entregada_tecnat",
+                "value": true
+              },
+              {
+                "flag": "orbital_objectiu_triat",
+                "value": false
+              }
+            ]
+          },
+          "next": "orbital"
+        },
+        {
+          "label": "Ho he entès.",
           "next": null
         }
       ]
     },
     "peca_tecnat": {
       "speaker": "Subh",
-      "text": "Dona-me-la amb les dues mans, Efímer. ...És ella. La que els sicilians van treure de la ZEM-056 i que el nostre vaixell no va poder portar mai a casa.\n\nEl Consell la testarà a la sala de dalt. Si els canons orbiten on diuen els vells mapes, ZEM-005 deixarà de ser un nom que es parla en veu baixa. Has fet el que el teu Alcalde no va poder acabar.",
+      "text": "Amb les dues mans, si us plau.\n\n...Pesa. Els sicilians van cobrar per aquesta peça el que costen dos anys d'aigua. En van morir nou al vaixell, i el teu Alcalde. La clau diu on; el relé de Morón diu com de prop. Ara ho tenim tot, i la sala de dalt ha callat de cop.",
       "choices": [
         {
-          "label": "Que aprofiti.",
+          "label": "Què en fareu?",
+          "condition": {
+            "flag": "orbital_objectiu_triat",
+            "value": false
+          },
+          "next": "orbital"
+        },
+        {
+          "label": "Ja us ho fareu.",
           "next": null
         }
       ]
@@ -419,6 +526,103 @@
       "choices": [
         {
           "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "orbital": {
+      "speaker": "Subh",
+      "text": "Cada tret deixa Granada tres setmanes sense dessalar. Mig got per persona, i els hivernacles de l'oest es perden. N'hi haurà un, doncs. Un.\n\nEl Consell està dividit en dues meitats exactes i fa un segle que no pregunta res a ningú de fora. Avui pregunta.",
+      "choices": [
+        {
+          "label": "A les illes. Van matar l'Alcalde i tornaran a buscar la clau.",
+          "effects": [
+            {
+              "flag": "orbital_objectiu",
+              "value": "zem005"
+            },
+            {
+              "flag": "orbital_objectiu_triat"
+            }
+          ],
+          "next": "orbital_illes"
+        },
+        {
+          "label": "A la rereguarda de la Horda, abans que arribi a la presa.",
+          "effects": [
+            {
+              "flag": "orbital_objectiu",
+              "value": "horda"
+            },
+            {
+              "flag": "orbital_objectiu_triat"
+            },
+            {
+              "faction_relation": {
+                "faction": "confederacio_ebre",
+                "delta": 10
+              }
+            },
+            {
+              "faction_relation": {
+                "faction": "segona_gran_horda",
+                "delta": -30
+              }
+            }
+          ],
+          "next": "orbital_horda"
+        },
+        {
+          "label": "A ningú. N'hi ha prou que sàpiguen que el teniu.",
+          "effects": [
+            {
+              "flag": "orbital_objectiu",
+              "value": "amenaca"
+            },
+            {
+              "flag": "orbital_objectiu_triat"
+            },
+            {
+              "faction_relation": {
+                "faction": "tecnat_al_andalus",
+                "delta": -10
+              }
+            }
+          ],
+          "next": "orbital_ningu"
+        },
+        {
+          "label": "No em toca a mi dir-ho.",
+          "next": null
+        }
+      ]
+    },
+    "orbital_illes": {
+      "speaker": "Subh",
+      "text": "Diuen que sí. Ha estat ràpid. Massa.\n\nAllà també hi deu haver algú que pren nota dels torns. ...Això no ho repetiré a dins.",
+      "choices": [
+        {
+          "label": "No.",
+          "next": null
+        }
+      ]
+    },
+    "orbital_horda": {
+      "speaker": "Subh",
+      "text": "La rereguarda. Volen dir els carros. Els qui van als carros no porten fusells, però sí que porten els que en portaran.\n\nDiuen que sí. Baixaré a dir a la cua que avui no hi ha segon repartiment. No els diré per què.",
+      "choices": [
+        {
+          "label": "D'acord.",
+          "next": null
+        }
+      ]
+    },
+    "orbital_ningu": {
+      "speaker": "Subh",
+      "text": "...\n\nUna meitat està decebuda i l'altra fa veure que no. Jo avui dormiré.\n\nRecorda que una amenaça val mentre ningú no la compta. Si algú pregunta, la clau funciona.",
+      "choices": [
+        {
+          "label": "Funciona.",
           "next": null
         }
       ]

@@ -1,14 +1,12 @@
 {
   "id": "batalla_presa",
   "name": "La batalla de la Presa",
-  "description": "Els dos exèrcits es troben a la presa i l'esclusa de Zaragoza. Aguanta les comportes, la casa de control i el pont: qui tingui la presa, ho té tot.",
+  "description": "Tres llocs decideixen la presa: el pont, les comportes i la sala de turbines. Un lloc sense ningú que el defensi acaba caient. Qui al final tingui la sala de turbines decideix què se'n fa.",
   "auto_start": false,
   "start_on_flag": "batalla_presa_armada",
   "objectives": [
-    {"id": "comportes", "xp": 200, "description": "Aguanta les comportes de la presa", "type": "area", "target": "presa_comportes"},
-    {"id": "casa_control", "xp": 200, "description": "Aguanta la casa de control i les turbines", "type": "area", "target": "presa_control"},
-    {"id": "pont", "xp": 200, "description": "Aguanta el pont de pedra contra l'atac", "type": "area", "target": "presa_pont"},
-    {"id": "vencer", "xp": 300, "description": "Trenca l'atac enemic i guanya la batalla de la Presa", "type": "flag", "target": "batalla_presa_guanyada", "value": true}
+    {"id": "vencer", "xp": 500, "description": "Lluita per la presa fins que un dels dos bàndols se la quedi", "type": "flag", "target": "batalla_presa_resolta", "value": true},
+    {"id": "decidir", "xp": 300, "description": "Decideix què se'n fa de la presa, al quadre de la sala de turbines", "type": "flag", "target": "presa_decisio_feta", "value": true}
   ],
   "rewards": {"xp": 0, "vaines": 0}
 }

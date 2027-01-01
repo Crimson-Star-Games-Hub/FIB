@@ -81,14 +81,14 @@
     },
     "cita": {
       "speaker": "El Cambista",
-      "text": "Els de les illes no posen nom als papers, però paguen en efectiu i no fan cua. Com el contracte.\n\nPorta la peça al Dique de Puerto Hundido, vora el vaixell encallat. Hi haurà algú que no et preguntarà res — i tu no li preguntaràs res a ell. Si hi vas és cosa teva: jo només obro finestres.",
+      "text": "Els de les illes paguen bé i no regategen, que ja hauria de fer por.\n\nDic de Puerto Hundido, al costat del vaixell encallat. Hi haurà un oficial. Jo no t'he dit res i tu no m'has vist, i si surt bé tampoc.",
       "choices": [
         {"label": "Entès.", "next": null}
       ]
     },
     "cita_refus": {
       "speaker": "El Cambista",
-      "text": "Sense encàrrecs fets ni cara coneguda, això no ho obre ningú. Aquí les portes s'obren amb saldo o amb feina demostrada, no amb misteri.\n\nSi algun dia portes les dues coses, torna.",
+      "text": "No sé de qui em parles. I si ho sabés, tampoc no sabria qui ets tu.\n\nFes una feina per a mi abans, o aprèn a demanar les coses sense fer cara de demanar-les.",
       "choices": [
         {"label": "Ja ho sé.", "next": null}
       ]

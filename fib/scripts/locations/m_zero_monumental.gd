@@ -32,7 +32,6 @@ func _init() -> void:
 	], MAP_BLOCKS)
 	default_arrival = &"m_zero_monumental_from_m_zero"
 	people = "res://scripts/m_zero_spawner.gd"
-	quest_areas = [[&"arena_monumental", Vector3(0.0, 0.2, -24.0), 7.0]]
 	arrivals = {
 		"m_zero_monumental_from_m_zero": {"position": Vector3(0.0, 0.2, 57.0), "yaw": 0.0},
 		"m_zero_monumental_from_metro": {"position": Vector3(24.0, 0.2, 53.4), "yaw": PI},

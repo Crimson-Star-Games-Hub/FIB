@@ -1,13 +1,14 @@
 {
   "id": "gesta_puerto",
-  "name": "Una gesta per la Confederació: Puerto Hundido",
-  "description": "La Confederació només té el control del Dique. Neteja el Cauce de la cèl·lula de la Horda i assegura el control del port: si ho aconsegueixes, la Delegada Clara ho portarà a l'Assemblea.",
+  "name": "Barcasses buides",
+  "description": "A Puerto Hundido roben les barcasses plenes de la Confederació al Pas del Cauce i les desembarquen al Dique. Fes fora qui ocupa tots dos llocs. Algú del port els diu quina va plena: si el trobes abans, n'hi haurà menys esperant-te.",
   "auto_start": false,
   "objectives": [
-    {"id": "netejar_cauce", "xp": 250, "description": "Neteja la cèl·lula de la Horda del Pas del Cauce, a Puerto Hundido", "type": "area", "target": "cauce_puerto"},
-    {"id": "assegurar_dique", "xp": 250, "description": "Assegura el control del Dique, a l'entrada del port", "type": "area", "target": "dique_control"}
+    {"id": "netejar_cauce", "xp": 250, "description": "Fes fora els qui ocupen el Pas del Cauce, a Puerto Hundido", "type": "flag", "target": "cauce_puerto_net", "value": true},
+    {"id": "assegurar_dique", "xp": 250, "description": "Fes fora els qui ocupen el control del Dique", "type": "flag", "target": "dique_control_net", "value": true}
   ],
   "rewards": {"xp": 0, "vaines": 200},
   "reward_giver": "asamblea_clara",
-  "reward_giver_name": "Delegada Clara, a l'Assemblea de Zaragoza"
+  "reward_giver_name": "Delegada Clara, a l'Assemblea de Zaragoza",
+  "start_on_flag": "gesta_puerto_iniciada"
 }

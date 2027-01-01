@@ -1,140 +1,179 @@
 extends Node3D
-## La guerra a Zaragoza: l'escaramussa del Puente de Piedra i la batalla de
-## la Presa. Els bàndols i els suports surten dels flags de les trames
-## anteriors (govern d'El Raso, peça orbital, audiències, gesta): el jugador
-## hi és una peça més, no el general. Vegeu [[Missions principals]].
+## La guerra de l'Ebre a Zaragoza: la inspecció de la presa, l'escaramussa del
+## Puente de Piedra, la batalla i el que en queda. Aquí només es decideix què
+## hi ha segons els flags; la batalla la porta `PresaBattle` i les
+## escaramusses, `WarSkirmish`. Tot reacciona en calent: quan l'oficial dona
+## el senyal, la batalla comença allà mateix. Vegeu [[Missions principals]].
+
+const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
+
+const ARMED_FLAG := "batalla_presa_armada"
+const RESOLVED_FLAG := "batalla_presa_resolta"
+const SABOTAGE_FLAG := "comporta_sabotejada"
+const DECISION_FLAG := "presa_decisio"
+const DECISION_DONE_FLAG := "presa_decisio_feta"
+const BROKEN := "trencada"
+## Relació que es perd amb tots dos quan la presa peta.
+const BROKEN_RELATION := -40
+## Decisions que pren qui guanya sense el jugador.
+const WINNER_DECISION := {"cde": "assemblea", "horda": "tribut"}
+const CHRONICLES := {"assemblea": &"presa_cde", "tribut": &"presa_horda", "trencada": &"presa_trencada",
+	"comuna": &"presa_comuna", "purga": &"presa_purga"}
+const SIEGE_BRIDGE := [
+	[Vector3(44.0, 5.1, -14.0), Vector3(48.0, 5.1, -18.0)],
+	[Vector3(48.0, 5.1, -24.0)],
+	[Vector3(44.5, 5.1, -30.0), Vector3(47.5, 5.1, -34.0)],
+	[Vector3(46.0, 5.1, -40.0)],
+]
 
 var a_poc_a_poc := false
 var terreny: Node
-
-const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
-const EncounterScript := preload("res://scripts/assault_encounter.gd")
-
-const BRIDGE_POS := Vector3(46.0, 3.0, -26.0)
-const PRESA_POS := Vector3(-48.0, 5.0, -26.0)
+var battle: PresaBattle
+var officer: NPC
 
 
 static func supports_for(flags: Dictionary, side: String) -> int:
-	var n := 2
-	var govern := String(flags.get("govern_raso", ""))
-	if side == "cde":
-		if govern == "carlos":
-			n += 2
-		elif govern == "garcia":
-			n += 1
-		if bool(flags.get("orbital_tecnat_actiu", false)):
-			n += 2
-		elif bool(flags.get("tecnat_audiencia_feta", false)):
-			n += 1
-		if bool(flags.get("terra_lliure_exposada", false)):
-			n += 1
-		if bool(flags.get("barons_compte_gran", false)):
-			n += 1
-	else:
-		if govern == "vandalo":
-			n += 2
-		if bool(flags.get("audiencia_gran_matador", false)):
-			n += 2
-		if bool(flags.get("audiencia_vicari", false)):
-			n += 1
-		if bool(flags.get("matador_domina_vicari", false)) \
-				or bool(flags.get("vicari_domina_matador", false)):
-			n += 1
-	return n
-
-
-func _flag(flag: String) -> Variant:
-	var dm := get_node_or_null("/root/DialogueManager")
-	return dm.call("get_flag", flag, false) if dm != null else false
+	return PresaForces.supports_for(flags, side)
 
 
 func _ready() -> void:
-	var side := "horda" if bool(_flag("marxa_costat_horda")) else "cde"
-	if bool(_flag("escaramussa_armada")) and not bool(_flag("escaramussa_guanyada")):
-		_spawn_fight(&"escaramussa_pont", side, BRIDGE_POS, 3, 1,
-			"escaramussa_en_curs", "escaramussa_guanyada")
-	if bool(_flag("batalla_presa_armada")) and not bool(_flag("batalla_presa_guanyada")):
-		var flags := {}
-		var dm := get_node_or_null("/root/DialogueManager")
-		if dm != null:
-			flags = (dm.get("flags") as Dictionary).duplicate()
-		_spawn_fight(&"batalla_presa", side, PRESA_POS, 4,
-			supports_for(flags, side), "batalla_presa_en_curs",
-			"batalla_presa_guanyada", true)
-	elif bool(_flag("marxa_costat_fet")) or bool(_flag("batalla_presa_guanyada")):
-		_spawn_oficial()
+	DialogueManager.flag_changed.connect(_on_flag_changed)
+	_place_panels()
+	_place_skirmish()
+	_refresh_officer()
+	_place_gangway()
+	if _on(RESOLVED_FLAG):
+		_aftermath()
+	elif _on(ARMED_FLAG):
+		_start_battle.call_deferred()
 
 
-func _spawn_oficial() -> NPC:
-	var npc: NPC = NpcFactoryScript.spawn(self, {
-		"id": "OficialPresa", "display_name": "Oficial de la Presa",
-		"model_id": &"guarda", "dialogue_id": &"presa_oficial",
-		"faction": &"confederacio_ebre" if not bool(_flag("marxa_costat_horda")) else &"segona_gran_horda",
-		"persistent_id": &"presa_oficial", "death_flag": &"presa_oficial_mort",
-		"position": PRESA_POS, "yaw": PI, "sleeps_at_night": false,
-		"patrol_route": [], "patrol_speed": 0.0,
-	})
-	_settle(npc)
-	return npc
+func _on(flag: String) -> bool:
+	return bool(DialogueManager.get_flag(flag, false))
 
 
-func _spawn_fight(encounter_id: StringName, side: String, center: Vector3,
-		enemy_count: int, companion_count: int, in_progress: String,
-		victory: String, with_oficial := false) -> void:
-	var encounter: AssaultEncounter = EncounterScript.new()
-	encounter.configure(encounter_id, &"player", &"enemy",
-		StringName(in_progress), StringName(victory))
-	add_child(encounter)
-	var enemy_side := "horda" if side == "cde" else "cde"
-	for i in range(enemy_count):
-		var pos := center + Vector3(float(i % 2) * 8.0 - 4.0, 0.0,
-			float(i - enemy_count / 2) * 6.0)
-		var npc := _spawn_fighter(encounter_id, i, enemy_side, pos, false)
-		if npc != null and not npc.spawn_as_corpse:
-			encounter.track_enemy(npc)
-	for i in range(companion_count):
-		var pos := center + Vector3(float(i % 3) * 3.0 - 3.0, 0.0, 4.0)
-		var npc := _spawn_fighter(encounter_id, 10 + i, side, pos, true)
-		if npc != null and not npc.spawn_as_corpse:
-			encounter.track_companion(npc, false)
-	if with_oficial:
-		var oficial := _spawn_oficial()
-		if oficial != null and not oficial.spawn_as_corpse:
-			encounter.track_companion(oficial, true)
-			encounter.set_primary_companion(oficial, PRESA_POS, PI)
-	encounter.connect("victory", _on_fight_victory.bind(side, victory))
-	encounter.begin()
+func _side() -> String:
+	return PresaForces.player_side(DialogueManager.flags)
 
 
-func _spawn_fighter(prefix: StringName, index: int, side: String,
-		pos: Vector3, friendly: bool) -> NPC:
-	var is_cde := side == "cde"
-	var npc: NPC = NpcFactoryScript.spawn(self, {
-		"id": "%s_%d" % [prefix, index],
-		"display_name": "Guàrdia de la CdE" if is_cde else "Raider de la Horda",
-		"model_id": &"guarda" if is_cde else &"vandalo_bruto",
-		"dialogue_id": &"" if friendly else &"",
-		"faction": &"confederacio_ebre" if is_cde else &"segona_gran_horda",
-		"persistent_id": StringName("%s_%s_%d" % [prefix, side, index]),
-		"death_flag": StringName("%s_%s_%d_mort" % [prefix, side, index]),
-		"max_hp": 140.0, "attack_damage": 12.0, "attack_cooldown": 1.3,
-		"chase_speed": 4.2, "sleeps_at_night": false,
-		"patrol_route": [], "patrol_speed": 0.0,
-		"position": pos, "yaw": float(index) * 0.7,
-	})
-	_settle(npc)
-	return npc
+func _on_flag_changed(flag: String, _value: Variant) -> void:
+	match flag:
+		"marxa_costat_fet":
+			_place_skirmish.call_deferred()
+			_refresh_officer.call_deferred()
+		"escaramussa_guanyada":
+			_place_gangway.call_deferred()
+		ARMED_FLAG:
+			_start_battle.call_deferred()
+		DECISION_DONE_FLAG:
+			_aftermath.call_deferred()
 
 
-func _settle(npc: Node) -> void:
-	if terreny != null and npc != null and terreny.has_method("assenta_un"):
-		terreny.call("assenta_un", npc)
+## Els quadres de les comportes i el de la sala de turbines: s'hi inspecciona,
+## s'hi sabota i, al final, s'hi decideix.
+func _place_panels() -> void:
+	for i in PresaGround.GATE_PANELS.size():
+		DialoguePoint.place(self, PresaGround.GATE_PANELS[i], "Quadre de comportes [E]",
+			&"presa_comportes", {"flag": DECISION_DONE_FLAG, "value": false})
+	DialoguePoint.place(self, PresaGround.MAIN_PANEL, "Quadre general de la presa [E]", &"presa_quadre")
 
 
-func _on_fight_victory(_encounter, side: String, victory_flag: String) -> void:
-	if victory_flag != "batalla_presa_guanyada":
+func _place_skirmish() -> void:
+	if not _on("marxa_costat_fet") or has_node("Escaramussa_escaramussa_pont"):
 		return
-	var dm := get_node_or_null("/root/DialogueManager")
-	if dm == null:
+	var cde := _side() == PresaForces.SIDE_CDE
+	var enemy: StringName = &"horda" if cde else &"cde"
+	var rows: Array = []
+	for route: Array in SIEGE_BRIDGE:
+		rows.append({"kind": enemy, "ruta": route, "gir": PI})
+	WarSkirmish.place(self, {
+		"id": "escaramussa_pont", "arma": "escaramussa_armada", "guanyada": "escaramussa_guanyada",
+		"enemics": rows,
+		"aliats": [{"kind": &"cde" if cde else &"horda",
+			"pos": Vector3(46.0, 5.1, 8.0) if cde else Vector3(46.0, 5.1, -62.0)}],
+	}, terreny)
+
+
+## Un cop perdut o guanyat el pont, la Horda busca l'altre pas: l'endemà hi ha un empostissat a la resclosa.
+func _place_gangway() -> void:
+	if _on("escaramussa_guanyada") and not has_node("Empostissat"):
+		add_child(SiegeGangway.new())
+
+
+# --- L'oficial ---------------------------------------------------------------
+
+func _refresh_officer() -> void:
+	if officer != null or not _on("marxa_costat_fet"):
 		return
-	dm.call("set_flag", "batalla_cde_guanyada" if side == "cde" else "batalla_horda_guanyada", true)
+	var cde := _side() == PresaForces.SIDE_CDE
+	officer = NpcFactoryScript.spawn(self, {
+		"id": "OficialPresa",
+		"display_name": "Capitana Gascón" if cde else "Capatàs Rejón",
+		"model_id": &"capitana_presa" if cde else &"capatas_horda",
+		"dialogue_id": &"presa_oficial" if cde else &"presa_capatas",
+		"persistent_id": &"presa_oficial" if cde else &"presa_capatas",
+		"death_flag": &"presa_oficial_mort",
+		"position": PresaGround.OFFICER_CDE if cde else PresaGround.OFFICER_HORDA,
+		"yaw": PI, "sleeps_at_night": false, "panic_immune": true,
+		"combat_weapon": &"pistola_plom" if cde else &"bat_violencia", "max_hp": 220.0,
+	})
+
+
+# --- La batalla --------------------------------------------------------------
+
+func _start_battle() -> void:
+	if battle != null or _on(RESOLVED_FLAG) or not is_inside_tree():
+		return
+	if officer != null and not officer.is_dead():
+		officer.make_companion(&"player", true)
+		if _side() == PresaForces.SIDE_CDE:
+			officer.companion_post = PresaGround.stand(PresaForces.POST_HALL, 5)
+	battle = PresaBattle.new()
+	battle.name = "BatallaPresa"
+	battle.setup(DialogueManager.flags, officer)
+	battle.finished.connect(_on_battle_finished)
+	add_child(battle)
+
+
+func _on_battle_finished(winner: String) -> void:
+	var won := winner == _side()
+	DialogueManager.set_flag("batalla_%s_guanyada" % winner, true)
+	DialogueManager.set_flag("batalla_presa_guanyada" if won else "batalla_presa_perduda", true)
+	DialogueManager.set_flag(RESOLVED_FLAG, true)
+	_tell("LA PRESA ÉS VOSTRA" if won else "S'HA PERDUT LA PRESA", "quest" if won else "damage")
+	if _on(SABOTAGE_FLAG):
+		_break_dam()
+	elif not won:
+		# Ho decideix qui ha guanyat, i el jugador se n'assabenta.
+		_decide(WINNER_DECISION[winner])
+
+
+## Les càrregues dels quadres fan la seva feina quan algú vol fer anar l'aigua.
+func _break_dam() -> void:
+	SoundCues.notify(self, "Les comportes peten", PresaGround.centre(PresaForces.POST_GATES))
+	AudioDirector.play_impact(&"metal", PresaGround.centre(PresaForces.POST_GATES))
+	for faction: StringName in [Faction.CONFEDERACIO_EBRE, Faction.SEGONA_GRAN_HORDA]:
+		GameState.change_faction_relation(faction, BROKEN_RELATION)
+	_decide(BROKEN)
+
+
+func _decide(decision: String) -> void:
+	DialogueManager.set_flag(DECISION_FLAG, decision)
+	DialogueManager.set_flag(DECISION_DONE_FLAG, true)
+	DialogueManager.request_epilogue(CHRONICLES[decision])
+
+
+func _aftermath() -> void:
+	if not _on(DECISION_DONE_FLAG) or has_node("Despres"):
+		return
+	var after := PresaAftermath.new()
+	after.name = "Despres"
+	after.decision = String(DialogueManager.get_flag(DECISION_FLAG, ""))
+	after.winner = PresaForces.SIDE_CDE if _on("batalla_cde_guanyada") else PresaForces.SIDE_HORDA
+	add_child(after)
+
+
+func _tell(text: String, kind: String) -> void:
+	var hud := get_tree().get_first_node_in_group("hud") if is_inside_tree() else null
+	if hud != null and hud.has_method("show_feedback"):
+		hud.call("show_feedback", text, kind)

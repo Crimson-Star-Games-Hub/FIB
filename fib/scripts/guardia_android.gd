@@ -28,6 +28,7 @@ func _init() -> void:
 	chase_speed = 3.0
 	patrol_speed = 1.2
 	hearing_range = 14.0
+	_eye_normal_color = EYE_RED
 
 
 func _ready() -> void:

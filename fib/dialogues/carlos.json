@@ -6,6 +6,7 @@
   "other_topic": {"label": "Qui ets, de veritat?", "condition": {"flag": "alcalde_marxat", "value": true}, "next": "passat"},
   "start_node": "esperant",
   "condition_start": [
+	{"condition": {"all": [{"flag": "alcalde_emboscat", "value": true}, {"flag": "alcalde_vist", "value": true}, {"flag": "carlos_sap_alcalde", "value": false}, {"flag": "alcalde_mort", "value": false}]}, "node": "alcalde_trobat"},
 	{"condition": {"flag": "successio_resolta", "value": true}, "node": "successio_post"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "carlos"}, {"flag": "assalt_camp_guanyat", "value": true}]}, "node": "successio_carlos_victoria"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "carlos"}, {"flag": "successio_carlos_sargento", "value": true}]}, "node": "successio_carlos_ordre"},
@@ -37,6 +38,10 @@
 	{"condition": {"flag": "alcalde_atacat", "value": true}, "node": "ressentiment"}
   ],
   "nodes": {
+	"alcalde_trobat": {"no_drone_topic": true, "speaker": "Carlos", "text": "Fas cara de venir del sud.", "choices": [{"label": "És mort. Al camí de les fàbriques.", "effects": [{"flag": "carlos_sap_alcalde"}, {"xp": 80}], "next": "alcalde_com"}, {"label": "No, res.", "next": "alcalde_res"}]},
+	"alcalde_res": {"no_drone_topic": true, "speaker": "Carlos", "text": "Ja.\n\nQuan vulguis dir-m'ho, digues-m'ho de pressa.", "choices": [{"label": "Adéu.", "next": null}]},
+	"alcalde_com": {"no_drone_topic": true, "speaker": "Carlos", "text": "...\n\nEls Vàndalos?", "choices": [{"label": "No. Talls nets, branques cremades, cap petjada. I no li van robar els diners.", "next": "alcalde_ells"}, {"label": "No ho sé.", "next": "alcalde_ells"}]},
+	"alcalde_ells": {"no_drone_topic": true, "speaker": "Carlos", "text": "Llavors no cal que busquis ningú del poble.\n\nDeu anys mirant al cel cada cop que sortíem a pixar. Jo li deia que ja no vindrien. Ell em deia que dormís amb les botes posades.\n\nHi enviaré dos homes amb una manta. Ningú més no n'ha de saber res, entesos? Si la gent sap que no tornarà, demà tindré quatre alcaldes.", "choices": [{"label": "Entesos.", "next": null}]},
 	"esperant": {
 	  "speaker": "Carlos",
 	  "text": "L'Alcalde t'està esperant.\n\nPassa, però no el facis esperar. I no toquis res.",

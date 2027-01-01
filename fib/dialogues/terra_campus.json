@@ -1,0 +1,23 @@
+{
+  "_review": {"state": "pending", "zone": "catalunya", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "terra_campus",
+  "display_name": "Armari del transformador",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "narrador",
+      "text": "Darrere del transformador hi ha un cable que no surt a cap plànol. Va cap als quiròfans. Està molt ben fet: empalmaments soldats, numerats, amb data.\n\nAl costat, apuntats a llapis, els dies que l'Assemblea de Zaragoza va tallar la línia. N'hi ha onze.",
+      "choices": [
+        {"label": "Copiar les dates.", "condition": {"flag": "terra_proves_campus", "value": false}, "effects": [{"flag": "terra_proves_campus"}, {"xp": 60}], "next": "copia"},
+        {"label": "Deixar-ho.", "next": null}
+      ]
+    },
+    "copia": {
+      "speaker": "narrador",
+      "text": "Al costat de cada tall hi ha un altre número, més petit. Triga una estona a entendre's: són els que eren a taula d'operacions.",
+      "choices": [
+        {"label": "Marxar.", "next": null}
+      ]
+    }
+  }
+}

@@ -25,7 +25,6 @@ func _init() -> void:
 		_sala("Riba Nord", [-46.0, 46.0, -59.0, -31.0], "Riba nord", "street", "Les primeres cases de la ciutat vella."),
 	], MAP_BLOCKS)
 	people = "res://scripts/puerto_cauce_spawner.gd"
-	quest_areas = [[&"cauce_puerto", Vector3(0.0, 0.8, 10.0), 5.0]]
 	default_arrival = &"puerto_hundido_cauce_from_puerto_hundido"
 	arrivals = {
 		"puerto_hundido_cauce_from_puerto_hundido": {"position": Vector3(0.0, 0.8, 60.0), "yaw": 0.0},

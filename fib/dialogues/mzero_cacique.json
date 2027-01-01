@@ -1,31 +1,46 @@
 {
   "_review": {"state": "pending", "zone": "altres", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
   "npc_id": "mzero_cacique",
-  "display_name": "Cacique Brama",
+  "display_name": "Cacic Brama",
   "start_node": "greeting",
   "nodes": {
     "greeting": {
-      "speaker": "Cacique Brama",
-      "text": "No miris tant. Aquí qui no s'ha guanyat res és gra de sorra, i la sorra no parla.\n\nSi vols que el teu nom soni més enllà de l'Explanada, demostra alguna cosa.",
+      "speaker": "Cacic Brama",
+      "text": "Ni t'acostis al bidó. Avui toca un got per cap i tu no n'ets cap.\n\nSi has vingut a mirar, mira. Si has vingut a demanar, primer fas i després demanes.",
+      "text_variants": [
+        {"condition": {"flag": "presa_decisio", "value": "tribut"}, "text": "Dos gots! N'he begut dos i encara queda. Seu, home, seu."},
+        {"condition": {"flag": "presa_decisio", "value": "purga"}, "text": "El riu és nostre i no en podem beure. Explica-m'ho, tu que hi eres. Explica-m'ho bé, que tinc la maça a prop."},
+        {"condition": {"flag": "presa_decisio", "value": "trencada"}, "text": "Set mesos preparant-ho per veure passar l'aigua de llarg."},
+        {"condition": {"flag": "gesta_horda_feta", "value": true}, "text": "El de l'ós! Al bidó, encara no. Però pots acostar-t'hi."}
+      ],
       "choices": [
-        {"label": "Què he de demostrar?", "condition": {"flag": "gesta_horda_iniciada", "value": false}, "effects": [{"flag": "gesta_horda_iniciada", "value": true}, {"start_quest": "gesta_horda"}], "next": "prova"},
-        {"label": "Ja he entrat a l'arena i porto els nuclis.", "condition": {"reward_pending": "gesta_horda"}, "next": "fet"},
-        {"label": "Només mirava.", "next": null}
+        {"label": "Què s'ha de fer, aquí, per tenir un nom?", "condition": {"flag": "gesta_horda_iniciada", "value": false}, "next": "prova"},
+        {"label": "Aquí tens els dos nuclis. I l'ós ja no es mou. [2]", "condition": {"all": [{"reward_pending": "gesta_horda"}, {"item": "nucli_sentinella", "min": 2}]}, "effects": [{"take_item": "nucli_sentinella", "count": 2}], "next": "fet"},
+        {"label": "Per a què els voleu, els nuclis?", "condition": {"all": [{"flag": "gesta_horda_iniciada", "value": true}, {"flag": "gesta_horda_feta", "value": false}]}, "next": "nuclis"},
+        {"label": "Ja me'n vaig.", "next": null}
       ]
     },
     "prova": {
-      "speaker": "Cacique Brama",
-      "text": "Entra a l'arena i queda't dret quan tothom esperi que caiguis. I porta'm dos ulls de sentinella encara tebis.\n\nSi ho fas, el General sentirà el teu nom. Potser.",
+      "speaker": "Cacic Brama",
+      "text": "A l'arena hi tenim un ós que ja s'ha menjat dos valents i un que només hi passava. Toca la campana i entra-hi. Si en surts, ets algú.\n\nI porta'm dos nuclis de sentinella. Els valents s'obliden, els nuclis no.",
       "choices": [
-        {"label": "Ho faré.", "next": null}
+        {"label": "Ho faré.", "effects": [{"flag": "gesta_horda_iniciada"}, {"start_quest": "gesta_horda"}], "next": null},
+        {"label": "Avui no.", "next": null}
+      ]
+    },
+    "nuclis": {
+      "speaker": "Cacic Brama",
+      "text": "La bomba del pou va amb un. Quan s'apaga, set-centes persones miren cap a mi.\n\nEls Matadores en volen per als llums de la plaça. Jo els amago.",
+      "choices": [
+        {"label": "Entesos.", "next": null}
       ]
     },
     "fet": {
-      "speaker": "Cacique Brama",
-      "text": "Dret a l'arena i ulls a la mà. Això ja és més del que fan molts amb tribu sencera.\n\nEl General Farruco és a la Puerta Grande. Digues-li que el Brama t'ha vist aguantar. La resta ja és cosa seva.",
-      "effects": [{"claim_quest_reward": "gesta_horda"}, {"flag": "gesta_horda_feta", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 15}}],
+      "speaker": "Cacic Brama",
+      "text": "Encara són tebis. Avui la bomba farà nit.\n\nEl General Farruco és a la Puerta Grande. Digues-li que vens de part meva i que l'ós s'ha acabat; que en busqui un altre ell.",
+      "effects": [{"claim_quest_reward": "gesta_horda"}, {"flag": "gesta_horda_feta"}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 15}}],
       "choices": [
-        {"label": "Hi aniré.", "next": null}
+        {"label": "Hi vaig.", "next": null}
       ]
     }
   }

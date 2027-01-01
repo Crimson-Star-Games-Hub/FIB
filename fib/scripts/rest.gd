@@ -36,6 +36,15 @@ static func sleep_until(tree: SceneTree, hour: float) -> void:
 	SaveGame.request_autosave()
 
 
+## Hores d'aguantar sense dormir ni beure: passa el temps i es perd una part
+## de la salut màxima, però mai no mata.
+static func endure(tree: SceneTree, hours: float, hp_share: float) -> void:
+	_fade(tree)
+	pass_hours(hours)
+	var health: Health = GameState.health
+	health.set_current_hp(maxf(1.0, health.current_hp() - health.max_hp() * hp_share))
+
+
 ## Fa passar unes hores de cop, dormint o de viatge, amb tot el que hi va lligat.
 static func pass_hours(hours: float) -> void:
 	DayNight.skip_hours(hours)

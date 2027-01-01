@@ -24,8 +24,6 @@ func _init() -> void:
 	], MAP_BLOCKS)
 	default_arrival = &"barcelona_montjuic_from_barcelona"
 	people = "res://scripts/barcelona_montjuic_spawner.gd"
-	quest_areas = [[&"montjuic_control", Vector3(0.0, 0.2, 43.0), 5.0],
-		[&"torre_telefonic", Vector3(38.0, 0.2, 48.0), 5.0]]
 	arrivals = {
 		"barcelona_montjuic_from_barcelona": {"position": Vector3(0.0, 0.2, 58.6), "yaw": 0.0},
 	}

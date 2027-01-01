@@ -31,7 +31,7 @@ func _init() -> void:
 		_sala("Zona Cero", [-24.0, 24.0, -68.0, -20.0], "Zona Cero", "plaza", "Cràter vitrificat on prediquen els penitents.", {"icon": "church"}),
 	], MAP_BLOCKS)
 	default_arrival = &"fast_travel_m_zero"
-	quest_areas = [[&"zona_cero_penitencia", Vector3(0.0, 0.2, -40.0), 7.0]]
+	people = "res://scripts/m_zero_crater_spawner.gd"
 	caravan = {"position": Vector3(11.0, 0.05, 58.0), "yaw": PI * 0.5, "look": 6104}
 	parking = {"position": Vector3(-7.0, 0.0, 57.0), "yaw": 0.0}
 	parking_more = [[-11.0, 0.0, 57.0, 0.0], [-15.0, 0.0, 57.0, 0.0], [-19.0, 0.0, 57.0, 0.0]]

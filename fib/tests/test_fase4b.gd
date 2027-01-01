@@ -57,35 +57,36 @@ func _say(npc: StringName, labels: Array) -> bool:
 	return true
 
 
-func test_supports_are_counted_from_the_story_flags() -> void:
-	assert_eq(BattleSpawner.supports_for({}, "cde"), 2)
-	assert_eq(BattleSpawner.supports_for({"govern_raso": "carlos"}, "cde"), 4)
+func test_supports_come_from_who_has_a_reason_to_be_there() -> void:
+	assert_eq(BattleSpawner.supports_for({}, "cde"), 3)
+	assert_eq(BattleSpawner.supports_for({"govern_raso": "carlos"}, "cde"), 5)
 	assert_eq(BattleSpawner.supports_for({"govern_raso": "garcia"}, "cde"), 3)
-	assert_eq(BattleSpawner.supports_for(
-		{"orbital_tecnat_actiu": true, "terra_lliure_exposada": true,
-			"barons_compte_gran": true, "govern_raso": "carlos"}, "cde"), 8)
-	assert_eq(BattleSpawner.supports_for({"govern_raso": "vandalo"}, "horda"), 4)
-	assert_eq(BattleSpawner.supports_for(
-		{"audiencia_gran_matador": true, "audiencia_vicari": true,
-			"matador_domina_vicari": true}, "horda"), 6)
-	assert_eq(BattleSpawner.supports_for({"govern_raso": "carlos"}, "horda"), 2,
+	assert_eq(BattleSpawner.supports_for({"terra_lliure_exposada": true}, "cde"), 2,
+		"Un terç de la guarnició és a Terrassa escorcollant un hospital")
+	assert_eq(BattleSpawner.supports_for({"terra_lliure_treva": true}, "cde"), 5)
+	assert_eq(BattleSpawner.supports_for({"govern_raso": "vandalo"}, "horda"), 5)
+	assert_eq(BattleSpawner.supports_for({"audiencia_gran_matador": true, "audiencia_vicari": true,
+		"matador_domina_vicari": true}, "horda"), 7)
+	assert_eq(BattleSpawner.supports_for({"govern_raso": "carlos"}, "horda"), 3,
 		"El govern del Raso només compta per al seu bàndol")
+	assert_eq(BattleSpawner.supports_for({"orbital_objectiu": "horda"}, "horda"), 2)
 
 
 func test_choosing_the_cde_side_starts_the_march_and_arms_the_skirmish() -> void:
 	DialogueManager.set_flag("cde_audiencia_feta", true)
-	assert_true(_say(&"asamblea_clara", ["Estic amb la Confederació"]))
+	assert_true(_say(&"asamblea_clara", ["Estic amb vosaltres"]))
 	assert_true(_flag("marxa_costat_cde"))
 	assert_true(_flag("marxa_costat_fet"))
 	assert_true(_flag("escaramussa_armada"))
 	assert_eq(QuestManager.get_status(&"marxa_ebre"), QuestManager.Status.ACTIVE)
-	assert_false(_say(&"mzero_general", ["Estic amb la Horda"]),
+	DialogueManager.set_flag("gesta_horda_feta", true)
+	assert_false(_say(&"mzero_general", ["Vull anar a la presa"]),
 		"El bàndol es tria un cop: no hi ha canvi de camisa a mitja guerra")
 
 
 func test_choosing_the_horda_side_starts_the_march() -> void:
 	DialogueManager.set_flag("gesta_horda_feta", true)
-	assert_true(_say(&"mzero_general", ["Estic amb la Horda"]))
+	assert_true(_say(&"mzero_general", ["Vull anar a la presa", "Sí. Amb vosaltres"]))
 	assert_true(_flag("marxa_costat_horda"))
 	assert_eq(QuestManager.get_status(&"marxa_ebre"), QuestManager.Status.ACTIVE)
 
@@ -95,7 +96,7 @@ func test_the_tecnat_queue_progresses_to_a_hearing() -> void:
 	DialogueManager.set_flag("salma_contacte_fet", true)
 	GameState.set_faction_relation(&"tecnat_al_andalus", 50)
 	assert_true(_say(&"granada_registradora",
-		["Com va el meu torn", "Demano audiència formal", "Ho he sentit"]))
+		["Com va el meu torn", "Demano audiència formal", "Ho he entès"]))
 	assert_true(_flag("tecnat_audiencia_feta"))
 	assert_false(GameState.get_faction_relation(&"tecnat_al_andalus") > 80)
 
@@ -108,48 +109,72 @@ func test_tecnat_hearing_needs_the_radio_or_the_key() -> void:
 		"Sense la presentació de la Salma ni la peça, el Consell no et rep")
 
 
-func test_dominance_subroutes_between_matador_and_vicari() -> void:
+func test_dominance_is_exclusive() -> void:
 	DialogueManager.set_flag("audiencia_vicari", true)
-	assert_true(_say(&"gran_matador", ["El Vicari us frena", "Així serà"]),
-		"El Matador pot imposar-se al Vicari")
-	assert_true(_flag("matador_domina_vicari"))
-	_restart()
 	DialogueManager.set_flag("audiencia_gran_matador", true)
-	assert_true(_say(&"vicari_purgatorio", ["Els Matadores són la força", "Així serà"]),
-		"El Vicari pot imposar-se als Matadores")
+	assert_true(_say(&"gran_matador", ["El Vicari us reparteix", "Preneu-la ara"]))
+	assert_true(_flag("matador_domina_vicari"))
+	assert_false(_say(&"vicari_purgatorio", ["La llista de l'aigua"]), "Qui ja mana no pot ser manat")
+	_restart()
+	DialogueManager.set_flag("audiencia_vicari", true)
+	DialogueManager.set_flag("audiencia_gran_matador", true)
+	assert_true(_say(&"vicari_purgatorio", ["La llista de l'aigua", "Escriviu-ho"]))
 	assert_true(_flag("vicari_domina_matador"))
+	assert_false(_say(&"gran_matador", ["El Vicari us reparteix"]))
 
 
-func test_the_battle_officer_can_sabotage_and_start() -> void:
-	assert_true(_say(&"presa_oficial", ["Comença la batalla", "Al meu lloc"]))
+func test_the_tecnat_shot_has_one_target_and_a_price() -> void:
+	DialogueManager.set_flag("peca_entregada_tecnat", true)
+	assert_true(_say(&"granada_registradora", ["Com va el meu torn", "Sobre la clau", "A la rereguarda"]))
+	assert_eq(_flag("orbital_objectiu"), "horda")
+	assert_false(_say(&"granada_registradora", ["Com va el meu torn", "Sobre la clau"]), "N'hi ha un, de tret")
+	assert_true("tres setmanes" in "\n".join(PackedStringArray(WarChronicles.extras(&"presa_cde", DialogueManager.flags))))
+
+
+func test_the_officer_wants_the_bridge_and_supplies_first() -> void:
+	DialogueManager.set_flag("marxa_iniciada", true)
+	DialogueManager.set_flag("marxa_costat_fet", true)
+	assert_false(_say(&"presa_oficial", ["Estem a punt"]), "Sense pont ni subministrament no es comença")
+	DialogueManager.set_flag("escaramussa_guanyada", true)
+	assert_false(_say(&"presa_oficial", ["Estem a punt"]))
+	GameState.force_add_item(ItemDB.by_id(&"kit_primers_auxilis"), 4)
+	assert_true(_say(&"presa_oficial", ["Porto quatre kits"]))
+	assert_false(GameState.has_item(&"kit_primers_auxilis", 1))
+	assert_eq(QuestManager.get_status(&"marxa_ebre"), QuestManager.Status.COMPLETED)
+	assert_true(_say(&"presa_oficial", ["Estem a punt", "Toca la sirena", "Som-hi"]))
 	assert_true(_flag("batalla_presa_armada"))
 	assert_eq(QuestManager.get_status(&"batalla_presa"), QuestManager.Status.ACTIVE)
-	_restart()
-	assert_true(_say(&"presa_oficial", ["Saboteja les comportes", "..."]))
+
+
+func test_sabotage_is_done_by_hand_and_can_be_undone() -> void:
+	DialogueManager.set_flag("marxa_costat_fet", true)
+	assert_false(_say(&"presa_comportes", ["Col·locar-hi"]), "Sense pólvora no hi ha sabotatge")
+	GameState.force_add_item(ItemDB.by_id(&"polvora"), 3)
+	assert_true(_say(&"presa_comportes", ["Col·locar-hi", "Col·locar-la igualment"]))
 	assert_true(_flag("comporta_sabotejada"))
+	assert_true(_say(&"presa_comportes", ["Desfer"]))
+	assert_false(bool(_flag("comporta_sabotejada")))
 
 
-func test_the_three_battle_epilogues_exist() -> void:
-	for id: StringName in [&"presa_cde", &"presa_horda", &"presa_trencada"]:
-		assert_false(SuccessionRegistry.epilogue_title(id).is_empty(), String(id))
-		assert_false(SuccessionRegistry.epilogue_body(id).is_empty(), String(id))
+func _spawn_with_flags(script: GDScript) -> Node3D:
+	var node: Node3D = script.new()
+	Engine.get_main_loop().root.add_child(node)
+	return node
 
 
-func test_deeds_leave_garrisons_behind() -> void:
-	var dique: Node3D = DiqueSpawner.new()
-	dique._ready()
-	assert_eq(dique.get_child_count(), 0, "Sense gesta ni cita, el Dique és buit")
-	DialogueManager.set_flag("gesta_puerto_feta", true)
-	dique._ready()
-	assert_eq(dique.get_child_count(), 2, "Amb la gesta hi ha guarnició confederada")
-	dique.free()
-	var montjuic: Node3D = MontjuicSpawner.new()
-	montjuic._ready()
-	assert_eq(montjuic.get_child_count(), 0)
-	DialogueManager.set_flag("gesta_barcelona_feta", true)
-	montjuic._ready()
-	assert_eq(montjuic.get_child_count(), 2)
-	montjuic.free()
+func test_deeds_change_who_holds_the_place() -> void:
+	for row: Array in [[DiqueSpawner, "gesta_puerto", "dique_control_net"], [MontjuicSpawner, "gesta_barcelona", "montjuic_control_net"]]:
+		var node := _spawn_with_flags(row[0])
+		assert_eq(node.find_children("*", "NPC", true, false).size(), 0, "Abans de l'encàrrec no hi ha ningú")
+		DialogueManager.set_flag(row[1] + "_iniciada", true)
+		for s in node.get_children():
+			if s is WarSkirmish: s._try_start()
+		assert_gt(node.find_children("*", "NPC", true, false).size(), 2)
+		node.free()
+		DialogueManager.set_flag(row[1] + "_feta", true)
+		node = _spawn_with_flags(row[0])
+		assert_eq(node.find_children("*", "NPC", true, false).size(), 2, "Amb la gesta hi ha guarnició confederada")
+		node.free()
 
 
 func test_exposed_terra_lliure_puts_a_guard_at_the_hospital() -> void:

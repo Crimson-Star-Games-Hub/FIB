@@ -1,13 +1,15 @@
 {
   "id": "gesta_terra",
-  "name": "Una gesta per la Confederació: Terra Lliure",
-  "description": "Terra Lliure s'amaga darrere l'Hospital Universitari de Terrassa. Recull-ne les proves al campus i al magatzem i porta-les a la Delegada Clara: l'Assemblea farà la resta.",
+  "name": "Sota les benes",
+  "description": "Algú vola transformadors de la línia de Terrassa, sempre sense morts. La Delegada Clara creu que surten de l'Hospital Universitari. Mira el campus i el magatzem de servei, i decideix què n'expliques.",
   "auto_start": false,
   "objectives": [
-    {"id": "proves_campus", "xp": 250, "description": "Busca proves de Terra Lliure a l'explanada de l'Hospital Universitari", "type": "area", "target": "hospital_campus"},
-    {"id": "proves_magatzem", "xp": 250, "description": "Busca proves al magatzem de servei del campus", "type": "area", "target": "hospital_magatzem"}
+    {"id": "proves_campus", "xp": 200, "description": "Mira l'armari del transformador, a l'Hospital Universitari de Terrassa", "type": "flag", "target": "terra_proves_campus", "value": true},
+    {"id": "proves_magatzem", "xp": 200, "description": "Mira el magatzem de servei del campus", "type": "flag", "target": "terra_proves_magatzem", "value": true},
+    {"id": "decidir", "xp": 150, "description": "Digues a la Delegada Clara què has trobat", "type": "flag", "target": "gesta_terra_decidida", "value": true}
   ],
   "rewards": {"xp": 0, "vaines": 200},
   "reward_giver": "asamblea_clara",
-  "reward_giver_name": "Delegada Clara, a l'Assemblea de Zaragoza"
+  "reward_giver_name": "Delegada Clara, a l'Assemblea de Zaragoza",
+  "start_on_flag": "gesta_terra_iniciada"
 }

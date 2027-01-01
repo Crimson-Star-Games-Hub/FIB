@@ -55,14 +55,14 @@
     },
     "estela": {
       "speaker": "Ingeniera Salma",
-      "text": "Espera... no el toquis. Sents? No és estàtica: hi ha una portadora amagada sota el xiulet, molt fina, molt constant. Una balisa de recuperació. La peça que duia aquest paper emet sola, com un cor que no s'atura mai.\n\nI l'estela és a la Platja del Naufragi, davant del buc. Algú l'ha deixada allà esperant que la recollissin — algú que no fa petjades. Si la vols abans que se l'enduguin cap a les illes, vés-hi de nit, amb alguna cosa que talli la càrrega abans que dispari. I no parlis amb la màquina: no escolta.",
+      "text": "Espera. No el moguis.\n\nSents el xiulet? A sota n'hi ha un altre de més fi. És una balisa: la cosa que duia aquest paper crida perquè la vinguin a buscar. I ve de la Platja del Naufragi, del costat del buc, i no es mou.\n\nVol dir que qui l'hagi pres s'està esperant. Si hi veus una màquina amb l'ull vermell, posa alguna cosa gruixuda entre tu i l'ull quan s'il·lumini. Jo ho vaig aprendre tard.",
       "choices": [
         {"label": "Aniré a la platja.", "next": null}
       ]
     },
     "peca_feta_trossos": {
       "speaker": "Ingeniera Salma",
-      "text": "Amb la torre a sobre, no em cal ni obrir-la sencera. Mica a mica, nucli a nucli, fins que el cor et quedi mut. Ja està: ara és ferralla freda, i cap canó no la sentirà mai més.\n\nHi haurà qui et digui que has cremat la victòria d'una guerra. Jo crec que has cremat la coartada de dues.",
+      "text": "Aguanta el llum. Més amunt.\n\n...Ja està. Això d'aquí era el que cridava, i ara és un tros de coure. N'hi ha que t'haurien pagat una ciutat per aquest tros de coure.\n\nEm quedo els cargols. Són bons.",
       "effects": [{"take_item": "clau_orbital", "count": 1}, {"flag": "peca_destruida", "value": true}],
       "choices": [
         {"label": "Que quedi així.", "next": null}
@@ -70,14 +70,14 @@
     },
     "peca_no": {
       "speaker": "Ingeniera Salma",
-      "text": "No. Això no és ferralla: és una balisa amb dents. Si hi poso la mà sense saber on va cada circuit, se m'engega a la cara i ens crida a tots dos. Porta algú que sàpiga desarmar-la sense disparar-la, o deixa-la quieta.",
+      "text": "No. Mira, aquest fil torna sobre ell mateix. Si el talles malament, crida més fort, i el que ve a buscar-la no truca a la porta.\n\nEmporta-te-la. Algú que en sàpiga més que tu i que jo, o enlloc.",
       "choices": [
         {"label": "Tens raó. Ho deixo.", "next": "peca_no_sortida"}
       ]
     },
     "peca_no_sortida": {
       "speaker": "Ingeniera Salma",
-      "text": "I no la portis a passeig per l'Ensanche, eh. Que el xiulet es sent fins a la torre de Baixa.",
+      "text": "I no te la quedis a la butxaca gaires dies. Crida, recorda-ho.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

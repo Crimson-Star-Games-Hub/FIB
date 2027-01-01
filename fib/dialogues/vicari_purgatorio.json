@@ -6,38 +6,54 @@
   "nodes": {
     "greeting": {
       "speaker": "El Vicari del Purgatorio",
-      "text": "Has baixat al cràter i has tornat. Pocs ho fan sense córrer. Això ja diu alguna cosa de tu.\n\nEscolta: el foc purga, però no camina sol. Sense braços que el portin, el sermó és fum.",
+      "text": "Baixa la veu. Ell no hi sent gaire bé quan crida, i crida sempre.\n\nEt fan mal els genolls? Dues setmanes. Després ja no te'n recordes, i això és pitjor.",
       "text_variants": [
-        {
-          "condition": {"flag": "audiencia_gran_matador", "value": true},
-          "text": "Ja sé que la Sala del Trono t'ha rebut. Diuen que el Gran Matador t'ha mirat com es mira un toro jove: amb respecte i amb gana.\n\nEscolta també això: sense el foc que beneeix les banderes, les seves carreres no porten enlloc."
-        }
+        {"condition": {"flag": "matador_domina_vicari", "value": true}, "text": "M'han pres la llista. Ara la porta un home que no sap escriure. Aquesta setmana ja han mort quatre vells: no sabia que els havia d'apuntar."},
+        {"condition": {"flag": "presa_decisio", "value": "purga"}, "text": "Ho hem fet. Ningú no beurà més que ningú.\n\nDigues-me que ho hem fet bé. No cal que sigui veritat."},
+        {"condition": {"flag": "vicari_domina_matador", "value": true}, "text": "Ell seu al tron i jo porto els comptes. Com sempre, però ara ho sap."},
+        {"condition": {"all": [{"flag": "penitencia_fingida", "value": true}, {"flag": "audiencia_vicari", "value": false}]}, "text": "Baixa la veu. I no coixegis: el predicador ja m'ha dit que els genolls els portes nets.\n\nTant li fa. Un que menteix i ve m'és més útil que un que creu i es queda a casa."}
       ],
       "choices": [
-        {"label": "Escoltaré.", "condition": {"flag": "audiencia_vicari", "value": false}, "effects": [{"flag": "audiencia_vicari", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10, "cap": 70}}, {"xp": 100}], "next": "encarrec"},
-        {"label": "Els Matadores són la força; vosaltres, el cap. Que ho entenguin.", "condition": {"all": [{"flag": "audiencia_gran_matador", "value": true}, {"flag": "vicari_domina_matador", "value": false}]}, "effects": [{"flag": "vicari_domina_matador", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10}}], "next": "domina"},
+        {"label": "M'heu fet venir.", "condition": {"flag": "audiencia_vicari", "value": false}, "effects": [{"flag": "audiencia_vicari"}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10, "cap": 70}}, {"xp": 100}], "next": "encarrec"},
+        {"label": "La llista de l'aigua la porteu vós. Per què obeïu qui només té un garrot?", "condition": {"all": [{"flag": "audiencia_vicari", "value": true}, {"flag": "audiencia_gran_matador", "value": true}, {"flag": "vicari_domina_matador", "value": false}, {"flag": "matador_domina_vicari", "value": false}]}, "next": "domina"},
         {"label": "Adéu.", "next": null}
-      ]
-    },
-    "domina": {
-      "speaker": "El Vicari del Purgatorio",
-      "text": "Ho has dit davant del foc, i el foc ho recorda. Els braços serviran; el cap manarà.\n\nQue el Gran Matador emmini les carreres cap on digui el sermó. La plaça és seva; la guerra, no.",
-      "choices": [
-        {"label": "Així serà.", "next": null}
       ]
     },
     "encarrec": {
       "speaker": "El Vicari del Purgatorio",
-      "text": "La presa serà purgada o serà ruïna, i les dues coses comencen molt abans del primer cop. Els penitents caminaran davant de les columnes, i els Matadores posaran els braços.\n\nTu caminaràs entre els dos. Que ningú no et digui que això és poc: és el lloc on tot es lliga, o on tot es trenca.",
+      "text": "Porto els comptes de l'aigua. Onze mil boques, quatre mil gots. Cada matí trio, i dic que tria Déu, perquè si triés jo ja m'haurien penjat.\n\nSi preneu la presa, la gent beurà i ja no li caldrà cap Vicari. Si no la preneu, no li caldrà res. M'agradaria ser-hi quan es decideixi. Hi enviaré gent.",
       "choices": [
-        {"label": "Entre els dos, doncs.", "next": "coexistencia"}
+        {"label": "I vós què en faríeu, de la presa?", "next": "presa"},
+        {"label": "Entesos.", "next": null}
       ]
     },
-    "coexistencia": {
+    "presa": {
       "speaker": "El Vicari del Purgatorio",
-      "text": "Així ho deixa el foc de moment: nosaltres beneïm, ells empenyen. Una coexistència fràgil, però viu més qui s'hi aferra que qui la menysprea.\n\nVés-te'n. I quan cridin a preparar el camí, recorda on has d'anar primer.",
+      "text": "Tancar-la. Tota.\n\nL'aigua és d'ells des de fa cent anys i mira què n'han fet: una sala per votar qui en té. Si no en té ningú, no es podrà vendre. Ja sé com sona. Jo bec un got al dia i encara penso amb claredat.",
+      "choices": [
+        {"label": "Me'n vaig.", "next": null}
+      ]
+    },
+    "domina": {
+      "speaker": "El Vicari del Purgatorio",
+      "text": "Perquè el garrot arriba abans que la fam.\n\nPerò tens raó en una cosa: demà puc esborrar tots els seus homes de la llista i no hi haurà ningú que sàpiga què ha passat fins passat demà. Mai no he gosat escriure-ho.",
+      "choices": [
+        {"label": "Escriviu-ho.", "effects": [{"flag": "vicari_domina_matador"}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10}}], "next": "domina_si"},
+        {"label": "No ho feu. Us matarien a tots dos.", "next": "domina_no"}
+      ]
+    },
+    "domina_si": {
+      "speaker": "El Vicari del Purgatorio",
+      "text": "...Ja està. Mira, em tremola la mà i la lletra ha sortit bonica.\n\nA la presa, els meus aniran al davant. I quan hi arribeu, recorda qui et va rebre de genolls.",
       "choices": [
         {"label": "Ho recordaré.", "next": null}
+      ]
+    },
+    "domina_no": {
+      "speaker": "El Vicari del Purgatorio",
+      "text": "Probablement. Gràcies per no dir-me que Déu no ho voldria.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
       ]
     }
   }

@@ -1,0 +1,83 @@
+extends SceneTree
+## Simula la batalla de la Presa de debò, a l'escena de Zaragoza i sense ningú
+## als comandaments: el jugador fa la ronda pels tres llocs, no dispara i no
+## mor. Serveix per veure que tothom hi arriba, que ningú no s'encalla i que
+## s'acaba. Cada 30 s de joc escriu on és cadascú.
+##
+##   godot --headless --fixed-fps 60 --path . --script res://tools/presa_batalla_check.gd -- cde|horda [flag=valor...] [segons=150]
+
+const TOUR: Array[Vector3] = [Vector3(46, 5.2, -20), Vector3(46, 5.2, -3), Vector3(10, 5.2, 7), Vector3(-15, 5.2, 6),
+	Vector3(-28, 5.2, 5), Vector3(-42, 5.2, 4), Vector3(-45.3, 5.2, -6), Vector3(-45.3, 5.2, -15)]
+const STOP_SECONDS := 15
+const REPORT_SECONDS := 30
+const GAME_LIMIT := 900
+## Segons de rellotge: així no es queda mai penjada.
+const REAL_LIMIT := 50.0
+const LIMIT_KEY := "segons"
+const HP := 100.0
+
+var _winner := ""
+
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var dialogue: Node = root.get_node("DialogueManager")
+	var state: Node = root.get_node("GameState")
+	state.start_new_character("Simulació", state.GENDER_MALE, {})
+	state.first_mission = false
+	dialogue.flags.clear()
+	var limit := REAL_LIMIT
+	var side := args[0] if not args.is_empty() else "cde"
+	for flag in ["marxa_costat_fet", "marxa_costat_" + side, "escaramussa_armada", "escaramussa_guanyada"]:
+		dialogue.flags[flag] = true
+	for pair in args.slice(1):
+		var bits := pair.split("=")
+		if bits[0] == LIMIT_KEY:
+			limit = float(bits[1])
+			continue
+		dialogue.flags[bits[0]] = true if bits[1] == "1" else bits[1]
+	var scene: Node = load("res://scenes/zaragoza.tscn").instantiate()
+	root.add_child(scene)
+	current_scene = scene
+	for i in 30:
+		await physics_frame
+	dialogue.set_flag("batalla_presa_armada", true)
+	for i in 5:
+		await physics_frame
+	var battle: Node = scene.get_node("Gent").battle
+	battle.finished.connect(func(winner: String) -> void: _winner = winner)
+	var player := get_first_node_in_group("player") as Node3D
+	var started := Time.get_ticks_msec()
+	var t := 0
+	while _winner.is_empty() and t < GAME_LIMIT and Time.get_ticks_msec() - started < limit * 1000.0:
+		if t % STOP_SECONDS == 0:
+			player.global_position = TOUR[(t / STOP_SECONDS) % TOUR.size()]
+		for i in 60:
+			await physics_frame
+		t += 1
+		state.health.set_current_hp(HP)
+		if t % REPORT_SECONDS == 0:
+			_report(t, battle)
+	print("FI: ", "guanya " + _winner if not _winner.is_empty() else "sense acabar", " · ", t, " s · baixes ",
+		dialogue.flags.get("presa_baixes", 0), " · decisió ", dialogue.flags.get("presa_decisio", "pendent"))
+	quit()
+
+
+func _report(t: int, battle: Node) -> void:
+	var line := "t=%d onada=%d resistència=%s |" % [t, battle.wave_index, battle.front.integrity.values().map(func(v: float) -> int: return int(v))]
+	for row: Dictionary in battle.attackers:
+		if battle._alive(row["npc"]):
+			line += " %s%s%s" % [String(row["post"]).left(1), "!" if row["npc"].is_hostile() else "", _spot(row["npc"])]
+	line += " | aliats"
+	for npc in battle.allies:
+		if battle._alive(npc):
+			line += " " + _spot(npc)
+	print(line)
+
+
+func _spot(npc: Node3D) -> String:
+	return "(%d,%.1f,%d)" % [npc.global_position.x, npc.global_position.y, npc.global_position.z]

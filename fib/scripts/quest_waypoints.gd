@@ -50,13 +50,11 @@ const WAYPOINTS := {
 	"marxa_ebre": {
 		"triar_costat": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
 		"escaramussa": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
-		"subministrar": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
+		"subministrar": {"map": "zaragoza", "floor": 0, "x": -24.0, "z": 5.0, "label": "Oficial de la presa"},
 	},
 	"batalla_presa": {
-		"comportes": {"map": "zaragoza", "floor": 0, "x": -48.0, "z": -40.0, "label": "Comportes"},
-		"casa_control": {"map": "zaragoza", "floor": 0, "x": -48.0, "z": -26.0, "label": "Casa de control"},
-		"pont": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
-		"vencer": {"map": "zaragoza", "floor": 0, "x": -48.0, "z": -26.0, "label": "La Presa"},
+		"vencer": {"map": "zaragoza", "floor": 0, "x": -28.2, "z": 2.0, "label": "Sala de turbines"},
+		"decidir": {"map": "zaragoza", "floor": 0, "x": -35.6, "z": -1.3, "label": "Quadre general"},
 	},
 	"gesta_puerto": {
 		"netejar_cauce": {"map": "puerto_hundido_cauce", "floor": 0, "x": 0.0, "z": 10.0, "label": "Pas del Cauce"},
@@ -67,19 +65,22 @@ const WAYPOINTS := {
 		"ocupar_torre": {"map": "barcelona_montjuic", "floor": 0, "x": 38.0, "z": 48.0, "label": "Torre del Telefèric"},
 	},
 	"gesta_terra": {
-		"proves_campus": {"map": "hospital_universitari", "floor": 0, "x": 0.0, "z": 0.0, "label": "Explanada de l'Hospital"},
-		"proves_magatzem": {"map": "hospital_universitari", "floor": 0, "x": -28.0, "z": -15.0, "label": "Magatzem de servei"},
+		"proves_campus": {"map": "hospital_universitari", "floor": 0, "x": -38.6, "z": 15.6, "label": "Armari del transformador"},
+		"proves_magatzem": {"map": "hospital_universitari", "floor": 0, "x": -29.0, "z": -9.1, "label": "Magatzem de servei"},
+		"decidir": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
 	},
 	"preparacio_cde": {
 		"parlar_clara": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
-		"inspeccionar_presa": {"map": "zaragoza", "floor": 0, "x": -48.0, "z": -26.0, "label": "Presa i Esclusa"},
+		"mirar_comportes": {"map": "zaragoza", "floor": 0, "x": -46.7, "z": -4.2, "label": "Quadre de les comportes"},
+		"mirar_sala": {"map": "zaragoza", "floor": 0, "x": -35.6, "z": -1.3, "label": "Quadre general"},
+		"informar": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
 	},
 	"gesta_horda": {
 		"entrar_arena": {"map": "m_zero_monumental", "floor": 0, "x": 0.0, "z": -24.0, "label": "La Arena"},
-		"portar_nuclis": {"map": "m_zero_monumental", "floor": 0, "x": -8.0, "z": 30.0, "label": "Cacique de l'Explanada"},
+		"portar_nuclis": {"map": "m_zero_monumental", "floor": 0, "x": -8.0, "z": 30.0, "label": "Cacic Brama"},
 	},
 	"penitencia_horda": {
-		"baixar_zona_cero": {"map": "m_zero", "floor": 0, "x": 0.0, "z": -40.0, "label": "Zona Cero"},
+		"baixar_zona_cero": {"map": "m_zero", "floor": 0, "x": 0.0, "z": -37.5, "label": "Zona Cero"},
 	},
 	"estela_peca": {
 		"parlar_salma": {"map": "caos_ensanche", "floor": 0, "x": 30.0, "z": -19.6, "label": "Ingeniera Salma"},

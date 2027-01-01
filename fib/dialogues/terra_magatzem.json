@@ -1,0 +1,31 @@
+{
+  "_review": {"state": "pending", "zone": "catalunya", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "terra_magatzem",
+  "display_name": "Caixes del magatzem",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "narrador",
+      "text": "Sota les caixes de benes n'hi ha una de més pesant. Quatre quilos d'explosiu de pedrera, embolicats amb gasa neta perquè no suïn.\n\nA dins de la tapa, tres creus i tres dates.",
+      "choices": [
+        {"label": "Comparar les dates amb les del transformador.", "condition": {"all": [{"flag": "terra_proves_campus", "value": true}, {"flag": "terra_proves_magatzem", "value": false}]}, "effects": [{"flag": "terra_proves_magatzem"}, {"xp": 60}], "next": "compara"},
+        {"label": "Apuntar-ho.", "condition": {"all": [{"flag": "terra_proves_campus", "value": false}, {"flag": "terra_proves_magatzem", "value": false}]}, "effects": [{"flag": "terra_proves_magatzem"}, {"xp": 60}], "next": "apunta"},
+        {"label": "Deixar-ho.", "next": null}
+      ]
+    },
+    "compara": {
+      "speaker": "narrador",
+      "text": "Cada explosió és de l'endemà d'un tall de corrent. Dels onze talls, només n'han contestat tres: els tres amb morts.\n\nAlgú d'aquest hospital ho ha de saber explicar.",
+      "choices": [
+        {"label": "Marxar.", "next": null}
+      ]
+    },
+    "apunta": {
+      "speaker": "narrador",
+      "text": "Tres explosions, cap mort. Qui ho hagi fet sabia on no hi havia ningú.",
+      "choices": [
+        {"label": "Marxar.", "next": null}
+      ]
+    }
+  }
+}

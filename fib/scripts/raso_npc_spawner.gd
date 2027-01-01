@@ -119,6 +119,14 @@ const PACO := {
 }
 
 
+func _ready() -> void:
+	super()
+	# El que hi ha al voltant del cos de l'Alcalde: què el va matar i què se'n van endur.
+	DialoguePoint.place(self, DialogueManager.MAYOR_CORPSE_POS + Vector3(2.2, 0.0, -1.0), "[E] Mirar el clar",
+		&"alcalde_rastre", {"all": [{"flag": DialogueManager.MAYOR_AMBUSH_FLAG, "value": true},
+			{"flag": "alcalde_mort", "value": false}]})
+
+
 func defaults() -> Dictionary:
 	return {"faction": FACTION}
 

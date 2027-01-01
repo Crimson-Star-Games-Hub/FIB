@@ -734,6 +734,8 @@ func _apply_effects(effects: Variant) -> void:
 				clock.skip_hours(clock.hours_until(float(eff["set_time"])))
 		if eff.has("rest"):
 			Rest.sleep_until(get_tree(), float(eff["rest"]))
+		if eff.has("ordeal") and gs != null:
+			Rest.endure(get_tree(), float(eff["ordeal"]["hours"]), float(eff["ordeal"]["hp"]))
 		if eff.has("unequip_weapon") and gs != null:
 			# El guàrdia obliga a deixar l'arma abans d'entrar: la desem
 			# (l'objecte continua a l'inventari, però no es pot fer servir).

@@ -1,0 +1,54 @@
+{
+  "_review": {"state": "pending", "zone": "catalunya", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "hospital_doctora",
+  "display_name": "Doctora Vila",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Doctora Vila",
+      "text": "Si sagnes, a dins. Si no, tinc quatre minuts.",
+      "text_variants": [
+        {"condition": {"flag": "terra_lliure_treva", "value": true}, "text": "Fa vuit dies que no s'apaga. Vuit. Els nous encara agafen la llanterna quan senten un soroll.\n\nNo et diré gràcies aquí al mig."},
+        {"condition": {"flag": "terra_lliure_callada", "value": true}, "text": "No han vingut. Sé comptar.\n\nSi algun dia t'has de treure una bala, pregunta per mi."},
+        {"condition": {"flag": "terra_lliure_oferta", "value": true}, "text": "Ja saps què demanem. Porta-ho a la Delegada o no l'hi portis, però no m'ho facis pensar mentre tinc algú obert."}
+      ],
+      "choices": [
+        {"label": "He vist el cable. I la caixa de sota les benes.", "condition": {"all": [{"flag": "terra_proves_campus", "value": true}, {"flag": "terra_proves_magatzem", "value": true}, {"flag": "gesta_terra_decidida", "value": false}, {"flag": "terra_lliure_oferta", "value": false}]}, "next": "proves"},
+        {"label": "Què és Terra Lliure?", "next": "que_es"},
+        {"label": "No et molesto més.", "next": null}
+      ]
+    },
+    "que_es": {
+      "speaker": "Doctora Vila",
+      "text": "Una llista de gent que fa guàrdies de franc. Aquí s'atén qui entra i no se li pregunta l'estament.\n\nA Zaragoza en diuen altres coses, sobretot quan han de pagar.",
+      "choices": [
+        {"label": "Entesos.", "next": "greeting"}
+      ]
+    },
+    "proves": {
+      "speaker": "Doctora Vila",
+      "text": "...\n\nEl vuit de març ens van tallar la llum quaranta minuts. Jo tenia un nen de sis anys a la taula. L'endemà algú va anar a volar un transformador on no hi havia ningú. Jo li vaig dir on no hi hauria ningú.\n\nAra ja ho saps. Què vols?",
+      "choices": [
+        {"label": "Què caldria perquè no en fes falta un quart?", "next": "oferta"},
+        {"label": "Que tregueu aquella caixa d'aquí.", "next": "caixa"},
+        {"label": "Res. Me'n vaig.", "next": null}
+      ]
+    },
+    "caixa": {
+      "speaker": "Doctora Vila",
+      "text": "I la posem on, a pediatria?\n\nEs desmunta el dia que la llum sigui segura. Abans, no. És l'únic que llegeixen.",
+      "choices": [
+        {"label": "Què caldria, doncs?", "next": "oferta"},
+        {"label": "Me'n vaig.", "next": null}
+      ]
+    },
+    "oferta": {
+      "speaker": "Doctora Vila",
+      "text": "Una línia que no es pugui tallar des d'un escó. Una. A canvi et dono la caixa i, si baixa la Horda, trenta persones que saben fer un torniquet i algunes que saben fer alguna cosa més.\n\nDigues-l'hi a la Delegada amb aquestes paraules. No parlis de pau, que s'espantarà.",
+      "choices": [
+        {"label": "L'hi diré.", "effects": [{"flag": "terra_lliure_oferta"}, {"faction_relation": {"faction": "terra_lliure", "delta": 10}}], "next": null},
+        {"label": "No et prometo res.", "effects": [{"flag": "terra_lliure_oferta"}], "next": null}
+      ]
+    }
+  }
+}

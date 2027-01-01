@@ -65,64 +65,111 @@ func _sheets(script: GDScript) -> Dictionary:
 	return out
 
 
+func _labels(npc: StringName) -> Array:
+	DialogueManager.end_dialogue()
+	DialogueManager.start_dialogue(npc, "")
+	var out := DialogueManager.get_available_choices().map(func(c: Dictionary) -> String: return String(c["label"]))
+	DialogueManager.end_dialogue()
+	return out
+
+
+func _trusted() -> void:
+	GameState.set_faction_relation(&"confederacio_ebre", 20)
+
+
+func _take(city: String) -> void:
+	_trusted()
+	assert_true(_say(&"asamblea_clara", ["Vull fer alguna cosa", city, "Hi aniré" if city != "Terrassa" else "Miraré"]), city)
+
+
 func _do_puerto_deed() -> void:
-	assert_true(_say(&"asamblea_clara", ["Vull guanyar-me el nom per Puerto Hundido"]))
+	_take("Puerto Hundido")
 	assert_eq(QuestManager.get_status(&"gesta_puerto"), QuestManager.Status.ACTIVE)
-	QuestManager.notify_area(&"cauce_puerto")
-	QuestManager.notify_area(&"dique_control")
-	assert_true(_say(&"asamblea_clara", ["Puerto Hundido és assegurat"]))
+	DialogueManager.set_flag("cauce_puerto_net", true)
+	DialogueManager.set_flag("dique_control_net", true)
+	assert_true(_say(&"asamblea_clara", ["Puerto Hundido ja és net"]))
+
+
+func test_deeds_are_not_offered_to_strangers() -> void:
+	GameState.set_faction_relation(&"confederacio_ebre", 0)
+	assert_false(_labels(&"asamblea_clara").any(func(l: String) -> bool: return l.begins_with("Vull fer alguna")))
+	_trusted()
+	assert_true(_labels(&"asamblea_clara").any(func(l: String) -> bool: return l.begins_with("Vull fer alguna")))
 
 
 func test_no_president_without_a_deed() -> void:
 	assert_false(_sheets(AsambleaSpawner).has("President"))
-	assert_false(_say(&"asamblea_clara", ["He fet una gesta"]),
-		"Sense gesta no hi ha convocatòria")
 	DialogueManager.set_flag("cde_audiencia_convocada", true)
 	assert_true(_sheets(AsambleaSpawner).has("President"),
 		"Amb la convocatòria, el President és a l'Estrado")
+
+
+func test_walking_in_does_not_win_a_deed() -> void:
+	_take("Puerto Hundido")
+	QuestManager.notify_area(&"cauce_puerto")
+	QuestManager.notify_area(&"dique_control")
+	assert_eq(QuestManager.get_status(&"gesta_puerto"), QuestManager.Status.ACTIVE)
 
 
 func test_any_of_the_three_deeds_opens_the_audience() -> void:
 	_do_puerto_deed()
 	assert_true(_flag("gesta_puerto_feta"))
 	assert_true(_flag("gesta_cde"))
-	assert_true(_say(&"asamblea_clara", ["He fet una gesta"]))
 	assert_true(_flag("cde_audiencia_convocada"))
 	assert_true(_sheets(AsambleaSpawner).has("President"))
+	_restart()
+	_take("Barcelona")
+	DialogueManager.set_flag("montjuic_control_net", true)
+	DialogueManager.set_flag("montjuic_torre_neta", true)
+	assert_true(_say(&"asamblea_clara", ["La pujada de Montjuïc"]))
+	assert_true(_flag("cde_audiencia_convocada"))
 
 
-func test_the_president_congratulates_and_assigns_the_preparations() -> void:
+func test_the_president_assigns_a_real_inspection() -> void:
 	_do_puerto_deed()
-	_say(&"asamblea_clara", ["He fet una gesta"])
 	var relation_before: int = GameState.get_faction_relation(&"confederacio_ebre")
-	assert_true(_say(&"asamblea_president", ["Gràcies per rebre'm", "A les ordres"]))
+	assert_true(_say(&"asamblea_president", ["Què necessiteu", "Hi vaig"]))
 	assert_true(_flag("cde_audiencia_feta"))
-	assert_false(_sheets(AsambleaSpawner).has("President"),
-		"Fet l'audiència, el President ja no hi és de passada")
 	assert_eq(QuestManager.get_status(&"preparacio_cde"), QuestManager.Status.ACTIVE)
 	assert_false(GameState.get_faction_relation(&"confederacio_ebre") > 70,
 		"Una audiència no et fa íntim del President")
 	assert_gt(GameState.get_faction_relation(&"confederacio_ebre"), relation_before)
-	# I la preparació comença parlant amb la Clara i inspeccionant la presa.
-	assert_true(_say(&"asamblea_clara", ["El President m'ha encarregat"]))
-	QuestManager.notify_area(&"presa_zaragoza")
+	assert_true(_say(&"asamblea_clara", ["El President em vol"]))
+	assert_true(_say(&"presa_comportes", ["Provar el volant", "Apuntar-ho"]))
+	assert_true(_say(&"presa_quadre", ["Seguir els cables", "Apuntar-ho"]))
+	assert_true(_say(&"asamblea_clara", ["Ja he mirat la presa"]))
 	assert_eq(QuestManager.get_status(&"preparacio_cde"), QuestManager.Status.COMPLETED)
 
 
-func test_barcelona_and_terra_are_alternative_deeds() -> void:
-	# Barcelona: les dues àrees de Montjuïc.
-	assert_true(_say(&"asamblea_clara", ["Vull guanyar-me el nom per Barcelona"]))
-	QuestManager.notify_area(&"montjuic_control")
-	QuestManager.notify_area(&"torre_telefonic")
-	assert_true(_say(&"asamblea_clara", ["Barcelona és segura"]))
-	assert_true(_flag("gesta_barcelona_feta"))
-	# Terra Lliure: les proves del campus.
-	_restart()
-	assert_true(_say(&"asamblea_clara", ["Vull guanyar-me el nom amb Terra Lliure"]))
-	QuestManager.notify_area(&"hospital_campus")
-	QuestManager.notify_area(&"hospital_magatzem")
-	assert_true(_say(&"asamblea_clara", ["Terra Lliure està exposada"]))
+func _find_terra_proofs() -> void:
+	_take("Terrassa")
+	assert_true(_say(&"terra_campus", ["Copiar les dates", "Marxar"]))
+	assert_true(_say(&"terra_magatzem", ["Comparar les dates", "Marxar"]))
+
+
+func test_terra_lliure_can_be_exposed() -> void:
+	_find_terra_proofs()
+	assert_true(_say(&"asamblea_clara", ["Sobre Terra Lliure", "Són ells"]))
 	assert_true(_flag("terra_lliure_exposada"))
+	assert_true(_flag("cde_audiencia_convocada"))
+	assert_eq(QuestManager.get_status(&"gesta_terra"), QuestManager.Status.COMPLETED)
+
+
+func test_terra_lliure_truce_needs_talking_to_the_doctor() -> void:
+	_find_terra_proofs()
+	assert_false(_say(&"asamblea_clara", ["Sobre Terra Lliure", "Cada explosió"]),
+		"Sense l'oferta de la Doctora no hi ha acord per portar")
+	assert_true(_say(&"hospital_doctora", ["He vist el cable", "Què caldria", "L'hi diré"]))
+	assert_true(_say(&"asamblea_clara", ["Sobre Terra Lliure", "Cada explosió"]))
+	assert_true(_flag("terra_lliure_treva"))
+	assert_false(bool(_flag("terra_lliure_exposada")))
+
+
+func test_silence_about_terra_lliure_is_no_deed() -> void:
+	_find_terra_proofs()
+	assert_true(_say(&"asamblea_clara", ["Sobre Terra Lliure", "No hi ha res"]))
+	assert_true(_flag("terra_lliure_callada"))
+	assert_false(bool(_flag("cde_audiencia_convocada")), "Callar no obre l'audiència")
 
 
 func test_horda_ladder_arena_then_general_then_gran_matador() -> void:
@@ -130,28 +177,44 @@ func test_horda_ladder_arena_then_general_then_gran_matador() -> void:
 	assert_true(sheets.has("Cacique") and sheets.has("General") and sheets.has("Predicador"))
 	assert_false(sheets.has("GranMatador"), "El Gran Matador no és al carrer")
 	assert_false(sheets.has("Vicari"), "El Vicari tampoc")
-	assert_true(_say(&"mzero_cacique", ["Què he de demostrar"]), "cacique: oferir la prova")
-	QuestManager.notify_area(&"arena_monumental")
+	assert_false(_say(&"arena_campana", ["Tocar la campana"]), "Sense la prova, la campana no es toca")
+	assert_true(_say(&"mzero_cacique", ["Què s'ha de fer", "Ho faré"]), "cacic: oferir la prova")
+	assert_true(_say(&"arena_campana", ["Tocar la campana", "Entrar-hi"]))
+	assert_true(_flag("arena_oberta"))
 	GameState.force_add_item(ItemDB.by_id(&"nucli_sentinella"), 2)
-	assert_true(_say(&"mzero_cacique", ["Ja he entrat"]), "cacique: cobrar la gesta")
+	assert_false(_say(&"mzero_cacique", ["Aquí tens els dos nuclis"]), "Els nuclis sols no valen: cal l'ós")
+	DialogueManager.set_flag("arena_guanyada", true)
+	assert_true(_say(&"mzero_cacique", ["Aquí tens els dos nuclis"]), "cacic: cobrar la gesta")
+	assert_false(GameState.has_item(&"nucli_sentinella", 1), "El cacic es queda els nuclis")
 	assert_true(_flag("gesta_horda_feta"))
-	assert_true(_say(&"mzero_general", ["El cacique Brama"]), "general: convocar el Matador")
-	assert_true(_flag("sgh_matador_convocada"))
+	assert_true(_say(&"mzero_general", ["El Brama diu"]), "general: convocar el Matador")
 	assert_true(_sheets(MZeroSpawner).has("GranMatador"))
-	assert_true(_say(&"gran_matador", ["Escoltaré", "Hi seré"]), "gran matador: audiència")
+	assert_true(_say(&"gran_matador", ["La presa, per exemple"]), "gran matador: audiència")
 	assert_true(_flag("audiencia_gran_matador"))
-	assert_true(_flag("tensio_vicari_matador"),
-		"L'audiència del Matador deixa tensió amb el Purgatorio")
+	assert_true(_sheets(MZeroSpawner).has("GranMatador"), "Després de rebre't continua a la seva sala")
 
 
-func test_penitence_opens_the_vicari_audience_without_excluding_the_matador() -> void:
-	assert_true(_say(&"mzero_predicador", ["Vull fer penitència"]), "predicador: oferir penitència")
-	QuestManager.notify_area(&"zona_cero_penitencia")
-	assert_true(_say(&"mzero_predicador", ["Ja he baixat"]), "predicador: cobrar penitència")
-	assert_true(_flag("sgh_vicari_convocada"))
+func test_penitence_costs_time_and_health() -> void:
+	assert_true(_say(&"mzero_predicador", ["Vull veure el Vicari", "Hi aniré"]))
+	var hp: float = GameState.health.current_hp()
+	var hour: float = DayNight.total_hours()
+	assert_true(_say(&"zona_cero_genolls", ["Agenollar-s'hi", "Tornar"]))
+	assert_gt(hp, GameState.health.current_hp())
+	assert_gt(GameState.health.current_hp(), 0.0, "La penitència no mata")
+	assert_true(DayNight.total_hours() - hour > 7.9, "Passen vuit hores")
+	assert_true(_say(&"mzero_predicador", ["Ja he estat a Zona Cero"]))
 	assert_true(_sheets(MZeroSpawner).has("Vicari"))
-	# Els dos camins poden conviure: la tensió no tanca cap porta.
-	DialogueManager.set_flag("sgh_matador_convocada", true)
-	assert_true(_sheets(MZeroSpawner).has("GranMatador"))
-	assert_true(_say(&"vicari_purgatorio", ["Escoltaré", "Entre els dos"]), "vicari: audiència")
+	assert_true(_say(&"vicari_purgatorio", ["M'heu fet venir", "Entesos"]), "vicari: audiència")
 	assert_true(_flag("audiencia_vicari"))
+
+
+func test_the_trial_bear_is_released_only_by_the_bell() -> void:
+	var trial := ArenaTrial.new()
+	Engine.get_main_loop().root.add_child(trial)
+	assert_true(trial.bear == null)
+	DialogueManager.set_flag("arena_oberta", true)
+	trial._release()
+	assert_true(trial.bear != null)
+	trial._on_bear_died(trial.bear)
+	assert_true(_flag("arena_guanyada"))
+	trial.free()

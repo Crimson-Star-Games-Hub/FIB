@@ -48,6 +48,8 @@ const HELP_TIME := 18.0
 const HINT_PER_LINE := 7
 ## Espera curta quan una escena s'obre amb el jugador ja mort.
 const DEATH_REOPEN_TIME := 0.6
+## Crònica que acaba la partida: en tancar-la es torna al menú principal.
+const GAME_OVER_CHRONICLE := &"final_guarda"
 ## Acció del botó PERSONATGE NOU de les opcions de mort.
 const DEATH_ACTION_NEW := "personatge_nou"
 
@@ -74,6 +76,7 @@ var _note_reader = null
 ## Cert quan el lector de notes s'ha obert des de l'inventari per tornar-hi
 ## en tancar-se.
 var _return_to_inventory_after_note := false
+var _ending_open := false
 var _dialogue: DialogueScreen
 var _shop: ShopScreen
 var _loot: LootScreen
@@ -543,6 +546,11 @@ func _on_inventory_note_requested(def: ItemDef) -> void:
 
 func _on_note_closed() -> void:
 	_close_modal(&"note", _note_reader)
+	if _ending_open:
+		# El final de la Guàrdia acaba la partida: després d'això no hi ha món on tornar.
+		_ending_open = false
+		_on_death_main_menu()
+		return
 	if _return_to_inventory_after_note:
 		_return_to_inventory_after_note = false
 		_open_modal(&"inventory", _inventory)
@@ -702,6 +710,7 @@ func _try_open_pending_epilogue() -> void:
 	var body: String = SuccessionRegistryScript.epilogue_full_body(id, DialogueManager.flags, away)
 	if title.is_empty() or open_note(title, body):
 		DialogueManager.clear_pending_chronicle()
+		_ending_open = id == GAME_OVER_CHRONICLE
 
 
 ## El diàleg d'un venedor demana obrir la botiga: el diàleg ja s'ha tancat i

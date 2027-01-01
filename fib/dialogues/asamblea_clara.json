@@ -14,18 +14,23 @@
         {"label": "Vinc a buscar suport per al meu poble.", "condition": {"flag": "embajada_alianca_parlada", "value": false}, "effects": [{"flag": "embajada_alianca_parlada", "value": true}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 15}}, {"xp": 8}], "next": "alianca"},
         {"label": "Vull aportar recursos a la Confederació [25 Vaines]", "condition": {"all": [{"vaines": 25}, {"daily": "donatiu_cde"}, {"relation": {"faction": "confederacio_ebre", "max": 49}}]}, "effects": [{"spend_vaines": 25}, {"daily": "donatiu_cde"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 8, "cap": 50}}], "next": "aportacio"},
         {"label": "A Puerto Hundido hi ha qui compta les vostres barcasses.", "condition": {"all": [{"flag": "puerto_agents_sabuts"}, {"flag": "puerto_agents_callat", "value": false}, {"flag": "puerto_agents_denunciats", "value": false}]}, "effects": [{"flag": "puerto_agents_denunciats", "value": true}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 10}}, {"xp": 20}], "next": "barcasses"},
-        {"label": "Vull guanyar-me el nom per Puerto Hundido.", "condition": {"all": [{"flag": "gesta_puerto_feta", "value": false}, {"flag": "gesta_puerto_iniciada", "value": false}]}, "effects": [{"flag": "gesta_puerto_iniciada", "value": true}, {"start_quest": "gesta_puerto"}], "next": "gesta_puerto"},
-        {"label": "Vull guanyar-me el nom per Barcelona.", "condition": {"all": [{"flag": "gesta_barcelona_feta", "value": false}, {"flag": "gesta_barcelona_iniciada", "value": false}]}, "effects": [{"flag": "gesta_barcelona_iniciada", "value": true}, {"start_quest": "gesta_barcelona"}], "next": "gesta_barcelona"},
-        {"label": "Vull guanyar-me el nom amb Terra Lliure.", "condition": {"all": [{"flag": "terra_lliure_exposada", "value": false}, {"flag": "gesta_terra_iniciada", "value": false}]}, "effects": [{"flag": "gesta_terra_iniciada", "value": true}, {"start_quest": "gesta_terra"}], "next": "gesta_terra"},
-        {"label": "Puerto Hundido és assegurat. Porta-ho a l'Assemblea.", "condition": {"reward_pending": "gesta_puerto"}, "next": "gesta_puerto_fet"},
-        {"label": "Barcelona és segura als controls. Porta-ho a l'Assemblea.", "condition": {"reward_pending": "gesta_barcelona"}, "next": "gesta_barcelona_fet"},
-        {"label": "Terra Lliure està exposada. Porta-ho a l'Assemblea.", "condition": {"reward_pending": "gesta_terra"}, "next": "gesta_terra_fet"},
-        {"label": "He fet una gesta per la Confederació. Demano audiència.", "condition": {"all": [{"any": [{"flag": "gesta_puerto_feta", "value": true}, {"flag": "gesta_barcelona_feta", "value": true}, {"flag": "terra_lliure_exposada", "value": true}]}, {"flag": "cde_audiencia_convocada", "value": false}]}, "effects": [{"flag": "cde_audiencia_convocada", "value": true}], "next": "convocatoria"},
-        {"label": "El President m'ha encarregat la preparació de la presa.", "condition": {"all": [{"flag": "cde_audiencia_feta", "value": true}, {"flag": "cde_preparacio_parlada", "value": false}]}, "effects": [{"flag": "cde_preparacio_parlada", "value": true}], "next": "preparacio"},
-        {"label": "Estic amb la Confederació. Que consti per a la guerra.", "condition": {"all": [{"flag": "cde_audiencia_feta", "value": true}, {"flag": "marxa_iniciada", "value": false}]}, "effects": [{"flag": "marxa_iniciada", "value": true}, {"flag": "marxa_costat_fet", "value": true}, {"flag": "marxa_costat_cde", "value": true}, {"flag": "escaramussa_armada", "value": true}, {"start_quest": "marxa_ebre"}], "next": "marxa_cde"},
+        {"label": "Vull fer alguna cosa que l'Assemblea no pugui ignorar.", "condition": {"all": [{"relation": {"faction": "confederacio_ebre", "min": 10}}, {"flag": "cde_audiencia_convocada", "value": false}, {"flag": "marxa_iniciada", "value": false}]}, "next": "gestes"},
+        {"label": "Puerto Hundido ja és net.", "condition": {"reward_pending": "gesta_puerto"}, "next": "gesta_puerto_fet"},
+        {"label": "La pujada de Montjuïc ja és oberta.", "condition": {"reward_pending": "gesta_barcelona"}, "next": "gesta_barcelona_fet"},
+        {"label": "Sobre Terra Lliure...", "condition": {"all": [{"flag": "terra_proves_campus", "value": true}, {"flag": "terra_proves_magatzem", "value": true}, {"flag": "gesta_terra_decidida", "value": false}]}, "next": "terra_que"},
+        {"label": "El President em vol a la presa.", "condition": {"all": [{"flag": "cde_audiencia_feta", "value": true}, {"flag": "cde_preparacio_parlada", "value": false}]}, "effects": [{"flag": "cde_preparacio_parlada"}], "next": "preparacio"},
+        {"label": "Ja he mirat la presa de dalt a baix.", "condition": {"all": [{"flag": "presa_vist_comportes", "value": true}, {"flag": "presa_vist_sala", "value": true}, {"flag": "cde_preparacio_informada", "value": false}]}, "effects": [{"flag": "cde_preparacio_informada"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 5}}], "next": "preparacio_feta"},
+        {"label": "Estic amb vosaltres. Apunta-ho.", "condition": {"all": [{"flag": "cde_audiencia_feta", "value": true}, {"flag": "marxa_iniciada", "value": false}]}, "effects": [{"flag": "marxa_iniciada"}, {"flag": "marxa_costat_cde"}, {"flag": "marxa_costat_fet"}, {"flag": "escaramussa_armada"}, {"start_quest": "marxa_ebre"}], "next": "marxa_cde"},
         {"label": "Teniu res per vendre?", "next": "comerc"},
         {"label": "Qui és la Confederació?", "next": "cde"},
         {"label": "Adéu.", "next": null}
+      ],
+      "text_variants": [
+        {"condition": {"flag": "presa_decisio", "value": "trencada"}, "text": "Estem repartint aigua amb galledes i jo encara signo papers. No sé ben bé per a qui."},
+        {"condition": {"flag": "presa_decisio", "value": "comuna"}, "text": "Avui he compartit taula amb una dona que fa dos anys ens va volar un transformador. M'ha demanat la sal.\n\nDigues, què vols?"},
+        {"condition": {"flag": "batalla_horda_guanyada", "value": true}, "text": "Encara tenim la sala. La presa, no. Aquí dins es vota, i allà fora es paga per beure.\n\nDigues què vols, i de pressa."},
+        {"condition": {"flag": "batalla_cde_guanyada", "value": true}, "text": "Seixanta-dos noms. Els hem llegit tots, i ningú no ha demanat la paraula després.\n\nDigues, què vols?"},
+        {"condition": {"all": [{"flag": "marxa_costat_horda", "value": true}, {"flag": "marxa_iniciada", "value": true}]}, "text": "Sé amb qui vas. Aquí dins encara ets un visitant; a fora, ja no ho sé."}
       ]
     },
     "barcasses": {
@@ -45,68 +50,56 @@
     },
     "gesta_puerto": {
       "speaker": "Delegada Clara",
-      "text": "Els Escipions van guanyar-se el nom prenent Tarragona. Ningú no puja a l'Estrado per haver portat un paper.\n\nNeteja el Pas del Cauce i assegura el control del Dique. Quan el port sigui nostre de veritat, torna i ho portaré a l'Assemblea.",
+      "text": "Ens roben barcasses al Cauce i les desembarquen al Dique. Blat, coixinets, sal. La gent de la Horda no sap navegar, i tot i així sempre saben quina va plena.\n\nFes-los fora de tots dos llocs. I si trobes qui els ho diu, millor: n'hi haurà menys esperant-te.",
       "choices": [
-        {"label": "Ho faré.", "next": null}
+        {"label": "Hi aniré.", "effects": [{"flag": "gesta_puerto_iniciada"}, {"start_quest": "gesta_puerto"}], "next": null},
+        {"label": "Quins altres problemes tens?", "next": "gestes"}
       ]
     },
     "gesta_barcelona": {
       "speaker": "Delegada Clara",
-      "text": "Montjuïc és nostre sobre el paper, però els combois cauen abans d'arribar al port. Ocupa el control de la pujada i la torre del telefèric, i mantén oberta la ruta.\n\nSi Barcelona queda segura, l'Assemblea ho notarà. I el President, també.",
+      "text": "El blat baixa del tren al port i ha de pujar per Montjuïc. Hi ha un control a la pujada i una torre de telefèric des d'on es veu tot. Fa un mes que els ocupen uns que han après a parar camions.\n\nDos combois perduts. Al tercer, el port plega i se'n va a pescar.",
       "choices": [
-        {"label": "Ho faré.", "next": null}
+        {"label": "Hi aniré.", "effects": [{"flag": "gesta_barcelona_iniciada"}, {"start_quest": "gesta_barcelona"}], "next": null},
+        {"label": "Quins altres problemes tens?", "next": "gestes"}
       ]
     },
     "gesta_terra": {
       "speaker": "Delegada Clara",
-      "text": "Terra Lliure s'amaga darrere l'Hospital Universitari: bona gent, bons metges, i una cèl·lula que fa anys que ens saboteja la presa des de dins.\n\nRecull les proves al campus i al magatzem. Amb papers, l'Assemblea pot actuar sense incendiar un hospital.",
+      "text": "Aquest any ens han volat tres coses a la línia de Terrassa. Sempre de nit i sempre sense morts, que té mèrit. Jo crec que surten de l'Hospital Universitari, i no puc dir-ho en veu alta sense tenir-ne cap paper.\n\nMira el campus i el magatzem de servei. Mira, només. Hi ha gent operada.",
       "choices": [
-        {"label": "Ho faré.", "next": null}
+        {"label": "Miraré.", "effects": [{"flag": "gesta_terra_iniciada"}, {"start_quest": "gesta_terra"}], "next": null},
+        {"label": "Quins altres problemes tens?", "next": "gestes"}
       ]
     },
     "gesta_puerto_fet": {
       "speaker": "Delegada Clara",
-      "text": "El Cauce net i el Dique assegurat. Ho he fet passar a acta amb el teu nom al costat.\n\nAixò és el que fan els tributaris que aspiren a ser alguna cosa més. Demana audiència quan vulguis: ara tens dret a demanar-la.",
-      "effects": [{"claim_quest_reward": "gesta_puerto"}, {"flag": "gesta_puerto_feta", "value": true}, {"flag": "gesta_cde", "value": true}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 10}}],
+      "text": "Ja ho sé. Aquest matí n'han entrat quatre, de barcasses, i el del moll ha plorat comptant sacs.\n\nHe parlat amb el President. T'espera a l'Estrado, ara que la sala és buida. No hi portis discurs.",
+      "effects": [{"claim_quest_reward": "gesta_puerto"}, {"flag": "gesta_puerto_feta"}, {"flag": "gesta_cde"}, {"flag": "cde_audiencia_convocada"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 10}}],
       "choices": [
-        {"label": "Així ho faré.", "next": null}
+        {"label": "Hi vaig.", "next": null}
       ]
     },
     "gesta_barcelona_fet": {
       "speaker": "Delegada Clara",
-      "text": "Control ocupat i torre assegurada. Ho he fet passar a acta amb el teu nom al costat.\n\nAixò és el que fan els tributaris que aspiren a ser alguna cosa més. Demana audiència quan vulguis: ara tens dret a demanar-la.",
-      "effects": [{"claim_quest_reward": "gesta_barcelona"}, {"flag": "gesta_barcelona_feta", "value": true}, {"flag": "gesta_cde", "value": true}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 10}}],
+      "text": "Ha arribat el comboi. Tres camions dels tres que van sortir. No recordo l'última vegada que vaig poder escriure el mateix número dues vegades.\n\nHe parlat amb el President. T'espera a l'Estrado, ara que la sala és buida. No hi portis discurs.",
+      "effects": [{"claim_quest_reward": "gesta_barcelona"}, {"flag": "gesta_barcelona_feta"}, {"flag": "gesta_cde"}, {"flag": "cde_audiencia_convocada"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 10}}],
       "choices": [
-        {"label": "Així ho faré.", "next": null}
-      ]
-    },
-    "gesta_terra_fet": {
-      "speaker": "Delegada Clara",
-      "text": "Proves al campus, proves al magatzem. Amb això l'Assemblea pot treure els sabotejadors sense tocar un bisturí.\n\nHo he fet passar a acta amb el teu nom al costat. Demana audiència quan vulguis: ara tens dret a demanar-la.",
-      "effects": [{"claim_quest_reward": "gesta_terra"}, {"flag": "terra_lliure_exposada", "value": true}, {"flag": "gesta_cde", "value": true}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 10}}],
-      "choices": [
-        {"label": "Així ho faré.", "next": null}
-      ]
-    },
-    "convocatoria": {
-      "speaker": "Delegada Clara",
-      "text": "D'acord. El President Carles Soler i Puig et rebrà a l'Estrado, quan la sala estigui buida. No hi pugen els que demanen: hi pugen els que han fet prou perquè se'ls pugui mirar.\n\nVes-hi i escolta. El que digui després, ho parlem amb mi.",
-      "choices": [
-        {"label": "Hi aniré.", "next": null}
+        {"label": "Hi vaig.", "next": null}
       ]
     },
     "preparacio": {
       "speaker": "Delegada Clara",
-      "text": "La presa, doncs. Inspecciona-la sencera —comportes, esclusa i casa de màquines— i digues-me què hi falta per aguantar un setge.\n\nNo t'il·lusions: és feina de mans, no de tribuna. Però és la feina que separa viure de la presa de morir-hi.",
+      "text": "Mira els quadres de les comportes, a la passera, i el de dins de la sala de turbines. Digues-me què fallarà primer.\n\nJo sé llegir actes. De coixinets no en sé.",
       "choices": [
-        {"label": "Ho faré.", "next": null}
+        {"label": "Hi vaig.", "next": null}
       ]
     },
     "marxa_cde": {
       "speaker": "Delegada Clara",
-      "text": "Queda escrit. La Confederació no regala els noms, però els registra quan fan falta.\n\nHi haurà soroll al Puente de Piedra abans que arribi l'exèrcit gran. Guanya'l, i porta el subministrament: una guerra es perd més vides per falta de bidons que per falta de discursos.",
+      "text": "Ja està. Amb tinta.\n\nAl Puente de Piedra hi ha raiders des d'ahir: volen saber com responem. Treu-los d'allà i després parla amb la capitana Gascón, a la porta de la sala de turbines. Et demanarà combustible o benes. Porta-li el que puguis.",
       "choices": [
-        {"label": "Aleshores, a la guerra.", "next": null}
+        {"label": "A més veure.", "next": null}
       ]
     },
     "alianca": {
@@ -152,6 +145,65 @@
       "effects": [{"claim_quest_reward": "origen_diplomatic"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 10}}],
       "choices": [
         {"label": "Signar.", "next": null}
+      ]
+    },
+    "gestes": {
+      "speaker": "Delegada Clara",
+      "text": "Aquí tothom promet i jo ho apunto. D'aquesta tercera part del quadern no n'ha tornat mai ningú.\n\nTinc tres problemes que no es resolen votant. Tria'n un. Amb un de ben fet, el President voldrà saber qui ets.",
+      "choices": [
+        {"label": "Puerto Hundido.", "condition": {"flag": "gesta_puerto_iniciada", "value": false}, "next": "gesta_puerto"},
+        {"label": "Barcelona.", "condition": {"flag": "gesta_barcelona_iniciada", "value": false}, "next": "gesta_barcelona"},
+        {"label": "Terrassa.", "condition": {"flag": "gesta_terra_iniciada", "value": false}, "next": "gesta_terra"},
+        {"label": "M'ho pensaré.", "next": null}
+      ]
+    },
+    "terra_que": {
+      "speaker": "Delegada Clara",
+      "text": "Tanca la porta. Què has trobat?",
+      "choices": [
+        {"label": "Són ells. Hi ha explosius al magatzem. Aquí tens el registre.", "effects": [{"flag": "gesta_terra_decidida"}, {"flag": "terra_lliure_exposada"}, {"faction_relation": {"faction": "terra_lliure", "delta": -60}}], "next": "terra_exposada"},
+        {"label": "Cada explosió és de l'endemà que els vau tallar el corrent. Volen un acord.", "condition": {"all": [{"flag": "terra_lliure_oferta", "value": true}, {"flag": "terra_treva_negada", "value": false}]}, "effects": [{"flag": "gesta_terra_decidida"}, {"flag": "terra_lliure_treva"}, {"faction_relation": {"faction": "terra_lliure", "delta": 30}}], "next": "terra_treva"},
+        {"label": "Encara res que valgui la pena. Ho he de mirar més.", "next": null},
+        {"label": "No hi ha res. T'has equivocat de lloc.", "effects": [{"flag": "gesta_terra_decidida"}, {"flag": "terra_lliure_callada"}, {"faction_relation": {"faction": "terra_lliure", "delta": 15}}], "next": "terra_callada"}
+      ]
+    },
+    "terra_exposada": {
+      "speaker": "Delegada Clara",
+      "text": "Quatre quilos. Sota les benes.\n\nHi enviaré un terç de la guarnició de la presa. No en tinc d'altra. Els faran preguntes, i mentrestant algú haurà d'operar.\n\nEl President et vol veure. Diu que això sí que és una feina.",
+      "effects": [{"claim_quest_reward": "gesta_terra"}, {"flag": "gesta_terra_feta"}, {"flag": "gesta_cde"}, {"flag": "cde_audiencia_convocada"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 15}}],
+      "choices": [
+        {"label": "No tocaran els malalts?", "next": "terra_exposada_malalts"},
+        {"label": "Hi vaig.", "next": null}
+      ]
+    },
+    "terra_exposada_malalts": {
+      "speaker": "Delegada Clara",
+      "text": "He escrit que no. En majúscules.\n\nEl paper arribarà demà. Ells hi arriben avui.",
+      "choices": [
+        {"label": "Entesos.", "next": null}
+      ]
+    },
+    "terra_treva": {
+      "speaker": "Delegada Clara",
+      "text": "Línia fixa per a l'hospital i prou petards. Això és tot, el que demanen?\n\nHem perdut tres transformadors per no haver de dir que sí a una bombeta. Ho portaré a votació i la meitat de la sala em dirà traïdora.\n\nEl President t'espera. Explica-l'hi tu, que a mi em fa mal la boca.",
+      "effects": [{"claim_quest_reward": "gesta_terra"}, {"flag": "gesta_terra_feta"}, {"flag": "gesta_cde"}, {"flag": "cde_audiencia_convocada"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 5}}],
+      "choices": [
+        {"label": "Hi vaig.", "next": null}
+      ]
+    },
+    "terra_callada": {
+      "speaker": "Delegada Clara",
+      "text": "Res.\n\nD'acord. Ho apuntaré així: res.\n\nD'això no en faré cap gesta, ja ho entens. Encara em queden els altres problemes.",
+      "effects": [{"claim_quest_reward": "gesta_terra"}],
+      "choices": [
+        {"label": "Ho entenc.", "next": null}
+      ]
+    },
+    "preparacio_feta": {
+      "speaker": "Delegada Clara",
+      "text": "Un coixinet de plom i una turbina que fa de recanvi de les altres dues. D'això en diem la nostra força.\n\nGràcies. No ho diguis a ningú més de la sala.",
+      "choices": [
+        {"label": "Entesos.", "next": null}
       ]
     }
   }

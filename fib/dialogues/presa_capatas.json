@@ -1,0 +1,124 @@
+{
+  "_review": {"state": "pending", "zone": "zaragoza", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "presa_capatas",
+  "display_name": "Capatàs Rejón",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Capatàs Rejón",
+      "text": "Veus els bidons? Buits. De M-Zero aquí en gastem la meitat només per arribar, i allà es raciona a got per cap.\n\nEl General parla de glòria. Jo parlo de bidons.",
+      "text_variants": [
+        {"condition": {"flag": "presa_decisio", "value": "trencada"}, "text": "Hem vingut a buscar aigua i l'hem llençada tota. Que m'ho expliqui algú que sàpiga de lletra."},
+        {"condition": {"flag": "batalla_horda_guanyada", "value": true}, "text": "Omplim. No paris, omple! Qui sap quant durarà.\n\nHe begut fins que m'ha fet mal. Feia onze anys que no ho podia fer."},
+        {"condition": {"all": [{"flag": "escaramussa_guanyada", "value": true}, {"flag": "marxa_subministrament_fet", "value": true}]}, "text": "El pont és obert i els carros, carregats. La colla ja no dorm: o hi anem avui o es mataran entre ells."},
+        {"condition": {"flag": "escaramussa_guanyada", "value": true}, "text": "Bon pont. Ara em falten coses per carregar-hi: combustible o benes. Amb fam no es lluita, però sense benes es lluita una sola vegada."}
+      ],
+      "choices": [
+        {"label": "Què falta per atacar?", "condition": {"flag": "batalla_presa_armada", "value": false}, "next": "falta"},
+        {"label": "Porto vint litres de combustible. [20 L]", "condition": {"all": [{"flag": "marxa_combustible", "value": false}, {"flag": "batalla_presa_armada", "value": false}, {"item": "combustible", "min": 20}]}, "effects": [{"take_item": "combustible", "count": 20}, {"flag": "marxa_combustible"}, {"flag": "marxa_subministrament_fet"}, {"xp": 60}], "next": "fuel"},
+        {"label": "Porto quatre kits de primers auxilis. [4]", "condition": {"all": [{"flag": "marxa_farmacioles", "value": false}, {"flag": "batalla_presa_armada", "value": false}, {"item": "kit_primers_auxilis", "min": 4}]}, "effects": [{"take_item": "kit_primers_auxilis", "count": 4}, {"flag": "marxa_farmacioles"}, {"flag": "marxa_subministrament_fet"}, {"xp": 60}], "next": "meds"},
+        {"label": "Qui ve amb nosaltres?", "condition": {"flag": "batalla_presa_resolta", "value": false}, "next": "forces"},
+        {"label": "Estem a punt. Crida la colla.", "condition": {"all": [{"flag": "escaramussa_guanyada", "value": true}, {"flag": "marxa_subministrament_fet", "value": true}, {"flag": "batalla_presa_armada", "value": false}]}, "next": "segur"},
+        {"label": "I ara, què se'n fa, de la presa?", "condition": {"all": [{"flag": "batalla_horda_guanyada", "value": true}, {"flag": "presa_decisio_feta", "value": false}]}, "next": "ara"},
+        {"label": "He de marxar.", "next": null}
+      ]
+    },
+    "falta": {
+      "speaker": "Capatàs Rejón",
+      "text": "Que el pont no tingui guàrdies i que els carros no vagin buits. Vint litres, o quatre farmacioles. Porta el que trobis abans.\n\nSom trenta que mengen i nou que barallen. Això tampoc no ho diu, el General.",
+      "text_variants": [
+        {"condition": {"all": [{"flag": "escaramussa_guanyada", "value": true}, {"flag": "marxa_subministrament_fet", "value": true}]}, "text": "Res més. Ganes, i aquestes sobren."}
+      ],
+      "choices": [
+        {"label": "I després?", "next": "despres"},
+        {"label": "Entesos.", "next": null}
+      ]
+    },
+    "despres": {
+      "speaker": "Capatàs Rejón",
+      "text": "Tres llocs: el pont, la passera i la casa on hi ha les màquines. Quan en prenguem un, hi deixo dos homes, perquè els de la ciutat voldran tornar-hi.\n\nI ràpid. Des que toquin la sirena, la columna de l'Aljafería triga deu minuts. L'he vista formar.",
+      "choices": [
+        {"label": "Ràpid, doncs.", "next": null}
+      ]
+    },
+    "fuel": {
+      "speaker": "Capatàs Rejón",
+      "text": "Vint litres! Amb això els carros tornen plens en comptes de tornar empesos.",
+      "choices": [
+        {"label": "Alguna cosa més?", "next": "greeting"},
+        {"label": "Fins ara.", "next": null}
+      ]
+    },
+    "meds": {
+      "speaker": "Capatàs Rejón",
+      "text": "Del Purgatorio n'esperava oracions i m'arriben benes d'un foraster. Ja veus com va el món.\n\nLes reparteixo ara.",
+      "choices": [
+        {"label": "Alguna cosa més?", "next": "greeting"},
+        {"label": "Fins ara.", "next": null}
+      ]
+    },
+    "forces": {
+      "speaker": "Capatàs Rejón",
+      "text": "La colla del Brama. La resta vindrà si hi olora tros.",
+      "choices": [
+        {"label": "I els Matadores?", "next": "f_matador"},
+        {"label": "I els penitents?", "next": "f_vicari"},
+        {"label": "I la gent d'El Raso?", "next": "f_raso"},
+        {"label": "Ja en tinc prou.", "next": null}
+      ]
+    },
+    "f_matador": {
+      "speaker": "Capatàs Rejón",
+      "text": "Els Matadores només surten si el Gran Matador els mira. De moment no mira.",
+      "text_variants": [
+        {"condition": {"flag": "audiencia_gran_matador", "value": true}, "text": "N'ha enviat de la seva quadrilla. Mengen per quatre i peguen per sis. Surten a compte."}
+      ],
+      "choices": [
+        {"label": "I els altres?", "next": "forces"}
+      ]
+    },
+    "f_vicari": {
+      "speaker": "Capatàs Rejón",
+      "text": "Els del foc són al cràter, dejunant. Ja em va bé: així no gasten.",
+      "text_variants": [
+        {"condition": {"flag": "audiencia_vicari", "value": true}, "text": "Un parell. No beuen davant dels altres, per dignitat. Els vaig trobar llepant la rosada d'una lona."}
+      ],
+      "choices": [
+        {"label": "I els altres?", "next": "forces"}
+      ]
+    },
+    "f_raso": {
+      "speaker": "Capatàs Rejón",
+      "text": "D'allà baix no en sé res.",
+      "text_variants": [
+        {"condition": {"flag": "govern_raso", "value": "vandalo"}, "text": "En Javier n'ha enviat uns quants. Diu que és amistat. És el lloguer."},
+        {"condition": {"flag": "govern_raso", "value": "carlos"}, "text": "En Carlos ha enviat gent. A l'altra banda, malparit."}
+      ],
+      "choices": [
+        {"label": "I els altres?", "next": "forces"}
+      ]
+    },
+    "segur": {
+      "speaker": "Capatàs Rejón",
+      "text": "Quan bufi la banya no hi ha qui els aturi. Ni tu. Si has de fer res, fes-ho ara.",
+      "choices": [
+        {"label": "Bufa la banya.", "effects": [{"flag": "batalla_presa_armada"}], "next": "comenca"},
+        {"label": "Dona'm una estona.", "next": null}
+      ]
+    },
+    "comenca": {
+      "speaker": "Capatàs Rejón",
+      "text": "Amunt! Qui arribi primer al riu, beu primer!",
+      "choices": [
+        {"label": "Som-hi.", "next": null}
+      ]
+    },
+    "ara": {
+      "speaker": "Capatàs Rejón",
+      "text": "Hi ha un armari ple d'interruptors a la casa de les màquines i ningú dels meus no hi vol posar la mà. Tu en saps més.\n\nAbans que hi arribi el General, si pot ser.",
+      "choices": [
+        {"label": "Hi vaig.", "next": null}
+      ]
+    }
+  }
+}

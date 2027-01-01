@@ -34,11 +34,6 @@ func _init() -> void:
 	], MAP_BLOCKS)
 	default_arrival = &"fast_travel_zaragoza"
 	people = "res://scripts/zaragoza_batalla_spawner.gd"
-	quest_areas = [[&"presa_zaragoza", Vector3(-48.0, 5.0, -26.0), 7.0],
-		[&"escaramussa_pont", Vector3(46.0, 3.0, -26.0), 7.0],
-		[&"presa_comportes", Vector3(-48.0, 5.0, -40.0), 6.0],
-		[&"presa_control", Vector3(-48.0, 5.0, -26.0), 6.0],
-		[&"presa_pont", Vector3(46.0, 3.0, -26.0), 6.0]]
 	caravan = {"position": Vector3(54.5, 5.05, -79.0), "yaw": PI * 0.5, "look": 6102}
 	parking = {"position": Vector3(39.0, 5.0, -79.0), "yaw": 0.0}
 	parking_more = [[35.0, 5.0, -79.0, 0.0], [31.0, 5.0, -79.0, 0.0]]
