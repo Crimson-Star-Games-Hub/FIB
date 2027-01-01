@@ -1,0 +1,12 @@
+{
+  "id": "rastre_alcalde",
+  "name": "El rastre de l'Alcalde",
+  "description": "L'Alcalde ha marxat cap a Granada, però mai no hi va arribar. Segueix el camí del sud, entre les fàbriques, i esbrina què li va passar.",
+  "auto_start": false,
+  "start_on_flag": "alcalde_emboscat",
+  "objectives": [
+    {"id": "trobar_cos", "xp": 200, "description": "Esbrina què li ha passat a l'Alcalde al camí del sud", "type": "area", "target": "clara_alcalde"},
+    {"id": "agafar_itinerari", "xp": 200, "description": "Registra el cos i agafa l'itinerari que duia a sobre", "type": "item", "target": "itinerari_alcalde"}
+  ],
+  "rewards": {"xp": 0, "vaines": 0}
+}

@@ -47,6 +47,10 @@ const WAYPOINTS := {
 	"contracte_ga": {
 		"destruir": {"map": "bunker", "floor": 0, "x": 0.0, "z": -24.0, "label": "Inhibidor"},
 	},
+	"rastre_alcalde": {
+		"trobar_cos": {"map": "raso", "floor": 0, "x": 24.0, "z": 99.0, "label": "Camí del sud"},
+		"agafar_itinerari": {"map": "raso", "floor": 0, "x": 24.0, "z": 99.0, "label": "Camí del sud"},
+	},
 	"financament_empresa": {
 		"puja_segona_planta": {"map": "mansion", "floor": 1, "x": 0.0, "z": -6.5, "label": "Galeria nord"},
 		"convencer_guarda": {"map": "mansion", "floor": 1, "x": -17.5, "z": -20.5, "label": "Despatx VIP"},

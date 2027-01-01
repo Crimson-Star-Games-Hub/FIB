@@ -136,6 +136,20 @@ func roster() -> Array:
 	paco["schedule"] = CommunityScript.work_routine_for("Paco")
 	out.append(paco)
 	out.append_array(GovernmentScript.roster())
+	# El cadàver de l'emboscada, intacte a la clara del camí del sud: els
+	# androides de la Guàrdia el van deixar on va caure i només es van endur
+	# la peça. L'itinerari que duia a sobre és el que descobreix Granada si
+	# ningú no n'ha parlat abans. Només si no ha mort a El Raso.
+	if bool(DialogueManager.get_flag(DialogueManager.MAYOR_AMBUSH_FLAG, false)) \
+			and not bool(DialogueManager.get_flag("alcalde_mort", false)):
+		out.append({
+			"id": "AlcaldeBosc", "display_name": "Alcalde",
+			"model_id": &"alcalde", "dialogue_id": &"alcalde",
+			"position": DialogueManager.MAYOR_CORPSE_POS, "yaw": 2.6,
+			"faction": &"", "persistent_id": DialogueManager.MAYOR_CORPSE_ID,
+			"death_flag": &"alcalde_bosc_mort", "spawn_as_corpse": true,
+			"carried_items": [&"itinerari_alcalde"], "drops_weapon": true,
+		})
 	return out
 
 

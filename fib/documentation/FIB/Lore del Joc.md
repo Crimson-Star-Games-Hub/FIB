@@ -81,7 +81,7 @@ Així va néixer el Pacte: els Ghouls mantenen la tecnologia, investiguen, dessa
 
 ### El Canó SGV-003 i el bluff nuclear
 
-A les ruïnes de la base aèria de Morón de la Frontera, el Tecnat va restaurar la seva arma de dissuasió definitiva: el Canó Mecanitzat SGV-003, una bèstia sobre rails capaç de vaporitzar un exèrcit sencer en un radi letal d'uns 150 quilòmetres. És la garantia que cap enemic extern s'atreveixi a desafiar el Tecnat.
+A les ruïnes de la base aèria de Morón de la Frontera, el Tecnat va restaurar la seva arma de dissuasió definitiva: el Canó Mecanitzat SGV-003, una bèstia sobre rails capaç de vaporitzar un exèrcit sencer en un radi letal d'uns 150 quilòmetres. És la garantia que cap enemic extern s'atreveixi a desafiar el Tecnat. El SGV-003 és, però, el **relé terrestre** d'un sistema més antic: uns canons orbitals previs al virus que només es poden designar amb la clau de designació que el Tecnat va comprar als mercenaris sicilians que van saquejar la ZEM-056 —la peça que viatjava al *CSCL Europa* quan la Guàrdia Atlàntica el va enfonsar. Sense la clau, el canó de Morón és un bluff: dispara a cegues contra el que puguin abastar els seus propis sensors. Vegeu [[Missions principals]].
 
 Però hi ha un preu brutal: disparar-lo requereix tanta energia que obliga a apagar tota la xarxa de dessalinitzadores i hivernacles durant setmanes. Utilitzar-lo és un suïcidi logístic, de manera que el SGV-003 funciona com un bluff nuclear, una amenaça massiva que els Ghouls prefereixen no haver de prémer mai. La seva mera existència, però, és suficient per mantenir a ratlla qualsevol ambició expansionista.
 

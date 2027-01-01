@@ -1,0 +1,57 @@
+---
+tags: [disseny, narrativa, missions]
+---
+
+# Missions principals
+
+El joc s'articula al voltant de **dues trames que es troben**: la peça orbital que l'Alcalde duia cap a Granada, i la guerra entre la Confederació de l'Ebre i la Segona Gran Horda per la presa de l'Ebre. Aquesta pàgina és el disseny tancat (decidit per l'usuari) i l'estat d'implementació, fase a fase.
+
+## El nucli: una sola arma, dues guerres
+
+La peça del naufragi és la **clau de designació orbital**: sense ella, els canons orbitals previs al virus són cecs. El canó SGV-003 que el Tecnat va restaurar a Morón és el **relé terrestre** d'aquell sistema —potent, però inútil sense la clau, i per això funciona com un bluff ([[Lore del Joc]]).
+
+El transport al *CSCL Europa* era l'intent del Tecnat d'aconseguir la peça en secret (comprada als mercenaris sicilians que van saquejar la ZEM-056). L'Alcalde —desertor de la ZEM-005— coneix el carregament perquè el va atacar la mateixa gent que l'ataca a ell pels drons. La primera *delivery* cap al sud va quedar frustrada per la Guàrdia Atlàntica, i el Tecnat el va contractar a ell com a intermediari prescindible per completar-la.
+
+## Trama A — L'Alcalde i la peça
+
+1. **`despertar`** (fet): activar l'Inhibidor al búnker. Protegeix El Raso dels drons, però **no** dels androides moderns, immunes als inhibidors.
+2. **La marxa**: complert el termini d'un dia, l'Alcalde deixa El Raso sol cap al sud (`alcalde_marxat`). La Successió comença llavors, sense saber ningú que no arribarà enlloc.
+3. **L'emboscada** (fet, fase 1): unes hores després de marxar —6 h de joc, abans que cap viatge no arribi a Granada— els androides de la Guàrdia el maten al camí del sud i s'enduen només la peça. El cos queda **intacte** on ha caigut, a la clara entre les fàbriques (X 24, Z 99, al camí de les fàbriques): sense saquejar, sense ràbia; només el tall net de la bossa. El silenci, les branques cauteritzades i un fragment marcat ZEM-056 són tota la presentació de l'enemic nou: avançat, deshumanitzat i desconegut.
+4. **`rastre_alcalde`** (fet, fase 1): en activar-se `alcalde_emboscat`, s'inicia la missió. Dos objectius: trobar el cos (`trobar_cos`, àrea `clara_alcalde` a la fitxa d'El Raso) i agafar l'**`itinerari_alcalde`** del cadàver (objectiu d'ítem; llegir-lo descobreix Granada). El cadàver el crea `raso_npc_spawner` com a `spawn_as_corpse`, persistent, amb l'Arc Voltage com a botí d'arma —que només surt del seu cadàver.
+5. **A Granada, mai no hi és**: `granada_spawner` ja no crea l'Alcalde viu un cop emboscat (només la trampa del menú F1 el força). El 4.112 de la cua queda orfe: la registradora pot confirmar que mai es va presentar. La missió `torn_granada` i el diàleg `granada_alcalde.json` queden com a contingut de la trampa; la seva refosa com a investigació és pendent (vegeu el TO DO).
+6. **Recuperar la peça** (pendent): els robots la treuen cap a la costa per a una recollida marítima o aèria. El rastre és una estela electromagnètica que la Salma pot detectar amb la ràdio. A la platja o al Dique, de nit, hi ha l'escorta —un android avançat que reutilitza la classe `Sentinel` (`is_robot`: no es deixa intimidar, sense barks) amb model i constants propis— i la peça és dins del seu xassís de transport. És el primer combat contra un android de la Guàrdia de veritat.
+7. **Tres sortides, excloents** (pendent):
+   - **Al Tecnat** (Sacromonte): el Consell activa els orbitals contra ZEM-005. La Guàrdia queda destruïda i el Tecnat entra fort a la guerra de l'Ebre —o es queda al marge si la relació no acompanya.
+   - **A la Guàrdia** (final ocult i terminal): contacte només pel Cambista (prova: haver destruït l'Inhibidor o Mercat negre alt), trobada al Dique de Puerto Hundido. Ells creuen que els canons són de precisió; la plataforma, degradada, marca tot senyal irradiat = tothom. **La península crema i el joc s'acaba**: no hi ha batalla de la Presa.
+   - **Destruir-la/amagar-la**: Electrònica alta o la Salma; a la bodega del naufragi. Ni un ni altre dispara mai; el Tecnat et retira la paraula.
+
+Variant de seguretat: si el jugador mata l'Alcalde a El Raso abans que marxi (`alcalde_mort`), no hi ha emboscada ni cadàver al bosc, i el rastre es resol al poble (pendent d'implementar la branca; la successió ja hi funciona).
+
+## Trama B — La guerra per l'Ebre
+
+El fil conductor és logístic, com a *New Vegas* però sense Hoover: la columna és `tres_albarans` (subministraments a Granada/Zaragoza/M-Zero) i les escaramusses de carretera existents.
+
+1. **Contacte**: entrar a les tres capitals (Assemblea de Zaragoza, corrals de M-Zero, Consell de Granada) i esbrinar què demana cadascú. Les missions d'origen ja hi apunten.
+2. **Feines i sabotatges paral·lels**: combois d'aigua/energia per a la CdE, nuclis de sentinella per a la Horda, sabotejar les comportes o els pastors de l'altre bàndol. Cada feina mou relació **i** deixa un flag de suport, no només un número.
+3. **Escaramusses**: combats a la carretera que, guanyats o perduts, consumeixen tropes d'un bàndol abans de la batalla.
+4. **Suports** (es calculen en obrir l'última fase):
+   - `govern_raso`: Javier/Vàndalos → homes per a la SGH; Carlos → guàrdia professional per a la CdE; Garcia → metges, només bonus; Andrés → refugiats, cap tropa.
+   - **Tecnat**: orbitals actius → bombardeja la rereguarda de la Horda; peça destruïda → neutralitat històrica.
+   - **Terra Lliure**: quan Terrassa/Hospital existeixin —si la CdE l'ha exterminat amb la teva ajuda, no ve ningú; si has fet la treva, lluita contra la Horda al costat de la CdE; si has exposat els secrets de la presa, ataca **tots dos** bàndols.
+   - Barons (subministrament pagat) i Jesuïtes (evacuació civil).
+5. **La batalla de la Presa**: nou escenari a la presa de l'Ebre (la maqueta de Zaragoza ja té la peça `9_presa`). Objectius jugables: assegurar/tallar comportes, deixar sense llum la casa de control i aguantar el pont. Els suports entren com a grups amb els sistemes de combat existents. Resultat: la CdE aguanta, la Horda pren la presa, o —si s'han sabotejat les comportes— **la presa es trenca i els dos exèrcits perden**.
+
+## Decisions tancades
+
+- La mort de l'Alcalde és **inevitable** i sempre a mans dels androides de la Guàrdia: cos intacte, professionals, sense variacions per culpable. L'Inhibidor no hi canvia res —contra androides no serveix— però sí que protegeix El Raso dels drons.
+- Hi ha **tercera sortida** per a la peça: destruir-la o amagar-la.
+- La batalla final és a **la Presa de l'Ebre**, no a una ciutat.
+- Els Ghouls del Tecnat i el món d'abans: pendent de decidir (vegeu el TO DO, «Granada · què recorden els Ghouls»); el Consell pot explicar què són els orbitals sense memòria personal de la Guerra.
+
+## Estat d'implementació
+
+- [x] **Fase 1 — L'emboscada i el rastre**: flags `alcalde_emboscat` / `alcalde_emboscada_objectiu_h` resolts per rellotge a `DialogueManager` (`resolve_mayor_ambush()`, 6 h després de la marxa); cadàver persistent intacte a la clara del camí del sud; `granada_spawner` sense Alcalde viu; missió `rastre_alcalde` amb waypoint; suite `test_rastre_alcalde.gd`.
+- [ ] **Fase 2 — La peça**: ítem i model de la clau orbital, estela de la Salma, escort android a la costa (variant de `Sentinel`) i recuperació.
+- [ ] **Fase 3 — Les tres sortides**: lliuraments al Tecnat i a la Guàrdia (final ocult), destrucció de la peça, i refosa de `torn_granada`/Granada sense l'Alcalde viu.
+- [ ] **Fase 4 — La guerra de l'Ebre**: cadena `marxa_ebre` sobre `tres_albarans`, flags de suport i escaramusses.
+- [ ] **Fase 5 — La batalla de la Presa**: escenari, objectius de comportes/energia/pont i epílegs segons suports.
