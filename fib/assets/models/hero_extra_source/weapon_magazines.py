@@ -45,7 +45,9 @@ MECHANISMS = {
     "ak47": {"Bolt": "carrier charge"},
     "m4a1": {"Bolt": "bolt"},
     "cetme_c": {"Bolt": "bolt", "Handle": "cock"},
-    "dragunov_svd": {"Bolt": "carrier charge"},
+    # La PSO-1 surt a part perquè al banc es pugui canviar per una altra mira.
+    "dragunov_svd": {"Bolt": "carrier charge",
+                     "Optic": "scope lensf eyecup lensr turret turret.001 mount saddle screw text"},
     "mauser_m43": {"Bolt": "rod.001 bh knob", "Sleeve": "claw shroud rod.002 safety"},
     "winchester_94": {"Lever": "guard guard.001", "Bolt": "bolt", "Hammer": "hammer"},
     "remington_870": {"Pump": "pump bar bar.001", "Bolt": "bolt"},
@@ -80,7 +82,8 @@ def tag(key):
 
 
 def split(key, path):
-    """Parteix el GLB cuit comparant-lo amb la geometria marcada."""
+    """Parteix el GLB cuit comparant-lo amb la geometria marcada. Si ja s'havia
+    partit, només en treu les peces noves. Retorna (cos, peces ja partides)."""
     tagged = bpy.context.view_layer.objects.active
     me = tagged.data
     piece = me.attributes["piece"].data
@@ -93,22 +96,25 @@ def split(key, path):
     bpy.ops.object.select_all(action="DESELECT")
     bpy.ops.import_scene.gltf(filepath=path)
     meshes = [o for o in bpy.context.selected_objects if o.type == "MESH"]
-    if len(meshes) != 1:
-        raise RuntimeError("%s ja està partit" % name)
-    obj = meshes[0]
+    obj = next(o for o in meshes if o.name.split(".")[0] == name)
+    done = [o for o in meshes if o != obj]
+    old = {W.PIECES.index(o.name) + 1 for o in done}
     attr = obj.data.attributes.new("piece", "INT", "FACE")
     worst, count = 0.0, 0
     for p in obj.data.polygons:
         _co, index, dist = kd.find(obj.matrix_world @ p.center)
-        worst = max(worst, dist)
+        # Les cares planes del cos poden sortir triangulades diferent segons la
+        # versió de Blender: només compta l'error de les peces que se separen.
+        if piece[index].value > 0:
+            worst = max(worst, dist)
         attr.data[p.index].value = piece[index].value
         count += piece[index].value > 0
-    expected = sum(d.value > 0 for d in piece)
+    expected = sum(d.value > 0 and d.value not in old for d in piece)
     print("[peces] %s: %d de %d triangles, error %.6f m" % (name, count, expected, worst))
     if worst > 1e-4 or count != expected:
         raise RuntimeError("La malla cuita no correspon al constructor")
     obj.name = name
-    return obj
+    return obj, done
 
 
 def add_hidden_body(key, mag):

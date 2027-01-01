@@ -30,6 +30,7 @@ sys.path.insert(0, HERE)
 import weapon_lib as W
 import weapon_magazines as M
 import weapons_blades
+import weapons_optics
 import weapons_pistols
 import weapons_rifles
 from weapon_lib import (
@@ -832,6 +833,7 @@ WEAPONS = {
     "matxet": (weapons_blades.matxet, "HE_Matxet", True, False),
     "katana": (weapons_blades.katana, "HE_Katana", True, False),
     "municio": (M.ammo, "HE_Municio", False, False),
+    "mires": (weapons_optics.optics, "HE_Mires", False, False),
 }
 
 
@@ -855,12 +857,15 @@ def run(key, opts):
     path = os.path.join(OUT, name + ".glb")
 
     def prepare(parts):
+        if key == "mires":
+            weapons_optics.recenter(parts)
         for part in parts:
             if part.name == M.MAGAZINE:
                 M.add_hidden_body(key, part)
 
     if "split" in opts:
-        W.export(M.split(key, path), path, prepare)
+        body, done = M.split(key, path)
+        W.export(body, path, prepare, done)
         return
     size = int(opts.get("size", 2048))
     W.unwrap(obj, size)
