@@ -1,12 +1,11 @@
-[gd_resource type="Sky" load_steps=3 format=3]
+[gd_resource type="Sky" format=3 uid="uid://lw5elq4vbgel"]
 
-[ext_resource type="Texture2D" path="res://assets/materials/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr" id="1_pano"]
+[ext_resource type="Texture2D" uid="uid://dwcs03sx5t2cc" path="res://assets/materials/hdri/kloofendal_48d_partly_cloudy_puresky_2k.hdr" id="1_pano"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoMat_day"]
 panorama = ExtResource("1_pano")
-energy_multiplier = 1.0
 
 [resource]
 sky_material = SubResource("PanoMat_day")
-radiance_size = 4
 process_mode = 1
+radiance_size = 4

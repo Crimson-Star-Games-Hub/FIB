@@ -1842,4 +1842,3 @@ func _play_ui(kind: StringName, volume_offset_db := 0.0) -> void:
 	var audio := tree.root.get_node_or_null("AudioDirector")
 	if audio != null:
 		audio.call("play_ui", kind, volume_offset_db)
-

@@ -44,13 +44,13 @@ Regles:
 - [x] **Interfície · diàleg i inventari** — Fet el 2026-12-30: diàleg a baix amb la càmera al personatge, inventari amb l'objecte en 3D i icones dibuixades dels models.
 - [x] **Revisió humana dels diàlegs de Successió adaptats a personatges morts (2026-12-25)** — Tots els textos següents són variants o nodes nous/modificats escrits per IA perquè els diàlegs no demanin convèncer ni parlar amb NPCs morts. Cal revisar-los o reescriure'ls per un humà. També s'ha afegit a `DialogueManager` el suport de `text_variants` (`[{condition, text}]`, primera condició que es compleix o `text` base).
 - [x] **Refer audios que estàn malament** - Alguns audios tenen paraules que no estàn del tot clares, amb errors al pronunciar... S'hauran de regenerar assegurant-nos que estiguin bé: (Fet el 2026-12-27: regenerades les 27 línies del Rector Andrés, els speech checks sense claudàtors i les correccions noves de l'Alcalde/Doctor; pendent de confirmació auditiva de l'usuari si queda algun cas fi.) El 2026-12-30 s'han corregit tres línies del Sargento (`passat/0`, `passat/1` i `permís/0`; vegeu el changelog antic) amb `pronunciation.json` i els MP3 regenerats; queda la confirmació auditiva de l'usuari.
-      Tots els audios que tenen speech checks: Ara mateix el personatge diu "Èxit" o "Fracàs", no han de pronunciar ni Èxit ni Fracàs, i anar directament a la seva línea.
-      successio_andres_normes__0: em "pucs" equivocar
-      catacumbes__0: darrere del "altaltar"
-      confessio_mort__1: ...quan no puguis triarix, que...
-      confessio_robar__0: aprofitar-se"s"
-      despres_2__0: re-esar (duplicant la e en 2 silabes); i desprès diu amb por i "espertances"
-      despres_3__0: "la la mort"
+	  Tots els audios que tenen speech checks: Ara mateix el personatge diu "Èxit" o "Fracàs", no han de pronunciar ni Èxit ni Fracàs, i anar directament a la seva línea.
+	  successio_andres_normes__0: em "pucs" equivocar
+	  catacumbes__0: darrere del "altaltar"
+	  confessio_mort__1: ...quan no puguis triarix, que...
+	  confessio_robar__0: aprofitar-se"s"
+	  despres_2__0: re-esar (duplicant la e en 2 silabes); i desprès diu amb por i "espertances"
+	  despres_3__0: "la la mort"
 	  passat__0: (diu algo que no s'enten), ...resar tranquil "deixetavia". Entraven...
 	  passat_opinio__3: Evidentment, l'Espasa es presenta com una "ereritatitat"...
 	  primer__0: no gaires forasters s s'aturen... (repeteix el so "s")
@@ -72,7 +72,7 @@ Regles:
 	  successio_andres_vandals__2: però no penso "corré" el risc "corré el risc" (ho repeteix)
 	  successio_andres_vandals__3: traurem "l'espa"
 	  successio_pitch__1; que la gent "t"'escoliti (afegeix una t al principi)
-      **Nous audios a regenerar:**
+	  **Nous audios a regenerar:**
 	  Rector: passat_opinio__3 (diu la pl-ploma) Alcalde: atacar__0 (quan poso jaja enlloc de riure, diu "ja" "ja", no sona com a riure sinó literalment "ja" amb el so de jota catalana. Això passa amb tots els riures que hi ha. impaciencia__0: diu "calmàt", enlloc de "càlmat", la tònica a l'última síl·laba, per lo que no sona com el imperatiu. insolent__0 aquesta està bé, però seria guay si l'Alcalde pogués posar enfasis i sonar més enfadat, potser dir només aquesta frase una mica més lent per donar énfasis a la frase en si. nom__1 diu fill de Ruiidoroteia (s'ajunten els noms dels pares en una sola frase, ho diu molt ràpid. origen__2 diu la zem cero cero cinco (en castellà). a plans__3 canviem vertibird per Helicopter (tant al text com al audio). tecnat__1 aquí hi ha un error de lore: no van caure bombes, sinó que va ser un virus, per tant canviem el text de caure bombes per escapar el virus. tecnat__3 i tecnat__4 diu Zem cero cinquenta y seis (en castellà)
 	  __________________________________
 	  
@@ -81,7 +81,7 @@ Regles:
 	- NPCs Fets 100% humans: Sargento, Carlos, Alcalde, Rector Andrés, Javier, Doctor Garcia
 	- NPCs Parcialment humans: 
 	  - NPCs Fets 100% IA: Tots els altres.
-- [ ] **Revisar els checks fora de Successió (fase 4 del pla de diagnòstic)** — Classificar i, si escau, donar conseqüència persistent als checks de l'Alcalde (`alcalde.json`), a les preguntes de lore de Carlos (`carlos.json`, Autoritat 10) i al check de Vaines de Jonatan (`jonatan.json`); els checks inicials del Doctor ja tenen diferència material (kit/munició) i no cal tocar-los. Els 11 checks de Successió ja estan resolts amb conseqüència persistent.
+- [ ] **Revisar els checks fora de Successió (fase 4 del pla de diagnòstic)** — Classificar i, si escau, donar conseqüència persistent als checks de l'Alcalde (`alcalde.json`) i a les preguntes de lore de Carlos (`carlos.json`, Autoritat 10); els checks inicials del Doctor ja tenen diferència material (kit/munició) i no cal tocar-los. Els 11 checks de Successió ja estan resolts amb conseqüència persistent. El de Jonatan (`jonatan.json`) ja està resolt amb la missió del Motel refeta (checks d'Astúcia/Autoritat/Mercat negre amb fracàs persistent).
 - [ ] **Reescriure o revisar tots els diàlegs fets per IA substituint-los per diàlegs escrits per humà**. AQUESTA ÉS UNA TASCA PER UN HUMÀ, NO LA IA. 
 	  DIÀLEGS ESCRITS PER HUMANS TOTALMENT: **ALCALDE i CARLOS** (atenció: el 2026-12-25 la IA ha afegit text nou a `carlos.json`; vegeu la tasca de reescriptura humana del 2026-12-25 més amunt).
 	  DIÀLEGS ESCRITS PARCIALMENT PER HUMANS: **Doctor García** fins al "givethings_exec". "successio_pitch" i posterior blocs són fets per IA; El Rector Andrés** fins a "successio_andres_acte". "successio_andres_acte_fort" i posteriors encara són escrits per IA, i 
