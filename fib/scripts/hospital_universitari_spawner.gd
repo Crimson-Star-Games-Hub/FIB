@@ -16,7 +16,7 @@ func defaults() -> Dictionary:
 
 func roster() -> Array:
 	return [
-		_staff("InfermeraPorta", "Infermera de porta", 7101, Vector3(-6.9, 0.05, -33.4), PI),
+		_staff("InfermeraPorta", "Infermera de porta", 7101, Vector3(-7.3, 0.05, -33.4), PI),
 		_person("PacientCrosses", "Pacient", 7102,
 			[Vector3(-12.0, 0.0, -28.0), Vector3(-12.0, 0.0, -8.0)]),
 		_person("Visitant", "Visitant", 7103,

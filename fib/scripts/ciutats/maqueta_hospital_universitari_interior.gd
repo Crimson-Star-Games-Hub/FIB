@@ -14,7 +14,7 @@ const SOL := [55.0, 25.0, 1.6]
 const ARRIBADA := [0.0, 0.2, 8.0, 0.0]
 const LIMITS := [14.0, -12.5, 12.5]
 const SORTIDES := [
-	["hospital_universitari", &"hospital_universitari_from_interior", "L'EXTERIOR", 0.0, 0.0, 11.4, 2.8, 0.8],
+	["hospital_universitari", &"hospital_universitari_from_interior", "L'EXTERIOR", 0.0, 0.0, 11.4, 2.8, 0.8, "porta"],
 ]
 const COLOR_LLUM := Color(0.82, 0.90, 0.84)
 const ALT := 6.0

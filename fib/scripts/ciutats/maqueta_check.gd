@@ -48,14 +48,15 @@ const TOGETHER := [
 	["MZ_TunelCurva", "MZ_TunelCurva"], ["MZ_TunelCurva", "MZ_TunelCerrado"],
 	["MZ_TunelCurva", "MZ_TunelMetro"], ["MZ_TunelCurva", "MZ_TunelPuerta"], ["MZ_TunelCerrado", "MZ_DerrumbeMetro"],
 	["MZ_PlazaFachada", "MZ_PlazaGradas"], ["MZ_PlazaGradas", "MZ_PlazaGradas"], ["MZ_SalaTrono", "MZ_PlazaGradas"],
-	# Hospital Universitari de Terrassa: el generador infla les peces ~0,4 m i les unions
-	# de cantonada i de ràfec queden muntades així (vegeu el README del kit HUT_).
-	["HUT_Facana", "HUT_Facana"], ["HUT_FacanaVella", "HUT_FacanaVella"], ["HUT_Facana", "HUT_FacanaVella"],
-	["HUT_Facana", "HUT_Cantonada"], ["HUT_FacanaVella", "HUT_Cantonada"],
-	["HUT_Facana", "HUT_Coberta"], ["HUT_Facana", "HUT_CobertaTecnica"],
-	["HUT_FacanaVella", "HUT_Coberta"], ["HUT_FacanaVella", "HUT_CobertaTecnica"],
-	["HUT_Entrada", "HUT_Coberta"], ["HUT_Entrada", "HUT_CobertaTecnica"],
-	["HUT_Cantonada", "HUT_Coberta"], ["HUT_Cantonada", "HUT_CobertaTecnica"],
+	# Hospital de Terrassa: el cos d'entrada es clava dins de l'ala avançada, com el de debò.
+	["HUT_Podi", "HUT_Tram"], ["HUT_Podi", "HUT_TramVell"], ["HUT_Podi", "HUT_Escala"],
+	# Hospital genèric: unions de cantonada i de ràfec (vegeu el README del kit).
+	["HOS_Facana", "HOS_Facana"], ["HOS_FacanaVella", "HOS_FacanaVella"], ["HOS_Facana", "HOS_FacanaVella"],
+	["HOS_Facana", "HOS_Cantonada"], ["HOS_FacanaVella", "HOS_Cantonada"],
+	["HOS_Facana", "HOS_Coberta"], ["HOS_Facana", "HOS_CobertaTecnica"],
+	["HOS_FacanaVella", "HOS_Coberta"], ["HOS_FacanaVella", "HOS_CobertaTecnica"],
+	["HOS_Entrada", "HOS_Coberta"], ["HOS_Entrada", "HOS_CobertaTecnica"],
+	["HOS_Cantonada", "HOS_Coberta"], ["HOS_Cantonada", "HOS_CobertaTecnica"],
 ]
 
 ## Principi del nom de les peces que no són del Kit Ciudad: la reserva i El Raso.
