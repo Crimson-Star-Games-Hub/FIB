@@ -24,6 +24,8 @@ Sistema que dona **veu parlada** als NPCs. La pantalla de diàleg mostra el text
 
 La clau és **`npc/node/paràgraf`** i el paràgraf és exactament el tros de text que `DialogueManager._split_paragraphs()` mostra de cop (separació per `\n\n`). Així la veu sempre coincideix amb el text que hi ha a la pantalla.
 
+El generador dobla un paràgraf quan el parlant resolt és el mateix NPC: compara el `speaker` del node amb el `display_name` del fitxer sabent que el primer sol ser el nom curt («Jove» per a «Jove de El Raso», «Guàrdia» per a «Guàrdia de l'Alcalde»); un parlant diferent sí que se salta. Abans del 2027-01-01 la comparació era exacta i diversos NPCs del Raso sortien amb 0 paràgrafs al `--check` sense cap àudio.
+
 Els paràgrafs narrats (`paragraph_speakers` amb el valor `narrador`) i els posats en boca d'un altre personatge **no es doblen** amb la veu de l'NPC: el generador els salta i la pantalla de diàleg no els reprodueix.
 
 ## Requisits
