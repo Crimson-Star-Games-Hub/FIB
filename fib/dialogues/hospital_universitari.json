@@ -1,0 +1,45 @@
+{
+	"npc_id": "hospital_universitari",
+	"display_name": "Personal de l'hospital",
+	"start_node": "greeting",
+	"nodes": {
+		"greeting": {
+			"speaker": "Personal de l'hospital",
+			"text": "Benvingut a l'Hospital Universitari. Si veniu a veure algú, digueu-me el nom i us dic a quina sala és. Si esteu ferit, no us espereu a la porta: entreu.",
+			"choices": [
+				{
+					"label": "On és urgències?",
+					"next": "urgencies"
+				},
+				{
+					"label": "Em puc quedar a esperar?",
+					"next": "esperar"
+				},
+				{
+					"label": "Gràcies. Fins ara.",
+					"next": null
+				}
+			]
+		},
+		"urgencies": {
+			"speaker": "Personal de l'hospital",
+			"text": "Passat el taulell, a mà esquerra del passadís hi ha les consultes. Si és una urgència de debò, no us hi esteu pensant: veniu directament a recepció i ja us atendrem.",
+			"choices": [
+				{
+					"label": "D'acord. Gràcies.",
+					"next": null
+				}
+			]
+		},
+		"esperar": {
+			"speaker": "Personal de l'hospital",
+			"text": "Podeu esperar a les cadires del vestíbul. Si el vostre malalt necessita alguna cosa, truqueu-nos amb la campaneta del passadís i hi vindrem.",
+			"choices": [
+				{
+					"label": "D'acord. Gràcies.",
+					"next": null
+				}
+			]
+		}
+	}
+}

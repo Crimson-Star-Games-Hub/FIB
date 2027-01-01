@@ -78,6 +78,23 @@ func test_everyone_blinks_and_only_speakers_move_the_mouth() -> void:
 	root.free()
 
 
+func test_static_corpses_freeze_face_and_process() -> void:
+	var character := ModularCharacter.new()
+	character.setup({"gender": "home"})
+	character.freeze_as_dead()
+	assert_false(character.is_processing(), "Un cadàver estàtic no s'ha de processar")
+	var body := character.find_child("Body", true, false) as MeshInstance3D
+	var blink := -1
+	for i in range(body.mesh.get_blend_shape_count()):
+		if String(body.mesh.get_blend_shape_name(i)) == CharacterFace.BLINK:
+			blink = i
+	assert_true(blink >= 0, "El cos ha de tenir la forma Blink")
+	var lids: float = body.get_blend_shape_value(blink)
+	assert_true(absf(lids - CharacterFace.DEAD_LIDS) < 0.001,
+		"Els ulls del cadàver queden mig tancats (%.3f)" % lids)
+	character.free()
+
+
 func test_mouth_pauses_between_phrases() -> void:
 	var shut := 0
 	for i in range(600):

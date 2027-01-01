@@ -153,12 +153,16 @@ const WORK_ROUTINES := {
 			"activity": &"placa",
 		},
 	],
+	# La guàrdia va en línia recta davant del porxo (z=-27,6) i la pausa de
+	# migdia, recolzat a la cantonada sud-est del pilar est: les columnes de
+	# l'Ajuntament són als centres (16,45,-29,6) i (21,55,-29,6) i cap punt de
+	# la ruta no hi pot caure a sobre (l'arribada mai no s'hi atansaria).
 	"Sargento": [
 		{
 			"hours": [[8.0, 12.0], [14.0, 20.0]],
-			"position": Vector3(16.5, 0.1, -29.5),
+			"position": Vector3(16.5, 0.1, -27.6),
 			"yaw": PI,
-			"route": [Vector3(16.5, 0.1, -29.5), Vector3(21.5, 0.1, -29.5)],
+			"route": [Vector3(16.5, 0.1, -27.6), Vector3(21.5, 0.1, -27.6)],
 			"speed": 0.6,
 			"wait": 2.5,
 			"pose": &"",
@@ -166,9 +170,9 @@ const WORK_ROUTINES := {
 		},
 		{
 			"hours": [[12.0, 14.0]],
-			"position": Vector3(21.5, 0.1, -29.5),
+			"position": Vector3(22.6, 0.1, -28.7),
 			"yaw": PI,
-			"route": [Vector3(21.5, 0.1, -29.5)],
+			"route": [Vector3(22.6, 0.1, -28.7)],
 			"speed": 0.0,
 			"wait": 999.0,
 			"pose": &"lean",
@@ -176,10 +180,10 @@ const WORK_ROUTINES := {
 		},
 		{
 			"hours": [[20.0, 6.0]],
-			"position": Vector3(16.5, 0.1, -29.5),
+			"position": Vector3(16.5, 0.1, -27.6),
 			"yaw": PI,
 			"route": [
-				Vector3(16.5, 0.1, -29.5),
+				Vector3(16.5, 0.1, -27.6),
 				Vector3(8.0, 0.1, -18.0),
 				Vector3(-6.0, 0.1, -8.0),
 				Vector3(8.0, 0.1, -26.0),

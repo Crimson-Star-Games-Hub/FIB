@@ -33,7 +33,9 @@ const DOCTOR_SUPPORT_HEAL := 40.0
 const SARGENTO_PERSISTENT_ID := &"sargento"
 const SARGENTO_DEATH_FLAG := &"sargento_mort"
 static var RASO_SCENE_PATH: String = SceneTransitionsScript.scene_path("raso")
-const SARGENTO_POST_POSITION := Vector3(16.5, 0.1, -29.5)
+## Davant del porxo, amb la passejada de guàrdia (vegeu `RasoCommunity`):
+## mai sobre una columna (centres x=16,45 i 21,55 a z=-29,6).
+const SARGENTO_POST_POSITION := Vector3(16.5, 0.1, -27.6)
 const SARGENTO_POST_YAW := PI
 ## Posicions d'arribada dels acompanyants vàndalos a la planta baixa.
 const ASSAULT_COMPANION_SPAWNS := [

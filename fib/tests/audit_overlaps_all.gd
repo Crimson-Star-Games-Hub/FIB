@@ -58,6 +58,8 @@ const SCENES := [
 	["BarcelonaPort", "res://scenes/barcelona_port.tscn"],
 	["BarcelonaMontjuic", "res://scenes/barcelona_montjuic.tscn"],
 	["BarcelonaMetro", "res://scenes/barcelona_metro.tscn"],
+	["HospitalUniversitari", "res://scenes/hospital_universitari.tscn"],
+	["HospitalUniversitariInterior", "res://scenes/hospital_universitari_interior.tscn"],
 	["Ciudad Caos - La Estacion", "res://scenes/caos_estacion.tscn"],
 	["Ciudad Caos - Almacen", "res://scenes/caos_almacen.tscn"],
 ]
@@ -103,6 +105,10 @@ const INTENDED_PAIRS := [
 	["Palissada", "AlaPorta"], ["PalPorta", "AlaPorta"], ["Filferro", "Espiral"], ["Filferro", "Filferro"],
 	["BlocEscullera", "Sorra"], ["BoiaNaufragada", "Sorra"],
 	["PalPorta", "LlindaPorta"], ["PalPorta", "PortaCamp"], ["Torre", "AlaPorta"], ["TarimaITron", "Lider"],
+	# Hospital Universitari (kit HUT_ del PR 33): les unions de cantonada i de ràfec
+	# es munten amb ~0,4 m d'encavalcament, com diu el README del kit.
+	["HUT_Facana", "HUT_Facana"], ["HUT_Facana", "HUT_Cantonada"], ["HUT_Facana", "HUT_Coberta"],
+	["HUT_Entrada", "HUT_Coberta"], ["HUT_Cantonada", "HUT_Coberta"],
 ]
 ## Peces que es penquen del sostre i hi entren pel suport.
 const HANGING_WORDS := ["Lamp", "Light", "Pendant", "Chandelier"]

@@ -1,4 +1,4 @@
-﻿@tool
+@tool
 extends McpTestSuite
 ## Tests de les opcions del joc (GameSettings): defaults, retalls i persistÃ¨ncia.
 
@@ -270,6 +270,36 @@ func test_fullscreen_alias_updates_window_mode() -> void:
 	assert_eq(gs.window_mode, GameSettings.WINDOW_FULLSCREEN)
 	gs.fullscreen = false
 	assert_eq(gs.window_mode, GameSettings.WINDOW_WINDOWED)
+
+
+func test_display_mode_for_embedded_editor() -> void:
+	# Amb la finestra incrustada a l'editor només s'hi admet el mode finestra:
+	# demanar pantalla completa a Linux la deixa a mig fer. La preferència
+	# del jugador no es toca; només canvia el mode que es demana al servidor.
+	assert_eq(
+		GameSettings.display_mode_for(GameSettings.WINDOW_FULLSCREEN, true),
+		DisplayServer.WINDOW_MODE_WINDOWED
+	)
+	assert_eq(
+		GameSettings.display_mode_for(GameSettings.WINDOW_EXCLUSIVE_FULLSCREEN, true),
+		DisplayServer.WINDOW_MODE_WINDOWED
+	)
+	assert_eq(
+		GameSettings.display_mode_for(GameSettings.WINDOW_FULLSCREEN, false),
+		DisplayServer.WINDOW_MODE_FULLSCREEN
+	)
+	assert_eq(
+		GameSettings.display_mode_for(GameSettings.WINDOW_EXCLUSIVE_FULLSCREEN, false),
+		DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	)
+	assert_eq(
+		GameSettings.display_mode_for(GameSettings.WINDOW_WINDOWED, true),
+		DisplayServer.WINDOW_MODE_WINDOWED
+	)
+	assert_eq(
+		GameSettings.display_mode_for(GameSettings.WINDOW_WINDOWED, false),
+		DisplayServer.WINDOW_MODE_WINDOWED
+	)
 
 
 func test_apply_all_safe_without_overlay() -> void:

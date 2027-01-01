@@ -100,6 +100,7 @@ func test_sewer_has_half_eaten_corpses_and_contract_note_before_bunker() -> void
 	assert_contains(corpses, "camisa_estripada", "El cadàver femení ha de dur roba estripada")
 	assert_contains(corpses, "texans_estripats", "Els pantalons han de ser estripats")
 	assert_contains(corpses, "animation_player()", "Cal aturar l'animació Idle perquè el cos quedi quiet")
+	assert_contains(corpses, "freeze_as_dead()", "Cal congelar la cara i el processament perquè no parpellegin")
 	assert_contains(corpses, "_build_blood_pool", "Els cadàvers han de tenir bassal de sang PBR")
 
 

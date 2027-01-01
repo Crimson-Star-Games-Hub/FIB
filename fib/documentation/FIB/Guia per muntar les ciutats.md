@@ -33,6 +33,9 @@ Interiors (escena que hereta de `maqueta_interior.tscn`):
 | `puerto_hundido_llotja` | La Llotja de Puerto Hundido | sala de mòduls repetits, finestres i aigua |
 | `m_zero_metro` | El metro de M-Zero | tres estacions, túnels, esllavissada i galeria de servei |
 | `barcelona_metro` | El metro de Barcelona | tres estacions i túnels |
+| `hospital_universitari_interior` | Planta baixa de l'Hospital Universitari de Terrassa | interior amb passadís central i sales de llits |
+
+A banda de les ciutats, **l'Hospital Universitari de Terrassa** (`hospital_universitari`, exterior amb taula pròpia) és el primer **node provincial satèl·lit**: no és un districte de Barcelona sinó una ubicació pròpia de la seva província, descoberta en descobrir la capital. La seva fitxa declara `provincial = &"hospital_universitari"`, no la capital. Vegeu [[Hospital Universitari de Terrassa]].
 
 ## 1. Començar amb OpenCode
 

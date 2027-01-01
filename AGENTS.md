@@ -28,6 +28,16 @@ La pàgina d'inici del vault és `fib/documentation/FIB/Inici.md`.
 - Abans de qualsevol refactor gran o esborrat, commit de seguretat.
 - **Mai** no es commitegen `.godot/`, exports, captures ni fitxers de sortida. Cada commit ha de deixar el projecte executable i els tests en verd.
 
+## Dues IA: OpenCode + Claude (gràfics)
+
+El projecte es fa amb dues IA amb **propietat per domini** (protocol complet a `fib/documentation/FIB/Workflow OpenCode + Claude (gràfics).md`, llegiu-lo abans de començar una feina gràfica):
+
+- **Claude:** disseny d'assets 3D i textures — generadors Blender a `assets/models/<família>_source/*.py`, GLB, textures PBR font, esquelets i animacions. No col·loca peces a escenes ni toca lògica de joc.
+- **OpenCode:** integració a Godot — loaders i catàlegs, escenes, codi de joc, tests, auditories i documentació. No remodela generadors de Blender; si la integració hi exigeix un retoc, el fa mínim i l'anota a la PR o el torna com a brief.
+- **Paral·lelisme segur:** sessions simultànies només en **worktrees i branques separats** (`grafic/<família>-<slug>` per a Claude, `codi/<slug>` per a OpenCode), mai al mateix checkout ni sobre el mateix fitxer. Les files noves a catàlegs, loaders i biblioteques de materials compartides s'hi afegeixen **al final (append-only)**, sense reordenar les existents.
+- **Cap peça gràfica comença sense brief** (peça, família/prefix, mides i origen, pressupost de tris/materials, materials reutilitzats, col·lisió, animació, text físic i referència del catàleg a ampliar) **ni s'entrega sense contracte a la PR** (com reproduir el GLB des del generador, mesures reals, proves fetes i què falta integrar). El GLB és una sortida: tot retoc es fa al generador `.py`, mai editant el GLB a mà.
+- **Claude llegeix aquest fitxer i el workflow abans d'editar res**, i OpenCode respecta la mateixa regla a l'inrevés. L'usuari és l'àrbitre visual i valida tot rètol o text amb lore abans que entri al joc.
+
 ## Proves (obligatòries)
 
 - `fib/tests/run_tests.gd` descobreix automàticament qualsevol `test_*.gd` de `fib/tests/`; s'executa amb `run_tests.bat` (Godot headless).

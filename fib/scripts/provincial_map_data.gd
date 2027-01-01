@@ -21,6 +21,7 @@ const LOCATION_ZARAGOZA := &"zaragoza"
 const LOCATION_PUERTO_HUNDIDO := &"puerto_hundido"
 const LOCATION_M_ZERO := &"m_zero"
 const LOCATION_BARCELONA := &"barcelona"
+const LOCATION_HOSPITAL_UNIVERSITARI := &"hospital_universitari"
 
 ## Ordre geogràfic d'oest a est (nord a dalt, est a la dreta).
 const ORDER: Array[StringName] = [
@@ -32,6 +33,7 @@ const ORDER: Array[StringName] = [
 	LOCATION_ZARAGOZA,
 	LOCATION_PUERTO_HUNDIDO,
 	LOCATION_M_ZERO,
+	LOCATION_HOSPITAL_UNIVERSITARI,
 	LOCATION_BARCELONA,
 ]
 
@@ -172,6 +174,19 @@ const LOCATIONS := {
 		"x": 0.50,
 		"y": 0.45,
 	},
+	LOCATION_HOSPITAL_UNIVERSITARI: {
+		"province": &"barcelona",
+		"name": "Hospital Universitari",
+		"full_name": "Hospital Universitari de Terrassa",
+		"travel_title": "HOSPITAL UNIVERSITARI DE TERRASSA",
+		"subtitle": "El Consorci Sanitari, entre Terrassa i Sabadell",
+		"description": "L'hospital universitari del carrer de Torrebonica, a mig camí entre Terrassa i Sabadell.",
+		"discover_hint": "",
+		"scene_id": "hospital_universitari",
+		"map_id": "hospital_universitari",
+		"x": 0.34,
+		"y": 0.30,
+	},
 }
 
 ## Els costos surten de la distància en línia recta, no d'una llista de rutes. A peu només es va d'un lloc
@@ -194,6 +209,7 @@ const ARRIVALS := {
 	LOCATION_PUERTO_HUNDIDO: &"fast_travel_puerto_hundido",
 	LOCATION_M_ZERO: &"fast_travel_m_zero",
 	LOCATION_BARCELONA: &"fast_travel_barcelona",
+	LOCATION_HOSPITAL_UNIVERSITARI: &"fast_travel_hospital_universitari",
 }
 ## Excepcions (origen > destí): a El Raso s'hi entra pel costat d'on es ve.
 const TRAVEL_ARRIVALS := {

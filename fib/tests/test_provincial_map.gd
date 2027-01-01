@@ -37,8 +37,8 @@ func _instantiate_map() -> MapScreen:
 
 
 func test_locations_and_names() -> void:
-	assert_eq(ProvincialMapDataScript.LOCATIONS.size(), 9, "Hi ha d'haver 9 ubicacions")
-	assert_eq(ProvincialMapDataScript.ORDER.size(), 9, "L'ordre del mapa ha de llistar les 9 ubicacions")
+	assert_eq(ProvincialMapDataScript.LOCATIONS.size(), 10, "Hi ha d'haver 10 ubicacions")
+	assert_eq(ProvincialMapDataScript.ORDER.size(), 10, "L'ordre del mapa ha de llistar les 10 ubicacions")
 	var names: Array = []
 	for location_id in ProvincialMapDataScript.ORDER:
 		var data := ProvincialMapDataScript.location(location_id)
@@ -51,7 +51,7 @@ func test_locations_and_names() -> void:
 			"El mapa local ha de correspondre a la ubicació provincial")
 		assert_eq(ProvincialMapDataScript.location_for_scene_path(scene_path), location_id,
 			"L'escena ha de correspondre a la ubicació provincial")
-	for expected in ["Naufragi", "El Raso", "Campament Vándalo", "Ciudad Caos", "Granada", "Zaragoza", "Puerto Hundido", "M-Zero", "Barcelona"]:
+	for expected in ["Naufragi", "El Raso", "Campament Vándalo", "Ciudad Caos", "Granada", "Zaragoza", "Puerto Hundido", "M-Zero", "Barcelona", "Hospital Universitari"]:
 		assert_true(names.has(expected), "El mapa provincial ha de mostrar '%s'" % expected)
 
 

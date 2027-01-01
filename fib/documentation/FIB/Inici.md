@@ -1,4 +1,4 @@
-﻿---
+---
 tags: [index, documentacio]
 ---
 
@@ -13,6 +13,7 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 - [[Afegir una ubicació nova]] — guia pas a pas: la fitxa única de cada lloc (`scripts/locations/`), l'escena base i el registre.
 - [[Afegir un NPC nou]] — guia pas a pas: la fitxa de cada NPC, la fàbrica i el spawner base.
 - [[TO DO]] — llista permanent de coses pendents demanades per a més endavant.
+- [[Workflow OpenCode + Claude (gràfics)]] — repartiment entre les dues IA: Claude dissenya assets/textures a la seva branca, OpenCode integra a Godot; briefs, worktrees paral·lels, control de qualitat i xec-listes d'entrega.
 - [[Projecte GOTY]] — pla per consolidar el joc abans d'afegir-hi coses: errors, coherència i profunditat de les mecàniques, per fases.
 - [[Pla de qualitat i polit]] — roadmap de millores, QoL, rendiment i polit per fases.
 - [[Pla gràfic realista i optimitzat]] — proposta per fases (2026-12-29) de rendiment, materials, il·luminació, assets i interfície, amb mesures reals i pressupostos.
@@ -47,6 +48,7 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 - [[El Casco Viejo (Ciudad Caos)]] — Fase 2 de Ciudad Caos: El Casco Viejo (catedral en ruïnes, Palau Episcopal, Hospital de la Caritat, El Coso i Adoberies), interiors dels Jesuïtes i de la Horda, diàlegs, botiga `caridad`, efecte de relació de facció i auditories.
 - [[El Ensanche (Ciudad Caos)]] — Fase 3 de Ciudad Caos: plaça de la Reconstrucció, antic casino en ruïnes, La Colonia, Casa de Canvi dels Barons i Delegació del Tecnat; com es fan les ferides dels edificis.
 - [[La Estación (Ciudad Caos)]] — Fase 4 de Ciudad Caos: l'estació de Múrcia amb andana, marquesina i vagons; Mercado Negro de La Sombra, Talleres amb banc de fabricació, Corrales de la Horda i Almacén interior amb botí, registre i alliberament del pres; portal obert des de l'Ensanche i tancament narratiu de l'origen de l'esclavista.
+- [[Hospital Universitari de Terrassa]] — primer node satèl·lit de la província de Barcelona: campus exterior amb maqueta (torres, aparcament, magatzem i ambulància) i planta baixa interior, descobert en descobrir Barcelona; Terrassa i Sabadell seran les dues ubicacions següents de la província.
 - [[Disseny de l'Església i les Catacumbes]] — plànol de l'església catòlica, la congregació i les catacumbes del darrere.
 - [[Disseny de les fàbriques bessones]] — plànol dels tres interiors del polígon industrial i la producció de cada nau.
 - [[Disseny de la Platja del Naufragi]] — la cala del CSCL Europa, el camí costaner, el buc encallat i el far.

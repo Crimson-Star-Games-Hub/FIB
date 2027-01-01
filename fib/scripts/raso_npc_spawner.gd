@@ -87,11 +87,14 @@ const RESIDENTS: Array[Dictionary] = [
 	},
 	# El sargento municipal vigila la façana de l'Ajuntament sense entrar-hi.
 	# Queda a prop de la porta per fer el control d'armes si cal. Atacar-lo
-	# també deixa l'Ajuntament en alerta per a la propera entrada.
+	# també deixa l'Ajuntament en alerta per a la propera entrada. La passejada
+	# va en línia recta davant del porxo (z=-27,6): les columnes són als centres
+	# (16,45,-29,6) i (21,55,-29,6), i tenir-ne els extrems a sobre feia que
+	# l'arribada (< 0,3 m) fos inabastable i orbités al voltant del pilar.
 	{
 		"display_name": "Sargento", "model_id": &"guarda", "dialogue_id": &"sargento",
-		"position": Vector3(16.5, 0.1, -29.5), "yaw": PI,
-		"patrol_route": [Vector3(16.5, 0.1, -29.5), Vector3(21.5, 0.1, -29.5)],
+		"position": Vector3(16.5, 0.1, -27.6), "yaw": PI,
+		"patrol_route": [Vector3(16.5, 0.1, -27.6), Vector3(21.5, 0.1, -27.6)],
 		"patrol_speed": 0.6, "patrol_wait": 2.5,
 		"faction_guard": true, "sleeps_at_night": false, "attack_flag": &"sargento_enfrontat",
 	},

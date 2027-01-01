@@ -53,6 +53,8 @@ const LOCATION_SCRIPTS: Array = [
 	preload("res://scripts/locations/barcelona_port.gd"),
 	preload("res://scripts/locations/barcelona_montjuic.gd"),
 	preload("res://scripts/locations/barcelona_metro.gd"),
+	preload("res://scripts/locations/hospital_universitari.gd"),
+	preload("res://scripts/locations/hospital_universitari_interior.gd"),
 	preload("res://scripts/locations/carretera.gd"),
 ]
 
