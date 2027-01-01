@@ -7,7 +7,6 @@ extends RefCounted
 ## seu bloc. Les tendes surten dels kits del Camp i de la Platja. Totes les peces tenen col·lisió explícita per AABB
 ## perquè el jugador no pugui travessar-les.
 
-const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
 const RASO_MATS := preload("res://scripts/raso_material_library.gd")
 const DETAIL := preload("res://scripts/caos_facade_detail.gd")
 const LOOKS := preload("res://scripts/caos_arrabal_looks.gd")
@@ -18,14 +17,12 @@ const CRAFTING_BENCH_SCRIPT := preload("res://scripts/crafting_bench.gd")
 const COBERTIZO_POS := Vector3(-38.0, 0.0, 4.5)
 const POSADA_POS := Vector3(16.0, 0.0, -21.5)
 const POSADA_COUNTER_POS := Vector3(16.0, 0.0, -14.65)
-const POSADA_NPC_POS := Vector3(16.0, 0.0, -15.72)
 ## Volums dels dos locals, arrambats sota els blocs.
 const COBERTIZO_BOX := AABB(Vector3(-44.4, 0.0, -1.4), Vector3(11.6, 5.55, 11.8))
 const POSADA_BOX := AABB(Vector3(10.0, 0.0, -34.4), Vector3(12.0, 5.45, 17.35))
 const BENCH_POS := Vector3(-31.3, 0.0, 4.5)
 const HUT_A_POS := Vector3(38.5, 0.0, 10.5)
 const HUT_B_POS := Vector3(29.5, 0.0, 20.5)
-const SOUTH_WALL_Z := 43.4
 
 var _b
 var _kit

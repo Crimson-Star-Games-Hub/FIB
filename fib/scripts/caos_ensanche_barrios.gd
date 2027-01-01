@@ -7,8 +7,6 @@ extends RefCounted
 ## enlloc més enllà de les seves fronteres.
 
 const CASA_CENTER := Vector3(29.0, 0.0, 5.0)
-const CASA_COUNTER_POS := Vector3(22.65, 0.21, 5.0)
-const TORRE_CENTER := Vector3(30.0, 0.0, -28.0)
 const TORRE_FRONT_Z := -23.0
 const TORRE_RADIO_POS := Vector3(33.0, 0.96, -20.4)
 
@@ -249,7 +247,7 @@ func _build_street_props(root: Node3D) -> void:
 	_b.raso("trash_bag", Vector3(-21.4, 0.0, 1.2), 25.0, 1.0, false, "BossesEnsancheA", node)
 	_b.raso("trash_bin", Vector3(18.4, 0.0, 2.2), 0.0, 1.0, false, "PapereraEnsancheB", node)
 	_b.raso("trash_bag", Vector3(26.4, 0.0, -11.3), -20.0, 1.0, false, "BossesEnsancheB", node)
-	_b.platja("scav_tent", Vector3(-16.0, 0.0, 18.4), 20.0, 1.0, true, "TendaEnsancheA", node)
+	_b.platja("scav_tent", Vector3(-17.5, 0.0, 23.0), 20.0, 1.0, true, "TendaEnsancheA", node)
 	_b.platja("scav_tent", Vector3(21.5, 0.0, 16.2), -15.0, 1.0, true, "TendaEnsancheB", node)
 	_b.camp("scrap_barrier", Vector3(17.6, 0.0, 7.2), 80.0, 1.05, true, "BarreraEnsancheA", node)
 	_b.camp("scrap_barrier", Vector3(-17.8, 0.0, -3.4), 15.0, 1.05, true, "BarreraEnsancheB", node)
