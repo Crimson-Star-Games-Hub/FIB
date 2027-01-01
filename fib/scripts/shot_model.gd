@@ -68,7 +68,8 @@ const RUN_SPEED := 6.5
 ## Efecte de les millores del banc sobre la dispersió.
 const MOD_SPREAD := {
 	&"mira_pistola": 0.7, &"canon_allargat": 0.8, &"canon_retallat": 1.25,
-	&"mira_punt_vermell": 0.7, &"mira_telescopica": 0.6,
+	&"mira_punt_vermell": 0.7, &"mira_telescopica": 0.6, &"mira_variable": 0.5,
+	&"mira_nocturna": 0.7, &"mira_termica": 0.7,
 }
 
 

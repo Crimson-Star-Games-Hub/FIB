@@ -24,6 +24,9 @@ const BACKGROUND_FOLDERS: Array[String] = [
 const MECHANIC_TIPS: Array[String] = [
 	"CONSTRUCCIÓ · A l'habitació 6 del Motel pots construir (l'Elías en té la clau): prem [B], tria una peça amb [Q], gira-la amb la roda i posa-la amb el clic.",
 	"CONSTRUCCIÓ · Desmunta els mobles que no vulguis amb [R] per recuperar-ne materials, o desa'ls al magatzem amb [G] per posar-los més tard de franc.",
+	"MIRES · Amb una mira telescòpica, apunta amb el botó dret per mirar pel tub. Si en té diversos augments, canvia'ls amb la roda.",
+	"MIRES · Al banc de fabricació pots canviar la mira d'una arma: la que treus queda a l'armari i tornar-la a muntar és de franc.",
+	"MIRES · Amb Mecànica 75 es fan mires de visió nocturna i de zoom variable; amb 80, la tèrmica, que veu la calor dels cossos.",
 	"PORTES · Mira una porta i prem [E] per obrir-la o tancar-la.",
 	"INVENTARI · Prem [I] per obrir l'inventari per categories: les piles d'objectes no tenen límit de quantitat; les armes i armadures no s'apilen.",
 	"OBJECTES EN 3D · A l'inventari [I], arrossega l'objecte de la fitxa amb el ratolí per girar-lo i mirar-te'l bé.",

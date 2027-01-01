@@ -174,7 +174,7 @@ func test_crafting_keeps_the_fire_rate() -> void:
 			absf(copy.fire_rate - base.fire_rate) < EPSILON,
 			"Les còpies (reanomenar) conserven la cadència"
 		)
-	var screen := _read_text("res://scripts/crafting_screen.gd")
-	assert_contains(
-		screen, "cadence_text()", "El banc de fabricació també mostra la cadència"
-	)
+		assert_true(
+			absf(float(BenchStats.values(variant)["rate"]) - variant.fire_rate) < EPSILON,
+			"El banc de fabricació també mostra la cadència"
+		)

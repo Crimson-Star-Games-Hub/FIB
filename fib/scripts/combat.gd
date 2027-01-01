@@ -90,9 +90,12 @@ static func is_melee(weapon: ItemDef) -> bool:
 	return weapon.damage_type == UNARMED_DAMAGE_TYPE
 
 
-## Abast de l'atac amb aquesta arma.
+## Abast de l'atac amb aquesta arma. Els fusells arriben més enllà de
+## `RANGED_RANGE`, i una mira d'augment deixa aprofitar-los de més lluny.
 static func attack_range(weapon: ItemDef) -> float:
-	return MELEE_RANGE if is_melee(weapon) else RANGED_RANGE
+	if is_melee(weapon):
+		return MELEE_RANGE
+	return maxf(RANGED_RANGE, maxf(float(ShotModel.profile(weapon)["far"]), WeaponOptics.reach(weapon)))
 
 
 ## Cadència de tir en atacs per segon. Sense arma, la dels punys; si l'arma no

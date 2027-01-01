@@ -91,6 +91,18 @@ const ACTIONS: Array[Dictionary] = [
 		"kb": {"type": "mouse", "button": MOUSE_BUTTON_RIGHT},
 		"pad": {"type": "joy_axis", "axis": JOY_AXIS_TRIGGER_LEFT, "value": 1.0},
 	},
+	# Només valen mirant per una mira d'augment variable: la roda i la creu són
+	# lliures mentre s'apunta.
+	{
+		"action": &"scope_zoom_in", "label": "Mira: més augment", "group": GROUP_COMBAT,
+		"kb": {"type": "mouse", "button": MOUSE_BUTTON_WHEEL_UP},
+		"pad": {"type": "joy_button", "button": JOY_BUTTON_DPAD_RIGHT},
+	},
+	{
+		"action": &"scope_zoom_out", "label": "Mira: menys augment", "group": GROUP_COMBAT,
+		"kb": {"type": "mouse", "button": MOUSE_BUTTON_WHEEL_DOWN},
+		"pad": {"type": "joy_button", "button": JOY_BUTTON_DPAD_LEFT},
+	},
 	{
 		"action": &"reload", "label": "Recarregar", "group": GROUP_COMBAT,
 		"kb": {"type": "key", "code": KEY_R},

@@ -20,7 +20,7 @@ class_name Crafting
 ## l'inventari, l'equipament i el combat hi funcionen sense casos especials.
 ##
 ## Els requisits d'habilitat van per trams (`SKILL_TIERS`: 10, 20, 30, 40 i
-## 50). A més de crear objectes i aplicar millores, el banc permet reanomenar
+## 50; les mires especials, 75 i 80). A més de crear objectes i aplicar millores, el banc permet reanomenar
 ## una arma i desmuntar-la per recuperar materials.
 
 # --- Ordre de presentació ----------------------------------------------------
@@ -52,8 +52,9 @@ const MOD_ORDER: Array[StringName] = [
 ## Escala de requisits d'habilitat. Els objectes més complicats del joc han
 ## d'anar pujant de trams: bàsic (10), intermedi (20), avançat (30), molt
 ## avançat (40) i obra mestra (50). Al nivell 8 s'han repartit uns 55 punts
-## (`tests/test_progression.gd`): el 40 és per a qui s'hi especialitza.
-const SKILL_TIERS: Array[int] = [10, 20, 30, 40, 50]
+## (`tests/test_progression.gd`): el 40 és per a qui s'hi especialitza, i el 75 i
+## el 80 (mires amb visió especial), per al final de la partida.
+const SKILL_TIERS: Array[int] = [10, 20, 30, 40, 50, 75, 80]
 
 ## Requisit per desmuntar una arma: el tram bàsic.
 const DISMANTLE_SKILL_REQUIRED := 10
@@ -335,14 +336,6 @@ static func next_skill_tier(value: int) -> int:
 		if tier > value:
 			return tier
 	return 0
-
-
-## Resum curt d'una habilitat amb el valor actual i el següent tram.
-static func skill_tier_summary(skill: StringName) -> String:
-	var value := _skill_value(skill)
-	var next_tier := next_skill_tier(value)
-	var next_text := ("seg. %d" % next_tier) if next_tier > 0 else "màxim"
-	return "%s %d (%s)" % [Attribute.display_name(skill), value, next_text]
 
 
 ## Nombre màxim de vegades que es pot fabricar una recepta ara mateix, tenint
@@ -708,6 +701,11 @@ static func weapon_base_id(weapon: ItemDef) -> StringName:
 	return weapon.base_item_id if weapon.is_modified() else weapon.id
 
 
+## Ranura que ocupa una modificació (`WeaponOptics.SLOT`), o buit si no en té.
+static func slot_of(mod_id: StringName) -> StringName:
+	return StringName(mod(mod_id).get("slot", &""))
+
+
 ## Cert si una millora es pot aplicar a una arma concreta.
 static func mod_applies_to(mod_id: StringName, weapon: ItemDef) -> bool:
 	var m := mod(mod_id)
@@ -771,7 +769,9 @@ static func check_mod_at(index: int, mod_id: StringName) -> Dictionary:
 	var preview := make_modified_def(candidate, [mod_id])
 	if preview == null:
 		return _fail("Aquesta millora no es pot aplicar en aquest moment.")
-	var materials: Dictionary = m.get("materials", {})
+	# Una mira que ja és a l'armari es torna a muntar sense gastar res.
+	var spare := GameState.optics.count(mod_id) > 0
+	var materials: Dictionary = {} if spare else m.get("materials", {})
 	var skill := StringName(m.get("skill", Attribute.MECANICA))
 	var required := int(m.get("skill_required", 0))
 	var skill_value := _skill_value(skill)
@@ -801,6 +801,7 @@ static func check_mod_at(index: int, mod_id: StringName) -> Dictionary:
 		"ok": skill_ok and materials_ok and room_ok,
 		"reason": reason,
 		"kind": "mod",
+		"spare": spare,
 		"id": mod_id,
 		"index": index,
 		"candidate": candidate,
@@ -840,8 +841,7 @@ static func apply_mod_at(index: int, mod_id: StringName) -> Dictionary:
 			"ok": false,
 			"reason": String(check.get("reason", "No s'ha pogut aplicar la millora.")),
 		}
-	var m := mod(mod_id)
-	var materials: Dictionary = m.get("materials", {})
+	var materials: Dictionary = check.materials
 	var candidate: ItemDef = check.candidate
 	var preview: ItemDef = check.output_def
 	var durability := float(check.get("candidate_durability", -1.0))
@@ -858,10 +858,37 @@ static func apply_mod_at(index: int, mod_id: StringName) -> Dictionary:
 	if inv.add_item(preview, 1, durability):
 		if was_equipped:
 			GameState.equip(preview, inv.last_added_uid)
+		if bool(check.spare):
+			GameState.optics.take(mod_id)
+		for old in candidate.mods:
+			if not preview.mods.has(old):
+				GameState.optics.add(old)
 		return {"ok": true, "def": preview, "index": inv.slot_count() - 1, "reason": ""}
 	inv.force_add_item(candidate, 1, durability)
 	_restore_materials(materials, inv)
 	return {"ok": false, "reason": "No tens prou espai a l'inventari."}
+
+
+## Treu la mira muntada d'una arma i la desa a l'armari. Retorna
+## {ok, def, index, reason}.
+static func remove_optic_at(index: int) -> Dictionary:
+	var inv := GameState.inventory
+	var stack := inv.stack_at(index)
+	var weapon: ItemDef = stack.get("def", null) as ItemDef
+	var optic := WeaponOptics.mounted(weapon)
+	if optic.is_empty():
+		return {"ok": false, "reason": "Aquesta arma no porta cap mira muntada."}
+	var bare := without_mod(weapon, optic)
+	var durability := float(stack.get("durability", weapon.max_durability))
+	var was_equipped := GameState.is_uid_equipped(int(stack.get("uid", 0)))
+	if bare == null or not inv.remove_at(index, 1):
+		return {"ok": false, "reason": "Aquesta arma ja no és a l'inventari."}
+	# L'arma sense la mira pesa menys: sempre hi cap.
+	inv.force_add_item(bare, 1, durability)
+	if was_equipped:
+		GameState.equip(bare, inv.last_added_uid)
+	GameState.optics.add(optic)
+	return {"ok": true, "def": bare, "index": inv.slot_count() - 1, "reason": ""}
 
 
 ## Compatibilitat amb el flux antic per id: aplica la millora a la primera
@@ -882,20 +909,38 @@ static func make_modified_def(base_def: ItemDef, mod_ids: Array) -> ItemDef:
 	var pure_base := ItemDB.by_id(base_id)
 	if pure_base == null:
 		return null
-	var ids: Array[StringName] = []
 	# Si l'arma ja és una variant, conservem les millores que porta i hi afegim
 	# les noves. Així les modificacions són acumulatives.
-	if base_def.is_modified():
-		for existing in base_def.mods:
-			ids.append(existing)
+	var ids: Array[StringName] = base_def.mods.duplicate()
 	for raw in mod_ids:
 		var id := StringName(raw)
 		if mod(id).is_empty():
 			return null
-		if not ids.has(id):
-			ids.append(id)
+		if ids.has(id):
+			continue
+		# Una ranura només admet una modificació: la nova treu la que hi havia.
+		if slot_of(id) != &"":
+			for other in ids.duplicate():
+				if slot_of(other) == slot_of(id):
+					ids.erase(other)
+		ids.append(id)
+	return _build_variant(base_def, pure_base, ids)
+
+
+## La mateixa arma sense una de les seves modificacions.
+static func without_mod(weapon: ItemDef, mod_id: StringName) -> ItemDef:
+	var pure_base := ItemDB.by_id(weapon_base_id(weapon))
+	if pure_base == null:
+		return null
+	var ids: Array[StringName] = weapon.mods.duplicate()
+	ids.erase(mod_id)
+	return _build_variant(weapon, pure_base, ids)
+
+
+static func _build_variant(base_def: ItemDef, pure_base: ItemDef, ids: Array[StringName]) -> ItemDef:
+	var base_id := pure_base.id
 	ids.sort()
-	if ids.is_empty():
+	if ids.is_empty() and base_def.custom_name.strip_edges().is_empty():
 		return pure_base
 	var key := String(base_id)
 	# Un nom propi forma part de la identitat de la variant: dues armes amb

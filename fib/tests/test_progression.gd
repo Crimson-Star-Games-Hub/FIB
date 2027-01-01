@@ -7,6 +7,9 @@ extends McpTestSuite
 
 const TARGET_MIN := 7
 const TARGET_MAX := 10
+## Millores de final de partida i nivell amb què un especialista ja les ha de poder fer.
+const LATE_GAME_MODS: Array[StringName] = [&"mira_variable", &"mira_nocturna", &"mira_termica"]
+const LATE_GAME_LEVEL := 15
 ## Camins de la Successió: només se'n pot fer un.
 const PATHS := ["carlos_", "andres_", "garcia_", "vandalo_"]
 ## Diàlegs de la introducció (un altre personatge) i de proves.
@@ -177,4 +180,16 @@ func test_every_recipe_is_within_reach() -> void:
 	for id in Crafting.recipe_ids():
 		assert_true(int(Crafting.recipe(id)["skill_required"]) <= best, "Recepta %s" % id)
 	for id in Crafting.mod_ids():
-		assert_true(int(Crafting.mod(id)["skill_required"]) <= best, "Millora %s" % id)
+		if not LATE_GAME_MODS.has(id):
+			assert_true(int(Crafting.mod(id)["skill_required"]) <= best, "Millora %s" % id)
+
+
+## Les mires amb visió especial són per a després de la història: demanen més del que
+## dona el nivell habitual, però mai més del que pot arribar a tenir una habilitat.
+func test_special_sights_wait_for_the_late_game() -> void:
+	var stats := CharacterStats.new(1)
+	for id in LATE_GAME_MODS:
+		var required := int(Crafting.mod(id)["skill_required"])
+		var level := 1 + ceili((required - CharacterStats.CREATION_MAX) / float(stats.points_for_level_up()))
+		assert_true(level > TARGET_MAX, "%s no ha de ser a l'abast a mitja partida" % id)
+		assert_true(level <= LATE_GAME_LEVEL, "%s demana massa nivells" % id)

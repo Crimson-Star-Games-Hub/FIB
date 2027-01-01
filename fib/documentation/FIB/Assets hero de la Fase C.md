@@ -75,6 +75,10 @@ pròpia, sense textures externes.
   La taula `MECHANISMS` hi afegeix corredora, martell, forrellat, maneta, palanca, bomba i
   canons; com es mou cada peça és a `PARTS` de `weapon_mechanism.gd`. Amb
   `--split=1` es parteix un GLB ja cuit sense tornar a coure res.
+- **Mires:** `HE_Mires.glb` (`weapons_optics.py`, entrada `mires`): punt vermell, telescòpica,
+  variable, nocturna i tèrmica, cadascuna com a malla a part amb la base de la brida a
+  l'origen. La PSO-1 del Dragunov és la peça `Optic` del seu GLB. Una mira nova és una
+  fila de `WeaponOptics.OPTICS`; les icones es refan amb `tools/render_item_icons.gd -- mira_...`.
 - **Munició solta:** `HE_Municio.glb` (beines buides de 9 mm, fusell i postes; cartutx de 9 mm, .30-30, de postes, carregador ràpid
   i pinta del Mauser), 12.440 triangles i textures de 1024 px. Es refà amb `municio --size=1024`.
 - Regenerar: `blender -b --factory-startup --python build_weapons.py -- <arma>`;

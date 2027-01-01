@@ -381,6 +381,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_quick_heal()
 		get_viewport().set_input_as_handled()
 		return
+	# Mirant per la mira, la creu del comandament canvia els augments (`ScopeView`).
+	if HudCrosshair.scoped and event is InputEventJoypadButton \
+			and (event.is_action("scope_zoom_in") or event.is_action("scope_zoom_out")):
+		return
 	if event.is_action_pressed("weapon_1"):
 		_quick_swap_weapon(1)
 		get_viewport().set_input_as_handled()

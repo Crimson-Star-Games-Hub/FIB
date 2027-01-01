@@ -10,6 +10,9 @@ extends SceneTree
 ## `--roba=camisa_blava`, `--pell=0..5` i `--genere=dona` canvien els braços, i les
 ## vistes `buida20`..`buida90` (amb el carregador buit), `tret05`..`tret90` (centèsimes
 ## de segon després de disparar) i `recarrega20`..`recarrega90` capturen aquell percentatge de la recàrrega.
+## Una arma amb millores s'escriu `m4a1+mira_variable`, i les vistes `mira1`, `mira2`...
+## miren pel tub amb aquell augment; `--hora=23` canvia l'hora de l'escena i `--gir=90`
+## i `--puja=5`, cap on es mira (graus).
 
 const VIEWS := {
 	"dreta": Vector3(1.0, 0.12, 0.0),
@@ -53,7 +56,8 @@ func _run() -> void:
 	var views := _arg("vistes", ",".join(VIEWS.keys() + FIRST_PERSON)).split(",", false)
 	for id in ids:
 		for view in views:
-			if FIRST_PERSON.has(view) or view.begins_with("recarrega") or view.begins_with("buida") or view.begins_with("tret"):
+			if FIRST_PERSON.has(view) or view.begins_with("recarrega") or view.begins_with("buida") or view.begins_with("tret") \
+					or view.begins_with("mira"):
 				await _first_person(StringName(id), view)
 			else:
 				await _turntable(StringName(id), view)
@@ -67,8 +71,29 @@ func _freeze(viewmodel: Node3D) -> void:
 		viewmodel._casings.process_mode = Node.PROCESS_MODE_DISABLED
 
 
+## `m4a1+mira_variable` → la M4 amb aquesta mira muntada.
+func _weapon(id: StringName) -> Resource:
+	var parts := String(id).split("+")
+	var base: Resource = load("res://scripts/item_db.gd").by_id(StringName(parts[0]))
+	return base if parts.size() == 1 \
+		else load("res://scripts/crafting.gd").make_modified_def(base, Array(parts.slice(1)))
+
+
+## Mira pel tub amb l'augment número `step` (1, 2...).
+func _through_scope(viewmodel: Node3D, weapon: Resource, step: int) -> Node:
+	var scope: Node = load("res://scripts/scope_view.gd").create(_camera, viewmodel)
+	for i in 20:
+		scope.update(0.05, weapon, true)
+	for i in step - 1:
+		scope.change_zoom(1)
+	_camera.fov = scope.target_fov(weapon, FIRST_PERSON_FOV)
+	scope.update(0.5, weapon, true)
+	return scope
+
+
 func _turntable(id: StringName, view: String) -> void:
-	var model: Node3D = _library.make(id)
+	var model: Node3D = load("res://scripts/item_model.gd").make(_weapon(id)) if String(id).contains("+") \
+		else _library.make(id)
 	root.add_child(model)
 	var box: AABB = _assets.local_aabb(model)
 	var center := box.get_center()
@@ -91,7 +116,7 @@ func _first_person(id: StringName, view: String) -> void:
 	if _arg("escena", "").is_empty():
 		_camera.transform = Transform3D.IDENTITY
 	var state := root.get_node("GameState")
-	state._equipped[state.SLOT_WEAPON] = id
+	state._equipped[state.SLOT_WEAPON] = _weapon(id).id
 	state._equipped[state.SLOT_TOP] = StringName(_arg("roba", ""))
 	state.character_skin_tone = int(_arg("pell", "1"))
 	state.character_gender = StringName(_arg("genere", "home"))
@@ -116,7 +141,12 @@ func _first_person(id: StringName, view: String) -> void:
 		viewmodel.play_reload(3.0)
 		await create_timer(3.0 * int(view.trim_prefix("recarrega")) / 100.0).timeout
 		_freeze(viewmodel)
+	var scope: Node = null
+	if view.begins_with("mira"):
+		scope = _through_scope(viewmodel, weapon, int(view.trim_prefix("mira")))
 	await _shot("%s_%s" % [id, view])
+	if scope != null:
+		scope.free()
 	viewmodel.queue_free()
 	await process_frame
 
@@ -132,7 +162,7 @@ func _enter_scene(id: String) -> void:
 	var world := (load(view[0]) as PackedScene).instantiate()
 	root.add_child(world)
 	current_scene = world
-	root.get_node("DayNight").set_time(float(view[4]))
+	root.get_node("DayNight").set_time(float(_arg("hora", str(view[4]))))
 	for layer in root.find_children("*", "CanvasLayer", true, false):
 		(layer as CanvasLayer).visible = false
 	_camera = Camera3D.new()
@@ -140,6 +170,7 @@ func _enter_scene(id: String) -> void:
 	root.add_child(_camera)
 	_camera.position = view[1]
 	_camera.look_at(view[2])
+	_camera.rotation_degrees += Vector3(float(_arg("puja", "0")), float(_arg("gir", "0")), 0.0)
 	_camera.make_current()
 	await create_timer(3.0).timeout
 

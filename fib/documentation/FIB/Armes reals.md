@@ -36,15 +36,15 @@ d'atac. La resta fan un tret o un cop per pulsació.
 | Glock 17 | mira, canó allargat, silenciador, carregador ampliat |
 | Colt 1911 | mira, canó allargat, silenciador, carregador ampliat, gallet sensible |
 | Colt Python | mira, gallet sensible |
-| Uzi | silenciador, carregador ampliat, punt vermell |
-| MP5 | silenciador, carregador ampliat, punt vermell |
-| AK-47 | carregador ampliat, punt vermell, culata lleugera |
-| M4A1 | silenciador, carregador ampliat, punt vermell |
-| CETME C | carregador ampliat, mira telescòpica, culata lleugera |
-| Mauser M43 | mira telescòpica, gallet sensible, culata lleugera |
-| Dragunov SVD | carregador ampliat, gallet sensible, culata lleugera |
-| Winchester 94 | tub ampliat, mira telescòpica, gallet sensible |
-| Remington 870 | canó retallat, tub ampliat, punt vermell, gallet sensible |
+| Uzi | silenciador, carregador ampliat; **mires:** punt vermell |
+| MP5 | silenciador, carregador ampliat; **mires:** punt vermell, nocturna |
+| AK-47 | carregador ampliat, culata lleugera; **mires:** punt vermell, nocturna, tèrmica |
+| M4A1 | silenciador, carregador ampliat; **mires:** punt vermell, variable, nocturna, tèrmica |
+| CETME C | carregador ampliat, culata lleugera; **mires:** punt vermell, telescòpica, variable, nocturna, tèrmica |
+| Mauser M43 | gallet sensible, culata lleugera; **mires:** telescòpica, variable, nocturna, tèrmica |
+| Dragunov SVD | carregador ampliat, gallet sensible, culata lleugera; **mires:** PSO-1 (de fàbrica), variable, nocturna, tèrmica |
+| Winchester 94 | tub ampliat, gallet sensible; **mires:** telescòpica, variable |
+| Remington 870 | canó retallat, tub ampliat, gallet sensible; **mires:** punt vermell |
 | Matxet | fil esmolat, mànec de cuir |
 | Katana | fil esmolat, mànec de cuir |
 | Taser X26 | condensador, bateria ràpida |
@@ -56,6 +56,9 @@ d'atac. La resta fan un tret o un cop per pulsació.
 | Tub ampliat | Bales +50 %; pes +0,3 kg | Mecànica 20 |
 | Punt vermell | Mal +1,0; crític +5 %; dispersió −30 %; pes +0,2 kg | Mecànica 30 |
 | Mira telescòpica | Mal +4,0; crític +8 %; dispersió −40 %; pes +0,5 kg | Mecànica 40 |
+| Mira variable | Mal +2,0; crític +10 %; dispersió −50 %; pes +0,7 kg | Mecànica 75 |
+| Visió nocturna | Crític +6 %; dispersió −30 %; pes +0,9 kg | Mecànica 75 |
+| Mira tèrmica | Crític +8 %; dispersió −30 %; pes +0,8 kg | Mecànica 80 |
 | Gallet sensible | Cadència +20 % | Mecànica 30 |
 | Culata lleugera | Recàrrega −20 %; pes -0,8 kg | Mecànica 20 |
 | Fil esmolat | Mal +4,0; crític +4 % | Mecànica 10 |
@@ -63,13 +66,37 @@ d'atac. La resta fan un tret o un cop per pulsació.
 | Condensador | Mal +6,0; multiplicador de crític +0,4; pes +0,2 kg | Electrònica 30 |
 | Bateria ràpida | Cadència +30 %; pes +0,2 kg | Electrònica 20 |
 
-Les modificacions canvien les estadístiques, no el model. El silenciador no fa el
+## Mires
+
+Cada arma porta **una sola mira**. En muntar-ne una altra, la que hi havia va a
+l'**armari de mires** del banc i es pot tornar a muntar sense gastar materials. La
+mira es veu a l'arma, tant en primera persona com a la fitxa 3D.
+
+| Mira | Augments | Abast del tret | Què té d'especial |
+|---|---|---|---|
+| Punt vermell | – (visor obert) | el de l'arma | punt lluminós; no tapa la vista |
+| PSO-1 (Dragunov) | ×4 | 180 m | retícula amb corba per mesurar una persona; no es fabrica ni es treu |
+| Telescòpica | ×4 | 180 m | creu fina |
+| Variable | ×3 / ×6 / ×12 | 300 m | telèmetre: diu els metres fins al que hi ha al centre |
+| Visió nocturna | ×2 / ×4 | 200 m | aclareix la foscor i encén un focus infraroig que només veu qui hi mira |
+| Tèrmica | ×2 / ×5 | 200 m | la gent i les bèsties brillen; les màquines poc i els morts gens. Les parets tapen |
+
+La variable, la nocturna i la tèrmica són de final de partida: posant **tots** els punts a
+Mecànica, el 75 s'assoleix al nivell 14 i el 80 al 15. La història principal acaba entre
+el nivell 7 i el 10, o sigui que arriben amb les ciutats, els viatges i els encàrrecs.
+
+Com s'hi apunta i on viu el codi: [[Mecàniques del joc]], apartat *Mires*.
+
+## Altres modificacions
+
+La resta de modificacions canvien les estadístiques, no el model. El silenciador no fa el
 tret més discret per als enemics: el joc encara no té cap mecànica de soroll.
 
 ## On viu cada cosa
 
 - **Estadístiques i textos:** `scripts/weapon_catalog.gd` (`WeaponCatalog`).
 - **Modificacions i desmuntatge:** `scripts/weapon_mod_catalog.gd` (`WeaponModCatalog`).
+- **Mires:** `scripts/weapon_optics.gd` (`WeaponOptics`): augments, visió, retícula, abast i on es colla a cada arma.
 - **Models i textures:** `build_weapons.py`, amb els constructors a
   `weapons_pistols.py`, `weapons_rifles.py` i `weapons_blades.py` ([[Assets hero de la Fase C]]).
 - **Icones:** `assets/Icons/Weapons/`, renderitzades del mateix model amb `build_weapon_icons.py`.

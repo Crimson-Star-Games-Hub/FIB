@@ -61,6 +61,8 @@ const AIM_POS_OVERRIDES := {
 ## Gir de les fulles sobre el seu eix (radians). Van de cantell respecte de la
 ## càmera i, sense girar-les, només se'n veuria una línia.
 const BLADE_SPIN := {&"matxet": 0.95, &"katana": 0.85}
+## Part del balanceig de repòs que queda en apuntar: l'ull ha de seguir la mira.
+const AIM_SWAY := 0.25
 ## Postura d'apuntar de la Quitapenas. Com que és una barra llarga, s'inclina cap
 ## endavant perquè quedi baixa i no sembli flotar.
 const THROW_AIM_POS := Vector3(0.12, -0.18, -0.40)
@@ -193,12 +195,12 @@ func _process(delta: float) -> void:
 		sin(_sway_time * 1.2) * 0.004,
 		sin(_sway_time * 1.9) * 0.004,
 		0.0
-	)
+	) * (AIM_SWAY if _aiming else 1.0)
 	_sway.rotation = Vector3(
 		sin(_sway_time * 0.8) * 0.010,
 		sin(_sway_time * 1.1) * 0.012,
 		0.0
-	)
+	) * (AIM_SWAY if _aiming else 1.0)
 	# Postura de repòs, de bloqueig o d'apuntar. No interferim amb l'animació
 	# d'atac ni amb la de recàrrega.
 	if _model != null and not _reloading and (_swing == null or not _swing.is_running()):
@@ -261,9 +263,9 @@ func refresh() -> void:
 	_rest_rot = MELEE_REST_ROT if upright else RANGED_REST_ROT
 	if melee and MELEE_REST_OVERRIDES.has(model_id):
 		_rest_pos = MELEE_REST_OVERRIDES[model_id]
-	_aim_pos = AIM_POS_OVERRIDES.get(
+	_aim_pos = WeaponOptics.aim_position(weapon, AIM_POS_OVERRIDES.get(
 		model_id, AIM_POS_STOCK if STOCKED_IDS.has(model_id) else AIM_POS
-	)
+	))
 	_reload_pos = RELOAD_COMPACT_POS if COMPACT_IDS.has(model_id) else RELOAD_DOWN_POS
 	_model.position = _rest_pos
 	_model.rotation = _rest_rot
@@ -276,6 +278,7 @@ func refresh() -> void:
 	if hero_model != null:
 		hero_model.rotation.y = float(BLADE_SPIN.get(model_id, 0.0))
 		_model.add_child(hero_model)
+		WeaponOptics.fit(hero_model, weapon)
 	elif pack_model != null:
 		_model.add_child(pack_model)
 	else:
@@ -309,6 +312,13 @@ func set_aiming(on: bool) -> void:
 ## Cert mentre el viewmodel mostra la postura d'apuntar.
 func is_aiming() -> bool:
 	return _aiming
+
+
+## Amb l'ull a la mira l'arma no es veu: taparia la imatge augmentada.
+func set_scoped(on: bool) -> void:
+	_sway.visible = not on
+	if is_instance_valid(_casings):
+		_casings.visible = not on
 
 
 ## Baixa l'arma mentre el jugador s'esprinta.

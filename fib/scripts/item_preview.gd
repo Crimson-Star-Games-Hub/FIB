@@ -54,11 +54,15 @@ func show_item(def: ItemDef) -> bool:
 	var id: StringName = def.id if def != null else &""
 	if id == _shown and _pivot.get_child_count() > 0:
 		return true
+	return show_model(id, ItemModel.make(def), ItemModel.display_yaw(def) if def != null else 0.0)
+
+
+## Mostra un model qualsevol (`id` només serveix per no tornar-lo a muntar).
+func show_model(id: StringName, model: Node3D, yaw: float) -> bool:
 	_shown = id
 	for old in _pivot.get_children():
 		_pivot.remove_child(old)
 		old.queue_free()
-	var model := ItemModel.make(def)
 	if model == null:
 		_update_rendering()
 		return false
@@ -66,7 +70,7 @@ func show_item(def: ItemDef) -> bool:
 	# Les potes d'un aixecament o d'una animació no han de moure el centre.
 	var box := ItemModel.bounds(model)
 	model.position -= box.get_center()
-	_base_yaw = ItemModel.display_yaw(def)
+	_base_yaw = yaw
 	_time = 0.0
 	_drag = 0.0
 	_pivot.rotation.y = _base_yaw
