@@ -1,24 +1,22 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "casa_intrusio_suborn_40",
   "display_name": "Propietari",
   "start_node": "inici",
   "nodes": {
     "inici": {
-      "text": "Aquesta casa no és teva. Què hi fas, aquí dins?\n\nS'ha quedat entre tu i la porta, amb els braços creuats.",
-      "paragraph_speakers": ["Propietari", "narrador"],
+      "text": "Aquesta casa no és teva. Què hi fas, aquí dins?",
       "choices": [
-        {"label": "Sortir de la casa ara mateix.", "next": null, "action": "leave_house"},
+        {"label": "[ Sortir de la casa ]", "next": null, "action": "leave_house"},
         {"label": "No penso marxar. (ATACAR)", "next": null, "action": "combat"},
-        {"label": "[ 40 Vaines ] Pren això i oblida't de mi.", "condition": {"vaines": 40}, "effects": [{"spend_vaines": 40}, {"flag": "casa_suborn_acceptat", "value": true}], "next": "suborn"}
+        {"label": "[ 40 Vaines ] Agafa això i oblida't de mi.", "condition": {"vaines": 40}, "effects": [{"spend_vaines": 40}, {"flag": "casa_suborn_acceptat", "value": true}], "next": "suborn"}
       ]
     },
     "suborn": {
-      "text": "Quaranta. Ni una menys.\n\nCompta els diners dues vegades i se'ls guarda.\n\nAgafa el que vulguis, però si tornes a entrar sense pagar, no serà tan fàcil.",
-      "paragraph_speakers": ["Propietari", "narrador", "Propietari"],
+      "text": "Quaranta. Ni una menys.\n\nAgafa el que vulguis, però si tornes a entrar sense pagar, no serà tan fàcil.",
       "choices": [
-        {"label": "Sortir de la casa.", "next": null, "action": "leave_house"},
-        {"label": "Quedar-me a remenar.", "next": null}
+        {"label": "[ Sortir de la casa ]", "next": null, "action": "leave_house"},
+        {"label": "[ Quedar-se a furgar ]", "next": null}
       ]
     }
   }

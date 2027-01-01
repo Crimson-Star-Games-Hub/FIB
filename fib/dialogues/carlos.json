@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "carlos",
   "drone_topic": "evasiu",
   "display_name": "Carlos",
@@ -292,7 +292,7 @@
 	"successio_andres_carlos_falta": {
 	  "speaker": "Carlos",
 	  "no_drone_topic": true,
-	  "text": "Així que la parròquia vol el meu despatx... Però el Sargento i els seus homes encara responen a l'Alcalde, no a la teva església.\n\nSi aquest capellà vol quedar-se amb El Raso, haurà de convèncer a aquests desgraciats. No comptis amb mi per fer-li la feina.",
+	  "text": "Així que la parròquia vol el meu despatx... Però el Sargento i els seus homes encara responen a l'Alcalde, no a la teva església.\n\nSi aquest capellà vol quedar-se amb El Raso, haurà de convèncer aquests desgraciats. No comptis amb mi per fer-li la feina.",
 	  "choices": [
 		{"label": "Ho entenc.", "next": null}
 	  ]
@@ -321,7 +321,7 @@
 	"successio_andres_carlos_no": {
 	  "speaker": "Carlos",
 	  "no_drone_topic": true,
-	  "text": "No em donis lliçons de lleialtat, nàufrag. Jo vaig netejar aquest poble de Vàndalos quan tu encara no sabies que existia.\n\nPerò no soc un suïcida. Si el poble i la guàrdia estan amb el capellà, jo no penso morir per un poble que no vol ser salvat.",
+	  "text": "No em donis lliçons de lleialtat, nàufrag. Jo vaig netejar aquest poble de Vàndalos quan tu encara no sabies que existia.\n\nPerò no sóc un suïcida. Si el poble i la guàrdia estan amb el capellà, jo no penso morir per un poble que no vol ser salvat.",
 	  "choices": [
 		{"label": "Llavors queda't com a cap de la guàrdia de la parròquia. Defensaràs el poble.", "next": "successio_andres_carlos_si", "effects": [{"flag": "successio_andres_carlos_via", "value": "pacte_fallit"}, {"flag": "successio_andres_carlos_condicio", "value": true}]},
 		{"label": "M'ho pensaré.", "next": null}
@@ -384,7 +384,7 @@
 	"successio_garcia_carlos_pitch": {
 	  "speaker": "Carlos",
 	  "no_drone_topic": true,
-	  "text": "El Sargento ha donat la seva paraula per seure a la mateixa taula que els Vàndalos. Increïble que tant patètics i dèbils poden ser aquesta gent de vegades.\n\nTant me fa qui t'hagi posat la idea al cap. Jo no penso entregar l'Ajuntament a aquesta colla de veïns i capellans mentre en Javier conserva les armes.\n\nNo tornarem a repetir errors del passat. No us ho permetré.",
+	  "text": "El Sargento ha donat la seva paraula per seure a la mateixa taula que els Vàndalos. Increïble que aquesta gent pugui ser tan patètica i dèbil de vegades.\n\nTant me fa qui t'hagi posat la idea al cap. Jo no penso entregar l'Ajuntament a aquesta colla de veïns i capellans mentre en Javier conserva les armes.\n\nNo tornarem a repetir errors del passat. No us ho permetré.",
 	  "choices": [
 		{"label": "[ Autoritat 14 ] La guàrdia no et pertany. Si acceptes el consell, la manaràs tu; si no, la manarà un altre.", "check": {"attr": "autoritat", "min": 14}, "next": "successio_garcia_carlos_cedit", "next_fail": "successio_garcia_carlos_no", "effects": [{"flag": "successio_garcia_carlos_via", "value": "cedit"}], "fail_effects": [{"flag": "successio_garcia_carlos_fallit", "value": true}]},
 		{"label": "El consell et necessita al capdavant de la guàrdia. Defensa el poble, no un despatx.", "next": "successio_garcia_carlos_si", "effects": [{"flag": "successio_garcia_carlos_via", "value": "pacte"}]},

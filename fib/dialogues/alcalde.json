@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "alcalde",
   "display_name": "Alcalde",
   "start_node": "primer",
@@ -74,22 +74,22 @@
 	},
 	"proposta": {
 	  "speaker": "Alcalde",
-	  "text": "Aquí som uns ferms creients en el Quid Pro Quo: tu m'ajudes, jo t'ajudo. És l'única manera de mantenir-nos amb vida en un món com aquest.\n\nPer això tinc una proposta. Això que et diré és secret. Com m'enteri de que ho has explicat a algú, m'encarregaré personalment de que tinguis un final agònic i lent.\n\nEscolta'm bé, collons, perquè no ho repetiré. Al sud del poble, a prop de les 3 fàbriques bessones, hi ha una tapa de claveguera. Obra-la i baixa. Un cop allà, entra a un petit túnel de ventilació.\n\nAquest túnel et portarà al búnker. Segueix recte pel vestíbul fins que arribis a la sala de Control. Allà, trobaràs un vell ordinador. Posa la contrasenya d'aquest paper per entrar a l'ordinador.",
+	  "text": "Aquí som uns ferms creients en el Quid Pro Quo: tu m'ajudes, jo t'ajudo. És l'única manera de mantenir-nos amb vida en un món com aquest.\n\nPer això tinc una proposta. Això que et diré és secret. Com m'enteri de què ho has explicat a algú, m'encarregaré personalment de que tinguis un final agònic i lent.\n\nEscolta'm bé, collons, perquè no ho repetiré. Al sud del poble, a prop de les 3 fàbriques bessones, hi ha una tapa de claveguera. Obra-la i baixa. Un cop allà, entra a un petit túnel de ventilació.\n\nAquest túnel et portarà al búnker. Segueix recte pel vestíbul fins que arribis a la sala de Control. Allà, trobaràs un vell ordinador. Posa la contrasenya d'aquest paper per entrar a l'ordinador.",
 	  "choices": [
 		{"label": "I què vols que hi faci allà dintre?", "next": "inhibidor"},
-		{"label": "Que m'estàs dient? Estàs boig?", "next": "boig"}
+		{"label": "Què m'estàs dient? Estàs boig?", "next": "boig"}
 	  ]
 	},
 	"inhibidor": {
 	  "speaker": "Alcalde",
-	  "text": "Llavors, vull que encenguis l'Inhibidor. Només així tant jo com el Raso podran estar segur del tot.\n\nDe normal, aquesta és una tasca en què només confiaria en mi mateix per portar a terme. Però no la puc realitzar ara mateix.",
+	  "text": "Llavors, vull que encenguis l'Inhibidor. Només així tant jo com el Raso podran estar segurs del tot.\n\nDe normal, aquesta és una tasca en què només confiaria en mi mateix per portar a terme. Però no la puc realitzar ara mateix.",
 	  "choices": [
 		{"label": "Continuar.", "next": "precheck"}
 	  ]
 	},
 	"boig": {
 	  "speaker": "Alcalde",
-	  "text": "No em toquis els ous. Tot es revelarà quan toqui.\n\nCreu-me, en condicions normals no t'enviaria allà.\n\nL'únic que has de saber és que vull que encenguis l'Inhibidor. Només així tant jo com el Raso podran estar segur del tot.\n\nHauràs de confiar en mi.\n\nReconeixeràs l'Inhibidor fàcilment, espero.",
+	  "text": "No em toquis els ous. Tot es revelarà quan toqui.\n\nCreu-me, en condicions normals no t'enviaria allà.\n\nL'únic que has de saber és que vull que encenguis l'Inhibidor. Només així tant jo com el Raso podran estar segurs del tot.\n\nHauràs de confiar en mi.\n\nReconeixeràs l'Inhibidor fàcilment, espero.",
 	  "choices": [
 		{"label": "Continuar.", "next": "precheck"}
 	  ]
@@ -196,7 +196,7 @@
 	},
 	"auth_fail": {
 	  "speaker": "Alcalde",
-	  "text": "[ FRACÀS ] Tothom està en perill en aquest món decrèpit. I no soc l'excepció.",
+	  "text": "[ FRACÀS ] Tothom està en perill en aquest món decrèpit. I no sóc l'excepció.",
 	  "choices": [
 		{"label": "Continuar.", "next": "precheck"}
 	  ]
@@ -286,7 +286,7 @@
 	},
 	"drons": {
 	  "speaker": "Alcalde",
-	  "text": "He fet enfadar a gent poderosa. Gent amb un poder que no et pots ni imaginar. I una de les seves armes són aquests drons.\n\nEra una peça clau en el seu engranatge. Un alt càrrec. Però vaig desertar. Me'n vaig anar.\n\nNo ho podien permetre. Per una banda, demostrava debilitat, i estan obsessionats amb la perfecció.\n\nPer l'altra, sé secrets que els poden fer molt mal.",
+	  "text": "He fet enfadar gent poderosa. Gent amb un poder que no et pots ni imaginar. I una de les seves armes són aquests drons.\n\nEra una peça clau en el seu engranatge. Un alt càrrec. Però vaig desertar. Me'n vaig anar.\n\nNo ho podien permetre. Per una banda, demostrava debilitat, i estan obsessionats amb la perfecció.\n\nPer l'altra, sé secrets que els poden fer molt mal.",
 	  "choices": [
 		{"label": "De quina organització estàs parlant?", "next": "drons_1"},
 		{"label": "Collons, vaja putada.", "next": "drons_2"}
@@ -345,7 +345,7 @@
 	},
 	"atac": {
 	  "speaker": "Alcalde",
-	  "text": "Sí. Els mateixos, per motius diferents. A mi per desertor, i al vaixell, per la tecnologia que s'hi trobava. És una tecnologia clau que ajudarà al Tecnat a contratacar contra els responsables dels atacs en drons.\n\nAquesta valuosa tecnologia estava al vaixell. Una mercaderia més. Dubto que ningú al vaixell, ni el mateix capità, fos conscient del que estaven transportant.\n\nL'objectiu era transportar-lo amb el màxim de secretisme possible. Però d'alguna forma es van enterar que estava al vaixell. I, altre cop, no podien permetre que arribés al destí.",
+	  "text": "Sí. Els mateixos, per motius diferents. A mi per desertor, i al vaixell, per la tecnologia que s'hi trobava. És una tecnologia clau que ajudarà el Tecnat a contraatacar contra els responsables dels atacs en drons.\n\nAquesta valuosa tecnologia estava al vaixell. Una mercaderia més. Dubto que ningú al vaixell, ni el mateix capità, fos conscient del que estaven transportant.\n\nL'objectiu era transportar-lo amb el màxim de secretisme possible. Però d'alguna forma es van enterar que estava al vaixell. I, altre cop, no podien permetre que arribés al destí.",
 	  "choices": [
 		{"label": "Per què volia el Tecnat aquesta tecnologia?", "next": "tecnat"}
 	  ]

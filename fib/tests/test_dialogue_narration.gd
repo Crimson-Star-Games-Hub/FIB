@@ -164,7 +164,7 @@ func test_capella_public_events_have_no_narrator_and_use_visual_beats() -> void:
 	for raw_beat in act_beats:
 		var beat2: Dictionary = raw_beat as Dictionary
 		if String(beat2.get("speaker", "")) == "dona_gran" \
-				and String(beat2.get("text", "")).contains("No volem canviar un Alcalde per un rector"):
+				and String(beat2.get("text", "")).contains("canviar un Alcalde per un rector"):
 			woman_line = true
 	assert_true(woman_line, "La dona gran ha de dir la seva frase com un personatge real")
 	var act: Dictionary = nodes.get("successio_andres_acte", {}) as Dictionary

@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "caos_control",
   "drone_topic": "ignorant",
   "display_name": "Vigilante de carreteres",
@@ -17,7 +17,7 @@
     },
     "pista": {
       "speaker": "Vigilante",
-      "text": "A Ciudad Caos. El primer que trobaràs és El Arrabal: un mercat, una posada i prou. A partir d'allà cadascú es busca la vida, i qui et digui que hi mana et menteix.",
+      "text": "A Ciudad Caos. El primer que trobaràs és El Arrabal: un mercat, una posada i poc més. \n\nA partir d'allà cadascú es busca la vida, i si algú et diu que mana et menteix.",
       "choices": [
         {"label": "I si vull anar més enllà?", "next": "lluny"},
         {"label": "Adéu.", "next": null}
@@ -25,7 +25,7 @@
     },
     "lluny": {
       "speaker": "Vigilante",
-      "text": "A peu? No. Passada la ciutat hi ha dies sencers sense aigua ni ombra. N'he vist sortir uns quants, amb la motxilla nova i tot.\n\nQui se'n va de debò s'apunta a la caravana. Para a El Arrabal, just entrar-hi.",
+      "text": "A peu? No. Passada la ciutat hi ha dies sencers. N'he vist sortir uns quants, amb la motxilla nova i tot.\n\nQui se'n va de debò s'apunta a la caravana. Para a El Arrabal, just entrar-hi. Si no, pots mirar de buscar un cotxe. Així podràs recórrer els quilòmetres que hi ha.",
       "choices": [
         {"label": "On porta, aquesta carretera?", "next": "pista"},
         {"label": "Adéu.", "next": null}

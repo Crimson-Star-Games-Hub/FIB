@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "vandal_guarda",
   "display_name": "Vàndal vigilant",
   "start_node": "refus",
@@ -12,21 +12,21 @@
       "speaker": "Vàndal vigilant",
       "text": "Alto. Aquí no hi tens res a fer.",
       "choices": [
-        {"label": "Adéu.", "next": null}
+        {"label": "Me'n vaig, perdona.", "next": null}
       ]
     },
     "refus": {
       "speaker": "Vàndal vigilant",
       "text": "Alto. Aquí no hi tens res a fer. Torna per on has vingut.",
       "choices": [
-        {"label": "Adéu.", "next": null}
+        {"label": "Me'n vaig, perdona.", "next": null}
       ]
     },
     "pitch": {
       "speaker": "Vàndal vigilant",
-      "text": "Alto. I tu qui ets? ... El foraster de l'Alcalde, oi? Des que el vell se n'ha anat, el poble és un formiguer.\n\nSi vols parlar amb en Javier, passa. Però deixa les armes a la vista i no facis cap moviment estrany.",
+      "text": "Alto. I tu qui ets? ... El foraster de l'Alcalde, oi? Des que el vell se n'ha anat, el poble deu ser un desastre absolut.\n\nSi vols parlar amb en Javier, passa. Però deixa les armes a la vista i no facis cap moviment estrany.",
       "text_variants": [
-        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "Alto. I tu qui ets? ... El foraster de l'Alcalde, oi? Des que el vell és mort, el poble és un formiguer.\n\nSi vols parlar amb en Javier, passa. Però deixa les armes a la vista i no facis cap moviment estrany."}
+        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "Alto. I tu qui ets? ... El foraster de l'Alcalde, oi? Des que el vell és mort, el poble deu ser un desastre absolut.\n\nSi vols parlar amb en Javier, passa. Però deixa les armes a la vista i no facis cap moviment estrany."}
       ],
       "choices": [
         {"label": "Vinc a parlar amb en Javier.", "next": "obert", "effects": [{"flag": "camp_permis_pas", "value": true}]},
@@ -37,14 +37,14 @@
     },
     "javier_info": {
       "speaker": "Vàndal vigilant",
-      "text": "El líder. Quan l'Alcalde i en Carlos van caure sobre nosaltres, ell ens va treure del poble. Des d'aleshores no ha deixat que ningú ens torni a fer fora.",
+      "text": "El líder. Quan l'Alcalde i en Carlos van assessinar-nos a traició, ell ens va treure del poble. I ens ha mantingut vius i forts des d'aleshores.",
       "choices": [
         {"label": "Tornar.", "next": "pitch"}
       ]
     },
     "javier_perque": {
       "speaker": "Vàndal vigilant",
-      "text": "Perquè quan l'Alcalde i en Carlos van caure sobre nosaltres, ell es va quedar darrere perquè els altres poguéssim fugir. Va perdre la casa igual que nosaltres, i encara té espatlla per carregar els qui no poden caminar.\n\nNo és un sant. Però amb ell sabem on som. Amb l'Alcalde, mai.",
+      "text": "Ell es va quedar darrere perquè els altres poguéssim fugir. Va perdre la casa igual que nosaltres, però va continuar, i ens va liderar quan no ens quedava res.\n\nLi dec la vida. I per això, el seguiré fins on faci falta.",
       "choices": [
         {"label": "Tornar.", "next": "pitch"}
       ]

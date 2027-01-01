@@ -5,9 +5,17 @@
   "display_name": "María",
   "start_node": "por",
   "condition_start": [
+    {"condition": {"flag": "motel_executat", "value": true}, "node": "alliberada_espantada"},
     {"condition": {"flag": "motel_maria_alliberada", "value": true}, "node": "alliberada"}
   ],
   "nodes": {
+    "alliberada_espantada": {
+      "speaker": "María",
+      "text": "No t'acostis... si us plau. T'he vist. Li has pres la pistola somrient i després... després l'has mort com si res.\n\nL'Elías dirà que ets un artista. Jo només vull que no em miris així.",
+      "choices": [
+        {"label": "Ja estàs lliure. No et faré res.", "next": null}
+      ]
+    },
     "alliberada": {
       "speaker": "María",
       "text": "Gràcies... Ja puc tornar a la barra. L'Elías diu que et pagarà, però no hi confiïs gaire.\n\nI no tornis a l'habitació 3: fa pudor de whisky i de decisions dolentes.",
@@ -27,7 +35,8 @@
     },
     "consell": {
       "speaker": "María",
-      "text": "No li diguis que no. Li agrada que li diguin que sí.\n\nI no li tombis l'esquena: porta un ganivet a la bota. Sempre l'ha portat. Fins i tot quan somreia.",
+      "effects": [{"flag": "motel_maria_avis", "value": true}],
+      "text": "No li diguis que no. Li agrada que li diguin que sí. Si l'escoltes i li dones la raó, es calma... i baixa la guàrdia.\n\nI no li tombis l'esquena: porta un ganivet a la bota. Sempre l'ha portat. Fins i tot quan somreia. Si et dona la pistola, és perquè ja té la mà a la bota.",
       "choices": [
         {"label": "Ho recordaré.", "next": "gracies"},
         {"label": "Ja m'ho pensaré.", "next": null}

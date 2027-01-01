@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "raso_vei",
   "drone_topic": "ha_sentit",
   "display_name": "Veïnat de El Raso",
@@ -11,9 +11,9 @@
   "nodes": {
     "alcalde_marxat": {
       "speaker": "Veïnat de El Raso",
-      "text": "Ara que l'Alcalde ha marxat, no sé què serà del Raso. Sempre ens havia mantingut units, o almenys espantats.\n\nSuposo que haurem d'aprendre a sobreviure sense ell.",
+      "text": "Ara que l'Alcalde ha marxat, no sé què serà del Raso. Sempre ens havia mantingut units. O espantats a vegades.\n\nSuposo que haurem d'aprendre a sobreviure sense ell.",
       "text_variants": [
-        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "Ara que l'Alcalde és mort, no sé què serà del Raso. Sempre ens havia mantingut units, o almenys espantats.\n\nSuposo que haurem d'aprendre a sobreviure sense ell."}
+        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "Ara que l'Alcalde és mort, no sé què serà del Raso. Sempre ens havia mantingut units. O espantats a vegades.\n\nSuposo que haurem d'aprendre a sobreviure sense ell."}
       ],
       "choices": [
         {"label": "Què en saps, de la marxa?", "condition": {"flag": "alcalde_mort", "value": false}, "next": "alcalde_marxat_2"},
@@ -24,7 +24,7 @@
     },
     "successio_opina": {
       "speaker": "Veïnat de El Raso",
-      "text": "Jo no vull amo. Però si n'he de triar un, que no ens torni a posar la por al cos.\n\nEl Doctor em va curar el braç fa dos hiverns; el Rector ens dona de menjar; i en Carlos, almenys, fa callar els que criden. Javier seria tornar a començar una cosa que ja ens va fer mal.",
+      "text": "Jo no vull amo. Però si n'he de triar un, que no ens torni a posar la por al cos.\n\nEl Doctor em va curar el braç fa dos hiverns; el Rector ens dona de menjar; i en Carlos almenys destrueix les amenaces.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
@@ -38,7 +38,7 @@
     },
     "greeting": {
       "speaker": "Veïnat de El Raso",
-      "text": "Encara ets viu... Per aquí ja no passa gairebé ningú des que va marxar l'últim vaixell. Nosaltres ens vam quedar perquè no teníem enlloc on anar.",
+      "text": "Encara ets viu... Per aquí ja no passa gairebé ningú.",
       "choices": [
         {"label": "Com us ho feu per sobreviure?", "next": "sobreviure"},
         {"label": "Què ha passat amb l'hospital?", "next": "hospital"},
@@ -49,14 +49,14 @@
     },
     "radio": {
       "speaker": "Veïnat de El Raso",
-      "text": "Els traginers ho diuen: a Ciudad Caos, a l'Ensanche, hi ha una dona que aixeca una torre de formigó peça a peça i munta ràdios que semblen temples. Vol parlar amb el Tecnat, diuen. Boja, però si algú sap fer una ràdio que arribi lluny, és ella.",
+      "text": "Oh no, un altre boig més d'aquests. Estàs de sort per això. \n\nEl traginer m'ho va dir: a Ciudad Caos, a l'Ensanche, hi ha una dona que està construint una torre de formigó i es dedica a muntar tot d'aparells electrònics estranys. \n\nBoja també, si m'ho preguntes a mi. Però si algú sap fer una ràdio que arribi lluny, és ella.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },
     "passat": {
       "speaker": "Veïnat de El Raso",
-      "text": "Abans manaven els Vàndalos. Una colla de saquejadors que et prenien fins i tot el nom si te'l podien vendre.\n\nPerò un dia van arribar l'Alcalde i en Carlos. No sé com ho van fer, i la veritat és que no ho vull saber. La majoria dels Vàndalos van desaparèixer en poques setmanes. Els pocs que van quedar es van amagar a les afores i, des d'aleshores, no s'han atrevit a tornar.\n\nNingú no sap qui són, l'Alcalde i en Carlos. D'on venen, què volen... res.",
+      "text": "Abans manaven els Vàndalos. Una colla de saquejadors.\n\nPerò un dia van arribar l'Alcalde i en Carlos. No sé com ho van fer, i la veritat és que no ho vull saber. La majoria dels Vàndalos van desaparèixer. Els pocs que van quedar es van amagar a les afores i, des d'aleshores, no s'han atrevit a tornar.\n\nNingú no sap qui són, l'Alcalde i en Carlos. D'on venen, què volen... res.",
       "choices": [
         {"label": "I tu què creus que volen?", "next": "passat_opinio"},
         {"label": "Adéu.", "next": null}
@@ -64,21 +64,21 @@
     },
     "passat_opinio": {
       "speaker": "Veïnat de El Raso",
-      "text": "Menjar calent i que ningú els discuteixi. Com tots. L'única diferència és que ells ho aconsegueixen.",
+      "text": "Que ningú els discuteixi. I ells ho han aconseguit. Tenen el control d'aquest poble, sense cap oposició organitzada.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },
     "sobreviure": {
       "speaker": "Veïnat de El Raso",
-      "text": "Amb el que deixen els saquejadors. Mira els contenidors de la plaça, però no esperis trobar res de bo. Tot el que valia alguna cosa fa anys que va desaparèixer.",
+      "text": "Amb el que trobem, conreem i el que pesquem. Tot el que valia alguna cosa fa anys que va desaparèixer, les verdures fan fàstic, i ja quasi no hi ha peix.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },
     "hospital": {
       "speaker": "Veïnat de El Raso",
-      "text": "Gairebé tots els metges se'n van anar quan van veure que no podien fer-hi res. Ara l'Hospital General és gairebé buit. Si hi entres, no et quedis a les sales del fons.",
+      "text": "Gairebé tots els metges se'n van anar. Ara l'Hospital General és gairebé buit.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

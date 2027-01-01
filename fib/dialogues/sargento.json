@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "sargento",
   "drone_topic": "evasiu",
   "display_name": "Sargento",
@@ -51,7 +51,7 @@
 	},
 	"sargento_carlos_si": {
 	  "speaker": "Sargento",
-	  "text": "Això és tot el que volia sentir. Fa anys que ho demanàvem, però l'Alcalde sempre deia que no era el moment.\n\nDiga-li a en Carlos que el Sargento i els seus homes estan amb ell. I que quan doni l'ordre d'entrar al bosc, serem els primers.",
+	  "text": "Això és tot el que volia sentir. Fa anys que ho demanàvem, però l'Alcalde sempre deia que no era el moment.\n\nDigues-li a en Carlos que el Sargento i els seus homes estan amb ell. I que quan doni l'ordre d'entrar al bosc, serem els primers.",
 	  "effects": [{"flag": "successio_carlos_sargento", "value": true}],
 	  "choices": [
 		{"label": "Li diré.", "next": null}
@@ -59,7 +59,7 @@
 	},
 	"sargento_garcia_truca": {
 	  "speaker": "Sargento",
-	  "text": "El Doctor vol que vagi a seure amb els Vàndalos... Que coi has begut? O t'has donat un cop al cap? Érem els seus esclaus fa deu anys, per l'amor de Déu!.\n\nSi el metge vol una treva, que em garanteixi que cap Vàndalo no posarà un peu al poble amb una arma. Digue'm per què m'hauria de fiar de la seva paraula.",
+	  "text": "El Doctor vol que vagi a seure amb els Vàndalos... Que coi has begut? O t'has donat un cop al cap? Érem els seus esclaus fa deu anys, per l'amor de Déu!\n\nSi el metge vol una treva, que em garanteixi que cap Vàndalo no posarà un peu al poble amb una arma. Digue'm per què m'hauria de fiar de la seva paraula.",
 	  "choices": [
 		{"label": "[ Autoritat 14 ] El poble està cansat. Vol pau. No voldràs pas contradir la voluntat del poble, no?", "check": {"attr": "autoritat", "min": 14}, "next": "sargento_garcia_si", "next_fail": "sargento_garcia_no", "effects": [{"flag": "successio_garcia_sargento_via", "value": "autoritat"}], "fail_effects": [{"flag": "successio_garcia_sargento_fallit", "value": true}]},
 		{"label": "Són pocs, desorganitzats i estan disposats a negociar. No val la pena que els teus homes morin en va.", "next": "sargento_garcia_condicional", "effects": [{"flag": "successio_garcia_sargento_via", "value": "condicional"}]},
@@ -88,7 +88,7 @@
 	},
 	"sargento_garcia_si": {
 	  "speaker": "Sargento",
-	  "text": "No m'agrada, però tens raó en una cosa: si en Carlos arrasa el camp, moriran homes meus. Digues al Doctor que el Sargento no baixarà la guàrdia, però que seurà a la taula. Una vegada. I amb les armes a la vista.\n\nPerò t'ho aviso: si el metge vol que la treva duri, en Carlos també haurà d'acceptar-la. Ell era la mà dreta de l'Alcalde, i al final és qui té el control de l'Ajuntament.",
+	  "text": "No m'agrada, però tens raó en una cosa: si en Carlos arrassa el camp, moriran homes meus. Digues al Doctor que el Sargento no baixarà la guàrdia, però que seurà a la taula. Una vegada. I amb les armes a la vista.\n\nPerò t'ho aviso: si el metge vol que la treva duri, en Carlos també haurà d'acceptar-la. Ell era la mà dreta de l'Alcalde, i al final és qui té el control de l'Ajuntament.",
 	  "text_variants": [
 		{"condition": {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}, "text": "No m'agrada, però tens raó en una cosa: el poble està cansat i els meus homes no volen morir per defensar un despatx buit. Digues al Doctor que el Sargento no baixarà la guàrdia, però que seurà a la taula. Una vegada. I amb les armes a la vista.\n\nPerò t'ho aviso: la guàrdia seurà a la taula, però si el metge vol que la treva duri, el consell també haurà de respondre per nosaltres."}
 	  ],
@@ -102,9 +102,9 @@
 	},
 	"sargento_garcia_fet": {
 	  "speaker": "Sargento",
-	  "text": "Ja li he dit al Doctor que seurem a la taula. Però diga-li a en Javier que el Sargento no baixarà les armes abans d'hora.\n\nI a tu: si vols que la guàrdia et faci cas, primer fes que en Carlos accepti el consell.",
+	  "text": "Ja li he dit al Doctor que seurem a la taula. Però digues-li a en Javier que el Sargento no baixarà les armes abans d'hora.\n\nI a tu: si vols que la guàrdia et faci cas, primer fes que en Carlos accepti el consell.",
 	  "text_variants": [
-		{"condition": {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}, "text": "Ja li he dit al Doctor que seurem a la taula. Diga-li a en Javier que el Sargento no baixarà les armes abans d'hora.\n\nEn Carlos ja no hi és. La guàrdia respondrà directament davant del consell."}
+		{"condition": {"any": [{"flag": "carlos_mort", "value": true}, {"flag": "successio_andres_carlos_exiliat", "value": true}]}, "text": "Ja li he dit al Doctor que seurem a la taula. Digues-li a en Javier que el Sargento no baixarà les armes abans d'hora.\n\nEn Carlos ja no hi és. La guàrdia respondrà directament davant del consell."}
 	  ],
 	  "choices": [
 		{"label": "Ho faré.", "next": null}
@@ -171,7 +171,7 @@
 	"control_armes": {
 	  "no_drone_topic": true,
 	  "speaker": "Sargento",
-	  "text": "Alt. He sentit a parlar de tu. Has aixecat la mà contra l'Alcalde o contra els seus homes.\n\nAquí dins no entra ningú armat. Deixa l'arma o t'hi faré deixar.",
+	  "text": "Alt. He sentit parlar de tu. Has aixecat la mà contra l'Alcalde o contra els seus homes.\n\nAquí dins no entra ningú armat. Deixa l'arma o t'hi faré deixar.",
 	  "choices": [
 		{"label": "D'acord. Deixo l'arma.", "next": "desarmat", "effects": [{"unequip_weapon": true}]},
 		{"label": "No penso desarmar-me. (ATACAR)", "next": "trencar", "effects": [{"flag": "sargento_enfrontat", "value": true}], "action": "combat"},
@@ -213,7 +213,7 @@
 	"sargento_andres_si": {
 	  "speaker": "Sargento",
 	  "no_drone_topic": true,
-	  "text": "Està bé. Si la parròquia respon per les famílies de la guàrdia i el poble està darrere seu, jo no penso disparar contra la meva gent. Digua-li al Rector que el Sargento i els seus homes defensaran la parròquia i el poble.\n\nPerò que quedi clar: la guàrdia no es dissol.",
+	  "text": "Està bé. Si la parròquia respon per les famílies de la guàrdia i el poble està darrere seu, jo no penso disparar contra la meva gent. Digues-li al Rector que el Sargento i els seus homes defensaran la parròquia i el poble.\n\nPerò que quedi clar: la guàrdia no es dissol.",
 	  "effects": [
 		{"flag": "successio_andres_sargento", "value": true},
 		{"xp": 10}

@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "martinator-cmd", "origin_since": "2026-12-30", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "martinator-cmd", "origin_since": "2026-12-30", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "conserves_nuria",
   "drone_topic": "ignorant",
   "display_name": "Nuria",
@@ -19,22 +19,22 @@
     },
     "ofici": {
       "speaker": "Nuria",
-      "text": "Salem el que arriba a la costa i ho enllaunem a mà. Les naus són tancades per ordre de l'Ajuntament, o sigui que tu no ens has vist.",
+      "text": "El poc peix que ens arriba, l'enllaunem i el salem. \n\nA l'hora de fer llargs viatges, resulten molt útils i pràctiques aquestes llaunes de peix.",
       "choices": [
-        {"label": "No he vist ningú.", "next": null}
+        {"label": "Interessant.", "next": null}
       ]
     },
     "encarrec": {
       "speaker": "Nuria",
-      "text": "La cambra freda s'ha quedat sense corrent. Amb quatre bateries l'aguanto fins a l'hivern. A Hierros del Mar n'hi ha, però allà dins encara ronda alguna cosa que no dorm.",
+      "text": "La cambra freda s'ha quedat sense corrent. Amb quatre bateries l'aguanto fins a l'hivern. A Hierros del Mar n'hi ha.\n\nPerò quedes avisat, el sistema de defensa es va activar fa uns anys, i encara ningú s'ha atrevit a desactivar-lo.",
       "choices": [
-        {"label": "Te les portaré.", "effects": [{"flag": "conserves_encarrec", "value": true}], "next": null},
+        {"label": "T'ho portaré.", "effects": [{"flag": "conserves_encarrec", "value": true}], "next": null},
         {"label": "Ara no puc.", "next": null}
       ]
     },
     "corrent": {
       "speaker": "Nuria",
-      "text": "Escolta com ronca. Aquest soroll són tres famílies que sopen. Té, i això és teu.",
+      "text": "Escolta-ho! Gràcies a tu, podrem seguir treballant.\n\nAixò és per tu, com a agraïment.",
       "effects": [{"claim_quest_reward": "cambra_freda"}],
       "choices": [
         {"label": "Que aprofiti.", "next": null}
@@ -42,7 +42,7 @@
     },
     "textiles": {
       "speaker": "Nuria",
-      "text": "A Textiles Ruiz no hi entrem, que la teulada cau. Els Vàndalos sí que hi entraven: hi amagaven coses al racó del fons, darrere el teler esclafat. No sé si van tornar mai a buscar-les.",
+      "text": "A Textiles Ruiz no hi entrem, que la teulada cau. Els Vàndalos sí que hi entraven: hi amagaven coses al racó del fons, darrere el teler. No sé si van tornar mai a buscar-les.",
       "choices": [
         {"label": "Gràcies.", "next": null}
       ]

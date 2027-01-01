@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "caos_arrabal", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "caos_arrabal", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "arrabal_vecino",
   "drone_topic": "ignorant",
   "display_name": "Supervivent de Ciudad Caos",
@@ -7,7 +7,7 @@
   "nodes": {
     "greeting": {
       "speaker": "Supervivent de Ciudad Caos",
-      "text": "Si busques algú que posi ordre aquí, perds el temps. El mercat aguanta perquè a tothom li convé que hi hagi on comprar.",
+      "text": "Aquest mercat aguanta perquè a tothom li convé que hi hagi un lloc on comprar.",
       "choices": [
         {"label": "I més enllà d'El Arrabal?", "next": "barris"},
         {"label": "Adéu.", "next": null}
@@ -15,7 +15,7 @@
     },
     "barris": {
       "speaker": "Supervivent de Ciudad Caos",
-      "text": "Al Casco Viejo hi queden ruïnes i gent que resa o que pega. A l'Ensanche hi ha els que encara tenen diners, i a l'Estació, els que no tenen res de bo a fer. Jo no hi aniria de nit.",
+      "text": "Al Casco Viejo hi queden ruïnes i gent que m'espanta. A l'Ensanche hi ha els que encara tenen una mica de diners, i a l'Estació, els que no tenen res de bo a fer. Jo no hi aniria de nit.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

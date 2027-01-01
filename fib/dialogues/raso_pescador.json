@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "raso_pescador",
   "drone_topic": "ha_sentit",
   "display_name": "Pescador de El Raso",
@@ -11,9 +11,9 @@
   "nodes": {
     "alcalde_marxat": {
       "speaker": "Pescador",
-      "text": "No entenc què li ha passat a l'Alcalde, ni per què ha volgut marxar. Però li estaré sempre agraït: sense ell, El Raso fa temps que hauria desaparegut.\n\nAra l'Ajuntament aviat perdrà la llum com la resta del poble.",
+      "text": "No entenc què li ha passat a l'Alcalde, ni per què ha volgut marxar. Però li estaré sempre agraït: sense ell, El Raso fa temps que hauria caigut de nou en la pitjor de les misèries.\n\nEm sembla que l'esperança del poble s'envà, juntament amb ell.",
       "text_variants": [
-        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "Li estaré sempre agraït, a l'Alcalde: sense ell, El Raso fa temps que hauria desaparegut.\n\nAra l'Ajuntament aviat perdrà la llum com la resta del poble."}
+        {"condition": {"flag": "alcalde_mort", "value": true}, "text": "Li estaré sempre agraït, a l'Alcalde: sense ell, El Raso fa temps que hauria caigut de nou en la pitjor de les misèries.\n\nEm sembla que l'esperança del poble s'ha mort, juntament amb ell."}
       ],
       "choices": [
         {"label": "Què tens per comprar?", "next": "comerc"},
@@ -25,7 +25,7 @@
     },
     "successio_opina": {
       "speaker": "Pescador",
-      "text": "El mar no entén de líders. Però el poble sí. El Doctor Garcia és l'únic que mai no m'ha demanat res a canvi de res.\n\nSi ha de manar algú, que sàpiga escoltar. I si cal parlar amb els del bosc, millor ell que una bala.",
+      "text": "Si em preguntes, el Doctor Garcia és l'únic que mai no m'ha demanat res a canvi de res.\n\nSi ha de manar algú, que sàpiga escoltar. I potser ja ens convé arribar a un pacte amb els del bosc. Si els convencem, ens poden protegir dels altres saquejadors.",
       "choices": [
         {"label": "Què tens per comprar?", "next": "comerc"},
         {"label": "Adéu.", "next": null}
@@ -33,7 +33,7 @@
     },
     "greeting": {
       "speaker": "Pescador",
-      "text": "Aquest mercat era una gasolinera abans. Ara hi venem el poc peix que queda... i el que no és peix. El mar se'l va menjar tot, o potser ens ho vam menjar nosaltres.",
+      "text": "Aquest mercat era una gasolinera abans. Ara hi venem el peix que queda... i a vegades el que no és peix.",
       "choices": [
         {"label": "Què tens per comprar?", "next": "comerc"},
         {"label": "Encara hi ha peix?", "next": "peix"},
@@ -45,7 +45,7 @@
     },
     "passat": {
       "speaker": "Pescador",
-      "text": "Abans que arribessin l'Alcalde i en Carlos, aquí no es podia ni sortir a pescar sense pagar peatge als Vàndalos. Et prenien el peix, la barca i, si protestaves, la mà.\n\nDesprés van venir ells dos i, en un mes, els Vàndalos ja no manaven. Els que van sobreviure es van amagar terra endins. Jo no els he tornat a veure, i tant de bo segueixi així.\n\nQui són l'Alcalde i en Carlos? Ni idea. I el que no sé, no ho pregunto.",
+      "text": "Abans que arribessin l'Alcalde i en Carlos, aquí no es podia ni sortir a pescar sense pagar peatge als Vàndalos. Et prenien el peix, la barca i, si protestaves, la mà.\n\nDesprés van venir ells dos i, en res, els Vàndalos ja no manaven. Els que van sobreviure es van amagar terra endins. Jo no els he tornat a veure, i tant de bo segueixi així.",
       "choices": [
         {"label": "Què tens per comprar?", "next": "comerc"},
         {"label": "Adéu.", "next": null}
@@ -53,7 +53,7 @@
     },
     "comerc": {
       "speaker": "Pescador",
-      "text": "Poc, però el que tinc és bo. Bateries, menjar, beguda i alguna eina. I si tu portes coses que valguin la pena, te les compro. Mira el gènere.",
+      "text": "Poc, però el que tinc és bo. Bateries, menjar, beguda i alguna eina. I si tu portes coses que valguin la pena, te les compro. Mira.",
       "choices": [
         {"label": "Obrir la botiga.", "action": "open_shop", "vendor": "gasolinera"},
         {"label": "Què se sap del poble?", "next": "poble"},
@@ -62,7 +62,7 @@
     },
     "peix": {
       "speaker": "Pescador",
-      "text": "A la cala encara se'n pesca una mica, però surt més car que una bala. Si vols menjar, busca llaunes: almenys no et miraran amb els ulls buits.",
+      "text": "A la cala encara se'n pesca una mica, però surt car. També pots buscar llaunes amb peix. Més pràctiques que el peix fresc, però amb encara menys gust.",
       "choices": [
         {"label": "I a la cala, no hi queda res més?", "next": "cala"},
         {"label": "Adéu.", "next": null}
@@ -70,7 +70,7 @@
     },
     "costa": {
       "speaker": "Pescador",
-      "text": "Puerto Hundido. La mar s'hi va quedar els carrers i la gent hi va en barca d'una casa a l'altra. El meu pare hi pujava a vendre, quan d'aquí encara sortia peix.\n\nDeia que allà no hi mana ningú, i que es nota en els preus. Jo no hi he anat mai: amb la barca que tinc, faria nit a mig camí. I no de les bones.",
+      "text": "Puerto Hundido. Es van inundar els carrers i la gent hi va en barca d'una casa a l'altra. El meu pare hi pujava a vendre, quan d'aquí encara sortia una bona quantitat de peix.\n\nDeia que allà no hi mana ningú, i que es nota en els preus. Jo no hi he anat mai: amb la barca que tinc, em quedaria a mig camí.",
       "effects": [{"discover_location": "puerto_hundido"}],
       "choices": [
         {"label": "Què tens per comprar?", "next": "comerc"},
@@ -79,14 +79,14 @@
     },
     "poble": {
       "speaker": "Pescador",
-      "text": "L'alcalde diu que tot està sota control. L'alcalde diu moltes coses. Jo només sé que l'Ajuntament té més llum que la resta del poble, i això no és normal.",
+      "text": "L'Alcalde diu que tot està sota control. L'Alcalde diu moltes coses.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },
     "cala": {
       "speaker": "Pescador",
-      "text": "Al costat del bot salvavides hi ha una caixa de mariner que ni la mar no s'ha volgut endur. Els saquejadors hi tenen el foc a tocar, i jo ja no corro com abans.",
+      "text": "Els veïns ja han saquejat tot el que era valuós del teu naufragi. \n\nPerò no s'ho han endut tot. Ves-hi, potser encara podràs aprofitar alguna cosa. ",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

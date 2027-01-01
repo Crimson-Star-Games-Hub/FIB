@@ -4,48 +4,48 @@
   "display_name": "Convidat Nerviós",
   "start_node": "greeting",
   "nodes": {
-    "greeting": {
-      "speaker": "Convidat Nerviós",
-      "text": "Hola! Quina festa, oi? Tot tan brillant... tan perfecte. Però... alguna cosa no va bé. Tinc... tinc mal de cap. I la pell... la pell em pica. I una gana... una gana estranya.",
-      "choices": [
-        {"label": "Estàs bé?", "next": "sick"},
-        {"label": "Potser és l'alcohol.", "next": "alcohol"},
-        {"label": "Cerques un metge?", "next": "medic", "condition": {"attr": "medicina", "min": 5}},
-        {"label": "Adéu.", "next": null, "effects": [{"flag": "met_mutant", "value": true}]}
-      ]
-    },
-    "sick": {
-      "speaker": "Convidat Nerviós",
-      "text": "No... no és res. Segurament. Però els meus ulls... veig coses. Ombres. I tinc gana. Una gana... estranya. Com si... com si volgués carn. Carn crua. Això és normal, oi? No... no és normal. Però és el que sento.",
-      "effects": [{"flag": "met_mutant", "value": true}],
-      "choices": [
-        {"label": "Potser hauries de descansar.", "next": "rest"},
-        {"label": "Adéu.", "next": null, "effects": [{"flag": "met_mutant", "value": true}]}
-      ]
-    },
-    "alcohol": {
-      "speaker": "Convidat Nerviós",
-      "text": "Sí, potser tens raó. Massa champagne. Però... no he begut tant. I això que em passa... no és borratxera. La pell... canvia. I els dits... els dits s'allarguen. O això em sembla. No ho sé. Tinc por.",
-      "effects": [{"flag": "met_mutant", "value": true}],
-      "choices": [
-        {"label": "Busca ajuda. Adéu.", "next": null}
-      ]
-    },
-    "medic": {
-      "speaker": "Convidat Nerviós",
-      "text": "Un metge? Aquí no hi ha metges. Només guàrdies i VIPs. Però... gràcies. Si em trobes alguna cosa, avisa'm. O potser... potser és millor que no. No vull que ningú em vegi així. El que ve... no és bo.",
-      "effects": [{"flag": "met_mutant", "value": true}],
-      "choices": [
-        {"label": "Adéu.", "next": null, "effects": [{"flag": "met_mutant", "value": true}]}
-      ]
-    },
-    "rest": {
-      "speaker": "Convidat Nerviós",
-      "text": "Descansar... sí. Potser tens raó. Però... on? Aquí no hi ha lloc segur. Els guàrdies vigilen, els VIPs riuen... i jo... jo canvi. Canvi de veritat. Si em veus... després... no m'acostis. Si us plau.",
-      "effects": [{"flag": "met_mutant", "value": true}],
-      "choices": [
-        {"label": "Adéu.", "next": null, "effects": [{"flag": "met_mutant", "value": true}]}
-      ]
-    }
+	"greeting": {
+	  "speaker": "Convidat Nerviós",
+	  "text": "Hola! Quina festa, oi? Tot tan brillant... tan perfecte. Però... alguna cosa no va bé. Tinc... tinc mal de cap. I la pell... la pell em pica. I una gana... una gana estranya.",
+	  "choices": [
+		{"label": "Estàs bé?", "next": "sick"},
+		{"label": "Potser és l'alcohol.", "next": "alcohol"},
+		{"label": "Cerques un metge?", "next": "medic", "condition": {"attr": "medicina", "min": 5}},
+		{"label": "Adéu.", "next": null, "effects": [{"flag": "met_mutant", "value": true}]}
+	  ]
+	},
+	"sick": {
+	  "speaker": "Convidat Nerviós",
+	  "text": "No... no és res. Segurament. Però els meus ulls... veig coses. Ombres. I tinc gana. Una gana... estranya. Com si... com si volgués carn. Carn crua. Això és normal, oi? No... no és normal. Però és el que sento.",
+	  "effects": [{"flag": "met_mutant", "value": true}],
+	  "choices": [
+		{"label": "Potser hauries de descansar.", "next": "rest"},
+		{"label": "Adéu.", "next": null, "effects": [{"flag": "met_mutant", "value": true}]}
+	  ]
+	},
+	"alcohol": {
+	  "speaker": "Convidat Nerviós",
+	  "text": "Sí, potser tens raó. Massa champagne. Però... no he begut tant. I això que em passa... no és borratxera. La pell... canvia. I els dits... els dits s'allarguen. O això em sembla. No ho sé. Tinc por.",
+	  "effects": [{"flag": "met_mutant", "value": true}],
+	  "choices": [
+		{"label": "Busca ajuda. Adéu.", "next": null}
+	  ]
+	},
+	"medic": {
+	  "speaker": "Convidat Nerviós",
+	  "text": "Un metge? Aquí no hi ha metges. Només guàrdies i VIPs. Però... gràcies. Si em trobes alguna cosa, avisa'm. O potser... potser és millor que no. No vull que ningú em vegi així. El que ve... no és bo.",
+	  "effects": [{"flag": "met_mutant", "value": true}],
+	  "choices": [
+		{"label": "Adéu.", "next": null, "effects": [{"flag": "met_mutant", "value": true}]}
+	  ]
+	},
+	"rest": {
+	  "speaker": "Convidat Nerviós",
+	  "text": "Descansar... sí. Potser tens raó. Però... on? Aquí no hi ha lloc segur. Els guàrdies vigilen, els VIPs riuen... i jo... jo canvi. Canvi de veritat. Si em veus... després... no m'acostis. Si us plau.",
+	  "effects": [{"flag": "met_mutant", "value": true}],
+	  "choices": [
+		{"label": "Adéu.", "next": null, "effects": [{"flag": "met_mutant", "value": true}]}
+	  ]
+	}
   }
 }

@@ -1,24 +1,22 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "casa_intrusio_suborn_25",
   "display_name": "Propietari",
   "start_node": "inici",
   "nodes": {
     "inici": {
-      "text": "Aquesta casa no és teva. Què hi fas, aquí dins?\n\nEt mira de dalt a baix, com si estigués calculant quant val el teu silenci.",
-      "paragraph_speakers": ["Propietari", "narrador"],
+      "text": "Aquesta casa no és teva. Què hi fas, aquí dins?",
       "choices": [
-        {"label": "Sortir de la casa ara mateix.", "next": null, "action": "leave_house"},
+        {"label": "[ Sortir de la casa ]", "next": null, "action": "leave_house"},
         {"label": "No penso marxar. (ATACAR)", "next": null, "action": "combat"},
-        {"label": "[ 25 Vaines ] Pren això i oblida't de mi.", "condition": {"vaines": 25}, "effects": [{"spend_vaines": 25}, {"flag": "casa_suborn_acceptat", "value": true}], "next": "suborn"}
+        {"label": "[ 25 Vaines ] Agafa això i oblida't de mi.", "condition": {"vaines": 25}, "effects": [{"spend_vaines": 25}, {"flag": "casa_suborn_acceptat", "value": true}], "next": "suborn"}
       ]
     },
     "suborn": {
-      "text": "Agafa les monedes sense mirar-te.\n\nFes via. I no toquis res que no pugui explicar si algú pregunta.\n\nEs queda a la casa, però ja no et treu els ulls de sobre.",
-      "paragraph_speakers": ["narrador", "Propietari", "narrador"],
+      "text": "Molt bé. Jo no he vist res. Aquesta casa no és meva, de totes formes.",
       "choices": [
-        {"label": "Sortir de la casa.", "next": null, "action": "leave_house"},
-        {"label": "Quedar-me a remenar.", "next": null}
+        {"label": "[ Sortir de la casa ]", "next": null, "action": "leave_house"},
+        {"label": "[ Quedar-se a furgar ]", "next": null}
       ]
     }
   }

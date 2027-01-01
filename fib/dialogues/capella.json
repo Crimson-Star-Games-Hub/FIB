@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "capella",
   "drone_topic": "evasiu",
   "display_name": "Rector Andrés",
@@ -241,7 +241,7 @@
 	},
 	"successio_andres_hub": {
 	  "speaker": "Rector Andrés",
-	  "text": "Fill, jo sóc el cap d'una església. He portat tota la comunitat durant vàries dècades. Conec tothom, i em respecten. Però sóc gran. Potser no sóc el més adequat. Abans de donar-me suport, què més vols preguntar?",
+	  "text": "Fill, jo sóc el cap d'una església. He portat tota la comunitat durant diverses dècades. Conec tothom, i em respecten. Però sóc gran. Potser no sóc el més adequat. Abans de donar-me suport, què més vols preguntar?",
 	  "choices": [
 		{"label": "Penso que el que cal al Raso és més fe. Algú com tu. (Compromís)", "next": "successio_andres_encarrec", "next_if": [
 		  {"condition": {"all": [
@@ -306,7 +306,7 @@
 	},
 	"successio_andres_vandals": {
 	  "speaker": "Rector Andrés",
-	  "text": "No els odio. El que em fa por és el que són capaços de fer quan tenen una arma.\n\nSi deixen les armes i accepten viure com la resta, tindran un lloc, i ben segur els hi buscarem una feina.\n\n A molts dels nostres els costarà acceptar-ho, però no penso correr el risc d'enfrentar-me a un grup de salvatges en una guerra que no puc guanyar.\n\nPerò, de nou, si la Ploma de la diplomàcia es trepitja, traurem l'Espasa. Déu perdona. Però jo també responc per la gent que dorm dins d'aquestes cases.",
+	  "text": "No els odio. El que em fa por és el que són capaços de fer quan tenen una arma.\n\nSi deixen les armes i accepten viure com la resta, tindran un lloc, i ben segur els buscarem una feina.\n\n A molts dels nostres els costarà acceptar-ho, però no penso córrer el risc d'enfrentar-me a un grup de salvatges en una guerra que no puc guanyar.\n\nPerò, de nou, si la Ploma de la diplomàcia es trepitja, traurem l'Espasa. Déu perdona. Però jo també responc per la gent que dorm dins d'aquestes cases.",
 	  "choices": [
 		{"label": "I amb en Carlos o el Doctor?", "next": "successio_andres_altres"},
 		{"label": "Deixa'm preguntar una altra cosa.", "next": "successio_andres_hub"}
@@ -453,7 +453,7 @@
 	"successio_andres_repte": {
 	  "speaker": "Rector Andrés",
 	  "no_drone_topic": true,
-	  "text": "Has parlat bé, i la congregació sembla prou convençuda.\n\nPerò la feina no està feta del tot, fill meu. Queden coses per lligar. Hem de convencer les peces clau perquè ens donguin suport.",
+	  "text": "Has parlat bé, i la congregació sembla prou convençuda.\n\nPerò la feina no està feta del tot, fill meu. Queden coses per lligar. Hem de convencer les peces clau perquè ens donin suport.",
 	  "choices": [
 		{"label": "Com em guanyo el Sargento i la guàrdia?", "condition": {"all": [{"flag": "sargento_mort", "value": false}, {"flag": "successio_andres_sargento", "value": false}]}, "next": "successio_andres_repte_guardia"},
 		{"label": "I la guàrdia, sense el Sargento?", "condition": {"flag": "sargento_mort", "value": true}, "next": "successio_andres_repte_guardia_mort"},

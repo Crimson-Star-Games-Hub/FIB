@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "habitant_raso",
   "drone_topic": "ha_sentit",
   "display_name": "Habitant del Raso",
@@ -7,7 +7,7 @@
   "nodes": {
     "inici": {
       "speaker": "Habitant del Raso",
-      "text": "Un altre foraster? Aquí encara quedem quatre gats que no ens vam voler anar. Si busques resar, l'església és a prop; si busques menjar, arribes tard.",
+      "text": "Què veig, un altre foraster?\n\nSi busques resar, l'església del Raso és a prop. Si busques menjar, arribes tard.",
       "choices": [
         {"label": "Com us ho feu per sobreviure?", "next": "sobreviure"},
         {"label": "Què se sap de la història del Raso?", "next": "passat"},
@@ -16,14 +16,14 @@
     },
     "sobreviure": {
       "speaker": "Habitant del Raso",
-      "text": "Amb el que queda. Repassem les runes, canviem el poc que tenim i no fem preguntes. Al matí vaig a l'església a resar i la resta del dia el passo voltant pel Raso. A la nit, a casa.",
+      "text": "Doncs com podem, amb el que queda. Busquem a les runes, canviem el que tenim i no fem preguntes.",
       "choices": [
         {"label": "Continuar.", "next": "inici"}
       ]
     },
     "passat": {
       "speaker": "Habitant del Raso",
-      "text": "Abans dels Vàndalos no queda ningú que ho recordi. Ells et prenien fins i tot el nom. Després van arribar l'Alcalde i en Carlos i se'ls van treure de sobre en poques setmanes.\n\nEls pocs Vàndalos que van quedar es van amagar a les afores. Qui són l'Alcalde i en Carlos? Ningú no ho sap. I els que ho pregunten massa, normalment no ho expliquen gaire temps.",
+      "text": "Que t'he de dir que no hagis escoltat ja? Un grup de menyspreables. Després van arribar l'Alcalde i en Carlos i se'ls van treure de sobre.\n\nEls pocs Vàndalos que van quedar es van amagar a les afores.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]

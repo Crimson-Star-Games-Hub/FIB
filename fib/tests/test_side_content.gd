@@ -28,15 +28,25 @@ func teardown() -> void:
 
 
 ## Parla amb algú i tria la resposta que comença amb `label`. Fals si no hi és.
+## Si el node té més paràgrafs pendents, el joc només ofereix «Continuar...»:
+## l'ajudant l'avança com faria un jugador fins a poder triar l'etiqueta.
 func _say(npc: StringName, labels: Array) -> bool:
 	DialogueManager.end_dialogue()
 	DialogueManager.start_dialogue(npc, "")
 	for label in labels:
 		var index := -1
-		var choices: Array = DialogueManager.get_available_choices()
-		for i in range(choices.size()):
-			if String(choices[i]["label"]).begins_with(label):
-				index = i
+		var guard := 0
+		while index < 0 and guard < 12:
+			guard += 1
+			var choices: Array = DialogueManager.get_available_choices()
+			var advance := -1
+			for i in range(choices.size()):
+				if String(choices[i]["label"]).begins_with(label):
+					index = i
+				elif bool(choices[i].get("advance", false)):
+					advance = i
+			if index < 0 and advance >= 0:
+				DialogueManager.select_choice(advance)
 		if index < 0:
 			DialogueManager.end_dialogue()
 			return false
@@ -73,7 +83,7 @@ func test_all_dialogue_checks_use_real_attributes() -> void:
 
 func test_cold_room_takes_the_batteries_and_pays() -> void:
 	assert_true(_qm.is_start_gated(&"cambra_freda"), "No surt al diari abans d'hora")
-	assert_true(_say(&"conserves_nuria", ["Us puc donar", "Te les"]))
+	assert_true(_say(&"conserves_nuria", ["Us puc donar", "T'ho portaré"]))
 	assert_true(_qm.is_active(&"cambra_freda"))
 	assert_false(_say(&"conserves_nuria", ["Et porto les quatre"]), "Sense bateries, no")
 	_give(&"bateria", 5)
@@ -87,7 +97,7 @@ func test_cold_room_takes_the_batteries_and_pays() -> void:
 
 
 func test_a_dead_giver_fails_the_quest() -> void:
-	_say(&"conserves_nuria", ["Us puc donar", "Te les"])
+	_say(&"conserves_nuria", ["Us puc donar", "T'ho portaré"])
 	DialogueManager.set_flag("conserves_nuria_mort", true)
 	assert_true(_qm.is_failed(&"cambra_freda"))
 
@@ -137,7 +147,7 @@ func test_the_beach_keeps_the_raincoat() -> void:
 
 func test_each_district_has_an_errand() -> void:
 	GameState.inventory.vaines = 100
-	assert_true(_say(&"arrabal_curandera", ["Et falta res", "Hi aniré"]))
+	assert_true(_say(&"arrabal_curandera", ["Necessites qualsevol cosa", "Hi aniré"]))
 	assert_true(_say(&"caos_caridad", ["M'envia la Tomasa", "Aquí els tens"]))
 	assert_eq(GameState.inventory.vaines, 70)
 	assert_true(_say(&"arrabal_curandera", ["Et porto els remeis"]))

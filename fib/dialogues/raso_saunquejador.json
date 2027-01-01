@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "raso", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "raso_saunquejador",
   "drone_topic": "ignorant",
   "display_name": "Saquejador de El Raso",
@@ -23,7 +23,7 @@
     },
     "successio_opina": {
       "speaker": "Saquejador",
-      "text": "Els Vàndalos ja saben què és passar gana. Jo no tornaria a donar-los les claus del poble, però el Rector diu que cal perdonar... ja li ho explicarà a la seva congregació quan li demanin menjar.\n\nJo votaria per saber qui paga. I ara mateix paga el que té les armes: Carlos.",
+      "text": "Els Vàndalos ja saben què és passar gana. Jo els deixaria allà fora, ben lluny, però el Rector diu que cal perdonar...\n\nPerò no ens oblidem, ara mateix el que té les armes del poble és en Carlos. Potser apostaria per ell.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
@@ -40,7 +40,7 @@
     },
     "passat": {
       "speaker": "Saquejador",
-      "text": "Jo saquejo el que puc, però ells saquejaven persones. Hi ha una diferència.\n\nQuan l'Alcalde i en Carlos els van fotre fora, vaig pensar que el poble es tornaria boig. No va passar. Només va canviar de mans.\n\nEls pocs Vàndalos que van quedar es van amagar a les afores. Si en veus algun, no li donis l'esquena. I no li preguntis pel passat.",
+      "text": "Jo saquejo el que puc del terra, però ells saquejaven a persones. Hi ha una diferència.\n\nQuan l'Alcalde i en Carlos els van fotre fora, vaig pensar que el poble es tornaria boig. No va passar. Només va canviar de mans.\n\nEls pocs Vàndalos que van quedar es van amagar a les afores. Vigila si te'n trobes un.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
@@ -54,7 +54,7 @@
     },
     "por": {
       "speaker": "Saquejador",
-      "text": "Por? La por se't passa quan portes tres dies sense menjar. El pitjor no són els infectats: és la gent que encara somriu.",
+      "text": "Por? La por se't passa quan portes tres dies sense menjar.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
