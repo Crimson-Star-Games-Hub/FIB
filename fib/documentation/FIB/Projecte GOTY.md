@@ -127,7 +127,7 @@ Avui es guanya caminant enrere: cap enemic no t'atrapa, bloquejar és gratis i l
 | ✅ 3.1 | **[C]** Matar un veí no té conseqüències i un crim s'oblida després de 10 s fora de vista | Testimonis que ho recorden, i recerca per zona que baixa amb el temps, una multa o un favor | L |
 | ✅ 3.2 | **[C]** La violència no canvia les relacions de facció, i gairebé res no les llegeix. El Raso, els Vàndalos i El Arrabal ni tan sols hi són | Afegir-los a `Faction.ALL`. Atacar un membre baixa la relació. La relació canvia preus, salutacions i accés | M |
 | ✅ 3.3 | **[C]** La reputació es compra sense límit: 10 vaines per +5 amb els Jesuïtes, 25 per +10 amb els Barons | Un donatiu per dia i un sostre. Més amunt, només amb fets | S |
-| ✅ 3.4 | **[C]** Els guàrdies de l'Ambaixada i el Vigilante fugen quan hi ha perill: no tenen ni paper de guàrdia ni arma | Donar-los `faction_guard` i arma a la fitxa | S |
+| ✅ 3.4 | **[C]** Els guàrdies de l'Ambaixada (ara a l'Assemblea de Zaragoza) i el Vigilante fugen quan hi ha perill: no tenen ni paper de guàrdia ni arma | Donar-los `faction_guard` i arma a la fitxa | S |
 | ✅ 3.5 | **[C]** El Sargento torna a ser amable després de barallar-t'hi; l'Ajuntament, en canvi, queda hostil per sempre | Una sola regla d'hostilitat i de perdó per a tothom (3.1) | M |
 
 #### Persones i lloc

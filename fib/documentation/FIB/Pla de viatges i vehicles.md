@@ -29,7 +29,7 @@ Les fites es queden i s'hi han afegit fonts:
 | Granada | L'Alcalde (ja escrit). Si mor abans, un paper al seu cos | Delegació del Tecnat (fita actual) |
 | M-Zero | Conversa de fons al carrer d'El Raso | Corrals de la Horda, a La Estación (fita actual) |
 | Puerto Hundido | El Pescador | Vies de llevant de La Estación (fita actual) |
-| Zaragoza | — | Embaixada de la Confederació (fita actual i l'Embajadora Clara) |
+| Zaragoza | El Cambista, a El Ensanche | Taquilles de La Estación (fita actual) |
 | Barcelona | Quadern de bord a la Platja del Naufragi | El Dique de Puerto Hundido (fita actual) |
 
 - Cada capital té **dues fonts com a mínim**, i cap no depèn d'un sol personatge que pugui morir.

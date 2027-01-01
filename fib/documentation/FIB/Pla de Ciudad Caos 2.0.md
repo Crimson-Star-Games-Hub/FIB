@@ -4,6 +4,8 @@ tags: [disseny, plan, ciudad_caos, grafics, murcia]
 
 # Pla de Ciudad Caos 2.0
 
+> **Canvi del 2027-01-01:** ni Terra Lliure ni l'Embaixada de la Confederació són ja a Ciudad Caos. La Confederació és a Zaragoza, el casino és una ruïna i els districtes es travessen caminant. Aquest pla es conserva tal com es va escriure.
+
 > **Estat (2026-12-30):** les sis fases són fetes. Les fases 1 a 5 són aprovades; la 6 (tancament) espera que l'usuari escolti els sons jugant.
 > Substitueix la secció 4 (estil arquitectònic) de [[Pla de Ciudad Caos]]. L'accés, les faccions, les missions i els interiors d'aquell pla continuen valent.
 

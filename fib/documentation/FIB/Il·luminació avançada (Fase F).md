@@ -22,9 +22,9 @@ una eina de cuit `tools/bake_voxel_gi.gd`.
   posa els primers uns fotogrames després de carregar.
 
 - Cada escena de joc té un node `AdvancedLighting` amb la seva `zone`.
-- Per als **16 interiors estàtics** (mansió, hospital, església, ajuntament,
+- Per als **15 interiors estàtics** (mansió, hospital, església, ajuntament,
   motel, casa ranchera, catacumbes, clavegueram, búnquer, les tres fàbriques,
-  l'Hospital de la Caritat, El Coso, l'Embaixada de la CdE i l'Almacén de la
+  l'Hospital de la Caritat, El Coso i l'Almacén de la
   Estación) carrega `assets/lighting/voxel_gi/<zone>.res`, un `VoxelGIData`
   cuit amb GPU real (2 rebots, `interior = true`, `energy = 1.0`,
   `dynamic_range = 4.0`).

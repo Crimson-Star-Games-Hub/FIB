@@ -4,7 +4,7 @@ tags: [disseny, ciudad_caos, casco, coso, caridad, scene, assets, fase2]
 
 # El Casco Viejo (Ciudad Caos)
 
-Segon districte jugable de [[Pla de Ciudad Caos]] (**Fase 2**, 2026-12-24). És el nucli antic de Ciudad Caos (l'antiga Múrcia): arquitectura barroca i neoclàssica en ruïnes, l'Hospital de la Caritat dels Jesuïtes, el recinte d'El Coso de la Gran Horda, el Palau Episcopal i el barri de les Adoberies amb la casa segura de Terra Lliure. S'hi accedeix des del portal nord d'[[El Arrabal (Ciudad Caos)]] i el pas cap a l'Ensanche encara està tallat (Fase 3).
+Segon districte jugable de [[Pla de Ciudad Caos]] (**Fase 2**, 2026-12-24). És el nucli antic de Ciudad Caos (l'antiga Múrcia): arquitectura barroca i neoclàssica en ruïnes, l'Hospital de la Caritat dels Jesuïtes, el recinte d'El Coso de la Gran Horda, el Palau Episcopal i el barri de les Adoberies. S'hi passa caminant des d'[[El Arrabal (Ciudad Caos)]] i cap a [[El Ensanche (Ciudad Caos)]].
 
 > **Ciudad Caos 2.0, fase 4 (2026-12-30):** aspecte definitiu. El mapa arriba a Z 92 i s'hi entra per la riba sud, a `(0, 0,2, 86)`. La catedral només té una torre, a l'esquerra. Els mòduls són a «Aspecte 2.0», més avall; on contradiguin la resta de la pàgina, mana aquella secció.
 
@@ -16,10 +16,10 @@ Segon districte jugable de [[Pla de Ciudad Caos]] (**Fase 2**, 2026-12-24). És 
 
 ## Accés i portals
 
-- **Des d'El Arrabal:** el carreró nord ja no està tallat. `caos_arrabal_buildings.gd` (`_build_casco_portal`) aixeca el portal `CASCO VIEJO` amb dos pilars, biga, llum nocturna i el trigger automàtic `PortalAlCascoViejo/SortidaCascoViejo` (`caos_casco_from_arrabal`). S'entra a El Casco per la riba sud a `(0, 0,2, 86,0)` mirant al nord. El portal sud del Casco té el trigger `SortidaElArrabal` (`caos_arrabal_from_casco`) que torna a El Arrabal a `(0, 0,2, −30,0)`.
+- **Des d'El Arrabal:** passadís cobert a la riba sud (Z 102,8), que es travessa caminant i sense pantalla de càrrega.
 - **Hospital de la Caridad:** porta `PortaCaridad` a la façana oest de l'edifici (X = 20,9, Z = 4) → `caos_caridad.tscn` amb `caos_caridad_from_casco`; la porta interior `PortaSortidaCaridad` torna al Casco a `(19,4, 0,2, 4,0)` (`caos_casco_from_caridad`).
 - **El Coso:** porta `PortaCoso` al sud del recinte circular (27, −14,5) → `caos_coso.tscn` amb `caos_coso_from_casco`; la porta interior `PortaSortidaCoso` torna al Casco a `(27,0, 0,2, −13,2)` (`caos_casco_from_coso`).
-- **Cap a l'Ensanche:** el carreró de ponent (Z −8..2) queda tallat pel mur `PasoAlEnsanche`, la barrera `BarreraEnsanche`, runa i el rètol `ENSANCHE` (Fase 3). El mapa local ja hi reserva la zona «Paso al Ensanche».
+- **Cap a El Ensanche:** passadís cobert a ponent (X −54,8, Z −3), també sense pantalla de càrrega. Vegeu «Passos i vores» a [[Mecàniques del joc]].
 
 ## Plànol d'El Casco Viejo
 
@@ -39,9 +39,9 @@ El jugador apareix a la riba sud a `(0, 0,2, 86,0)` mirant al nord.
 | Catedral de Santa María | −12,5..12,5 | −40,5..−26,5 | Façana barroca en ruïnes amb la torre a l'esquerra, rosassa, portal i graons |
 | Torre de la Catedral | −20,8..−12,5 | −36,4..−26 | Torre sencera, tancada |
 | Palacio Episcopal | −42,3..−25,2 | −31,9..−12,1 | Palau Episcopal / antic seminari (façana est i portal tancat) |
-| Paso al Ensanche | −44..−15 | −10..3,6 | Carreró tallat cap a l'Ensanche amb rètol `ENSANCHE` |
+| Paso al Ensanche | −44..−15 | −10..3,6 | Passadís cobert cap a El Ensanche |
 | Calle de las Adoberías | −44..−21,5 | 3,6..8 | Carrer de les Adoberies |
-| Barrio de las Adoberías | −44..−21,5 | 8..39,6 | Bassals de tenyir, estenedors de pells, runa i casa segura de Terra Lliure |
+| Barrio de las Adoberías | −44..−21,5 | 8..39,6 | Bassals de tenyir, estenedors de pells, runa i el taller de la Rocío |
 | Hospital de la Caridad | 20,9..36,3 | −2,7..10,7 | Façana i porta de l'hospital dels Jesuïtes (`HOSPITAL DE LA CARIDAD`) |
 | Calle del Coso | 12,5..44 | −38..−4,5 | Accés a El Coso |
 | Pasaje del Cardenal | 20..44 | 10,8..28 | Pasaje Art Déco tancat amb reixa; no s'hi entra |
@@ -58,9 +58,9 @@ El declara el camp `soundscape` de `scripts/locations/caos_casco.gd`, amb el lli
 - `scripts/caos_casco_builder.gd` — extends `caos_arrabal_builder.gd`: afegeix materials PBR de pedra calcària (`limestone`/`limestone_dark`), estuc (`plaster_cream`/`plaster_ochre`), terracota, ferro forjat i bronze antic, i ajudants d'arquitectura clàssica (columnes amb base/capitell, obertures d'arc de mig punt, rosasses, frontons, cornises i murs en ruïnes esglaonats). Els volums són MeshFactory/PBR; no hi ha colors plans.
 - `scripts/caos_district_terrain.gd` — **terreny pla compartit** de Ciudad Caos (malla per cel·les de 2 m amb dues capes PBR barrejades per `ground_blend.gdshader` i col·lisió en caixa). El fan servir `caos_arrabal_terrain.gd` (refactoritzat per delegar-hi), `caos_casco_terrain.gd` (pedra enllosada i terra) i el terra de l'arena de `caos_coso_world.gd`.
 - `scripts/caos_casco_terrain.gd` — esplanada del Casco: `stone` (enllosat) als carrers, plaça, atri, davant de l'hospital, accés al Coso i Adoberies; `camp_clearing` a la resta.
-- `scripts/caos_casco_gate.gd` — portal sud `CASCO VIEJO`, murs de pedra laterals amb sòcol i cornisa, llum nocturna, trigger de tornada a El Arrabal a la riba sud i el pas tallat `PasoAlEnsanche`.
+- `scripts/caos_casco_gate.gd` — portal sud `CASCO VIEJO`, murs de pedra laterals amb sòcol i cornisa, llum nocturna.
 - `scripts/caos_casco_cathedral.gd` — font seca de la plaça del Cardenal; catedral de Santa María amb cos de nau, façana central amb columnes, portal d'arc, rosassa, finestres, cornises, frontó, creu de ferro, graons i runa; Palau Episcopal amb cos, coberta, façana de dues plantes, portal cec, finestres d'arc, cornises, frontó i runa.
-- `scripts/caos_casco_barrios.gd` — Hospital de la Caridad (façana, portal d'arc, columnes, rosassa, creu, llums i porta `PortaCaridad`); recinte exterior d'El Coso (anell de maó amb sòcol/cornisa/pilastres, façana `PLAZA DE TOROS`, banderoles, llums i porta `PortaCoso`); Adoberies (casa segura oberta de Terra Lliure amb taula, llum i penjoll vermell, bassals de tenyir, estenedors de pells amb fusta i cuir PBR, murs en ruïnes, caixes, barril, contenidor, tenda `PB_ScavTent`, arbre mort); casa posterior `RB_HouseBlock1F` a la cantonada sud-est, skyline de fons amb `RB_HouseBlock2F`, `RB_FactoryHallRuined` i xemeneies, i mobiliari urbà (fanals, bancs, arbres morts, papereres, bosses, caixes,runes i fites de pedra).
+- `scripts/caos_casco_barrios.gd` — Hospital de la Caridad (façana, portal d'arc, columnes, rosassa, creu, llums i porta `PortaCaridad`); recinte exterior d'El Coso (anell de maó amb sòcol/cornisa/pilastres, façana `PLAZA DE TOROS`, banderoles, llums i porta `PortaCoso`); Adoberies (taller obert de la Rocío, amb taula i llum, bassals de tenyir, estenedors de pells amb fusta i cuir PBR, murs en ruïnes, caixes, barril, contenidor, tenda `PB_ScavTent`, arbre mort); casa posterior `RB_HouseBlock1F` a la cantonada sud-est, skyline de fons amb `RB_HouseBlock2F`, `RB_FactoryHallRuined` i xemeneies, i mobiliari urbà (fanals, bancs, arbres morts, papereres, bosses, caixes,runes i fites de pedra).
 - `scripts/location_scene.gd`, `caos_casco_world.gd` i `caos_casco_spawner.gd` — directora de l'escena, orquestrador (terreny, portal, catedral, barris, límits i llums nocturns segons `DayNight`) i població (Rocío, el germà Damián i Doña Carmen).
 
 ## Aspecte 2.0
@@ -82,6 +82,8 @@ El declara el camp `soundscape` de `scripts/locations/caos_casco.gd`, amb el lli
 
 Els rètols surten de `assets/materials/caos_casco/signs.png`, que es regenera amb `tools/make_caos_casco_textures.ps1`. Les proves són a `test_caos_facanes.gd`, `test_caos_volums.gd` i `test_district_shadows.gd`.
 
+El 2027-01-01 s'hi van afegir ferides a la Calle Mayor, a ponent, al costat d'El Coso i a la riba sud (`caos_ruina.gd`), runa i brossa (`caos_desgast.gd`) i tàpies als molls (`caos_tapies.gd`). Vegeu «Ruïna» a [[El Ensanche (Ciudad Caos)]].
+
 ## Hospital de la Caridad (`caos_caridad.tscn`)
 
 Antiga església/convent reconvertit en hospital de campanya, interior de 14 × 12 m (X −7..7, Z −6..6, altura 6,2 m), decoració barroca pobra: guix i sòcol de pedra, pilastres, finestres altes d'arc a la paret nord, sostre de fusta amb bigues, corredor de pedra, tarima-presbiteri amb altar, creu, canelobres i espelmes, tres llits hospitalaris amb sueros, armari, biombo, prestatgeries de medicines, carro de medicines, cadira de rodes, caixa, bidó i banc d'espera. La porta oest dona al Casco (arribada a `(−5,6, 0,2, 0)` mirant a l'est).
@@ -100,7 +102,7 @@ Plaça de toros interior de 32 × 32 m: arena de sorra PBR, barrera de fusta amb
 
 | NPC | On | Model | Diàleg | Funció |
 | --- | --- | --- | --- | --- |
-| **Rocío** | Casa segura de les Adoberies (`−37,6, 22,0`) | `casco_terraliure` | `casco_terraliure` | Contacte de Terra Lliure; explicació breu i ajuda única (+5 relació amb Terra Lliure) |
+| **Rocío** | Taller de les Adoberies (`−37,6, 22,0`) | `casco_curtidora` | `casco_curtidora` | Curtidora; té el nebot tancat a l'Almacén (`porta_oberta`). Ajuda única, +5 amb El Arrabal |
 | **Hermano Damián** | Vora El Coso (`22,0, −7,6`) | `casco_predicador` | `casco_predicador` | Predicador d'El Purgatorio; parla del dolor i de l'arena |
 | **Doña Carmen** | Volta per la plaça del Cardenal | `casco_vecina` | `casco_vecina` | Veïna del Casc; parla de la catedral i de l'Ensanche |
 | **Hermana Ángeles** | Hospital de la Caridad | `casco_hermana` | `caos_caridad` | Botiga `caridad`, cura completa per 20 Vaines i almoina de 10 Vaines (+5 relació amb Jesuïtes) |
@@ -108,7 +110,7 @@ Plaça de toros interior de 32 × 32 m: arena de sorra PBR, barrera de fusta amb
 | **El Cautivo** | Costat de la gàbia d'El Coso | `casco_cautivo` | `coso_cautivo` | Presoner que espera el seu torn (ambientació, sense lore dump) |
 
 - Tots els perfils són a `CharacterStyleLibrary.ROLE_PROFILES`, els conjunts a `ClothingLibrary.ROLE_OUTFITS` i els models a `NPC.MODELS`; tenen `persistent_id` (`casco_*`, `caridad_hermana`, `coso_*`) i `NpcPersistence`.
-- **Efecte de relació de facció nou:** `DialogueManager._apply_effects` accepta `{"faction_relation": {"faction": "jesuites", "delta": 5}}`; aplica `GameState.change_faction_relation(faction, delta)` amb el retall -100..100. S'usa a les almoines de l'Hospital, a l'ajuda de Terra Lliure i al tracte amb El Mayoral.
+- **Efecte de relació de facció nou:** `DialogueManager._apply_effects` accepta `{"faction_relation": {"faction": "jesuites", "delta": 5}}`; aplica `GameState.change_faction_relation(faction, delta)` amb el retall -100..100. S'usa a les almoines de l'Hospital, a l'ajuda de la Rocío i al tracte amb El Mayoral.
 - **Botiga `caridad`** (`ShopManager`): banda medicinal, remei cassolà, kit de primers auxilis, ració i llet, amb descompte en bandes i remeis.
 - Els rètols físics són en castellà (`CASCO VIEJO`, `ENSANCHE`, `HOSPITAL DE LA CARIDAD`, `PLAZA DE TOROS`, `PALACIO EPISCOPAL`); diàlegs i HUD, en català.
 
@@ -130,5 +132,4 @@ Plaça de toros interior de 32 × 32 m: arena de sorra PBR, barrera de fusta amb
 ## Pendents
 
 - **VoxelGI cuit:** `caos_caridad` i `caos_coso` ja tenen les dades cuites a `assets/lighting/voxel_gi/` i són a `AdvancedLighting.GI_CONFIG` (Fet el 2026-12-24 amb `tools/bake_voxel_gi.gd`).
-- El pas a l'Ensanche ja és obert ([[El Ensanche i l'Embaixada (Ciudad Caos)]]); la Casa de Canvi, l'Embaixada de la CdE i La Estación corresponen a les fases 3–5 del [[Pla de Ciudad Caos]] i del [[TO DO]].
-- Les missions secundàries pròpies del Casc (encàrrecs de caritat, sabotatges de Terra Lliure, veus doblades) queden a la Fase 5.
+- Les missions secundàries pròpies del Casc (encàrrecs de caritat, veus doblades) queden a la Fase 5.
