@@ -6,9 +6,10 @@ extends Node
 ## Fa servir una càmera pròpia: la del jugador no es mou, i tot el que en
 ## depèn (mirada, armes, distàncies) continua igual.
 
-## Distància del pla mitjà. Si el jugador ja és més a prop, no s'allunya.
+## Distància del pla mitjà. Si el jugador és més a prop, la càmera no s'hi
+## enganxa: mai no baixa de MIN_DISTANCE del cap, o la cara omple la pantalla.
 const SHOT_DISTANCE := 1.25
-const MIN_DISTANCE := 0.75
+const MIN_DISTANCE := 1.05
 const SHOT_FOV := 42.0
 ## Desplaçament lateral, perquè no quedi un retrat de carnet.
 const SIDE_OFFSET := 0.16
@@ -140,7 +141,10 @@ func _clear_of_walls(head: Vector3, pos: Vector3) -> Vector3:
 	if hit.is_empty():
 		return pos
 	var way := (pos - head).normalized()
-	return head + way * maxf(0.3, head.distance_to(hit.position) - WALL_MARGIN)
+	# Mai més a prop de MIN_DISTANCE del cap: una paret o un pal molt a prop
+	# de qui parla no han de convertir el pla en un primeríssim pla.
+	var reach := head.distance_to(hit.position) - WALL_MARGIN
+	return head + way * clampf(reach, MIN_DISTANCE, head.distance_to(pos))
 
 
 ## L'NPC viu més proper que correspon al diàleg.
