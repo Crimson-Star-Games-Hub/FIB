@@ -106,4 +106,26 @@ Per a la resta de diàlegs que encara ho necessitin, el sistema de `paragraph_sp
 - `fib/scripts/dialogue_manager.gd` — format de nodes, condicions, efectes i checks.
 - `fib/scripts/dialogue_screen.gd` — presentació, paràgrafs i caixa de decisió externa.
 - `fib/tests/test_lore.gd`, `fib/tests/test_acte_public.gd` — proves de canon, anacronismes, branques opcionals i acte públic.
+- `fib/tools/dialogue_review.py` — eina de revisió de diàlegs (vegeu el §8).
+- [[Registre de diàlegs]] — llista generada de tots els diàlegs per zona amb l'estat de revisió.
 - [[Mecàniques del joc]] — secció *Diàleg (NPCs)*.
+
+## 8. Flux de treball per reescriure diàlegs
+
+Els textos es reescriuen directament als JSON de `fib/dialogues/` (mai des de l'inspector de Godot). L'estat de cada revisió viu al camp `_review` de l'arrel de cada fitxer —el joc l'ignora— amb `state` (`pending` | `draft` | `reviewed` | `locked`), `zone`, `origin_author`, `origin_since`, `by`, `date` i `notes`. L'origen és només informatiu (autor del primer commit): no prova autoria dels textos, perquè la importació inicial va comprimir l'historial pre-git.
+
+Tot es fa amb una sola eina, des de l'arrel del repo:
+
+```bash
+python3 fib/tools/dialogue_review.py seed          # afegeix `_review` als fitxers nous
+python3 fib/tools/dialogue_review.py check         # valida estructura (0 errors = bé)
+python3 fib/tools/dialogue_review.py status        # recompte per estat i zona
+python3 fib/tools/dialogue_review.py mark-reviewed raso_vei --by Martí
+python3 fib/tools/dialogue_review.py mark-reviewed --origin-author LibSoc67 --by Martí  # en bloc
+python3 fib/tools/dialogue_review.py mark-pending raso_vei
+python3 fib/tools/dialogue_review.py register      # regenera [[Registre de diàlegs]]
+```
+
+El bucle per NPC: triar el següent pendent al registre → reescriure només textos, etiquetes i variants (no tocar `next`, `condition`, `effects` ni `check` si no és un arranjament anotat) → comprovar-ho al joc (el visor de diàlegs del menú de trampes serveix per llegir tots els nodes) → `mark-reviewed` + `register` → commit petit per NPC o zona. `check --strict` també falla amb els avisos (p. ex. nodes no arribables des de l'inici, que sovint entren per efectes o `start_dialogue_at`).
+
+Amb un diàleg nou cal `seed` + `register` perquè el registre no quedi antiquat; la prova `test_dialogue_review.gd` falla si el registre no conté el seu id. Si un fitxer nou no cau en cap zona automàtica, afegeix-lo a `ZONE_BY_ID` o `ZONE_PREFIX` de l'eina.

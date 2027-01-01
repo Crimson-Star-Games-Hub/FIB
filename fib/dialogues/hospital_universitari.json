@@ -1,4 +1,5 @@
 {
+	"_review": {"state": "pending", "zone": "terrassa", "origin_author": "Crimson-Star-Games-Hub", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
 	"npc_id": "hospital_universitari",
 	"display_name": "Personal de l'hospital",
 	"start_node": "greeting",
