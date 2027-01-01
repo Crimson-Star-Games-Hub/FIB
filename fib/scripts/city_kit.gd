@@ -35,7 +35,9 @@ const KITS := {
 		"bcn_arbrat", "bcn_carrer", "bcn_eixample", "bcn_escates", "bcn_fites", "bcn_fites2", "bcn_illa", "bcn_interior",
 		"bcn_metro", "bcn_modernisme", "bcn_patis", "bcn_port", "bcn_portals", "bcn_ruina", "bcn_vella"]},
 	# Hospital Universitari de Terrassa (generador a `hospital_universitari_source/`)
-	"HUT_": {"root": "res://assets/models/hospital_universitari/", "modules": ["hut_edifici", "hut_equipament"]},
+	"HUT_": {"root": "res://assets/models/hospital_universitari/", "modules": ["hut_edifici", "hut_ruina", "hut_retols", "hut_equipament"]},
+	# Hospital genèric, sense cap nom escrit: per a qualsevol hospital inventat (mateix generador)
+	"HOS_": {"root": "res://assets/models/hospital_generic/", "modules": ["hos_edifici"]},
 }
 const MODULES: Array[String] = [
 	"kit_arrabal", "kit_arrabal_mercado", "kit_calle", "kit_calle2", "kit_carretera", "kit_casco",

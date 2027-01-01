@@ -79,6 +79,9 @@ const PLAIN := {
 	# Hospital Universitari de Terrassa: prefabricat clar amb un segle i mig de pluja
 	"HutConcrete": ["concrete042a", Color(0.97, 0.955, 0.90), 0.88, 0.40, 0.9, 0.55, Color(0.60, 0.585, 0.54)],
 	"HutConcreteDark": ["concrete042a", Color(0.56, 0.555, 0.53), 0.90, 0.40, 1.0, 0.6, Color(0.40, 0.395, 0.37)],
+	"HutCream": ["concrete042a", Color(0.90, 0.82, 0.69), 0.90, 0.36, 1.0, 0.85, Color(0.62, 0.56, 0.47)],
+	"HutInner": ["plaster001", Color(0.60, 0.65, 0.58), 0.90, 0.50, 1.0, 0.8, Color(0.55, 0.52, 0.46)],
+	"HutFloor": ["tiles043", Color(0.33, 0.30, 0.25), 0.70, 0.9, 0.5, 0.8],
 	# Horda
 	"HordeAsh": ["plaster003", Color(0.20, 0.185, 0.17), 0.97, 0.60, 1.4, 0.6],
 	"HornBone": ["plaster001", Color(0.68, 0.59, 0.43), 0.60, 1.8, 0.7, 0.6],
@@ -100,7 +103,7 @@ const ENAMEL := {
 	"BcnIron": Color(0.10, 0.17, 0.13), "HordeRed": Color(0.42, 0.045, 0.035),
 	"HordeBlack": Color(0.055, 0.05, 0.05),
 	"HutAlu": Color(0.47, 0.49, 0.49), "HutPanel": Color(0.20, 0.38, 0.39), "HutBlue": Color(0.085, 0.19, 0.29),
-	"HutShell": Color(0.70, 0.72, 0.69),
+	"HutShell": Color(0.70, 0.72, 0.69), "HutLetter": Color(0.88, 0.88, 0.84), "HutLouvre": Color(0.20, 0.135, 0.095),
 }
 ## Tela: color.
 const CLOTH := {
@@ -125,6 +128,10 @@ const METAL := {
 const SIGN := {
 	"HutPlaca": "res://assets/materials/hospital_universitari/placa",
 	"HutTotem": "res://assets/materials/hospital_universitari/totem",
+}
+## Teles amb el dibuix pintat i UV pròpies: carpeta i nom de la textura. Com que són d'`hero_pbr`, `FlagWind` les mou.
+const PAINTED_CLOTH := {
+	"ClothTerraLliure": "res://assets/materials/hospital_universitari/bandera_terra_lliure",
 }
 ## Llum: [color, emissió].
 const GLOW := {
@@ -188,6 +195,18 @@ static func sign_face(mat_name: String, key: String) -> StandardMaterial3D:
 	m.normal_texture = load(base + "_normal.png")
 	m.roughness_texture = load(base + "_orm.png")
 	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	return m
+
+
+## Bandera pintada: el teixit i el vent de qualsevol tela, amb el dibuix llegit per les UV.
+static func painted_cloth(mat_name: String, key: String) -> ShaderMaterial:
+	var m := PbrShaderMaterial.make(mat_name, {"folder": "fabric019", "roughness": 0.95, "normal": 0.35, "edge_strength": 0.0,
+		"grime_color": Color(0.16, 0.12, 0.07), "grime_amount": 0.25, "variation": 0.05, "streak": 0.0, "low_damp": 0.0,
+		"detail_scale": 9.0, "detail": 0.18, "macro": 0.08})
+	m.set_shader_parameter("albedo_tex", load(String(PAINTED_CLOTH[key]) + "_color.png"))
+	m.set_shader_parameter("tint", Color.WHITE)
+	m.set_shader_parameter("grain_uv", true)
+	m.set_shader_parameter("uv_scale", 1.0)
 	return m
 
 

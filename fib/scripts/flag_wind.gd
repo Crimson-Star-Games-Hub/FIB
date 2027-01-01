@@ -327,4 +327,7 @@ static func _add(mesh: ArrayMesh, arrays: Array, tris: PackedInt32Array, xf: Tra
 				st.set_uv((uv as PackedVector2Array)[i])
 			st.add_vertex(xf * v[i])
 	st.index()
+	# Les banderes pintades llegeixen el dibuix per les UV i en necessiten la tangent.
+	if arrays[Mesh.ARRAY_TANGENT] != null and uv != null:
+		st.generate_tangents()
 	st.commit(mesh)

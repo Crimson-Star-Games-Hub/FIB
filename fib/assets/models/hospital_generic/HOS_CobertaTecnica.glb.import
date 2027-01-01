@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dylwu1rkiajin"
-path="res://.godot/imported/HUT_Facana.glb-fb2d17858789871e3a86640a2e9dad7a.scn"
+uid="uid://mhulrvgme3x8"
+path="res://.godot/imported/HOS_CobertaTecnica.glb-cbfaacab4b1482822fe79aee33968fc2.scn"
 
 [deps]
 
-source_file="res://assets/models/hospital_universitari/HUT_Facana.glb"
-dest_files=["res://.godot/imported/HUT_Facana.glb-fb2d17858789871e3a86640a2e9dad7a.scn"]
+source_file="res://assets/models/hospital_generic/HOS_CobertaTecnica.glb"
+dest_files=["res://.godot/imported/HOS_CobertaTecnica.glb-cbfaacab4b1482822fe79aee33968fc2.scn"]
 
 [params]
 

@@ -1,6 +1,6 @@
-"""Pinta els rètols de l'Hospital Universitari de Terrassa, amb el text ja compost.
+"""Pinta els rètols de l'Hospital Universitari de Terrassa, amb el text ja compost, i la bandera de Terra Lliure.
 
-    python assets/models/hospital_universitari_source/paint_hut.py [placa totem]     (des de `fib/`; cal Pillow i numpy)
+    python assets/models/hospital_universitari_source/paint_hut.py [placa totem bandera]     (des de `fib/`; cal Pillow i numpy)
 
 Surten a `assets/materials/hospital_universitari/` com a `<nom>_color.png`, `<nom>_normal.png` i `<nom>_orm.png`.
 No és a `tools/make_signs.py` perquè aquell fa els cartells en castellà d'El Raso amb fonts del Windows; aquí
@@ -127,6 +127,64 @@ def age(img, screws, seed):
     return rgb, nm, np.dstack([1 - 0.3 * bare, rough, np.zeros_like(rough)])
 
 
+# Emblema de Terra Lliure sobre una quadrícula de 270 × 216, mesurat de la bandera que va passar l'usuari.
+EMBLEM = (
+    [(100, 55), (108, 63), (108, 117), (121, 117), (121, 125), (104.7, 125), (100, 120)],                       # pal de la t
+    [(92, 73), (118, 73), (129, 84), (129, 132), (137, 132), (140, 129), (140, 84), (148, 76.3), (148, 129), (151, 132),
+     (169, 132), (169, 140), (152.7, 140), (148.5, 135.5), (144.4, 140), (125.7, 140), (121, 135.3), (121, 81), (92, 81)],   # barra de la t, u i peu de la l
+    [(169, 55), (169, 121), (161, 121), (161, 63)],                                                             # l
+)
+STROKES = {     # lletres de pal, en una caixa d'1 d'alt: polilínies i amplada
+    "T": ([[(0, 1), (0.72, 1)], [(0.36, 1), (0.36, 0)]], 0.72), "E": ([[(0.56, 1), (0, 1), (0, 0), (0.56, 0)], [(0, 0.5), (0.44, 0.5)]], 0.58),
+    "R": ([[(0, 0), (0, 1), (0.4, 1), (0.54, 0.95), (0.62, 0.84), (0.62, 0.70), (0.54, 0.59), (0.4, 0.54), (0.16, 0.54), (0.64, 0)]], 0.64),
+    "A": ([[(0, 0), (0.44, 1), (0.84, 0)], [(0.18, 0.34), (0.68, 0.34)]], 0.84), "L": ([[(0, 1), (0, 0), (0.52, 0)]], 0.52), "I": ([[(0, 1), (0, 0)]], 0.02),
+    "U": ([[(0, 1), (0, 0.3), (0.06, 0.12), (0.18, 0.02), (0.34, 0), (0.5, 0.02), (0.62, 0.12), (0.68, 0.3), (0.68, 1)]], 0.68),
+}
+
+
+def bandera():
+    """Bandera groga de Terra Lliure (5:4), tenyida a mà: sol, pols, regalims i la vora del vol esfilagarsada pel vent."""
+    w, h = 2700, 2160
+    k = w / 270
+    mask = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(mask)
+    for shape in EMBLEM:
+        d.polygon([(x * k, y * k) for x, y in shape], fill=255)
+    star = [(134.5 + r * np.sin(np.pi * i / 5), 59.3 - r * np.cos(np.pi * i / 5)) for i in range(10) for r in (12.4 if i % 2 == 0 else 4.8,)]
+    d.polygon([(x * k, y * k) for x, y in star], fill=255)
+    gap, size = 5.6, 17.0
+    text = "TERRA LLIURE"
+    wide = sum(13.0 if c == " " else STROKES[c][1] * size + gap for c in text) - gap
+    x = 135 - wide / 2
+    for c in text:
+        if c == " ":
+            x += 13.0
+            continue
+        for line in STROKES[c][0]:
+            pts = [((x + a * size + (b - 0.5) * 1.3) * k, (182 - b * size) * k) for a, b in line]
+            d.line(pts, fill=255, width=int(2.3 * k), joint="curve")
+        x += STROKES[c][1] * size + gap
+    mask = np.asarray(mask.resize((1280, 1024), Image.LANCZOS), float)[..., None] / 255
+    h, w = 1024, 1280
+    rng = np.random.default_rng(77)
+    fine, patch, big = noise(rng, w, h, 160, 320), noise(rng, w, h, 9, 24, 60), noise(rng, w, h, 3, 6)
+    yellow, red = np.array((0.86, 0.69, 0.075)), np.array((0.60, 0.055, 0.045))
+    ink = mask * (1 - 0.55 * np.clip((patch * 0.6 + fine * 0.4 - 0.62) / 0.1, 0, 1)[..., None])      # tinta menjada
+    rgb = yellow * (1 - ink) + red * ink
+    sun = (0.30 * big)[..., None]
+    rgb = rgb * (1 - sun) + np.array((0.80, 0.74, 0.55)) * sun
+    weave = 0.5 + 0.5 * np.sin(np.arange(w) * 1.9)[None, :] * np.sin(np.arange(h) * 1.9)[:, None]
+    rgb *= (0.88 + 0.09 * fine + 0.06 * weave)[..., None]
+    y, x = np.mgrid[0:h, 0:w]
+    runs = np.repeat(noise(rng, w, 8, 60, 160)[:1], h, 0)
+    dirt = np.clip(runs - 0.55, 0, 1) * 0.9 * (y / h) + np.clip((x / w - 0.86) / 0.14, 0, 1) * 0.35 * patch + np.clip((patch - 0.68) / 0.3, 0, 1) * 0.4
+    dirt = np.clip(dirt, 0, 0.55)[..., None]
+    rgb = rgb * (1 - dirt) + np.array((0.24, 0.17, 0.09)) * dirt
+    for u in (0.018, 0.982):      # costures
+        rgb *= (1 - 0.25 * np.exp(-(((x / w) - u) * w / 2.0) ** 2))[..., None]
+    return rgb
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for seed, fn in enumerate((placa, totem)):
@@ -136,6 +194,10 @@ def main():
             path = os.path.join(OUT, "%s_%s.png" % (fn.__name__, slot))
             Image.fromarray((np.clip(data, 0, 1) * 255).astype(np.uint8)).save(path, optimize=True)
         print("PINTAT", fn.__name__)
+    if len(sys.argv) < 2 or "bandera" in sys.argv[1:]:
+        flat = Image.fromarray((np.clip(bandera(), 0, 1) * 255).astype(np.uint8))
+        flat.save(os.path.join(OUT, "bandera_terra_lliure_color.png"), optimize=True)
+        print("PINTAT bandera")
 
 
 if __name__ == "__main__":

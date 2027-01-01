@@ -10,7 +10,7 @@ const TITLES := {
 	"CDE_": "Confederació de l'Ebre", "HOR_": "Segona Gran Horda", "TEC_": "Tecnat d'Al-Andalus",
 	"SCO_": "Sindicat Comercial de l'Onyer", "GRX_": "Granada", "VLC_": "Puerto Hundido (València)",
 	"MZ_": "M-Zero (Madrid)", "ZGZ_": "Zaragoza", "BCN_": "Barcelona",
-	"HUT_": "Hospital Universitari de Terrassa",
+	"HUT_": "Hospital Universitari de Terrassa", "HOS_": "Hospital genèric",
 }
 
 

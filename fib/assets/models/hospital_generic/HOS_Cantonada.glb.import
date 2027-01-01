@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://bme6jpluk8nkt"
-path="res://.godot/imported/HUT_Cantonada.glb-c39c673030e1760d5ded92b55c9cc655.scn"
+path="res://.godot/imported/HOS_Cantonada.glb-c39c673030e1760d5ded92b55c9cc655.scn"
 
 [deps]
 
-source_file="res://assets/models/hospital_universitari/HUT_Cantonada.glb"
-dest_files=["res://.godot/imported/HUT_Cantonada.glb-c39c673030e1760d5ded92b55c9cc655.scn"]
+source_file="res://assets/models/hospital_generic/HOS_Cantonada.glb"
+dest_files=["res://.godot/imported/HOS_Cantonada.glb-c39c673030e1760d5ded92b55c9cc655.scn"]
 
 [params]
 
