@@ -92,7 +92,6 @@ Falta (vegeu el [[TO DO]]):
 
 - Jugar-la a mà per calibrar-ne la dificultat i la durada.
 - Revisar tots els textos nous, que són de la IA i consten com a `pending` al registre.
-- Model i icona propis de la clau orbital.
 
 ### On és cada cosa
 

@@ -114,7 +114,8 @@ func test_people_are_generic_and_the_dialogue_exists() -> void:
 		for npc: Dictionary in roster:
 			assert_false(seen.has(String(npc["id"])), "%s: id repetit %s" % [id, npc["id"]])
 			seen[String(npc["id"])] = true
-			assert_eq(String(npc["dialogue_id"]), "hospital_universitari")
+			# Tothom parla igual, tret de la Doctora Vila (missions principals).
+			assert_eq(String(npc["dialogue_id"]), "hospital_doctora" if npc["id"] == "DoctoraVila" else "hospital_universitari")
 
 
 func test_sounds_exist() -> void:

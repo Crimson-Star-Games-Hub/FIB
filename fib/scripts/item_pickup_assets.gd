@@ -49,6 +49,7 @@ const MODELS := {
 	&"coin_pile": "PK_CoinPile",
 	&"field_radio": "PK_FieldRadio",
 	&"sentinel_core": "PK_SentinelCore",
+	&"orbital_key": "PK_OrbitalKey",
 	&"crucifix": "PK_Crucifix",
 	&"lock_picks": "PK_LockPicks",
 	&"fuel_can": "PK_FuelCan",

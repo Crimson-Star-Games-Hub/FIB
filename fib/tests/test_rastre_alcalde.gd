@@ -74,7 +74,7 @@ func test_the_corpse_is_registered_in_the_south_clearing() -> void:
 	var record: Dictionary = GameState.get_dead_enemy(DialogueManager.MAYOR_CORPSE_ID)
 	assert_false(record.is_empty(), "El cadàver del bosc ha de quedar registrat")
 	assert_eq(record.get("position"), DialogueManager.MAYOR_CORPSE_POS)
-	assert_eq(String(record.get("scene", "")), DialogueManager.MAYOR_CORPSE_SCENE)
+	assert_eq(String(record.get("scene", "")), SceneTransitions.scene_path("raso"))
 
 
 func test_no_ambush_if_he_died_in_el_raso() -> void:

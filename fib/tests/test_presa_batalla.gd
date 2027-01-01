@@ -5,6 +5,7 @@ extends McpTestSuite
 ## batalla sencera, en viu, la simula `tools/presa_batalla_check.gd`.
 
 const BattleSpawner := preload("res://scripts/zaragoza_batalla_spawner.gd")
+const ZfightGuardScript := preload("res://scripts/zfight_guard.gd")
 const LocationRegistry := preload("res://scripts/locations/location_registry.gd")
 ## Mitja amplada útil de la passera i del pont, per a un cos.
 const WALKWAY_X := Vector2(-46.3, -44.3)
@@ -124,3 +125,12 @@ func test_no_skirmish_starts_on_top_of_an_arrival() -> void:
 					for arrival: Dictionary in arrivals.values():
 						var gap := Vector2(spot.x - arrival["position"].x, spot.z - arrival["position"].z).length()
 						assert_gt(gap, SAFE_ARRIVAL, "%s: %s és a %.1f m d'una arribada" % [id, spot, gap])
+
+
+func test_the_gangway_has_no_coplanar_faces() -> void:
+	var host := Node3D.new()
+	Engine.get_main_loop().root.add_child(host)
+	host.add_child(SiegeGangway.new())
+	assert_gt(host.find_children("*", "MeshInstance3D", true, false).size(), 0)
+	assert_eq(ZfightGuardScript.find_conflicts(host), [])
+	host.free()

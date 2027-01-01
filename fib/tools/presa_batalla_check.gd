@@ -1,10 +1,10 @@
 extends SceneTree
 ## Simula la batalla de la Presa de debò, a l'escena de Zaragoza i sense ningú
-## als comandaments: el jugador fa la ronda pels tres llocs, no dispara i no
-## mor. Serveix per veure que tothom hi arriba, que ningú no s'encalla i que
+## als comandaments: el jugador fa la ronda pels tres llocs i no mor. Amb
+## `heroi=1` també abat l'enemic més proper cada pocs segons; sense, no dispara. Serveix per veure que tothom hi arriba, que ningú no s'encalla i que
 ## s'acaba. Cada 30 s de joc escriu on és cadascú.
 ##
-##   godot --headless --fixed-fps 60 --path . --script res://tools/presa_batalla_check.gd -- cde|horda [flag=valor...] [segons=150]
+##   godot --headless --fixed-fps 60 --path . --script res://tools/presa_batalla_check.gd -- cde|horda [flag=valor...] [segons=150] [heroi=1]
 
 const TOUR: Array[Vector3] = [Vector3(46, 5.2, -20), Vector3(46, 5.2, -3), Vector3(10, 5.2, 7), Vector3(-15, 5.2, 6),
 	Vector3(-28, 5.2, 5), Vector3(-42, 5.2, 4), Vector3(-45.3, 5.2, -6), Vector3(-45.3, 5.2, -15)]
@@ -15,6 +15,9 @@ const GAME_LIMIT := 900
 const REAL_LIMIT := 50.0
 const LIMIT_KEY := "segons"
 const HP := 100.0
+const HERO_KEY := "heroi"
+const HERO_SECONDS := 6
+const HERO_RANGE := 16.0
 
 var _winner := ""
 
@@ -31,11 +34,15 @@ func _run() -> void:
 	state.first_mission = false
 	dialogue.flags.clear()
 	var limit := REAL_LIMIT
+	var hero := false
 	var side := args[0] if not args.is_empty() else "cde"
 	for flag in ["marxa_costat_fet", "marxa_costat_" + side, "escaramussa_armada", "escaramussa_guanyada"]:
 		dialogue.flags[flag] = true
 	for pair in args.slice(1):
 		var bits := pair.split("=")
+		if bits[0] == HERO_KEY:
+			hero = true
+			continue
 		if bits[0] == LIMIT_KEY:
 			limit = float(bits[1])
 			continue
@@ -59,12 +66,26 @@ func _run() -> void:
 		for i in 60:
 			await physics_frame
 		t += 1
+		if hero and t % HERO_SECONDS == 0:
+			_hero_kill(player, side)
 		state.health.set_current_hp(HP)
 		if t % REPORT_SECONDS == 0:
 			_report(t, battle)
 	print("FI: ", "guanya " + _winner if not _winner.is_empty() else "sense acabar", " · ", t, " s · baixes ",
 		dialogue.flags.get("presa_baixes", 0), " · decisió ", dialogue.flags.get("presa_decisio", "pendent"))
 	quit()
+
+
+func _hero_kill(player: Node3D, side: String) -> void:
+	var target: Node3D = null
+	for npc in get_nodes_in_group("npcs"):
+		if npc.is_dead() or not npc.is_hostile() or npc.is_companion:
+			continue
+		var gap: float = npc.global_position.distance_to(player.global_position)
+		if gap < (HERO_RANGE if target == null else target.global_position.distance_to(player.global_position)):
+			target = npc
+	if target != null:
+		target.take_damage(Attribute.PLOM, 9999.0)
 
 
 func _report(t: int, battle: Node) -> void:

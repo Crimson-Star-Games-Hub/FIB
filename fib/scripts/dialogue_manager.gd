@@ -84,7 +84,6 @@ const MAYOR_AMBUSH_HOURS := 6.0
 ## a la sortida sud del poble. El mateix punt el fa servir `raso_npc_spawner`.
 const MAYOR_CORPSE_ID := &"alcalde_bosc"
 const MAYOR_CORPSE_POS := Vector3(24.0, 0.5, 99.0)
-const MAYOR_CORPSE_SCENE := "res://scenes/raso.tscn"
 
 ## Mòdul del tema compartit dels drons. Es carrega per ruta perquè funcioni
 ## també en execucions headless sense la caché de classes globals de l'editor.
@@ -969,7 +968,7 @@ func resolve_mayor_ambush() -> bool:
 	var gs := _game_state()
 	if gs != null and gs.has_method("mark_enemy_dead"):
 		gs.call("mark_enemy_dead", MAYOR_CORPSE_ID, MAYOR_CORPSE_POS, 2.6,
-			MAYOR_CORPSE_SCENE)
+			SceneTransitions.scene_path("raso"))
 	return true
 
 
