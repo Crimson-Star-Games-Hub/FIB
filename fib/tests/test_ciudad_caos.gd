@@ -19,6 +19,7 @@ const HUD_SCRIPT := "res://scripts/hud.gd"
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const ProvincialMapDataScript := preload("res://scripts/provincial_map_data.gd")
 const SuccessionRegistryScript := preload("res://scripts/succession_registry.gd")
+const ArrabalSpawnerScript := preload("res://scripts/caos_arrabal_spawner.gd")
 
 
 func suite_name() -> String:
@@ -193,6 +194,34 @@ func test_dialogues_vendors_and_profiles() -> void:
 			"El rol %s ha de tenir una peça de dalt vàlida" % role)
 		assert_true(ClothingLibrary.ITEMS.has(profile.get("bottom", &"")),
 			"El rol %s ha de tenir una peça de baix vàlida" % role)
+
+
+func test_generic_neighbours_of_the_arrabal_share_the_generic_name() -> void:
+	# Els noms personals són només per als NPCs únics: els quatre veïns, que
+	# comparteixen diàleg i no tenen funció pròpia, es diuen tots
+	# «Supervivent de Ciudad Caos». Els Mateo, La Encarna i La Tomasa conserven
+	# el nom perquè són els serveis únics del districte.
+	var spawner: Node = ArrabalSpawnerScript.new()
+	var sheets := {}
+	for sheet: Dictionary in spawner.call("full_roster"):
+		sheets[String(sheet["id"])] = sheet
+	spawner.free()
+	for id in ["Ciriaco", "Consuelo", "Tobias", "Rosa"]:
+		assert_true(sheets.has(id), "Falta la fitxa del veí genèric %s" % id)
+		assert_eq(String((sheets[id] as Dictionary).get("display_name", "")),
+			"Supervivent de Ciudad Caos",
+			"El veí genèric %s s'ha de dir «Supervivent de Ciudad Caos»" % id)
+	for id in ["Mateo", "LaEncarna", "LaTomasa"]:
+		assert_true(sheets.has(id), "Falta la fitxa de l'NPC únic %s" % id)
+		assert_ne(String((sheets[id] as Dictionary).get("display_name", "")),
+			"Supervivent de Ciudad Caos",
+			"L'NPC únic %s ha de conservar el seu nom propi" % id)
+	# El diàleg compartit també s'ha de presentar amb el nom genèric.
+	for id in ["arrabal_vecino", "arrabal_vecina"]:
+		var dlg: Dictionary = JSON.parse_string(
+			_read_text("res://dialogues/%s.json" % id)) as Dictionary
+		assert_eq(String(dlg.get("display_name", "")), "Supervivent de Ciudad Caos",
+			"El diàleg genèric %s s'ha de dir «Supervivent de Ciudad Caos»" % id)
 
 
 func test_arrubal_scene_builds_with_required_places() -> void:

@@ -14,7 +14,7 @@ Cada NPC és **una fitxa**: un diccionari amb les seves dades dins del `roster()
 
 ```gdscript
 {
-	"id": "Rosa", "display_name": "Rosa",
+	"id": "Rosa", "display_name": GENERIC_NAME,
 	"model_id": &"arrabal_vecina", "dialogue_id": &"arrabal_vecino",
 	"position": Vector3(4.4, 0.05, 30.0), "yaw": 0.0,
 	"patrol_route": [Vector3(4.4, 0.05, 30.0), Vector3(4.4, 0.05, 39.0)],
@@ -29,6 +29,7 @@ Cada NPC és **una fitxa**: un diccionari amb les seves dades dins del `roster()
 - Qualsevol **propietat de `NPC`** amb el seu nom exacte: `faction`, `max_hp`, `vendor_id`, `schedule`, `home_position`, `sleeps_at_night`... Una clau mal escrita dona error.
 - `id` (nom del node), `position`, `yaw`, `home` (casa de `HouseRegistry` on dorm), `groups` i `metas`.
 - Sense `patrol_route`, l'NPC es queda quiet al seu lloc.
+- **Nom genèric per als genèrics:** un NPC sense diàleg ni funció propis (diàleg compartit, només ambient) no rep nom personal: es diu com la resta de genèrics del lloc («Habitant del Raso», «Supervivent de Ciudad Caos»), perquè el nom propi del rètol sàpiga de seguida que aquell personatge té alguna cosa especial. L'`id` intern sí que pot ser personal (no canviïs els que ja existeixen, vegeu més avall).
 
 ## Un lloc nou
 

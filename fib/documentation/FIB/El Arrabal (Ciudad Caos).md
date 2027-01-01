@@ -80,7 +80,7 @@ El declara el camp `soundscape` de `scripts/locations/caos_arrabal.gd`, amb el l
 | **Mateo** | `arrabal_mercader` | `arrabal_mercader` | Parada del mercat; botiga `arrabal` (racions, menjar, munició, bateries, ferralla, reparació) |
 | **La Encarna** | `arrabal_posadera` | `arrabal_posadera` | Taulell de la Posada; botiga `posada` (cervesa, filets, formatge, ous, vi negre) |
 | **La Tomasa** | `arrabal_curandera` | `arrabal_curandera` | Curandera al mercat; cura 25 PV amb una opció del diàleg |
-| **Ciriaco, Consuelo, Tobías i Rosa** | `arrabal_vecino` (ells) / `arrabal_vecina` (elles) | `arrabal_vecino` / `arrabal_vecina` | Quatre veïns que volten pel mercat, la posada i el carrer |
+| **Supervivent de Ciudad Caos** (×4) | `arrabal_vecino` (ells) / `arrabal_vecina` (elles) | `arrabal_vecino` / `arrabal_vecina` | Quatre veïns genèrics que volten pel mercat, la posada i el carrer; sense nom personal visible perquè és el nom que comparteixen (`GENERIC_NAME`) |
 
 - Els perfils són a `CharacterStyleLibrary.ROLE_PROFILES`, els conjunts a `ClothingLibrary.ROLE_OUTFITS` i les entrades a `NPC.MODELS`. Tots tenen `persistent_id` (`arrabal_<id>`) i `NpcPersistence`; moren de forma persistent com la resta d'NPCs.
 - Els textos dels diàlegs són en català, curts i sense lore dump; els rètols físics (`CIUDAD CAOS`, `ARRABAL`, `CONTROL DE ACCESO`, `MERCADO DE LA CHAPA`, `COBERTIZO`, `POSADA`, `CASCO VIEJO`) són en castellà.
