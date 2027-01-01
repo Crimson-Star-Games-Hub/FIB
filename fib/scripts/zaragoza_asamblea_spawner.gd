@@ -12,7 +12,7 @@ func defaults() -> Dictionary:
 
 
 func roster() -> Array:
-	return [
+	var out: Array = [
 		{
 			"id": "Clara", "display_name": "Delegada Clara",
 			"model_id": &"asamblea_clara", "dialogue_id": &"asamblea_clara",
@@ -21,6 +21,19 @@ func roster() -> Array:
 		_guard("GuardiaA", -2.9),
 		_guard("GuardiaB", 2.9),
 	]
+	# El President només és a l'Estrado quan la Delegada l'ha convocat per a
+	# una audiència guanyada amb una gesta, i desapareix un cop feta: un
+	# desconegut no hi parla mai de passada. Vegeu [[Missions principals]].
+	if bool(DialogueManager.get_flag("cde_audiencia_convocada", false)) \
+			and not bool(DialogueManager.get_flag("cde_audiencia_feta", false)):
+		out.append({
+			"id": "President", "display_name": "President Carles Soler i Puig",
+			"model_id": &"president_cde", "dialogue_id": &"asamblea_president",
+			"position": Vector3(0.0, 0.05, -5.0), "yaw": PI,
+			"persistent_id": &"asamblea_president",
+			"death_flag": &"asamblea_president_mort",
+		})
+	return out
 
 
 func _guard(id: String, x: float) -> Dictionary:

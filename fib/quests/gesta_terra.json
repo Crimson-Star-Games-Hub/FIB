@@ -1,0 +1,13 @@
+{
+  "id": "gesta_terra",
+  "name": "Una gesta per la Confederació: Terra Lliure",
+  "description": "Terra Lliure s'amaga darrere l'Hospital Universitari de Terrassa. Recull-ne les proves al campus i al magatzem i porta-les a la Delegada Clara: l'Assemblea farà la resta.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "proves_campus", "xp": 250, "description": "Busca proves de Terra Lliure a l'explanada de l'Hospital Universitari", "type": "area", "target": "hospital_campus"},
+    {"id": "proves_magatzem", "xp": 250, "description": "Busca proves al magatzem de servei del campus", "type": "area", "target": "hospital_magatzem"}
+  ],
+  "rewards": {"xp": 0, "vaines": 200},
+  "reward_giver": "asamblea_clara",
+  "reward_giver_name": "Delegada Clara, a l'Assemblea de Zaragoza"
+}

@@ -1,0 +1,13 @@
+{
+  "id": "gesta_barcelona",
+  "name": "Una gesta per la Confederació: Barcelona",
+  "description": "El control de Montjuïc és confederat, però Barcelona no és segura per als combois. Ocupa el control de la pujada i la torre del telefèric i mantén oberta la ruta del port.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "ocupar_control", "xp": 250, "description": "Ocupa i mantén el control de Montjuïc, a Barcelona", "type": "area", "target": "montjuic_control"},
+    {"id": "ocupar_torre", "xp": 250, "description": "Assegura la torre del telefèric del port", "type": "area", "target": "torre_telefonic"}
+  ],
+  "rewards": {"xp": 0, "vaines": 200},
+  "reward_giver": "asamblea_clara",
+  "reward_giver_name": "Delegada Clara, a l'Assemblea de Zaragoza"
+}

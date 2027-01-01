@@ -33,6 +33,7 @@ func _init() -> void:
 		_sala("Mercado Central", [-8.6, 8.6, 77.7, 102.3], "Mercado", "market", "Mercat de ferro, amb repartiment per torns.", {"icon": "market", "reach": 2.0}),
 	], MAP_BLOCKS)
 	default_arrival = &"fast_travel_zaragoza"
+	quest_areas = [[&"presa_zaragoza", Vector3(-48.0, 5.0, -26.0), 7.0]]
 	caravan = {"position": Vector3(54.5, 5.05, -79.0), "yaw": PI * 0.5, "look": 6102}
 	parking = {"position": Vector3(39.0, 5.0, -79.0), "yaw": 0.0}
 	parking_more = [[35.0, 5.0, -79.0, 0.0], [31.0, 5.0, -79.0, 0.0]]

@@ -1,0 +1,11 @@
+{
+  "id": "gesta_horda",
+  "name": "Guanyar-se el nom a la Monumental",
+  "description": "Els cacics no escolten desconeguts. Entra a l'arena de la Monumental i porta dos nuclis de sentinella al cacique de l'Explanada: així sabran que val la pena mirar-te.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "entrar_arena", "xp": 200, "description": "Entra a l'arena de la Monumental i aguanta-hi dret", "type": "area", "target": "arena_monumental"},
+    {"id": "portar_nuclis", "xp": 200, "description": "Porta dos nuclis de sentinella al cacique", "type": "item", "target": "nucli_sentinella", "count": 2}
+  ],
+  "rewards": {"xp": 0, "vaines": 150}
+}

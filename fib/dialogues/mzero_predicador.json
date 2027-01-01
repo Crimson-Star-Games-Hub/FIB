@@ -1,0 +1,32 @@
+{
+  "_review": {"state": "pending", "zone": "altres", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "mzero_predicador",
+  "display_name": "Predicador del Purgatorio",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Predicador del Purgatorio",
+      "text": "El foc no escolta els curiosos. Si només has vingut a mirar com crema una plaça, ja has vist prou: ves-te'n.\n\nSi has vingut a pagar, parla.",
+      "choices": [
+        {"label": "Vull fer penitència a Zona Cero.", "condition": {"flag": "penitencia_iniciada", "value": false}, "effects": [{"flag": "penitencia_iniciada", "value": true}, {"start_quest": "penitencia_horda"}], "next": "penitencia"},
+        {"label": "Ja he baixat a Zona Cero.", "condition": {"reward_pending": "penitencia_horda"}, "next": "fet"},
+        {"label": "Només mirava.", "next": null}
+      ]
+    },
+    "penitencia": {
+      "speaker": "Predicador del Purgatorio",
+      "text": "Baixa al cor del cràter, on el vidre encara guarda la calor de l'any que va caure el cel. Queda't allí el temps que calgui per deixar de tenir pressa.\n\nQuan tornis, en parlarem. Si tornes.",
+      "choices": [
+        {"label": "Hi aniré.", "next": null}
+      ]
+    },
+    "fet": {
+      "speaker": "Predicador del Purgatorio",
+      "text": "Has tornat amb la sorra del cràter encara a les botes. Això és el primer que mira el Vicari en un home: si ha aguantat el silenci.\n\nEt convoca. No és una invitació: és una crida. No hi arribis tard.",
+      "effects": [{"claim_quest_reward": "penitencia_horda"}, {"flag": "sgh_vicari_convocada", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10}}],
+      "choices": [
+        {"label": "Hi aniré.", "next": null}
+      ]
+    }
+  }
+}
