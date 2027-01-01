@@ -58,21 +58,36 @@ Fitxer: `quests/motel/rescat_motel.json` (`id = rescat_motel`, `auto_start = fal
 - **Objectiu 2:** resoldre el segrest (`motel_resolt`).
 - **Recompensa:** 30 Vaines + 1 Dosi de Tiza, pagades per l'Elías (`reward_giver = "elias"`) en el diàleg de retorn. La missió pot quedar completada amb la recompensa pendent fins que el jugador torna a la recepció i parla amb ell.
 
-### Quatre solucions
+### Solucions (checks amb conseqüència)
+
+Les vies sense check són el combat directe i el pagament a preu ple; les altres són checks del patró de Successió: passar i fallar deixen un estat persistent diferent (`*_fallit` tanca la via sense reintent gratuït).
 
 1. **Matar en Jonatan.** L'opció de combat el torna hostil; en morir, el director marca `motel_jonatan_mort` + `motel_resolt` i allibera la María.
-2. **Pagar el rescat.** Check `vaines >= 120` i efecte `spend_vaines`. El jugador perd els diners, en Jonatan marxa i la María queda lliure. L'Elías ho critica: es podia haver estalviat pagar i és un covard.
-3. **Prometre diners per l'arma (traïció fallida).** En Jonatan dona la pistola, però treu un ganivet i es torna hostil amb més mal i més velocitat. Si el jugador el mata, la missió es completa; si perd, mor.
-4. **Demanar l'arma i trair-lo.** El jugador agafa la pistola i dispara en Jonatan. El director el fa caure al cap de 0,45 s. És l'opció que l'Elías alaba més.
+2. **Pagar el rescat.** Check `vaines >= 120` i efecte `spend_vaines` (`motel_pagat_sencer`). El jugador perd els diners, en Jonatan marxa i la María queda lliure. L'Elías ho critica: es podia haver estalviat pagar i és un covard. Amb **[Mercat negre 14]** el rescat baixa a 60 Vaines (`motel_pagat_regatejat`); fallar el regateig marca `motel_regateig_fallit` i el preu es queda a 120.
+3. **Desarmar-lo.** Primer cal escoltar-lo i donar-li la raó (**[Astúcia 10]**, `motel_confia`) i després demanar-li la pistola (**[Astúcia 12]**, `motel_desarmat`). Amb la pistola a la mà, en Jonatan va per el ganivet de la bota:
+	- Si saps de la bota — pel consell de la **María** (`motel_maria_avis`) o per l'**Elías** (`motel_elias_avis`) — l'agafes del canell, deixa caure el ganivet i se'n va viu (`motel_jonatan_marxa`).
+	- Si no en saps res, agafar la pistola activa la **trampa del ganivet** (`motel_traicio_fallida`): treu el ganivet i es torna hostil amb més mal i més velocitat. Si el jugador el mata, la missió es completa; si perd, mor.
+	- Opcionalment, el pots executar a sang freda (`motel_executat`); el director el fa caure al cap de 0,45 s, l'Elías ho alaba amb matisos i la María queda espantada (`alliberada_espantada`).
+4. **Intimidar-lo.** **[Autoritat 12]** perquè deixi anar la María i marxi (`motel_jonatan_marxa`); fallar marca `motel_intimidar_fallit`.
+5. **Negociar amb l'Elías.** **[Mercat negre 10]** per cobrar 20 Vaines per avançat (`motel_regateig_elias`); fallar marca `motel_regateig_elias_fallit`. Preguntar-li com és en Jonatan quan beu dona l'avís del ganivet (`motel_elias_avis`).
 
 ## Flags
 
 | Flag | Significat |
 | --- | --- |
 | `motel_encarrec_acceptat` | El jugador ha acceptat l'encàrrec; obre l'habitació 3. |
-| `motel_pagat` | Ha pagat les 120 Vaines. |
-| `motel_traicio_fallida` | Ha caigut a la trampa del ganivet. |
-| `motel_executat` | Ha desarmat en Jonatan i l'ha matat (opció 4). |
+| `motel_pagat` | Ha pagat el rescat (sencer o regatejat). |
+| `motel_pagat_sencer` | Ha pagat les 120 Vaines senceres. |
+| `motel_pagat_regatejat` | Ha rebaixat el rescat a 60 amb Mercat negre 14. |
+| `motel_regateig_fallit` | Ha fallat el regateig amb en Jonatan; el preu es queda a 120. |
+| `motel_confia` / `motel_confia_fallit` | S'ha guanyat (o ha fallat) l'Astúcia 10 d'escoltar en Jonatan. |
+| `motel_desarmat` / `motel_desarm_fallit` | Ha desarmat en Jonatan amb Astúcia 12 (o ha fallat i la via es tanca). |
+| `motel_intimidar_fallit` | Ha fallat l'Autoritat 12 d'intimidació. |
+| `motel_maria_avis` / `motel_elias_avis` | Sap del ganivet a la bota (per la María o per l'Elías): pot aturar la mà abans que el tregui. |
+| `motel_regateig_elias` / `motel_regateig_elias_fallit` | Ha negociat 20 Vaines per avançat amb l'Elías (o ha fallat el Mercat negre 10). |
+| `motel_jonatan_marxa` | En Jonatan ha marxat viu (desarmat preparat o intimidat). |
+| `motel_traicio_fallida` | Ha caigut a la trampa del ganivet després de desarmar-lo sense avís. |
+| `motel_executat` | Ha desarmat en Jonatan i l'ha matat a sang freda. |
 | `motel_jonatan_mort` | En Jonatan ha mort en combat (opcions 1 o 3). |
 | `motel_maria_alliberada` | La María és lliure; en tornar apareix a la recepció. |
 | `motel_resolt` | Objectiu final complert; la missió es tanca i la recompensa queda pendent de cobrar. |
@@ -81,7 +96,7 @@ Fitxer: `quests/motel/rescat_motel.json` (`id = rescat_motel`, `auto_start = fal
 ## Notes tècniques
 
 - La missió es carrega amb `QuestManager.load_quest_file()` en entrar al motel, sense esborrar les missions que ja portava la partida.
-- En completar-se la missió, `QuestManager` deixa la recompensa **pendent**; no dona res automàticament. L'Elías la cobra amb l'efecte `claim_quest_reward` al node final del seu diàleg (`agraiment`, `critica_pagat` o `lloanca_traicio`) i marca `motel_recompensa_rebuda` per no repetir-la.
+- En completar-se la missió, `QuestManager` deixa la recompensa **pendent**; no dona res automàticament. L'Elías la cobra amb l'efecte `claim_quest_reward` al node final del seu diàleg (`agraiment`, `critica_pagat`, `critica_pagat_regatejat`, `agraiment_sense_sang` o `lloanca_traicio`) i marca `motel_recompensa_rebuda` per no repetir-la.
 - En Jonatan no entrega la recompensa en cap branca: el text només indica que els diners els té l'Elías.
 - El diàleg suporta la condició `vaines` i l'efecte `spend_vaines`, reutilitzables per a qualsevol altre rescat o suborn.
 - `NPC` emet el senyal `died` en morir; el director del motel l'escolta per tancar la missió.
