@@ -107,6 +107,9 @@ const INTENDED_PAIRS := [
 	["PalPorta", "LlindaPorta"], ["PalPorta", "PortaCamp"], ["Torre", "AlaPorta"], ["TarimaITron", "Lider"],
 	# Hospital Universitari de Terrassa: el cos d'entrada es clava dins de l'ala avançada.
 	["HUT_Podi", "HUT_Tram"], ["HUT_Podi", "HUT_TramVell"], ["HUT_Podi", "HUT_Escala"],
+	# Terrat: el que hi ha queda darrere de l'ampit. Runa: arrambada al peu de la façana d'on ha caigut.
+	["HUT_Lletres", "HUT_Tram"], ["HUT_Lletres", "HUT_Escala"], ["HUT_Terrat", "HUT_Tram"], ["HUT_BanderaTerrat", "HUT_Podi"],
+	["HUT_Runa", "HUT_TramEsfondrat"], ["HUT_Runa", "HUT_TesteraEsfondrada"],
 	# Hospital genèric: les unions de cantonada i de ràfec es munten amb ~0,4 m d'encavalcament.
 	["HOS_Facana", "HOS_Facana"], ["HOS_Facana", "HOS_Cantonada"], ["HOS_Facana", "HOS_Coberta"],
 	["HOS_Entrada", "HOS_Coberta"], ["HOS_Cantonada", "HOS_Coberta"],

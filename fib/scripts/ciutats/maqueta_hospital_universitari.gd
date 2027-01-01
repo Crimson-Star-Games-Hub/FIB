@@ -83,7 +83,7 @@ const PECES := [
 	["BCN_FanalBanc", 10.0, 0, -18.0, 45],
 	["BCN_FanalBanc", -10.0, 0, -18.0, -45],
 	["BCN_PlatanMort", 18.0, 0, 8.0, 0],
-	["BCN_PlatanMort", -20.0, 0, -22.0, 90],
+	["BCN_PlatanMort", -13.5, 0, -10.0, 90],
 	["BCN_PlatanMort", -20.0, 0, 4.0, 40],
 	["BCN_PlatanMort", 27.0, 0, 18.0, 200],
 	["KC_MastilSodio", 34.0, 0, 2.0, 0],
