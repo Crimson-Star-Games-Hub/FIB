@@ -111,7 +111,7 @@ Lab (molt clara, clara, oliva, morena, fosca i molt fosca) mantenint el detall
 dels rostres; després `generate_aging_textures.py` en genera les variants `_old`
 per als sis tons.
 
-`generate_aging_textures.py` també llegeix les malles `base_male.glb` / `base_female.glb` per situar les arrugues i les cicatrius sobre la cara real de cada gènere (posicions 3D → UV), de manera que no calen els packs de MakeHuman per regenerar-les. Amb `FIB_AGING_PREVIEW=<carpeta>` hi desa les màscares d'arrugues i taques per revisar-les.
+`generate_aging_textures.py` també llegeix les malles `base_male.glb` / `base_female.glb` per situar les arrugues i les cicatrius sobre la cara real de cada gènere (posicions 3D → UV), de manera que no calen els packs de MakeHuman per regenerar-les. Cada arruga és un solc fi dins d'una ombra ampla que mor als extrems (`fold_mask()`); la força és a `WRINKLE_DARK` i `WRINKLE_DEPTH`. El solc nasogenià ha d'acabar just a fora de la comissura: si s'allarga cap a la galta sembla pintat. Amb `FIB_AGING_PREVIEW=<carpeta>` hi desa les màscares d'arrugues i taques per revisar-les.
 
 `FIB_TARGET=base_male,base_female` (o `male_top_tshirt,male_bottom_jeans`) permet construir només alguns objectius. Si es construeix una base sense haver construït abans les peces de roba d'aquell gènere, no tindrà les shape keys de cobertura (cal executar el lot complet). Les màscares de cobertura es desen temporalment a `fib_char_coverage_<gènere>.json` dins del directori temporal del sistema (`FIB_COVERAGE_DIR` per canviar-lo).
 
