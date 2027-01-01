@@ -22,8 +22,6 @@ uniform float strand_contrast = 1.0;
 // Pentinats i barbes de `hair/build_hair.py`: COLOR.r = ombra de capa i d'arrel,
 // COLOR.g = to propi de cada ble, COLOR.b = arrel (0) a punta (1).
 uniform bool card_data = false;
-// Barret posat: es retalla el cabell que hi quedaria a dins (COLOR.a < 0,5).
-instance uniform float under_hat : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 strand_dir;
 varying float strand_shift;
@@ -45,7 +43,7 @@ void fragment() {
 			NORMAL = -NORMAL;
 		}
 	}
-	if (cover < limit || (card_data && COLOR.a < 0.5 * under_hat)) {
+	if (cover < limit) {
 		discard;
 	}
 	vec3 luma = vec3(0.299, 0.587, 0.114);

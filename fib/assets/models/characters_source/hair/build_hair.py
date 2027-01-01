@@ -8,7 +8,8 @@
 
 El cos, les cares, la roba i l'esquelet del GLB no es toquen: només se
 substitueixen les matrius dels nodes `Hair*`, `Beard*`, `Eyebrows` i `Eyelashes`.
-Després cal executar `face_shapes.py`, que hi posa les formes de cara.
+Després cal executar `face_shapes.py`, que hi posa les formes de cara, i
+`under_hat.py`, que aplana els pentinats sota els barrets.
 """
 import os
 import sys
@@ -39,8 +40,6 @@ ALL_STYLES = hair_styles.STYLES + hair_styles_extra.STYLES
 ONLY_MALE = ("HairShort", "HairShortAlt", "HairMilitary", "HairSwept", "HairCrest", "HairUndercut", "HairShaved",
              "HairBalding", "HairMullet", "HairCurtains", "HairSlickPart", "HairCurlyTop", "HairManBun", "HairRoughLong")
 BOTH = ("HairAfro", "HairDreads", "HairCornrows")
-# Vora dels barrets: alçada sota el cim al front i al clatell (metres).
-RIM_FRONT, RIM_BACK = 0.062, 0.104
 
 
 def option(name):
@@ -81,13 +80,6 @@ def save_png(name, pixels):
     img.filepath_raw = os.path.join(TEXTURES, name + ".png")
     img.file_format = "PNG"
     img.save()
-
-
-def under_hat(pos, top):
-    """0,5 a la vora d'un barret i menys cap amunt: el shader hi retalla el cabell."""
-    back = np.clip((0.12 - pos[:, 2]) / 0.20, 0.0, 1.0)
-    rim = top - (RIM_FRONT + (RIM_BACK - RIM_FRONT) * back)
-    return np.clip(0.5 - (pos[:, 1] - rim) / 0.12, 0.0, 1.0)
 
 
 def allowed(name, gender):
@@ -170,7 +162,6 @@ def build_gender(gender, only):
             continue
         start = time.time()
         pos, nrm, uv, col, idx, _org = weld(*make(head, name, eyes))
-        col[:, 3] = np.round(under_hat(pos, head.top) * 255.0)
         joints, weights = skin(j, pos, head.top)
         mesh = j["meshes"][node_for(j, nodes, name)["mesh"]]
         material = mesh["primitives"][0]["material"]
@@ -188,7 +179,7 @@ def build_gender(gender, only):
                 "WEIGHTS_0": add(j, chunks, weights, "VEC4", 5121, ARRAY, True)},
             "indices": add(j, chunks, idx.reshape(-1, 1), "SCALAR", 5123 if idx.dtype == np.uint16 else 5125, ELEMENT),
             "material": material}]
-        # Les formes de cara les hi torna a posar `face_shapes.py`.
+        # Les formes de cara les hi torna a posar `face_shapes.py`, i les dels barrets, `under_hat.py`.
         mesh.pop("weights", None)
         mesh.pop("extras", None)
         print("CABELL %s %s: %d triangles, %.1f s" % (gender, name, len(idx) // 3, time.time() - start), flush=True)

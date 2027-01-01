@@ -15,7 +15,7 @@ Aquest apartat descriu l'estat actual; on contradigui els de sota, mana aquest.
 - **Cossos:** 5 complexions (`CharacterBuild`) i espatlles masculines més estretes (`refine_body.py`).
 - **Cabell:** 34 pentinats (17 per a home, 20 per a dona, tres de compartits), 6 barbes, i celles i pestanyes pèl a pèl.
 - **Roba:** 30 malles per gènere i 51 objectes. Els plecs surten d'una simulació de tela feta un sol cop a Blender (`cloth/`). `CharacterWardrobe` posa la camisa per dins i retalla el que queda tapat.
-- **Equipament visible:** 24 objectes de `GearLibrary` (armadura, cap i cara), amb icona pròpia, protecció, botiga i botí. `CharacterGear` els posa; `CharacterFabrics` en fa els materials.
+- **Equipament visible:** 24 objectes de `GearLibrary` (armadura, cap i cara), amb icona pròpia, protecció, botiga i botí. `CharacterGear` els posa; `CharacterFabrics` en fa els materials. Sota un barret el cabell **no es talla, s'aplana**: cada pentinat porta les shape keys `HatHigh` (gorra, boina, feltre, palla i casc d'obra) i `HatLow` (els que arriben al clatell, `LOW_HATS`), fetes amb `hair/under_hat.py`. Un barret nou amb una vora més baixa que les de `RIMS` demana revisar-les.
 - **Varietat dels NPCs:** `CharacterVariety` decideix trets, complexió, brutícia i equipament segons el rol i la persona.
 - **Revisió visual:** `tools/character_showroom.gd` (fulls `cares`, `cabells`, `nuques`, `barbes`, `roba`, `armadures`, `barrets` i `gent`).
 

@@ -206,7 +206,7 @@ def inject(gender):
             delta = displace(pos, eye, gender, p)
             target = {"POSITION": ge.add_sparse(j, chunks, delta)}
             turn = ge.vertex_normals(pos + delta, tris) - flat if name == "Body" else np.zeros_like(delta)
-            target["NORMAL"] = ge.add_sparse(j, chunks, turn, 1e-4)
+            target["NORMAL"] = ge.add_sparse(j, chunks, turn, 2e-3)
             targets.append(target)
         prim["targets"] = targets
         mesh["extras"]["targetNames"] = [names[i] for i in kept] + list(keys)

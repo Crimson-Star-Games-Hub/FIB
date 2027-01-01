@@ -8,6 +8,8 @@ const NEW_GARMENTS: Array[StringName] = [
 ]
 const MAX_GEAR_TRIANGLES := 20000
 const PEOPLE := 80
+## Gruix màxim del cabell sota un barret, al cim del cap (metres).
+const HAIR_UNDER_HAT := 0.006
 
 
 func suite_name() -> String:
@@ -88,7 +90,7 @@ func test_a_relic_without_model_stays_invisible() -> void:
 	assert_true(who.gear.is_empty())
 
 
-func test_masks_hide_the_beard_and_hats_cut_the_hair() -> void:
+func test_masks_hide_the_beard_and_hats_press_the_hair() -> void:
 	var who := _character({"gender": &"home", "hair_style": 1, "beard_style": CharacterStyleLibrary.BEARD_FULL})
 	var beard := who.find_child("BeardFull", true, false) as MeshInstance3D
 	var hair := who.find_child("HairShortAlt", true, false) as MeshInstance3D
@@ -96,11 +98,48 @@ func test_masks_hide_the_beard_and_hats_cut_the_hair() -> void:
 	who.set_gear_item(&"face", &"mascara_gas")
 	assert_false(beard.visible, "La barba travessaria la màscara")
 	who.set_gear_item(&"head", &"gorra_llana")
-	assert_eq(hair.get_instance_shader_parameter(&"under_hat"), 1.0)
+	var low := hair.find_blend_shape_by_name(CharacterGear.HAT_LOW)
+	var high := hair.find_blend_shape_by_name(CharacterGear.HAT_HIGH)
+	assert_eq(hair.get_blend_shape_value(low), 1.0, "La gorra de llana arriba al clatell")
+	who.set_gear_item(&"head", &"barret_palla")
+	assert_eq(hair.get_blend_shape_value(low), 0.0)
+	assert_eq(hair.get_blend_shape_value(high), 1.0)
 	who.set_gear_item(&"face", &"")
 	who.set_gear_item(&"head", &"")
 	assert_true(beard.visible, "En treure's la màscara la barba torna")
-	assert_eq(hair.get_instance_shader_parameter(&"under_hat"), 0.0)
+	assert_eq(hair.get_blend_shape_value(high), 0.0, "Sense barret el cabell recupera el volum")
+
+
+## El cabell de damunt de la vora ha de cabre dins la copa, sense tallar-lo.
+func test_every_hair_style_fits_under_every_hat() -> void:
+	for path in ["res://assets/models/characters/base_male.glb", "res://assets/models/characters/base_female.glb"]:
+		var root := (load(path) as PackedScene).instantiate()
+		track(root)
+		var body: PackedVector3Array = (root.find_child("Body", true, false) as MeshInstance3D).mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var top := 0.0
+		for v in body:
+			top = maxf(top, v.y)
+		var styles := 0
+		for hair_name in CharacterStyleLibrary.HAIR_NODE_NAMES:
+			var hair := root.find_child(hair_name, true, false) as MeshInstance3D
+			if hair == null:
+				continue
+			styles += 1
+			for key in [CharacterGear.HAT_HIGH, CharacterGear.HAT_LOW]:
+				var shape := hair.find_blend_shape_by_name(key)
+				assert_true(shape >= 0, "%s no s'adapta als barrets (hair/under_hat.py)" % hair_name)
+				if shape < 0:
+					continue
+				var worn: PackedVector3Array = hair.mesh.surface_get_blend_shape_arrays(0)[shape][Mesh.ARRAY_VERTEX]
+				if (hair.mesh as ArrayMesh).blend_shape_mode == Mesh.BLEND_SHAPE_MODE_RELATIVE:
+					var rest: PackedVector3Array = hair.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+					for i in range(worn.size()):
+						worn[i] += rest[i]
+				var highest := 0.0
+				for v in worn:
+					highest = maxf(highest, v.y)
+				assert_true(highest < top + HAIR_UNDER_HAT, "%s (%s): surt %.1f mm per sobre del cap" % [hair_name, key, (highest - top) * 1000.0])
+		assert_gt(styles, 10)
 
 
 func test_player_equips_head_face_and_armor_together() -> void:

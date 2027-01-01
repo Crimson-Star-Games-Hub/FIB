@@ -72,15 +72,18 @@ def add(j, chunks, array, kind, component, target=None, normalized=False):
 
 def add_sparse(j, chunks, delta, eps=1e-6):
     """Shape key que només desa els vèrtexs que es mouen."""
-    idx = np.nonzero(np.abs(delta).max(axis=1) > eps)[0].astype("<u4")
+    idx = np.nonzero(np.abs(delta).max(axis=1) > eps)[0]
     if len(idx) == 0:
-        idx = np.zeros(1, "<u4")
+        idx = np.zeros(1, int)
+    # Índexs de 16 bits quan hi caben: amb tantes shape keys s'estalvien megues.
+    small = len(delta) <= 65535
+    idx = idx.astype("<u2" if small else "<u4")
     values = delta[idx].astype("<f4")
     acc = {"componentType": 5126, "count": len(delta), "type": "VEC3",
            "min": [float(min(x, 0.0)) for x in values.min(axis=0)],
            "max": [float(max(x, 0.0)) for x in values.max(axis=0)],
            "sparse": {"count": len(idx),
-                      "indices": {"bufferView": _view(j, chunks, idx.tobytes()), "componentType": 5125},
+                      "indices": {"bufferView": _view(j, chunks, idx.tobytes()), "componentType": 5123 if small else 5125},
                       "values": {"bufferView": _view(j, chunks, values.tobytes())}}}
     j["accessors"].append(acc)
     return len(j["accessors"]) - 1

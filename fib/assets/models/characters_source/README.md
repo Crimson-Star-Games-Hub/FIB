@@ -73,6 +73,9 @@ blender -b --factory-startup --python hair/build_hair.py -- --atles
 # 9) Injectar les 10 formes de cara i els 10 trets (sempre després del pas 8)
 python face_shapes.py
 
+# 9b) Aplanar els pentinats sota els barrets (sempre després del pas 8; només cal numpy)
+python hair/under_hat.py
+
 # 10) Coure ombra, greix, sang i barba als colors de vèrtex de la pell
 blender -b --factory-startup --python skin_bake.py -- male      # i female
 
