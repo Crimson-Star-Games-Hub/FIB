@@ -758,6 +758,11 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 ## desa l'arribada pendent a `SceneTransitions` i retorna les dades perquè la
 ## interfície carregui l'escena. `from_id` buit usa l'escena actual.
 func try_fast_travel(to_id: StringName, from_id: StringName = &"") -> Dictionary:
+	# Final ocult de la Guàrdia: amb la península en flames no hi ha viatge.
+	if DialogueManager != null \
+			and bool(DialogueManager.get_flag("final_guarda_actiu", false)):
+		return {"ok": false,
+			"reason": "El cel és en flames. No hi ha cap camí que porti enlloc."}
 	var origin := from_id
 	if origin == &"":
 		origin = current_provincial_location()

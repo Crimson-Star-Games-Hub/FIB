@@ -14,6 +14,7 @@
         {"label": "Munta'm la ràdio d'alt rang amb aquests nuclis.", "condition": {"all": [{"flag": "salma_nuclis_entregats", "value": true}, {"flag": "salma_radio_muntada", "value": false}]}, "effects": [{"item": "radio_alt_rang", "count": 1}, {"flag": "salma_radio_muntada", "value": true}, {"xp": 10}], "next": "radio"},
         {"label": "Prova-ho. Contacta amb el Tecnat.", "condition": {"all": [{"flag": "salma_radio_muntada", "value": true}, {"flag": "salma_contacte_fet", "value": false}]}, "effects": [{"flag": "salma_contacte_fet", "value": true}, {"discover_location": "granada"}], "next": "contacte"},
         {"label": "Mira el que duia l'Alcalde a sobre. Una cosa hi fa pessigolles a la torre.", "condition": {"all": [{"item": "itinerari_alcalde", "min": 1}, {"flag": "salma_estela_fet", "value": false}]}, "effects": [{"flag": "salma_estela_fet", "value": true}], "next": "estela"},
+        {"label": "[ Electrònica 40 ] Desmunta-la i crema-la. Que no serveixi mai més, per a ningú.", "condition": {"all": [{"item": "clau_orbital", "min": 1}, {"flag": "peca_destruida", "value": false}, {"flag": "salma_peca_provada", "value": false}]}, "check": {"attr": "electronica", "min": 40}, "effects": [{"flag": "salma_peca_provada", "value": true}], "fail_effects": [{"flag": "salma_peca_provada", "value": true}], "next": "peca_feta_trossos", "next_fail": "peca_no"},
         {"label": "La ràdio és per parlar amb Portinatx.", "condition": {"reward_pending": "origen_cientific"}, "next": "origen"},
         {"label": "Ja tinc la ràdio.", "condition": {"flag": "salma_radio_muntada", "value": true}, "next": "radio_ja"},
         {"label": "Què veneu?", "next": "comerc"},
@@ -57,6 +58,28 @@
       "text": "Espera... no el toquis. Sents? No és estàtica: hi ha una portadora amagada sota el xiulet, molt fina, molt constant. Una balisa de recuperació. La peça que duia aquest paper emet sola, com un cor que no s'atura mai.\n\nI l'estela és a la Platja del Naufragi, davant del buc. Algú l'ha deixada allà esperant que la recollissin — algú que no fa petjades. Si la vols abans que se l'enduguin cap a les illes, vés-hi de nit, amb alguna cosa que talli la càrrega abans que dispari. I no parlis amb la màquina: no escolta.",
       "choices": [
         {"label": "Aniré a la platja.", "next": null}
+      ]
+    },
+    "peca_feta_trossos": {
+      "speaker": "Ingeniera Salma",
+      "text": "Amb la torre a sobre, no em cal ni obrir-la sencera. Mica a mica, nucli a nucli, fins que el cor et quedi mut. Ja està: ara és ferralla freda, i cap canó no la sentirà mai més.\n\nHi haurà qui et digui que has cremat la victòria d'una guerra. Jo crec que has cremat la coartada de dues.",
+      "effects": [{"take_item": "clau_orbital", "count": 1}, {"flag": "peca_destruida", "value": true}],
+      "choices": [
+        {"label": "Que quedi així.", "next": null}
+      ]
+    },
+    "peca_no": {
+      "speaker": "Ingeniera Salma",
+      "text": "No. Això no és ferralla: és una balisa amb dents. Si hi poso la mà sense saber on va cada circuit, se m'engega a la cara i ens crida a tots dos. Porta algú que sàpiga desarmar-la sense disparar-la, o deixa-la quieta.",
+      "choices": [
+        {"label": "Tens raó. Ho deixo.", "next": "peca_no_sortida"}
+      ]
+    },
+    "peca_no_sortida": {
+      "speaker": "Ingeniera Salma",
+      "text": "I no la portis a passeig per l'Ensanche, eh. Que el xiulet es sent fins a la torre de Baixa.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
       ]
     },
     "radio_ja": {

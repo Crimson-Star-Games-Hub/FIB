@@ -1,0 +1,37 @@
+{
+  "_review": {"state": "pending", "zone": "puerto", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "guardia_enviat",
+  "display_name": "Oficial de la Guàrdia Atlàntica",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Oficial de la Guàrdia Atlàntica",
+      "text": "T'han enviat bé. No demanis el nom: no el portem escrit enlloc on pugui llegir-se.",
+      "text_variants": [
+        {
+          "condition": {"flag": "peca_entregada_guarda", "value": true},
+          "text": "La peça és en marxa cap a les illes. El que ve després no és del teu món."
+        }
+      ],
+      "choices": [
+        {"label": "Aquí tens la clau de designació. Sense nom, com el contracte.", "condition": {"all": [{"item": "clau_orbital", "min": 1}, {"flag": "peca_entregada_guarda", "value": false}]}, "effects": [{"take_item": "clau_orbital", "count": 1}, {"flag": "peca_entregada_guarda", "value": true}, {"flag": "final_guarda_actiu", "value": true}, {"faction_relation": {"faction": "tecnat_al_andalus", "delta": -100}}, {"faction_relation": {"faction": "guardia_atlantica", "delta": 100, "cap": 100}}], "next": "lliurament"},
+        {"label": "Què en fareu, de la peça?", "condition": {"flag": "peca_entregada_guarda", "value": false}, "next": "que_fareu"},
+        {"label": "Només venia a mirar.", "next": null}
+      ]
+    },
+    "que_fareu": {
+      "speaker": "Oficial de la Guàrdia Atlàntica",
+      "text": "El que es fa amb una clau: obrir. ZEM-005 porta un segle i mig esperant que la sorra es buidi de mutants per tornar-hi. Els canons orbiten on els vau deixar; només els faltava algú que els digués on mirar.\n\nNo tinguis pressa a marxar. Quan s'obri, no hi haurà presses que valguin.",
+      "choices": [
+        {"label": "Així que era això.", "next": null}
+      ]
+    },
+    "lliurament": {
+      "speaker": "Oficial de la Guàrdia Atlàntica",
+      "text": "Rebuda. El senyal surt d'aquí al port, i quan arribi a dalt no hi haurà cap mà que el pugui aturar.\n\nMira el cel, Efímer. Per primera vegada en cent cinquanta anys, no és buit.",
+      "choices": [
+        {"label": "Mirar el cel.", "action": "epilogue", "epilogue": "final_guarda"}
+      ]
+    }
+  }
+}
