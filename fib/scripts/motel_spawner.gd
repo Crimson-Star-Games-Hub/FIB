@@ -40,6 +40,7 @@ func _ready() -> void:
 		bool(dm.get_flag("motel_jonatan_mort", false))
 		or bool(dm.get_flag("motel_pagat", false))
 		or bool(dm.get_flag("motel_executat", false))
+		or bool(dm.get_flag("motel_jonatan_marxa", false))
 	)
 	var maria_alliberada := dm != null and bool(dm.get_flag("motel_maria_alliberada", false))
 

@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "motel", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "motel", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "elias",
   "drone_topic": "ha_sentit",
   "display_name": "Elías",
@@ -16,17 +16,17 @@
   "nodes": {
     "arribada": {
       "speaker": "Elías",
-      "text": "Aaaah! Un client! Un client de veritat!\n\nNo, no, perdona. No venies a llogar res, oi? Tens la cara dels que no paguen i les mans dels que disparen. I aquest motel no està per a gent que no paga.",
+      "text": "Aaaah! Un client! Un client de veritat!\n\nNo, no, perdona. No venies a llogar res, oi? Tens la cara dels que no paguen. I ja tinc prou amb el Jonatan...",
       "choices": [
         {"label": "Qui ets tu?", "next": "presentacio"},
-        {"label": "Què et passa?", "next": "problema"},
+        {"label": "Què et passa? Qui és el Jonatan?", "next": "problema"},
         {"label": "Busco habitació.", "condition": {"lacks_item": "clau_motel_6"}, "next": "habitacio"},
         {"label": "No tinc temps per a això.", "next": "comiat"}
       ]
     },
     "presentacio": {
       "speaker": "Elías",
-      "text": "Soc l'Elías. El propietari, el recepcionista, el cuiner i, quan cal, el metge d'aquest palace de dues estrelles.\n\nI la meva noia estrella, la María, està tancada a l'habitació 3 amb un borratxo que es diu Jonatan. Un client. Un client amb una pistola i molt males idees.",
+      "text": "Soc l'Elías. El propietari, el recepcionista, el cuiner i, quan cal, el metge d'aquest \"palace\" de dues estrelles.\n\nI la meva noia estrella, la María, està tancada a l'habitació 3 amb un borratxo que es diu Jonatan. Un client. Un client amb una pistola i molt males idees.",
       "choices": [
         {"label": "Què vols que faci?", "next": "problema"},
         {"label": "No és el meu problema.", "next": "comiat"}
@@ -49,9 +49,9 @@
     },
     "jonatan_info": {
       "speaker": "Elías",
-      "text": "En Jonatan és un client normal fins que beu. Després és un client amb opinions. I amb la pistola a la mà, que és el seu orgull.\n\nSentimental, això sí. Si l'escoltes i li dius que sí a tot, se li baixa l'escuma. Però escolta'm bé: sempre porta un ganivet a la bota. Sempre. Fins i tot quan somriu. Sobretot quan somriu.",
+      "text": "En Jonatan és un client normal fins que beu. Després és un client... amb opinions.\n\nSentimental, això sí. Si l'escoltes i li dius que sí a tot, se li baixa l'escuma. Però escolta'm bé: sempre porta un ganivet a la bota. Sempre. Fins i tot quan somriu. Sobretot quan somriu.",
       "choices": [
-        {"label": "Torna al que m'has demanat.", "next": "problema"},
+        {"label": "Perdona, que m'has demanat?", "next": "problema"},
         {"label": "Me n'encarrego.", "condition": {"flag": "motel_encarrec_acceptat", "value": false}, "next": "tracte", "effects": [
           {"start_quest": "rescat_motel"},
           {"flag": "motel_encarrec_acceptat", "value": true}, {"item": "clau_motel_3"}
@@ -61,31 +61,31 @@
     },
     "regateig_elias_si": {
       "speaker": "Elías",
-      "text": "Vint per avançat...! M'estàs robant amb una educació exquisida. Té, els vint.\n\nI les trenta i la Tiza quan treguis la María, ni un cèntim més. Si surts viu. Si surts mort, em quedo els vint i la Tiza també.",
+      "text": "Vint extres, i per avançat...! M'estàs robant amb una educació exquisida. Té, els vint.\n\nI les trenta i la Tiza quan treguis la María, ni un cèntim més. Si surts viu. Si surts mort, et saquejaré tot el que portis.",
       "choices": [
-        {"label": "Torna al que m'has demanat.", "next": "problema"}
+        {"label": "Perdona, que m'has demanat?", "next": "problema"}
       ]
     },
     "regateig_elias_no": {
       "speaker": "Elías",
       "text": "Per avançat?! Aquest motel no avança res! Aquest motel avança com pot, que és poc i enrere!\n\nTrenta i la Tiza en acabar, i gràcies. Ni un cèntim més, i no em tornis a demanar bestretes.",
       "choices": [
-        {"label": "Torna al que m'has demanat.", "next": "problema"}
+        {"label": "Perdona, que m'has demanat?", "next": "problema"}
       ]
     },
     "paga": {
       "speaker": "Elías",
-      "text": "Trenta vaines i una dosi de Tiza. La Tiza et mantindrà despert, eufòric i una mica paranoic. O sigui, exactament com estic jo ara.\n\nNo miris així la cartera. És de cocodril. Fals, però de cocodril.",
+      "text": "Trenta vaines i una dosi de Tiza. La Tiza et mantindrà despert, eufòric i una mica paranoic. O no, no ho sé perqué mai l'he probada! T'ho juro!\n\nNo miris així la meva cartera. És de cocodril.",
       "choices": [
         {"label": "Torna al que m'has demanat.", "next": "problema"},
-        {"label": "No m'hi jugo la vida per trenta vaines.", "next": "comiat"}
+        {"label": "Perdona, que m'has demanat?", "next": "comiat"}
       ]
     },
     "por": {
       "speaker": "Elías",
       "text": "Perquè jo soc un home de negocis, no un home de bales. I perquè aquella porta té pany. Jo tinc por dels pansys. I de les portes. I de les portes amb pany.\n\nPer això tinc gent com tu. Bé, gent... persones amb cara de no tenir res a perdre.",
       "choices": [
-        {"label": "Torna al que m'has demanat.", "next": "problema"},
+        {"label": "Perdona, que m'has demanat?", "next": "problema"},
         {"label": "Me'n vaig.", "next": "comiat"}
       ]
     },
@@ -117,7 +117,7 @@
     },
     "agraiment": {
       "speaker": "Elías",
-      "text": "No sé què ha passat allà dins, però la María ha tornat a la barra i en Jonatan ja no crida.\n\nPren les trenta vaines i la Tiza. No és gaire, però és el que hi ha. I no em facis preguntes sobre el que hi ha sota el taulell.",
+      "text": "No sé què ha passat allà dins, però la María ha tornat a la barra i en Jonatan ja no crida.\n\nPren les trenta vaines i la Tiza. No és gaire, però és el que hi ha. I no em facis més preguntes que m'agovies!",
       "effects": [
         {"claim_quest_reward": "rescat_motel"},
         {"flag": "motel_recompensa_rebuda", "value": true}
@@ -136,26 +136,26 @@
     },
     "lloanca_traicio": {
       "speaker": "Elías",
-      "text": "Això! Li has pres l'arma, li has somrigut... i després li has buidat el cap! Eficient. Molt eficient.\n\nLa María no et mira gaire. Diu que té por i que no torni a mirar-la així. Per al negoci és dolent, això. Però l'habitació és neta i els clients no tornaran a fer història. Ets un artista... d'aquells que deixen la sala buida.",
+      "text": "Això! Li has pres l'arma, li has somrigut... i després li has buidat el cap! Eficient. Molt eficient.\n\nLa María no et mira gaire. Diu que té por i que no torni a mirar-la així. Per al negoci és dolent, això. Però l'habitació és neta i els clients no tornaran a fer història. Ets un artista... d'aquells que deixen la sala buida...",
       "effects": [
         {"claim_quest_reward": "rescat_motel"},
         {"flag": "motel_recompensa_rebuda", "value": true}
       ],
       "choices": [
         {"label": "Sóc un professional.", "next": null},
-        {"label": "No ho tornaré a fer.", "next": "riure"}
+        {"label": "Ha sigut un error.", "next": "riure"}
       ]
     },
     "riure": {
       "speaker": "Elías",
-      "text": "No, no ho faràs. Però m'agrada que ho diguis.\n\nVa, agafa les trenta vaines i la Tiza abans que canviï d'opinió.",
+      "text": "Si si, un error.\n\nVa, agafa les trenta vaines i la Tiza abans que canviï d'opinió.",
       "choices": [
         {"label": "Fins la propera.", "next": null}
       ]
     },
     "critica_pagat_regatejat": {
       "speaker": "Elías",
-      "text": "Seixanta... li has tret la María per seixanta. La meva estrella valia cent vint i tu l'has rebaixada a la meitat com qui compra sabates.\n\nAlmenys no has pagat sencer. Ets un covard, però un covard que sap negociar. Pren les trenta i la Tiza. I no regategeu amb mi, que ja em faig jo el descompte sol.",
+      "text": "Seixanta... li has tret la María per seixanta. La meva estrella valia cent vint i tu l'has rebaixada a la meitat com qui compra... no sé, sabates?\n\nAlmenys no has pagat sencer. Ets un covard, però un que sap negociar. Pren les trenta i la Tiza. I no regategis amb mi, que ja em faig jo el descompte sol.",
       "effects": [
         {"claim_quest_reward": "rescat_motel"},
         {"flag": "motel_recompensa_rebuda", "value": true}
@@ -221,7 +221,7 @@
     },
     "habitacio": {
       "speaker": "Elías",
-      "text": "Una habitació! Ho has dit! T'he sentit!\n\nTinc la sis. Està destrossada, el matalàs és a terra i la cadira té opinions. Però per vint vaines la clau és teva, i les parets també. Fes-hi el que vulguis: mou, clava, construeix. Si queda bonica, diré que ha estat idea meva.\n\nLes altres són tancades. No en trobo les claus. No en parlem.",
+      "text": "Una habitació! Ho has dit! T'he sentit!\n\nTinc la sis. Està destrossada, el matalàs és a terra i la cadira... Però per vint vaines la clau és teva, i tot el que hi hagi a dintre també. Fes-hi el que vulguis: mou, clava, construeix. Si queda bonica, diré que ha estat idea meva.\n\nLes altres són tancades. No en trobo les claus. No en parlem.",
       "choices": [
         {"label": "Me la quedo. [20 Vaines]", "condition": {"vaines": 20}, "effects": [{"spend_vaines": 20}, {"item": "clau_motel_6"}], "next": "habitacio_clau"},
         {"label": "Què els ha passat, a les claus?", "next": "claus"},

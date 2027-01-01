@@ -287,6 +287,11 @@ func _choose(dm: DialogueManager, label: String) -> bool:
 	return false
 
 
+func _set_attr(rig: Dictionary, attr: StringName, value: int) -> void:
+	var gs: GameState = rig["gs"]
+	gs.stats.set_attribute(attr, value)
+
+
 func _prepare_accepted_quest(rig: Dictionary) -> void:
 	var dm: DialogueManager = rig["dm"]
 	var qm: QuestManager = rig["qm"]
@@ -308,6 +313,8 @@ func test_jonatan_payment_branch_spends_and_completes_quest() -> void:
 	assert_eq(dm.current_node_id, "paga_acceptada")
 	assert_eq(gs.inventory.vaines, 10, "Paga 120; la recompensa encara no s'ha cobrat")
 	assert_true(bool(dm.get_flag("motel_pagat", false)))
+	assert_true(bool(dm.get_flag("motel_pagat_sencer", false)), "El pagament a preu ple ha de quedar registrat")
+	assert_false(bool(dm.get_flag("motel_pagat_regatejat", false)))
 	assert_true(bool(dm.get_flag("motel_resolt", false)))
 	assert_true(qm.is_completed(&"rescat_motel"), "Pagant el rescat la missió es completa")
 	assert_true(qm.has_pending_reward(&"rescat_motel"),
@@ -332,11 +339,18 @@ func test_jonatan_disarm_and_betray_branch_is_the_praised_one() -> void:
 	var gs: GameState = rig["gs"]
 	var dm: DialogueManager = rig["dm"]
 	var qm: QuestManager = rig["qm"]
+	_set_attr(rig, Attribute.ASTUCIA, 12)
 	_prepare_accepted_quest(rig)
 	assert_true(dm.start_dialogue(&"jonatan", "Jonatan"))
-	assert_true(_choose(dm, "Dona'm l'arma."), "Hi ha d'haver l'opció de demanar l'arma")
-	assert_eq(dm.current_node_id, "arma")
-	assert_true(_choose(dm, "Agafar-la i disparar-li."), "S'ha de poder trair en Jonatan")
+	assert_true(_choose(dm, "[ Astúcia 10 ] Si, tens raó."),
+		"Cal guanyar-se en Jonatan abans de demanar-li l'arma")
+	assert_eq(dm.current_node_id, "confia")
+	assert_true(bool(dm.get_flag("motel_confia", false)), "La confiança ha de quedar registrada")
+	assert_true(_choose(dm, "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo et defensaré."),
+		"Desarmar-lo ha de ser un check d'Astúcia, no un botó gratuït")
+	assert_eq(dm.current_node_id, "arma_si")
+	assert_true(bool(dm.get_flag("motel_desarmat", false)), "El desarmament ha de quedar registrat")
+	assert_true(_choose(dm, "[ Disparar-li ara que està desarmat ]"), "S'ha de poder trair en Jonatan")
 	assert_eq(dm.current_node_id, "execucio")
 	assert_true(bool(dm.get_flag("motel_executat", false)))
 	assert_true(bool(dm.get_flag("motel_resolt", false)))
@@ -349,6 +363,162 @@ func test_jonatan_disarm_and_betray_branch_is_the_praised_one() -> void:
 	assert_eq(gs.inventory.vaines, 30, "La recompensa és de 30 vaines, donades per l'Elías")
 	assert_true(gs.has_item(&"tiza", 1))
 	assert_false(qm.has_pending_reward(&"rescat_motel"))
+
+
+func test_jonatan_rapport_and_disarm_failures_lock_persistently() -> void:
+	# Fallar l'Astúcia 10 tanca la via de la confiança.
+	var rig := _make_dialogue_rig()
+	var dm: DialogueManager = rig["dm"]
+	_prepare_accepted_quest(rig)
+	assert_true(dm.start_dialogue(&"jonatan", "Jonatan"))
+	assert_true(_choose(dm, "[ Astúcia 10 ] Si, tens raó."))
+	assert_eq(dm.current_node_id, "confia_no", "Fallar la confiança ha de portar a la negativa")
+	assert_true(bool(dm.get_flag("motel_confia_fallit", false)), "El fracàs ha de quedar registrat")
+	assert_true(_choose(dm, "Jonatan, tranquil, que trobarem una solució."))
+	assert_true(_find_choice(dm, "[ Astúcia 10 ] Si, tens raó.").is_empty(),
+		"La confiança no s'ha de poder reintentar gratis")
+	assert_true(_find_choice(dm, "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo et defensaré.").is_empty(),
+		"Sense confiança no s'ha de poder demanar l'arma")
+	dm.end_dialogue()
+
+	# Guanyar-se'l però fallar l'Astúcia 12 tanca el desarmament.
+	var rig2 := _make_dialogue_rig()
+	var dm2: DialogueManager = rig2["dm"]
+	_set_attr(rig2, Attribute.ASTUCIA, 10)
+	_prepare_accepted_quest(rig2)
+	assert_true(dm2.start_dialogue(&"jonatan", "Jonatan"))
+	assert_true(_choose(dm2, "[ Astúcia 10 ] Si, tens raó."))
+	assert_true(_choose(dm2, "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo et defensaré."))
+	assert_eq(dm2.current_node_id, "arma_no", "Fallar el desarmament ha de portar a la negativa")
+	assert_true(bool(dm2.get_flag("motel_desarm_fallit", false)), "El fracàs del desarmament ha de quedar registrat")
+	assert_false(bool(dm2.get_flag("motel_desarmat", false)), "Fallar no ha de desarmar en Jonatan")
+	dm2.end_dialogue()
+	assert_true(dm2.start_dialogue(&"jonatan", "Jonatan"))
+	assert_eq(dm2.current_node_id, "desconfia", "En reobrir ha de recordar que ja l'has enganyat un cop")
+	assert_true(_find_choice(dm2, "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo et defensaré.").is_empty(),
+		"El desarmament no ha de reaparèixer després del fracàs")
+
+
+func test_maria_warning_prepares_the_disarm_without_the_knife_trap() -> void:
+	var rig := _make_dialogue_rig()
+	var gs: GameState = rig["gs"]
+	var dm: DialogueManager = rig["dm"]
+	_set_attr(rig, Attribute.ASTUCIA, 12)
+	_prepare_accepted_quest(rig)
+	assert_true(dm.start_dialogue(&"maria_motel", "María"))
+	assert_true(_choose(dm, "Què vols que faci?"), "La María ha d'oferir el seu consell")
+	assert_true(bool(dm.get_flag("motel_maria_avis", false)),
+		"El consell de la María (ganivet a la bota) ha de quedar registrat")
+	dm.end_dialogue()
+	assert_true(dm.start_dialogue(&"jonatan", "Jonatan"))
+	assert_true(_choose(dm, "[ Astúcia 10 ] Si, tens raó."))
+	assert_true(_choose(dm, "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo et defensaré."))
+	assert_eq(dm.current_node_id, "arma_si")
+	assert_true(_find_choice(dm, "[ Agafar la pistola ]").is_empty(),
+		"Amb l'avís de la María no hi ha d'haver la trampa sense preparar")
+	assert_true(_choose(dm, "El ganivet no! [ Li agafes el canell abans que el tregui ]"),
+		"Amb l'avís s'ha de poder aturar el ganivet")
+	assert_eq(dm.current_node_id, "desarmat_preparat")
+	assert_true(bool(dm.get_flag("motel_jonatan_marxa", false)), "En Jonatan ha de marxar viu")
+	assert_true(bool(dm.get_flag("motel_resolt", false)))
+	dm.end_dialogue()
+	assert_true(dm.start_dialogue(&"elias", "Elías"))
+	assert_eq(dm.current_node_id, "agraiment_sense_sang", "L'Elias ha de distingir la via sense sang")
+	assert_eq(gs.inventory.vaines, 30)
+	assert_true(gs.has_item(&"tiza", 1))
+
+
+func test_jonatan_haggle_and_intimidate_checks() -> void:
+	# Regatejar el rescat: 60 en lloc de 120, i l'Elias ho nota.
+	var rig := _make_dialogue_rig()
+	var gs: GameState = rig["gs"]
+	var dm: DialogueManager = rig["dm"]
+	_set_attr(rig, Attribute.MERCAT_NEGRE, 14)
+	_prepare_accepted_quest(rig)
+	gs.add_vaines(130)
+	assert_true(dm.start_dialogue(&"jonatan", "Jonatan"))
+	assert_true(_choose(dm, "Quant vols pel rescat?"))
+	assert_true(_choose(dm, "[ Mercat negre 14 ] Cent vint és un robatori. Seixanta i marxes ara."))
+	assert_eq(dm.current_node_id, "paga_regatejada")
+	assert_eq(gs.inventory.vaines, 70, "El regateig ha de cobrar 60, no 120")
+	assert_true(bool(dm.get_flag("motel_pagat_regatejat", false)))
+	dm.end_dialogue()
+	assert_true(dm.start_dialogue(&"elias", "Elías"))
+	assert_eq(dm.current_node_id, "critica_pagat_regatejat")
+
+	# Fallar el regateig tanca el descompte; el preu ple continua disponible.
+	var rig2 := _make_dialogue_rig()
+	var gs2: GameState = rig2["gs"]
+	var dm2: DialogueManager = rig2["dm"]
+	_prepare_accepted_quest(rig2)
+	gs2.add_vaines(130)
+	assert_true(dm2.start_dialogue(&"jonatan", "Jonatan"))
+	assert_true(_choose(dm2, "Quant vols pel rescat?"))
+	assert_true(_choose(dm2, "[ Mercat negre 14 ] Cent vint és un robatori. Seixanta i marxes ara."))
+	assert_eq(dm2.current_node_id, "regateig_no")
+	assert_true(bool(dm2.get_flag("motel_regateig_fallit", false)))
+	assert_eq(gs2.inventory.vaines, 130, "Fallar el regateig no ha de cobrar res")
+	assert_true(_choose(dm2, "D'acord. Cent vint."))
+	assert_true(_find_choice(dm2, "[ Mercat negre 14 ] Cent vint és un robatori. Seixanta i marxes ara.").is_empty(),
+		"El regateig no s'ha de poder reintentar gratis")
+	dm2.end_dialogue()
+
+	# Intimidar-lo: passar fa marxar en Jonatan; fallar ho tanca.
+	var rig3 := _make_dialogue_rig()
+	var dm3: DialogueManager = rig3["dm"]
+	_set_attr(rig3, Attribute.AUTORITAT, 12)
+	_prepare_accepted_quest(rig3)
+	assert_true(dm3.start_dialogue(&"jonatan", "Jonatan"))
+	assert_true(_choose(dm3, "[ Autoritat 12 ] Deixa-la anar ara mateix i marxa."))
+	assert_eq(dm3.current_node_id, "intimidat_si")
+	assert_true(bool(dm3.get_flag("motel_jonatan_marxa", false)))
+	dm3.end_dialogue()
+	assert_true(dm3.start_dialogue(&"elias", "Elías"))
+	assert_eq(dm3.current_node_id, "agraiment_sense_sang")
+
+	var rig4 := _make_dialogue_rig()
+	var dm4: DialogueManager = rig4["dm"]
+	_prepare_accepted_quest(rig4)
+	assert_true(dm4.start_dialogue(&"jonatan", "Jonatan"))
+	assert_true(_choose(dm4, "[ Autoritat 12 ] Deixa-la anar ara mateix i marxa."))
+	assert_eq(dm4.current_node_id, "intimidat_no")
+	assert_true(bool(dm4.get_flag("motel_intimidar_fallit", false)))
+	assert_true(_choose(dm4, "No vull problemes."))
+	dm4.end_dialogue()
+	assert_true(dm4.start_dialogue(&"jonatan", "Jonatan"))
+	assert_true(_find_choice(dm4, "[ Autoritat 12 ] Deixa-la anar ara mateix i marxa.").is_empty(),
+		"La intimidació no ha de reaparèixer després del fracàs")
+
+
+func test_elias_info_and_upfront_haggle_checks() -> void:
+	var rig := _make_dialogue_rig()
+	var gs: GameState = rig["gs"]
+	var dm: DialogueManager = rig["dm"]
+	_set_attr(rig, Attribute.MERCAT_NEGRE, 10)
+	assert_true(dm.start_dialogue(&"elias", "Elías"))
+	assert_true(_choose(dm, "Què et passa? Qui és el Jonatan?"))
+	assert_true(_choose(dm, "I en Jonatan? Com és, quan beu?"))
+	assert_true(bool(dm.get_flag("motel_elias_avis", false)),
+		"La informació de l'Elias (ganivet a la bota) ha de quedar registrada")
+	assert_true(_choose(dm, "Perdona, que m'has demanat?"))
+	assert_true(_choose(dm, "[ Mercat negre 10 ] Trenta vaines és poc per jugar-me-la. Vint per avançat."))
+	assert_eq(dm.current_node_id, "regateig_elias_si")
+	assert_eq(gs.inventory.vaines, 20, "El regateig amb l'Elias ha de pagar 20 per avançat")
+	assert_true(bool(dm.get_flag("motel_regateig_elias", false)))
+	dm.end_dialogue()
+
+	var rig2 := _make_dialogue_rig()
+	var gs2: GameState = rig2["gs"]
+	var dm2: DialogueManager = rig2["dm"]
+	assert_true(dm2.start_dialogue(&"elias", "Elías"))
+	assert_true(_choose(dm2, "Què et passa? Qui és el Jonatan?"))
+	assert_true(_choose(dm2, "[ Mercat negre 10 ] Trenta vaines és poc per jugar-me-la. Vint per avançat."))
+	assert_eq(dm2.current_node_id, "regateig_elias_no")
+	assert_true(bool(dm2.get_flag("motel_regateig_elias_fallit", false)))
+	assert_eq(gs2.inventory.vaines, 0, "Fallar el regateig no ha de pagar res")
+	assert_true(_choose(dm2, "Perdona, que m'has demanat?"))
+	assert_true(_find_choice(dm2, "[ Mercat negre 10 ] Trenta vaines és poc per jugar-me-la. Vint per avançat.").is_empty(),
+		"El regateig amb l'Elias no s'ha de poder reintentar gratis")
 
 
 func test_player_attack_can_hit_neutral_npcs_to_provoke_them() -> void:
@@ -537,18 +707,21 @@ func test_jonatan_direct_attack_and_knife_trap_are_combat_actions() -> void:
 	var dm: DialogueManager = rig["dm"]
 	_prepare_accepted_quest(rig)
 	assert_true(dm.start_dialogue(&"jonatan", "Jonatan"))
-	assert_true(_choose(dm, "N'hi ha prou. Et mataré."))
+	assert_true(_choose(dm, "Ja n'hi ha prou. Et mataré."))
 	var attack := _find_choice(dm, "Això s'ha acabat.")
 	assert_false(attack.is_empty(), "Falta l'opció de començar el combat")
 	assert_eq(String(attack.get("action", "")), "combat")
 
-	# Opció 3: prometre diners per l'arma i caure a la trampa del ganivet.
+	# Desarmar-lo sense cap avís (ni la María ni l'Elias): la trampa del ganivet.
 	var rig3 := _make_dialogue_rig()
 	var dm3: DialogueManager = rig3["dm"]
+	_set_attr(rig3, Attribute.ASTUCIA, 12)
 	_prepare_accepted_quest(rig3)
 	assert_true(dm3.start_dialogue(&"jonatan", "Jonatan"))
-	assert_true(_choose(dm3, "Et proposo un tracte."))
-	assert_true(_choose(dm3, "Dona'm l'arma i jo li porto els diners a l'Elías."))
+	assert_true(_choose(dm3, "[ Astúcia 10 ] Si, tens raó."))
+	assert_true(_choose(dm3, "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo et defensaré."))
+	assert_true(_choose(dm3, "[ Agafar la pistola ]"))
+	assert_eq(dm3.current_node_id, "entrega_trampa")
 	var knife := _find_choice(dm3, "Agafar l'arma.")
 	assert_false(knife.is_empty(), "Falta l'opció d'agafar l'arma de la trampa")
 	assert_eq(String(knife.get("action", "")), "combat")
