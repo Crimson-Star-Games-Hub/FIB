@@ -21,6 +21,8 @@ const HYSTERESIS := 2.0
 const ANIMATION_STEPS: Array[int] = [1, 2, 5]
 ## Cada quants tics de física es mou, per nivell.
 const PHYSICS_STEPS: Array[int] = [1, 2, 6]
+## Per sota d'aquest FOV (graus) es mira per una mira d'augment.
+const ZOOM_FOV := 40.0
 ## Segons entre comprovacions de distància.
 const CHECK_INTERVAL := 0.25
 
@@ -47,6 +49,11 @@ static func level_for(distance: float, current: Level) -> Level:
 	return Level.FULL
 
 
+## Per una mira d'augment, qui és lluny es veu de prop i s'ha de moure com a prop.
+static func zoom_factor(fov: float) -> float:
+	return minf(1.0, tan(deg_to_rad(fov) * 0.5) / tan(deg_to_rad(ZOOM_FOV) * 0.5))
+
+
 ## Actualitza el nivell. Retorna cert si ha canviat.
 func refresh(npc: Node3D, delta: float, full_rate: bool) -> bool:
 	var wanted := level
@@ -60,7 +67,7 @@ func refresh(npc: Node3D, delta: float, full_rate: bool) -> bool:
 		_check_left = CHECK_INTERVAL
 		var cam := npc.get_viewport().get_camera_3d()
 		wanted = Level.FULL if cam == null else level_for(
-			cam.global_position.distance_to(npc.global_position), level)
+			cam.global_position.distance_to(npc.global_position) * zoom_factor(cam.fov), level)
 	if wanted == level:
 		return false
 	level = wanted

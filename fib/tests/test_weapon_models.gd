@@ -232,7 +232,8 @@ func test_weapons_use_their_own_baked_textures() -> void:
 			if model == null:
 				continue
 			var meshes := _collect_meshes_list(model)
-			var bodies := meshes.filter(func(m: Node) -> bool: return not MOVING_PARTS.has(String(m.name)))
+			var bodies := meshes.filter(func(m: Node) -> bool: return not MOVING_PARTS.has(String(m.name)) \
+				and String(m.name) != WeaponOptics.FACTORY_PIECE)
 			assert_eq(bodies.size(), 1, "'%s' ha de tenir un sol cos" % id)
 			assert_true(meshes.size() <= 4, "'%s' ha de tenir com a molt tres peces mòbils" % id)
 			var mi: MeshInstance3D = bodies[0]

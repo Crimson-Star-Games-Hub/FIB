@@ -497,7 +497,10 @@ func test_crafting_max_skill_filter_and_next_tier() -> void:
 	tree.root.add_child(screen)
 	track(screen)
 	screen.open()
-	assert_contains(screen._skill_label.text, "seg. 30",
+	var header: Array[String] = []
+	for label in screen._skills.find_children("*", "Label", true, false):
+		header.append((label as Label).text)
+	assert_contains(" ".join(header), "seg. 30",
 		"La capçalera ha de mostrar el següent tram d'habilitat")
 	var idx := -1
 	for i in range(screen._entries.size()):

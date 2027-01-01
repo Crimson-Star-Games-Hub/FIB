@@ -11,6 +11,8 @@ const RENDER_SIZE := 768
 const BORDER := 0.04
 ## Les armes es dibuixen en diagonal, com les del catàleg.
 const WEAPON_ROLL := -0.6
+## Les mires, de tres quarts: es veu el tub i l'objectiu.
+const OPTIC_YAW := 0.9
 
 
 func _initialize() -> void:
@@ -35,13 +37,27 @@ func _run() -> void:
 			continue
 		if def.is_weapon():
 			preview.viewport().get_camera_3d().rotate_object_local(Vector3.BACK, WEAPON_ROLL)
-		for i in 4:
-			await process_frame
-		var image: Image = preview.viewport().get_texture().get_image()
-		_trim(image).save_png(ProjectSettings.globalize_path(models.icon_path(def.id)))
+		await _save(preview, models.icon_path(def.id))
+		done += 1
+	# Les mires del banc no són objectes de l'inventari, però també tenen icona.
+	var optics: GDScript = load("res://scripts/weapon_optics.gd")
+	for id in optics.OPTICS:
+		if String(optics.OPTICS[id]["piece"]).is_empty() or (not only.is_empty() and not only.has(String(id))):
+			continue
+		var holder := Node3D.new()
+		holder.add_child(optics.make(id))
+		preview.show_model(id, holder, OPTIC_YAW)
+		await _save(preview, models.icon_path(id))
 		done += 1
 	print("ICONES: ", done)
 	quit()
+
+
+func _save(preview: SubViewportContainer, path: String) -> void:
+	for i in 4:
+		await process_frame
+	var image: Image = preview.viewport().get_texture().get_image()
+	_trim(image).save_png(ProjectSettings.globalize_path(path))
 
 
 ## Retalla a la silueta, la centra en un quadrat i la porta a la mida final.

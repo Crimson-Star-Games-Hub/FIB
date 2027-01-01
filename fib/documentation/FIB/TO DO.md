@@ -14,6 +14,8 @@ Regles:
 
 ## Pendents
 
+- [ ] **Missions noves (un centenar)** — El joc és en una fase molt primerenca i encara se n'han d'afegir unes cent. Amb la seva experiència s'arribarà als nivells 14 i 15, que són els que demanen les mires especials (Mecànica 75 i 80, [[Armes reals]]); en afegir-ne, cal revisar els nivells que comprova `test_progression.gd`.
+- [ ] **Mires · provar-les jugant** — Falta veure la nocturna i la tèrmica en una zona real, amb targeta gràfica, i la sensibilitat del ratolí amb cada augment. Els valors són a dalt de `weapon_optics.gd` i `scope_view.gd`.
 - [ ] **Viatges i vehicles** — Les sis fases són fetes: Ciudad Caos obert des del primer dia, capitals que es descobreixen parlant o llegint, caravana, tren, sis vehicles, el viatge animat amb vint-i-sis esdeveniments set escenes de carretera i Granada amb gent. Falta confirmar les decisions de [[Pla de viatges i vehicles]].
 - [ ] **Viatges · revisar els textos de la fase 1** — Els ha escrit o retocat la IA: el Vigilante de Carreteras (`caos_control.json`), el traginer (`caravana.json`), el Pescador (`costa`), una frase de l'Embajadora Clara (`cde`), la conversa `raso_m_zero`, els papers `itinerari_alcalde` i `full_quadern_bord` (`item_db.gd`), els finals dels epílegs i la frase de quan s'és lluny (`succession_registry.gd`). Són sense doblar.
 - [ ] **Viatges · revisar els textos de la fase 2** — Els ha escrit la IA: tot el diàleg d'en Paco (`paco.json`, que estava reservat a l'usuari), la narració del cotxe tapat (`cotxe_lona.json`), els textos de la missió `sota_lona` i les descripcions de `combustible` i `corretja_motor`. Són sense doblar.

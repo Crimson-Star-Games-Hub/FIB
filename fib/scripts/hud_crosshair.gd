@@ -10,9 +10,19 @@ const EDGE := Color(0, 0, 0, 0.55)
 const HIT := Color(1.0, 0.97, 0.9)
 const CRITICAL := Color(1.0, 0.72, 0.2)
 const HIT_TIME := 0.35
+## Punt vermell dels visors oberts: nucli clar, perquè es distingeixi per la
+## brillantor i no només pel color.
+const REFLEX := Color(1.0, 0.16, 0.08)
+const REFLEX_CORE := Color(1.0, 0.86, 0.78)
+const REFLEX_RING := 21.0
+
+## Els posa `ScopeView`: amb una mira de tub mana la retícula i no aquest punt.
+static var scoped := false
+static var reflex := false
 
 var _hit := 0.0
 var _critical := false
+var _shown := Vector2i.ZERO
 
 
 func _init() -> void:
@@ -29,6 +39,10 @@ func show_hit(critical: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	var look := Vector2i(int(scoped), int(reflex))
+	if look != _shown:
+		_shown = look
+		queue_redraw()
 	if _hit <= 0.0:
 		return
 	_hit = maxf(0.0, _hit - delta / HIT_TIME)
@@ -36,8 +50,14 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 3.2, EDGE, true, -1.0, true)
-	draw_circle(Vector2.ZERO, 1.8, DOT, true, -1.0, true)
+	if reflex:
+		draw_circle(Vector2.ZERO, 7.0, Color(REFLEX, 0.22), true, -1.0, true)
+		draw_circle(Vector2.ZERO, 3.4, REFLEX, true, -1.0, true)
+		draw_circle(Vector2.ZERO, 1.5, REFLEX_CORE, true, -1.0, true)
+		draw_arc(Vector2.ZERO, REFLEX_RING, 0.0, TAU, 48, Color(REFLEX, 0.75), 1.6, true)
+	elif not scoped:
+		draw_circle(Vector2.ZERO, 3.2, EDGE, true, -1.0, true)
+		draw_circle(Vector2.ZERO, 1.8, DOT, true, -1.0, true)
 	if _hit <= 0.0:
 		return
 	var color := Color(CRITICAL if _critical else HIT, _hit)

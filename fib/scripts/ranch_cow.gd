@@ -38,6 +38,7 @@ var _walk_timeout := 0.0
 
 func _ready() -> void:
 	_rng.seed = RNG_SEED
+	add_to_group("livestock")
 	motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
 	collision_layer = 1
 	collision_mask = 1

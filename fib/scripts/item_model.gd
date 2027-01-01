@@ -31,7 +31,9 @@ static func make(def: ItemDef) -> Node3D:
 	if def == null:
 		return null
 	if def.is_weapon():
-		return HeroWeaponLibrary.make_world(def.model_id())
+		var weapon := HeroWeaponLibrary.make_world(def.model_id())
+		WeaponOptics.fit(weapon, def)
+		return weapon
 	if GearLibrary.is_gear(def.id):
 		return CharacterGear.instance_for(def.id, CharacterStyleLibrary.GENDER_MALE)
 	if not def.outfit_mesh.is_empty():

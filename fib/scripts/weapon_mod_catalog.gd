@@ -7,10 +7,12 @@ extends RefCounted
 ##   - `magazine_factor`: multiplica les bales del carregador.
 ##   - `fire_rate_factor`: multiplica la cadència.
 ##   - `reload_factor`: multiplica el temps de recàrrega (< 1 = més ràpid).
+##   - `slot`: ranura que ocupa. Dues modificacions de la mateixa ranura no poden
+##     conviure: la nova substitueix l'altra (les mires: vegeu `WeaponOptics`).
 
 const ORDER: Array[StringName] = [
 	&"silenciador", &"carregador_ampliat", &"tub_ampliat", &"mira_punt_vermell",
-	&"mira_telescopica", &"gallet_sensible", &"culata_lleugera", &"fil_esmolat",
+	&"mira_telescopica", &"mira_variable", &"mira_nocturna", &"mira_termica", &"gallet_sensible", &"culata_lleugera", &"fil_esmolat",
 	&"manec_cuir", &"condensador", &"bateria_rapida",
 ]
 
@@ -44,8 +46,9 @@ const MODS := {
 	},
 	&"mira_punt_vermell": {
 		"label": "punt vermell",
-		"description": "Una mira de punt lluminós per encertar de pressa.",
-		"weapon_ids": [&"uzi", &"mp5", &"ak47", &"m4a1", &"remington_870"],
+		"description": "Un visor obert amb un punt lluminós: s'apunta amb els dos ulls oberts i de pressa.",
+		"slot": WeaponOptics.SLOT,
+		"weapon_ids": [&"uzi", &"mp5", &"ak47", &"m4a1", &"cetme_c", &"remington_870"],
 		"damage_bonus": 1.0, "crit_chance_bonus": 0.05,
 		"value_bonus": 70, "weight_delta": 0.2,
 		"materials": {&"plastic": 2, &"pila_esgotada": 1, &"cargols": 2},
@@ -54,11 +57,42 @@ const MODS := {
 	&"mira_telescopica": {
 		"label": "mira telescòpica",
 		"description": "Una mira d'augment collada sobre la caixa del mecanisme.",
+		"slot": WeaponOptics.SLOT,
 		"weapon_ids": [&"cetme_c", &"mauser_m43", &"winchester_94"],
 		"damage_bonus": 4.0, "crit_chance_bonus": 0.08,
 		"value_bonus": 90, "weight_delta": 0.5,
 		"materials": {&"ampolla_buida": 2, &"ferro_vell": 1, &"cargols": 3},
 		"skill": Attribute.MECANICA, "skill_required": 40,
+	},
+	&"mira_variable": {
+		"label": "mira variable",
+		"description": "Òptica de precisió amb anell de zoom i un telèmetre que diu a quants metres és el blanc.",
+		"slot": WeaponOptics.SLOT,
+		"weapon_ids": [&"m4a1", &"cetme_c", &"mauser_m43", &"dragunov_svd", &"winchester_94"],
+		"damage_bonus": 2.0, "crit_chance_bonus": 0.10,
+		"value_bonus": 190, "weight_delta": 0.7,
+		"materials": {&"ampolla_buida": 4, &"ferro_vell": 2, &"ferralla": 3, &"cargols": 5},
+		"skill": Attribute.MECANICA, "skill_required": 75,
+	},
+	&"mira_nocturna": {
+		"label": "visió nocturna",
+		"description": "Intensificador de llum amb un focus infraroig que només es veu per la mira. De dia enlluerna una mica.",
+		"slot": WeaponOptics.SLOT,
+		"weapon_ids": [&"mp5", &"ak47", &"m4a1", &"cetme_c", &"mauser_m43", &"dragunov_svd"],
+		"crit_chance_bonus": 0.06,
+		"value_bonus": 230, "weight_delta": 0.9,
+		"materials": {&"ampolla_buida": 3, &"bateria": 2, &"plastic": 3, &"cargols": 4},
+		"skill": Attribute.MECANICA, "skill_required": 75,
+	},
+	&"mira_termica": {
+		"label": "mira tèrmica",
+		"description": "Veu la calor: la gent i les bèsties brillen encara que hi hagi boira o sigui negra nit. Els morts es refreden.",
+		"slot": WeaponOptics.SLOT,
+		"weapon_ids": [&"ak47", &"m4a1", &"cetme_c", &"mauser_m43", &"dragunov_svd"],
+		"crit_chance_bonus": 0.08,
+		"value_bonus": 320, "weight_delta": 0.8,
+		"materials": {&"bateria": 4, &"plastic": 5, &"ampolla_buida": 2, &"cargols": 5},
+		"skill": Attribute.MECANICA, "skill_required": 80,
 	},
 	&"gallet_sensible": {
 		"label": "gallet sensible",
@@ -140,6 +174,9 @@ const MOD_DISMANTLE_BONUS := {
 	&"tub_ampliat": {&"ferro_vell": 1},
 	&"mira_punt_vermell": {&"plastic": 1},
 	&"mira_telescopica": {&"cargols": 1},
+	&"mira_variable": {&"ampolla_buida": 2, &"cargols": 2},
+	&"mira_nocturna": {&"bateria": 1, &"plastic": 1},
+	&"mira_termica": {&"bateria": 2, &"plastic": 2},
 	&"gallet_sensible": {&"cargols": 1},
 	&"culata_lleugera": {&"cuir": 1},
 	&"manec_cuir": {&"cuir": 1},

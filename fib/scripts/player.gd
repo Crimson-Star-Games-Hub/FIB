@@ -128,6 +128,8 @@ var _look_stick := Vector2.ZERO
 var _climb_warning_shown := false
 # Model de l'arma equipada que es veu en primera persona.
 var _viewmodel = null
+# Mira de l'arma: augments, visió nocturna o tèrmica i retícula.
+var _scope: ScopeView
 # Sons de l'arma equipada (tret, recàrrega i llançament).
 var _weapon_audio = null
 # Bucle de passos mentre el jugador corre (esprinta).
@@ -165,6 +167,7 @@ func _ready() -> void:
 	_viewmodel = WeaponViewmodelScript.new()
 	_viewmodel.name = "WeaponViewmodel"
 	camera.add_child(_viewmodel)
+	_scope = ScopeView.create(camera, _viewmodel)
 	# Els sons de l'arma neixen de la càmera, com el model en primera persona.
 	_weapon_audio = WeaponAudioScript.new()
 	_weapon_audio.name = "WeaponAudio"
@@ -217,6 +220,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Amb una pantalla oberta (inventari), el jugador no controla el ratolí.
 	if GameState.modal_open:
 		return
+	if _scope.handle_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("flashlight"):
 		_toggle_flashlight()
 		get_viewport().set_input_as_handled()
@@ -238,7 +244,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var sens := MOUSE_SENS * GameSettings.mouse_sensitivity
 		if _aiming:
-			sens *= GameSettings.ads_sensitivity
+			sens *= _aim_sensitivity()
 		rotation.y -= event.relative.x * sens
 		var y_delta: float = event.relative.y
 		if GameSettings.invert_y:
@@ -553,6 +559,11 @@ func _aim_fov_factor(weapon: ItemDef = null) -> float:
 	return AIM_FOV_FACTOR
 
 
+## Sensibilitat en apuntar: la de les opcions, reduïda segons els augments.
+func _aim_sensitivity() -> float:
+	return GameSettings.ads_sensitivity * _scope.sensitivity(GameSettings.fov * AIM_FOV_FACTOR)
+
+
 ## Llegeix l'opció mantenir/alternar: si el mode alternança està actiu, val
 ## l'estat commutat; si no, el botó ha d'estar premut.
 static func _resolve_hold_toggle(held: bool, use_toggle: bool, toggled: bool) -> bool:
@@ -610,7 +621,7 @@ func _update_gamepad_look(delta: float) -> void:
 		return
 	var sens := GAMEPAD_LOOK_SENS * GameSettings.mouse_sensitivity
 	if _aiming:
-		sens *= GameSettings.ads_sensitivity
+		sens *= _aim_sensitivity()
 	rotation.y -= stick.x * sens * delta
 	var y_delta := stick.y
 	if GameSettings.invert_y:
@@ -681,7 +692,13 @@ func _update_stance(delta: float) -> void:
 			_viewmodel.set_aiming(wants_aim)
 	# La càmera s'acosta suaument al zoom d'apuntar i torna al FOV normal en
 	# deixar anar el botó (o en desequipar l'arma).
-	var target_fov := GameSettings.fov * (_aim_fov_factor(weapon) if _aiming else 1.0)
+	var target_fov := GameSettings.fov
+	if _aiming:
+		target_fov *= _aim_fov_factor(weapon)
+		# Recarregant no es pot mirar per la mira.
+		if not _reloading:
+			target_fov = _scope.target_fov(weapon, target_fov)
+	_scope.update(delta, weapon, _aiming and not _reloading)
 	camera.fov = lerpf(camera.fov, target_fov, minf(1.0, delta * AIM_LERP))
 
 	var target_head_y := _head_base_y - (CROUCH_CAMERA_DROP if _crouching else 0.0)
@@ -1193,6 +1210,7 @@ func die() -> void:
 	_aiming = false
 	_reset_toggles()
 	_look_stick = Vector2.ZERO
+	_scope.reset()
 	GameState.blocking = false
 	_set_running(false)
 	if _footstep_audio != null:

@@ -551,8 +551,9 @@ def separate(obj):
     return [part for _v, part in out]
 
 
-def export(obj, path, prepare=None):
-    """Un sol material amb nom propi: les textures les hi posa Godot."""
+def export(obj, path, prepare=None, done=()):
+    """Un sol material amb nom propi: les textures les hi posa Godot. `done` són
+    peces d'una partició anterior, que s'exporten tal com estan."""
     me = obj.data
     me.materials.clear()
     mat_name = "MAT_Weapon_" + obj.name   # en partir un GLB cuit ja hi és
@@ -563,7 +564,7 @@ def export(obj, path, prepare=None):
     if prepare:
         prepare(parts)
     bpy.ops.object.select_all(action="DESELECT")
-    for part in parts:
+    for part in parts + list(done):
         part.select_set(True)
     bpy.ops.export_scene.gltf(
         filepath=path, export_format="GLB", use_selection=True, export_yup=True,

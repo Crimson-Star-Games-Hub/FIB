@@ -86,6 +86,9 @@ var crimes := CrimeLog.new()
 ## Què ha construït el jugador a cada zona de construcció.
 var building := BuildState.new()
 
+## Mires fetes que no van a cap arma (armari del banc de fabricació).
+var optics := OpticRack.new()
+
 ## Vehicles del jugador: on són, litres i maleter.
 var vehicles := VehicleState.new()
 ## Sort dels viatges i esdeveniments que ja han sortit.
@@ -285,6 +288,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	actor_states.clear()
 	crimes.restore({})
 	building.clear()
+	optics.clear()
 	vehicles.clear()
 	road.clear()
 	build_mode = false
@@ -1002,6 +1006,7 @@ func to_save_data() -> Dictionary:
 			"actor_states": actor_states.duplicate(true),
 			"crimes": crimes.to_save_data(),
 			"building": building.to_save_data(),
+			"optics": optics.to_save_data(),
 			"vehicles": vehicles.to_save_data(),
 			"road": road.to_save_data(),
 			"looted_items": looted_items.duplicate(true),
@@ -1124,6 +1129,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	actor_states = (world.get("actor_states", {}) as Dictionary).duplicate(true)
 	crimes.restore(world.get("crimes", {}))
 	building.restore(world.get("building", {}))
+	optics.restore(world.get("optics", {}))
 	vehicles.restore(world.get("vehicles", {}))
 	road.restore(world.get("road", {}))
 	looted_items.clear()
