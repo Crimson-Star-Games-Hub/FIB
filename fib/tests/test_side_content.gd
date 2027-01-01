@@ -48,6 +48,28 @@ func _say(npc: StringName, labels: Array) -> bool:
 func _give(id: StringName, count: int) -> void:
 	GameState.force_add_item(ItemDB.by_id(id), count)
 
+## Cap diàleg no pot demanar un atribut que no existeix: es normalitzaria
+## a Electrònica i el requisit mentiria (p. ex. l'«Eloqüència» de la germana).
+func _assert_attrs_known(value: Variant, file: String) -> void:
+	if value is Dictionary:
+		var dict_value: Dictionary = value
+		if dict_value.has("attr"):
+			assert_true(StringName(dict_value["attr"]) in Attribute.ALL,
+				"%s: atribut desconegut «%s»" % [file, dict_value["attr"]])
+		for key in dict_value:
+			_assert_attrs_known(dict_value[key], file)
+	elif value is Array:
+		for item in value:
+			_assert_attrs_known(item, file)
+
+func test_all_dialogue_checks_use_real_attributes() -> void:
+	for file in DirAccess.get_files_at("res://dialogues/"):
+		if not file.ends_with(".json"):
+			continue
+		var data: Dictionary = JSON.parse_string(
+			FileAccess.get_file_as_string("res://dialogues/" + file))
+		_assert_attrs_known(data, file)
+
 
 func test_cold_room_takes_the_batteries_and_pays() -> void:
 	assert_true(_qm.is_start_gated(&"cambra_freda"), "No surt al diari abans d'hora")
@@ -138,6 +160,23 @@ func test_each_district_has_an_errand() -> void:
 	assert_true(_say(&"estacion_nadia", ["Tinc el registre"]))
 	assert_true(_qm.is_reward_claimed(&"registre_de_noms"))
 
+
+## El regateig dels remeis de la Tomasa és de Mercat negre: sense prou
+## atribut falla i no surten gratis; amb prou, no es paguen les 30 Vaines.
+func test_tomasa_haggle_uses_black_market() -> void:
+	DialogueManager.set_flag("tomasa_encarrec", true)
+	GameState.inventory.vaines = 0
+	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 1)
+	assert_true(_say(&"caos_caridad", ["M'envia la Tomasa", "[ Mercat negre 25 ]"]))
+	assert_false(bool(DialogueManager.get_flag("tomasa_remeis", false)),
+		"Sense Mercat negre, els remeis no surten gratis")
+	DialogueManager.flags.clear()
+	DialogueManager.set_flag("tomasa_encarrec", true)
+	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 40)
+	assert_true(_say(&"caos_caridad", ["M'envia la Tomasa", "[ Mercat negre 25 ]"]))
+	assert_true(bool(DialogueManager.get_flag("tomasa_remeis", false)),
+		"Amb Mercat negre, la germana regala els remeis")
+	assert_eq(GameState.inventory.vaines, 0)
 
 ## Qui ja havia obert la gàbia abans de parlar amb la Rocío també cobra.
 func test_freeing_the_prisoner_first_also_counts() -> void:

@@ -11,15 +11,19 @@ extends RefCounted
 
 const ROOT := "res://assets/models/camp_vandals/"
 
-## Teles del camp que onegen amb el vent: material -> amplitud (metres).
-## El shader `hero_pbr.gdshader` (sway_mode 3) fa ondular la tela a partir de
-## la posició de món, així que també funciona després del `StaticBatcher`.
+## Teles del camp que onegen amb el vent. Totes comparteixen exactament la
+## mateixa amplitud i velocitat perquè les capes superposades (pegats cosits
+## sobre la lona de la tenda) es desplacin juntes i no s'enfonsin per sota.
+## El shader `hero_pbr.gdshader` (sway_mode 3) calcula l'ona només amb la
+## posició de món, així que també és coherent després del `StaticBatcher`.
+const CLOTH_SWAY := 0.075
+const CLOTH_SWAY_SPEED := 1.42
 const SWAY_CLOTH := {
-	&"MAT_CampTarp": 0.078,
-	&"MAT_CampTarpPatch": 0.072,
-	&"MAT_CampTarpDark": 0.075,
-	&"MAT_CampClothRed": 0.095,
-	&"MAT_CampClothDark": 0.09,
+	&"MAT_CampTarp": CLOTH_SWAY,
+	&"MAT_CampTarpPatch": CLOTH_SWAY,
+	&"MAT_CampTarpDark": CLOTH_SWAY,
+	&"MAT_CampClothRed": CLOTH_SWAY,
+	&"MAT_CampClothDark": CLOTH_SWAY,
 }
 
 static var _cloth_cache: Dictionary = {}
@@ -139,7 +143,7 @@ static func material_for(mat_name: String) -> Material:
 	var amp := float(SWAY_CLOTH[key])
 	cloth.set_shader_parameter("sway_mode", 3)
 	cloth.set_shader_parameter("sway_strength", amp)
-	cloth.set_shader_parameter("sway_speed", 1.25 + amp * 3.0)
+	cloth.set_shader_parameter("sway_speed", CLOTH_SWAY_SPEED)
 	cloth.resource_name = mat_name
 	_cloth_cache[key] = cloth
 	return cloth
