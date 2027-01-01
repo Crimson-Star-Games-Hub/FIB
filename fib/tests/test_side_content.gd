@@ -55,7 +55,7 @@ func _assert_attrs_known(value: Variant, file: String) -> void:
 		var dict_value: Dictionary = value
 		if dict_value.has("attr"):
 			assert_true(StringName(dict_value["attr"]) in Attribute.ALL,
-				"%s: atribut desconegut «%s»" % [file, dict_value["attr"]])
+					"%s: atribut desconegut «%s»" % [file, dict_value["attr"]])
 		for key in dict_value:
 			_assert_attrs_known(dict_value[key], file)
 	elif value is Array:
@@ -67,7 +67,7 @@ func test_all_dialogue_checks_use_real_attributes() -> void:
 		if not file.ends_with(".json"):
 			continue
 		var data: Dictionary = JSON.parse_string(
-			FileAccess.get_file_as_string("res://dialogues/" + file))
+				FileAccess.get_file_as_string("res://dialogues/" + file))
 		_assert_attrs_known(data, file)
 
 
@@ -169,13 +169,13 @@ func test_tomasa_haggle_uses_black_market() -> void:
 	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 1)
 	assert_true(_say(&"caos_caridad", ["M'envia la Tomasa", "[ Mercat negre 25 ]"]))
 	assert_false(bool(DialogueManager.get_flag("tomasa_remeis", false)),
-		"Sense Mercat negre, els remeis no surten gratis")
+			"Sense Mercat negre, els remeis no surten gratis")
 	DialogueManager.flags.clear()
 	DialogueManager.set_flag("tomasa_encarrec", true)
 	GameState.stats.set_attribute(Attribute.MERCAT_NEGRE, 40)
 	assert_true(_say(&"caos_caridad", ["M'envia la Tomasa", "[ Mercat negre 25 ]"]))
 	assert_true(bool(DialogueManager.get_flag("tomasa_remeis", false)),
-		"Amb Mercat negre, la germana regala els remeis")
+			"Amb Mercat negre, la germana regala els remeis")
 	assert_eq(GameState.inventory.vaines, 0)
 
 ## Qui ja havia obert la gàbia abans de parlar amb la Rocío també cobra.
