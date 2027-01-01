@@ -73,8 +73,8 @@ static func guard(d: Dictionary, armed: bool) -> void:
 	else:
 		# Punys: el de darrere a tocar de la barbeta i el de davant, avançat. El
 		# canell acompanya el colze perquè el puny quedi recte.
-		_arm(d, "_r", -0.12, -0.50, Vector3(-2.35, 0.42, 0.0))
-		_arm(d, "_l", -0.10, -0.72, Vector3(-2.10, 0.30, 0.0))
+		_arm(d, "_r", -0.12, -0.50, Vector3(-2.35, 0.62, 0.0))
+		_arm(d, "_l", -0.10, -0.72, Vector3(-2.10, 0.46, 0.0))
 
 
 ## Braç sencer, igual per als dos costats: `open` obre el colze (negatiu, cap

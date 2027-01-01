@@ -112,9 +112,9 @@ func _begin(npc, action: String) -> void:
 		"amagat", "planta_cara":
 			_stance(npc, &"cower")
 		"treballa":
-			npc.animator().set_pose(&"work")
+			npc._routine.set_daily_pose(&"work")
 		"recolzat":
-			npc.animator().set_pose(&"lean")
+			npc._routine.set_daily_pose(&"lean")
 		"mans_enlaire":
 			_stance(npc, &"hands_up")
 		"ajupit":
