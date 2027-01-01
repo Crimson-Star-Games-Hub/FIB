@@ -929,6 +929,8 @@ func test_cloth_sways_in_the_wind() -> void:
 	var shader_text := _read_text("res://shaders/hero_pbr_body.gdshaderinc")
 	assert_contains(shader_text, "sway_mode == 3", "El shader ha de tenir un mode d'oneig per a les teles del camp")
 	assert_contains(shader_text, "camp_wp", "L'oneig de les teles ha de dependre de la posició de món (lots fusionats)")
+	assert_contains(shader_text, "float camp_ph = camp_wp.x * 0.55 + camp_wp.z * 0.47 + camp_wp.y * 0.38;",
+		"El camp d'oneig del mode 3 no pot dependre de l'origen del lot (els pegats es desfarien de la lona)")
 	assert_contains(shader_text, "VERTEX.y += lift * sway_strength * 0.35 * weight",
 		"Les teles han de pujar i baixar suaument amb el vent")
 	var assets_src := _read_text(CAMP_ASSETS)
@@ -942,6 +944,22 @@ func test_cloth_sways_in_the_wind() -> void:
 			"L'oneig ha de ser prou visible")
 		assert_true(float(tarp.get_shader_parameter("sway_speed")) > 1.0, "L'oneig ha de ser viu")
 	assert_true(CampAssets.material_for("MAT_CampTarp") == tarp, "El material d'oneig ha de ser compartit (cau)")
+	# Totes les teles del camp (lona, pegats i tons foscos) comparteixen la
+	# mateixa amplitud i velocitat perquè les capes superposades no se separin.
+	var cloth_strength := -1.0
+	var cloth_speed := -1.0
+	for cloth_name in CampAssets.SWAY_CLOTH.keys():
+		var cm := CampAssets.material_for(String(cloth_name)) as ShaderMaterial
+		assert_true(cm != null, "%s ha de tenir material d'oneig" % cloth_name)
+		if cm == null:
+			continue
+		var cs := float(cm.get_shader_parameter("sway_strength"))
+		var cv := float(cm.get_shader_parameter("sway_speed"))
+		if cloth_strength < 0.0:
+			cloth_strength = cs
+			cloth_speed = cv
+		assert_true(absf(cs - cloth_strength) < 1e-5 and absf(cv - cloth_speed) < 1e-5,
+			"%s ha de compartir amplitud i velocitat amb la resta de teles" % cloth_name)
 	var wood := CampAssets.material_for("MAT_CampWood") as ShaderMaterial
 	var wood_mode = wood.get_shader_parameter("sway_mode") if wood != null else null
 	assert_true(wood != null and (wood_mode == null or int(wood_mode) == 0),

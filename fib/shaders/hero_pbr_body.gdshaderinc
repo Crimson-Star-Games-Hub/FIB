@@ -185,7 +185,12 @@ void vertex() {
 		float sway_phase = sway_origin.x * 0.71 + sway_origin.z * 0.53 + sway_origin.y * 0.37;
 		float sway_t = TIME * sway_speed + sway_phase;
 		if (sway_mode == 3) {
-			float camp_ph = sway_phase + camp_wp.x * 0.55 + camp_wp.z * 0.47 + camp_wp.y * 0.38;
+			// Teles del camp: el camp d'oneig depèn només de la posició de món.
+			// No s'hi pot barrejar `sway_phase` (l'origen del lot): el
+			// `StaticBatcher` separa cada material en un node diferent i els
+			// pegats cosits a la lona agafarien una fase pròpia i s'enfonsarien
+			// per sota la coberta.
+			float camp_ph = camp_wp.x * 0.55 + camp_wp.z * 0.47 + camp_wp.y * 0.38;
 			float camp_t = TIME * sway_speed + camp_ph;
 			float billow = sin(camp_t) + 0.45 * sin(camp_t * 2.13 + camp_wp.x * 1.7 + camp_wp.z * 0.9);
 			float ripple = cos(camp_t * 0.87 + 1.2 + camp_wp.z * 2.3 + camp_wp.y * 2.1)

@@ -54,7 +54,7 @@
       "text": "La Tomasa. Encara aguanta, doncs. Li puc omplir una bossa, però he de reposar el que en surti: trenta Vaines.",
       "choices": [
         {"label": "Aquí els tens. [30 Vaines]", "condition": {"vaines": 30}, "effects": [{"spend_vaines": 30}, {"flag": "tomasa_remeis", "value": true}, {"faction_relation": {"faction": "jesuites", "delta": 3}}], "next": "tomasa_fet"},
-        {"label": "[ Eloqüència 25 ] A l'Arrabal no en tenen trenta entre tots.", "condition": {"flag": "tomasa_regateig", "value": false}, "check": {"attr": "eloquencia", "min": 25}, "effects": [{"flag": "tomasa_regateig", "value": true}], "next": "tomasa_gratis", "next_fail": "tomasa_no"},
+        {"label": "[ Mercat negre 25 ] A l'Arrabal no en tenen trenta entre tots.", "condition": {"flag": "tomasa_regateig", "value": false}, "check": {"attr": "mercat_negre", "min": 25}, "effects": [{"flag": "tomasa_regateig", "value": true}], "next": "tomasa_gratis", "next_fail": "tomasa_no"},
         {"label": "Ja tornaré.", "next": null}
       ]
     },
