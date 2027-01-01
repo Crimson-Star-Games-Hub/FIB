@@ -4,7 +4,7 @@ tags: [assets, ciutats, cataleg]
 
 # Catàleg dels kits de ciutats
 
-301 peces per a les cinc ciutats futures i les quatre faccions, fetes servir a les maquetes de `scenes/maquetes/`. El disseny i els districtes són a [[Pla dels kits de ciutats]] i com es munten, a [[Guia per muntar les ciutats]].
+310 peces per a les cinc ciutats, les quatre faccions i l'Hospital Universitari de Terrassa, la majoria fetes servir a les maquetes de `scenes/maquetes/`. El disseny i els districtes són a [[Pla dels kits de ciutats]] i com es munten, a [[Guia per muntar les ciutats]].
 
 Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metres: ample × alt × fons. La **petjada** i les **portes** són en coordenades de Godot respecte de l'origen de la peça, amb gir 0 (el davant mira al sud, +Z): serveixen per calcular on posar-la. A les descripcions, en canvi, les coordenades són les de Blender: la z és l'alçada i el davant mira a -Y.
 
@@ -353,3 +353,17 @@ Pàgina generada amb `tools/city_kit_catalog.gd`: no s'edita a mà. Mida en metr
 | `BCN_VoreraPanot` | Vorera de panot de flor | modul | 8.0 × 0.3 × 4.2 | -4.0 a 4.0 / -2.1 a 2.2 | – | 2808 | 8 × 4 m i 0,16 d'alt, repetible en X: la vorada queda al sud (-Y) i la façana al nord. L'escocell, centrat a (-2, -0,9), és per a `BCN_PlatanMort`. |
 | `BCN_XamfraModernista` | Xamfrà modernista amb tribuna | modul | 11.6 × 29.1 × 6.8 | -5.8 a 5.8 / -5.7 a 1.2 | 0.0, 0.0, 0.0 sud | 14914 | Triangle de catets de 8 m amb el xamfrà d'11,31 m al davant (26 m amb la cúpula). Centre del quadrat de cantonada de 8 × 8, girat 45°; planta baixa i pisos a les mateixes cotes que les façanes. |
 | `BCN_XamfraVagons` | Xamfrà tapiat amb porta de vagons | modul | 12.4 × 14.7 × 8.1 | -5.6 a 6.8 / -4.4 a 3.7 | 0.0, 0.0, 2.6 sud | 14836 | Triangle de catets de 8 m, com `BCN_XamfraModernista`; els vagons volen 2,5 m cap al carrer. Pas de 3,2 × 3,5 m fins al vèrtex interior. |
+
+## Hospital Universitari de Terrassa (`HUT_`, 9)
+
+| Peça | Què és | Grup | Mida | Petjada: x / z | Portes: x, y, z, cap a on | Triangles | Descripció |
+|---|---|---|---|---|---|---|---|
+| `HUT_Cantonada` | Hospital · pilar de cantonada | modul | 0.9 × 15.5 × 0.9 | -0.4 a 0.5 / -0.5 a 0.4 | – | 180 | Pilar de 0,86 m de costat i 15,5 d'alt que tapa la trobada de dues façanes; l'origen és l'aresta de fora i l'edifici queda cap a +X i +Y. |
+| `HUT_Coberta` | Hospital · coberta plana de 8 × 8 m | modul | 8.0 × 1.0 × 8.0 | -4.0 a 4.0 / -8.0 a 0.0 | – | 184 | Casella de terrat transitable: poseu-la a z = 14,4 amb l'origen a la línia de façana; va de y = 0 a 8 cap enrere. |
+| `HUT_CobertaTecnica` | Hospital · coberta amb sala de màquines | modul | 8.0 × 3.7 × 8.0 | -4.0 a 4.0 / -8.0 a 0.0 | – | 2776 | La mateixa casella amb una pantalla de lames de 5,6 × 4,8 m i 2,6 d'alt que tanca climatitzadores, conductes i dues xemeneies: trenca la línia del terrat vista des del carrer. |
+| `HUT_Entrada` | Hospital · entrada principal amb marquesina | edifici | 16.0 × 15.4 × 4.9 | -8.0 a 8.0 / -0.4 a 4.5 | -1.2, 0.0, -0.2 sud; 1.2, 0.0, -0.2 sud | 18372 | Ocupa dos trams (16 m) i encaixa amb HUT_Facana pels dos costats. Vestíbul vidrat de 8 m amb dues portes dobles, mur cortina a les plantes i marquesina de 12 × 4,4 m (pas lliure de 3,5 m) amb el nom en lletres de volum. |
+| `HUT_Facana` | Hospital · façana, tram de 8 m | modul | 8.0 × 15.4 × 0.8 | -4.0 a 4.0 / -0.4 a 0.4 | – | 2662 | Tram de 8 × 15,4 m que es repeteix exacte en X: planta baixa de 4,8 m i tres plantes de 3,2 m amb finestres en graella, lames de sol i plafons de color. Terrat a z = 14,4. |
+| `HUT_FacanaVella` | Hospital · façana malmesa, tram de 8 m | modul | 8.0 × 15.4 × 0.8 | -4.0 a 4.0 / -0.4 a 0.4 | – | 2318 | Com HUT_Facana però amb finestres tapiades amb taulons i xapa, lames caigudes i formigó saltat; alterneu-la amb l'altra perquè no es noti la repetició. |
+| `HUT_Llitera` | Hospital · llitera moderna amb portasèrums | interior | 0.9 × 2.1 × 2.2 | -0.5 a 0.4 / -1.1 a 1.1 | – | 15924 | Llitera d'urgències de 2,2 × 0,85 m al llarg de Y, capçal a +Y: base carenada amb dues columnes hidràuliques, rodes amb fre, baranes abatibles, respatller alçat, bombona d'oxigen i pal de sèrum amb bossa i degoteig (2,1 m d'alt). |
+| `HUT_Placa` | Hospital · placa de paret amb el nom | carrer | 3.3 × 0.8 × 0.1 | -1.6 a 1.6 / -0.0 a 0.1 | – | 142 | Placa esmaltada de 3,20 × 0,80 m, en català i amb el castellà petit a sota; l'origen és a la paret, a la vora de baix. Pengeu-la en un pany llis. |
+| `HUT_Totem` | Hospital · tòtem del recinte | carrer | 2.1 × 3.6 × 0.9 | -1.0 a 1.0 / -0.4 a 0.4 | – | 258 | Monòlit de 3,5 m per a l'accés: nom i direccions en català i castellà a la cara de davant (Urgències, dreta; Entrada i Consultes, endavant; Hospitalització i Aparcament, esquerra). El darrere és xapa llisa. |

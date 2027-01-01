@@ -149,6 +149,8 @@ static func _clean(mat_name: String) -> Material:
 		made = _glow(mat_name, GLOW.get(key, CityStyleMaterials.GLOW.get(key)))
 	elif CityStyleMaterials.GLASS.has(key):
 		made = CityStyleMaterials.glass(mat_name, key)
+	elif CityStyleMaterials.SIGN.has(key):
+		made = CityStyleMaterials.sign_face(mat_name, key)
 	else:
 		made = PbrShaderMaterial.make(mat_name, _def(key))
 	if made == null:

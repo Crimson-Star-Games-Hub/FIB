@@ -49,7 +49,7 @@ const PATTERN := {
 	"ScaleWhite": ["scaleroof", Color(0.95, 0.93, 0.86), 0.18, 0.75, 1.4, 0.4],
 	"ScaleSlate": ["scaleroof", Color(0.22, 0.24, 0.27), 0.55, 0.75, 1.4, 0.5],
 }
-## Materials sense dibuix propi: [textura, color, rugositat, escala, relleu, brutícia].
+## Materials sense dibuix propi: [textura, color, rugositat, escala, relleu, brutícia, color del cantell gastat (opcional)].
 const PLAIN := {
 	# Confederació de l'Ebre: tot reparat i del mateix gris verdós
 	"CdeConcrete": ["concrete042a", Color(0.60, 0.61, 0.58), 0.86, 0.40, 0.9, 0.35],
@@ -76,6 +76,9 @@ const PLAIN := {
 	"SaltCrust": ["plaster003", Color(0.76, 0.74, 0.68), 0.96, 0.60, 1.4, 0.35],
 	"SeaweedWall": ["plaster003", Color(0.13, 0.17, 0.08), 0.62, 0.80, 1.5, 0.5],
 	"Algae": ["plaster001", Color(0.12, 0.19, 0.07), 0.55, 1.6, 0.8, 0.3],
+	# Hospital Universitari de Terrassa: prefabricat clar amb un segle i mig de pluja
+	"HutConcrete": ["concrete042a", Color(0.97, 0.955, 0.90), 0.88, 0.40, 0.9, 0.55, Color(0.60, 0.585, 0.54)],
+	"HutConcreteDark": ["concrete042a", Color(0.56, 0.555, 0.53), 0.90, 0.40, 1.0, 0.6, Color(0.40, 0.395, 0.37)],
 	# Horda
 	"HordeAsh": ["plaster003", Color(0.20, 0.185, 0.17), 0.97, 0.60, 1.4, 0.6],
 	"HornBone": ["plaster001", Color(0.68, 0.59, 0.43), 0.60, 1.8, 0.7, 0.6],
@@ -96,6 +99,8 @@ const ENAMEL := {
 	"ScoCream": Color(0.80, 0.73, 0.57), "TecIvory": Color(0.86, 0.84, 0.78),
 	"BcnIron": Color(0.10, 0.17, 0.13), "HordeRed": Color(0.42, 0.045, 0.035),
 	"HordeBlack": Color(0.055, 0.05, 0.05),
+	"HutAlu": Color(0.47, 0.49, 0.49), "HutPanel": Color(0.20, 0.38, 0.39), "HutBlue": Color(0.085, 0.19, 0.29),
+	"HutShell": Color(0.70, 0.72, 0.69),
 }
 ## Tela: color.
 const CLOTH := {
@@ -115,6 +120,11 @@ const METAL := {
 	"MeltedSteel": ["rust009", Color(0.20, 0.155, 0.13), 0.62, 0.6, 0.5],
 	"CdeBronze": ["metal009", Color(0.20, 0.155, 0.10), 0.52, 0.6, 0.8],
 	"LeadSheet": ["metal009", Color(0.34, 0.36, 0.37), 0.58, 0.6, 0.7],
+}
+## Rètols pintats amb el text ja compost i UV pròpies: carpeta i nom de la textura.
+const SIGN := {
+	"HutPlaca": "res://assets/materials/hospital_universitari/placa",
+	"HutTotem": "res://assets/materials/hospital_universitari/totem",
 }
 ## Llum: [color, emissió].
 const GLOW := {
@@ -136,7 +146,7 @@ const GLASS := {
 
 static func has_key(key: String) -> bool:
 	return PATTERN.has(key) or PLAIN.has(key) or ENAMEL.has(key) or CLOTH.has(key) \
-		or METAL.has(key) or GLOW.has(key) or GLASS.has(key)
+		or METAL.has(key) or GLOW.has(key) or GLASS.has(key) or SIGN.has(key)
 
 
 ## Fitxa per a `PbrShaderMaterial`; buida si és llum o vidre.
@@ -147,6 +157,8 @@ static func def(key: String) -> Dictionary:
 		var soft := PATTERN.has(key)
 		# Al dibuix, el desgast de cantell no pot ser del color del tint: el taparia.
 		var edge := Color(0.62, 0.55, 0.43) if soft else tint.lightened(0.14)
+		if row.size() > 6:
+			edge = row[6]
 		return {"streak_noise": true, "folder": row[0], "tint": tint, "roughness": row[2], "rough_tex_mix": 1.0 if soft else 0.75,
 			"uv_scale": row[3], "normal": row[4], "edge_strength": 0.35 if soft else 0.55, "edge_color": edge,
 			"edge_roughness": 0.8, "grime_color": Color(0.09, 0.075, 0.055), "grime_amount": row[5],
@@ -165,6 +177,18 @@ static func def(key: String) -> Dictionary:
 			"edge_roughness": 0.4, "edge_metallic": 0.6, "grime_color": Color(0.07, 0.05, 0.035), "grime_amount": 0.5,
 			"variation": 0.18}
 	return {}
+
+
+static func sign_face(mat_name: String, key: String) -> StandardMaterial3D:
+	var base: String = SIGN[key]
+	var m := StandardMaterial3D.new()
+	m.resource_name = mat_name
+	m.albedo_texture = load(base + "_color.png")
+	m.normal_enabled = true
+	m.normal_texture = load(base + "_normal.png")
+	m.roughness_texture = load(base + "_orm.png")
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	return m
 
 
 static func glass(mat_name: String, key: String) -> StandardMaterial3D:
