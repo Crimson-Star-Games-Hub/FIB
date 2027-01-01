@@ -159,12 +159,9 @@ func build_visuals() -> void:
 	if not npc.style_profile.is_empty():
 		profile = npc.style_profile.duplicate()
 	else:
-		# Els NPCs amb diàleg propi poden tenir perfil encara que comparteixin
-		# el model base amb un altre rol (per exemple, la Pilar amb `raso_veina`).
-		var profile_role := String(npc.dialogue_id)
-		if profile_role.is_empty() or not CharacterStyleLibrary.has_role_profile(profile_role):
-			profile_role = role
-		profile = CharacterStyleLibrary.profile_for(profile_role, zone, female)
+		# L'aspecte és el del model: una veïna que comparteix diàleg amb un veí no
+		# pot sortir vestida i pentinada com ell.
+		profile = CharacterStyleLibrary.profile_for(role, zone, female)
 	if npc.top_item.is_empty() or npc.bottom_item.is_empty():
 		if npc.top_item.is_empty():
 			npc.top_item = StringName(profile.get("top", &""))

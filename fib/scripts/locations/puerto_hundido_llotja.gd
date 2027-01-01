@@ -12,7 +12,6 @@ func _init() -> void:
 	ambience = &"interior"
 	light_projector = &"deco"
 	_planol([-16.0, 16.0, -10.0, 14.0], [
-		_sala("Embarcador", [0.0, 6.0, 9.95, 14.0], "Entrada", "room", "Porta i embarcador de la Llotja.", {"icon": "gate"}),
 		_sala("Sala de Columnes", [-15.0, 15.0, -6.9, 9.0], "Sala de Columnes", "room", "Quinze trams de columnes amb un pam d'aigua.", {"icon": "market"}),
 		_sala("Taula del Canvi", [-5.0, 5.0, -9.0, -6.95], "El canvi", "room", "Estrada on es canvia moneda."),
 	], [])
@@ -20,9 +19,9 @@ func _init() -> void:
 	visit_zones = [{"map": "puerto_hundido", "room": "Llotja de la Seda"}]
 	default_arrival = &"puerto_hundido_llotja_from_puerto_hundido"
 	arrivals = {
-		"puerto_hundido_llotja_from_puerto_hundido": {"position": Vector3(3.0, 0.8, 10.2), "yaw": 0.0},
+		"puerto_hundido_llotja_from_puerto_hundido": {"position": Vector3(3.0, 0.9, 6.5), "yaw": 0.0},
 	}
-	_portal(["puerto_hundido_llotja", "puerto_hundido", -36.8, -42.0, "La Llotja"], [3.0, 13.4, "Sortida a La Isla"])
+	_portal(["puerto_hundido_llotja", "puerto_hundido", -36.8, -42.0, "La Llotja"], [3.0, 9.3, "Sortida a La Isla"])
 	soundscape = {
 		"loops": [
 			[&"water", "AiguaSala", Vector3(0.0, 0.4, 0.0), -18.0, 5.0, 34.0, []],

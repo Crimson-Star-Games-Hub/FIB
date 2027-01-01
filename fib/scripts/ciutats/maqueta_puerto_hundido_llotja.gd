@@ -11,10 +11,10 @@ extends RefCounted
 const INTERIOR := true
 const HORA := 17.5
 const SOL := [34.0, 20.0, 3.2]
-const ARRIBADA := [3.0, 0.8, 10.2, 0.0]
-const LIMITS := [15.4, -9.4, 14.0]
+const ARRIBADA := [3.0, 0.9, 6.5, 0.0]
+const LIMITS := [15.4, -9.8, 14.0]
 const SORTIDES := [
-	["puerto_hundido", &"puerto_hundido_from_llotja", "LA ISLA", 3.0, 0.6, 13.5, 5.6, 0.8],
+	["puerto_hundido", &"puerto_hundido_from_llotja", "LA ISLA", 3.0, 0.6, 9.4, 3.0, 0.4, "porta"],
 ]
 const COLOR_LLUM := Color(1.0, 0.70, 0.40)
 
@@ -53,6 +53,13 @@ const TERRES := [
 	[-14.9, 14.9, -9.05, -8.96, 1.1, FOSCA, 0.0, FOSCA],
 	[-15.05, -14.96, -8.9, 8.9, 1.1, FOSCA, 0.0, FOSCA],
 	[14.96, 15.05, -8.9, 8.9, 1.1, FOSCA, 0.0, FOSCA],
+	# Portalada tancada: dues fulles de taulons amb travessers i una tanca de ferro
+	[1.5, 2.985, 9.46, 9.58, 4.3, "MAT_KcPlanks", 0.6, "MAT_KcPlanks"],
+	[3.015, 4.5, 9.46, 9.58, 4.3, "MAT_KcPlanks", 0.6, "MAT_KcPlanks"],
+	[1.6, 2.94, 9.39, 9.465, 1.15, TAULO, 0.95, TAULO], [3.06, 4.4, 9.39, 9.465, 1.15, TAULO, 0.95, TAULO],
+	[1.6, 2.94, 9.39, 9.465, 2.65, TAULO, 2.45, TAULO], [3.06, 4.4, 9.39, 9.465, 2.65, TAULO, 2.45, TAULO],
+	[1.6, 2.94, 9.39, 9.465, 4.1, TAULO, 3.9, TAULO], [3.06, 4.4, 9.39, 9.465, 4.1, TAULO, 3.9, TAULO],
+	[2.6, 3.4, 9.34, 9.395, 1.78, "MAT_KcMetalBlack", 1.70, "MAT_KcMetalBlack"],
 	# Embarcador, llindar i graons
 	[0.0, 6.0, 9.95, 14.0, 0.6, PEDRA, -0.6, PEDRA],
 	[1.5, 4.5, 8.0, 9.95, 0.6, PEDRA, -0.1, PEDRA],
@@ -122,7 +129,7 @@ const LLUMS := [
 const FONS := {}
 
 const VISTES := {
-	"1_arribada": [3, 2.2, 12.6, 3, 3.0, 0],
+	"1_arribada": [3, 2.2, 6.5, 3, 3.0, 0],
 	"2_nau": [-13.8, 2.2, 3.0, 8, 4.2, -1],
 	"3_estrada": [3.0, 2.3, 1.0, 0, 2.6, -8.4],
 	"4_voltes": [3.0, 2.0, 5.0, -6, 9.0, -5],

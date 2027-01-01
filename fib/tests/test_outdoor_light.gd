@@ -94,19 +94,8 @@ func test_interior_fill_lights_get_a_real_falloff_once() -> void:
 	assert_eq(fill.light_energy, energy)
 
 
-func test_dark_interiors_have_a_light_at_every_visible_lamp() -> void:
+func test_flickering_lamps_start_from_their_new_energy() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
-	var embassy: Node3D = load("res://scripts/caos_embajada_world.gd").new()
-	track(embassy)
-	tree.root.add_child(embassy)
-	assert_eq(embassy.find_children("LlumColumnaEmbajada*", "OmniLight3D", true, false).size()
-		+ embassy.find_children("@OmniLight3D*", "OmniLight3D", true, false).filter(
-			func(l: OmniLight3D) -> bool: return is_equal_approx(l.position.y, embassy.COLUMN_LANTERN_Y)).size(),
-		embassy.COLUMNS.size(), "Cada llanterna de columna ha de fer llum")
-	for mesh in embassy.find_child("AranyaEmbajadaA", true, false).find_children(
-			"*", "GeometryInstance3D", true, false):
-		assert_eq(mesh.cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
-			"L'aranya no pot tapar la seva pròpia llum")
 	var warehouse: Node3D = load("res://scripts/caos_almacen_world.gd").new()
 	track(warehouse)
 	tree.root.add_child(warehouse)

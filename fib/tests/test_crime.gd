@@ -191,7 +191,7 @@ func test_enemies_and_wanted_are_not_served() -> void:
 	assert_true(ShopManager.refuses(&"gasolinera"), "Ni a qui no poden veure")
 
 
-func test_the_embassy_closes_to_enemies() -> void:
+func test_faction_doors_close_to_enemies() -> void:
 	var door := Door.new()
 	track(door)
 	door.faction = Faction.CONFEDERACIO_EBRE

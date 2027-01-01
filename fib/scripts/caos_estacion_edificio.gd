@@ -4,8 +4,6 @@ extends RefCounted
 ## el pas cobert amb taulells. El vestíbul és a `caos_estacion_vestibul.gd`; aquí hi
 ## ha també la tanca nord amb el trigger de tornada a l'Ensanche.
 
-const EXIT_TRIGGER_SCRIPT := preload("res://scripts/scene_exit_trigger.gd")
-const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const MATERIALS := preload("res://scripts/caos_facade_materials.gd")
 const MESH := preload("res://scripts/caos_facade_mesh.gd")
 const STONE := preload("res://scripts/caos_stonework.gd")
@@ -36,8 +34,6 @@ const FENCE_X := Vector2(4.6, 44.0)
 const FENCE_LOW := 1.15
 const FENCE_TOP := 3.05
 const PIER_EVERY := 4.9
-const EXIT_TRIGGER_Z := -42.5
-const EXIT_ARRIVAL := &"caos_ensanche_from_estacion"
 
 const OCHRE := Color(0.78, 0.57, 0.29)
 const TRIM := Color(0.84, 0.80, 0.70)
@@ -66,10 +62,14 @@ func build(parent: Node3D) -> void:
 	parent.add_child(root)
 	for side: float in [-1.0, 1.0]:
 		_wing(root, side)
+		await _b.respira()
 	_core(root)
+	await _b.respira()
 	HALL.new(_b).build(root)
+	await _b.respira()
 	_north_fence(root)
-	_exit(root)
+	await _b.respira()
+	await _b.respira()
 
 
 func _wing(root: Node3D, side: float) -> void:
@@ -309,14 +309,3 @@ func _north_fence(root: Node3D) -> void:
 		_b.add_collision_box(node, Vector3(1.2, 4.7, 1.2), Vector3(side * FENCE_X.x, 2.35, z), 0.0, "ColisioPilarNordEstacion")
 		SIGNS.place(node, mesh, "MURCIA DEL CARMEN" if side < 0.0 else "FERROCARRILES DE LEVANTE", Vector3(side * 9.5, 2.35, z + 0.10), Basis.IDENTITY, 3.6, 0.05)
 	mesh.commit()
-
-
-func _exit(root: Node3D) -> void:
-	var trigger = EXIT_TRIGGER_SCRIPT.new()
-	trigger.name = "SortidaElEnsanche"
-	trigger.scene_path = SceneTransitionsScript.scene_path("caos_ensanche")
-	trigger.transition_title = "EL ENSANCHE"
-	trigger.arrival_id = EXIT_ARRIVAL
-	trigger.size = Vector3(8.0, 4.0, 1.5)
-	trigger.position = Vector3(0.0, 2.0, EXIT_TRIGGER_Z)
-	root.add_child(trigger)

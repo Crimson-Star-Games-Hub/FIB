@@ -1,8 +1,8 @@
 extends RefCounted
 ## **Barris del Casco Viejo**: l'Hospital de la Caridad (façana i porta cap a
 ## l'interior dels Jesuïtes), el recinte exterior d'El Coso (plaça de toros amb
-## porta cap a l'arena), el Barrio de las Adoberías amb la casa segura de Terra
-## Lliure i el mobiliari urbà. Les cases i l'skyline són a `caos_casco_blocks.gd`.
+## porta cap a l'arena), el Barrio de las Adoberías amb la casa de la
+## curtidora i el mobiliari urbà. Les cases i l'skyline són a `caos_casco_blocks.gd`.
 
 const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
 const RASO_MATS := preload("res://scripts/raso_material_library.gd")
@@ -19,10 +19,10 @@ const HOSPITAL_SIZE := Vector3(15.4, 9.5, 13.4)
 const HOSPITAL_FACADE_X := 20.9
 const COSO_CENTER := Vector3(27.0, 0.0, -25.0)
 const COSO_RADIUS := 10.5
-const SAFEHOUSE_POS := Vector3(-38.5, 0.0, 22.0)
-const SAFEHOUSE_W := 5.4
-const SAFEHOUSE_D := 6.2
-const SAFEHOUSE_H := 4.0
+const TANNERY_POS := Vector3(-38.5, 0.0, 22.0)
+const TANNERY_W := 5.4
+const TANNERY_D := 6.2
+const TANNERY_H := 4.0
 const STONE_COLOR := Color(0.66, 0.58, 0.45)
 const PLASTER_COLOR := Color(0.72, 0.56, 0.36)
 const VAT_BRICK := Color(0.48, 0.28, 0.20)
@@ -43,10 +43,15 @@ func build(parent: Node3D) -> void:
 	root.name = "BarrisDelCasco"
 	parent.add_child(root)
 	_build_hospital(root)
-	_build_coso_exterior(root)
+	await _b.respira()
+	await _build_coso_exterior(root)
+	await _b.respira()
 	_build_adoberias(root)
+	await _b.respira()
 	_build_ruined_walls(root)
+	await _b.respira()
 	_build_street_props(root)
+	await _b.respira()
 
 
 # ============================================================================
@@ -103,7 +108,9 @@ func _build_coso_exterior(root: Node3D) -> void:
 	root.add_child(node)
 	var mesh = MESH.new(node, "Coso", MATERIALS.pieces())
 	COSO.build(mesh, COSO_CENTER, COSO_RADIUS)
+	await _b.respira()
 	mesh.commit()
+	await _b.respira()
 	_b.add_cylinder_collision(node, Vector3(COSO_CENTER.x, 0.0, COSO_CENTER.z),
 		COSO_RADIUS - 0.3, 8.2, "ColisioCosoExterior")
 	# Façana sud del portal (local +Z = sud).
@@ -144,7 +151,7 @@ func _build_coso_exterior(root: Node3D) -> void:
 
 
 # ============================================================================
-#  Barrio de las Adoberías i casa segura de Terra Lliure
+#  Barrio de las Adoberías i casa de la curtidora
 # ============================================================================
 
 func _build_adoberias(root: Node3D) -> void:
@@ -156,26 +163,26 @@ func _build_adoberias(root: Node3D) -> void:
 	var wood: Material = _b.mat("wood_dark")
 	var leather: Material = PBR_LIBRARY.make(&"leather")
 	leather.albedo_color = Color(0.36, 0.2, 0.12)
-	# --- Casa segura oberta per l'est ---
+	# --- Casa de la curtidora, oberta per l'est ---
 	var sh := Node3D.new()
-	sh.name = "CasaSeguraTerraLliure"
+	sh.name = "CasaDeLaCurtidora"
 	node.add_child(sh)
-	var sx := SAFEHOUSE_POS.x
-	var sz := SAFEHOUSE_POS.z
-	var hw := SAFEHOUSE_W * 0.5
-	var hd := SAFEHOUSE_D * 0.5
+	var sx := TANNERY_POS.x
+	var sz := TANNERY_POS.z
+	var hw := TANNERY_W * 0.5
+	var hd := TANNERY_D * 0.5
 	var th := 0.45
-	var wall_h := SAFEHOUSE_H
+	var wall_h := TANNERY_H
 	# Paret del darrere (oest), laterals (nord/sud), fronts i llinda.
-	_b.add_mesh_box(Vector3(th, wall_h, SAFEHOUSE_D),
+	_b.add_mesh_box(Vector3(th, wall_h, TANNERY_D),
 		Vector3(sx - hw + th * 0.5, wall_h * 0.5, sz), plaster, Vector3.ZERO, sh)
-	_b.add_mesh_box(Vector3(SAFEHOUSE_W - th * 2.0, wall_h, th),
+	_b.add_mesh_box(Vector3(TANNERY_W - th * 2.0, wall_h, th),
 		Vector3(sx, wall_h * 0.5, sz - hd + th * 0.5), plaster, Vector3.ZERO, sh)
-	_b.add_mesh_box(Vector3(SAFEHOUSE_W - th * 2.0, wall_h, th),
+	_b.add_mesh_box(Vector3(TANNERY_W - th * 2.0, wall_h, th),
 		Vector3(sx, wall_h * 0.5, sz + hd - th * 0.5), plaster, Vector3.ZERO, sh)
 	var front_x := sx + hw - th * 0.5
 	var door_w := 2.4
-	var side_w := (SAFEHOUSE_D - door_w) * 0.5
+	var side_w := (TANNERY_D - door_w) * 0.5
 	_b.add_mesh_box(Vector3(th, wall_h, side_w - 0.06),
 		Vector3(front_x, wall_h * 0.5, sz - hd + side_w * 0.5), plaster, Vector3.ZERO, sh)
 	_b.add_mesh_box(Vector3(th, wall_h, side_w - 0.06),
@@ -183,18 +190,18 @@ func _build_adoberias(root: Node3D) -> void:
 	_b.add_mesh_box(Vector3(th, 1.15, door_w),
 		Vector3(front_x, wall_h - 0.575, sz), plaster, Vector3.ZERO, sh)
 	# Col·lisions: parets i llinda (el pas queda obert).
-	_b.add_collision_box(sh, Vector3(th, wall_h, SAFEHOUSE_D),
-		Vector3(sx - hw + th * 0.5, wall_h * 0.5, sz), 0.0, "ColisioCasaSeguraOest")
-	_b.add_collision_box(sh, Vector3(SAFEHOUSE_W - th * 2.0, wall_h, th),
-		Vector3(sx, wall_h * 0.5, sz - hd + th * 0.5), 0.0, "ColisioCasaSeguraNord")
-	_b.add_collision_box(sh, Vector3(SAFEHOUSE_W - th * 2.0, wall_h, th),
-		Vector3(sx, wall_h * 0.5, sz + hd - th * 0.5), 0.0, "ColisioCasaSeguraSud")
+	_b.add_collision_box(sh, Vector3(th, wall_h, TANNERY_D),
+		Vector3(sx - hw + th * 0.5, wall_h * 0.5, sz), 0.0, "ColisioCasaCurtidoraOest")
+	_b.add_collision_box(sh, Vector3(TANNERY_W - th * 2.0, wall_h, th),
+		Vector3(sx, wall_h * 0.5, sz - hd + th * 0.5), 0.0, "ColisioCasaCurtidoraNord")
+	_b.add_collision_box(sh, Vector3(TANNERY_W - th * 2.0, wall_h, th),
+		Vector3(sx, wall_h * 0.5, sz + hd - th * 0.5), 0.0, "ColisioCasaCurtidoraSud")
 	_b.add_collision_box(sh, Vector3(th, wall_h, side_w - 0.06),
-		Vector3(front_x, wall_h * 0.5, sz - hd + side_w * 0.5), 0.0, "ColisioCasaSeguraFrontA")
+		Vector3(front_x, wall_h * 0.5, sz - hd + side_w * 0.5), 0.0, "ColisioCasaCurtidoraFrontA")
 	_b.add_collision_box(sh, Vector3(th, wall_h, side_w - 0.06),
-		Vector3(front_x, wall_h * 0.5, sz + hd - side_w * 0.5), 0.0, "ColisioCasaSeguraFrontB")
+		Vector3(front_x, wall_h * 0.5, sz + hd - side_w * 0.5), 0.0, "ColisioCasaCurtidoraFrontB")
 	_b.add_collision_box(sh, Vector3(th, 1.15, door_w),
-		Vector3(front_x, wall_h - 0.575, sz), 0.0, "ColisioCasaSeguraLlinda")
+		Vector3(front_x, wall_h - 0.575, sz), 0.0, "ColisioCasaCurtidoraLlinda")
 	# Marc de pedra de la porta.
 	for sgn: float in [-1.0, 1.0]:
 		_b.add_mesh_box(Vector3(0.22, 2.9, 0.3),

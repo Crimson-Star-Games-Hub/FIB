@@ -89,7 +89,7 @@ func test_tracks_can_be_crossed_on_foot() -> void:
 ## Set vagons sòlids, tots damunt d'una via i lluny del pas de vianants.
 func test_wagons_stand_on_the_tracks() -> void:
 	var world := _world()
-	WAGONS.new(BUILDER.new(world)).build(world)
+	await WAGONS.new(BUILDER.new(world)).build(world)
 	for id: String in WAGON_NAMES:
 		var wagon := world.find_child(id, true, false) as Node3D
 		assert_true(wagon != null, "Falta %s" % id)

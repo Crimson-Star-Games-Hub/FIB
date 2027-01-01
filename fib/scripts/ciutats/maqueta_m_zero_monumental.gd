@@ -10,12 +10,16 @@ extends RefCounted
 
 const HORA := 18.2
 const ARRIBADA := [0.0, 0.2, 57.0, 0.0]
+const PERIMETRE := {"nord": "runa", "sud": "runa", "ponent": "runa", "llevant": "runa"}
 const LIMITS := [62.0, -58.0, 65.6]
 const SORTIDES := [
 	["m_zero", &"m_zero_from_monumental", "VÍA DE LOS TROFEOS", 0.0, 0.0, 63.6, 6.0, 1.4],
 	["m_zero_metro", &"m_zero_metro_from_monumental", "EL METRO", 24.0, -1.0, 46.4, 2.6, 1.4],
 ]
 const COLOR_LLUM := Color(1.0, 0.46, 0.16)
+
+## El descampat del voltant de la plaça no es va anivellar mai.
+const RELLEU := [[-44.0, 32.0, 28.0, 30.0, 2.2], [50.0, 24.0, 24.0, 26.0, 1.8]]
 
 const TERRES := [
 	[-66, 66, 10, 45, 0.0, "MAT_KcStoneSmoked", -0.6, "MAT_KcStoneSmoked"],

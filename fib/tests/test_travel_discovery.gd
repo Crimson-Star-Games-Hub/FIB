@@ -38,7 +38,7 @@ func _speakers(city: StringName) -> Array[String]:
 
 func test_someone_talks_about_each_capital() -> void:
 	assert_true(_speakers(&"granada").has("alcalde"), "L'Alcalde diu que se'n va a Granada")
-	assert_true(_speakers(&"zaragoza").has("embajada_cde"))
+	assert_true(_speakers(&"zaragoza").has("ensanche_cambista"))
 	assert_true(_speakers(&"puerto_hundido").has("raso_pescador"))
 	assert_true(_speakers(&"ciudad_caos").has("caravana"), "Qui puja a la caravana sempre sap tornar")
 

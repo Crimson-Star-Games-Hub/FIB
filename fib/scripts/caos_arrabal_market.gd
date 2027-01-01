@@ -80,11 +80,17 @@ func build(parent: Node3D) -> void:
 	root.name = "MercadoDeLaChapa"
 	parent.add_child(root)
 	_build_canopy(root)
+	await _b.respira()
 	_build_stalls(root)
+	await _b.respira()
 	_build_street_stalls(root)
+	await _b.respira()
 	_build_produce(root)
+	await _b.respira()
 	_build_fire(root)
+	await _b.respira()
 	_build_sign(root)
+	await _b.respira()
 
 
 func _build_canopy(root: Node3D) -> void:

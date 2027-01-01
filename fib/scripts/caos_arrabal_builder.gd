@@ -25,12 +25,19 @@ var rng := RandomNumberGenerator.new()
 ## Llums de fanals que el món encén i apaga segons el factor de nit de
 ## `DayNight`: cada entrada {light, energy, range}.
 var night_lights: Array[Dictionary] = []
+## Si el districte es munta mentre es juga, cedeix el fotograma entre peça i peça (`district_world.gd`).
+var pausa: Callable
 
 
 func _init(root: Node3D = null) -> void:
 	super(root)
 	rng.seed = 20261224
 	_create_materials()
+
+
+func respira() -> void:
+	if pausa.is_valid():
+		await pausa.call()
 
 
 func _create_materials() -> void:

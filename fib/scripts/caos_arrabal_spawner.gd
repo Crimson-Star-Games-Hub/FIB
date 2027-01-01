@@ -43,7 +43,7 @@ func roster() -> Array:
 		},
 		{
 			"id": "Consuelo", "display_name": "Consuelo",
-			"model_id": &"arrabal_vecina", "dialogue_id": &"arrabal_vecino",
+			"model_id": &"arrabal_vecina", "dialogue_id": &"arrabal_vecina",
 			"position": Vector3(11.6, 0.05, -11.4), "yaw": PI * 0.5,
 			"patrol_route": [Vector3(11.6, 0.05, -11.4), Vector3(18.6, 0.05, -11.4)],
 			"patrol_speed": 0.65, "patrol_wait": 2.6,
@@ -57,7 +57,7 @@ func roster() -> Array:
 		},
 		{
 			"id": "Rosa", "display_name": "Rosa",
-			"model_id": &"arrabal_vecina", "dialogue_id": &"arrabal_vecino",
+			"model_id": &"arrabal_rosa", "dialogue_id": &"arrabal_vecina",
 			"position": Vector3(4.4, 0.05, 30.0), "yaw": 0.0,
 			"patrol_route": [Vector3(4.4, 0.05, 30.0), Vector3(4.4, 0.05, 39.0)],
 			"patrol_speed": 0.8, "patrol_wait": 1.8,

@@ -12,6 +12,7 @@
         {"label": "Tinc un contracte per cobrar. GA 01502.", "condition": {"reward_pending": "contracte_ga"}, "next": "contracte"},
         {"label": "Què veneu?", "next": "comerc"},
         {"label": "Vull deixar diners a la caixa dels Barons [25 Vaines]", "condition": {"all": [{"vaines": 25}, {"daily": "donatiu_barons"}, {"relation": {"faction": "barons_de_jerez", "max": 49}}]}, "effects": [{"spend_vaines": 25}, {"daily": "donatiu_barons"}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 10, "cap": 50}}], "next": "diposit"},
+        {"label": "Feu tractes amb la gent de l'Ebre?", "condition": {"knows": "zaragoza", "value": false}, "next": "ebre"},
         {"label": "Qui mana aquí?", "next": "barons"},
         {"label": "Adéu.", "next": null}
       ]
@@ -29,6 +30,14 @@
       "text": "Fet. Els Barons no obliden qui els deixa diners a la caixa. Torna quan vulguis.",
       "choices": [
         {"label": "Què veneu?", "next": "comerc"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "ebre": {
+      "speaker": "El Cambista",
+      "text": "Amb la Confederació? Paguen tard, però paguen. La caravana hi puja per l'interior, fins a Zaragoza. Porta manta.",
+      "effects": [{"discover_location": "zaragoza"}],
+      "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },

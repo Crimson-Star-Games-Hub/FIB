@@ -33,7 +33,6 @@ const LOCATION_SCRIPTS: Array = [
 	preload("res://scripts/locations/caos_caridad.gd"),
 	preload("res://scripts/locations/caos_coso.gd"),
 	preload("res://scripts/locations/caos_ensanche.gd"),
-	preload("res://scripts/locations/caos_embajada.gd"),
 	preload("res://scripts/locations/caos_estacion.gd"),
 	preload("res://scripts/locations/caos_almacen.gd"),
 	preload("res://scripts/locations/granada.gd"),

@@ -25,6 +25,8 @@ const AUTO_SLOTS: Array[StringName] = [&"autosave", &"autosave_2", &"autosave_3"
 const ALL_SLOTS: Array[StringName] = [
 	&"autosave", &"autosave_2", &"autosave_3", &"slot_1", &"slot_2", &"slot_3",
 ]
+## Escenes que ja no existeixen: on s'obre una partida que hi era desada.
+const RETIRED_SCENES := {"caos_embajada.tscn": "caos_ensanche"}
 const AUTOSAVE_DELAY := 1.0
 const AUTOSAVE_MIN_INTERVAL_MSEC := 3000
 
@@ -407,6 +409,10 @@ func load_slot(slot_id: StringName) -> bool:
 	recovered_from_backup = damaged
 	var location: Dictionary = data.get("location", {})
 	var scene_path := String(location.get("scene", SceneTransitionsScript.scene_path("hospital")))
+	if RETIRED_SCENES.has(scene_path.get_file()):
+		# El punt desat era d'un altre edifici: s'hi entra per l'arribada normal.
+		scene_path = SceneTransitionsScript.scene_path(RETIRED_SCENES[scene_path.get_file()])
+		location = {}
 	if scene_path.is_empty() or not ResourceLoader.exists(scene_path):
 		scene_path = SceneTransitionsScript.scene_path("hospital")
 	_pending_spawn = location

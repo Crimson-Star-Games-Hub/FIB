@@ -1,7 +1,7 @@
 extends RefCounted
 ## **Edificis d'El Ensanche 2.0**: l'avinguda de façanes contínues, els blocs
 ## populars del sud, l'única obra aturada, la torre de formigó i **La Colonia**,
-## l'illa rica Art Déco al voltant de l'Embaixada. Fase 2: acabats definitius.
+## La Colonia i el casino en ruïnes. Fase 2: acabats definitius.
 ##
 ## Les fitxes només diuen mides; l'aspecte és a `caos_ensanche_looks.gd`, el
 ## carrer a `caos_ensanche_street.gd` i el jardí a `caos_colonia.gd`.
@@ -34,7 +34,9 @@ const BLOCKS: Array = [
 	{"n": "PlazaNordEst", "x": [24.0, 40.8], "z": [-9.6, -1.9], "pl": 6, "fam": &"avinguda", "cares": "wn"},
 	{"n": "TecnatEst", "x": [41.0, 60.0], "z": [-48.0, -7.4], "pl": 9, "fam": &"popular", "cares": "w"},
 	{"n": "TecnatNord", "x": [16.0, 41.0], "z": [-50.0, -35.2], "pl": 8, "fam": &"avinguda", "cares": "s"},
-	{"n": "FonsEmbajada", "x": [-14.0, 16.0], "z": [-64.0, -48.0], "pl": 10, "fam": &"avinguda", "cares": "s", "fons": true},
+	{"n": "FonsCasino", "x": [-14.0, 16.0], "z": [-64.0, -48.0], "pl": 10, "fam": &"avinguda", "cares": "s", "fons": true},
+	# L'antic Casino, al nord de la plaça: va cremar i mitja façana és a terra.
+	{"n": "CasinoEnRuines", "x": [-14.0, 14.0], "z": [-42.0, -28.0], "pl": 5, "fam": &"deco", "cares": "s"},
 	# La Colonia: edificis baixos, simètrics i esglaonats, i un de sol a llevant.
 	{"n": "ColoniaPonent", "x": [-60.0, -42.0], "z": [-34.4, -21.2], "pl": 4, "fam": &"deco", "cares": "e"},
 	{"n": "ColoniaNordA", "x": [-42.0, -28.6], "z": [-48.0, -34.2], "pl": 6, "fam": &"deco", "cares": "s"},
@@ -65,13 +67,20 @@ func build(parent: Node3D) -> void:
 	var root := Node3D.new()
 	root.name = "BloquesDelEnsanche"
 	parent.add_child(root)
-	_kit.build_all(root, BLOCKS)
+	await _kit.build_all(root, BLOCKS)
+	await _b.respira()
 	TOWER.build(_b, root, CONCRETE_TOWER_POS)
-	COLONIA.new(_b).build(root)
-	STREET.new(_b).build(root)
+	await _b.respira()
+	await COLONIA.new(_b).build(root)
+	await _b.respira()
+	await STREET.new(_b).build(root)
+	await _b.respira()
 	_build_tram(root)
+	await _b.respira()
 	KIT.merge(root)
-	SKYLINE.build(_b, parent, SKYLINE_CFG)
+	await _b.respira()
+	await SKYLINE.build(_b, parent, SKYLINE_CFG)
+	await _b.respira()
 
 
 func _build_tram(root: Node3D) -> void:

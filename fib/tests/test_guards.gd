@@ -5,7 +5,7 @@ extends McpTestSuite
 const RosterSpawner := preload("res://scripts/npc_roster_spawner.gd")
 const GUARD_NAMES: Array[String] = ["Guàrdia de la CdE", "Vigilante de Carreteres"]
 const SPAWNERS: Array[String] = [
-	"res://scripts/caos_ensanche_spawner.gd", "res://scripts/raso_npc_spawner.gd",
+	"res://scripts/zaragoza_asamblea_spawner.gd", "res://scripts/raso_npc_spawner.gd",
 ]
 
 
@@ -28,7 +28,7 @@ func test_guards_have_the_role_and_a_weapon() -> void:
 				"%s ha de portar arma" % sheet["display_name"])
 			assert_false(StringName(sheet.get("faction", &"")).is_empty(),
 				"%s ha de tenir facció: si no, ningú l'avisa" % sheet["display_name"])
-	assert_eq(found, 3, "Dos guàrdies a l'Ambaixada i un a la carretera")
+	assert_eq(found, 3, "Dos guàrdies a l'Assemblea de Zaragoza i un a la carretera")
 
 
 func test_a_guard_does_not_flee() -> void:

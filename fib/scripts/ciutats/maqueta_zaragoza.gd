@@ -11,17 +11,21 @@ extends RefCounted
 
 const HORA := 11.0
 const ARRIBADA := [46.0, 5.2, -80.0, 180.0]
+const PERIMETRE := {"ponent": [["runa", -91, -50], ["terra", -2, 108]], "llevant": [["runa", -91, -50], ["terra", -2, 108]], "sud": "runa"}
 const LIMITS := [70.0, -88.0, 105.0]
 const DESCOBREIX := &"zaragoza"
 ## Al nord es torna a Ciudad Caos; a ponent hi ha la Aljafería, i a la plaça, l'Assemblea.
 const SORTIDES := [
 	["mapa", &"", "", 46.0, RIBA, -87.0, 6.0, 1.4],
 	["zaragoza_aljaferia", &"zaragoza_aljaferia_from_zaragoza", "LA ALJAFERÍA", -66.0, RIBA, 62.0, 1.4, 6.0],
-	["zaragoza_asamblea", &"zaragoza_asamblea_from_zaragoza", "ASAMBLEA DE LA CONFEDERACIÓN", 50.4, RIBA, 53.0, 1.0, 5.0],
+	["zaragoza_asamblea", &"zaragoza_asamblea_from_zaragoza", "ASAMBLEA DE LA CONFEDERACIÓN", 50.4, RIBA, 53.0, 1.0, 5.0, "porta"],
 ]
 const COLOR_LLUM := Color(0.92, 0.95, 1.0)
 
 const RIBA := 5.0
+
+## La ciutat s'aixeca una mica des del passeig de la ribera.
+const RELLEU := [[-8.0, 62.0, 54.0, 40.0, 2.4]]
 
 const TERRES := [
 	[-460, 460, -52, 0, 0.0, "MAT_KcEarth", -1.0, "MAT_KcEarth"],

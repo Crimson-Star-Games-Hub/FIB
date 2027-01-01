@@ -16,7 +16,7 @@ const CONCRETE_RECTS := [
 	[-18.0, -16.0, 18.0, 16.0],    # Plaza de la Reconstrucción
 	[-44.0, -9.0, -18.0, 9.0],     # calçada i voreres de l'avinguda
 	[-42.0, -34.0, -12.0, -20.0],  # jardí de La Colonia
-	[-10.0, -28.0, 10.0, -16.0],   # Paseo de l'Embaixada
+	[-10.0, -28.0, 10.0, -16.0],   # Paseo del Casino
 	[-9.0, 16.0, 9.0, 48.0],       # Avinguda sud (cap a l'Estació)
 	[18.0, -22.0, 26.0, -14.0],    # accés a la Delegació del Tecnat
 	[18.0, -2.0, 24.0, 12.0],      # accés a la Casa de Canvi

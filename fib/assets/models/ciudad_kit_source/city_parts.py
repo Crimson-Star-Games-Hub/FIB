@@ -19,15 +19,36 @@ def f(face, u, o, z, su, so, sz, mat, r=0.012):
     return add(fbox(face, u, o, z, su, so, sz, mat, r))
 
 
+def wall_solids(face, u0, u1, z0, h, o, t, holes, door=0.6):
+    """Col·lisió d'una paret sola, amb el pas lliure als forats que arriben a terra (els altres són finestres)."""
+    def block(a, b, lo, hi):
+        if b - a > 0.02 and hi - lo > 0.02:
+            u, d, z = (a + b) / 2, o - t / 2, (lo + hi) / 2
+            at = {"s": (u, -d, z), "n": (u, d, z), "e": (d, u, z), "w": (-d, u, z)}[face]
+            solid((b - a, t, hi - lo) if face in "sn" else (t, b - a, hi - lo), at)
+    at = u0
+    for u, z, w, tall in sorted(k for k in holes if k[1] - k[3] / 2 < z0 + door):
+        block(at, u - w / 2, z0, h)
+        block(u - w / 2, u + w / 2, z + tall / 2, h)
+        at = u + w / 2
+    block(at, u1, z0, h)
+
+
 def body(x0, x1, y0, y1, h, holes=None, tops=None, t=0.42, faces="snew", z0=0.0, mat=WALL, bevel=0.03, collide=True):
-    """Quatre parets amb gruix. `holes`: {cara: [(u, z, ample, alt)]}; `tops`: {cara: (funció, trencalls)}."""
+    """Quatre parets amb gruix. `holes`: {cara: [(u, z, ample, alt)]}; `tops`: {cara: (funció, trencalls)}.
+
+    `collide`: True omple tot el volum (un edifici on no s'entra); "parets" només els murs, amb les portes obertes.
+    """
     holes, tops = holes or {}, tops or {}
     for face in faces:
         u0, u1 = (x0, x1) if face in "sn" else (y0 + 0.025, y1 - 0.025)
         o = {"s": -y0, "n": y1, "e": x1, "w": -x0}[face]
         top, marks = tops.get(face, (None, ()))
         add(wall(face, u0, u1, z0, h, o - t, o, mat, holes.get(face, ()), top, bevel, marks))
-    if collide:
+    if collide == "parets":
+        for face in faces:
+            wall_solids(face, *((x0, x1) if face in "sn" else (y0, y1)), z0, h, {"s": -y0, "n": y1, "e": x1, "w": -x0}[face], t, holes.get(face, ()))
+    elif collide:
         solid((x1 - x0, y1 - y0, h - z0), ((x0 + x1) / 2, (y0 + y1) / 2, (z0 + h) / 2))
 
 

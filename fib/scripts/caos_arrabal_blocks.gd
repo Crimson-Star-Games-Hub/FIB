@@ -73,14 +73,21 @@ func build(parent: Node3D) -> void:
 	var root := Node3D.new()
 	root.name = "BloquesDelArrabal"
 	parent.add_child(root)
-	_kit.build_all(root, BLOCKS)
+	await _kit.build_all(root, BLOCKS)
+	await _b.respira()
 	_kit.plinth(root, "BaixosPonent", BASEMENT, "e")
-	STREET.new(_b).build(root)
+	await _b.respira()
+	await STREET.new(_b).build(root)
+	await _b.respira()
 	_street_life(root)
+	await _b.respira()
 	KIT.merge(root)
+	await _b.respira()
 	# L'hort es fusiona a part: només es dibuixa quan es veu el pati.
-	KIT.merge(YARD.new(_b).build(parent))
-	SKYLINE.build(_b, parent, SKYLINE_CFG)
+	KIT.merge(await YARD.new(_b).build(parent))
+	await _b.respira()
+	await SKYLINE.build(_b, parent, SKYLINE_CFG)
+	await _b.respira()
 
 
 ## Plaques, cables i les lones que travessen l'avinguda.

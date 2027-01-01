@@ -14,6 +14,8 @@ const AVENUE := preload("res://scripts/caos_relief_avenue.gd")
 const DECO := preload("res://scripts/caos_relief_deco.gd")
 const CASCO := preload("res://scripts/caos_relief_casco.gd")
 const SHOPS := preload("res://scripts/caos_shopfront.gd")
+const RUINA := preload("res://scripts/caos_ruina.gd")
+const FERIDA := preload("res://scripts/caos_ferida.gd")
 const ROOF := preload("res://scripts/caos_roofscape.gd")
 
 const ROOF_COLOR := Color(0.44, 0.41, 0.36)
@@ -41,6 +43,8 @@ var _bodies: Array[AABB] = []
 const RISES := 17
 const RISE_STEP := 0.0013
 var _built := 0
+var _wounds: Array = []
+var _mats: Dictionary = {}
 
 
 func _init(builder, looks: Dictionary) -> void:
@@ -56,15 +60,46 @@ func build(parent: Node3D, spec: Dictionary) -> Node3D:
 	if spec["fam"] == &"popular" and _look.get("shops") is Dictionary:
 		_look["queue"] = (_look["shops"] as Dictionary).duplicate(true)
 	_bodies.clear()
-	var node := super(parent, spec)
+	_wounds = RUINA.of(id).map(func(row: Array) -> Dictionary:
+		return FERIDA.situa(_box_of(spec), row, FACE.new(_box_of(spec), row[0])))
+	_mats = MATERIALS.pieces()
+	if not _wounds.is_empty():
+		_mats = _mats.duplicate()
+		_mats[&"pell"] = MATERIALS.wounded_skin(_wounds)
+	var node: Node3D = await super(parent, spec)
+	await _b.respira()
 	node.position.y += _built % RISES * RISE_STEP
 	_built += 1
 	for side: String in _look.get("mural", {}):
 		_mural(node, _box_of(spec), side, _look["mural"][side])
 	if _mesh != null:
 		_mesh.commit()
+		await _b.respira()
 	_mesh = null
+	if not _wounds.is_empty():
+		await _open_wounds(node, spec)
+	_wounds = []
 	return node
+
+
+## El que es veu pels forats i la runa del peu. Va a part: no s'ha de retallar.
+func _open_wounds(node: Node3D, spec: Dictionary) -> void:
+	var fam: Dictionary = FAMILIES[spec["fam"]]
+	var box := _box_of(spec)
+	var floors: Array[float] = [box.position.y]
+	var y := box.position.y + float(fam["floor"] if box.position.y > 0.0 else fam["ground"])
+	while y < box.end.y + 0.05:
+		floors.append(y)
+		y += float(fam["floor"])
+	var mesh = MESH.new(node, "Interior", MATERIALS.pieces())
+	for wound: Dictionary in _wounds:
+		FERIDA.interior(mesh, wound, floors, _rng)
+		await _b.respira()
+		FERIDA.restes(node, wound, floors, _rng)
+		await _b.respira()
+		FERIDA.munt(node, wound, _rng)
+		await _b.respira()
+	mesh.commit()
 
 
 ## Pintura en una mitgera: [text, amplada, cota de baix].
@@ -127,6 +162,7 @@ func _pilotis(node: Node3D, spec: Dictionary, box: AABB) -> void:
 func _detail(node: Node3D):
 	if _mesh == null or _mesh_node != node:
 		_mesh = MESH.new(node, "Detall", MATERIALS.pieces())
+		_mesh.wounds = _wounds
 		_mesh_node = node
 	return _mesh
 
@@ -140,7 +176,8 @@ func _mass(node: Node3D, spec: Dictionary, box: AABB) -> void:
 
 
 func _body(node: Node3D, spec: Dictionary, box: AABB, fronts: String) -> void:
-	var skin = MESH.new(node, "Cos", MATERIALS.pieces(), box.get_center(), box.size)
+	# Amb un forat, l'edifici ja no tapa el que hi ha a dins.
+	var skin = MESH.new(node, "Cos", _mats, box.get_center(), box.size if _wounds.is_empty() else Vector3.ZERO)
 	var fam: Dictionary = FAMILIES[spec["fam"]]
 	var grounded := box.position.y <= 0.01
 	var y0 := box.position.y - (FOOT if grounded else 0.0)
@@ -239,6 +276,7 @@ func _stepped(node: Node3D, spec: Dictionary, box: AABB) -> void:
 	var mesh = _detail(node)
 	for side in fronts:
 		DECO.build(node, mesh, FACE.new(low, side), _look, float(fam["ground"]), floor_h, int(spec["pl"]) - 3)
+		await _b.respira()
 	var tier := low
 	var stone: Color = (_look["wall"] as Color).lightened(0.08)
 	for i in 2:
@@ -267,6 +305,7 @@ func _skeleton(node: Node3D, spec: Dictionary, box: AABB) -> void:
 	for f in int(spec["pl"]):
 		var y := float(fam["ground"]) + float(fam["floor"]) * f
 		mesh.box(&"formigo", Vector3(c.x, y - 0.15, c.z), Vector3(box.size.x, 0.3, box.size.z), RAW)
+		await _b.respira()
 		if f > 2:
 			continue
 		# Envans de maó començats, cada un a una alçada diferent.

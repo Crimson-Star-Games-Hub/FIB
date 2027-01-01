@@ -61,18 +61,29 @@ func build(parent: Node3D) -> void:
 	root.name = "ViasYVagones"
 	parent.add_child(root)
 	_ground(root)
+	await _b.respira()
 	var mesh = MESH.new(root, "Vies", MATERIALS.pieces())
 	for z: float in TRACKS:
 		_track(mesh, z)
+		await _b.respira()
 		_buffer_stop(root, mesh, z)
+		await _b.respira()
 	_crossing(mesh)
+	await _b.respira()
 	_weeds(mesh)
+	await _b.respira()
 	mesh.commit()
+	await _b.respira()
 	_tunnel(root)
-	WAGONS.new(_b).build(root)
+	await _b.respira()
+	await WAGONS.new(_b).build(root)
+	await _b.respira()
 	_signals(root)
+	await _b.respira()
 	_telegraph(root)
+	await _b.respira()
 	_debris(root)
+	await _b.respira()
 
 
 ## Balast: el pati i, a cada via, un llit més alt amb els vessants inclinats.

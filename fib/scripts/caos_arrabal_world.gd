@@ -21,8 +21,6 @@ const GATE_SCRIPT := preload("res://scripts/caos_arrabal_gate.gd")
 const MARKET_SCRIPT := preload("res://scripts/caos_arrabal_market.gd")
 const BUILDINGS_SCRIPT := preload("res://scripts/caos_arrabal_buildings.gd")
 const BLOCKS_SCRIPT := preload("res://scripts/caos_arrabal_blocks.gd")
-const DistrictShadowsScript := preload("res://scripts/district_shadows.gd")
-const StaticBatcherScript := preload("res://scripts/static_batcher.gd")
 
 const BOUND_HALF_X := 44.0
 const BOUND_Z0 := -38.0
@@ -32,12 +30,5 @@ const BOUND_HEIGHT := 6.0
 
 func _ready() -> void:
 	_b = BUILDER_SCRIPT.new(self)
-	TERRAIN_SCRIPT.new().build(self)
-	GATE_SCRIPT.new(_b).build(self)
-	MARKET_SCRIPT.new(_b).build(self)
-	BUILDINGS_SCRIPT.new(_b).build(self)
-	BLOCKS_SCRIPT.new(_b).build(self)
-	_build_bounds(BOUND_HALF_X, BOUND_Z0, BOUND_Z1, BOUND_HEIGHT)
-	_apply_night_lights()
-	StaticBatcherScript.bake_deferred(self)
-	DistrictShadowsScript.build_deferred(self, ["HeroDressing"])
+	_build_bounds(BOUND_HALF_X + NET, BOUND_Z0 - NET, BOUND_Z1 + NET, BOUND_HEIGHT)
+	_munta_districte("caos_arrabal", [TERRAIN_SCRIPT.new(), GATE_SCRIPT.new(_b), MARKET_SCRIPT.new(_b), BUILDINGS_SCRIPT.new(_b), BLOCKS_SCRIPT.new(_b)])

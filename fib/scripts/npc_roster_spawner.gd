@@ -8,12 +8,21 @@ extends Node3D
 
 const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
 
+## Una persona per fotograma: s'hi ha arribat caminant i crear-les totes de cop es notaria.
+var a_poc_a_poc := false
+## El món, si té relleu: cada persona s'hi posa a la cota que toca tan bon punt hi és.
+var terreny: Node
 var _npcs: Array[NPC] = []
 
 
 func _ready() -> void:
 	for sheet in full_roster():
-		spawn_npc(sheet)
+		var npc := spawn_npc(sheet)
+		if terreny != null and npc != null:
+			terreny.call("assenta_un", npc)
+		if a_poc_a_poc:
+			await FeinaAPart.tic(get_tree())
+			if FeinaAPart.tancant or not is_inside_tree(): return
 
 
 ## Fitxes dels NPCs d'aquest lloc.

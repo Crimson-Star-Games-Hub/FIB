@@ -3,8 +3,6 @@ extends RefCounted
 ## arc i rètol `CASCO VIEJO`, sortida automàtica cap a El Arrabal i el carreró
 ## tallat cap a l'Ensanche (Fase 3) a l'oest.
 
-const EXIT_TRIGGER_SCRIPT := preload("res://scripts/scene_exit_trigger.gd")
-const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const MATERIALS := preload("res://scripts/caos_facade_materials.gd")
 const MESH := preload("res://scripts/caos_facade_mesh.gd")
 const STONE := preload("res://scripts/caos_stonework.gd")
@@ -15,11 +13,6 @@ const ARCH_HALF_SPAN := 4.6
 const WALL_HALF_X := 44.0
 const WALL_HEIGHT := 4.2
 const WALL_DEPTH := 1.0
-## Es torna a El Arrabal per la riba sud, passat el pont (`caos_river.gd`).
-const TRIGGER_Z := 90.9
-const TRIGGER_SIZE := Vector3(13.6, 4.0, 1.6)
-const TRIGGER_TITLE := "EL ARRABAL"
-const TRIGGER_ARRIVAL := &"caos_arrabal_from_casco"
 const ENSANCHE_Z := -3.0
 ## Davant del portal sud, just per davant de les cases de la Calle Mayor.
 const GATE_FRONT := 41.35
@@ -50,8 +43,10 @@ func build(parent: Node3D) -> void:
 	root.name = "PortalDelCasco"
 	parent.add_child(root)
 	_build_gate(root)
+	await _b.respira()
 	_build_ensanche_blockade(root)
-	_build_exit_trigger(root)
+	await _b.respira()
+	await _b.respira()
 
 
 func _build_gate(root: Node3D) -> void:
@@ -149,23 +144,3 @@ func _build_ensanche_blockade(root: Node3D) -> void:
 	# Runa enfora del pas.
 	_b.raso("rubble", Vector3(-39.4, 0.0, -10.4), 20.0, 0.85, false, "RunaEnsancheA", node)
 	_b.raso("rubble", Vector3(-39.4, 0.0, 4.4), -15.0, 0.85, false, "RunaEnsancheB", node)
-	# Trigger de sortida cap a El Ensanche.
-	var trigger = EXIT_TRIGGER_SCRIPT.new()
-	trigger.name = "SortidaEnsanche"
-	trigger.scene_path = SceneTransitionsScript.scene_path("caos_ensanche")
-	trigger.transition_title = "EL ENSANCHE"
-	trigger.arrival_id = &"caos_ensanche_from_casco"
-	trigger.size = Vector3(1.4, 4.0, 8.0)
-	trigger.position = Vector3(-43.0, 2.0, -3.0)
-	node.add_child(trigger)
-
-
-func _build_exit_trigger(root: Node3D) -> void:
-	var trigger = EXIT_TRIGGER_SCRIPT.new()
-	trigger.name = "SortidaElArrabal"
-	trigger.scene_path = SceneTransitionsScript.scene_path("caos_arrabal")
-	trigger.transition_title = TRIGGER_TITLE
-	trigger.arrival_id = TRIGGER_ARRIVAL
-	trigger.size = TRIGGER_SIZE
-	trigger.position = Vector3(0.0, TRIGGER_SIZE.y * 0.5, TRIGGER_Z)
-	root.add_child(trigger)

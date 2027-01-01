@@ -128,14 +128,6 @@ func test_transitions_maps_zones_and_configs() -> void:
 		ids.append(String((link as Dictionary).get("id", "")))
 	for id in ["ensanche_estacion", "estacion_almacen"]:
 		assert_true(ids.has(id), "Falta el portal %s a PORTAL_LINKS" % id)
-	var gate := _read_text(ENSANCHE_GATE)
-	assert_contains(gate, "SortidaEstacion", "L'Ensanche ha de tenir el trigger obert cap a La Estación")
-	assert_contains(gate, "caos_estacion_from_ensanche",
-		"El portal de l'Ensanche ha d'usar l'arribada caos_estacion_from_ensanche")
-	var edificio := _read_text(ESTACION_EDIFICIO)
-	assert_contains(edificio, "SortidaElEnsanche", "La Estación ha de tenir el trigger de tornada a l'Ensanche")
-	assert_contains(edificio, "caos_ensanche_from_estacion",
-		"El trigger de tornada ha d'usar l'arribada caos_ensanche_from_estacion")
 	# Mapes.
 	assert_eq(MapScreen.map_id_for_scene(ESTACION_SCENE), "caos_estacion")
 	assert_eq(MapScreen.map_id_for_scene(ALMACEN_SCENE), "caos_almacen")
@@ -187,7 +179,7 @@ func test_transitions_maps_zones_and_configs() -> void:
 
 
 func test_dialogues_vendors_profiles_and_items() -> void:
-	for id in ["estacion_mercado", "estacion_corrales", "estacion_terraliure",
+	for id in ["estacion_mercado", "estacion_corrales", "estacion_nadia",
 			"estacion_mecanico", "estacion_horda", "estacion_prisionero",
 			"estacion_preso_almacen"]:
 		var path := "res://dialogues/%s.json" % id
@@ -218,7 +210,7 @@ func test_dialogues_vendors_profiles_and_items() -> void:
 		"El tancament de l'esclavista ha de dependre d'El Mayoral")
 	var rescue_effects := _find_choice_effects("estacion_preso_almacen", "T'obre la gàbia.")
 	assert_false(rescue_effects.is_empty(), "El Preso del Almacén ha de poder ser alliberat")
-	assert_contains(_read_text("res://dialogues/estacion_terraliure.json"), "estacion_preso_alliberat",
+	assert_contains(_read_text("res://dialogues/estacion_nadia.json"), "estacion_preso_alliberat",
 		"Nadia ha de reconèixer l'alliberament del pres")
 	assert_true(ShopManager.has_vendor(&"estacion"), "Falta el venedor estacion")
 	if ShopManager.has_vendor(&"estacion"):
@@ -226,7 +218,7 @@ func test_dialogues_vendors_profiles_and_items() -> void:
 			assert_true(ItemDB.by_id(StringName(item_id)) != null,
 				"El venedor estacion ven un objecte inexistent: %s" % item_id)
 	for role in ["estacion_corralero", "estacion_horda", "estacion_traficante",
-			"estacion_terraliure", "estacion_mecanico", "estacion_prisionero"]:
+			"estacion_nadia", "estacion_mecanico", "estacion_prisionero"]:
 		assert_true(NPC.MODELS.has(role), "Falta el model modular %s" % role)
 		assert_true(CharacterStyleLibrary.has_role_profile(role), "Falta el perfil %s" % role)
 		var profile := CharacterStyleLibrary.profile_for(role)
@@ -260,8 +252,8 @@ func test_rescue_and_slaver_origin_closure_effects() -> void:
 	dm.apply_effects(rescue)
 	assert_true(bool(dm.flags.get("estacion_preso_alliberat", false)),
 		"Alliberar el pres ha de marcar el flag estacion_preso_alliberat")
-	assert_eq(gs.get_faction_relation(Faction.TERRA_LLIURE), 5,
-		"Alliberar el pres ha de pujar la relació amb Terra Lliure")
+	assert_eq(gs.get_faction_relation(Faction.ARRABAL), 5,
+		"Alliberar el pres ha de pujar la relació amb la gent d'El Arrabal")
 	assert_eq(gs.get_faction_relation(Faction.SEGONA_GRAN_HORDA), -5,
 		"Alliberar el pres ha de baixar la relació amb la Horda")
 	# Tancament de l'origen de l'esclavista: només és possible després d'El Mayoral.
@@ -293,7 +285,7 @@ func test_fase4_scenes_build_with_required_places() -> void:
 		estacion.set_meta(&"static_batcher_done", true)
 		tree.root.add_child(estacion)
 		track(estacion)
-		var trigger := estacion.get_node_or_null("World/EdificioEstacion/SortidaElEnsanche")
+		var trigger := estacion.get_node_or_null("World/Pas_caos_ensanche/SortidaElEnsanche")
 		assert_true(trigger != null, "Falta el trigger de tornada a l'Ensanche")
 		if trigger != null:
 			assert_eq(String(trigger.get("scene_path")),

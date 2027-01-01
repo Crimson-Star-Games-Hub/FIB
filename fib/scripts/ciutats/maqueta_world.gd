@@ -4,7 +4,7 @@ extends "res://scripts/district_world.gd"
 ## Guia pas a pas: `documentation/FIB/Guia per muntar les ciutats.md`.
 ##
 ## La taula és un script amb aquestes constants (només `TERRES` i `PECES` són obligatòries):
-##   LIMITS   := [mitja_x, z_nord, z_sud]            parets invisibles que tanquen el lloc
+##   LIMITS   := [mitja_x, z_nord, z_sud]            on s'acaba el lloc; el que es veu hi és a PERIMETRE
 ##   ARRIBADA := [x, y, z, gir]                      on apareix el jugador (gir 0 = mira al nord)
 ##   HORA     := 17.0                                hora del dia de les captures
 ##   TERRES   := [[x0, x1, z0, z1, dalt, material, baix, material_costats], ...]
@@ -20,10 +20,14 @@ extends "res://scripts/district_world.gd"
 ##               si `pas` és [dx, dy, dz], en aquesta direcció del món. Vuitè camp: opcions, com a PECES
 ##   RODES    := [["MZ_BordeCrater", centre x, y, z, radi, quantes, primera, última, gir], ...]  peces en cercle:
 ##               la 0 és al sud i es compta cap a l'est; miren enfora, o endins amb gir 180. Desè camp: opcions, i {"desfasa": graus}
+##   RELLEU   := [[x, z, radi x, radi z, alçada], ...]  turons i clots; LLIT := {...} fons de l'aigua (ciutat_relleu.gd)
+##   PERIMETRE := [...]                              què tanca el lloc, a la vista (ciutat_perimetre.gd)
 ##   AIGUA    := [[x0, x1, z0, z1, y, "mar" o material], ...]
+##   CAMPS    := [[x0, x1, z0, z1, conreu], ...]   maqueta_camps.gd: solcs i plantes, dins o fora de LIMITS
 ##   FONS     := {"terra": material, "forat": [x0, x1, z0, z1], "y": 0.0, "serra": {...}, "barri": {...}}   barri: maqueta_far.gd
 ##   SORTIDES := [[id de la ubicació, arribada, títol, x, y, z, ample X, fons Z], ...]  passos cap a un altre lloc del joc;
 ##               ["mapa", &"", "", ...] és una porta de camí: obre el mapa global per triar destinació
+##               Un novè valor "porta" vol dir porta tancada d'un edifici: s'hi entra amb [E] (`SceneDoor`)
 ##   DESCOBREIX := &"id"                            lloc del mapa provincial que es descobreix en arribar-hi
 ##   VISTES   := {"nom": [càmera x, y, z, mira x, y, z]}               captures
 
@@ -34,12 +38,15 @@ const BATCHER := preload("res://scripts/static_batcher.gd")
 const SLICES := preload("res://scripts/world_slices.gd")
 const SHADOWS := preload("res://scripts/district_shadows.gd")
 const EXIT := preload("res://scripts/scene_exit_trigger.gd")
+const DOOR := preload("res://scripts/scene_door.gd")
 const GATE := preload("res://scripts/ciutats/city_gate.gd")
 const SEAMLESS := preload("res://scripts/ciutats/seamless_exit.gd")
 const UNIO := preload("res://scripts/ciutats/districte_unio.gd")
 const VEI_AREA := preload("res://scripts/ciutats/districte_area.gd")
 const LANDMARK := preload("res://scripts/travel_landmark.gd")
 const TRANSITIONS := preload("res://scripts/scene_transitions.gd")
+const CAMPS := preload("res://scripts/ciutats/maqueta_camps.gd")
+const PERIMETRE := preload("res://scripts/ciutats/ciutat_perimetre.gd")
 const DESGAST := preload("res://scripts/ciutats/ciutat_desgast.gd")
 
 const BOUND_HEIGHT := 60.0
@@ -47,8 +54,6 @@ const EXIT_HEIGHT := 4.0
 const LANDMARK_RADIUS := 8.0
 const FAR_SIZE := 460.0
 const FAR_Y := -0.35
-## Mil·lisegons per fotograma quan el món es munta a trossos (`per_trams`).
-const SLICE_MS := 5.0
 const LAMP_RANGE := 7.0
 const LAMP_ENERGY := 1.6
 const LAMP_COLOR := Color(1.0, 0.72, 0.42)
@@ -59,15 +64,12 @@ const LAMP_FADE := 34.0
 ## Fusiona les malles i les ombres. Les comprovacions ho apaguen per llegir cada peça.
 @export var fusiona := true
 
-## Munta el món a trossos, uns mil·lisegons per fotograma (`districte_transit.gd`), i avisa amb `acabat`.
-var per_trams := false
-var muntat := false
 signal acabat
-
-var _slice_start := 0
 
 ## Peces posades: [{nom, node, fons, clavada}]. Ho llegeixen les comprovacions i les captures.
 var posades: Array[Dictionary] = []
+## Turons, clots i fons de l'aigua, o null si el lloc és pla.
+var relleu: CiutatRelleu
 
 
 func _ready() -> void:
@@ -76,6 +78,11 @@ func _ready() -> void:
 		return
 	DESGAST.begin(self)
 	_b = BUILDER.new(self)
+	await _prepara_relleu(dades)
+	if FeinaAPart.tancant: return
+	relleu = CiutatRelleu.de(dades)
+	_b.relleu = relleu
+	_b.aigues = taula("AIGUA", [])
 	for row: Array in taula("TERRES", []):
 		_b.terra(row)
 		if per_trams: await _respira()
@@ -83,7 +90,7 @@ func _ready() -> void:
 	for row: Array in taula("FILERES", []):
 		_b.filera(row)
 	for row: Array in taula("LLUMS", []):
-		_omni(self, Vector3(row[0], row[1], row[2]), row[3], row[5]).light_energy = row[4]
+		_omni(self, puja(Vector3(row[0], row[1], row[2])), row[3], row[5]).light_energy = row[4]
 	for row: Array in taula("AIGUA", []):
 		_b.aigua(row)
 	for row: Array in taula("PECES", []):
@@ -98,6 +105,12 @@ func _ready() -> void:
 		_roda(row)
 		if per_trams: await _respira()
 		if FeinaAPart.tancant: return
+	PERIMETRE.build(self)
+	if per_trams: await _respira()
+	if FeinaAPart.tancant: return
+	CAMPS.build(self, taula("CAMPS", []))
+	if per_trams: await _respira()
+	if FeinaAPart.tancant: return
 	for row: Array in taula("SORTIDES", []):
 		_sortida(row)
 	await _fons(taula("FONS", {}))
@@ -111,7 +124,8 @@ func _ready() -> void:
 	_sol(taula("SOL", []))
 	var limits: Array = taula("LIMITS", [])
 	if not limits.is_empty():
-		_build_bounds(limits[0], limits[1], limits[2], BOUND_HEIGHT)
+		var net := vora()
+		_build_bounds(limits[0] + net, limits[1] - net, limits[2] + net, BOUND_HEIGHT)
 	if per_trams:
 		await DESGAST.finish_in_slices(self, _respira)
 		if FeinaAPart.tancant: return
@@ -128,16 +142,6 @@ func _ready() -> void:
 	acabat.emit()
 
 
-## Cedeix el fotograma si ja s'ha gastat el temps que toca.
-func _respira() -> void:
-	if not per_trams:
-		return
-	if Time.get_ticks_usec() - _slice_start > SLICE_MS * 1000.0:
-		await FeinaAPart.tic(get_tree())
-		if FeinaAPart.tancant: return
-		_slice_start = Time.get_ticks_usec()
-
-
 func _id() -> String:
 	return dades.resource_path.get_file().trim_suffix(".gd").trim_prefix("maqueta_") if dades != null else ""
 
@@ -152,6 +156,8 @@ func _veins() -> void:
 	var order := 0
 	for link in UNIO.links(_id()):
 		var data := link.duplicate()
+		await _prepara_relleu(load(UNIO.TABLE % link["id"]))
+		if FeinaAPart.tancant: return
 		data["fons_y"] = FAR_Y + float((taula("FONS", {}) as Dictionary).get("y", 0.0))
 		var other: Node3D = (load("res://scripts/ciutats/districte_vei.gd") as GDScript).new()
 		other.name = "Vei_%s" % link["id"]
@@ -183,9 +189,29 @@ func taula(key: String, other: Variant) -> Variant:
 	return dades.get_script_constant_map().get(key, other) if dades != null else other
 
 
+## Calcula el relleu d'una taula fora del fil principal si el lloc es munta mentre es juga.
+func _prepara_relleu(table: Script) -> void:
+	if per_trams and not CiutatRelleu.fet(table):
+		CityKit.catalog()
+		await FeinaAPart.fes(get_tree(), func() -> void: CiutatRelleu.de(table))
+
+
+## El mateix punt de la taula, amb el relleu del terreny.
+func puja(pos: Vector3) -> Vector3:
+	return pos if relleu == null else pos + Vector3.UP * relleu.alcada(pos.x, pos.z)
+
+
+## Posa sobre el relleu algú que s'ha col·locat amb la cota plana de la taula.
+func assenta_un(node: Node3D) -> void:
+	if relleu != null and relleu.has_land:
+		node.global_position = puja(node.global_position)
+
+
 func _posa(nom: String, pos: Vector3, gir: float, opcions: Dictionary) -> void:
 	var fons: bool = opcions.get("fons", false)
-	var node := ReservaAssets.spawn(self, nom, pos, gir) if nom.begins_with("RV_") \
+	var lift := puja(pos).y - pos.y
+	pos.y += lift
+	var node := ReservaAssets.spawn(self, nom, pos, gir, 1.0, opcions.get("solida", false)) if nom.begins_with("RV_") \
 		else CityKit.spawn(self, nom, pos, gir, not fons)
 	if node == null:
 		return
@@ -193,30 +219,22 @@ func _posa(nom: String, pos: Vector3, gir: float, opcions: Dictionary) -> void:
 		CityKit.paint(node, opcions["pinta"])
 	if opcions.has("colors"):
 		CityKit.vary(node, opcions["colors"])
-	posades.append({"nom": nom, "node": node, "fons": fons, "clavada": opcions.get("clavada", false)})
+	if fusiona and not nom.begins_with("RV_"):
+		FlagWind.animate(node)
+	posades.append({"nom": nom, "node": node, "fons": fons, "clavada": opcions.get("clavada", false), "puja": lift})
 	if not fons and not nom.begins_with("RV_"):
 		_llum(node, nom)
 
 
-## Repeteix una peça cap a la seva dreta (l'eix X de la peça, ja girat).
+## Repeteix una peça en fila o en cercle.
 func _tira(row: Array) -> void:
-	var pas: Vector3
-	if row[6] is Array:
-		pas = Vector3(row[6][0], row[6][1], row[6][2])
-	else:
-		pas = Vector3.RIGHT.rotated(Vector3.UP, deg_to_rad(row[4])) * float(row[6])
-	for i in int(row[5]):
-		_posa(row[0], Vector3(row[1], row[2], row[3]) + pas * i, row[4],
-			row[7] if row.size() > 7 else {})
+	for p in CiutatRelleu.tira(row):
+		_posa(p["nom"], p["pos"], p["gir"], p["opcions"])
 
 
-## Reparteix una peça en cercle; `primera` i `última` deixen un tram obert.
 func _roda(row: Array) -> void:
-	var opcions: Dictionary = row[9] if row.size() > 9 else {}
-	for i in range(int(row[6]), int(row[7]) + 1):
-		var angle := 360.0 / float(row[5]) * i + float(opcions.get("desfasa", 0.0))
-		var out := Vector3(0, 0, row[4]).rotated(Vector3.UP, deg_to_rad(angle))
-		_posa(row[0], Vector3(row[1], row[2], row[3]) + out, angle + float(row[8]), opcions)
+	for p in CiutatRelleu.roda(row):
+		_posa(p["nom"], p["pos"], p["gir"], p["opcions"])
 
 
 ## Pas cap a un altre lloc: s'hi va travessant-lo, sense cap tecla.
@@ -227,6 +245,18 @@ func _sortida(row: Array) -> void:
 		gate.position = Vector3(row[3], float(row[4]) + EXIT_HEIGHT * 0.5, row[5])
 		gate.size = Vector3(row[6], EXIT_HEIGHT, row[7])
 		add_child(gate)
+		return
+	# Un edifici amb la porta tancada: s'hi entra mirant-la i prement [E], com a tot arreu.
+	if row.size() > 8 and row[8] == "porta":
+		var door := DOOR.new()
+		door.name = "Porta_%s" % row[0]
+		door.scene_path = TRANSITIONS.scene_path(row[0])
+		door.arrival_id = row[1]
+		door.transition_title = row[2]
+		door.prompt = DOOR.PROMPT_OUT if taula("INTERIOR", false) else DOOR.PROMPT
+		door.size = Vector3(row[6], EXIT_HEIGHT, row[7])
+		door.position = Vector3(row[3], float(row[4]) + EXIT_HEIGHT * 0.5, row[5])
+		add_child(door)
 		return
 	var trigger := EXIT.new()
 	if fusiona:
@@ -306,7 +336,7 @@ func _fons(cfg: Dictionary) -> void:
 		root.name = "Serra"
 		root.rotation_degrees.y = s.get("gir", 180.0)
 		add_child(root)
-		var haze: Material = _b.boirina(s.get("color", Color(0.50, 0.53, 0.57)))
+		var haze: Material = HORTA.sierra_material(s.get("color", Color(0.50, 0.53, 0.57)), s.get("alt", 80.0), s.get("neu", 2.0))
 		var radi: float = s.get("radi", 270.0)
 		var height := Vector2(s.get("baix", 40.0), s.get("alt", 80.0))
 		var arc: float = s.get("arc", 1.4)
@@ -319,6 +349,11 @@ func _fons(cfg: Dictionary) -> void:
 			if FeinaAPart.tancant: return
 		else:
 			HORTA.sierra(root, haze, radi, 80.0, height, arc)
+
+
+## Metres de LIMITS fins a la caixa invisible que hi ha darrere del perímetre.
+func vora() -> float:
+	return PERIMETRE.net(self)
 
 
 ## El barri del fons, sense cases on hi ha un districte de veritat, ni al mar, ni al camí que se'n va.
@@ -334,6 +369,8 @@ func _barri(cfg: Dictionary) -> Dictionary:
 		if row[0] == "mapa":
 			rects.append(VEI_AREA.cami(row, taula("LIMITS", [50.0, -50.0, 50.0])))
 	for row: Array in taula("AIGUA", []):
+		rects.append(Rect2(row[0], row[2], row[1] - row[0], row[3] - row[2]))
+	for row: Array in taula("CAMPS", []):
 		rects.append(Rect2(row[0], row[2], row[1] - row[0], row[3] - row[2]))
 	for r in rects:
 		closed.append([r.position.x, r.end.x, r.position.y, r.end.y])

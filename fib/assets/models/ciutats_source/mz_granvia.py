@@ -4,6 +4,8 @@ Les façanes són mòduls de 4 m de fons que s'encaixen mitgera amb mitgera (8 i
 """
 from mz_parts import *  # noqa: F401,F403
 from mz_parts import CORNICE, STRING, L, P
+import estatues
+from estatues import posa
 
 GOLD_ = "MAT_KcGoldDirty"
 WARMSTONE = "MAT_KcLimestoneDark"
@@ -434,7 +436,7 @@ def bajos_granito():
     anchor("light", (-1.6, 1.9, 2.95))
 
 
-@asset("MZ_GrupoEscultorico", "Grup escultòric de terrat", "carrer", "madrid", budget=14000)
+@asset("MZ_GrupoEscultorico", "Grup escultòric de terrat", "carrer", "madrid", budget=26000)
 def grupo_escultorico():
     """Victòria en un carro tirat per dos cavalls encabritats, sobre un sòcol de 5 × 3 m que s'assenta en un terrat o en una plaça. 5,9 m d'alt."""
     b = "MAT_KcCopperGreen"
@@ -451,8 +453,8 @@ def grupo_escultorico():
     rng = Random(4)
     rocks = [L.sphere(0.5, (x, y, 0.05), mat_name=b, scale=(1.2, 0.9, 0.5), segments=10, rings=7) for x, y in ((-1.2, -0.1), (1.2, -0.1), (-0.6, 0.5), (0.6, 0.5), (0, 0.9), (0, -0.2))]
     sculpt(rocks + [L.sphere(0.34, (rng.uniform(-1.6, 1.6), rng.uniform(-0.5, 0.9), 0.08), mat_name=b, scale=(1, 1, 0.55), segments=8, rings=6) for _ in range(5)], b, (0, 0.15, z), 0, 1.0, 700, 0.05)
-    for s, r_ in ((-1, 0.62), (1, 0.48)):
-        sculpt(horse(b, r_, s * 0.9, 0.10 * s), b, (s * 1.05, -0.15, z + 0.12), s * 0.16, 1.18, 2800, 0.030)
+    for s, r_ in ((-1, 0.86), (1, 0.70)):
+        add(posa(estatues.horse(b, r_, s * 0.30, s, 7300), (s * 1.05, -0.35, z + 0.10), s * 0.16, 1.12))
     # Carro: caixa corba, eix i dues rodes de radis
     with group((0, 0.75, z)):
         pts = [(0.78 * cos(a), 0.62 * sin(a)) for a in [pi + pi * i / 10 for i in range(11)]]
@@ -466,7 +468,7 @@ def grupo_escultorico():
             bars([[(s * 0.96, 0.05, 0.54), (s * 0.96, 0.05 + 0.5 * cos(a), 0.54 + 0.5 * sin(a))] for a in [tau * i / 8 for i in range(8)]], 0.05, b)
         add(bar3((0, -0.6, 0.55), (0, -1.6, 1.15), 0.09, 0.09, b, 0.0))
     # Victòria alada: ha perdut l'ala dreta i porta un trofeu de saquejador
-    sculpt(human(b, "riendas") + wing(-1, b, 0.95), b, (0, 0.80, z + 0.66), 0, 1.32, 3000, 0.028)
+    add(posa(estatues.victory(b, (-1,), 7300), (0, 0.80, z + 0.64), 0, 1.30))
     for s in (-1, 1):
         add(tube([(s * 0.30, 0.24, z + 2.33), (s * 0.55, -0.40, z + 2.3), (s * (0.95), -1.05, z + 2.55)], 0.018, CAST, 4, 5))
     add(tube([(0.26, 0.95, z + 2.62), (0.40, 1.02, z + 2.78), (0.44, 1.05, z + 2.98)], 0.022, RUST, 3, 5))

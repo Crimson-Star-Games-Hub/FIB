@@ -38,7 +38,6 @@ const SCENES := [
 	["caos_caridad", "res://scenes/caos_caridad.tscn"],
 	["caos_coso", "res://scenes/caos_coso.tscn"],
 	["caos_ensanche", "res://scenes/caos_ensanche.tscn"],
-	["caos_embajada", "res://scenes/caos_embajada.tscn"],
 	["caos_estacion", "res://scenes/caos_estacion.tscn"],
 	["caos_almacen", "res://scenes/caos_almacen.tscn"],
 ]

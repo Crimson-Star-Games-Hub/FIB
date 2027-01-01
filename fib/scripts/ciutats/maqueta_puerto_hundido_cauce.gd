@@ -1,35 +1,41 @@
 extends RefCounted
-## Maqueta de **Puerto Hundido · El Cauce**: el llit del Túria inundat, el museu de costelles i la Horda.
+## Maqueta de **Puerto Hundido · El Cauce**: el llit del Túria inundat, el museu de costelles i els canyissers.
 ## Taula per a `maqueta_world.gd`.
 ##
 ## X cap a l'est, Z cap al sud. S'hi arriba pel sud i es creua l'aigua cap a les Torres de Serrans.
 ##   z  44..64    riba sud (cota 0,5): cases de rajola.
-##   z -31..44    l'aigua. Llit a 0, superfície a 0,38, passeres a 0,60. A l'est, el museu; a l'oest, el
-##                banc de fang on la Horda s'ha fet una arena.
+##   z -31..44    l'aigua, d'uns dos metres, amb la superfície a 0,38 i passeres a 0,60. A l'est, el
+##                museu; a l'oest, un banc de fang on viuen els qui tallen canyís.
 ##   z -62..-31   riba nord (cota 0,5): les torres i la ciutat vella.
 
 const HORA := 17.6
 const ARRIBADA := [0.0, 0.6, 60.0, 0.0]
+const PERIMETRE := {
+	"nord": "runa", "sud": "runa",
+	"ponent": [["runa", -61, -29], ["roques", -33, 46], ["runa", 42, 70]],
+	"llevant": [["runa", -61, -29], ["roques", -33, 46], ["runa", 42, 70]],
+}
 const LIMITS := [52.0, -58.0, 67.0]
 const SORTIDES := [
 	["puerto_hundido", &"puerto_hundido_from_cauce", "EL CABANYAL", 0.0, 0.5, 64.6, 6.0, 1.4],
 ]
 
 const RIBA := 0.5
-const BANC := 0.6
+const BANC := 0.46
 
 const TERRES := [
 	[-460, 460, -31, 44, 0.0, "MAT_KcEarth", -0.6, "MAT_KcEarth"],
 	[-460, 460, 44, 68, RIBA, "MAT_KcStoneGodella", -0.6, "MAT_KcSeaweedWall"],
 	[-460, 460, -66, -31, RIBA, "MAT_KcStoneGodella", -0.6, "MAT_KcSeaweedWall"],
-	[-46, -10, -12, 22, BANC, "MAT_KcEarth", -0.6, "MAT_KcEarth"],
 ]
 
+const LLIT := {"fons": -1.9, "riba": 7.0, "vora": 0.2, "bancs": [[-29.0, 5.0, 24.0, 19.0, BANC]]}
 const AIGUA := [[-460, 460, -31, 44, 0.38, "mar"]]
 
 const PECES := [
 	# --- Passos cap als altres llocs ---
-	["HOR_ArcoCuernos", 0, RIBA, 64.6, 0],
+	["VLC_FanalAlgues", -4.0, RIBA, 64.0, 10],
+	["VLC_FanalAlgues", 4.0, RIBA, 64.0, 190],
 	# --- L'eix: de la riba sud a les torres ------------------------------------------------
 	["VLC_PlataformaBidons", 0, 0, 41.9, 0],
 	["VLC_BusPont", 0, 0, 33.9, 90],
@@ -58,20 +64,26 @@ const PECES := [
 	["VLC_SiniaMarea", 26.0, 0, 18.1, 0],
 	["VLC_MercatFlotant", 4.1, 0, 25.9, 90],
 	["VLC_MercatFlotant", -4.1, 0, 25.9, -90],
-	# --- A ponent: l'arena de fang de la Horda ------------------------------------------------------
+	# --- A ponent: el banc de fang dels canyissers ---------------------------------------------------
 	["VLC_PasseraPenjada", -6.0, 0, 1.9, 0],
-	["HOR_ArcoCuernos", -12.0, BANC, 1.9, 90],
-	["HOR_ToroChatarra", -29.0, BANC, 3.0, 90],
-	["HOR_Yurta", -41.0, BANC, -6.4, 60],
-	["HOR_Yurta", -41.6, BANC, 16.0, 110],
-	["HOR_TorreBidones", -14.6, BANC, -8.6, 90],
-	["HOR_TotemCascos", -14.0, BANC, 6.4, 90],
-	["HOR_TotemCascos", -14.0, BANC, -2.8, 90],
-	["HOR_BanderaCapote", -16.0, BANC, 17.0, 90],
-	["HOR_HogueraBidon", -20.0, BANC, 18.0, 0],
-	["HOR_CocinaAsador", -29.0, BANC, 19.0, 180],
-	["HOR_JaulaPresos", -28.0, BANC, -9.4, 0],
-	["HOR_CarroGuerra", -20.6, BANC, -8.0, 40],
+	["VLC_Barraca", -37.0, 0, 9.0, 90, {"clavada": true}],
+	["RV_FishermanHut", -31.0, BANC, -5.6, 30, {"solida": true}],
+	["RV_BoatUnderConstruction", -23.0, BANC, 12.0, 65, {"solida": true}],
+	["RV_Llagut", -12.4, 0.0, 10.4, 205, {"solida": true}],
+	["RV_NetDrying", -22.0, BANC, -4.4, 15, {"solida": true}],
+	["RV_NetDrying", -26.6, BANC, -5.6, 8, {"solida": true}],
+	["RV_LobsterPots", -19.0, BANC, 1.0, 40],
+	["RV_NetHeap", -28.4, BANC, 2.4, 100],
+	["RV_BarrelFire", -25.4, BANC, 4.4, 0, {"solida": true}],
+	["VLC_TroncEncallat", -38.0, 0.4, -4.0, 60, {"clavada": true}],
+	["VLC_HortFlotant", -22.0, 0, 24.6, 0],
+	["VLC_HortFlotant", -26.0, 0, 24.6, 180],
+	["VLC_Canyis", -13.6, 0.35, -5.6, 100, {"clavada": true}],
+	["VLC_Canyis", -19.0, 0.3, -9.4, 20, {"clavada": true}],
+	["VLC_Canyis", -43.0, 0.35, 0.0, 80, {"clavada": true}],
+	["VLC_Canyis", -34.0, 0.35, -10.0, 5, {"clavada": true}],
+	["VLC_Canyis", -43.4, 0.35, 15.0, 110, {"clavada": true}],
+	["VLC_Canyis", -31.6, 0.3, 19.0, 170, {"clavada": true}],
 	# --- Riba sud --------------------------------------------------------------------------------------
 	["VLC_CasaCantonada", -12.0, 0, 52.6, 180, {"clavada": true}],
 	["VLC_CasaVerda", 12.0, 0, 52.6, 180, {"clavada": true}],
@@ -108,8 +120,6 @@ const PECES := [
 	["VLC_Canyis", 16.0, 0, -26.0, 0],
 ]
 
-const RODES := [["HOR_BarreraArena", -29.0, BANC, 3.0, 8.6, 13, 0, 10, 180, {"desfasa": -50.0}]]
-
 const FONS := {
 	"terra": "MAT_KcStoneGodella", "forat": [-460, 460, -66, 68], "y": RIBA,
 	"barri": {"pas": 13.0, "radi": 215.0, "mida": [8, 11], "alt": [5.0, 11.0], "buit": 0.2, "marge": 3.0, "y": RIBA,
@@ -120,7 +130,7 @@ const VISTES := {
 	"1_arribada": [0, 2.3, 60, 0, 6, 0],
 	"2_bus": [2.6, 2.3, 41, 6, 5, -10],
 	"3_museu": [14, 2.3, 15, 29, 5, -2],
-	"4_horda": [-9, 2.4, 3.2, -30, 4, 3],
+	"4_canyissers": [-9, 2.4, 3.2, -30, 4, 3],
 	"5_torres": [-1, 2.3, -12, 1, 9, -42],
 	"6_general": [60, 42, 70, -4, 0, -4],
 	"7_ribera": [6, 2.3, 46.4, -22, 5, 48],

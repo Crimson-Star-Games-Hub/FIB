@@ -127,7 +127,7 @@ const LOCATIONS := {
 		"travel_title": "ZARAGOZA",
 		"subtitle": "La capital de la Confederació de l'Ebre",
 		"description": "Formigó, torns i aigua racionada a l'ombra del Pilar. Aquí es reuneix l'Assemblea de la Confederació.",
-		"discover_hint": "Acosta't a l'Embaixada de la Confederació, a l'Ensanche de Ciudad Caos.",
+		"discover_hint": "Mira les taquilles de La Estación, a Ciudad Caos, o demana als Barons qui comercia amb el riu.",
 		"scene_id": "zaragoza",
 		"map_id": "zaragoza",
 		"x": 0.50,

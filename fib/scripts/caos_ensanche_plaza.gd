@@ -26,9 +26,13 @@ func build(parent: Node3D) -> void:
 	root.name = "PlazaDeLaReconstruccion"
 	parent.add_child(root)
 	_build_monument(root)
+	await _b.respira()
 	_build_crane(root)
+	await _b.respira()
 	_build_site_equipment(root)
+	await _b.respira()
 	_build_lamps(root)
+	await _b.respira()
 
 
 func _build_monument(root: Node3D) -> void:

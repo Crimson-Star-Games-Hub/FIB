@@ -117,6 +117,9 @@ func _check_district(id: String) -> void:
 	var bounds: Dictionary = map["bounds"]
 	var area := Rect2(float(bounds["x0"]) - 1.0, float(bounds["z0"]) - 1.0,
 		float(bounds["x1"]) - float(bounds["x0"]) + 2.0, float(bounds["z1"]) - float(bounds["z0"]) + 2.0)
+	# Els passadissos cap als districtes del costat surten del plànol.
+	for pas: Dictionary in load("res://scripts/caos_unions.gd").PASSOS[id]:
+		area = area.expand(Vector2(pas["at"].x, pas["at"].z) + Vector2(pas["cap"].x, pas["cap"].z) * 2.0)
 	var space := (scene as Node3D).get_world_3d().direct_space_state if scene is Node3D \
 			else tree.root.get_world_3d().direct_space_state
 	var free := _free_cells(space, area)

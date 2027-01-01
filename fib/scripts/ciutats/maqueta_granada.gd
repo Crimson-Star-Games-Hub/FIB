@@ -11,6 +11,7 @@ extends RefCounted
 
 const HORA := 17.4
 const ARRIBADA := [0.0, 0.2, 61.5, 0.0]
+const PERIMETRE := {"ponent": [["terra", -12, 72]], "llevant": [["terra", -12, 72]], "sud": ""}
 const LIMITS := [51.2, -61.0, 69.0]
 const DESCOBREIX := &"granada"
 ## Al sud es torna a Ciudad Caos; a ponent hi ha la Vega i a llevant el Sacromonte.
@@ -203,7 +204,7 @@ const FONS := {
 	"terra": "MAT_KcDryLeaf", "forat": [-49.0, 49.0, -65.0, 71.8],
 	"barri": {"pas": 13.0, "radi": 215.0, "mida": [7, 11], "alt": [5.5, 8.5], "buit": 0.25, "marge": 6.0,
 		"paret": "MAT_KcLimeClean", "teulada": "MAT_RoofTile", "sense": [[-400, 400, -400, -60]]},
-	"serra": {"gir": 180.0, "radi": 260.0, "baix": 60.0, "alt": 118.0, "arc": 1.5, "color": Color(0.60, 0.63, 0.68)},
+	"serra": {"gir": 180.0, "radi": 260.0, "baix": 60.0, "alt": 118.0, "arc": 1.5, "neu": 0.74, "color": Color(0.60, 0.63, 0.68)},
 }
 
 const VISTES := {

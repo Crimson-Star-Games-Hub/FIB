@@ -9,7 +9,7 @@ const COLLECTORS := {
 	"sargento": &"raso",
 	"caos_control": &"raso",
 	"guarda_ajuntament": &"raso",
-	"ensanche_guardia": &"confederacio_ebre",
+	"asamblea_guardia": &"confederacio_ebre",
 	"vandal_guarda": &"vandalo",
 	"arrabal_mercader": &"arrabal",
 }

@@ -1,7 +1,6 @@
 extends "res://scripts/npc_roster_spawner.gd"
 ## Població d'**El Ensanche**: el Cambista dels Barons a la Casa de Canvi,
-## la Ingeniera Salma a la Delegació del Tecnat, el Capatàs de l'obra aturada
-## i dos guàrdies de la Confederació de l'Ebre davant l'Embaixada.
+## la Ingeniera Salma a la Delegació del Tecnat i el Capatàs de l'obra aturada.
 
 
 func persistent_prefix() -> String:
@@ -34,19 +33,5 @@ func roster() -> Array:
 			"patrol_route": [Vector3(-7.2, 0.05, 1.6), Vector3(-11.7, 0.05, -2.2),
 				Vector3(-15.0, 0.05, 2.6)],
 			"patrol_speed": 0.55, "patrol_wait": 2.6,
-		},
-		{
-			"id": "GuardiaEmbajadaA", "display_name": "Guàrdia de la CdE",
-			"model_id": &"ensanche_guardia", "dialogue_id": &"ensanche_guardia",
-			"faction": &"confederacio_ebre",
-			"faction_guard": true, "combat_weapon": &"pistola_plom",
-			"position": Vector3(-4.6, 0.05, -23.2), "yaw": PI,
-		},
-		{
-			"id": "GuardiaEmbajadaB", "display_name": "Guàrdia de la CdE",
-			"model_id": &"ensanche_guardia", "dialogue_id": &"ensanche_guardia",
-			"faction": &"confederacio_ebre",
-			"faction_guard": true, "combat_weapon": &"pistola_plom",
-			"position": Vector3(4.6, 0.05, -23.2), "yaw": PI,
 		},
 	]

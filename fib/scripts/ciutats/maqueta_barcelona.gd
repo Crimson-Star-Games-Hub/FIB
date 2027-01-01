@@ -12,6 +12,7 @@ extends RefCounted
 
 const HORA := 17.2
 const ARRIBADA := [0.0, 0.0, 63.0, 0.0]
+const PERIMETRE := {"nord": "runa", "sud": "runa", "ponent": "runa", "llevant": "runa"}
 const LIMITS := [57.0, -98.0, 68.4]
 const DESCOBREIX := &"barcelona"
 const SORTIDES := [
@@ -24,6 +25,9 @@ const SORTIDES := [
 const PASSOS := [[-49.6, 0, 6.8], [49.4, 0, 0]]
 
 const CARRER := -0.16
+
+## El pla puja de la mar cap a la muntanya: el temple és dalt de tot.
+const RELLEU := [[0.0, -66.0, 64.0, 78.0, 5.0]]
 
 const TERRES := [
 	# Asfalt, amb el forat de l'entrada de metro a (4, 34)
@@ -61,7 +65,8 @@ const PECES := [
 	["BCN_MurCarrer", -14.2, 0, 57.0, 180],
 	["BCN_EntradaMetro", 4.008, CARRER + 0.006, 34.008, 0],
 	["BCN_PontIlles", 0, 0, -42.0, 0, {"clavada": true}],
-	["BCN_TempleInacabat", 0, 0, -76.0, 0],
+	["BCN_TempleInacabat", 0, 0, -75.5, 0],
+	["BCN_TempleCimbori", 0, 0, -75.5, 0, {"clavada": true}],
 	# --- La cruïlla ---------------------------------------------------------------------
 	["BCN_XamfraModernista", -14, 0.005, -14, 45],
 	["BCN_XamfraModernista", 14, 0.005, -14, -45],

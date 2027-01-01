@@ -25,12 +25,11 @@ const CANOPY_SCRIPT := preload("res://scripts/caos_estacion_canopy.gd")
 const TRACKS_SCRIPT := preload("res://scripts/caos_estacion_tracks.gd")
 const BARRIOS_SCRIPT := preload("res://scripts/caos_estacion_barrios.gd")
 const BLOCKS_SCRIPT := preload("res://scripts/caos_estacion_blocks.gd")
-const StaticBatcherScript := preload("res://scripts/static_batcher.gd")
-const DistrictShadowsScript := preload("res://scripts/district_shadows.gd")
 
-## A les vies de llevant es descobreix Puerto Hundido i als corrals de la Horda, M-Zero.
+## A les vies de llevant es descobreix Puerto Hundido; als corrals de la Horda, M-Zero; i a les taquilles, Zaragoza.
 const CITY_LANDMARKS := {
 	&"puerto_hundido": ["FitaViatgePuertoHundido", Vector3(38.0, 1.5, 6.0)],
+	&"zaragoza": ["FitaViatgeZaragoza", Vector3(-3.4, 1.5, -28.0)],
 	&"m_zero": ["FitaViatgeMZero", Vector3(-9.0, 1.5, 33.0)],
 }
 
@@ -42,14 +41,6 @@ const BOUND_HEIGHT := 10.0
 
 func _ready() -> void:
 	_b = BUILDER_SCRIPT.new(self)
-	TERRAIN_SCRIPT.new().build(self)
-	EDIFICIO_SCRIPT.new(_b).build(self)
-	CANOPY_SCRIPT.new(_b).build(self)
-	TRACKS_SCRIPT.new(_b).build(self)
-	BARRIOS_SCRIPT.new(_b).build(self)
-	BLOCKS_SCRIPT.new(_b).build(self)
-	_build_bounds(BOUND_HALF_X, BOUND_Z0, BOUND_Z1, BOUND_HEIGHT)
+	_build_bounds(BOUND_HALF_X + NET, BOUND_Z0 - NET, BOUND_Z1 + NET, BOUND_HEIGHT)
 	_build_city_landmarks(CITY_LANDMARKS)
-	_apply_night_lights()
-	StaticBatcherScript.bake_deferred(self)
-	DistrictShadowsScript.build_deferred(self, ["HeroDressing"])
+	_munta_districte("caos_estacion", [TERRAIN_SCRIPT.new(), EDIFICIO_SCRIPT.new(_b), CANOPY_SCRIPT.new(_b), TRACKS_SCRIPT.new(_b), BARRIOS_SCRIPT.new(_b), BLOCKS_SCRIPT.new(_b)])

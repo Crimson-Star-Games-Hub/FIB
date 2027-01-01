@@ -50,7 +50,7 @@ def nau_taller():
     box((2 * X, 12.0, 0.14), (0, 0, 0.03), COND, 0)
     solid((2 * X, 12.0, 0.10), (0, 0, 0.05))
     ws = [-6.0 + 3.0 * i for i in range(5)]
-    shell(-X, X, Y0, Y1, H, {"n": [rect_hole(u, 1.5, 2.2, 1.9) for u in ws], "s": [], "e": [rect_hole(u, 1.5, 2.0, 1.9) for u in (-3.6, 0.0, 3.6)], "w": [rect_hole(u, 1.5, 2.0, 1.9) for u in (-3.6, 0.0, 3.6)]}, t=0.35, faces="new", mat=ARAG)
+    shell(-X, X, Y0, Y1, H, {"n": [rect_hole(u, 1.5, 2.2, 1.9) for u in ws], "s": [], "e": [rect_hole(u, 1.5, 2.0, 1.9) for u in (-3.6, 0.0, 3.6)], "w": [rect_hole(u, 1.5, 2.0, 1.9) for u in (-3.6, 0.0, 3.6)]}, t=0.35, faces="new", mat=ARAG, collide="parets")
     zy = vault(-X - 0.45, X + 0.45, 12.9, H - 0.15, RISE, ZN, 0.10, 16, 0.0, GREEND, 1.87)
     solid((2 * X + 0.9, 12.6, 1.2), (0, 0, H + 0.6))
     solid((2 * X + 0.9, 7.0, 1.4), (0, 0, H + 1.8))
@@ -176,7 +176,7 @@ def menjador():
     solid((2 * X, 9.0, 0.08), (0, 0, 0.04))
     big = [rect_hole(u, 1.05, 2.3, 1.9) for u in (-2.7, 0.0, 2.7)]
     dr = [rect_hole(u, 0.0, 1.35, 2.35) for u in (-5.6, 5.6)]
-    shell(-X, X, Y0, Y1, H, {"s": big + dr, "n": [rect_hole(u, 1.9, 1.6, 0.9) for u in (-5.2, -2.6)] + [rect_hole(5.6, 0, 1.05, 2.15)], "e": [rect_hole(-1.6, 1.05, 2.3, 1.9)], "w": [rect_hole(u, 1.05, 2.3, 1.9) for u in (-2.4, 1.4)]}, t=0.3, mat="MAT_KcStuccoWhite")
+    shell(-X, X, Y0, Y1, H, {"s": big + dr, "n": [rect_hole(u, 1.9, 1.6, 0.9) for u in (-5.2, -2.6)] + [rect_hole(5.6, 0, 1.05, 2.15)], "e": [rect_hole(-1.6, 1.05, 2.3, 1.9)], "w": [rect_hole(u, 1.05, 2.3, 1.9) for u in (-2.4, 1.4)]}, t=0.3, mat="MAT_KcStuccoWhite", collide="parets")
     for face, w, o in (("s", 2 * X, -Y0), ("n", 2 * X, Y1), ("e", 9.0, X), ("w", 9.0, X)):
         cuts = [(-w / 2 - (0.05 if face in "sn" else 0), w / 2 + (0.05 if face in "sn" else 0))]
         if face == "s":

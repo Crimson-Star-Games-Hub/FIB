@@ -1,5 +1,6 @@
 """Granada, coves del Sacromonte i vega: façana i interior de cova, sèquia, xiprer i magraner."""
 from grx_parts import *  # noqa: F401,F403
+from bcn_parts import bars
 
 EARTH = "MAT_KcEarth"
 
@@ -222,6 +223,24 @@ def cova_interior():
     solid((4, 4, 0.30), (0, 0, 2.78))
 
 
+@asset("GRX_AcequiaArqueta", "Arqueta de sèquia", "modul", "granada", budget=5000)
+def arqueta():
+    """Final de sèquia: bassa de pedra d'1,8 × 1,9 m que recull l'aigua i l'enfonsa per una reixa. La sèquia hi entra per -X, a 0,9 m del centre."""
+    for (x, y, w, d) in ((0.78, 0, 0.24, 1.9), (0, 0.83, 1.8, 0.24), (0, -0.83, 1.8, 0.24), (-0.78, 0.63, 0.24, 0.64), (-0.78, -0.63, 0.24, 0.64)):
+        add(L.box((w, d, 0.66), (x, y, 0.23), mat_name=RUBBLE, bevel=0.0))
+        add(L.box((w + 0.10, d + 0.10 * (w > 1), 0.09), (x, y, 0.60), mat_name=ALAB, bevel=0.015, segs=1))
+        solid((w + 0.08, d, 0.68), (x, y, 0.30))
+    add(L.box((1.5, 1.5, 0.12), (0, 0, -0.06), mat_name=RUBBLE, bevel=0.0))
+    add(L.box((1.4, 1.5, 0.015), (0, 0, 0.13), mat_name="MAT_KcGlassWaterShallow", bevel=0.0))
+    solid((1.5, 1.5, 0.14), (0, 0, -0.05))
+    # Llengua per on cau l'aigua i reixa de ferro que n'atura les fulles
+    add(L.box((0.34, 0.62, 0.06), (-0.76, 0, 0.13), mat_name=ALAB, bevel=0.012, segs=1))
+    bars([[(0.50, -0.62 + 0.124 * i, 0.06), (0.24, -0.62 + 0.124 * i, 0.50)] for i in range(11)] + [[(0.24, -0.66, 0.50), (0.24, 0.66, 0.50)], [(0.37, -0.66, 0.28), (0.37, 0.66, 0.28)]], 0.022, "MAT_KcCastIron")
+    rng = Random(12)
+    pts = [((rng.choice((-1, 1)) * rng.uniform(0.95, 1.1), rng.uniform(-0.9, 0.9), -0.03), (0, 0, 2.2)) for _ in range(40)] + [((rng.uniform(-0.8, 0.8), rng.choice((-1, 1)) * rng.uniform(0.98, 1.1), -0.03), (0, 0, 2.2)) for _ in range(40)]
+    leaves(pts, LEAF2, (0.14, 0.30), 3, 0.03, 0.16)
+
+
 @asset("GRX_Acequia", "Sèquia amb comporta", "modul", "granada", budget=8000)
 def sequia():
     """Tram de 4 m de sèquia de la vega (es repeteix en X) amb comporta de volant i un partidor cap al bancal."""
@@ -235,8 +254,8 @@ def sequia():
                 f("s", a + (b - a) * (i + 0.5) / n, s * 0.62, 0.53 + 0.008 * (i % 2), (b - a) / n - 0.015, 0.34, 0.09, ALAB, 0.015)
             solid((b - a, 0.34, 0.68), ((a + b) / 2, -s * 0.62, 0.24))
     f("s", 0, 0, -0.05, 4.0, 1.05, 0.10, RUBBLE, 0.0)
-    f("s", -0.55, 0, 0.36, 2.9, 1.02, 0.015, WATER, 0.0)
-    f("s", 1.46, 0, 0.17, 1.08, 1.02, 0.015, WATER, 0.0)
+    f("s", -0.55, 0, 0.36, 2.9, 1.02, 0.015, "MAT_KcGlassWaterShallow", 0.0)
+    f("s", 1.46, 0, 0.17, 1.08, 1.02, 0.015, "MAT_KcGlassWaterShallow", 0.0)
     solid((4, 1.1, 0.12), (0, 0, -0.04))
     # Terra a banda i banda, amb herba i joncs
     rng = Random(5)
@@ -273,7 +292,7 @@ def sequia():
     solid((0.26, 1.48, 1.6), (0.90, 0, 0.8))
     # Partidor: boca lateral amb tauleta de fusta alçada i canal cap a l'hort
     f("n", 0.85, 1.05, 0.09, 0.62, 1.10, 0.16, RUBBLE, 0.0)
-    f("n", 0.85, 1.05, 0.18, 0.40, 1.10, 0.02, WATER, 0.0)
+    f("n", 0.85, 1.05, 0.18, 0.40, 1.10, 0.02, "MAT_KcGlassWaterShallow", 0.0)
     for q in (-1, 1):
         f("n", 0.85 + q * 0.27, 1.05, 0.22, 0.10, 1.10, 0.16, ALAB, 0.0)
         f("n", 0.85 + q * 0.27, 0.62, 0.55, 0.07, 0.10, 0.60, WOODDARK, 0.0)

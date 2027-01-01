@@ -190,7 +190,7 @@ const VENDORS := {
 			},
 		},
 	},
-	# El Ensanche (Ciudad Caos): Barons de Jerez, Tecnat i Embaixada de la CdE.
+	# El Ensanche (Ciudad Caos): Barons de Jerez i Tecnat. L'Assemblea de la CdE és a Zaragoza.
 	"barones": {
 		"faction": &"barons_de_jerez",
 		"display_name": "El Cambista · Casa de Canvi de los Barons",
@@ -246,9 +246,9 @@ const VENDORS := {
 			},
 		},
 	},
-	"embajada": {
+	"asamblea": {
 		"faction": &"confederacio_ebre",
-		"display_name": "Embajadora Clara · Confederació de l'Ebre",
+		"display_name": "Delegada Clara · Confederació de l'Ebre",
 		"catalog": {
 			"champagne": 2,
 			"caviar": 2,
@@ -260,7 +260,7 @@ const VENDORS := {
 		"overrides": {
 			"champagne": {
 				"buy_mult": 0.95, "sell_mult": 1.25,
-				"note": "A l'Embaixada la champagne es ven a preu de protocol.",
+				"note": "La champagne de les visites oficials es ven a preu de protocol.",
 			},
 			"kit_primers_auxilis": {
 				"buy_mult": 0.9, "sell_mult": 1.15,

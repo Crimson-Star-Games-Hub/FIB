@@ -2,16 +2,10 @@ extends RefCounted
 ## **Portal de ponent d'El Ensanche** (accés des del Casco Viejo, obert a la
 ## Fase 3) i pas tallat cap a La Estación (Fase 4) al sud.
 
-const EXIT_TRIGGER_SCRIPT := preload("res://scripts/scene_exit_trigger.gd")
-const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 
 const PORTAL_X := -41.2
 const PORTAL_HALF_Z := 5.4
 const PORTAL_HEIGHT := 5.6
-const TRIGGER_X := -43.1
-const TRIGGER_SIZE := Vector3(1.4, 4.0, 8.0)
-const TRIGGER_TITLE := "CASCO VIEJO"
-const TRIGGER_ARRIVAL := &"caos_casco_from_ensanche"
 const ESTACION_Z := 41.0
 const ESTACION_HALF_X := 4.4
 
@@ -27,8 +21,10 @@ func build(parent: Node3D) -> void:
 	root.name = "PortalDelEnsanche"
 	parent.add_child(root)
 	_build_west_portal(root)
+	await _b.respira()
 	_build_estacion_blockade(root)
-	_build_exit_trigger(root)
+	await _b.respira()
+	await _b.respira()
 
 
 func _build_west_portal(root: Node3D) -> void:
@@ -112,23 +108,3 @@ func _build_estacion_blockade(root: Node3D) -> void:
 		lamp.shadow_enabled = false
 		node.add_child(lamp)
 		_b.night_lights.append({"light": lamp, "energy": 2.0, "range": 11.0})
-	# Trigger de sortida a La Estación (tota la boca sud).
-	var trigger = EXIT_TRIGGER_SCRIPT.new()
-	trigger.name = "SortidaEstacion"
-	trigger.scene_path = SceneTransitionsScript.scene_path("caos_estacion")
-	trigger.transition_title = "LA ESTACIÓN"
-	trigger.arrival_id = &"caos_estacion_from_ensanche"
-	trigger.size = Vector3(88.0, 4.0, 1.5)
-	trigger.position = Vector3(0.0, 2.0, 42.75)
-	node.add_child(trigger)
-
-
-func _build_exit_trigger(root: Node3D) -> void:
-	var trigger = EXIT_TRIGGER_SCRIPT.new()
-	trigger.name = "SortidaCascoViejo"
-	trigger.scene_path = SceneTransitionsScript.scene_path("caos_casco")
-	trigger.transition_title = TRIGGER_TITLE
-	trigger.arrival_id = TRIGGER_ARRIVAL
-	trigger.size = TRIGGER_SIZE
-	trigger.position = Vector3(TRIGGER_X, TRIGGER_SIZE.y * 0.5, 0.0)
-	root.add_child(trigger)

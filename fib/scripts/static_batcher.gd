@@ -45,6 +45,8 @@ const SMALL_PROP_RANGE_FACTOR := 80.0
 const SMALL_PROP_MIN_RANGE := 12.0
 const SMALL_PROP_MARGIN := 1.0
 const BATCH_META := &"static_batcher_done"
+## Vèrtexs d'una malla feta per codi d'una sola superfície, amb índexs: així no cal llegir-los de la targeta gràfica.
+const ARRAYS_META := &"static_batcher_arrays"
 ## Un node amb aquest metacamp (i els seus fills) no es fusiona: algú n'ha de
 ## canviar els materials més tard, com l'Inhibidor en encendre'l o rebentar-lo.
 const KEEP_META := &"static_batcher_keep"

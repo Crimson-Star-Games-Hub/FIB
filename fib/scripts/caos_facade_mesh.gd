@@ -13,6 +13,8 @@ const MAX_TRIS := 2800
 const NO_SHADOW: Array[StringName] = [&"metall", &"vidre", &"llum", &"retol", &"llauto",
 	&"asfalt", &"vorera", &"plaza", &"llambordins", &"passeig", &"pista", &"menut", &"balast"]
 
+const FERIDA := preload("res://scripts/caos_ferida.gd")
+
 var _parent: Node3D
 var _name: String
 var _materials: Dictionary
@@ -22,6 +24,8 @@ var _made := 0
 ## sap que tapa el que hi ha al darrere.
 var _offset := Vector3.ZERO
 var _solid := Vector3.ZERO
+## Ferides de l'edifici: el que hi cau a dins no es dibuixa. La pell (`pell`) la retalla el shader.
+var wounds: Array = []
 
 
 func _init(parent: Node3D, base_name: String, materials: Dictionary, offset := Vector3.ZERO,
@@ -158,9 +162,21 @@ func commit() -> void:
 		_flush(key)
 
 
+func _cut(buf: Dictionary) -> void:
+	var kept := PackedInt32Array()
+	var index: PackedInt32Array = buf["i"]
+	var points: PackedVector3Array = buf["v"]
+	for t in range(0, index.size(), 3):
+		if not FERIDA.dins(wounds, (points[index[t]] + points[index[t + 1]] + points[index[t + 2]]) / 3.0 + _offset):
+			kept.append_array([index[t], index[t + 1], index[t + 2]])
+	buf["i"] = kept
+
+
 func _flush(key: StringName) -> void:
 	var buf: Dictionary = _buffers[key]
 	_buffers.erase(key)
+	if not wounds.is_empty() and key != &"pell":
+		_cut(buf)
 	if (buf["i"] as PackedInt32Array).is_empty():
 		return
 	var arrays := []
@@ -173,6 +189,8 @@ func _flush(key: StringName) -> void:
 	arrays[Mesh.ARRAY_INDEX] = buf["i"]
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	# El fusionador les torna a necessitar, i demanar-les a la targeta gràfica l'atura.
+	mesh.set_meta(StaticBatcher.ARRAYS_META, arrays)
 	var mi := MeshInstance3D.new()
 	mi.name = "%s_%s%d" % [_name, key, _made]
 	mi.mesh = mesh

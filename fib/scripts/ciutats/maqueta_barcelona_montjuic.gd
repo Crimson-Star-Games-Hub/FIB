@@ -12,6 +12,7 @@ extends RefCounted
 
 const HORA := 9.0
 const ARRIBADA := [0.0, 0.2, 58.6, 0.0]
+const PERIMETRE := {"sud": "", "ponent": "terra", "llevant": "terra"}
 const LIMITS := [48.0, -58.0, 65.4]
 const SORTIDES := [
 	["barcelona", &"barcelona_from_montjuic", "L'EIXAMPLE", 0.0, 0.0, 63.2, 6.0, 1.2],

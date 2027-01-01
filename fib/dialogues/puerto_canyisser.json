@@ -1,0 +1,78 @@
+{
+  "npc_id": "puerto_canyisser",
+  "drone_topic": "ignorant",
+  "display_name": "Vicent",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Vicent",
+      "text": "Trepitja on trepitjo jo. El fang d'aquí no avisa.",
+      "choices": [
+        {
+          "label": "Què en feu, del canyís?",
+          "next": "canyis"
+        },
+        {
+          "label": "I aquesta corda plena de nusos?",
+          "next": "corda"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "canyis": {
+      "speaker": "Vicent",
+      "text": "Sostres. Nanses. Llit, si no n'hi ha d'altre. Si el talles massa aviat, es podreix. Si el talles massa tard, talla ell.\n\nEl meu pare en deia paciència. Jo en dic mal d'esquena.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "corda": {
+      "speaker": "Vicent",
+      "text": "Un nus, una barcassa que entra al Dique. Nus doble, si va carregada. M'ho va ensenyar l'Amparo, la de la salaó: diu que així sap quan hi haurà gana.",
+      "effects": [
+        {
+          "flag": "puerto_pista_nusos",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "label": "I els nusos vermells?",
+          "next": "vermells"
+        },
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "vermells": {
+      "speaker": "Vicent",
+      "text": "Gent amb casc. Aquests me'ls paga el doble.\n\nDeuen menjar molt.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

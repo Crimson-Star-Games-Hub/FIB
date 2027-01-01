@@ -52,7 +52,7 @@ const RESIDENTS: Array[Dictionary] = [
 	# Pilar espera l'autobús que no passa mai, mirant el Carrer Major; a les
 	# hores de pregària també va a l'església (vegeu `RasoCommunity`).
 	{
-		"display_name": "Pilar", "model_id": &"raso_veina", "dialogue_id": &"pilar",
+		"display_name": "Pilar", "model_id": &"pilar", "dialogue_id": &"pilar",
 		"position": Vector3(-8.8, 0.1, 49.8), "yaw": PI * 0.5, "home": &"pilar",
 	},
 	# Joaquín vigila el que queda del mercat de la vella gasolinera. Té horari:

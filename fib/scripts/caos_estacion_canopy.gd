@@ -50,13 +50,21 @@ func build(parent: Node3D) -> void:
 	parent.add_child(root)
 	var mesh = MESH.new(root, "Marquesina", MATERIALS.pieces())
 	_columns(root, mesh)
+	await _b.respira()
 	_frame(mesh)
+	await _b.respira()
 	_roof(mesh)
+	await _b.respira()
 	_valance(mesh)
+	await _b.respira()
 	_lamps(root, mesh)
+	await _b.respira()
 	_furniture(root, mesh)
+	await _b.respira()
 	mesh.commit()
+	await _b.respira()
 	_props(root)
+	await _b.respira()
 
 
 static func roof_y(z: float) -> float:

@@ -1,0 +1,54 @@
+{
+  "npc_id": "puerto_paradista",
+  "drone_topic": "ignorant",
+  "display_name": "Ximo",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Ximo",
+      "text": "Taronges. Són de l'hort que sura, darrere les barraques. Si fan gust de mar, no és que siguin dolentes: és que són d'aquí.",
+      "choices": [
+        {
+          "label": "D'on surt la terra, per a l'hort?",
+          "next": "terra"
+        },
+        {
+          "label": "Ve gaire gent de fora?",
+          "next": "fora"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "terra": {
+      "speaker": "Ximo",
+      "text": "De les galledes. Cada cop que algú puja del Cauce, en porta una. És l'entrada.\n\nTu no n'has portat. T'ho apunto.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "fora": {
+      "speaker": "Ximo",
+      "text": "Des que va el tren, alguns. Baixen, miren l'aigua, miren el tren i fan números.\n\nDe terra endins també, però aquests no miren l'aigua. Miren els ponts.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

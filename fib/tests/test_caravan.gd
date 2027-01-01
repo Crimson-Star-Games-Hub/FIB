@@ -143,6 +143,12 @@ func test_drivers_stand_on_solid_ground() -> void:
 		var world := MaquetaCheck.open_world(id, Engine.get_main_loop().root)
 		var ground := -INF
 		var truck := false
+		# Amb relleu, el terra és una malla: la cota surt de la taula i del desnivell.
+		at = world.call("puja", at)
+		for row: Array in world.call("taula", "TERRES", []):
+			var top := float((world.call("puja", Vector3(at.x, row[4], at.z)) as Vector3).y)
+			if Rect2(row[0], row[2], row[1] - row[0], row[3] - row[2]).has_point(Vector2(at.x, at.z)) and top <= at.y + MARGIN:
+				ground = maxf(ground, top)
 		for shape: CollisionShape3D in world.find_children("*", "CollisionShape3D", true, false):
 			var box := shape.shape as BoxShape3D
 			if box == null or shape.get_parent() is Area3D:

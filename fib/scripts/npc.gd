@@ -102,24 +102,26 @@ const MODELS := {
 	"arrabal_curandera": FEMALE_MODEL,
 	"arrabal_vecino": BASE_MALE_MODEL,
 	"arrabal_vecina": FEMALE_MODEL,
+	"arrabal_rosa": FEMALE_MODEL,
+	"pilar": FEMALE_MODEL,
 	# Ciudad Caos · El Casco Viejo, la Caridad i El Coso.
-	"casco_terraliure": FEMALE_MODEL,
+	"casco_curtidora": FEMALE_MODEL,
 	"casco_predicador": BASE_MALE_MODEL,
 	"casco_vecina": FEMALE_MODEL,
 	"casco_hermana": FEMALE_MODEL,
 	"casco_mayoral": BASE_MALE_MODEL,
 	"casco_cautivo": BASE_MALE_MODEL,
-	# Ciudad Caos · El Ensanche i l'Embaixada de la CdE.
+	# Ciudad Caos · El Ensanche, i l'Assemblea de Zaragoza.
 	"ensanche_cambista": BASE_MALE_MODEL,
 	"ensanche_tecnico": FEMALE_MODEL,
 	"ensanche_obrero": BASE_MALE_MODEL,
-	"ensanche_guardia": BASE_MALE_MODEL,
-	"embajada_cde": FEMALE_MODEL,
+	"asamblea_guardia": BASE_MALE_MODEL,
+	"asamblea_clara": FEMALE_MODEL,
 	# Ciudad Caos · La Estación.
 	"estacion_corralero": BASE_MALE_MODEL,
 	"estacion_horda": BASE_MALE_MODEL,
 	"estacion_traficante": FEMALE_MODEL,
-	"estacion_terraliure": FEMALE_MODEL,
+	"estacion_nadia": FEMALE_MODEL,
 	"estacion_mecanico": BASE_MALE_MODEL,
 	"estacion_prisionero": BASE_MALE_MODEL,
 }

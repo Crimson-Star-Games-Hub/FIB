@@ -33,7 +33,6 @@ const SCENES := [
 	["Ciudad Caos · Hospital de la Caridad", "res://scenes/caos_caridad.tscn"],
 	["Ciudad Caos · El Coso", "res://scenes/caos_coso.tscn"],
 	["Ciudad Caos · El Ensanche", "res://scenes/caos_ensanche.tscn"],
-	["Ciudad Caos · Embaixada de la CdE", "res://scenes/caos_embajada.tscn"],
 	["Ciudad Caos - La Estacion", "res://scenes/caos_estacion.tscn"],
 	["Ciudad Caos - Almacen", "res://scenes/caos_almacen.tscn"],
 ]

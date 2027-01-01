@@ -54,17 +54,27 @@ func build(parent: Node3D) -> void:
 	_mesh = MESH.new(node, "Catedral", MATERIALS.pieces())
 	_f = STONE.frame(Vector3(0.0, 0.0, CATHEDRAL_Z), Vector3.BACK)
 	_front()
+	await _b.respira()
 	_columns()
+	await _b.respira()
 	_portal()
+	await _b.respira()
 	_side_streets()
+	await _b.respira()
 	_upper_window()
+	await _b.respira()
 	_shell()
+	await _b.respira()
 	_nave()
+	await _b.respira()
 	_steps_and_debris(node)
+	await _b.respira()
 	_mesh.commit()
+	await _b.respira()
 	_b.add_collision_box(node, CATHEDRAL_SIZE, Vector3(0.0, CATHEDRAL_SIZE.y * 0.5, CATHEDRAL_Z - CATHEDRAL_SIZE.z * 0.5),
 		0.0, "ColisioCatedral")
-	PALACES.new(_b).build(root)
+	await PALACES.new(_b).build(root)
+	await _b.respira()
 
 
 ## Planta de la façana: còncava al mig, convexa a les ales.

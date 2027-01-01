@@ -9,6 +9,7 @@ extends RefCounted
 
 const HORA := 18.4
 const ARRIBADA := [0.0, 0.2, -61.0, 180.0]
+const PERIMETRE := {"nord": "runa", "sud": "estacada", "ponent": [["runa", -71, 8.5], ["estacada", 7.5, 51]], "llevant": [["runa", -71, 8.5], ["estacada", 7.5, 51]]}
 const LIMITS := [58.0, -68.2, 48.0]
 const SORTIDES := [
 	["barcelona_metro", &"barcelona_metro_from_port", "EL METRO", -19.3, -2.56, 3.0, 0.8, 2.8],
@@ -50,6 +51,14 @@ const PECES := [
 	["BCN_PlatanMort", 5.4, 0, -30.0, 40],
 	# --- Colom i els molls ------------------------------------------------------------------------
 	["BCN_ColumnaNavegant", 0, 0, -13.0, 180],
+	# Els lleons fan rotllana a la graderia; en falta un, que algú va arrencar
+	["BCN_LleoNavegant", 3.74, 0.68, -11.45, 67.5, {"clavada": true}],
+	["BCN_LleoNavegant", 1.55, 0.68, -9.26, 22.5, {"clavada": true}],
+	["BCN_LleoNavegant", -1.55, 0.68, -9.26, -22.5, {"clavada": true}],
+	["BCN_LleoNavegant", -3.74, 0.68, -11.45, -67.5, {"clavada": true}],
+	["BCN_LleoNavegant", -3.74, 0.68, -14.55, -112.5, {"clavada": true}],
+	["BCN_LleoNavegant", -1.55, 0.68, -16.74, -157.5, {"clavada": true}],
+	["BCN_LleoNavegant", 3.74, 0.68, -14.55, 112.5, {"clavada": true}],
 	["BCN_MagatzemPort", -24.0, 0, -9.0, 0],
 	["BCN_MagatzemPort", -46.0, 0, -9.0, 0],
 	["BCN_TresXemeneies", -46.0, 0, -36.0, 0],

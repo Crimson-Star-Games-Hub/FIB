@@ -16,6 +16,8 @@ const MEDIUM_RANGE := 75.0
 const SINK := 0.03
 const SIDE := 8.0
 const GATE_BAND := 1.6
+## Fins aquí endins del veí, les banderes també onegen.
+const FLAG_BAND := 40.0
 
 ## Unió (`districte_unio.gd`) amb el districte que l'ensenya.
 var unio: Dictionary = {}
@@ -32,12 +34,18 @@ class Lleuger extends "res://scripts/ciutats/maqueta_builder.gd":
 	func add_collision_box(_parent: Node3D, _size: Vector3, _pos: Vector3, _yaw := 0.0, _name := "Col") -> StaticBody3D:
 		return null
 
+	func terreny_toca() -> bool:
+		return false
+
 
 func _ready() -> void:
 	set_process(false)
 	transform = unio["transform"]
 	position.y -= SINK * (ordre + 1)
 	_b = Lleuger.new(self)
+	relleu = CiutatRelleu.de(dades)
+	_b.relleu = relleu
+	_b.aigues = taula("AIGUA", [])
 	for row: Array in taula("TERRES", []):
 		_terra(row)
 	for row: Array in taula("FILERES", []):
@@ -80,8 +88,9 @@ func _posa(nom: String, pos: Vector3, gir: float, opcions: Dictionary) -> void:
 			return
 	if depth > NEAR and box.size.y < LANDMARK_HEIGHT:
 		if edge >= MASS_MIN and box.size.y > 2.6:
-			_masses.append({"at": pos, "gir": gir, "box": box})
+			_masses.append({"at": puja(pos), "gir": gir, "box": box})
 		return
+	pos = puja(pos)
 	var node := ReservaAssets.spawn(self, nom, pos, gir) if nom.begins_with("RV_") \
 		else CityKit.spawn(self, nom, pos, gir, depth < GATE_BAND)
 	if node == null:
@@ -90,6 +99,8 @@ func _posa(nom: String, pos: Vector3, gir: float, opcions: Dictionary) -> void:
 		CityKit.paint(node, opcions["pinta"])
 	if opcions.has("colors"):
 		CityKit.vary(node, opcions["colors"])
+	if depth < FLAG_BAND and not nom.begins_with("RV_"):
+		FlagWind.animate(node)
 	for raw in node.find_children("*", "GeometryInstance3D", true, false):
 		var mi := raw as GeometryInstance3D
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

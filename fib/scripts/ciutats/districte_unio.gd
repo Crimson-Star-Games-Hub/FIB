@@ -5,6 +5,7 @@ extends RefCounted
 ## diuen quin costat és el de dins. `transform` porta un punt del món de B al món de A.
 
 const REGISTRY := preload("res://scripts/locations/location_registry.gd")
+const CAOS := preload("res://scripts/caos_unions.gd")
 const TABLE := "res://scripts/ciutats/maqueta_%s.gd"
 
 static var _cache: Dictionary = {}
@@ -23,21 +24,27 @@ static func links(id: String) -> Array[Dictionary]:
 	if _cache.has(id):
 		return _cache[id]
 	var found: Array[Dictionary] = []
+	for pas: Dictionary in CAOS.PASSOS.get(id, []):
+		found.append(_join(CAOS.porta(pas), CAOS.porta(CAOS.tornada(id, pas)), pas["a"], pas["arrival"], pas["title"]))
 	for row: Array in _exits(id):
 		var here := _gate(id, row)
 		var there := _twin(id, row)
 		if here.is_empty() or there.is_empty() or found.any(func(l: Dictionary) -> bool: return l["id"] == row[0]):
 			continue
-		var turn := (there["out"] as Vector3).signed_angle_to(-(here["out"] as Vector3), Vector3.UP)
-		var basis := Basis(Vector3.UP, turn)
-		here.merge({
-			"id": String(row[0]), "arrival": StringName(row[1]), "title": String(row[2]),
-			"transform": Transform3D(basis, (here["at"] as Vector3) - basis * (there["at"] as Vector3)),
-			"twin": there,
-		})
-		found.append(here)
+		found.append(_join(here, there, row[0], row[1], row[2]))
 	_cache[id] = found
 	return found
+
+
+static func _join(here: Dictionary, there: Dictionary, id: String, arrival: StringName, title: String) -> Dictionary:
+	var turn := (there["out"] as Vector3).signed_angle_to(-(here["out"] as Vector3), Vector3.UP)
+	var basis := Basis(Vector3.UP, turn)
+	here.merge({
+		"id": id, "arrival": arrival, "title": title,
+		"transform": Transform3D(basis, (here["at"] as Vector3) - basis * (there["at"] as Vector3)),
+		"twin": there,
+	})
+	return here
 
 
 static func is_exterior(id: String) -> bool:

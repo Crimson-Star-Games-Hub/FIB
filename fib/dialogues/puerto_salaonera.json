@@ -1,0 +1,207 @@
+{
+  "npc_id": "puerto_salaonera",
+  "drone_topic": "evasiu",
+  "display_name": "Amparo",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Amparo",
+      "text": "Tonyina no en tinc, bacallà tampoc. Peix, sí. Si no preguntes quin, et faig preu.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "puerto_agents_callat",
+            "value": true
+          },
+          "text": "Ah, el meu soci. Parla de peix, que per aquí el vent porta les paraules."
+        }
+      ],
+      "choices": [
+        {
+          "label": "A qui el vens?",
+          "next": "clients"
+        },
+        {
+          "label": "Compres molta sal, per al peix que tens.",
+          "condition": {
+            "all": [
+              {
+                "flag": "puerto_pista_sal",
+                "value": true
+              },
+              {
+                "flag": "puerto_agents_sabuts",
+                "value": false
+              }
+            ]
+          },
+          "next": "sal"
+        },
+        {
+          "label": "En Vicent fa nusos per a tu.",
+          "condition": {
+            "all": [
+              {
+                "flag": "puerto_pista_nusos",
+                "value": true
+              },
+              {
+                "flag": "puerto_agents_sabuts",
+                "value": false
+              }
+            ]
+          },
+          "effects": [
+            {
+              "flag": "puerto_agents_sabuts",
+              "value": true
+            },
+            {
+              "xp": 12
+            }
+          ],
+          "next": "nusos"
+        },
+        {
+          "label": "Allò de les barcasses...",
+          "condition": {
+            "all": [
+              {
+                "flag": "puerto_agents_sabuts",
+                "value": true
+              },
+              {
+                "flag": "puerto_agents_callat",
+                "value": false
+              }
+            ]
+          },
+          "next": "nusos"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "clients": {
+      "speaker": "Amparo",
+      "text": "A qui camina molt i no s'atura a cuinar. Ben salat aguanta tres mesos, si no plou.\n\nAquí a la ciutat no me'n compren. Diuen que els fa set, i aigua de la bona no en sobra.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "sal": {
+      "speaker": "Amparo",
+      "text": "Compro sal perquè salo. Si comprés música, ballaria.\n\nEls clients són de terra endins. Paguen de seguida i no regategen mai. Has tractat mai amb algú que no regateja? No dorms.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "nusos": {
+      "speaker": "Amparo",
+      "text": "En Vicent té massa corda i massa temps.\n\nAbaixa la veu. Quantes barcasses entren al Dique, quants homes en baixen i on es fa peu. Hi ha qui ho paga a pes de peix. Jo ho poso dins d'una bóta, i la bóta se'n va.",
+      "choices": [
+        {
+          "label": "I qui obre la bóta?",
+          "next": "qui"
+        },
+        {
+          "label": "Jo no he sentit res. Però no sentir costa diners.",
+          "condition": {
+            "flag": "puerto_agents_callat",
+            "value": false
+          },
+          "effects": [
+            {
+              "flag": "puerto_agents_callat",
+              "value": true
+            },
+            {
+              "vaines": 30
+            }
+          ],
+          "next": "callar"
+        },
+        {
+          "label": "La Confederació ho voldrà saber.",
+          "next": "denuncia"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "qui": {
+      "speaker": "Amparo",
+      "text": "Un cop em van deixar un drap vermell, per embolicar el gènere. Vermell, amb un brodat d'or que aquí no fa ningú. No vaig preguntar de quina plaça venia.\n\nJo tinc la casa damunt de bidons. Si un dia arriben, me l'enduc remant.",
+      "choices": [
+        {
+          "label": "I els altres, els que no tenen bidons?",
+          "next": "altres"
+        },
+        {
+          "label": "Tornem a les barcasses.",
+          "next": "nusos"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "altres": {
+      "speaker": "Amparo",
+      "text": "Els altres em compren el peix dient que els fa set.",
+      "choices": [
+        {
+          "label": "Tornem a les barcasses.",
+          "next": "nusos"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "callar": {
+      "speaker": "Amparo",
+      "text": "Trenta. I a partir d'ara ets client meu, que lliga més que ser amic.",
+      "choices": [
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "denuncia": {
+      "speaker": "Amparo",
+      "text": "Doncs digues-l'hi. És a Zaragoza, hi ha un bon tros i fa pujada.\n\nEls de l'uniforme del Dique només escolten el megàfon.",
+      "choices": [
+        {
+          "label": "Tornem a les barcasses.",
+          "next": "nusos"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

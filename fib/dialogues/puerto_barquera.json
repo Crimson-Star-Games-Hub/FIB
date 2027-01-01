@@ -1,0 +1,96 @@
+{
+  "npc_id": "puerto_barquera",
+  "drone_topic": "ha_sentit",
+  "display_name": "Remei",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Remei",
+      "text": "Si caus, no cridis: neda. Cridar cansa més i aquí tothom té feina.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "puerto_agents_denunciats",
+            "value": true
+          },
+          "text": "El rai de la salaó s'ha quedat sense ningú. Van venir de nit, amb la barca grisa. El peix encara hi és, eh. Per si tens set."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Qui mana, aquí?",
+          "next": "mana"
+        },
+        {
+          "label": "Com és que no s'enfonsa tot això?",
+          "next": "bidons"
+        },
+        {
+          "label": "On puc menjar?",
+          "next": "menjar"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "mana": {
+      "speaker": "Remei",
+      "text": "La marea. Puja dos cops al dia i no ha perdut mai cap votació.\n\nEls de la Confederació van posar un mur a La Isla i un megàfon. El mur para el vent. El megàfon encara no sabem què para.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "bidons": {
+      "speaker": "Remei",
+      "text": "S'enfonsa. El que passa és que hi anem posant bidons per sota més de pressa.\n\nA casa de la meva àvia s'hi entrava pel balcó. Ara hi entrem per la teulada i en diem golfes.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "menjar": {
+      "speaker": "Remei",
+      "text": "Al mercat, a mig carrer. Si tens pressa, l'Amparo sala peix al rai de ponent, però no te'l recomano: compra més sal ella sola que tot el barri junt, i de peix en surt poc. No sé on posa la resta.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "puerto_agents_denunciats",
+            "value": true
+          },
+          "text": "Al mercat, a mig carrer. Ara el peix el porten fresc. Ens hi haurem d'acostumar."
+        }
+      ],
+      "effects": [
+        {
+          "flag": "puerto_pista_sal",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

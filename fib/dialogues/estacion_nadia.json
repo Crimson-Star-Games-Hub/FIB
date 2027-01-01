@@ -1,5 +1,5 @@
 {
-  "npc_id": "estacion_terraliure",
+  "npc_id": "estacion_nadia",
   "drone_topic": "ignorant",
   "display_name": "Nadia",
   "start_node": "greeting",
@@ -8,30 +8,30 @@
       "speaker": "Nadia",
       "text": "No cridis. Si et veuen xerrant amb mi, els dos ho pagarem.",
       "choices": [
-        {"label": "Com us puc ajudar?", "condition": {"flag": "nadia_registre", "value": false}, "next": "registre"},
+        {"label": "Et puc ajudar?", "condition": {"flag": "nadia_registre", "value": false}, "next": "registre"},
         {"label": "Tinc el registre de l'Almacén.", "condition": {"all": [{"flag": "nadia_registre", "value": true}, {"flag": "registre_entregat", "value": false}, {"item": "registre_estacion"}]}, "effects": [{"take_item": "registre_estacion"}, {"flag": "registre_entregat", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": -5}}], "next": "registre_fet"},
         {"label": "Què hi fas aquí?", "next": "qui"},
-        {"label": "Ja he tret algú del magatzem.", "condition": {"all": [{"flag": "estacion_preso_alliberat", "value": true}, {"flag": "estacion_nadia_agraida", "value": false}]}, "effects": [{"flag": "estacion_nadia_agraida", "value": true}, {"faction_relation": {"faction": "terra_lliure", "delta": 3}}, {"xp": 3}], "next": "agrair"},
+        {"label": "Ja he tret algú del magatzem.", "condition": {"all": [{"flag": "estacion_preso_alliberat", "value": true}, {"flag": "estacion_nadia_agraida", "value": false}]}, "effects": [{"flag": "estacion_nadia_agraida", "value": true}, {"faction_relation": {"faction": "arrabal", "delta": 3}}, {"xp": 3}], "next": "agrair"},
         {"label": "Adéu.", "next": null}
       ]
     },
     "qui": {
       "speaker": "Nadia",
-      "text": "Traiem gent dels corrals i del magatzem quan podem. La Horda no ho sap, i els Barons fan veure que no ho veuen.",
+      "text": "Porto aigua als corrals. Em paguen una misèria i no em miren la cara, que és el que volia. Ma germana va passar per aquí, i mentre omplo cubells compto qui queda.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },
     "agrair": {
       "speaker": "Nadia",
-      "text": "Ja ho sé. El noi va arribar ahir a la nit. Aquí tens una mica per les molèstes... i no ho expliquis.",
+      "text": "Ja ho sé. El vaig veure saltar la tanca i vaig fer caure un cubell perquè miressin cap a mi. No ho expliquis.",
       "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },
     "registre": {
       "speaker": "Nadia",
-      "text": "Al magatzem apunten a qui venen i on l'envien. Sense aquell llibre busquem a cegues. Porta-me'l, i que no et vegin sortir amb ell sota el braç.",
+      "text": "Al magatzem apunten a qui venen i on l'envien. Si ma germana és en aquell llibre, sabré cap a on caminar. Porta-me'l, i que no et vegin sortir amb ell sota el braç.",
       "choices": [
         {"label": "El buscaré.", "effects": [{"flag": "nadia_registre", "value": true}], "next": null},
         {"label": "Massa perillós.", "next": null}
@@ -39,8 +39,8 @@
     },
     "registre_fet": {
       "speaker": "Nadia",
-      "text": "Quaranta-dos noms. D'aquests en puc trobar mitja dotzena abans de diumenge. No em diguis que és poc.",
-      "effects": [{"claim_quest_reward": "registre_de_noms"}, {"faction_relation": {"faction": "terra_lliure", "delta": 10}}],
+      "text": "Quaranta-dos noms. El de ma germana és el dinovè, i al costat hi ha un lloc i un preu. No em diguis que és poc.",
+      "effects": [{"claim_quest_reward": "registre_de_noms"}, {"faction_relation": {"faction": "arrabal", "delta": 10}}],
       "choices": [
         {"label": "No és poc.", "next": null}
       ]

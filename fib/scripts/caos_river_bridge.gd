@@ -40,9 +40,13 @@ func build(root: Node3D) -> void:
 	mats[&"vorera"] = PILOT.paving(&"panot")
 	var mesh = MESH.new(node, "Pont", mats)
 	_arches(mesh)
+	await _b.respira()
 	_deck(node, mesh)
+	await _b.respira()
 	_chapel(node, mesh)
+	await _b.respira()
 	mesh.commit()
+	await _b.respira()
 
 
 func _arches(mesh) -> void:

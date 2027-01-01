@@ -44,10 +44,14 @@ func build(parent: Node3D) -> void:
 	var root := Node3D.new()
 	root.name = "BarriosEstacion"
 	parent.add_child(root)
-	_market(root)
-	_corrales(root)
-	NAVES.new(_b).build(root)
+	await _market(root)
+	await _b.respira()
+	await _corrales(root)
+	await _b.respira()
+	await NAVES.new(_b).build(root)
+	await _b.respira()
 	_props(root)
+	await _b.respira()
 
 
 func _light(node: Node3D, name: String, pos: Vector3, color: Color, energy: float, reach: float) -> void:
@@ -79,13 +83,17 @@ func _market(root: Node3D) -> void:
 		var z: float = SAIL_POSTS_Z[i]
 		var foot := Vector3(SAIL_X.y, 0.0, z)
 		mesh.cylinder(&"formigo", foot + Vector3.DOWN * 0.03, 0.22, 0.24, COPING, 10)
+		await _b.respira()
 		mesh.rod(&"xapa", foot, foot + Vector3.UP * (SAIL_Y.y + 0.12), 0.05, IRON, 7)
+		await _b.respira()
 		_b.add_collision_box(node, Vector3(0.3, 3.4, 0.3), foot + Vector3.UP * 1.7, 0.0, "ColisioPalMercat")
 		SCRAP.cable(mesh, Vector3(SAIL_X.x, SAIL_Y.x, z), foot + Vector3.UP * SAIL_Y.y, 0.12)
+		await _b.respira()
 		if i == SAIL_POSTS_Z.size() - 1:
 			continue
 		var next: float = SAIL_POSTS_Z[i + 1]
 		SCRAP.bulbs(mesh, foot + Vector3.UP * (SAIL_Y.y - 0.05), Vector3(SAIL_X.y, SAIL_Y.y - 0.05, next), 0.35)
+		await _b.respira()
 		if i == 2:
 			continue
 		SCRAP.sail(mesh, Vector3(SAIL_X.x + 0.1, SAIL_Y.x, next - 0.25), Vector3(SAIL_X.x + 0.1, SAIL_Y.x, z + 0.25),
@@ -100,6 +108,7 @@ func _market(root: Node3D) -> void:
 			var tone := Color(0.40, 0.34, 0.24).lerp(Color(0.30, 0.36, 0.38), _rng.randf()).darkened(_rng.randf() * 0.3)
 			if k % 4 == 0:
 				STONE.lathe(mesh, &"menut", at, [[0.10, 0.0], [0.12, 0.10], [0.05, 0.20], [0.06, 0.28], [0.004, 0.285]], tone, 9)
+				await _b.respira()
 			else:
 				var size := Vector3(_rng.randf_range(0.14, 0.30), _rng.randf_range(0.07, 0.20), _rng.randf_range(0.12, 0.26))
 				mesh.box(&"menut", at + Vector3.UP * (size.y * 0.5 + 0.008), size, tone, turn * Basis(Vector3.UP, _rng.randf()))
@@ -107,17 +116,23 @@ func _market(root: Node3D) -> void:
 	for sz: float in [-1.7, 1.7]:
 		var foot := Vector3(-24.2, 0.0, -8.0 + sz)
 		mesh.rod(&"xapa", foot, foot + Vector3.UP * 4.35, 0.055, IRON, 7)
+		await _b.respira()
 		mesh.cylinder(&"formigo", foot + Vector3.DOWN * 0.03, 0.22, 0.24, COPING, 10)
+		await _b.respira()
 		_b.add_collision_box(node, Vector3(0.25, 4.2, 0.25), foot + Vector3.UP * 2.1, 0.0, "ColisioPostRetolMercat")
 	SCRAP.bulbs(mesh, Vector3(-24.0, 4.42, -9.7), Vector3(-24.0, 4.42, -6.3), 0.10, 0.5)
+	await _b.respira()
 	mesh.commit()
+	await _b.respira()
 	_b.add_sign("MERCADO NEGRO", Vector3(-24.1, 3.75, -8.0), 90.0, 28, Color(0.92, 0.86, 0.7), node)
 	for spec: Array in [[-33.8, 4.6, 12.0], [-41.6, -11.0, -20.0], [-32.9, -15.4, 32.0], [-41.4, -5.0, 5.0], [-41.2, 1.2, -12.0]]:
 		_b.raso("crate", Vector3(spec[0], 0.0, spec[1]), spec[2], 0.95, true, "CaixaMercadoNegro", node)
 	for pz: float in [-9.4, 2.6]:
 		_b.raso("barrel", Vector3(-41.6, 0.0, pz), 0.0, 1.0, true, "BarrilMercadoNegro", node)
 	_light(node, "LlumMercadoNegro", Vector3(-34.0, 3.0, -8.0), Color(1.0, 0.72, 0.4), 2.2, 11.0)
+	await _b.respira()
 	_light(node, "LlumMercadoNegroB", Vector3(-34.0, 3.0, 2.0), Color(1.0, 0.72, 0.4), 1.8, 9.0)
+	await _b.respira()
 
 
 # --- Corrales de la Horda --------------------------------------------------------------
@@ -127,13 +142,18 @@ func _corrales(root: Node3D) -> void:
 	node.name = "CorralesDeLaHorda"
 	root.add_child(node)
 	_pen(node, "CorralA", CORRAL_A)
+	await _b.respira()
 	_pen(node, "CorralB", CORRAL_B)
+	await _b.respira()
 	var mesh = MESH.new(node, "Portal", MATERIALS.pieces())
 	for sx: float in [-0.95, 0.95]:
 		mesh.rod(&"xapa", Vector3(-27.0 + sx, 0.0, 33.0), Vector3(-27.0 + sx, 4.5, 33.0), 0.06, IRON, 7)
+		await _b.respira()
 	for y: float in [4.05, 4.45]:
 		mesh.rod(&"xapa", Vector3(-28.2, y, 33.0), Vector3(-25.8, y, 33.0), 0.045, IRON, 6)
+		await _b.respira()
 	mesh.commit()
+	await _b.respira()
 	_b.add_sign("CORRALES", Vector3(-27.0, 3.62, 32.92), 180.0, 24, Color(0.9, 0.82, 0.66), node)
 	_b.camp("hanging_cage", Vector3(-20.0, 0.0, 38.6), 12.0, 1.0, false, "GabiaCorral", node)
 	_b.camp("skull_pike", Vector3(-24.6, 0.0, 35.6), 20.0, 0.95, false, "EstacaCorralA", node)
@@ -143,6 +163,7 @@ func _corrales(root: Node3D) -> void:
 	_b.raso("rubble", Vector3(-41.6, 0.0, 32.4), 15.0, 0.9, false, "RunaCorral", node)
 	_b.camp("fire_pit", Vector3(-27.0, 0.0, 31.3), 15.0, 0.9, false, "BraserCorral", node)
 	_light(node, "LlumBraserCorral", Vector3(-27.0, 1.1, 31.3), Color(1.0, 0.5, 0.22), 2.1, 9.0)
+	await _b.respira()
 
 
 ## Corral: mur baix de maó amb albardilla, barrots, xapes lligades i cobert al fons.

@@ -2,6 +2,8 @@
 i columna del navegant."""
 from bcn_parts import *  # noqa: F401,F403
 from bcn_parts import CORNICE
+import estatues
+from estatues import posa, twin
 
 RED_BRICK, STONE_ = "MAT_KcBrickMadrid", "MAT_KcLimestone"
 CAST, BRONZE = "MAT_KcCastIron", "MAT_KcCopperGreen"
@@ -294,19 +296,15 @@ def santa_maria():
 
 # --- Columna del navegant ----------------------------------------------------------------------
 
-def lion(x, y, z, yaw, s=1.0, mat=BRONZE):
-    """Lleó dret de bronze, esculpit i fos en una pell."""
-    sp = lambda r, c, k=(1, 1, 1): L.sphere(r, c, mat_name=mat, scale=k, segments=12, rings=8)
-    parts = [sp(0.34, (0, 0.55, 0.98), (0.85, 1.25, 1.0)), sp(0.36, (0, -0.25, 1.02), (0.9, 1.2, 1.08)), sp(0.30, (0, 0.15, 0.95), (0.85, 1.5, 0.9)),
-             sp(0.47, (0, -0.66, 1.36), (0.92, 0.78, 1.08)), sp(0.22, (0, -0.98, 1.44), (0.9, 1.0, 1.0)), sp(0.13, (0, -1.18, 1.36), (1.0, 1.1, 0.8))]
-    for q in (-1, 1):
-        parts.append(tube([(q * 0.17, -0.40, 0.95), (q * 0.19, -0.52 - 0.12 * q, 0.5), (q * 0.19, -0.50 - 0.16 * q, 0.10), (q * 0.19, -0.66 - 0.16 * q, 0.05)], 0.12, mat, 3, 8, 0.10))
-        parts.append(tube([(q * 0.18, 0.66, 0.95), (q * 0.21, 0.52, 0.55), (q * 0.20, 0.78, 0.32), (q * 0.20, 0.66, 0.05), (q * 0.20, 0.52, 0.05)], 0.13, mat, 3, 8, 0.09))
-        parts.append(sp(0.07, (q * 0.17, -0.86, 1.64)))
-    parts.append(tube([(0, 0.92, 1.05), (0, 1.15, 0.85), (0.05, 1.18, 0.45), (0.12, 1.32, 0.28)], 0.05, mat, 3, 6, 0.06))
-    obj = fuse(parts, mat, 0.045, 620, 3)
-    obj.location, obj.rotation_euler, obj.scale = (x, y, z), (0, 0, yaw), (s, s, s)
-    return add(obj)
+@asset("BCN_LleoNavegant", "Lleó de bronze de la columna", "carrer", "barcelona", budget=16000)
+def lleo():
+    """Lleó plantat de 2,2 m sobre el seu sòcol de pedra de 0,95 × 2,1 m. N'hi ha vuit a la columna del navegant: la taula els posa en rotllana."""
+    f("s", 0, 0, 0.42, 0.95, 2.1, 0.84, MONT, 0.03)
+    f("s", 0, 0, 0.87, 1.05, 2.2, 0.10, PALE, 0.02)
+    f("s", 0, 0, 0.945, 0.86, 1.98, 0.07, BRONZE, 0.012)
+    add(posa(estatues.lion(BRONZE, 15600), (0, 0.03, 0.972), 0, 0.90))
+    solid((0.95, 2.1, 0.95), (0, 0, 0.475))
+    solid((0.55, 1.9, 1.2), (0, 0, 1.55))
 
 
 def mariner(z, s=1.0, mat=BRONZE):
@@ -326,9 +324,9 @@ def mariner(z, s=1.0, mat=BRONZE):
     return add(obj)
 
 
-@asset("BCN_ColumnaNavegant", "Columna del navegant", "edifici", "barcelona", budget=22000)
+@asset("BCN_ColumnaNavegant", "Columna del navegant", "edifici", "barcelona", budget=26000)
 def columna():
-    """12 m de diàmetre i 38 m d'alt. Graderia, vuit lleons i fust de ferro colat; a la corona hi ha un punt de guaita."""
+    """12 m de diàmetre i 38 m d'alt. Graderia, vuit relleus de bronze i fust de ferro colat (els lleons són `BCN_LleoNavegant`); a la corona hi ha un punt de guaita."""
     for i in range(4):
         r = 6.0 - 0.38 * i
         turn([(0, 0), (r, 0), (r, 0.17), (0, 0.17)], MONT, (0, 0, 0.17 * i), segs=32, angle=30)
@@ -340,19 +338,12 @@ def columna():
     add(prism_xy(oct_(2.9), z0, 4.3, MONT, 0.03))
     sweep(oct_(2.9), z0, closed_profile(((0.10, 0.0), (0.16, 0.10), (0.16, 0.42), (0.02, 0.56))), PALE)
     sweep(oct_(2.9), 3.95, closed_profile(((0.02, 0.0), (0.14, 0.10), (0.24, 0.22), (0.24, 0.40), (0.0, 0.46))), PALE)
+    panels = [estatues.relief_panel(BRONZE, 1.5, 1.55, k, 1600) for k in (0, 1)]
     for i in range(8):
         a = tau * i / 8
         with group((0, 0, 0), (0, 0, a)):
             f("s", 0, 2.92, 2.6, 1.75, 0.08, 1.95, CAST, 0.02)
-            relief("s", -0.75, 0.75, 2.95, 1.75, 1.55, BRONZE, i, 0.42)
-        b = a + pi / 8
-        x, y = 4.05 * cos(b), 4.05 * sin(b)
-        with group((x, y, 0), (0, 0, b + pi / 2)):
-            f("s", 0, 0, z0 + 0.42, 0.95, 2.1, 0.84, MONT, 0.03)
-            f("s", 0, 0, z0 + 0.87, 1.05, 2.2, 0.10, PALE, 0.02)
-        if i != 5:
-            lion(4.1 * cos(b), 4.1 * sin(b), z0 + 0.90, b + pi / 2, 0.82)
-        solid((2.0, 0.9, 1.9), (x, y, z0 + 0.95), b * 180 / pi)
+            add(posa(panels[i % 2] if i < 2 else twin(panels[i % 2]), (0, -2.975, 1.83)))
     # Cos en creu amb quatre contraforts i figures assegudes
     add(prism_xy(oct_(1.75), 4.3, 9.4, MONT, 0.03))
     for i in range(4):

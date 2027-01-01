@@ -10,11 +10,15 @@ extends RefCounted
 
 const HORA := 16.6
 const ARRIBADA := [0.0, 0.2, 60.0, 0.0]
+const PERIMETRE := {"nord": "runa", "sud": "runa", "ponent": "runa", "llevant": "runa"}
 const LIMITS := [54.0, -44.0, 66.9]
 const SORTIDES := [
 	["barcelona_metro", &"barcelona_metro_from_vella", "EL METRO", -15.5, -2.56, 7.7, 2.8, 0.8],
 	["barcelona", &"barcelona_from_vella", "L'EIXAMPLE", 0.0, 0.0, 65.0, 3.8, 1.2],
 ]
+
+## El Mont Tàber: la ciutat vella va créixer damunt d'un turonet.
+const RELLEU := [[20.0, -20.0, 42.0, 42.0, 3.0]]
 
 const TERRES := [
 	# Llosa, amb el forat de l'entrada de metro a (-15,5, 10)
