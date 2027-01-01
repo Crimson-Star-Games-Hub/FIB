@@ -17,6 +17,7 @@
       "choices": [
         {"label": "Què tens per comprar?", "next": "comerc"},
         {"label": "Qui hauria de manar ara?", "next": "successio_opina"},
+        {"label": "Què hi ha, costa amunt?", "next": "costa"},
         {"label": "Què se sap del passat del poble?", "next": "passat"},
         {"label": "Adéu.", "next": null}
       ]
@@ -35,6 +36,7 @@
       "choices": [
         {"label": "Què tens per comprar?", "next": "comerc"},
         {"label": "Encara hi ha peix?", "next": "peix"},
+        {"label": "Què hi ha, costa amunt?", "next": "costa"},
         {"label": "Què se sap del poble?", "next": "poble"},
         {"label": "Què se sap del passat del poble?", "next": "passat"},
         {"label": "Adéu.", "next": null}
@@ -62,6 +64,15 @@
       "text": "A la cala encara se'n pesca una mica, però surt més car que una bala. Si vols menjar, busca llaunes: almenys no et miraran amb els ulls buits.",
       "choices": [
         {"label": "I a la cala, no hi queda res més?", "next": "cala"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "costa": {
+      "speaker": "Pescador",
+      "text": "Puerto Hundido. La mar s'hi va quedar els carrers i la gent hi va en barca d'una casa a l'altra. El meu pare hi pujava a vendre, quan d'aquí encara sortia peix.\n\nDeia que allà no hi mana ningú, i que es nota en els preus. Jo no hi he anat mai: amb la barca que tinc, faria nit a mig camí. I no de les bones.",
+      "effects": [{"discover_location": "puerto_hundido"}],
+      "choices": [
+        {"label": "Què tens per comprar?", "next": "comerc"},
         {"label": "Adéu.", "next": null}
       ]
     },

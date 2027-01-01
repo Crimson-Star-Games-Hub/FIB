@@ -8,7 +8,8 @@ const PICKUP_PATH := "res://scripts/item_pickup.gd"
 const VISUALS_PATH := "res://scripts/item_pickup_visuals.gd"
 const BUILDER_PATHS: Array[String] = ["res://assets/models/furniture_source/furn_pickups.py",
 	"res://assets/models/furniture_source/furn_pickups_gear.py", "res://assets/models/furniture_source/furn_pickups_papers.py",
-	"res://assets/models/furniture_source/furn_pickups_locks.py"]
+	"res://assets/models/furniture_source/furn_pickups_locks.py",
+	"res://assets/models/furniture_source/furn_pickups_motor.py"]
 const PRINTS_PATH := "res://assets/materials/furniture/item_prints_color.jpg"
 const Assets := preload("res://scripts/item_pickup_assets.gd")
 const Visuals := preload("res://scripts/item_pickup_visuals.gd")

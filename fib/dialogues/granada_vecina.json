@@ -1,0 +1,100 @@
+{
+  "npc_id": "granada_vecina",
+  "drone_topic": "ignorant",
+  "display_name": "Veïna de Granada",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Veïna de Granada",
+      "text": "Has menjat? Aquí tothom ha menjat. Si fas cara de gana es nota molt.",
+      "text_variants": [
+        {
+          "condition": {
+            "night": true
+          },
+          "text": "Fes via, que d'aquí a poc el pal diu bona nit. I després torna a dir-la, per si no l'has sentit."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Busco un home que ve d'El Raso.",
+          "condition": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "flag": "alcalde_marxat"
+                  },
+                  {
+                    "flag": "granada_alcalde_trampa"
+                  }
+                ]
+              },
+              {
+                "flag": "alcalde_mort",
+                "value": false
+              }
+            ]
+          },
+          "next": "home"
+        },
+        {
+          "label": "Es viu bé, aquí?",
+          "next": "viure"
+        },
+        {
+          "label": "Què hi ha allà dalt?",
+          "next": "dalt"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "home": {
+      "speaker": "Veïna de Granada",
+      "text": "No m'ho han dit. I aquí, si no t'ho diuen, no ha passat.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "granada_alcalde_mort"
+          },
+          "text": "No sé de què em parles. I tu tampoc, si et pregunten."
+        },
+        {
+          "condition": {
+            "flag": "granada_alcalde_hi_es"
+          },
+          "text": "El que parla sol? Dalt de tot. No és que el busqués, eh. És que des que hi és, la cua fa més soroll."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        }
+      ]
+    },
+    "viure": {
+      "speaker": "Veïna de Granada",
+      "text": "Molt bé. Aigua, metge i llum fins a les deu.\n\nEl meu fill em va preguntar l'altre dia què fem la resta del temps. Li vaig dir que sopar.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        }
+      ]
+    },
+    "dalt": {
+      "speaker": "Veïna de Granada",
+      "text": "Els jardins i ells. Jo hi vaig pujar un cop, quan em vaig casar, a buscar el paper. Fa olor de flor i de cosa guardada.",
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        }
+      ]
+    }
+  }
+}

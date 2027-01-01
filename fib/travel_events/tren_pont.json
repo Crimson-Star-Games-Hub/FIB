@@ -1,0 +1,19 @@
+{
+  "title": "El pont que canta",
+  "modes": ["tren"],
+  "nodes": {
+    "inici": {
+      "text": "Davant hi ha un pont de ferro llarg i prim. A l'altra banda, la via continua com si res.\n\nEl Chapista atura el tren i escolta. El pont fa un soroll com de cullera dins d'un got.",
+      "choices": [
+        {"label": "Baixar a repassar els cargols.", "check": {"attr": "mecanica", "min": 14}, "next": "cargols", "next_fail": "dits"},
+        {"label": "Passar molt a poc a poc.", "effects": [{"hours": 1}], "next": "lent"},
+        {"label": "Passar de pressa i no mirar avall.", "chance": 0.6, "next": "rapid", "next_fail": "sotrac"}
+      ]
+    },
+    "cargols": {"text": "Eren sis cargols i una cartela. El pont calla de cop, i el silenci fa més por que el soroll.\n\nEl Chapista et guarda la clau anglesa com qui guarda una medalla."},
+    "dits": {"text": "Trobes el cargol fluix amb els dits, just quan deixa d'estar-ho. El pont aguanta. Un dit, menys.", "effects": [{"wound": 0.1}]},
+    "lent": {"text": "Una hora per a cent metres. Una senyora resa, un home li demana que resi més alt."},
+    "rapid": {"text": "El pont canta una nota llarga, aguda, i s'acaba. Ningú no diu res fins al revolt següent."},
+    "sotrac": {"text": "A mig pont el tren fa un salt i tot el que no estava lligat canvia de lloc. Tu tampoc no estaves lligat.", "effects": [{"wound": 0.15}]}
+  }
+}

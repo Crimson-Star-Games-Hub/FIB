@@ -48,6 +48,8 @@ const PECES := [
 	["CDE_CamioBlindat", 61.0, RIBA, -63.0, 180],
 	["CDE_Tauler", 53.4, RIBA, -57.0, -90],
 	["CDE_Megafon", 39.4, RIBA, -58.0, 0],
+	# Parada de la caravana (`Caravan`): el traginer és al camp `caravan` de la fitxa
+	["SCO_CamionCaravana", 57.0, RIBA, -79.6, 180],
 	# --- El que queda fora del recinte refet: cases que ningú no ha tocat -------------------------
 	["ZGZ_CasaAleroRuina", 21.0, RIBA, -79.6, 90],
 	["ZGZ_BlocEnsorrat", 3.0, RIBA, -80.0, 0],

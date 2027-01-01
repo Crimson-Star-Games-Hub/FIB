@@ -1,0 +1,29 @@
+{
+  "title": "Comboi caigut",
+  "type": "lluita",
+  "modes": ["vehicle", "peu"],
+  "nodes": {
+    "inici": {
+      "texts": {
+        "vehicle": "Un comboi de la Confederació ocupa els dos carrils: un camió blindat, un remolc de nuclis i una patrulla a la cuneta. No hi ha fum. Tampoc no hi ha ningú.\n\nEntre les caixes es mouen dues llums vermelles, amunt i avall, amunt i avall.",
+        "peu": "Un comboi de la Confederació ocupa els dos carrils: un camió blindat, un remolc de nuclis i una patrulla a la cuneta. Les caixes encara tenen el precinte.\n\nEntre les caixes es mouen dues llums vermelles, amunt i avall, amunt i avall."
+      },
+      "choices": [
+        {"label": "Anar a mirar-hi de prop.", "modes": ["vehicle"], "scene": "comboi", "next": "lliure", "next_turn": "recular"},
+        {"label": "Anar a mirar-hi de prop.", "modes": ["peu"], "scene": "comboi", "next": "lliure", "next_pass": "passat", "next_turn": "recular_peu"},
+        {"label": "Posar-les en repòs amb el codi del precinte.", "check": {"attr": "electronica", "min": 15}, "next": "contrasenya", "next_fail": "contrasenya_malament"},
+        {"label": "Fer volta sense perdre-les de vista.", "modes": ["vehicle"], "effects": [{"hours": 2}, {"litres": -4}], "next": "volta"},
+        {"label": "Fer volta sense perdre-les de vista.", "modes": ["peu"], "effects": [{"hours": 4}], "next": "volta"},
+        {"label": "Esperar que se'ls acabi la bateria.", "effects": [{"hours": 10}], "next": "bateria"}
+      ]
+    },
+    "lliure": {"text": "Ara el comboi sí que està abandonat. Trobes un pas entre el remolc i la cuneta.\n\nEn un dels precintes hi ha una data d'entrega. Fa onze dies que hi arriben tard."},
+    "passat": {"text": "Les llums continuen amunt i avall, vigilant caixes que ja no espera ningú. Tenen més paciència que tu."},
+    "recular": {"text": "Les llums t'acompanyen fins al revolt i s'aturen just allà, com si hi hagués una ratlla a terra. La volta te la fas a cegues.", "effects": [{"hours": 3}, {"litres": -4}]},
+    "recular_peu": {"text": "Les llums t'acompanyen fins al revolt i s'aturen just allà, com si hi hagués una ratlla a terra. El camí llarg és molt més llarg.", "effects": [{"hours": 4}]},
+    "contrasenya": {"text": "Llegeixes els números amb la veu de qui en llegeix cada dia. Una de les màquines s'aparta i l'altra et saluda.\n\nPasses pel mig sense tocar res. Si toques una caixa, la salutació s'acaba."},
+    "contrasenya_malament": {"text": "«Codi caducat», diu una veu molt educada. El primer tret també ho és: només t'esgarrapa. Marxes abans del segon i fas la volta coixejant.", "effects": [{"wound": 0.15}, {"hours": 3}]},
+    "volta": {"text": "Mentre fas la volta, les llums giren amb tu. No disparen. Prenen nota."},
+    "bateria": {"text": "La primera s'atura a mitja ronda. La segona dona una volta de més, la mira i s'apaga al costat.\n\nDemà hi tocarà el sol i tornaran a començar. Tu ja no hi seràs."}
+  }
+}

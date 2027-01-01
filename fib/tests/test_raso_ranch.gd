@@ -411,18 +411,16 @@ func test_cow_behaves_inside_its_pen() -> void:
 
 
 # ============================================================================
-#  Paco: NPC únic sense diàleg, però venedor directe
+#  Paco: NPC únic amb diàleg i botiga
 # ============================================================================
 
-func test_paco_is_unique_without_dialogue_but_direct_vendor() -> void:
+func test_paco_is_unique_and_sells_from_his_dialogue() -> void:
 	var paco: Dictionary = _sheets(RASO_SPAWNER)["Paco"]
 	assert_eq(String(paco["id"]), "Paco", "El spawner ha de crear Paco amb el seu nom")
 	assert_eq(StringName(paco["model_id"]), &"raso_rancher", "Paco ha de tenir model propi")
-	assert_eq(StringName(paco["vendor_id"]), &"paco", "Paco ha de ser venedor directe")
-	assert_eq(StringName(paco["dialogue_id"]), &"",
-		"Paco encara no ha de tenir diàleg: l'usuari el donarà més endavant")
-	assert_false(FileAccess.file_exists("res://dialogues/paco.json"),
-		"Encara no hi ha d'existir dialogues/paco.json")
+	assert_eq(StringName(paco["dialogue_id"]), &"paco", "Paco ha de tenir diàleg propi")
+	var talk := FileAccess.get_file_as_string("res://dialogues/paco.json")
+	assert_contains(talk, "\"action\": \"open_shop\", \"vendor\": \"paco\"", "La botiga s'obre parlant-hi")
 	assert_true(NPC.MODELS.has("raso_rancher"), "Falta el model raso_rancher a NPC.MODELS")
 	var model_path := String(NPC.MODELS.get("raso_rancher", ""))
 	assert_true(FileAccess.file_exists(model_path), "El model base de Paco ha d'existir")

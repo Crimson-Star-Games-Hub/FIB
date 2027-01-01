@@ -185,6 +185,7 @@ func _ready() -> void:
 			npc.attack_cooldown = 1.25
 			npc.chase_speed = 4.5
 			npc.vaines_drop = MAYOR_VAINES_DROP
+			npc.carried_items = [&"itinerari_alcalde"]
 			npc.drops_weapon = true
 		add_child(npc)
 		# Si el jugador ha decidit enfrontar-se al sergent, en entrar a

@@ -1,0 +1,271 @@
+{
+  "npc_id": "granada_registradora",
+  "drone_topic": "evasiu",
+  "display_name": "Subh",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Subh",
+      "text": "Benvinguda sigui la teva pressa, Efímer. Deixa-la aquí fora i agafa número.",
+      "text_variants": [
+        {
+          "condition": {
+            "relation": {
+              "faction": "tecnat_al_andalus",
+              "max": -20
+            }
+          },
+          "text": "El teu nom surt en una llista curta. Parla poc i no toquis els mosaics."
+        },
+        {
+          "condition": {
+            "flag": "granada_torn_via",
+            "value": "maquina"
+          },
+          "text": "La màquina torna a comptar. M'he passat el matí mirant com ho fa."
+        }
+      ],
+      "choices": [
+        {
+          "label": "El 38 no vindrà.",
+          "condition": {
+            "all": [
+              {
+                "all": [
+                  {
+                    "flag": "granada_torn_encarrec"
+                  },
+                  {
+                    "flag": "granada_torn_fet",
+                    "value": false
+                  }
+                ]
+              },
+              {
+                "flag": "granada_angustias_mort"
+              }
+            ]
+          },
+          "effects": [
+            {
+              "flag": "granada_torn_fet"
+            },
+            {
+              "flag": "granada_torn_via",
+              "value": "mort"
+            }
+          ],
+          "next": "trenta_vuit"
+        },
+        {
+          "label": "[ Electrònica 18 ] La teva màquina de torns compta malament.",
+          "condition": {
+            "all": [
+              {
+                "all": [
+                  {
+                    "flag": "granada_torn_encarrec"
+                  },
+                  {
+                    "flag": "granada_torn_fet",
+                    "value": false
+                  }
+                ]
+              },
+              {
+                "flag": "granada_maquina_provada",
+                "value": false
+              }
+            ]
+          },
+          "check": {
+            "attr": "electronica",
+            "min": 18
+          },
+          "effects": [
+            {
+              "flag": "granada_maquina_provada"
+            }
+          ],
+          "next": "maquina_be",
+          "next_fail": "maquina_mal"
+        },
+        {
+          "label": "[ Autoritat 20 ] Qui té el 4.112 no us convé tenir-lo aquí fora.",
+          "condition": {
+            "all": [
+              {
+                "all": [
+                  {
+                    "flag": "granada_torn_encarrec"
+                  },
+                  {
+                    "flag": "granada_torn_fet",
+                    "value": false
+                  }
+                ]
+              },
+              {
+                "flag": "granada_autoritat_provada",
+                "value": false
+              }
+            ]
+          },
+          "check": {
+            "attr": "autoritat",
+            "min": 20
+          },
+          "effects": [
+            {
+              "flag": "granada_autoritat_provada"
+            }
+          ],
+          "next": "autoritat_be",
+          "next_fail": "autoritat_mal"
+        },
+        {
+          "label": "Quant he d'esperar?",
+          "next": "quant"
+        },
+        {
+          "label": "Per què només hi entreu vosaltres?",
+          "next": "consell"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "quant": {
+      "speaker": "Subh",
+      "text": "L'espera mitjana és de dotze anys. No ho dic per cruel: és que us moveu molt i us sembla llarg.\n\nHi ha bancs. Són de rajola fresca. Els vam fer pensant en vosaltres.",
+      "choices": [
+        {
+          "label": "Molt amables.",
+          "next": "inici"
+        }
+      ]
+    },
+    "consell": {
+      "speaker": "Subh",
+      "text": "Perquè recordem què vam decidir. Vosaltres decidiu una cosa, us moriu, i els vostres fills decideixen la contrària amb el mateix entusiasme.\n\nTeniu aigua, pa i metge. A canvi us demanem silenci. N'hi ha que en diuen gàbia, i després fan cua per entrar-hi.",
+      "choices": [
+        {
+          "label": "I si algú no vol callar?",
+          "next": "callar"
+        },
+        {
+          "label": "Ja ho veig.",
+          "next": "inici"
+        }
+      ]
+    },
+    "callar": {
+      "speaker": "Subh",
+      "text": "Parla. Nosaltres anotem. Tinc prestatges sencers de gent que no volia callar.",
+      "choices": [
+        {
+          "label": "…",
+          "next": "inici"
+        }
+      ]
+    },
+    "trenta_vuit": {
+      "speaker": "Subh",
+      "text": "Ho sé. Cada matí deixava un caramel damunt del registre. Avui no n'hi havia.\n\nEl número no es pot llençar. Que passi qui l'estigui esperant.",
+      "choices": [
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "maquina_be": {
+      "speaker": "Subh",
+      "text": "Imprimeix el mateix número dues vegades i després en salta quaranta. Ho veus? Jo ho havia pres per una opinió.\n\nLa mà et va de pressa, Efímer. Té, aquest ha sortit de prova: el 38 bis. No sé què fer-ne. Regala'l.",
+      "effects": [
+        {
+          "flag": "granada_torn_fet"
+        },
+        {
+          "flag": "granada_torn_via",
+          "value": "maquina"
+        },
+        {
+          "faction_relation": {
+            "faction": "tecnat_al_andalus",
+            "delta": 5
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "Ja sé a qui.",
+          "next": null
+        }
+      ]
+    },
+    "maquina_mal": {
+      "speaker": "Subh",
+      "text": "Ara ja no fa soroll. Ni números.\n\nVindrà un tècnic. Té el 4.260. Aparta les mans del meu taulell, sisplau, i no hi tornis.",
+      "effects": [
+        {
+          "flag": "granada_maquina_provada"
+        },
+        {
+          "faction_relation": {
+            "faction": "tecnat_al_andalus",
+            "delta": -3
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "Ho sento.",
+          "next": null
+        }
+      ]
+    },
+    "autoritat_be": {
+      "speaker": "Subh",
+      "text": "Drons estrangers damunt dels nostres jardins. Per un sol home assegut.\n\nEntrarà demà. No és un favor: és que no vull vidres trencats. I anotaré qui m'ho ha dit.",
+      "effects": [
+        {
+          "flag": "granada_torn_fet"
+        },
+        {
+          "flag": "granada_torn_via",
+          "value": "autoritat"
+        }
+      ],
+      "choices": [
+        {
+          "label": "Fes.",
+          "next": null
+        }
+      ]
+    },
+    "autoritat_mal": {
+      "speaker": "Subh",
+      "text": "M'han amenaçat generals. També els vaig donar número.\n\nAquesta conversa queda anotada. La teva manera de respirar, també.",
+      "effects": [
+        {
+          "flag": "granada_autoritat_provada"
+        },
+        {
+          "faction_relation": {
+            "faction": "tecnat_al_andalus",
+            "delta": -3
+          }
+        }
+      ],
+      "choices": [
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

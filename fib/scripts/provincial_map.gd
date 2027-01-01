@@ -38,6 +38,10 @@ const BOTTOM_MARGIN := 54.0
 
 ## Cert al mapa global. Buit de província: la del lloc seleccionat.
 var _global := false
+## Cert si s'hi va amb vehicle: el camí es compta en quilòmetres.
+var by_road := false
+## Cert si s'hi veu avançar un viatge (`TravelMarker`): sense llegenda, etiqueta del camí ni «ETS AQUÍ».
+var travelling := false
 var _discovered: Dictionary = {}
 var _current_location: StringName = &""
 var _selected_location: StringName = &""
@@ -165,7 +169,7 @@ func _node_of(location_id: StringName) -> StringName:
 	return ProvincialMapDataScript.capital_of(ProvincialMapDataScript.province_of(location_id)) if _global else location_id
 
 
-## Camí que es dibuixa: `{from, to, cost}`, o buit si no n'hi ha cap. Mana el lloc que s'assenyala.
+## Camí que es dibuixa: `{from, to, label}`, o buit si no n'hi ha cap. Mana el lloc que s'assenyala.
 func travel_path() -> Dictionary:
 	if _current_location == &"":
 		return {}
@@ -174,7 +178,7 @@ func travel_path() -> Dictionary:
 		if target == &"" or target == from or not _is_discovered(target):
 			continue
 		if from in shown_locations() and target in shown_locations():
-			return {"from": from, "to": target, "cost": ProvincialMapDataScript.travel_cost(_current_location, target)}
+			return {"from": from, "to": target, "label": TravelInfo.path_label(_current_location, target, by_road)}
 	return {}
 
 
@@ -236,6 +240,12 @@ func _draw_path() -> void:
 			draw_line(points[i], points[i + 1], GOLD_BRIGHT, 2.6, true)
 
 
+## Punts del camí que es dibuixa, o buit si no n'hi ha cap.
+func path_points() -> PackedVector2Array:
+	var path := travel_path()
+	return PackedVector2Array() if path.is_empty() else _path_points(path)
+
+
 ## Punts de la corba, a un parell de píxels l'un de l'altre. Sempre es corba cap amunt, lluny dels noms.
 func _path_points(path: Dictionary) -> PackedVector2Array:
 	var a := location_screen_pos(path["from"])
@@ -255,10 +265,9 @@ func _path_points(path: Dictionary) -> PackedVector2Array:
 
 func _draw_path_badge(font: Font) -> void:
 	var path := travel_path()
-	if font == null or path.is_empty():
+	if font == null or path.is_empty() or travelling:
 		return
-	var cost := int(path["cost"])
-	var text := "1 ració" if cost == 1 else "%d racions" % cost
+	var text := String(path["label"])
 	var points := _path_points(path)
 	var pos := points[points.size() / 2]
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
@@ -272,7 +281,7 @@ func _draw_path_badge(font: Font) -> void:
 ## diuen quan s'hi passa per sobre o es trien.
 func _draw_nodes(font: Font) -> void:
 	var radius := node_radius()
-	var here := _node_of(_current_location) if _current_location != &"" else &""
+	var here := _node_of(_current_location) if _current_location != &"" and not travelling else &""
 	var points: Array = []
 	var sizes: Array = []
 	var texts: Array[String] = []
@@ -343,7 +352,7 @@ func _draw_header_and_legend(view: Vector2, font: Font) -> void:
 		draw_string(font, Vector2(22.0, 51.0), subtitle,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, GOLD_DIM)
 	var legend := "◆ Descobert   ◇ Per descobrir   ┄ Camí fins al lloc triat"
-	if font != null:
+	if font != null and not travelling:
 		draw_string(font, Vector2(22.0, view.y - 20.0), legend,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 11, TEXT_MUTED)
 

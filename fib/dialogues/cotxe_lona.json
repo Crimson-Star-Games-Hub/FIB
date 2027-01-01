@@ -1,0 +1,55 @@
+{
+  "npc_id": "cotxe_lona",
+  "display_name": "Cotxe",
+  "start_node": "lona",
+  "condition_start": [
+    {"condition": {"all": [{"flag": "cotxe_bateria", "value": true}, {"flag": "cotxe_corretja", "value": true}, {"flag": "cotxe_combustible", "value": true}]}, "node": "complet"},
+    {"condition": {"flag": "cotxe_destapat", "value": true}, "node": "cotxe"}
+  ],
+  "nodes": {
+    "lona": {
+      "speaker": "narrador",
+      "text": "Una lona lligada amb cordes. A sota s'hi endevina un cotxe.",
+      "choices": [
+        {"label": "Aixecar la lona.", "effects": [{"flag": "cotxe_destapat", "value": true}, {"flag": "cotxe_encarrec", "value": true}], "next": "cotxe"},
+        {"label": "Deixar-ho estar.", "next": null}
+      ]
+    },
+    "cotxe": {
+      "speaker": "narrador",
+      "text": "Un utilitari petit, sencer. Li falten tres bateries, la corretja i 10 litres de combustible.",
+      "text_variants": [
+        {"condition": {"all": [{"flag": "cotxe_bateria", "value": true}, {"flag": "cotxe_corretja", "value": false}, {"flag": "cotxe_combustible", "value": false}]}, "text": "Li falten la corretja i 10 litres de combustible."},
+        {"condition": {"all": [{"flag": "cotxe_bateria", "value": false}, {"flag": "cotxe_corretja", "value": true}, {"flag": "cotxe_combustible", "value": false}]}, "text": "Li falten tres bateries i 10 litres de combustible."},
+        {"condition": {"all": [{"flag": "cotxe_bateria", "value": true}, {"flag": "cotxe_corretja", "value": true}, {"flag": "cotxe_combustible", "value": false}]}, "text": "Li falten 10 litres de combustible."},
+        {"condition": {"all": [{"flag": "cotxe_bateria", "value": false}, {"flag": "cotxe_corretja", "value": false}, {"flag": "cotxe_combustible", "value": true}]}, "text": "Li falten tres bateries i la corretja."},
+        {"condition": {"all": [{"flag": "cotxe_bateria", "value": true}, {"flag": "cotxe_corretja", "value": false}, {"flag": "cotxe_combustible", "value": true}]}, "text": "Li falta la corretja."},
+        {"condition": {"all": [{"flag": "cotxe_bateria", "value": false}, {"flag": "cotxe_corretja", "value": true}, {"flag": "cotxe_combustible", "value": true}]}, "text": "Li falten tres bateries."}
+      ],
+      "choices": [
+        {"label": "Connectar-hi tres bateries.", "condition": {"all": [{"flag": "cotxe_bateria", "value": false}, {"item": "bateria", "min": 3}]}, "effects": [{"take_item": "bateria", "count": 3}, {"flag": "cotxe_bateria", "value": true}], "next": "cotxe", "next_if": [{"condition": {"all": [{"flag": "cotxe_corretja", "value": true}, {"flag": "cotxe_combustible", "value": true}]}, "next": "complet"}]},
+        {"label": "Muntar-hi la corretja.", "condition": {"all": [{"flag": "cotxe_corretja", "value": false}, {"item": "corretja_motor"}]}, "effects": [{"take_item": "corretja_motor"}, {"flag": "cotxe_corretja", "value": true}], "next": "cotxe", "next_if": [{"condition": {"all": [{"flag": "cotxe_bateria", "value": true}, {"flag": "cotxe_combustible", "value": true}]}, "next": "complet"}]},
+        {"label": "Abocar-hi 10 L de combustible.", "condition": {"all": [{"flag": "cotxe_combustible", "value": false}, {"item": "combustible", "min": 10}]}, "effects": [{"take_item": "combustible", "count": 10}, {"flag": "cotxe_combustible", "value": true}], "next": "cotxe", "next_if": [{"condition": {"all": [{"flag": "cotxe_bateria", "value": true}, {"flag": "cotxe_corretja", "value": true}]}, "next": "complet"}]},
+        {"label": "Deixar-ho estar.", "next": null}
+      ]
+    },
+    "complet": {
+      "speaker": "narrador",
+      "text": "Ho té tot. Falta la clau, i la deu tenir en Paco.",
+      "text_variants": [
+        {"condition": {"flag": "paco_mort", "value": true}, "text": "Ho té tot menys la clau. En Paco ja no la donarà a ningú."}
+      ],
+      "choices": [
+        {"label": "Fer el pont amb els cables.", "condition": {"flag": "paco_mort", "value": true}, "effects": [{"flag": "cotxe_claus", "value": true}, {"give_vehicle": "utilitari"}], "next": "pont"},
+        {"label": "Deixar-ho estar.", "next": null}
+      ]
+    },
+    "pont": {
+      "speaker": "narrador",
+      "text": "El motor tus dues vegades i s'aguanta.",
+      "choices": [
+        {"label": "Baixar el capó.", "next": null}
+      ]
+    }
+  }
+}

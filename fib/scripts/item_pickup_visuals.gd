@@ -44,6 +44,8 @@ const ITEM_ASSETS := {
 	&"municio_plom": &"bullets",
 	&"municio_escopeta": &"shells",
 	&"bateria": &"car_battery",
+	&"combustible": &"fuel_can",
+	&"corretja_motor": &"engine_belt",
 	&"polvora": &"gunpowder",
 	# Materials i brossa
 	&"ferro_vell": &"scrap_iron",
@@ -62,6 +64,8 @@ const ITEM_ASSETS := {
 	&"nota_contracte": &"contract_note",
 	&"paper_contrasenya": &"password_note",
 	&"registre_estacion": &"paper_note",
+	&"itinerari_alcalde": &"paper_note",
+	&"full_quadern_bord": &"wet_paper",
 	&"vaines": &"coin_pile",
 	&"radio_alt_rang": &"field_radio",
 	&"nucli_sentinella": &"sentinel_core",

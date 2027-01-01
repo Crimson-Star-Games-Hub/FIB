@@ -79,6 +79,8 @@ const PECES := [
 	["TEC_PalVeu", 29.5, 0, 53.2, 0],
 	["TEC_PalVeu", -29.5, 0, 45.8, 180],
 	["TEC_BancRajola", -13.0, 0, 46.0, 0],
+	# Parada de la caravana (`Caravan`): el traginer és al camp `caravan` de la fitxa
+	["SCO_CamionCaravana", 12.0, 0, 48.6, -90],
 	["TEC_BancRajola", 13.4, 0, 46.0, 0],
 	["TEC_BancRajola", -20.6, 0, 52.4, 180],
 	["TEC_BancRajola", 21.3, 0, 52.4, 180],

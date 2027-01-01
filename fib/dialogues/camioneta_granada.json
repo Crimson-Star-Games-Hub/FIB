@@ -1,0 +1,75 @@
+{
+  "npc_id": "camioneta_granada",
+  "display_name": "Camioneta",
+  "start_node": "caixa",
+  "condition_start": [
+    {"condition": {"all": [{"flag": "camioneta_bateries"}, {"flag": "camioneta_corretja"}, {"flag": "camioneta_carburador"}, {"flag": "camioneta_combustible"}]}, "node": "llesta"},
+    {"condition": {"flag": "camioneta_vista"}, "node": "motor"}
+  ],
+  "nodes": {
+    "caixa": {
+      "speaker": "narrador",
+      "text": "Una camioneta de feina, aparcada com qui torna de seguida. A la caixa encara hi ha un cabàs i quatre fulles de taronger.",
+      "choices": [
+        {"label": "Aixecar el capó.", "effects": [{"flag": "camioneta_vista"}], "next": "motor"},
+        {"label": "Deixar-ho estar.", "next": null}
+      ]
+    },
+    "motor": {
+      "speaker": "narrador",
+      "text": "El motor és sencer. Per arrencar vol dues bateries, una corretja, 12 litres de combustible i un carburador net.",
+      "choices": [
+        {"label": "Connectar-hi dues bateries.", "condition": {"all": [{"flag": "camioneta_bateries", "value": false}, {"item": "bateria", "min": 2}]}, "effects": [{"take_item": "bateria", "count": 2}, {"flag": "camioneta_bateries"}], "next": "peca"},
+        {"label": "Muntar-hi la corretja.", "condition": {"all": [{"flag": "camioneta_corretja", "value": false}, {"item": "corretja_motor"}]}, "effects": [{"take_item": "corretja_motor"}, {"flag": "camioneta_corretja"}], "next": "peca"},
+        {"label": "Abocar-hi 12 L de combustible.", "condition": {"all": [{"flag": "camioneta_combustible", "value": false}, {"item": "combustible", "min": 12}]}, "effects": [{"take_item": "combustible", "count": 12}, {"flag": "camioneta_combustible"}], "next": "peca"},
+        {"label": "Netejar el carburador amb un kit de reparació.", "condition": {"all": [{"flag": "camioneta_carburador", "value": false}, {"item": "kit_reparacio"}]}, "effects": [{"take_item": "kit_reparacio"}, {"flag": "camioneta_carburador"}], "next": "peca"},
+        {"label": "Netejar el carburador amb un drap i paciència.", "condition": {"all": [{"flag": "camioneta_carburador", "value": false}, {"flag": "camioneta_drap", "value": false}]}, "check": {"attr": "mecanica", "min": 16}, "effects": [{"flag": "camioneta_drap"}], "next": "drap", "next_fail": "drap_malament"},
+        {"label": "Baixar el capó.", "next": null}
+      ]
+    },
+    "peca": {
+      "speaker": "narrador",
+      "text": "Encaixa. Després de segle i mig de veure coses que no encaixen, dona gust.",
+      "choices": [
+        {"label": "Tornar a mirar el motor.", "next": "motor", "next_if": [{"condition": {"all": [{"flag": "camioneta_bateries"}, {"flag": "camioneta_corretja"}, {"flag": "camioneta_carburador"}, {"flag": "camioneta_combustible"}]}, "next": "llesta"}]},
+        {"label": "Baixar el capó.", "next": null}
+      ]
+    },
+    "drap": {
+      "speaker": "narrador",
+      "text": "En surt pols, rovell i una abella molt antiga. Després, res més. Ha quedat net.",
+      "effects": [{"flag": "camioneta_carburador"}],
+      "choices": [
+        {"label": "Tornar a mirar el motor.", "next": "motor", "next_if": [{"condition": {"all": [{"flag": "camioneta_bateries"}, {"flag": "camioneta_corretja"}, {"flag": "camioneta_combustible"}]}, "next": "llesta"}]},
+        {"label": "Baixar el capó.", "next": null}
+      ]
+    },
+    "drap_malament": {
+      "speaker": "narrador",
+      "text": "Una peça petita cau dins del motor i sona fins a baix. Ara, sense un kit de reparació, no hi ha res a fer.",
+      "effects": [{"flag": "camioneta_drap"}],
+      "choices": [
+        {"label": "Tornar a mirar el motor.", "next": "motor"},
+        {"label": "Baixar el capó.", "next": null}
+      ]
+    },
+    "llesta": {
+      "speaker": "narrador",
+      "text": "Ho té tot. La clau és on la deixa tothom: damunt del para-sol.",
+      "choices": [
+        {"label": "Engegar.", "effects": [{"flag": "camioneta_engegada"}, {"give_vehicle": "pickup"}, {"xp": 80}], "next": "arrenca"},
+        {"label": "Encara no.", "next": null}
+      ]
+    },
+    "arrenca": {
+      "speaker": "narrador",
+      "text": "Tus, escup una fulla i es queda ronronejant. Al carrer s'obre una finestra i es torna a tancar.",
+      "text_variants": [
+        {"condition": {"all": [{"flag": "camioneta_permis", "value": false}, {"flag": "granada_manuela_mort", "value": false}]}, "text": "Tus, escup una fulla i es queda ronronejant. Al taulell del repartiment, una dona deixa caure un sac i es queda mirant cap aquí."}
+      ],
+      "choices": [
+        {"label": "Baixar el capó.", "next": null}
+      ]
+    }
+  }
+}

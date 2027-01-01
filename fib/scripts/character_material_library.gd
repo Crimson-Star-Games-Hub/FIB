@@ -24,11 +24,13 @@ const HAIR_TONES: Array[Color] = [
 	Color(0.95, 0.92, 0.87), Color(0.47, 0.37, 0.29), Color(0.31, 0.285, 0.265),
 	Color(0.87, 0.735, 0.55), Color(0.72, 0.45, 0.29), Color(0.67, 0.665, 0.65),
 ]
-## Iris: marró fosc, marró, avellana, verd, blau gris i gris.
+## Iris: marró fosc, marró, avellana, verd, blau gris, gris i el blanquinós dels Ghouls.
 const EYE_TONES: Array[Color] = [
 	Color(0.30, 0.18, 0.11), Color(0.42, 0.26, 0.15), Color(0.48, 0.37, 0.20),
 	Color(0.38, 0.45, 0.31), Color(0.38, 0.49, 0.58), Color(0.46, 0.50, 0.52),
+	Color(0.78, 0.76, 0.62),
 ]
+const GHOUL_EYE := 6
 ## Reflectància real (lineal) que ha de tenir la cara de cada to de pell, i la mitjana
 ## de la cara a cada textura: les originals eren massa blanques i amb el sol es cremaven.
 const SKIN_TARGET: Array[Vector3] = [

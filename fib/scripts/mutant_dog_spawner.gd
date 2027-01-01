@@ -71,18 +71,20 @@ const ZONES := {
 
 func _ready() -> void:
 	var entries: Array = ZONES.get(String(zone), [])
-	var gs := get_node_or_null("/root/GameState")
 	for i in range(entries.size()):
-		var id := StringName("gos_%s_%d" % [String(zone), i])
-		var record: Dictionary = gs.get_dead_enemy(id) if gs != null else {}
-		if not record.is_empty():
-			_spawn_corpse(id, record, i)
-		else:
-			var entry: Dictionary = entries[i] as Dictionary
-			_spawn_dog(entry, i, id)
+		spawn(self, entries[i], i, StringName("gos_%s_%d" % [String(zone), i]))
 
 
-func _spawn_dog(entry: Dictionary, index: int, id: StringName) -> void:
+## Posa a `parent` el gos d'una fitxa de `ZONES`, viu o mort segons la partida. També el fan servir les
+## escenes de carretera (`road_encounter.gd`).
+static func spawn(parent: Node3D, entry: Dictionary, index: int, id: StringName) -> Enemy:
+	var record: Dictionary = GameState.get_dead_enemy(id)
+	var dog := _make_dog(entry, index, id) if record.is_empty() else _make_corpse(id, record, index)
+	parent.add_child(dog)
+	return dog
+
+
+static func _make_dog(entry: Dictionary, index: int, id: StringName) -> Enemy:
 	var pos: Vector3 = entry.get("pos", Vector3.ZERO) as Vector3
 	var rabid := bool(entry.get("rabid", false))
 	var dog = MUTANT_DOG_SCRIPT.new()
@@ -113,11 +115,11 @@ func _spawn_dog(entry: Dictionary, index: int, id: StringName) -> void:
 	dog.patrol_wait_max = 2.6 if rabid else 3.4
 	dog.aggro_needs_sight = true
 	dog.position = pos
-	add_child(dog)
+	return dog
 
 
 ## Reconstrueix el cadàver d'un gos mort en la posició exacta on va caure.
-func _spawn_corpse(id: StringName, record: Dictionary, index: int) -> void:
+static func _make_corpse(id: StringName, record: Dictionary, index: int) -> Enemy:
 	var dog = MUTANT_DOG_SCRIPT.new()
 	dog.name = "GosMort%d" % index
 	dog.persistent_id = id
@@ -125,4 +127,4 @@ func _spawn_corpse(id: StringName, record: Dictionary, index: int) -> void:
 	dog.display_name = "Gos mutant"
 	dog.position = record.get("position", Vector3.ZERO) as Vector3
 	dog.rotation.y = float(record.get("yaw", 0.0))
-	add_child(dog)
+	return dog

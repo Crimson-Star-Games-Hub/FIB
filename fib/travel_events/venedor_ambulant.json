@@ -1,0 +1,20 @@
+{
+  "title": "El carretó d'un marxant",
+  "modes": ["vehicle", "peu", "caravana"],
+  "hours": [6, 21],
+  "nodes": {
+    "inici": {
+      "text": "Un home empeny un carretó amb un paraigua lligat al mànec. A dins, una pila de paquets iguals embolicats amb paper d'estrassa.\n\n«Menjar o ferros», diu sense aturar-se. «No obro els paquets. Si no se'n refia, no compri.»",
+      "choices": [
+        {"label": "Comprar-li el paquet de menjar.", "effects": [{"spend_vaines": 18}], "next": "menjar"},
+        {"label": "Comprar-li el paquet de ferros.", "effects": [{"spend_vaines": 18}], "next": "ferros"},
+        {"label": "Demanar-li què porta sota el carretó.", "check": {"attr": "mercat_negre", "min": 12}, "next": "sota", "next_fail": "ofes"},
+        {"label": "Avui no.", "next": null}
+      ]
+    },
+    "menjar": {"text": "Pesa el que ha de pesar. Un dels embolcalls porta dibuixat un somriure amb carbó, i no saps si és una marca o una broma.", "effects": [{"item": "racio", "count": 3}]},
+    "ferros": {"text": "Peces bones i peces que ningú no sabrà mai de què eren. El marxant ja és vint metres enllà.", "effects": [{"item": "ferralla", "count": 3}, {"item": "cargols", "count": 3}]},
+    "sota": {"text": "S'atura per primer cop. Mira a banda i banda, aixeca una fusta i te'n dona una mostra, de franc, «per si torna a passar per aquí».", "effects": [{"item": "municio_plom", "count": 12}]},
+    "ofes": {"text": "«Sota hi ha les rodes», diu. Del paquet que tenies a la mà, te'l pren i el torna a la pila. Ja no hi ha negoci."}
+  }
+}

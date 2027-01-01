@@ -13,6 +13,9 @@ extends Node
 ##     la conversa serveix per a qualsevol parella d'NPC.
 ##   - `lines`: llista de `{ "speaker": "a"|"b", "text": "..." }`.
 ##   - `weight` (opcional): pes per a la tria aleatòria.
+##   - `place` (opcional): on se sent, el mateix valor que `place` del node. Buit, a la mansió.
+##   - `discovers` (opcional): lloc del mapa de què parla. Només compta si el jugador la sent
+##     sencera i de prop.
 ##
 ## Condicions perquè comenci una conversa: el jugador és prou a prop per
 ## sentir-la (4,5–14 m del punt mig) però no a tocar dels NPC, no hi ha cap
@@ -43,6 +46,9 @@ const FIRST_LINE_DELAY := 0.7
 const LINE_GAP := 0.3
 const CONVERSATION_COOLDOWN := 240.0
 
+## Grup de converses que se senten en aquesta escena.
+@export var place := ""
+
 var _conversations: Array = []
 var _recent: Dictionary = {}  # id de conversa -> segons de l'últim ús
 var _last_pair := ""
@@ -62,6 +68,8 @@ var _npc_b: NPC = null
 # Última línia mostrada (útil per a proves i depuració).
 var _last_speaker := ""
 var _last_text := ""
+## Cert mentre el jugador ha sentit de prop totes les línies de la conversa.
+var _heard := false
 
 
 func _ready() -> void:
@@ -139,7 +147,7 @@ func _try_start() -> bool:
 	var candidates: Array = []
 	for raw in _conversations:
 		var conv: Dictionary = raw as Dictionary
-		if not _conversation_condition_met(conv):
+		if String(conv.get("place", "")) != place or not _conversation_condition_met(conv):
 			continue
 		var a_id := String(conv.get("a", "*"))
 		var b_id := String(conv.get("b", "*"))
@@ -355,6 +363,7 @@ func _begin_talk(a: NPC, b: NPC, conv: Dictionary) -> void:
 	_npc_a = a
 	_npc_b = b
 	_lines = conv.get("lines", []) as Array
+	_heard = true
 	if _lines.is_empty():
 		_finish(false)
 		return
@@ -368,7 +377,10 @@ func _tick_talk(delta: float) -> void:
 	_line_t -= delta
 	if _line_t > 0.0:
 		return
+	_heard = _heard and _player_is_near()
 	if _line_i >= 0 and _line_i >= _lines.size() - 1:
+		if _heard and _conversation.has("discovers"):
+			GameState.discover_provincial_location(StringName(String(_conversation["discovers"])), _last_speaker)
 		_finish(true)
 		return
 	_line_i += 1
@@ -389,6 +401,12 @@ func _tick_talk(delta: float) -> void:
 	var text := String(line.get("text", ""))
 	_show_line(speaker, text)
 	_line_t = _line_duration(text) + LINE_GAP
+
+
+func _player_is_near() -> bool:
+	var player := _player()
+	return player != null and player.global_position.distance_to(
+		(_npc_a.global_position + _npc_b.global_position) * 0.5) <= MAX_PLAYER_DISTANCE
 
 
 func _show_line(speaker: String, text: String) -> void:

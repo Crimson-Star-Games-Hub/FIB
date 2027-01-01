@@ -116,7 +116,8 @@ func build_breakwater(parent: Node3D) -> void:
 #  Embarcador de fusta
 # ============================================================================
 
-## Caixa de mariner al costat del bot salvavides, amb l'impermeable del Naufragi.
+## Caixa de mariner al costat del bot salvavides, amb l'impermeable del Naufragi i un full
+## del quadern de bord, que parla de Barcelona.
 static func sailor_chest() -> LootContainer:
 	var chest := LootContainer.new()
 	chest.name = "CaixaDeMariner"
@@ -124,6 +125,7 @@ static func sailor_chest() -> LootContainer:
 	chest.persistent_id = &"platja_caixa_mariner"
 	chest.initial_entries = [
 		{"id": &"impermeable_naufragi", "count": 1},
+		{"id": &"full_quadern_bord", "count": 1},
 		{"id": ItemDB.VAINES_ITEM_ID, "count": 35},
 		{"id": &"bateria", "count": 2},
 	]

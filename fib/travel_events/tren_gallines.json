@@ -1,0 +1,17 @@
+{
+  "title": "Seient ocupat",
+  "modes": ["tren"],
+  "nodes": {
+    "inici": {
+      "text": "El millor seient del vagó, el del costat del motor, l'ocupa una gàbia amb quatre gallines. La mestressa seu a terra.\n\n«Elles es maregen», t'explica. «Jo, no.»",
+      "choices": [
+        {"label": "Aguantar-los la gàbia fins a l'estació.", "next": "ajuda"},
+        {"label": "Preguntar on les porta.", "next": "on_van"},
+        {"label": "Mirar per la finestra.", "next": "finestra"}
+      ]
+    },
+    "ajuda": {"text": "Fer el camí amb una gàbia a la falda no és còmode, però és calent. En arribar, la dona et posa dos ous a la mà sense dir res.", "effects": [{"item": "ous", "count": 2}]},
+    "on_van": {"text": "«A Puerto Hundido, o a tornar-ne. Depèn de com pagui els ous l'altra banda.» Les gallines sembla que ja s'hi han resignat."},
+    "finestra": {"text": "Passen horts, després canyes i, durant una estona, res. El vidre vibra tant que el paisatge sembla dibuixat amb la mà esquerra."}
+  }
+}

@@ -51,6 +51,8 @@ const MODELS := {
 	&"sentinel_core": "PK_SentinelCore",
 	&"crucifix": "PK_Crucifix",
 	&"lock_picks": "PK_LockPicks",
+	&"fuel_can": "PK_FuelCan",
+	&"engine_belt": "PK_EngineBelt",
 	&"motel_key_3": "PK_MotelKey3",
 	&"motel_key_6": "PK_MotelKey6",
 	&"folded_clothes": "PK_FoldedClothes",

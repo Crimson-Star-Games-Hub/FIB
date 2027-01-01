@@ -1,0 +1,15 @@
+{
+  "id": "camioneta_granada",
+  "name": "Fulles de taronger",
+  "description": "Al carrer major de Granada hi ha una camioneta aturada, amb fulles de taronger a la caixa. El motor és sencer.",
+  "auto_start": false,
+  "start_on_flag": "camioneta_vista",
+  "objectives": [
+    {"id": "bateries", "xp": 40, "description": "Connecta-hi dues bateries", "type": "flag", "target": "camioneta_bateries", "value": true},
+    {"id": "corretja", "xp": 40, "description": "Munta-hi una corretja", "type": "flag", "target": "camioneta_corretja", "value": true},
+    {"id": "carburador", "xp": 40, "description": "Neteja el carburador (kit de reparació o Mecànica)", "type": "flag", "target": "camioneta_carburador", "value": true},
+    {"id": "combustible", "xp": 40, "description": "Aboca-hi 12 L de combustible", "type": "flag", "target": "camioneta_combustible", "value": true},
+    {"id": "engegar", "xp": 40, "description": "Engega-la", "type": "flag", "target": "camioneta_engegada", "value": true, "show_if": {"all": [{"flag": "camioneta_bateries"}, {"flag": "camioneta_corretja"}, {"flag": "camioneta_carburador"}, {"flag": "camioneta_combustible"}]}}
+  ],
+  "rewards": {}
+}

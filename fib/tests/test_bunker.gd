@@ -828,7 +828,7 @@ func test_dead_dogs_persist_between_scene_visits() -> void:
 	assert_contains(enemy, "become_corpse", "Cal poder reconstruir el cadàver")
 	var spawner := _read_text(DOG_SPAWNER)
 	assert_contains(spawner, "get_dead_enemy", "El spawner ha de consultar els gossos morts")
-	assert_contains(spawner, "_spawn_corpse", "El spawner ha de recrear el cadàver")
+	assert_contains(spawner, "_make_corpse", "El spawner ha de recrear el cadàver")
 	assert_contains(spawner, "spawn_as_corpse", "El cadàver s'ha de crear sense IA")
 
 

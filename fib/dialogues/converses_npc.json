@@ -493,6 +493,7 @@
     },
     {
       "id": "successio_rumor_carlos",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -508,6 +509,7 @@
     },
     {
       "id": "successio_rumor_rector",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -523,6 +525,7 @@
     },
     {
       "id": "successio_rumor_doctor",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -538,6 +541,7 @@
     },
     {
       "id": "successio_rumor_javier",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -553,6 +557,7 @@
     },
     {
       "id": "successio_pressa",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -569,6 +574,7 @@
     },
     {
       "id": "successio_ultim_dia",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -585,6 +591,7 @@
     },
     {
       "id": "successio_andres_guarda",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -602,6 +609,7 @@
     },
     {
       "id": "successio_garcia_carlos",
+      "place": "raso",
       "a": "*",
       "b": "*",
       "condition": {"all": [
@@ -616,6 +624,165 @@
         {"speaker": "b", "text": "En Carlos? Aquell home no seu amb ningú que no li apunti amb una pistola."},
         {"speaker": "a", "text": "Potser el Sargento li ha recordat qui té les armes de debò."},
         {"speaker": "b", "text": "O potser el metge és l'únic que encara cura les ferides d'El Raso."}
+      ]
+    },
+    {
+      "id": "raso_m_zero",
+      "place": "raso",
+      "a": "*",
+      "b": "*",
+      "weight": 3,
+      "condition": {"knows": "m_zero", "value": false},
+      "discovers": "m_zero",
+      "lines": [
+        {"speaker": "a", "text": "Ha passat un traginer que venia de M-Zero. Diu que la Horda hi torna a desfilar."},
+        {"speaker": "b", "text": "I això on para?"},
+        {"speaker": "a", "text": "Terra endins, molt amunt. L'antic Madrid. Hi tenen la capital, a la vora d'un forat."},
+        {"speaker": "b", "text": "Doncs que s'hi quedin. De gent que desfila, aquí ja n'hem tinguda prou."}
+      ]
+    },
+    {
+      "id": "granada_banc",
+      "place": "granada",
+      "a": "granada_alcalde",
+      "b": "granada_angustias",
+      "weight": 3,
+      "condition": {
+        "all": [
+          {
+            "flag": "granada_torn_cobrat",
+            "value": false
+          },
+          {
+            "flag": "granada_alcalde_rebut",
+            "value": false
+          }
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "a",
+          "text": "Trenta-set. Encara. Ha entrat algú, avui?"
+        },
+        {
+          "speaker": "b",
+          "text": "Un senyor amb una carpeta."
+        },
+        {
+          "speaker": "a",
+          "text": "I ha sortit?"
+        },
+        {
+          "speaker": "b",
+          "text": "La carpeta, sí."
+        }
+      ]
+    },
+    {
+      "id": "granada_banc_dron",
+      "place": "granada",
+      "a": "granada_angustias",
+      "b": "granada_alcalde",
+      "lines": [
+        {
+          "speaker": "a",
+          "text": "Respiri, home. Que només passa a mirar."
+        },
+        {
+          "speaker": "b",
+          "text": "Miren tots, senyora. Al principi."
+        }
+      ]
+    },
+    {
+      "id": "granada_ploure",
+      "place": "granada",
+      "a": "granada_vecina",
+      "b": "granada_vecino",
+      "lines": [
+        {
+          "speaker": "a",
+          "text": "Diuen que demà plourà."
+        },
+        {
+          "speaker": "b",
+          "text": "Qui ho diu?"
+        },
+        {
+          "speaker": "a",
+          "text": "Ells."
+        },
+        {
+          "speaker": "b",
+          "text": "Doncs plourà."
+        }
+      ]
+    },
+    {
+      "id": "granada_sabates",
+      "place": "granada",
+      "a": "granada_vecino",
+      "b": "granada_vecina",
+      "lines": [
+        {
+          "speaker": "a",
+          "text": "Me n'han tornat a donar un 41."
+        },
+        {
+          "speaker": "b",
+          "text": "I tu quin fas?"
+        },
+        {
+          "speaker": "a",
+          "text": "El 43. Però ja no ho dic, que després t'hi fan pensar."
+        }
+      ]
+    },
+    {
+      "id": "granada_curro_mare",
+      "place": "granada",
+      "a": "granada_vecina",
+      "b": "granada_curro",
+      "lines": [
+        {
+          "speaker": "a",
+          "text": "Que t'han vist parlant amb els de la caravana."
+        },
+        {
+          "speaker": "b",
+          "text": "Els preguntava l'hora."
+        },
+        {
+          "speaker": "a",
+          "text": "L'hora la diu el pal, fill."
+        }
+      ]
+    },
+    {
+      "id": "granada_guardes",
+      "place": "granada",
+      "a": "granada_guarda",
+      "b": "granada_registradora",
+      "condition": {
+        "all": [
+          {
+            "flag": "granada_alcalde_hi_es"
+          },
+          {
+            "flag": "granada_alcalde_mort",
+            "value": false
+          }
+        ]
+      },
+      "lines": [
+        {
+          "speaker": "a",
+          "text": "El de la jaqueta blava torna a mirar el sostre."
+        },
+        {
+          "speaker": "b",
+          "text": "No mira el sostre. Escolta."
+        }
       ]
     }
   ]

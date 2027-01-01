@@ -44,7 +44,7 @@ static func apply_face(meshes: Array[MeshInstance3D], face_shape: int, traits: i
 				mi.set_blend_shape_value(i, float(weights.get(key, 0.0)) * amount)
 
 
-## Pell de cada persona: ombra de barba, pigues, clapes i brutícia. Van com a
+## Pell de cada persona: ombra de barba, pigues, clapes, brutícia i pell de Ghoul. Van com a
 ## paràmetres d'instància i no parteixen el material compartit.
 static func apply_skin(meshes: Array[MeshInstance3D], opts: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -60,6 +60,7 @@ static func apply_skin(meshes: Array[MeshInstance3D], opts: Dictionary) -> void:
 		mi.set_instance_shader_parameter(&"freckles", rng.randf_range(0.3, 1.0) if fair and rng.randf() < FRECKLED else 0.0)
 		mi.set_instance_shader_parameter(&"blotch_offset", rng.randf())
 		mi.set_instance_shader_parameter(&"dirt", float(opts["dirt"]))
+		mi.set_instance_shader_parameter(&"decay", float(opts.get("ghoul", 0.0)))
 
 
 ## Celles, pestanyes i ulls no es distingeixen de lluny, i són tres malles amb

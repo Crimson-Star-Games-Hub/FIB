@@ -1,0 +1,19 @@
+{
+  "title": "El motor bull",
+  "modes": ["vehicle"],
+  "nodes": {
+    "inici": {
+      "text": "Primer és l'olor. Després, un fil de vapor que surt per les juntes del capó.\n\nT'atures en un pla sense ombra. El metall espetega mentre es refreda.",
+      "choices": [
+        {"label": "Trobar la fuita i tapar-la.", "check": {"attr": "mecanica", "min": 12}, "next": "arreglat", "next_fail": "cremada"},
+        {"label": "Esperar que es refredi.", "effects": [{"hours": 3}], "next": "fred"},
+        {"label": "Seguir igualment, a poc a poc.", "chance": 0.5, "next": "aguanta", "next_fail": "peta"}
+      ]
+    },
+    "arreglat": {"text": "Un maneguet clivellat. El lligues amb el que tens i hi tornes a posar aigua. No és bonic, però ja no bufa."},
+    "cremada": {"text": "Obres el tap massa d'hora i el vapor et puja pel braç. Quan pots tornar a fer servir la mà, el motor ja s'ha refredat tot sol.", "effects": [{"wound": 0.12}, {"hours": 2}]},
+    "fred": {"text": "Seus a l'única ombra que hi ha, la del cotxe. Quan poses la mà al capó i no l'has d'apartar, tornes a arrencar."},
+    "aguanta": {"text": "Baixades en punt mort, pujades sense respirar. El vapor es va aprimant i, passat el port, desapareix."},
+    "peta": {"text": "A la segona pujada, el maneguet rebenta. Entre l'aigua que has d'anar a buscar i el combustible que ha cremat ofegat, hauria sortit més a compte esperar.", "effects": [{"hours": 5}, {"litres": -2}]}
+  }
+}

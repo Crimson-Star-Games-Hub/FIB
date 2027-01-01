@@ -1,0 +1,78 @@
+{
+  "npc_id": "granada_guarda",
+  "drone_topic": "evasiu",
+  "display_name": "Guàrdia del Tecnat",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Guàrdia del Tecnat",
+      "text": "Pots passar. Pots mirar. Les mans, on les vegi el dron.",
+      "choices": [
+        {
+          "label": "Busco un home que ve d'El Raso.",
+          "condition": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "flag": "alcalde_marxat"
+                  },
+                  {
+                    "flag": "granada_alcalde_trampa"
+                  }
+                ]
+              },
+              {
+                "flag": "alcalde_mort",
+                "value": false
+              }
+            ]
+          },
+          "next": "home"
+        },
+        {
+          "label": "Tu no ets com ells.",
+          "next": "huma"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "home": {
+      "speaker": "Guàrdia del Tecnat",
+      "text": "No em consta. Si arriba, tindrà número, i si té número el trobaràs.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "granada_alcalde_mort"
+          },
+          "text": "S'ha tancat l'expedient. No facis cua per això."
+        },
+        {
+          "condition": {
+            "flag": "granada_alcalde_hi_es"
+          },
+          "text": "El del 4.112. Al banc, davant del Consell. Ens ha preguntat tres vegades si el dron és nostre."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Una altra cosa.",
+          "next": "inici"
+        }
+      ]
+    },
+    "huma": {
+      "speaker": "Guàrdia del Tecnat",
+      "text": "No. Jo em jubilaré.\n\nEm van triar perquè no feia preguntes. No me'n facis fer cap.",
+      "choices": [
+        {
+          "label": "D'acord.",
+          "next": "inici"
+        }
+      ]
+    }
+  }
+}

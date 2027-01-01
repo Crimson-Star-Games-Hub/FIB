@@ -320,6 +320,37 @@ const ROLE_PROFILES := {
 		"beard_style": BEARD_SCRUFFY, "top": &"camisa_estripada", "bottom": &"texans_estripats",
 		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_CHEEK,
 	},
+	# Granada: la gent del Tecnat va neta i vestida igual; els dos Ghouls, no.
+	"granada_registradora": {
+		"gender": GENDER_FEMALE, "skin_tone": 2, "hair_style": 12, "hair_tone": 5,
+		"beard_style": BEARD_NONE, "top": &"americana_negra", "bottom": &"faldilla_fosca",
+		"age": AGE_OLD, "face_shape": 5, "scar": SCAR_NONE,
+	},
+	"granada_jardiner": {
+		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 18, "hair_tone": 5,
+		"beard_style": BEARD_NONE, "top": &"camisa_rustica", "bottom": &"granota_feina",
+		"age": AGE_OLD, "face_shape": 4, "scar": SCAR_NONE,
+	},
+	"granada_guarda": {
+		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 2, "hair_tone": 1,
+		"beard_style": BEARD_NONE, "top": &"camiseta_blanca", "bottom": &"pantalons_negres",
+		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_NONE,
+	},
+	"granada_angustias": {
+		"gender": GENDER_FEMALE, "skin_tone": 1, "hair_style": 12, "hair_tone": 0,
+		"beard_style": BEARD_NONE, "top": &"jersei_llana", "bottom": &"pantalons_grisos",
+		"age": AGE_OLD, "face_shape": 1, "scar": SCAR_NONE,
+	},
+	"granada_manuela": {
+		"gender": GENDER_FEMALE, "skin_tone": 3, "hair_style": 8, "hair_tone": 2,
+		"beard_style": BEARD_NONE, "top": &"camisa_grisa", "bottom": &"pantalons_grisos",
+		"age": AGE_ADULT, "face_shape": 0, "scar": SCAR_NONE,
+	},
+	"granada_curro": {
+		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 24, "hair_tone": 2,
+		"beard_style": BEARD_NONE, "top": &"camisa_grisa", "bottom": &"pantalons_grisos",
+		"age": AGE_YOUNG, "face_shape": 4, "scar": SCAR_NONE,
+	},
 }
 
 static func normalize_gender(value: String) -> StringName:

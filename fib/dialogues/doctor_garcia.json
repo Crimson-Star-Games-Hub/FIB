@@ -427,7 +427,7 @@
 		{"claim_quest_reward": "successio"}
 	  ],
 	  "choices": [
-		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "garcia"}
+		{"label": "Que quedi escrit.", "action": "epilogue", "epilogue": "garcia"}
 	  ]
 	},
 	"successio_garcia_sense_vandals": {

@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/raso_scene.gd" id="2_root"]
@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://scripts/ambient_life.gd" id="AmbientLife_script_raso"]
 [ext_resource type="Script" path="res://scripts/advanced_lighting.gd" id="AdvancedLighting_script_raso"]
 [ext_resource type="Script" path="res://scripts/sky_weather.gd" id="SkyWeather_script_raso"]
+[ext_resource type="Script" path="res://scripts/npc_conversation_director.gd" id="converses"]
 
 [sub_resource type="Environment" id="Env_raso"]
 background_mode = 2
@@ -73,6 +74,10 @@ script = ExtResource("8_drone")
 
 [node name="NPCSpawner" type="Node3D" parent="."]
 script = ExtResource("6_npcs")
+
+[node name="Converses" type="Node" parent="."]
+script = ExtResource("converses")
+place = "raso"
 
 [node name="Player" parent="." instance=ExtResource("1_player")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0.2, -68)

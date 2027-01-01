@@ -23,6 +23,10 @@ extends Area3D
 ## `DialogueManager` és cert (portes i camins que es tanquen fins a un
 ## esdeveniment de la història).
 @export var required_flag: StringName = &""
+## Lloc del mapa on porta el camí. Si en té, travessar-lo obre el mapa amb aquest destí triat i el viatge
+## es paga com qualsevol altre, en lloc de canviar d'escena. Llavors `arrival_id` és on queda el jugador si
+## s'ho repensa: més enllà del pas ja no hi ha món.
+@export var road_to: StringName = &""
 
 var _busy := false
 
@@ -40,7 +44,7 @@ func _ready() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if _busy or scene_path.is_empty():
+	if _busy or (scene_path.is_empty() and road_to == &""):
 		return
 	if not body.is_in_group("player"):
 		return
@@ -50,6 +54,11 @@ func _on_body_entered(body: Node3D) -> void:
 		var dm := get_node_or_null("/root/DialogueManager")
 		if dm == null or not bool(dm.get_flag(String(required_flag), false)):
 			return
+	if road_to != &"":
+		GameState.discover_provincial_location(road_to)
+		SceneTransitions.place_player(get_tree().current_scene, arrival_id)
+		get_tree().call_group("hud", "open_road_map", road_to)
+		return
 	_busy = true
 	if arrival_id != &"":
 		GameState.set_pending_arrival(arrival_id)

@@ -47,6 +47,21 @@ var arrivals: Dictionary = {}
 var default_arrival: StringName = &""
 ## Portals que uneixen aquest lloc (costat `b`) amb un d'anterior (costat `a`).
 var portals: Array = []
+## Parada de la caravana (`Caravan`), només a les capitals: `position` i `yaw` del traginer i `look`, la
+## llavor del seu aspecte. El camió és una peça del món.
+var caravan: Dictionary = {}
+## Spawner amb la gent del lloc (hereta de `npc_roster_spawner.gd`), a les ciutats que es munten amb una
+## taula: no el posa l'escena perquè s'hi pot arribar caminant des del districte del costat. Amb
+## `place` = `id`, també s'hi senten converses de `converses_npc.json`.
+var people := ""
+## Parada del tren (`TrainLine`): `position` i `yaw` del cotxe, i `arrival`, on baixa el jugador. Amb
+## `trestle`, de quina a quina X (local) va el pont de fusta que porta la via.
+var train: Dictionary = {}
+## On s'aparca en arribar amb vehicle propi (`RoadTrip`): `position` i `yaw`. Buit, no s'hi arriba amb cotxe.
+var parking: Dictionary = {}
+## Places per als altres vehicles, `[[x, y, z, gir en graus], ...]`. A cadascuna hi ha de cabre el més gros
+## (`RV_TruckMilitary`, 2,5 × 7 m) sense tapar el pas: ho comprova `tools/parking_check.gd`.
+var parking_more: Array = []
 
 # --- Aspecte ------------------------------------------------------------------
 ## Paleta de 6 colors (`ZonePalette`) i noms alternatius de la zona.

@@ -10,9 +10,27 @@
       "choices": [
         {"label": "Et falta res?", "condition": {"flag": "tomasa_encarrec", "value": false}, "next": "remeis"},
         {"label": "Et porto els remeis de la Caridad.", "condition": {"all": [{"flag": "tomasa_remeis", "value": true}, {"flag": "tomasa_remeis_entregats", "value": false}]}, "effects": [{"flag": "tomasa_remeis_entregats", "value": true}], "next": "remeis_fet"},
+        {"label": "Tinc un paquet que et pot servir.", "condition": {"all": [{"flag": "paquet_encarrec"}, {"flag": "paquet_entregat", "value": false}]}, "next": "paquet"},
+        {"label": "Porto pinyols de taronger.", "condition": {"all": [{"flag": "granada_llavors_encarrec"}, {"flag": "llavors_entregades", "value": false}]}, "next": "llavors"},
         {"label": "T'ho agraeixo.", "next": "curar"},
         {"label": "Què hi fas aquí?", "next": "ofici"},
         {"label": "Adéu.", "next": null}
+      ]
+    },
+    "paquet": {
+      "speaker": "La Tomasa",
+      "text": "Sulfamides. Una caixa sencera, i amb el nom d'un altre a sobre.\n\nNo et preguntaré de qui és. Digue'm només si me les puc quedar, perquè tinc un nen amb febre a la barraca del fons.",
+      "choices": [
+        {"label": "Són teves.", "effects": [{"flag": "paquet_entregat"}, {"flag": "paquet_tomasa"}, {"faction_relation": {"faction": "arrabal", "delta": 8}}, {"faction_relation": {"faction": "barons_de_jerez", "delta": -5}}, {"heal": 100}], "next": null},
+        {"label": "Encara no ho sé.", "next": null}
+      ]
+    },
+    "llavors": {
+      "speaker": "La Tomasa",
+      "text": "Saps quantes boques veig amb les genives sagnant? Una taronja per setmana i les tanco totes.\n\nNo les veuré créixer, segurament. Els nens de la plaça, sí. Dóna-me'ls, que els planto aquesta nit, quan no miri ningú.",
+      "choices": [
+        {"label": "Són teus.", "effects": [{"flag": "llavors_entregades"}, {"flag": "llavors_desti", "value": "tomasa"}, {"faction_relation": {"faction": "arrabal", "delta": 5}}], "next": null},
+        {"label": "Encara m'ho penso.", "next": null}
       ]
     },
     "curar": {

@@ -1,0 +1,19 @@
+{
+  "title": "La taula de la milícia",
+  "modes": ["vehicle", "caravana"],
+  "provinces": ["zaragoza"],
+  "nodes": {
+    "inici": {
+      "text": "Una taula al mig de la carretera, un tampó, un llibre i dos milicians amb el riu brodat a la màniga.\n\n«Taxa de pas, trenta Vaines», diu el que escriu. L'altre carrega garrafes d'aigua en un carro, tot sol, i fa estona que s'ho mira.",
+      "choices": [
+        {"label": "Pagar la taxa.", "effects": [{"spend_vaines": 30}], "next": "pagat"},
+        {"label": "Ajudar a carregar les garrafes.", "effects": [{"hours": 2}], "next": "garrafes"},
+        {"label": "Demanar on és escrita aquesta taxa.", "check": {"attr": "autoritat", "min": 16}, "next": "escrita", "next_fail": "expedient"}
+      ]
+    },
+    "pagat": {"text": "Tampó, data, firma i còpia. Et donen un paper que diu que has pagat el paper."},
+    "garrafes": {"text": "A la garrafa vint-i-tres, el del carro et diu com es diu. A la quaranta, et diu que passis. «Posa-hi que és tributari», demana al del llibre, i el del llibre ho posa.", "effects": [{"faction_relation": {"faction": "confederacio_ebre", "delta": 5}}, {"xp": 15, "once": "xp_viatge_milicia"}]},
+    "escrita": {"text": "El del llibre gira fulls. Torna enrere. En gira més. El del carro es tapa la boca per no riure.\n\n«Avui no es cobra», decideix al final el del llibre, i tanca el tampó."},
+    "expedient": {"text": "«Aquí», diu, i t'ensenya la línia. Era escrita. Ara també hi és escrita la teva reclamació, amb la seva pròpia taxa de temps.", "effects": [{"hours": 5}, {"faction_relation": {"faction": "confederacio_ebre", "delta": -3}}]}
+  }
+}

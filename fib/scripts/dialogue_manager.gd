@@ -17,6 +17,8 @@ signal combat_requested(npc_id: StringName)
 ## Emès quan una resposta demana obrir la botiga d'un venedor (`action:
 ## "open_shop"`). Porta l'id del venedor (per defecte, el `dialogue_id` de l'NPC).
 signal shop_requested(vendor_id: StringName)
+## Emès quan un traginer ofereix lloc a la caravana (`action: "open_caravan"`): el HUD obre el mapa.
+signal caravan_requested
 ## Emès quan un diàleg demana mostrar una crònica/epíleg (`action: "epilogue"`).
 ## El HUD l'escolta i obre el text amb el lector de documents.
 signal epilogue_requested(epilogue_id: StringName)
@@ -26,28 +28,26 @@ signal epilogue_requested(epilogue_id: StringName)
 signal rewards_received(rewards: Array)
 
 
-## Flag persistent que obre la carretera i el viatge a Ciudad Caos en mostrar
-## l'epíleg de la Successió.
-const CAOS_UNLOCK_FLAG := "caos_desbloquejat"
+## Crònica que encara no s'ha llegit. És un flag perquè no es perdi si mentrestant es canvia d'escena o
+## es desa: la Successió pot vèncer amb el jugador de viatge.
+const PENDING_CHRONICLE_FLAG := "cronica_pendent"
 
-## Demana mostrar una crònica/epíleg des de fora d'un diàleg (p. ex. quan
-## venç el termini de Successió). El HUD l'obrirà quan no hi hagi cap modal.
+
+## Demana mostrar una crònica/epíleg (final d'un diàleg o termini de Successió vençut). El HUD l'obre
+## quan no hi ha cap modal, sigui on sigui el jugador, i mai no el mou de lloc.
 func request_epilogue(epilogue_id: StringName) -> void:
-	if epilogue_id != &"":
-		_mark_caos_unlocked()
-		epilogue_requested.emit(epilogue_id)
+	if epilogue_id == &"":
+		return
+	set_flag(PENDING_CHRONICLE_FLAG, String(epilogue_id))
+	epilogue_requested.emit(epilogue_id)
 
 
-## Activa el desbloqueig de Ciudad Caos (idempotent).
-func _mark_caos_unlocked() -> void:
-	if not bool(flags.get(CAOS_UNLOCK_FLAG, false)):
-		set_flag(CAOS_UNLOCK_FLAG, true)
+func pending_chronicle() -> StringName:
+	return StringName(String(flags.get(PENDING_CHRONICLE_FLAG, "")))
 
 
-## Esborra el desbloqueig de Ciudad Caos (personatge nou o introducció).
-func reset_caos_unlock() -> void:
-	flags.erase(CAOS_UNLOCK_FLAG)
-	flag_changed.emit(CAOS_UNLOCK_FLAG, false)
+func clear_pending_chronicle() -> void:
+	flags.erase(PENDING_CHRONICLE_FLAG)
 
 
 ## Demana obrir la botiga d'un venedor sense passar per cap diàleg (NPCs que
@@ -585,6 +585,12 @@ func _eval_condition(cond: Variant, ignore_attr := false) -> bool:
 	# Ubicació on es parla (id de la fitxa de `LocationRegistry`).
 	if c.has("scene") and _current_location() != StringName(String(c["scene"])):
 		return false
+	# Lloc del mapa que el jugador ja coneix (`value: false`, que encara no).
+	if c.has("knows"):
+		var gs_map := _game_state()
+		var known: bool = gs_map != null and gs_map.is_provincial_location_discovered(StringName(String(c["knows"])))
+		if known != bool(c.get("value", true)):
+			return false
 	# Coses que només es poden fer un cop al dia (l'efecte `daily` ho apunta).
 	if c.has("daily") and int(flags.get(_daily_flag(String(c["daily"])), -1)) == _current_day():
 		return false
@@ -750,6 +756,10 @@ func _apply_effects(effects: Variant) -> void:
 				for reward in report.get("rewards", []):
 					if reward is Dictionary:
 						_append_reward(rewards, (reward as Dictionary).duplicate())
+		if eff.has("discover_location") and gs != null:
+			gs.discover_provincial_location(StringName(String(eff["discover_location"])), current_npc_name)
+		if eff.has("give_vehicle") and gs != null:
+			gs.vehicles.give(StringName(String(eff["give_vehicle"])))
 		if eff.has("epilogue"):
 			request_epilogue(StringName(String(eff["epilogue"])))
 	if vaines_total > 0:
@@ -792,6 +802,9 @@ func _handle_action(action: String, choice: Dictionary = {}) -> void:
 			var vendor := StringName(choice.get("vendor", choice.get("shop", current_npc_id)))
 			end_dialogue()
 			shop_requested.emit(vendor)
+		"open_caravan":
+			end_dialogue()
+			caravan_requested.emit()
 		"combat":
 			# Tanquem el diàleg i avisem que comença l'enfrontament. Cal guardar
 			# l'id abans d'end_dialogue(), que el neteja.
@@ -808,9 +821,7 @@ func _handle_action(action: String, choice: Dictionary = {}) -> void:
 			# Mostra la crònica del nou govern (el HUD la pinta amb NoteReader).
 			var epilogue_id := StringName(String(choice.get("epilogue", "")))
 			end_dialogue()
-			if not epilogue_id.is_empty():
-				_mark_caos_unlocked()
-				epilogue_requested.emit(epilogue_id)
+			request_epilogue(epilogue_id)
 		_:
 			end_dialogue()
 

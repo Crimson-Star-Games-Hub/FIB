@@ -44,8 +44,8 @@ signal flashlight_changed(on: bool)
 signal damage_blocked(damage_type: StringName)
 ## Recepta fixada al HUD des del banc de fabricació (canvia en fixar-la o treure-la).
 signal pinned_recipe_changed(recipe_id: StringName)
-## S'ha descobert una ubicació del mapa provincial i s'han obert les seves rutes.
-signal provincial_location_discovered(location_id: StringName)
+## S'ha descobert una ubicació del mapa. `source`: qui n'ha parlat o quin paper ho deia (buit, s'hi ha arribat).
+signal provincial_location_discovered(location_id: StringName, source: String)
 
 # --- Efectes de la Tiza -------------------------------------------------------
 ## Segons de vista borrosa de cada copa.
@@ -85,6 +85,11 @@ var crimes := CrimeLog.new()
 
 ## Què ha construït el jugador a cada zona de construcció.
 var building := BuildState.new()
+
+## Vehicles del jugador: on són, litres i maleter.
+var vehicles := VehicleState.new()
+## Sort dels viatges i esdeveniments que ja han sortit.
+var road := RoadLog.new()
 
 ## Cert mentre es construeix: les mans són ocupades i no es pot atacar.
 var build_mode := false
@@ -209,6 +214,8 @@ var cheat_invisible := false
 var cheat_noclip := false
 ## Es construeix sense gastar materials.
 var cheat_free_build := false
+## Es viatja des del mapa a qualsevol lloc, de franc i des d'on sigui (`FreeTravel`).
+var cheat_free_travel := false
 ## Cert mentre els speech checks de diàleg es consideren superats i les opcions
 ## amb un requisit d'atribut apareixen encara que el personatge no arribi al
 ## mínim. No afecta condicions de flag, objecte ni Vaines.
@@ -278,6 +285,8 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	actor_states.clear()
 	crimes.restore({})
 	building.clear()
+	vehicles.clear()
+	road.clear()
 	build_mode = false
 	stats = CharacterStats.new()
 	health = Health.new()
@@ -311,6 +320,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	cheat_invisible = false
 	cheat_noclip = false
 	cheat_free_build = false
+	cheat_free_travel = false
 	cheat_pass_speech_checks = false
 	_reset_character_appearance()
 	# Les variants d'objectes modificades pertanyen a la partida anterior. En
@@ -399,14 +409,13 @@ func _reset_mayor_departure() -> void:
 		dm.call("reset_mayor_departure")
 
 
-## Una partida nova tanca el camí a Ciudad Caos fins que es torni a mostrar
-## l'epíleg de la Successió.
-func _reset_caos_unlock() -> void:
+## Una partida nova no pot heretar la crònica pendent d'una altra.
+func _reset_chronicle() -> void:
 	if not is_inside_tree():
 		return
 	var dm := get_node_or_null("/root/DialogueManager")
-	if dm != null and dm.has_method("reset_caos_unlock"):
-		dm.call("reset_caos_unlock")
+	if dm != null and dm.has_method("clear_pending_chronicle"):
+		dm.call("clear_pending_chronicle")
 
 
 ## Una partida nova també restaura l'estoc dels venedors al seu catàleg base.
@@ -634,13 +643,13 @@ func provincial_discovered_locations() -> Dictionary:
 
 ## Marca una ubicació com a descoberta: ja s'hi pot viatjar des d'on sigui.
 ## Retorna cert si la ubicació és nova.
-func discover_provincial_location(location_id: StringName) -> bool:
+func discover_provincial_location(location_id: StringName, source := "") -> bool:
 	if not ProvincialMapDataScript.has_location(location_id):
 		return false
 	if is_provincial_location_discovered(location_id):
 		return false
 	_provincial_locations[String(location_id)] = true
-	provincial_location_discovered.emit(location_id)
+	provincial_location_discovered.emit(location_id, source)
 	return true
 
 
@@ -661,11 +670,13 @@ func provincial_travel_cost(from_id: StringName, to_id: StringName) -> int:
 ## com a mínim: viatjar amb gana no mata mai, i així ningú no es queda atrapat en una ciutat.
 const MARCH_HP_PER_RATION := 0.12
 const MARCH_MIN_HP := 0.10
+## Pas de qui va carregat i para a menjar.
+const WALK_KMH := 5.0
 
 
-## Comprova un viatge ràpid sense gastar res. Retorna un diccionari amb `ok`, `cost` (racions del
+## Comprova un viatge a peu, que només pot ser dins d'una província, sense gastar res. Retorna un diccionari amb `ok`, `cost` (racions del
 ## camí), `rations` (les que es gastaran), `missing` (les que falten), `health_loss` (salut que
-## costa la marxa forçada), `reason` i les dades de la destinació.
+## costa la marxa forçada), `hours`, `late` (missions que venceran pel camí), `reason` i les dades de la destinació.
 func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 	var result := {
 		"ok": false,
@@ -675,6 +686,8 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 		"rations": 0,
 		"missing": 0,
 		"health_loss": 0.0,
+		"hours": 0.0,
+		"late": [],
 		"reason": "",
 		"arrival": &"",
 		"scene_path": "",
@@ -693,14 +706,17 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 	if not is_provincial_location_discovered(to_id):
 		result["reason"] = "Encara no has descobert %s." % target_name
 		return result
+	if not ProvincialMapDataScript.same_province(from_id, to_id):
+		result["reason"] = "%s és massa lluny per anar-hi a peu." % target_name
+		return result
 	var cost := provincial_travel_cost(from_id, to_id)
 	var owned: int = inventory.count_of(ProvincialMapDataScript.RATION_ID) if inventory != null else 0
 	var missing := maxi(0, cost - owned)
 	if missing > 0:
-		var left := maxf(minf(health.current_hp(), health.max_hp() * MARCH_MIN_HP),
-			health.current_hp() - health.max_hp() * MARCH_HP_PER_RATION * missing)
-		result["health_loss"] = health.current_hp() - left
+		result["health_loss"] = travel_wound(MARCH_HP_PER_RATION * missing)
 	result["rations"] = cost - missing
+	result["hours"] = ProvincialMapDataScript.distance_km(from_id, to_id) / WALK_KMH
+	result["late"] = Caravan.quests_lost_in(result["hours"])
 	result["missing"] = missing
 	var data := ProvincialMapDataScript.location(to_id)
 	var arrival := ProvincialMapDataScript.travel_arrival(from_id, to_id)
@@ -712,7 +728,7 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 	return result
 
 
-## Intenta fer un viatge ràpid. Si tot és correcte consumeix les racions (i salut, si en falten),
+## Intenta fer un viatge ràpid. Si tot és correcte consumeix les racions (i salut, si en falten; les hores les fa passar `Journey`),
 ## desa l'arribada pendent a `SceneTransitions` i retorna les dades perquè la
 ## interfície carregui l'escena. `from_id` buit usa l'escena actual.
 func try_fast_travel(to_id: StringName, from_id: StringName = &"") -> Dictionary:
@@ -727,11 +743,22 @@ func try_fast_travel(to_id: StringName, from_id: StringName = &"") -> Dictionary
 		result["ok"] = false
 		result["reason"] = "No tens prou racions per pagar el viatge."
 		return result
-	if float(result["health_loss"]) > 0.0:
-		health.set_current_hp(health.current_hp() - float(result["health_loss"]))
-		health_changed.emit(health.current_hp(), health.max_hp())
+	lose_health_travelling(float(result["health_loss"]))
 	set_pending_arrival(StringName(result.get("arrival", &"")))
 	return result
+
+
+## Salut que costa un viatge dur, com a part de la màxima. Mai no mata.
+func travel_wound(part: float) -> float:
+	var hp := health.current_hp()
+	return hp - maxf(minf(hp, health.max_hp() * MARCH_MIN_HP), hp - health.max_hp() * part)
+
+
+func lose_health_travelling(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	health.set_current_hp(health.current_hp() - amount)
+	health_changed.emit(health.current_hp(), health.max_hp())
 
 
 # --- Cases de El Raso ---------------------------------------------------------
@@ -816,7 +843,7 @@ func start_new_character(
 	_reset_faction_alerts()
 	_reset_clock()
 	_reset_mayor_departure()
-	_reset_caos_unlock()
+	_reset_chronicle()
 	_reset_shops()
 	set_flashlight(false)
 
@@ -891,7 +918,7 @@ func start_intro_character() -> void:
 	_reset_faction_alerts()
 	_reset_clock()
 	_reset_mayor_departure()
-	_reset_caos_unlock()
+	_reset_chronicle()
 	_reset_shops()
 	set_flashlight(false)
 	_reset_character_state()
@@ -975,6 +1002,8 @@ func to_save_data() -> Dictionary:
 			"actor_states": actor_states.duplicate(true),
 			"crimes": crimes.to_save_data(),
 			"building": building.to_save_data(),
+			"vehicles": vehicles.to_save_data(),
+			"road": road.to_save_data(),
 			"looted_items": looted_items.duplicate(true),
 			"barred_houses": barred_houses.duplicate(true),
 			"unlocked_doors": unlocked_doors.keys(),
@@ -1095,6 +1124,8 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	actor_states = (world.get("actor_states", {}) as Dictionary).duplicate(true)
 	crimes.restore(world.get("crimes", {}))
 	building.restore(world.get("building", {}))
+	vehicles.restore(world.get("vehicles", {}))
+	road.restore(world.get("road", {}))
 	looted_items.clear()
 	var loot: Dictionary = world.get("looted_items", {})
 	for key in loot.keys():
@@ -1177,6 +1208,10 @@ func _collect_item_variants() -> Dictionary:
 		var def := stack.get("def", null) as ItemDef
 		if def != null and def.is_modified():
 			variants[String(def.id)] = _variant_spec(def)
+	for id in vehicles.cargo_ids():
+		var stored := ItemDB.by_id(id)
+		if stored != null and stored.is_modified():
+			variants[String(id)] = _variant_spec(stored)
 	return variants
 
 

@@ -18,9 +18,9 @@ Primer districte de [[Pla de Ciudad Caos]] i única zona jugable de la **Fase 1*
 
 ## Accés i desbloqueig
 
-- El camí s'obre en mostrar qualsevol **epíleg de la Successió** (`carlos`, `carlos_auto`, `andres`, `garcia`, `vandalo` o `anarquia`): `DialogueManager.request_epilogue()` i l'acció `epilogue` activen el flag **`caos_desbloquejat`**. Un personatge nou o la introducció el reinicien (`DialogueManager.reset_caos_unlock()`, cridat des de `GameState.start_new_character()` / `start_intro_character()`).
-- **En tancar l'epíleg**, el HUD (`scripts/hud.gd`, `_travel_to_ciudad_caos()`) carrega `caos_arrabal.tscn` amb l'arribada `caos_arrabal_from_epilogue`; el lector de notes mostra la pista «Tanca per marxar cap a Ciudad Caos».
-- **Portal d'El Raso (`scripts/raso_caos_gate.gd`):** brancal asfaltat a llevant de l'esplanada industrial (Z 76, de X 70,05 a 80,4) amb pòrtic de formigó `CIUDAD CAOS`, garita `CONTROL DE ACCESO`, barrera llevadissa i llum de sòdi. Fins que `caos_desbloquejat` no és cert, la barrera és baixada, té col·lisió i el trigger `SortidaCiutatCaos` (`scene_exit_trigger.gd` amb `required_flag = &"caos_desbloquejat"`) no deixa passar; en desbloquejar-se la barrera s'aixeca amb un tween de 0,9 s. El camí està controlat pel **Vigilant de Carreteres** (`caos_control`), afegit al spawner d'El Raso a `(75,0, 80,3)`.
+- El camí és **obert des del primer dia**, amb la Successió feta o no. L'epíleg de la Successió és només una crònica i no hi porta el jugador.
+- **Parada de la caravana:** a llevant de l'entrada hi ha el camió (`CARAVAN_POS` a `caos_arrabal_gate.gd`) i el traginer (camp `caravan` de la fitxa), que porten a les altres capitals descobertes.
+- **Portal d'El Raso (`scripts/raso_caos_gate.gd`):** brancal asfaltat a llevant de l'esplanada industrial (Z 76, de X 70,05 a 80,4) amb pòrtic de formigó `CIUDAD CAOS`, garita `CONTROL DE ACCESO`, barrera llevadissa i llum de sòdi. La barrera és sempre aixecada. El camí està controlat pel **Vigilant de Carreteres** (`caos_control`), afegit al spawner d'El Raso a `(75,0, 80,3)`.
 - **Mapa provincial:** `ProvincialMapData` afegeix `LOCATION_CAOS := &"ciudad_caos"` (node al nord d'El Raso) i la ruta `raso_ciudad_caos` de **2 racions**. La fita `FitaViatgeCiutat` (`TravelLandmark`, `location_id = &"ciudad_caos"`) és a l'entrada d'El Arrabal i descobreix la ubicació al mapa. El viatge ràpid arriba a `fast_travel_caos`; la tornada a El Raso (a peu o per mapa) és `raso_from_ciudad_caos`, que col·loca el jugador a l'oest del control (X 76,4, Z 76).
 
 ## Acabats 2.0
@@ -96,7 +96,7 @@ No hi ha cap GLB propi; els rètols i murals són a `assets/materials/caos_arrab
 ## Proves i auditories
 
 - `fib/tests/test_caos_facanes.gd` i `test_caos_volums.gd` — aspecte, rètols, murals, baixos, paviments i recorregut a peu.
-- `fib/tests/test_ciudad_caos.gd` — 8 proves: desbloqueig i reinici de `caos_desbloquejat`, HUD de viatge, carretera i transicions, ubicació provincial i viatge de 2 racions, mapa/paleta/configs d'ambient, diàlegs/botigues/perfils, construcció de l'escena amb les zones i els 7 NPCs, i 0 conflictes coplanars de la geometria de codi (excloent GLBs i flames).
+- `fib/tests/test_ciudad_caos.gd` — proves de la crònica pendent, el pas obert, carretera i transicions, ubicació provincial i viatge de 2 racions, mapa/paleta/configs d'ambient, diàlegs/botigues/perfils, construcció de l'escena amb les zones i els 7 NPCs, i 0 conflictes coplanars de la geometria de codi (excloent GLBs i flames).
 - Auditories executades amb filtre `caos_arrabal`: `audit_light_signs_all` 0 encavalcaments llum-rètol; `audit_curtains_posters_all` 0 conflictes; `audit_overlaps_all` 0 encavalcaments; `audit_zfight` conserva 8 cares visibles d'un barril i d'una barraca (anteriors a la fase 3) però la geometria de codi pròpia té 0 conflictes entre materials diferents.
 
 ## Pendents

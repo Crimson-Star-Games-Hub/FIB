@@ -1,0 +1,18 @@
+{
+  "title": "Bitllets, sisplau",
+  "modes": ["tren"],
+  "nodes": {
+    "inici": {
+      "text": "Un home amb gorra de plat passa seient per seient demanant els bitllets. La gorra és de debò. L'home no l'has vist mai, i El Chapista tampoc no n'ha parlat.\n\n«El suplement», et diu. «Quinze Vaines. És per la finestra.»",
+      "choices": [
+        {"label": "Pagar-li la finestra.", "condition": {"vaines": 15}, "effects": [{"spend_vaines": 15}], "next": "pagat"},
+        {"label": "Demanar-li el seu.", "check": {"attr": "autoritat", "min": 14}, "next": "sense_bitllet", "next_fail": "riota"},
+        {"label": "Canviar-te al seient del passadís.", "next": "passadis"}
+      ]
+    },
+    "pagat": {"text": "Et dona un rebut molt ben fet. A la parada següent baixa del tren abans que s'aturi, amb la gorra sota el braç."},
+    "sense_bitllet": {"text": "Es toca les butxaques. Primer amb calma, després sense. Al final paga ell, i una mica més perquè no l'hi preguntis dues vegades.", "effects": [{"vaines": 12}]},
+    "riota": {"text": "Se'n treu un del folre de la gorra, segellat i amb data. És millor que el teu. Mig vagó riu i a tu et toca pagar.", "effects": [{"spend_vaines": 15}]},
+    "passadis": {"text": "«Passadís. Molt bé.» Apunta alguna cosa en una llibreta i continua. Tres seients més enllà, algú paga dues finestres."}
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "npc_id": "paco",
+  "drone_topic": "ignorant",
+  "display_name": "Paco",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Paco",
+      "text": "Tanca la porta del clos si hi passes. La vaca no torna sola.",
+      "text_variants": [
+        {"condition": {"flag": "cotxe_claus", "value": true}, "text": "Encara roda? Doncs ja ha fet més que jo aquest matí."}
+      ],
+      "choices": [
+        {"label": "Vull comprar.", "action": "open_shop", "vendor": "paco"},
+        {"label": "Què hi ha sota la lona?", "condition": {"all": [{"flag": "cotxe_claus", "value": false}, {"flag": "cotxe_encarrec", "value": false}]}, "next": "lona"},
+        {"label": "El cotxe ja ho té tot.", "condition": {"all": [{"flag": "cotxe_bateria", "value": true}, {"flag": "cotxe_corretja", "value": true}, {"flag": "cotxe_combustible", "value": true}, {"flag": "cotxe_claus", "value": false}]}, "effects": [{"flag": "cotxe_claus", "value": true}, {"give_vehicle": "utilitari"}], "next": "claus"},
+        {"label": "Què li falta, al cotxe?", "condition": {"all": [{"flag": "cotxe_encarrec", "value": true}, {"flag": "cotxe_claus", "value": false}, {"any": [{"flag": "cotxe_bateria", "value": false}, {"flag": "cotxe_corretja", "value": false}, {"flag": "cotxe_combustible", "value": false}]}]}, "next": "peces"},
+        {"label": "Tens lloc per a uns tarongers?", "condition": {"all": [{"flag": "granada_llavors_encarrec"}, {"flag": "llavors_entregades", "value": false}]}, "next": "llavors"},
+        {"label": "Vius sol, aquí?", "next": "sol"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "llavors": {
+      "speaker": "Paco",
+      "text": "Onze pinyols dins d'un pa. He vist coses més mal embolicades.\n\nDarrere del cobert hi toca el sol i la vaca no hi arriba. Trigaran anys, eh? Jo ja sóc aquí igualment.",
+      "choices": [
+        {"label": "Són teus.", "effects": [{"flag": "llavors_entregades"}, {"flag": "llavors_desti", "value": "paco"}], "next": null},
+        {"label": "Encara m'ho penso.", "next": null}
+      ]
+    },
+    "lona": {
+      "speaker": "Paco",
+      "text": "Un cotxe. Era del meu pare, i ell ja el va trobar així. No l'ha fet anar mai ningú de casa.\n\nEl tapo quan plou i hi trec els ratolins. Més no en sé.",
+      "choices": [
+        {"label": "I si el faig anar jo?", "next": "tracte"},
+        {"label": "Doncs res.", "next": null}
+      ]
+    },
+    "tracte": {
+      "speaker": "Paco",
+      "text": "Si el fas anar, és teu. A mi m'ocupa el lloc de la llenya.\n\nPerò no em vinguis a buscar perquè t'aguanti el llum. Tinc una vaca per munyir.",
+      "effects": [{"flag": "cotxe_encarrec", "value": true}],
+      "choices": [
+        {"label": "Què li falta?", "next": "peces"},
+        {"label": "Vaig a mirar-lo.", "next": null}
+      ]
+    },
+    "peces": {
+      "speaker": "Paco",
+      "text": "Corrent, una corretja i alguna cosa que cremi. Això deia el meu pare, i ho deia cada any.\n\nLa corretja, jo la buscaria a la fàbrica de ferros. De bateries, en Joaquín en ven. I el combustible... el poble és ple de cotxes que no el faran servir.",
+      "choices": [
+        {"label": "Ho buscaré.", "next": null}
+      ]
+    },
+    "claus": {
+      "speaker": "Paco",
+      "text": "L'he sentit des de la parada. La vaca també, i m'ha tombat la galleda.\n\nTé, les claus. I això per al camí. Si tornes per aquí, aparca'l lluny del clos.",
+      "effects": [{"claim_quest_reward": "sota_lona"}],
+      "choices": [
+        {"label": "Gràcies, Paco.", "next": null}
+      ]
+    },
+    "sol": {
+      "speaker": "Paco",
+      "text": "Amb la vaca. No discuteix i no demana crèdit.\n\nAl poble hi baixo a vendre i torno. Prou.",
+      "choices": [
+        {"label": "Ja t'entenc.", "next": null}
+      ]
+    }
+  }
+}

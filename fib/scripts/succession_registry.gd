@@ -31,38 +31,36 @@ const NAMES := {
 	CANDIDATE_VANDALO: "Javier",
 }
 
+## Obre la crònica quan el jugador se n'assabenta lluny d'El Raso.
+const AWAY_INTRO := "La notícia corre pels camins en un full rebregat, i arriba fins on ets.\n\n"
+
 ## Títol del nou règim i text de la «Crònica d'El Raso» que es mostra en acabar.
 const EPILOGUES := {
 	CANDIDATE_CARLOS: {
 		"title": "Crònica d'El Raso — L'Orde de Ferro",
-		"body": "L'Alcalde va marxar, però el seu puny no es va tancar.\n\nEn Carlos va ocupar el despatx de la planta tercera i va imposar la llei marcial. Els guàrdies del Raso van continuar obeint-lo, i la vella esquadra paramilitar es va convertir en l'únic govern que El Raso coneixia. El Doctor Garcia va tornar a la seva consulta sense aixecar la veu, i el Rector Andrés va beneir el nou ordre des de l'altar.\n\nEls Vàndalos del bosc no van trigar a sentir el cop. El camp va ser arrasat, els seus homes morts o dispersats, i els boscos de ponent van quedar en silenci. Al poble hi va tornar el carrer net i la por a la nit.\n\nTu vas rebre l'armament de la guàrdia i el permís per marxar. Abans de creuar el portal de llevant cap a Ciudad Caos, encara vas sentir els cops de martell sobre l'acer: algú estava forjant una nova lleva de barres de ferro."
+		"body": "L'Alcalde va marxar, però el seu puny no es va tancar.\n\nEn Carlos va ocupar el despatx de la planta tercera i va imposar la llei marcial. Els guàrdies del Raso van continuar obeint-lo, i la vella esquadra paramilitar es va convertir en l'únic govern que El Raso coneixia. El Doctor Garcia va tornar a la seva consulta sense aixecar la veu, i el Rector Andrés va beneir el nou ordre des de l'altar.\n\nEls Vàndalos del bosc no van trigar a sentir el cop. El camp va ser arrasat, els seus homes morts o dispersats, i els boscos de ponent van quedar en silenci. Al poble hi va tornar el carrer net i la por a la nit.\n\nTu vas rebre l'armament de la guàrdia i el permís per anar i venir. De nit encara se senten els cops de martell sobre l'acer: algú forja una nova lleva de barres de ferro."
 	},
 	CANDIDATE_ANDRES: {
 		"title": "Crònica d'El Raso — La Ciutat de Déu",
-		"body": "El Rector Andrés no va demanar cap tron. Va demanar un altar més ple.\n\nAmb el suport de la Pilar i de la congregació, la parròquia va passar a repartir el pa, dictar les normes i administrar la justícia. Les campanes trencades van tornar a sonar cada matí, i els qui no resaven van aprendre a callar quan passaven per davant de l'església.\n\nPerò la parròquia no es va quedar només amb la fe: la guàrdia del Raso va jurar defensar el poble sota la seva llei, el despatx de l'Alcalde va quedar sense amo, i el camp dels Vàndalos va obrir les portes i va deixar les armes a l'església. Per primera vegada en deu anys, ningú no havia de disparar perquè El Raso tingués un govern.\n\nL'Andrés et va rebre com a fill pròdig i et va penjar al coll el Sant Crist del Raso. No era una arma, va dir, sinó un recordatori que el poder també pesa.\n\nVas marxar cap a Ciudad Caos amb la benedicció del rector i la mirada dels fidels a l'esquena. El Raso havia canviat d'amo, però no de por."
+		"body": "El Rector Andrés no va demanar cap tron. Va demanar un altar més ple.\n\nAmb el suport de la Pilar i de la congregació, la parròquia va passar a repartir el pa, dictar les normes i administrar la justícia. Les campanes trencades van tornar a sonar cada matí, i els qui no resaven van aprendre a callar quan passaven per davant de l'església.\n\nPerò la parròquia no es va quedar només amb la fe: la guàrdia del Raso va jurar defensar el poble sota la seva llei, el despatx de l'Alcalde va quedar sense amo, i el camp dels Vàndalos va obrir les portes i va deixar les armes a l'església. Per primera vegada en deu anys, ningú no havia de disparar perquè El Raso tingués un govern.\n\nL'Andrés et va rebre com a fill pròdig i et va penjar al coll el Sant Crist del Raso. No era una arma, va dir, sinó un recordatori que el poder també pesa.\n\nQuan surts al carrer portes la benedicció del rector i la mirada dels fidels a l'esquena. El Raso havia canviat d'amo, però no de por."
 	},
 	CANDIDATE_GARCIA: {
 		"title": "Crònica d'El Raso — La Pau dels Vius",
-		"body": "El Doctor Garcia va trigar poc a convocar en Javier i la guàrdia a la mateixa taula. No hi havia banderes, només una ampolla de licor barat i una llista de noms que ja no tornarien.\n\nEl més difícil va ser lligar la guàrdia al consell: donar-li un lloc a la taula i el capdavant dels seus homes, amb una condició: que responguessin davant el consell i no davant d'un sol home. Qui la manava va acceptar a contracor, perquè no hi havia cap altra manera de mantenir El Raso dempeus.\n\nLa treva es va signar amb sang i tinta: els Vàndalos deixarien les armes i entrarien al Consell del Raso, i el poble els reconeixeria com a veïns. La guerra que durava una dècada s'havia acabat, o almenys havia après a esperar.\n\nEl Doctor et va donar un dels seus kits mèdics i et va aconsellar que no et fiessis de ningú que prometés pau massa de pressa. Ni tan sols d'ell.\n\nVas emprendre el camí cap a Ciudad Caos amb la sensació estranya que, per primera vegada en molt de temps, El Raso tenia una oportunitat."
+		"body": "El Doctor Garcia va trigar poc a convocar en Javier i la guàrdia a la mateixa taula. No hi havia banderes, només una ampolla de licor barat i una llista de noms que ja no tornarien.\n\nEl més difícil va ser lligar la guàrdia al consell: donar-li un lloc a la taula i el capdavant dels seus homes, amb una condició: que responguessin davant el consell i no davant d'un sol home. Qui la manava va acceptar a contracor, perquè no hi havia cap altra manera de mantenir El Raso dempeus.\n\nLa treva es va signar amb sang i tinta: els Vàndalos deixarien les armes i entrarien al Consell del Raso, i el poble els reconeixeria com a veïns. La guerra que durava una dècada s'havia acabat, o almenys havia après a esperar.\n\nEl Doctor et va donar un dels seus kits mèdics i et va aconsellar que no et fiessis de ningú que prometés pau massa de pressa. Ni tan sols d'ell.\n\nVas sortir de l'hospital amb la sensació estranya que, per primera vegada en molt de temps, El Raso tenia una oportunitat."
 	},
 	CANDIDATE_VANDALO: {
 		"title": "Crònica d'El Raso — El Retorn",
-		"body": "Aquella nit els carrers d'El Raso van tornar a ser dels Vàndalos.\n\nEn Javier va entrar a l'ajuntament amb tu i amb els seus. El Sargento va caure a la façana abans que li donés temps de pujar, i els dos guàrdies de l'Ajuntament van caure un darrere l'altre. En Carlos va defensar el despatx de l'Alcalde fins que li van trencar les costelles.\n\nSense Sargento ni Carlos, la guàrdia va deixar d'existir; el poble es va quedar sense cap altra força armada. En Javier va ocupar el despatx i el camp va pujar a la ciutat: el vigilant de la torre va prendre la porta de l'Ajuntament, i el brètol i el químic es van quedar a l'armament. El Rector Andrés va callar des de l'altar, i qui va gosar aixecar la veu va trobar la pistola d'en Javier.\n\nQuan va sortir al balcó, la gent del poble va saber de seguida què significava. Els Vàndalos havien tornat, i aquesta vegada no pensaven marxar. En Javier et va donar una de les seves armes i et va oferir quedar-te, però tu ja havies decidit el teu camí.\n\nVas marxar cap a Ciudad Caos mentre el camp aixecava de nou les seves banderes sobre l'ajuntament. El Raso tornava a tenir amo, i no era cap dels que havien promès protegir-lo."
+		"body": "Aquella nit els carrers d'El Raso van tornar a ser dels Vàndalos.\n\nEn Javier va entrar a l'ajuntament amb tu i amb els seus. El Sargento va caure a la façana abans que li donés temps de pujar, i els dos guàrdies de l'Ajuntament van caure un darrere l'altre. En Carlos va defensar el despatx de l'Alcalde fins que li van trencar les costelles.\n\nSense Sargento ni Carlos, la guàrdia va deixar d'existir; el poble es va quedar sense cap altra força armada. En Javier va ocupar el despatx i el camp va pujar a la ciutat: el vigilant de la torre va prendre la porta de l'Ajuntament, i el brètol i el químic es van quedar a l'armament. El Rector Andrés va callar des de l'altar, i qui va gosar aixecar la veu va trobar la pistola d'en Javier.\n\nQuan va sortir al balcó, la gent del poble va saber de seguida què significava. Els Vàndalos havien tornat, i aquesta vegada no pensaven marxar. En Javier et va donar una de les seves armes i et va oferir quedar-te, però no li vas prometre res.\n\nL'endemà el camp aixecava de nou les seves banderes sobre l'ajuntament. El Raso tornava a tenir amo, i no era cap dels que havien promès protegir-lo."
 	},
 	&"carlos_auto": {
 		"title": "Crònica d'El Raso — L'Orde de Ferro",
-		"body": "No vas trigar a desaparèixer del poble, i en Carlos no va esperar cap cerimònia.\n\nUna setmana després que l'Alcalde marxés, els guàrdies del Raso van creuar el bosc de ponent i van arrasar el camp dels Vàndalos. En Javier i els seus van caure aquella mateixa nit. Ningú no va preguntar qui havia donat l'ordre: tothom sabia que només hi havia un home disposat a donar-la.\n\nEn Carlos va ocupar el despatx de la planta tercera i va imposar la llei marcial. El Raso va tornar a tenir carrers nets i por a la nit. Tu no vas rebre cap arma, ni cap medalla, ni cap recompensa: només el permís per marxar cap a Ciudad Caos abans que ell decidís que ja havies vist massa."
+		"body": "Ningú no va triar a temps, i en Carlos no va esperar cap cerimònia.\n\nUna setmana després que l'Alcalde marxés, els guàrdies del Raso van creuar el bosc de ponent i van arrasar el camp dels Vàndalos. En Javier i els seus van caure aquella mateixa nit. Ningú no va preguntar qui havia donat l'ordre: tothom sabia que només hi havia un home disposat a donar-la.\n\nEn Carlos va ocupar el despatx de la planta tercera i va imposar la llei marcial. El Raso va tornar a tenir carrers nets i por a la nit. Tu no vas rebre cap arma, ni cap medalla, ni cap recompensa: només la sospita que, per a ell, ja has vist massa."
 	},
 	&"anarquia": {
 		"title": "Crònica d'El Raso — El Buit",
-		"body": "El Raso es va quedar sense cap home fort a qui seguir.\n\nSense cap dels quatre candidats, les poques lleialtats que quedaven es van trencar. Els guàrdies van deixar de respondre a ningú, les cases es van tancar i les armes van començar a parlar per elles soles. Els Vàndalos del bosc van aprofitar el caos per fer-se forts a les afores, i ningú no va gosar anar-hi a plantar-los cara.\n\nEn tornar al poble, totes les mirades et van reconèixer. Eres el foraster que havia deixat El Raso sense líder. Ara cada veí, cada guàrdia i cada home del poble et mira com el que ets: un enemic.\n\nVas marxar cap a Ciudad Caos amb la certesa que El Raso ja no tornarà a ser mai el mateix."
+		"body": "El Raso es va quedar sense cap home fort a qui seguir.\n\nSense cap dels quatre candidats, les poques lleialtats que quedaven es van trencar. Els guàrdies van deixar de respondre a ningú, les cases es van tancar i les armes van començar a parlar per elles soles. Els Vàndalos del bosc van aprofitar el caos per fer-se forts a les afores, i ningú no va gosar anar-hi a plantar-los cara.\n\nAl poble, totes les mirades et reconeixen. Ets el foraster que va deixar El Raso sense líder. Ara cada veí, cada guàrdia i cada home del poble et mira com el que ets: un enemic.\n\nEl Raso ja no tornarà a ser mai el mateix."
 	},
 }
-
-
-## Cert si algun epíleg de la Successió ha obert el camí cap a Ciudad Caos.
-static func can_travel_to_caos(flags: Dictionary) -> bool:
-	return bool(flags.get("caos_desbloquejat", false))
 
 
 static func epilogue_title(id: StringName) -> String:
@@ -178,10 +176,12 @@ static func epilogue_bonus_paragraphs(id: StringName, flags: Dictionary) -> Arra
 	return out
 
 
-static func epilogue_full_body(id: StringName, flags: Dictionary) -> String:
+static func epilogue_full_body(id: StringName, flags: Dictionary, away := false) -> String:
 	var body := epilogue_body(id)
 	if body.is_empty():
 		return ""
+	if away:
+		body = AWAY_INTRO + body
 	var extras := epilogue_bonus_paragraphs(id, flags)
 	for extra in extras:
 		body += "\n\n" + extra

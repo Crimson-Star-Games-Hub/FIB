@@ -54,6 +54,7 @@ const LOCATION_SCRIPTS: Array = [
 	preload("res://scripts/locations/barcelona_port.gd"),
 	preload("res://scripts/locations/barcelona_montjuic.gd"),
 	preload("res://scripts/locations/barcelona_metro.gd"),
+	preload("res://scripts/locations/carretera.gd"),
 ]
 
 static var _all: Array = _build()

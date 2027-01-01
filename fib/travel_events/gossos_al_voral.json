@@ -1,0 +1,32 @@
+{
+  "title": "Gossos al voral",
+  "type": "lluita",
+  "modes": ["vehicle", "peu"],
+  "nodes": {
+    "inici": {
+      "texts": {
+        "vehicle": "Un camió de mudances i un cotxe bolcat han quedat de costat, com si s'haguessin posat d'acord. Entremig no hi passa cap cotxe.\n\nA l'ombra del camió s'aixeca un cap. Després, un altre.",
+        "peu": "Un camió de mudances i un cotxe bolcat gairebé tanquen la carretera. Hi ha roba escampada, maletes obertes i ossos massa nets.\n\nA l'ombra del camió s'aixeca un cap. Després, un altre."
+      },
+      "choices": [
+        {"label": "Baixar a obrir pas.", "modes": ["vehicle"], "scene": "gossos", "next": "lliure", "next_turn": "recular"},
+        {"label": "Continuar per la carretera.", "modes": ["peu"], "scene": "gossos", "next": "lliure_peu", "next_pass": "passat", "next_turn": "recular_peu"},
+        {"label": "Llençar-los menjar ben lluny.", "effects": [{"take_item": "racio", "count": 2}], "next": "menjar"},
+        {"label": "Tocar el clàxon fins que se'n cansin.", "modes": ["vehicle"], "chance": 0.45, "next": "claxon", "next_fail": "claxon_malament"},
+        {"label": "Buscar un altre pas pels bancals.", "check": {"attr": "supervivencia", "min": 14}, "next": "bancals", "next_fail": "bancals_malament"},
+        {"label": "Esperar que se'n vagin a caçar.", "effects": [{"hours": 7}], "next": "espera"}
+      ]
+    },
+    "lliure": {"text": "Lligues el cotxe bolcat al teu i l'arrossegues just el que cal. Dins del camió encara hi ha un piano. Ningú no el tocarà avui."},
+    "lliure_peu": {"text": "La carretera torna a ser només una carretera. T'espolses el pèl de la roba i no mires els ossos."},
+    "passat": {"text": "Els sents remenar maletes una bona estona. Quan un borda, ja borda a una altra cosa."},
+    "recular": {"text": "Recules a poc a poc, sense treure'ls els ulls de sobre. Ells tampoc no te'ls treuen. La volta és llarga.", "effects": [{"hours": 3}, {"litres": -4}]},
+    "recular_peu": {"text": "Tornes enrere i dones la volta al turó sencer. Més val les cames cansades que les cames mossegades.", "effects": [{"hours": 3}]},
+    "menjar": {"text": "Dues racions fan un arc molt bonic i cauen rere el mur. Quatre gossos hi van alhora i cap no torna sencer.\n\nTens el temps just per obrir pas."},
+    "claxon": {"text": "Al cap de deu minuts se'n van, ofesos. Tu també tens mal de cap, però tu et quedes amb la carretera."},
+    "claxon_malament": {"text": "No se'n van: venen. Un et trenca el vidre de la finestra i un tros de màniga abans que puguis tirar enrere. Trobes un altre pas, sagnant damunt del volant.", "effects": [{"wound": 0.15}, {"hours": 2}]},
+    "bancals": {"text": "Hi ha una rampa per on pujaven els carros a buscar olives. Algú la va fer bé, i fa molt temps d'això."},
+    "bancals_malament": {"text": "El pas que has triat s'acaba en un marge de dos metres. El que has triat després, també.", "effects": [{"hours": 4}, {"wound": 0.06}]},
+    "espera": {"text": "Al capvespre s'aixequen tots alhora, com si haguessin sentit una sirena, i se'n van muntanya amunt. El més vell es gira un moment cap on ets. Ho sabia des del principi."}
+  }
+}

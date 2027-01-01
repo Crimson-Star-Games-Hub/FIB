@@ -1,0 +1,14 @@
+{
+  "id": "paquet_perdut",
+  "name": "Vuit mesos de retard",
+  "description": "Un missatger va deixar un paquet i una moto a la posada de La Encarna. Que el paquet desaparegui, i la moto és teva.",
+  "auto_start": false,
+  "start_on_flag": "paquet_encarrec",
+  "fail_on_flags": ["arrabal_laencarna_mort"],
+  "objectives": [
+    {"id": "entregar", "xp": 100, "description": "Dona el paquet a La Sombra (La Estación) o a La Tomasa (El Arrabal)", "type": "flag", "target": "paquet_entregat", "value": true}
+  ],
+  "rewards": {"xp": 0, "items": [{"id": "ous", "count": 2}]},
+  "reward_giver": "arrabal_posadera",
+  "reward_giver_name": "La Encarna"
+}

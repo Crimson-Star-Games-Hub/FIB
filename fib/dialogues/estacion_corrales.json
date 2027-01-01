@@ -11,6 +11,48 @@
         {"label": "Qui hi teniu tancat?", "next": "presoners"},
         {"label": "Sóc l'enllaç d'El Mayoral.", "condition": {"all": [{"flag": "troba_nova_font_esclaus", "value": true}, {"flag": "estacion_esclavista_tancat", "value": false}]}, "effects": [{"flag": "estacion_esclavista_tancat", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 5}}, {"xp": 5}], "next": "enllac"},
         {"label": "Ja he parlat amb El Mayoral.", "condition": {"flag": "estacion_esclavista_tancat", "value": true}, "next": "enllac_ja"},
+        {"label": "Vull que deixeu passar un tren.", "condition": {"all": [{"flag": "tren_encarrec"}, {"flag": "tren_via", "value": false}]}, "next": "tren"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "tren": {
+      "speaker": "El Corralero",
+      "text": "Un tren. Per davant dels meus corrals, fent soroll, amb gent mirant per la finestra.\n\nVuitanta Vaines i miro cap a una altra banda. Sense Vaines, miro la via.",
+      "choices": [
+        {"label": "Aquí les tens. [80 Vaines]", "condition": {"vaines": 80}, "effects": [{"spend_vaines": 80}, {"flag": "tren_via"}], "next": "tren_tracte"},
+        {"label": "Qui viatja, també compra. I passarà per davant teu cada dia.", "condition": {"flag": "tren_regateig", "value": false}, "check": {"attr": "mercat_negre", "min": 16}, "effects": [{"flag": "tren_regateig"}], "next": "tren_conven", "next_fail": "tren_no_conven"},
+        {"label": "El Mayoral hi està d'acord.", "condition": {"flag": "estacion_esclavista_tancat"}, "effects": [{"flag": "tren_via"}], "next": "tren_mayoral"},
+        {"label": "Ja en parlarem.", "next": null}
+      ]
+    },
+    "tren_tracte": {
+      "speaker": "El Corralero",
+      "text": "Quin tren? Jo no veig cap tren.",
+      "choices": [
+        {"label": "Exacte.", "next": null}
+      ]
+    },
+    "tren_conven": {
+      "speaker": "El Corralero",
+      "text": "Gent avorrida, amb diners i sense poder baixar. M'agrada com penses.\n\nQue passi. Però a poc a poc, que em vegin.",
+      "effects": [{"flag": "tren_via"}],
+      "choices": [
+        {"label": "Tracte fet.", "next": null}
+      ]
+    },
+    "tren_no_conven": {
+      "speaker": "El Corralero",
+      "text": "Si volgués clients, somriuria. Vuitanta Vaines, i ara t'ho dic més a poc a poc.",
+      "effects": [{"flag": "tren_regateig"}],
+      "choices": [
+        {"label": "Aquí les tens. [80 Vaines]", "condition": {"vaines": 80}, "effects": [{"spend_vaines": 80}, {"flag": "tren_via"}], "next": "tren_tracte"},
+        {"label": "Ja en parlarem.", "next": null}
+      ]
+    },
+    "tren_mayoral": {
+      "speaker": "El Corralero",
+      "text": "El Mayoral. Ja. Li ho preguntaré quan el vegi, que no serà aviat.\n\nQue passi el tren.",
+      "choices": [
         {"label": "Adéu.", "next": null}
       ]
     },

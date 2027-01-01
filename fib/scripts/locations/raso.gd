@@ -49,6 +49,8 @@ func _init() -> void:
 	footsteps = &"concrete"
 	ambience = &"exterior"
 	provincial = &"raso"
+	parking = {"position": Vector3(74.0, 0.0, 64.5), "yaw": 0.0}
+	parking_more = [[70.0, 0.0, 65.0, 0.0], [66.0, 0.0, 60.0, 0.0], [62.0, 0.0, 60.0, 0.0], [78.0, 0.0, 64.5, 0.0], [70.0, 0.0, 56.5, 0.0]]
 
 	map = {
 		"name": "El Raso",

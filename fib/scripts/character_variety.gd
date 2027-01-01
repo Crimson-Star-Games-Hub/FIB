@@ -5,11 +5,13 @@ extends RefCounted
 ## `CharacterStyleLibrary` decideix qui és; aquí s'hi afegeix la resta.
 
 ## Claus d'aspecte que s'afegeixen a les de `CharacterStyleLibrary`.
-const LOOK_KEYS: Array[String] = ["face_traits", "build", "dirt"]
+const LOOK_KEYS: Array[String] = ["face_traits", "build", "dirt", "ghoul", "wear"]
 const GEAR_KEYS: Array[String] = ["armor", "head", "face"]
 
 ## Pes de cada complexió (`CharacterBuild.NAMES`): sobren pocs plats a taula.
 const BUILD_WEIGHTS: Array[float] = [0.42, 0.22, 0.16, 0.08, 0.12]
+## Desgast de la roba de qui en rep de nova (la gent del Tecnat).
+const WELL_KEPT := 0.12
 const DIRT_MIN := 0.10
 const DIRT_MAX := 0.55
 const HAT_CHANCE := 0.34
@@ -59,9 +61,15 @@ const ROLES := {
 	"captaire": {"head": &"gorra_llana", "face": &"bufanda", "build": 4, "dirt": 0.9},
 	"viatger": {"head": &"barret_feltre", "face": &"bufanda"},
 	"mutant": {"build": 2, "dirt": 0.8},
+	"granada_registradora": {"head": &"mocador_cap", "build": 4, "dirt": 0.0, "ghoul": 1.0, "wear": WELL_KEPT},
+	"granada_jardiner": {"head": &"barret_palla", "build": 4, "dirt": 0.1, "ghoul": 1.0, "wear": WELL_KEPT},
+	"granada_guarda": {"armor": &"cuirassa_daurada", "head": &"boina", "build": 2, "dirt": 0.0, "wear": WELL_KEPT},
+	"granada_angustias": {"head": &"mocador_cap", "build": 1, "dirt": 0.0, "wear": WELL_KEPT},
+	"granada_manuela": {"build": 0, "dirt": 0.0, "wear": WELL_KEPT},
+	"granada_curro": {"build": 1, "dirt": 0.0, "wear": WELL_KEPT},
 }
 ## Rols que comparteixen diverses persones: cadascuna té cara i cabell propis.
-const SHARED_ROLES: Array[String] = ["guarda", "guarda_vip", "guarda_despatx", "vandalo_guarda", "ensanche_guardia", "estacion_horda"]
+const SHARED_ROLES: Array[String] = ["guarda", "guarda_vip", "guarda_despatx", "vandalo_guarda", "ensanche_guardia", "estacion_horda", "granada_guarda"]
 
 
 ## Afegeix al perfil el que hi falta. `person` identifica la persona (no el rol).
@@ -148,6 +156,7 @@ static func setup_options(profile: Dictionary) -> Dictionary:
 	var out := {
 		"gender": profile["gender"], "beard_tone": int(profile.get("beard_tone", profile.get("hair_tone", 0))),
 		"age": int(profile.get("age", CharacterStyleLibrary.AGE_ADULT)), "dirt": float(profile.get("dirt", 0.0)),
+		"ghoul": float(profile.get("ghoul", 0.0)), "wear": float(profile.get("wear", 1.0)),
 	}
 	for key: String in ["skin_tone", "hair_style", "hair_tone", "beard_style", "face_shape", "scar", "face_traits", "build"]:
 		out[key] = int(profile.get(key, 0))

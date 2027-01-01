@@ -27,7 +27,7 @@ class FakeGuard:
 
 	# Evita que les proves toquin l'estat global de missions al començar un
 	# combat; només ens interessa el flag persistent d'agressió.
-	func make_hostile() -> void:
+	func make_hostile(_unaware := false) -> void:
 		_hostile = true
 		_awareness.begin_combat()
 

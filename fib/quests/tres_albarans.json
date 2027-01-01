@@ -1,0 +1,15 @@
+{
+  "id": "tres_albarans",
+  "name": "Tres albarans",
+  "description": "Els traginers tenen una furgoneta aturada i cap conductor de confiança. Tres firmes, i és teva.",
+  "auto_start": false,
+  "start_on_flag": "albarans_encarrec",
+  "objectives": [
+    {"id": "granada", "xp": 60, "description": "Fes signar l'albarà al traginer de Granada", "type": "flag", "target": "albara_granada", "value": true},
+    {"id": "zaragoza", "xp": 80, "description": "Fes signar l'albarà al traginer de Zaragoza", "type": "flag", "target": "albara_zaragoza", "value": true},
+    {"id": "m_zero", "xp": 80, "description": "Fes signar l'albarà al traginer de M-Zero", "type": "flag", "target": "albara_m_zero", "value": true}
+  ],
+  "rewards": {"xp": 0, "vaines": 60, "items": [{"id": "combustible", "count": 10}]},
+  "reward_giver": "caravana",
+  "reward_giver_name": "Traginer d'El Arrabal"
+}

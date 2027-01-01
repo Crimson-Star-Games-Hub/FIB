@@ -1,0 +1,71 @@
+{
+  "npc_id": "carretera_benigno",
+  "display_name": "En Benigno",
+  "start_node": "inici",
+  "condition_start": [
+    {"condition": {"flag": "carretera_permis"}, "node": "soci"}
+  ],
+  "nodes": {
+    "inici": {
+      "speaker": "En Benigno",
+      "text": "Quiet. Ara, respira. Veus com no costa gens?\n\nEl litre va al preu que jo dic, i avui estic de bon humor. Demà, qui ho sap.",
+      "choices": [
+        {"label": "Quant en tens?", "action": "open_shop", "vendor": "carretera_benigno"},
+        {"label": "La teva bomba fa un soroll lleig.", "condition": {"flag": "carretera_bomba", "value": false}, "next": "bomba"},
+        {"label": "D'on surt, el combustible?", "next": "pou"},
+        {"label": "I si me l'emporto sense pagar?", "next": "amenaca"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "pou": {
+      "speaker": "En Benigno",
+      "text": "De terra, com l'aigua. Per això en diem el Pou. El vam trobar cavant una latrina, i t'asseguro que mai no he estat tan content de fer pudor.\n\nS'acabarà. Tot s'acaba. Però jo no penso ser aquí per veure-ho.",
+      "choices": [
+        {"label": "Quant en tens?", "action": "open_shop", "vendor": "carretera_benigno"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "bomba": {
+      "speaker": "En Benigno",
+      "text": "Fa quinze dies que tus. L'omplim a galledes i la meitat se'n va per terra. L'últim que va dir que en sabia, la va deixar pitjor.\n\nArregla-la i t'emportes els bidons del darrere. Espatlla-la i no cal que en parlem més.",
+      "choices": [
+        {"label": "Aparta el llum, que no hi veig.", "check": {"attr": "mecanica", "min": 14}, "effects": [], "next": "arreglada", "next_fail": "espatllada"},
+        {"label": "Millor que no hi toqui.", "next": null}
+      ]
+    },
+    "arreglada": {
+      "speaker": "En Benigno",
+      "text": "Escolta això. Escolta! Sembla que ronqui un gat.\n\nUn tracte és un tracte. Els bidons del costat del dipòsit són teus. Digues als nois que t'ho he dit jo.",
+      "effects": [{"flag": "carretera_bomba"}, {"flag": "carretera_permis"}],
+      "choices": [
+        {"label": "Un plaer.", "next": null}
+      ]
+    },
+    "espatllada": {
+      "speaker": "En Benigno",
+      "text": "Això que ha sonat era meu.\n\nNo. No diguis res. Compra o fes camí, però aparta't de la bomba.",
+      "effects": [{"flag": "carretera_bomba"}],
+      "choices": [
+        {"label": "Quant en tens?", "action": "open_shop", "vendor": "carretera_benigno"},
+        {"label": "Ja me'n vaig.", "next": null}
+      ]
+    },
+    "amenaca": {
+      "speaker": "En Benigno",
+      "text": "Mira al teu voltant. Un, dos, i jo, que compto doble. I tots tres sabem cap on no s'ha de disparar.\n\nTu, en canvi, no ho saps. Vols que continuem parlant de preus?",
+      "choices": [
+        {"label": "Era una broma. Quant en tens?", "action": "open_shop", "vendor": "carretera_benigno"},
+        {"label": "Avui tanqueu.", "action": "combat"},
+        {"label": "Ja me'n vaig.", "next": null}
+      ]
+    },
+    "soci": {
+      "speaker": "En Benigno",
+      "text": "Ronca com un gat, eh? Si mai et canses de caminar, aquí sempre hi ha feina i mai no hi ha dutxa.",
+      "choices": [
+        {"label": "Quant en tens?", "action": "open_shop", "vendor": "carretera_benigno"},
+        {"label": "Adéu, Benigno.", "next": null}
+      ]
+    }
+  }
+}

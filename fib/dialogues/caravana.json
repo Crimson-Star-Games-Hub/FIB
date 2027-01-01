@@ -1,0 +1,106 @@
+{
+  "npc_id": "caravana",
+  "display_name": "Traginer",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Traginer",
+      "text": "Si vols pujar, hi ha un racó entre els sacs. Si només vols mirar, no toquis les cordes.",
+      "choices": [
+        {"label": "Vull anar a una altra ciutat.", "effects": [{"discover_location": "ciudad_caos"}], "action": "open_caravan"},
+        {"label": "Què portes per vendre?", "action": "open_shop", "vendor": "caravana"},
+        {"label": "Quant cobreu?", "next": "preu"},
+        {"label": "Quant s'hi triga?", "next": "cami"},
+        {"label": "Busqueu algú per repartir?", "condition": {"all": [{"scene": "caos_arrabal"}, {"flag": "albarans_encarrec", "value": false}]}, "next": "albarans"},
+        {"label": "Porto un albarà per signar.", "condition": {"all": [{"scene": "granada"}, {"flag": "albarans_encarrec"}, {"flag": "albara_granada", "value": false}]}, "effects": [{"flag": "albara_granada"}], "next": "albara_granada"},
+        {"label": "Porto un albarà per signar.", "condition": {"all": [{"scene": "zaragoza"}, {"flag": "albarans_encarrec"}, {"flag": "albara_zaragoza", "value": false}]}, "effects": [{"flag": "albara_zaragoza"}], "next": "albara_zaragoza"},
+        {"label": "Porto un albarà per signar.", "condition": {"all": [{"scene": "m_zero"}, {"flag": "albarans_encarrec"}, {"flag": "albara_m_zero", "value": false}]}, "effects": [{"flag": "albara_m_zero"}], "next": "albara_m_zero"},
+        {"label": "Ja els tinc tots tres signats.", "condition": {"all": [{"scene": "caos_arrabal"}, {"flag": "albara_granada"}, {"flag": "albara_zaragoza"}, {"flag": "albara_m_zero"}, {"flag": "albarans_cobrats", "value": false}]}, "next": "albarans_fets"},
+        {"label": "De qui és la camioneta del carrer?", "condition": {"all": [{"scene": "granada"}, {"flag": "camioneta_engegada", "value": false}]}, "next": "camioneta"},
+        {"label": "I aquell camió de la plaça?", "condition": {"all": [{"scene": "m_zero"}, {"flag": "camio_engegat", "value": false}]}, "next": "camio"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "albarans": {
+      "speaker": "Traginer",
+      "text": "Tenim una furgoneta aturada perquè no ens fiem de ningú que la vulgui conduir. Tres albarans: Granada, Zaragoza i M-Zero. Que te'ls signin els companys d'allà i tornes.\n\nSi tornes, la furgoneta és teva. Els que no tornen no ens la demanen.",
+      "choices": [
+        {"label": "Dona-me'ls.", "effects": [{"flag": "albarans_encarrec"}, {"discover_location": "granada"}, {"discover_location": "zaragoza"}, {"discover_location": "m_zero"}], "next": "albarans_consell"},
+        {"label": "Massa quilòmetres per a mi.", "next": null}
+      ]
+    },
+    "albarans_consell": {
+      "speaker": "Traginer",
+      "text": "No els dobleguis. A Zaragoza miren molt els plecs.",
+      "choices": [
+        {"label": "Vull anar a una altra ciutat.", "action": "open_caravan"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "albara_granada": {
+      "speaker": "Traginer",
+      "text": "Signo aquí? I aquí? I això què és, una taca d'oli o el segell? Tant és. Signat.",
+      "choices": [
+        {"label": "Gràcies.", "next": null}
+      ]
+    },
+    "albara_zaragoza": {
+      "speaker": "Traginer",
+      "text": "Una cantonada doblegada. Te la deixo passar, però ho apunto.\n\nSignat, datat i amb testimoni. El testimoni és el burro.",
+      "choices": [
+        {"label": "Gràcies.", "next": null}
+      ]
+    },
+    "albara_m_zero": {
+      "speaker": "Traginer",
+      "text": "Signo de pressa, que aquí paper que veuen, paper que cremen. Amaga-te'l abans de creuar la plaça.",
+      "choices": [
+        {"label": "Gràcies.", "next": null}
+      ]
+    },
+    "albarans_fets": {
+      "speaker": "Traginer",
+      "text": "Granada, Zaragoza, M-Zero. Tres firmes i cap forat de bala. He perdut una aposta per culpa teva.\n\nLa furgoneta és aquí mateix, a l'entrada. Tira una mica cap a l'esquerra. Com tots.",
+      "effects": [{"flag": "albarans_cobrats"}, {"claim_quest_reward": "tres_albarans"}, {"give_vehicle": "furgoneta"}],
+      "choices": [
+        {"label": "La cuidaré.", "next": null}
+      ]
+    },
+    "camioneta": {
+      "speaker": "Traginer",
+      "text": "D'un que venia taronges i ja no en ven. La filla és aquí al costat, al repartiment. La Manuela.\n\nJo hi parlaria abans d'obrir-li el capó. Aquell motor se sent des del taulell.",
+      "text_variants": [
+        {"condition": {"flag": "granada_manuela_mort"}, "text": "D'un que venia taronges i ja no en ven. La filla tampoc no hi és. Si l'engegues, és teva."},
+        {"condition": {"flag": "camioneta_permis"}, "text": "Teva, em sembla. La Manuela ja m'ho ha dit. Al motor no li ha dit res ningú."}
+      ],
+      "choices": [
+        {"label": "Hi faré un cop d'ull.", "next": null}
+      ]
+    },
+    "camio": {
+      "speaker": "Traginer",
+      "text": "La Horda el va guanyar no sé on i el va remolcar fins aquí amb bous. D'engegar-lo no n'han sabut mai, i de demanar ajuda, tampoc.\n\nQui l'arrenqui se'l queda: el que es mou no els agrada.",
+      "choices": [
+        {"label": "Hi faré un cop d'ull.", "next": null}
+      ]
+    },
+    "preu": {
+      "speaker": "Traginer",
+      "text": "Per quilòmetre, com tothom. Qui no pot pagar ve d'escorta: camina al costat del camió, porta l'arma a la mà i no dorm.\n\nHi arriben. Frescos, no.",
+      "choices": [
+        {"label": "Vull anar a una altra ciutat.", "effects": [{"discover_location": "ciudad_caos"}], "action": "open_caravan"},
+        {"label": "Quant s'hi triga?", "next": "cami"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "cami": {
+      "speaker": "Traginer",
+      "text": "El camió va al pas dels que caminen, i de nit parem. Mig dia si és a prop, més d'un si no.\n\nSi tens algú que t'espera, compta-hi les hores abans de pujar. Jo no giro cua.",
+      "choices": [
+        {"label": "Vull anar a una altra ciutat.", "effects": [{"discover_location": "ciudad_caos"}], "action": "open_caravan"},
+        {"label": "Quant cobreu?", "next": "preu"},
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

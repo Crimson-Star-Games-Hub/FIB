@@ -3,16 +3,13 @@ extends RefCounted
 ## surt de l'extrem est de l'esplanada industrial (z ≈ 76) fins a un control
 ## de carretera amb pòrtic de formigó, garita i barrera.
 ##
-## Fins que no es mostra l'epíleg de la Successió (`caos_desbloquejat`), la
-## barrera és baixada, té col·lisió i el trigger de sortida no deixa passar.
-## En desbloquejar-se, la barrera s'aixeca i el pas queda obert cap a
-## `caos_arrabal` (arribada `caos_arrabal_from_raso`). La tornada des del
-## districte col·loca el jugador a l'oest del control (`raso_from_ciudad_caos`).
+## El pas és obert des del primer dia: la barrera és sempre alçada i s'hi va a peu cap a
+## Ciudad Caos, amb el mateix cost que des del mapa. Qui en torna, o s'ho repensa a la porta, queda a
+## l'oest del control (`raso_from_ciudad_caos`).
 
 const EXIT_TRIGGER_SCRIPT := preload("res://scripts/scene_exit_trigger.gd")
 const PBR_LIBRARY := preload("res://scripts/pbr_material_library.gd")
 const HERO_MATERIALS := preload("res://scripts/hero_material_library.gd")
-const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const TERRAIN_SCRIPT := preload("res://scripts/raso_terrain.gd")
 
 const ROAD_Z := 76.0
@@ -38,7 +35,6 @@ const BARRIER_Z0 := 72.9
 const BARRIER_LENGTH := 6.0
 const BARRIER_Y := 1.15
 const BARRIER_OPEN_ANGLE := -1.32
-const BARRIER_OPEN_TIME := 0.9
 
 const HUT_POS := Vector3(72.6, 0.0, 82.0)
 const HUT_W := 3.2
@@ -48,9 +44,8 @@ const HUT_SIGN := "CONTROL DE ACCESO"
 
 const TRIGGER_X := 80.0
 const TRIGGER_SIZE := Vector3(1.8, 4.0, 6.4)
-const TRIGGER_TITLE := "CIUDAD CAOS"
-const TRIGGER_ARRIVAL := &"caos_arrabal_from_raso"
-const UNLOCK_FLAG := "caos_desbloquejat"
+const ROAD_TO := &"ciudad_caos"
+const TURN_BACK := &"raso_from_ciudad_caos"
 
 const PUDDLES := [
 	[71.4, 75.3, 1.05, 0.55], [74.6, 77.1, 1.2, 0.58], [77.8, 75.2, 0.9, 0.48],
@@ -58,9 +53,6 @@ const PUDDLES := [
 
 var _w
 var _rng := RandomNumberGenerator.new()
-var _barrier_pivot: Node3D
-var _barrier_body: StaticBody3D
-var _barrier_unlocked := false
 
 
 func _init(world) -> void:
@@ -77,7 +69,6 @@ func build() -> void:
 	_build_barrier(root)
 	_build_puddles(root)
 	_build_exit_trigger(root)
-	_connect_unlock()
 
 
 # ============================================================================
@@ -220,7 +211,7 @@ func _build_arch_and_hut(root: Node3D) -> void:
 
 
 # ============================================================================
-#  Barrera llevadissa
+#  Barrera llevadissa, sempre alçada
 # ============================================================================
 
 func _build_barrier(root: Node3D) -> void:
@@ -233,16 +224,17 @@ func _build_barrier(root: Node3D) -> void:
 	# Pal fix de la barrera, a la vora nord de la calçada.
 	_w._mesh_box(Vector3(0.28, 1.55, 0.28), Vector3(BARRIER_X, 0.78, BARRIER_Z0 - 0.15),
 		steel, Vector3.ZERO, barrier)
-	_barrier_pivot = Node3D.new()
-	_barrier_pivot.name = "PivotBarrera"
-	_barrier_pivot.position = Vector3(BARRIER_X, BARRIER_Y, BARRIER_Z0)
-	barrier.add_child(_barrier_pivot)
+	var pivot := Node3D.new()
+	pivot.name = "PivotBarrera"
+	pivot.position = Vector3(BARRIER_X, BARRIER_Y, BARRIER_Z0)
+	pivot.rotation.x = BARRIER_OPEN_ANGLE
+	barrier.add_child(pivot)
 	_w._mesh_box(Vector3(0.16, 0.18, BARRIER_LENGTH),
-		Vector3(0.0, 0.0, BARRIER_LENGTH * 0.5), arm_mat, Vector3.ZERO, _barrier_pivot)
+		Vector3(0.0, 0.0, BARRIER_LENGTH * 0.5), arm_mat, Vector3.ZERO, pivot)
 	# Contrapès i llum d'avís vermella.
 	var iron := PBR_LIBRARY.make(&"rust")
 	_w._mesh_box(Vector3(0.24, 0.28, 0.55), Vector3(0.0, 0.0, -0.3),
-		iron, Vector3.ZERO, _barrier_pivot)
+		iron, Vector3.ZERO, pivot)
 	var beacon := OmniLight3D.new()
 	beacon.name = "LlumAvisBarrera"
 	beacon.position = Vector3(BARRIER_X, 2.35, BARRIER_Z0)
@@ -251,46 +243,7 @@ func _build_barrier(root: Node3D) -> void:
 	beacon.omni_range = 4.5
 	beacon.shadow_enabled = false
 	barrier.add_child(beacon)
-	# Col·lisió de la barrera mentre és baixada.
-	_barrier_body = StaticBody3D.new()
-	_barrier_body.name = "ColisioBarrera"
-	_barrier_body.position = Vector3(BARRIER_X, 1.0, ROAD_Z)
-	root.add_child(_barrier_body)
-	_w._add_collision(_barrier_body, Vector3(0.34, 1.5, BARRIER_LENGTH))
 
-
-func _connect_unlock() -> void:
-	var dm: Node = _w.get_node_or_null("/root/DialogueManager")
-	if dm == null:
-		return
-	if bool(dm.get_flag(UNLOCK_FLAG, false)):
-		_open_barrier(false)
-		return
-	if dm.has_signal("flag_changed") \
-			and not dm.flag_changed.is_connected(_on_flag_changed):
-		dm.flag_changed.connect(_on_flag_changed)
-
-
-func _on_flag_changed(flag: String, value: Variant) -> void:
-	if flag == UNLOCK_FLAG and bool(value):
-		_open_barrier(true)
-
-
-func _open_barrier(animated: bool) -> void:
-	if _barrier_unlocked:
-		return
-	_barrier_unlocked = true
-	if is_instance_valid(_barrier_body):
-		_barrier_body.queue_free()
-		_barrier_body = null
-	if _barrier_pivot == null:
-		return
-	if animated and _barrier_pivot.is_inside_tree():
-		var tween := _barrier_pivot.create_tween()
-		tween.tween_property(_barrier_pivot, "rotation:x",
-			BARRIER_OPEN_ANGLE, BARRIER_OPEN_TIME).set_trans(Tween.TRANS_SINE)
-	else:
-		_barrier_pivot.rotation.x = BARRIER_OPEN_ANGLE
 
 
 # ============================================================================
@@ -310,10 +263,8 @@ func _build_puddles(root: Node3D) -> void:
 func _build_exit_trigger(root: Node3D) -> void:
 	var trigger = EXIT_TRIGGER_SCRIPT.new()
 	trigger.name = "SortidaCiutatCaos"
-	trigger.scene_path = SceneTransitionsScript.scene_path("caos_arrabal")
-	trigger.transition_title = TRIGGER_TITLE
-	trigger.arrival_id = TRIGGER_ARRIVAL
-	trigger.required_flag = &"caos_desbloquejat"
+	trigger.road_to = ROAD_TO
+	trigger.arrival_id = TURN_BACK
 	trigger.size = TRIGGER_SIZE
 	var y := float(TERRAIN_SCRIPT.ground_y(TRIGGER_X, ROAD_Z))
 	trigger.position = Vector3(TRIGGER_X, y + TRIGGER_SIZE.y * 0.5, ROAD_Z)

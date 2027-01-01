@@ -1,0 +1,17 @@
+{
+  "title": "Quatre a la cuneta",
+  "modes": ["vehicle"],
+  "nodes": {
+    "inici": {
+      "text": "Una dona amb un farcell, un vell que s'aguanta amb un pal i dues criatures. No fan cap gest. Només miren el cotxe com qui mira ploure.\n\nQuan frenes, la dona es posa davant dels petits.",
+      "choices": [
+        {"label": "Portar-los fins al poble més proper.", "effects": [{"litres": -2}, {"hours": 1}], "next": "portats"},
+        {"label": "Donar-los menjar.", "effects": [{"take_item": "racio"}], "next": "menjar"},
+        {"label": "Passar de llarg.", "next": "llarg"}
+      ]
+    },
+    "portats": {"text": "«El meu germà tenia un cotxe», diu el vell, i ja no diu res més en tot el camí. En baixar, la dona et posa un paquet a la mà i no accepta que l'hi tornis.", "effects": [{"item": "banda_medicinal"}, {"xp": 20, "once": "xp_viatge_familia"}]},
+    "menjar": {"text": "La petita parteix la ració en quatre trossos i els compara abans de repartir-los. «No vagis pel barranc», et diu la dona. «Hi ha gent que espera cotxes.»\n\nLi fas cas.", "effects": [{"xp": 15, "once": "xp_viatge_familia"}]},
+    "llarg": {"text": "Al retrovisor es fan petits. Cap dels quatre no s'ha girat a mirar com marxes."}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "La gasolinera del Pou",
+  "type": "lloc",
+  "modes": ["vehicle", "peu"],
+  "nodes": {
+    "inici": {
+      "text": "Veus una gasolinera amb la marquesina sencera. A sota hi crema un bidó, i al costat del bidó hi ha tres homes que ja fa estona que et miren.\n\nUn alça la mà. No és ben bé una salutació: és un preu.",
+      "choices": [
+        {"label": "Aturar-t'hi.", "scene": "gasolinera", "next": "marxa"},
+        {"label": "Seguir endavant.", "next": null}
+      ]
+    },
+    "marxa": {"text": "La marquesina es fa petita darrere teu. És l'últim sostre dret que veuràs en una bona estona."}
+  }
+}

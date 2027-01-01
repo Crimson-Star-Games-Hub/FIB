@@ -1,0 +1,20 @@
+{
+  "title": "Algú al marge",
+  "modes": ["vehicle", "peu", "caravana"],
+  "nodes": {
+    "inici": {
+      "text": "Un home jove, assegut contra una fita, s'aguanta la cuixa amb totes dues mans. Entre els dits li surt sang fosca.\n\n«No és res», diu, i es posa més blanc.",
+      "choices": [
+        {"label": "Tancar-li la ferida amb el que hi ha.", "check": {"attr": "medicina", "min": 12}, "next": "cosit", "next_fail": "mal_cosit"},
+        {"label": "Embenar-lo.", "effects": [{"take_item": "banda_medicinal"}], "next": "embenat"},
+        {"label": "Quedar-te amb ell fins que passi algú.", "effects": [{"hours": 4}], "next": "espera"},
+        {"label": "Deixar-lo allà.", "next": "deixat"}
+      ]
+    },
+    "cosit": {"text": "Fil bullit, mans netes i un pal perquè el mossegui. En acabar, s'aixeca, prova la cama i es posa a riure d'espant.\n\nEt fa agafar la bossa. «A casa meva no em deixarien tornar si no t'ho donés.»", "effects": [{"vaines": 35}, {"item": "racio"}]},
+    "mal_cosit": {"text": "La sang s'atura, però ell es desmaia a mitja feina i, quan es desperta, et dona un cop de puny abans de recordar qui ets. Demana perdó tres vegades. La cama no li quedarà bé.", "effects": [{"wound": 0.06}]},
+    "embenat": {"text": "Aguantarà fins al poble. Et dona el que porta a la butxaca i t'agafa la mà més estona del que cal.", "effects": [{"vaines": 20}, {"xp": 15, "once": "xp_viatge_ferit"}]},
+    "espera": {"text": "Parla tota l'estona per no adormir-se: d'una noia, d'una mula, d'una casa amb pou. Al final passa un carro que el coneix.", "effects": [{"xp": 20, "once": "xp_viatge_ferit"}]},
+    "deixat": {"text": "«És igual», diu quan ja has marxat. No saps si t'ho deia a tu."}
+  }
+}

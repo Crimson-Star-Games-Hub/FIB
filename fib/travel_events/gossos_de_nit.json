@@ -1,0 +1,21 @@
+{
+  "title": "Ulls a la fosca",
+  "modes": ["peu"],
+  "hours": [19, 7],
+  "nodes": {
+    "inici": {
+      "text": "Fa estona que et segueixen. No borden: només se'n sent la respiració, primer a la dreta i ara també a l'esquerra.\n\nQuan t'atures, ells s'aturen.",
+      "choices": [
+        {"label": "Fer-te gran i cridar.", "check": {"attr": "violencia", "min": 12}, "next": "fugen", "next_fail": "mossegada"},
+        {"label": "Llençar-los menjar i seguir caminant.", "effects": [{"take_item": "racio"}], "next": "menjar"},
+        {"label": "Enfilar-te a un arbre i esperar el dia.", "effects": [{"hours": 5}], "next": "arbre"},
+        {"label": "Córrer.", "chance": 0.35, "next": "lliure", "next_fail": "mossegada"}
+      ]
+    },
+    "fugen": {"text": "El primer abaixa el cap. Els altres miren què fa el primer. Quan fas un pas endavant, ja no hi ha ningú a la fosca."},
+    "mossegada": {"text": "El més vell se t'agafa a la cama i no la deixa anar fins que li claves un cop de pedra. Els altres se'n van amb ell. Tu te'n vas coix.", "effects": [{"wound": 0.2}]},
+    "menjar": {"text": "Els sents barallar-se pel paper d'embolicar. Quan acaben, tu ja ets lluny."},
+    "arbre": {"text": "Seuen a sota i esperen. A trenc d'alba n'hi ha un que badalla, s'aixeca i se'n va, i els altres el segueixen com si tornessin de la feina."},
+    "lliure": {"text": "Saltes un marge sense saber què hi ha a sota. Hi ha terra. Els gossos es queden a dalt, pensant-s'ho."}
+  }
+}

@@ -10,6 +10,7 @@ extends SceneTree
 ## Sortida: una línia per escena i una línia per cada conflicte. Codi 1 si n'hi ha.
 
 const SCENES := [
+	["Carretera", "res://scenes/carretera.tscn"],
 	["mansió", "res://scenes/main.tscn"],
 	["hospital", "res://scenes/game.tscn"],
 	["El Raso", "res://scenes/raso.tscn"],

@@ -1639,6 +1639,7 @@ func _build_car(pos: Vector3, yaw: float, wrecked: bool, parent: Node3D) -> Node
 	body.position = Vector3(0.0, 0.78, 0.0)
 	car.add_child(body)
 	_add_collision(body, Vector3(1.85, 1.25, 4.2))
+	FuelSiphon.attach(car)
 	return car
 
 

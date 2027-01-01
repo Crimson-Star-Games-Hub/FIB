@@ -9,6 +9,9 @@ const LOOT_CONTAINER := preload("res://scripts/loot_container.gd")
 const FLOOR_H := 3.4
 ## Alçada de la pantalla de les consoles, que és on s'han de mirar.
 const CONSOLE_SCREEN_HEIGHT := 0.95
+## Combustible que encara es pot fer servir, al peu dels bidons de la sala de generadors.
+const FUEL_LITRES := 8
+const FUEL_POSITION := Vector3(15.9, 0.02, -4.6)
 
 var _world: Node3D
 var _flicker_lights: Array
@@ -269,6 +272,12 @@ func build_generator_room_dressing() -> void:
 	_hero(root, "generator", Vector3(12.0, 0.0, 0.5), 0.0, 1.0, true)
 	# Dipòsit horitzontal, barrils, escala i runa.
 	_hero(root, "fuel_tank", Vector3(17.0, 0.0, 4.15), -90.0, 1.0, true)
+	var fuel := ItemPickup.new()
+	fuel.item_id = VehicleCatalog.FUEL_ID
+	fuel.count = FUEL_LITRES
+	fuel.persistent_id = &"bunker_combustible"
+	fuel.position = FUEL_POSITION
+	root.add_child(fuel)
 	_hero(root, "fuel_barrel", Vector3(16.5, 0.0, -5.2), 10.0, 1.0, true)
 	_hero(root, "fuel_barrel", Vector3(17.2, 0.0, -4.9), -30.0, 1.0, true)
 	_hero(root, "fuel_barrel", Vector3(16.7, 0.0, -4.4), 55.0, 1.0, true)

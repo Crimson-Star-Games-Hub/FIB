@@ -58,6 +58,9 @@ func _init() -> void:
 	}
 	provincial = &"ciudad_caos"
 	default_arrival = &"caos_arrabal_from_raso"
+	caravan = {"position": Vector3(8.5, 0.05, 38.5), "yaw": PI * 0.5, "look": 6106}
+	parking = {"position": Vector3(-3.5, 0.0, 38.5), "yaw": 0.0}
+	parking_more = [[-8.5, 0.0, 38.0, 0.0], [-8.5, 0.0, 30.0, 0.0], [10.0, 0.0, 31.0, 0.0], [14.0, 0.0, 26.5, 0.0], [-12.5, 0.0, 26.0, 0.0]]
 
 	map = {
 		"name": "Ciudad Caos · El Arrabal",
@@ -74,10 +77,6 @@ func _init() -> void:
 		# (sud del districte) mirant cap al nord, i en torna a El Raso cap a la
 		# carretera de llevant.
 		"caos_arrabal_from_raso": {
-			"position": Vector3(0.0, 0.2, 40.5),
-			"yaw": 0.0,
-		},
-		"caos_arrabal_from_epilogue": {
 			"position": Vector3(0.0, 0.2, 40.5),
 			"yaw": 0.0,
 		},

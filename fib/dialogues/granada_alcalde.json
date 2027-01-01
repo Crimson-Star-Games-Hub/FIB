@@ -1,0 +1,337 @@
+{
+  "npc_id": "granada_alcalde",
+  "display_name": "Alcalde",
+  "start_node": "cua",
+  "condition_start": [
+    {
+      "condition": {
+        "flag": "granada_alcalde_rebut"
+      },
+      "node": "rebut"
+    }
+  ],
+  "nodes": {
+    "cua": {
+      "speaker": "Alcalde",
+      "text": "Tu. Collons. Si has fet tot aquest camí per demanar-me diners, agafa número.\n\nJo tinc el 4.112. Van pel 37.",
+      "text_variants": [
+        {
+          "condition": {
+            "reward_pending": "torn_granada"
+          },
+          "text": "Han cantat un número i m'han mirat a mi. Què has fet?"
+        },
+        {
+          "condition": {
+            "flag": "granada_torn_cobrat"
+          },
+          "text": "Sóc el 38. M'hi he hagut d'acostumar, com qui estrena sabates."
+        },
+        {
+          "condition": {
+            "flag": "granada_torn_encarrec"
+          },
+          "text": "Van pel 37. Encara. Crec que el 37 s'ha mort i no ho volen dir."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Què hi fas, aquí?",
+          "next": "que_fas"
+        },
+        {
+          "label": "Et puc ajudar amb el número.",
+          "condition": {
+            "flag": "granada_torn_encarrec",
+            "value": false
+          },
+          "next": "encarrec"
+        },
+        {
+          "label": "Ja et rebran.",
+          "condition": {
+            "all": [
+              {
+                "reward_pending": "torn_granada"
+              },
+              {
+                "flag": "granada_torn_via",
+                "value": "autoritat"
+              }
+            ]
+          },
+          "next": "fet"
+        },
+        {
+          "label": "Ja et rebran.",
+          "condition": {
+            "all": [
+              {
+                "reward_pending": "torn_granada"
+              },
+              {
+                "any": [
+                  {
+                    "flag": "granada_torn_via",
+                    "value": "angustias"
+                  },
+                  {
+                    "flag": "granada_torn_via",
+                    "value": "maquina"
+                  },
+                  {
+                    "flag": "granada_torn_via",
+                    "value": "mort"
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "vaines": 60
+            }
+          ],
+          "next": "fet"
+        },
+        {
+          "label": "Com va anar el viatge?",
+          "next": "viatge"
+        },
+        {
+          "label": "Vols saber com està El Raso?",
+          "next": "raso"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "que_fas": {
+      "speaker": "Alcalde",
+      "text": "Tinc una cosa per dir al Consell. El Consell té una màquina que dóna números.\n\nDeu anys fent esperar gent al meu passadís. No riguis.",
+      "choices": [
+        {
+          "label": "Quina cosa?",
+          "next": "quina_cosa"
+        },
+        {
+          "label": "No ric.",
+          "next": "cua"
+        }
+      ]
+    },
+    "quina_cosa": {
+      "speaker": "Alcalde",
+      "text": "Una que no es diu asseguts en un banc, amb una senyora escoltant.\n\nNi dempeus. Ni a tu.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "granada_angustias_mort"
+          },
+          "text": "Una que no es diu asseguts en un banc. Ni dempeus. Ni a tu."
+        }
+      ],
+      "choices": [
+        {
+          "label": "D'acord.",
+          "next": "cua"
+        }
+      ]
+    },
+    "viatge": {
+      "speaker": "Alcalde",
+      "text": "Amb la caravana, entre sacs de farina. Vaig pagar per anar assegut, i assegut vaig anar: damunt d'una gàbia de gallines.\n\nCap dron. Una gallina em va mirar malament a l'altura de Lorca. Li vaig aguantar la mirada.",
+      "choices": [
+        {
+          "label": "I qui va guanyar?",
+          "next": "cua"
+        }
+      ]
+    },
+    "raso": {
+      "speaker": "Alcalde",
+      "text": "No m'expliquis res trist, que ja tinc la màquina.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "anarquia_raso"
+          },
+          "text": "No mana ningú? Ningú de ningú?\n\nDeu anys, collons. No els ha durat ni l'olor."
+        },
+        {
+          "condition": {
+            "flag": "govern_raso",
+            "value": "carlos"
+          },
+          "text": "En Carlos. Bé. Farà les mateixes coses que jo, però demanant perdó.\n\nNo li diguis que he preguntat."
+        },
+        {
+          "condition": {
+            "flag": "govern_raso",
+            "value": "andres"
+          },
+          "text": "El rector? Al meu despatx?\n\nEspero que hagi trobat l'ampolla del segon calaix. Li farà més servei que resar."
+        },
+        {
+          "condition": {
+            "flag": "govern_raso",
+            "value": "garcia"
+          },
+          "text": "El Doctor. Amb votacions, segur. Mà alçada i caldo per a tothom.\n\nEs moriran d'avorriment, però es moriran de vells. No està malament."
+        },
+        {
+          "condition": {
+            "flag": "govern_raso",
+            "value": "vandalo"
+          },
+          "text": "En Javier.\n\nEm va costar deu anys treure'ls d'allà. Dóna'm un moment. No, no me'n donis cap, parla d'una altra cosa."
+        },
+        {
+          "condition": {
+            "flag": "successio_resolta",
+            "value": false
+          },
+          "text": "Encara discuteixen qui seu a la meva cadira? La pota del darrere balla. Que ho descobreixin sols."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Això és tot.",
+          "next": "cua"
+        }
+      ]
+    },
+    "encarrec": {
+      "speaker": "Alcalde",
+      "text": "Tu pots entrar i sortir, i jo si m'aixeco perdo el banc. Escolta'm bé.\n\nVull que cantin el meu número aquesta setmana, no d'aquí a dotze anys. Com ho facis és cosa teva. Però el meu nom no surt enlloc.\n\nCent cinquanta Vaines. I si ningú pregunta qui sóc, una mica més.",
+      "choices": [
+        {
+          "label": "Parlaré amb qui faci falta.",
+          "effects": [
+            {
+              "flag": "granada_torn_encarrec"
+            }
+          ],
+          "next": "encarrec_pista"
+        },
+        {
+          "label": "Espera com tothom.",
+          "next": "cua"
+        }
+      ]
+    },
+    "encarrec_pista": {
+      "speaker": "Alcalde",
+      "text": "La que mana aquí és la registradora, la de la porta. No la miris massa: es pensa que tens por i et parla més a poc a poc.\n\nI aquesta senyora del costat té el 38. No me'l vol vendre. Ho he provat.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "granada_angustias_mort"
+          },
+          "text": "La que mana aquí és la registradora, la de la porta. No la miris massa: es pensa que tens por i et parla més a poc a poc."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Hi vaig.",
+          "next": null
+        }
+      ]
+    },
+    "fet": {
+      "speaker": "Alcalde",
+      "text": "El 38? La senyora? Li vaig oferir dues-centes Vaines i em va dir que no li agradava com seia.\n\nTé. T'has guanyat fins a l'última.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "granada_torn_via",
+            "value": "autoritat"
+          },
+          "text": "Que els has dit què? Que porto drons al darrere?\n\nTé els teus cent cinquanta. Per la resta em pagues tu a mi, perquè ara dormiré amb les sabates posades."
+        },
+        {
+          "condition": {
+            "flag": "granada_torn_via",
+            "value": "maquina"
+          },
+          "text": "La màquina ha escopit un 38 amb el meu nom de fila. I mira que no n'hi he donat cap.\n\nNo vull saber com ho has fet. Té, i el que et vaig dir a part."
+        },
+        {
+          "condition": {
+            "flag": "granada_torn_via",
+            "value": "mort"
+          },
+          "text": "El número d'una morta.\n\nNo diguis res. Té. Hi ha coses que es cobren sense comptar-les."
+        }
+      ],
+      "effects": [
+        {
+          "claim_quest_reward": "torn_granada"
+        },
+        {
+          "flag": "granada_torn_cobrat"
+        }
+      ],
+      "choices": [
+        {
+          "label": "A reveure.",
+          "next": null
+        }
+      ]
+    },
+    "rebut": {
+      "speaker": "Alcalde",
+      "text": "M'han escoltat. Una hora i deu minuts, amb traducció. M'han donat les gràcies.\n\nI un altre número.",
+      "choices": [
+        {
+          "label": "Quin?",
+          "next": "rebut_quin"
+        },
+        {
+          "label": "Vols saber com està El Raso?",
+          "next": "raso_dret"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "rebut_quin": {
+      "speaker": "Alcalde",
+      "text": "El 4.113.\n\nEspero dret. El banc ja m'ha vist prou.",
+      "choices": [
+        {
+          "label": "I què els has dit?",
+          "next": "rebut_que"
+        },
+        {
+          "label": "Sort.",
+          "next": null
+        }
+      ]
+    },
+    "rebut_que": {
+      "speaker": "Alcalde",
+      "text": "El que havia vingut a dir. Ara ho han de creure, i això ho fan per torns.\n\nQuan sàpiga més, ja em trobaràs. O et trobaré jo, que et busca menys gent.",
+      "choices": [
+        {
+          "label": "Fins aleshores.",
+          "next": null
+        }
+      ]
+    },
+    "raso_dret": {
+      "speaker": "Alcalde",
+      "text": "Un altre dia. Avui ja he fet prou política.",
+      "choices": [
+        {
+          "label": "D'acord.",
+          "next": "rebut"
+        }
+      ]
+    }
+  }
+}

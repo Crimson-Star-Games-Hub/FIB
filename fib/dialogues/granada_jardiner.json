@@ -1,0 +1,91 @@
+{
+  "npc_id": "granada_jardiner",
+  "drone_topic": "ignorant",
+  "display_name": "Ziryab",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Ziryab",
+      "text": "Trepitja per la pedra, sisplau. L'herba encara no et coneix.",
+      "choices": [
+        {
+          "label": "Què hi cultives?",
+          "next": "cultives"
+        },
+        {
+          "label": "Per què vigileu tant les llavors?",
+          "condition": {
+            "flag": "granada_llavors_encarrec"
+          },
+          "next": "llavors"
+        },
+        {
+          "label": "Et tracten bé, els de dalt?",
+          "next": "dalt"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "cultives": {
+      "speaker": "Ziryab",
+      "text": "Tarongers. L'aigua ve de la muntanya, passa per quaranta canals i arriba aquí sense haver discutit amb ningú.\n\nEls Efímers em pregunten quan donaran fruit. Jo els dic que aviat. Per a mi és veritat.",
+      "choices": [
+        {
+          "label": "I per a mi?",
+          "next": "per_a_mi"
+        },
+        {
+          "label": "Són bonics.",
+          "next": "inici"
+        }
+      ]
+    },
+    "per_a_mi": {
+      "speaker": "Ziryab",
+      "text": "Per a tu, queda-te'n l'ombra. Ja n'hi ha.",
+      "choices": [
+        {
+          "label": "Gràcies.",
+          "next": "inici"
+        }
+      ]
+    },
+    "llavors": {
+      "speaker": "Ziryab",
+      "text": "Perquè si les tinguéssiu no vindríeu. Això ho diu el Consell, i el Consell no s'equivoca gaire.\n\nEn aquest hivernacle falten onze pinyols. Ho he comptat tres vegades. Encara no he trobat el moment d'apuntar-ho.",
+      "choices": [
+        {
+          "label": "Potser mai no el trobaràs.",
+          "next": "moment"
+        },
+        {
+          "label": "No en sé res.",
+          "next": "inici"
+        }
+      ]
+    },
+    "moment": {
+      "speaker": "Ziryab",
+      "text": "Tinc molt de temps i molt poca memòria. És una edat difícil.",
+      "choices": [
+        {
+          "label": "Cuida't.",
+          "next": null
+        }
+      ]
+    },
+    "dalt": {
+      "speaker": "Ziryab",
+      "text": "Sóc dels de dalt. Però allà no hi creix res, i jo em trobo millor amb la gent que creix.",
+      "choices": [
+        {
+          "label": "T'entenc.",
+          "next": "inici"
+        }
+      ]
+    }
+  }
+}

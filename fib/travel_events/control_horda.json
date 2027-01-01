@@ -1,0 +1,25 @@
+{
+  "title": "Control de la Horda",
+  "modes": ["vehicle", "caravana"],
+  "provinces": ["m_zero"],
+  "nodes": {
+    "inici": {
+      "text": "Dues furgonetes de costat tanquen el pas. Al sostre d'una hi ha una noia amb un fusell i els peus penjant.\n\n«Peatge», crida l'home de baix. «O diguem-ne respecte, si et cau millor.»",
+      "choices": [
+        {"label": "Pagar.", "effects": [{"spend_vaines": 40}], "next": "pagat"},
+        {"label": "Fer-los apartar.", "check": {"attr": "autoritat", "min": 20}, "next": "aparten", "next_fail": "riuen"},
+        {"label": "Dir que portes un encàrrec dels seus.", "check": {"attr": "astucia", "min": 20}, "next": "encarrec", "next_fail": "descobert"},
+        {"label": "Envestir pel mig i no aixecar el peu.", "modes": ["vehicle"], "chance": 0.4, "next": "envestida", "next_fail": "xoc"},
+        {"label": "Fer mitja volta i esperar la nit.", "effects": [{"hours": 8}], "next": "nit"}
+      ]
+    },
+    "pagat": {"text": "L'home compta les Vaines dues vegades i en llança una a la noia del sostre. «Un que sap viure», diu. Les furgonetes s'obren."},
+    "aparten": {"text": "No aixeques la veu. Dius on vas, i que hi vas ara. La noia deixa de moure els peus.\n\nL'home riu, però s'aparta. Aquí, això val més que les Vaines.", "effects": [{"faction_relation": {"faction": "segona_gran_horda", "delta": 4}}]},
+    "riuen": {"text": "Riuen. Després et fan baixar, i ja no riuen tant. Quan et deixen anar, et falta aire i et sobren blaus.", "effects": [{"wound": 0.2}]},
+    "encarrec": {"text": "Un nom dit de passada, una hora inventada i cara de fer tard. L'home dubta, mira la noia, i la noia arronsa les espatlles.\n\n«Passa, passa. No vull embolics.»"},
+    "descobert": {"text": "«Ah, sí?», diu l'home. «D'en qui?» No era aquell nom. Et fan pagar la mentida amb interessos.", "effects": [{"wound": 0.12}, {"hours": 4}, {"faction_relation": {"faction": "segona_gran_horda", "delta": -5}}]},
+    "envestida": {"text": "Les furgonetes no estaven frenades. Una gira com una porta i l'altra cau a la cuneta amb la noia agafada al sostre, cridant-te una cosa que gairebé sembla una felicitació.", "effects": [{"faction_relation": {"faction": "segona_gran_horda", "delta": -5}}]},
+    "xoc": {"text": "La de l'esquerra sí que estava frenada. Passes, però el volant et ve a la cara i hi ha dos trets que no arribes a comptar.", "effects": [{"wound": 0.3}, {"litres": -3}, {"faction_relation": {"faction": "segona_gran_horda", "delta": -5}}]},
+    "nit": {"text": "Quan es fa fosc encenen un foc, i qui mira el foc no veu la carretera. Passes amb els llums apagats i sense respirar."}
+  }
+}

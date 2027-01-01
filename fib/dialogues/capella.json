@@ -413,7 +413,7 @@
 		{"claim_quest_reward": "successio"}
 	  ],
 	  "choices": [
-		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "andres"}
+		{"label": "Que quedi escrit.", "action": "epilogue", "epilogue": "andres"}
 	  ]
 	},
 	"successio_andres_final_sincer": {
@@ -427,7 +427,7 @@
 		{"claim_quest_reward": "successio"}
 	  ],
 	  "choices": [
-		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "andres"}
+		{"label": "Que quedi escrit.", "action": "epilogue", "epilogue": "andres"}
 	  ]
 	},
 	"successio_andres_final": {
@@ -519,7 +519,7 @@
 		{"claim_quest_reward": "successio"}
 	  ],
 	  "choices": [
-		{"label": "Marxar cap a Ciudad Caos.", "action": "epilogue", "epilogue": "andres"}
+		{"label": "Que quedi escrit.", "action": "epilogue", "epilogue": "andres"}
 	  ]
 	},
 	"reliquiari": {

@@ -83,11 +83,12 @@ func _process(delta: float) -> void:
 # --- Consultes -----------------------------------------------------------------
 
 ## Cert si es pot guardar ara mateix: hi ha personatge, no és la introducció i
-## no està mort.
+## no està mort ni a mig viatge.
 func can_save() -> bool:
 	return not GameState.character_name.is_empty() \
 		and not GameState.first_mission \
 		and GameState.woke_up \
+		and not GameState.road.travelling \
 		and not GameState.is_dead()
 
 
@@ -450,6 +451,7 @@ func _restore_data(data: Dictionary) -> bool:
 	# DayNight: en restaurar-los comprovem si ja ha vençut.
 	if DialogueManager.has_method("resolve_mayor_departure"):
 		DialogueManager.resolve_mayor_departure()
+	TravelDiscovery.migrate(DialogueManager.flags)
 
 	var quests: Dictionary = data.get("quests", {})
 	QuestManager.restore_from_save_data(quests)

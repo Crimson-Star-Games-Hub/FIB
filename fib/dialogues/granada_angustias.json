@@ -1,0 +1,163 @@
+{
+  "npc_id": "granada_angustias",
+  "drone_topic": "ignorant",
+  "display_name": "Doña Angustias",
+  "start_node": "inici",
+  "nodes": {
+    "inici": {
+      "speaker": "Doña Angustias",
+      "text": "Seu, seu. Aquest senyor no mossega. Només ho diu.",
+      "text_variants": [
+        {
+          "condition": {
+            "flag": "granada_torn_via",
+            "value": "angustias"
+          },
+          "text": "Baixa la veu, que fan la novel·la. Ara ve quan ell torna i ella ja s'ha casat amb el del fanal."
+        },
+        {
+          "condition": {
+            "flag": "granada_alcalde_hi_es",
+            "value": false
+          },
+          "text": "Seu, seu. El banc és de tothom. El tros de l'ombra és meu."
+        },
+        {
+          "condition": {
+            "any": [
+              {
+                "flag": "granada_alcalde_mort"
+              },
+              {
+                "flag": "granada_alcalde_rebut"
+              }
+            ]
+          },
+          "text": "Seu, seu. Ara torno a tenir banc per a mi sola. No és tan bo com sembla."
+        }
+      ],
+      "choices": [
+        {
+          "label": "M'han dit que tens el 38.",
+          "condition": {
+            "all": [
+              {
+                "flag": "granada_torn_encarrec"
+              },
+              {
+                "flag": "granada_torn_fet",
+                "value": false
+              }
+            ]
+          },
+          "next": "numero"
+        },
+        {
+          "label": "Fa molt que esperes?",
+          "next": "espera"
+        },
+        {
+          "label": "Et sentes bé, amb aquest veí?",
+          "condition": {
+            "all": [
+              {
+                "flag": "granada_alcalde_hi_es"
+              },
+              {
+                "flag": "granada_alcalde_mort",
+                "value": false
+              },
+              {
+                "flag": "granada_alcalde_rebut",
+                "value": false
+              }
+            ]
+          },
+          "next": "vei"
+        },
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    },
+    "espera": {
+      "speaker": "Doña Angustias",
+      "text": "Sis anys al maig. Vaig venir perquè em canviessin una finestra.\n\nLa finestra me la va arreglar el meu gendre el segon any. Però ja tenia el número baix, i m'hi trobo bé.",
+      "choices": [
+        {
+          "label": "I què els diràs, quan et toqui?",
+          "next": "que_diras"
+        },
+        {
+          "label": "T'entenc.",
+          "next": "inici"
+        }
+      ]
+    },
+    "que_diras": {
+      "speaker": "Doña Angustias",
+      "text": "Que fa corrent d'aire. Alguna cosa els he de dir, pobres, amb la feina que tenen a escoltar.",
+      "choices": [
+        {
+          "label": "Clar.",
+          "next": "inici"
+        }
+      ]
+    },
+    "vei": {
+      "speaker": "Doña Angustias",
+      "text": "Ronca amb els ulls oberts. I quan passa el dron de la porta deixa de respirar, com els nens.\n\nEl meu difunt també era d'aquests. Me'ls trobo.",
+      "choices": [
+        {
+          "label": "Ja veig.",
+          "next": "inici"
+        }
+      ]
+    },
+    "numero": {
+      "speaker": "Doña Angustias",
+      "text": "El tinc. M'he fet gran amb ell. I no el venc, que aquest senyor ja m'ha ensenyat la cartera dues vegades.\n\nAra: tinc una ràdio a casa que no parla des de Nadal. Li falta una bateria. A baix en donen, si omples un paper. El paper es demana aquí, amb número.",
+      "choices": [
+        {
+          "label": "Té, una bateria.",
+          "condition": {
+            "item": "bateria"
+          },
+          "effects": [
+            {
+              "take_item": "bateria",
+              "count": 1
+            },
+            {
+              "flag": "granada_torn_fet"
+            },
+            {
+              "flag": "granada_torn_via",
+              "value": "angustias"
+            }
+          ],
+          "next": "canvi"
+        },
+        {
+          "label": "Te'n buscaré una.",
+          "next": null
+        },
+        {
+          "label": "Un altre dia.",
+          "next": "inici"
+        }
+      ]
+    },
+    "canvi": {
+      "speaker": "Doña Angustias",
+      "text": "Ai. I pesa, eh? Vol dir que és bona.\n\nTé, el 38. Digues-li que no l'arrugui. I que quan entri no digui res de la finestra, que ja està arreglada.",
+      "choices": [
+        {
+          "label": "Gràcies, Angustias.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

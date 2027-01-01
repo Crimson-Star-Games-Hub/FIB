@@ -1,0 +1,18 @@
+{
+  "title": "Una vaca a la via",
+  "modes": ["tren"],
+  "nodes": {
+    "inici": {
+      "text": "El tren frena amb un xiscle que es deu sentir fins al mar. Hi ha una vaca dreta entre els carrils, mastegant.\n\nEl Chapista toca la botzina. La vaca se'l mira amb pena.",
+      "choices": [
+        {"label": "Baixar a convèncer-la.", "check": {"attr": "supervivencia", "min": 12}, "next": "convencuda", "next_fail": "cop"},
+        {"label": "Donar-li una ració.", "condition": {"item": "racio"}, "effects": [{"take_item": "racio"}], "next": "racio"},
+        {"label": "Esperar que se'n cansi.", "effects": [{"hours": 2}], "next": "espera"}
+      ]
+    },
+    "convencuda": {"text": "Una mà al llom, una paraula baixa i la vaca se'n va com si la idea hagués estat seva. Al vagó algú aplaudeix."},
+    "cop": {"text": "Li expliques la situació des de darrere, que és el lloc equivocat. La vaca marxa, tu coixeges i El Chapista fa veure que mira el manòmetre.", "effects": [{"wound": 0.1}]},
+    "racio": {"text": "S'aparta tres passes per menjar tranquil·la. És el peatge més honrat de tota la línia."},
+    "espera": {"text": "Dues hores. Els passatgers juguen a cartes, la vaca no. Quan se'n va, ho fa sense mirar enrere."}
+  }
+}

@@ -36,6 +36,7 @@ El spawner hereta de `scripts/npc_roster_spawner.gd` i només declara dades:
 
 - `roster()` — les fitxes.
 - `defaults()` — el que comparteixen totes (facció, si dormen...). Cada fitxa ho pot canviar.
+- Si el lloc surt d'una taula (`maqueta_<id>.gd`), l'spawner no va a l'escena: es posa al camp `people` de la fitxa (exemple: `granada.gd`), i també hi haurà les converses amb `"place": "<id>"`.
 - `persistent_prefix()` — si retorna `"arrabal"`, la fitxa `Rosa` rep l'identificador `arrabal_rosa` i el flag de mort `arrabal_rosa_mort`. **No el canviïs en un lloc que ja existeix:** les partides desades recorden els morts per aquest nom.
 
 Exemples: `caos_arrabal_spawner.gd` (el més simple) i `raso_npc_spawner.gd` (horaris, cases i església).
