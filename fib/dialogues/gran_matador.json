@@ -9,7 +9,15 @@
       "text": "T'han fet passar perquè has aguantat dret a l'arena. No et faré preguntes de nom: aquí ningú no es recorda d'un nom que no ha sagnat.\n\nEscoltaràs el que toca, i faràs el que toca. Així funciona la plaça.",
       "choices": [
         {"label": "Escoltaré.", "condition": {"flag": "audiencia_gran_matador", "value": false}, "effects": [{"flag": "audiencia_gran_matador", "value": true}, {"flag": "tensio_vicari_matador", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10, "cap": 70}}, {"xp": 100}], "next": "encarrec"},
+        {"label": "El Vicari us frena. Manau vosaltres, o no manareu.", "condition": {"all": [{"flag": "audiencia_vicari", "value": true}, {"flag": "matador_domina_vicari", "value": false}]}, "effects": [{"flag": "matador_domina_vicari", "value": true}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10}}], "next": "domina"},
         {"label": "Adéu.", "next": null}
+      ]
+    },
+    "domina": {
+      "speaker": "El Gran Matador",
+      "text": "Ho has dit en veu alta, i per això compta. Els predicadors beneiran el que jo manı sortir.\n\nQue el Vicari ho senti bé: el foc és seu, però les carreres són meves.",
+      "choices": [
+        {"label": "Així serà.", "next": null}
       ]
     },
     "encarrec": {

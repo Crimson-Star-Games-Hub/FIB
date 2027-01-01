@@ -22,6 +22,7 @@
         {"label": "Terra Lliure està exposada. Porta-ho a l'Assemblea.", "condition": {"reward_pending": "gesta_terra"}, "next": "gesta_terra_fet"},
         {"label": "He fet una gesta per la Confederació. Demano audiència.", "condition": {"all": [{"any": [{"flag": "gesta_puerto_feta", "value": true}, {"flag": "gesta_barcelona_feta", "value": true}, {"flag": "terra_lliure_exposada", "value": true}]}, {"flag": "cde_audiencia_convocada", "value": false}]}, "effects": [{"flag": "cde_audiencia_convocada", "value": true}], "next": "convocatoria"},
         {"label": "El President m'ha encarregat la preparació de la presa.", "condition": {"all": [{"flag": "cde_audiencia_feta", "value": true}, {"flag": "cde_preparacio_parlada", "value": false}]}, "effects": [{"flag": "cde_preparacio_parlada", "value": true}], "next": "preparacio"},
+        {"label": "Estic amb la Confederació. Que consti per a la guerra.", "condition": {"all": [{"flag": "cde_audiencia_feta", "value": true}, {"flag": "marxa_iniciada", "value": false}]}, "effects": [{"flag": "marxa_iniciada", "value": true}, {"flag": "marxa_costat_fet", "value": true}, {"flag": "marxa_costat_cde", "value": true}, {"flag": "escaramussa_armada", "value": true}, {"start_quest": "marxa_ebre"}], "next": "marxa_cde"},
         {"label": "Teniu res per vendre?", "next": "comerc"},
         {"label": "Qui és la Confederació?", "next": "cde"},
         {"label": "Adéu.", "next": null}
@@ -99,6 +100,13 @@
       "text": "La presa, doncs. Inspecciona-la sencera —comportes, esclusa i casa de màquines— i digues-me què hi falta per aguantar un setge.\n\nNo t'il·lusions: és feina de mans, no de tribuna. Però és la feina que separa viure de la presa de morir-hi.",
       "choices": [
         {"label": "Ho faré.", "next": null}
+      ]
+    },
+    "marxa_cde": {
+      "speaker": "Delegada Clara",
+      "text": "Queda escrit. La Confederació no regala els noms, però els registra quan fan falta.\n\nHi haurà soroll al Puente de Piedra abans que arribi l'exèrcit gran. Guanya'l, i porta el subministrament: una guerra es perd més vides per falta de bidons que per falta de discursos.",
+      "choices": [
+        {"label": "Aleshores, a la guerra.", "next": null}
       ]
     },
     "alianca": {

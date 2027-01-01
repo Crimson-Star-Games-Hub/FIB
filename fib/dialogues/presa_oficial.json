@@ -1,0 +1,48 @@
+{
+  "_review": {"state": "pending", "zone": "zaragoza", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "presa_oficial",
+  "display_name": "Oficial de la Presa",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Oficial de la Presa",
+      "text": "Aquesta és la presa. Qui la tingui, té l'aigua, la llum i el riu sencer. Els altres ja baixen.\n\nNo et dic on posar-te: això ho sap cadascú quan senti les trompetes.",
+      "text_variants": [
+        {
+          "condition": {"flag": "batalla_presa_guanyada", "value": true},
+          "text": "Ha acabat. El riu baixa igual que abans, com si no hagués passat res. Sempre fa això."
+        }
+      ],
+      "choices": [
+        {"label": "Saboteja les comportes abans que arribin. Que no hi hagi presa per a ningú.", "condition": {"all": [{"flag": "batalla_presa_armada", "value": false}, {"flag": "comporta_sabotejada", "value": false}]}, "effects": [{"flag": "comporta_sabotejada", "value": true}], "next": "sabotejada"},
+        {"label": "Comença la batalla.", "condition": {"flag": "batalla_presa_armada", "value": false}, "effects": [{"flag": "batalla_presa_armada", "value": true}], "next": "comenca"},
+        {"label": "Mirar el riu.", "condition": {"all": [{"flag": "batalla_presa_guanyada", "value": true}, {"flag": "comporta_sabotejada", "value": true}]}, "action": "epilogue", "epilogue": "presa_trencada"},
+        {"label": "Mirar el riu.", "condition": {"all": [{"flag": "batalla_cde_guanyada", "value": true}, {"flag": "comporta_sabotejada", "value": false}]}, "action": "epilogue", "epilogue": "presa_cde"},
+        {"label": "Mirar el riu.", "condition": {"all": [{"flag": "batalla_horda_guanyada", "value": true}, {"flag": "comporta_sabotejada", "value": false}]}, "action": "epilogue", "epilogue": "presa_horda"},
+        {"label": "Com va això?", "condition": {"flag": "batalla_presa_guanyada", "value": false}, "next": "estat"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "sabotejada": {
+      "speaker": "Oficial de la Presa",
+      "text": "Ben fet o ben boig, ja ho veurem. Les comportes no tornaran a la seva palanca sola, i el que vingui ara ho farà amb el riu desbocat.\n\nNo diguis mai que no t'ho vaig deixar triar a tu.",
+      "choices": [
+        {"label": "...", "next": null}
+      ]
+    },
+    "comenca": {
+      "speaker": "Oficial de la Presa",
+      "text": "Trompetes. Que cadascú al seu lloc: comportes, casa de control i pont. Si un cau, els altres dos no serveixen de res.\n\nAra és quan es decideix aquell nom que et van posar a l'acta.",
+      "choices": [
+        {"label": "Al meu lloc.", "next": null}
+      ]
+    },
+    "estat": {
+      "speaker": "Oficial de la Presa",
+      "text": "Els dos exèrcits complets, amb tot el que cadascú ha pogut reunir pel camí. Els que han manat sobre el paper són els que compten, no els que criden.\n\nI tu hi ets al mig. Com sempre.",
+      "choices": [
+        {"label": "Entès.", "next": null}
+      ]
+    }
+  }
+}

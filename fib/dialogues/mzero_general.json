@@ -9,7 +9,15 @@
       "text": "No perdis el temps amb qui no té encara un nom a la Monumental. Aquí es mesura una sola cosa: aguantar.",
       "choices": [
         {"label": "El cacique Brama m'ha vist aguantar a l'arena.", "condition": {"all": [{"flag": "gesta_horda_feta", "value": true}, {"flag": "sgh_matador_convocada", "value": false}]}, "effects": [{"flag": "sgh_matador_convocada", "value": true}], "next": "convocatoria"},
+        {"label": "Estic amb la Horda fins a la presa.", "condition": {"all": [{"flag": "gesta_horda_feta", "value": true}, {"flag": "marxa_iniciada", "value": false}]}, "effects": [{"flag": "marxa_iniciada", "value": true}, {"flag": "marxa_costat_fet", "value": true}, {"flag": "marxa_costat_horda", "value": true}, {"flag": "escaramussa_armada", "value": true}, {"start_quest": "marxa_ebre"}], "next": "marxa_horda"},
         {"label": "Només passava.", "next": null}
+      ]
+    },
+    "marxa_horda": {
+      "speaker": "General Farruco",
+      "text": "Escrit està, doncs: amb la Horda. No és una paraula que es pugui tornar.\n\nHi haurà soroll al pont abans de la plaça gran. Guanya'l, i porta bidons. Fins i tot els déus baixen amb el dipòsit ple.",
+      "choices": [
+        {"label": "Aleshores, a la guerra.", "next": null}
       ]
     },
     "convocatoria": {

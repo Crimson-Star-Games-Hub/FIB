@@ -1,0 +1,12 @@
+{
+  "id": "marxa_ebre",
+  "name": "La marxa cap a l'Ebre",
+  "description": "La guerra ja no és un rumor: la Horda baixa cap a la presa. Tria bàndol amb qui compti —la Delegada Clara o els caps de la Horda—, guanya l'escaramussa del pont de pedra i porta el subministrament que manté la ruta oberta.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "triar_costat", "xp": 150, "description": "Tria bàndol: parla amb la Delegada Clara o amb els caps de la Horda i fes constar de quin costat estàs", "type": "flag", "target": "marxa_costat_fet", "value": true},
+    {"id": "escaramussa", "xp": 300, "description": "Guanya l'escaramussa del Puente de Piedra, a Zaragoza", "type": "flag", "target": "escaramussa_guanyada", "value": true},
+    {"id": "subministrar", "xp": 200, "description": "Porta 10 bidons de combustible de subministrament (els de la ruta dels tres albarans valen)", "type": "item", "target": "combustible", "count": 10}
+  ],
+  "rewards": {"xp": 100, "vaines": 0}
+}

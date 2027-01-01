@@ -13,6 +13,21 @@ const ENVOY_POS := Vector3(10.0, 0.8, -26.0)
 
 
 func _ready() -> void:
+	# Conseqüència de la gesta: Puerto assegurat, el control és confederat.
+	if bool(DialogueManager.get_flag("gesta_puerto_feta", false)):
+		for i in range(2):
+			var guard: NPC = NpcFactoryScript.spawn(self, {
+				"id": "GuardaDique%d" % i, "display_name": "Guàrdia de la CdE",
+				"model_id": &"guarda", "dialogue_id": &"",
+				"faction": &"confederacio_ebre",
+				"persistent_id": StringName("puerto_gesta_guarda_%d" % i),
+				"death_flag": StringName("puerto_gesta_guarda_%d_mort" % i),
+				"position": Vector3(3.5 + float(i) * 4.5, 0.8, -58.0), "yaw": PI,
+				"sleeps_at_night": false, "faction_guard": true,
+				"combat_weapon": &"pistola_plom",
+			})
+			if terreny != null and guard != null and terreny.has_method("assenta_un"):
+				terreny.call("assenta_un", guard)
 	if not bool(DialogueManager.get_flag("cambista_cita_guarda", false)):
 		return
 	var sheet := {

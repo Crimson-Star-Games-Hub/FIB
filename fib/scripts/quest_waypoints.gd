@@ -47,6 +47,17 @@ const WAYPOINTS := {
 	"contracte_ga": {
 		"destruir": {"map": "bunker", "floor": 0, "x": 0.0, "z": -24.0, "label": "Inhibidor"},
 	},
+	"marxa_ebre": {
+		"triar_costat": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
+		"escaramussa": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
+		"subministrar": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
+	},
+	"batalla_presa": {
+		"comportes": {"map": "zaragoza", "floor": 0, "x": -48.0, "z": -40.0, "label": "Comportes"},
+		"casa_control": {"map": "zaragoza", "floor": 0, "x": -48.0, "z": -26.0, "label": "Casa de control"},
+		"pont": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
+		"vencer": {"map": "zaragoza", "floor": 0, "x": -48.0, "z": -26.0, "label": "La Presa"},
+	},
 	"gesta_puerto": {
 		"netejar_cauce": {"map": "puerto_hundido_cauce", "floor": 0, "x": 0.0, "z": 10.0, "label": "Pas del Cauce"},
 		"assegurar_dique": {"map": "puerto_hundido_dique", "floor": 0, "x": 5.9, "z": -58.0, "label": "Control del Dique"},
