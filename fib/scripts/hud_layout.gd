@@ -16,11 +16,13 @@ const SOFT := Color(0.9, 0.85, 0.75, 0.82)
 ## Bales que queden (en part del carregador) perquè el comptador no s'amagui.
 const LOW_AMMO := 0.34
 const LOW_LIFE := 0.5
+const HotbarBarScript := preload("res://scripts/hotbar_bar.gd")
 
 
 static func build(hud: CanvasLayer) -> void:
 	_build_life(hud)
 	_build_level(hud)
+	_build_hotbar(hud)
 	_build_tracker(hud)
 	_build_money(hud)
 	_build_weapon(hud)
@@ -79,6 +81,15 @@ static func _build_level(hud: CanvasLayer) -> void:
 	hud._xp_bar = MenuStyle.bar(Vector2(360, 5), MenuStyle.GOLD)
 	box.add_child(hud._xp_bar)
 	box.visible = not GameState.first_mission
+
+
+## Barra de les ranures ràpides 1-9, just a sobre del nivell.
+static func _build_hotbar(hud: CanvasLayer) -> void:
+	var box := _column(hud, Vector2(0.5, 1), Vector2(0, -104), 380.0)
+	box.name = "RanuresRapides"
+	hud._hotbar_box = box
+	hud._hotbar_bar = HotbarBarScript.new()
+	box.add_child(hud._hotbar_bar)
 
 
 ## Missió activa: el rumb a dalt, sempre a la vista; a sota, els passos.
@@ -191,6 +202,8 @@ static func _build_visibility(hud: CanvasLayer) -> void:
 	view.add_block(&"money", [hud._money_box], func() -> bool:
 		return GameState.inventory.total_weight() > GameState.inventory.max_weight * 0.9)
 	view.add_block(&"weapon", [hud._equip_box], hud._weapon_needs_eyes)
+	view.add_block(&"hotbar", [hud._hotbar_box], func() -> bool:
+		return not GameState.first_mission and GameState.has_hotbar_assignments())
 	view.add_block(&"clock", [hud._clock_label, hud._flashlight_label])
 	view.add_block(&"tiza", [hud._tiza_label], func() -> bool: return true)
 	view.add_block(&"help", [hud._help_box])

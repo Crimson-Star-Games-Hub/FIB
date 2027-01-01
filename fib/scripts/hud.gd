@@ -36,9 +36,10 @@ const RewardNoticeScript := preload("res://scripts/reward_notice.gd")
 const ProvincialMapDataScript := preload("res://scripts/provincial_map_data.gd")
 const ZoneTitleScript := preload("res://scripts/zone_title_overlay.gd")
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
+const HotbarBarScript := preload("res://scripts/hotbar_bar.gd")
 
-const HINT_KEYBOARD := "V: tot el HUD · Esc: pausa · I: inventari · J: missions · M: mapa · C: personatge · E: interactuar · H: curar · 1/2: arma · R: recarregar · G: llançar Quitapenas · Ctrl: ajupir · Botó dret: bloquejar/apuntar · Bloq Maj: llanterna"
-const HINT_GAMEPAD := "Start: pausa · Back: inventari · RB: missions · LB: mapa · Y: interactuar · X: recarregar · A: saltar · B: ajupir · RT: atacar · LT: bloquejar/apuntar · L3: esprintar · R3: llançar · Creu: curar/armes/llanterna"
+const HINT_KEYBOARD := "V: tot el HUD · Esc: pausa · I: inventari · J: missions · M: mapa · C: personatge · E: interactuar · 1-9: ranures ràpides · R: recarregar · G: llançar Quitapenas · Ctrl: ajupir · Botó dret: bloquejar/apuntar · Bloq Maj: llanterna"
+const HINT_GAMEPAD := "Start: pausa · Back: inventari · RB: missions · LB: mapa · Y: interactuar · X: recarregar · A: saltar · B: ajupir · RT: atacar · LT: bloquejar/apuntar · L3: esprintar · R3: llançar · Creu: ranures 1-3/llanterna"
 ## Segons entre la mort i les opcions de mort: deixa acabar la caiguda.
 const DEATH_FALL_TIME := 2.2
 ## Segons que es queda a la vista la missió quan canvia, i l'ajuda en començar.
@@ -63,6 +64,9 @@ var _equip_label: Label
 var _ammo_label: Label
 ## Resum de la protecció que aporta la roba (top, baix i armadura) equipada.
 var _protection_label: Label
+## Barra de les ranures ràpides 1-9 i el seu contenidor al HUD.
+var _hotbar_bar
+var _hotbar_box: VBoxContainer
 ## Cert mentre el jugador recarrega: el text del carregador ho indica.
 var _reloading := false
 var _inventory: InventoryScreen
@@ -377,22 +381,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	# ni es mou; la resta de tecles es deixen de banda.
 	if GameState.modal_open:
 		return
-	if event.is_action_pressed("quick_heal"):
-		_quick_heal()
-		get_viewport().set_input_as_handled()
-		return
 	# Mirant per la mira, la creu del comandament canvia els augments (`ScopeView`).
 	if HudCrosshair.scoped and event is InputEventJoypadButton \
 			and (event.is_action("scope_zoom_in") or event.is_action("scope_zoom_out")):
 		return
-	if event.is_action_pressed("weapon_1"):
-		_quick_swap_weapon(1)
-		get_viewport().set_input_as_handled()
-		return
-	if event.is_action_pressed("weapon_2"):
-		_quick_swap_weapon(2)
-		get_viewport().set_input_as_handled()
-		return
+	for slot in range(1, GameState.HOTBAR_SLOTS + 1):
+		if event.is_action_pressed(StringName("hotbar_%d" % slot)):
+			_use_hotbar(slot)
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("pause"):
 		_pause.open()
 		get_viewport().set_input_as_handled()
@@ -437,23 +434,24 @@ func _give_starter_kit() -> void:
 	_feedback_text("PACK D'OBJECTES: +250 VAINES")
 
 
-func _quick_heal() -> void:
-	var result := GameState.quick_use_healing()
-	if bool(result.get("ok", false)):
+## Usa una ranura ràpida (1-9): equipa l'arma o gasta el consumible assignat.
+## El canvi d'arma correcte no mostra cap toast central (el marc EQUIPAT i el
+## model ja ho reflecteixen); usar un consumible sí que en mostra el resultat.
+func _use_hotbar(slot: int) -> void:
+	var result := GameState.use_hotbar(slot)
+	if not bool(result.get("ok", false)):
+		_feedback_text(String(result.get("reason", "No s'ha pogut usar.")))
+		return
+	var kind := String(result.get("kind", ""))
+	if kind == "weapon":
+		return
+	var healed := float(result.get("healed", 0.0))
+	if healed > 0.0:
 		_feedback_text("%s  +%d PV" % [
-			String(result.get("name", "Curació")), roundi(float(result.get("healed", 0.0))),
+			String(result.get("name", "Objecte")), roundi(healed),
 		], "item")
-	else:
-		_feedback_text(String(result.get("reason", "No et pots curar.")))
-
-
-## Equipa una de les dues armes ràpides. El canvi correcte no mostra cap toast
-## central: el marc EQUIPAT i el model de l'arma ja ho reflecteixen. Només
-## s'avisa quan la ranura és buida.
-func _quick_swap_weapon(slot: int) -> void:
-	var weapon := GameState.quick_swap_weapon(slot)
-	if weapon == null:
-		_feedback_text("No tens cap arma en aquesta ranura ràpida.")
+	elif kind == "consumable":
+		_feedback_text(String(result.get("name", "Objecte")), "item")
 
 
 # --- Modals -------------------------------------------------------------------
@@ -1320,6 +1318,7 @@ func _connect_state() -> void:
 	GameState.vaines_changed.connect(_on_vaines)
 	GameState.inventory_changed.connect(_on_inventory)
 	GameState.equipment_changed.connect(_on_equipment)
+	GameState.hotbar_changed.connect(_on_hotbar_changed)
 	GameState.combat_hit.connect(_on_combat_hit)
 	GameState.weapon_broken.connect(_on_weapon_broken)
 	GameState.ammo_changed.connect(_on_ammo_changed)
@@ -1457,6 +1456,7 @@ func _refresh_all() -> void:
 	_on_vaines(GameState.inventory.vaines)
 	_on_inventory()
 	_on_equipment(GameState.SLOT_WEAPON, GameState.equipped_id(GameState.SLOT_WEAPON))
+	_refresh_hotbar()
 	_on_flashlight_changed(GameState.flashlight_on)
 	_refresh_pinned_recipe()
 	_refresh_quest_tracker()
@@ -1569,6 +1569,7 @@ func _on_inventory() -> void:
 	# La durabilitat de l'arma canvia en atacar; refresquem el marc EQUIPAT.
 	_on_equipment(GameState.SLOT_WEAPON, GameState.equipped_id(GameState.SLOT_WEAPON))
 	_refresh_pinned_recipe()
+	_refresh_hotbar()
 
 
 func _on_equipment(_slot: StringName, _id: StringName) -> void:
@@ -1589,6 +1590,19 @@ func _on_equipment(_slot: StringName, _id: StringName) -> void:
 	_protection_label.visible = not armor_defs.is_empty()
 	_protection_label.text = "PROTECCIÓ · %s" % Armor.combined_protection_text(armor_defs)
 	_refresh_ammo()
+	_refresh_hotbar()
+
+
+## Canvia l'assignació o l'estat de les ranures ràpides: refresca la barra.
+func _on_hotbar_changed() -> void:
+	_refresh_hotbar()
+	if _view != null and _hotbar_bar != null:
+		_view.wake(&"hotbar")
+
+
+func _refresh_hotbar() -> void:
+	if _hotbar_bar != null:
+		_hotbar_bar.refresh()
 
 
 func _on_combat_hit(_target: Node, damage_applied: float, critical: bool = false,

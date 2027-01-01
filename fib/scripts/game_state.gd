@@ -20,6 +20,8 @@ signal died
 signal inventory_changed
 signal vaines_changed(new_amount: int)
 signal equipment_changed(slot: StringName, equipped_id: StringName)
+## Ha canviat l'assignació d'algun objecte a les ranures ràpides 1-9.
+signal hotbar_changed
 signal combat_hit(target: Node, damage_applied: float, critical: bool, sneak: bool)
 ## L'arma equipada s'ha trencat (durabilitat 0): cal reparar-la al banc.
 signal weapon_broken
@@ -64,6 +66,12 @@ const SLOT_BOTTOM := &"bottom"
 const SLOT_HEAD := &"head"
 const SLOT_FACE := &"face"
 const EQUIP_SLOTS: Array[StringName] = [SLOT_WEAPON, SLOT_ARMOR, SLOT_TOP, SLOT_BOTTOM, SLOT_HEAD, SLOT_FACE]
+
+# --- Ranures ràpides (hotkeys 1-9) --------------------------------------------
+## Ranures ràpides: cada posició guarda {"id": StringName, "uid": int} o {} si
+## és buida. Hi caben armes, consumibles i menjar; en prémer la tecla s'equipa
+## l'arma o es fa servir el consumible.
+const HOTBAR_SLOTS := 9
 
 # --- Capacitat de càrrega ( Violència com a atribut de força bruta) ----------
 const BASE_CARRY_WEIGHT := 40.0
@@ -130,6 +138,8 @@ var _equipped_uid: Dictionary = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLO
 ## disparat mai comença plena; les variants modificades tenen el seu propi
 ## carregador perquè tenen un id únic.
 var _magazines := MagazineStore.new()
+## Assignacions de les ranures ràpides 1-9 (vegeu `HOTBAR_SLOTS`).
+var hotbar: Array = []
 ## Fases, temporitzadors i multiplicadors de la Dosi de Tiza.
 var _tiza_effects = TizaEffectsScript.new()
 ## Menjar que encara fa efecte.
@@ -300,6 +310,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	relations = FactionRelations.new()
 	_equipped = {SLOT_WEAPON: &"", SLOT_ARMOR: &"", SLOT_TOP: &"", SLOT_BOTTOM: &"", SLOT_HEAD: &"", SLOT_FACE: &""}
 	_equipped_uid = {SLOT_WEAPON: 0, SLOT_ARMOR: 0, SLOT_TOP: 0, SLOT_BOTTOM: 0, SLOT_HEAD: 0, SLOT_FACE: 0}
+	_reset_hotbar()
 	_magazines.clear()
 	_tiza_effects.reset()
 	digestion.reset()
@@ -881,6 +892,7 @@ func start_new_character(
 	equipment_changed.emit(SLOT_BOTTOM, &"")
 	equipment_changed.emit(SLOT_HEAD, &"")
 	equipment_changed.emit(SLOT_FACE, &"")
+	hotbar_changed.emit()
 	_start_radio()
 
 
@@ -939,6 +951,7 @@ func start_intro_character() -> void:
 	equipment_changed.emit(SLOT_BOTTOM, &"")
 	equipment_changed.emit(SLOT_HEAD, &"")
 	equipment_changed.emit(SLOT_FACE, &"")
+	hotbar_changed.emit()
 	_stop_radio()
 
 
@@ -996,6 +1009,7 @@ func to_save_data() -> Dictionary:
 		"talents": talents,
 		"equipment": equipment,
 		"equipment_uids": equipment_uids,
+		"hotbar": _serialize_hotbar(),
 		"magazines": _magazines.to_save_data(),
 		"drugs": _tiza_effects.to_save_data(),
 		"digestion": digestion.pending,
@@ -1049,6 +1063,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	var pinned := StringName(String(character.get("pinned_recipe", "")))
 	pinned_recipe = pinned if not pinned.is_empty() and not Crafting.recipe(pinned).is_empty() else &""
 	_last_stand_day = int(character.get("last_stand_day", -1))
+	_restore_hotbar(data.get("hotbar", []))
 
 	var stats_data: Dictionary = data.get("stats", {})
 	stats.level = maxi(1, int(stats_data.get("level", 1)))
@@ -1198,6 +1213,7 @@ func restore_from_save_data(data: Dictionary) -> bool:
 		faction_relation_changed.emit(StringName(key), int(relations.values[key]))
 	flashlight_changed.emit(flashlight_on)
 	pinned_recipe_changed.emit(pinned_recipe)
+	hotbar_changed.emit()
 	_start_radio()
 	return true
 
@@ -1946,61 +1962,218 @@ func emit_ammo_state(def: ItemDef = null) -> void:
 	ammo_changed.emit(rounds_in_magazine(weapon), maximum)
 
 
-## Curació ràpida ([H]): usa el consumible de curació més adequat. Retorna
-## {ok, name, healed, reason} perquè el HUD en pugui donar feedback.
-func quick_use_healing() -> Dictionary:
-	if health == null or inventory == null:
-		return {"ok": false, "reason": "No hi ha cap personatge."}
-	var missing := health.max_hp() - health.current_hp()
-	if missing <= 0.01:
-		return {"ok": false, "reason": "Ja tens la salut plena."}
-	var medicine := 1.0
-	if stats != null:
-		medicine += float(get_attribute(Attribute.MEDICINA)) * 0.01
-	var best: ItemDef = null
-	var best_heal := 0.0
-	for stack in inventory.stacks():
-		var def := stack.get("def", null) as ItemDef
-		if def == null or not def.is_consumable() or def.heal_amount <= 0.0:
-			continue
-		var amount := def.heal_amount * medicine
-		# El que s'ajusti més a la ferida: un kit de 80 PV no es gasta en una
-		# esgarrapada. En empat, el més petit.
-		var gap := absf(amount - missing)
-		var best_gap := absf(best_heal - missing)
-		if best == null or gap < best_gap or (gap == best_gap and amount < best_heal):
-			best = def
-			best_heal = amount
-	if best == null:
-		return {"ok": false, "reason": "No tens cap objecte de curació."}
-	var healed := use_item(best)
-	return {
-		"ok": healed > 0.0,
-		"name": best.display_name,
-		"healed": healed,
-		"reason": "" if healed > 0.0 else "No s'ha pogut usar.",
-	}
+# --- Ranures ràpides (1-9) ----------------------------------------------------
+
+## Cert si l'objecte es pot posar a una ranura ràpida: armes, consumibles i
+## menjar o beguda.
+static func can_assign_hotbar(def: ItemDef) -> bool:
+	return def != null and (def.is_weapon() or def.is_consumable() or def.is_food())
 
 
-## Canvi ràpid d'arma ([1]/[2]): equipa la primera o segona arma de l'inventari
-## (cada exemplar compta, perquè dues armes del mateix id poden tenir distinta
-## durabilitat). Retorna la definició equipada o null.
-func quick_swap_weapon(slot: int) -> ItemDef:
-	if slot < 1 or inventory == null:
-		return null
-	var weapons: Array[Dictionary] = []
-	for stack in inventory.stacks():
-		var def := stack.get("def", null) as ItemDef
-		if def == null or not def.is_weapon():
+func _reset_hotbar() -> void:
+	hotbar = []
+	for i in range(HOTBAR_SLOTS):
+		hotbar.append({})
+
+
+func _serialize_hotbar() -> Array:
+	var out: Array = []
+	for i in range(HOTBAR_SLOTS):
+		var entry: Dictionary = {}
+		if i < hotbar.size() and hotbar[i] is Dictionary:
+			entry = hotbar[i] as Dictionary
+		if entry.is_empty():
+			out.append({})
+		else:
+			out.append({
+				"id": String(entry.get("id", &"")),
+				"uid": int(entry.get("uid", 0)),
+			})
+	return out
+
+
+func _restore_hotbar(raw: Variant) -> void:
+	_reset_hotbar()
+	if not (raw is Array):
+		return
+	var list: Array = raw
+	for i in range(mini(HOTBAR_SLOTS, list.size())):
+		if not (list[i] is Dictionary):
 			continue
-		weapons.append(stack)
-	if slot > weapons.size():
+		var entry: Dictionary = list[i]
+		var id := StringName(String(entry.get("id", "")))
+		var def := ItemDB.by_id(id)
+		if def == null or not can_assign_hotbar(def):
+			continue
+		hotbar[i] = {"id": id, "uid": maxi(0, int(entry.get("uid", 0)))}
+
+
+## Assignació d'una ranura (còpia buida si és buida o no existeix).
+func hotbar_entry(slot: int) -> Dictionary:
+	if slot < 1 or slot > HOTBAR_SLOTS or slot > hotbar.size():
+		return {}
+	if hotbar[slot - 1] is Dictionary:
+		return (hotbar[slot - 1] as Dictionary).duplicate()
+	return {}
+
+
+## Definició assignada a una ranura (encara que l'objecte ja no sigui a
+## l'inventari). Null si la ranura és buida.
+func hotbar_def(slot: int) -> ItemDef:
+	var entry := hotbar_entry(slot)
+	if entry.is_empty():
 		return null
-	var target_stack: Dictionary = weapons[slot - 1]
-	var target := target_stack.def as ItemDef
-	if equip(target, int(target_stack.get("uid", 0))):
-		return target
-	return null
+	return ItemDB.by_id(StringName(String(entry.get("id", ""))))
+
+
+## Pila de l'inventari que correspon a una ranura. Prioritza l'exemplar amb
+## l'uid desat (durabilitat pròpia); si ja no hi és, cau a qualsevol pila del
+## mateix id (per exemple, una pila de benes que s'ha tornat a omplir).
+func _hotbar_stack(slot: int) -> Dictionary:
+	var entry := hotbar_entry(slot)
+	if entry.is_empty() or inventory == null:
+		return {}
+	var id := StringName(String(entry.get("id", "")))
+	var uid := int(entry.get("uid", 0))
+	if uid > 0:
+		var index := inventory.index_of_uid(uid)
+		if index >= 0:
+			var stack := inventory.stack_at(index)
+			var def := stack.get("def", null) as ItemDef
+			if def != null and def.id == id:
+				return stack
+	var fallback := inventory.stack_index_of(id)
+	if fallback >= 0:
+		return inventory.stack_at(fallback)
+	return {}
+
+
+func hotbar_available(slot: int) -> bool:
+	return not _hotbar_stack(slot).is_empty()
+
+
+## Cert si hi ha alguna ranura ràpida assignada (per mostrar o amagar la barra).
+func has_hotbar_assignments() -> bool:
+	for i in range(mini(HOTBAR_SLOTS, hotbar.size())):
+		if hotbar[i] is Dictionary and not (hotbar[i] as Dictionary).is_empty():
+			return true
+	return false
+
+
+## Ranures ràpides on hi ha assignat aquest objecte (i exemplar, si és durable).
+func hotbar_slots_for(def: ItemDef, uid: int = 0) -> Array[int]:
+	var out: Array[int] = []
+	if def == null:
+		return out
+	for i in range(mini(HOTBAR_SLOTS, hotbar.size())):
+		if not (hotbar[i] is Dictionary):
+			continue
+		var entry: Dictionary = hotbar[i]
+		if entry.is_empty():
+			continue
+		if StringName(String(entry.get("id", ""))) != def.id:
+			continue
+		if def.is_durable() and uid > 0:
+			var entry_uid := int(entry.get("uid", 0))
+			if entry_uid > 0 and entry_uid != uid:
+				continue
+		out.append(i + 1)
+	return out
+
+
+## Cert si la pila concreta està assignada a la ranura indicada.
+func is_hotbar_assigned(slot: int, def: ItemDef, uid: int = 0) -> bool:
+	if def == null or slot < 1 or slot > HOTBAR_SLOTS:
+		return false
+	var entry := hotbar_entry(slot)
+	if entry.is_empty() or StringName(String(entry.get("id", ""))) != def.id:
+		return false
+	if def.is_durable() and uid > 0:
+		var entry_uid := int(entry.get("uid", 0))
+		if entry_uid > 0 and entry_uid != uid:
+			return false
+	return true
+
+
+## Assigna un objecte a una ranura ràpida (1-9). Si el mateix objecte ja era en
+## una altra ranura, s'hi treu (excepte els exemplars distints d'una arma
+## durable, que es poden tenir en ranures separades). Retorna cert si s'ha desat.
+func assign_hotbar(slot: int, def: ItemDef, uid: int = 0) -> bool:
+	if slot < 1 or slot > HOTBAR_SLOTS or not can_assign_hotbar(def):
+		return false
+	if inventory == null or not inventory.has_item(def.id):
+		return false
+	if hotbar.size() < HOTBAR_SLOTS:
+		_reset_hotbar()
+	if uid <= 0:
+		var index := inventory.stack_index_of(def.id)
+		if index >= 0:
+			uid = inventory.uid_at(index)
+	for i in range(HOTBAR_SLOTS):
+		if i == slot - 1 or not (hotbar[i] is Dictionary):
+			continue
+		var other: Dictionary = hotbar[i]
+		if other.is_empty() or StringName(String(other.get("id", ""))) != def.id:
+			continue
+		if not def.is_durable() or int(other.get("uid", 0)) == uid:
+			hotbar[i] = {}
+	hotbar[slot - 1] = {"id": def.id, "uid": uid}
+	hotbar_changed.emit()
+	return true
+
+
+## Treu l'assignació d'una ranura ràpida. Retorna cert si n'hi havia.
+func clear_hotbar(slot: int) -> bool:
+	if slot < 1 or slot > HOTBAR_SLOTS or slot > hotbar.size():
+		return false
+	if not (hotbar[slot - 1] is Dictionary) or (hotbar[slot - 1] as Dictionary).is_empty():
+		return false
+	hotbar[slot - 1] = {}
+	hotbar_changed.emit()
+	return true
+
+
+## Usa una ranura ràpida: equipa una arma, gasta un consumible o menja un
+## aliment. Retorna {ok, kind, name, healed, reason} perquè el HUD en pugui
+## donar feedback.
+func use_hotbar(slot: int) -> Dictionary:
+	if slot < 1 or slot > HOTBAR_SLOTS:
+		return {"ok": false, "reason": "Aquesta ranura ràpida no existeix."}
+	if hotbar_entry(slot).is_empty():
+		return {"ok": false, "reason": "La ranura ràpida %d és buida." % slot}
+	var stack := _hotbar_stack(slot)
+	var def := stack.get("def", null) as ItemDef
+	if stack.is_empty() or def == null:
+		var assigned := hotbar_def(slot)
+		if assigned != null:
+			return {"ok": false, "reason": "Ja no tens %s." % assigned.display_name}
+		return {"ok": false, "reason": "La ranura ràpida %d és buida." % slot}
+	var uid := int(stack.get("uid", 0))
+	if def.is_weapon():
+		if equip(def, uid):
+			return {"ok": true, "kind": "weapon", "name": def.display_name, "reason": ""}
+		return {"ok": false, "reason": "No s'ha pogut equipar %s." % def.display_name}
+	if def.is_consumable():
+		if def.heal_amount > 0.0 and health != null 				and health.max_hp() - health.current_hp() <= 0.01:
+			return {"ok": false, "reason": "Ja tens la salut plena."}
+		var before := inventory.count_of(def.id)
+		var healed := use_item(def)
+		if inventory.count_of(def.id) < before:
+			return {
+				"ok": true, "kind": "consumable", "name": def.display_name,
+				"healed": healed, "reason": "",
+			}
+		return {"ok": false, "reason": "No s'ha pogut usar %s." % def.display_name}
+	if def.is_food():
+		var before := inventory.count_of(def.id)
+		var healed := eat(def)
+		if inventory.count_of(def.id) < before:
+			return {
+				"ok": true, "kind": "food", "name": def.display_name,
+				"healed": healed, "reason": "",
+			}
+		return {"ok": false, "reason": "Ara no tens gana."}
+	return {"ok": false, "reason": "Aquest objecte no es pot usar."}
 
 
 ## Utilitza (consumeix) un consumible: en trau 1 de l'inventari i n'aplica

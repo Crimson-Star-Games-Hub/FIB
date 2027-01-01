@@ -11,7 +11,7 @@ const REQUIRED_GAMEPAD_ACTIONS := [
 	&"jump", &"sprint", &"crouch", &"attack", &"block", &"aim",
 	&"reload", &"throw", &"interact", &"flashlight",
 	&"toggle_inventory", &"toggle_map", &"toggle_quests", &"pause",
-	&"quick_heal", &"weapon_1", &"weapon_2",
+	&"hotbar_1", &"hotbar_2", &"hotbar_3",
 ]
 
 var _saved_auto_save := true
