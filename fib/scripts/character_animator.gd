@@ -764,13 +764,15 @@ func _restore_modified_locals(skel: Skeleton3D) -> void:
 func _collect_finger_curls(out: Dictionary) -> void:
 	var right_weight := _grip_blend
 	var left_weight := _grip_blend
+	var cradle := false
 	if _weapon_mode == NpcWeaponLibraryScript.MODE_RANGED:
 		# La dreta empunya i l'esquerra abraça el guardamà o la culata.
-		left_weight *= 0.62 if Grip.is_long(_weapon_id) else 0.9
+		cradle = Grip.is_long(_weapon_id)
+		left_weight *= 1.0 if cradle else 0.9
 	elif _weapon_mode == NpcWeaponLibraryScript.MODE_MELEE:
 		left_weight *= 0.85
 	Grip.close_hand(self, out, "_r", right_weight)
-	Grip.close_hand(self, out, "_l", left_weight)
+	Grip.close_hand(self, out, "_l", left_weight, cradle)
 
 
 ## Dits mig plegats perquè les mans de treball no quedin obertes i rígides:

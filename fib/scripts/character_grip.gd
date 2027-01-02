@@ -18,11 +18,18 @@ const RELOAD_TILT := -0.55
 const RELOAD_ROLL := 0.45
 ## Mà esquerra respecte de l'arma (canó cap a -Z): on toca el palmell, cap on van
 ## els dits i cap on mira el palmell.
-const SUPPORT_LONG := [Vector3(0.0, -0.03, -0.30), Vector3(0.78, 0.0, -0.62), Vector3.UP]
+## A les armes llargues el punt és la base del guardamà de cada model, a l'abast del
+## braç: més endavant, el braç s'estira del tot i la mà queda a l'aire.
+const SUPPORT_LONG := {
+	&"escopeta_rovell": [Vector3(0.019, 0.010, -0.16), Vector3(0.90, 0.0, -0.43), Vector3.UP],
+	&"arc_voltage": [Vector3(0.015, -0.014, -0.16), Vector3(0.90, 0.0, -0.43), Vector3.UP],
+}
 const SUPPORT_PISTOL := [Vector3(0.0, -0.05, 0.0), Vector3(0.25, -0.25, -0.94), Vector3.RIGHT]
 ## Del canell al mig del palmell, i gruix del palmell.
 const PALM_LENGTH := 0.085
 const PALM_DEPTH := 0.028
+## El palmell no mira ben bé al +X de l'os: amb aquest gir queda pla sota el guardamà.
+const CRADLE_ROLL := 0.95
 ## Moviments de la mà esquerra en una recàrrega: moment i lloc (0 arma, 1 butxaca).
 const RELOAD_KEYS := [[0.0, 0.0], [0.16, 0.0], [0.34, 1.0], [0.46, 1.0], [0.66, 0.0],
 	[0.74, 0.35], [0.84, 0.0], [1.0, 0.0]]
@@ -36,6 +43,10 @@ const FINGERS: Array[String] = ["index", "middle", "ring", "pinky"]
 const FINGER_CURL: Array[float] = [1.30, 1.70, 0.30]
 const THUMB_CURL: Array[float] = [0.30, 0.80, 0.80]
 const THUMB_ACROSS := -0.35
+## Mà oberta sota un guardamà: els dits es dobleguen a l'arrel i pugen pel costat.
+const CRADLE_CURL: Array[float] = [1.25, 0.45, 0.30]
+const CRADLE_THUMB: Array[float] = [0.0, 0.15, 0.20]
+const CRADLE_ACROSS := 0.40
 const RECOIL_BACK := 0.055
 const RECOIL_RISE := 0.20
 
@@ -73,7 +84,7 @@ static func apply(animator, weapon_id: StringName, offset: Transform3D, weight: 
 	# La dreta pot no arribar-hi del tot: l'esquerra busca l'arma on és de debò.
 	weapon = skel.get_bone_global_pose(hand_r) * offset
 	# Els dits de la mà van cap al seu +Y; el palmell de l'esquerra mira al +X.
-	var hint: Array = SUPPORT_LONG if long else SUPPORT_PISTOL
+	var hint: Array = SUPPORT_LONG[weapon_id] if long else SUPPORT_PISTOL
 	var fingers := (hint[1] as Vector3).normalized()
 	var palm := ((hint[2] as Vector3) - fingers * fingers.dot(hint[2])).normalized()
 	var wrist: Vector3 = hint[0] - fingers * PALM_LENGTH - palm * PALM_DEPTH
@@ -82,6 +93,8 @@ static func apply(animator, weapon_id: StringName, offset: Transform3D, weight: 
 		support = support.lerp(POCKET * animator.motion.leg_length() / 0.87, _pocket(reload))
 	var facing := (weapon.basis * Basis(palm, fingers, palm.cross(fingers))) \
 		.get_rotation_quaternion()
+	if long:
+		facing *= Quaternion(Vector3.UP, CRADLE_ROLL)
 	_reach(animator, skel, "_l", support, facing, Vector3(0.55, -0.85, 0.0), weight)
 
 
@@ -103,19 +116,22 @@ static func shield_head(animator, weight: float) -> void:
 
 
 ## Afegeix a `out` (os → [gir local, pes]) els dits d'una mà: a `weight` 0 queda com
-## al clip i a 1, puny tancat. El puny surt del repòs de l'os i no del clip, que ja
+## al clip i a 1, puny tancat (o, amb `cradle`, sota un guardamà). El puny surt del repòs de l'os i no del clip, que ja
 ## porta els dits mig plegats: sumant-los, les puntes sortien pel dors de la mà.
-static func close_hand(animator, out: Dictionary, side: String, weight: float) -> void:
+static func close_hand(animator, out: Dictionary, side: String, weight: float,
+		cradle := false) -> void:
 	if weight <= 0.001:
 		return
-	for joint in FINGER_CURL.size():
-		var curl := Quaternion(Vector3.RIGHT, FINGER_CURL[joint])
+	var fingers := CRADLE_CURL if cradle else FINGER_CURL
+	var thumbs := CRADLE_THUMB if cradle else THUMB_CURL
+	for joint in fingers.size():
+		var curl := Quaternion(Vector3.RIGHT, fingers[joint])
 		for finger in FINGERS:
 			_curl(animator, out, "%s_0%d%s" % [finger, joint + 1, side], curl, weight)
-		var thumb := Quaternion(Vector3.RIGHT, THUMB_CURL[joint])
+		var thumb := Quaternion(Vector3.RIGHT, thumbs[joint])
 		if joint == 0:
 			thumb = Quaternion(Vector3.UP,
-				THUMB_ACROSS * (1.0 if side == "_r" else -1.0)) * thumb
+				(CRADLE_ACROSS if cradle else THUMB_ACROSS) * (1.0 if side == "_r" else -1.0)) * thumb
 		_curl(animator, out, "thumb_0%d%s" % [joint + 1, side], thumb, weight)
 
 

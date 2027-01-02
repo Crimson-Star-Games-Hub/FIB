@@ -427,3 +427,34 @@ func test_unarmed_guard_closes_both_fists() -> void:
 				assert_true(absf((tip - base).normalized().dot(across)) < 0.5,
 					"%s no es torça de costat" % what)
 		_free_npc(npc)
+
+
+## La mà esquerra ha d'arribar al guardamà de les armes llargues, apuntant o no:
+## abans el punt era massa lluny, el braç s'estirava del tot i quedava a l'aire.
+func test_left_hand_holds_long_weapons() -> void:
+	# Base del guardamà de cada model, en espai de l'arma.
+	var undersides := {&"escopeta_rovell": 0.010, &"arc_voltage": -0.014}
+	for role: StringName in [&"vandalo_guarda", &"infermera"]:
+		for weapon: StringName in undersides:
+			var npc := _spawn_npc(role, role, weapon)
+			var animator = npc.animator()
+			if animator == null:
+				_free_npc(npc)
+				continue
+			var skel := npc.modular_character().skeleton()
+			animator.equip_weapon(weapon, &"ranged")
+			animator.set_combat_ready(true)
+			for aiming: bool in [true, false]:
+				animator.set_aiming(aiming)
+				_step(animator, 1.5, skel)
+				var inverse: Transform3D = animator.weapon_node().transform.affine_inverse()
+				var what := "%s amb %s (apunta: %s)" % [role, weapon, aiming]
+				var knuckles: Vector3 = inverse * skel.get_bone_global_pose(_bone(skel, "middle_01_l")).origin
+				var gap: float = undersides[weapon] - knuckles.y
+				assert_true(gap > 0.0 and gap < 0.05,
+					"%s: el palmell toca la base del guardamà (%.3f m)" % [what, gap])
+				assert_true(knuckles.z < -0.10 and knuckles.z > -0.22,
+					"%s: la mà és sota el guardamà, no més enllà" % what)
+				var tip: Vector3 = inverse * skel.get_bone_global_pose(_bone(skel, "middle_03_l")).origin
+				assert_true(tip.y > undersides[weapon], "%s: els dits pugen pel costat" % what)
+			_free_npc(npc)
