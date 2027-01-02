@@ -139,12 +139,9 @@ static func rotation(angles: Vector3) -> Quaternion:
 		* Quaternion(Vector3.BACK, angles.z)
 
 
-## Substitueix a `d` (girs de la guàrdia) els ossos que mou el cop al moment `t`.
-## Retorna l'avanç del cos en metres.
-static func apply(d: Dictionary, pose: StringName, t: float) -> float:
-	var keys: Array = KEYS.get(pose, [])
-	if keys.is_empty():
-		return 0.0
+## Tram del cop al moment `t`: [clau cap on va, quant n'ha fet (0..1)].
+static func span(pose: StringName, t: float) -> Array:
+	var keys: Array = KEYS[pose]
 	var next := 0
 	while next < keys.size() and t >= float(keys[next][0]):
 		next += 1
@@ -152,7 +149,18 @@ static func apply(d: Dictionary, pose: StringName, t: float) -> float:
 	var to_t := 1.0 if next == keys.size() else float(keys[next][0])
 	var k := clampf((t - from_t) / maxf(0.001, to_t - from_t), 0.0, 1.0)
 	# El cop surt accelerant; la resta de trams comencen i acaben suaus.
-	k = k * k if next == int(IMPACT_KEY[pose]) else smoothstep(0.0, 1.0, k)
+	return [next, k * k if next == int(IMPACT_KEY[pose]) else smoothstep(0.0, 1.0, k)]
+
+
+## Substitueix a `d` (girs de la guàrdia) els ossos que mou el cop al moment `t`.
+## Retorna l'avanç del cos en metres.
+static func apply(d: Dictionary, pose: StringName, t: float) -> float:
+	var keys: Array = KEYS.get(pose, [])
+	if keys.is_empty():
+		return 0.0
+	var at := span(pose, t)
+	var next: int = at[0]
+	var k: float = at[1]
 	var bones: Dictionary = keys[mini(next, keys.size() - 1)][2]
 	for bone: String in bones:
 		var guard: Quaternion = d.get(bone, Quaternion.IDENTITY)

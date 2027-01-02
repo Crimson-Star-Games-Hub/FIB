@@ -5,35 +5,37 @@ extends RefCounted
 
 const LimbIk := preload("res://scripts/limb_ik.gd")
 
-## Armes que s'encaren a l'espatlla; la resta s'agafen com una pistola.
-const LONG_WEAPONS: Array[StringName] = [&"escopeta_rovell", &"arc_voltage",
-	&"mauser_m43", &"cetme_c", &"dragunov_svd"]
-## Lloc de la mà dreta respecte de la base del coll, mirant endavant (+Z).
-const HOLD_LONG := Vector3(-0.115, -0.06, 0.27)
-const HOLD_PISTOL := Vector3(-0.035, -0.075, 0.49)
+## Les postures de mans i dits són les del jugador, calculades sobre la malla de cada
+## arma (`weapon_grips.json`): `FirstPersonArms` en té la taula.
+## Separació entre canells a partir de la qual l'esquerra va al guardamà: més juntes,
+## les dues mans abracen el puny d'una pistola.
+const LONG_GAP := 0.12
+const FINGER_BONES: Array[String] = ["thumb", "index", "middle", "ring", "pinky"]
+## Lloc de l'arma respecte de la base del coll, mirant endavant (+Z), per a una cama de
+## 0,87 m. Les llargues, amb la culata a l'espatlla; la pistola, amb la mira als ulls.
+const HOLD_LONG := Vector3(-0.095, 0.015, 0.0)
+const HOLD_PISTOL := Vector3(-0.02, 0.03, 0.53)
+## On recolza la culata, i el mínim que cal davant del coll perquè hi càpiga el braç dret.
+const SHOULDER_POCKET := 0.06
+const LONG_MIN_AHEAD := 0.36
 ## Arma avall mentre recarrega, i arma baixa quan no apunta.
-const HOLD_RELOAD := Vector3(-0.10, -0.27, 0.30)
-const HOLD_READY := Vector3(-0.09, -0.30, 0.27)
+const HOLD_RELOAD := Vector3(-0.08, -0.22, 0.40)
+const HOLD_READY_LONG := Vector3(-0.06, -0.27, 0.36)
+const HOLD_READY_PISTOL := Vector3(-0.02, -0.33, 0.47)
 const READY_TILT := 0.62
 const RELOAD_TILT := -0.55
 const RELOAD_ROLL := 0.45
-## Mà esquerra respecte de l'arma (canó cap a -Z): on toca el palmell, cap on van
-## els dits i cap on mira el palmell.
-## A les armes llargues el punt és la base del guardamà de cada model, a l'abast del
-## braç: més endavant, el braç s'estira del tot i la mà queda a l'aire.
-const SUPPORT_LONG := {
-	&"escopeta_rovell": [Vector3(0.019, 0.010, -0.16), Vector3(0.90, 0.0, -0.43), Vector3.UP],
-	&"arc_voltage": [Vector3(0.015, -0.014, -0.16), Vector3(0.90, 0.0, -0.43), Vector3.UP],
-}
-const SUPPORT_PISTOL := [Vector3(0.0, -0.05, 0.0), Vector3(0.25, -0.25, -0.94), Vector3.RIGHT]
 ## Del canell al mig del palmell, i gruix del palmell.
 const PALM_LENGTH := 0.085
 const PALM_DEPTH := 0.028
-## El palmell no mira ben bé al +X de l'os: amb aquest gir queda pla sota el guardamà.
-const CRADLE_ROLL := 0.95
 ## Moviments de la mà esquerra en una recàrrega: moment i lloc (0 arma, 1 butxaca).
 const RELOAD_KEYS := [[0.0, 0.0], [0.16, 0.0], [0.34, 1.0], [0.46, 1.0], [0.66, 0.0],
 	[0.74, 0.35], [0.84, 0.0], [1.0, 0.0]]
+## Si el braç esquerre no arriba al guardamà, la mà recula fins aquí (metres).
+const SLIDE_MAX := 0.14
+const SLIDE_STEP := 0.01
+## Quant busca el colze la línia de la mà, perquè el canell no quedi doblegat.
+const ELBOW_FOLLOW := 0.7
 const POCKET := Vector3(0.17, 0.96, 0.10)
 ## Mans al cap: lloc de cada canell respecte de l'os del cap.
 const SHIELD := Vector3(0.12, 0.07, 0.03)
@@ -46,59 +48,91 @@ const FINGERS: Array[String] = ["index", "middle", "ring", "pinky"]
 const FINGER_CURL: Array[float] = [1.30, 1.70, 0.30]
 const THUMB_CURL: Array[float] = [0.30, 0.80, 0.80]
 const THUMB_ACROSS := -0.35
-## Mà oberta sota un guardamà: els dits es dobleguen a l'arrel i pugen pel costat.
-const CRADLE_CURL: Array[float] = [1.25, 0.45, 0.30]
-const CRADLE_THUMB: Array[float] = [0.0, 0.15, 0.20]
-const CRADLE_ACROSS := 0.40
+## Part del gir de la mà que ja fa l'avantbraç, com el cúbit i el radi: si tot el gir
+## cau al canell, la malla s'hi escanya.
+const FOREARM_TWIST := 0.6
 const RECOIL_BACK := 0.055
 const RECOIL_RISE := 0.20
 
 
+## Postura de les mans del jugador amb aquesta arma (buida si no en té).
+static func hands(weapon_id: StringName) -> Dictionary:
+	return FirstPersonArms.grips().get(weapon_id, {})
+
+
+static func grip_ids() -> Array:
+	return FirstPersonArms.grips().keys()
+
+
 static func is_long(weapon_id: StringName) -> bool:
-	return weapon_id in LONG_WEAPONS
+	var grip := hands(weapon_id)
+	return grip.has("left") and (grip["left"]["pos"] as Vector3) \
+		.distance_to(grip["right"]["pos"]) > LONG_GAP
+
+
+## Lloc d'un os de la mà respecte de l'arma. A la taula, el gir és respecte del repòs.
+static func hand_pose(animator, side: String, hand: Dictionary) -> Transform3D:
+	var skel: Skeleton3D = animator.skeleton()
+	var rest := skel.get_bone_global_rest(animator.bone_index("hand" + side)).basis
+	return Transform3D(Basis((hand["rot"] as Quaternion) * rest.get_rotation_quaternion()), hand["pos"])
 
 
 ## `offset` és la transformació de l'arma respecte de la mà dreta. `recoil` i
 ## `reload` van de 0 a 1 (`reload` < 0: no recarrega). `aim` és quant apunta: a 0,
-## porta l'arma baixa i a punt.
-static func apply(animator, weapon_id: StringName, offset: Transform3D, weight: float,
+## porta l'arma baixa i a punt. `stock` és el que surt l'arma per darrere del puny.
+static func apply(animator, weapon_id: StringName, offset: Transform3D, stock: float, weight: float,
 		aim_weight: float, pitch: float, recoil: float, reload: float) -> void:
 	var skel: Skeleton3D = animator.skeleton()
 	var hand_r: int = animator.bone_index("hand_r")
-	var hand_l: int = animator.bone_index("hand_l")
-	if hand_r < 0 or hand_l < 0 or weight <= 0.001:
+	if hand_r < 0 or animator.bone_index("hand_l") < 0 or weight <= 0.001:
 		return
 	var long := is_long(weapon_id)
 	var anchor := skel.get_bone_global_pose(animator.bone_index("neck_01")).origin
 	var busy := 0.0
 	if reload >= 0.0:
 		busy = smoothstep(0.0, 0.14, reload) * (1.0 - smoothstep(0.88, 1.0, reload))
-	var hold := HOLD_READY.lerp(Quaternion(Vector3.RIGHT, pitch)
-		* (HOLD_LONG if long else HOLD_PISTOL), aim_weight).lerp(HOLD_RELOAD, busy)
+	var size: float = animator.motion.leg_length() / 0.87
+	var aimed := HOLD_PISTOL * size
+	if long:
+		aimed = HOLD_LONG * size
+		aimed.z = maxf(LONG_MIN_AHEAD * size, SHOULDER_POCKET + stock)
+	var hold := ((HOLD_READY_LONG if long else HOLD_READY_PISTOL) * size).lerp(Quaternion(Vector3.RIGHT, pitch) * aimed, aim_weight) \
+		.lerp(HOLD_RELOAD * size, busy)
 	var turn := Quaternion(Vector3.RIGHT,
 		lerpf(lerpf(READY_TILT, pitch, aim_weight), RELOAD_TILT, busy) - recoil * RECOIL_RISE)
 	hold -= Vector3(0.0, 0.0, recoil * RECOIL_BACK)
 	# El canó canònic apunta a -Z i el personatge mira cap a +Z.
 	var aim := turn * Quaternion(Vector3.BACK, RELOAD_ROLL * busy) * Quaternion(Vector3.UP, PI)
-	var weapon := Transform3D(Basis(aim), anchor + hold)
-	var goal := weapon * offset.affine_inverse()
+	var goal := Transform3D(Basis(aim), anchor + hold) * offset.affine_inverse()
 	_reach(animator, skel, "_r", goal.origin, goal.basis.get_rotation_quaternion(),
 		Vector3(-0.75, -0.65, 0.0) if long else Vector3(-0.45, -0.9, 0.0), weight)
+	var grip := hands(weapon_id)
+	if not grip.has("left"):
+		return
 	# La dreta pot no arribar-hi del tot: l'esquerra busca l'arma on és de debò.
-	weapon = skel.get_bone_global_pose(hand_r) * offset
-	# Els dits de la mà van cap al seu +Y; el palmell de l'esquerra mira al +X.
-	var hint: Array = SUPPORT_LONG[weapon_id] if long else SUPPORT_PISTOL
-	var fingers := (hint[1] as Vector3).normalized()
-	var palm := ((hint[2] as Vector3) - fingers * fingers.dot(hint[2])).normalized()
-	var wrist: Vector3 = hint[0] - fingers * PALM_LENGTH - palm * PALM_DEPTH
-	var support := weapon * wrist
-	if reload >= 0.0:
-		support = support.lerp(POCKET * animator.motion.leg_length() / 0.87, _pocket(reload))
-	var facing := (weapon.basis * Basis(palm, fingers, palm.cross(fingers))) \
-		.get_rotation_quaternion()
+	var held := skel.get_bone_global_pose(hand_r) * offset
+	var support := held * hand_pose(animator, "_l", grip["left"])
 	if long:
-		facing *= Quaternion(Vector3.UP, CRADLE_ROLL)
-	_reach(animator, skel, "_l", support, facing, Vector3(0.55, -0.85, 0.0), weight)
+		support.origin += held.basis.z.normalized() * _slide(animator, skel, support.origin, held.basis.z.normalized())
+	if reload >= 0.0:
+		support.origin = support.origin.lerp(POCKET * size, _pocket(reload))
+	_reach(animator, skel, "_l", support.origin, support.basis.get_rotation_quaternion(),
+		Vector3(0.55, -0.85, 0.0), weight)
+
+
+## Les dues mans al mànec d'una arma cos a cos que és a `weapon` (espai de l'esquelet).
+static func hold_handle(animator, weapon: Transform3D, grip: Dictionary, weight: float) -> void:
+	var skel: Skeleton3D = animator.skeleton()
+	if animator.bone_index("hand_r") < 0 or animator.bone_index("hand_l") < 0 or weight <= 0.001:
+		return
+	var right := hand_pose(animator, "_r", grip["right"])
+	var goal := weapon * right
+	_reach(animator, skel, "_r", goal.origin, goal.basis.get_rotation_quaternion(),
+		Vector3(-0.8, -0.6, 0.0), weight)
+	var held := skel.get_bone_global_pose(animator.bone_index("hand_r")) * right.affine_inverse()
+	goal = held * hand_pose(animator, "_l", grip["left"])
+	_reach(animator, skel, "_l", goal.origin, goal.basis.get_rotation_quaternion(),
+		Vector3(0.8, -0.6, 0.0), weight)
 
 
 ## Les dues mans a les empunyadures verticals d'una arma fixa: palmells cap a dins i polzes amunt.
@@ -136,23 +170,40 @@ static func shield_head(animator, weight: float) -> void:
 
 
 ## Afegeix a `out` (os → [gir local, pes]) els dits d'una mà: a `weight` 0 queda com
-## al clip i a 1, puny tancat (o, amb `cradle`, sota un guardamà). El puny surt del repòs de l'os i no del clip, que ja
+## al clip i a 1, puny tancat. El puny surt del repòs de l'os i no del clip, que ja
 ## porta els dits mig plegats: sumant-los, les puntes sortien pel dors de la mà.
-static func close_hand(animator, out: Dictionary, side: String, weight: float,
-		cradle := false) -> void:
+static func close_hand(animator, out: Dictionary, side: String, weight: float) -> void:
 	if weight <= 0.001:
 		return
-	var fingers := CRADLE_CURL if cradle else FINGER_CURL
-	var thumbs := CRADLE_THUMB if cradle else THUMB_CURL
-	for joint in fingers.size():
-		var curl := Quaternion(Vector3.RIGHT, fingers[joint])
+	for joint in FINGER_CURL.size():
+		var curl := Quaternion(Vector3.RIGHT, FINGER_CURL[joint])
 		for finger in FINGERS:
 			_curl(animator, out, "%s_0%d%s" % [finger, joint + 1, side], curl, weight)
-		var thumb := Quaternion(Vector3.RIGHT, thumbs[joint])
+		var thumb := Quaternion(Vector3.RIGHT, THUMB_CURL[joint])
 		if joint == 0:
-			thumb = Quaternion(Vector3.UP,
-				(CRADLE_ACROSS if cradle else THUMB_ACROSS) * (1.0 if side == "_r" else -1.0)) * thumb
+			thumb = Quaternion(Vector3.UP, THUMB_ACROSS * (1.0 if side == "_r" else -1.0)) * thumb
 		_curl(animator, out, "thumb_0%d%s" % [joint + 1, side], thumb, weight)
+
+
+## Com `close_hand`, però amb els dits de la taula, tancats sobre l'arma. Cada gir de
+## la taula és respecte de la mà, en eixos de l'esquelet en repòs.
+static func grip_hand(animator, out: Dictionary, side: String, fingers: Dictionary,
+		weight: float) -> void:
+	if weight <= 0.001:
+		return
+	var skel: Skeleton3D = animator.skeleton()
+	for finger in FINGER_BONES:
+		var above := Quaternion.IDENTITY
+		for joint in 3:
+			var bone := "%s_0%d" % [finger, joint + 1]
+			var index: int = animator.bone_index(bone + side)
+			if index < 0:
+				break
+			var turn: Quaternion = fingers[bone]
+			var parent := skel.get_bone_global_rest(skel.get_bone_parent(index)).basis.get_rotation_quaternion()
+			var rest := skel.get_bone_global_rest(index).basis.get_rotation_quaternion()
+			out[index] = [((above * parent).inverse() * turn * rest).normalized(), minf(weight, 1.0)]
+			above = turn
 
 
 static func _curl(animator, out: Dictionary, bone: String, turn: Quaternion,
@@ -172,10 +223,39 @@ static func _pocket(t: float) -> float:
 	return 0.0
 
 
+## Quant ha de recular la mà pel guardamà perquè el braç esquerre hi arribi.
+static func _slide(animator, skel: Skeleton3D, at: Vector3, back: Vector3) -> float:
+	var shoulder := skel.get_bone_global_pose(animator.bone_index("upperarm_l")).origin
+	var elbow := skel.get_bone_global_pose(animator.bone_index("lowerarm_l")).origin
+	var wrist := skel.get_bone_global_pose(animator.bone_index("hand_l")).origin
+	var reach := (shoulder.distance_to(elbow) + elbow.distance_to(wrist)) * LimbIk.MAX_REACH
+	var slide := 0.0
+	while slide < SLIDE_MAX and shoulder.distance_to(at + back * slide) > reach:
+		slide += SLIDE_STEP
+	return slide
+
+
 static func _reach(animator, skel: Skeleton3D, side: String, where: Vector3, rotation: Quaternion,
 		pole: Vector3, weight: float) -> void:
 	var hand: int = animator.bone_index("hand" + side)
 	var now := skel.get_bone_global_pose(hand)
+	# Amb el colze al darrere dels dits, l'avantbraç hi va de dret.
+	var fingers := rotation * skel.get_bone_rest(animator.bone_index("middle_01" + side)).origin.normalized()
 	LimbIk.solve(animator, animator.bone_index("upperarm" + side),
-		animator.bone_index("lowerarm" + side), hand, now.origin.lerp(where, weight), pole,
-		now.basis.get_rotation_quaternion().slerp(rotation, weight))
+		animator.bone_index("lowerarm" + side), hand, now.origin.lerp(where, weight),
+		pole.normalized() - fingers * ELBOW_FOLLOW,
+		now.basis.get_rotation_quaternion().slerp(rotation, weight), FOREARM_TWIST * weight)
+
+
+## Quant surt el model per darrere del puny (la culata), en metres.
+static func stock_length(model: Node3D) -> float:
+	var back := 0.0
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		var to_model := mesh.transform
+		var parent := mesh.get_parent()
+		while parent != model and parent is Node3D:
+			to_model = (parent as Node3D).transform * to_model
+			parent = parent.get_parent()
+		back = maxf(back, (to_model * mesh.get_aabb()).end.z)
+	return back

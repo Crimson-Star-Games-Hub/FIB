@@ -2,7 +2,7 @@ extends SceneTree
 ## Aparador d'animacions: full de contactes amb un NPC de debò fent cada acció,
 ## en vuit instants seguits, per comparar poses abans i després d'un canvi.
 ##
-##   godot --path fib --resolution 1600x900 --script res://tools/animation_showroom.gd -- --sortida=<carpeta> [--accions=corre,mort] [--a_prop]
+##   godot --path fib --resolution 1600x900 --script res://tools/animation_showroom.gd -- --sortida=<carpeta> [--accions=corre,mort] [--arma=mauser_m43] [--a_prop]
 ##
 ## Cada acció surt a `anim_<acció>.png`: a dalt de costat, a baix de tres quarts.
 ## Els scripts del joc es carreguen en marxa: abans, els autoloads encara no hi són.
@@ -22,13 +22,18 @@ const ACTIONS := {
 	"ferit": [1.2, 0.14], "assenyala": [0.4, 0.15], "treballa": [1.0, 0.35], "recolzat": [1.0, 0.5],
 	"guardia": [1.0, 0.3], "persegueix": [1.5, 0.085], "persegueix_bat": [1.5, 0.085],
 	"envesteix": [1.5, 0.08], "planta_cara": [1.5, 0.12],
+	"apunta": [1.0, 0.3], "apunta_corrent": [1.5, 0.085], "guardia_bat": [1.0, 0.3], "bat_lateral": [0.8, 0.09],
 }
 const WEAPONS := {"bat": &"bat_violencia", "ganivet": &"ganivet", "pistola": &"pistola_plom",
 	"escopeta": &"escopeta_rovell", "recarrega": &"escopeta_rovell", "puny": &"", "cop": &"",
-	"guardia": &"", "persegueix": &"", "persegueix_bat": &"bat_violencia", "envesteix": &""}
+	"guardia": &"", "persegueix": &"", "persegueix_bat": &"bat_violencia", "envesteix": &"",
+	"apunta": &"pistola_plom", "apunta_corrent": &"pistola_plom", "guardia_bat": &"bat_violencia",
+	"bat_lateral": &"bat_violencia"}
 
 var _out := "user://"
 var _only: PackedStringArray = []
+## Arma que substitueix la de cada acció armada.
+var _weapon: StringName = &""
 ## Pla del tronc i les mans, en lloc del cos sencer.
 var _close := false
 
@@ -39,6 +44,8 @@ func _initialize() -> void:
 			_out = arg.trim_prefix("--sortida=")
 		elif arg.begins_with("--accions="):
 			_only = arg.trim_prefix("--accions=").split(",")
+		elif arg.begins_with("--arma="):
+			_weapon = StringName(arg.trim_prefix("--arma="))
 		elif arg == "--a_prop":
 			_close = true
 	_run.call_deferred()
@@ -70,6 +77,8 @@ func _shoot(world: Node3D, camera: Camera3D, action: String) -> void:
 	npc.display_name = ""
 	npc.use_default_weapon = false
 	npc.combat_weapon = WEAPONS.get(action, &"")
+	if _weapon != &"" and npc.combat_weapon != &"":
+		npc.combat_weapon = _weapon
 	npc.sleeps_at_night = false
 	world.add_child(npc)
 	npc.set_physics_process(false)
@@ -80,7 +89,7 @@ func _shoot(world: Node3D, camera: Camera3D, action: String) -> void:
 	_trigger(npc, action)
 	for i in FRAMES:
 		for view in 2:
-			var focus: Vector3 = npc.global_position + Vector3(0.0, 1.35 if _close else 0.9, 0.0)
+			var focus: Vector3 = npc.global_position + (Vector3(0.0, 1.40, -0.18) if _close else Vector3(0.0, 0.9, 0.0))
 			if npc.is_dead():
 				var skel: Skeleton3D = npc.modular_character().skeleton()
 				focus = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("spine_02")).origin
@@ -95,7 +104,7 @@ func _shoot(world: Node3D, camera: Camera3D, action: String) -> void:
 		if npc.is_dead():
 			await create_timer(ACTIONS[action][1]).timeout
 	sheet.resize(sheet.get_width() / 2, sheet.get_height() / 2, Image.INTERPOLATE_LANCZOS)
-	sheet.save_png("%s/anim_%s.png" % [_out, action])
+	sheet.save_png("%s/anim_%s%s.png" % [_out, action, "_" + _weapon if _weapon != &"" else ""])
 	npc.queue_free()
 	await process_frame
 
@@ -135,6 +144,10 @@ func _trigger(npc, action: String) -> void:
 			npc.make_hostile()
 		"bat", "ganivet":
 			animator.play_attack(&"melee")
+		"bat_lateral":
+			# Els cops alternen: el segon és el de costat.
+			animator.play_attack(&"melee")
+			animator.play_attack(&"melee")
 		"pistola", "escopeta":
 			animator.play_attack(&"shoot")
 		"cop":
@@ -162,7 +175,7 @@ func _advance(npc, action: String, seconds: float) -> void:
 	var speed := {"camina": Vector3(0, 0, -1.4), "corre": Vector3(0, 0, -4.6),
 		"enrere": Vector3(0, 0, 1.8), "costat": Vector3(1.8, 0, 0), "ajupit": Vector3(0, 0, -1.6),
 		"ferit": Vector3(0, 0, -1.8), "persegueix": Vector3(0, 0, -4.6),
-		"persegueix_bat": Vector3(0, 0, -4.6), "envesteix": Vector3(0, 0, -4.6)}
+		"persegueix_bat": Vector3(0, 0, -4.6), "apunta_corrent": Vector3(0, 0, -4.6), "envesteix": Vector3(0, 0, -4.6)}
 	if action == "ferit" and npc.animator().has_method("set_wounded"):
 		npc.animator().set_wounded(1.0)
 	var character = npc.modular_character()

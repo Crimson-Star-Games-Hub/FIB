@@ -9,9 +9,10 @@ const MIN_FOLD := 0.02
 
 
 ## Porta la punta de l'extremitat a `target`. `pole` és cap on ha de sortir el
-## genoll o el colze i `end_rotation`, l'orientació final del peu o de la mà.
+## genoll o el colze i `end_rotation`, l'orientació final del peu o de la mà. `twist`
+## és la part del gir de la punta sobre el seu eix que ja fa l'os del mig.
 static func solve(animator, upper: int, lower: int, end: int, target: Vector3,
-		pole: Vector3, end_rotation: Quaternion) -> void:
+		pole: Vector3, end_rotation: Quaternion, twist := 0.0) -> void:
 	var skel: Skeleton3D = animator.skeleton()
 	var upper_pose := skel.get_bone_global_pose(upper)
 	var lower_pose := skel.get_bone_global_pose(lower)
@@ -37,6 +38,12 @@ static func solve(animator, upper: int, lower: int, end: int, target: Vector3,
 		(a + dir * dist - joint).normalized())
 	var lower_q := (turn_lower * turn_upper
 		* lower_pose.basis.get_rotation_quaternion()).normalized()
+	if twist > 0.0:
+		var axis := skel.get_bone_rest(end).origin.normalized()
+		var local := lower_q.inverse() * end_rotation \
+			* skel.get_bone_rest(end).basis.get_rotation_quaternion().inverse()
+		var angle := wrapf(2.0 * atan2(Vector3(local.x, local.y, local.z).dot(axis), local.w), -PI, PI)
+		lower_q = (lower_q * Quaternion(axis, angle * twist)).normalized()
 	var parent := skel.get_bone_parent(upper)
 	var parent_q := skel.get_bone_global_pose(parent).basis.get_rotation_quaternion() \
 		if parent >= 0 else Quaternion.IDENTITY
