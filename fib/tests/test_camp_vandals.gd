@@ -990,7 +990,7 @@ func test_cloth_sways_in_the_wind() -> void:
 
 func test_fire_flames_are_animated() -> void:
 	var shader_text := _read_text(FLAME_SHADER)
-	for expected in ["TIME", "INV_VIEW_MATRIX", "fbm", "ALPHA", "blend_premul_alpha", "instance uniform float seed"]:
+	for expected in ["TIME", "INV_VIEW_MATRIX", "fbm", "ALPHA", "blend_premul_alpha", "instance uniform float seed", "discard", "flicker * ALPHA"]:
 		assert_contains(shader_text, expected, "El shader de flama ha de tenir '%s'" % expected)
 	var flame_src := _read_text(FLAME)
 	for expected in ["camp_flame.gdshader", "set_instance_shader_parameter", "material_override"]:
