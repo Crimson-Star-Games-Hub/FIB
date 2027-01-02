@@ -29,6 +29,20 @@ func test_toggle_feedback_action_is_f8_and_f9() -> void:
 	assert_true(found_f9, "toggle_feedback ha de ser també la tecla F9 (jugant des de l'editor: F8 atura l'escena)")
 
 
+## Una acció de l'InputMap es menja la tecla abans que hi arribin les de prova del HUD.
+func test_the_hud_test_keys_are_not_taken_by_an_action() -> void:
+	var find := RegEx.create_from_string("(?m)^\\t+KEY_(F\\d+):")
+	var keys: Array = find.search_all(FileAccess.get_file_as_string("res://scripts/hud.gd")).map(
+		func(found: RegExMatch) -> int: return OS.find_keycode_from_string(found.get_string(1)))
+	assert_true(KEY_F6 in keys, "F6 ha de donar experiència")
+	for action in InputMap.get_actions():
+		if action.begins_with("ui_") or action.begins_with("spatial_editor"):
+			continue
+		for event in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				assert_false((event as InputEventKey).physical_keycode in keys, "%s fa servir una tecla de prova" % action)
+
+
 func test_build_entry_is_valid_for_the_hub() -> void:
 	var ctx := {"escena": "Raso", "posicio": "1.0, 2.0, 3.0"}
 	var entry: Dictionary = FeedbackScreenScript.build_entry("  La porta no s'obre.  ", "bug", ctx)
