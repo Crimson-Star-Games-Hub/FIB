@@ -672,7 +672,15 @@ Definit a `scripts/npc.gd` (`NPC.make_companion`, `end_companion`, `take_damage_
 Resum; els detalls, a [[Missions principals]].
 
 - **Tres llocs** (pont, comportes i sala). Amb atacants i sense cap defensor, un lloc perd resistència; amb un de sol, aguanta. El marcador de dalt diu l'estat de cada lloc amb paraules i percentatge, mai només amb color.
-- **Amb la CdE** s'aguanten tres onades; **amb la Horda** es prenen els tres llocs abans de deu minuts. Es pot perdre, i la història continua.
+- **Més de cent persones per batalla**, entre 30 i 50 vives alhora segons la qualitat gràfica: la resta espera torn i entra en columna. El marcador en diu el total de cada bàndol.
+- **Amb la CdE** s'aguanten cinc onades, cada cop més grans; des de la tercera cauen morters i a l'última ve el **cacic Brama**. Per cada onada aguantada baixen set persones de la ciutat a ajudar. **Amb la Horda** es prenen els tres llocs abans d'un quart d'hora, i l'últim el defensa la **Capitana Gascón**. Es pot perdre, i la història continua.
+- **Bretxa:** per un lloc perdut hi entren set homes de seguida i quatre més cada 24 s (fins a quatre vegades per lloc en tota la batalla). Es recupera si hi ha algú dels teus i cap enemic durant 8 s, i queda al 50 %.
+- **Metralladora** (`WarMachineGun`): arc de 48° a cada banda, ràfegues d'1,8 s i canvi de cinta de 5,5 s cada quatre. Els sacs en protegeixen. No pot mirar enrere: es flanqueja pel passeig o nedant per sota del pont fins a les escales del moll. Del foc dels altres el tirador en rep un 30 %. **Quan ataques, clava la teva colla darrere dels sacs** i cada 11 s en mata uns quants que ho proven: els companys no la poden treure sols fins que has pres les comportes. Si mates el tirador, carreguen tots; al cap de 35 s un altre la pot tornar a agafar, una sola vegada.
+- **Franctiradors** (`WarSniper`): un a cada torre de guaita. La mira llueix 1,7 s abans del tret; posar-se a cobert l'anul·la i córrer el fa fallar sovint.
+- **Morters** (`WarShell`): un cercle a terra que es tanca i un xiulet avisen d'on i quan. Fan mal a tothom; una paret en protegeix.
+- **Caps** (`WarChampion`): barra de vida a dalt, tres fases (66 % i 33 %), reforços a cada canvi i càrregues que cal esquivar. Dels altres en reben un 12 %.
+- **Caixes** (`WarCrate`): una a cada lloc, tres usos: munició per a l'arma que portes i un 40 % de salut.
+- **Soldats que marxen** (`NPC.march()`): si els dispares de lluny, carreguen contra tu si ets a menys de 34 m, o corren cap endavant pel seu camí; mai enrere.
 - **Suports**: depenen de qui governa El Raso, de Terra Lliure, del Tecnat, de les gestes i de qui mana a la Horda (`presa_forces.gd`).
 - **Subministraments**: el combustible reforça les comportes; les farmacioles curen els aliats.
 - **Campana de l'arena** i **penitència**: la primera deixa anar un ós; la segona passa hores i treu salut (efecte de diàleg `ordeal`), sense matar mai.
@@ -968,7 +976,7 @@ Clips i llicències:
 | **OBJECTES** | Qualsevol objecte, amb cercador | `scripts/cheats/cheat_items.gd` |
 | **DIÀLEGS (DEBUG)** | Obre el visor de diàlegs | `scripts/dialogue_debug_screen.gd` |
 
-- **Esdeveniments (`StoryEvents`):** vint moments per jugar directament, agrupats: la batalla de la Presa **defensant amb la Confederació** o **atacant amb la Horda**, l'escaramussa del pont amb cada bàndol, la decisió final sobre la presa, el cos de l'Alcalde, l'android de la platja, els tres destins de la clau orbital, les gestes de cada facció, les audiències i la Successió amb els dos assalts. **JUGAR-HO** et porta al lloc exacte, activa els flags i les missions que calen i et deixa la missió en seguiment.
+- **Esdeveniments (`StoryEvents`):** vint-i-dos moments per jugar directament, agrupats: la batalla de la Presa **defensant amb la Confederació** o **atacant amb la Horda**, l'última onada amb en Brama, el duel amb la Capitana Gascón, l'escaramussa del pont amb cada bàndol, la decisió final sobre la presa, el cos de l'Alcalde, l'android de la platja, els tres destins de la clau orbital, les gestes de cada facció, les audiències i la Successió amb els dos assalts. **JUGAR-HO** et porta al lloc exacte, activa els flags i les missions que calen i et deixa la missió en seguiment.
   - **Dona'm equip de combat:** M4A1, munició, armilla i tres kits. **Batalla amb tots els suports:** El Raso, Terrassa, Barcelona, Granada o les dues audiències, segons el bàndol.
   - **La partida de debò no es toca:** es desa a l'autoguardat just abans de saltar-hi i, mentre hi hagi un esdeveniment en curs (`GameState.cheat_event`), `SaveGame.can_save()` és fals. Per tornar on eres, es carrega l'última partida.
   - **Es pot repetir:** abans de començar s'esborren els flags, els morts, els ferits i els botins de les trames principals. El que no hi té res a veure es queda com era; la Successió només es toca als seus esdeveniments.

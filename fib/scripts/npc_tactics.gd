@@ -41,7 +41,7 @@ const STRAFE_SPEED := 1.7
 const PLANT_TIME := Vector2(1.1, 2.4)
 const STRAFE_TIME := Vector2(0.6, 1.3)
 ## Trets abans de recarregar i segons que triga.
-const MAGAZINE := {&"pistola_plom": 8, &"pistola_casolana": 6, &"escopeta_rovell": 4, &"arc_voltage": 6}
+const MAGAZINE := {&"pistola_plom": 8, &"pistola_casolana": 6, &"escopeta_rovell": 4, &"arc_voltage": 6, &"mauser_m43": 5}
 const RELOAD_TIME := {&"pistola_plom": 1.9, &"pistola_casolana": 2.3, &"escopeta_rovell": 2.6, &"arc_voltage": 2.0}
 const DEFAULT_MAGAZINE := 6
 const DEFAULT_RELOAD := 2.0

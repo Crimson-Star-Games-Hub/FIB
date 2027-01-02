@@ -22,6 +22,8 @@ const RUBBLE: Array = [
 	["RV_RubbleLarge", Vector3(-45.3, 4.9, -18.0), 90.0],
 	["RV_RubbleMedium", Vector3(-45.3, 4.95, -24.5), 95.0],
 ]
+const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
+const CAPTAIN_SPOT := Vector3(-27.0, 5.1, 5.4)
 const SPRAY_AMOUNT := 260
 const SPRAY_SPOTS: Array[Vector3] = [Vector3(-43.0, 2.6, -11.0), Vector3(-43.0, 2.6, -32.0)]
 
@@ -35,12 +37,22 @@ func _ready() -> void:
 		WarFighters.spawn(self, guards[i], "presa_torn_%d" % i, i + 20, GUARD_SPOTS[i][0], GUARD_SPOTS[i][1],
 			{"faction": Faction.CONFEDERACIO_EBRE if winner == "cde" else Faction.SEGONA_GRAN_HORDA,
 				"proximity_line": _line(), "proximity_speaker": "Guàrdia"})
+	if winner == "horda" and String(DialogueManager.get_flag("gascon_desti", "")) == "presonera" and decision != "trencada":
+		_keep_captain()
 	if decision == "trencada":
 		_break_walkway()
 		return
 	var cloth: String = BANNERS[winner]
 	for spot: Array in BANNER_SPOTS:
 		CityKit.spawn(self, cloth, spot[0], spot[1], true)
+
+
+## La Capitana continua a la presa, que ningú més no sap fer anar.
+func _keep_captain() -> void:
+	if get_parent().get("battle") == null:
+		NpcFactoryScript.spawn(self, {"id": "CapitanaPresonera", "display_name": "Capitana Gascón", "model_id": &"capitana_presa",
+			"dialogue_id": &"gascon_presonera", "persistent_id": &"presa_oficial", "death_flag": &"presa_oficial_mort",
+			"position": CAPTAIN_SPOT, "yaw": PI, "sleeps_at_night": false, "panic_immune": true})
 
 
 func _line() -> String:

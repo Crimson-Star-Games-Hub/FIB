@@ -14,6 +14,7 @@ const LOW := 50
 
 var _rows := {}
 var _extra: Label
+var _forces: Label
 
 
 func _init() -> void:
@@ -40,6 +41,9 @@ func _init() -> void:
 		row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		box.add_child(row)
 		_rows[post] = row
+	_forces = MenuStyle.label("", TEXT_SIZE, MenuStyle.TEXT_MUTED)
+	_forces.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_forces)
 
 
 ## `held`: llocs on encara hi ha guarnició enemiga.
@@ -47,6 +51,11 @@ func show_front(front: PresaFront, side: String, extra: String, held: Array = []
 	_extra.text = extra
 	for post in PresaForces.POSTS:
 		(_rows[post] as Label).text = line(front, post, side, held.has(post))
+
+
+## Gent que queda a cada bàndol, comptant la que encara no ha entrat.
+func show_forces(friends: int, foes: int) -> void:
+	_forces.text = "Vosaltres %d · Ells %d" % [friends, foes]
 
 
 static func line(front: PresaFront, post: StringName, side: String, held := false) -> String:

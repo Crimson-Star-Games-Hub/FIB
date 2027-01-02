@@ -58,18 +58,21 @@ func _say(npc: StringName, labels: Array) -> bool:
 
 
 func test_supports_come_from_who_has_a_reason_to_be_there() -> void:
-	assert_eq(BattleSpawner.supports_for({}, "cde"), 3)
-	assert_eq(BattleSpawner.supports_for({"govern_raso": "carlos"}, "cde"), 5)
-	assert_eq(BattleSpawner.supports_for({"govern_raso": "garcia"}, "cde"), 3)
-	assert_eq(BattleSpawner.supports_for({"terra_lliure_exposada": true}, "cde"), 2,
+	var cde := BattleSpawner.supports_for({}, "cde")
+	var horda := BattleSpawner.supports_for({}, "horda")
+	assert_gt(cde, 30)
+	assert_gt(horda, 40)
+	assert_eq(BattleSpawner.supports_for({"govern_raso": "carlos"}, "cde"), cde + 10)
+	assert_eq(BattleSpawner.supports_for({"govern_raso": "garcia"}, "cde"), cde)
+	assert_eq(BattleSpawner.supports_for({"terra_lliure_exposada": true}, "cde"), cde - 9,
 		"Un terç de la guarnició és a Terrassa escorcollant un hospital")
-	assert_eq(BattleSpawner.supports_for({"terra_lliure_treva": true}, "cde"), 5)
-	assert_eq(BattleSpawner.supports_for({"govern_raso": "vandalo"}, "horda"), 5)
+	assert_eq(BattleSpawner.supports_for({"terra_lliure_treva": true}, "cde"), cde + 8)
+	assert_eq(BattleSpawner.supports_for({"govern_raso": "vandalo"}, "horda"), horda + 10)
 	assert_eq(BattleSpawner.supports_for({"audiencia_gran_matador": true, "audiencia_vicari": true,
-		"matador_domina_vicari": true}, "horda"), 7)
-	assert_eq(BattleSpawner.supports_for({"govern_raso": "carlos"}, "horda"), 3,
+		"matador_domina_vicari": true}, "horda"), horda + 21)
+	assert_eq(BattleSpawner.supports_for({"govern_raso": "carlos"}, "horda"), horda,
 		"El govern del Raso només compta per al seu bàndol")
-	assert_eq(BattleSpawner.supports_for({"orbital_objectiu": "horda"}, "horda"), 2)
+	assert_gt(horda, BattleSpawner.supports_for({"orbital_objectiu": "horda"}, "horda"))
 
 
 func test_choosing_the_cde_side_starts_the_march_and_arms_the_skirmish() -> void:

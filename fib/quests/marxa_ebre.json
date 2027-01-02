@@ -2,11 +2,21 @@
   "id": "marxa_ebre",
   "name": "La marxa cap a l'Ebre",
   "description": "La Horda baixa cap a la presa i ja has dit amb qui vas. Treu l'avançada enemiga del Puente de Piedra i porta a l'oficial el que falta: combustible per als generadors o farmacioles per als ferits. Amb les dues coses, millor.",
+  "variants": [
+    {"if": {"flag": "marxa_costat_cde", "value": true}, "description": "La Horda baixa cap a la presa i la Confederació la vol aguantar. Treu la seva avançada del Puente de Piedra i porta a la Capitana Gascón el que li falta: combustible per als cabrestants o farmacioles per als ferits. Amb les dues coses, millor."},
+    {"if": {"flag": "marxa_costat_horda", "value": true}, "description": "La Horda vol l'aigua de la presa i hi vas amb ella. La Confederació té homes al Puente de Piedra: treu-los i porta al Capatàs Rejón, a la riba nord, combustible per als camions o farmacioles per als ferits. Amb les dues coses, millor."}
+  ],
   "auto_start": false,
   "objectives": [
     {"id": "triar_costat", "xp": 100, "description": "Tria bàndol: parla amb la Delegada Clara o amb el General Farruco", "type": "flag", "target": "marxa_costat_fet", "value": true},
-    {"id": "escaramussa", "xp": 300, "description": "Fes fora l'avançada del Puente de Piedra, a Zaragoza", "type": "flag", "target": "escaramussa_guanyada", "value": true},
-    {"id": "subministrar", "xp": 200, "description": "Porta a l'oficial 20 litres de combustible o 4 farmacioles", "type": "flag", "target": "marxa_subministrament_fet", "value": true}
+    {"id": "escaramussa", "xp": 300, "description": "Fes fora l'avançada del Puente de Piedra, a Zaragoza", "variants": [
+      {"if": {"flag": "marxa_costat_cde", "value": true}, "description": "Fes fora l'avançada de la Horda del Puente de Piedra, a Zaragoza"},
+      {"if": {"flag": "marxa_costat_horda", "value": true}, "description": "Fes fora la guàrdia confederada del Puente de Piedra, a Zaragoza"}
+    ], "type": "flag", "target": "escaramussa_guanyada", "value": true},
+    {"id": "subministrar", "xp": 200, "description": "Porta a l'oficial 20 litres de combustible o 4 farmacioles", "variants": [
+      {"if": {"flag": "marxa_costat_cde", "value": true}, "description": "Porta a la Capitana Gascón 20 litres de combustible o 4 farmacioles"},
+      {"if": {"flag": "marxa_costat_horda", "value": true}, "description": "Porta al Capatàs Rejón, a la riba nord, 20 litres de combustible o 4 farmacioles"}
+    ], "type": "flag", "target": "marxa_subministrament_fet", "value": true}
   ],
   "rewards": {"xp": 100, "vaines": 0},
   "start_on_flag": "marxa_iniciada"

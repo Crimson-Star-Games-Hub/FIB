@@ -29,7 +29,7 @@ const STORY_PREFIXES: Array[String] = ["alcalde_", "carlos_sap_alcalde", "salma_
 	"cambista_provat", "peca_", "orbital_", "guardia_enviat", "final_guarda", "tecnat_audiencia", "granada_alcalde_",
 	"gesta_", "cauce_puerto_", "dique_", "montjuic_", "terra_lliure_", "terra_proves_", "cde_", "asamblea_president",
 	"arena_", "penitencia_", "sgh_", "audiencia_", "matador_domina", "vicari_domina", "mzero_",
-	"marxa_", "escaramussa_", "batalla_", "presa_", "comporta_"]
+	"marxa_", "escaramussa_", "batalla_", "presa_", "comporta_", "gascon_"]
 const SUCCESSION_PREFIXES: Array[String] = ["successio_", "govern_raso", "assalt_", "anarquia_raso", "camp_", "javier",
 	"vandal_", "ajuntament_", "sargento_", "carlos_mort"]
 ## Morts, ferits i botins que es tornen a posar com al principi.
@@ -71,13 +71,23 @@ const SUPPORTS := {
 static var EVENTS: Array[Dictionary] = [
 	# --- La guerra -----------------------------------------------------------
 	{"id": "presa_cde", "grup": GROUP_WAR, "nom": "Batalla de la Presa · amb la Confederació (defensar)",
-		"text": "Tres onades de la Horda. Surts a la ciutat, al costat de la capitana, i la sirena ja ha sonat.",
+		"text": "Cinc onades de la Horda, més de cent persones, i el cacic Brama a l'última. Surts a la ciutat, al costat de la capitana, i la sirena ja ha sonat.",
 		"lloc": "zaragoza", "at": Vector3(-33.0, 5.2, 8.0), "yaw": 0.0, "suports": "cde",
 		"flags": READY_CDE + MARCHED, "fetes": DONE_CDE + [&"preparacio_cde", &"marxa_ebre"], "missio": &"batalla_presa"},
 	{"id": "presa_horda", "grup": GROUP_WAR, "nom": "Batalla de la Presa · amb la Horda (atacar)",
-		"text": "Cal prendre el pont, les comportes i la sala en deu minuts. Surts al nord del riu amb la colla d'en Brama.",
+		"text": "Cal prendre el pont, les comportes i la sala en un quart d'hora: hi ha una metralladora, franctiradors i, al final, la Capitana Gascón. Surts al nord del riu.",
 		"lloc": "zaragoza", "at": Vector3(46.0, 5.2, -75.0), "yaw": PI, "suports": "horda",
 		"flags": READY_HORDA + MARCHED, "fetes": DONE_HORDA + [&"marxa_ebre"], "missio": &"batalla_presa"},
+	{"id": "presa_brama", "grup": GROUP_WAR, "nom": "Batalla de la Presa · última onada i cacic Brama",
+		"text": "La defensa, directament a la cinquena onada. En Brama baixa pel pont amb tota la gent que li queda.",
+		"lloc": "zaragoza", "at": Vector3(48.6, 5.2, 9.0), "yaw": 0.0, "suports": "cde",
+		"flags": _with(READY_CDE + MARCHED, {"batalla_presa_onada": 4}),
+		"fetes": DONE_CDE + [&"preparacio_cde", &"marxa_ebre"], "missio": &"batalla_presa"},
+	{"id": "presa_gascon", "grup": GROUP_WAR, "nom": "Batalla de la Presa · duel amb la Capitana Gascón",
+		"text": "L'atac amb el pont i les comportes ja preses. Només queda la sala de turbines, i la Capitana no s'aparta.",
+		"lloc": "zaragoza", "at": Vector3(-8.0, 5.2, 9.0), "yaw": PI * 0.5, "suports": "horda",
+		"flags": _with(READY_HORDA + MARCHED, {"presa_caigut_pont": true, "presa_caigut_comportes": true}),
+		"fetes": DONE_HORDA + [&"marxa_ebre"], "missio": &"batalla_presa"},
 	{"id": "pont_cde", "grup": GROUP_WAR, "nom": "Escaramussa del pont · amb la Confederació",
 		"text": "Cal netejar el Puente de Piedra i després portar combustible o farmacioles a la capitana.",
 		"lloc": "zaragoza", "at": Vector3(46.0, 5.2, 11.0), "yaw": 0.0, "flags": READY_CDE,
@@ -169,6 +179,13 @@ static var EVENTS: Array[Dictionary] = [
 
 ## Equip per poder provar els combats amb un personatge acabat de crear.
 const LOADOUT := {&"m4a1": 1, &"municio_plom": 240, &"armilla_antibales": 1, &"kit_primers_auxilis": 3}
+
+
+static func _with(flags: Array, more: Dictionary) -> Dictionary:
+	var out := more.duplicate()
+	for flag: String in flags:
+		out[flag] = true
+	return out
 
 
 static func by_id(id: String) -> Dictionary:

@@ -25,7 +25,7 @@
     },
     "falta": {
       "speaker": "Capatàs Rejón",
-      "text": "Que el pont no tingui guàrdies i que els carros no vagin buits. Vint litres, o quatre farmacioles. Porta el que trobis abans.\n\nSom trenta que mengen i nou que barallen. Això tampoc no ho diu, el General.",
+      "text": "Que el pont no tingui guàrdies i que els carros no vagin buits. Vint litres, o quatre farmacioles. Porta el que trobis abans.\n\nSom tres-cents que mengen i una seixantena que barallen. Això tampoc no ho diu, el General.",
       "text_variants": [
         {"condition": {"all": [{"flag": "escaramussa_guanyada", "value": true}, {"flag": "marxa_subministrament_fet", "value": true}]}, "text": "Res més. Ganes, i aquestes sobren."}
       ],
@@ -36,7 +36,7 @@
     },
     "despres": {
       "speaker": "Capatàs Rejón",
-      "text": "Tres llocs: el pont, la passera i la casa on hi ha les màquines. Quan en prenguem un, hi deixo dos homes, perquè els de la ciutat voldran tornar-hi.\n\nI ràpid. Des que toquin la sirena, la columna de l'Aljafería triga deu minuts. L'he vista formar.",
+      "text": "Tres llocs: el pont, la passera i la casa on hi ha les màquines. Al cap del pont hi han plantat una metralladora, amb un escut davant. De cara ens segarà. Però no pot mirar enrere, i per sota dels arcs s'hi passa nedant: a l'altra banda hi ha escales.\n\nI una capitana que no s'apartarà.\n\nI ràpid. Des que toquin la sirena, la columna de l'Aljafería triga un quart d'hora. L'he vista formar.",
       "choices": [
         {"label": "Ràpid, doncs.", "next": null}
       ]
@@ -81,7 +81,7 @@
       "speaker": "Capatàs Rejón",
       "text": "Els del foc són al cràter, dejunant. Ja em va bé: així no gasten.",
       "text_variants": [
-        {"condition": {"flag": "audiencia_vicari", "value": true}, "text": "Un parell. No beuen davant dels altres, per dignitat. Els vaig trobar llepant la rosada d'una lona."}
+        {"condition": {"flag": "audiencia_vicari", "value": true}, "text": "Una colla. No beuen davant dels altres, per dignitat. Els vaig trobar llepant la rosada d'una lona."}
       ],
       "choices": [
         {"label": "I els altres?", "next": "forces"}

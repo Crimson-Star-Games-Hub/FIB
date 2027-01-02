@@ -252,8 +252,11 @@ func hostile_tick(delta: float) -> void:
 		return
 	npc_attack_timer = maxf(0.0, npc_attack_timer - delta)
 	_select_hostile_target(delta)
-	var target := combat_target
-	if target == null or not is_instance_valid(target) or _target_is_dead(target):
+	var target := combat_target if is_instance_valid(combat_target) and not _target_is_dead(combat_target) else null
+	if npc._march.tick(delta, target):
+		npc._advance_intimidation(delta, false)
+		return
+	if target == null:
 		npc._advance_intimidation(delta, false)
 		npc._tactics.disengage()
 		npc.velocity.x = 0.0
@@ -268,6 +271,13 @@ func hostile_tick(delta: float) -> void:
 			return
 	npc._advance_intimidation(delta, target_is_player)
 	npc._tactics.fight(target, delta)
+
+
+## Va per `who` i no es distreu amb ningú més durant aquests segons.
+func focus(who: Node3D, seconds: float) -> void:
+	if who != null and not _player_is_invisible() and _same_floor(who):
+		combat_target = who
+		_combat_target_timer = seconds
 
 
 ## Tria el blanc hostil: el jugador o l'acompanyant viu més proper del mateix

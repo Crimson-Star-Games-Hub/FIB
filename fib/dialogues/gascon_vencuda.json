@@ -1,0 +1,62 @@
+{
+  "_review": {"state": "pending", "zone": "zaragoza", "origin_author": "", "origin_since": "2027-01-02", "by": "", "date": "", "notes": ""},
+  "npc_id": "gascon_vencuda",
+  "display_name": "Capitana Gascón",
+  "start_node": "genolls",
+  "nodes": {
+    "genolls": {
+      "speaker": "Capitana Gascón",
+      "text": "Prou. Ja no m'aguanta la cama.\n\nLa clau del quadre la porto al coll. No la llencis al riu: no n'hi ha cap altra, i qui la va fer és mort.",
+      "choices": [
+        {"label": "Per què no has reculat?", "next": "recular"},
+        {"label": "Quanta gent et queda?", "next": "gent"},
+        {"label": "S'ha acabat, capitana.", "next": "desti"}
+      ]
+    },
+    "recular": {
+      "speaker": "Capitana Gascón",
+      "text": "Cap a on? Visc damunt d'aquesta sala. El meu fill hi fa el torn de nit.\n\nVosaltres heu caminat vuit dies per venir a beure. Jo he de caminar tretze esglaons per anar a dormir.",
+      "choices": [
+        {"label": "S'ha acabat, capitana.", "next": "desti"}
+      ]
+    },
+    "gent": {
+      "speaker": "Capitana Gascón",
+      "text": "Els que han deixat les armes a terra. No els compto, que em posaria a plorar i no m'agrada que em mirin.\n\nFes-los fora, però no els llencis al riu. D'aquesta aigua n'heu de beure tots.",
+      "choices": [
+        {"label": "S'ha acabat, capitana.", "next": "desti"}
+      ]
+    },
+    "desti": {
+      "speaker": "Capitana Gascón",
+      "text": "Digues. Però de pressa, que fa mal.",
+      "choices": [
+        {"label": "Ningú més no sap fer anar això. Et quedes, presonera.", "effects": [{"flag": "gascon_desti", "value": "presonera"}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 5}}], "next": "presonera"},
+        {"label": "Ves-te'n. Diu la teva gent que has fet el que has pogut.", "effects": [{"flag": "gascon_desti", "value": "lliure"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 15}}, {"faction_relation": {"faction": "segona_gran_horda", "delta": -10}}], "next": "lliure"},
+        {"label": "Has matat massa dels nostres. [Executar-la]", "effects": [{"faction_relation": {"faction": "confederacio_ebre", "delta": -20}}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10}}], "next": "executada"}
+      ]
+    },
+    "presonera": {
+      "speaker": "Capitana Gascón",
+      "text": "Presonera a casa meva. Mira, m'estalvio el camí.\n\nDigues al teu capatàs que les pales es greixen cada dimarts. Si no m'escolta, al febrer ja no girarà res.",
+      "choices": [
+        {"label": "Li ho diré.", "next": null}
+      ]
+    },
+    "lliure": {
+      "speaker": "Capitana Gascón",
+      "text": "No sé si t'ho he d'agrair. Hauré d'explicar per què torno jo i els altres no.\n\nTé, la clau. La cadena no: era de ma mare.",
+      "choices": [
+        {"label": "Ves-te'n.", "next": null}
+      ]
+    },
+    "executada": {
+      "speaker": "Capitana Gascón",
+      "text": "Espera. Deixa'm girar, que vull sentir la turbina.\n\nAra.",
+      "choices": [
+        {"label": "Disparar.", "effects": [{"flag": "gascon_desti", "value": "executada"}], "next": null},
+        {"label": "Abaixar l'arma.", "next": "desti"}
+      ]
+    }
+  }
+}

@@ -18,6 +18,8 @@ const HP := 100.0
 const HERO_KEY := "heroi"
 const HERO_SECONDS := 6
 const HERO_RANGE := 16.0
+## El que treu a un cap cada vegada: uns quaranta punts per segon.
+const HERO_DUEL := 240.0
 
 var _winner := ""
 
@@ -85,19 +87,20 @@ func _hero_kill(player: Node3D, side: String) -> void:
 		if gap < (HERO_RANGE if target == null else target.global_position.distance_to(player.global_position)):
 			target = npc
 	if target != null:
-		target.take_damage(Attribute.PLOM, 9999.0)
+		target.take_damage(Attribute.PLOM, HERO_DUEL if target.champion else 9999.0)
 
 
 func _report(t: int, battle: Node) -> void:
-	var line := "t=%d onada=%d resistència=%s |" % [t, battle.wave_index, battle.front.integrity.values().map(func(v: float) -> int: return int(v))]
-	for row: Dictionary in battle.attackers:
-		if battle._alive(row["npc"]):
-			line += " %s%s%s" % [String(row["post"]).left(1), "!" if row["npc"].is_hostile() else "", _spot(row["npc"])]
-	line += " | aliats"
-	for npc in battle.allies:
-		if battle._alive(npc):
-			line += " " + _spot(npc)
-	print(line)
+	var boss := ""
+	if battle.champion != null and is_instance_valid(battle.champion.npc):
+		boss = " · cap %d %s" % [battle.champion.npc.health.current_hp(), _spot(battle.champion.npc)]
+	print("t=%d onada=%s resistència=%s · amics %d (+%d) enemics %d (+%d) · baixes %s/%s%s" % [t, battle.get("wave_index"),
+		battle.front.integrity.values().map(func(v: float) -> int: return int(v)), battle.friends.size(),
+		battle.reserve.size() + battle.friend_queue.size(), battle.foes.size(), battle.foe_queue.size(),
+		root.get_node("DialogueManager").flags.get("presa_baixes", 0), root.get_node("DialogueManager").flags.get("presa_baixes_enemigues", 0), boss])
+	print("   metralladora: ràfegues ", battle.works.gun._bursts, " servida ", battle.works.gun.is_manned())
+	print("   enemics ", " ".join(battle.foes.map(func(row: Dictionary) -> String: return String(row["post"]).left(1) + _spot(row["npc"]) if is_instance_valid(row["npc"]) else "")))
+	print("   amics ", " ".join(battle.friends.map(func(row: Dictionary) -> String: return String(row["post"]).left(1) + _spot(row["npc"]) if is_instance_valid(row["npc"]) else "")))
 
 
 func _spot(npc: Node3D) -> String:

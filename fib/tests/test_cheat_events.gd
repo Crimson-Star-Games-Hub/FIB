@@ -62,6 +62,8 @@ func test_the_table_only_uses_things_that_exist() -> void:
 		for file in DirAccess.get_files_at(folder):
 			if file.get_extension() in ["gd", "json"]:
 				text += FileAccess.get_file_as_string(folder.path_join(file))
+	for post in PresaForces.POSTS:
+		text += '"%s"' % (PresaBattle.FALLEN_FLAG % post)
 	for event in StoryEvents.EVENTS:
 		var flags: Array = event["flags"].keys() if event["flags"] is Dictionary else event["flags"]
 		if event.has("suports"):

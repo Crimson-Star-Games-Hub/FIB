@@ -60,10 +60,18 @@ const EXTRAS: Array[Dictionary] = [
 		"text": "Les benes que vas portar es van acabar a mitja tarda. Fins llavors, van servir."},
 	{"ids": [&"presa_horda", &"presa_purga"], "si": {"matador_domina_vicari": true},
 		"text": "La llista de l'aigua la porta el Brama, que roba, però poc. El Vicari resa en una habitació amb finestra i porta."},
+	{"ids": [&"presa_horda", &"presa_purga", &"presa_trencada"], "si": {"gascon_desti": "executada"},
+		"text": "A la capitana la van enterrar sota la sala de turbines. El seu fill va fer el torn aquella nit, perquè li tocava."},
+	{"ids": [&"presa_horda", &"presa_purga"], "si": {"gascon_desti": "presonera"},
+		"text": "La capitana Gascón dorm en una cambra tancada per fora i es lleva abans que els guardes. Cada dimarts la treuen perquè engreixi les pales. De moment, és qui mana més."},
+	{"ids": [&"presa_horda", &"presa_purga", &"presa_trencada"], "si": {"gascon_desti": "lliure"},
+		"text": "La capitana Gascón va entrar sola a l'Assemblea, coixejant, i va llegir els noms un per un. Ningú no li va demanar comptes fins a l'endemà."},
+	{"ids": [&"presa_cde", &"presa_comuna"], "si": {"marxa_costat_cde": true, "batalla_cde_guanyada": true},
+		"text": "El Brama va quedar estès al cap del pont, a quatre passes de l'aigua. Els seus el van venir a buscar de nit, i ningú no els va disparar."},
 ]
 
 ## Morts del bàndol del jugador a partir dels quals la crònica en parla.
-const HEAVY_LOSSES := 4
+const HEAVY_LOSSES := 25
 
 
 static func has(id: StringName) -> bool:

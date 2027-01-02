@@ -41,6 +41,7 @@ const NpcFearScript := preload("res://scripts/npc_fear.gd")
 const NpcBodyScript := preload("res://scripts/npc_body.gd")
 const NpcCorpseScript := preload("res://scripts/npc_corpse.gd")
 const NpcInteractionScript := preload("res://scripts/npc_interaction.gd")
+const NpcMarchScript := preload("res://scripts/npc_march.gd")
 
 ## Un NPC quiet i ben recolzat no recalcula col·lisions a cada tic: només ho
 ## comprova de tant en tant, per si el terra ha canviat.
@@ -313,6 +314,12 @@ var _last_hit_by_player := false
 ## Cert si no perd mai el rastre del jugador (batalles de missió, on tothom ha
 ## d'entrar al combat). La resta es rendeix si et perd de vista una estona.
 var relentless := false
+## Soldat d'una batalla gran: de lluny s'actualitza menys encara que lluiti, i no té res a dir de prop.
+var troop := false
+## Cap que es planta contra el jugador (`WarChampion`): dels altres en rep molt menys, i l'últim cop no el mata.
+var champion := false
+## Qui serveix una arma fixa (`WarEmplacement`) no camina ni tria blanc: el mou aquesta funció.
+var station: Callable = Callable()
 ## Si no és buit, atacar aquest NPC activa aquest flag persistent de
 ## `DialogueManager`. Serveix perquè el món recordi agressions entre escenes
 ## (per exemple, haver atacat l'Alcalde o els seus guàrdies).
@@ -364,6 +371,7 @@ var _fear := NpcFearScript.new(self)
 var _body := NpcBodyScript.new(self)
 var _corpse := NpcCorpseScript.new(self)
 var _interaction := NpcInteractionScript.new(self)
+var _march := NpcMarchScript.new(self)
 
 ## Freqüència d'actualització segons la distància a la càmera.
 var _lod := NpcLodScript.new(get_instance_id() % 60)
@@ -576,7 +584,12 @@ func take_damage_from(damage_type: StringName, base_amount: float,
 	var reduction := float(armor_protection_percent(damage_type)) / 100.0
 	var amount := maxf(0.0, base_amount) * (1.0 - reduction)
 	_last_hit_by_player = attacker_team == &"player"
-	var min_hp := 1.0 if is_companion and essential_companion else 0.0
+	if champion and not _last_hit_by_player:
+		amount *= WarChampion.CROWD_DAMAGE
+	elif station.is_valid() and not _last_hit_by_player:
+		amount *= (station.get_object() as WarEmplacement).crowd_damage()
+	_march.alarm(_last_hit_by_player)
+	var min_hp := 1.0 if champion or (is_companion and essential_companion) else 0.0
 	# Abans del mal: si el cop mata, el cos ha de caure cap al costat que toca.
 	if amount > 0.0:
 		_hostility.react_to_hit(damage_type, minf(amount, health.current_hp()))
@@ -634,12 +647,14 @@ func is_hostile() -> bool:
 ## Cert si l'NPC s'ha d'actualitzar a cada fotograma encara que sigui lluny:
 ## combat, fugida, acompanyants, converses, concentracions i brot.
 func needs_full_rate() -> bool:
+	if troop and not _dead and not is_talking():
+		return false
 	return _dead or _hostile or _fleeing or is_companion or _gather_active \
 		or _chaos_active or _awareness.investigating or _speaking or _player_nearby or is_talking()
 
 
 func _physics_process(delta: float) -> void:
-	if _lod.refresh(self, delta, needs_full_rate()):
+	if _lod.refresh(self, delta, needs_full_rate(), troop):
 		_apply_lod()
 	var tick := delta
 	delta = _lod.consume(delta)
@@ -682,7 +697,7 @@ func _apply_lod() -> void:
 	if _character != null:
 		_character.set_pose_step(_lod.animation_step())
 	if _detection_area != null:
-		_detection_area.monitoring = _lod.is_full()
+		_detection_area.monitoring = _lod.is_full() and not troop
 
 
 ## Mou l'NPC. `steps` és quants tics de física representa aquest pas (més d'un
@@ -708,6 +723,9 @@ func _slide(steps: float) -> void:
 
 
 func _patrol_tick(delta: float) -> void:
+	if station.is_valid() and (_hostile or is_companion):
+		station.call(delta)
+		return
 	# Acompanyant: segueix el jugador i combat els hostils propers.
 	if is_companion:
 		_companion.companion_tick(delta)
@@ -1088,6 +1106,17 @@ func effective_sight_range() -> float:
 func stand_down() -> void:
 	_hostile_by_faction = _hostile
 	_hostility.calm_from_faction()
+
+
+## Ordre de marxa: avança pels punts, lluita amb qui té a menys d'`engage` metres i es queda al final del camí.
+## Amb `leash`, no s'allunya més d'això de l'últim punt.
+func march(points: Array, engage := 15.0, leash := 0.0) -> void:
+	_march.order(points, engage, leash)
+
+
+## Cert si ja és al final del camí que se li ha manat.
+func has_marched() -> bool:
+	return _march.has_arrived()
 
 
 func calm_from_faction() -> void:

@@ -38,7 +38,7 @@
     },
     "cau": {
       "speaker": "Capitana Gascón",
-      "text": "Els que l'hagin pres vindran pel passeig fins aquí, a la sala de turbines. El mateix amb les comportes.\n\nPodem perdre el pont. Podem perdre la passera. La sala, no: qui té el quadre, té l'aixeta.",
+      "text": "Per on hagin entrat uns, n'entraran més, i vindran pel passeig fins aquí, a la sala de turbines. El mateix amb les comportes. Si fas fora tots els que hi ha i t'hi quedes una estona, tornarà a ser nostre.\n\nPodem perdre el pont. Podem perdre la passera. La sala, no: qui té el quadre, té l'aixeta.",
       "choices": [
         {"label": "Ho tindré present.", "next": null}
       ]
@@ -120,7 +120,7 @@
     },
     "reforc": {
       "speaker": "Capitana Gascón",
-      "text": "Un home a cada lloc, d'entrada. Els que sobrin, tots junts o no serveixen. On els vols?",
+      "text": "Una colla a cada lloc, i la metralladora al cap del pont. Els que sobrin, tots junts o no serveixen. On els vols?",
       "choices": [
         {"label": "Al Puente de Piedra.", "effects": [{"flag": "presa_reforc", "value": "pont"}], "next": "reforc_ok"},
         {"label": "A les comportes.", "effects": [{"flag": "presa_reforc", "value": "comportes"}], "next": "reforc_ok"},

@@ -44,19 +44,21 @@ El fil conductor és logístic, com a *New Vegas* però sense Hoover: la columna
 
 | Bàndol | Contingent | Hi és si... | Per què hi va |
 |---|---|---|---|
-| CdE | Guarnició (3; 2 si s'ha exposat Terra Lliure) | sempre | hi viuen |
-| CdE | El Raso (2) | `govern_raso` = `carlos` | vol cable elèctric |
-| CdE | Terra Lliure (2) | `terra_lliure_treva` | l'hospital va amb aquesta llum |
-| CdE | Tecnat (1) | audiència feta, i la clau ni destruïda ni donada a la Guàrdia | compra blat de l'Ebre |
-| CdE | Ports (1 + 1) | gestes de Barcelona i de Puerto Hundido | els combois tornen a arribar |
-| Horda | Colla d'en Brama (3; 2 amb el tret orbital) | sempre | qui pren el riu beu primer |
-| Horda | Vàndalos (2) | `govern_raso` = `vandalo` | en Javier paga protecció |
-| Horda | Matadores (2, +1 si dominen) i penitents (1, +1 si dominen) | les audiències | botí, i decidir què es fa amb l'aigua |
+| CdE | Guarnició (26; un terç menys si s'ha exposat Terra Lliure) i torn de nit (14) | sempre | hi viuen |
+| CdE | El Raso (10) | `govern_raso` = `carlos` | vol cable elèctric |
+| CdE | Terra Lliure (8) | `terra_lliure_treva` | l'hospital va amb aquesta llum |
+| CdE | Tecnat (4) | audiència feta, i la clau ni destruïda ni donada a la Guàrdia | compra blat de l'Ebre |
+| CdE | Ports (6 + 6) | gestes de Barcelona i de Puerto Hundido | els combois tornen a arribar |
+| Horda | Colla d'en Brama (38) i colles de l'erm (16); un quart menys amb el tret orbital | sempre | qui pren el riu beu primer |
+| Horda | Vàndalos (10) | `govern_raso` = `vandalo` | en Javier paga protecció |
+| Horda | Matadores (8, +5 si dominen) i penitents (8, +5 si dominen) | les audiències | botí, i decidir què es fa amb l'aigua |
 
    El que tingui l'enemic també es compta: reforça les onades o la guarnició.
 5. **La batalla de la Presa** (`PresaBattle`, a Zaragoza i en viu):
-   - **Tres llocs**: el Puente de Piedra, les comportes i la sala de turbines. Un lloc perd resistència quan hi ha atacants i ningú que el defensi; si en cau un, els atacants van cap a la sala.
-   - **Amb la CdE**, s'aguanten tres onades. **Amb la Horda**, es prenen els tres llocs en deu minuts. Es pot perdre.
+   - **Tres llocs**: el Puente de Piedra, les comportes i la sala de turbines. Un lloc perd resistència quan hi ha atacants i ningú que el defensi. Si en cau un, la Horda hi aboca més gent, que va cap a la sala; però es pot recuperar.
+   - **Amb la CdE**, s'aguanten cinc onades (12, 16, 20, 24 i 28 persones, més els aliats de la Horda). A l'última ve el cacic Brama pel pont; si cau ell, la Horda es retira.
+   - **Amb la Horda**, es prenen els tres llocs en un quart d'hora. Hi ha una metralladora al cap del pont, un franctirador a cada torre, morters i relleus que arriben de la ciutat. La metralladora atura la colla als sacs fins que el jugador en mata el tirador. Per cada lloc pres creuen el riu onze persones més. Quan només queda un lloc, hi surt la **Capitana Gascón** amb la seva guàrdia: «No passareu!». Vençuda, no mor: el jugador tria si l'executa, la fa presonera o la deixa anar (`gascon_desti`), i surt a la crònica i a la presa.
+   - Es pot perdre.
    - **Com passa la Horda**: pel pont i per un empostissat que munta damunt la resclosa (`SiegeGangway`).
    - **Abans**: cal guanyar l'escaramussa del pont i portar a l'oficial (Capitana Gascón o Capatàs Rejón) **20 L de combustible** (les comportes resisteixen més) o **4 farmacioles** (els aliats es curen). També es tria on van els reforços.
    - **Sabotatge**: als quadres de la passera, amb 3 de pólvora o Mecànica 40. Es pot desfer fins que comença la batalla.
@@ -100,7 +102,11 @@ Falta (vegeu el [[TO DO]]):
 | Qui hi va i onades | `scripts/war/presa_forces.gd` |
 | Resistència dels llocs | `scripts/war/presa_front.gd` |
 | Coordenades | `scripts/war/presa_ground.gd` |
-| Direcció de la batalla i marcador | `scripts/war/presa_battle.gd`, `presa_status.gd` |
+| Direcció de la batalla i marcador | `scripts/war/presa_battle.gd` (comú), `presa_defence.gd`, `presa_assault.gd`, `presa_status.gd` |
+| Sacs, torres, metralladora i campament | `scripts/war/presa_fieldworks.gd` |
+| Armes fixes, morters i caixes | `scripts/war/war_machine_gun.gd`, `war_sniper.gd`, `war_shell.gd`, `war_crate.gd` |
+| Caps finals i la seva barra | `scripts/war/war_champion.gd`, `champion_bar.gd` |
+| Com marxen els soldats | `scripts/npc_march.gd` |
 | Com queda la presa | `scripts/war/presa_aftermath.gd` |
 | Combatents per tipus | `scripts/war/war_fighters.gd` |
 | Escaramussa per flags | `scripts/war/war_skirmish.gd` |

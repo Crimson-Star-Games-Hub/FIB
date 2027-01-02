@@ -19,17 +19,28 @@ const BROKEN_RELATION := -40
 const WINNER_DECISION := {"cde": "assemblea", "horda": "tribut"}
 const CHRONICLES := {"assemblea": &"presa_cde", "tribut": &"presa_horda", "trencada": &"presa_trencada",
 	"comuna": &"presa_comuna", "purga": &"presa_purga"}
+## Destí de la Capitana, si l'has vençut: `executada`, `presonera` o `lliure`.
+const CAPTAIN_FLAG := "gascon_desti"
+const CAPTAIN_SPEED := 2.2
 const SIEGE_BRIDGE := [
-	[Vector3(44.0, 5.1, -14.0), Vector3(48.0, 5.1, -18.0)],
-	[Vector3(48.0, 5.1, -24.0)],
-	[Vector3(44.5, 5.1, -30.0), Vector3(47.5, 5.1, -34.0)],
-	[Vector3(46.0, 5.1, -40.0)],
+	[Vector3(44.0, 5.1, -12.5), Vector3(48.0, 5.1, -13.5)],
+	[Vector3(48.2, 5.1, -20.0)],
+	[Vector3(44.0, 5.1, -21.5)],
+	[Vector3(44.5, 5.1, -29.0), Vector3(47.5, 5.1, -29.5)],
+	[Vector3(48.0, 5.1, -36.5)],
+	[Vector3(44.0, 5.1, -37.0)],
+	[Vector3(46.0, 5.1, -41.0), Vector3(46.0, 5.1, -47.0)],
+	[Vector3(48.0, 5.1, -44.0)],
 ]
+const SKIRMISH_FRIENDS := {"cde": [Vector3(44.6, 5.1, 9.2), Vector3(47.4, 5.1, 8.8), Vector3(49.6, 5.1, 7.6), Vector3(41.0, 5.1, 9.2)],
+	"horda": [Vector3(46.0, 5.1, -62.0), Vector3(48.4, 5.1, -63.5), Vector3(44.0, 5.1, -64.5), Vector3(46.6, 5.1, -66.0)]}
 
 var a_poc_a_poc := false
 var terreny: Node
 var battle: PresaBattle
+var works: PresaFieldworks
 var officer: NPC
+var _skirmish: WarSkirmish
 
 
 static func supports_for(flags: Dictionary, side: String) -> int:
@@ -39,6 +50,7 @@ static func supports_for(flags: Dictionary, side: String) -> int:
 func _ready() -> void:
 	DialogueManager.flag_changed.connect(_on_flag_changed)
 	_place_panels()
+	_place_works()
 	_place_skirmish()
 	_refresh_officer()
 	_place_gangway()
@@ -59,10 +71,14 @@ func _side() -> String:
 func _on_flag_changed(flag: String, _value: Variant) -> void:
 	match flag:
 		"marxa_costat_fet":
+			_place_works()
 			_place_skirmish.call_deferred()
 			_refresh_officer.call_deferred()
 		"escaramussa_guanyada":
 			_place_gangway.call_deferred()
+			_place_works.call_deferred()
+		CAPTAIN_FLAG:
+			_settle_captain.call_deferred()
 		ARMED_FLAG:
 			_start_battle.call_deferred()
 		DECISION_DONE_FLAG:
@@ -78,6 +94,15 @@ func _place_panels() -> void:
 	DialoguePoint.place(self, PresaGround.MAIN_PANEL, "Quadre general de la presa [E]", &"presa_quadre")
 
 
+## Des que hi ha bàndols, la Confederació fortifica la riba; guanyat o perdut el pont, la Horda acampa a l'altra.
+func _place_works() -> void:
+	if works == null and (_on("marxa_costat_fet") or _on(ARMED_FLAG)):
+		works = PresaFieldworks.new()
+		add_child(works)
+	if works != null and _on("escaramussa_guanyada") and not _on(RESOLVED_FLAG):
+		works.raise_camp()
+
+
 func _place_skirmish() -> void:
 	if not _on("marxa_costat_fet") or has_node("Escaramussa_escaramussa_pont"):
 		return
@@ -86,11 +111,11 @@ func _place_skirmish() -> void:
 	var rows: Array = []
 	for route: Array in SIEGE_BRIDGE:
 		rows.append({"kind": enemy, "ruta": route, "gir": PI})
-	WarSkirmish.place(self, {
+	var friends: Array = (SKIRMISH_FRIENDS[_side()] as Array).map(func(at: Vector3) -> Dictionary:
+		return {"kind": &"cde" if cde else &"horda", "pos": at})
+	_skirmish = WarSkirmish.place(self, {
 		"id": "escaramussa_pont", "arma": "escaramussa_armada", "guanyada": "escaramussa_guanyada",
-		"enemics": rows,
-		"aliats": [{"kind": &"cde" if cde else &"horda",
-			"pos": Vector3(46.0, 5.1, 8.0) if cde else Vector3(46.0, 5.1, -62.0)}],
+		"enemics": rows, "aliats": friends,
 	}, terreny)
 
 
@@ -128,11 +153,17 @@ func _start_battle() -> void:
 		officer.make_companion(&"player", true)
 		if _side() == PresaForces.SIDE_CDE:
 			officer.companion_post = PresaGround.stand(PresaForces.POST_HALL, 5)
-	battle = PresaBattle.new()
+	_place_works()
+	battle = PresaDefence.new() if _side() == PresaForces.SIDE_CDE else PresaAssault.new()
 	battle.name = "BatallaPresa"
-	battle.setup(DialogueManager.flags, officer)
+	battle.setup(DialogueManager.flags, officer, works)
 	battle.finished.connect(_on_battle_finished)
 	add_child(battle)
+	# Els que van guanyar el pont amb el jugador també hi lluiten: cap no es queda mirant.
+	if _skirmish != null:
+		for npc in _skirmish.allies:
+			if is_instance_valid(npc) and not npc.is_dead():
+				battle.enlist(npc)
 
 
 func _on_battle_finished(winner: String) -> void:
@@ -161,6 +192,22 @@ func _decide(decision: String) -> void:
 	DialogueManager.set_flag(DECISION_FLAG, decision)
 	DialogueManager.set_flag(DECISION_DONE_FLAG, true)
 	DialogueManager.request_epilogue(CHRONICLES[decision])
+
+
+## Què se n'ha fet, de la Capitana. Ho tria el jugador quan la té agenollada davant.
+func _settle_captain() -> void:
+	var captain: NPC = battle.captain if battle is PresaAssault else null
+	if captain == null or not is_instance_valid(captain) or captain.is_dead():
+		return
+	match String(DialogueManager.get_flag(CAPTAIN_FLAG, "")):
+		"executada":
+			captain.die()
+		"lliure":
+			captain.animator().set_stance(&"")
+			captain.dialogue_id = &""
+			captain.gather_at(PresaGround.MARCH_OUT[PresaForces.POST_HALL][0], [], CAPTAIN_SPEED, 2.0)
+		"presonera":
+			captain.dialogue_id = &"gascon_presonera"
 
 
 func _aftermath() -> void:

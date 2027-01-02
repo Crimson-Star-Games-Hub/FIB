@@ -6,6 +6,7 @@ extends McpTestSuite
 
 const BattleSpawner := preload("res://scripts/zaragoza_batalla_spawner.gd")
 const ZfightGuardScript := preload("res://scripts/zfight_guard.gd")
+const LocationScene := preload("res://scripts/location_scene.gd")
 const LocationRegistry := preload("res://scripts/locations/location_registry.gd")
 ## Mitja amplada útil de la passera i del pont, per a un cos.
 const WALKWAY_X := Vector2(-46.3, -44.3)
@@ -47,7 +48,9 @@ func test_every_wave_and_garrison_has_people_and_decisions_move_them() -> void:
 			for squad: Array in wave.values(): n += squad.size()
 		return n
 	var base: int = count.call(PresaForces.waves({}))
-	assert_gt(base, 8)
+	assert_gt(base, 90, "Dos imperis: a la presa hi baixen més de cent persones")
+	for i in PresaForces.WAVES.size() - 1:
+		assert_true(count.call([PresaForces.waves({})[i + 1]]) > count.call([PresaForces.waves({})[i]]), "Cada onada és més gran")
 	assert_gt(count.call(PresaForces.waves({"govern_raso": "vandalo"})), base)
 	assert_gt(base, count.call(PresaForces.waves({"orbital_objectiu": "horda"})))
 	for wave in PresaForces.waves({"orbital_objectiu": "horda"}):
@@ -57,9 +60,36 @@ func test_every_wave_and_garrison_has_people_and_decisions_move_them() -> void:
 
 func test_the_dead_end_flags_do_not_bring_the_tecnat() -> void:
 	var with := {"tecnat_audiencia_feta": true}
-	assert_eq(PresaForces.supports_for(with, "cde"), 4)
+	var full := PresaForces.supports_for(with, "cde")
 	with["peca_destruida"] = true
-	assert_eq(PresaForces.supports_for(with, "cde"), 3)
+	assert_eq(PresaForces.supports_for(with, "cde"), full - 4)
+
+
+func test_the_reserve_mixes_every_contingent() -> void:
+	var flags := {"govern_raso": "carlos", "terra_lliure_treva": true}
+	var list := PresaForces.allies(flags, "cde")
+	assert_eq(list.size(), PresaForces.supports_for(flags, "cde"))
+	var kinds := {}
+	for row in list.slice(0, 14):
+		kinds[row["kind"]] = true
+	assert_eq(kinds.size(), 4, "La primera tongada en porta de tots")
+	var quota := PresaForces.quotas(16, {"presa_reforc": "sala"})
+	assert_eq(quota[&"pont"] + quota[&"comportes"] + quota[&"sala"], 16)
+	assert_gt(quota[&"sala"], quota[&"pont"])
+
+
+func test_a_lost_post_can_be_taken_back_only_by_the_defenders() -> void:
+	var front := PresaFront.new()
+	front.force_fall(&"pont")
+	front.tick(100.0, {}, {&"pont": 2})
+	assert_true(front.has_fallen(&"pont"), "Qui ataca no en torna cap")
+	front.can_retake = true
+	front.tick(PresaFront.RETAKE_SECONDS * 0.6, {}, {&"pont": 2})
+	front.tick(1.0, {&"pont": 1}, {&"pont": 2})
+	front.tick(PresaFront.RETAKE_SECONDS * 0.6, {}, {&"pont": 2})
+	assert_true(front.has_fallen(&"pont"), "Si hi torna un enemic, el compte comença de nou")
+	front.tick(PresaFront.RETAKE_SECONDS, {}, {&"pont": 2})
+	assert_eq(front.percent(&"pont"), int(PresaFront.RETAKEN))
 
 
 func test_stands_and_routes_stay_on_the_walkable_strips() -> void:
@@ -69,6 +99,10 @@ func test_stands_and_routes_stay_on_the_walkable_strips() -> void:
 		points.append_array(PresaGround.MARCH_IN[post])
 		points.append_array(PresaGround.MARCH_OUT[post])
 		assert_true(PresaGround.is_at(PresaGround.centre(post), post))
+		points.append_array(PresaGround.LEAVE[post])
+		points.append_array(PresaGround.REACH[post])
+		points.append(PresaGround.LAST_STAND[post])
+		assert_true(PresaGround.is_at(PresaGround.LAST_STAND[post], post))
 		for spot: Vector3 in PresaGround.STANDS[post]:
 			assert_true(PresaGround.is_at(spot, post), "%s fora de %s" % [spot, post])
 	for at: Vector3 in points:
@@ -133,4 +167,141 @@ func test_the_gangway_has_no_coplanar_faces() -> void:
 	host.add_child(SiegeGangway.new())
 	assert_gt(host.find_children("*", "MeshInstance3D", true, false).size(), 0)
 	assert_eq(ZfightGuardScript.find_conflicts(host), [])
+	host.free()
+
+
+func test_the_gun_cannot_look_back() -> void:
+	var host := _host()
+	var gun := WarMachineGun.place(host, PresaGround.GUN, PresaGround.GUN_YAW)
+	assert_true(gun.covers(Vector3(46.0, 5.1, -25.0)), "Cobreix el pont")
+	assert_true(gun.covers(Vector3(43.5, 5.1, -6.0)))
+	assert_false(gun.covers(Vector3(46.0, 5.1, 6.0)), "Per darrere no")
+	assert_false(gun.covers(Vector3(53.9, 5.1, 0.5)), "Ni cap a les escales del moll, per on s'hi arriba nedant")
+	assert_gt(gun.seat().z, PresaGround.GUN.z, "El tirador és darrere de l'escut")
+	assert_gt(PresaGround.GUN.z, gun.muzzle().z)
+	gun.face(0.0)
+	assert_true(gun.covers(Vector3(46.0, 5.1, 12.0)), "Presa per la Horda, mira a la ciutat")
+	assert_eq(ZfightGuardScript.find_conflicts(host), [])
+	host.free()
+
+
+func test_a_soldier_shot_from_afar_goes_forward() -> void:
+	var host := _host()
+	var npc := WarFighters.troop(host, &"horda", "prova", 0, Vector3(0, 0, -30))
+	npc.make_hostile(true)
+	npc.march([Vector3(0, 0, -48), Vector3(0, 0, -20), Vector3(0, 0, 0)])
+	npc._march.tick(0.1, null)
+	assert_eq(npc._march.next_point(), Vector3(0, 0, -20), "Mai cap al punt que ja ha passat")
+	assert_gt(npc.velocity.z, 0.0, "Avança")
+	npc.take_damage_from(Attribute.PLOM, 5.0, &"player")
+	assert_true(npc._march.is_alarmed())
+	var shooter := Node3D.new()
+	host.add_child(shooter)
+	shooter.global_position = Vector3(0, 0, -2)
+	assert_false(npc._march.tick(0.1, shooter), "A 28 m de qui li dispara, hi carrega")
+	shooter.global_position = Vector3(0, 0, 40)
+	npc._march.tick(0.1, shooter)
+	assert_gt(Vector2(npc.velocity.x, npc.velocity.z).length(), npc._march.speed, "Més lluny, corre pel camí")
+	host.free()
+
+
+func test_a_champion_changes_phase_and_is_not_killed_by_the_last_blow() -> void:
+	var host := _host()
+	var npc := WarFighters.troop(host, &"cde", "cap", 0, Vector3.ZERO)
+	npc.make_hostile(true)
+	var champion := WarChampion.lead(host, npc, &"gascon")
+	var calls: Array = []
+	champion.called.connect(func(phase: int) -> void: calls.append(phase))
+	var full := npc.health.current_hp()
+	npc.take_damage_from(Attribute.PLOM, 100.0, &"horda")
+	var crowd := full - npc.health.current_hp()
+	var before := npc.health.current_hp()
+	npc.take_damage_from(Attribute.PLOM, 100.0, &"player")
+	assert_gt(before - npc.health.current_hp(), crowd * 4.0, "El duel és del jugador")
+	npc.take_damage_from(Attribute.PLOM, 99999.0, &"player")
+	assert_false(npc.is_dead(), "Queda a terra, no morta: en decideix el jugador")
+	assert_eq(calls.size(), 0, "D'un sol cop no crida ningú: ja s'ha acabat")
+	assert_false(npc.champion)
+	host.free()
+
+
+func test_the_quest_speaks_for_your_side() -> void:
+	var flags: Dictionary = DialogueManager.flags.duplicate()
+	DialogueManager.flags["marxa_costat_horda"] = true
+	assert_true("Rejón" in QuestManager.quest_description(&"marxa_ebre"))
+	assert_true("Rejón" in String(QuestManager.get_objectives(&"marxa_ebre")[2]["description"]))
+	assert_eq(QuestWaypoints.for_objective(&"marxa_ebre", "subministrar")["label"], "Capatàs Rejón")
+	DialogueManager.flags.erase("marxa_costat_horda")
+	DialogueManager.flags["marxa_costat_cde"] = true
+	assert_true("Gascón" in QuestManager.quest_description(&"marxa_ebre"))
+	assert_eq(QuestWaypoints.for_objective(&"marxa_ebre", "subministrar")["label"], "Capitana Gascón")
+	DialogueManager.flags = flags
+
+
+func test_no_mule_driver_in_the_middle_of_a_battle() -> void:
+	var caravan: Dictionary = LocationRegistry.by_id("zaragoza").caravan
+	var flags: Dictionary = DialogueManager.flags.duplicate()
+	var away := func(on: Array) -> bool:
+		DialogueManager.flags.clear()
+		for flag: String in on: DialogueManager.flags[flag] = true
+		return LocationScene._caravan_is_away(caravan)
+	assert_false(away.call([]))
+	assert_true(away.call(["escaramussa_armada"]))
+	assert_false(away.call(["escaramussa_armada", "escaramussa_guanyada"]))
+	assert_true(away.call(["escaramussa_armada", "escaramussa_guanyada", "batalla_presa_armada"]))
+	assert_false(away.call(["escaramussa_armada", "escaramussa_guanyada", "batalla_presa_armada", "batalla_presa_resolta"]))
+	DialogueManager.flags = flags
+
+
+func test_the_quay_edge_stands_above_the_ground() -> void:
+	for row: Array in preload("res://scripts/ciutats/maqueta_zaragoza.gd").TIRES:
+		if row[0] == "ZGZ_MurRiba":
+			assert_gt(row[2], 0.01, "A la mateixa cota que el terreny, la pedra parpelleja")
+
+
+func _host() -> Node3D:
+	var host := Node3D.new()
+	Engine.get_main_loop().root.add_child(host)
+	return host
+
+
+func test_only_the_player_gets_past_the_gun_head_on() -> void:
+	var host := _host()
+	var gun := WarMachineGun.place(host, PresaGround.GUN, PresaGround.GUN_YAW)
+	assert_eq(gun.crowd_damage(), WarEmplacement.CROWD_DAMAGE)
+	gun.stubborn = true
+	var gunner := WarFighters.troop(host, &"cde", "tirador", 0, gun.seat())
+	gunner.make_hostile(true)
+	gun.man(gunner)
+	gunner.take_damage_from(Attribute.PLOM, 300.0, &"horda")
+	assert_false(gunner.is_dead(), "Els companys no el treuen")
+	gunner.take_damage_from(Attribute.PLOM, 300.0, &"player")
+	assert_true(gunner.is_dead())
+	assert_false(gun.is_manned(), "L'arma calla")
+	host.free()
+	for i in 18:
+		var spot := PresaGround.behind_sacks(i)
+		var covered := PresaGround.SACKS.any(func(sack: Vector3) -> bool:
+			return spot.z < sack.z and sack.z - spot.z < 2.6 and absf(spot.x - sack.x) < 1.0)
+		assert_true(covered, "Cada aliat clavat té uns sacs davant")
+
+
+func test_who_guards_a_post_comes_back_to_it() -> void:
+	var host := _host()
+	var npc := WarFighters.troop(host, &"cde", "guarda", 0, Vector3.ZERO)
+	npc.make_hostile(true)
+	npc.march([Vector3.ZERO], 15.0, 9.0)
+	npc._march.tick(0.1, null)
+	assert_true(npc.has_marched())
+	var rival := Node3D.new()
+	host.add_child(rival)
+	rival.global_position = Vector3(0, 0, 14)
+	npc.global_position = Vector3(0, 0, 11)
+	assert_true(npc._march.tick(0.1, rival), "Massa lluny del seu lloc: hi torna")
+	assert_gt(0.0, npc.velocity.z)
+	npc.global_position = Vector3(0, 0, 6)
+	assert_true(npc._march.tick(0.1, rival), "I no s'hi gira a mig camí")
+	npc.global_position = Vector3(0, 0, 2)
+	rival.global_position = Vector3(0, 0, 4)
+	assert_false(npc._march.tick(0.1, rival))
 	host.free()

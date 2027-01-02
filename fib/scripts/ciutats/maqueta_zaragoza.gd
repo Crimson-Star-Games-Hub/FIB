@@ -142,11 +142,11 @@ const TIRES := [
 	# Aqüeducte de la CdE: del bombeig a la torre d'aigua
 	["CDE_Aqueducte", -19.8, RIBA + 5.0, -61.0, 0, 5, 8.0, {"clavada": true}],
 	["CDE_SuportAlt", -15.8, RIBA, -61.0, 0, 4, 8.0],
-	# Molls de les dues ribes
-	["ZGZ_MurRiba", -13.0, 0, 0, 180, 7, [8, 0, 0], {"clavada": true}],
-	["ZGZ_MurRiba", 57.6, 0, 0, 180, 2, [8, 0, 0], {"clavada": true}],
-	["ZGZ_MurRiba", -29.6, 0, -52, 0, 9, [8, 0, 0], {"clavada": true}],
-	["ZGZ_MurRiba", 57.6, 0, -52, 0, 2, [8, 0, 0], {"clavada": true}],
+	# Molls de les dues ribes: la coronació de pedra sobresurt del terra, com una vora, i no hi parpelleja
+	["ZGZ_MurRiba", -13.0, 0.03, 0, 180, 7, [8, 0, 0], {"clavada": true}],
+	["ZGZ_MurRiba", 57.6, 0.03, 0, 180, 2, [8, 0, 0], {"clavada": true}],
+	["ZGZ_MurRiba", -29.6, 0.03, -52, 0, 9, [8, 0, 0], {"clavada": true}],
+	["ZGZ_MurRiba", 57.6, 0.03, -52, 0, 2, [8, 0, 0], {"clavada": true}],
 	# Porxos de la plaça; al mig, el pas cap al mercat
 	["ZGZ_PorxosRuina", -40.0, RIBA, 66.0, 180, 1, [8, 0, 0]],
 	["ZGZ_Porxos", -32.0, RIBA, 66.0, 180, 4, [8, 0, 0]],

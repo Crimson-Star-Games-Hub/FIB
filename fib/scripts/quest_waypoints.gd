@@ -50,7 +50,8 @@ const WAYPOINTS := {
 	"marxa_ebre": {
 		"triar_costat": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
 		"escaramussa": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
-		"subministrar": {"map": "zaragoza", "floor": 0, "x": -24.0, "z": 5.0, "label": "Oficial de la presa"},
+		"subministrar": {"map": "zaragoza", "floor": 0, "x": -36.0, "z": 4.5, "label": "Capitana Gascón",
+			"variants": {"marxa_costat_horda": {"x": 50.0, "z": -70.0, "label": "Capatàs Rejón"}}},
 	},
 	"batalla_presa": {
 		"vencer": {"map": "zaragoza", "floor": 0, "x": -28.2, "z": 2.0, "label": "Sala de turbines"},
@@ -316,6 +317,12 @@ static func for_objective(quest_id: StringName, objective_id: String) -> Diction
 		return {}
 	var entry: Dictionary = objectives[objective_id]
 	var out := entry.duplicate(true)
+	# El mateix objectiu pot ser en un altre lloc segons el bàndol: `variants` va per flag.
+	out.erase("variants")
+	var variants: Dictionary = entry.get("variants", {})
+	for flag: String in variants:
+		if _flag_is_on(flag):
+			out.merge(variants[flag], true)
 	out["quest_id"] = quest_id
 	out["objective_id"] = objective_id
 	return out
@@ -422,3 +429,9 @@ static func _default_manager() -> Node:
 	if tree == null:
 		return null
 	return tree.root.get_node_or_null("QuestManager")
+
+
+static func _flag_is_on(flag: String) -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var dialogue := tree.root.get_node_or_null("DialogueManager") if tree != null else null
+	return dialogue != null and bool(dialogue.call("get_flag", flag, false))

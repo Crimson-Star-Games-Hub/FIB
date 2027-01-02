@@ -34,7 +34,8 @@ func _init() -> void:
 	], MAP_BLOCKS)
 	default_arrival = &"fast_travel_zaragoza"
 	people = "res://scripts/zaragoza_batalla_spawner.gd"
-	caravan = {"position": Vector3(54.5, 5.05, -79.0), "yaw": PI * 0.5, "look": 6102}
+	caravan = {"position": Vector3(54.5, 5.05, -79.0), "yaw": PI * 0.5, "look": 6102,
+		"away": [["escaramussa_armada", "escaramussa_guanyada"], ["batalla_presa_armada", "batalla_presa_resolta"]]}
 	parking = {"position": Vector3(39.0, 5.0, -79.0), "yaw": 0.0}
 	parking_more = [[35.0, 5.0, -79.0, 0.0], [31.0, 5.0, -79.0, 0.0]]
 	arrivals = {
