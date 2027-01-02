@@ -244,6 +244,64 @@ def trench(g):
     buttons(g, "brass", [(a, h) for a in (-13, 13) for h in (0.34, 0.45, 0.56)], 0.004, 0.0075)
 
 
+def zipper(g, points, radius=0.0026, mat="steel", tab=True):
+    """Cremallera: les dents són el gruix que puja i baixa al llarg del cordó."""
+    points = np.array(points, float)
+    run = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))])
+    at = np.linspace(0, run[-1], max(int(run[-1] / 0.0042), 4))
+    path = [np.array([np.interp(q, run, points[:, k]) for k in range(3)]) for q in at]
+    count = len(path) - 1
+    g.tube(mat, path, lambda q: radius * (1.0 if int(round(q * count)) % 2 else 0.62), 5, "skin")
+    if tab:
+        a, out = path[-1], np.array([0.0, 0.0, 0.004])
+        g.tube(mat, [a + out * 0.4, a + out + [0, -0.007, 0], a + out * 1.2 + [0, -0.030, 0]], lambda q: 0.0022 + 0.0024 * q, 6, "skin", flat=0.45)
+
+
+def biker(g):
+    """Caçadora de cuir: canesú, cremalleres, coll alçat, muscleres i cintura cenyida."""
+    t, over, mat = g.rig.torso, g.rig.over, "leather_navy"
+    put = lambda frame, rows, off, thick, nu, nv, corner=0.006, relief=None, **kw: g.sheet(
+        mat, frame, rows, off, thick, nu, nv, relief, kw.pop("bind", "skin"), corner, False, kw.pop("bevel", 0.0016), **kw)
+    pair = lambda s, rows: [(h, *sorted((s * a, s * b))) for h, a, b in rows]
+    # Tapeta doble i cremallera central.
+    for s in (-1, 1):
+        put(t, pair(s, [(0.0, 1.5, 11), (0.45, 1.5, 11), (0.90, 1.8, 13)]), 0.0015, 0.0032, 2, 13, 0.002)
+    zipper(g, [t.at(0, h, 0.0035, False) for h in np.linspace(-0.01, 0.91, 40)], 0.0034)
+    for s in (-1, 1):
+        # Canesú del davant, costura de pit i butxaques.
+        put(t, pair(s, [(0.735, 16, 52), (0.82, 17, 44), (0.89, 19, 36)]), 0.0012, 0.0026, 9, 7, 0.004)
+        put(t, pair(s, [(0.10, 17, 50), (0.20, 17, 62), (0.30, 17, 60)]), 0.0012, 0.0026, 10, 7, 0.012)
+        low, high = np.array([44 * s, 0.125]), np.array([30 * s, 0.285])
+        zipper(g, [t.at(*(low + (high - low) * q), 0.0048, False) for q in np.linspace(0, 1, 12)], 0.0026)
+        put(t, [(h, 180 + a, 180 + b) for h, a, b in pair(s, [(0.06, 30, 52), (0.45, 36, 60), (0.71, 30, 58)])], 0.0010, 0.0022, 7, 14, 0.004)
+        # Muscleres amb fermall.
+        lo, hi = sorted((s * 0.066, s * 0.100))
+        put(over, [(lo, 62, 128), (hi, 62, 128)], 0.0030, 0.0036, 10, 3, 0.008)
+        g.rivets("steel", over, [(68, s * 0.083)], 0.0064, 0.0055, "skin")
+    low, high = np.array([-43, 0.575]), np.array([-20, 0.665])
+    zipper(g, [t.at(*(low + (high - low) * q), 0.0022, False) for q in np.linspace(0, 1, 12)], 0.0028)
+    put(t, [(0.72, 128, 232), (0.82, 138, 222), (0.90, 148, 212)], 0.0012, 0.0028, 20, 6, 0.004)
+    # Cintura i sivelles dels costats.
+    put(t, [(-0.045, 2, 358), (0.050, 2, 358)], 0.0030, 0.0042, 34, 2, 0.006)
+    for s in (-1, 1):
+        put(t, pair(s, [(-0.008, 62, 112), (0.022, 62, 112)]), 0.0078, 0.0030, 9, 1, 0.006)
+        g.buckle("steel", t, s * 74, 0.007, 0.024, 0.028, 0.0110, "skin", 0.0018)
+    for s in "lr":
+        arm, fore = g.rig.limbs["upperarm_" + s], g.rig.limbs["forearm_" + s]
+        # Reforç encoixinat al bíceps, colzera i puny amb cremallera.
+        ribs = lambda x, y: 0.0040 * abs(math.sin(y * math.pi / 0.020)) ** 0.5
+        put(arm, [(0.16, -52, 52), (0.60, -50, 50)], 0.0005, 0.0024, 6, 19, 0.010, ribs)
+        put(fore, [(-0.10, 128, 232), (0.06, 118, 242), (0.22, 130, 230)], 0.0010, 0.0026, 9, 8, 0.016)
+        put(fore, [(0.865, -180, 180), (1.085, -180, 180)], 0.0022, 0.0036, 20, 3, 0.0)
+        zipper(g, [fore.at(-118, h, 0.0066, False) for h in np.linspace(0.60, 0.97, 16)], 0.0024)
+    # Coll: peu dret i fulla que cau.
+    bind = {"spine_03": 0.6, "neck_01": 0.4}
+    g.sheet(mat, g.body.collar, [(-0.034, 9, 351), (0.008, 12, 348), (0.046, 20, 340)], 0.0200, 0.0052, 32, 5,
+            lambda x, y: 0.0022 * math.sin(x * 31 + y * 40), bind, 0.014, False, 0.0022, flare=0.006)
+    g.sheet(mat, g.body.collar, [(0.030, 16, 344), (0.052, 19, 341)], 0.0245, 0.0042, 32, 2, None, bind, 0.006, False, 0.0020)
+    g.rivets("steel", g.body.collar, [(18, 0.012)], 0.0265, 0.0055, bind)
+
+
 def skirt(g):
     waist_belt(g, "leather", "brass", 0.135, 0.034)
     boots(g)
@@ -271,6 +329,7 @@ GARMENTS = {
     "top_vest": ("top_vest", "oilskin", 9000, vest, lambda p: 0.011 * np.abs(np.sin(p[:, 1] * math.pi / 0.062)) ** 0.6),
     "top_hoodie": ("top_hoodie", "cotton", 11000, hoodie, None),
     "top_trench": ("top_trench", "oilskin", 13000, trench, None),
+    "top_leather": ("top_biker", "leather_navy", 9000, biker, None),
     "bottom_skirt": ("bottom_skirt", "wool", 8000, skirt, None),
     "bottom_overalls": ("bottom_overalls", "denim", 11000, overalls, None),
     "bottom_tucked": ("bottom_tucked", "canvas", 9000, tucked, None),

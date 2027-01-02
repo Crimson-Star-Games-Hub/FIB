@@ -329,6 +329,8 @@ func set_gear_item(slot: StringName, item_id: StringName) -> void:
 		_garments[slot] = inst
 		gear[slot] = item_id
 		_attach_to_body_skeleton(inst)
+		for mi in _meshes_of(inst):
+			mi.lod_bias = CharacterGear.LOD_BIAS
 	var meshes := _meshes_of(_base_root)
 	var masked := CharacterGear.fit_head(meshes, gear, beard_style)
 	CharacterLooks.apply_face(meshes, face_shape, face_traits, age, FACE_SHAPE_STRENGTH, CharacterGear.MASKED_FACE if masked else 1.0)

@@ -5,6 +5,8 @@ extends RefCounted
 ## barba i la forma de la cara s'hi adapten perquè res no travessi.
 
 const DIR := "res://assets/models/characters/gear/%s/%s.glb"
+## Les plaques tenen cantells vius: simplificades com la roba, semblaven foses.
+const LOD_BIAS := 0.8
 ## Sota una màscara la cara s'acosta a la neutra: ningú no la veu i hi cap.
 const MASKED_FACE := 0.25
 ## Shape keys dels pentinats (`hair/under_hat.py`): el cabell s'aplana sota el

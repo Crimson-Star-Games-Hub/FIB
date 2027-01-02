@@ -7,6 +7,7 @@ const NEW_GARMENTS: Array[StringName] = [
 	&"top_tank", &"top_vest", &"top_hoodie", &"top_trench", &"bottom_skirt", &"bottom_overalls", &"bottom_tucked",
 ]
 const MAX_GEAR_TRIANGLES := 20000
+const MAX_JACKET_TRIANGLES := 24000
 const PEOPLE := 80
 ## Gruix màxim del cabell sota un barret, al cim del cap (metres).
 const HAIR_UNDER_HAT := 0.006
@@ -71,6 +72,54 @@ func test_new_garments_exist_for_both_bodies() -> void:
 			assert_true(_triangles(node) <= MAX_GEAR_TRIANGLES, "%s té massa triangles" % path)
 	for id in ClothingLibrary.item_ids():
 		assert_true(ItemDB.by_id(id).icon != null, "%s necessita icona" % id)
+
+
+## Sense la distància a la vora (UV2) no hi ha costures, cantells gastats ni
+## rovell als junts, i les peces tornen a semblar de plastilina.
+func test_armor_plates_know_where_their_edges_are() -> void:
+	for id: StringName in GearLibrary.ITEMS:
+		if GearLibrary.ITEMS[id]["slot"] != GearLibrary.SLOT_ARMOR:
+			continue
+		for gender in [&"home", &"dona"]:
+			var node := CharacterGear.instance_for(id, gender)
+			track(node)
+			for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+				assert_true(_reaches_edge(mi.mesh), "%s (%s): cap vèrtex no sap on és la vora" % [id, gender])
+
+
+func _reaches_edge(mesh: Mesh) -> bool:
+	for i in range(mesh.get_surface_count()):
+		var edge = mesh.surface_get_arrays(i)[Mesh.ARRAY_TEX_UV2]
+		if edge != null:
+			for uv: Vector2 in edge:
+				if maxf(uv.x, uv.y) > 0.95:
+					return true
+	return false
+
+
+func test_hard_materials_have_their_own_fine_relief() -> void:
+	for fabric: String in CharacterFabrics.TABLE:
+		var spec: Dictionary = CharacterFabrics.TABLE[fabric]
+		if spec.get("soft", false):
+			continue
+		var mat := CharacterFabrics.material(fabric)
+		assert_true(mat.get_shader_parameter("detail_tex") is Texture2D, "%s: falta el relleu fi" % fabric)
+		if spec.has("detail"):
+			assert_true(CharacterFabrics.DETAIL_METERS.has(spec["detail"]), "%s: família desconeguda" % fabric)
+			assert_gt(float(mat.get_shader_parameter("detail_strength")), 0.0, "%s quedaria llis" % fabric)
+
+
+## La caçadora de l'Alcalde és cuir d'equipament, no una textura pintada.
+func test_the_leather_jacket_is_real_leather_for_both_bodies() -> void:
+	for folder in ["male", "female"]:
+		var path := "res://assets/models/characters/garments/%s/%s" % [folder, ModularCharacter.GARMENT_PATHS[&"top_leather"]]
+		var node := (load(path) as PackedScene).instantiate()
+		track(node)
+		var mesh := (node.find_child("Garment*", true, false) as MeshInstance3D).mesh
+		assert_true(_triangles(node) <= MAX_JACKET_TRIANGLES, "%s té massa triangles" % path)
+		assert_true(_reaches_edge(mesh), "%s: sense costures" % path)
+		for i in range(mesh.get_surface_count()):
+			assert_true(CharacterFabrics.is_fabric(mesh.surface_get_material(i)), "%s: material %d sense teixit" % [path, i])
 
 
 func test_gear_can_be_put_on_and_taken_off() -> void:

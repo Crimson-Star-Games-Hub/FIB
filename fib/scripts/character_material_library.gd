@@ -331,10 +331,10 @@ static func tint_garment(source: Material, color: Color, finish: StringName = &"
 	mat.set_shader_parameter("grime_tex", MaterialFactory.grime_noise())
 	mat.set_shader_parameter("grime_scale", 1.0 / maxf(uv_density * GRIME_METERS, 0.01))
 	mat.set_shader_parameter("baked", baked)
-	mat.set_shader_parameter("roughness", 0.58 if leather else 0.88)
-	mat.set_shader_parameter("specular", 0.40 if leather else 0.22)
+	mat.set_shader_parameter("roughness", 0.66 if leather else 0.88)
+	mat.set_shader_parameter("specular", 0.34 if leather else 0.22)
 	mat.set_shader_parameter("sheen", 0.0 if leather else 0.10)
-	mat.set_shader_parameter("coat", 0.12 if leather else 0.0)
+	mat.set_shader_parameter("coat", 0.05 if leather else 0.0)
 	mat.set_shader_parameter("wear", wear)
 	mat.set_shader_parameter("dirt", wear)
 	_cache[key] = mat
