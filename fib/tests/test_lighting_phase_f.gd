@@ -242,6 +242,12 @@ func test_scenes_declare_advanced_lighting_node() -> void:
 		assert_true(AdvancedLightingScript.zones().has(zone),
 			"AdvancedLighting ha de tenir configuració per a %s" % zone)
 	for zone in AdvancedLightingScript.zones():
+		# El camp dels Vàndalos no porta feixos: eren caixes sobre les flames
+		# que es veien com un requadre taronja; la resplendor va als focals.
+		if zone == "camp_vandals":
+			assert_eq(AdvancedLightingScript.shaft_count_for(zone), 0,
+				"El camp no ha de tenir FogVolumes sobre les fogueres i torxes")
+			continue
 		assert_true(AdvancedLightingScript.shaft_count_for(zone) > 0,
 			"La zona %s ha de tenir almenys un feix de llum (FogVolume)" % zone)
 
@@ -361,7 +367,12 @@ func test_church_and_lighthouse_have_specific_projectors() -> void:
 			"El far ha de fer servir el projector lighthouse")
 		assert_true(far.spot_range >= 60.0, "El feix del far ha d'arribar lluny")
 		var shafts := beach.find_children("*", "FogVolume", true, false)
-		assert_true(shafts.size() >= 2, "El far i la foguera han de tenir FogVolume")
+		assert_true(shafts.size() >= 1, "El far ha de tenir FogVolume")
+		# La foguera no en porta cap: la caixa es veia com un requadre taronja.
+		for f in shafts:
+			var fog := f as FogVolume
+			assert_false(fog.position.is_equal_approx(Vector3(4.8, 0.7, 4.0)),
+				"La foguera de la platja no ha de tenir cap FogVolume al damunt")
 	beach.free()
 
 
