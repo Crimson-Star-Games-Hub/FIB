@@ -7,7 +7,8 @@ S'executa des de l'arrel del repo i obre el navegador a
     python3 fib/tools/dialogue_editor.py [--port 8765] [--no-browser]
 
 Pestanyes:
-- **Panell**: resum (diàlegs, To Do, peticions, feedback, git).
+- **Panell**: resum accionable (diàlegs, To Do, peticions, feedback, git/PRs,
+  salut de la documentació, últims commits i activitat recent).
 - **Diàlegs**: l'editor de textos de sempre (només textos, mai l'estructura).
 - **To Do**: llegeix i marca `documentation/FIB/TO DO.md` (la llista de
   sempre de l'Obsidian) i hi afegeix entrades noves a «Pendents».
@@ -17,6 +18,12 @@ Pestanyes:
 - **Feedback**: el que s'escriu dins del joc amb [F8]/[F9] (i manualment amb
   `feedback --cos "..."`). Si el hub no corre, el joc deixa cada nota a
   `tools/hub_feedback_inbox.jsonl` i el hub la fusiona en obrir la pestanya.
+- **Documentació**: llegidor del vault `fib/documentation/FIB/` amb cerca,
+  renderitzat Markdown, wikilinks, backlinks, auditoria i «Obre a Obsidian»
+  (`hub_docs.py`).
+- **Git i PRs**: estat de branques, PRs obertes, detecció de branques sense
+  PR i publicació/creació de PR (`hub_git.py`). Els endpoints que fan push o
+  creen PRs exigeixen `X-Hub-Action: 1` i comproven `Origin`.
 
 `llista` imprimeix el resum sense servidor. Les peticions i el feedback
 viuen a `tools/hub_store.json` (un sol fitxer, fàcil de commitar/revisar).
@@ -42,7 +49,6 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
 import tempfile
 import threading
@@ -55,6 +61,8 @@ from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import dialogue_review as dr  # noqa: E402
+import hub_docs  # noqa: E402
+import hub_git  # noqa: E402
 
 ID_RE = re.compile(r"^[A-Za-z0-9_]+$")
 
@@ -552,25 +560,38 @@ def add_todo(text: str, detail: str = "") -> dict:
     return {"ok": True, "entry": entry}
 
 
-def git_summary() -> dict:
-    def run(*args):
-        try:
-            return subprocess.run(["git", "-C", str(ROOT), *args],
-                                  capture_output=True, text=True, timeout=10).stdout.strip()
-        except Exception:
-            return ""
-    branch = run("rev-parse", "--abbrev-ref", "HEAD") or "?"
-    dirty = [l for l in run("status", "--porcelain").splitlines() if l.strip()]
-    return {"branch": branch, "dirty": len(dirty), "head": run("rev-parse", "--short", "HEAD")}
+def git_summary(with_prs: bool = True) -> dict:
+    if with_prs:
+        return hub_git.brief()
+    data = hub_git.overview(with_prs=False)
+    return {
+        "branch": data["branch"], "dirty": data["dirty"], "head": data["head"],
+        "base": data["base"], "ahead": data["ahead"], "behind": data["behind"],
+        "conflicts": len(data["conflicts"]), "without_pr": 0,
+        "pr_unknown": data["pr_unknown"], "open_prs": 0,
+        "prs_ok": False, "prs_error": "no consultat",
+    }
 
 
-def hub_summary() -> dict:
+def hub_summary(with_prs: bool = True) -> dict:
     data = hub_data()
     todo = read_todo()
     dlg = list_dialogues()
     by_state: dict = {}
     for d in dlg:
         by_state[d["state"]] = by_state.get(d["state"], 0) + 1
+    docs = hub_docs.overview()
+    activity: list[dict] = []
+    for r in data["requests"]:
+        activity.append({"type": "request", "title": r.get("title", ""),
+                         "author": r.get("author", ""), "status": r.get("status", ""),
+                         "created": r.get("created", "")})
+    for f in data["feedback"]:
+        text = str(f.get("text", "")).replace("\n", " ")
+        activity.append({"type": "feedback", "title": f.get("kind", "") + " · " + text[:90],
+                         "author": f.get("author", ""), "status": f.get("status", ""),
+                         "created": f.get("created", "")})
+    activity.sort(key=lambda a: a.get("created", ""), reverse=True)
     return {
         "dialogues_total": len(dlg), "dialogues_by_state": by_state,
         "todo_total": len(todo), "todo_pending": sum(1 for t in todo if not t["done"]),
@@ -578,7 +599,10 @@ def hub_summary() -> dict:
         "requests_total": len(data["requests"]),
         "feedback_new": sum(1 for f in data["feedback"] if f.get("status") == "nou"),
         "feedback_total": len(data["feedback"]),
-        "git": git_summary(),
+        "docs": docs["counts"],
+        "recent_commits": hub_git.recent_commits(5),
+        "recent_activity": activity[:6],
+        "git": git_summary(with_prs),
     }
 
 
@@ -641,6 +665,53 @@ pre.prompt{background:#0d0b07;border:1px solid var(--line);border-radius:4px;pad
 .todoitem{display:flex;gap:10px;align-items:flex-start}
 .todoitem input{margin-top:5px;transform:scale(1.25);accent-color:var(--gold)}
 .todoitem.done .tt{text-decoration:line-through;color:var(--dim)}
+/* documentació */
+#docsLayout{display:flex;align-items:flex-start}
+#docsSide{width:340px;flex:none;position:sticky;top:57px;height:calc(100vh - 57px);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:10px}
+#docsSide .filters{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#docList{overflow-y:auto;flex:1;scrollbar-gutter:stable;padding-right:6px}
+#docMain{flex:1;min-width:0;padding:16px 36px 48px 22px}
+.doc-content{max-width:920px}
+.doc-content h1{font-size:27px;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:8px}
+.doc-content h2{font-size:21px;color:var(--gold)}
+.doc-content h3{font-size:17px;color:var(--gold)}
+.doc-content a{color:#e8cf8f}
+.doc-content table{border-collapse:collapse;margin:12px 0;width:100%;font-size:14px}
+.doc-content th,.doc-content td{border:1px solid var(--line);padding:5px 8px;vertical-align:top;text-align:left}
+.doc-content th{background:#14110a;color:var(--gold)}
+.doc-content code{background:#14110a;padding:1px 4px;border-radius:3px;font:13px/1.4 ui-monospace,monospace}
+.doc-content pre{background:#0d0b07;border:1px solid var(--line);border-radius:4px;padding:10px;overflow-x:auto}
+.doc-content pre code{background:none;padding:0}
+.doc-content blockquote{border-left:3px solid var(--gold-dim);margin:10px 0;padding:2px 12px;color:var(--dim)}
+.doc-content ul,.doc-content ol{padding-left:24px}
+.doc-content li{margin:4px 0}
+.doc-content input[type=checkbox]{accent-color:var(--gold);margin-right:6px}
+.doc-img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px;margin:5px 0}
+.wikilink{color:#e8cf8f;text-decoration:underline;cursor:pointer}
+.broken-link{color:#f2b8a0;text-decoration:line-through dotted;cursor:help}
+.auditbox{font-size:13px;border:1px solid var(--line);border-radius:4px;padding:8px 10px;margin:6px 0;background:#14110a}
+.auditbox.bad{border-color:#9a4a4a}
+.auditbox summary{cursor:pointer;color:var(--gold)}
+.auditlist{margin:5px 0 0;padding-left:18px;color:var(--dim)}
+.auditlist li{margin:2px 0}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:1px 7px;font-size:12px;color:var(--dim);margin:0 5px 3px 0;white-space:nowrap}
+.chip.warn{color:#e8cf8f;border-color:#8a6d2f}
+.chip.bad{color:#f2b8a0;border-color:#a04a3a;background:#3a1414}
+.chip.ok{color:#9fc46a;border-color:#55663a}
+.doc-meta{color:var(--dim);font-size:13px}
+.actionitem{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.actionitem:last-child{border-bottom:none}
+.commitrow{display:flex;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.commitrow:last-child{border-bottom:none}
+.commitrow code{color:var(--gold);white-space:nowrap}
+.gitbranch{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:5px;margin-bottom:8px;background:#14110a}
+.gitbranch.cur{border-color:var(--gold-dim)}
+.gitbranch .grow{flex:1;min-width:260px}
+.gitbranch .gname{color:var(--gold);font-weight:bold}
+.gitbranch .gsub{color:var(--dim);font-size:13px;margin-top:3px;word-break:break-word}
+.prcard{padding:10px 12px;border:1px solid var(--line);border-radius:5px;margin-bottom:8px;background:#14110a}
+.prcard h3{margin:0 0 4px;font-size:15px}
+.filediff{font:13px/1.5 ui-monospace,monospace;max-height:220px;overflow:auto;background:#0d0b07;border:1px solid var(--line);border-radius:4px;padding:8px;white-space:pre-wrap}
 </style></head>
 <body>
 <header><h1>HUB DEL JOC · FIB</h1>
@@ -650,6 +721,8 @@ pre.prompt{background:#0d0b07;border:1px solid var(--line);border-radius:4px;pad
 <button data-tab="todo">To Do<span class="badge" id="badgeTodo" style="display:none"></span></button>
 <button data-tab="requests">Peticions<span class="badge" id="badgeReq" style="display:none"></span></button>
 <button data-tab="feedback">Feedback<span class="badge" id="badgeFb" style="display:none"></span></button>
+<button data-tab="docs">Documentació</button>
+<button data-tab="git">Git i PRs<span class="badge" id="badgeGit" style="display:none"></span></button>
 </nav>
 <span style="flex:1"></span>
 <span id="dlgActions" class="row" style="display:none">
@@ -659,7 +732,11 @@ pre.prompt{background:#0d0b07;border:1px solid var(--line);border-radius:4px;pad
 <button id="btnPending">Torna a pendent</button></span></header>
 <section id="tab-panel" class="tabpage sel"><div class="sheet">
 <h2>Panell</h2><p style="color:var(--dim)">L'estat del projecte d'un cop d'ull. Es refresca sol cada 30 s.</p>
+<div class="row" style="margin-bottom:12px"><button id="btnRefreshSummary">⟳ Refresca el panell</button><button onclick="showTab('docs')">Documentació</button><button onclick="showTab('git')">Git i PRs</button><span id="summaryUpdated" class="doc-meta"></span></div>
 <div class="grid" id="summaryGrid"></div>
+<div class="card"><h3>Accions pendents</h3><div id="panelActions"></div></div>
+<div class="card"><h3>Últims commits</h3><div id="recentCommits"></div></div>
+<div class="card"><h3>Activitat recent</h3><div id="recentActivity"></div></div>
 <h3>Comandes útils</h3><pre class="prompt"># Deixar una petició per a Claude (des d'una sessió d'agent):
 python3 fib/tools/dialogue_editor.py peticio --autor "OpenCode" --dest Claude --titol "X" --cos "prompt..."
 # Feedback manual / resum sense servidor:
@@ -704,6 +781,36 @@ python3 fib/tools/dialogue_editor.py llista
 <select id="fbF"><option value="nou">Nous</option><option value="revisat">Revisats</option><option value="fet">Fets</option><option value="descartat">Descartats</option><option value="all">Tots</option></select>
 <button id="fbRefresh">⟳ Refresca</button></div>
 <div id="fbList" style="margin-top:12px"></div></div></section>
+<section id="tab-docs" class="tabpage"><div id="docsLayout">
+<aside id="docsSide"><div class="filters">
+<input id="docQ" placeholder="Cercar a la documentació…">
+<select id="docF"><option value="all">Totes les pàgines</option><option value="modified">Modificades</option></select>
+<div class="row"><button id="docInici" type="button">Inici</button><button id="docAuditToggle" type="button">Salut dels enllaços</button></div>
+<span id="docCount" class="doc-meta"></span></div>
+<div id="docAudit" class="auditbox" style="display:none"></div>
+<div id="docList"></div></aside>
+<main id="docMain"><p style="color:var(--dim)">Tria una pàgina de la documentació del joc.</p></main>
+</div></section>
+<section id="tab-git" class="tabpage"><div class="sheet" style="max-width:1120px">
+<h2>Git i pull requests</h2>
+<p class="doc-meta">Branques amb commits fora de <code>main</code>, PRs obertes i publicació de branques. No fa merge ni canvia de branca.</p>
+<div class="row"><button id="gitRefresh">⟳ Refresca</button><button id="gitFetch">⇩ Fetch origin</button><span id="gitRepo" class="doc-meta"></span></div>
+<div id="gitCurrent" style="margin-top:12px"></div>
+<h3>Branques amb commits fora de main</h3>
+<div id="gitBranches"></div>
+<h3>Pull requests obertes</h3>
+<div id="gitPrs"></div>
+<div class="card" id="prCreateBox" style="display:none">
+<h3>Nova PR · <span id="prBranchName"></span></h3>
+<p id="prHint" class="doc-meta"></p>
+<label>Branca base</label><input id="prBase" disabled style="width:100%">
+<label>Títol</label><input id="prTitle" style="width:100%">
+<label>Descripció</label><textarea id="prBody" rows="15" spellcheck="false"></textarea>
+<div class="row"><label><input type="checkbox" id="prPush" checked> Publica la branca abans (git push)</label><label><input type="checkbox" id="prDraft"> Esborrany</label></div>
+<div class="row"><button id="prSubmit">Publica i crea PR</button><button id="prClose">Tanca</button></div>
+<div id="prResult" style="margin-top:10px"></div>
+</div>
+</div></section>
 <div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s);
@@ -847,30 +954,95 @@ fetch('/api/dialogues').then(r=>r.json()).then(x=>{
 });
 // ---------------------------------------------------------- hub
 let activeTab='panel', todoEntries=[], reqs=[], fbs=[];
+let docsPages=[], docsAudit=null, docsVault='FIB', docsCurrent=null, docsSearchResults=null, docsSearchTimer=null, docsPending=null;
+let gitData=null, gitDraft=null;
 const REQ_ST=['pendent','en curs','fet','descartat'], FB_ST=['nou','revisat','fet','descartat'];
 function postJSON(url,obj){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)}).then(r=>r.json())}
+function postAction(url,obj){
+  return fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-Hub-Action':'1'},body:JSON.stringify(obj||{})})
+    .then(async r=>{const d=await r.json().catch(()=>({error:'resposta no JSON'}));if(!r.ok&&!d.error)d.error='HTTP '+r.status;return d});
+}
 function setBadge(id,n){const b=$(id);b.style.display=n>0?'':'none';b.textContent=n}
 function showTab(name){
   activeTab=name;
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.tab===name));
   document.querySelectorAll('.tabpage').forEach(s=>s.classList.toggle('sel',s.id==='tab-'+name));
   $('#dlgActions').style.display=name==='dialogues'?'flex':'none';
-  ({panel:loadSummary,todo:loadTodo,requests:loadRequests,feedback:loadFeedback,dialogues:()=>{}})[name]();
+  ({panel:loadSummary,todo:loadTodo,requests:loadRequests,feedback:loadFeedback,
+    docs:loadDocs,git:()=>loadGit(false),dialogues:()=>{}})[name]();
 }
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-const tabFromHash=()=>{const h=location.hash.replace('#','');if(['panel','dialogues','todo','requests','feedback'].includes(h))showTab(h)};
+const tabNames=['panel','dialogues','todo','requests','feedback','docs','git'];
+const tabFromHash=()=>{
+  const raw=location.hash.replace('#','');
+  if(raw.startsWith('doc=')){showTab('docs');openDoc(decodeURIComponent(raw.slice(4)));return}
+  if(tabNames.includes(raw))showTab(raw);
+};
 window.addEventListener('hashchange',tabFromHash);
 function stat(grid,label,value,sub){const c=el('div','stat');c.append(el('b','',String(value)),el('span','',label+(sub?' — '+sub:'')));grid.append(c)}
 function loadSummary(){
   fetch('/api/summary').then(r=>r.json()).then(s=>{
     const g=$('#summaryGrid');g.textContent='';
-    stat(g,'Diàlegs pendents de revisió',s.dialogues_by_state.pending||0,s.dialogues_total+' en total');
+    const git=s.git||{}, d=s.docs||{};
+    stat(g,'Diàlegs pendents de revisió',(s.dialogues_by_state||{}).pending||0,s.dialogues_total+' en total');
     stat(g,'To Do pendents',s.todo_pending,s.todo_total+' entrades');
     stat(g,'Peticions per enviar',s.requests_pending,s.requests_total+' en total');
     stat(g,'Feedback nou',s.feedback_new,s.feedback_total+' en total');
-    stat(g,'Git ('+s.git.branch+')',s.git.dirty+' sense commitar',s.git.head);
+    stat(g,'Git ('+git.branch+')',git.dirty+' sense commitar',(git.head||'')+' · '+git.branch);
+    stat(g,'Branca vs '+git.base,(git.ahead==null?'?':git.ahead)+' per davant',(git.behind==null?'?':git.behind)+' per darrere');
+    stat(g,'PRs obertes',git.open_prs==null?0:git.open_prs,git.prs_ok?'a GitHub':'GitHub no consultat');
+    stat(g,'Branques sense PR',git.without_pr==null?0:git.without_pr,git.pr_unknown?git.pr_unknown+' per consultar':'commits fora de main');
+    stat(g,'Documentació',(d.pages==null?0:d.pages)+' pàgines',(d.broken||0)+' trencats · '+(d.not_indexed||0)+' fora d\'índex · '+(d.orphans||0)+' òrfenes');
     setBadge('#badgeTodo',s.todo_pending);setBadge('#badgeReq',s.requests_pending);setBadge('#badgeFb',s.feedback_new);
+    setBadge('#badgeGit',git.without_pr||0);
+    renderPanelActions(s);
+    renderPanelCommits(s.recent_commits||[]);
+    renderPanelActivity(s.recent_activity||[]);
+    $('#summaryUpdated').textContent='Actualitzat '+new Date().toLocaleTimeString();
   }).catch(()=>{});
+}
+function renderPanelActions(s){
+  const list=$('#panelActions');list.textContent='';
+  const g=s.git||{}, d=s.docs||{}, items=[];
+  if(g.conflicts>0)items.push({txt:'Hi ha '+g.conflicts+' conflicte(s) de merge a resoldre',tab:'git',bad:true});
+  if(g.dirty>0)items.push({txt:g.dirty+' fitxer(s) sense commitar a '+g.branch,tab:'git',bad:false});
+  if(g.behind>0)items.push({txt:'La branca està '+g.behind+' commit(s) per darrere de '+g.base+'; convé actualitzar-la',tab:'git',bad:true});
+  if(g.without_pr>0)items.push({txt:'Hi ha '+g.without_pr+' branca(es) amb commits fora de '+g.base+' sense PR',tab:'git',bad:false});
+  if(!g.prs_ok&&g.prs_error)items.push({txt:'No s\'ha pogut consultar GitHub: '+g.prs_error,tab:'git',bad:true});
+  if(d.broken>0)items.push({txt:d.broken+' enllaç(s) trencat(s) a la documentació',tab:'docs',bad:false});
+  if(d.not_indexed>0)items.push({txt:d.not_indexed+' pàgina(es) fora de l\'índex Inici',tab:'docs',bad:false});
+  if(d.orphans>0)items.push({txt:d.orphans+' pàgina(es) òrfena(es) a la documentació',tab:'docs',bad:false});
+  if(s.feedback_new>0)items.push({txt:s.feedback_new+' nota(es) de feedback noves',tab:'feedback',bad:false});
+  if(s.requests_pending>0)items.push({txt:s.requests_pending+' petició(peticions) pendents d\'enviar',tab:'requests',bad:false});
+  if(!items.length){list.append(el('div','doc-meta','Cap acció urgent.'));return}
+  for(const it of items){
+    const row=el('div','actionitem');
+    const txt=el('span','',(it.bad?'⚠ ':'• ')+it.txt);txt.style.flex='1';
+    if(it.bad)txt.style.color='#f2b8a0';
+    const b=el('button','','Anar');b.onclick=()=>showTab(it.tab);
+    row.append(txt,b);list.append(row);
+  }
+}
+function renderPanelCommits(commits){
+  const box=$('#recentCommits');box.textContent='';
+  if(!commits.length){box.append(el('div','doc-meta','Sense commits.'));return}
+  for(const c of commits){
+    const row=el('div','commitrow');const code=el('code','',c.short);
+    const subj=el('span','',c.subject);subj.style.flex='1';
+    const meta=el('span','doc-meta',(c.author||'')+(c.date?' · '+c.date.slice(0,10):''));
+    row.append(code,subj,meta);box.append(row);
+  }
+}
+function renderPanelActivity(items){
+  const box=$('#recentActivity');box.textContent='';
+  if(!items.length){box.append(el('div','doc-meta','Sense activitat recent.'));return}
+  for(const it of items){
+    const row=el('div','actionitem');
+    const tag=el('span','chip'+(it.status==='nou'||it.status==='pendent'?' warn':''),it.type==='request'?'petició':'feedback');
+    const txt=el('span','',it.title||'');txt.style.flex='1';
+    const meta=el('span','doc-meta',(it.status||'')+' · '+(it.created||'').replace('T',' '));
+    row.append(tag,txt,meta);box.append(row);
+  }
 }
 function copyText(txt,msg){navigator.clipboard.writeText(txt).then(()=>toast(msg||'Copiat al porta-retalls.')).catch(()=>toast('Cal seleccionar i copiar manualment.',true))}
 function statusSelect(value,opts,onchange){
@@ -939,8 +1111,269 @@ function renderFeedback(){
 }
 $('#fbQ').addEventListener('input',renderFeedback);$('#fbF').addEventListener('change',renderFeedback);
 $('#fbRefresh').onclick=loadFeedback;
+// ---------------------------------------------------------- documentació
+function docLink(name,label){const a=el('a','wikilink',label||name);a.href='#doc='+encodeURIComponent(name);a.dataset.doc=name;return a}
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a[data-doc]');
+  if(!a)return;
+  e.preventDefault();
+  openDoc(a.dataset.doc);
+});
+function renderDocAudit(){
+  const box=$('#docAudit');box.textContent='';
+  const a=docsAudit||{counts:{},broken:[],not_indexed:[],orphans:[]};
+  const c=a.counts||{};
+  const total=(c.broken||0)+(c.not_indexed||0)+(c.orphans||0);
+  box.className='auditbox'+(total?' bad':'');
+  const det=el('details');det.open=total>0;
+  det.append(el('summary','','Salut dels enllaços: '+(total?(total===1?'1 avís':total+' avisos'):'tot bé')));
+  if(c.pages!=null)det.append(el('div','doc-meta',c.pages+' pàgines al vault'));
+  if(a.broken&&a.broken.length){
+    det.append(el('div','kv','Enllaços trencats ('+a.broken.length+'):'));
+    const ul=el('ul','auditlist');
+    for(const b of a.broken){
+      const li=el('li');li.append(docLink(b.from,b.from),document.createTextNode(' → '));
+      const sp=el('span','broken-link',b.target);sp.title='Enllaç trencat';li.append(sp);ul.append(li);
+    }
+    det.append(ul);
+  }
+  if(a.not_indexed&&a.not_indexed.length){
+    det.append(el('div','kv','No enllaçades des d\'Inici ('+a.not_indexed.length+'):'));
+    const ul=el('ul','auditlist');for(const n of a.not_indexed){const li=el('li');li.append(docLink(n,n));ul.append(li)}det.append(ul);
+  }
+  if(a.orphans&&a.orphans.length){
+    det.append(el('div','kv','Òrfenes ('+a.orphans.length+'):'));
+    const ul=el('ul','auditlist');for(const n of a.orphans){const li=el('li');li.append(docLink(n,n));ul.append(li)}det.append(ul);
+  }
+  if(!total)det.append(el('div','doc-meta','Cap enllaç trencat, cap pàgina fora de l\'índex ni òrfena.'));
+  box.append(det);
+}
+function renderDocList(){
+  const list=$('#docList');list.textContent='';
+  const f=$('#docF').value;
+  if(docsSearchResults!==null){
+    $('#docCount').textContent=docsSearchResults.length+' resultats';
+    if(!docsSearchResults.length)list.append(el('p','doc-meta','Cap resultat.'));
+    for(const r of docsSearchResults){
+      const item=el('div','item'+(docsCurrent===r.name?' sel':''));
+      item.append(el('div','nm',r.title),el('div','sub',r.name));
+      if(r.hits&&r.hits.length){
+        const sn=el('div','sub',r.hits.slice(0,2).map(h=>'L'+h.line+': '+h.snippet).join('\n'));
+        sn.style.whiteSpace='pre-wrap';sn.style.fontSize='12px';item.append(sn);
+      }
+      item.onclick=()=>openDoc(r.name);list.append(item);
+    }
+    return;
+  }
+  let pages=docsPages.slice();
+  if(f==='modified')pages=pages.filter(p=>p.modified);
+  $('#docCount').textContent=pages.length+' pàgines';
+  for(const p of pages){
+    const item=el('div','item'+(docsCurrent===p.name?' sel':''));
+    const nm=el('div','nm',p.title);
+    if(p.modified)nm.append(' ',el('span','tag changed','modificada'));
+    item.append(nm,el('div','sub',p.name+(p.words?' · '+p.words+' paraules':'')));
+    item.onclick=()=>openDoc(p.name);list.append(item);
+  }
+}
+function loadDocs(){
+  fetch('/api/docs').then(r=>r.json()).then(o=>{
+    docsPages=o.pages||[];docsAudit=o.audit||null;docsVault=o.obsidian_vault||'FIB';
+    renderDocAudit();renderDocList();
+    if(!docsCurrent&&!docsPending&&!location.hash.startsWith('#doc='))openDoc(o.index||'Inici');
+  }).catch(()=>toast('No s\'ha pogut carregar la documentació',true));
+}
+function openDoc(name){
+  docsPending=name;
+  fetch('/api/doc?name='+encodeURIComponent(name)).then(r=>r.json()).then(d=>{
+    docsPending=null;
+    if(d.error){toast(d.error,true);return}
+    docsCurrent=d.name;docsVault=d.obsidian_vault||docsVault;
+    renderDocList();
+    history.replaceState(null,'','#doc='+encodeURIComponent(d.name));
+    const m=$('#docMain');m.textContent='';
+    const bar=el('div','row');bar.style.marginBottom='6px';
+    const ob=el('a','','Obre a Obsidian');
+    ob.href='obsidian://open?vault='+encodeURIComponent(docsVault)+'&file='+encodeURIComponent(d.name);
+    ob.style.cssText='background:#2a2210;color:var(--gold);border:1px solid var(--gold-dim);border-radius:4px;padding:7px 13px;text-decoration:none';
+    const cp=el('button','','⧉ Copia el nom');cp.onclick=()=>copyText(d.name,'Nom copiat.');
+    const ini=el('button','','Inici');ini.onclick=()=>openDoc('Inici');
+    bar.append(ob,cp,ini);
+    const metaBits=[d.filename];if(d.modified)metaBits.push('modificada respecte git');
+    if(d.tags&&d.tags.length)metaBits.push('etiquetes: '+d.tags.join(', '));
+    const meta=el('p','doc-meta',metaBits.join(' · '));
+    const content=el('div','doc-content');content.innerHTML=d.html;
+    m.append(bar,meta,content);
+    if(d.broken_links&&d.broken_links.length){
+      const box=el('div','auditbox bad');box.style.marginTop='14px';
+      box.append(el('div','kv','Enllaços trencats en aquesta pàgina:'));
+      const ul=el('ul','auditlist');
+      for(const b of d.broken_links){const li=el('li','',b.target);ul.append(li)}
+      box.append(ul);m.append(box);
+    }
+    if(d.backlinks&&d.backlinks.length){
+      const bl=el('div','card');bl.style.marginTop='18px';bl.append(el('h3','','Enllaços entrants'));
+      const row=el('div','row');for(const b of d.backlinks)row.append(docLink(b,b));
+      bl.append(row);m.append(bl);
+    }
+  }).catch(()=>{docsPending=null;toast('No s\'ha pogut carregar la pàgina',true)});
+}
+$('#docQ').addEventListener('input',()=>{
+  clearTimeout(docsSearchTimer);
+  const q=$('#docQ').value.trim();
+  if(!q){docsSearchResults=null;renderDocList();return}
+  docsSearchTimer=setTimeout(()=>{
+    fetch('/api/docs/search?q='+encodeURIComponent(q)).then(r=>r.json()).then(x=>{
+      docsSearchResults=x.results||[];renderDocList();
+    }).catch(()=>toast('Cerca fallida',true));
+  },200);
+});
+$('#docF').addEventListener('change',renderDocList);
+$('#docInici').onclick=()=>openDoc('Inici');
+$('#docAuditToggle').onclick=()=>{const b=$('#docAudit');b.style.display=b.style.display==='none'?'block':'none'};
+// ---------------------------------------------------------- git i PRs
+function loadGit(refresh){
+  fetch('/api/git'+(refresh?'?refresh=1':'')).then(r=>r.json()).then(g=>{
+    if(g.error){toast(g.error,true);return}
+    gitData=g;renderGit();
+  }).catch(()=>toast('No s\'ha pogut llegir l\'estat de git',true));
+}
+function renderGit(){
+  const g=gitData;if(!g)return;
+  $('#gitRepo').textContent=g.repo+' · base '+g.base+' · actualitzat '+String(g.fetched_at||'').replace('T',' ');
+  const cur=$('#gitCurrent');cur.textContent='';
+  const card=el('div','card');
+  card.append(el('h3','','Branca actual: '+g.branch));
+  const chips=el('div','');
+  chips.append(el('span','chip'+(g.ahead?' warn':' ok'),(g.ahead==null?'?':g.ahead)+' per davant de '+g.base));
+  chips.append(el('span','chip'+(g.behind?' bad':' ok'),(g.behind==null?'?':g.behind)+' per darrere'));
+  chips.append(el('span','chip'+(g.dirty?' warn':' ok'),g.dirty+' fitxers sense commitar'));
+  if(g.conflicts&&g.conflicts.length)chips.append(el('span','chip bad',g.conflicts.length+' conflictes'));
+  if(g.github&&g.github.token_available)chips.append(el('span','chip ok','token de GitHub configurat'));
+  else chips.append(el('span','chip','sense token: la PR s\'obre a GitHub'));
+  card.append(chips);
+  if(g.files&&g.files.length){
+    const det=el('details');det.append(el('summary','','Fitxers amb canvis'));
+    det.append(el('div','filediff',g.files.map(f=>(f.status+'   ').slice(0,4)+' '+f.path).join('\n')));
+    card.append(det);
+  }
+  const act=el('div','row');
+  if((g.ahead||0)>0){
+    const b=el('button','','Prepara PR d\'aquesta branca');b.onclick=()=>openPrEditor(g.branch);act.append(b);
+  }else{
+    act.append(el('span','doc-meta','Aquesta branca no té commits per davant de '+g.base+(g.dirty?' (cal fer-ne commit primer)':'')));
+  }
+  card.append(act);cur.append(card);
+
+  const bl=$('#gitBranches');bl.textContent='';
+  const listBranches=(g.branches||[]).filter(b=>(b.ahead||0)>0);
+  if(!listBranches.length)bl.append(el('p','doc-meta','Cap branca amb commits per davant de '+g.base+'.'));
+  for(const b of listBranches){
+    const row=el('div','gitbranch'+(b.is_current?' cur':''));
+    const left=el('div','grow');
+    const nm=el('div','gname',b.name+(b.is_current?' (actual)':''));
+    let sub=(b.ahead+' per davant · '+(b.behind||0)+' per darrere')+' · '+(b.local?'local':'només remot')+(b.remote?' · remota':' · sense publicar')+(b.unpushed?' · '+b.unpushed+' sense pujar':'');
+    if(b.last_subject)sub+='\n'+b.last_subject;
+    const subEl=el('div','gsub',sub);subEl.style.whiteSpace='pre-wrap';
+    left.append(nm,subEl);
+    const chips=el('div','');
+    if(b.pr){chips.append(el('span','chip ok','PR #'+b.pr.number))}
+    else if(b.pr_unknown){chips.append(el('span','chip warn','PR per consultar'))}
+    else{chips.append(el('span','chip bad','Sense PR'))}
+    if(b.pr&&b.pr.ci){const cls=b.pr.ci==='success'?' ok':b.pr.ci==='failure'?' bad':b.pr.ci==='pending'?' warn':'';chips.append(el('span','chip'+cls,'CI: '+b.pr.ci))}
+    left.append(chips);
+    const acts=el('div','row');
+    if(b.pr&&b.pr.url){const a=el('a','','Obre la PR #'+b.pr.number);a.href=b.pr.url;a.target='_blank';a.rel='noopener';a.style.color='var(--gold)';acts.append(a)}
+    const pb=el('button','','Prepara PR');pb.onclick=()=>openPrEditor(b.name);acts.append(pb);
+    row.append(left,acts);bl.append(row);
+  }
+
+  const pl=$('#gitPrs');pl.textContent='';
+  if(!g.prs_ok){
+    const warn=el('div','card');warn.append(el('h3','','No s\'han pogut consultar les PRs'),el('div','warn',g.prs_error||'Error desconegut'));pl.append(warn);
+  }else if(!g.open_prs||!g.open_prs.length){pl.append(el('p','doc-meta','Cap PR oberta.'))}
+  else{
+    for(const p of g.open_prs){
+      const c=el('div','prcard');
+      c.append(el('h3','','#'+p.number+' · '+p.title));
+      c.append(el('div','doc-meta',(p.author||'?')+' · '+p.head+' → '+p.base+' · actualitzada '+String(p.updated_at||'').replace('T',' ')+(p.draft?' · esborrany':'')));
+      const chips=el('div','');
+      const cls=p.ci==='success'?' ok':p.ci==='failure'?' bad':p.ci==='pending'?' warn':'';
+      chips.append(el('span','chip'+cls,'CI: '+(p.ci||'desconegut')));
+      const a=el('a','','Obre a GitHub');a.href=p.url;a.target='_blank';a.rel='noopener';a.style.color='var(--gold)';a.style.marginLeft='6px';
+      chips.append(a);c.append(chips);pl.append(c);
+    }
+  }
+  setBadge('#badgeGit',g.without_pr||0);
+}
+function openPrEditor(branch){
+  fetch('/api/git/pr-draft?branch='+encodeURIComponent(branch)).then(r=>r.json()).then(d=>{
+    if(d.error){toast(d.error,true);return}
+    gitDraft=d;
+    $('#prCreateBox').style.display='block';
+    $('#prBranchName').textContent=d.branch;
+    $('#prBase').value=d.base;
+    $('#prTitle').value=d.title;
+    $('#prBody').value=d.body;
+    $('#prPush').checked=!!d.local;
+    $('#prPush').disabled=!d.local;
+    $('#prDraft').checked=false;
+    $('#prResult').textContent='';
+    $('#prHint').textContent=(d.token_available?
+      'Token de GitHub detectat: la PR es crearà directament per l\'API després del push.':
+      'Sense token de GitHub: es farà el push i s\'obrirà GitHub amb el formulari omplert; cal confirmar la PR allà.')+
+      ((d.commits&&d.commits.length)?' · '+d.commits.length+' commit(s)':'');
+    $('#prSubmit').disabled=false;
+    $('#prCreateBox').scrollIntoView({behavior:'smooth',block:'start'});
+  }).catch(()=>toast('No s\'ha pogut preparar la PR',true));
+}
+$('#prClose').onclick=()=>{$('#prCreateBox').style.display='none';gitDraft=null};
+$('#prSubmit').onclick=()=>{
+  if(!gitDraft)return;
+  const title=$('#prTitle').value.trim();
+  if(!title){toast('Cal un títol per a la PR',true);return}
+  const body=$('#prBody').value;
+  const btn=$('#prSubmit');btn.disabled=true;
+  const payload={branch:gitDraft.branch,title:title,body:body,push:$('#prPush').checked,draft:$('#prDraft').checked};
+  postAction('/api/git/pr',payload).then(d=>{
+    btn.disabled=false;
+    const res=$('#prResult');res.textContent='';
+    if(!d.ok){
+      toast(d.error||'Error en crear la PR',true);
+      res.append(el('div','warn',d.error||'Error desconegut'));
+      if(d.output)res.append(el('pre','prompt',d.output));
+      return;
+    }
+    if(d.mode==='api'){
+      toast('PR #'+d.pr.number+' creada.');
+      res.append(el('div','chip ok','PR #'+d.pr.number+' creada'));
+      const a=el('a','','Obre la PR a GitHub');a.href=d.pr.url;a.target='_blank';a.rel='noopener';a.style.color='var(--gold)';res.append(a);
+      loadGit(true);loadSummary();
+    }else if(d.mode==='compare'){
+      toast('Branca publicada. Obre la URL per confirmar la PR.');
+      res.append(el('div','doc-meta',d.message||''));
+      const a=el('a','','Obre el formulari de PR a GitHub');a.href=d.compare_url;a.target='_blank';a.rel='noopener';a.style.color='var(--gold)';res.append(a);
+      const row=el('div','row');
+      const cp=el('button','','⧉ Copia la URL');cp.onclick=()=>copyText(d.compare_url);
+      const cpt=el('button','','⧉ Copia títol i descripció');cpt.onclick=()=>copyText(title+'\n\n'+body);
+      row.append(cp,cpt);res.append(row);
+      loadGit(true);loadSummary();
+      window.open(d.compare_url,'_blank','noopener');
+    }
+  }).catch(()=>{btn.disabled=false;toast('Error de connexió',true)});
+};
+$('#gitRefresh').onclick=()=>loadGit(true);
+$('#gitFetch').onclick=()=>{
+  const b=$('#gitFetch');b.disabled=true;
+  postAction('/api/git/fetch',{}).then(d=>{
+    b.disabled=false;
+    if(d.ok){toast('Fetch fet.'+(d.output?' '+d.output:''));loadGit(true);loadSummary()}
+    else{toast(d.error||'Fetch ha fallat',true)}
+  }).catch(()=>{b.disabled=false;toast('No s\'ha pogut fer fetch',true)});
+};
+$('#btnRefreshSummary').onclick=()=>{loadSummary();toast('Panell refrescat.')};
 showTab('panel');tabFromHash();
-setInterval(()=>{if(activeTab==='panel')loadSummary();else if(activeTab==='feedback')loadFeedback();else if(activeTab==='requests')loadRequests();else if(activeTab==='todo')loadTodo()},30000);
+setInterval(()=>{if(activeTab==='panel')loadSummary();else if(activeTab==='feedback')loadFeedback();else if(activeTab==='requests')loadRequests();else if(activeTab==='todo')loadTodo();else if(activeTab==='git'&&$('#prCreateBox').style.display==='none')loadGit(false)},30000);
 </script></body></html>"""
 
 
@@ -970,6 +1403,24 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or 0)
         return json.loads(self.rfile.read(length) or b"{}")
 
+    def _query(self, name: str, default: str = "") -> str:
+        return parse_qs(urlparse(self.path).query).get(name, [default])[0]
+
+    def _guard_action(self) -> None:
+        """Les accions que fan git push o creen PRs necessiten capçalera pròpia.
+
+        Així una web qualsevol no pot fer-ne un POST encreuat al localhost.
+        """
+        if self.headers.get("X-Hub-Action") != "1":
+            raise PermissionError("cal la capçalera X-Hub-Action: 1")
+        origin = self.headers.get("Origin")
+        if origin:
+            parsed = urlparse(origin)
+            port = parsed.port
+            if (parsed.hostname not in ("127.0.0.1", "localhost")
+                    or (port is not None and port != self.server.server_port)):
+                raise PermissionError("origen no permès")
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         try:
@@ -993,6 +1444,29 @@ class Handler(BaseHTTPRequestHandler):
             elif parsed.path == "/api/feedback":
                 self._json(200, {"feedback": hub_data()["feedback"],
                                  "kinds": list(FEEDBACK_KINDS)})
+            elif parsed.path == "/api/docs":
+                self._json(200, hub_docs.overview())
+            elif parsed.path == "/api/doc":
+                try:
+                    self._json(200, hub_docs.read_doc(self._query("name")))
+                except KeyError as exc:
+                    self._json(404, {"error": str(exc)})
+            elif parsed.path == "/api/docs/search":
+                self._json(200, {"results": hub_docs.search_docs(self._query("q"))})
+            elif parsed.path == "/api/doc-asset":
+                asset = hub_docs.asset_path(self._query("name"))
+                if asset is None:
+                    self._json(404, {"error": "recurs no trobat"})
+                else:
+                    self._send(200, asset.read_bytes(), hub_docs.content_type_for(asset))
+            elif parsed.path == "/api/git":
+                refresh = self._query("refresh", "0") in ("1", "true", "yes")
+                self._json(200, hub_git.overview(with_prs=True, refresh=refresh))
+            elif parsed.path == "/api/git/pr-draft":
+                try:
+                    self._json(200, hub_git.pr_draft(self._query("branch")))
+                except (KeyError, ValueError) as exc:
+                    self._json(400, {"error": str(exc)})
             else:
                 self._json(404, {"error": "ruta no trobada"})
         except Exception as exc:  # l'editor no ha de caure mai en silenci
@@ -1044,8 +1518,16 @@ class Handler(BaseHTTPRequestHandler):
                 entry = _changed_entry(hub_data(), "feedback", str(body.get("id", "")),
                                        str(body.get("status", "")), FEEDBACK_STATUSES)
                 self._json(200, {"ok": True, "entry": entry})
+            elif parsed.path == "/api/git/fetch":
+                self._guard_action()
+                self._json(200, hub_git.fetch_origin())
+            elif parsed.path == "/api/git/pr":
+                self._guard_action()
+                self._json(200, hub_git.create_pr(self._body()))
             else:
                 self._json(404, {"error": "ruta no trobada"})
+        except PermissionError as exc:
+            self._json(403, {"error": str(exc)})
         except (ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
             self._json(400, {"error": str(exc)})
         except Exception as exc:
@@ -1130,6 +1612,31 @@ def self_test() -> int:
     except ValueError:
         raised = True
     assert raised
+    # Documentació: render bàsic, wikilinks, rutes segures i auditoria.
+    sample = ("---\ntags: [prova]\n---\n# Títol\n\nText amb **negreta** i "
+              "[[Inici|inici]] i [[No existeix]].\n\n- [ ] tasca\n\n"
+              "| A | B |\n|---|---|\n| 1 | 2 |\n\n```js\nconst x = 1;\n```\n")
+    out_html = hub_docs.render_markdown(sample)
+    assert "<h1" in out_html and "<strong>negreta</strong>" in out_html
+    assert 'class="wikilink"' in out_html and "broken-link" in out_html
+    assert "<table>" in out_html and 'type="checkbox"' in out_html
+    assert "const x = 1;" in out_html
+    assert hub_docs.resolve_doc("Inici") == "Inici"
+    assert hub_docs.resolve_doc("../fora") is None
+    assert hub_docs.asset_path("../fora.png") is None
+    audit = hub_docs.audit_docs()
+    assert set(audit["counts"]) == {"pages", "broken", "not_indexed", "orphans"}
+    assert audit["counts"]["pages"] >= 1
+    assert hub_git.parse_repo_slug("git@github.com:Org/Repo.git") == "Org/Repo"
+    assert hub_git.parse_repo_slug("https://github.com/Org/Repo.git") == "Org/Repo"
+    body = hub_git.format_pr_body("codi/x", [{"short": "abc1234", "subject": "Prova"}])
+    assert "Prova" in body and "codi/x" in body and "## Proves" in body
+    raised = False
+    try:
+        hub_git._valid_branch_name("main")
+    except ValueError:
+        raised = True
+    assert raised
     print("self-test OK: només canvien els literals demanats; l'estructura queda intacta.")
     return 0
 
@@ -1160,11 +1667,14 @@ def cli_hub(argv: list) -> int | None:
         elif verb == "todo-add":
             print(add_todo(opts.get("titol", opts.get("text", "")), opts.get("detall", opts.get("detail", "")))["entry"])
         else:  # llista
-            s = hub_summary()
+            s = hub_summary(False)
             print(f"Diàlegs: {s['dialogues_total']} ({s['dialogues_by_state']})")
             print(f"To Do: {s['todo_pending']}/{s['todo_total']} pendents · Peticions: {s['requests_pending']} pendents · "
                   f"Feedback: {s['feedback_new']} nous")
-            print(f"Git: {s['git']['branch']} @{s['git']['head']} ({s['git']['dirty']} sense commitar)")
+            print(f"Git: {s['git']['branch']} @{s['git']['head']} ({s['git']['dirty']} sense commitar · "
+                  f"{s['git']['ahead']} per davant / {s['git']['behind']} per darrere de {s['git']['base']})")
+            print(f"Docs: {s['docs']['pages']} pàgines · {s['docs']['broken']} enllaços trencats · "
+                  f"{s['docs']['not_indexed']} fora de l'índex")
     except (ValueError, KeyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -1175,7 +1685,8 @@ def main() -> int:
     cli_result = cli_hub(sys.argv[1:])
     if cli_result is not None:
         return cli_result
-    parser = argparse.ArgumentParser(description="Hub local de FIB (diàlegs, To Do, peticions, feedback)")
+    parser = argparse.ArgumentParser(
+        description="Hub local de FIB (diàlegs, To Do, peticions, feedback, documentació, git i PRs)")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--self-test", action="store_true",
