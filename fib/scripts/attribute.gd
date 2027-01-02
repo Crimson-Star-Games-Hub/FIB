@@ -3,8 +3,8 @@ class_name Attribute
 ##
 ## Atributs de perícia:
 ##   Electrònica, Mecànica, Medicina, Supervivència
-## Atributs de combat (cadascun és alhora habilitat ofensiva i
-## resistència defensiva al seu tipus de mal):
+## Atributs de combat (només habilitat ofensiva: el mal fet creix un 1 % per
+## punt; no donen cap defensa innata — aquella ve de l'armadura i dels talents):
 ##   Plom, Violència, Rovell, Voltage
 ## Atributs socials:
 ##   Autoritat, Astúcia, Mercat negre
@@ -33,7 +33,7 @@ const ALL: Array[StringName] = [
 	AUTORITAT, ASTUCIA, MERCAT_NEGRE,
 ]
 
-# Els 4 atributs de combat: equivalen als 4 tipus de mal i resistència.
+# Els 4 atributs de combat: equivalen als 4 tipus de mal.
 const DAMAGE_TYPES: Array[StringName] = [PLOM, VIOLENCIA, ROVELL, VOLTAGE]
 
 # Grups de visualització (pantalla de personatge i creació).
@@ -60,17 +60,17 @@ const DISPLAY_NAMES := {
 
 # Descripció curta de cada atribut (per a la interfície).
 const DESCRIPTIONS := {
-	ELECTRONICA: "Pirateig d'ordinadors, portes electròniques i armament elèctric.",
-	MECANICA: "Modificar armes de plom, violència i rovell; construir objectes i kits.",
-	MEDICINA: "Primers auxilis, curar ferides i coneixement de drogues i medecines.",
-	SUPERVIVENCIA: "Orientació, coneixement de criatures, cuinar i remeis cassolans. Augmenta la salut màxima.",
-	PLOM: "Habilitat amb armes balístiques. Resisteix el mal de tipus Plom.",
-	VIOLENCIA: "Combat cos a cos i força bruta. Resisteix el mal de tipus Violència.",
-	ROVELL: "Armes de foc makeshift post-apocalíptiques. Resisteix el mal de tipus Rovell.",
-	VOLTAGE: "Habilitat amb armes d'alta tecnologia. Resisteix el mal de tipus Voltage.",
-	AUTORITAT: "Intimidar, liderar o convèncer. Pot intimidar enemics en combat.",
-	ASTUCIA: "Enganyar, passar desapercebut i forçar panys. Augmenta l'experiència obtinguda.",
-	MERCAT_NEGRE: "Comerç i negociació de preus de les Vaines.",
+	ELECTRONICA: "Panys electrònics, bateries i millores d'armes elèctriques.",
+	MECANICA: "Fabricar i modificar armes i objectes; també serveix per forçar portes i panys.",
+	MEDICINA: "Augmenta la curació dels consumibles mèdics i permet fabricar-ne.",
+	SUPERVIVENCIA: "Augmenta la salut màxima i la curació del menjar; permet cuinar racions i remeis.",
+	PLOM: "Mal amb armes balístiques: +1 % per punt d'atribut.",
+	VIOLENCIA: "Mal cos a cos: +1 % per punt d'atribut. Augmenta la capacitat de càrrega.",
+	ROVELL: "Mal amb armes de Rovell: +1 % per punt d'atribut.",
+	VOLTAGE: "Mal amb armes de Voltage: +1 % per punt d'atribut. Els arcs sovint no gasten càrrega.",
+	AUTORITAT: "Convicció i intimidació: en combat, l'atacant intimidat fa menys mal.",
+	ASTUCIA: "Et detecten menys ajupit i guanyes més experiència i punts en pujar de nivell.",
+	MERCAT_NEGRE: "Negociació de preus: compres més barat i vens més car.",
 }
 
 # Límit màxim d'un atribut. No es pot superar mai.
@@ -89,7 +89,7 @@ static func description(attr: StringName) -> String:
 	return String(DESCRIPTIONS.get(attr, ""))
 
 
-## Cert si l'atribut correspon a un tipus de mal/resistència.
+## Cert si l'atribut correspon a un tipus de mal.
 static func is_damage_type(attr: StringName) -> bool:
 	return attr in DAMAGE_TYPES
 

@@ -216,8 +216,13 @@ func test_equipped_clothing_stacks_and_caps_at_40_percent() -> void:
 
 
 func test_armor_reduces_damage_by_percentage() -> void:
-	# Sense roba, el mal no canvia.
+	# Sense roba, el mal no canvia — ni amb tots els atributs de combat al
+	# màxim: pujar-los no dóna cap defensa innata, només l'armadura protegeix.
+	for attr in Attribute.COMBAT_ATTRIBUTES:
+		GameState.stats.set_attribute(attr, Attribute.MAX_VALUE)
 	var naked_expected := GameState.health.compute_damage(Attribute.ROVELL, 100.0)
+	assert_true(_near(naked_expected, 100.0),
+		"Els atributs de combat al màxim no han de reduir el mal sense armadura")
 	var naked_applied := GameState.take_damage(Attribute.ROVELL, 100.0)
 	assert_true(_near(naked_applied, naked_expected),
 		"Sense armadura el mal ha de ser el de sempre")

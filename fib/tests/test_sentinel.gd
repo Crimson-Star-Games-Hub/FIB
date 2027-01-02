@@ -67,6 +67,14 @@ func test_a_strong_hit_cuts_the_charge() -> void:
 
 
 func test_it_is_a_machine() -> void:
+	# El blindatge explícit del sentinella (PLATING) continua reduint el mal
+	# amb la corba def/(def+50), tot i que els atributs ja no protegeixen.
+	assert_true(is_equal_approx(_sentinel.health.resistance(Attribute.PLOM), 12.0 / 62.0),
+		"El blindatge de Plom del sentinella ha de seguir vigent")
+	assert_true(is_equal_approx(_sentinel.health.resistance(Attribute.VOLTAGE), 40.0 / 90.0),
+		"El blindatge de Voltage del sentinella ha de seguir vigent")
+	assert_eq(_sentinel.health.resistance(Attribute.ROVELL), 0.0,
+		"Contra Rovell el sentinella no té blindatge")
 	assert_eq(String(_sentinel.attack_type), String(Attribute.VOLTAGE))
 	assert_false(_sentinel.can_be_intimidated())
 	assert_true(_sentinel.chase_speed < 5.0, "Se'n pot fugir caminant")

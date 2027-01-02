@@ -1446,7 +1446,7 @@ func _faces_attack(source_position: Vector3) -> bool:
 	return Combat.is_frontal(player, source_position)
 
 
-## Mal de caiguda: no es pot bloquejar amb l'arma, però la resistència de
+## Mal de caiguda: no es pot bloquejar amb l'arma, però l'armadura de
 ## Violència, l'Últim alè i el mode invencible hi actuen com a qualsevol mal.
 func take_fall_damage(base_amount: float, source_position: Vector3 = Vector3.ZERO) -> float:
 	if base_amount <= 0.0 or cheat_invincible or GameSettings.is_invincible():
@@ -1458,7 +1458,8 @@ func _apply_health_damage(dtype: StringName, base_amount: float, source_position
 	var amount := maxf(0.0, base_amount)
 	if amount > 0.0:
 		# L'armadura (roba equipada) bloqueja el seu percentatge abans dels
-		# talents i de la resistència de l'atribut.
+		# talents. Els atributs de combat no redueixen el mal rebut: tota la
+		# defensa innata del jugador és l'armadura, el bloqueig i els talents.
 		amount *= (1.0 - armor_protection(dtype)) * GameSettings.damage_mult("taken")
 		last_damage_source = source_position
 		if dtype == Attribute.VOLTAGE and has_talent(Talent.AILLAMENT):
