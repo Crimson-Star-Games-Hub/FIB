@@ -97,7 +97,9 @@ func test_stands_and_routes_stay_on_the_walkable_strips() -> void:
 	for post: StringName in PresaForces.POSTS:
 		points.append_array(PresaGround.STANDS[post])
 		points.append_array(PresaGround.MARCH_IN[post])
-		points.append_array(PresaGround.MARCH_OUT[post])
+		points.append_array(PresaGround.from_city(post))
+		for i in 4:
+			points.append_array(PresaGround.from_camp(post, i))
 		assert_true(PresaGround.is_at(PresaGround.centre(post), post))
 		points.append_array(PresaGround.LEAVE[post])
 		points.append_array(PresaGround.REACH[post])
@@ -401,6 +403,29 @@ func test_only_the_player_gets_past_the_gun_head_on() -> void:
 		var covered := PresaGround.SACKS.any(func(sack: Vector3) -> bool:
 			return spot.z < sack.z and sack.z - spot.z < 2.6 and absf(spot.x - sack.x) < 1.0)
 		assert_true(covered, "Cada aliat clavat té uns sacs davant")
+
+
+## Un cap encallat buscant refugi lluny del seu lloc, o perdut ciutat endins, no deixava acabar la batalla.
+func test_nobody_gets_lost_far_from_where_they_fight() -> void:
+	var host := _host()
+	var npc := WarFighters.troop(host, &"cde", "perdut", 0, Vector3.ZERO)
+	npc.make_hostile(true)
+	var rival := Node3D.new()
+	host.add_child(rival)
+	npc.march([Vector3.ZERO], 15.0, 9.0)
+	npc._march.tick(0.1, null)
+	npc.global_position = Vector3(0, 0, 14)
+	rival.global_position = Vector3(0, 0, 16)
+	npc._march.alarm(false)
+	assert_true(npc._march.tick(0.1, rival))
+	assert_gt(0.0, npc.velocity.z, "Torna encara que li tirin")
+	npc._march.fence = 17.0
+	npc.march([Vector3(0, 0, 10)], 15.0)
+	rival.global_position = Vector3(0, 0, 20)
+	assert_true(npc._march.tick(0.1, rival), "No persegueix ningú ciutat endins")
+	rival.add_to_group("player")
+	assert_false(npc._march.tick(0.1, rival), "Tret del jugador")
+	host.free()
 
 
 func test_who_guards_a_post_comes_back_to_it() -> void:

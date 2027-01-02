@@ -38,7 +38,7 @@ func _run() -> void:
 	var limit := REAL_LIMIT
 	var hero := false
 	var side := args[0] if not args.is_empty() else "cde"
-	for flag in ["marxa_costat_fet", "marxa_costat_" + side, "escaramussa_armada", "escaramussa_guanyada"]:
+	for flag in ["marxa_costat_fet", "marxa_costat_" + side, "marxa_riba_caigut", "marxa_riba_feta", "escaramussa_armada", "escaramussa_guanyada"]:
 		dialogue.flags[flag] = true
 	for pair in args.slice(1):
 		var bits := pair.split("=")

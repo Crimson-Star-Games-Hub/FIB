@@ -64,15 +64,17 @@ El fil conductor és logístic, com a *New Vegas* però sense Hoover: la columna
 | Horda | Matadores (8, +5 si dominen) i penitents (8, +5 si dominen) | les audiències | botí, i decidir què es fa amb l'aigua |
 
    El que tingui l'enemic també es compta: reforça les onades o la guarnició.
+   **La riba nord** (missió `riba_nord`, just després de triar bàndol): la Horda arriba per la carretera i pren el Control Norte, que **cau sempre**. Amb la Horda, el jugador l'assalta; amb la CdE, cobreix la gent que fuig pel pont, i els que se salven són a la batalla. Després de parlar amb l'oficial i descansar, el campament ja és dret, i comença l'escaramussa del pont. Guanyat el pont, l'altra riba queda plena d'enemics fins que es dona el senyal.
 5. **La batalla de la Presa** (`PresaBattle`, a Zaragoza i en viu):
    - **Tres llocs**: el Puente de Piedra, les comportes i la sala de turbines. Un lloc perd resistència quan hi ha atacants i ningú que el defensi. Si en cau un, la Horda hi aboca més gent, que va cap a la sala; però es pot recuperar.
    - **Amb la CdE**, s'aguanten cinc onades (14, 18, 21, 23 i 28 persones, més dos ferits que tornen a cada una i els aliats de la Horda). A l'última ve el cacic Brama pel pont; si cau ell, la Horda es retira.
-   - **A l'altra riba** hi ha el campament de la Horda, amb tres objectius opcionals: la pólvora dels morters, el metge i l'aigua. Cadascun fa la batalla més fàcil, però per anar-hi cal deixar els llocs a mans dels altres.
+   - **Darrere del mur nord** hi ha el campament de la Horda, amb tres objectius opcionals: la pólvora dels morters, el metge i l'aigua. Cadascun fa la batalla més fàcil, però per anar-hi cal deixar els llocs a mans dels altres.
    - **Amb la Horda**, es prenen els tres llocs en un quart d'hora. Hi ha una metralladora al cap del pont, un franctirador a cada torre, morters i relleus que arriben de la ciutat. La metralladora atura la colla als sacs fins que el jugador en mata el tirador. Per cada lloc pres creuen el riu onze persones més. Quan només queda un lloc, hi surt la **Capitana Gascón** amb la seva guàrdia: «No passareu!». Vençuda, no mor: el jugador tria si l'executa, la fa presonera o la deixa anar (`gascon_desti`), i surt a la crònica i a la presa.
    - Es pot perdre.
    - **Com passa la Horda**: pel pont i per un empostissat que munta damunt la resclosa (`SiegeGangway`).
-   - **Abans**: cal guanyar l'escaramussa del pont i portar a l'oficial (Capitana Gascón o Capatàs Rejón) **20 L de combustible** (les comportes resisteixen més) o **4 farmacioles** (els aliats es curen). També es tria on van els reforços.
-   - **Sabotatge**: als quadres de la passera, amb 3 de pólvora o Mecànica 40. Es pot desfer fins que comença la batalla.
+   - **D'on vénen**: la Horda, de les tendes del campament; la CdE, dels carrers de la ciutat. Els que guardaven la riba nord van davant de la primera onada.
+   - **Abans**: cal fer «La riba nord», guanyar l'escaramussa del pont i portar a l'oficial (Capitana Gascón o Capatàs Rejón) **20 L de combustible** (les comportes resisteixen més) o **4 farmacioles** (els aliats es curen). També es tria on van els reforços.
+   - **Sabotatge**: als quadres de la passera, amb 3 de pólvora o Mecànica 40. Es pot desfer fins que comença la batalla. Amb la Horda, només abans de guanyar el pont: després ja no s'hi pot arribar.
 6. **Què se'n fa de la presa** — ho decideix qui guanya, al quadre general (`presa_decisio`): `assemblea`, `comuna` (cal la treva), `tribut`, `purga` (cal que el Vicari mani) o `trencada`. Cada decisió canvia qui guarda la presa i té crònica pròpia a `scripts/war/war_chronicles.gd`, amb paràgrafs segons el que s'ha fet abans.
 
 ### Les gestes
@@ -99,7 +101,7 @@ Es demanen a la Clara amb relació 10 o més. Caminar fins al lloc no n'hi ha pr
 
 ## Estat d'implementació
 
-Totes les fases es poden jugar de punta a punta. Proves: `test_rastre_alcalde`, `test_estela_peca`, `test_decisio_peca`, `test_fase4`, `test_fase4b` i `test_presa_batalla`. La batalla sencera se simula amb `tools/presa_batalla_check.gd -- cde` o `-- horda`.
+Totes les fases es poden jugar de punta a punta. Proves: `test_rastre_alcalde`, `test_estela_peca`, `test_decisio_peca`, `test_fase4`, `test_fase4b`, `test_riba_nord` i `test_presa_batalla`. La batalla sencera se simula amb `tools/presa_batalla_check.gd -- cde` o `-- horda`.
 
 Falta (vegeu el [[TO DO]]):
 
@@ -114,7 +116,10 @@ Falta (vegeu el [[TO DO]]):
 | Resistència dels llocs | `scripts/war/presa_front.gd` |
 | Coordenades | `scripts/war/presa_ground.gd` |
 | Direcció de la batalla i marcador | `scripts/war/presa_battle.gd` (comú), `presa_defence.gd`, `presa_assault.gd`, `presa_status.gd` |
-| Sacs, torres, metralladora i campament | `scripts/war/presa_fieldworks.gd` |
+| Sacs, torres, metralladora i avançada de la Horda | `scripts/war/presa_fieldworks.gd` |
+| De qui és la riba nord i per on s'entra a la ciutat | `scripts/war/ebre_front.gd`, `ebre_vehicles.gd` |
+| Missió «La riba nord» | `scripts/war/riba_nord.gd`, `quests/riba_nord.json` |
+| Mur nord, campament i riba ocupada | `scripts/war/north_wall.gd`, `horda_camp.gd`, `war_occupation.gd`, `war_banks.gd` |
 | Sabotatges al campament de la Horda | `scripts/war/presa_raids.gd` |
 | Armes fixes, morters i caixes | `scripts/war/war_machine_gun.gd`, `war_sniper.gd`, `war_shell.gd`, `war_crate.gd` |
 | Caps finals i la seva barra | `scripts/war/war_champion.gd`, `champion_bar.gd` |

@@ -1,0 +1,110 @@
+{
+  "id": "riba_nord",
+  "name": "La riba nord",
+  "description": "La Horda arriba a Zaragoza pel camí de Ciudad Caos. El Control Norte és el primer que es troba.",
+  "variants": [
+    {
+      "if": {
+        "flag": "marxa_costat_cde",
+        "value": true
+      },
+      "description": "La Horda ve pel camí del nord i el Control Norte no l'aturarà. A la riba hi ha gent que encara no ha passat el pont: cobreix-la mentre fuig. Els que se salvin, demà seran al riu amb tu."
+    },
+    {
+      "if": {
+        "flag": "marxa_costat_horda",
+        "value": true
+      },
+      "description": "L'avantguarda de la Horda és al camí del nord, davant de Zaragoza. Pren el Control Norte amb ells: sense aquesta riba no hi ha on plantar el campament."
+    }
+  ],
+  "auto_start": false,
+  "start_on_flag": "marxa_riba_armada",
+  "objectives": [
+    {
+      "id": "control",
+      "xp": 250,
+      "description": "Ves al Control Norte, a Zaragoza",
+      "variants": [
+        {
+          "if": {
+            "flag": "marxa_costat_cde",
+            "value": true
+          },
+          "description": "Creua el Puente de Piedra i cobreix la gent de la riba nord mentre fuig"
+        },
+        {
+          "if": {
+            "flag": "marxa_costat_horda",
+            "value": true
+          },
+          "description": "Pren el Control Norte amb l'avantguarda, pel camí del nord de Zaragoza"
+        }
+      ],
+      "type": "flag",
+      "target": "marxa_riba_caigut",
+      "value": true
+    },
+    {
+      "id": "salvar",
+      "xp": 150,
+      "optional": true,
+      "description": "Fes que passin el pont almenys set dels nou",
+      "type": "flag",
+      "target": "marxa_riba_molts",
+      "value": true,
+      "show_if": {
+        "all": [
+          {
+            "flag": "marxa_costat_cde",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "flag": "marxa_riba_caigut",
+                "value": false
+              },
+              {
+                "flag": "marxa_riba_molts",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "informar",
+      "xp": 50,
+      "description": "Parla amb l'oficial",
+      "variants": [
+        {
+          "if": {
+            "flag": "marxa_costat_cde",
+            "value": true
+          },
+          "description": "Torna a la ciutat i parla amb la Capitana Gascón, a la sala de turbines"
+        },
+        {
+          "if": {
+            "flag": "marxa_costat_horda",
+            "value": true
+          },
+          "description": "Parla amb el Capatàs Rejón, al camí del nord"
+        }
+      ],
+      "type": "flag",
+      "target": "marxa_riba_feta",
+      "value": true,
+      "show_if": {
+        "flag": "marxa_riba_caigut",
+        "value": true
+      }
+    }
+  ],
+  "rewards": {
+    "xp": 0,
+    "vaines": 0
+  }
+}

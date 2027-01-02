@@ -595,7 +595,7 @@ func take_damage_from(damage_type: StringName, base_amount: float,
 	_last_hit_by_player = attacker_team == &"player"
 	if champion and not _last_hit_by_player:
 		amount *= WarChampion.CROWD_DAMAGE
-	elif station.is_valid() and not _last_hit_by_player:
+	elif not _last_hit_by_player and station.is_valid() and station.get_object() is WarEmplacement:
 		amount *= (station.get_object() as WarEmplacement).crowd_damage()
 	_march.alarm(_last_hit_by_player)
 	var min_hp := 1.0 if champion or (is_companion and essential_companion) else 0.0

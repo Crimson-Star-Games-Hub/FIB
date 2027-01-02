@@ -326,7 +326,20 @@ static func _global_position(province_id: StringName) -> Vector2:
 	return Vector2(float(data.get("x", 0.5)) * BACKDROP.PENINSULA_RATIO, data.get("y", 0.5))
 
 
+## Escena per on s'entra a un lloc des de fora. Gairebé sempre és la de la taula; a Zaragoza, la guerra pot fer
+## que s'hi hagi d'entrar per una altra banda (`EbreFront.entry()`).
+static func entry_scene(location_id: StringName) -> String:
+	return String(_entry(location_id).get("scene", location(location_id).get("scene_id", "")))
+
+
+static func _entry(location_id: StringName) -> Dictionary:
+	return EbreFront.entry(DialogueManager.flags) if location_id == EbreFront.ZARAGOZA else {}
+
+
 static func travel_arrival(from_id: StringName, to_id: StringName) -> StringName:
+	var entry := _entry(to_id)
+	if entry.has("arrival"):
+		return entry["arrival"]
 	return StringName(TRAVEL_ARRIVALS.get("%s>%s" % [String(from_id), String(to_id)], ARRIVALS.get(to_id, &"")))
 
 

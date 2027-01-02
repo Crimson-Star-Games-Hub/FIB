@@ -1,6 +1,6 @@
 class_name PresaRaids
 extends Node3D
-## El campament de la Horda a la riba nord, vist per qui defensa la Presa: tres coses que fan anar l'assalt i que
+## El campament de la Horda fora muralla (`HordaCamp`), vist per qui defensa la Presa: tres coses que fan anar l'assalt i que
 ## es poden fer malbé creuant el riu mentre els altres aguanten. Cap no és obligatòria. Aquí hi ha les coses i qui
 ## les guarda; què canvia a la batalla ho aplica `PresaDefence`. Es desa en flags. Vegeu [[Missions principals]].
 
@@ -22,16 +22,16 @@ const MEDIC_SHEET := {"display_name": "Metge de la Horda", "combat_weapon": &"ba
 		"scar": CharacterStyleLibrary.SCAR_NONE, "beard_style": CharacterStyleLibrary.BEARD_FULL, "top": &"bata_metge", "bottom": &"pantalons_grisos"}}
 ## Peça, lloc i gir (graus) de cada cosa; `mira`, el que cal mirar per fer-la malbé; `guardes`, on són els que la vigilen.
 const TARGETS := {
-	POWDER: {"at": Vector3(32.0, 5.0, -65.5), "gir": 0.0,
+	POWDER: {"at": Vector3(8.0, 5.0, -96.6), "gir": 0.0,
 		"text": "Calar foc a la pólvora [E]", "mira": Vector3(0.0, 0.5, 0.0), "mitja": Vector3(0.95, 0.5, 0.75),
-		"guardes": [Vector3(29.4, 5.1, -64.0), Vector3(33.8, 5.1, -63.8), Vector3(31.0, 5.1, -67.6)],
+		"guardes": [Vector3(5.6, 5.1, -94.4), Vector3(10.8, 5.1, -94.6), Vector3(11.4, 5.1, -97.6)],
 		"fet": "ELS MORTERS DE LA HORDA CALLEN"},
-	MEDIC: {"model": "HOR_Yurta", "at": Vector3(13.2, 5.0, -64.0), "gir": 180.0,
-		"metge": Vector3(13.6, 5.1, -69.0), "guardes": [Vector3(16.6, 5.1, -69.2), Vector3(10.4, 5.1, -59.0)],
+	MEDIC: {"model": "HOR_Yurta", "at": Vector3(8.0, 5.0, -123.0), "gir": 0.0,
+		"metge": Vector3(8.0, 5.1, -117.2), "guardes": [Vector3(11.0, 5.1, -116.4), Vector3(4.6, 5.1, -117.4)],
 		"fet": "LA HORDA S'HA QUEDAT SENSE METGE: ELS FERITS JA NO TORNEN"},
-	WATER: {"model": "HOR_Abrevadero", "at": Vector3(-20.0, 5.0, -56.6), "gir": 0.0,
+	WATER: {"model": "HOR_Abrevadero", "at": Vector3(-51.6, 5.0, -112.4), "gir": 90.0,
 		"text": "Buidar l'aigua de la Horda [E]", "mira": Vector3(0.0, 1.0, 0.0), "mitja": Vector3(1.7, 0.7, 0.9),
-		"guardes": [Vector3(-16.4, 5.1, -56.0), Vector3(-23.8, 5.1, -57.4), Vector3(-17.0, 5.1, -58.8)],
+		"guardes": [Vector3(-48.0, 5.1, -110.0), Vector3(-48.4, 5.1, -115.0), Vector3(-54.6, 5.1, -116.0)],
 		"fet": "LA HORDA S'HA QUEDAT SENSE AIGUA: ARRIBEN FLUIXOS"},
 }
 

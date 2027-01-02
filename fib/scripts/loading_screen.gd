@@ -146,6 +146,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"CONTROLS · A Opcions > Remapatge de controls pots canviar tecles i botons, i jugar amb comandament (moviment, càmera, combat i interfície).",
 	"ESPRINT I AJUPIR · A Opcions pots triar si esprintar, ajupir-te, apuntar i bloquejar es mantenen o s'alternen amb una pulsació.",
 	"WAYPOINTS · El HUD et marca la fletxa i la distància fins al següent pas de l'objectiu que segueixes (portes, escales o clavegueram); al mapa [M] surt el rombe ◆ de la missió activa.",
+	"ZARAGOZA · Mentre l'enemic tingui l'altra riba, el Puente de Piedra és terra de ningú: els que hi caiguin són rellevats. Si la Horda té el nord, la ciutat s'hi entra per l'Aljafería.",
 	"ACOMPANYANTS · Durant un assalt els teus acompanyants et segueixen i ataquen els hostils; si canvies de planta, et tornen a trobar al costat.",
 	"SUCCESSIÓ · Quan l'Alcalde marxi, explora els candidats i tria successor: pots canviar de candidat fins que El Raso tingui nou líder.",
 	"RECEPTA FIXADA · Al banc de fabricació, prem [F] sobre una recepta per veure'n l'estat i els materials al HUD.",

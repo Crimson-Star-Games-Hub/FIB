@@ -29,7 +29,7 @@ static func evaluate(vehicle: StringName, to_id: StringName) -> Dictionary:
 		out["reason"] = "Encara no saps que existeix."
 	elif parking(to_id).is_empty():
 		out["reason"] = "Amb cotxe no s'hi arriba."
-	elif free_spot(String(PDATA.location(to_id)["scene_id"]), vehicle).is_empty():
+	elif free_spot(PDATA.entry_scene(to_id), vehicle).is_empty():
 		out["reason"] = "Els teus altres vehicles ja hi ocupen tot el lloc."
 	if out["reason"] != "":
 		return out
@@ -46,7 +46,7 @@ static func evaluate(vehicle: StringName, to_id: StringName) -> Dictionary:
 		out["health_loss"] = GameState.travel_wound(GameState.MARCH_HP_PER_RATION * out["missing_rations"])
 	out["late"] = Caravan.quests_lost_in(out["hours"])
 	out["arrival"] = PDATA.travel_arrival(from_id, to_id)
-	out["scene_path"] = SceneTransitions.scene_path(String(data["scene_id"]))
+	out["scene_path"] = SceneTransitions.scene_path(PDATA.entry_scene(to_id))
 	out["title"] = String(data["travel_title"])
 	if out["missing_litres"] > 0:
 		out["reason"] = "No hi arribes amb el que queda al dipòsit."
@@ -66,7 +66,7 @@ static func depart(vehicle: StringName, to_id: StringName) -> Dictionary:
 		GameState.remove_item(PDATA.RATION_ID, eaten)
 	GameState.lose_health_travelling(trip["health_loss"])
 	GameState.vehicles.add_litres(vehicle, -float(trip["litres"]))
-	var to_place := String(PDATA.location(to_id)["scene_id"])
+	var to_place := PDATA.entry_scene(to_id)
 	var spot := free_spot(to_place, vehicle)
 	GameState.vehicles.park(vehicle, to_place, spot["position"], spot["yaw"])
 	# D'on se surt sempre se sap tornar.
@@ -82,7 +82,7 @@ static func place_of(vehicle: StringName) -> StringName:
 
 ## Aparcament d'un lloc del mapa: `{position, yaw}`, o buit si no s'hi pot arribar amb cotxe.
 static func parking(location_id: StringName) -> Dictionary:
-	var def := Registry.by_id(String(PDATA.location(location_id).get("scene_id", "")))
+	var def := Registry.by_id(PDATA.entry_scene(location_id))
 	return def.parking if def != null else {}
 
 

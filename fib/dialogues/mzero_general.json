@@ -30,13 +30,13 @@
       "speaker": "General Farruco",
       "text": "Aquí no hi ha actes. Quan la gent et vegi al riu amb nosaltres, ja ho sabrà tothom, també a Zaragoza.\n\nEstàs segur?",
       "choices": [
-        {"label": "Sí. Amb vosaltres.", "effects": [{"flag": "marxa_iniciada"}, {"flag": "marxa_costat_horda"}, {"flag": "marxa_costat_fet"}, {"flag": "escaramussa_armada"}, {"start_quest": "marxa_ebre"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": -30}}], "next": "marxa_horda_si"},
+        {"label": "Sí. Amb vosaltres.", "effects": [{"flag": "marxa_iniciada"}, {"flag": "marxa_costat_horda"}, {"flag": "marxa_costat_fet"}, {"flag": "marxa_riba_armada"}, {"start_quest": "marxa_ebre"}, {"start_quest": "riba_nord"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": -30}}], "next": "marxa_horda_si"},
         {"label": "Deixa-m'ho pensar.", "next": null}
       ]
     },
     "marxa_horda_si": {
       "speaker": "General Farruco",
-      "text": "El Rejón ja és a Zaragoza, a la riba de dalt, amb els carros. Hi ha guàrdies al Puente de Piedra: treu-los. I porta-li combustible o benes, que d'aquí surten amb el que duen posat.",
+      "text": "El Rejón ja baixa cap a Zaragoza amb els carros i una colla. Al camí del nord hi té una porta amb quatre guàrdies i una torre. Obriu-la.\n\nFins que aquella riba no sigui nostra, no hi ha on clavar una estaca.",
       "choices": [
         {"label": "Hi vaig.", "next": null}
       ]

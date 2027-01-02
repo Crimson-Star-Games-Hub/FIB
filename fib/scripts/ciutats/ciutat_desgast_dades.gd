@@ -7,10 +7,13 @@ extends RefCounted
 ##   "cota"      alçada del terra, per saber on és el peu de paret
 ##   "runa", "brossa", "verd", "cotxes", "flota"   multiplicadors de cada família de `PECES`
 ##   "net"       [[x0, x1, z0, z1], ...] on no s'escampa res
+##   "net_solids" el mateix, però només per al que fa nosa: hi creixen mates, i cap runa ni cap cotxe
 
 const CIUTATS := {
-	"zaragoza": {"decay": 0.9, "molsa": 0.6, "runa": 1.4, "brossa": 0.7, "verd": 1.6, "cotxes": 0.5},
-	"zaragoza_aljaferia": {"decay": 0.8, "molsa": 0.5, "runa": 0.9, "brossa": 0.4, "verd": 1.2, "cotxes": 0.6},
+	"zaragoza": {"decay": 0.9, "molsa": 0.6, "runa": 1.4, "brossa": 0.7, "verd": 1.6, "cotxes": 0.5,
+		"net_solids": [[-66, 42, -148, -90], [-52, -40, -92, -52], [41, 60, -106, -90]]},
+	"zaragoza_aljaferia": {"decay": 0.8, "molsa": 0.5, "runa": 0.9, "brossa": 0.4, "verd": 1.2, "cotxes": 0.6,
+		"net_solids": [[-52, -26, 55, 66], [29.5, 43, 51, 61]]},
 	"zaragoza_asamblea": {"decay": 0.22, "molsa": 0.0},
 	"puerto_hundido": {"decay": 1.0, "molsa": 1.0, "runa": 1.0, "brossa": 1.0, "verd": 1.3, "flota": 1.0},
 	"puerto_hundido_cauce": {"decay": 1.0, "molsa": 1.0, "cota": 0.5, "runa": 1.1, "brossa": 0.9, "verd": 1.5, "flota": 1.0},

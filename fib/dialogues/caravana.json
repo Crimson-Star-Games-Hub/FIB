@@ -17,7 +17,7 @@
         {"label": "Quant s'hi triga?", "next": "cami"},
         {"label": "Busqueu algú per repartir?", "condition": {"all": [{"scene": "caos_arrabal"}, {"flag": "albarans_encarrec", "value": false}]}, "next": "albarans"},
         {"label": "Porto un albarà per signar.", "condition": {"all": [{"scene": "granada"}, {"flag": "albarans_encarrec"}, {"flag": "albara_granada", "value": false}]}, "effects": [{"flag": "albara_granada"}], "next": "albara_granada"},
-        {"label": "Porto un albarà per signar.", "condition": {"all": [{"scene": "zaragoza"}, {"flag": "albarans_encarrec"}, {"flag": "albara_zaragoza", "value": false}]}, "effects": [{"flag": "albara_zaragoza"}], "next": "albara_zaragoza"},
+        {"label": "Porto un albarà per signar.", "condition": {"all": [{"any": [{"scene": "zaragoza"}, {"scene": "zaragoza_aljaferia"}]}, {"flag": "albarans_encarrec"}, {"flag": "albara_zaragoza", "value": false}]}, "effects": [{"flag": "albara_zaragoza"}], "next": "albara_zaragoza"},
         {"label": "Porto un albarà per signar.", "condition": {"all": [{"scene": "m_zero"}, {"flag": "albarans_encarrec"}, {"flag": "albara_m_zero", "value": false}]}, "effects": [{"flag": "albara_m_zero"}], "next": "albara_m_zero"},
         {"label": "Ja els tinc tots tres signats.", "condition": {"all": [{"scene": "caos_arrabal"}, {"flag": "albara_granada"}, {"flag": "albara_zaragoza"}, {"flag": "albara_m_zero"}, {"flag": "albarans_cobrats", "value": false}]}, "next": "albarans_fets"},
         {"label": "De qui és la camioneta del carrer?", "condition": {"all": [{"scene": "granada"}, {"flag": "camioneta_engegada", "value": false}]}, "next": "camioneta"},

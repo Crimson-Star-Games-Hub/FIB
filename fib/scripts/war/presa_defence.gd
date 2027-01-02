@@ -26,7 +26,7 @@ const NORTH := &"nord"
 ## La sala és l'últim lloc: cedeix a poc a poc (uns 40 s si hi entren sense ningú) i avisa a cada tram que perd.
 const HALL_DRAIN := 0.38
 const HALL_ALARMS: Array[float] = [95.0, 65.0, 35.0]
-const BRIEFING := "A l'altra riba hi tenen la pólvora, el metge i l'aigua. Qui hi passi, que els en deixi sense."
+const BRIEFING := "Darrere del mur nord hi tenen la pólvora, el metge i l'aigua. Qui hi passi, que els en deixi sense."
 const REMAN_SECONDS := 18.0
 
 var wave_index := 0
@@ -39,11 +39,15 @@ var _mortar_left := 8.0
 var _breach := {}
 var _gun_left := 0.0
 var raids: PresaRaids
+## Els que guardaven la riba nord abans de la sirena (`WarOccupation`). El posa `zaragoza_batalla_spawner.gd`.
+var vanguard: Array[NPC] = []
 var _hall_alarm := 0
 
 
 func _begin() -> void:
 	front.can_retake = true
+	# Vénen a prendre la presa: no s'endinsen als carrers a caçar els relleus.
+	foe_fence = PresaGround.CITY_EDGE_Z
 	front.hall_factor = HALL_DRAIN
 	wave_index = int(_flags.get(WAVE_FLAG, 0))
 	_waves = PresaForces.waves(_flags)
@@ -153,7 +157,7 @@ func _launch_wave(wave: Dictionary) -> void:
 	var columns: Array = []
 	for wanted: StringName in wave:
 		var target := front.next_target(wanted)
-		columns.append([wave[wanted], target, PresaGround.march_through(wanted, target)])
+		columns.append([wave[wanted], target, PresaGround.march_through(wanted, target), PresaGround.camp_side(wanted)])
 	if wave_index > 0 and not PresaRaids.is_done(PresaRaids.MEDIC):
 		_tell("TORNEN FERITS DE LA HORDA: ALGÚ ELS CURA A L'ALTRA RIBA", "damage")
 		for i in PresaForces.WOUNDED_BACK:
@@ -163,11 +167,30 @@ func _launch_wave(wave: Dictionary) -> void:
 	for i in 40:
 		for column: Array in columns:
 			if i < (column[0] as Array).size():
-				_send([column[0][i]], column[1], column[2])
+				_send([column[0][i]], column[1], PresaGround.from_camp(column[3], i) + column[2])
+	if wave_index == 0:
+		_lead_with_vanguard()
 	_tell("ONADA %d DE %d%s" % [wave_index + 1, _waves.size(), " · HI VAN TOTS" if last else ""], "damage")
-	_sound(HORN, "La banya de la Horda", Vector3(20.0, 9.0, -62.0))
+	_sound(HORN, "La banya de la Horda", PresaGround.HORN)
 	if last:
 		_call_champion()
+
+
+## Els que ja eren a la riba quan ha sonat la sirena van davant de la primera onada, i en són part.
+func _lead_with_vanguard() -> void:
+	for npc in vanguard:
+		if not _alive(npc):
+			continue
+		if foe_queue.is_empty():
+			_walk_off(npc)
+			continue
+		var post := PresaForces.POST_BRIDGE if npc.global_position.x > 0.0 else PresaForces.POST_GATES
+		var order: Dictionary = foe_queue.pop_back()
+		foes.append({"npc": npc, "post": post, "index": order["index"], "still": 0.0, "last": npc.global_position, "holds": false})
+		npc.died.connect(_on_died.bind(false))
+		npc._march.fence = foe_fence
+		npc.march(PresaGround.MARCH_IN[post] + [PresaGround.spread(post, int(order["index"]))], ENGAGE)
+	vanguard.clear()
 
 
 func _man_north_tower() -> void:
@@ -181,11 +204,11 @@ func _man_north_tower() -> void:
 
 func _call_champion() -> void:
 	var target := front.next_target(PresaForces.POST_BRIDGE)
-	var npc := _enter({"kind": &"matador", "index": 0, "post": target, "route": PresaGround.march_through(PresaForces.POST_BRIDGE, target)
+	var npc := _enter({"kind": &"matador", "index": 0, "post": target, "route": _from_camp(PresaForces.POST_BRIDGE, target)
 		+ [PresaGround.centre(target)], "extra": {"display_name": "Cacic Brama", "attack_damage": 22.0, "troop": false}}, false)
 	champion = WarChampion.lead(self, npc, &"brama")
 	champion.called.connect(func(_phase: int) -> void:
-		_send(_squad(PresaForces.BREACH_MORE), target, PresaGround.march_through(PresaForces.POST_BRIDGE, target)))
+		_send(_squad(PresaForces.BREACH_MORE), target, _from_camp(PresaForces.POST_BRIDGE, target)))
 	champion.beaten.connect(_on_champion_beaten)
 
 
@@ -193,7 +216,7 @@ func _call_champion() -> void:
 func _on_champion_beaten(npc: NPC) -> void:
 	npc.take_damage(Attribute.VIOLENCIA, 9999.0)
 	_tell("HA CAIGUT EL CACIC BRAMA. LA HORDA ES TRENCA")
-	_sound(HORN, "La Horda toca retirada", Vector3(20.0, 9.0, -62.0))
+	_sound(HORN, "La Horda toca retirada", PresaGround.HORN)
 	_finish(PresaForces.SIDE_CDE)
 
 
@@ -216,7 +239,7 @@ func _on_post_fallen(post: StringName) -> void:
 	if _breach.has(post):
 		return
 	_breach[post] = {"left": BREACH_EVERY, "sent": 1}
-	_send(_squad(PresaForces.BREACH_FIRST), PresaForces.POST_HALL, PresaGround.march_through(post, PresaForces.POST_HALL))
+	_send(_squad(PresaForces.BREACH_FIRST), PresaForces.POST_HALL, _from_camp(post, PresaForces.POST_HALL))
 
 
 ## Mentre un lloc és seu i encara hi ha batalla, n'hi entren més.
@@ -232,13 +255,18 @@ func _press_breaches(step: float) -> void:
 			continue
 		row["left"] = BREACH_EVERY
 		row["sent"] = int(row["sent"]) + 1
-		_send(_squad(PresaForces.BREACH_MORE), PresaForces.POST_HALL, PresaGround.march_through(post, PresaForces.POST_HALL))
+		_send(_squad(PresaForces.BREACH_MORE), PresaForces.POST_HALL, _from_camp(post, PresaForces.POST_HALL))
 		_tell("ENTREN MÉS HOMES PER: %s" % PresaGround.post_name(post).to_upper(), "damage")
 
 
 func _on_post_retaken(post: StringName) -> void:
 	_save(FALLEN_FLAG % post, false)
 	_tell("HEU RECUPERAT: %s" % PresaGround.post_name(post).to_upper())
+
+
+## Tot el camí, des d'una tenda fins al lloc.
+func _from_camp(post: StringName, target: StringName) -> Array:
+	return PresaGround.from_camp(post, randi()) + PresaGround.march_through(post, target)
 
 
 static func _squad(count: int) -> Array:
@@ -266,7 +294,7 @@ func _refill(step: float) -> void:
 			thin = post
 	if thin != &"":
 		var index := _next_index(thin)
-		_post(thin, PresaGround.MARCH_OUT[thin] + [PresaGround.stand(thin, index)], index)
+		_post(thin, PresaGround.from_city(thin) + [PresaGround.stand(thin, index)], index)
 
 
 ## Si el tirador cau, un altre l'agafa al cap d'una estona, mentre el pont sigui vostre.

@@ -32,7 +32,14 @@ func _init() -> void:
 	default_arrival = &"zaragoza_aljaferia_from_zaragoza"
 	arrivals = {
 		"zaragoza_aljaferia_from_zaragoza": {"position": Vector3(0.0, 0.2, 60.5), "yaw": 0.0},
+		"zaragoza_aljaferia_cami": {"position": Vector3(-42.0, 0.2, 59.0), "yaw": -PI * 0.5},
 	}
+	_cami(-48.0, 59.0)
+	# La parada i l'aparcament de Zaragoza mentre la Horda té la riba nord (`EbreFront.detour()`).
+	caravan = {"position": Vector3(-32.5, 0.05, 63.0), "yaw": PI * 0.5, "look": 6102, "away": [],
+		"here": EbreFront.detour, "truck": [Vector3(-29.0, 0.0, 63.2), 90.0]}
+	parking = {"position": Vector3(32.0, 0.0, 56.0), "yaw": 0.0}
+	parking_more = [[36.0, 0.0, 56.0, 0.0], [40.0, 0.0, 56.0, 0.0]]
 	_portal(["zaragoza_aljaferia", "zaragoza", -66.0, 62.0, "La Aljafería"], [0.0, 66.5, "Sortida a la Ribera"])
 	soundscape = {
 		"loops": [

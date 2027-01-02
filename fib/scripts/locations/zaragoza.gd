@@ -5,7 +5,7 @@ extends "res://scripts/ciutats/ciutat_def.gd"
 const MAP_BLOCKS: Array = [
 	[-34.1, -23.8, -65.7, -56.5], [16.2, 30.4, -68.4, -55.2], [-63.2, -50.1, -62.9, -56.5], [-63.2, -50.1, -70.9, -64.5], [33.7, 38.3, -69.3, -64.1],
 	[-39.3, -17.1, -12.9, 1.3], [-36.6, -27.4, 27.4, 36.6], [27.4, 36.6, 27.4, 36.6], [-36.6, -27.4, 11.4, 20.6], [27.4, 36.6, 11.4, 20.6],
-	[56.4, 68.8, 20.9, 36.3], [56.4, 68.8, 4.7, 20.1], [-59.1, -53.7, 24.0, 56.0],
+	[56.4, 67.4, -123.2, -110.8], [56.4, 67.4, -140.2, -127.8], [56.4, 68.8, 20.9, 36.3], [56.4, 68.8, 4.7, 20.1], [-59.1, -53.7, 24.0, 56.0],
 	[13.5, 28.5, 79.2, 90.3], [31.0, 49.5, 78.1, 90.0], [54.3, 65.2, 76.4, 91.2], [-29.0, -12.2, 77.5, 90.8], [-42.9, -33.1, 79.8, 86.2],
 	[-63.2, -52.3, 76.8, 91.6], [15.5, 32.5, 92.2, 103.7], [-32.5, -15.5, 92.2, 103.7], [38.8, 45.2, 93.7, 101.0], [-55.5, -48.5, 93.9, 99.8],
 ]
@@ -18,7 +18,9 @@ func _init() -> void:
 		"glow": Color(1.00, 0.84, 0.60), "dark": Color(0.05, 0.055, 0.06),
 	})
 	title = "ZARAGOZA"
-	_planol([-70.0, 70.0, -90.0, 106.0], [
+	_planol([-70.0, 70.0, -150.0, 106.0], [
+		_sala("Camino del Norte", [42.5, 49.5, -150.0, -91.0], "Camino del Norte", "street", "La carretera que baixa de Ciudad Caos."),
+		_sala("Extramuros", [-70.0, 42.5, -150.0, -91.0], "Extramuros", "street", "L'erm de fora muralla, davant del mur nord."),
 		_sala("Control Norte", [41.0, 51.0, -90.0, -69.0], "Control", "street", "Control d'entrada de la Confederació, per on arriben els viatgers.", {"icon": "gate"}),
 		_sala("Orilla Izquierda", [-70.0, 70.0, -69.0, -52.0], "Orilla izquierda", "street", "Barracons, bombeig i aqüeducte."),
 		_sala("Puente de Piedra", [39.1, 52.9, -52.0, 0.0], "Puente", "street", "El pont que creua l'Ebre cap al Pilar."),
@@ -35,15 +37,18 @@ func _init() -> void:
 	default_arrival = &"fast_travel_zaragoza"
 	people = "res://scripts/zaragoza_batalla_spawner.gd"
 	caravan = {"position": Vector3(54.5, 5.05, -79.0), "yaw": PI * 0.5, "look": 6102,
-		"away": [["escaramussa_armada", "escaramussa_guanyada"], ["batalla_presa_armada", "batalla_presa_resolta"]]}
+		"here": EbreFront.north_open,
+		"away": [["marxa_riba_armada", "marxa_riba_caigut"], ["escaramussa_armada", "escaramussa_guanyada"], ["batalla_presa_armada", "batalla_presa_resolta"]]}
 	parking = {"position": Vector3(39.0, 5.0, -79.0), "yaw": 0.0}
 	parking_more = [[35.0, 5.0, -79.0, 0.0], [31.0, 5.0, -79.0, 0.0]]
 	arrivals = {
 		"fast_travel_zaragoza": {"position": Vector3(46.0, 5.2, -80.0), "yaw": PI},
+		"zaragoza_cami_nord": {"position": Vector3(46.0, 5.2, -136.5), "yaw": PI},
+		"zaragoza_campament": {"position": Vector3(46.0, 5.2, -122.0), "yaw": PI},
 		"zaragoza_from_aljaferia": {"position": Vector3(-60.0, 5.2, 62.0), "yaw": -PI * 0.5},
 		"zaragoza_from_asamblea": {"position": Vector3(44.5, 5.2, 49.0), "yaw": 0.6},
 	}
-	_cami(46.0, -86.5)
+	_cami(46.0, -146.0)
 	soundscape = {
 		"loops": [
 			[&"water", "AiguaAssut", Vector3(-48.0, 3.0, -20.0), -8.0, 8.0, 60.0, []],

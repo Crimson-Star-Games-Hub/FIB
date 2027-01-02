@@ -80,7 +80,9 @@ func test_choosing_the_cde_side_starts_the_march_and_arms_the_skirmish() -> void
 	assert_true(_say(&"asamblea_clara", ["Estic amb vosaltres"]))
 	assert_true(_flag("marxa_costat_cde"))
 	assert_true(_flag("marxa_costat_fet"))
-	assert_true(_flag("escaramussa_armada"))
+	assert_true(_flag("marxa_riba_armada"))
+	assert_false(_flag("escaramussa_armada"), "Primer cau la riba nord; el pont ve després")
+	assert_eq(QuestManager.get_status(&"riba_nord"), QuestManager.Status.ACTIVE)
 	assert_eq(QuestManager.get_status(&"marxa_ebre"), QuestManager.Status.ACTIVE)
 	DialogueManager.set_flag("gesta_horda_feta", true)
 	assert_false(_say(&"mzero_general", ["Vull anar a la presa"]),

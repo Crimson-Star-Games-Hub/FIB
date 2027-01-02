@@ -1,16 +1,16 @@
 class_name PresaFieldworks
 extends Node3D
 ## Obra de campanya a la Presa: els sacs del pont, les torres de guaita, la metralladora i les caixes de la
-## Confederació, i el campament de la Horda a l'altra riba. S'aixeca quan les dues parts ja saben que hi haurà
+## Confederació, i l'avançada de la Horda a l'altra riba, davant del seu campament (`HordaCamp`). S'aixeca quan les dues parts ja saben que hi haurà
 ## batalla i es queda després. Aquí només hi ha les coses; qui les serveix ho decideix `PresaBattle`.
 
 const SACK := "KC_MilSacsRecte"
-## Campament de la Horda: [peça, posició, gir en graus].
+## L'avançada de la Horda, entre la muralla i el riu: [peça, posició, gir en graus].
 const CAMP: Array = [
 	["HOR_CamionAriete", Vector3(35.6, 5.0, -58.6), 0.0],
 	["HOR_CarroGuerra", Vector3(41.0, 5.0, -62.0), 14.0],
 	["HOR_BanderaCapote", Vector3(40.4, 5.0, -55.4), 0.0],
-	["HOR_HogueraBidon", Vector3(37.0, 5.0, -79.0), 0.0],
+	["HOR_TorreBidones", WarBanks.NORTH_TOWER_WEST, 0.0],
 	["HOR_TorreBidones", PresaGround.NORTH_TOWER, 0.0],
 	["HOR_BanderaCapote", Vector3(-39.6, 5.0, -56.8), 0.0],
 	["HOR_HogueraBidon", Vector3(-40.6, 5.0, -66.0), 30.0],

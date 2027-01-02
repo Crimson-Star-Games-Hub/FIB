@@ -37,7 +37,7 @@ static func quote(from_id: StringName, to_id: StringName, speed: float, price_pe
 	return {"ok": true, "reason": "", "km": km, "hours": hours, "price": price,
 		"escort": GameState.inventory.vaines < price, "late": quests_lost_in(hours),
 		"arrival": PDATA.travel_arrival(from_id, to_id),
-		"scene_path": SceneTransitions.scene_path(String(data["scene_id"])), "title": String(data["travel_title"])}
+		"scene_path": SceneTransitions.scene_path(PDATA.entry_scene(to_id)), "title": String(data["travel_title"])}
 
 
 ## Paga i deixa l'arribada a punt. Les hores les fa passar `Journey`, a mesura que s'avança.

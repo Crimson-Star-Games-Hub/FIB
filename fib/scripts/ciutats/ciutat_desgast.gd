@@ -45,6 +45,8 @@ var _boxes: Dictionary = {}
 var _taken: Dictionary = {}
 var _keep: Array = []       # [Vector2, radi]
 var _rects: Array[Rect2] = []
+## On només es pot posar el que es travessa caminant.
+var _walk_rects: Array[Rect2] = []
 var _grounds: Array = []
 var _waters: Array = []
 
@@ -199,6 +201,8 @@ func _read_world(id: String) -> void:
 		_rects.append(Rect2(row[3] - row[6] * 0.5, row[5] - row[7] * 0.5, row[6], row[7]).grow(EXIT_CLEAR))
 	for r: Array in _row.get("net", []):
 		_rects.append(Rect2(r[0], r[2], r[1] - r[0], r[3] - r[2]))
+	for r: Array in _row.get("net_solids", []):
+		_walk_rects.append(Rect2(r[0], r[2], r[1] - r[0], r[3] - r[2]))
 	_keep.append([Vector2(start[0], start[2]), ARRIVAL_CLEAR, false])
 	var sheet := "res://scripts/locations/%s.gd" % id
 	if ResourceLoader.exists(sheet):
@@ -309,7 +313,7 @@ func _inside(p: Vector2, y: float, hx: float, hz: float, yaw: float) -> bool:
 
 
 func _allowed(p: Vector2, radius: float, solid: bool) -> bool:
-	for r in _rects:
+	for r in _rects + (_walk_rects if solid else []):
 		if r.grow(radius).has_point(p):
 			return false
 	for k: Array in _keep:

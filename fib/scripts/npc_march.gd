@@ -28,6 +28,8 @@ var engage := 15.0
 ## Fins on s'allunya del final del camí per perseguir algú (0: tant com calgui).
 var leash := 0.0
 var speed := 3.6
+## Z a partir de la qual no persegueix ningú, tret del jugador. Una ordre nova no l'esborra.
+var fence := INF
 var _next := 0
 ## S'ha allunyat massa del lloc que guarda i hi torna.
 var _back := false
@@ -90,11 +92,12 @@ func tick(delta: float, target: Node3D) -> bool:
 		return false
 	_alarm = maxf(0.0, _alarm - delta)
 	_skip_passed()
-	if target != null and not _must_return() and _should_fight(target):
+	if target != null and not _must_return() and not _is_fenced(target) and _should_fight(target):
 		_cover = null
 		return false
 	npc._tactics.disengage()
-	if _alarm > 0.0 and target != null and has_arrived():
+	# Qui s'ha allunyat massa torna encara que li tirin: si no, de refugi en refugi se n'aniria cada cop més lluny.
+	if _alarm > 0.0 and target != null and has_arrived() and not _back:
 		return _keep_down(target, delta)
 	if has_arrived():
 		_hold(target, delta)
@@ -113,6 +116,10 @@ func _must_return() -> bool:
 	var away := npc.global_position.distance_to(goal())
 	_back = away > leash * (0.5 if _back else 1.0)
 	return _back
+
+
+func _is_fenced(target: Node3D) -> bool:
+	return not target.is_in_group("player") and maxf(target.global_position.z, npc.global_position.z) > fence
 
 
 func _should_fight(target: Node3D) -> bool:

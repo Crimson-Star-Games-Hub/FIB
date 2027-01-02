@@ -14,6 +14,8 @@ const PERIMETRE := {"nord": "", "sud": "", "ponent": "terra", "llevant": "terra"
 const LIMITS := [50.0, -58.0, 69.0]
 const SORTIDES := [
 	["zaragoza", &"zaragoza_from_aljaferia", "LA RIBERA", 0.0, 0.0, 67.0, 6.0, 1.4],
+	# El camí de ponent: amb la Horda a la riba nord, els de la Confederació entren i surten per aquí
+	["mapa", &"", "", -51.0, 0.0, 59.0, 1.4, 6.0],
 ]
 const COLOR_LLUM := Color(0.92, 0.95, 1.0)
 

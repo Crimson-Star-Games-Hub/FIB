@@ -21,11 +21,14 @@ const TERRASSA_CUT := 0.33
 const MAX_FOES: Array[int] = [16, 20, 24, 30]
 const MAX_FRIENDS: Array[int] = [12, 14, 18, 22]
 
-## `si`: flags que calen (valor exacte); `no`: flags que l'impedeixen.
+## `si`: flags que calen (valor exacte); `no`: flags que l'impedeixen; `n_flag`: flag que diu quants són (sense el
+## flag, `n`).
 const CONTINGENTS: Array[Dictionary] = [
 	{"id": &"guardia_presa", "team": SIDE_CDE, "kind": &"cde", "n": 26,
 		"nom": "Guarnició de la presa", "per_que": "Hi viuen: si cau la presa, cauen casa seva."},
-	{"id": &"torn_nit", "team": SIDE_CDE, "kind": &"torn", "n": 14,
+	{"id": &"riba_nord", "team": SIDE_CDE, "kind": &"torn", "n": 4, "n_flag": "marxa_riba_salvats",
+		"nom": "Gent de la riba nord", "per_que": "Van passar el pont corrent i hi tenen la casa, a l'altra banda."},
+	{"id": &"torn_nit", "team": SIDE_CDE, "kind": &"torn", "n": 10,
 		"nom": "Torn de nit de les turbines", "per_que": "Milicians de la ciutat: sense la presa no hi ha cuines ni forn."},
 	{"id": &"raso_carlos", "team": SIDE_CDE, "kind": &"raso", "n": 10, "si": {"govern_raso": "carlos"},
 		"nom": "Columna d'El Raso", "per_que": "En Carlos vol cable elèctric fins al poble i ho paga amb homes."},
@@ -108,6 +111,10 @@ static func contingents(flags: Dictionary, side: String) -> Array[Dictionary]:
 				or _any(row.get("no", {}), flags):
 			continue
 		var copy := row.duplicate(true)
+		if row.has("n_flag"):
+			copy["n"] = int(flags.get(row["n_flag"], row["n"]))
+			if copy["n"] <= 0:
+				continue
 		if row["id"] == &"guardia_presa" and bool(flags.get("terra_lliure_exposada", false)):
 			# La Confederació ha enviat gent a Terrassa a escorcollar l'hospital.
 			copy["n"] = int(row["n"]) - roundi(int(row["n"]) * TERRASSA_CUT)

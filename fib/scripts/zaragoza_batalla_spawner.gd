@@ -1,6 +1,6 @@
 extends Node3D
-## La guerra de l'Ebre a Zaragoza: la inspecció de la presa, l'escaramussa del
-## Puente de Piedra, la batalla i el que en queda. Aquí només es decideix què
+## La guerra de l'Ebre a Zaragoza: la inspecció de la presa, la riba nord (`RibaNord`) i el campament de la
+## Horda (`HordaCamp`), l'escaramussa del Puente de Piedra, la riba enemiga (`WarOccupation`), la batalla i el que en queda. Aquí només es decideix què
 ## hi ha segons els flags; la batalla la porta `PresaBattle` i les
 ## escaramusses, `WarSkirmish`. Tot reacciona en calent: quan l'oficial dona
 ## el senyal, la batalla comença allà mateix. Vegeu [[Missions principals]].
@@ -44,6 +44,11 @@ var terreny: Node
 var battle: PresaBattle
 var works: PresaFieldworks
 var officer: NPC
+var wall: NorthWall
+var riba: RibaNord
+var camp: HordaCamp
+var occupation: WarOccupation
+var _north_gun: WarMachineGun
 var _skirmish: WarSkirmish
 
 
@@ -54,10 +59,16 @@ static func supports_for(flags: Dictionary, side: String) -> int:
 func _ready() -> void:
 	DialogueManager.flag_changed.connect(_on_flag_changed)
 	_place_panels()
+	wall = NorthWall.new()
+	add_child(wall)
 	_place_works()
+	_place_riba()
+	_place_camp()
 	_place_skirmish()
 	_refresh_officer()
 	_place_gangway()
+	_occupy(false)
+	_rescue_vehicles()
 	if _on(RESOLVED_FLAG):
 		_aftermath()
 	elif _on(ARMED_FLAG):
@@ -76,11 +87,18 @@ func _on_flag_changed(flag: String, _value: Variant) -> void:
 	match flag:
 		"marxa_costat_fet":
 			_place_works()
-			_place_skirmish.call_deferred()
+			_place_riba.call_deferred()
 			_refresh_officer.call_deferred()
-		"escaramussa_guanyada":
+		EbreFront.FALLEN:
+			_rescue_vehicles.call_deferred()
+			_occupy.call_deferred(true)
+		EbreFront.SKIRMISH_ARMED:
+			_settle_in.call_deferred()
+		EbreFront.SKIRMISH_WON:
 			_place_gangway.call_deferred()
-			_place_works.call_deferred()
+			_occupy.call_deferred(true)
+			if camp != null and _side() == PresaForces.SIDE_HORDA:
+				camp.muster.call_deferred(true)
 		CAPTAIN_FLAG:
 			_settle_captain.call_deferred()
 		ARMED_FLAG:
@@ -98,17 +116,125 @@ func _place_panels() -> void:
 	DialoguePoint.place(self, PresaGround.MAIN_PANEL, "Quadre general de la presa [E]", &"presa_quadre")
 
 
-## Des que hi ha bàndols, la Confederació fortifica la riba; guanyat o perdut el pont, la Horda acampa a l'altra.
+## Des que hi ha bàndols, la Confederació fortifica la riba; quan cau el control, la Horda fa el mateix a l'altra.
 func _place_works() -> void:
 	if works == null and (_on("marxa_costat_fet") or _on(ARMED_FLAG)):
 		works = PresaFieldworks.new()
 		add_child(works)
-	if works != null and _on("escaramussa_guanyada") and not _on(RESOLVED_FLAG):
+	if works != null and EbreFront.camp_raised(DialogueManager.flags) and not _on(RESOLVED_FLAG):
 		works.raise_camp()
 
 
+# --- La riba nord ------------------------------------------------------------
+
+func _place_riba() -> void:
+	if riba != null or not _on(EbreFront.ARMED) or EbreFront.control_fallen(DialogueManager.flags):
+		return
+	riba = RibaNord.new()
+	riba.wall = wall
+	riba.horda = _side() == PresaForces.SIDE_HORDA
+	add_child(riba)
+
+
+func _place_camp() -> void:
+	if camp != null or not EbreFront.camp_raised(DialogueManager.flags):
+		return
+	camp = HordaCamp.new()
+	add_child(camp)
+	if _side() == PresaForces.SIDE_HORDA and _on(EbreFront.SKIRMISH_WON) and not _on(RESOLVED_FLAG):
+		camp.muster(false)
+
+
+## Han passat unes hores (amb la pantalla en negre): el campament ja és dret i els uns i els altres són al pont.
+func _settle_in() -> void:
+	if riba != null:
+		riba.queue_free()
+		riba = null
+	if occupation != null:
+		occupation.dismiss()
+		occupation.queue_free()
+		occupation = null
+	wall.open()
+	_place_works()
+	_place_camp()
+	_place_skirmish()
+	if officer != null and not officer.is_dead() and _side() == PresaForces.SIDE_HORDA:
+		officer.global_position = PresaGround.OFFICER_HORDA
+		officer.patrol_route = [PresaGround.OFFICER_HORDA]
+	_occupy(false)
+	_rescue_vehicles()
+
+
+## Posa a cada riba qui la guarda segons el moment. Amb `walking`, els nous hi arriben a peu, des del campament o
+## de la ciutat. Un cop sona la sirena, tot això passa a mans de `PresaBattle`.
+func _occupy(walking: bool) -> void:
+	var flags: Dictionary = DialogueManager.flags
+	if not _on("marxa_costat_fet") or not EbreFront.control_fallen(flags) or _on(ARMED_FLAG) or _on(RESOLVED_FLAG):
+		return
+	var defends := _side() == PresaForces.SIDE_CDE
+	var early := not EbreFront.camp_raised(flags)
+	# Amb la Horda, fins que no hi ha campament la ciutat encara no s'ha mogut.
+	if early and not defends:
+		return
+	var won := _on(EbreFront.SKIRMISH_WON)
+	if occupation == null:
+		occupation = WarOccupation.new()
+		occupation.team = &"horda" if defends else &"cde"
+		occupation.field = WarBanks.NORTH_FIELD if defends else WarBanks.SOUTH_FIELD
+		occupation.ground = WarBanks.NORTH_GROUND if defends else WarBanks.SOUTH_GROUND
+		occupation.sources = WarBanks.north_sources(early) if defends else WarBanks.south_sources()
+		add_child(occupation)
+		if early:
+			occupation.hold(WarBanks.north_bank_early(), walking)
+			if riba != null:
+				occupation.adopt(riba.raiders())
+			return
+		if defends:
+			occupation.hold(WarBanks.north_camp(), false)
+			_north_gun = WarMachineGun.place(works, WarBanks.NORTH_GUN, 0.0)
+			occupation.add_gun(_north_gun, &"pistola_plom")
+			occupation.add_gun(WarSniper.perch(works, PresaGround.NORTH_TOWER, 0.0, PresaGround.NORTH_DECK), &"mauser_m43")
+			occupation.add_gun(WarSniper.perch(works, WarBanks.NORTH_TOWER_WEST, 0.0, PresaGround.NORTH_DECK), &"mauser_m43")
+		else:
+			occupation.hold(WarBanks.south_bank(flags, PresaForces.POST_HALL), false)
+			occupation.add_gun(works.gun, &"pistola_plom")
+			for post: StringName in works.towers:
+				occupation.add_gun(works.towers[post], &"mauser_m43")
+	if won:
+		if defends:
+			occupation.hold(WarBanks.north_bank(), walking)
+		else:
+			for post: StringName in [PresaForces.POST_BRIDGE, PresaForces.POST_GATES]:
+				occupation.hold(WarBanks.south_bank(flags, post), walking)
+		occupation.open_fire(WarOccupation.GRACE if walking else WarOccupation.GRACE_LOADED)
+
+
+## Sona la sirena: qui guardava la riba passa a l'atac, o deixa el lloc a la guarnició, que són els mateixos.
+func _hand_over() -> void:
+	if occupation == null:
+		return
+	var left := occupation.dismiss()
+	if battle is PresaDefence:
+		if is_instance_valid(_north_gun):
+			_north_gun.queue_free()
+		for npc in left:
+			# Els de dins del campament són els mateixos que hi posa `PresaRaids`.
+			if npc.global_position.z < WarBanks.CAMP_Z:
+				npc.queue_free()
+			else:
+				(battle as PresaDefence).vanguard.append(npc)
+	else:
+		for npc in left:
+			npc.queue_free()
+
+
+func _rescue_vehicles() -> void:
+	if EbreVehicles.rescue() > 0:
+		_tell("HAN PORTAT EL TEU VEHICLE A L'ALJAFERÍA", "quest")
+
+
 func _place_skirmish() -> void:
-	if not _on("marxa_costat_fet") or has_node("Escaramussa_escaramussa_pont"):
+	if not _on(EbreFront.SKIRMISH_ARMED) or has_node("Escaramussa_escaramussa_pont"):
 		return
 	var cde := _side() == PresaForces.SIDE_CDE
 	var enemy: StringName = &"horda" if cde else &"cde"
@@ -142,7 +268,8 @@ func _refresh_officer() -> void:
 		"dialogue_id": &"presa_oficial" if cde else &"presa_capatas",
 		"persistent_id": &"presa_oficial" if cde else &"presa_capatas",
 		"death_flag": &"presa_oficial_mort",
-		"position": PresaGround.OFFICER_CDE if cde else PresaGround.OFFICER_HORDA,
+		"position": PresaGround.OFFICER_CDE if cde else (PresaGround.OFFICER_HORDA if EbreFront.camp_raised(DialogueManager.flags)
+			else PresaGround.OFFICER_HORDA_ROAD),
 		"yaw": PI, "sleeps_at_night": false, "panic_immune": true,
 		"combat_weapon": &"pistola_plom" if cde else &"bat_violencia", "max_hp": 220.0,
 	})
@@ -162,6 +289,9 @@ func _start_battle() -> void:
 	battle.name = "BatallaPresa"
 	battle.setup(DialogueManager.flags, officer, works)
 	battle.finished.connect(_on_battle_finished)
+	if battle is PresaAssault:
+		(battle as PresaAssault).camp = camp
+	_hand_over()
 	add_child(battle)
 	# Els que van guanyar el pont amb el jugador també hi lluiten: cap no es queda mirant.
 	if _skirmish != null:
@@ -212,7 +342,7 @@ func _settle_captain() -> void:
 		"lliure":
 			captain.animator().set_stance(&"")
 			captain.dialogue_id = &""
-			captain.gather_at(PresaGround.MARCH_OUT[PresaForces.POST_HALL][0], [], CAPTAIN_SPEED, 2.0)
+			captain.gather_at(PresaGround.CITY_ROAD[PresaForces.POST_HALL][0], [], CAPTAIN_SPEED, 2.0)
 		"presonera":
 			captain.dialogue_id = &"gascon_presonera"
 
