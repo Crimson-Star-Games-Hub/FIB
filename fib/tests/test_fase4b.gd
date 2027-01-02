@@ -72,7 +72,8 @@ func test_supports_come_from_who_has_a_reason_to_be_there() -> void:
 		"matador_domina_vicari": true}, "horda"), horda + 21)
 	assert_eq(BattleSpawner.supports_for({"govern_raso": "carlos"}, "horda"), horda,
 		"El govern del Raso només compta per al seu bàndol")
-	assert_gt(horda, BattleSpawner.supports_for({"orbital_objectiu": "horda"}, "horda"))
+	# El tret orbital no retalla el recompte: es crida a mig combat i esmena la cua llavors.
+	assert_eq(horda, BattleSpawner.supports_for({"orbital_objectiu": "horda"}, "horda"))
 
 
 func test_choosing_the_cde_side_starts_the_march_and_arms_the_skirmish() -> void:
@@ -133,7 +134,10 @@ func test_the_tecnat_shot_has_one_target_and_a_price() -> void:
 	assert_true(_say(&"granada_registradora", ["Com va el meu torn", "Sobre la clau", "A la rereguarda"]))
 	assert_eq(_flag("orbital_objectiu"), "horda")
 	assert_false(_say(&"granada_registradora", ["Com va el meu torn", "Sobre la clau"]), "N'hi ha un, de tret")
-	assert_true("tres setmanes" in "\n".join(PackedStringArray(WarChronicles.extras(&"presa_cde", DialogueManager.flags))))
+	var chronicle := func() -> String: return "\n".join(PackedStringArray(WarChronicles.extras(&"presa_cde", DialogueManager.flags)))
+	assert_false("tres setmanes" in chronicle.call(), "Triar l'objectiu encara no costa res")
+	DialogueManager.set_flag("orbital_tret_fet", true)
+	assert_true("tres setmanes" in chronicle.call(), "El preu es paga quan es dispara")
 
 
 func test_the_officer_wants_the_bridge_and_supplies_first() -> void:

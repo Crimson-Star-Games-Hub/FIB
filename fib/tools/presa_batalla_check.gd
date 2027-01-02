@@ -4,7 +4,8 @@ extends SceneTree
 ## `heroi=1` també abat l'enemic més proper cada pocs segons; sense, no dispara. Serveix per veure que tothom hi arriba, que ningú no s'encalla i que
 ## s'acaba. Cada 30 s de joc escriu on és cadascú.
 ##
-##   godot --headless --fixed-fps 60 --path . --script res://tools/presa_batalla_check.gd -- cde|horda [flag=valor...] [segons=150] [heroi=1]
+##   godot --headless --fixed-fps 60 --path . --script res://tools/presa_batalla_check.gd -- cde|horda [flag=valor...] [segons=150] [heroi=1] [epica=1]
+## Amb `epica=1`, el simulador també crida el tret orbital quan pot i obre les comportes defensant.
 
 const TOUR: Array[Vector3] = [Vector3(46, 5.2, -20), Vector3(46, 5.2, -3), Vector3(10, 5.2, 7), Vector3(-15, 5.2, 6),
 	Vector3(-28, 5.2, 5), Vector3(-42, 5.2, 4), Vector3(-45.3, 5.2, -6), Vector3(-45.3, 5.2, -15)]
@@ -37,6 +38,7 @@ func _run() -> void:
 	dialogue.flags.clear()
 	var limit := REAL_LIMIT
 	var hero := false
+	var epica := false
 	var side := args[0] if not args.is_empty() else "cde"
 	for flag in ["marxa_costat_fet", "marxa_costat_" + side, "marxa_riba_caigut", "marxa_riba_feta", "escaramussa_armada", "escaramussa_guanyada"]:
 		dialogue.flags[flag] = true
@@ -44,6 +46,9 @@ func _run() -> void:
 		var bits := pair.split("=")
 		if bits[0] == HERO_KEY:
 			hero = true
+			continue
+		if bits[0] == "epica":
+			epica = true
 			continue
 		if bits[0] == LIMIT_KEY:
 			limit = float(bits[1])
@@ -72,13 +77,22 @@ func _run() -> void:
 		t += 1
 		if hero and t % HERO_SECONDS == 0:
 			_hero_kill(player, side)
+		if epica:
+			# Defensant el crida el jugador; atacant, el dispara el Tecnat en caure el segon lloc.
+			if t == 40 and side == "cde" and battle.commands.orbital_ready():
+				battle.commands.call_orbital()
+				print("   EPICA: tret orbital cridat a t=%d" % t)
+			if battle.commands.gates_ready():
+				battle.commands.open_gates()
+				print("   EPICA: comportes obertes a t=%d" % t)
 		hurt += maxf(0.0, HP - state.health.current_hp())
 		state.health.set_current_hp(HP)
 		if t % REPORT_SECONDS == 0:
 			_report(t, battle)
 			print("   mal al jugador: %d (%.1f per minut)" % [hurt, hurt * 60.0 / t])
 	print("FI: ", "guanya " + _winner if not _winner.is_empty() else "sense acabar", " · ", t, " s · mal al jugador ", int(hurt), " · baixes ",
-		dialogue.flags.get("presa_baixes", 0), " · decisió ", dialogue.flags.get("presa_decisio", "pendent"))
+		dialogue.flags.get("presa_baixes", 0), " · decisió ", dialogue.flags.get("presa_decisio", "pendent"),
+		" · orbital ", dialogue.flags.get("orbital_tret_fet", false), " · comportes ", dialogue.flags.get("presa_comporta_oberta", false))
 	quit()
 
 

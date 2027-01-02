@@ -33,6 +33,13 @@ const DAMAGE_NPC := 26.0
 const FLANKED := 2.6
 const SHOT_SOUND := "res://assets/Sounds/Guns/Reals/cetme_c_shot.wav"
 const BELT_SOUND := "res://assets/Sounds/Guns/Reals/cetme_c_reload.wav"
+## Trets que porta la cinta quan el jugador s'hi asseu: quatre cintes de les caixes del pont.
+const PLAYER_SHOTS := 320
+## On mira el jugador si no hi ha res al davant, i distància per sota de la qual no es té en compte el que hi ha.
+const AIM_FAR := 40.0
+const AIM_NEAR := 3.0
+## Pendent màxim del canó, amunt i avall.
+const MAX_TILT := 0.6
 
 var mode := Mode.WATCH
 var _gun: Node3D
@@ -40,6 +47,9 @@ var _heading := 0.0
 var _clock := 0.0
 var _shot := 0.0
 var _bursts := 0
+var player_shots := 0
+var _shot_left := 0.0
+var _seat: Seat
 
 
 static func place(parent: Node3D, at: Vector3, yaw: float) -> WarMachineGun:
@@ -56,6 +66,8 @@ func _ready() -> void:
 	_gun = CityKit.spawn(self, GUN, Vector3.ZERO, 0.0, true)
 	for body: CollisionObject3D in find_children("*", "CollisionObject3D", true, false):
 		_solids.append(body.get_rid())
+	_seat = Seat.new(self)
+	add_child(_seat)
 
 
 func seat() -> Vector3:
@@ -83,6 +95,8 @@ func man(npc: NPC) -> void:
 
 
 func leave() -> void:
+	if player_manned:
+		player_dismount()
 	super()
 	_let_go()
 
@@ -212,3 +226,145 @@ func _shoot() -> void:
 	AudioDirector.play_3d(SHOT_SOUND, from, 0.0, randf_range(0.82, 0.9), 22.0)
 	var at_player := is_instance_valid(target) and target.is_in_group("player")
 	_fire(from, way, REACH, DAMAGE_PLAYER if at_player else DAMAGE_NPC, 1.6)
+
+
+# --- Servida pel jugador -------------------------------------------------------
+
+## Puja al seient si l'arma és lliure i no tens ningú a tocar per darrere.
+func player_mount() -> bool:
+	if player_manned or is_manned():
+		return false
+	var player := _player()
+	if player == null or GameState.health.is_dead():
+		return false
+	if is_contested():
+		_tell("No t'hi pots asseure: tens algú a tocar.", "damage")
+		return false
+	player_manned = true
+	player_shots = PLAYER_SHOTS
+	_shot_left = 0.0
+	player.global_position = seat()
+	_hold_player(player, true)
+	_tell("ETS A LA METRALLADORA. Apunta amb la càmera, dispara amb l'atac, baixa amb [E].", "quest")
+	return true
+
+
+func player_dismount() -> void:
+	if not player_manned:
+		return
+	player_manned = false
+	var player := _player()
+	if player != null:
+		_hold_player(player, false)
+		player.global_position = to_global(Vector3(0.0, 0.1, -1.9))
+
+
+## Assegut, el jugador no camina ni fa servir la seva arma, però continua mirant on vol (`player.gd`).
+func _hold_player(player: Node3D, on: bool) -> void:
+	if player.has_method("set_mounted"):
+		player.call("set_mounted", on)
+
+
+func _physics_process(delta: float) -> void:
+	if not player_manned or GameState.modal_open:
+		return
+	var player := _player()
+	if player == null or GameState.health.is_dead():
+		player_dismount()
+		return
+	player.global_position = seat()
+	_follow_player(delta)
+	if _flanked_at(seat()):
+		_tell("T'ARRIBEN PER L'ESQUENA. FORA DE LA METRALLADORA!", "damage")
+		player_dismount()
+		return
+	_shot_left -= delta
+	if Input.is_action_pressed("attack") and _shot_left <= 0.0:
+		_shot_left = SHOT_EVERY
+		if player_shots > 0:
+			_player_shoot()
+		else:
+			_shot_left = 0.6
+			_tell("La cinta s'ha acabat. Baixa amb [E].", "damage")
+
+
+## Punt del món que el jugador té al mig de la pantalla.
+func _aim_point(cam: Camera3D) -> Vector3:
+	var from := cam.global_position
+	var ahead := -cam.global_basis.z
+	var hit := _trace(from, from + ahead * REACH)
+	if hit.is_empty() or from.distance_to(hit["position"]) < AIM_NEAR:
+		return from + ahead * AIM_FAR
+	return hit["position"]
+
+
+func _follow_player(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	# La direcció de la mirada, i no el punt: en mirar enrere, l'arma s'ha de quedar al límit de l'arc.
+	var ahead := global_basis.orthonormalized().inverse() * -cam.global_basis.z
+	var wanted := clampf(atan2(ahead.x, ahead.z), -ARC, ARC)
+	_heading = move_toward(_heading, wanted, TURN_RATE * 1.7 * delta)
+	_gun.rotation.y = _heading
+
+
+func _flanked_at(at: Vector3) -> bool:
+	return get_tree().get_nodes_in_group("npcs").any(func(npc: NPC) -> bool:
+		return npc.is_hostile() and not npc.is_dead() and not npc.is_companion \
+			and not covers(npc.global_position) and npc.global_position.distance_to(at) < FLANKED)
+
+
+## La bala surt per on apunta el canó, que no passa de l'arc; la mirada només n'hi posa l'alçada.
+func _player_shoot() -> void:
+	player_shots -= 1
+	_bursts += 1
+	var from := muzzle()
+	var way := global_basis.orthonormalized() * Vector3.BACK.rotated(Vector3.UP, _heading)
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		var to := _aim_point(cam) - from
+		way.y = clampf(to.y / maxf(1.0, Vector2(to.x, to.z).length()), -MAX_TILT, MAX_TILT)
+	way = (way + Vector3(randfn(0.0, SPREAD), randfn(0.0, SPREAD * 0.6), randfn(0.0, SPREAD))).normalized()
+	AudioDirector.play_3d(SHOT_SOUND, from, 0.0, randf_range(0.82, 0.9), 22.0)
+	_fire(from, way, REACH, DAMAGE_NPC, 1.6)
+
+
+func _player() -> Node3D:
+	return get_tree().get_first_node_in_group("player") as Node3D
+
+
+func _tell(text: String, kind := "quest") -> void:
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud != null and hud.has_method("show_feedback"):
+		hud.call("show_feedback", text, kind)
+
+
+## El seient del tirador: amb [E] s'hi puja si l'arma és lliure, i se'n baixa. Mentre el jugador hi és, l'[E] no fa
+## res més.
+class Seat extends LookTarget:
+	var gun: WarMachineGun
+
+	func _init(p_gun: WarMachineGun) -> void:
+		gun = p_gun
+		name = "SeientMetralladora"
+		position = SEAT
+		prompt = "Agafa la metralladora [E]"
+		look_center = Vector3(0.0, 1.0, 0.0)
+		look_half = Vector3(0.7, 0.9, 0.7)
+		prompt_height = 2.1
+		reach = 2.8
+
+	func interaction_score(cam: Camera3D) -> float:
+		if gun.player_manned:
+			return 2.0
+		return -1.0 if gun.is_manned() else super(cam)
+
+	func _process(_delta: float) -> void:
+		_prompt.visible = _player_nearby and not gun.is_manned()
+
+	func interact() -> void:
+		if gun.player_manned:
+			gun.player_dismount()
+		else:
+			gun.player_mount()

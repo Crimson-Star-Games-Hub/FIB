@@ -41,7 +41,7 @@ Variant de seguretat: si el jugador mata l'Alcalde a El Raso abans que marxi (`a
 
 **Qui pot apuntar i qui no.** La clau diu *on*; el relé de Morón en corregeix el tret. El Tecnat té totes dues coses i pot triar un blanc. La Guàrdia només té la clau: la plataforma dispara sobre cada senyal irradiat.
 
-**El tret del Tecnat** (`orbital_objectiu`: `zem005`, `horda` o `amenaca`) n'és un de sol i costa tres setmanes sense dessalar a Granada. Contra la Horda, treu atacants de cada onada.
+**El tret del Tecnat** (`orbital_objectiu`: `zem005`, `horda` o `amenaca`) n'és un de sol i costa tres setmanes sense dessalar a Granada. Si apunta a la Horda, **es crida a mig combat**: defensant la presa, el jugador el dispara des del designador del quadre de la sala (`PresaCommands.call_orbital`, un cop: morts al radi, un quart de la cua esmenat i la terra cremada); atacant-hi, el Tecnat el dispara contra la teva columna quan ja has pres dos llocs. Si la clau és feta trossos o és de la Guàrdia, no hi ha tret: la guerra sense miracles.
 
 ## Trama B — La guerra per l'Ebre
 
@@ -59,7 +59,7 @@ El fil conductor és logístic, com a *New Vegas* però sense Hoover: la columna
 | CdE | Terra Lliure (8) | `terra_lliure_treva` | l'hospital va amb aquesta llum |
 | CdE | Tecnat (4) | audiència feta, i la clau ni destruïda ni donada a la Guàrdia | compra blat de l'Ebre |
 | CdE | Ports (6 + 6) | gestes de Barcelona i de Puerto Hundido | els combois tornen a arribar |
-| Horda | Colla d'en Brama (38) i colles de l'erm (16); un quart menys amb el tret orbital | sempre | qui pren el riu beu primer |
+| Horda | Colla d'en Brama (38) i colles de l'erm (16) | sempre | qui pren el riu beu primer |
 | Horda | Vàndalos (10) | `govern_raso` = `vandalo` | en Javier paga protecció |
 | Horda | Matadores (8, +5 si dominen) i penitents (8, +5 si dominen) | les audiències | botí, i decidir què es fa amb l'aigua |
 
@@ -67,15 +67,16 @@ El fil conductor és logístic, com a *New Vegas* però sense Hoover: la columna
    **La riba nord** (missió `riba_nord`, just després de triar bàndol): la Horda arriba per la carretera i pren el Control Norte, que **cau sempre**. Amb la Horda, el jugador l'assalta; amb la CdE, cobreix la gent que fuig pel pont, i els que se salven són a la batalla. Després de parlar amb l'oficial i descansar, el campament ja és dret, i comença l'escaramussa del pont. Guanyat el pont, l'altra riba queda plena d'enemics fins que es dona el senyal.
 5. **La batalla de la Presa** (`PresaBattle`, a Zaragoza i en viu):
    - **Tres llocs**: el Puente de Piedra, les comportes i la sala de turbines. Un lloc perd resistència quan hi ha atacants i ningú que el defensi. Si en cau un, la Horda hi aboca més gent, que va cap a la sala; però es pot recuperar.
-   - **Amb la CdE**, s'aguanten cinc onades (15, 19, 23, 25 i 30 persones, més dos ferits que tornen a cada una i els aliats de la Horda). A l'última ve el cacic Brama pel pont; si cau ell, la Horda es retira.
+   - **Amb la CdE**, s'aguanten cinc onades (15, 19, 23, 25 i 30 persones, més dos ferits que tornen a cada una i els aliats de la Horda). A l'última ve el cacic Brama pel pont: creua darrere la seva muralla i **hi mor, al pont**, amb última paraula i dos segons de silenci abans de la retirada; no hi ha tria. Defensa a primera llum (l'hora es fixa a les 06:48 durant la batalla).
    - **Darrere del mur nord** hi ha el campament de la Horda, amb tres objectius opcionals: la pólvora dels morters, el metge i l'aigua. Cadascun fa la batalla més fàcil, però per anar-hi cal deixar els llocs a mans dels altres.
-   - **Amb la Horda**, es prenen els tres llocs en un quart d'hora. Hi ha una metralladora al cap del pont, un franctirador a cada torre, morters i relleus que arriben de la ciutat. La metralladora atura la colla als sacs fins que el jugador en mata el tirador. Per cada lloc pres creuen el riu onze persones més. Quan només queda un lloc, hi surt la **Capitana Gascón** amb la seva guàrdia: «No passareu!». Vençuda, no mor: el jugador tria si l'executa, la fa presonera o la deixa anar (`gascon_desti`), i surt a la crònica i a la presa.
+   - **Amb la Horda**, es prenen els tres llocs en un quart d'hora, al capvespre (les 17:48). Hi ha una metralladora al cap del pont, un franctirador a cada torre, morters i relleus que arriben de la ciutat. La metralladora atura la colla als sacs fins que el jugador en mata el tirador. Per cada lloc pres creuen el riu onze persones més, i amb dos llocs presos el Tecnat crema la rereguarda si té el tret a punt. Quan només queda un lloc, hi surt la **Capitana Gascón** amb la seva guàrdia: «No passareu!». Es replega per fases (l'últim lloc → mig passeig → davant de la sala), i a l'última fase crida «Obriu-ho tot!»: si ningú no l'atura en 22 s, les comportes s'obren i l'aigua escombra el pont i la passera, i l'assalt acaba a la sala. Vençuda, no mor: el jugador tria si l'executa, la fa presonera o la deixa anar (`gascon_desti`), i surt a la crònica i a la presa.
+   - **El que el jugador mana a mig combat** (punts amb [E] de `PresaCommands`): el **designador orbital** si hi ha tret; **ordres de reforç** a l'oficial («reforça el pont / les comportes / la sala», amb 45 s de refredament, de la reserva o redirigint els més propers); i defensant, amb dos llocs caiguts, **obrir les comportes** com a últim recurs: l'aigua triga 7 s a baixar, escombra els dos passos i només deixa arribar un de cada tres dels que hi venien, però **rebenta les turbines** (`presa_turbines_rebentades`), i sense turbines no hi ha decisió que valgui: la presa es trenca. La **metralladora es pot servir**: amb el tirador caigut, [E] al seient, apuntar amb la càmera i disparar amb l'atac (320 trets de cinta; algú a tocar per darrere et fa baixar).
    - Es pot perdre.
    - **Com passa la Horda**: pel pont i per un empostissat que munta damunt la resclosa (`SiegeGangway`).
    - **D'on vénen**: la Horda, de les tendes del campament; la CdE, dels carrers de la ciutat. Els que guardaven la riba nord van davant de la primera onada.
    - **Abans**: cal fer «La riba nord», guanyar l'escaramussa del pont i portar a l'oficial (Capitana Gascón o Capatàs Rejón) **20 L de combustible** (les comportes resisteixen més) o **4 farmacioles** (els aliats es curen). També es tria on van els reforços.
    - **Sabotatge**: als quadres de la passera, amb 3 de pólvora o Mecànica 40. Es pot desfer fins que comença la batalla. Amb la Horda, només abans de guanyar el pont: després ja no s'hi pot arribar.
-6. **Què se'n fa de la presa** — ho decideix qui guanya, al quadre general (`presa_decisio`): `assemblea`, `comuna` (cal la treva), `tribut`, `purga` (cal que el Vicari mani) o `trencada`. Cada decisió canvia qui guarda la presa i té crònica pròpia a `scripts/war/war_chronicles.gd`, amb paràgrafs segons el que s'ha fet abans.
+6. **Què se'n fa de la presa** — ho decideix qui guanya, al quadre general (`presa_decisio`): `assemblea`, `comuna` (cal la treva), `tribut`, `purga` (cal que el Vicari mani) o `trencada` (i forçada si les turbines han petat obrint les comportes). Cada decisió canvia qui guarda la presa i té crònica pròpia a `scripts/war/war_chronicles.gd`, amb paràgrafs segons el que s'ha fet abans: el tret cridat per algú, l'aigua baixada i el **llibre de baixes per contingent** («la Guarnició de la presa hi va perdre 5 dels seus») surten a la crònica.
 
 ### Les gestes
 
@@ -101,11 +102,13 @@ Es demanen a la Clara amb relació 10 o més. Caminar fins al lloc no n'hi ha pr
 
 ## Estat d'implementació
 
-Totes les fases es poden jugar de punta a punta. Proves: `test_rastre_alcalde`, `test_estela_peca`, `test_decisio_peca`, `test_fase4`, `test_fase4b`, `test_riba_nord` i `test_presa_batalla`. La batalla sencera se simula amb `tools/presa_batalla_check.gd -- cde` o `-- horda`.
+Totes les fases es poden jugar de punta a punta. Proves: `test_rastre_alcalde`, `test_estela_peca`, `test_decisio_peca`, `test_fase4`, `test_fase4b`, `test_riba_nord` i `test_presa_batalla`. La batalla sencera se simula amb `tools/presa_batalla_check.gd -- cde|horda [heroi=1] [epica=1]` (`epica=1` crida també el tret orbital i obre les comportes defensant, quan toca).
+
+El programa «èpic» de la batalla (2027-01-02, branca `codi/presa-epica`) hi ha afegit: el tret orbital cridat pel jugador (i el seu mirall contra la Horda), la metralladora tripulable, les comportes que s'obren a les dues bandes, els caps amb escenari (Brama mor al pont; Gascón es replega fins davant de la sala), les ordres a l'oficial, l'hora fixa de la batalla (primera llum / capvespre) amb tambor d'onada i silenci de cap caigut, i el llibre de baixes a la crònica. Els textos nous són esborranys de la IA: consten com a `pending` i cal signar-los a mà abans de doblar-los.
 
 Falta (vegeu el [[TO DO]]):
 
-- Jugar-la a mà per calibrar-ne la dificultat i la durada.
+- Jugar-la a mà per calibrar-ne la dificultat i la durada, ara també amb el tret, la metralladora servida i les comportes.
 - Revisar tots els textos nous, que són de la IA i consten com a `pending` al registre.
 
 ### On és cada cosa
@@ -121,7 +124,9 @@ Falta (vegeu el [[TO DO]]):
 | Missió «La riba nord» | `scripts/war/riba_nord.gd`, `quests/riba_nord.json` |
 | Mur nord, campament i riba ocupada | `scripts/war/north_wall.gd`, `horda_camp.gd`, `war_occupation.gd`, `war_banks.gd` |
 | Sabotatges al campament de la Horda | `scripts/war/presa_raids.gd` |
-| Armes fixes, morters i caixes | `scripts/war/war_machine_gun.gd`, `war_sniper.gd`, `war_shell.gd`, `war_crate.gd` |
+| Armes fixes (la metralladora, també servida pel jugador), morters i caixes | `scripts/war/war_machine_gun.gd`, `war_sniper.gd`, `war_shell.gd`, `war_crate.gd` |
+| Tret orbital, ordres i comportes a mig combat | `presa_commands.gd` (`call_orbital`, `order_reinforce`, `open_gates`), `orbital_flash.gd` |
+| Sons de guerra (banya, sirena, tambor) | `tools/make_war_sounds.py` → `assets/Sounds/Ambiance/guerra/` |
 | Caps finals i la seva barra | `scripts/war/war_champion.gd`, `champion_bar.gd` |
 | Com marxen els soldats | `scripts/npc_march.gd` |
 | Com queda la presa | `scripts/war/presa_aftermath.gd` |

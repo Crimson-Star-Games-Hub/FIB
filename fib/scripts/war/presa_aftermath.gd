@@ -44,6 +44,10 @@ func _ready() -> void:
 	if decision == "trencada":
 		_break_walkway()
 		return
+	if bool(DialogueManager.get_flag("presa_comporta_oberta", false)):
+		# Les comportes obertes a mig combat continuen ruixant per damunt de l'assut.
+		for at in SPRAY_SPOTS:
+			spray(self, at)
 	var cloth: String = BANNERS[winner]
 	for spot: Array in BANNER_SPOTS:
 		CityKit.spawn(self, cloth, spot[0], spot[1], true)
@@ -69,11 +73,12 @@ func _break_walkway() -> void:
 	for row: Array in RUBBLE:
 		ReservaAssets.spawn(self, row[0], row[1], row[2], 1.0, true)
 	for at in SPRAY_SPOTS:
-		add_child(_spray(at))
+		spray(self, at)
 
 
-## Aigua que surt sense control per les comportes obertes.
-func _spray(at: Vector3) -> GPUParticles3D:
+## Aigua que surt sense control per les comportes obertes. La crida també
+## `PresaBattle` quan s'obren a mig combat: el mateix ruixat, en viu.
+static func spray(parent: Node3D, at: Vector3) -> GPUParticles3D:
 	var out := GPUParticles3D.new()
 	out.name = "AiguaSenseFre"
 	out.position = at
@@ -99,4 +104,5 @@ func _spray(at: Vector3) -> GPUParticles3D:
 	mat.roughness = 0.15
 	drop.material = mat
 	out.draw_pass_1 = drop
+	parent.add_child(out)
 	return out

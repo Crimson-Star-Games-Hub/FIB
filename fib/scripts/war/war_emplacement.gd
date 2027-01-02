@@ -23,12 +23,14 @@ var field := Vector2.ZERO
 ## Hi ha algú a l'arma, però encara no té ordre de tirar.
 var cease := false
 var gunner: NPC
+## El jugador mateix serveix l'arma (`WarMachineGun.player_mount`): no hi ha `gunner`, i els rivals són els hostils.
+var player_manned := false
 var target: Node3D
 var _solids: Array[RID] = []
 
 
 func is_manned() -> bool:
-	return is_instance_valid(gunner) and not gunner.is_dead() and gunner.station.is_valid()
+	return player_manned or (is_instance_valid(gunner) and not gunner.is_dead() and gunner.station.is_valid())
 
 
 func crowd_damage() -> float:
@@ -90,6 +92,11 @@ func _rivals() -> Array[Node3D]:
 
 func _enemies() -> Array[Node3D]:
 	var out: Array[Node3D] = []
+	if player_manned:
+		for npc: NPC in get_tree().get_nodes_in_group("npcs"):
+			if npc.is_hostile() and not npc.is_dead() and not npc.is_companion:
+				out.append(npc)
+		return out
 	if gunner.is_companion:
 		for npc: NPC in get_tree().get_nodes_in_group("npcs"):
 			if npc.is_hostile() and not npc.is_dead() and not npc.is_companion:
@@ -106,6 +113,8 @@ func _enemies() -> Array[Node3D]:
 
 func _is_rival(body: Node) -> bool:
 	var npc := body as NPC
+	if player_manned:
+		return npc != null and not npc.is_dead() and npc.is_hostile() and not npc.is_companion
 	if npc == null:
 		return body.is_in_group("player") and not gunner.is_companion
 	return not npc.is_dead() and npc.is_companion != gunner.is_companion and (npc.is_companion or npc.is_hostile())
@@ -114,7 +123,12 @@ func _is_rival(body: Node) -> bool:
 ## On va a parar un tret: travessa els seus, s'atura a la primera paret o al primer rival.
 func _trace(from: Vector3, to: Vector3) -> Dictionary:
 	var skip := _solids.duplicate()
-	skip.append(gunner.get_rid())
+	if is_instance_valid(gunner):
+		skip.append(gunner.get_rid())
+	if player_manned:
+		var player := get_tree().get_first_node_in_group("player") as CollisionObject3D
+		if player != null:
+			skip.append(player.get_rid())
 	var hit := {}
 	for i in PASS_THROUGH:
 		var query := PhysicsRayQueryParameters3D.create(from, to, 1, skip)
@@ -137,15 +151,17 @@ func _hurt(who: Node, amount: float) -> void:
 	if who.is_in_group("player"):
 		GameState.take_damage(Attribute.PLOM, amount, global_position)
 	elif who is NPC:
-		(who as NPC).take_damage_from(Attribute.PLOM, amount, gunner.combat_team if gunner.combat_team != &"" else &"enemy")
+		var source: StringName = &"player" if player_manned else (gunner.combat_team if is_instance_valid(gunner) and gunner.combat_team != &"" else &"enemy")
+		(who as NPC).take_damage_from(Attribute.PLOM, amount, source)
 
 
 ## Traça, fogonada i marca del tret; fa mal si toca algú. Cert si l'ha tocat.
 func _fire(from: Vector3, direction: Vector3, reach: float, damage: float, power: float) -> bool:
 	var hit := _trace(from, from + direction * reach)
 	var end: Vector3 = hit.get("position", from + direction * reach)
-	gunner._npc_combat._spawn_tracer(from, end)
-	gunner._npc_combat._spawn_muzzle_flash(from)
+	NpcCombat.tracer(get_parent(), from, end)
+	if not player_manned and is_instance_valid(gunner):
+		gunner._npc_combat._spawn_muzzle_flash(from)
 	var fx := ImpactEffects.of(self)
 	if fx != null:
 		fx.muzzle(from, direction, power)

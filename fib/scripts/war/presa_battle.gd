@@ -36,11 +36,19 @@ const KILLS_FLAG := "presa_baixes_enemigues"
 const TIME_FLAG := "batalla_presa_temps"
 const HORN := "res://assets/Sounds/Ambiance/guerra/guerra_banya.wav"
 const SIREN := "res://assets/Sounds/Ambiance/guerra/guerra_sirena.wav"
+const DRUM := "res://assets/Sounds/Ambiance/guerra/guerra_tambor.wav"
+## Segons de silenci quan cau un cap, abans que la batalla continuï.
+const FALLEN_SILENCE := 2.0
+## Hora que es fixa durant la batalla: primera llum defensant, capvespre atacant.
+const STAGE_HOUR_DEFENCE := 6.8
+const STAGE_HOUR_ASSAULT := 17.8
 
 var front: PresaFront
 var side := PresaForces.SIDE_CDE
 var works: PresaFieldworks
 var officer: NPC
+## Hora del dia que es manté durant la batalla (-1: no tocar el rellotge).
+var stage_hour := -1.0
 ## Una fila per combatent viu: `npc`, `post`, `index`, i el que cal per saber si s'ha encallat.
 var friends: Array[Dictionary] = []
 var foes: Array[Dictionary] = []
@@ -50,6 +58,8 @@ var friend_queue: Array[Dictionary] = []
 ## Aliats que queden a la reserva, `{kind, nom}`.
 var reserve: Array[Dictionary] = []
 
+## El que el jugador pot manar a mig combat: el tret, les ordres i les comportes.
+var commands: PresaCommands
 var _flags: Dictionary
 var _acc := 0.0
 var _spawn_left := 0.0
@@ -63,6 +73,11 @@ var _dead := WarDead.new(MAX_BODIES)
 var _status: PresaStatus
 
 
+func _init() -> void:
+	commands = PresaCommands.new(self)
+	add_child(commands)
+
+
 func setup(flags: Dictionary, p_officer: NPC, p_works: PresaFieldworks) -> void:
 	_flags = flags.duplicate()
 	side = PresaForces.player_side(_flags)
@@ -74,6 +89,7 @@ func setup(flags: Dictionary, p_officer: NPC, p_works: PresaFieldworks) -> void:
 func _ready() -> void:
 	_status = PresaStatus.new()
 	add_child(_status)
+	commands.place()
 	reserve = PresaForces.allies(_flags, side)
 	# Els que ja han caigut en un intent anterior no tornen.
 	reserve = reserve.slice(mini(int(_flags.get(LOSSES_FLAG, 0)), maxi(0, reserve.size() - PresaForces.MAX_FRIENDS[0])))
@@ -106,6 +122,8 @@ func friends_left() -> int:
 func _physics_process(delta: float) -> void:
 	if _over or GameState.modal_open:
 		return
+	commands.tick(delta)
+	_hold_hour()
 	_spawn_left -= delta
 	if _spawn_left <= 0.0:
 		_spawn_left = SPAWN_EVERY
@@ -139,6 +157,11 @@ func _on_post_fallen(_post: StringName) -> void:
 
 
 func _on_post_retaken(_post: StringName) -> void:
+	pass
+
+
+## L'aigua ja ha baixat (`PresaCommands`): `swept` és quants dels teus s'ha endut.
+func _on_flooded(_swept: int) -> void:
 	pass
 
 
@@ -277,6 +300,31 @@ func _man(place: WarEmplacement, kind: StringName, post: StringName, friendly: b
 		place.man(npc)
 
 
+# --- Escenari ------------------------------------------------------------------
+
+## Silenci de dos segons: el món s'atura amb un cap a terra i després continua.
+func _silence_then(callable: Callable) -> void:
+	GameState.modal_open = true
+	get_tree().create_timer(FALLEN_SILENCE).timeout.connect(func() -> void:
+		GameState.modal_open = false
+		callable.call())
+
+
+func _last_words(who: String, text: String) -> void:
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud != null and hud.has_method("show_subtitle"):
+		hud.call("show_subtitle", who, text, 4.5)
+
+
+## L'hora de la batalla no es mou: primera llum defensant, capvespre atacant.
+func _hold_hour() -> void:
+	if stage_hour < 0.0:
+		return
+	var drift := absf(fposmod(DayNight.time_of_day - stage_hour + 12.0, 24.0) - 12.0)
+	if drift > 0.05:
+		DayNight.set_time(stage_hour)
+
+
 # --- Recompte ------------------------------------------------------------------
 
 func _count_foes() -> Dictionary:
@@ -307,6 +355,12 @@ func _on_died(npc: Node, friendly: bool) -> void:
 	var flag := LOSSES_FLAG if friendly else KILLS_FLAG
 	# Sense `set_flag`: és un recompte, i no cal que les missions el tornin a mirar a cada mort.
 	DialogueManager.flags[flag] = int(DialogueManager.get_flag(flag, 0)) + 1
+	if friendly:
+		# El llibre de baixes de la crònica va per contingent, amb el nom que portava posat.
+		var slug := String((npc as NPC).display_name).to_lower().replace(" ", "_")
+		if slug != "":
+			var key := "presa_baixes_%s" % slug
+			DialogueManager.flags[key] = int(DialogueManager.get_flag(key, 0)) + 1
 	_dead.add(npc as NPC, get_tree())
 
 
@@ -372,6 +426,7 @@ static func _alive(npc: Variant) -> bool:
 
 
 func _save(flag: String, value: Variant) -> void:
+	_flags[flag] = value
 	DialogueManager.set_flag(flag, value)
 
 

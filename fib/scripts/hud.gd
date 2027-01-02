@@ -39,7 +39,7 @@ const ZoneTitleScript := preload("res://scripts/zone_title_overlay.gd")
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const HotbarBarScript := preload("res://scripts/hotbar_bar.gd")
 
-const HINT_KEYBOARD := "V: tot el HUD · Esc: pausa · I: inventari · J: missions · M: mapa · C: personatge · F8: feedback · E: interactuar · 1-9: ranures ràpides · R: recarregar · G: llançar Quitapenas · Ctrl: ajupir · Botó dret: bloquejar/apuntar · Bloq Maj: llanterna"
+const HINT_KEYBOARD := "V: tot el HUD · Esc: pausa · I: inventari · J: missions · M: mapa · C: personatge · F8/F9: feedback · E: interactuar · 1-9: ranures ràpides · R: recarregar · G: llançar Quitapenas · Ctrl: ajupir · Botó dret: bloquejar/apuntar · Bloq Maj: llanterna"
 const HINT_GAMEPAD := "Start: pausa · Back: inventari · RB: missions · LB: mapa · Y: interactuar · X: recarregar · A: saltar · B: ajupir · RT: atacar · LT: bloquejar/apuntar · L3: esprintar · R3: llançar · Creu: ranures 1-3/llanterna"
 ## Segons entre la mort i les opcions de mort: deixa acabar la caiguda.
 const DEATH_FALL_TIME := 2.2
@@ -378,7 +378,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_character()
 		get_viewport().set_input_as_handled()
 		return
-	# [F8]: pantalla de feedback cap al hub local (no és trampa: sense efecte al joc).
+	# [F8]/[F9]: pantalla de feedback cap al hub local (no és trampa: sense efecte al joc).
 	if event.is_action_pressed("toggle_feedback"):
 		_toggle_feedback()
 		get_viewport().set_input_as_handled()
@@ -683,11 +683,11 @@ func _on_cheats_closed() -> void:
 	_close_modal(&"cheats", _cheats)
 
 
-# --- Feedback (F8) --------------------------------------------------------------
+# --- Feedback (F8)/(F9) --------------------------------------------------------------
 
 func _toggle_feedback() -> void:
 	# Com amb _character: si la pantalla no s'ha arribat a crear (p. ex. un
-	# error abans a _ready), F8 no ha de fer saltar un error sobre un nul.
+	# error abans a _ready), la tecla no ha de fer saltar un error sobre un nul.
 	if _feedback_screen == null:
 		return
 	if _feedback_screen.visible:

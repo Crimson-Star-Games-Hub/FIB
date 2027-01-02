@@ -309,7 +309,11 @@ func _on_battle_finished(winner: String) -> void:
 		for side: String in FACTIONS:
 			GameState.change_faction_relation(FACTIONS[side], VICTORY_RELATION if side == winner else ENEMY_RELATION)
 	_tell("LA PRESA ÉS VOSTRA" if won else "S'HA PERDUT LA PRESA", "quest" if won else "damage")
-	if _on(SABOTAGE_FLAG):
+	if won and _on("presa_turbines_rebentades"):
+		# L'últim recurs té preu: sense turbines no hi ha res a repartir.
+		_tell("LES TURBINES HAN PETAT: NO QUEDA RES A DECIDIR.", "damage")
+		_break_dam()
+	elif _on(SABOTAGE_FLAG):
 		_break_dam()
 	elif not won:
 		# Ho decideix qui ha guanyat, i el jugador se n'assabenta.

@@ -30,6 +30,8 @@ var leash := 0.0
 var speed := 3.6
 ## Z a partir de la qual no persegueix ningú, tret del jugador. Una ordre nova no l'esborra.
 var fence := INF
+## Es replega: no lluita amb ningú fins que arriba al final del camí.
+var withdrawing := false
 var _next := 0
 ## S'ha allunyat massa del lloc que guarda i hi torna.
 var _back := false
@@ -49,6 +51,7 @@ func order(points: Array, p_engage := 15.0, p_leash := 0.0) -> void:
 	_next = 0
 	_cover = null
 	_back = false
+	withdrawing = false
 
 
 func cancel() -> void:
@@ -92,7 +95,9 @@ func tick(delta: float, target: Node3D) -> bool:
 		return false
 	_alarm = maxf(0.0, _alarm - delta)
 	_skip_passed()
-	if target != null and not _must_return() and not _is_fenced(target) and _should_fight(target):
+	if has_arrived():
+		withdrawing = false
+	if target != null and not withdrawing and not _must_return() and not _is_fenced(target) and _should_fight(target):
 		_cover = null
 		return false
 	npc._tactics.disengage()

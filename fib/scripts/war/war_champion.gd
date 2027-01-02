@@ -19,6 +19,7 @@ const SHEETS := {
 		"lines": ["Aquesta presa l'engreixava jo abans que cap de vosaltres tingués set. No passareu!",
 			"Encara gira! Mentre giri, no passa ningú! A mi, la guàrdia!",
 			"Doncs amb mi a sota! Obriu-ho tot!"],
+		"last": "Ja n'hi ha prou. Que treguin els meus de sota.",
 	},
 	&"brama": {
 		"title": "CACIC BRAMA", "hp": 1250.0, "charge_every": 8.5, "charge_delay": 1.9, "charge_damage": 44.0,
@@ -26,6 +27,7 @@ const SHEETS := {
 		"lines": ["Vuit dies de camí i un got al dia! Aquesta aigua és nostra!",
 			"No recula ningú! Darrere no hi ha res per beure!",
 			"Si jo no bec, aquí no beu ningú!"],
+		"last": "L'aigua... era per a tots.",
 	},
 }
 ## Cada fase ataca més de pressa i pega més fort.
@@ -33,9 +35,14 @@ const FASTER := 0.78
 const HARDER := 1.18
 const CHARGE_RANGE := 32.0
 const LINE_TIME := 4.5
+## Quan s'ha replegat: des d'on torna a lluitar i quant es pot allunyar del lloc nou.
+const RETREAT_ENGAGE := 15.0
+const RETREAT_LEASH := 9.0
 
 var npc: NPC
 var sheet: Dictionary
+## Camí que fa en cada fase, si la batalla n'hi posa: el replegament amb escenari.
+var stages: Array[Array] = []
 var phase := 0
 var _charge_left := 6.0
 var _bar: ChampionBar
@@ -102,6 +109,8 @@ func _on_hp_changed(current: float, maximum: float) -> void:
 		npc.attack_cooldown *= FASTER
 		npc.attack_damage *= HARDER
 		_shout(sheet["lines"][phase])
+		if not stages.is_empty():
+			npc.fall_back(stages[mini(phase, stages.size() - 1)], RETREAT_ENGAGE, RETREAT_LEASH)
 		called.emit(phase)
 
 

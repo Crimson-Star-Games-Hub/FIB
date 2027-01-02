@@ -47,6 +47,7 @@ var _hall_alarm := 0
 
 
 func _begin() -> void:
+	stage_hour = STAGE_HOUR_DEFENCE
 	front.can_retake = true
 	# Vénen a prendre la presa: no s'endinsen als carrers a caçar els relleus.
 	foe_fence = PresaGround.CITY_EDGE_Z
@@ -69,9 +70,8 @@ func _begin() -> void:
 	add_child(raids)
 	raids.done.connect(_on_raid_done)
 	_brief()
-	if PresaForces.orbital_on_horda(_flags) and wave_index == 0:
-		OrbitalFlash.burn(self)
-		_tell("UNA LLUM BAIXA DEL CEL DARRERE DE LES COLLES DE LA HORDA")
+	if commands.orbital_ready() and wave_index == 0:
+		_tell("EL TECNAT US HA DEIXAT UN TRET. EL DESIGNADOR ÉS AL QUADRE DE LA SALA: CRIDA-LO TU.")
 
 
 func _warn_hall() -> void:
@@ -173,6 +173,7 @@ func _launch_wave(wave: Dictionary) -> void:
 	if wave_index == 0:
 		_lead_with_vanguard()
 	_tell("ONADA %d DE %d%s" % [wave_index + 1, _waves.size(), " · HI VAN TOTS" if last else ""], "damage")
+	_sound(DRUM, "El tambor de la Horda", PresaGround.HORN)
 	_sound(HORN, "La banya de la Horda", PresaGround.HORN)
 	if last:
 		_call_champion()
@@ -205,7 +206,8 @@ func _man_north_tower() -> void:
 
 
 func _call_champion() -> void:
-	var target := front.next_target(PresaForces.POST_BRIDGE)
+	# Brama creua el pont darrere la seva muralla i hi mor, a quatre passes de l'aigua.
+	var target := PresaForces.POST_BRIDGE
 	var npc := _enter({"kind": &"matador", "index": 0, "post": target, "route": _from_camp(PresaForces.POST_BRIDGE, target)
 		+ [PresaGround.centre(target)], "extra": {"display_name": "Cacic Brama", "attack_damage": 22.0, "troop": false}}, false)
 	champion = WarChampion.lead(self, npc, &"brama")
@@ -215,11 +217,15 @@ func _call_champion() -> void:
 
 
 ## Sense ell, cada colla torna a ser una colla i cap no vol ser l'última de morir.
+## Última paraula, dos segons de silenci, i mor al pont: no hi ha tria, com no n'hi ha hagut mai.
 func _on_champion_beaten(npc: NPC) -> void:
-	npc.take_damage(Attribute.VIOLENCIA, 9999.0)
-	_tell("HA CAIGUT EL CACIC BRAMA. LA HORDA ES TRENCA")
-	_sound(HORN, "La Horda toca retirada", PresaGround.HORN)
-	_finish(PresaForces.SIDE_CDE)
+	_last_words("Cacic Brama", String(champion.sheet.get("last", "")))
+	_silence_then(func() -> void:
+		if is_instance_valid(npc) and not npc.is_dead():
+			npc.take_damage(Attribute.VIOLENCIA, 9999.0)
+		_tell("HA CAIGUT EL CACIC BRAMA. LA HORDA ES TRENCA")
+		_sound(HORN, "La Horda toca retirada", PresaGround.HORN)
+		_finish(PresaForces.SIDE_CDE))
 
 
 # --- Llocs perduts --------------------------------------------------------------
@@ -340,7 +346,13 @@ func _medics() -> void:
 		else "LES FARMACIOLES ARRIBEN A LA PRIMERA LÍNIA")
 
 
+func _on_flooded(_swept: int) -> void:
+	_tell("LES COMPORTES S'HAN OBERT. LES TURBINES HAN PETAT.", "damage")
+
+
 func _headline() -> String:
+	if commands.gates_left >= 0.0:
+		return "L'aigua baixa en %d s" % ceili(commands.gates_left)
 	if foes_left() > 0:
 		return "Onada %d de %d" % [wave_index, _waves.size()]
 	return "Onada %d de %d en %d s" % [wave_index + 1, _waves.size(), ceili(maxf(0.0, _countdown))]

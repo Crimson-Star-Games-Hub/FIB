@@ -113,7 +113,7 @@
       "speaker": "Capitana Gascón",
       "text": "Granada no diu mai res. Compra blat, paga i calla.",
       "text_variants": [
-        {"condition": {"flag": "orbital_objectiu", "value": "horda"}, "text": "Granada ja ha parlat. Ho vam veure des d'aquí: una ratlla blanca, i a l'altra riba menys focs que la nit abans.\n\nNo ho vaig celebrar. No sabia si en vindria una altra."},
+        {"condition": {"flag": "orbital_objectiu", "value": "horda"}, "text": "Granada ens ha deixat un tret. Un. El designador és al costat del quadre, a la sala, i cap dels meus no el vol tocar.\n\nEl dia que calgui, el cridaràs tu."},
         {"condition": {"flag": "peca_destruida", "value": true}, "text": "Ens han tornat les cartes sense obrir. Diuen que has llençat una cosa seva."},
         {"condition": {"flag": "tecnat_audiencia_feta", "value": true}, "text": "Una escorta. Un home sol, amb una armadura que val més que aquesta passera. Diu que protegeix el blat."}
       ],

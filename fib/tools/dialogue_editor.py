@@ -14,7 +14,7 @@ Pestanyes:
 - **Peticions**: prompts perquè l'usuari els copiï a Claude (gràfics) o a
   un altre agent. Els agents també les creen des de la terminal:
   `peticio --autor "OpenCode" --dest Claude --titol "..." --cos "..."`.
-- **Feedback**: el que s'escriu dins del joc amb [F8] (i manualment amb
+- **Feedback**: el que s'escriu dins del joc amb [F8]/[F9] (i manualment amb
   `feedback --cos "..."`). Si el hub no corre, el joc deixa cada nota a
   `tools/hub_feedback_inbox.jsonl` i el hub la fusiona en obrir la pestanya.
 
@@ -483,7 +483,7 @@ def add_feedback(payload: dict) -> dict:
     entry = {
         "id": str(payload.get("id") or _new_id()),
         "created": str(payload.get("created") or _now()),
-        "author": str(payload.get("author", "")).strip() or "in-game [F8]",
+        "author": str(payload.get("author", "")).strip() or "in-game [F8]/[F9]",
         "kind": kind if kind in FEEDBACK_KINDS else "altre",
         "text": text,
         "context": context,
@@ -665,7 +665,7 @@ python3 fib/tools/dialogue_editor.py peticio --autor "OpenCode" --dest Claude --
 # Feedback manual / resum sense servidor:
 python3 fib/tools/dialogue_editor.py feedback --cos "..." --kind bug
 python3 fib/tools/dialogue_editor.py llista
-# Dins del joc: [F8] obre la pantalla de feedback (també sense hub obert:
+# Dins del joc: [F8]/[F9] obre la pantalla de feedback (també sense hub obert:
 # deixa la nota a tools/hub_feedback_inbox.jsonl perquè es fusioni aquí).</pre>
 </div></section>
 <section id="tab-dialogues" class="tabpage"><div id="layout">
@@ -699,7 +699,7 @@ python3 fib/tools/dialogue_editor.py llista
 <button type="submit">＋ Deixa la petició</button></form>
 <div id="reqList" style="margin-top:12px"></div></div></section>
 <section id="tab-feedback" class="tabpage"><div class="sheet">
-<h2>Feedback</h2><p style="color:var(--dim)">Notes escrites dins del joc amb [F8] (i les manuals de la terminal). Botó «Copia el prompt» per passar-les a l'agent que ho hagi d'arreglar.</p>
+<h2>Feedback</h2><p style="color:var(--dim)">Notes escrites dins del joc amb [F8]/[F9] (i les manuals de la terminal). Botó «Copia el prompt» per passar-les a l'agent que ho hagi d'arreglar.</p>
 <div class="row"><input id="fbQ" placeholder="Cercar…">
 <select id="fbF"><option value="nou">Nous</option><option value="revisat">Revisats</option><option value="fet">Fets</option><option value="descartat">Descartats</option><option value="all">Tots</option></select>
 <button id="fbRefresh">⟳ Refresca</button></div>

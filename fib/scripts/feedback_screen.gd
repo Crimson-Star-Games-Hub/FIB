@@ -1,6 +1,6 @@
 class_name FeedbackScreen
 extends Control
-## Pantalla de feedback dins del joc ([F8], acció `toggle_feedback` del HUD).
+## Pantalla de feedback dins del joc ([F8]/[F9], acció `toggle_feedback` del HUD).
 ##
 ## Permet deixar una nota sense interrompre la partida: s'envia per HTTP al
 ## hub local (`tools/dialogue_editor.py`, pestanya Feedback) i, si el hub no
@@ -66,12 +66,12 @@ func _build_ui() -> void:
 	vbox.add_theme_constant_override("separation", 10)
 	panel.add_child(vbox)
 	var title := Label.new()
-	title.text = "FEEDBACK  ·  [F8]"
+	title.text = "FEEDBACK  ·  [F8]/[F9]"
 	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", GOLD)
 	vbox.add_child(title)
 	var sub := Label.new()
-	sub.text = "Escriu què has vist (error, idea, poliment…). Va al hub local; si no és obert, queda a la safata i es fusiona quan l'obris. Esc o [F8] per tancar sense perdre el text."
+	sub.text = "Escriu què has vist (error, idea, poliment…). Va al hub local; si no és obert, queda a la safata i es fusiona quan l'obris. Esc o [F8]/[F9] per tancar sense perdre el text."
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.add_theme_color_override("font_color", Color(0.72, 0.66, 0.52))
 	vbox.add_child(sub)
@@ -146,7 +146,7 @@ static func build_entry(text: String, kind: String, context: Dictionary) -> Dict
 	return {
 		"id": "%d-%06d" % [Time.get_unix_time_from_system(), randi() % 999999],
 		"created": Time.get_datetime_string_from_system(false, true),
-		"author": "in-game [F8]",
+		"author": "in-game [F8]/[F9]",
 		"kind": kind if KINDS.has(kind) else "altre",
 		"text": text.strip_edges(),
 		"context": context,

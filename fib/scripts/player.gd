@@ -124,6 +124,8 @@ var _aim_toggled := false
 var _block_toggled := false
 ## Palanca dreta del comandament per mirar (eix X i Y).
 var _look_stick := Vector2.ZERO
+## Assegut en una arma fixa (`WarMachineGun`): mira, però no camina ni fa servir la seva arma.
+var _mounted := false
 # Cert quan ja s'ha mostrat l'avís del Convidat Nerviós en pujar les escales.
 var _climb_warning_shown := false
 # Model de l'arma equipada que es veu en primera persona.
@@ -227,11 +229,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_flashlight()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("throw"):
+	if event.is_action_pressed("throw") and not _mounted:
 		_try_throw()
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("reload"):
+	if event.is_action_pressed("reload") and not _mounted:
 		_try_reload()
 		get_viewport().set_input_as_handled()
 		return
@@ -256,7 +258,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		)
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event.is_action_pressed("attack") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event.is_action_pressed("attack") and not _mounted and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_try_attack()
 
 func _physics_process(delta: float) -> void:
@@ -266,6 +268,12 @@ func _physics_process(delta: float) -> void:
 		_look_stick = Vector2.ZERO
 		_set_running(false)
 		velocity = Vector3.ZERO
+		return
+	if _mounted:
+		_update_gamepad_look(delta)
+		GameState.stamina.tick(delta, false)
+		velocity = Vector3.ZERO
+		_reset_fall_tracking()
 		return
 	_was_on_floor = is_on_floor()
 	_update_toggles()
@@ -838,6 +846,29 @@ func set_viewmodel_visible(on: bool) -> void:
 		_viewmodel.visible = false
 
 
+## Seu en una arma fixa o se n'aixeca. Qui l'asseu és qui li mou la posició.
+func set_mounted(on: bool) -> void:
+	_mounted = on
+	velocity = Vector3.ZERO
+	_reset_fall_tracking()
+	if _dead:
+		return
+	_crouching = false
+	_blocking = false
+	_aiming = false
+	_heavy_hold = -1.0
+	_reset_toggles()
+	_scope.reset()
+	GameState.blocking = false
+	_set_running(false)
+	head.position.y = _head_base_y
+	camera.fov = GameSettings.fov
+	if _viewmodel != null:
+		_viewmodel.set_blocking(false)
+		_viewmodel.set_aiming(false)
+	set_viewmodel_visible(not on)
+
+
 func _try_attack() -> void:
 	# Amb el bloqueig activat no s'ataca: cal deixar anar el botó dret.
 	if _blocking or _reloading or GameState.build_mode:
@@ -1240,6 +1271,7 @@ func die() -> void:
 ## l'animació de mort, torna la vista al seu lloc i recupera el control.
 func revive() -> void:
 	_dead = false
+	_mounted = false
 	_reset_fall_tracking()
 	_crouching = false
 	_blocking = false
