@@ -548,7 +548,7 @@
           "next": "orbital_illes"
         },
         {
-          "label": "A la rereguarda de la Horda, abans que arribi a la presa.",
+          "label": "A la rereguarda de la Horda. El tret el cridarà qui hi sigui, quan hi sigui.",
           "effects": [
             {
               "flag": "orbital_objectiu",

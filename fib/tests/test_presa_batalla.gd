@@ -52,7 +52,8 @@ func test_every_wave_and_garrison_has_people_and_decisions_move_them() -> void:
 	for i in PresaForces.WAVES.size() - 1:
 		assert_true(count.call([PresaForces.waves({})[i + 1]]) > count.call([PresaForces.waves({})[i]]), "Cada onada és més gran")
 	assert_gt(count.call(PresaForces.waves({"govern_raso": "vandalo"})), base)
-	assert_gt(base, count.call(PresaForces.waves({"orbital_objectiu": "horda"})))
+	# El tret orbital ja no retalla res d'entrada: l'esmena, a mig combat, qui el crida.
+	assert_eq(count.call(PresaForces.waves({"orbital_objectiu": "horda"})), base)
 	for wave in PresaForces.waves({"orbital_objectiu": "horda"}):
 		for squad: Array in wave.values(): assert_gt(squad.size(), 0)
 	assert_gt(count.call([PresaForces.garrison({"terra_lliure_treva": true})]), count.call([PresaForces.garrison({})]))
@@ -376,6 +377,116 @@ func test_the_quay_edge_stands_above_the_ground() -> void:
 	for row: Array in preload("res://scripts/ciutats/maqueta_zaragoza.gd").TIRES:
 		if row[0] == "ZGZ_MurRiba":
 			assert_gt(row[2], 0.01, "A la mateixa cota que el terreny, la pedra parpelleja")
+
+
+func test_the_orbital_shot_is_asked_for_not_given() -> void:
+	var ready := {"orbital_tecnat_actiu": true, "orbital_objectiu": "horda"}
+	assert_true(PresaForces.orbital_ready(ready), "Amb la clau i objectiu, el tret existeix")
+	assert_false(PresaForces.orbital_ready({}), "Sense Tecnat, no hi ha cel")
+	var destroyed := ready.duplicate()
+	destroyed["peca_destruida"] = true
+	assert_false(PresaForces.orbital_ready(destroyed), "La clau feta trossos no dispara mai")
+	var given := ready.duplicate()
+	given["peca_entregada_guarda"] = true
+	assert_false(PresaForces.orbital_ready(given), "La clau de la Guàrdia no és del jugador")
+	var spent := ready.duplicate()
+	spent["orbital_tret_fet"] = true
+	assert_false(PresaForces.orbital_ready(spent), "Un sol tret")
+	var elsewhere := ready.duplicate()
+	elsewhere["orbital_objectiu"] = "zem005"
+	assert_false(PresaForces.orbital_ready(elsewhere), "Disparat contra les illes, aquí no queda res")
+	# El tret esmena la cua en un quart, no la buida.
+	var battle := PresaDefence.new()
+	var queue: Array = []
+	for i in 8:
+		queue.append({"post": &"pont"})
+	battle._cut_queue(queue)
+	assert_eq(queue.size(), 6)
+	battle.free()
+
+
+func test_the_gates_are_the_last_resort_of_a_losing_defence() -> void:
+	var battle := PresaDefence.new()
+	battle.setup({"marxa_costat_cde": true}, null, null)
+	assert_false(battle.gates_ready(), "Amb tot sencer, no és hora d'obrir res")
+	battle.front.force_fall(PresaForces.POST_BRIDGE)
+	assert_false(battle.gates_ready(), "Amb un lloc caigut encara s'hi torna")
+	battle.front.force_fall(PresaForces.POST_GATES)
+	assert_true(battle.gates_ready(), "Amb dos llocs caiguts, l'últim recurs és l'aigua")
+	battle.free()
+	var assault := PresaAssault.new()
+	assault.setup({"marxa_costat_horda": true}, null, null)
+	assault.front.force_fall(PresaForces.POST_BRIDGE)
+	assault.front.force_fall(PresaForces.POST_GATES)
+	assert_false(assault.gates_ready(), "Atacant, les comportes no s'obren a mà")
+	assault.free()
+
+
+func test_the_flood_only_takes_the_river_side() -> void:
+	assert_true(PresaBattle.in_flood(Vector3(46.0, 5.1, -25.0)), "El mig del pont, no")
+	assert_false(PresaBattle.in_flood(Vector3(46.0, 5.1, 4.6)), "El cap de la ciutat, sí")
+	assert_true(PresaBattle.in_flood(Vector3(-45.3, 5.1, -12.0)), "La passera, no")
+	assert_false(PresaBattle.in_flood(Vector3(-28.2, 5.1, 3.0)), "La sala, mai")
+
+
+func test_the_player_can_man_the_gun_and_shoot() -> void:
+	var host := _host()
+	var gun := WarMachineGun.place(host, PresaGround.GUN, PresaGround.GUN_YAW)
+	var player := CharacterBody3D.new()
+	player.add_to_group("player")
+	host.add_child(player)
+	player.global_position = gun.seat() + Vector3(0, 0, 3)
+	var foe := WarFighters.troop(host, &"horda", "blanc", 0, Vector3(46.0, 5.1, -25.0))
+	foe.make_hostile(true)
+	var hp := foe.health.current_hp()
+	assert_true(gun.player_mount(), "Amb l'arma lliure, el jugador s'hi asseu")
+	assert_true(gun.is_manned())
+	assert_false(player.is_physics_processing(), "Assegut, no camina")
+	for i in 12:
+		gun._player_shoot()
+	assert_true(foe.health.current_hp() < hp, "Els trets del jugador fan mal (pv %s de %s)" % [foe.health.current_hp(), hp])
+	assert_eq(gun.player_shots, WarMachineGun.PLAYER_SHOTS - 12)
+	gun.player_dismount()
+	assert_false(gun.player_manned)
+	assert_true(player.is_physics_processing(), "En baixar, torna a caminar")
+	host.free()
+
+
+func test_the_gunner_refuses_a_seat_that_is_taken() -> void:
+	var host := _host()
+	var gun := WarMachineGun.place(host, PresaGround.GUN, PresaGround.GUN_YAW)
+	var player := CharacterBody3D.new()
+	player.add_to_group("player")
+	host.add_child(player)
+	var npc := WarFighters.troop(host, &"cde", "tirador", 0, gun.seat())
+	npc.make_companion(&"cde")
+	gun.man(npc)
+	assert_false(gun.player_mount(), "Servida per un altre, no s'hi asseu ningú")
+	host.free()
+
+
+func test_a_champion_retreats_through_its_stages() -> void:
+	var host := _host()
+	var npc := WarFighters.troop(host, &"cde", "cap", 0, Vector3.ZERO)
+	npc.make_hostile(true)
+	var champion := WarChampion.lead(host, npc, &"gascon")
+	champion.stages = [Vector3(0, 0, 20), Vector3(0, 0, 30)]
+	npc.take_damage_from(Attribute.PLOM, 1000.0, &"player")
+	assert_eq(champion.phase, 1, "La fase avança (pv %s/%s)" % [npc.health.current_hp(), npc.health.max_hp()])
+	assert_true(npc._march.is_active() and npc._march.route.has(Vector3(0, 0, 30)),
+		"Ferida, es replega a la segona posició (fase %d, ruta %s, pv %s)" % [champion.phase, npc._march.route, npc.health.current_hp()])
+	host.free()
+
+
+func test_the_chronicle_counts_the_fallen_by_contingent() -> void:
+	var flags := {"marxa_costat_cde": true, "presa_comporta_oberta": true,
+		"presa_baixes_guarnició_de_la_presa": 5, "presa_baixes_torn_de_nit_de_les_turbines": 3}
+	var text := " ".join(WarChronicles.extras(&"presa_cde", flags))
+	assert_true("Guarnició de la presa hi va perdre 5 dels seus" in text, "El llibre de baixes va per contingent")
+	assert_true("Torn de nit de les turbines hi va perdre 3 dels seus" in text)
+	assert_true("comportes es van obrir" in text, "L'aigua baixada queda escrita")
+	var quiet := WarChronicles.extras(&"presa_cde", {"marxa_costat_cde": true})
+	assert_false("".join(quiet).contains("hi va perdre"), "Sense baixes amb nom, el llibre calla")
 
 
 func _host() -> Node3D:

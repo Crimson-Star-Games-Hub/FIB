@@ -45,6 +45,9 @@
     "decidir_horda": {
       "speaker": "narrador",
       "text": "A fora omplen bidons, càntirs, cascos. Algú plora i els altres fan veure que no ho veuen.\n\nEls interruptors de la ciutat encara són oberts. Quan arribi el General, el primer que preguntarà és com es tanquen.",
+      "text_variants": [
+        {"condition": {"flag": "presa_comporta_oberta", "value": true}, "text": "L'aigua encara baixa per damunt de l'assut i ningú no ha tancat res. A fora omplen bidons, càntirs, cascos.\n\nEls interruptors de la ciutat són oberts i les comportes també. Quan arribi el General, el primer que preguntarà és qui va obrir què."}
+      ],
       "choices": [
         {"label": "Deixar el quadre al General. Qui vulgui aigua, que la pagui.", "effects": [{"flag": "presa_decisio", "value": "tribut"}, {"flag": "presa_decisio_feta"}, {"xp": 300}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 15}}], "action": "epilogue", "epilogue": "presa_horda", "next": null},
         {"label": "Donar-lo als penitents. Que apaguin la ciutat.", "condition": {"flag": "vicari_domina_matador", "value": true}, "next": "purga"},

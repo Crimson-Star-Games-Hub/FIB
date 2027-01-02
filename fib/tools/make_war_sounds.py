@@ -6,6 +6,7 @@ Síntesi pura, sense llicència ni cap altre programa: PCM mono de 16 bits a 22.
   guerra_sirena   sirena de mà de la presa: puja, s'aguanta i cau
   guerra_xiulet   projectil de morter que baixa
   guardia_balisa  balisa de recollida de la Guàrdia: dos xiulets curts
+  guerra_tambor   tambor de marxa: quatre cops secs que creixen (entrada d'onada)
 
 Ús (des de `fib/`): python3 tools/make_war_sounds.py      i després `godot --import`.
 """
@@ -96,9 +97,25 @@ def beacon():
     return echo(out, 0.21, 0.22, 0.6)
 
 
+def drum():
+    """Quatre cops de tambor de marxa: pell ofegada i soroll de fusta, cada cop més fort."""
+    rng = random.Random(4107)
+    out = []
+    for hit, level in enumerate((0.55, 0.75, 0.9, 1.0)):
+        out += [0.0] * max(0, int(hit * 0.34 * RATE) - len(out))
+        for i in range(int(0.3 * RATE)):
+            t = i / RATE
+            decay = math.exp(-t * 14.0)
+            skin = math.sin(tau(82.0, t)) * decay + 0.5 * math.sin(tau(164.0, t)) * decay * decay
+            knock = rng.uniform(-1, 1) * math.exp(-t * 40.0) * 0.5
+            out.append(level * (skin + knock))
+    return echo(out, 0.29, 0.3, 0.8)
+
+
 if __name__ == "__main__":
     save("guerra_banya", horn())
     save("guerra_sirena", siren(), 0.7)
     save("guardia_balisa", beacon(), 0.6)
     save("guerra_xiulet", whistle(), 0.7)
+    save("guerra_tambor", drum(), 0.8)
     print("Fet:", OUT)

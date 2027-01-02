@@ -39,7 +39,13 @@ const BODIES := {
 ## Paràgrafs afegits. `ids`: en quines cròniques; `si`: flags i valor que calen; `no`: flags que l'impedeixen.
 const EXTRAS: Array[Dictionary] = [
 	{"ids": [&"presa_cde", &"presa_horda", &"presa_comuna", &"presa_trencada", &"presa_purga"], "si": {"orbital_objectiu": "horda"},
-		"text": "Del tret de Morón en queda un cercle de sorra fosa on hi havia la rereguarda de la Horda, i la meitat eren carros amb criatures. A Granada van estar tres setmanes sense dessalar. Hi van morir trenta-una persones grans, i al registre hi consta «calor»."},
+		"text": "Del tret de Morón en queda un cercle de sorra fosa on hi havia la rereguarda, i la meitat eren carros amb criatures. A Granada van estar tres setmanes sense dessalar. Hi van morir trenta-una persones grans, i al registre hi consta «calor»."},
+	{"ids": [&"presa_cde", &"presa_comuna"], "si": {"orbital_tret_fet": true},
+		"text": "El tret el vas cridar tu, des del quadre de la sala, amb la gent de la Horda encara a mig riu. Ho van sentir a dotze pobles. A Granada ho van apuntar com una decisió a instància de part."},
+	{"ids": [&"presa_cde", &"presa_horda", &"presa_comuna", &"presa_trencada", &"presa_purga"], "si": {"presa_comporta_oberta": true},
+		"text": "Les comportes es van obrir a mitja batalla i l'aigua va baixar per damunt de tot el que hi havia al riu. Qui hi era, en va sortir com va poder; qui no hi arribarà mai més és al llibre de baixes. Des d'aleshores, ningú no obre una comporta sense mirar abans qui hi ha davant."},
+	{"ids": [&"presa_cde", &"presa_horda", &"presa_comuna", &"presa_purga"], "si": {"presa_turbines_rebentades": true},
+		"text": "Les turbines no van girar mai més. La pressa d'obrir les comportes va salvar la presa a costa del que la feia una presa i no un mur: ara és un mur, i el riu hi passa per damunt quan vol."},
 	{"ids": [&"presa_cde", &"presa_horda", &"presa_comuna", &"presa_trencada", &"presa_purga"], "si": {"orbital_objectiu": "zem005"},
 		"text": "Al port expliquen que una nit, cap a ponent, el mar es va fer de dia. Des d'aleshores no s'ha vist cap dron. Granada va passar tres setmanes a mig got, i el Consell va fer saber que havia valgut la pena. No va dir a qui."},
 	{"ids": [&"presa_cde", &"presa_horda", &"presa_comuna", &"presa_trencada", &"presa_purga"], "si": {"peca_destruida": true},
@@ -96,7 +102,28 @@ static func extras(id: StringName, flags: Dictionary) -> Array[String]:
 			out.append(String(row["text"]))
 	if id != &"final_guarda" and int(flags.get("presa_baixes", 0)) >= HEAVY_LOSSES:
 		out.append("Dels que van baixar al riu amb tu, en van tornar pocs. Algú ha deixat les seves coses a la porta de la sala de turbines, en fila, per si hi ha família.")
+	var book := _loss_book(flags)
+	if book != "":
+		out.append(book)
 	return out
+
+
+## El llibre de baixes amb noms: els dos contingents del teu bàndol que hi van perdre més.
+static func _loss_book(flags: Dictionary) -> String:
+	var side := PresaForces.player_side(flags)
+	var losses: Array = []
+	for row in PresaForces.contingents(flags, side):
+		var slug := String(row["nom"]).to_lower().replace(" ", "_")
+		var n := int(flags.get("presa_baixes_%s" % slug, 0))
+		if n >= 3:
+			losses.append([n, String(row["nom"])])
+	losses.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) > int(b[0]))
+	if losses.is_empty():
+		return ""
+	var names: Array[String] = []
+	for i in mini(2, losses.size()):
+		names.append("%s hi va perdre %d dels seus" % [losses[i][1], int(losses[i][0])])
+	return "El llibre de baixes es va llegir sencer a la porta de la sala: " + "; ".join(names) + "."
 
 
 static func _matches(rules: Dictionary, flags: Dictionary) -> bool:

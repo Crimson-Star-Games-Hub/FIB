@@ -72,7 +72,8 @@ func test_supports_come_from_who_has_a_reason_to_be_there() -> void:
 		"matador_domina_vicari": true}, "horda"), horda + 21)
 	assert_eq(BattleSpawner.supports_for({"govern_raso": "carlos"}, "horda"), horda,
 		"El govern del Raso només compta per al seu bàndol")
-	assert_gt(horda, BattleSpawner.supports_for({"orbital_objectiu": "horda"}, "horda"))
+	# El tret orbital no retalla el recompte: es crida a mig combat i esmena la cua llavors.
+	assert_eq(horda, BattleSpawner.supports_for({"orbital_objectiu": "horda"}, "horda"))
 
 
 func test_choosing_the_cde_side_starts_the_march_and_arms_the_skirmish() -> void:

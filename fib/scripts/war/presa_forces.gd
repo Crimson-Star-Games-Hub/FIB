@@ -12,7 +12,8 @@ const POST_GATES := &"comportes"
 const POST_HALL := &"sala"
 const POSTS: Array[StringName] = [POST_BRIDGE, POST_GATES, POST_HALL]
 
-## Part de la Horda que no arriba al riu si el Tecnat ha disparat contra la seva rereguarda.
+## Part de la rereguarda que el tret orbital esmena quan el jugador el crida a mig combat
+## (`PresaBattle.call_orbital`): abans era un retall passiu de les onades, ara és un sol tret, el teu.
 const ORBITAL_CUT := 0.25
 ## Part de la guarnició que és a Terrassa escorcollant l'hospital.
 const TERRASSA_CUT := 0.33
@@ -118,8 +119,6 @@ static func contingents(flags: Dictionary, side: String) -> Array[Dictionary]:
 		if row["id"] == &"guardia_presa" and bool(flags.get("terra_lliure_exposada", false)):
 			# La Confederació ha enviat gent a Terrassa a escorcollar l'hospital.
 			copy["n"] = int(row["n"]) - roundi(int(row["n"]) * TERRASSA_CUT)
-		if row["id"] == &"colla_brama" and orbital_on_horda(flags):
-			copy["n"] = int(row["n"]) - roundi(int(row["n"]) * ORBITAL_CUT)
 		out.append(copy)
 	return out
 
@@ -127,6 +126,20 @@ static func contingents(flags: Dictionary, side: String) -> Array[Dictionary]:
 ## Cert si els canons del Tecnat han disparat contra la rereguarda de la Horda.
 static func orbital_on_horda(flags: Dictionary) -> bool:
 	return String(flags.get("orbital_objectiu", "")) == "horda"
+
+
+## El Tecnat té la clau i el relé: la peça no és feta trossos ni és de la Guàrdia.
+static func tecnat_has_key(flags: Dictionary) -> bool:
+	return bool(flags.get("orbital_tecnat_actiu", false)) \
+		and not bool(flags.get("peca_destruida", false)) \
+		and not bool(flags.get("peca_entregada_guarda", false))
+
+
+## Hi ha un tret a punt per cridar a mig combat: hi apunta la Horda i encara no s'ha fet.
+## Amb la Confederació el crida el jugador; amb la Horda, el dispara el Tecnat contra la teva columna.
+static func orbital_ready(flags: Dictionary) -> bool:
+	return tecnat_has_key(flags) and orbital_on_horda(flags) \
+		and not bool(flags.get("orbital_tret_fet", false))
 
 
 static func supports_for(flags: Dictionary, side: String) -> int:
@@ -178,16 +191,16 @@ static func enemy_extra(flags: Dictionary, enemy: String) -> Array[StringName]:
 	return out
 
 
-## Onades que la presa ha d'aguantar: `{lloc: [tipus, ...]}` per onada.
+## Onades que la presa ha d'aguantar: `{lloc: [tipus, ...]}` per onada. El tret orbital ja no
+## retalla res d'entrada: el que esmena ho esmena a mig combat, quan el crides (`PresaBattle`).
 static func waves(flags: Dictionary) -> Array[Dictionary]:
 	var extra := enemy_extra(flags, SIDE_HORDA)
-	var keep := 1.0 - (ORBITAL_CUT if orbital_on_horda(flags) else 0.0)
 	var out: Array[Dictionary] = []
 	for w in WAVES.size():
 		var wave := {}
 		for post: StringName in WAVES[w]:
 			var squad: Array[StringName] = []
-			for i in maxi(1, roundi(int(WAVES[w][post]) * keep)):
+			for i in int(WAVES[w][post]):
 				squad.append(&"matador" if w >= MATADOR_WAVE and i % MATADOR_EVERY == 0 else &"horda")
 			wave[post] = squad
 		out.append(wave)
