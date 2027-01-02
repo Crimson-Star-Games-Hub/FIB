@@ -394,3 +394,67 @@ func test_director_alternates_speakers_in_ambient_conversation() -> void:
 func _garment_skeleton(garment: Node) -> Node:
 	var mesh := garment.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 	return mesh.get_node_or_null(mesh.skeleton)
+
+
+## En guàrdia, les dues mans han de ser punys: cada punta de dit torna cap al
+## palmell i no es torça de costat (abans els dits giraven sobre l'eix equivocat).
+func test_unarmed_guard_closes_both_fists() -> void:
+	for role: StringName in [&"doctor_garcia", &"infermera"]:
+		var npc := _spawn_npc(role, role, &"")
+		var animator = npc.animator()
+		if animator == null:
+			_free_npc(npc)
+			continue
+		var skel := npc.modular_character().skeleton()
+		animator.set_combat_ready(true)
+		_step(animator, 1.0, skel)
+		for side: String in ["_r", "_l"]:
+			var hand := skel.get_bone_global_pose(_bone(skel, "hand" + side)).origin
+			var index := skel.get_bone_global_pose(_bone(skel, "index_01" + side)).origin
+			var pinky := skel.get_bone_global_pose(_bone(skel, "pinky_01" + side)).origin
+			var across := (pinky - index).normalized()
+			for finger: String in ["index", "middle", "ring", "pinky"]:
+				var base := skel.get_bone_global_pose(_bone(skel, finger + "_01" + side)).origin
+				var middle := skel.get_bone_global_pose(_bone(skel, finger + "_02" + side)).origin
+				var tip := skel.get_bone_global_pose(_bone(skel, finger + "_03" + side)).origin
+				var what := "%s: %s%s" % [role, finger, side]
+				var palm := (base - hand).cross(across) * (1.0 if side == "_r" else -1.0)
+				assert_true((middle - base).normalized().dot(palm.normalized()) > 0.6,
+					"%s es plega cap al palmell" % what)
+				assert_true((tip - middle).dot(base - hand) < 0.0, "%s torna enrere" % what)
+				assert_true((tip - base).dot(palm.normalized()) > 0.0,
+					"%s no travessa la mà fins al dors" % what)
+				assert_true(absf((tip - base).normalized().dot(across)) < 0.5,
+					"%s no es torça de costat" % what)
+		_free_npc(npc)
+
+
+## La mà esquerra ha d'arribar al guardamà de les armes llargues, apuntant o no:
+## abans el punt era massa lluny, el braç s'estirava del tot i quedava a l'aire.
+func test_left_hand_holds_long_weapons() -> void:
+	# Base del guardamà de cada model, en espai de l'arma.
+	var undersides := {&"escopeta_rovell": 0.010, &"arc_voltage": -0.014}
+	for role: StringName in [&"vandalo_guarda", &"infermera"]:
+		for weapon: StringName in undersides:
+			var npc := _spawn_npc(role, role, weapon)
+			var animator = npc.animator()
+			if animator == null:
+				_free_npc(npc)
+				continue
+			var skel := npc.modular_character().skeleton()
+			animator.equip_weapon(weapon, &"ranged")
+			animator.set_combat_ready(true)
+			for aiming: bool in [true, false]:
+				animator.set_aiming(aiming)
+				_step(animator, 1.5, skel)
+				var inverse: Transform3D = animator.weapon_node().transform.affine_inverse()
+				var what := "%s amb %s (apunta: %s)" % [role, weapon, aiming]
+				var knuckles: Vector3 = inverse * skel.get_bone_global_pose(_bone(skel, "middle_01_l")).origin
+				var gap: float = undersides[weapon] - knuckles.y
+				assert_true(gap > 0.0 and gap < 0.05,
+					"%s: el palmell toca la base del guardamà (%.3f m)" % [what, gap])
+				assert_true(knuckles.z < -0.10 and knuckles.z > -0.22,
+					"%s: la mà és sota el guardamà, no més enllà" % what)
+				var tip: Vector3 = inverse * skel.get_bone_global_pose(_bone(skel, "middle_03_l")).origin
+				assert_true(tip.y > undersides[weapon], "%s: els dits pugen pel costat" % what)
+			_free_npc(npc)

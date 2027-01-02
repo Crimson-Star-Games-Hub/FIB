@@ -53,10 +53,18 @@ void fragment() {
 	float heat = shape + (tongues - 0.50) * (0.7 + 2.6 * y) - 0.42 * y * y;
 	heat *= smoothstep(0.0, 0.07, y) * smoothstep(1.0, 0.86, y);
 	float body = smoothstep(0.02, 0.34, heat);
+	// Cap llengua no ha d'arribar al caire del quad: sense aquest tall, les
+	// vores del pla es veien com un requadre taronja al voltant de la flama.
+	body *= smoothstep(1.0, 0.70, abs(x));
 	float core = smoothstep(0.30, 1.0, heat) * (1.0 - 0.55 * y);
 	vec3 col = mix(vec3(0.78, 0.075, 0.008), vec3(1.0, 0.30, 0.030), smoothstep(0.06, 0.42, heat));
 	col = mix(col, vec3(1.0, 0.66, 0.20), core);
 	float flicker = 0.88 + 0.24 * vnoise(vec2(t * 5.0, seed * 3.0));
-	ALBEDO = col * intensity * (0.75 + 1.25 * core) * flicker * body;
-	ALPHA = body * (0.30 + 0.35 * core);
+	ALPHA = body * (0.45 + 0.35 * core);
+	if (ALPHA < 0.004) {
+		discard;
+	}
+	// `blend_premul_alpha` suma ALBEDO tal qual: ha d'anar premultiplicat per
+	// ALPHA, si no les zones febles de la vora renten tot el quad de taronja.
+	ALBEDO = col * intensity * (0.75 + 1.25 * core) * flicker * ALPHA;
 }

@@ -31,6 +31,20 @@ func test_every_outdoor_place_shows_its_edge() -> void:
 			assert_contains(Perimetre.SIDES, side, id)
 
 
+## La porta de la Ciutat Vella és a x 49,6, a 7,4 m de la vora est: com que el buit automàtic
+## de `ciutat_perimetre.gd` només s'obre a menys de 6 m, el llevant va en trams perquè la
+## carena no tapi el pas sense tall.
+func test_the_barcelona_vella_gate_is_open_in_the_ridge() -> void:
+	var table := (load(TABLE % "barcelona") as Script).get_script_constant_map()
+	var exit_row: Array = table["SORTIDES"].filter(func(r: Array) -> bool: return r[0] == "barcelona_vella")[0]
+	var half := float(exit_row[7]) * 0.5
+	var trams: Array = table["PERIMETRE"]["llevant"]
+	assert_gt(trams.size(), 1, "el llevant de Barcelona ha d'anar en trams amb el pas obert")
+	for tram: Array in trams:
+		assert_true(float(tram[2]) <= -half or float(tram[1]) >= half,
+			"la carena de llevant tapa la sortida a la Ciutat Vella: %s" % str(tram))
+
+
 func test_hills_rise_and_meet_the_exits_level() -> void:
 	for id: String in HILLY:
 		var relleu := _relleu(id)

@@ -29,6 +29,9 @@ func test_attributes_have_display_names_and_descriptions() -> void:
 	for attr in Attribute.ALL:
 		assert_true(Attribute.display_name(attr) != "", "Falta nom de %s" % attr)
 		assert_true(Attribute.description(attr) != "", "Falta descripció de %s" % attr)
+	for attr in Attribute.COMBAT_ATTRIBUTES:
+		assert_false("resisteix" in Attribute.description(attr).to_lower(),
+			"La descripció de combat %s no ha de prometre resistència innata" % attr)
 
 
 func test_attribute_capped_at_100() -> void:
@@ -129,30 +132,38 @@ func test_survival_increases_max_hp() -> void:
 	assert_eq(health.max_hp(), Health.BASE_MAX_HP + 40.0, "Supervivència afegeix PV màxims")
 
 
-func test_resistance_is_diminishing_and_never_total() -> void:
+func test_combat_attributes_give_no_innate_resistance() -> void:
 	var stats: CharacterStats = CharacterStats.new()
 	var health: Health = Health.new(stats)
-	assert_eq(health.resistance(Attribute.PLOM), 0.0, "Sense defensa, 0% de reducció")
-	stats.set_attribute(Attribute.PLOM, 50)
-	assert_eq(health.resistance(Attribute.PLOM), 0.5, "Defensa 50 → 50% de reducció")
-	stats.set_attribute(Attribute.PLOM, Attribute.MAX_VALUE)
+	for attr in Attribute.COMBAT_ATTRIBUTES:
+		stats.set_attribute(attr, Attribute.MAX_VALUE)
+		assert_eq(health.resistance(attr), 0.0,
+			"%s al màxim no ha de donar cap resistència innata" % attr)
+	var applied := health.take_damage(Attribute.PLOM, 100.0)
+	assert_eq(applied, 100.0, "Amb els atributs al màxim, el mal de Plom arriba sencer")
+
+
+func test_explicit_resistance_is_diminishing_and_never_total() -> void:
+	var health: Health = Health.new(CharacterStats.new())
+	assert_eq(health.resistance(Attribute.PLOM), 0.0, "Sense resistència explícita, 0%")
+	health.set_resistances({Attribute.PLOM: 50})
+	assert_eq(health.resistance(Attribute.PLOM), 0.5, "Resistència 50 → 50% de reducció")
+	health.set_resistances({Attribute.PLOM: 10000})
 	assert_true(health.resistance(Attribute.PLOM) < 1.0, "Mai pot arribar a 100% de reducció")
 
 
-func test_take_damage_applies_resistance() -> void:
-	var stats: CharacterStats = CharacterStats.new()
-	var health: Health = Health.new(stats)
-	stats.set_attribute(Attribute.PLOM, 50)  # 50% de reducció
+func test_take_damage_applies_explicit_resistance() -> void:
+	var health: Health = Health.new(CharacterStats.new())
+	health.set_resistances({Attribute.PLOM: 50})  # 50% de reducció
 	var applied := health.take_damage(Attribute.PLOM, 100.0)
 	assert_eq(applied, 50.0, "100 de mal base amb 50% de resistència → 50")
 	assert_eq(health.current_hp(), Health.BASE_MAX_HP - 50.0)
 
 
 func test_different_damage_types_are_independent() -> void:
-	var stats: CharacterStats = CharacterStats.new()
-	var health: Health = Health.new(stats)
-	stats.set_attribute(Attribute.PLOM, 100)  # molt resistent a Plom
-	# Violència sense defensa → mal complet.
+	var health: Health = Health.new(CharacterStats.new())
+	health.set_resistances({Attribute.PLOM: 100})
+	# Violència sense resistència explícita → mal complet.
 	var applied := health.take_damage(Attribute.VIOLENCIA, 80.0)
 	assert_eq(applied, 80.0, "La resistència a Plom no afecta el mal de Violència")
 

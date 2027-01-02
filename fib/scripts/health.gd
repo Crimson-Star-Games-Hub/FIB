@@ -2,9 +2,11 @@ class_name Health
 extends Resource
 ## Salut del personatge.
 ##
-## Els PV màxims depenen de Supervivència. El mal rep el les resistències
-## dels 4 atributs de combat (Plom, Violència, Rovell, Voltage) amb corba de
-## rendiments decreixents. La curació es multiplica per la Medicina.
+## Els PV màxims depenen de Supervivència. Els atributs de combat NO donen
+## defensa innata: el mal només baixa per les resistències explícites que es
+## fixen amb `set_resistances()` (el blindatge o la pell d'un enemic; per al
+## jugador, la defensa ve de l'armadura i dels talents, abans d'arribar aquí).
+## La curació es multiplica per la Medicina.
 
 signal hp_changed(current: float, maximum: float)
 signal damaged(amount: float, damage_type: StringName)
@@ -17,7 +19,8 @@ signal died
 const BASE_MAX_HP := 100.0
 ## Supervivència: PV màxims extra = Supervivència * AQUEST.
 const SURVIVAL_HP_PER_POINT := 1.0
-## Corba de resistència: reducció = def / (def + AQUEST). Mai arriba a 100%.
+## Corba de les resistències explícites: reducció = def / (def + AQUEST).
+## Mai arriba a 100%.
 const RESIST_SCALE := 50.0
 ## Medicina: curació extra = base * (1 + Medicina * AQUEST).
 const MEDICINE_HEAL_PER_POINT := 0.01
@@ -30,6 +33,10 @@ var _current_hp: float = 0.0
 var _max_hp_override: float = -1.0
 ## PV màxims extra que aporten talents com Pell dura. El fixa `GameState`.
 var bonus_max_hp: float = 0.0
+## Resistències explícites per tipus de mal (defensa de la corba
+## `def / (def + RESIST_SCALE)`). Buit per al jugador i per als NPCs: només
+## les criatures i màquines amb blindatge/pell pròpia en fixen.
+var _resistances: Dictionary = {}
 
 
 func _init(stats: CharacterStats = null) -> void:
@@ -89,11 +96,23 @@ func max_hp() -> float:
 	return BASE_MAX_HP + float(_stats.get_attribute(Attribute.SUPERVIVENCIA)) * SURVIVAL_HP_PER_POINT + bonus_max_hp
 
 
-## Fracció de mal reduïda [0..1) contra un tipus de mal concret.
+## Fixa les resistències explícites per tipus de mal (p. ex. el blindatge
+## d'un sentinella). Substitueix les anteriors; els valors negatius es retallen
+## a 0. Els atributs de combat del personatge no hi tenen res a veure.
+func set_resistances(resistances: Dictionary) -> void:
+	_resistances.clear()
+	for dtype in resistances:
+		if Attribute.is_damage_type(dtype):
+			_resistances[dtype] = maxf(0.0, float(resistances[dtype]))
+
+
+## Fracció de mal reduïda [0..1) per les resistències explícites contra un
+## tipus de mal concret. Sense resistències explícites és sempre 0: pujar un
+## atribut de combat no protegeix de res.
 func resistance(damage_type: StringName) -> float:
-	if _stats == null:
+	var defense := float(_resistances.get(Attribute.sanitize(damage_type), 0.0))
+	if defense <= 0.0:
 		return 0.0
-	var defense := float(_stats.get_attribute(Attribute.sanitize(damage_type)))
 	return defense / (defense + RESIST_SCALE)
 
 

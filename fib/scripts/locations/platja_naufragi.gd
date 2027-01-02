@@ -72,9 +72,11 @@ func _init() -> void:
 	}
 	zone_aliases = ["beach"]
 	light_projector = &"lighthouse"
+	# Sense feix sobre la foguera del campament: la caixa del FogVolume es veia
+	# com un requadre taronja al voltant de la flama. La llum de `camp_fire.gd`
+	# (pampalluga + partícules) ja fa la resplendor.
 	light_shafts = [
 		{"from": Vector3(-38.0, 18.5, -28.0), "to": Vector3(6.0, 2.0, -12.0), "width": 5.8, "density": 0.012, "color": "glow", "emission": 0.028},
-		{"from": Vector3(4.8, 1.2, 4.0), "to": Vector3(4.8, 0.2, 4.0), "width": 2.4, "density": 0.012, "color": "accent", "emission": 0.02},
 	]
 	focal_lights = [
 		{"name": "FocalFar", "pos": Vector3(-38.0, 18.7, -28.0), "target": Vector3(10.0, 1.5, -10.0),

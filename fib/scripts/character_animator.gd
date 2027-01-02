@@ -82,20 +82,6 @@ var _applied_local: Dictionary = {}
 var _modified_position: Dictionary = {}
 var _applied_position: Dictionary = {}
 
-## Ossos dels dits (ordre pare→fill) i angle de tancament per fer puny o agafar
-## l'arma. El polze gira en un eix local diferent de la resta de dits.
-const FINGER_CURL_BONES: Array[String] = [
-	"index_01", "index_02", "index_03",
-	"middle_01", "middle_02", "middle_03",
-	"ring_01", "ring_02", "ring_03",
-	"pinky_01", "pinky_02", "pinky_03",
-]
-const THUMB_CURL_BONES: Array[String] = ["thumb_01", "thumb_02", "thumb_03"]
-const FINGER_CURL_AXIS := Vector3(0.0, 0.0, 1.0)
-const FINGER_CURL_ANGLE := 1.15
-const THUMB_CURL_AXIS := Vector3(1.0, 0.0, 0.0)
-const THUMB_CURL_ANGLE := 0.80
-
 var _attack_kind: StringName = &""
 var _attack_pose: StringName = &""
 var _attack_t := 0.0
@@ -754,7 +740,7 @@ func _write_pose(skel: Skeleton3D, pose: Dictionary, weights: Dictionary, shove:
 			local = target if goals[i][1] >= 0.999 else local.slerp(target, goals[i][1])
 			touched = true
 		if curls.has(i):
-			local = (local * (curls[i] as Quaternion)).normalized()
+			local = local.slerp(curls[i][0], curls[i][1])
 			touched = true
 		var whole := (steady_parent * local).normalized()
 		steady.append(whole)
@@ -800,13 +786,15 @@ func _restore_modified_locals(skel: Skeleton3D) -> void:
 func _collect_finger_curls(out: Dictionary) -> void:
 	var right_weight := _grip_blend
 	var left_weight := _grip_blend
+	var cradle := false
 	if _weapon_mode == NpcWeaponLibraryScript.MODE_RANGED:
 		# La dreta empunya i l'esquerra abraça el guardamà o la culata.
-		left_weight *= 0.62 if Grip.is_long(_weapon_id) else 0.9
+		cradle = Grip.is_long(_weapon_id)
+		left_weight *= 1.0 if cradle else 0.9
 	elif _weapon_mode == NpcWeaponLibraryScript.MODE_MELEE:
 		left_weight *= 0.85
-	_collect_hand_curls(out, "_r", right_weight)
-	_collect_hand_curls(out, "_l", left_weight)
+	Grip.close_hand(self, out, "_r", right_weight)
+	Grip.close_hand(self, out, "_l", left_weight, cradle)
 
 
 ## Dits mig plegats perquè les mans de treball no quedin obertes i rígides:
@@ -814,21 +802,5 @@ func _collect_finger_curls(out: Dictionary) -> void:
 func _collect_work_finger_curls(out: Dictionary) -> void:
 	var w := _work_curl_blend
 	var work_r := sin(_time * 2.6)
-	_collect_hand_curls(out, "_r", clampf(0.55 + work_r * 0.06, 0.0, 0.9) * w)
-	_collect_hand_curls(out, "_l", 0.52 * w)
-
-
-func _collect_hand_curls(out: Dictionary, side: String, weight: float) -> void:
-	if weight <= 0.001:
-		return
-	# Els ossos de la mà esquerra estan mirallats: el mateix tancament cap al
-	# palmell necessita el signe oposat a l'eix local Z.
-	var finger_axis := FINGER_CURL_AXIS * (1.0 if side == "_r" else -1.0)
-	for base_name in FINGER_CURL_BONES:
-		var idx := bone_index(base_name + side)
-		if idx >= 0:
-			out[idx] = Quaternion(finger_axis, FINGER_CURL_ANGLE * weight)
-	for base_name in THUMB_CURL_BONES:
-		var idx := bone_index(base_name + side)
-		if idx >= 0:
-			out[idx] = Quaternion(THUMB_CURL_AXIS, THUMB_CURL_ANGLE * weight)
+	Grip.close_hand(self, out, "_r", clampf(0.55 + work_r * 0.06, 0.0, 0.9) * w)
+	Grip.close_hand(self, out, "_l", 0.52 * w)

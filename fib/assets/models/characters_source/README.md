@@ -94,6 +94,7 @@ blender -b --factory-startup --python cloth/cover_shapes.py
 
 # 12b) Suavitzar la forma i els pesos de l'entrecuix (sempre després d'11 i 12)
 python cloth/join_weights.py
+python cloth/skirt_weights.py
 
 # 13) Armadures, cascos, barrets i màscares (20 peces per gènere)
 blender -b --factory-startup --python gear/build_gear.py -- male

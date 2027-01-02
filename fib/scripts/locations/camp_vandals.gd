@@ -62,13 +62,10 @@ func _init() -> void:
 	}
 	zone_aliases = ["camp", "vandals", "campamento"]
 	light_projector = &"torch"
-	light_shafts = [
-		{"from": Vector3(2.2, 2.4, -4.2), "to": Vector3(2.2, 0.2, -4.2), "width": 2.8, "density": 0.014, "color": "accent", "emission": 0.03},
-		{"from": Vector3(-3.55, 3.6, -23.9), "to": Vector3(-3.55, 0.3, -23.9), "width": 1.5, "density": 0.013, "color": "glow", "emission": 0.022},
-		{"from": Vector3(2.55, 3.6, -23.9), "to": Vector3(2.55, 0.3, -23.9), "width": 1.5, "density": 0.013, "color": "glow", "emission": 0.022},
-		{"from": Vector3(-5.75, 3.4, 19.3), "to": Vector3(-5.75, 0.3, 19.3), "width": 1.4, "density": 0.012, "color": "glow", "emission": 0.02},
-		{"from": Vector3(4.25, 3.4, 22.4), "to": Vector3(4.25, 0.3, 22.4), "width": 1.4, "density": 0.012, "color": "glow", "emission": 0.02},
-	]
+	# Sense feixos sobre la foguera central ni les torxes: la caixa del FogVolume
+	# es veia com un requadre taronja al voltant de cada flama. La resplendor la
+	# fan els focals de sota (volumètric del SpotLight) i `camp_fire.gd`.
+	light_shafts = []
 	focal_lights = [
 		{"name": "FocalFoguera", "pos": Vector3(2.2, 2.4, -4.2), "color": "accent", "energy": 1.8, "range": 9.0, "angle": 55.0, "projector": &"torch", "volumetric": 1.6},
 		{"name": "FocalTorxaTron", "pos": Vector3(-3.55, 3.6, -23.9), "color": "glow", "energy": 1.3, "range": 9.0, "angle": 46.0, "projector": &"torch", "volumetric": 1.3},
