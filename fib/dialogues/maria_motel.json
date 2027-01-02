@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "motel", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "reviewed", "zone": "motel", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": ""},
   "npc_id": "maria_motel",
   "drone_topic": "ignorant",
   "display_name": "María",
@@ -36,10 +36,10 @@
     "consell": {
       "speaker": "María",
       "effects": [{"flag": "motel_maria_avis", "value": true}],
-      "text": "No li diguis que no. Li agrada que li diguin que sí. Si l'escoltes i li dones la raó, es calma... i baixa la guàrdia.\n\nI no li tombis l'esquena: porta un ganivet a la bota. Sempre l'ha portat. Fins i tot quan somreia. Si et dona la pistola, és perquè ja té la mà a la bota.",
+      "text": "No li diguis que no. Li agrada que li diguin que sí. Si l'escoltes i li dones la raó, es calma... i baixa la guàrdia.\n\nI no li tombis l'esquena: porta un ganivet a la bota. Sempre l'ha portat. No cal que estigui borratxo.",
       "choices": [
         {"label": "Ho recordaré.", "next": "gracies"},
-        {"label": "Ja m'ho pensaré.", "next": null}
+        {"label": "M'ho pensaré.", "next": null}
       ]
     },
     "gracies": {

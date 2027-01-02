@@ -26,6 +26,9 @@ desktop.ini
 __pycache__/
 *.pyc
 
+# Safata de feedback in-game (la fusiona el hub a hub_store.json)
+fib/tools/hub_feedback_inbox.jsonl
+
 # Runners temporals de proves
 fib/tests/tmp_*.gd
 fib/tests/tmp_*.gd.uid

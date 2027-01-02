@@ -1,5 +1,5 @@
 {
-  "_review": {"state": "pending", "zone": "motel", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "", "date": "", "notes": "Reescrit: desarmar/intimidar/regatejar són checks amb fracàs persistent; la pistola ja no es regala sense més."},
+  "_review": {"state": "reviewed", "zone": "motel", "origin_author": "LibSoc67", "origin_since": "2026-12-26", "by": "Marti", "date": "2027-01-01", "notes": "Reescrit: desarmar/intimidar/regatejar són checks amb fracàs persistent; la pistola ja no es regala sense més."},
   "npc_id": "jonatan",
   "drone_topic": "ignorant",
   "display_name": "Jonatan",
@@ -15,10 +15,10 @@
       "choices": [
         {"label": "Deixa-la anar i marxa.", "next": "deixar"},
         {"label": "Quant vols pel rescat?", "next": "preu"},
-        {"label": "[ Astúcia 10 ] Escolta'l i dona-li la raó.", "condition": {"all": [{"flag": "motel_confia", "value": false}, {"flag": "motel_confia_fallit", "value": false}]}, "check": {"attr": "astucia", "min": 10}, "next": "confia", "next_fail": "confia_no", "effects": [{"flag": "motel_confia", "value": true}, {"xp": 4}], "fail_effects": [{"flag": "motel_confia_fallit", "value": true}]},
-        {"label": "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo responc per tu.", "condition": {"all": [{"flag": "motel_confia", "value": true}, {"flag": "motel_desarm_fallit", "value": false}]}, "check": {"attr": "astucia", "min": 12}, "next": "arma_si", "next_fail": "arma_no", "effects": [{"flag": "motel_desarmat", "value": true}, {"xp": 6}], "fail_effects": [{"flag": "motel_desarm_fallit", "value": true}]},
+        {"label": "[ Astúcia 10 ] Si, tens raó.", "condition": {"all": [{"flag": "motel_confia", "value": false}, {"flag": "motel_confia_fallit", "value": false}]}, "check": {"attr": "astucia", "min": 10}, "next": "confia", "next_fail": "confia_no", "effects": [{"flag": "motel_confia", "value": true}, {"xp": 4}], "fail_effects": [{"flag": "motel_confia_fallit", "value": true}]},
+        {"label": "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo et defensaré.", "condition": {"all": [{"flag": "motel_confia", "value": true}, {"flag": "motel_desarm_fallit", "value": false}]}, "check": {"attr": "astucia", "min": 12}, "next": "arma_si", "next_fail": "arma_no", "effects": [{"flag": "motel_desarmat", "value": true}, {"xp": 6}], "fail_effects": [{"flag": "motel_desarm_fallit", "value": true}]},
         {"label": "[ Autoritat 12 ] Deixa-la anar ara mateix i marxa.", "condition": {"flag": "motel_intimidar_fallit", "value": false}, "check": {"attr": "autoritat", "min": 12}, "next": "intimidat_si", "next_fail": "intimidat_no", "effects": [{"flag": "motel_jonatan_marxa", "value": true}, {"flag": "motel_resolt", "value": true}, {"flag": "motel_maria_alliberada", "value": true}, {"xp": 6}], "fail_effects": [{"flag": "motel_intimidar_fallit", "value": true}]},
-        {"label": "N'hi ha prou. Et mataré.", "next": "atac_anunci"},
+        {"label": "Ja n'hi ha prou. Et mataré.", "next": "atac_anunci"},
         {"label": "No vull problemes.", "next": "sortida"}
       ]
     },
@@ -28,10 +28,10 @@
       "choices": [
         {"label": "Deixa-la anar i marxa.", "next": "deixar"},
         {"label": "Quant vols pel rescat?", "next": "preu"},
-        {"label": "[ Astúcia 10 ] Escolta'l i dona-li la raó.", "condition": {"all": [{"flag": "motel_confia", "value": false}, {"flag": "motel_confia_fallit", "value": false}]}, "check": {"attr": "astucia", "min": 10}, "next": "confia", "next_fail": "confia_no", "effects": [{"flag": "motel_confia", "value": true}, {"xp": 4}], "fail_effects": [{"flag": "motel_confia_fallit", "value": true}]},
-        {"label": "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo responc per tu.", "condition": {"all": [{"flag": "motel_confia", "value": true}, {"flag": "motel_desarm_fallit", "value": false}]}, "check": {"attr": "astucia", "min": 12}, "next": "arma_si", "next_fail": "arma_no", "effects": [{"flag": "motel_desarmat", "value": true}, {"xp": 6}], "fail_effects": [{"flag": "motel_desarm_fallit", "value": true}]},
+        {"label": "[ Astúcia 10 ] Si, tens raó.", "condition": {"all": [{"flag": "motel_confia", "value": false}, {"flag": "motel_confia_fallit", "value": false}]}, "check": {"attr": "astucia", "min": 10}, "next": "confia", "next_fail": "confia_no", "effects": [{"flag": "motel_confia", "value": true}, {"xp": 4}], "fail_effects": [{"flag": "motel_confia_fallit", "value": true}]},
+        {"label": "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo et defensaré.", "condition": {"all": [{"flag": "motel_confia", "value": true}, {"flag": "motel_desarm_fallit", "value": false}]}, "check": {"attr": "astucia", "min": 12}, "next": "arma_si", "next_fail": "arma_no", "effects": [{"flag": "motel_desarmat", "value": true}, {"xp": 6}], "fail_effects": [{"flag": "motel_desarm_fallit", "value": true}]},
         {"label": "[ Autoritat 12 ] Deixa-la anar ara mateix i marxa.", "condition": {"flag": "motel_intimidar_fallit", "value": false}, "check": {"attr": "autoritat", "min": 12}, "next": "intimidat_si", "next_fail": "intimidat_no", "effects": [{"flag": "motel_jonatan_marxa", "value": true}, {"flag": "motel_resolt", "value": true}, {"flag": "motel_maria_alliberada", "value": true}, {"xp": 6}], "fail_effects": [{"flag": "motel_intimidar_fallit", "value": true}]},
-        {"label": "N'hi ha prou. Et mataré.", "next": "atac_anunci"},
+        {"label": "Ja n'hi ha prou. Et mataré.", "next": "atac_anunci"},
         {"label": "No vull problemes.", "next": "sortida"}
       ]
     },
@@ -41,7 +41,7 @@
       "choices": [
         {"label": "Quant vols pel rescat?", "next": "preu"},
         {"label": "[ Autoritat 12 ] Deixa-la anar ara mateix i marxa.", "condition": {"flag": "motel_intimidar_fallit", "value": false}, "check": {"attr": "autoritat", "min": 12}, "next": "intimidat_si", "next_fail": "intimidat_no", "effects": [{"flag": "motel_jonatan_marxa", "value": true}, {"flag": "motel_resolt", "value": true}, {"flag": "motel_maria_alliberada", "value": true}, {"xp": 6}], "fail_effects": [{"flag": "motel_intimidar_fallit", "value": true}]},
-        {"label": "N'hi ha prou. Et mataré.", "next": "atac_anunci"},
+        {"label": "Ja n'hi ha prou. Et mataré.", "next": "atac_anunci"},
         {"label": "No vull problemes.", "next": "sortida"}
       ]
     },
@@ -50,14 +50,14 @@
       "text": "Has tornat! El de la pistola falsa! Ara tinc el ganivet, que no és fals! El ganivet és íntim, com t'havia dit!\n\nA prop! Ara sí que estem a prop! La María no crida, jo no dic res... i tu et quedes aquí.",
       "choices": [
         {"label": "Acabar-ho ara.", "effects": [{"flag": "motel_atac_directe", "value": true}], "action": "combat"},
-        {"label": "Fugir cap a la porta.", "next": "sortida"}
+        {"label": "Me'n vaig.", "next": "sortida"}
       ]
     },
     "deixar": {
       "speaker": "Jonatan",
-      "text": "Deixar-la anar? I qui em protegeix a mi? Tu? Tu no tens cara de protegir ningú. Tens cara de... de... de persona que paga el lloguer.\n\nJo no pago el lloguer! Jo pago amb la pistola!",
+      "text": "Deixar-la anar? I qui em protegeix a mi? Tu? Tu no tens cara de protegir ningú. Tens cara de... de... de persona que paga el lloguer.\n\nJo no pago el lloguer! Jo tinc la pistola!",
       "choices": [
-        {"label": "Torna a escoltar-me.", "next": "opcions"},
+        {"label": "Jonatan, tranquil, que trobarem una solució.", "next": "opcions"},
         {"label": "No vull sentir-te més.", "next": "sortida"}
       ]
     },
@@ -65,26 +65,26 @@
       "speaker": "Jonatan",
       "text": "Tu m'escoltes... Ningú m'escolta! L'Elías no escolta, la María escolta però plora, les parets escolten però no diuen res.\n\nTu dius que sí a tot com un amic. Els amics tenen pistol·la? No. Els amics tenen... paraules. Com jo. Tinc moltes paraules.",
       "choices": [
-        {"label": "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo responc per tu.", "condition": {"flag": "motel_desarm_fallit", "value": false}, "check": {"attr": "astucia", "min": 12}, "next": "arma_si", "next_fail": "arma_no", "effects": [{"flag": "motel_desarmat", "value": true}, {"xp": 6}], "fail_effects": [{"flag": "motel_desarm_fallit", "value": true}]},
+        {"label": "[ Astúcia 12 ] Dona'm la pistola i deixa marxar la María. Jo et defensaré.", "condition": {"flag": "motel_desarm_fallit", "value": false}, "check": {"attr": "astucia", "min": 12}, "next": "arma_si", "next_fail": "arma_no", "effects": [{"flag": "motel_desarmat", "value": true}, {"xp": 6}], "fail_effects": [{"flag": "motel_desarm_fallit", "value": true}]},
         {"label": "Quant vols pel rescat?", "next": "preu"},
         {"label": "Deixa-ho així per ara.", "next": "opcions"}
       ]
     },
     "confia_no": {
       "speaker": "Jonatan",
-      "text": "No! No em miris així! Em mires com si em volguessis treure alguna cosa! La María també em mira així, i l'Elías també, i el de la barra també!\n\nQui t'ha dit que m'escoltessis? Jo no t'ho he demanat! Surt de la meva habitació amb les teves escoltes!",
+      "text": "No! No em miris així! Em mires com si em volguessis treure alguna cosa! La María també em mira així, i l'Elías també, i el del altre dia també!\n\nQui t'ha dit que m'escoltessis? Jo no t'ho he demanat! Surt de la meva habitació amb les teves escoltes!",
       "choices": [
-        {"label": "Torna a escoltar-me.", "next": "opcions"},
+        {"label": "Jonatan, tranquil, que trobarem una solució.", "next": "opcions"},
         {"label": "No vull sentir-te més.", "next": "sortida"}
       ]
     },
     "arma_si": {
       "speaker": "Jonatan",
-      "text": "Tu responguis per mi... Tu dius que sí a tot... D'acord. D'acord! Té la pistola! Agafa-la bé, que pesa com les paraules!\n\nJo m'he quedat... jo m'he quedat el ganivet. El ganivet no pesa. El ganivet és íntim. Què fas amb la mà a la bota? Jo no faig res amb la mà a la bota...",
+      "text": "Tu em defenses... A mi... Tu dius que sí a tot... D'acord. D'acord! Té la pistola! Agafa-la bé, que pesa!\n\nJo m'he quedat... jo m'he quedat el ganivet. El ganivet no pesa. El ganivet és íntim. Què fas amb la mà a la bota? Jo no faig res amb la mà a la bota...",
       "choices": [
-        {"label": "El ganivet, no. (Li agafes el canell abans que el tregui.)", "condition": {"any": [{"flag": "motel_maria_avis", "value": true}, {"flag": "motel_elias_avis", "value": true}]}, "next": "desarmat_preparat", "effects": [{"flag": "motel_jonatan_marxa", "value": true}, {"flag": "motel_resolt", "value": true}, {"flag": "motel_maria_alliberada", "value": true}, {"xp": 6}]},
-        {"label": "Agafar la pistola.", "condition": {"all": [{"flag": "motel_maria_avis", "value": false}, {"flag": "motel_elias_avis", "value": false}]}, "next": "entrega_trampa"},
-        {"label": "Disparar-li ara que està desarmat.", "next": "execucio", "effects": [
+        {"label": "El ganivet no! [ Li agafes el canell abans que el tregui ]", "condition": {"any": [{"flag": "motel_maria_avis", "value": true}, {"flag": "motel_elias_avis", "value": true}]}, "next": "desarmat_preparat", "effects": [{"flag": "motel_jonatan_marxa", "value": true}, {"flag": "motel_resolt", "value": true}, {"flag": "motel_maria_alliberada", "value": true}, {"xp": 6}]},
+        {"label": "[ Agafar la pistola ]", "condition": {"all": [{"flag": "motel_maria_avis", "value": false}, {"flag": "motel_elias_avis", "value": false}]}, "next": "entrega_trampa"},
+        {"label": "[ Disparar-li ara que està desarmat ]", "next": "execucio", "effects": [
           {"flag": "motel_executat", "value": true},
           {"flag": "motel_resolt", "value": true},
           {"flag": "motel_maria_alliberada", "value": true}
@@ -93,7 +93,7 @@
     },
     "desarmat_preparat": {
       "speaker": "Jonatan",
-      "text": "Com saps...! Com saps el de la bota?! Només ho sap la María! I l'Elias...!\n\nD'acord! D'acord! El ganivet a terra! Jo marxo! Marxo sense res! Sense pistola, sense ganivet i sense María! Sou tots uns lladres de coses meves!",
+      "text": "Com saps...! Com saps el de la bota?! Només ho sap la María! I l'Elias...!\n\nD'acord! D'acord! El ganivet a terra! Jo marxo! Marxo sense res! Sense pistola, sense ganivet i sense María! Sou tots uns lladres de coses meves! TOTS!",
       "choices": [
         {"label": "Marxa de la meva vista.", "next": null}
       ]
@@ -134,7 +134,7 @@
       "text": "Que marxi?! Jo?! Amb la meva pistola a la mà?! Tu vols que marxi jo de casa meva? Aquesta habitació és meva! La pago amb por!\n\nNo marxo! I ara crido més fort que tu! María! Digues-li que no marxo!",
       "choices": [
         {"label": "Quant vols pel rescat?", "next": "preu"},
-        {"label": "N'hi ha prou. Et mataré.", "next": "atac_anunci"},
+        {"label": "Ja n'hi ha prou. Et mataré.", "next": "atac_anunci"},
         {"label": "No vull problemes.", "next": "sortida"}
       ]
     },
@@ -204,7 +204,7 @@
       "speaker": "Jonatan",
       "text": "No tens diners? No tens diners?! I com has entrat aquí? Amb la cara?\n\nDoncs torna quan en tinguis. Cent vint. La María no es paga amb paraules. Bé, les paraules són meves.",
       "choices": [
-        {"label": "Tornaré.", "next": null},
+        {"label": "Tornaré, no et preocupis.", "next": null},
         {"label": "Deixa'm pensar.", "next": "opcions"}
       ]
     },

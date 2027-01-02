@@ -1,10 +1,25 @@
 #!/usr/bin/env python3
-"""Editor local de textos de diàleg (fase 2 del workflow de revisió).
+"""Hub local del joc (abans: editor de diàlegs) — http://127.0.0.1:8765
 
 S'executa des de l'arrel del repo i obre el navegador a
 <http://127.0.0.1:8765>:
 
     python3 fib/tools/dialogue_editor.py [--port 8765] [--no-browser]
+
+Pestanyes:
+- **Panell**: resum (diàlegs, To Do, peticions, feedback, git).
+- **Diàlegs**: l'editor de textos de sempre (només textos, mai l'estructura).
+- **To Do**: llegeix i marca `documentation/FIB/TO DO.md` (la llista de
+  sempre de l'Obsidian) i hi afegeix entrades noves a «Pendents».
+- **Peticions**: prompts perquè l'usuari els copiï a Claude (gràfics) o a
+  un altre agent. Els agents també les creen des de la terminal:
+  `peticio --autor "OpenCode" --dest Claude --titol "..." --cos "..."`.
+- **Feedback**: el que s'escriu dins del joc amb [F8] (i manualment amb
+  `feedback --cos "..."`). Si el hub no corre, el joc deixa cada nota a
+  `tools/hub_feedback_inbox.jsonl` i el hub la fusiona en obrir la pestanya.
+
+`llista` imprimeix el resum sense servidor. Les peticions i el feedback
+viuen a `tools/hub_store.json` (un sol fitxer, fàcil de commitar/revisar).
 
 Principis:
 - Només biblioteca estàndard; només escolta a 127.0.0.1.
@@ -27,10 +42,13 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
+import threading
+import uuid
 import webbrowser
-from datetime import date
+from datetime import date, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -302,10 +320,229 @@ def mark_dialogue(stem: str, state: str, by: str) -> dict:
     return {"ok": True, "review": dr.review_of(dr.load(path))}
 
 
+# --------------------------------------------------------------- hub (panell/to-do/peticions/feedback)
+ROOT = dr.ROOT
+TODO_PATH = ROOT / "fib" / "documentation" / "FIB" / "TO DO.md"
+HUB_STORE = Path(__file__).resolve().parent / "hub_store.json"
+FEEDBACK_INBOX = Path(__file__).resolve().parent / "hub_feedback_inbox.jsonl"
+_STORE_LOCK = threading.RLock()
+TODO_RE = re.compile(r"^- \[( |x|X)\]\s+(.*)$")
+REQUEST_STATUSES = ("pendent", "en curs", "fet", "descartat")
+FEEDBACK_STATUSES = ("nou", "revisat", "fet", "descartat")
+FEEDBACK_KINDS = ("bug", "poliment", "idea", "text/lore", "altre")
+
+
+def _new_id() -> str:
+    return datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:6]
+
+
+def _now() -> str:
+    return datetime.now().isoformat(timespec="seconds")
+
+
+def _empty_store() -> dict:
+    return {"requests": [], "feedback": []}
+
+
+def load_store() -> dict:
+    if HUB_STORE.exists():
+        try:
+            data = json.loads(HUB_STORE.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                data.setdefault("requests", [])
+                data.setdefault("feedback", [])
+                return data
+        except Exception:
+            pass
+    return _empty_store()
+
+
+def save_store(data: dict) -> None:
+    tmp = HUB_STORE.with_suffix(".tmp.json")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, HUB_STORE)
+
+
+def merge_feedback_inbox(data: dict) -> bool:
+    """Fusiona les notes que el joc ha deixat a la safata (hub tancat)."""
+    if not FEEDBACK_INBOX.exists() or FEEDBACK_INBOX.stat().st_size == 0:
+        return False
+    known = {f.get("id") for f in data["feedback"]}
+    changed = False
+    for line in FEEDBACK_INBOX.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            entry = json.loads(line)
+        except Exception:
+            continue
+        if isinstance(entry, dict) and entry.get("id") not in known and str(entry.get("text", "")).strip():
+            entry.setdefault("status", "nou")
+            entry.setdefault("kind", "altre")
+            data["feedback"].append(entry)
+            changed = True
+    FEEDBACK_INBOX.write_text("", encoding="utf-8")
+    return changed
+
+
+def hub_data() -> dict:
+    with _STORE_LOCK:
+        data = load_store()
+        if merge_feedback_inbox(data):
+            save_store(data)
+        return data
+
+
+def _changed_entry(data: dict, section: str, entry_id: str, status: str,
+                   allowed: tuple) -> dict:
+    if status not in allowed:
+        raise ValueError(f"estat no admès: {status} (usa: {', '.join(allowed)})")
+    with _STORE_LOCK:
+        for entry in data[section]:
+            if entry.get("id") == entry_id:
+                entry["status"] = status
+                save_store(data)
+                return entry
+    raise KeyError(f"entrada no trobada: {entry_id}")
+
+
+def add_request(payload: dict) -> dict:
+    title = str(payload.get("title", "")).strip()
+    prompt = str(payload.get("prompt") or payload.get("body") or "").strip()
+    if not title or not prompt:
+        raise ValueError("cal un títol i el text del prompt")
+    entry = {
+        "id": str(payload.get("id") or _new_id()),
+        "created": str(payload.get("created") or _now()),
+        "author": str(payload.get("author", "")).strip() or "?",
+        "dest": str(payload.get("dest", "")).strip() or "Claude (gràfics)",
+        "title": title,
+        "prompt": prompt,
+        "context": str(payload.get("context", "")).strip(),
+        "status": "pendent",
+    }
+    with _STORE_LOCK:
+        data = hub_data()
+        data["requests"].insert(0, entry)
+        save_store(data)
+    return entry
+
+
+def add_feedback(payload: dict) -> dict:
+    text = str(payload.get("text") or payload.get("body") or "").strip()
+    if not text:
+        raise ValueError("el feedback no pot ser buit")
+    kind = str(payload.get("kind", "altre")).strip() or "altre"
+    context = payload.get("context") if isinstance(payload.get("context"), dict) else {}
+    if payload.get("context") and not isinstance(payload.get("context"), dict):
+        context = {"nota": str(payload.get("context"))}
+    entry = {
+        "id": str(payload.get("id") or _new_id()),
+        "created": str(payload.get("created") or _now()),
+        "author": str(payload.get("author", "")).strip() or "in-game [F8]",
+        "kind": kind if kind in FEEDBACK_KINDS else "altre",
+        "text": text,
+        "context": context,
+        "status": "nou",
+    }
+    with _STORE_LOCK:
+        data = hub_data()
+        data["feedback"].insert(0, entry)
+        save_store(data)
+    return entry
+
+
+def parse_todo_lines(lines: list) -> list:
+    entries, section = [], ""
+    for no, line in enumerate(lines):
+        if line.startswith("## "):
+            section = line[3:].strip()
+        m = TODO_RE.match(line)
+        if m:
+            raw = m.group(2).strip()
+            bold = re.match(r"\*\*(.+?)\*\*", raw)
+            title = bold.group(1) if bold else raw.split("—")[0].strip()
+            entries.append({"line": no, "done": m.group(1).lower() == "x",
+                            "section": section, "title": title, "text": raw})
+    return entries
+
+
+def read_todo() -> list:
+    if not TODO_PATH.exists():
+        return []
+    return parse_todo_lines(TODO_PATH.read_text(encoding="utf-8").splitlines())
+
+
+def apply_todo_toggle(lines: list, line_no: int, done: bool) -> list:
+    if not (0 <= line_no < len(lines)) or not TODO_RE.match(lines[line_no]):
+        raise ValueError(f"la línia {line_no} no és una casella del TO DO")
+    mark = "x" if done else " "
+    lines[line_no] = TODO_RE.sub(lambda m: f"- [{mark}] {m.group(2)}", lines[line_no], count=1)
+    return lines
+
+
+def toggle_todo(line_no: int, done: bool) -> dict:
+    lines = TODO_PATH.read_text(encoding="utf-8").splitlines()
+    apply_todo_toggle(lines, line_no, done)
+    TODO_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"ok": True}
+
+
+def add_todo(text: str, detail: str = "") -> dict:
+    text = text.strip()
+    if not text:
+        raise ValueError("el text del TO DO no pot ser buit")
+    lines = TODO_PATH.read_text(encoding="utf-8").splitlines()
+    entry = f"- [ ] **{text}**" + (f" — {detail.strip()}" if detail.strip() else "")
+    head = next((i for i, l in enumerate(lines) if l.strip() == "## Pendents"), None)
+    if head is None:
+        lines += ["", "## Pendents", "", entry]
+    else:
+        end = next((i for i in range(head + 1, len(lines)) if lines[i].startswith("## ")),
+                   len(lines))
+        at = end
+        while at > head + 1 and not lines[at - 1].strip():
+            at -= 1
+        lines.insert(at, entry)
+    TODO_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return {"ok": True, "entry": entry}
+
+
+def git_summary() -> dict:
+    def run(*args):
+        try:
+            return subprocess.run(["git", "-C", str(ROOT), *args],
+                                  capture_output=True, text=True, timeout=10).stdout.strip()
+        except Exception:
+            return ""
+    branch = run("rev-parse", "--abbrev-ref", "HEAD") or "?"
+    dirty = [l for l in run("status", "--porcelain").splitlines() if l.strip()]
+    return {"branch": branch, "dirty": len(dirty), "head": run("rev-parse", "--short", "HEAD")}
+
+
+def hub_summary() -> dict:
+    data = hub_data()
+    todo = read_todo()
+    dlg = list_dialogues()
+    by_state: dict = {}
+    for d in dlg:
+        by_state[d["state"]] = by_state.get(d["state"], 0) + 1
+    return {
+        "dialogues_total": len(dlg), "dialogues_by_state": by_state,
+        "todo_total": len(todo), "todo_pending": sum(1 for t in todo if not t["done"]),
+        "requests_pending": sum(1 for r in data["requests"] if r.get("status") == "pendent"),
+        "requests_total": len(data["requests"]),
+        "feedback_new": sum(1 for f in data["feedback"] if f.get("status") == "nou"),
+        "feedback_total": len(data["feedback"]),
+        "git": git_summary(),
+    }
+
+
 # --------------------------------------------------------------- HTTP
 PAGE = r"""<!doctype html>
 <html lang="ca"><head><meta charset="utf-8">
-<title>Editor de diàlegs · FIB</title>
+<title>Hub del joc · FIB</title>
 <style>
 :root{--gold:#d4a94e;--gold-dim:#8a6d2f;--bg:#111008;--panel:#1c1810;--line:#3a3220;--text:#e8e0cc;--dim:#a89a7d}
 *{box-sizing:border-box}
@@ -340,16 +577,52 @@ button:hover{border-color:var(--gold)}
 #toast.bad{background:#3a1414;border-color:#9a4a4a;color:#f2d2d2}
 #errbox{color:#f0b9b9;white-space:pre-wrap;margin:10px 0}
 .warn{color:#e8cf8f;font-size:13.5px;white-space:pre-wrap}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap}
+nav.tabs button{background:#14110a}
+nav.tabs button.sel{background:var(--gold);color:#14110a;border-color:var(--gold);font-weight:bold}
+nav.tabs .badge{background:#7a2e2e;color:#fff;border-radius:9px;padding:0 7px;font-size:12px;margin-left:5px}
+.tabpage{display:none}.tabpage.sel{display:block}
+.sheet{max-width:1000px;padding:18px 22px 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+.stat b{display:block;font-size:26px;color:var(--gold)}
+.stat span{color:var(--dim);font-size:13px}
+form.card{display:grid;gap:8px}
+form.card label{font-size:12.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.kv{font-size:12.5px;color:var(--dim);white-space:pre-wrap}
+pre.prompt{background:#0d0b07;border:1px solid var(--line);border-radius:4px;padding:10px;white-space:pre-wrap;font:13.5px/1.5 ui-monospace,monospace}
+.todoitem{display:flex;gap:10px;align-items:flex-start}
+.todoitem input{margin-top:5px;transform:scale(1.25);accent-color:var(--gold)}
+.todoitem.done .tt{text-decoration:line-through;color:var(--dim)}
 </style></head>
 <body>
-<header><h1>EDITOR DE DIÀLEGS</h1>
-<span style="color:var(--dim)">Textos sí · estructura no. Es desa al JSON conservant el format.</span>
+<header><h1>HUB DEL JOC · FIB</h1>
+<nav class="tabs" id="tabs">
+<button data-tab="panel" class="sel">Panell</button>
+<button data-tab="dialogues">Diàlegs</button>
+<button data-tab="todo">To Do<span class="badge" id="badgeTodo" style="display:none"></span></button>
+<button data-tab="requests">Peticions<span class="badge" id="badgeReq" style="display:none"></span></button>
+<button data-tab="feedback">Feedback<span class="badge" id="badgeFb" style="display:none"></span></button>
+</nav>
 <span style="flex:1"></span>
+<span id="dlgActions" class="row" style="display:none">
 <label style="color:var(--dim)">El teu nom <input id="by" size="12"></label>
 <button id="btnSave">Desa</button>
 <button id="btnReviewed">✓ Revisat</button>
-<button id="btnPending">Torna a pendent</button></header>
-<div id="layout">
+<button id="btnPending">Torna a pendent</button></span></header>
+<section id="tab-panel" class="tabpage sel"><div class="sheet">
+<h2>Panell</h2><p style="color:var(--dim)">L'estat del projecte d'un cop d'ull. Es refresca sol cada 30 s.</p>
+<div class="grid" id="summaryGrid"></div>
+<h3>Comandes útils</h3><pre class="prompt"># Deixar una petició per a Claude (des d'una sessió d'agent):
+python3 fib/tools/dialogue_editor.py peticio --autor "OpenCode" --dest Claude --titol "X" --cos "prompt..."
+# Feedback manual / resum sense servidor:
+python3 fib/tools/dialogue_editor.py feedback --cos "..." --kind bug
+python3 fib/tools/dialogue_editor.py llista
+# Dins del joc: [F8] obre la pantalla de feedback (també sense hub obert:
+# deixa la nota a tools/hub_feedback_inbox.jsonl perquè es fusioni aquí).</pre>
+</div></section>
+<section id="tab-dialogues" class="tabpage"><div id="layout">
 <aside id="side"><div class="filters">
 <input id="q" placeholder="Cercar nom o id…">
 <select id="zoneF"></select><select id="stateF">
@@ -359,7 +632,33 @@ button:hover{border-color:var(--gold)}
 <span id="count" style="color:var(--dim);font-size:13px"></span></div>
 <div id="list"></div></aside>
 <main id="main"><p style="color:var(--dim)">Tria un diàleg de la llista.</p></main>
-</div><div id="toast"></div>
+</div></section>
+<section id="tab-todo" class="tabpage"><div class="sheet">
+<h2>To Do</h2><p style="color:var(--dim)">Sincronitzat amb <code>documentation/FIB/TO DO.md</code> — marcar aquí marca allà.</p>
+<form class="card" id="todoForm"><label>Nova tasca (títol)</label><input id="todoText" required>
+<label>Detall (opcional)</label><input id="todoDetail">
+<button type="submit">＋ Afegeix a «Pendents»</button></form>
+<div class="row"><input id="todoQ" placeholder="Cercar…">
+<select id="todoF"><option value="pending">Pendents</option><option value="done">Fets</option><option value="all">Tots</option></select>
+<span id="todoCount" style="color:var(--dim)"></span></div>
+<div id="todoList" style="margin-top:12px"></div></div></section>
+<section id="tab-requests" class="tabpage"><div class="sheet">
+<h2>Peticions</h2><p style="color:var(--dim)">Prompts perquè l'usuari els copiï a Claude (gràfics) o a un altre agent. Els agents també les deixen amb la comanda <code>peticio</code>.</p>
+<form class="card" id="reqForm">
+<div class="row"><label>Autor <input id="reqAuthor" size="16" placeholder="OpenCode / Muse…"></label>
+<label>Destí <select id="reqDest"><option>Claude (gràfics)</option><option>OpenCode (codi)</option><option>DeepSeek</option><option>Usuari</option></select></label></div>
+<label>Títol</label><input id="reqTitle" required>
+<label>Prompt</label><textarea id="reqPrompt" rows="6" required></textarea>
+<label>Context (opcional: fitxers, mides, referències)</label><textarea id="reqContext" rows="3"></textarea>
+<button type="submit">＋ Deixa la petició</button></form>
+<div id="reqList" style="margin-top:12px"></div></div></section>
+<section id="tab-feedback" class="tabpage"><div class="sheet">
+<h2>Feedback</h2><p style="color:var(--dim)">Notes escrites dins del joc amb [F8] (i les manuals de la terminal). Botó «Copia el prompt» per passar-les a l'agent que ho hagi d'arreglar.</p>
+<div class="row"><input id="fbQ" placeholder="Cercar…">
+<select id="fbF"><option value="nou">Nous</option><option value="revisat">Revisats</option><option value="fet">Fets</option><option value="descartat">Descartats</option><option value="all">Tots</option></select>
+<button id="fbRefresh">⟳ Refresca</button></div>
+<div id="fbList" style="margin-top:12px"></div></div></section>
+<div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s);
 let all=[], current=null, dirty=false;
@@ -482,6 +781,102 @@ fetch('/api/dialogues').then(r=>r.json()).then(x=>{
   for(const [id,label] of Object.entries(x.zones)){const o=el('option','',label);o.value=id;zf.append(o)}
   renderList();
 });
+// ---------------------------------------------------------- hub
+let activeTab='panel', todoEntries=[], reqs=[], fbs=[];
+const REQ_ST=['pendent','en curs','fet','descartat'], FB_ST=['nou','revisat','fet','descartat'];
+function postJSON(url,obj){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)}).then(r=>r.json())}
+function setBadge(id,n){const b=$(id);b.style.display=n>0?'':'none';b.textContent=n}
+function showTab(name){
+  activeTab=name;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('sel',b.dataset.tab===name));
+  document.querySelectorAll('.tabpage').forEach(s=>s.classList.toggle('sel',s.id==='tab-'+name));
+  $('#dlgActions').style.display=name==='dialogues'?'flex':'none';
+  ({panel:loadSummary,todo:loadTodo,requests:loadRequests,feedback:loadFeedback,dialogues:()=>{}})[name]();
+}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+const tabFromHash=()=>{const h=location.hash.replace('#','');if(['panel','dialogues','todo','requests','feedback'].includes(h))showTab(h)};
+window.addEventListener('hashchange',tabFromHash);
+function stat(grid,label,value,sub){const c=el('div','stat');c.append(el('b','',String(value)),el('span','',label+(sub?' — '+sub:'')));grid.append(c)}
+function loadSummary(){
+  fetch('/api/summary').then(r=>r.json()).then(s=>{
+    const g=$('#summaryGrid');g.textContent='';
+    stat(g,'Diàlegs pendents de revisió',s.dialogues_by_state.pending||0,s.dialogues_total+' en total');
+    stat(g,'To Do pendents',s.todo_pending,s.todo_total+' entrades');
+    stat(g,'Peticions per enviar',s.requests_pending,s.requests_total+' en total');
+    stat(g,'Feedback nou',s.feedback_new,s.feedback_total+' en total');
+    stat(g,'Git ('+s.git.branch+')',s.git.dirty+' sense commitar',s.git.head);
+    setBadge('#badgeTodo',s.todo_pending);setBadge('#badgeReq',s.requests_pending);setBadge('#badgeFb',s.feedback_new);
+  }).catch(()=>{});
+}
+function copyText(txt,msg){navigator.clipboard.writeText(txt).then(()=>toast(msg||'Copiat al porta-retalls.')).catch(()=>toast('Cal seleccionar i copiar manualment.',true))}
+function statusSelect(value,opts,onchange){
+  const sel=el('select');for(const o of opts){const op=el('option','',o);op.value=o;if(o===value)op.selected=true;sel.append(op)}
+  sel.onchange=()=>onchange(sel.value);return sel;
+}
+// To Do
+function loadTodo(){
+  fetch('/api/todo').then(r=>r.json()).then(x=>{todoEntries=x.entries;renderTodo()});
+}
+function renderTodo(){
+  const q=$('#todoQ').value.toLowerCase(),f=$('#todoF').value,list=$('#todoList');list.textContent='';let n=0;
+  for(const t of todoEntries){
+    if(f==='pending'&&t.done)continue; if(f==='done'&&!t.done)continue;
+    if(q&&!(t.title+' '+t.text).toLowerCase().includes(q))continue;
+    n++;
+    const card=el('div','card todoitem'+(t.done?' done':''));const cb=el('input');cb.type='checkbox';cb.checked=t.done;
+    cb.onchange=()=>postJSON('/api/todo',{action:'toggle',line:t.line,done:cb.checked}).then(d=>{if(d.error){toast(d.error,true);loadTodo()}else{toast(t.done?'Reoberta.':'Marcada com a feta.');loadTodo();loadSummary()}});
+    const body=el('div');body.append(el('div','tt',t.title),el('div','kv',t.text.replace(/\*\*/g,'')+(t.section?'\n§ '+t.section:'')));card.append(cb,body);list.append(card);
+  }
+  $('#todoCount').textContent=n+' entrades';
+}
+$('#todoQ').addEventListener('input',renderTodo);$('#todoF').addEventListener('change',renderTodo);
+$('#todoForm').onsubmit=e=>{e.preventDefault();postJSON('/api/todo',{action:'add',text:$('#todoText').value,detail:$('#todoDetail').value}).then(d=>{if(d.error)toast(d.error,true);else{toast('Afegida al TO DO.');$('#todoText').value='';$('#todoDetail').value='';loadTodo();loadSummary()}})};
+// Peticions
+function reqPromptText(r){
+  return 'DESTÍ: '+r.dest+'\nTÍTOL: '+r.title+'\nAUTOR DE LA PETICIÓ: '+r.author+' ('+r.created+')\n'+
+  (r.context?'CONTEXT:\n'+r.context+'\n':'')+'\nPROMPT:\n'+r.prompt+
+  '\n\nRecorda el protocol del projecte (FIB/Underground): la part gràfica es fa al generador .py (mai retocant el GLB a mà) i OpenCode integra el codi.';
+}
+function loadRequests(){fetch('/api/requests').then(r=>r.json()).then(x=>{reqs=x.requests;renderRequests()})}
+function renderRequests(){
+  const list=$('#reqList');list.textContent='';
+  if(!reqs.length)list.append(el('p','','Sense peticions. Deixa\'n una amb el formulari o amb la comanda «peticio».'));
+  for(const r of reqs){
+    const card=el('div','card');card.append(el('h3','',r.title));
+    card.append(el('div','kv',r.dest+' · de '+r.author+' · '+r.created+(r.context?'\nContext: '+r.context:'')));
+    card.append(el('pre','prompt',r.prompt));
+    const row=el('div','row');
+    const cp=el('button','','⧉ Copia el prompt');cp.onclick=()=>copyText(reqPromptText(r));
+    row.append(cp,statusSelect(r.status,REQ_ST,st=>postJSON('/api/requests/status',{id:r.id,status:st}).then(()=>{toast('Estat actualitzat.');loadRequests();loadSummary()})));
+    card.append(row);list.append(card);
+  }
+}
+$('#reqForm').onsubmit=e=>{e.preventDefault();postJSON('/api/requests',{author:$('#reqAuthor').value,dest:$('#reqDest').value,title:$('#reqTitle').value,prompt:$('#reqPrompt').value,context:$('#reqContext').value}).then(d=>{if(d.error)toast(d.error,true);else{toast('Petició desada.');e.target.reset();loadRequests();loadSummary()}})};
+// Feedback
+function fbPromptText(f){
+  const ctx=f.context&&Object.keys(f.context).length?'\nCONTEXT (del joc): '+JSON.stringify(f.context):'';
+  return 'Feedback escrit dins del joc ('+f.kind+', '+f.created+'):'+ctx+'\n\n'+f.text+'\n\nInvestiga-ho al codi, fes el canvi mínim que calgui i marca el feedback com a «fet» al hub.';
+}
+function loadFeedback(){fetch('/api/feedback').then(r=>r.json()).then(x=>{fbs=x.feedback;renderFeedback()})}
+function renderFeedback(){
+  const q=$('#fbQ').value.toLowerCase(),f=$('#fbF').value,list=$('#fbList');list.textContent='';let n=0;
+  for(const fb of fbs){
+    if(f!=='all'&&fb.status!==f)continue;
+    if(q&&!(fb.text+' '+fb.kind).toLowerCase().includes(q))continue;
+    n++;
+    const card=el('div','card');card.append(el('h3','',fb.kind+' · '+fb.created));
+    card.append(el('pre','prompt',fb.text));
+    if(fb.context&&Object.keys(fb.context).length)card.append(el('div','kv','Context: '+JSON.stringify(fb.context)));
+    const row=el('div','row');const cp=el('button','','⧉ Copia el prompt');cp.onclick=()=>copyText(fbPromptText(fb));
+    row.append(cp,statusSelect(fb.status,FB_ST,st=>postJSON('/api/feedback/status',{id:fb.id,status:st}).then(()=>{toast('Estat actualitzat.');loadFeedback();loadSummary()})));
+    card.append(row);list.append(card);
+  }
+  if(!n)list.append(el('p','','Res aquí amb aquest filtre.'));
+}
+$('#fbQ').addEventListener('input',renderFeedback);$('#fbF').addEventListener('change',renderFeedback);
+$('#fbRefresh').onclick=loadFeedback;
+showTab('panel');tabFromHash();
+setInterval(()=>{if(activeTab==='panel')loadSummary();else if(activeTab==='feedback')loadFeedback();else if(activeTab==='requests')loadRequests();else if(activeTab==='todo')loadTodo()},30000);
 </script></body></html>"""
 
 
@@ -525,6 +920,15 @@ class Handler(BaseHTTPRequestHandler):
                     self._json(404, {"error": "diàleg no trobat"})
                 else:
                     self._json(200, project(stem))
+            elif parsed.path == "/api/summary":
+                self._json(200, hub_summary())
+            elif parsed.path == "/api/todo":
+                self._json(200, {"entries": read_todo()})
+            elif parsed.path == "/api/requests":
+                self._json(200, {"requests": hub_data()["requests"]})
+            elif parsed.path == "/api/feedback":
+                self._json(200, {"feedback": hub_data()["feedback"],
+                                 "kinds": list(FEEDBACK_KINDS)})
             else:
                 self._json(404, {"error": "ruta no trobada"})
         except Exception as exc:  # l'editor no ha de caure mai en silenci
@@ -547,6 +951,28 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 self._json(200, mark_dialogue(stem, str(body.get("state", "")),
                                               str(body.get("by", ""))))
+            elif parsed.path == "/api/todo":
+                body = self._body()
+                if body.get("action") == "add":
+                    self._json(200, add_todo(str(body.get("text", "")),
+                                             str(body.get("detail", ""))))
+                else:
+                    self._json(200, toggle_todo(int(body.get("line", -1)),
+                                                bool(body.get("done", False))))
+            elif parsed.path == "/api/requests":
+                self._json(200, {"ok": True, "entry": add_request(self._body())})
+            elif parsed.path == "/api/requests/status":
+                body = self._body()
+                entry = _changed_entry(hub_data(), "requests", str(body.get("id", "")),
+                                       str(body.get("status", "")), REQUEST_STATUSES)
+                self._json(200, {"ok": True, "entry": entry})
+            elif parsed.path == "/api/feedback":
+                self._json(200, {"ok": True, "entry": add_feedback(self._body())})
+            elif parsed.path == "/api/feedback/status":
+                body = self._body()
+                entry = _changed_entry(hub_data(), "feedback", str(body.get("id", "")),
+                                       str(body.get("status", "")), FEEDBACK_STATUSES)
+                self._json(200, {"ok": True, "entry": entry})
             else:
                 self._json(404, {"error": "ruta no trobada"})
         except (ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
@@ -594,12 +1020,77 @@ def self_test() -> int:
     out2 = apply_text_edits(raw, edits)
     assert json.loads(out2)["nodes"]["fi"]["text"] == "Fins aviat."
     assert "speaker" not in json.loads(out2)["nodes"]["fi"]
+    # Hub: el parseig del TO DO i el canvi de casella no toquen la resta.
+    todo_lines = ["## Pendents", "", "- [ ] **Fer X** — detall", "- [x] Fet Y", "text pla"]
+    entries = parse_todo_lines(todo_lines)
+    assert len(entries) == 2 and entries[0]["title"] == "Fer X" and entries[1]["done"]
+    apply_todo_toggle(todo_lines, 2, True)
+    assert todo_lines[2].startswith("- [x] **Fer X**") and todo_lines[4] == "text pla"
+    raised = False
+    try:
+        apply_todo_toggle(todo_lines, 4, True)
+    except ValueError:
+        raised = True
+    assert raised, "marcar una línia que no és casella ha de fallar"
+    for payload in ({"title": "", "prompt": "x"},):
+        raised = False
+        try:
+            add_request(payload)
+        except ValueError:
+            raised = True
+        assert raised
+    raised = False
+    try:
+        add_feedback({"text": "  "})
+    except ValueError:
+        raised = True
+    assert raised
     print("self-test OK: només canvien els literals demanats; l'estructura queda intacta.")
     return 0
 
 
+def cli_hub(argv: list) -> int | None:
+    """Verbs de terminal per als agents (sense servidor). None = mode servidor."""
+    if not argv or argv[0] not in ("peticio", "feedback", "llista", "todo-add"):
+        return None
+    verb, rest = argv[0], argv[1:]
+    opts: dict = {}
+    i = 0
+    while i < len(rest):
+        if rest[i].startswith("--") and i + 1 < len(rest):
+            opts[rest[i][2:]] = rest[i + 1]
+            i += 2
+        else:
+            i += 1
+    try:
+        if verb == "peticio":
+            entry = add_request({"author": opts.get("autor", "agent"), "dest": opts.get("dest", "Claude (gràfics)"),
+                                 "title": opts.get("titol", opts.get("title", "")), "prompt": opts.get("cos", opts.get("prompt", "")),
+                                 "context": opts.get("context", "")})
+            print(f"Petició {entry['id']} desada per a {entry['dest']}: {entry['title']}")
+        elif verb == "feedback":
+            entry = add_feedback({"author": opts.get("autor", "terminal"), "kind": opts.get("kind", "altre"),
+                                  "text": opts.get("cos", opts.get("text", ""))})
+            print(f"Feedback {entry['id']} desat ({entry['kind']}).")
+        elif verb == "todo-add":
+            print(add_todo(opts.get("titol", opts.get("text", "")), opts.get("detall", opts.get("detail", "")))["entry"])
+        else:  # llista
+            s = hub_summary()
+            print(f"Diàlegs: {s['dialogues_total']} ({s['dialogues_by_state']})")
+            print(f"To Do: {s['todo_pending']}/{s['todo_total']} pendents · Peticions: {s['requests_pending']} pendents · "
+                  f"Feedback: {s['feedback_new']} nous")
+            print(f"Git: {s['git']['branch']} @{s['git']['head']} ({s['git']['dirty']} sense commitar)")
+    except (ValueError, KeyError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Editor local de textos de diàleg")
+    cli_result = cli_hub(sys.argv[1:])
+    if cli_result is not None:
+        return cli_result
+    parser = argparse.ArgumentParser(description="Hub local de FIB (diàlegs, To Do, peticions, feedback)")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
     parser.add_argument("--self-test", action="store_true",
@@ -609,7 +1100,7 @@ def main() -> int:
         return self_test()
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     url = f"http://127.0.0.1:{args.port}/"
-    print(f"Editor de diàlegs a {url} (Ctrl+C per sortir)")
+    print(f"Hub de FIB a {url} (Ctrl+C per sortir)")
     if not args.no_browser:
         webbrowser.open(url)
     try:
