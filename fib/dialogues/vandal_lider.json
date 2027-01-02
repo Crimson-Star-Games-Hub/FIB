@@ -220,6 +220,9 @@
 	  "speaker": "Javier",
 	  "no_drone_topic": true,
 	  "text": "Ja és nostre. En Carlos ha caigut, el Sargento ha caigut mort i l'ajuntament torna a ser dels Vàndalos, com abans.\n\nTu t'has guanyat el teu lloc, però sé que no et quedaràs. Pren això i que sàpigues que has corregit una gran injustícia que portava ferint-nos més d'una dècada.",
+	  "text_variants": [
+		{"condition": {"all": [{"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]}, "text": "Ja és nostre. En Carlos ha caigut, el Sargento ha caigut mort i l'ajuntament torna a ser dels Vàndalos, com abans.\n\nTu t'has guanyat el teu lloc, però sé que no et quedaràs. Pren això i que sàpigues que has corregit una gran injustícia que portava ferint-nos més d'una dècada.\n\nI el vostre Alcalde no ha anat gaire lluny. Diuen que seu a la porta de la Venta del Contador, al port, i que no s'aixeca.\n\nPuja-hi i mira-ho, si vols. Jo ja he brindat."}
+	  ],
 	  "effects": [
 		{"flag": "govern_raso", "value": "vandalo"},
 		{"flag": "successio_resolta", "value": true},
@@ -227,15 +230,20 @@
 		{"claim_quest_reward": "successio"}
 	  ],
 	  "choices": [
-		{"label": "Que quedi escrit.", "action": "epilogue", "epilogue": "vandalo"}
+		{"label": "Que quedi escrit.", "condition": {"any": [{"flag": "alcalde_emboscat", "value": false}, {"flag": "alcalde_mort"}, {"flag": "alcalde_noticia"}]}, "action": "epilogue", "epilogue": "vandalo"},
+		{"label": "Que quedi escrit.", "condition": {"all": [{"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]}, "effects": [{"flag": "alcalde_noticia"}], "action": "epilogue", "epilogue": "vandalo"}
 	  ]
 	},
 	"javier_post": {
 	  "no_drone_topic": true,
 	  "speaker": "Javier",
 	  "text": "El Raso ja sap qui mana. I tu ja no tens res a fer aquí.",
+	  "text_variants": [
+		{"condition": {"all": [{"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]}, "text": "El Raso ja sap qui mana. I tu ja no tens res a fer aquí.\n\nI el vostre Alcalde no ha anat gaire lluny. Diuen que seu a la porta de la Venta del Contador, al port, i que no s'aixeca.\n\nPuja-hi i mira-ho, si vols. Jo ja he brindat."}
+	  ],
 	  "choices": [
-		{"label": "Adéu.", "next": null}
+		{"label": "Adéu.", "condition": {"any": [{"flag": "alcalde_emboscat", "value": false}, {"flag": "alcalde_mort"}, {"flag": "alcalde_noticia"}]}, "next": null},
+		{"label": "Hi aniré.", "condition": {"all": [{"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]}, "effects": [{"flag": "alcalde_noticia"}], "next": null}
 	  ]
 	},
 	"javier_espera_carlos": {

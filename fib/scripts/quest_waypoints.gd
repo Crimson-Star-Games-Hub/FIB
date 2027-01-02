@@ -47,14 +47,23 @@ const WAYPOINTS := {
 	"contracte_ga": {
 		"destruir": {"map": "bunker", "floor": 0, "x": 0.0, "z": -24.0, "label": "Inhibidor"},
 	},
+	"riba_nord": {
+		"control": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -62.0, "label": "Control Norte",
+			"variants": {"marxa_costat_horda": {"x": 46.0, "z": -80.0, "label": "Control Norte"}}},
+		"informar": {"map": "zaragoza", "floor": 0, "x": -36.0, "z": 4.5, "label": "Capitana Gascón",
+			"variants": {"marxa_costat_horda": {"x": 50.6, "z": -131.0, "label": "Capatàs Rejón"}}},
+	},
 	"marxa_ebre": {
 		"triar_costat": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
 		"escaramussa": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
 		"subministrar": {"map": "zaragoza", "floor": 0, "x": -36.0, "z": 4.5, "label": "Capitana Gascón",
-			"variants": {"marxa_costat_horda": {"x": 50.0, "z": -70.0, "label": "Capatàs Rejón"}}},
+			"variants": {"marxa_costat_horda": {"x": 50.6, "z": -95.0, "label": "Capatàs Rejón"}}},
 	},
 	"batalla_presa": {
 		"vencer": {"map": "zaragoza", "floor": 0, "x": -28.2, "z": 2.0, "label": "Sala de turbines"},
+		"raid_polvora": {"map": "zaragoza", "floor": 0, "x": 8.0, "z": -96.6, "label": "Pólvora de la Horda"},
+		"raid_metge": {"map": "zaragoza", "floor": 0, "x": 8.0, "z": -117.2, "label": "Metge de la Horda"},
+		"raid_aigua": {"map": "zaragoza", "floor": 0, "x": -51.6, "z": -112.4, "label": "Aigua de la Horda"},
 		"decidir": {"map": "zaragoza", "floor": 0, "x": -35.6, "z": -1.3, "label": "Quadre general"},
 	},
 	"gesta_puerto": {
@@ -376,6 +385,16 @@ static func markers_for_map(quest_id: StringName, map_id: String, floor: int, qm
 		if int(wp.get("floor", 0)) != floor:
 			continue
 		out.append(wp)
+	return out
+
+
+## Llocs del mapa provincial on la missió té objectius pendents.
+static func locations_for(quest_id: StringName, qm = null) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for wp in pending_for(quest_id, qm):
+		var place := ProvincialMapData.location_for_map_id(String(wp.get("map", "")))
+		if place != &"" and not place in out:
+			out.append(place)
 	return out
 
 

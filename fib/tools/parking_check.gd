@@ -29,7 +29,12 @@ func _run() -> void:
 	var trip: GDScript = load("res://scripts/travel/road_trip.gd")
 	var trans: GDScript = load("res://scripts/scene_transitions.gd")
 	var types: Dictionary = load("res://scripts/travel/vehicle_catalog.gd").get_script_constant_map()["TYPES"]
-	var place := String(map.location(StringName(args[0]))["scene_id"])
+	# Val el lloc del mapa o directament el d'una fitxa (l'Aljafería no té fila pròpia al mapa).
+	var place := String(map.location(StringName(args[0])).get("scene_id", args[0]))
+	# La resta d'arguments `flag=...` s'activen abans de muntar l'escena.
+	for arg in args.slice(1):
+		if arg.begins_with("flag="):
+			(root.get_node("DialogueManager").get("flags") as Dictionary)[arg.trim_prefix("flag=")] = true
 	var scene: Node3D = load(trans.scene_path(place)).instantiate()
 	root.add_child(scene)
 	current_scene = scene
@@ -47,8 +52,9 @@ func _run() -> void:
 			var size: Array = load("res://scripts/reserva_assets.gd").catalog()[types[id]["model"]]["mida"]
 			bad += _check("%s, %s" % [args[0], id], found, Vector3(size[0], size[1], size[2]), wreck.find_children("*", "CollisionObject3D", true, false))
 	print("%s: %d places, %d problemes" % [args[0], spots.size(), bad])
-	if args.size() > 1:
-		await _photo(scene, spots, args[1])
+	var photos: Array = Array(args).slice(1).filter(func(arg: String) -> bool: return not arg.begins_with("flag="))
+	if not photos.is_empty():
+		await _photo(scene, spots, photos[0])
 	quit(0 if bad == 0 else 1)
 
 

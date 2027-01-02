@@ -4,7 +4,7 @@ tags: [ubicació, missions, viatges]
 
 # Venta del Contador
 
-Casa de camí al port, a mig camí entre Ciudad Caos i Granada. És de la província de Ciudad Caos, però tan lluny que al mapa global surt com a punt propi. S'hi va amb vehicle o amb la caravana, que hi para. A peu, no.
+Casa de camí al port, a mig camí entre Ciudad Caos i Granada. Surt al mapa de la província de Ciudad Caos, i no al global. S'hi va amb vehicle, amb la caravana, que hi para, o a peu: són uns 110 km i cinc o sis racions.
 
 És on mor l'Alcalde (vegeu [[Missions principals]]). Abans del setge és una venta oberta: la **ventera** ven vi, sopa i benes. Ningú no sap per a qui comptava el Contador que li dona nom.
 
@@ -20,7 +20,7 @@ Casa de camí al port, a mig camí entre Ciudad Caos i Granada. És de la proví
 |---|---|
 | cap | Casa oberta, la ventera a dins |
 | `alcalde_emboscat` | Tres androides a terra, mobles apilats contra el forat de la paret, sang i l'Alcalde assegut a la porta. La ventera escombra a fora |
-| `alcalde_enterrat` | La tomba és sota els xiprers; a la porta ja no hi ha ningú. Si no havies agafat les seves coses, la ventera avisa abans |
+| `alcalde_enterrat` | La tomba és sota els xiprers; a la porta ja no hi ha ningú. Si no havies agafat l'itinerari, la ventera te'l dona: sense ell la trama no continua |
 
 Mentre el jugador és a la venta, el setge no passa: es resol quan se'n va.
 
@@ -31,6 +31,7 @@ Mentre el jugador és a la venta, el setge no passa: es resol quan se'n va.
 | Fitxa (mapa, arribada, parada, aparcament) | `scripts/locations/venta_contador.gd` |
 | Edifici i terreny | `scripts/travel/road/lloc_venta_contador.gd` (taula de `road_world.gd`) |
 | Gent | `scripts/venta_contador_spawner.gd` |
+| Traginer que en porta la notícia a El Raso | `scripts/raso_port_carter.gd`, diàleg `traginer_port` |
 | Restes del setge | `scripts/venta_contador_siege.gd` |
 | Diàlegs | `ventera`, `alcalde_rastre`, `venta_maquina`, `venta_dins` |
 | El que es veu passant | `travel_events/venta_del_port.json` |
@@ -38,4 +39,4 @@ Mentre el jugador és a la venta, el setge no passa: es resol quan se'n va.
 
 ## Com es fa un lloc a mig camí
 
-Dins `LOCATIONS` de `provincial_map_data.gd`, el camp `global` diu on és al mapa global: aleshores surt com a punt propi i les distàncies es compten des d'allà. `stop: true` hi fa parar la caravana. La resta és una fitxa normal ([[Afegir una ubicació nova]]).
+Dins `LOCATIONS` de `provincial_map_data.gd`, el camp `global` diu on és de debò, en coordenades del mapa global, i les distàncies es compten des d'allà. Només surt al mapa de la seva província; durant un viatge, el mapa animat sí que en dibuixa el punt. `stop: true` hi fa parar la caravana. La resta és una fitxa normal ([[Afegir una ubicació nova]]).

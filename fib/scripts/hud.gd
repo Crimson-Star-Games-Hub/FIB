@@ -686,6 +686,10 @@ func _on_cheats_closed() -> void:
 # --- Feedback (F8) --------------------------------------------------------------
 
 func _toggle_feedback() -> void:
+	# Com amb _character: si la pantalla no s'ha arribat a crear (p. ex. un
+	# error abans a _ready), F8 no ha de fer saltar un error sobre un nul.
+	if _feedback_screen == null:
+		return
 	if _feedback_screen.visible:
 		_on_feedback_closed()
 	else:
@@ -1120,7 +1124,7 @@ func _quest_text() -> String:
 			pending.append(obj)
 	if visible.size() > 5:
 		line += "  (%d/%d)" % [visible.size() - pending.size(), visible.size()]
-	elif pending.size() <= 3:
+	elif pending.size() <= 4:
 		# Poques passes pendents: es mostren totes (amb els opcionals marcats),
 		# perquè el jugador vegi el camí complet d'un cop d'ull.
 		var parts: Array[String] = []

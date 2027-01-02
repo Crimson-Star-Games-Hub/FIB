@@ -16,7 +16,7 @@ static func to_place(from_id: StringName, to_id: StringName) -> Dictionary:
 	GameState.discover_provincial_location(to_id)
 	GameState.set_pending_arrival(PDATA.travel_arrival(from_id, to_id))
 	var data := PDATA.location(to_id)
-	return {"ok": true, "reason": "", "scene_path": SceneTransitions.scene_path(String(data["scene_id"])),
+	return {"ok": true, "reason": "", "scene_path": SceneTransitions.scene_path(PDATA.entry_scene(to_id)),
 		"title": String(data["travel_title"])}
 
 

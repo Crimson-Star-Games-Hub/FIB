@@ -128,14 +128,14 @@ func divert(place: StringName) -> void:
 	var data := PDATA.location(place)
 	if kind() == VEHICLE:
 		GameState.vehicles.add_litres(mode, litres * left)
-		var spot := RoadTrip.free_spot(String(data["scene_id"]), mode)
-		GameState.vehicles.park(mode, String(data["scene_id"]), spot["position"], spot["yaw"])
+		var spot := RoadTrip.free_spot(PDATA.entry_scene(place), mode)
+		GameState.vehicles.park(mode, PDATA.entry_scene(place), spot["position"], spot["yaw"])
 	var back := floori(rations * left)
 	if back > 0:
 		GameState.add_item(ItemDB.racio(), back)
 	GameState.discover_provincial_location(place)
 	result = {"ok": true, "arrival": PDATA.travel_arrival(from, place),
-		"scene_path": SceneTransitions.scene_path(String(data["scene_id"])), "title": String(data["travel_title"])}
+		"scene_path": SceneTransitions.scene_path(PDATA.entry_scene(place)), "title": String(data["travel_title"])}
 	GameState.set_pending_arrival(result["arrival"])
 	to = place
 	km = roundi(km * at)

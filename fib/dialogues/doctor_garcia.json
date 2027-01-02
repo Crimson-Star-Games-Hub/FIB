@@ -421,6 +421,9 @@
 	"successio_garcia_final": {
 	  "speaker": "Doctor Garcia",
 	  "text": "En Javier ha acceptat? Beneït sigui. Llavors avui mateix redactem la treva amb el consell.\n\nPren això: no et farà immortal, però sí que t'ajudarà a arribar a Ciudad Caos d'una peça.",
+	  "text_variants": [
+		{"condition": {"all": [{"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]}, "text": "En Javier ha acceptat? Beneït sigui. Llavors avui mateix redactem la treva amb el consell.\n\nPren això: no et farà immortal, però sí que t'ajudarà a arribar a Ciudad Caos d'una peça.\n\nHa baixat un traginer demanant un metge per a la Venta del Contador, al port. Un home de ciutat, amb sabates bones, assegut a la porta.\n\nPel que explica, no hi cal cap metge. Però algú hi hauria d'anar."}
+	  ],
 	  "effects": [
 		{"flag": "govern_raso", "value": "garcia"},
 		{"flag": "successio_resolta", "value": true},
@@ -428,7 +431,8 @@
 		{"claim_quest_reward": "successio"}
 	  ],
 	  "choices": [
-		{"label": "Que quedi escrit.", "action": "epilogue", "epilogue": "garcia"}
+		{"label": "Que quedi escrit.", "condition": {"any": [{"flag": "alcalde_emboscat", "value": false}, {"flag": "alcalde_mort"}, {"flag": "alcalde_noticia"}]}, "action": "epilogue", "epilogue": "garcia"},
+		{"label": "Que quedi escrit.", "condition": {"all": [{"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]}, "effects": [{"flag": "alcalde_noticia"}], "action": "epilogue", "epilogue": "garcia"}
 	  ]
 	},
 	"successio_garcia_sense_vandals": {
@@ -463,8 +467,12 @@
 	"successio_post": {
 	  "speaker": "Doctor Garcia",
 	  "text": "El Raso ha canviat d'amo. Només espero que el nou govern duri.",
+	  "text_variants": [
+		{"condition": {"all": [{"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]}, "text": "El Raso ha canviat d'amo. Només espero que el nou govern duri.\n\nHa baixat un traginer demanant un metge per a la Venta del Contador, al port. Un home de ciutat, amb sabates bones, assegut a la porta.\n\nPel que explica, no hi cal cap metge. Però algú hi hauria d'anar."}
+	  ],
 	  "choices": [
-		{"label": "Adéu.", "next": null}
+		{"label": "Adéu.", "condition": {"any": [{"flag": "alcalde_emboscat", "value": false}, {"flag": "alcalde_mort"}, {"flag": "alcalde_noticia"}]}, "next": null},
+		{"label": "Hi aniré.", "condition": {"all": [{"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]}, "effects": [{"flag": "alcalde_noticia"}], "next": null}
 	  ]
 	},
 	"garcia_suport_vandals": {

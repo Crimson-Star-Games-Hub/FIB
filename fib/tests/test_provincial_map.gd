@@ -238,8 +238,8 @@ func test_canvas_nodes_are_clickable() -> void:
 		assert_eq(panel.shown_province(), province_id)
 		_check_nodes(panel, view)
 	panel.set_state(&"raso", {"raso": true}, &"ciudad_caos", true)
-	assert_eq(panel.shown_locations().size(), ProvincialMapDataScript.PROVINCES.size() + 1,
-		"Un node per província i la venta, que és a mig camí de dues")
+	assert_eq(panel.shown_locations().size(), ProvincialMapDataScript.PROVINCES.size(), "Un node per província")
+	assert_false(panel.shown_locations().has(&"venta_contador"), "La venta només surt al mapa de la seva província")
 	_check_nodes(panel, view)
 
 
@@ -255,6 +255,36 @@ func _check_nodes(panel: Control, view: Vector2) -> void:
 			var gap: float = 2.0 * ProvincialMapScript.NODE_RADIUS + 4.0 if on_road else 60.0
 			assert_gt(p.distance_to(seen[other]), gap, "%s i %s queden encavalcats" % [location_id, other])
 		seen[location_id] = p
+
+
+## Camí de la venta, el mapa del viatge n'ha de dibuixar les dues puntes.
+func test_a_trip_to_the_inn_is_drawn() -> void:
+	var panel = ProvincialMapScript.new()
+	track(panel)
+	panel.size = Vector2(680, 430)
+	panel.travelling = true
+	panel.set_state(&"ciudad_caos", {"ciudad_caos": true, "venta_contador": true}, &"venta_contador", true)
+	assert_gt(panel.path_points().size(), 8)
+	panel.set_state(&"venta_contador", {"granada": true, "venta_contador": true}, &"granada", true)
+	assert_gt(panel.path_points().size(), 8)
+
+
+func test_the_followed_quest_is_marked_on_the_province() -> void:
+	_new_character()
+	DialogueManager.flags.clear()
+	QuestManager.load_quests()
+	DialogueManager.set_flag(DialogueManager.MAYOR_AMBUSH_FLAG, true)
+	DialogueManager.set_flag(DialogueManager.MAYOR_NEWS_FLAG, true)
+	assert_eq(QuestWaypoints.locations_for(&"rastre_alcalde"), [&"venta_contador"] as Array[StringName])
+	QuestManager.start_quest(&"rastre_alcalde")
+	var mapa := _instantiate_map()
+	mapa._set_view_mode("provincial")
+	assert_true(mapa._provincial_map.has_objective(&"venta_contador"))
+	assert_false(mapa._provincial_map.has_objective(&"raso"))
+	mapa._set_view_mode("global")
+	assert_false(mapa._provincial_map.has_objective(&"venta_contador"), "Al global no hi surt")
+	DialogueManager.flags.clear()
+	QuestManager.load_quests()
 
 
 func test_every_city_is_the_centre_of_its_province() -> void:

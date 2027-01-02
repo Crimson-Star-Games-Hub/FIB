@@ -21,11 +21,14 @@ const TERRASSA_CUT := 0.33
 const MAX_FOES: Array[int] = [16, 20, 24, 30]
 const MAX_FRIENDS: Array[int] = [12, 14, 18, 22]
 
-## `si`: flags que calen (valor exacte); `no`: flags que l'impedeixen.
+## `si`: flags que calen (valor exacte); `no`: flags que l'impedeixen; `n_flag`: flag que diu quants són (sense el
+## flag, `n`).
 const CONTINGENTS: Array[Dictionary] = [
 	{"id": &"guardia_presa", "team": SIDE_CDE, "kind": &"cde", "n": 26,
 		"nom": "Guarnició de la presa", "per_que": "Hi viuen: si cau la presa, cauen casa seva."},
-	{"id": &"torn_nit", "team": SIDE_CDE, "kind": &"torn", "n": 14,
+	{"id": &"riba_nord", "team": SIDE_CDE, "kind": &"torn", "n": 4, "n_flag": "marxa_riba_salvats",
+		"nom": "Gent de la riba nord", "per_que": "Van passar el pont corrent i hi tenen la casa, a l'altra banda."},
+	{"id": &"torn_nit", "team": SIDE_CDE, "kind": &"torn", "n": 10,
 		"nom": "Torn de nit de les turbines", "per_que": "Milicians de la ciutat: sense la presa no hi ha cuines ni forn."},
 	{"id": &"raso_carlos", "team": SIDE_CDE, "kind": &"raso", "n": 10, "si": {"govern_raso": "carlos"},
 		"nom": "Columna d'El Raso", "per_que": "En Carlos vol cable elèctric fins al poble i ho paga amb homes."},
@@ -57,15 +60,18 @@ const CONTINGENTS: Array[Dictionary] = [
 
 ## Onades de la Horda contra la presa: `lloc: quants`. Creixen: primer tempten, després hi van tots.
 const WAVES: Array[Dictionary] = [
-	{POST_BRIDGE: 8, POST_GATES: 4},
-	{POST_BRIDGE: 8, POST_GATES: 8},
-	{POST_BRIDGE: 12, POST_GATES: 8},
-	{POST_BRIDGE: 12, POST_GATES: 12},
-	{POST_BRIDGE: 14, POST_GATES: 12, POST_HALL: 2},
+	{POST_BRIDGE: 10, POST_GATES: 5},
+	{POST_BRIDGE: 11, POST_GATES: 8},
+	{POST_BRIDGE: 13, POST_GATES: 10},
+	{POST_BRIDGE: 14, POST_GATES: 11},
+	{POST_BRIDGE: 15, POST_GATES: 13, POST_HALL: 2},
 ]
 ## Des de l'onada `MATADOR_WAVE`, un de cada `MATADOR_EVERY` és Matador.
-const MATADOR_WAVE := 2
-const MATADOR_EVERY := 6
+const MATADOR_WAVE := 1
+const MATADOR_EVERY := 5
+## Ferits que el metge de la Horda torna a cada onada, i vida dels que arriben sense haver begut (vegeu `PresaRaids`).
+const WOUNDED_BACK := 2
+const THIRSTY_HP := 0.75
 ## Defensa de la Confederació quan el jugador ataca amb la Horda, i la gent que envia a recuperar un lloc.
 const GARRISON := {POST_BRIDGE: 11, POST_GATES: 8, POST_HALL: 9}
 const COUNTERATTACK := 7
@@ -105,6 +111,10 @@ static func contingents(flags: Dictionary, side: String) -> Array[Dictionary]:
 				or _any(row.get("no", {}), flags):
 			continue
 		var copy := row.duplicate(true)
+		if row.has("n_flag"):
+			copy["n"] = int(flags.get(row["n_flag"], row["n"]))
+			if copy["n"] <= 0:
+				continue
 		if row["id"] == &"guardia_presa" and bool(flags.get("terra_lliure_exposada", false)):
 			# La Confederació ha enviat gent a Terrassa a escorcollar l'hospital.
 			copy["n"] = int(row["n"]) - roundi(int(row["n"]) * TERRASSA_CUT)

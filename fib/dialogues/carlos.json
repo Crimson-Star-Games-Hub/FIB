@@ -6,11 +6,12 @@
   "other_topic": [
 	{"label": "Qui ets, de veritat?", "condition": {"flag": "alcalde_marxat", "value": true}, "next": "passat"},
 	{"label": "Has sabut res de l'Alcalde?", "condition": {"all": [{"flag": "alcalde_marxat", "value": true}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_emboscat", "value": false}]}, "next": "alcalde_espera"},
-	{"label": "Has sabut res de l'Alcalde?", "condition": {"all": [{"flag": "alcalde_emboscat", "value": true}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_vist", "value": false}, {"flag": "carlos_sap_alcalde", "value": false}]}, "next": "alcalde_paper"}
+	{"label": "Has sabut res de l'Alcalde?", "condition": {"all": [{"flag": "alcalde_emboscat", "value": true}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_vist", "value": false}, {"flag": "carlos_sap_alcalde", "value": false}, {"flag": "successio_resolta", "value": false}]}, "next": "alcalde_paper"}
   ],
   "start_node": "esperant",
   "condition_start": [
 	{"condition": {"all": [{"flag": "alcalde_emboscat", "value": true}, {"flag": "alcalde_vist", "value": true}, {"flag": "carlos_sap_alcalde", "value": false}, {"flag": "alcalde_mort", "value": false}]}, "node": "alcalde_trobat"},
+	{"condition": {"all": [{"flag": "successio_resolta"}, {"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]}, "node": "alcalde_paper"},
 	{"condition": {"flag": "successio_resolta", "value": true}, "node": "successio_post"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "carlos"}, {"flag": "assalt_camp_guanyat", "value": true}]}, "node": "successio_carlos_victoria"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "carlos"}, {"flag": "successio_carlos_sargento", "value": true}]}, "node": "successio_carlos_ordre"},
@@ -144,6 +145,7 @@
 	  "speaker": "Carlos",
 	  "text": "L'Alcalde ha marxat. El Raso no pot quedar-se sense algú que mani, i jo no penso deixar que el poble torni a ser el niu de rates que era abans de la nostra arribada.\n\nSi et quedes al meu costat, posarem ordre. Els Vàndalos del bosc són una ferida oberta: els traurem d'arrel i ningú no tornarà a tenir por de caminar de nit.",
 	  "text_variants": [
+		{"condition": {"all": [{"flag": "alcalde_mort"}, {"flag": "salma_estela_fet", "value": false}, {"lacks_item": "itinerari_alcalde"}]}, "text": "L'Alcalde és mort. El Raso no pot quedar-se sense algú que mani, i jo no penso deixar que el poble torni a ser el niu de rates que era abans de la nostra arribada.\n\nSi et quedes al meu costat, posarem ordre. Els Vàndalos del bosc són una ferida oberta: els traurem d'arrel i ningú no tornarà a tenir por de caminar de nit.\n\nNingú no li ha tocat res. Anava de viatge i ja duia els papers a sobre."},
 		{"condition": {"flag": "alcalde_mort", "value": true}, "text": "L'Alcalde és mort. El Raso no pot quedar-se sense algú que mani, i jo no penso deixar que el poble torni a ser el niu de rates que era abans de la nostra arribada.\n\nSi et quedes al meu costat, posarem ordre. Els Vàndalos del bosc són una ferida oberta: els traurem d'arrel i ningú no tornarà a tenir por de caminar de nit."}
 	  ],
 	  "effects": [{"flag": "successio_parlat_carlos", "value": true}],
@@ -279,6 +281,9 @@
 	  "no_drone_topic": true,
 	  "speaker": "Carlos",
 	  "text": "Bé. Els Vàndalos no tornaran a aixecar el cap.\n\nEl llegat de l'Alcalde està assegurat. \n\nAgafa això: la guàrdia no et deixarà anar mal armat.",
+	  "text_variants": [
+		{"condition": {"all": [{"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]}, "text": "Bé. Els Vàndalos no tornaran a aixecar el cap.\n\nEl llegat de l'Alcalde està assegurat.\n\nAgafa això: la guàrdia no et deixarà anar mal armat.\n\nI una cosa més. L'Alcalde m'havia d'enviar un paper des de la Venta del Contador, al port. La caravana ha baixat i el paper, no.\n\nJo no em puc moure d'aquí. Tu sí."}
+	  ],
 	  "effects": [
 		{"flag": "govern_raso", "value": "carlos"},
 		{"flag": "successio_resolta", "value": true},
@@ -286,7 +291,8 @@
 		{"claim_quest_reward": "successio"}
 	  ],
 	  "choices": [
-		{"label": "Que quedi escrit.", "action": "epilogue", "epilogue": "carlos"}
+		{"label": "Que quedi escrit.", "condition": {"any": [{"flag": "alcalde_emboscat", "value": false}, {"flag": "alcalde_mort"}, {"flag": "alcalde_noticia"}]}, "action": "epilogue", "epilogue": "carlos"},
+		{"label": "Que quedi escrit.", "condition": {"all": [{"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]}, "effects": [{"flag": "alcalde_noticia"}], "action": "epilogue", "epilogue": "carlos"}
 	  ]
 	},
 	"successio_post": {

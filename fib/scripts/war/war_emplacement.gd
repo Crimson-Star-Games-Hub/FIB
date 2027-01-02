@@ -18,6 +18,10 @@ const STUBBORN_DAMAGE := 0.04
 
 ## Cert: els companys del jugador no el poden fer fora sols, ni de cara ni per l'esquena.
 var stubborn := false
+## Franja de Z (de, a) on tira; zero, a tot arreu. Qui no hi entra és a terra seva i no el toca ningú.
+var field := Vector2.ZERO
+## Hi ha algú a l'arma, però encara no té ordre de tirar.
+var cease := false
 var gunner: NPC
 var target: Node3D
 var _solids: Array[RID] = []
@@ -73,7 +77,18 @@ func _stay(yaw: float) -> void:
 	gunner.global_rotation.y = yaw
 
 
+## Qui pot ser un blanc ara mateix.
 func _rivals() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	if cease:
+		return out
+	for who in _enemies():
+		if field == Vector2.ZERO or (who.global_position.z > field.x and who.global_position.z < field.y):
+			out.append(who)
+	return out
+
+
+func _enemies() -> Array[Node3D]:
 	var out: Array[Node3D] = []
 	if gunner.is_companion:
 		for npc: NPC in get_tree().get_nodes_in_group("npcs"):

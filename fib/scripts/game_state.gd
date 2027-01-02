@@ -753,7 +753,7 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 	result["ok"] = true
 	result["cost"] = cost
 	result["arrival"] = arrival
-	result["scene_path"] = SceneTransitions.scene_path(String(data.get("scene_id", "")))
+	result["scene_path"] = SceneTransitions.scene_path(ProvincialMapDataScript.entry_scene(to_id))
 	result["title"] = String(data.get("travel_title", target_name))
 	return result
 

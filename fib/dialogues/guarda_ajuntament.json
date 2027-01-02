@@ -14,6 +14,7 @@
       "text": "L'Alcalde ha marxat. No sé què serà de l'Ajuntament... ni del Raso.\n\nJo encara tinc ordres de vigilar la porta. Suposo que fins que algú digui el contrari.",
       "text_variants": [
         {"condition": {"flag": "successio_resolta", "value": true}, "text": "Jo encara tinc ordres de vigilar la porta."},
+        {"condition": {"all": [{"flag": "alcalde_mort"}, {"flag": "salma_estela_fet", "value": false}, {"lacks_item": "itinerari_alcalde"}]}, "text": "L'Alcalde és mort. No sé què serà de l'Ajuntament... ni del Raso.\n\nJo encara tinc ordres de vigilar la porta. Suposo que fins que algú digui el contrari.\n\nDuia papers de viatge a sobre. Jo no l'he registrat. No em paguen per a això."},
         {"condition": {"flag": "alcalde_mort", "value": true}, "text": "L'Alcalde és mort. No sé què serà de l'Ajuntament... ni del Raso.\n\nJo encara tinc ordres de vigilar la porta. Suposo que fins que algú digui el contrari."}
       ],
       "choices": [

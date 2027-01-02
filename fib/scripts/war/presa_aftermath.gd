@@ -34,9 +34,11 @@ var winner := "cde"
 func _ready() -> void:
 	var guards: Array = GUARDS.get(decision, [])
 	for i in guards.size():
-		WarFighters.spawn(self, guards[i], "presa_torn_%d" % i, i + 20, GUARD_SPOTS[i][0], GUARD_SPOTS[i][1],
+		var guard := WarFighters.spawn(self, guards[i], "presa_torn_%d" % i, i + 20, GUARD_SPOTS[i][0], GUARD_SPOTS[i][1],
 			{"faction": Faction.CONFEDERACIO_EBRE if winner == "cde" else Faction.SEGONA_GRAN_HORDA,
 				"proximity_line": _line(), "proximity_speaker": "Guàrdia"})
+		if guard != null:
+			guard.brother_in_arms = winner == PresaForces.player_side(DialogueManager.flags)
 	if winner == "horda" and String(DialogueManager.get_flag("gascon_desti", "")) == "presonera" and decision != "trencada":
 		_keep_captain()
 	if decision == "trencada":

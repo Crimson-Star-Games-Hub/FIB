@@ -11,10 +11,14 @@
         {"condition": {"flag": "presa_decisio", "value": "trencada"}, "text": "Hem vingut a buscar aigua i l'hem llençada tota. Que m'ho expliqui algú que sàpiga de lletra."},
         {"condition": {"flag": "batalla_horda_guanyada", "value": true}, "text": "Omplim. No paris, omple! Qui sap quant durarà.\n\nHe begut fins que m'ha fet mal. Feia onze anys que no ho podia fer."},
         {"condition": {"all": [{"flag": "escaramussa_guanyada", "value": true}, {"flag": "marxa_subministrament_fet", "value": true}]}, "text": "El pont és obert i els carros, carregats. La colla ja no dorm: o hi anem avui o es mataran entre ells."},
-        {"condition": {"flag": "escaramussa_guanyada", "value": true}, "text": "Bon pont. Ara em falten coses per carregar-hi: combustible o benes. Amb fam no es lluita, però sense benes es lluita una sola vegada."}
+        {"condition": {"flag": "escaramussa_guanyada", "value": true}, "text": "Bon pont. Ara em falten coses per carregar-hi: combustible o benes. Amb fam no es lluita, però sense benes es lluita una sola vegada."},
+        {"condition": {"all": [{"flag": "escaramussa_armada", "value": true}, {"flag": "marxa_riba_feta", "value": true}]}, "text": "Encara hi són, els del pont. Des d'aquí els sento riure. Que no els duri."},
+        {"condition": {"all": [{"flag": "marxa_riba_caigut", "value": true}, {"flag": "marxa_riba_feta", "value": false}, {"flag": "escaramussa_armada", "value": false}]}, "text": "Oberta! I més avall hem fet un forat al mur, que per la porta els carros s'hi encallaven."},
+        {"condition": {"all": [{"flag": "marxa_riba_armada", "value": true}, {"flag": "marxa_riba_caigut", "value": false}]}, "text": "Veus la porta? Uns quants guàrdies i un a la torre, que és el que em preocupa.\n\nEntra amb els meus. Jo em quedo amb els carros: són els únics que no es curen sols."}
       ],
       "choices": [
-        {"label": "Què falta per atacar?", "condition": {"flag": "batalla_presa_armada", "value": false}, "next": "falta"},
+        {"label": "Ja és nostra. I ara?", "condition": {"all": [{"flag": "marxa_riba_caigut", "value": true}, {"flag": "marxa_riba_feta", "value": false}, {"flag": "escaramussa_armada", "value": false}]}, "next": "riba_nit"},
+        {"label": "Què falta per atacar?", "condition": {"all": [{"flag": "escaramussa_armada", "value": true}, {"flag": "batalla_presa_armada", "value": false}]}, "next": "falta"},
         {"label": "Porto vint litres de combustible. [20 L]", "condition": {"all": [{"flag": "marxa_combustible", "value": false}, {"flag": "batalla_presa_armada", "value": false}, {"item": "combustible", "min": 20}]}, "effects": [{"take_item": "combustible", "count": 20}, {"flag": "marxa_combustible"}, {"flag": "marxa_subministrament_fet"}, {"xp": 60}], "next": "fuel"},
         {"label": "Porto quatre kits de primers auxilis. [4]", "condition": {"all": [{"flag": "marxa_farmacioles", "value": false}, {"flag": "batalla_presa_armada", "value": false}, {"item": "kit_primers_auxilis", "min": 4}]}, "effects": [{"take_item": "kit_primers_auxilis", "count": 4}, {"flag": "marxa_farmacioles"}, {"flag": "marxa_subministrament_fet"}, {"xp": 60}], "next": "meds"},
         {"label": "Qui ve amb nosaltres?", "condition": {"flag": "batalla_presa_resolta", "value": false}, "next": "forces"},
@@ -22,6 +26,16 @@
         {"label": "I ara, què se'n fa, de la presa?", "condition": {"all": [{"flag": "batalla_horda_guanyada", "value": true}, {"flag": "presa_decisio_feta", "value": false}]}, "next": "ara"},
         {"label": "He de marxar.", "next": null}
       ]
+    },
+    "riba_nit": {
+      "speaker": "Capatàs Rejón",
+      "text": "Ara, estaques. En vénen tres-cents a peu, i si no tenen on caure, cauen al mig del camí.\n\nDorm. Quan et llevis, això tindrà carrers.",
+      "choices": [{"label": "Descansar mentre planten el campament. [8 hores]", "effects": [{"ordeal": {"hours": 8, "hp": 0}}, {"flag": "marxa_riba_feta"}, {"flag": "escaramussa_armada"}, {"xp": 20}], "next": "riba_mati"}, {"label": "Encara no.", "next": null}]
+    },
+    "riba_mati": {
+      "speaker": "Capatàs Rejón",
+      "text": "Què et deia? Carrers, i cuina i tot.\n\nEls de la ciutat han tornat a posar gent al pont. Treu-los d'allà, que els meus ja fan cua per beure.",
+      "choices": [{"label": "Vaig al pont.", "next": null}]
     },
     "falta": {
       "speaker": "Capatàs Rejón",
