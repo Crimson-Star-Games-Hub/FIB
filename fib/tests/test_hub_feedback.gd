@@ -50,11 +50,43 @@ func test_inbox_roundtrip() -> void:
 	DirAccess.remove_absolute(path)
 
 
+func test_screen_not_ready_does_not_crash() -> void:
+	# Fora de l'arbre (_ready no ha corregut, _text/_kind són nuls): obrir,
+	# construir l'entrada i prémer els botons no han de fer saltar errors.
+	var screen = FeedbackScreenScript.new()
+	track(screen)
+	assert_true(screen.get("_text") == null, "Fora de l'arbre la UI encara no existeix")
+	screen.open()
+	var entry: Dictionary = screen._current_entry()
+	assert_eq(String(entry["text"]), "")
+	assert_eq(String(entry["kind"]), "altre")
+	screen._on_send_pressed()
+	screen._on_inbox_pressed()
+	screen._save_to_inbox("prova")
+	assert_true(screen.get("_pending_entry").is_empty(), "Sense entrada, no s'ha de desar res a la safata")
+
+
+func test_screen_in_tree_opens_closes_and_reopens() -> void:
+	var screen = FeedbackScreenScript.new()
+	track(screen)
+	(Engine.get_main_loop() as SceneTree).root.add_child(screen)
+	assert_true(not screen.visible, "Ha de néixer amagada")
+	screen.open()
+	assert_true(screen.visible, "open() l'ha de mostrar")
+	screen._text.text = "La porta no s'obre · çà étest — amb accents"
+	screen._close()
+	assert_true(not screen.visible, "_close() l'ha d'amagar")
+	screen.open()
+	assert_true(screen.visible, "La segona obertura (tornar a prémer F8) ha de funcionar")
+	screen._close()
+
+
 func test_hud_opens_the_feedback_screen() -> void:
 	var hud_text := _read_text(HUD_SCRIPT)
 	assert_contains(hud_text, "toggle_feedback", "El HUD ha d'escoltar l'acció toggle_feedback")
 	assert_contains(hud_text, "FeedbackScreenScript", "El HUD ha de crear la pantalla de feedback")
 	assert_contains(hud_text, "_toggle_feedback", "El HUD ha d'obrir/tancar la pantalla amb una funció pròpia")
+	assert_contains(hud_text, "_feedback_screen == null", "_toggle_feedback ha de tolerar la pantalla sense crear (F8 no ha de petar)")
 
 
 func _read_text(path: String) -> String:
