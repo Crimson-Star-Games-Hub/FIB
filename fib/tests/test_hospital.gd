@@ -427,6 +427,50 @@ func test_doctor_garcia_spawner() -> void:
 	assert_true(model.ends_with("base_male.glb"), "El Doctor Garcia ha d'usar el cos modular masculí")
 
 
+## Si el Doctor mor amagat (adormit a casa o absent per horari), el cadàver
+## ha de quedar visible i saquejable: `hide_actor` l'amaga a ell i, per
+## herència, el `CorpseLoot` fill seu.
+func test_doctor_garcia_killed_hidden_leaves_visible_lootable_corpse() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	assert_true(tree != null and tree.root.is_inside_tree(), "Hi ha d'haver SceneTree")
+	if tree == null or not tree.root.is_inside_tree():
+		return
+	for mode in ["sleeping", "away"]:
+		GameState.dead_enemies.erase("hospital_doctor_garcia")
+		GameState.looted_items.erase("corpse_hospital_doctor_garcia")
+		var spawner = load(SPAWNER_PATH).new()
+		tree.root.add_child(spawner)
+		track(spawner)
+		var doctor: NPC = null
+		for node in tree.get_nodes_in_group("npcs"):
+			if node is NPC and String((node as NPC).dialogue_id) == "doctor_garcia":
+				doctor = node as NPC
+				break
+		assert_true(doctor != null, "Hi ha d'haver el Doctor Garcia (%s)" % mode)
+		if doctor == null:
+			continue
+		if mode == "sleeping":
+			doctor._routine.sleep_at_home()
+		else:
+			doctor._routine.hide_actor()
+			doctor._away = true
+		assert_false(doctor.visible, "Amagat no es veu (%s)" % mode)
+		doctor.take_damage_from(&"balles", 9999.0, &"player")
+		assert_true(doctor.is_dead(), "El Doctor ha de morir (%s)" % mode)
+		assert_true(doctor.visible, "El cadàver ha de quedar visible (%s)" % mode)
+		assert_true(doctor.corpse_loot() != null, "El cadàver ha de tenir zona de saqueig (%s)" % mode)
+		if doctor.corpse_loot() != null:
+			assert_true(doctor.corpse_loot().is_visible_in_tree(),
+				"La zona de saqueig ha de ser visible a l'arbre (%s)" % mode)
+		assert_true(bool(DialogueManager.get_flag("garcia_mort", false)),
+			"La mort ha de desar el flag garcia_mort (%s)" % mode)
+		tree.root.remove_child(spawner)
+		spawner.free()
+		GameState.dead_enemies.erase("hospital_doctor_garcia")
+		GameState.looted_items.erase("corpse_hospital_doctor_garcia")
+		DialogueManager.set_flag("garcia_mort", false)
+
+
 func test_doctor_garcia_dialogue_content() -> void:
 	assert_true(FileAccess.file_exists(DIALOGUE_PATH), "Ha d'existir el diàleg del Doctor Garcia")
 	var parsed: Variant = JSON.parse_string(_read_text(DIALOGUE_PATH))

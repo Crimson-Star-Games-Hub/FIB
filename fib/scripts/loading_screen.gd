@@ -28,6 +28,7 @@ const MECHANIC_TIPS: Array[String] = [
 	"MIRES · Al banc de fabricació pots canviar la mira d'una arma: la que treus queda a l'armari i tornar-la a muntar és de franc.",
 	"MIRES · Amb Mecànica 75 es fan mires de visió nocturna i de zoom variable; amb 80, la tèrmica, que veu la calor dels cossos.",
 	"PORTES · Mira una porta i prem [E] per obrir-la o tancar-la.",
+	"FEEDBACK · Veus alguna cosa rara jugant? Prem [F8], escriu-la i continua: arribarà al hub local amb l'escena i la posició ja apuntades.",
 	"INVENTARI · Prem [I] per obrir l'inventari per categories: les piles d'objectes no tenen límit de quantitat; les armes i armadures no s'apilen.",
 	"OBJECTES EN 3D · A l'inventari [I], arrossega l'objecte de la fitxa amb el ratolí per girar-lo i mirar-te'l bé.",
 	"MAPA · Prem [M] per veure el plànol de la zona on ets; canvia a PROVINCIAL per veure els llocs de la província.",

@@ -550,9 +550,14 @@ func ensure_present_at(pos: Vector3, yaw: float, pose: StringName = &"") -> void
 
 
 ## Desperta l'NPC si un esdeveniment (brot, atac, conversa...) el necessita.
+## També el fa present si estava absent per horari: sense això, un NPC mort
+## mentre era fora de l'escena quedaria invisible i el cadàver no es podria
+## veure ni saquejar.
 func wake_for_event() -> void:
-	if npc._dead or (not npc._sleeping and not npc._going_home and not npc._returning_to_post):
+	if npc._dead or (not npc._sleeping and not npc._going_home and not npc._returning_to_post \
+			and not npc._away):
 		return
+	npc._away = false
 	npc._sleeping = false
 	npc._going_home = false
 	_home_walk_t = 0.0
