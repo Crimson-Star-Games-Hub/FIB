@@ -36,6 +36,9 @@ func _release() -> void:
 		return
 	bear = MutantBear.spawn(self, BEAR_POS, PI * 0.5, BEAR_ID)
 	if bear.spawn_as_corpse:
+		# L'ós ja era mort en obrir l'escena (p. ex. perquè la mort no va
+		# arribar a marcar la prova): la victòria hi és, que consti.
+		_on_bear_died(bear)
 		return
 	bear.died.connect(_on_bear_died)
 	AudioDirector.play_impact(&"metal", BELL_POS)
@@ -55,5 +58,7 @@ func _physics_process(delta: float) -> void:
 		bear.hear_noise(player.global_position)
 
 
-func _on_bear_died(_bear: Node) -> void:
+## `Enemy.died` no porta arguments: el de `bear` és opcional perquè el
+## senyal el pugui cridar sense cap (i que ningú no depengui que el cridin a mà).
+func _on_bear_died(_bear: Node = null) -> void:
 	DialogueManager.set_flag(WON_FLAG, true)
