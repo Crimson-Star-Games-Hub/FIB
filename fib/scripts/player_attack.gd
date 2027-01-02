@@ -130,11 +130,16 @@ func _spread(weapon: ItemDef) -> float:
 	return angle
 
 
-## Els acompanyants no reben foc amic ni tapen el raig del jugador.
+## Els acompanyants i els antics acompanyants dins del període d'immunitat no
+## reben foc amic ni tapen el raig del jugador.
 func _excluded() -> Array[RID]:
 	var exclude: Array[RID] = [_player.get_rid()]
-	for node in _player.get_tree().get_nodes_in_group("companions"):
+	var tree := _player.get_tree()
+	for node in tree.get_nodes_in_group("companions"):
 		if node is CollisionObject3D:
+			exclude.append((node as CollisionObject3D).get_rid())
+	for node in tree.get_nodes_in_group("former_companions"):
+		if node is CollisionObject3D and node is NPC and (node as NPC).is_immune_to_player():
 			exclude.append((node as CollisionObject3D).get_rid())
 	return exclude
 

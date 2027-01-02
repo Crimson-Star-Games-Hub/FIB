@@ -79,7 +79,7 @@ func _try_start() -> void:
 		var npc := WarFighters.spawn(self, row["kind"], "%s_aliat_%d" % [sheet["id"], i], i,
 			_ground(row["pos"]), 0.0, {"display_name": row["nom"]} if row.has("nom") else {})
 		if npc != null and not npc.is_dead():
-			npc.make_companion()
+			npc.make_companion(StringName(WarFighters.team_of(StringName(row["kind"]))))
 			allies.append(npc)
 	if sheet.has("avis"):
 		_tell(sheet["avis"])

@@ -93,6 +93,32 @@ func test_make_companion_and_end_companion() -> void:
 	_free_npc(tree, npc)
 
 
+func test_former_companion_is_immune_to_player_for_five_seconds() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or not tree.root.is_inside_tree():
+		skip("No hi ha SceneTree disponible")
+		return
+	var npc := _make_npc(tree, Vector3(0, 0, 0), 100.0)
+	npc.make_companion(&"vandalo", false)
+	npc.end_companion()
+	assert_true(npc.is_immune_to_player(), "En deixar de ser acompanyant ha de ser immune un moment")
+	assert_true(npc.is_in_group("former_companions"), "Ha d'entrar al grup d'antics acompanyants")
+	var left := npc._player_immune_until - Time.get_ticks_msec()
+	assert_true(left > 4500 and left <= 5000, "La immunitat ha de dur 5 segons (en queden %d ms)" % left)
+	var hp := npc.health.current_hp()
+	assert_eq(npc.take_damage(Attribute.PLOM, 40.0), 0.0,
+		"Durant la immunitat el tret del jugador no li ha de fer mal")
+	assert_eq(npc.health.current_hp(), hp, "La vida no ha de canviar")
+	assert_false(npc.is_hostile(), "Tampoc no s'ha de tornar hostil")
+	# Un cop passat el termini, torna a ser vulnerable com qualsevol NPC.
+	npc._player_immune_until = Time.get_ticks_msec() - 1
+	assert_false(npc.is_immune_to_player())
+	assert_gt(npc.take_damage(Attribute.PLOM, 40.0), 0.0,
+		"Passats els 5 segons ja se li pot fer mal")
+	assert_true(npc.is_hostile(), "I es defensa com sempre")
+	_free_npc(tree, npc)
+
+
 func test_companions_and_hostiles_choose_each_other_as_targets() -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree == null or not tree.root.is_inside_tree():

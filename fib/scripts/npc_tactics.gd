@@ -100,7 +100,8 @@ func target() -> Node3D:
 
 ## Encara vol el torn contra `who`? Ho pregunta `CombatDirector`.
 func _still_fights(who: Node3D) -> bool:
-	return not npc._dead and _target == who and (npc._hostile or npc.is_companion)
+	return not npc._dead and _target == who \
+		and (npc._hostile or npc.is_companion or npc._hostility.in_faction_combat())
 
 
 ## Deixa el combat: ni torn, ni cop a mitges, ni mirada fixa.
