@@ -870,6 +870,9 @@ func set_mounted(on: bool) -> void:
 
 
 func _try_attack() -> void:
+	# Servint una arma fixa, l'atac és de l'arma fixa i mai no dispara l'equipada.
+	if _mounted:
+		return
 	# Amb el bloqueig activat no s'ataca: cal deixar anar el botó dret.
 	if _blocking or _reloading or GameState.build_mode:
 		return
@@ -912,7 +915,7 @@ func _try_attack() -> void:
 ## Armes automàtiques: continuen disparant mentre es manté el botó d'atac. El
 ## primer tret (i l'avís de carregador buit) el fa la pulsació normal.
 func _update_automatic_fire() -> void:
-	if _attack_timer > 0.0 or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if _mounted or _attack_timer > 0.0 or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	if not Input.is_action_pressed("attack"):
 		return
@@ -931,7 +934,7 @@ func _update_heavy_attack(delta: float) -> void:
 	if _heavy_hold < 0.0:
 		return
 	var weapon := GameState.equipped_weapon()
-	if not Input.is_action_pressed("attack") or GameState.modal_open or _blocking \
+	if _mounted or not Input.is_action_pressed("attack") or GameState.modal_open or _blocking \
 			or not Combat.is_melee(weapon) or WeaponDurability.is_broken(weapon):
 		_heavy_hold = -1.0
 		return
@@ -1007,7 +1010,7 @@ func _audio_director() -> Node:
 ## Comença a recarregar l'arma equipada si és una arma de foc amb el carregador
 ## a mitges. Mentre dura, no es pot disparar.
 func _try_reload() -> void:
-	if _dead or _blocking or _reloading or GameState.modal_open:
+	if _dead or _mounted or _blocking or _reloading or GameState.modal_open:
 		return
 	var weapon := GameState.equipped_weapon()
 	if weapon == null or not weapon.has_magazine():
@@ -1079,6 +1082,9 @@ func _cancel_reload() -> void:
 func _on_equipment_changed(slot: StringName, _id: StringName) -> void:
 	if slot == GameState.SLOT_WEAPON:
 		_cancel_reload()
+		if _mounted and _viewmodel != null:
+			# Canviar d'arma amb la metralladora a les mans no ha de treure-la de la vista.
+			_viewmodel.visible = false
 
 
 # --- Quitapenas (arma llançable, [G]) ----------------------------------------
@@ -1086,7 +1092,7 @@ func _on_equipment_changed(slot: StringName, _id: StringName) -> void:
 ## Llança una Quitapenas: la de la mà si n'hi ha una d'equipada o, si no, la
 ## primera que hi hagi a l'inventari. El llançament consumeix una unitat.
 func _try_throw() -> void:
-	if _dead or _blocking or _reloading or GameState.modal_open:
+	if _dead or _mounted or _blocking or _reloading or GameState.modal_open:
 		return
 	if _attack_timer > 0.0:
 		return
