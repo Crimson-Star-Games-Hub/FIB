@@ -37,26 +37,25 @@ static func pulse(t: float, start: float, peak: float, end: float) -> float:
 	return 1.0 - smoothstep(peak, end, t)
 
 
-static func aim(d: Dictionary) -> void:
-	# Tronc lleugerament girat perquè l'espatlla dreta quedi endavant.
+## Tronc de qui apunta; els braços els hi porta `character_grip.gd`. Amb pistola, el pit
+## mira el blanc; amb arma `long`, el cos va de costat (espatlla esquerra davant) i la
+## galta baixa a la culata.
+static func aim(d: Dictionary, long: bool) -> void:
 	_turn(d, "spine_01", X_AXIS, 0.04)
-	_turn(d, "spine_02", X_AXIS, 0.04)
-	_turn(d, "spine_02", Y_AXIS, -0.12)
-	_turn(d, "spine_03", X_AXIS, 0.02)
-	_turn(d, "neck_01", Y_AXIS, 0.06)
-	_turn(d, "head", X_AXIS, 0.03)
-	_turn(d, "head", Y_AXIS, 0.10)
-	# Braç dret estès cap endavant (el canó segueix el +Y local de la mà).
-	_turn(d, "upperarm_r", Z_AXIS, 0.45)
-	_turn(d, "upperarm_r", X_AXIS, -1.48)
-	_turn(d, "lowerarm_r", X_AXIS, -0.95)
-	_turn(d, "hand_r", X_AXIS, -0.85)
-	# Braç esquerre relaxat i una mica plegat a la cintura, sense creuar-se
-	# davant del pit ni tapar la línia de tir.
-	_turn(d, "upperarm_l", X_AXIS, -0.20)
-	_turn(d, "upperarm_l", Z_AXIS, -0.10)
-	_turn(d, "lowerarm_l", X_AXIS, -0.55)
-	_turn(d, "hand_l", X_AXIS, -0.20)
+	_turn(d, "spine_02", X_AXIS, 0.06)
+	if long:
+		_turn(d, "spine_01", Y_AXIS, -0.30)
+		_turn(d, "spine_02", Y_AXIS, -0.62)
+		_turn(d, "neck_01", X_AXIS, 0.12)
+		_turn(d, "neck_01", Y_AXIS, -0.30)
+		_turn(d, "head", Z_AXIS, 0.16)
+		_turn(d, "head", X_AXIS, 0.12)
+	else:
+		_turn(d, "spine_02", Y_AXIS, -0.08)
+		_turn(d, "neck_01", X_AXIS, 0.06)
+		_turn(d, "head", X_AXIS, 0.06)
+	_arm(d, "_r", -0.15, -0.90, Vector3(-1.50, 0.20, 0.0))
+	_arm(d, "_l", -0.15, -0.90, Vector3(-1.50, 0.20, 0.0))
 
 
 ## Dret darrere d'una arma fixa: abocat endavant i amb el cap a l'alçada de la mira. Els braços hi van amb `Grip`.

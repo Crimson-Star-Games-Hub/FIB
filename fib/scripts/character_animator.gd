@@ -21,6 +21,7 @@ const AttackPoses := preload("res://scripts/character_attack_poses.gd")
 const ActionPoses := preload("res://scripts/character_action_poses.gd")
 const MotionScript := preload("res://scripts/character_motion.gd")
 const Grip := preload("res://scripts/character_grip.gd")
+const ClubPoses := preload("res://scripts/character_club_poses.gd")
 
 const X_AXIS := Vector3.RIGHT
 
@@ -114,6 +115,7 @@ var _convulse_left := 0.0
 var _weapon_id: StringName = &""
 var _weapon_mode: StringName = NpcWeaponLibraryScript.MODE_FISTS
 var _weapon_node: Node3D
+var _weapon_stock := 0.0
 ## Arma fixa que serveix: on va cada mà i cap on mira, en coordenades del món. Buit: cap.
 var _mount := {}
 
@@ -533,12 +535,23 @@ func _build_weapon_node() -> void:
 	if model == null:
 		return
 	_weapon_node = model
+	_weapon_stock = Grip.stock_length(model)
 	_skeleton.add_child(_weapon_node)
 	_update_weapon_transform()
 
 
-func _weapon_offset(mode: StringName) -> Transform3D:
-	if mode == NpcWeaponLibraryScript.MODE_RANGED:
+## Postura de les mans a l'arma que porta. Buida: puny tancat (barra, ganivet).
+func _weapon_grip() -> Dictionary:
+	if ClubPoses.is_two_handed(_weapon_id):
+		return ClubPoses.grip(_weapon_id)
+	return Grip.hands(_weapon_id) if _weapon_mode == NpcWeaponLibraryScript.MODE_RANGED else {}
+
+
+func _weapon_offset() -> Transform3D:
+	var grip := _weapon_grip()
+	if grip.has("right"):
+		return Grip.hand_pose(self, "_r", grip["right"]).affine_inverse()
+	if _weapon_mode == NpcWeaponLibraryScript.MODE_RANGED:
 		# El canó canònic apunta a -Z; la mà apunta cap al seu +Y local.
 		return Transform3D(
 			Basis(Quaternion(X_AXIS, PI * 0.5)),
@@ -554,7 +567,7 @@ func _update_weapon_transform() -> void:
 	if hand < 0:
 		return
 	var hand_pose := _skeleton.get_bone_global_pose(hand)
-	_weapon_node.transform = hand_pose * _weapon_offset(_weapon_mode)
+	_weapon_node.transform = hand_pose * _weapon_offset()
 
 
 ## Posició mundial de la boca del canó (o de la punta de l'arma cos a cos).
@@ -615,6 +628,11 @@ func apply_to(skel: Skeleton3D) -> void:
 		Grip.hold_mounted(self, _mount)
 	elif _weapon_mode == NpcWeaponLibraryScript.MODE_RANGED and _weapon_node != null:
 		_hold_gun()
+	elif ClubPoses.is_two_handed(_weapon_id) and _weapon_node != null:
+		var swinging := _attack_kind == &"melee"
+		ClubPoses.apply(self, _weapon_id, _attack_pose if swinging else &"",
+			clampf(_attack_t / maxf(0.01, _attack_dur), 0.0, 1.0),
+			smoothstep(0.0, 1.0, maxf(_combat_blend, _grip_blend)))
 	if motion.shown_stance() == MotionScript.STANCE_COWER:
 		Grip.shield_head(self, smoothstep(0.0, 1.0, motion.stance_blend()))
 	_update_weapon_transform()
@@ -667,7 +685,7 @@ func _collect_layers(pose: Dictionary, weights: Dictionary) -> float:
 		_layer(pose, weights, lean, 1.0)
 	if ranged and maxf(_combat_blend, _aim_weight()) > 0.001:
 		var gun: Dictionary = {}
-		BodyPoses.aim(gun)
+		BodyPoses.aim(gun, Grip.is_long(_weapon_id))
 		_layer(pose, weights, gun, maxf(_combat_blend, _aim_weight()))
 	elif _combat_blend > 0.001:
 		var ready: Dictionary = {}
@@ -762,7 +780,7 @@ func _hold_gun() -> void:
 	if _attack_kind == &"shoot":
 		recoil = BodyPoses.pulse(clampf(_attack_t / _attack_dur, 0.0, 1.0), -0.05, 0.10, 0.9)
 	var reload := _reload_t / _reload_dur if _reload_t >= 0.0 else -1.0
-	Grip.apply(self, _weapon_id, _weapon_offset(_weapon_mode), smoothstep(0.0, 1.0, weight),
+	Grip.apply(self, _weapon_id, _weapon_offset(), _weapon_stock, smoothstep(0.0, 1.0, weight),
 		smoothstep(0.0, 1.0, aim), motion.aim_pitch(), recoil, reload)
 
 
@@ -782,19 +800,15 @@ func _restore_modified_locals(skel: Skeleton3D) -> void:
 	_applied_position.clear()
 
 
-## Tanca els dits en puny o al voltant del mànec de l'arma (rotació local).
+## Tanca els dits en puny o al voltant de l'arma (rotació local).
 func _collect_finger_curls(out: Dictionary) -> void:
-	var right_weight := _grip_blend
-	var left_weight := _grip_blend
-	var cradle := false
-	if _weapon_mode == NpcWeaponLibraryScript.MODE_RANGED:
-		# La dreta empunya i l'esquerra abraça el guardamà o la culata.
-		cradle = Grip.is_long(_weapon_id)
-		left_weight *= 1.0 if cradle else 0.9
-	elif _weapon_mode == NpcWeaponLibraryScript.MODE_MELEE:
-		left_weight *= 0.85
-	Grip.close_hand(self, out, "_r", right_weight)
-	Grip.close_hand(self, out, "_l", left_weight, cradle)
+	var grip := {} if is_mounted() else _weapon_grip()
+	for side: String in ["_r", "_l"]:
+		var hand: Dictionary = grip.get("right" if side == "_r" else "left", {})
+		if hand.is_empty():
+			Grip.close_hand(self, out, side, _grip_blend)
+		else:
+			Grip.grip_hand(self, out, side, hand["fingers"], _grip_blend)
 
 
 ## Dits mig plegats perquè les mans de treball no quedin obertes i rígides:

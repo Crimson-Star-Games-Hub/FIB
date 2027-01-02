@@ -9,7 +9,11 @@ extends McpTestSuite
 
 ## Separació mínima entre canells en moviment i en guàrdia (metres).
 const MIN_HAND_GAP := 0.32
+## Graus que es pot doblegar un canell amb pistola agafada amb dues mans.
+const WRIST_LIMIT := 82.0
 const WEAPON_LIB := "res://scripts/npc_weapon_library.gd"
+const Grip := preload("res://scripts/character_grip.gd")
+const ClubPoses := preload("res://scripts/character_club_poses.gd")
 const ANIMATOR_SCRIPT := "res://scripts/character_animator.gd"
 
 
@@ -240,8 +244,8 @@ func test_arms_never_fold_into_t_rex_pose() -> void:
 	# Cas: [postura diària, hostil, arma, velocitat].
 	var cases := {
 		"treballant": [&"work", false, &"", 0.0], "en guàrdia": [&"", true, &"", 0.0],
-		"amb bat": [&"", true, &"bat_violencia", 0.0], "corrent": [&"", false, &"", 4.6],
-		"perseguint": [&"", true, &"", 4.6], "perseguint amb bat": [&"", true, &"bat_violencia", 4.6],
+		"amb barra": [&"", true, &"barra_ferro", 0.0], "corrent": [&"", false, &"", 4.6],
+		"perseguint": [&"", true, &"", 4.6], "perseguint amb barra": [&"", true, &"barra_ferro", 4.6],
 		"acostant-se": [&"", true, &"", 1.9]}
 	for label: String in cases:
 		var info: Array = cases[label]
@@ -426,6 +430,85 @@ func test_unarmed_guard_closes_both_fists() -> void:
 					"%s no travessa la mà fins al dors" % what)
 				assert_true(absf((tip - base).normalized().dot(across)) < 0.5,
 					"%s no es torça de costat" % what)
+		_free_npc(npc)
+
+
+## Quant s'aparta el canell del lloc que li dona la taula de postures, en espai de l'arma.
+func _wrist_miss(animator, skel: Skeleton3D, side: String, hand: Dictionary) -> Vector3:
+	var held: Vector3 = animator.weapon_node().transform.affine_inverse() \
+		* skel.get_bone_global_pose(_bone(skel, "hand" + side)).origin
+	return held - (hand["pos"] as Vector3)
+
+
+## Graus que es doblega el canell.
+func _wrist_bend(skel: Skeleton3D, side: String) -> float:
+	var elbow := skel.get_bone_global_pose(_bone(skel, "lowerarm" + side)).origin
+	var wrist := skel.get_bone_global_pose(_bone(skel, "hand" + side)).origin
+	var knuckle := skel.get_bone_global_pose(_bone(skel, "middle_01" + side)).origin
+	return rad_to_deg((wrist - elbow).angle_to(knuckle - wrist))
+
+
+## Apuntant, les dues mans han de ser a l'arma, el canó ha de mirar endavant i, amb
+## pistola, la mira ha de quedar a l'alçada dels ulls. Val per a totes les armes de foc.
+func test_guns_are_held_with_both_hands() -> void:
+	for role: StringName in [&"vandalo_guarda", &"infermera"]:
+		var npc := _spawn_npc(role, role, &"pistola_plom")
+		var animator = npc.animator()
+		var skel := npc.modular_character().skeleton()
+		animator.set_combat_ready(true)
+		for weapon: StringName in Grip.grip_ids():
+			if not load(WEAPON_LIB).is_ranged(weapon) or not Grip.hands(weapon).has("left"):
+				continue
+			animator.equip_weapon(weapon, &"ranged")
+			for aiming: bool in [true, false]:
+				animator.set_aiming(aiming)
+				_step(animator, 1.5, skel)
+				var what := "%s amb %s (apunta: %s)" % [role, weapon, aiming]
+				var grip := Grip.hands(weapon)
+				assert_true(_wrist_miss(animator, skel, "_r", grip["right"]).length() < 0.01, "%s: mà dreta al puny" % what)
+				var miss := _wrist_miss(animator, skel, "_l", grip["left"])
+				# A les armes llargues pot recular pel guardamà, però no apartar-se'n.
+				var back := Grip.SLIDE_MAX + 0.02 if Grip.is_long(weapon) else 0.02
+				assert_true(Vector2(miss.x, miss.y).length() < 0.02 and miss.z > -0.02 and miss.z < back,
+					"%s: la mà esquerra no és a l'arma (%s)" % [what, miss])
+				if not Grip.is_long(weapon):
+					for side: String in ["_r", "_l"]:
+						var bend := _wrist_bend(skel, side)
+						assert_true(bend < WRIST_LIMIT, "%s: canell%s doblegat %d graus" % [what, side, bend])
+				if aiming:
+					var barrel: Vector3 = -animator.weapon_node().transform.basis.z
+					assert_true(barrel.z > 0.99, "%s: el canó mira endavant" % what)
+					if not Grip.is_long(weapon):
+						var eyes := skel.get_bone_global_pose(_bone(skel, "head")).origin.y
+						var sights: float = animator.weapon_node().transform.origin.y + 0.06
+						assert_true(absf(sights - eyes) < 0.09, "%s: la mira és a %.2f m dels ulls" % [what, sights - eyes])
+		_free_npc(npc)
+
+
+## El bat i la katana s'agafen amb dues mans, en guàrdia i durant tot el cop.
+func test_bat_is_swung_with_both_hands() -> void:
+	for role: StringName in [&"vandalo_bruto", &"infermera"]:
+		var npc := _spawn_npc(role, role, &"bat_violencia")
+		var animator = npc.animator()
+		var skel := npc.modular_character().skeleton()
+		animator.set_combat_ready(true)
+		for weapon: StringName in ClubPoses.TWO_HANDED:
+			animator.equip_weapon(weapon, &"melee")
+			_step(animator, 1.0, skel)
+			var grip := ClubPoses.grip(weapon)
+			for swing in 3:
+				# El primer tram és la guàrdia; els altres dos, un cop de cada mena.
+				if swing > 0:
+					animator.play_attack(&"melee", 1.0)
+				for i in 19:
+					_step(animator, 0.05, skel)
+					var what := "%s amb %s (%d, %.2f)" % [role, weapon, swing, i * 0.05]
+					for side: String in ["_r", "_l"]:
+						var miss := _wrist_miss(animator, skel, side, grip["right" if side == "_r" else "left"]).length()
+						assert_true(miss < 0.03, "%s: mà%s fora del mànec (%.3f m)" % [what, side, miss])
+				_step(animator, 0.3, skel)
+			var gap := _bone_gap(skel, "hand_l", "hand_r")
+			assert_true(gap > 0.07 and gap < 0.16, "%s: una mà sobre l'altra (%.2f m)" % [weapon, gap])
 		_free_npc(npc)
 
 
