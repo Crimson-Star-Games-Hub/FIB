@@ -21,7 +21,7 @@ Plànol i decisions de la **cala on va encallar el CSCL Europa**, el vaixell mer
 | Bosc de la platja (arbres d'El Raso) | `scripts/platja_forest.gd` (`PlatjaForest`) |
 | Buc encallat i contenidors | `scripts/naufragi_builder.gd` |
 | Decoració, campament i natura | `scripts/platja_dresser.gd` |
-| Kit d'assets de Blender | `assets/models/platja_brutalist/` (34 GLB, vegeu [[Assets Brutalistes de la Platja del Naufragi]]) |
+| Kit d'assets de Blender | `assets/models/platja_brutalist/` (34 GLB) |
 | Shader del mar | `shaders/sea_water.gdshader` |
 | Camí de sortida (El Raso) | `scripts/raso_beach_gate.gd` |
 | Sortida automàtica | `scripts/scene_exit_trigger.gd` |

@@ -13,7 +13,7 @@ Interior de l'església catòlica de **El Raso** i catacumbes que hi ha darrere 
 | Església | `scenes/esglesia.tscn` | `scripts/esglesia_world.gd` | `scripts/esglesia_spawner.gd` |
 | Catacumbes | `scenes/catacumbes.tscn` | `scripts/catacumbes_world.gd` | — |
 
-L'interior de l'església i les catacumbes s'han refet amb estètica **Brutalista/Racionalista** (2026-12-17): `esglesia_world.gd` delega l'arquitectura a `scripts/church_shell.gd` i el mobiliari a `scripts/church_props.gd`, amb 20 assets de Blender (`assets/models/church_brutalist/`, vegeu [[Assets Brutalistes de l'Església]]). Les catacumbes deleguen l'arquitectura a `scripts/catacumbes_shell.gd`, el mobiliari a `scripts/catacumbes_props.gd` i el desgast a `scripts/catacumbes_wear.gd`, amb 20 assets propis de Blender (`assets/models/catacumbes_brutalist/`) i peces reutilitzades de l'església (vegeu [[Assets Brutalistes de les Catacumbes]]). El 2026-12-22 s'han refet a Blender les calaveres i els ossos llargs amb Remesh Voxel, booleans i cavitats còncaves.
+L'interior de l'església i les catacumbes s'han refet amb estètica **Brutalista/Racionalista** (2026-12-17): `esglesia_world.gd` delega l'arquitectura a `scripts/church_shell.gd` i el mobiliari a `scripts/church_props.gd`, amb 20 assets de Blender (`assets/models/church_brutalist/`). Les catacumbes deleguen l'arquitectura a `scripts/catacumbes_shell.gd`, el mobiliari a `scripts/catacumbes_props.gd` i el desgast a `scripts/catacumbes_wear.gd`, amb 20 assets propis de Blender (`assets/models/catacumbes_brutalist/`) i peces reutilitzades de l'església. El 2026-12-22 s'han refet a Blender les calaveres i els ossos llargs amb Remesh Voxel, booleans i cavitats còncaves.
 
 ## Plànol de l'església
 

@@ -1,3 +1,5 @@
+# ATENCIÓ: generador antic. No s'ha de tornar a executar: el kit actual surt de
+# furniture_source/ i raso_brutalist_source/pilot_*.py.
 """KIT BRUTALISTA DEL CLAVEGUERAM DE EL RASO (generació amb Blender).
 
 Interior d'enginyeria civil brutalista/racionalista: formigó vist, ressalts

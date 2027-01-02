@@ -1,3 +1,5 @@
+# ATENCIÓ: generador antic. Només és vàlid per a BH_StripWindow; no s'ha de
+# tornar a executar per a la resta (vegeu furniture_source/README.md).
 """Biblioteca de geometria per als assets Brutalistes/Racionalistes de l'Hospital.
 
 Reutilitza `mansion_builder_lib` (bisells dirigits, torns, barres, màscares de

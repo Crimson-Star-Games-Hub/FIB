@@ -1,3 +1,5 @@
+# ATENCIÓ: generador antic. La mansió es refeu amb furniture_source/furn_deco*.py
+# i raso_brutalist_source/pilot_mansion_inside.py / pilot_deco_kit.py.
 """Assets hero Art Deco d'Iberia per a la mansió (lot 1: arquitectura i banquet)."""
 import sys
 import math

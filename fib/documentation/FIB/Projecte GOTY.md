@@ -18,7 +18,6 @@ FIB ja té molta amplitud: 11 atributs, faccions, missions, botigues, fabricaci�
 |---|---|
 | **Projecte GOTY** (aquest) | Errors, coherència i profunditat del que ja existeix |
 | [[Pla de qualitat i polit]] | Interfície, so, accessibilitat i assets (fases 4 a 6 obertes) |
-| *Pla gràfic realista i optimitzat* (branca gràfica) | Visual, rendiment, oclusió i llums |
 | [[Pla de Ciudad Caos]] | Contingut nou de la ciutat. S'atura fins a la fase 5 d'aquí |
 | [[TO DO]] | Encàrrecs solts de l'usuari |
 

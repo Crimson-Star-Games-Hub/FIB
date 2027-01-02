@@ -20,7 +20,7 @@ Plànol i decisions dels interiors de les **tres naus del polígon industrial de
 - `scripts/factory_builder.gd` — paleta PBR, rètols de placa d'acer (`sign_plate`), franges de perill, runa i tolls.
 - `scripts/factory_shell.gd` — arquitectura Brutalista/Racionalista (murs, coberta, finestres altes, sostres tècnics, persiana, detalls i rètols).
 - `scripts/factory_wear.gd` — desgast i brutícia (pintura escrostonada, regalims, floridura, esquerdes, oli, gel, sutge, tints i retalls) amb decals PBR sense col·lisió.
-- `scripts/factory_assets.gd` i `scripts/factory_material_library.gd` — carregador `FactoryAssets` dels 48 GLB de Blender (`assets/models/factories_brutalist/`, vegeu [[Assets Brutalistes de les Fàbriques Bessones]]) i biblioteca de materials.
+- `scripts/factory_assets.gd` i `scripts/factory_material_library.gd` — carregador `FactoryAssets` dels 48 GLB de Blender (`assets/models/factories_brutalist/`) i biblioteca de materials.
 - `scripts/factory_common_props.gd` — oficina, vestidor, moll de càrrega i nau comuna amb assets de Blender.
 - `scripts/factory_theme_conserves.gd`, `factory_theme_hierros.gd`, `factory_theme_textiles.gd` — producció de cada nau amb assets de Blender.
 

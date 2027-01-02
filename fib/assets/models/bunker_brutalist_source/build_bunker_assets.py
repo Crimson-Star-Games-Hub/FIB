@@ -1,3 +1,5 @@
+# ATENCIÓ: generador antic. No s'ha de tornar a executar per als models refets;
+# només en queda BK_ControlTerminal (vegeu furniture_source/README.md).
 """KIT BRUTALISTA DEL BÚNKER SECRET DE L'INHIBIDOR (generació amb Blender).
 
 Instal·lació militar racionalista: formigó vist, acer pintat olive, armariets,

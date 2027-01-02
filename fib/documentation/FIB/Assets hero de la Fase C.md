@@ -12,7 +12,7 @@ Tots són **obra pròpia** generats amb el guió procedimental de Blender
 `assets/models/hero_extra_source/build_hero_extras.py` (`.gdignore` a la
 carpeta font); els materials PBR són els CC0 d'AmbientCG que ja carreguen
 `HeroMaterialLibrary` / `BrutalistMaterialLibrary` (vegeu
-[[Assets hero de la mansió]] i `assets/materials/ambientcg/README.md`). Mida
+`assets/materials/ambientcg/README.md`). Mida
 total dels 21 GLB de `hero_extra/`: **6,66 MB** abans de refer les armes (2026-12-30).
 
 ## Convencions
