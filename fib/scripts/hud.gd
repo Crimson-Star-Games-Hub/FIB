@@ -26,6 +26,7 @@ const FEEDBACK_STYLES := {
 	"warning": {"icon": "!", "color": Color(0.92, 0.58, 0.32), "duration": 2.4},
 }
 const CheatMenuScript := preload("res://scripts/cheat_menu.gd")
+const FeedbackScreenScript := preload("res://scripts/feedback_screen.gd")
 const DamageIndicatorScript := preload("res://scripts/damage_indicator.gd")
 const NoteReaderScript := preload("res://scripts/note_reader.gd")
 const SuccessionRegistryScript := preload("res://scripts/succession_registry.gd")
@@ -38,7 +39,7 @@ const ZoneTitleScript := preload("res://scripts/zone_title_overlay.gd")
 const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const HotbarBarScript := preload("res://scripts/hotbar_bar.gd")
 
-const HINT_KEYBOARD := "V: tot el HUD · Esc: pausa · I: inventari · J: missions · M: mapa · C: personatge · E: interactuar · 1-9: ranures ràpides · R: recarregar · G: llançar Quitapenas · Ctrl: ajupir · Botó dret: bloquejar/apuntar · Bloq Maj: llanterna"
+const HINT_KEYBOARD := "V: tot el HUD · Esc: pausa · I: inventari · J: missions · M: mapa · C: personatge · F8: feedback · E: interactuar · 1-9: ranures ràpides · R: recarregar · G: llançar Quitapenas · Ctrl: ajupir · Botó dret: bloquejar/apuntar · Bloq Maj: llanterna"
 const HINT_GAMEPAD := "Start: pausa · Back: inventari · RB: missions · LB: mapa · Y: interactuar · X: recarregar · A: saltar · B: ajupir · RT: atacar · LT: bloquejar/apuntar · L3: esprintar · R3: llançar · Creu: ranures 1-3/llanterna"
 ## Segons entre la mort i les opcions de mort: deixa acabar la caiguda.
 const DEATH_FALL_TIME := 2.2
@@ -92,6 +93,7 @@ var _map: MapScreen
 var _creation: CharacterCreationScreen
 var _character: CharacterScreen
 var _cheats
+var _feedback_screen
 var _reward_notice
 ## Títol emergent de la zona (una vegada per escena i partida).
 var _zone_title
@@ -234,6 +236,10 @@ func _ready() -> void:
 	_cheats = CheatMenuScript.new()
 	_cheats.closed.connect(_on_cheats_closed)
 	add_child(_cheats)
+	_feedback_screen = FeedbackScreenScript.new()
+	_feedback_screen.name = "Feedback"
+	_feedback_screen.closed.connect(_on_feedback_closed)
+	add_child(_feedback_screen)
 	_creation = CharacterCreationScreen.new()
 	_creation.character_created.connect(_on_character_created)
 	_creation.cancelled.connect(_on_creation_cancelled)
@@ -367,6 +373,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Tecla C (KEY_C) i Tab: acció remapejable `toggle_character`.
 	if event.is_action_pressed("toggle_character"):
 		_toggle_character()
+		get_viewport().set_input_as_handled()
+		return
+	# [F8]: pantalla de feedback cap al hub local (no és trampa: sense efecte al joc).
+	if event.is_action_pressed("toggle_feedback"):
+		_toggle_feedback()
 		get_viewport().set_input_as_handled()
 		return
 	# Només en prémer (no en deixar anar): F1 és un commutador d'obertura i tancament.
@@ -662,6 +673,19 @@ func _toggle_cheats() -> void:
 
 func _on_cheats_closed() -> void:
 	_close_modal(&"cheats", _cheats)
+
+
+# --- Feedback (F8) --------------------------------------------------------------
+
+func _toggle_feedback() -> void:
+	if _feedback_screen.visible:
+		_on_feedback_closed()
+	else:
+		_open_modal(&"feedback", _feedback_screen)
+
+
+func _on_feedback_closed() -> void:
+	_close_modal(&"feedback", _feedback_screen)
 
 
 # --- Botiga (compra i venda) -----------------------------------------------------

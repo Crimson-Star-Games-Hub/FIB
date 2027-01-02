@@ -92,6 +92,17 @@ func _death_variant_for_pos() -> int:
 ## entre la mort en joc (`die`) i la reconstrucció en carregar l'escena
 ## (`become_corpse`).
 func _prepare_corpse_state() -> void:
+	# El cadàver ha de quedar visible i present encara que l'NPC hagi mort
+	# adormit o absent per horari (amagat amb `hide_actor`): sense això, el
+	# cos i el seu `CorpseLoot` (fill d'aquest node) no es veuen ni es poden
+	# saquejar.
+	npc.visible = true
+	npc._away = false
+	npc._sleeping = false
+	npc._going_home = false
+	npc._returning_to_post = false
+	if npc._body != null and npc._body.has_method("_show_model"):
+		npc._body.call("_show_model")
 	npc.reset_intimidation()
 	npc._tactics.disengage()
 	if npc._character != null:
