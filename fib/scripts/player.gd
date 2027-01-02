@@ -56,11 +56,11 @@ const CHEAT_NOCLIP_SPRINT_FACTOR := 2.0
 
 # --- Llanterna (Bloq Maj) -----------------------------------------------------
 ## Abast i obertura del focus de la llanterna.
-const FLASHLIGHT_RANGE := 24.0
-const FLASHLIGHT_ANGLE := 34.0
-const FLASHLIGHT_ATTENUATION := 1.0
+const FLASHLIGHT_RANGE := 34.0
+const FLASHLIGHT_ANGLE := 42.0
+const FLASHLIGHT_ATTENUATION := 0.7
 ## Intensitat i to càlid de la llum (una llanterna de mà, no un llum de sostre).
-const FLASHLIGHT_ENERGY := 4.0
+const FLASHLIGHT_ENERGY := 9.0
 const FLASHLIGHT_COLOR := Color(1.0, 0.92, 0.74)
 ## Petita desviació a la dreta, avall i endavant: sembla que es porta a la mà i
 ## la llum neix fora de la càpsula del cos perquè no es tapi a si mateixa.
