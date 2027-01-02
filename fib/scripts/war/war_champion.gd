@@ -21,7 +21,7 @@ const SHEETS := {
 			"Doncs amb mi a sota! Obriu-ho tot!"],
 	},
 	&"brama": {
-		"title": "CACIC BRAMA", "hp": 1350.0, "charge_every": 8.5, "charge_delay": 1.9, "charge_damage": 44.0,
+		"title": "CACIC BRAMA", "hp": 1250.0, "charge_every": 8.5, "charge_delay": 1.9, "charge_damage": 44.0,
 		"charge": "Foc! Traieu-me'ls de sobre!",
 		"lines": ["Vuit dies de camí i un got al dia! Aquesta aigua és nostra!",
 			"No recula ningú! Darrere no hi ha res per beure!",

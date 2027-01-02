@@ -19,7 +19,7 @@ const SALVO := 3
 const SCATTER := 6.0
 const MEDIC_HEAL := 0.35
 ## Gent de la ciutat que baixa al riu després de cada onada aguantada: qui no és soldat també beu.
-const CITY_RELIEF := 9
+const CITY_RELIEF := 12
 ## Onada en què un tirador de la Horda puja a la torre de bidons.
 const NORTH_SNIPER_WAVE := 3
 const NORTH := &"nord"
