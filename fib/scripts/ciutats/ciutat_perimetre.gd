@@ -45,6 +45,9 @@ const DRESS := {
 }
 ## Part del que vesteix la carena que va a la cara que es veu des de dins.
 const INNER_SHARE := 0.78
+## Metres dels extrems de cada tram sense vestit: allà la carena cau a terra i una pila
+## hi quedaria sencera davant del buit (una porta del perímetre, una cantonada).
+const DRESS_END := 3.0
 const PILE_STEP := 0.42
 const PILE_TOP := 1.7
 const PILE_RADIUS := 0.13
@@ -235,8 +238,11 @@ func _dress_ridge(style: String, tops: Array, side: Vector2, inner: float) -> vo
 		var wanted := long / 10.0 * float(spec[1])
 		var copies := int(wanted + _rng.randf())
 		for k in copies:
-			# Una a cada tros, perquè no quedi cap pany de carena pelat.
-			var row: Array = tops[clampi(int((k + _rng.randf()) / copies * tops.size()), 0, tops.size() - 1)]
+			# Una a cada tros, perquè no quedi cap pany de carena pelat; als extrems, però, no: hi taparia el buit.
+			var part := (k + _rng.randf()) / copies
+			if part * long < DRESS_END or (1.0 - part) * long < DRESS_END:
+				continue
+			var row: Array = tops[clampi(int(part * tops.size()), 0, tops.size() - 1)]
 			var wall_side := inner if _rng.randf() < INNER_SHARE else -inner
 			var t: float = lerpf(0.92, 0.1, clampf(float(spec[4]) + _rng.randf_range(-0.2, 0.2), 0.0, 1.0)) * wall_side
 			var p: Vector2 = row[0] + side * t * float(row[3])
