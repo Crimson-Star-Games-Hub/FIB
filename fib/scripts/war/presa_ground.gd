@@ -59,6 +59,9 @@ const GUN := Vector3(46.0, 5.0, 1.6)
 const GUN_YAW := PI
 ## Torres de guaita de la riba de la ciutat: `lloc que cobreix: posició`. Totes miren al riu.
 const TOWERS := {&"pont": Vector3(38.5, 5.0, 3.2), &"comportes": Vector3(-52.6, 5.0, 3.8)}
+## Torre de bidons del campament de la Horda, i on es posa el tirador que hi puja quan l'assalt s'encalla.
+const NORTH_TOWER := Vector3(14.0, 5.0, -56.0)
+const NORTH_DECK := Vector3(0.0, 4.35, 1.1)
 ## Sacs alternats del pont: posició.
 const SACKS: Array[Vector3] = [Vector3(44.5, 5.05, -9.0), Vector3(47.5, 5.05, -17.0), Vector3(44.5, 5.05, -25.0), Vector3(47.5, 5.05, -33.0)]
 ## Caixes de munició i benes de cada lloc.

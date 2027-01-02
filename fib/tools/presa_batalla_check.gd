@@ -62,6 +62,8 @@ func _run() -> void:
 	var player := get_first_node_in_group("player") as Node3D
 	var started := Time.get_ticks_msec()
 	var t := 0
+	# Mal que hauria rebut el jugador: serveix per comparar la dificultat dels dos bàndols.
+	var hurt := 0.0
 	while _winner.is_empty() and t < GAME_LIMIT and Time.get_ticks_msec() - started < limit * 1000.0:
 		if t % STOP_SECONDS == 0:
 			player.global_position = TOUR[(t / STOP_SECONDS) % TOUR.size()]
@@ -70,10 +72,12 @@ func _run() -> void:
 		t += 1
 		if hero and t % HERO_SECONDS == 0:
 			_hero_kill(player, side)
+		hurt += maxf(0.0, HP - state.health.current_hp())
 		state.health.set_current_hp(HP)
 		if t % REPORT_SECONDS == 0:
 			_report(t, battle)
-	print("FI: ", "guanya " + _winner if not _winner.is_empty() else "sense acabar", " · ", t, " s · baixes ",
+			print("   mal al jugador: %d (%.1f per minut)" % [hurt, hurt * 60.0 / t])
+	print("FI: ", "guanya " + _winner if not _winner.is_empty() else "sense acabar", " · ", t, " s · mal al jugador ", int(hurt), " · baixes ",
 		dialogue.flags.get("presa_baixes", 0), " · decisió ", dialogue.flags.get("presa_decisio", "pendent"))
 	quit()
 

@@ -3,7 +3,7 @@
   "name": "La batalla de la Presa",
   "description": "Tres llocs decideixen la presa: el pont, les comportes i la sala de turbines. Un lloc sense ningú que el defensi acaba caient. Qui al final tingui la sala de turbines decideix què se'n fa.",
   "variants": [
-    {"if": {"flag": "marxa_costat_cde", "value": true}, "description": "La Horda ve a prendre la presa. Aguanta el pont, les comportes i la sala de turbines fins que es trenqui. Un lloc sense ningú que el defensi acaba caient, i per la bretxa n'entraran més; però un lloc perdut es pot recuperar."},
+    {"if": {"flag": "marxa_costat_cde", "value": true}, "description": "La Horda ve a prendre la presa. Aguanta el pont, les comportes i la sala de turbines fins que es trenqui. Un lloc sense ningú que el defensi acaba caient, i per la bretxa n'entraran més; però un lloc perdut es pot recuperar. El seu campament és a la riba nord: qui hi arribi els pot deixar sense pólvora, sense metge o sense aigua."},
     {"if": {"flag": "marxa_costat_horda", "value": true}, "description": "La Confederació s'ha tancat a la presa. Pren el pont, les comportes i la sala de turbines abans que arribi la columna de l'Aljafería. La metralladora del pont no pot mirar enrere, i la Capitana Gascón no s'apartarà."}
   ],
   "auto_start": false,
@@ -13,7 +13,10 @@
       {"if": {"flag": "marxa_costat_cde", "value": true}, "description": "Defensa la presa fins que la Horda es retiri"},
       {"if": {"flag": "marxa_costat_horda", "value": true}, "description": "Pren els tres llocs de la presa i venç la Capitana Gascón"}
     ], "type": "flag", "target": "batalla_presa_resolta", "value": true},
-    {"id": "decidir", "xp": 300, "description": "Decideix què se'n fa de la presa, al quadre de la sala de turbines", "type": "flag", "target": "presa_decisio_feta", "value": true}
+    {"id": "raid_polvora", "xp": 150, "optional": true, "description": "Crema la pólvora dels morters de la Horda, a la riba nord", "type": "flag", "target": "presa_raid_polvora", "value": true, "show_if": {"all": [{"flag": "marxa_costat_cde", "value": true}, {"flag": "batalla_presa_resolta", "value": false}]}},
+    {"id": "raid_metge", "xp": 150, "optional": true, "description": "Mata el metge que torna els ferits de la Horda a la batalla", "type": "flag", "target": "presa_raid_metge", "value": true, "show_if": {"all": [{"flag": "marxa_costat_cde", "value": true}, {"flag": "batalla_presa_resolta", "value": false}]}},
+    {"id": "raid_aigua", "xp": 150, "optional": true, "description": "Buida l'aigua del campament de la Horda", "type": "flag", "target": "presa_raid_aigua", "value": true, "show_if": {"all": [{"flag": "marxa_costat_cde", "value": true}, {"flag": "batalla_presa_resolta", "value": false}]}},
+    {"id": "decidir", "xp": 300, "description": "Decideix què se'n fa de la presa, al quadre de la sala de turbines", "type": "flag", "target": "presa_decisio_feta", "value": true, "show_if": {"flag": "batalla_presa_resolta", "value": true}}
   ],
   "rewards": {"xp": 0, "vaines": 0}
 }

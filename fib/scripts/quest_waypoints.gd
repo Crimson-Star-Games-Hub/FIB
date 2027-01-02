@@ -55,6 +55,9 @@ const WAYPOINTS := {
 	},
 	"batalla_presa": {
 		"vencer": {"map": "zaragoza", "floor": 0, "x": -28.2, "z": 2.0, "label": "Sala de turbines"},
+		"raid_polvora": {"map": "zaragoza", "floor": 0, "x": 32.0, "z": -65.5, "label": "Pólvora de la Horda"},
+		"raid_metge": {"map": "zaragoza", "floor": 0, "x": 13.6, "z": -69.0, "label": "Metge de la Horda"},
+		"raid_aigua": {"map": "zaragoza", "floor": 0, "x": -20.0, "z": -56.6, "label": "Aigua de la Horda"},
 		"decidir": {"map": "zaragoza", "floor": 0, "x": -35.6, "z": -1.3, "label": "Quadre general"},
 	},
 	"gesta_puerto": {

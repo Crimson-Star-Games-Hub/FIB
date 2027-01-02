@@ -109,11 +109,12 @@ static func spawn_clavegueram(parent: Node, asset: String, pos: Vector3,
 		pos, yaw_deg, scale_f, collide, node_name, &"clavegueram")
 
 
+## Amb `loot` fals, la peça no es pot escorcollar.
 static func spawn_bunker(parent: Node, asset: String, pos: Vector3,
 		yaw_deg: float = 0.0, scale_f: float = 1.0, collide: bool = false,
-		node_name: String = "") -> Node3D:
+		node_name: String = "", loot := true) -> Node3D:
 	return _spawn(parent, bunker_path_for(asset), BUNKER_MODELS, asset,
-		pos, yaw_deg, scale_f, collide, node_name, &"bunker")
+		pos, yaw_deg, scale_f, collide, node_name, &"bunker" if loot else &"")
 
 
 static func _spawn(parent: Node, path: String, models: Dictionary, asset: String,

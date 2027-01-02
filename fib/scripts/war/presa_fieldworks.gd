@@ -11,6 +11,7 @@ const CAMP: Array = [
 	["HOR_CarroGuerra", Vector3(41.0, 5.0, -62.0), 14.0],
 	["HOR_BanderaCapote", Vector3(40.4, 5.0, -55.4), 0.0],
 	["HOR_HogueraBidon", Vector3(37.0, 5.0, -79.0), 0.0],
+	["HOR_TorreBidones", PresaGround.NORTH_TOWER, 0.0],
 	["HOR_BanderaCapote", Vector3(-39.6, 5.0, -56.8), 0.0],
 	["HOR_HogueraBidon", Vector3(-40.6, 5.0, -66.0), 30.0],
 ]

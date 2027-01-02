@@ -15,6 +15,10 @@ const DECISION_DONE_FLAG := "presa_decisio_feta"
 const BROKEN := "trencada"
 ## Relació que es perd amb tots dos quan la presa peta.
 const BROKEN_RELATION := -40
+## El que es guanya amb els teus i es perd amb els altres per haver-hi lluitat i guanyat.
+const VICTORY_RELATION := 25
+const ENEMY_RELATION := -25
+const FACTIONS := {"cde": Faction.CONFEDERACIO_EBRE, "horda": Faction.SEGONA_GRAN_HORDA}
 ## Decisions que pren qui guanya sense el jugador.
 const WINNER_DECISION := {"cde": "assemblea", "horda": "tribut"}
 const CHRONICLES := {"assemblea": &"presa_cde", "tribut": &"presa_horda", "trencada": &"presa_trencada",
@@ -171,6 +175,9 @@ func _on_battle_finished(winner: String) -> void:
 	DialogueManager.set_flag("batalla_%s_guanyada" % winner, true)
 	DialogueManager.set_flag("batalla_presa_guanyada" if won else "batalla_presa_perduda", true)
 	DialogueManager.set_flag(RESOLVED_FLAG, true)
+	if won:
+		for side: String in FACTIONS:
+			GameState.change_faction_relation(FACTIONS[side], VICTORY_RELATION if side == winner else ENEMY_RELATION)
 	_tell("LA PRESA ÉS VOSTRA" if won else "S'HA PERDUT LA PRESA", "quest" if won else "damage")
 	if _on(SABOTAGE_FLAG):
 		_break_dam()

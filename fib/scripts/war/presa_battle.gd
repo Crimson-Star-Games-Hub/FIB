@@ -313,8 +313,10 @@ func _finish(winner: String) -> void:
 		if _row_alive(row):
 			(row["npc"] as NPC)._march.cancel()
 			(row["npc"] as NPC).end_companion()
+			(row["npc"] as NPC).brother_in_arms = true
 	if _alive(officer):
 		officer.end_companion()
+		officer.brother_in_arms = true
 	_status.close()
 	finished.emit(winner)
 

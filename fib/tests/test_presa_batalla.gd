@@ -170,6 +170,123 @@ func test_the_gangway_has_no_coplanar_faces() -> void:
 	host.free()
 
 
+## Les dues mans a l'arma fixa, i cap pistola pel mig; en deixar-la, torna a dur la seva.
+func test_the_gunner_holds_the_gun_he_fires() -> void:
+	var host := _host()
+	var gun := WarMachineGun.place(host, Vector3.ZERO, 0.0)
+	var npc := WarFighters.troop(host, &"cde", "tirador", 1, gun.seat(), 0.0, {"combat_weapon": &"pistola_plom"})
+	npc.make_companion(&"cde")
+	gun.man(npc)
+	npc._patrol_tick(0.1)
+	assert_true(npc._animator.is_mounted())
+	assert_eq(npc._animator.equipped_weapon_id(), &"")
+	npc._animator.advance(0.1)
+	npc._animator.apply_to(npc._animator.skeleton())
+	for side: bool in [true, false]:
+		var grip: Vector3 = gun._gun.global_transform * (WarMachineGun.GRIP_R if side else WarMachineGun.GRIP_L)
+		assert_true(npc._animator.hand_world_position(side).distance_to(grip) < 0.12, "La mà no arriba a l'empunyadura")
+	gun.leave()
+	assert_false(npc._animator.is_mounted())
+	assert_eq(npc._animator.equipped_weapon_id(), &"pistola_plom")
+	host.free()
+
+
+func test_fixed_guns_wait_while_a_menu_is_open() -> void:
+	var host := _host()
+	for place: WarEmplacement in [WarMachineGun.place(host, Vector3.ZERO, 0.0), WarSniper.place(host, Vector3(20, 0, 0), 0.0)]:
+		var npc := WarFighters.troop(host, &"cde", "tirador", 0, place.seat())
+		npc.make_hostile(true)
+		place.man(npc)
+		place._clock = 5.0
+		GameState.modal_open = true
+		npc._patrol_tick(1.0)
+		GameState.modal_open = false
+		assert_eq(place._clock, 5.0, "Amb un menú obert no passa el temps")
+		npc._patrol_tick(1.0)
+		assert_eq(place._clock, 4.0)
+	host.free()
+
+
+func test_a_stray_shot_after_the_battle_is_forgiven_once() -> void:
+	var host := _host()
+	var npc := WarFighters.spawn(host, &"cde", "germa", 0, Vector3.ZERO, 0.0, {"faction": Faction.CONFEDERACIO_EBRE})
+	npc.brother_in_arms = true
+	var relation := GameState.get_faction_relation(Faction.CONFEDERACIO_EBRE)
+	var hp := npc.health.current_hp()
+	npc.take_damage(Attribute.PLOM, 20.0)
+	npc.take_damage(Attribute.PLOM, 20.0)
+	assert_eq(npc.health.current_hp(), hp, "Tota la ràfega és un sol accident")
+	assert_false(npc.is_hostile())
+	assert_eq(GameState.get_faction_relation(Faction.CONFEDERACIO_EBRE), relation)
+	npc.pardoned_at -= CrimeWatch.PARDON_MS * 2
+	# A l'inici de l'execució el rellotge encara pot ser massa baix per restar-li.
+	npc.pardoned_at = npc.pardoned_at if npc.pardoned_at > 0 else 1
+	if Time.get_ticks_msec() > CrimeWatch.PARDON_MS + 1:
+		npc.take_damage(Attribute.PLOM, 20.0)
+		assert_gt(hp, npc.health.current_hp(), "El segon ja no és cap accident")
+	host.free()
+
+
+func test_winning_counts_with_your_side() -> void:
+	assert_gt(BattleSpawner.VICTORY_RELATION, 10, "Ni la decisió que menys els agrada no et deixa en negatiu")
+	assert_gt(0, BattleSpawner.ENEMY_RELATION)
+
+
+func test_the_hall_gives_the_defender_time_to_come_back() -> void:
+	var seconds := {}
+	for factor: float in [1.0, PresaDefence.HALL_DRAIN]:
+		var front := PresaFront.new()
+		front.hall_factor = factor
+		var t := 0
+		while not front.has_fallen(PresaForces.POST_HALL) and t < 200:
+			front.tick(1.0, {PresaForces.POST_HALL: 9}, {})
+			t += 1
+		seconds[factor] = t
+	assert_gt(seconds[PresaDefence.HALL_DRAIN], 35)
+	assert_gt(20, seconds[1.0], "En l'atac continua igual")
+
+
+func test_the_raids_change_the_battle() -> void:
+	var flags: Dictionary = DialogueManager.flags.duplicate()
+	DialogueManager.flags = {"marxa_costat_cde": true}
+	var host := _host()
+	var raids := PresaRaids.new()
+	host.add_child(raids)
+	assert_eq(raids.find_children("Sabotatge_*", "", true, false).size(), 2, "La pólvora i l'aigua, amb [E]")
+	assert_true(raids.medic.is_hostile())
+	var heard: Array = []
+	raids.done.connect(func(id: StringName) -> void: heard.append(id))
+	raids.sabotage(PresaRaids.WATER)
+	raids.medic.die()
+	assert_eq(heard, [PresaRaids.WATER, PresaRaids.MEDIC])
+	raids.complete(PresaRaids.MEDIC)
+	assert_eq(heard.size(), 2, "Cada cosa es fa un sol cop")
+	assert_false(PresaRaids.is_done(PresaRaids.POWDER))
+	var fight := PresaDefence.new()
+	var foe := WarFighters.troop(host, &"horda", "set", 0, Vector3.ZERO)
+	fight._make_thirsty(foe)
+	assert_eq(foe.health.max_hp(), float(WarFighters.KINDS[&"horda"]["vida"]) * PresaForces.THIRSTY_HP)
+	assert_eq(foe.health.current_hp(), foe.health.max_hp())
+	fight.free()
+	host.free()
+	DialogueManager.flags = flags
+
+
+func test_the_raids_are_optional_and_only_for_the_defenders() -> void:
+	var flags: Dictionary = DialogueManager.flags.duplicate()
+	for id: StringName in PresaRaids.TARGETS:
+		var goal := "raid_%s" % id
+		assert_true(QuestManager.objective_optional(&"batalla_presa", goal), goal)
+		assert_false(QuestWaypoints.for_objective(&"batalla_presa", goal).is_empty(), goal)
+		DialogueManager.flags = {"marxa_costat_cde": true}
+		assert_true(QuestManager.objective_visible(&"batalla_presa", goal))
+		DialogueManager.flags = {"marxa_costat_horda": true}
+		assert_false(QuestManager.objective_visible(&"batalla_presa", goal))
+		DialogueManager.flags = {"marxa_costat_cde": true, "batalla_presa_resolta": true}
+		assert_false(QuestManager.objective_visible(&"batalla_presa", goal), "Acabada la batalla, ja no toca")
+	DialogueManager.flags = flags
+
+
 func test_the_gun_cannot_look_back() -> void:
 	var host := _host()
 	var gun := WarMachineGun.place(host, PresaGround.GUN, PresaGround.GUN_YAW)

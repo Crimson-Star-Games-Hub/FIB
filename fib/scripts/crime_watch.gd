@@ -8,6 +8,9 @@ extends RefCounted
 
 ## Distància a què un membre de la facció pot veure el crim.
 const WITNESS_RANGE := 30.0
+## Un tret perdut són totes les bales d'aquest temps: una ràfega o una perdigonada compten com un sol error.
+const PARDON_MS := 1500
+const PARDON_LINE := "Ep! Abaixa això, que som dels teus!"
 
 
 ## El jugador ataca `victim`, que no l'havia atacat abans.
@@ -19,6 +22,21 @@ static func report_assault(victim: NPC) -> void:
 	var points := CrimeLog.GUARD_ASSAULT_POINTS if authority else CrimeLog.ASSAULT_POINTS
 	victim.crime_untold = 0.0 if has_witness(victim) else points
 	_record(victim, points, CrimeLog.ASSAULT_RELATION)
+
+
+## Després d'una batalla, el primer tret a algú que hi ha lluitat amb tu és un accident: ni mal, ni crim, ni
+## enemics. El segon, no.
+static func pardons(victim: NPC) -> bool:
+	if not victim.brother_in_arms or victim.is_hostile():
+		return false
+	var now := Time.get_ticks_msec()
+	if victim.pardoned_at > 0:
+		return now - victim.pardoned_at < PARDON_MS
+	victim.pardoned_at = maxi(1, now)
+	var hud := victim.get_tree().get_first_node_in_group("hud") if victim.is_inside_tree() else null
+	if hud != null and hud.has_method("show_subtitle"):
+		hud.show_subtitle(victim.display_name, PARDON_LINE, 3.0)
+	return true
 
 
 ## El jugador ha matat `victim`.

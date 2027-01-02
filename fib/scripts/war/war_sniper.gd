@@ -21,13 +21,18 @@ const PLAYER_PULL := 0.6
 const GLINT := 0.34
 const SHOT_SOUND := "res://assets/Sounds/Guns/Reals/dragunov_svd_shot.wav"
 
+## Lloc del tirador, i si la torre ja hi és (`bare`) i aquí només cal posar-hi algú.
+var platform := PLATFORM
+var bare := false
 var _clock := 1.0
 var _aiming := false
 var _glint: MeshInstance3D
 
 
-static func place(parent: Node3D, at: Vector3, yaw: float) -> WarSniper:
+static func place(parent: Node3D, at: Vector3, yaw: float, p_bare := false, deck := PLATFORM) -> WarSniper:
 	var out := WarSniper.new()
+	out.bare = p_bare
+	out.platform = deck
 	out.name = "Torre"
 	out.position = at
 	out.rotation.y = yaw
@@ -36,7 +41,8 @@ static func place(parent: Node3D, at: Vector3, yaw: float) -> WarSniper:
 
 
 func _ready() -> void:
-	CityKit.spawn(self, TOWER, Vector3.ZERO, 0.0, true)
+	if not bare:
+		CityKit.spawn(self, TOWER, Vector3.ZERO, 0.0, true)
 	var quad := QuadMesh.new()
 	quad.size = Vector2(GLINT, GLINT)
 	var shine := StandardMaterial3D.new()
@@ -64,7 +70,12 @@ func _ready() -> void:
 
 
 func seat() -> Vector3:
-	return to_global(PLATFORM)
+	return to_global(platform)
+
+
+## Un tirador en una plataforma que ja hi ha al decorat.
+static func perch(parent: Node3D, at: Vector3, yaw: float, deck: Vector3) -> WarSniper:
+	return place(parent, at, yaw, true, deck)
 
 
 ## Peu de la torre, per on baixa quan la deixa.

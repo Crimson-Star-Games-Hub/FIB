@@ -318,6 +318,10 @@ var relentless := false
 var troop := false
 ## Cap que es planta contra el jugador (`WarChampion`): dels altres en rep molt menys, i l'últim cop no el mata.
 var champion := false
+## Cert: ha lluitat al costat del jugador. Un tret perdut no el fa enemic (vegeu `CrimeWatch.pardons()`).
+var brother_in_arms := false
+## Moment (ms) del primer tret perdut que ha perdonat; 0, cap.
+var pardoned_at := 0
 ## Qui serveix una arma fixa (`WarEmplacement`) no camina ni tria blanc: el mou aquesta funció.
 var station: Callable = Callable()
 ## Si no és buit, atacar aquest NPC activa aquest flag persistent de
@@ -575,6 +579,8 @@ func take_damage_from(damage_type: StringName, base_amount: float,
 		if attacker_team == &"player" or attacker_team == combat_team:
 			return 0.0
 	else:
+		if attacker_team == &"player" and CrimeWatch.pardons(self):
+			return 0.0
 		if attacker_team == &"player":
 			_hostility.set_attack_flag()
 			if not _hostile:
@@ -727,7 +733,10 @@ func _slide(steps: float) -> void:
 
 func _patrol_tick(delta: float) -> void:
 	if station.is_valid() and (_hostile or is_companion):
-		station.call(delta)
+		if _modal_open():
+			velocity = Vector3.ZERO
+		else:
+			station.call(delta)
 		return
 	# Acompanyant: segueix el jugador i combat els hostils propers.
 	if is_companion:

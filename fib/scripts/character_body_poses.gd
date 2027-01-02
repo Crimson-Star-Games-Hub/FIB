@@ -59,6 +59,15 @@ static func aim(d: Dictionary) -> void:
 	_turn(d, "hand_l", X_AXIS, -0.20)
 
 
+## Dret darrere d'una arma fixa: abocat endavant i amb el cap a l'alçada de la mira. Els braços hi van amb `Grip`.
+static func gunner(d: Dictionary) -> void:
+	_turn(d, "spine_01", X_AXIS, 0.10)
+	_turn(d, "spine_02", X_AXIS, 0.16)
+	_turn(d, "spine_03", X_AXIS, 0.20)
+	_turn(d, "neck_01", X_AXIS, 0.14)
+	_turn(d, "head", X_AXIS, 0.06)
+
+
 ## Guàrdia: peu i mà esquerra al davant, colzes oberts més enllà de les
 ## espatlles. Amb els colzes cap a dins i les mans al pit sembla un T-Rex.
 static func guard(d: Dictionary, armed: bool) -> void:

@@ -8,18 +8,25 @@ extends PresaBattle
 const WARNING_SECONDS := 16.0
 const WAVE_PAUSE := 20.0
 ## Una onada nova surt encara que en quedin uns quants de l'anterior.
-const STRAGGLERS := 3
+const STRAGGLERS := 4
 const REFILL_EVERY := 4.0
 const BREACH_EVERY := 24.0
 const MAX_BREACHES := 4
 ## Morters de la Horda: des de quina onada, cada quant i quants en cauen.
-const MORTAR_WAVE := 3
+const MORTAR_WAVE := 2
 const MORTAR_EVERY := Vector2(13.0, 21.0)
 const SALVO := 3
 const SCATTER := 6.0
 const MEDIC_HEAL := 0.35
 ## Gent de la ciutat que baixa al riu després de cada onada aguantada: qui no és soldat també beu.
-const CITY_RELIEF := 7
+const CITY_RELIEF := 9
+## Onada en què un tirador de la Horda puja a la torre de bidons.
+const NORTH_SNIPER_WAVE := 3
+const NORTH := &"nord"
+## La sala és l'últim lloc: cedeix a poc a poc (uns 40 s si hi entren sense ningú) i avisa a cada tram que perd.
+const HALL_DRAIN := 0.38
+const HALL_ALARMS: Array[float] = [95.0, 65.0, 35.0]
+const BRIEFING := "A l'altra riba hi tenen la pólvora, el metge i l'aigua. Qui hi passi, que els en deixi sense."
 const REMAN_SECONDS := 18.0
 
 var wave_index := 0
@@ -31,10 +38,13 @@ var _refill_left := 1.0
 var _mortar_left := 8.0
 var _breach := {}
 var _gun_left := 0.0
+var raids: PresaRaids
+var _hall_alarm := 0
 
 
 func _begin() -> void:
 	front.can_retake = true
+	front.hall_factor = HALL_DRAIN
 	wave_index = int(_flags.get(WAVE_FLAG, 0))
 	_waves = PresaForces.waves(_flags)
 	_quota = PresaForces.quotas(PresaForces.limit(PresaForces.MAX_FRIENDS) - 3, _flags)
@@ -49,9 +59,55 @@ func _begin() -> void:
 		_enter(friend_queue.pop_front(), true)
 	_sound(SIREN, "La sirena de la presa", PresaGround.centre(PresaForces.POST_HALL) + Vector3.UP * 8.0)
 	_tell("LA HORDA BAIXA CAP AL RIU")
+	raids = PresaRaids.new()
+	add_child(raids)
+	raids.done.connect(_on_raid_done)
+	_brief()
 	if PresaForces.orbital_on_horda(_flags) and wave_index == 0:
 		OrbitalFlash.burn(self)
 		_tell("UNA LLUM BAIXA DEL CEL DARRERE DE LES COLLES DE LA HORDA")
+
+
+func _warn_hall() -> void:
+	if _hall_alarm < HALL_ALARMS.size() and float(front.integrity[PresaForces.POST_HALL]) < HALL_ALARMS[_hall_alarm]:
+		_hall_alarm += 1
+		_tell("SÓN A LA SALA DE TURBINES I NO HI HA NINGÚ!", "damage")
+		_sound(SIREN, "La sirena de la presa", PresaGround.centre(PresaForces.POST_HALL) + Vector3.UP * 8.0)
+
+
+func _brief() -> void:
+	var hud := get_tree().get_first_node_in_group("hud")
+	if wave_index == 0 and _alive(officer) and hud != null and hud.has_method("show_subtitle"):
+		hud.call("show_subtitle", officer.display_name, BRIEFING, 7.0)
+
+
+func _on_raid_done(id: StringName) -> void:
+	if id == PresaRaids.WATER:
+		for row in foes:
+			if _row_alive(row):
+				_make_thirsty(row["npc"])
+
+
+## Sense aigua, aguanten menys.
+func _make_thirsty(npc: NPC) -> void:
+	var left := npc.health.current_hp() * PresaForces.THIRSTY_HP
+	npc.health.set_max_hp(npc.health.max_hp() * PresaForces.THIRSTY_HP)
+	npc.health.set_current_hp(left)
+
+
+func _enter(order: Dictionary, friendly: bool) -> NPC:
+	var npc := super(order, friendly)
+	if npc != null and not friendly and PresaRaids.is_done(PresaRaids.WATER):
+		_make_thirsty(npc)
+	return npc
+
+
+func _finish(winner: String) -> void:
+	if not _over and raids != null:
+		for npc in raids.guards:
+			if _alive(npc):
+				_walk_off(npc)
+	super(winner)
 
 
 ## Un aliat surt de la reserva cap a un lloc.
@@ -68,6 +124,7 @@ func _tick(step: float) -> void:
 	front.tick(step, _count_foes(), _count_friends())
 	if is_over():
 		return
+	_warn_hall()
 	_refill(step)
 	_press_breaches(step)
 	_tick_gun(step)
@@ -97,6 +154,12 @@ func _launch_wave(wave: Dictionary) -> void:
 	for wanted: StringName in wave:
 		var target := front.next_target(wanted)
 		columns.append([wave[wanted], target, PresaGround.march_through(wanted, target)])
+	if wave_index > 0 and not PresaRaids.is_done(PresaRaids.MEDIC):
+		_tell("TORNEN FERITS DE LA HORDA: ALGÚ ELS CURA A L'ALTRA RIBA", "damage")
+		for i in PresaForces.WOUNDED_BACK:
+			(columns[i % columns.size()][0] as Array).append(&"horda")
+	if wave_index + 1 >= NORTH_SNIPER_WAVE:
+		_man_north_tower()
 	for i in 40:
 		for column: Array in columns:
 			if i < (column[0] as Array).size():
@@ -105,6 +168,15 @@ func _launch_wave(wave: Dictionary) -> void:
 	_sound(HORN, "La banya de la Horda", Vector3(20.0, 9.0, -62.0))
 	if last:
 		_call_champion()
+
+
+func _man_north_tower() -> void:
+	if not works.towers.has(NORTH):
+		works.towers[NORTH] = WarSniper.perch(works, PresaGround.NORTH_TOWER, 0.0, PresaGround.NORTH_DECK)
+	var tower := works.towers[NORTH] as WarSniper
+	if not tower.is_manned():
+		_man(tower, &"horda", PresaForces.POST_BRIDGE, false, &"mauser_m43")
+		_tell("UN TIRADOR DE LA HORDA HA PUJAT A LA TORRE DE BIDONS", "damage")
 
 
 func _call_champion() -> void:
@@ -210,7 +282,7 @@ func _tick_gun(step: float) -> void:
 
 
 func _tick_mortars(step: float) -> void:
-	if wave_index < MORTAR_WAVE or foes.is_empty():
+	if wave_index < MORTAR_WAVE or foes.is_empty() or PresaRaids.is_done(PresaRaids.POWDER):
 		return
 	_mortar_left -= step
 	if _mortar_left > 0.0:

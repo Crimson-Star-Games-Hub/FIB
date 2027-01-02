@@ -66,7 +66,8 @@ El fil conductor és logístic, com a *New Vegas* però sense Hoover: la columna
    El que tingui l'enemic també es compta: reforça les onades o la guarnició.
 5. **La batalla de la Presa** (`PresaBattle`, a Zaragoza i en viu):
    - **Tres llocs**: el Puente de Piedra, les comportes i la sala de turbines. Un lloc perd resistència quan hi ha atacants i ningú que el defensi. Si en cau un, la Horda hi aboca més gent, que va cap a la sala; però es pot recuperar.
-   - **Amb la CdE**, s'aguanten cinc onades (12, 16, 20, 24 i 28 persones, més els aliats de la Horda). A l'última ve el cacic Brama pel pont; si cau ell, la Horda es retira.
+   - **Amb la CdE**, s'aguanten cinc onades (14, 18, 21, 23 i 28 persones, més dos ferits que tornen a cada una i els aliats de la Horda). A l'última ve el cacic Brama pel pont; si cau ell, la Horda es retira.
+   - **A l'altra riba** hi ha el campament de la Horda, amb tres objectius opcionals: la pólvora dels morters, el metge i l'aigua. Cadascun fa la batalla més fàcil, però per anar-hi cal deixar els llocs a mans dels altres.
    - **Amb la Horda**, es prenen els tres llocs en un quart d'hora. Hi ha una metralladora al cap del pont, un franctirador a cada torre, morters i relleus que arriben de la ciutat. La metralladora atura la colla als sacs fins que el jugador en mata el tirador. Per cada lloc pres creuen el riu onze persones més. Quan només queda un lloc, hi surt la **Capitana Gascón** amb la seva guàrdia: «No passareu!». Vençuda, no mor: el jugador tria si l'executa, la fa presonera o la deixa anar (`gascon_desti`), i surt a la crònica i a la presa.
    - Es pot perdre.
    - **Com passa la Horda**: pel pont i per un empostissat que munta damunt la resclosa (`SiegeGangway`).
@@ -114,6 +115,7 @@ Falta (vegeu el [[TO DO]]):
 | Coordenades | `scripts/war/presa_ground.gd` |
 | Direcció de la batalla i marcador | `scripts/war/presa_battle.gd` (comú), `presa_defence.gd`, `presa_assault.gd`, `presa_status.gd` |
 | Sacs, torres, metralladora i campament | `scripts/war/presa_fieldworks.gd` |
+| Sabotatges al campament de la Horda | `scripts/war/presa_raids.gd` |
 | Armes fixes, morters i caixes | `scripts/war/war_machine_gun.gd`, `war_sniper.gd`, `war_shell.gd`, `war_crate.gd` |
 | Caps finals i la seva barra | `scripts/war/war_champion.gd`, `champion_bar.gd` |
 | Com marxen els soldats | `scripts/npc_march.gd` |
