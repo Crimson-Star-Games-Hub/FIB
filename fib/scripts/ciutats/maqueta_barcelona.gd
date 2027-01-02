@@ -12,7 +12,10 @@ extends RefCounted
 
 const HORA := 17.2
 const ARRIBADA := [0.0, 0.0, 63.0, 0.0]
-const PERIMETRE := {"nord": "runa", "sud": "runa", "ponent": "runa", "llevant": "runa"}
+# Llevant va en trams: la porta de la Ciutat Vella (x 49,6) és lluny de la vora (x 57)
+# perquè la carena hi deixi el pas obert i es vegi el districte real a l'altra banda.
+const PERIMETRE := {"nord": "runa", "sud": "runa", "ponent": "runa",
+	"llevant": [["runa", -100.5, -6.0], ["runa", 6.0, 70.9]]}
 const LIMITS := [57.0, -98.0, 68.4]
 const DESCOBREIX := &"barcelona"
 const SORTIDES := [
