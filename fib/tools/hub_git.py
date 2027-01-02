@@ -3,8 +3,10 @@
 
 Només biblioteca estàndard. Llegeix l'estat local amb `git`, consulta les PR
 obertes de GitHub (amb token opcional) i pot publicar una branca i obrir o
-crear una PR. Cap ordre destructiva: no fa merge, no canvia de branca i no
-toca fitxers del checkout.
+crear una PR. També pot actualitzar `main` o el checkout actual amb
+`origin/main` només quan és un fast-forward net: si hi ha canvis sense
+commitar, commits propis o divergència, no toca res i ho explica. Mai no fa
+merge amb conflictes, rebase, reset ni canvi de branca.
 """
 from __future__ import annotations
 
@@ -38,19 +40,23 @@ class GitHubError(RuntimeError):
 
 
 # --------------------------------------------------------------- git local
-def _run_git(args: list[str], timeout: int = 20, extra_env: dict | None = None):
+def _run_git_at(cwd, args: list[str], timeout: int = 20, extra_env: dict | None = None):
     env = os.environ.copy()
     env.setdefault("GIT_TERMINAL_PROMPT", "0")
     if extra_env:
         env.update(extra_env)
     try:
         return subprocess.run(
-            ["git", "-C", str(ROOT), *args],
+            ["git", "-C", str(cwd), *args],
             capture_output=True, text=True, timeout=timeout, env=env,
             stdin=subprocess.DEVNULL,
         )
     except Exception as exc:
         return subprocess.CompletedProcess(["git", *args], 1, "", str(exc))
+
+
+def _run_git(args: list[str], timeout: int = 20, extra_env: dict | None = None):
+    return _run_git_at(ROOT, args, timeout=timeout, extra_env=extra_env)
 
 
 def _git_out(*args: str, timeout: int = 20) -> str:
@@ -127,6 +133,83 @@ def _parse_refs(ref_prefix: str) -> dict[str, dict]:
 def _current_branch() -> str:
     branch = _git_out("rev-parse", "--abbrev-ref", "HEAD")
     return branch or "?"
+
+
+def _worktree_entries() -> list[dict]:
+    """Llista els worktrees del repositori (path, branch i HEAD)."""
+    res = _run_git(["worktree", "list", "--porcelain"])
+    entries: list[dict] = []
+    cur: dict = {}
+    for line in res.stdout.splitlines():
+        if not line.strip():
+            if cur.get("path"):
+                entries.append(cur)
+            cur = {}
+            continue
+        if line.startswith("worktree "):
+            cur["path"] = line[len("worktree "):]
+        elif line.startswith("branch "):
+            ref = line[len("branch "):].strip()
+            cur["branch"] = ref[len("refs/heads/"):] if ref.startswith("refs/heads/") else ref
+        elif line.startswith("HEAD "):
+            cur["head"] = line[len("HEAD "):].strip()
+        elif line.strip() == "detached":
+            cur["detached"] = True
+    if cur.get("path"):
+        entries.append(cur)
+    return entries
+
+
+def _worktree_dirty_count(path: str) -> int:
+    res = _run_git_at(path, ["status", "--porcelain"], timeout=15)
+    if res.returncode != 0:
+        return 0
+    return sum(1 for line in res.stdout.splitlines() if line.strip())
+
+
+def _main_status() -> dict:
+    """Estat de la branca local `main` respecte `origin/main` i el seu checkout."""
+    base_n = base_name()
+    local_ref = f"refs/heads/{base_n}"
+    remote_ref = f"refs/remotes/origin/{base_n}"
+    exists = _ref_exists(local_ref)
+    remote_exists = _ref_exists(remote_ref)
+    local_sha = _branch_head(local_ref) if exists else ""
+    remote_sha = _branch_head(remote_ref) if remote_exists else ""
+    ahead = behind = None
+    if exists and remote_exists:
+        ahead, behind = _ahead_behind(local_ref, remote_ref)
+    wt = next((w for w in _worktree_entries() if w.get("branch") == base_n), None)
+    wt_path = wt["path"] if wt else ""
+    wt_dirty = _worktree_dirty_count(wt_path) if wt else None
+    if not remote_exists:
+        can_update, reason = False, f"no existeix origin/{base_n}"
+    elif not exists:
+        can_update, reason = True, ""
+    elif ahead is None:
+        can_update, reason = False, f"no s'ha pogut comparar {base_n} amb origin/{base_n}"
+    elif ahead > 0:
+        can_update = False
+        reason = f"{base_n} local té {ahead} commit(s) que no són a origin/{base_n}"
+    elif wt and wt_dirty:
+        can_update = False
+        reason = f"el checkout de {base_n} a {wt_path} té {wt_dirty} canvi(s) sense commitar"
+    else:
+        can_update = True
+        reason = ""
+    return {
+        "branch": base_n,
+        "exists": exists,
+        "remote_exists": remote_exists,
+        "local_sha": local_sha,
+        "remote_sha": remote_sha,
+        "ahead": ahead,
+        "behind": behind,
+        "checked_out": wt_path,
+        "checked_out_dirty": wt_dirty,
+        "can_update": can_update,
+        "reason": reason,
+    }
 
 
 def _branch_head(ref: str) -> str:
@@ -327,6 +410,30 @@ def overview(with_prs: bool = True, refresh: bool = False) -> dict:
     files = _parse_porcelain(_run_git(["status", "--porcelain"]).stdout)
     conflicts = [f for f in files if f["conflict"]]
     ahead, behind = _ahead_behind("HEAD", base)
+    main_info = _main_status()
+    detached = branch in ("HEAD", "?")
+    if branch == base_n:
+        checkout_can, checkout_reason = main_info["can_update"], main_info["reason"]
+    elif detached:
+        checkout_can, checkout_reason = False, "HEAD està desancorada"
+    elif files:
+        checkout_can, checkout_reason = False, f"hi ha {len(files)} fitxer(s) sense commitar"
+    elif ahead is None:
+        checkout_can, checkout_reason = False, f"no s'ha pogut comparar amb {base}"
+    elif ahead > 0:
+        checkout_can = False
+        checkout_reason = f"la branca té {ahead} commit(s) propis per davant de {base_n}"
+    else:
+        checkout_can, checkout_reason = True, ""
+    checkout_info = {
+        "branch": branch,
+        "dirty": len(files),
+        "detached": detached,
+        "ahead": ahead,
+        "behind": behind,
+        "can_update": checkout_can,
+        "reason": checkout_reason,
+    }
     pr_info = (get_open_prs(refresh=refresh) if with_prs
                else {"ok": False, "error": "no consultat", "prs": [], "by_branch": {}})
     prs_ok = bool(pr_info.get("ok"))
@@ -397,6 +504,8 @@ def overview(with_prs: bool = True, refresh: bool = False) -> dict:
         "conflicts": conflicts,
         "ahead": ahead,
         "behind": behind,
+        "main": main_info,
+        "checkout": checkout_info,
         "branches": branches,
         "without_pr": sum(1 for b in branches if b["without_pr"]),
         "pr_unknown": sum(1 for b in branches if b["pr_unknown"]),
@@ -419,6 +528,8 @@ def brief() -> dict:
         "base": data["base"],
         "ahead": data["ahead"],
         "behind": data["behind"],
+        "main": data["main"],
+        "checkout": data["checkout"],
         "conflicts": len(data["conflicts"]),
         "without_pr": data["without_pr"],
         "pr_unknown": data["pr_unknown"],
@@ -435,6 +546,118 @@ def fetch_origin() -> dict:
     _PR_CACHE["ts"] = 0.0  # les PR es poden haver mogut; es torna a consultar
     return {"ok": res.returncode == 0, "output": output,
             "error": "" if res.returncode == 0 else (output or "git fetch ha fallat")}
+
+
+def update_main() -> dict:
+    """Actualitza `main` a `origin/main` només amb fast-forward segur.
+
+    Fa primer `fetch`; si `main` local té commits propis, si el seu checkout
+    està brut o si no és fast-forward, no toca res i retorna l'error.
+    """
+    fetch = fetch_origin()
+    if not fetch["ok"]:
+        return {"ok": False, "error": "No s'ha pogut fer fetch d'origen.",
+                "output": fetch.get("output", "")}
+    base_n = base_name()
+    local_ref = f"refs/heads/{base_n}"
+    remote_ref = f"refs/remotes/origin/{base_n}"
+    if not _ref_exists(remote_ref):
+        return {"ok": False, "error": f"No existeix origin/{base_n} després del fetch."}
+    remote_sha = _git_out("rev-parse", remote_ref)
+    if not _ref_exists(local_ref):
+        res = _run_git(["branch", base_n, f"origin/{base_n}"])
+        output = (res.stdout + res.stderr).strip()
+        if res.returncode != 0:
+            return {"ok": False, "error": f"No s'ha pogut crear la branca local {base_n}.",
+                    "output": output}
+        return {"ok": True, "updated": True, "created": True, "branch": base_n,
+                "before": "", "after": remote_sha[:8], "commits": None,
+                "worktree": "", "output": output,
+                "message": f"Branca {base_n} creada a {remote_sha[:8]}."}
+    before = _git_out("rev-parse", local_ref)
+    ahead, behind = _ahead_behind(local_ref, remote_ref)
+    if ahead is None or behind is None:
+        return {"ok": False, "error": f"No s'ha pogut comparar {base_n} amb origin/{base_n}."}
+    if ahead > 0:
+        return {"ok": False, "branch": base_n, "ahead": ahead, "behind": behind,
+                "error": (f"{base_n} local té {ahead} commit(s) que no són a "
+                          f"origin/{base_n}; no el puc avançar automàticament.")}
+    if behind == 0:
+        return {"ok": True, "updated": False, "branch": base_n,
+                "before": before[:8], "after": before[:8], "commits": 0,
+                "worktree": "", "output": "",
+                "message": f"{base_n} ja està al dia ({before[:8]})."}
+    wt = next((w for w in _worktree_entries() if w.get("branch") == base_n), None)
+    if wt:
+        dirty = _worktree_dirty_count(wt["path"])
+        if dirty:
+            return {"ok": False, "branch": base_n, "worktree": wt["path"], "dirty": dirty,
+                    "error": (f"El checkout de {base_n} a {wt['path']} té {dirty} "
+                              f"canvi(s) sense commitar; no l'he tocat.")}
+        res = _run_git_at(wt["path"], ["merge", "--ff-only", f"origin/{base_n}"], timeout=120)
+        output = (res.stdout + res.stderr).strip()
+        if res.returncode != 0:
+            return {"ok": False, "branch": base_n, "worktree": wt["path"],
+                    "error": f"No s'ha pogut fer fast-forward de {base_n}.", "output": output}
+        after = _git_out("rev-parse", local_ref)
+        return {"ok": True, "updated": True, "branch": base_n,
+                "before": before[:8], "after": after[:8], "commits": behind,
+                "worktree": wt["path"], "output": output,
+                "message": (f"{base_n} actualitzat a {after[:8]} ({behind} commit(s)) "
+                            f"a {wt['path']}.")}
+    res = _run_git(["branch", "-f", base_n, f"origin/{base_n}"])
+    output = (res.stdout + res.stderr).strip()
+    if res.returncode != 0:
+        return {"ok": False, "branch": base_n,
+                "error": f"No s'ha pogut actualitzar la branca {base_n}.", "output": output}
+    after = _git_out("rev-parse", local_ref)
+    return {"ok": True, "updated": True, "branch": base_n,
+            "before": before[:8], "after": after[:8], "commits": behind,
+            "worktree": "", "output": output,
+            "message": (f"{base_n} actualitzat a {after[:8]} ({behind} commit(s)); "
+                        "no està checkoutejat en cap worktree.")}
+
+
+def update_checkout() -> dict:
+    """Avança el checkout actual a `origin/main` només si és net i fast-forward."""
+    fetch = fetch_origin()
+    if not fetch["ok"]:
+        return {"ok": False, "error": "No s'ha pogut fer fetch d'origen.",
+                "output": fetch.get("output", "")}
+    branch = _current_branch()
+    base_n = base_name()
+    if branch in ("HEAD", "?"):
+        return {"ok": False, "error": "HEAD està desancorada; no actualitzo cap branca."}
+    files = _parse_porcelain(_run_git(["status", "--porcelain"]).stdout)
+    if files:
+        return {"ok": False, "branch": branch, "dirty": len(files),
+                "error": (f"Hi ha {len(files)} fitxer(s) sense commitar al checkout "
+                          f"({branch}); no l'he tocat.")}
+    remote_ref = f"refs/remotes/origin/{base_n}"
+    if not _ref_exists(remote_ref):
+        return {"ok": False, "error": f"No existeix origin/{base_n} després del fetch."}
+    ahead, behind = _ahead_behind("HEAD", remote_ref)
+    if ahead is None or behind is None:
+        return {"ok": False, "error": f"No s'ha pogut comparar {branch} amb origin/{base_n}."}
+    before = _git_out("rev-parse", "HEAD")
+    if ahead > 0:
+        return {"ok": False, "branch": branch, "ahead": ahead, "behind": behind,
+                "error": (f"La branca {branch} té {ahead} commit(s) propis per davant de "
+                          f"origin/{base_n}; cal merge o rebase manual.")}
+    if behind == 0:
+        return {"ok": True, "updated": False, "branch": branch,
+                "before": before[:8], "after": before[:8], "commits": 0, "output": "",
+                "message": f"{branch} ja està al dia amb origin/{base_n} ({before[:8]})."}
+    res = _run_git(["merge", "--ff-only", f"origin/{base_n}"], timeout=120)
+    output = (res.stdout + res.stderr).strip()
+    if res.returncode != 0:
+        return {"ok": False, "branch": branch,
+                "error": f"No s'ha pogut fer fast-forward de {branch}.", "output": output}
+    after = _git_out("rev-parse", "HEAD")
+    return {"ok": True, "updated": True, "branch": branch,
+            "before": before[:8], "after": after[:8], "commits": behind, "output": output,
+            "message": (f"{branch} actualitzat a {after[:8]} "
+                        f"({behind} commit(s) de origin/{base_n}).")}
 
 
 def _valid_branch_name(branch: str) -> None:

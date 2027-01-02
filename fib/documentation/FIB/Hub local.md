@@ -38,7 +38,7 @@ python3 fib/tools/dialogue_editor.py --self-test
   Cada nota té tipus (bug, poliment, idea, text/lore, altre), context
   automàtic (escena, posició, hora) i estat (`nou/revisat/fet/descartat`).
   «Copia el prompt» genera el text perquè un agent investigui i arregli.
-- **Documentació** — llegidor del vault `fib/documentation/FIB/` (62 pàgines):
+- **Documentació** — llegidor del vault `fib/documentation/FIB/`:
   llistat, cercador full-text, renderitzat Markdown amb taules, blocs de codi,
   caselles i **wikilinks clicables** (`[[...]]`), enllaços entrants
   (backlinks), botó «Obre a Obsidian» (`obsidian://open?vault=FIB&file=…`) i
@@ -55,11 +55,21 @@ python3 fib/tools/dialogue_editor.py --self-test
   com a integrada** perquè deixi de sortir com a «sense PR» (i «Desmarca-la»
   per recuperar-la); el marcatge es desa localment a
   `~/.config/fib-hub/integrated_branches.json`, fora del repo, i les
-  integrades s'amaguen de la llista tret que es premi «Mostra integrades». La
-  lògica viu a `fib/tools/hub_git.py`. Mai no fa merge, no canvia de branca i
-  no toca el checkout; els endpoints que fan push o creen PRs exigeixen la
-  capçalera `X-Hub-Action: 1` i comproven `Origin` per evitar POST encreuats
-  des d'una web.
+  integrades s'amaguen de la llista tret que es premi «Mostra integrades».
+  També pot **actualitzar el codi local** amb els PRs fusionats:
+  - **«Actualitza main»** fa `git fetch --prune origin` i avança la branca
+    local `main` fins a `origin/main` amb `--ff-only`. Si `main` està
+    checkoutejada en un worktree net, també n'actualitza els fitxers; si no
+    està checkoutejada, mou només la referència local.
+  - **«Actualitza aquesta branca»** (quan el hub corre des d'una branca
+    diferent de `main`) fa el mateix fast-forward sobre el checkout actual.
+  - En tots dos casos, si hi ha fitxers sense commitar, la branca té commits
+    propis o la història ha divergit, **no toca res** i explica el motiu. Mai
+    no fa merge amb conflictes, rebase, reset ni canvia de branca. Els botons
+    són segurs de prémer diverses vegades: si ja està al dia, ho diuen.
+  La lògica viu a `fib/tools/hub_git.py`. Els endpoints que fan push, creen
+  PRs o actualitzen branques exigeixen la capçalera `X-Hub-Action: 1` i
+  comproven `Origin` per evitar POST encreuats des d'una web.
 
 ## Crear PRs des del hub
 
@@ -110,13 +120,15 @@ safata» força aquest camí. La pantalla no toca cap estat del joc.
 - `GET /api/docs`, `/api/doc?name=…`, `/api/docs/search?q=…`,
   `/api/doc-asset?name=…`.
 - `GET /api/git`, `/api/git/pr-draft?branch=…`;
-  `POST /api/git/fetch`, `POST /api/git/pr` (aquests dos amb la capçalera
+  `POST /api/git/fetch`, `/api/git/update-main`, `/api/git/update-checkout`,
+  `/api/git/integrated`, `/api/git/pr` (aquests amb la capçalera
   `X-Hub-Action: 1`).
 
 ## Proves
 
 - `python3 fib/tools/dialogue_editor.py --self-test` (substitució de literals
   intacta + parseig/marcatge del TO DO + validacions del hub + renderitzat i
-  rutes segures de la documentació + parseig de GitHub i format de PR).
+  rutes segures de la documentació + parseig de GitHub i format de PR +
+  actualització fast-forward de `main`/checkout amb un repo temporal).
 - `tests/test_hub_feedback.gd`: acció `toggle_feedback` = F8+F9, `build_entry`
   vàlid per al hub i roundtrip de la safata.

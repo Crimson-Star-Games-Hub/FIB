@@ -46,7 +46,7 @@ Vault de documentació del joc **Codename Iberia** (abans FIB) (Godot 4.6, estè
 - [[Disseny de la Platja del Naufragi]] — la cala del CSCL Europa, el camí costaner, el buc encallat i el far.
 - [[Guia de diàlegs i lore]] — cronologia, regla contra el lore dump, canon d'El Raso i checklist per escriure diàlegs.
 - [[Registre de diàlegs]] — tots els diàlegs agrupats per zona amb l'estat de revisió (pàgina generada amb `tools/dialogue_review.py`).
-- [[Hub local]] — hub web `127.0.0.1:8765`: panell accionable, editor de diàlegs, To Do, peticions per a Claude/agents, feedback in-game [F8], llegidor de la documentació amb wikilinks i pestanya de Git/PRs per detectar branques sense PR i publicar-les.
+- [[Hub local]] — hub web `127.0.0.1:8765`: panell accionable, editor de diàlegs, To Do, peticions per a Claude/agents, feedback in-game [F8], llegidor de la documentació amb wikilinks i pestanya de Git/PRs per detectar branques sense PR, publicar-les i actualitzar `main` o el checkout amb fast-forward segur.
 - [[Escriure als ordinadors]] — com escriure entrades de lore i accions a la pantalla retro dels ordinadors (`terminals/`), i quin fitxer és cadascun.
 - [[Lore del Joc]] — els tres grans poders d'Ibèria i el rerefons polític del món.
 - [[Armes reals]] — les quinze armes basades en models reals: estadístiques, modificacions i on viu cada peça.
