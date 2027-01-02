@@ -30,6 +30,8 @@ const RELOAD_KEYS := [[0.0, 0.0], [0.16, 0.0], [0.34, 1.0], [0.46, 1.0], [0.66, 
 const POCKET := Vector3(0.17, 0.96, 0.10)
 ## Mans al cap: lloc de cada canell respecte de l'os del cap.
 const SHIELD := Vector3(0.12, 0.07, 0.03)
+## Empunyadura d'una arma fixa: del seu eix al palmell.
+const HANDLE_DEPTH := 0.036
 const RECOIL_BACK := 0.055
 const RECOIL_RISE := 0.20
 
@@ -77,6 +79,23 @@ static func apply(animator, weapon_id: StringName, offset: Transform3D, weight: 
 	var facing := (weapon.basis * Basis(palm, fingers, palm.cross(fingers))) \
 		.get_rotation_quaternion()
 	_reach(animator, skel, "_l", support, facing, Vector3(0.55, -0.85, 0.0), weight)
+
+
+## Les dues mans a les empunyadures verticals d'una arma fixa: palmells cap a dins i polzes amunt.
+static func hold_mounted(animator, mount: Dictionary) -> void:
+	var skel: Skeleton3D = animator.skeleton()
+	if not skel.is_inside_tree() or animator.bone_index("hand_r") < 0 or animator.bone_index("hand_l") < 0:
+		return
+	var local := skel.global_transform.affine_inverse()
+	var ahead := (local.basis * (mount["ahead"] as Vector3)).normalized()
+	for side: String in ["_r", "_l"]:
+		var out := -1.0 if side == "_r" else 1.0
+		var palm := Vector3.UP.cross(ahead).normalized() * -out
+		var thumb := ahead.cross(palm) * -out
+		var wrist: Vector3 = local * (mount[side] as Vector3) - ahead * PALM_LENGTH - palm * HANDLE_DEPTH
+		# El +X de la mà esquerra surt pel palmell; el de la dreta, pel dors.
+		var turn := Basis(palm * out, ahead, thumb).get_rotation_quaternion()
+		_reach(animator, skel, side, wrist, turn, Vector3(out * 0.7, -0.75, -0.1), 1.0)
 
 
 ## Mans al cap, per a qui s'encongeix de por.

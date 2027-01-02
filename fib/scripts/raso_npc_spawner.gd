@@ -34,6 +34,7 @@ extends "res://scripts/npc_roster_spawner.gd"
 const GovernmentScript := preload("res://scripts/raso_government.gd")
 const CommunityScript := preload("res://scripts/raso_community.gd")
 const RanchScript := preload("res://scripts/raso_ranch.gd")
+const PortCarterScript := preload("res://scripts/raso_port_carter.gd")
 ## Facció comuna de tots els NPC del poble.
 const FACTION := &"raso"
 
@@ -117,6 +118,13 @@ const PACO := {
 	"home_position": RanchScript.PACO_HOME_POSITION, "sleeps_at_night": true,
 	"detection_radius": 4.0, "persistent_id": &"paco", "death_flag": &"paco_mort",
 }
+
+
+func _ready() -> void:
+	super()
+	var carter := PortCarterScript.new()
+	carter.name = "NoticiaDelPort"
+	add_child(carter)
 
 
 func defaults() -> Dictionary:

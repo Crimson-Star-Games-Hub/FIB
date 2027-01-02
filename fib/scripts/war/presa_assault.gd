@@ -36,6 +36,8 @@ const CAPTAIN := {"display_name": "Capitana Gascón", "model_id": &"capitana_pre
 	"ranged_attack_range": 24.0, "attack_cooldown": 1.0, "attack_damage": 12.0, "ranged_hit_chance": 0.5,
 	"persistent_id": &"presa_oficial", "death_flag": &"presa_oficial_mort", "troop": false}
 
+## D'on surt la primera tongada.
+var camp: HordaCamp
 var champion: WarChampion
 var captain: NPC
 var _time_left := RELIEF_SECONDS
@@ -75,15 +77,19 @@ func _begin() -> void:
 	_sound(SIREN, "La sirena de la presa", PresaGround.centre(PresaForces.POST_HALL) + Vector3.UP * 8.0)
 
 
-## La primera tongada ja és formada darrere del jugador quan bufa la banya.
+## La primera tongada ja és formada a la vora del camí quan bufa la banya: són els de la colla del campament
+## (`HordaCamp.company`); si en falten, surten de les tendes.
 func _muster() -> void:
 	var count := PresaForces.limit(PresaForces.MAX_FRIENDS) - 2
 	for i in count:
 		if reserve.is_empty():
 			return
-		var at := PresaGround.HORDA_MUSTER + Vector3(float(i % 4) * 1.7 - 2.6, 0.0, 1.8 * float(i / 4) - 2.0)
 		var order := _order(reserve.pop_front(), i)
-		order["route"] = [at] + (order["route"] as Array).slice(3)
+		var ready: NPC = camp.next_fighter() if camp != null else null
+		if ready != null:
+			ready.queue_free()
+			var way: Array = order["route"]
+			order["route"] = [ready.global_position] + PresaGround.MUSTER_ROAD + way.slice(PresaGround.CAMP_ROAD[&"pont"].size() + 1)
 		if i < ESCORT:
 			order["free"] = true
 		_enter(order, true)
@@ -92,7 +98,7 @@ func _muster() -> void:
 func _order(who: Dictionary, index: int) -> Dictionary:
 	var post := _next_post(_columns)
 	var hp := float(WarFighters.KINDS[who["kind"]]["vida"]) * (SUPPLIED_HP if bool(_flags.get("marxa_farmacioles", false)) else 1.0)
-	return {"kind": who["kind"], "index": index, "post": post, "route": _way_in(post) + [PresaGround.spread(post, index)], "yaw": PI,
+	return {"kind": who["kind"], "index": index, "post": post, "route": _from_camp(post, index) + [PresaGround.spread(post, index)], "yaw": PI,
 		"extra": {"display_name": who["nom"], "max_hp": hp}}
 
 
@@ -111,6 +117,12 @@ func _way_in(post: StringName) -> Array:
 	if post == PresaForces.POST_HALL and front.has_fallen(PresaForces.POST_BRIDGE):
 		return PresaGround.march_through(PresaForces.POST_BRIDGE, post)
 	return PresaGround.MARCH_IN[post]
+
+
+## Tot el camí, des d'una tenda.
+func _from_camp(post: StringName, index: int) -> Array:
+	var through := PresaForces.POST_BRIDGE if post == PresaForces.POST_HALL and front.has_fallen(PresaForces.POST_BRIDGE) else post
+	return PresaGround.from_camp(through, index) + _way_in(post)
 
 
 func _tick(step: float) -> void:
@@ -166,7 +178,7 @@ func _relay(step: float) -> void:
 		var here := (foes + foe_queue).filter(func(row: Dictionary) -> bool: return row["post"] == post).size()
 		if here > 0 and here < (_garrison[post] as Array).size() - 1:
 			_city -= RELAY
-			_send([&"cde", &"torn"], post, PresaGround.MARCH_OUT[post], false, true)
+			_send([&"cde", &"torn"], post, PresaGround.from_city(post), false, true)
 			return
 
 
@@ -193,7 +205,7 @@ func _capture(post: StringName) -> void:
 	var squad: Array = []
 	for i in PresaForces.COUNTERATTACK:
 		squad.append(&"torn" if i % 2 == 1 else &"cde")
-	_send(squad, post, PresaGround.MARCH_OUT[post])
+	_send(squad, post, PresaGround.from_city(post))
 
 
 ## Perdut el lloc que cobria, el franctirador baixa i es replega a la sala.

@@ -20,7 +20,7 @@
         {"label": "Sobre Terra Lliure...", "condition": {"all": [{"flag": "terra_proves_campus", "value": true}, {"flag": "terra_proves_magatzem", "value": true}, {"flag": "gesta_terra_decidida", "value": false}]}, "next": "terra_que"},
         {"label": "El President em vol a la presa.", "condition": {"all": [{"flag": "cde_audiencia_feta", "value": true}, {"flag": "cde_preparacio_parlada", "value": false}]}, "effects": [{"flag": "cde_preparacio_parlada"}], "next": "preparacio"},
         {"label": "Ja he mirat la presa de dalt a baix.", "condition": {"all": [{"flag": "presa_vist_comportes", "value": true}, {"flag": "presa_vist_sala", "value": true}, {"flag": "cde_preparacio_informada", "value": false}]}, "effects": [{"flag": "cde_preparacio_informada"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 5}}], "next": "preparacio_feta"},
-        {"label": "Estic amb vosaltres. Apunta-ho.", "condition": {"all": [{"flag": "cde_audiencia_feta", "value": true}, {"flag": "marxa_iniciada", "value": false}]}, "effects": [{"flag": "marxa_iniciada"}, {"flag": "marxa_costat_cde"}, {"flag": "marxa_costat_fet"}, {"flag": "escaramussa_armada"}, {"start_quest": "marxa_ebre"}], "next": "marxa_cde"},
+        {"label": "Estic amb vosaltres. Apunta-ho.", "condition": {"all": [{"flag": "cde_audiencia_feta", "value": true}, {"flag": "marxa_iniciada", "value": false}]}, "effects": [{"flag": "marxa_iniciada"}, {"flag": "marxa_costat_cde"}, {"flag": "marxa_costat_fet"}, {"flag": "marxa_riba_armada"}, {"start_quest": "marxa_ebre"}, {"start_quest": "riba_nord"}], "next": "marxa_cde"},
         {"label": "Teniu res per vendre?", "next": "comerc"},
         {"label": "Qui és la Confederació?", "next": "cde"},
         {"label": "Adéu.", "next": null}
@@ -97,7 +97,7 @@
     },
     "marxa_cde": {
       "speaker": "Delegada Clara",
-      "text": "Ja està. Amb tinta.\n\nAl Puente de Piedra hi ha raiders des d'ahir: volen saber com responem. Treu-los d'allà i després parla amb la capitana Gascón, a la porta de la sala de turbines. Et demanarà combustible o benes. Porta-li el que puguis.",
+      "text": "Ja està. Amb tinta.\n\nHan vist pols al camí del nord, i molta. Al Control Norte hi ha quatre guàrdies i, a la riba, gent que encara cull. Fes-los passar el pont mentre es pugui.\n\nDesprés explica-ho a la capitana Gascón, a la porta de la sala de turbines. A mi ja m'arribarà per escrit.",
       "choices": [
         {"label": "A més veure.", "next": null}
       ]

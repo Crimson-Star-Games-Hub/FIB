@@ -21,6 +21,8 @@ var integrity := {}
 var fuelled := false
 ## Només qui defensa pot recuperar el que ha perdut.
 var can_retake := false
+## Quant de pressa cedeix la sala. Qui la defensa des del pont necessita temps per tornar-hi.
+var hall_factor := 1.0
 var _held := {}
 
 
@@ -48,6 +50,8 @@ func tick(delta: float, attackers: Dictionary, defenders: Dictionary) -> void:
 		var rate := DRAIN_PER_ATTACKER * n
 		if fuelled and post == PresaForces.POST_GATES:
 			rate *= FUEL_DRAIN_FACTOR
+		if post == PresaForces.POST_HALL:
+			rate *= hall_factor
 		integrity[post] = maxf(0.0, float(integrity[post]) - rate * delta)
 		if has_fallen(post):
 			post_fallen.emit(post)

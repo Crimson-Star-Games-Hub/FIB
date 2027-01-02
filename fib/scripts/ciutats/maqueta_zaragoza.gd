@@ -3,7 +3,8 @@ extends RefCounted
 ## Taula per a `maqueta_world.gd`.
 ##
 ## X cap a l'est, Z cap al sud. S'hi arriba pel nord i es creua el riu cap al Pilar.
-##   z -84..-52   riba esquerra (cota 5): control, barracons, bombeig i aqüeducte.
+##   z -148..-90  fora muralla: el camí de Ciudad Caos i l'erm on la Horda planta el campament (`HordaCamp`).
+##   z -87..-52   riba esquerra (cota 5): control, barracons, bombeig i aqüeducte.
 ##   z -52..0     l'Ebre, de ponent a llevant. Llit a 0, aigua a 1; per sobre de l'assut, a 4.
 ##   z   0..41    riba dreta (cota 5): passeig, sala de turbines i basílica.
 ##   z  41..65    plaça del Pilar. A llevant, l'Assemblea; a ponent, la muralla romana.
@@ -11,12 +12,13 @@ extends RefCounted
 
 const HORA := 11.0
 const ARRIBADA := [46.0, 5.2, -80.0, 180.0]
-const PERIMETRE := {"ponent": [["runa", -91, -50], ["terra", -2, 108]], "llevant": [["runa", -91, -50], ["terra", -2, 108]], "sud": "runa"}
-const LIMITS := [70.0, -88.0, 105.0]
+const PERIMETRE := {"nord": "terra", "ponent": [["terra", -151, -91], ["runa", -91, -50], ["terra", -2, 108]],
+	"llevant": [["terra", -151, -91], ["runa", -91, -50], ["terra", -2, 108]], "sud": "runa"}
+const LIMITS := [70.0, -148.0, 105.0]
 const DESCOBREIX := &"zaragoza"
 ## Al nord es torna a Ciudad Caos; a ponent hi ha la Aljafería, i a la plaça, l'Assemblea.
 const SORTIDES := [
-	["mapa", &"", "", 46.0, RIBA, -87.0, 6.0, 1.4],
+	["mapa", &"", "", 46.0, RIBA, -147.0, 6.0, 1.4],
 	["zaragoza_aljaferia", &"zaragoza_aljaferia_from_zaragoza", "LA ALJAFERÍA", -66.0, RIBA, 62.0, 1.4, 6.0],
 	["zaragoza_asamblea", &"zaragoza_asamblea_from_zaragoza", "ASAMBLEA DE LA CONFEDERACIÓN", 50.4, RIBA, 53.0, 1.0, 5.0, "porta"],
 ]
@@ -36,6 +38,10 @@ const TERRES := [
 	[70, 460, 0, 8, RIBA - 0.02, "MAT_KcEarth", -0.5, "MAT_KcEarth"],
 	# Riba esquerra; el cap del pont surt 4 m cap al riu
 	[-70, 70, -90, -52, RIBA, "MAT_KcCdeConcrete", -0.5, "MAT_KcCdeConcrete"],
+	# Fora muralla: l'erm, partit pel camí
+	[-70, 42.5, -152, -90, RIBA, "MAT_KcEarth", -0.5, "MAT_KcEarth"],
+	[42.5, 49.5, -152, -90, RIBA, "MAT_KcAsphalt", -0.5, "MAT_KcEarth"],
+	[49.5, 70, -152, -90, RIBA, "MAT_KcEarth", -0.5, "MAT_KcEarth"],
 	[38.5, 53.5, -52, -48, RIBA, "MAT_KcLimestone", -0.5, "MAT_KcCdeConcrete"],
 	[-460, -70, -60, -52, RIBA - 0.02, "MAT_KcEarth", -0.5, "MAT_KcEarth"],
 	[70, 460, -60, -52, RIBA - 0.02, "MAT_KcEarth", -0.5, "MAT_KcEarth"],
@@ -64,6 +70,9 @@ const PECES := [
 	["ZGZ_CasaAleroRuina", 78.0, RIBA, 22.0, -90, {"fons": true}],
 	["ZGZ_BlocEnsorrat", -79.0, RIBA, 94.0, 90, {"fons": true}],
 	["ZGZ_CasaAleroRuina", -79.0, RIBA, 34.0, 90, {"fons": true}],
+	# El que queda del raval, a l'altra banda del camí
+	["ZGZ_CasaAleroRuina", 61.4, RIBA, -117.0, -90],
+	["ZGZ_CasaAleroRuina", 61.4, RIBA, -134.0, -90],
 	# --- Aigua: bombeig, aqüeducte i torre ----------------------------------------------
 	["CDE_Bombeig", -30.0, RIBA, -61.0, 0],
 	["ZGZ_TorreAgua", 23.76, RIBA, -61.8, 180],
@@ -132,10 +141,13 @@ const PECES := [
 
 const TIRES := [
 	# Mur del nord, a banda i banda del control
-	["CDE_Mur", 40.0, RIBA, -72, 180, 27, 4.0],
+	# (els dos trams de x -44 i -48 els posa `NorthWall`: la Horda els esbotza)
+	["CDE_Mur", 40.0, RIBA, -72, 180, 21, 4.0],
+	["CDE_Mur", -52.0, RIBA, -72, 180, 4, 4.0],
 	["CDE_Mur", 68.2, RIBA, -72, 180, 5, 4.0],
 	# Tanca del recinte: al nord, i a ponent amb la porta cap a la Aljafería
-	["CDE_Mur", 40.0, RIBA, -87, 180, 27, 4.0],
+	["CDE_Mur", 40.0, RIBA, -87, 180, 21, 4.0],
+	["CDE_Mur", -52.0, RIBA, -87, 180, 4, 4.0],
 	["CDE_Mur", 68.2, RIBA, -87, 180, 5, 4.0],
 	["CDE_Mur", -66.0, RIBA, 55.8, 90, 13, [0, 0, -4]],
 	["CDE_Mur", -66.0, RIBA, 68.2, 90, 10, [0, 0, 4]],
@@ -164,7 +176,7 @@ const TIRES := [
 const FONS := {
 	"terra": "MAT_KcEarth", "forat": [-460, 460, -52, 0], "y": RIBA,
 	"barri": {"pas": 17.0, "radi": 225.0, "mida": [10, 15], "alt": [9.0, 17.0], "buit": 0.25, "marge": 14.0, "y": RIBA,
-		"paret": "MAT_KcBrickAragon", "teulada": "MAT_RoofTile", "sense": [[-82, 82, -100, 118]]},
+		"paret": "MAT_KcBrickAragon", "teulada": "MAT_RoofTile", "sense": [[-82, 82, -165, 118]]},
 }
 
 const VISTES := {
@@ -176,5 +188,6 @@ const VISTES := {
 	"6_general": [96, 58, -82, 2, 8, 24],
 	"7_porxos": [-34, 6.7, 63.4, 8, 9, 60],
 	"8_barri": [9.6, 6.7, 76.4, 32, 8, 86],
+	"10_fora_muralla": [46, 6.7, -140, -10, 7, -104],
 	"9_presa": [-34, 7.0, -53.4, -50, 4, -18],
 }

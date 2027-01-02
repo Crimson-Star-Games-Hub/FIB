@@ -10,6 +10,12 @@ const GUN := "CDE_Metralladora"
 const STAND := "CDE_MetralladoraPeu"
 const MUZZLE := Vector3(0.0, 1.05, 1.42)
 const SEAT := Vector3(0.0, 0.0, -0.74)
+## Empunyadures de pala (esquerra i dreta del tirador) i calaix de la cinta, respecte de l'arma.
+const GRIP_L := Vector3(0.095, 1.035, -0.445)
+const GRIP_R := Vector3(-0.095, 1.035, -0.445)
+const BELT_BOX := Vector3(-0.205, 1.06, -0.03)
+## Sotragada de l'arma a cada tret (metres).
+const KICK := 0.016
 const ARC := deg_to_rad(48.0)
 const TURN_RATE := deg_to_rad(52.0)
 const REACH := 58.0
@@ -67,6 +73,44 @@ func face(yaw: float) -> void:
 	_gun.rotation.y = 0.0
 
 
+## La seva arma es queda a l'esquena: les dues mans són a les empunyadures.
+func man(npc: NPC) -> void:
+	super(npc)
+	npc._npc_combat.equip(&"", false)
+	npc._animator.set_combat_ready(false)
+	npc._animator.set_aiming(false)
+	_hold()
+
+
+func leave() -> void:
+	super()
+	_let_go()
+
+
+func _on_gunner_died(npc: Node) -> void:
+	super(npc)
+	if npc == gunner:
+		_let_go()
+
+
+func _let_go() -> void:
+	_gun.position = Vector3.ZERO
+	if not is_instance_valid(gunner):
+		return
+	gunner._animator.mount(null)
+	if not gunner.is_dead():
+		gunner._hostility.sync_combat_equipment()
+
+
+## Les mans segueixen l'arma; mentre canvia la cinta, la dreta va al calaix i torna.
+func _hold() -> void:
+	var right := GRIP_R
+	if mode == Mode.BELT:
+		right = GRIP_R.lerp(BELT_BOX, clampf(sin(PI * _clock / BELT_TIME) * 1.8, 0.0, 1.0))
+	gunner._animator.mount({"_l": _gun.global_transform * GRIP_L, "_r": _gun.global_transform * right,
+		"ahead": _gun.global_basis.z.normalized()})
+
+
 func _rest() -> void:
 	super()
 	mode = Mode.WATCH
@@ -85,7 +129,8 @@ func covers(where: Vector3) -> bool:
 
 func _serve(delta: float) -> void:
 	_stay(global_rotation.y + _heading + PI)
-	gunner._animator.set_aiming(true)
+	_gun.position = _gun.basis.z * -randf() * KICK if mode == Mode.BURST else Vector3.ZERO
+	_hold()
 	_clock -= delta
 	if _flanked():
 		leave()

@@ -8,6 +8,7 @@ const GranadaSpawner := preload("res://scripts/granada_spawner.gd")
 const RasoSpawner := preload("res://scripts/raso_npc_spawner.gd")
 const VentaSpawner := preload("res://scripts/venta_contador_spawner.gd")
 const Siege := preload("res://scripts/venta_contador_siege.gd")
+const PortCarter := preload("res://scripts/raso_port_carter.gd")
 
 
 func suite_name() -> String:
@@ -162,14 +163,81 @@ func _pick(label: String) -> void:
 	assert_true(false, "Hi falta la resposta «%s»" % label)
 
 
-func test_the_carter_brings_the_news() -> void:
-	const ASK := "Com està el camí de Granada?"
-	assert_false(_labels(&"caravana").has(ASK), "Abans del setge no hi ha res per explicar")
+func test_every_carter_says_it_first_thing() -> void:
+	assert_eq(DialogueManager.peek_start_node(&"caravana"), "inici", "Abans del setge no hi ha res per explicar")
 	DialogueManager.set_flag(DialogueManager.MAYOR_AMBUSH_FLAG, true)
-	assert_true(_labels(&"caravana").has(ASK))
-	_pick(ASK)
+	assert_eq(DialogueManager.peek_start_node(&"caravana"), "venta", "Ho diu sense que l'hi preguntin")
+	DialogueManager.start_dialogue(&"caravana")
 	assert_true(_flag(DialogueManager.MAYOR_NEWS_FLAG))
 	assert_true(GameState.is_provincial_location_discovered(&"venta_contador"), "I ja saps on és")
+	assert_eq(DialogueManager.peek_start_node(&"caravana"), "inici", "Només ho diu un cop")
+
+
+## La via principal no depèn de qui mana, de qui és viu ni de cap pregunta.
+func test_a_carter_comes_down_to_el_raso() -> void:
+	assert_false(PortCarter.is_waiting(), "Abans del setge no ha baixat ningú")
+	DialogueManager.set_flag(DialogueManager.MAYOR_AMBUSH_FLAG, true)
+	assert_true(PortCarter.is_waiting())
+	assert_ne(StringName(PortCarter.sheet()["faction"]), &"raso", "És de pas")
+	DialogueManager.start_dialogue(&"traginer_port")
+	assert_true(_flag(DialogueManager.MAYOR_NEWS_FLAG), "N'hi ha prou d'escoltar-lo")
+	assert_eq(QuestManager.get_status(&"rastre_alcalde"), QuestManager.Status.ACTIVE)
+	assert_true(GameState.is_provincial_location_discovered(&"venta_contador"))
+	assert_false(PortCarter.is_waiting(), "Un cop dit, ja no hi ha de tornar")
+
+
+func test_no_carter_if_he_died_in_el_raso() -> void:
+	DialogueManager.set_flag(DialogueManager.MAYOR_AMBUSH_FLAG, true)
+	DialogueManager.set_flag("alcalde_mort", true)
+	assert_false(PortCarter.is_waiting())
+
+
+## Qui acabi la Successió sense saber-ho ho sent de qui ha guanyat, i la crònica surt igualment.
+func test_whoever_wins_the_succession_tells_it() -> void:
+	const FINALS := [
+		[&"carlos", "successio_carlos_victoria"], [&"doctor_garcia", "successio_garcia_final"],
+		[&"vandal_lider", "javier_victoria"], [&"capella", "successio_andres_final_acte"],
+		[&"capella", "successio_andres_final_sincer"], [&"capella", "successio_andres_proclama_sense_pilar"],
+	]
+	for pending: bool in [false, true]:
+		for row: Array in FINALS:
+			_restart()
+			DialogueManager.set_flag(DialogueManager.MAYOR_LEFT_FLAG, true)
+			DialogueManager.set_flag(DialogueManager.MAYOR_AMBUSH_FLAG, true)
+			DialogueManager.set_flag(DialogueManager.MAYOR_NEWS_FLAG, not pending)
+			assert_true(DialogueManager.start_dialogue_at(row[0], "", row[1]), str(row))
+			var told := _read_to_the_end()
+			assert_eq(told.contains("Venta del Contador"), pending, "%s: la notícia, només si cal (%s)" % [row, told])
+			assert_true(_flag(DialogueManager.MAYOR_NEWS_FLAG), "%s: en sortir ja se sap" % [row])
+			assert_false(String(DialogueManager.get_flag(DialogueManager.PENDING_CHRONICLE_FLAG, "")).is_empty(),
+				"%s: la crònica no es pot perdre" % [row])
+
+
+func test_the_new_ruler_tells_it_later_too() -> void:
+	for npc: StringName in [&"carlos", &"doctor_garcia", &"vandal_lider", &"capella"]:
+		_restart()
+		DialogueManager.set_flag(DialogueManager.MAYOR_LEFT_FLAG, true)
+		DialogueManager.set_flag("successio_resolta", true)
+		DialogueManager.set_flag(DialogueManager.MAYOR_AMBUSH_FLAG, true)
+		DialogueManager.start_dialogue(npc)
+		assert_contains(_read_to_the_end(), "Venta del Contador", String(npc))
+		assert_true(_flag(DialogueManager.MAYOR_NEWS_FLAG), String(npc))
+
+
+## Llegeix el diàleg fins al final sense desviar-se'n. Retorna tot el que s'ha dit.
+func _read_to_the_end() -> String:
+	var said := ""
+	for i in 20:
+		if DialogueManager.get_available_choices().is_empty():
+			break
+		said += String(DialogueManager.get_current_node().get("text", "")) + "\n"
+		var labels := DialogueManager.get_available_choices().map(func(choice: Dictionary) -> String: return choice["label"])
+		var way := labels.size() - 1
+		for label: String in ["Que quedi escrit.", "Hi aniré.", "Hi pujaré."]:
+			if labels.has(label):
+				way = labels.find(label)
+		DialogueManager.select_choice(way)
+	return said
 
 
 func test_carlos_waits_for_a_paper_that_never_comes() -> void:
@@ -192,8 +260,34 @@ func test_the_landlady_buries_him() -> void:
 	DialogueManager.set_flag(DialogueManager.MAYOR_SEEN_FLAG, true)
 	assert_true(_labels(&"ventera").has(BURY))
 	_pick(BURY)
+	assert_eq(GameState.inventory.count_of(&"itinerari_alcalde"), 0)
+	_pick("No vull res seu")
+	assert_true(_flag("alcalde_enterrat"))
+	assert_eq(GameState.inventory.count_of(&"itinerari_alcalde"), 1, "Sense el paper, la trama quedaria encallada")
+
+
+func test_she_does_not_give_the_paper_twice() -> void:
+	DialogueManager.set_flag(DialogueManager.MAYOR_AMBUSH_FLAG, true)
+	DialogueManager.set_flag(DialogueManager.MAYOR_SEEN_FLAG, true)
+	GameState.add_item(ItemDB.by_id(&"itinerari_alcalde"), 1)
+	_labels(&"ventera")
+	_pick("Enterreu-lo")
 	_pick("Ja ho tinc")
 	assert_true(_flag("alcalde_enterrat"))
+	assert_eq(GameState.inventory.count_of(&"itinerari_alcalde"), 1)
+
+
+## Si el mata el jugador a El Raso i no el registra, algú li ha de dir que duia papers.
+func test_someone_hints_at_the_papers_of_a_mayor_killed_at_home() -> void:
+	for row: Array in [[&"carlos", "successio_pitch"], [&"capella", "successio_pitch"], [&"guarda_ajuntament", "marxat"]]:
+		_restart()
+		DialogueManager.set_flag("alcalde_mort", true)
+		DialogueManager.start_dialogue_at(row[0], "", row[1])
+		assert_contains(_read_to_the_end(), "papers", str(row))
+		DialogueManager.end_dialogue()
+		GameState.add_item(ItemDB.by_id(&"itinerari_alcalde"), 1)
+		DialogueManager.start_dialogue_at(row[0], "", row[1])
+		assert_false(_read_to_the_end().contains("papers"), "%s: ja els té" % [row])
 
 
 func test_an_old_save_moves_the_body_to_the_inn() -> void:

@@ -4,7 +4,7 @@ extends Control
 ## (descobert, actual, seleccionat o per descobrir) i **un sol camí**: el que va d'on és el jugador
 ## al lloc assenyalat o triat. Així el mapa queda net per moltes províncies que hi hagi.
 ## El provincial mostra la província del lloc seleccionat; el global, la península amb la
-## capital de cada província i els llocs de mig camí. El dibuix de fons és a `map_backdrop.gd`.
+## capital de cada província. El dibuix de fons és a `map_backdrop.gd`.
 ##
 ## Només s'encarrega del dibuix i de la selecció amb ratolí. L'estat persistent
 ## viu a `GameState` i el viatge el resol `MapScreen` amb `ProvincialMapData`.
@@ -42,6 +42,8 @@ var _global := false
 var by_road := false
 ## Cert si s'hi veu avançar un viatge (`TravelMarker`): sense llegenda, etiqueta del camí ni «ETS AQUÍ».
 var travelling := false
+## Llocs on hi ha un objectiu de la missió seguida. Només es marquen al provincial i si ja es coneixen.
+var objectives: Array[StringName] = []
 var _discovered: Dictionary = {}
 var _current_location: StringName = &""
 var _selected_location: StringName = &""
@@ -92,7 +94,20 @@ func shown_province() -> StringName:
 
 
 func shown_locations() -> Array[StringName]:
-	return ProvincialMapDataScript.global_nodes() if _global else ProvincialMapDataScript.locations_in(shown_province())
+	if not _global:
+		return ProvincialMapDataScript.locations_in(shown_province())
+	var out := ProvincialMapDataScript.capitals()
+	# Durant un viatge, les dues puntes hi són encara que no siguin cap capital.
+	if travelling:
+		for id: StringName in [_current_location, _selected_location]:
+			if ProvincialMapDataScript.is_far(id) and not id in out:
+				out.append(id)
+	return out
+
+
+## Cert si aquí hi ha un objectiu i es pot ensenyar.
+func has_objective(location_id: StringName) -> bool:
+	return not _global and not travelling and location_id in objectives and _is_discovered(location_id)
 
 
 func _on_mouse_exited() -> void:
@@ -165,7 +180,9 @@ func node_radius() -> float:
 
 ## Node que representa un lloc en aquesta vista (`ProvincialMapData.global_node()` al mapa global).
 func _node_of(location_id: StringName) -> StringName:
-	return ProvincialMapDataScript.global_node(location_id) if _global else location_id
+	if not _global or (travelling and ProvincialMapDataScript.is_far(location_id)):
+		return location_id
+	return ProvincialMapDataScript.global_node(location_id)
 
 
 ## Camí que es dibuixa: `{from, to, label}`, o buit si no n'hi ha cap. Mana el lloc que s'assenyala.
@@ -293,7 +310,7 @@ func _draw_nodes(font: Font) -> void:
 		points.append(location_screen_pos(location_id))
 		texts.append(text)
 		sizes.append(Vector2.ZERO if text.is_empty() or font == null else
-			Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x + 6.0, 32.0 if location_id == here else 18.0))
+			Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_SIZE).x + 6.0, 32.0 if location_id == here or has_objective(location_id) else 18.0))
 	var labels := layout_labels(points, sizes, radius, size)
 	for i in order.size():
 		var location_id := order[i]
@@ -306,11 +323,13 @@ func _draw_nodes(font: Font) -> void:
 			GOLD_BRIGHT if selected else (TEXT_SOFT if _is_discovered(location_id) else TEXT_MUTED))
 		if location_id == here:
 			_draw_center_text(font, "ETS AQUÍ", top + Vector2(0.0, 15.0), 10, GOLD)
+		elif has_objective(location_id):
+			_draw_center_text(font, "OBJECTIU", top + Vector2(0.0, 15.0), 10, GOLD_BRIGHT)
 
 
 func _rank(location_id: StringName, here: StringName) -> int:
 	return int(location_id == _selected_location) * 8 + int(location_id == _hovered_location) * 4 \
-		+ int(location_id == here) * 2 + int(_is_discovered(location_id))
+		+ int(location_id == here or has_objective(location_id)) * 2 + int(_is_discovered(location_id))
 
 
 func _draw_node(location_id: StringName, p: Vector2, radius: float, is_current: bool) -> void:
@@ -326,6 +345,13 @@ func _draw_node(location_id: StringName, p: Vector2, radius: float, is_current: 
 		draw_circle(p, radius + 9.0, Color(GOLD.r, GOLD.g, GOLD.b, 0.14))
 	if is_current:
 		draw_arc(p, radius + 6.0, 0.0, TAU, 32, GOLD_BRIGHT, 2.2)
+	if has_objective(location_id):
+		# Quatre puntes al voltant del medalló: es distingeixen per la forma, no només pel color.
+		for way: Vector2 in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
+			way = way.normalized()
+			var tip := p + way * (radius + 3.0)
+			var side := way.orthogonal() * 5.0
+			draw_colored_polygon(PackedVector2Array([tip, tip + way * 8.0 + side, tip + way * 8.0 - side]), GOLD_BRIGHT)
 	draw_circle(p, radius, NODE_FILL)
 	draw_arc(p, radius, 0.0, TAU, 28, GOLD_BRIGHT if selected or hovered else GOLD, 2.4 if selected else 1.8)
 	draw_colored_polygon(_diamond(p, radius * 0.43, false), GOLD_BRIGHT if selected else GOLD)
@@ -340,7 +366,7 @@ func _diamond(p: Vector2, d: float, closed: bool) -> PackedVector2Array:
 
 func _draw_header_and_legend(view: Vector2, font: Font) -> void:
 	var title := "PENÍNSULA IBÈRICA"
-	var subtitle := "MAPA GLOBAL · Cada ciutat és el centre d'una província"
+	var subtitle := "MAPA GLOBAL · Els altres llocs són al PROVINCIAL"
 	if not _global:
 		var province: Dictionary = ProvincialMapDataScript.PROVINCES[shown_province()]
 		title = String(province["name"]).to_upper()

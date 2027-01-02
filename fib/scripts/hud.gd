@@ -1120,7 +1120,7 @@ func _quest_text() -> String:
 			pending.append(obj)
 	if visible.size() > 5:
 		line += "  (%d/%d)" % [visible.size() - pending.size(), visible.size()]
-	elif pending.size() <= 3:
+	elif pending.size() <= 4:
 		# Poques passes pendents: es mostren totes (amb els opcionals marcats),
 		# perquè el jugador vegi el camí complet d'un cop d'ull.
 		var parts: Array[String] = []

@@ -21,11 +21,14 @@ const SUPPLIED_HP := 1.25
 const STUCK_SECONDS := 9.0
 const STUCK_DISTANCE := 1.0
 const UNSEEN := 14.0
+## Distància al seu lloc a partir de la qual qui el guarda s'ha perdut, i quant se li dona per tornar-hi.
+const LOST := 18.0
+const LOST_SECONDS := 12.0
+const FROZEN_SECONDS := 30.0
 ## Cossos que es queden a terra; els més vells es treuen quan el jugador no els té a prop.
 const MAX_BODIES := 26
-const BODY_NEAR := 16.0
 const AWAY_SPEED := 3.8
-const LEAVE_SECONDS := 14.0
+const LEAVE_SECONDS := 40.0
 const WAVE_FLAG := "batalla_presa_onada"
 const FALLEN_FLAG := "presa_caigut_%s"
 const LOSSES_FLAG := "presa_baixes"
@@ -51,10 +54,12 @@ var _flags: Dictionary
 var _acc := 0.0
 var _spawn_left := 0.0
 var _over := false
+## Fins on els enemics persegueixen els altres (`NpcMarch.fence`).
+var foe_fence := INF
 var _count := 0
 ## Últim lloc repartit a cada destí.
 var _indexes := {}
-var _bodies: Array[NPC] = []
+var _dead := WarDead.new(MAX_BODIES)
 var _status: PresaStatus
 
 
@@ -168,6 +173,7 @@ func _enter(order: Dictionary, friendly: bool) -> NPC:
 		npc.make_companion(StringName(side))
 	else:
 		npc.make_hostile(true)
+		npc._march.fence = foe_fence
 	npc.died.connect(_on_died.bind(friendly))
 	var row := {"npc": npc, "post": order["post"], "index": order["index"], "still": 0.0, "last": npc.global_position,
 		"holds": bool(order.get("holds", false))}
@@ -206,6 +212,9 @@ func _next_index(post: StringName) -> int:
 ## Dona un altre destí a algú que ja hi és.
 func _redirect(row: Dictionary, post: StringName, route: Array) -> void:
 	row["post"] = post
+	var way := PresaGround.rest_of_way((row["npc"] as NPC).global_position, post)
+	if not way.is_empty():
+		route = way
 	(row["npc"] as NPC).march(route + [PresaGround.spread(post, int(row["index"]))], ENGAGE, LEASH if row["holds"] else 0.0)
 
 
@@ -217,6 +226,25 @@ func _look_after(row: Dictionary, step: float) -> void:
 		# Ha caigut al riu: surt a la riba, al punt del camí que li tocava.
 		_put(npc, npc._march.next_point())
 		return
+	# Qui guarda un lloc i se n'ha anat massa lluny perseguint algú no sempre troba el camí de tornada.
+	var lost := npc.has_marched() and npc._march.leash > 0.0 and npc.global_position.distance_to(npc._march.goal()) > LOST
+	if lost:
+		row["lost"] = float(row.get("lost", 0.0)) + step
+		if float(row["lost"]) > LOST_SECONDS and _player_gap(npc.global_position) > UNSEEN:
+			row["lost"] = 0.0
+			_put(npc, npc._march.goal())
+		return
+	row["lost"] = 0.0
+	# Encara no ha arribat i fa massa que no avança, encara que de lluny vagi disparant.
+	if npc.has_marched() or npc.global_position.distance_to(row.get("mark", Vector3.INF)) > STUCK_DISTANCE * 2.0:
+		row["mark"] = npc.global_position
+		row["frozen"] = 0.0
+	else:
+		row["frozen"] = float(row["frozen"]) + step
+		if float(row["frozen"]) > FROZEN_SECONDS and _player_gap(npc.global_position) > UNSEEN:
+			row["frozen"] = 0.0
+			_put(npc, npc._march.next_point())
+			return
 	if npc.global_position.distance_to(row["last"]) > STUCK_DISTANCE or npc.has_marched() or npc.is_in_combat() \
 			or (npc._hostility.combat_target != null and npc._npc_combat.is_ranged(npc.combat_weapon)):
 		row["last"] = npc.global_position
@@ -279,20 +307,7 @@ func _on_died(npc: Node, friendly: bool) -> void:
 	var flag := LOSSES_FLAG if friendly else KILLS_FLAG
 	# Sense `set_flag`: és un recompte, i no cal que les missions el tornin a mirar a cada mort.
 	DialogueManager.flags[flag] = int(DialogueManager.get_flag(flag, 0)) + 1
-	_bodies.append(npc as NPC)
-	if _bodies.size() <= MAX_BODIES:
-		return
-	for i in _bodies.size() - MAX_BODIES / 2:
-		var old := _bodies[i]
-		if not is_instance_valid(old):
-			_bodies.remove_at(i)
-			return
-		if _player_gap(old.global_position) > BODY_NEAR:
-			_bodies.remove_at(i)
-			if old.corpse_loot() != null:
-				old.corpse_loot().queue_free()
-			old.queue_free()
-			return
+	_dead.add(npc as NPC, get_tree())
 
 
 # --- Acabar --------------------------------------------------------------------
@@ -313,8 +328,10 @@ func _finish(winner: String) -> void:
 		if _row_alive(row):
 			(row["npc"] as NPC)._march.cancel()
 			(row["npc"] as NPC).end_companion()
+			(row["npc"] as NPC).brother_in_arms = true
 	if _alive(officer):
 		officer.end_companion()
+		officer.brother_in_arms = true
 	_status.close()
 	finished.emit(winner)
 
@@ -326,12 +343,14 @@ func _walk_off(npc: NPC) -> void:
 	npc.stand_down()
 	var horda := side == PresaForces.SIDE_CDE
 	var bridge := npc.global_position.x > 0.0
-	var route: Array = (PresaGround.MARCH_IN if horda else PresaGround.MARCH_OUT)[PresaForces.POST_BRIDGE if bridge else PresaForces.POST_GATES]
+	var post := PresaForces.POST_BRIDGE if bridge else PresaForces.POST_GATES
+	var route: Array = PresaGround.from_camp(post, _count) + PresaGround.MARCH_IN[post] if horda else PresaGround.from_city(post)
 	var back := route.duplicate()
 	back.reverse()
 	while back.size() > 1 and npc.global_position.distance_to(back[-1]) < (back[0] as Vector3).distance_to(back[-1]):
 		back.pop_front()
 	npc.gather_at(route[0], back, AWAY_SPEED, 2.5)
+	_count += 1
 	get_tree().create_timer(LEAVE_SECONDS).timeout.connect(func() -> void:
 		if is_instance_valid(npc) and not npc.is_dead():
 			npc.queue_free())

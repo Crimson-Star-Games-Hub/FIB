@@ -33,10 +33,10 @@ const STORY_PREFIXES: Array[String] = ["alcalde_", "carlos_sap_alcalde", "salma_
 const SUCCESSION_PREFIXES: Array[String] = ["successio_", "govern_raso", "assalt_", "anarquia_raso", "camp_", "javier",
 	"vandal_", "ajuntament_", "sargento_", "carlos_mort"]
 ## Morts, ferits i botins que es tornen a posar com al principi.
-const ACTOR_PREFIXES: Array[String] = ["alcalde_bosc", "venta_contador_", "guardia_peca", "guardia_enviat", "cauce_", "dique_", "montjuic_",
-	"puerto_gesta", "asamblea_", "arena_os", "mzero_", "escaramussa_", "presa_", "hospital_universitari_"]
+const ACTOR_PREFIXES: Array[String] = ["alcalde_bosc", "raso_traginer_port", "venta_contador_", "guardia_peca", "guardia_enviat", "cauce_", "dique_", "montjuic_",
+	"puerto_gesta", "asamblea_", "arena_os", "mzero_", "riba_", "escaramussa_", "presa_", "hospital_universitari_"]
 const STORY_QUESTS: Array[StringName] = [&"rastre_alcalde", &"estela_peca", &"gesta_puerto", &"gesta_barcelona", &"gesta_terra",
-	&"gesta_horda", &"penitencia_horda", &"preparacio_cde", &"marxa_ebre", &"batalla_presa"]
+	&"gesta_horda", &"penitencia_horda", &"preparacio_cde", &"marxa_ebre", &"riba_nord", &"batalla_presa"]
 const STORY_ITEMS: Array[StringName] = [&"clau_orbital", &"itinerari_alcalde"]
 
 # --- El que se suposa que ja ha passat ---------------------------------------
@@ -49,13 +49,12 @@ static var PIECE: Array = MAYOR_FOUND + ["salma_estela_fet"]
 static var DEED_CDE: Array = MAYOR_FOUND + ["gesta_puerto_iniciada", "cauce_puerto_net", "dique_control_net",
 	"gesta_puerto_feta", "gesta_cde", "cde_audiencia_convocada"]
 static var READY_CDE: Array = DEED_CDE + ["cde_audiencia_feta", "cde_preparacio_parlada", "presa_vist_comportes",
-	"presa_vist_sala", "cde_preparacio_informada", "marxa_iniciada", "marxa_costat_cde", "marxa_costat_fet",
-	"escaramussa_armada"]
+	"presa_vist_sala", "cde_preparacio_informada", "marxa_iniciada", "marxa_costat_cde", "marxa_costat_fet", "marxa_riba_armada"]
+const CAMP: Array[String] = ["marxa_riba_caigut", "marxa_riba_feta", "escaramussa_armada"]
 static var DEED_HORDA: Array = MAYOR_FOUND + ["gesta_horda_iniciada", "arena_oberta", "arena_guanyada",
 	"gesta_horda_feta", "sgh_matador_convocada"]
-static var READY_HORDA: Array = DEED_HORDA + ["marxa_iniciada", "marxa_costat_horda", "marxa_costat_fet",
-	"escaramussa_armada"]
-const MARCHED: Array[String] = ["escaramussa_guanyada", "marxa_combustible", "marxa_subministrament_fet",
+static var READY_HORDA: Array = DEED_HORDA + ["marxa_iniciada", "marxa_costat_horda", "marxa_costat_fet", "marxa_riba_armada"]
+const MARCHED: Array[String] = ["marxa_riba_caigut", "marxa_riba_feta", "escaramussa_armada", "escaramussa_guanyada", "marxa_combustible", "marxa_subministrament_fet",
 	"batalla_presa_armada"]
 const DONE_MAYOR: Array[StringName] = [&"despertar", &"rastre_alcalde"]
 static var DONE_CDE: Array = DONE_MAYOR + [&"gesta_puerto"]
@@ -74,40 +73,60 @@ static var EVENTS: Array[Dictionary] = [
 	{"id": "presa_cde", "grup": GROUP_WAR, "nom": "Batalla de la Presa · amb la Confederació (defensar)",
 		"text": "Cinc onades de la Horda, més de cent persones, i el cacic Brama a l'última. Surts a la ciutat, al costat de la capitana, i la sirena ja ha sonat.",
 		"lloc": "zaragoza", "at": Vector3(-33.0, 5.2, 8.0), "yaw": 0.0, "suports": "cde",
-		"flags": READY_CDE + MARCHED, "fetes": DONE_CDE + [&"preparacio_cde", &"marxa_ebre"], "missio": &"batalla_presa"},
+		"flags": READY_CDE + MARCHED, "fetes": DONE_CDE + [&"preparacio_cde", &"riba_nord", &"marxa_ebre"], "missio": &"batalla_presa"},
 	{"id": "presa_horda", "grup": GROUP_WAR, "nom": "Batalla de la Presa · amb la Horda (atacar)",
-		"text": "Cal prendre el pont, les comportes i la sala en un quart d'hora: hi ha una metralladora, franctiradors i, al final, la Capitana Gascón. Surts al nord del riu.",
-		"lloc": "zaragoza", "at": Vector3(46.0, 5.2, -75.0), "yaw": PI, "suports": "horda",
-		"flags": READY_HORDA + MARCHED, "fetes": DONE_HORDA + [&"marxa_ebre"], "missio": &"batalla_presa"},
+		"text": "Cal prendre el pont, les comportes i la sala en un quart d'hora: hi ha una metralladora, franctiradors i, al final, la Capitana Gascón. Surts a l'entrada del campament.",
+		"lloc": "zaragoza", "at": Vector3(46.0, 5.2, -96.0), "yaw": PI, "suports": "horda",
+		"flags": READY_HORDA + MARCHED, "fetes": DONE_HORDA + [&"riba_nord", &"marxa_ebre"], "missio": &"batalla_presa"},
 	{"id": "presa_brama", "grup": GROUP_WAR, "nom": "Batalla de la Presa · última onada i cacic Brama",
 		"text": "La defensa, directament a la cinquena onada. En Brama baixa pel pont amb tota la gent que li queda.",
 		"lloc": "zaragoza", "at": Vector3(48.6, 5.2, 9.0), "yaw": 0.0, "suports": "cde",
 		"flags": _with(READY_CDE + MARCHED, {"batalla_presa_onada": 4}),
-		"fetes": DONE_CDE + [&"preparacio_cde", &"marxa_ebre"], "missio": &"batalla_presa"},
+		"fetes": DONE_CDE + [&"preparacio_cde", &"riba_nord", &"marxa_ebre"], "missio": &"batalla_presa"},
 	{"id": "presa_gascon", "grup": GROUP_WAR, "nom": "Batalla de la Presa · duel amb la Capitana Gascón",
 		"text": "L'atac amb el pont i les comportes ja preses. Només queda la sala de turbines, i la Capitana no s'aparta.",
 		"lloc": "zaragoza", "at": Vector3(-8.0, 5.2, 9.0), "yaw": PI * 0.5, "suports": "horda",
 		"flags": _with(READY_HORDA + MARCHED, {"presa_caigut_pont": true, "presa_caigut_comportes": true}),
-		"fetes": DONE_HORDA + [&"marxa_ebre"], "missio": &"batalla_presa"},
+		"fetes": DONE_HORDA + [&"riba_nord", &"marxa_ebre"], "missio": &"batalla_presa"},
+	{"id": "riba_cde", "grup": GROUP_WAR, "nom": "La riba nord · amb la Confederació (cobrir la fugida)",
+		"text": "Surts al cap del pont. Quan el creuis, la Horda baixarà pel camí del nord: fes passar la gent de la riba. El control cau sempre.",
+		"lloc": "zaragoza", "at": Vector3(46.5, 5.2, 9.0), "yaw": 0.0, "flags": READY_CDE,
+		"fetes": DONE_CDE + [&"preparacio_cde"], "missio": &"riba_nord"},
+	{"id": "riba_horda", "grup": GROUP_WAR, "nom": "La riba nord · amb la Horda (prendre el Control Norte)",
+		"text": "Surts al camí, amb l'avantguarda. Hi ha guàrdies al control i un tirador a la torre.",
+		"lloc": "zaragoza", "arribada": &"zaragoza_cami_nord", "flags": READY_HORDA,
+		"fetes": DONE_HORDA, "missio": &"riba_nord"},
+	{"id": "riba_ocupada_cde", "grup": GROUP_WAR, "nom": "La riba plena · el pont amb la Horda a l'altra banda",
+		"text": "L'escaramussa ja s'ha guanyat i la batalla encara no ha començat. Prova de creuar: no s'hi ha de poder passar.",
+		"lloc": "zaragoza", "at": Vector3(46.5, 5.2, 9.0), "yaw": 0.0, "flags": READY_CDE + CAMP + ["escaramussa_guanyada"],
+		"fetes": DONE_CDE + [&"preparacio_cde", &"riba_nord"], "missio": &"marxa_ebre", "objectes": {&"combustible": 20}},
+	{"id": "riba_ocupada_horda", "grup": GROUP_WAR, "nom": "La riba plena · el pont amb la Confederació a l'altra banda",
+		"text": "El mateix des del campament de la Horda.",
+		"lloc": "zaragoza", "arribada": &"zaragoza_campament", "flags": READY_HORDA + CAMP + ["escaramussa_guanyada"],
+		"fetes": DONE_HORDA + [&"riba_nord"], "missio": &"marxa_ebre", "objectes": {&"kit_primers_auxilis": 4}},
 	{"id": "pont_cde", "grup": GROUP_WAR, "nom": "Escaramussa del pont · amb la Confederació",
 		"text": "Cal netejar el Puente de Piedra i després portar combustible o farmacioles a la capitana.",
-		"lloc": "zaragoza", "at": Vector3(46.0, 5.2, 11.0), "yaw": 0.0, "flags": READY_CDE,
-		"fetes": DONE_CDE + [&"preparacio_cde"], "missio": &"marxa_ebre", "objectes": {&"combustible": 20}},
+		"lloc": "zaragoza", "at": Vector3(46.0, 5.2, 11.0), "yaw": 0.0, "flags": READY_CDE + CAMP,
+		"fetes": DONE_CDE + [&"preparacio_cde", &"riba_nord"], "missio": &"marxa_ebre", "objectes": {&"combustible": 20}},
 	{"id": "pont_horda", "grup": GROUP_WAR, "nom": "Escaramussa del pont · amb la Horda",
 		"text": "El mateix pont des de l'altra riba. En acabat, parla amb en Rejón.",
-		"lloc": "zaragoza", "at": Vector3(46.0, 5.2, -68.0), "yaw": PI, "flags": READY_HORDA,
-		"fetes": DONE_HORDA, "missio": &"marxa_ebre", "objectes": {&"kit_primers_auxilis": 4}},
+		"lloc": "zaragoza", "at": Vector3(46.0, 5.2, -68.0), "yaw": PI, "flags": READY_HORDA + CAMP,
+		"fetes": DONE_HORDA + [&"riba_nord"], "missio": &"marxa_ebre", "objectes": {&"kit_primers_auxilis": 4}},
 	{"id": "decidir_cde", "grup": GROUP_WAR, "nom": "Què se'n fa de la presa · guanya la Confederació",
 		"text": "La batalla s'ha guanyat. Ets davant del quadre general. Amb tots els suports surt també la comuna.",
 		"lloc": "zaragoza", "at": Vector3(-33.6, 5.2, -1.3), "yaw": PI * 0.5, "suports": "cde",
 		"flags": READY_CDE + MARCHED + ["batalla_presa_resolta", "batalla_presa_guanyada", "batalla_cde_guanyada"],
-		"fetes": DONE_CDE + [&"preparacio_cde", &"marxa_ebre"], "missio": &"batalla_presa"},
+		"fetes": DONE_CDE + [&"preparacio_cde", &"riba_nord", &"marxa_ebre"], "missio": &"batalla_presa"},
 	{"id": "decidir_horda", "grup": GROUP_WAR, "nom": "Què se'n fa de la presa · guanya la Horda",
 		"text": "El mateix quadre, amb la ciutat en mans de la Horda.",
 		"lloc": "zaragoza", "at": Vector3(-33.6, 5.2, -1.3), "yaw": PI * 0.5, "suports": "horda",
 		"flags": READY_HORDA + MARCHED + ["batalla_presa_resolta", "batalla_presa_guanyada", "batalla_horda_guanyada"],
-		"fetes": DONE_HORDA + [&"marxa_ebre"], "missio": &"batalla_presa"},
+		"fetes": DONE_HORDA + [&"riba_nord", &"marxa_ebre"], "missio": &"batalla_presa"},
 	# --- La peça -------------------------------------------------------------
+	{"id": "noticia", "grup": GROUP_PIECE, "nom": "La notícia arriba a El Raso",
+		"text": "L'Alcalde ja és mort i ningú no t'ho ha dit. Surts de l'Ajuntament: a la plaça hi ha un traginer que et crida.",
+		"lloc": "raso", "arribada": &"raso_from_ajuntament", "flags": ["alcalde_marxat", "alcalde_emboscat"],
+		"fetes": [&"despertar"]},
 	{"id": "venta", "grup": GROUP_PIECE, "nom": "El cos de l'Alcalde a la Venta del Contador",
 		"text": "El setge ja ha passat. Arribes per la carretera: l'Alcalde és a la porta, amb l'itinerari a sobre.",
 		"lloc": "venta_contador", "arribada": &"fast_travel_venta_contador", "flags": MAYOR,

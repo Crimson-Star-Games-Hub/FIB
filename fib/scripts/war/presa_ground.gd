@@ -24,11 +24,27 @@ const STANDS := {
 		Vector3(-45.3, 5.1, -16.5), Vector3(-45.3, 5.1, -20.0), Vector3(-45.3, 5.1, -11.2), Vector3(-45.3, 5.1, -7.8),
 		Vector3(-46.8, 5.1, 1.8), Vector3(-43.6, 5.1, 1.8), Vector3(-45.3, 5.1, 3.6)],
 	&"sala": [Vector3(-28.2, 5.1, 3.0), Vector3(-25.5, 5.1, 2.5), Vector3(-31.0, 5.1, 2.5),
-		Vector3(-23.0, 5.1, 5.5), Vector3(-33.5, 5.1, 5.5), Vector3(-28.2, 5.1, 6.5), Vector3(-20.5, 5.1, 4.5),
+		Vector3(-23.0, 5.1, 5.5), Vector3(-33.5, 5.1, 5.5), Vector3(-28.2, 5.1, 6.5), Vector3(-21.0, 5.1, 6.2),
 		Vector3(-34.5, 5.1, 2.4), Vector3(-26.0, 5.1, 8.6), Vector3(-31.0, 5.1, 8.6)],
 }
 
-## Camí de la Horda fins a cada lloc: el primer punt és d'on surt. El pont es passa fent ziga-zaga entre els sacs.
+## Portes de les tendes d'on surt la gent de la Horda cap a cada pas, i el camí fins a la riba: els del pont van pel
+## Control Norte, i els de les comportes, per l'esvoranc del mur (`NorthWall`).
+const CAMP_DOORS := {
+	&"pont": [Vector3(29.0, 5.1, -108.2), Vector3(22.0, 5.1, -117.8), Vector3(15.0, 5.1, -108.2), Vector3(1.0, 5.1, -109.6)],
+	&"comportes": [Vector3(-27.0, 5.1, -108.2), Vector3(-34.0, 5.1, -117.8), Vector3(-13.0, 5.1, -108.2), Vector3(-59.0, 5.1, -109.2)],
+}
+const CAMP_ROAD := {
+	&"pont": [Vector3(33.0, 5.1, -111.0), Vector3(44.0, 5.1, -110.5), Vector3(47.0, 5.1, -98.0), Vector3(47.5, 5.1, -84.0)],
+	&"comportes": [Vector3(-45.0, 5.1, -106.0), Vector3(-46.0, 5.1, -94.0), Vector3(-46.0, 5.1, -80.0)],
+}
+## Carrers per on baixa la gent de la ciutat: a llevant i a ponent del Pilar.
+const CITY_ROAD := {
+	&"pont": [Vector3(43.0, 5.4, 42.0), Vector3(41.5, 5.2, 24.0), Vector3(44.0, 5.1, 10.5)],
+	&"comportes": [Vector3(-49.0, 5.4, 39.0), Vector3(-50.3, 5.2, 25.0), Vector3(-50.3, 5.1, 13.0), Vector3(-48.0, 5.1, 9.0), Vector3(-43.0, 5.1, 5.0)],
+	&"sala": [Vector3(-49.0, 5.4, 39.0), Vector3(-50.3, 5.2, 25.0), Vector3(-50.3, 5.1, 13.0), Vector3(-46.0, 5.1, 9.0), Vector3(-33.0, 5.1, 9.0)],
+}
+## Camí de la Horda fins a cada lloc, des de dins de la muralla. El pont es passa fent ziga-zaga entre els sacs.
 const MARCH_IN := {
 	&"pont": [Vector3(47.6, 5.1, -77.0), Vector3(47.5, 5.1, -71.5), Vector3(46.0, 5.1, -58.0), Vector3(46.0, 5.1, -46.0),
 		Vector3(44.4, 5.1, -33.0), Vector3(47.7, 5.1, -25.0), Vector3(44.4, 5.1, -17.0), Vector3(47.7, 5.1, -9.0), Vector3(46.0, 5.1, -3.5)],
@@ -48,31 +64,40 @@ const REACH := {
 	&"comportes": [Vector3(-42.0, 5.1, 4.0), Vector3(-45.3, 5.1, 0.5)],
 	&"sala": [Vector3(-27.0, 5.1, 6.0)],
 }
-## Camí dels confederats que venen de la ciutat cap a cada lloc.
-const MARCH_OUT := {
-	&"pont": [Vector3(10.0, 5.1, 9.0), Vector3(34.0, 5.1, 9.0), Vector3(46.5, 5.1, 9.0)],
-	&"comportes": [Vector3(0.0, 5.1, 9.0), Vector3(-30.0, 5.1, 9.0), Vector3(-43.0, 5.1, 5.0)],
-	&"sala": [Vector3(14.0, 5.1, 9.0), Vector3(-8.0, 5.1, 8.0)],
-}
 ## La metralladora tapa el cap del pont i mira al nord. Per darrere s'hi arriba nedant per sota dels arcs, per les escales del moll.
 const GUN := Vector3(46.0, 5.0, 1.6)
 const GUN_YAW := PI
 ## Torres de guaita de la riba de la ciutat: `lloc que cobreix: posició`. Totes miren al riu.
 const TOWERS := {&"pont": Vector3(38.5, 5.0, 3.2), &"comportes": Vector3(-52.6, 5.0, 3.8)}
+## Torre de bidons del campament de la Horda, i on es posa el tirador que hi puja quan l'assalt s'encalla.
+const NORTH_TOWER := Vector3(14.0, 5.0, -56.0)
+const NORTH_DECK := Vector3(0.0, 4.35, 1.1)
 ## Sacs alternats del pont: posició.
 const SACKS: Array[Vector3] = [Vector3(44.5, 5.05, -9.0), Vector3(47.5, 5.05, -17.0), Vector3(44.5, 5.05, -25.0), Vector3(47.5, 5.05, -33.0)]
 ## Caixes de munició i benes de cada lloc.
 const CRATES := {&"pont": Vector3(51.0, 5.0, 7.4), &"comportes": Vector3(-41.6, 5.0, 6.6), &"sala": Vector3(-19.6, 5.0, 7.6)}
 ## Llocs on la Capitana fa l'última resistència.
 const LAST_STAND := {&"pont": Vector3(46.0, 5.1, 4.6), &"comportes": Vector3(-45.3, 5.1, -5.0), &"sala": Vector3(-28.2, 5.1, 3.4)}
-## D'on surt la colla del jugador quan ataca: ell arriba pel Control Norte.
-const HORDA_MUSTER := Vector3(46.0, 5.2, -66.0)
+## On forma la colla del jugador abans d'atacar, a la vora del camí, i per on hi entra.
+const HORDA_MUSTER := Vector3(56.0, 5.1, -99.0)
+## La banya del campament.
+const HORN := Vector3(20.0, 12.0, -100.0)
+const MUSTER_ROAD: Array[Vector3] = [Vector3(49.5, 5.1, -95.0), Vector3(47.5, 5.1, -84.0)]
 const OFFICER_CDE := Vector3(-36.0, 5.1, 4.5)
-const OFFICER_HORDA := Vector3(50.0, 5.2, -70.0)
+const OFFICER_HORDA := Vector3(50.6, 5.1, -95.0)
+## En Rejón, abans que hi hagi campament: al camí, amb els carros.
+const OFFICER_HORDA_ROAD := Vector3(50.6, 5.1, -131.0)
 ## Els dos quadres de maniobra de les comportes, a la passera.
 const GATE_PANELS: Array[Vector3] = [Vector3(-46.7, 5.1, -4.2), Vector3(-46.7, 5.1, -25.9)]
 ## Quadre general, dins de la sala de turbines, a la paret de la porta.
 const MAIN_PANEL := Vector3(-35.6, 5.1, -1.35)
+## Al sud d'aquí ja són els carrers de la ciutat.
+const CITY_EDGE_Z := 17.0
+## L'entrada del pont des de la riba nord, i fins on el camí que hi baixa és recte.
+const BRIDGE_HEAD := Vector3(45.2, 5.1, -53.0)
+const BRIDGE_ROAD_Z := -62.0
+## Al nord d'aquí encara s'ha de passar el riu.
+const NORTH_BANK_Z := -50.0
 ## Per sota d'aquesta cota només hi ha llit de riu.
 const DECK_Y := 3.6
 
@@ -92,6 +117,51 @@ static func stand(post: StringName, index: int) -> Vector3:
 static func is_at(where: Vector3, post: StringName) -> bool:
 	var to: Vector3 = where - centre(post)
 	return absf(to.y) < 2.5 and Vector2(to.x, to.z).length() <= float(POSTS[post]["radi"])
+
+
+## Pas de sortida del campament cap a un lloc: a la sala s'hi va per les comportes.
+static func camp_side(post: StringName) -> StringName:
+	return &"pont" if post == &"pont" else &"comportes"
+
+
+## De la porta d'una tenda fins al davant de la muralla, per entrar per `post`.
+static func from_camp(post: StringName, index: int) -> Array:
+	var doors: Array = CAMP_DOORS[camp_side(post)]
+	return [doors[index % doors.size()]] + CAMP_ROAD[camp_side(post)]
+
+
+## El que queda de camí fins a `target` per a qui encara és a la riba nord: fins al riu no es pot tallar en línia
+## recta, que hi ha les tendes i la muralla. Buit si ja ha passat el riu.
+static func rest_of_way(from: Vector3, target: StringName) -> Array:
+	if from.z > NORTH_BANK_Z:
+		return []
+	var best: Array = []
+	var nearest := INF
+	for side: StringName in CAMP_ROAD:
+		var road: Array = CAMP_ROAD[side] + march_through(side, target)
+		for i in CAMP_ROAD[side].size() + 2:
+			var gap := from.distance_squared_to(road[i])
+			if gap < nearest:
+				nearest = gap
+				best = road.slice(i)
+	return best
+
+
+## Camí dels que guardaven la riba nord fins a `post`. Els que són de costat al pont han de fer la volta a la barana:
+## si anessin drets al punt següent, s'hi quedarien clavats.
+static func from_bank(from: Vector3, post: StringName) -> Array:
+	if post == &"pont" and from.z > BRIDGE_ROAD_Z and from.z < NORTH_BANK_Z:
+		return [BRIDGE_HEAD] + MARCH_IN[post].slice(3)
+	return MARCH_IN[post]
+
+
+static func from_city(post: StringName) -> Array:
+	return CITY_ROAD[post]
+
+
+## On forma cada un de la colla que espera el senyal.
+static func muster_spot(index: int) -> Vector3:
+	return HORDA_MUSTER + Vector3(float(index % 4) * 1.7 - 2.6, 0.0, 1.8 * float(index / 4) - 3.6)
 
 
 ## Camí de la Horda fins a un lloc passant per un altre que ja és seu.

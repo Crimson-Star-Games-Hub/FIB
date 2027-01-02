@@ -128,6 +128,8 @@ var _convulse_left := 0.0
 var _weapon_id: StringName = &""
 var _weapon_mode: StringName = NpcWeaponLibraryScript.MODE_FISTS
 var _weapon_node: Node3D
+## Arma fixa que serveix: on va cada mà i cap on mira, en coordenades del món. Buit: cap.
+var _mount := {}
 
 
 # --- Cicle de vida ------------------------------------------------------------
@@ -201,7 +203,7 @@ func advance(delta: float) -> void:
 	_daily_blend = _toward(_daily_blend, _daily_pose != POSE_NONE, delta * DAILY_BLEND_SPEED)
 	_work_curl_blend = _toward(_work_curl_blend, _daily_pose == POSE_WORK,
 		delta * DAILY_BLEND_SPEED)
-	_grip_blend = _toward(_grip_blend, _combat_ready or _aiming or _attack_kind != &"",
+	_grip_blend = _toward(_grip_blend, _combat_ready or _aiming or _attack_kind != &"" or is_mounted(),
 		delta * 12.0)
 	if _attack_kind != &"":
 		_attack_t += delta
@@ -513,6 +515,15 @@ func equip_weapon(weapon_id: StringName, mode: StringName) -> void:
 		_build_weapon_node()
 
 
+## Agafa les empunyadures d'una arma fixa: `{"_l": lloc, "_r": lloc, "ahead": direcció}`. Amb `null`, la deixa.
+func mount(grips: Variant) -> void:
+	_mount = grips if grips is Dictionary and not _dead else {}
+
+
+func is_mounted() -> bool:
+	return not _mount.is_empty()
+
+
 func clear_weapon() -> void:
 	equip_weapon(&"", NpcWeaponLibraryScript.MODE_FISTS)
 
@@ -614,7 +625,9 @@ func apply_to(skel: Skeleton3D) -> void:
 		_collect_work_finger_curls(curls)
 	_write_pose(skel, pose, weights, shove, curls)
 	motion.apply(self, _combat_blend, _aim_weight(), _shown_daily())
-	if _weapon_mode == NpcWeaponLibraryScript.MODE_RANGED and _weapon_node != null:
+	if is_mounted():
+		Grip.hold_mounted(self, _mount)
+	elif _weapon_mode == NpcWeaponLibraryScript.MODE_RANGED and _weapon_node != null:
 		_hold_gun()
 	if motion.shown_stance() == MotionScript.STANCE_COWER:
 		Grip.shield_head(self, smoothstep(0.0, 1.0, motion.stance_blend()))
@@ -662,6 +675,10 @@ func _collect_layers(pose: Dictionary, weights: Dictionary) -> float:
 			and motion.stance == &""
 		_speech.talk(talk, _time, hands_free)
 		_layer(pose, weights, talk, smoothstep(0.0, 1.0, _talk_blend))
+	if is_mounted():
+		var lean: Dictionary = {}
+		BodyPoses.gunner(lean)
+		_layer(pose, weights, lean, 1.0)
 	if ranged and maxf(_combat_blend, _aim_weight()) > 0.001:
 		var gun: Dictionary = {}
 		BodyPoses.aim(gun)

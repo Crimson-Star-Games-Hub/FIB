@@ -77,6 +77,8 @@ func _build_caravan() -> void:
 		return
 	var world := get_node_or_null("World")
 	var spot: Vector3 = def.caravan["position"]
+	if def.caravan.has("truck") and not has_node("CamioTraginer"):
+		CityKit.spawn(self, "SCO_CamionCaravana", def.caravan["truck"][0], def.caravan["truck"][1], true, "CamioTraginer")
 	NpcFactoryScript.spawn(self, {
 		"id": "Traginer", "display_name": "Traginer", "model_id": RasoCommunity.GENERIC_MODEL,
 		"style_profile": CharacterStyleLibrary.habitant_profile(int(def.caravan["look"])),
@@ -85,15 +87,19 @@ func _build_caravan() -> void:
 	})
 
 
-## Ningú no carrega mules on hi ha trets: `away` són parells `[flag que el fa marxar, flag que el torna]`.
+## Ningú no carrega mules on hi ha trets: `away` són parells `[flag que el fa marxar, flag que el torna]`, i `here`,
+## una funció que rep els flags i diu si la parada es fa en aquest lloc.
 static func _caravan_is_away(caravan: Dictionary) -> bool:
+	if caravan.has("here") and not bool((caravan["here"] as Callable).call(DialogueManager.flags)):
+		return true
 	return (caravan.get("away", []) as Array).any(func(pair: Array) -> bool:
 		return bool(DialogueManager.get_flag(pair[0], false)) and not bool(DialogueManager.get_flag(pair[1], false)))
 
 
 func _on_caravan_flag(flag: String, _value: Variant) -> void:
 	var caravan: Dictionary = LocationRegistryScript.by_scene(scene_file_path).caravan
-	if not (caravan["away"] as Array).any(func(pair: Array) -> bool: return pair.has(flag)):
+	var of_war := caravan.has("here") and (flag.begins_with("marxa_") or flag.begins_with("batalla_"))
+	if not of_war and not (caravan["away"] as Array).any(func(pair: Array) -> bool: return pair.has(flag)):
 		return
 	var driver := get_node_or_null("Traginer") as NPC
 	if driver == null:
