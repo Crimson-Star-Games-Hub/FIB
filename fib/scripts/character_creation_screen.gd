@@ -59,6 +59,7 @@ var _value_labels: Dictionary = {}
 var _minus_btns: Dictionary = {}
 var _plus_btns: Dictionary = {}
 var _random_btn: Button = null
+var _reset_attributes_btn: Button = null
 
 
 func _ready() -> void:
@@ -139,6 +140,12 @@ func appearance_panel() -> CharacterAppearancePanel:
 	return _appearance_panel
 
 
+## Reinicia l'aspecte físic al perfil per defecte del gènere triat.
+func reset_appearance() -> void:
+	if _appearance_panel != null:
+		_appearance_panel.reset_appearance()
+
+
 ## Cert si es pot confirmar (nom escrit, tots els punts repartits i origen triat).
 func can_confirm() -> bool:
 	return _confirm_btn != null and not _confirm_btn.disabled
@@ -181,12 +188,18 @@ func confirm() -> void:
 	})
 
 
+## Torna tots els atributs al valor base i recupera tots els punts per repartir.
+func reset_attributes() -> void:
+	_attributes = CharacterStats.creation_defaults()
+	_points_left = CharacterStats.CREATION_POINTS
+	_refresh()
+
+
 ## Reparteix aleatòriament tots els punts d'atribut disponibles entre els
 ## atributs, respectant el valor base i el màxim de creació. Reinicia
 ## primer la repartició actual.
 func randomize_attributes() -> void:
-	_attributes = CharacterStats.creation_defaults()
-	_points_left = CharacterStats.CREATION_POINTS
+	reset_attributes()
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var guard := 0
@@ -406,11 +419,25 @@ func _build_attributes_column() -> Control:
 	for attr in Attribute.ALL:
 		rows.add_child(_build_attribute_row(attr))
 
+	var actions := HBoxContainer.new()
+	actions.name = "AccionsAtributs"
+	actions.add_theme_constant_override("separation", 8)
+	right.add_child(actions)
+
+	_reset_attributes_btn = _make_button("REINICIAR ATRIBUTS", 15)
+	_reset_attributes_btn.name = "ReiniciarAtributs"
+	_reset_attributes_btn.tooltip_text = "Torna tots els atributs a 1 i recupera tots els punts per repartir."
+	_reset_attributes_btn.custom_minimum_size = Vector2(0, 34)
+	_reset_attributes_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_reset_attributes_btn.pressed.connect(reset_attributes)
+	actions.add_child(_reset_attributes_btn)
+
 	_random_btn = _make_button("REPARTIR ALEATÒRIAMENT", 15)
 	_random_btn.name = "Aleatori"
-	_random_btn.custom_minimum_size = Vector2(430, 34)
+	_random_btn.custom_minimum_size = Vector2(0, 34)
+	_random_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_random_btn.pressed.connect(randomize_attributes)
-	right.add_child(_random_btn)
+	actions.add_child(_random_btn)
 
 	return right
 
