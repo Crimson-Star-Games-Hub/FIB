@@ -197,3 +197,19 @@ func test_the_people_who_flee_can_be_hurt() -> void:
 	npc._setup_health()
 	assert_gt(npc.take_damage_from(&"plom", 10.0, &"horda"), 0.0)
 	npc.free()
+
+
+func test_who_held_the_bank_finds_the_bridge() -> void:
+	var host := Node3D.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(host)
+	for row: Dictionary in WarBanks.north_bank():
+		var at: Vector3 = row["at"]
+		var post := PresaForces.POST_BRIDGE if at.x > PresaDefence.WEST_X else PresaForces.POST_GATES
+		var way := PresaGround.from_bank(at, post)
+		var npc := WarFighters.troop(host, &"horda", "riba", 0, at)
+		npc.march(way)
+		npc._march.tick(0.1, null)
+		var next := npc._march.next_point()
+		assert_true(next.z < -52.0, "Primer l'entrada del pas, i no de dret al riu: %s → %s" % [at, next])
+		npc.queue_free()
+	host.free()

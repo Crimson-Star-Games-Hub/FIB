@@ -93,6 +93,9 @@ const GATE_PANELS: Array[Vector3] = [Vector3(-46.7, 5.1, -4.2), Vector3(-46.7, 5
 const MAIN_PANEL := Vector3(-35.6, 5.1, -1.35)
 ## Al sud d'aquí ja són els carrers de la ciutat.
 const CITY_EDGE_Z := 17.0
+## L'entrada del pont des de la riba nord, i fins on el camí que hi baixa és recte.
+const BRIDGE_HEAD := Vector3(45.2, 5.1, -53.0)
+const BRIDGE_ROAD_Z := -62.0
 ## Al nord d'aquí encara s'ha de passar el riu.
 const NORTH_BANK_Z := -50.0
 ## Per sota d'aquesta cota només hi ha llit de riu.
@@ -142,6 +145,14 @@ static func rest_of_way(from: Vector3, target: StringName) -> Array:
 				nearest = gap
 				best = road.slice(i)
 	return best
+
+
+## Camí dels que guardaven la riba nord fins a `post`. Els que són de costat al pont han de fer la volta a la barana:
+## si anessin drets al punt següent, s'hi quedarien clavats.
+static func from_bank(from: Vector3, post: StringName) -> Array:
+	if post == &"pont" and from.z > BRIDGE_ROAD_Z and from.z < NORTH_BANK_Z:
+		return [BRIDGE_HEAD] + MARCH_IN[post].slice(3)
+	return MARCH_IN[post]
 
 
 static func from_city(post: StringName) -> Array:

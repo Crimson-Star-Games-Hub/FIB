@@ -9,6 +9,8 @@ const WARNING_SECONDS := 16.0
 const WAVE_PAUSE := 20.0
 ## Una onada nova surt encara que en quedin uns quants de l'anterior.
 const STRAGGLERS := 4
+## Els de la riba que són més a ponent d'aquí passen per la resclosa.
+const WEST_X := -25.0
 const REFILL_EVERY := 4.0
 const BREACH_EVERY := 24.0
 const MAX_BREACHES := 4
@@ -19,7 +21,7 @@ const SALVO := 3
 const SCATTER := 6.0
 const MEDIC_HEAL := 0.35
 ## Gent de la ciutat que baixa al riu després de cada onada aguantada: qui no és soldat també beu.
-const CITY_RELIEF := 12
+const CITY_RELIEF := 8
 ## Onada en què un tirador de la Horda puja a la torre de bidons.
 const NORTH_SNIPER_WAVE := 3
 const NORTH := &"nord"
@@ -184,12 +186,12 @@ func _lead_with_vanguard() -> void:
 		if foe_queue.is_empty():
 			_walk_off(npc)
 			continue
-		var post := PresaForces.POST_BRIDGE if npc.global_position.x > 0.0 else PresaForces.POST_GATES
+		var post := PresaForces.POST_BRIDGE if npc.global_position.x > WEST_X else PresaForces.POST_GATES
 		var order: Dictionary = foe_queue.pop_back()
 		foes.append({"npc": npc, "post": post, "index": order["index"], "still": 0.0, "last": npc.global_position, "holds": false})
 		npc.died.connect(_on_died.bind(false))
 		npc._march.fence = foe_fence
-		npc.march(PresaGround.MARCH_IN[post] + [PresaGround.spread(post, int(order["index"]))], ENGAGE)
+		npc.march(PresaGround.from_bank(npc.global_position, post) + [PresaGround.spread(post, int(order["index"]))], ENGAGE)
 	vanguard.clear()
 
 

@@ -4,7 +4,7 @@ extends RefCounted
 
 ## Riba nord, amb la Horda: [x, z] dels que miren al riu i dels que vigilen el campament.
 const NORTH_BANK: Array = [[43.4, -54.6], [48.8, -54.8], [40.6, -57.6], [51.8, -57.4], [26.0, -55.0], [4.0, -55.4], [-6.0, -58.4],
-	[-38.0, -55.0], [-44.0, -58.0], [-50.0, -56.0]]
+	[-47.6, -60.5], [-46.0, -66.5], [-48.8, -64.0]]
 const NORTH_CAMP: Array = [[43.0, -106.0], [44.6, -114.6], [23.6, -109.6], [-4.0, -117.6], [-30.0, -115.0], [-44.6, -99.0]]
 ## Metralladora de la Horda al cap del pont, quan vas amb la Confederació, i la segona torre de tiradors.
 const NORTH_GUN := Vector3(46.0, 5.0, -50.6)

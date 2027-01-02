@@ -24,6 +24,7 @@ const UNSEEN := 14.0
 ## Distància al seu lloc a partir de la qual qui el guarda s'ha perdut, i quant se li dona per tornar-hi.
 const LOST := 18.0
 const LOST_SECONDS := 12.0
+const FROZEN_SECONDS := 30.0
 ## Cossos que es queden a terra; els més vells es treuen quan el jugador no els té a prop.
 const MAX_BODIES := 26
 const AWAY_SPEED := 3.8
@@ -234,6 +235,16 @@ func _look_after(row: Dictionary, step: float) -> void:
 			_put(npc, npc._march.goal())
 		return
 	row["lost"] = 0.0
+	# Encara no ha arribat i fa massa que no avança, encara que de lluny vagi disparant.
+	if npc.has_marched() or npc.global_position.distance_to(row.get("mark", Vector3.INF)) > STUCK_DISTANCE * 2.0:
+		row["mark"] = npc.global_position
+		row["frozen"] = 0.0
+	else:
+		row["frozen"] = float(row["frozen"]) + step
+		if float(row["frozen"]) > FROZEN_SECONDS and _player_gap(npc.global_position) > UNSEEN:
+			row["frozen"] = 0.0
+			_put(npc, npc._march.next_point())
+			return
 	if npc.global_position.distance_to(row["last"]) > STUCK_DISTANCE or npc.has_marched() or npc.is_in_combat() \
 			or (npc._hostility.combat_target != null and npc._npc_combat.is_ranged(npc.combat_weapon)):
 		row["last"] = npc.global_position

@@ -60,11 +60,11 @@ const CONTINGENTS: Array[Dictionary] = [
 
 ## Onades de la Horda contra la presa: `lloc: quants`. Creixen: primer tempten, després hi van tots.
 const WAVES: Array[Dictionary] = [
-	{POST_BRIDGE: 9, POST_GATES: 5},
-	{POST_BRIDGE: 10, POST_GATES: 8},
-	{POST_BRIDGE: 12, POST_GATES: 9},
+	{POST_BRIDGE: 10, POST_GATES: 5},
+	{POST_BRIDGE: 11, POST_GATES: 8},
 	{POST_BRIDGE: 13, POST_GATES: 10},
-	{POST_BRIDGE: 14, POST_GATES: 12, POST_HALL: 2},
+	{POST_BRIDGE: 14, POST_GATES: 11},
+	{POST_BRIDGE: 15, POST_GATES: 13, POST_HALL: 2},
 ]
 ## Des de l'onada `MATADOR_WAVE`, un de cada `MATADOR_EVERY` és Matador.
 const MATADOR_WAVE := 1
