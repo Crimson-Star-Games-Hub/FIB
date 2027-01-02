@@ -797,6 +797,7 @@ python3 fib/tools/dialogue_editor.py llista
 <h2>Git i pull requests</h2>
 <p class="doc-meta">Branques amb commits fora de <code>main</code>, PRs obertes i publicació de branques. No fa merge ni canvia de branca.</p>
 <div class="row"><button id="gitRefresh">⟳ Refresca</button><button id="gitFetch">⇩ Fetch origin</button><span id="gitRepo" class="doc-meta"></span></div>
+<div id="gitUpdate" style="margin-top:12px"></div>
 <div id="gitCurrent" style="margin-top:12px"></div>
 <h3>Branques amb commits fora de main</h3>
 <div class="row" style="margin-bottom:8px"><button id="gitShowIntegrated" style="display:none">Mostra integrades</button><span id="gitIntegratedInfo" class="doc-meta"></span></div>
@@ -1011,6 +1012,9 @@ function renderPanelActions(s){
   if(g.dirty>0)items.push({txt:g.dirty+' fitxer(s) sense commitar a '+g.branch,tab:'git',bad:false});
   if(g.behind>0)items.push({txt:'La branca està '+g.behind+' commit(s) per darrere de '+g.base+'; convé actualitzar-la',tab:'git',bad:true});
   if(g.without_pr>0)items.push({txt:'Hi ha '+g.without_pr+' branca(es) amb commits fora de '+g.base+' sense PR',tab:'git',bad:false});
+  const gm=g.main||{};
+  if(gm.behind>0)items.push({txt:'main està '+gm.behind+' commit(s) per darrere d\'origin/main; el pots actualitzar des de Git i PRs',tab:'git',bad:false});
+  if(gm.ahead>0)items.push({txt:'main local té '+gm.ahead+' commit(s) que no són a origin/main',tab:'git',bad:true});
   if(!g.prs_ok&&g.prs_error)items.push({txt:'No s\'ha pogut consultar GitHub: '+g.prs_error,tab:'git',bad:true});
   if(d.broken>0)items.push({txt:d.broken+' enllaç(s) trencat(s) a la documentació',tab:'docs',bad:false});
   if(d.not_indexed>0)items.push({txt:d.not_indexed+' pàgina(es) fora de l\'índex Inici',tab:'docs',bad:false});
@@ -1236,7 +1240,7 @@ $('#docInici').onclick=()=>openDoc('Inici');
 $('#docAuditToggle').onclick=()=>{const b=$('#docAudit');b.style.display=b.style.display==='none'?'block':'none'};
 // ---------------------------------------------------------- git i PRs
 function loadGit(refresh){
-  fetch('/api/git'+(refresh?'?refresh=1':'')).then(r=>r.json()).then(g=>{
+  return fetch('/api/git'+(refresh?'?refresh=1':'')).then(r=>r.json()).then(g=>{
     if(g.error){toast(g.error,true);return}
     gitData=g;renderGit();
   }).catch(()=>toast('No s\'ha pogut llegir l\'estat de git',true));
@@ -1244,6 +1248,7 @@ function loadGit(refresh){
 function renderGit(){
   const g=gitData;if(!g)return;
   $('#gitRepo').textContent=g.repo+' · base '+g.base+' · actualitzat '+String(g.fetched_at||'').replace('T',' ');
+  renderGitUpdate(g);
   const cur=$('#gitCurrent');cur.textContent='';
   const card=el('div','card');
   card.append(el('h3','','Branca actual: '+g.branch));
@@ -1316,6 +1321,65 @@ function renderGit(){
     }
   }
   setBadge('#badgeGit',g.without_pr||0);
+}
+function renderGitUpdate(g){
+  const box=$('#gitUpdate');box.textContent='';
+  const m=g.main||{},ck=g.checkout||{};
+  const card=el('div','card');
+  card.append(el('h3','','Actualitza el codi local'));
+  const chips=el('div','');
+  if(!m.exists)chips.append(el('span','chip warn','main no existeix localment'));
+  else if((m.ahead||0)>0)chips.append(el('span','chip bad',m.ahead+' commit(s) propis a main'));
+  else if((m.behind||0)>0)chips.append(el('span','chip warn',m.behind+' per darrere d\'origin/main'));
+  else chips.append(el('span','chip ok','main al dia amb origin/main'));
+  if(m.local_sha)chips.append(el('span','chip','main '+m.local_sha));
+  if(m.remote_sha)chips.append(el('span','chip','origin/'+g.base+' '+m.remote_sha));
+  if(m.checked_out)chips.append(el('span','chip'+(m.checked_out_dirty?' warn':' ok'),'checkout '+m.checked_out+(m.checked_out_dirty?' ('+m.checked_out_dirty+' canvis)':' net')));
+  card.append(chips);
+  const mainRow=el('div','row');
+  const mb=el('button','','Actualitza main');
+  mb.disabled=!m.can_update;
+  if(!m.can_update&&m.reason)mb.title=m.reason;
+  mb.onclick=()=>runUpdate('main',mb);
+  mainRow.append(mb);
+  if(!m.can_update&&m.reason)mainRow.append(el('span','doc-meta',m.reason));
+  else mainRow.append(el('span','doc-meta','fetch + merge --ff-only d\'origin/'+g.base));
+  card.append(mainRow);
+  if(g.branch!==g.base){
+    const ckRow=el('div','row');ckRow.style.marginTop='8px';
+    const cb=el('button','','Actualitza aquesta branca ('+g.branch+')');
+    cb.disabled=!ck.can_update;
+    if(!ck.can_update&&ck.reason)cb.title=ck.reason;
+    cb.onclick=()=>runUpdate('checkout',cb);
+    ckRow.append(cb);
+    if(!ck.can_update&&ck.reason)ckRow.append(el('span','doc-meta',ck.reason));
+    else ckRow.append(el('span','doc-meta','fast-forward net a origin/'+g.base+' si el checkout és net'));
+    card.append(ckRow);
+  }else{
+    card.append(el('div','doc-meta','Aquest és el checkout de main: el botó de dalt també n\'actualitza els fitxers.'));
+  }
+  card.append(el('div','doc-meta','Només fa fast-forward: no fa merge amb conflictes, ni rebase, ni toca fitxers sense commitar.'));
+  const res=el('div','');res.id='gitUpdateResult';card.append(res);
+  box.append(card);
+}
+function runUpdate(kind,btn){
+  btn.disabled=true;
+  const url=kind==='main'?'/api/git/update-main':'/api/git/update-checkout';
+  postAction(url,{}).then(d=>{
+    const box=$('#gitUpdateResult');if(box)box.textContent='';
+    if(!d.ok){
+      toast(d.error||'No s\'ha pogut actualitzar',true);
+      if(box){box.append(el('div','warn',d.error||'Error'));if(d.output)box.append(el('pre','prompt',d.output));}
+      btn.disabled=false;
+      return;
+    }
+    toast(d.message||'Actualitzat.');
+    loadGit(false).then(()=>{
+      const nb=$('#gitUpdateResult');
+      if(nb){nb.textContent='';nb.append(el('div','chip ok',d.message||'Actualitzat.'));if(d.output)nb.append(el('pre','prompt',d.output));}
+    });
+    loadSummary();
+  }).catch(()=>{btn.disabled=false;toast('Error de connexió',true)});
 }
 function setBranchIntegrated(branch,integrated){
   postAction('/api/git/integrated',{branch:branch,integrated:integrated}).then(d=>{
@@ -1540,6 +1604,12 @@ class Handler(BaseHTTPRequestHandler):
             elif parsed.path == "/api/git/fetch":
                 self._guard_action()
                 self._json(200, hub_git.fetch_origin())
+            elif parsed.path == "/api/git/update-main":
+                self._guard_action()
+                self._json(200, hub_git.update_main())
+            elif parsed.path == "/api/git/update-checkout":
+                self._guard_action()
+                self._json(200, hub_git.update_checkout())
             elif parsed.path == "/api/git/integrated":
                 self._guard_action()
                 body = self._body()
@@ -1679,6 +1749,65 @@ def self_test() -> int:
             assert raised
     finally:
         hub_git.INTEGRATED_FILE = old_integrated_file
+    # Actualització fast-forward de main i del checkout en un repo temporal.
+    old_root = hub_git.ROOT
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            bare, work, other = tmp / "origin.git", tmp / "work", tmp / "other"
+            bare.mkdir()
+            work.mkdir()
+
+            def git(cwd, *args):
+                res = hub_git._run_git_at(cwd, list(args))
+                assert res.returncode == 0, (args, res.stdout, res.stderr)
+                return res
+
+            git(bare, "init", "--bare")
+            git(work, "init", "-b", "main")
+            git(work, "config", "user.name", "Prova")
+            git(work, "config", "user.email", "prova@example.com")
+            (work / "fitxer.txt").write_text("A\n", encoding="utf-8")
+            git(work, "add", "fitxer.txt")
+            git(work, "commit", "-m", "A")
+            git(work, "remote", "add", "origin", str(bare))
+            git(work, "push", "-u", "origin", "main")
+            git(bare, "symbolic-ref", "HEAD", "refs/heads/main")
+            git(tmp, "clone", str(bare), str(other))
+            git(other, "config", "user.name", "Prova")
+            git(other, "config", "user.email", "prova@example.com")
+            (other / "fitxer.txt").write_text("B\n", encoding="utf-8")
+            git(other, "add", "fitxer.txt")
+            git(other, "commit", "-m", "B")
+            git(other, "push", "origin", "main")
+            hub_git.ROOT = work
+            # Branca neta sense commits propis: el checkout es pot avançar.
+            git(work, "checkout", "-b", "prova")
+            res = hub_git.update_checkout()
+            assert res["ok"] and res["updated"], res
+            assert (work / "fitxer.txt").read_text(encoding="utf-8") == "B\n"
+            assert hub_git._current_branch() == "prova"
+            # main no checkoutejada: només s'actualitza la referència local.
+            res = hub_git.update_main()
+            assert res["ok"] and res["updated"], res
+            assert hub_git._git_out("rev-parse", "main") == hub_git._git_out("rev-parse", "origin/main")
+            # main checkoutejada i bruta: es rebutja sense tocar el fitxer.
+            git(work, "checkout", "main")
+            (work / "fitxer.txt").write_text("brut\n", encoding="utf-8")
+            (other / "fitxer.txt").write_text("C\n", encoding="utf-8")
+            git(other, "add", "fitxer.txt")
+            git(other, "commit", "-m", "C")
+            git(other, "push", "origin", "main")
+            res = hub_git.update_main()
+            assert not res["ok"] and "sense commitar" in res["error"], res
+            assert (work / "fitxer.txt").read_text(encoding="utf-8") == "brut\n"
+            # Neta: el fast-forward actualitza també els fitxers del checkout.
+            (work / "fitxer.txt").write_text("B\n", encoding="utf-8")
+            res = hub_git.update_main()
+            assert res["ok"] and res["updated"], res
+            assert (work / "fitxer.txt").read_text(encoding="utf-8") == "C\n"
+    finally:
+        hub_git.ROOT = old_root
     print("self-test OK: només canvien els literals demanats; l'estructura queda intacta.")
     return 0
 
