@@ -130,6 +130,7 @@ KINDS = {
     "top_light": lambda b: _top(b, grow=0.075, settle=30, bend=0.15, stiff=9.0, mass=0.2),
     "top_knit": lambda b: _top(b, gap=0.017, hem_pin=0.6, grow=0.075, settle=30, bend=1.6, stiff=7.0, mass=0.35),
     "top_heavy": lambda b: _top(b, gap=0.021, hem_pin=0.35, grow=0.060, settle=30, bend=4.0, stiff=18.0, mass=0.5),
+    "top_biker": lambda b: _top(b, gap=0.020, hem=0.030, hem_pin=0.85, cuff_pin=0.95, grow=0.050, settle=30, bend=2.2, stiff=22.0, mass=0.5),
     "top_coat": lambda b: _top(b, gap=0.021, skirt=0.62, own=False, grow=0.045, settle=34, bend=2.5, stiff=16.0, mass=0.45),
     "top_tank": lambda b: _sleeveless(b, gap=0.008, armhole=0.30, grow=0.060, settle=28, bend=0.15, stiff=9.0, mass=0.2),
     "top_vest": lambda b: _sleeveless(b, hem=0.02, gap=0.019, drop=0.015, armhole=0.31, hem_pin=0.4, grow=0.03, settle=22, bend=6.0, stiff=18.0, mass=0.4),

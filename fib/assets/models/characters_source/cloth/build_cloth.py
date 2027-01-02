@@ -184,6 +184,8 @@ def write(j, chunks, prim, k):
     a["POSITION"] = ge.add(j, chunks, k["pos"].astype("<f4"), "VEC3", 5126, ge.ARRAY)
     a["NORMAL"] = ge.add(j, chunks, k["normal"].astype("<f4"), "VEC3", 5126, ge.ARRAY)
     a["TEXCOORD_0"] = ge.add(j, chunks, k["uv"].astype("<f4"), "VEC2", 5126, ge.ARRAY)
+    if "edge" in k:        # Distància a la vora (`gear_kit.Gear.sheet`).
+        a["TEXCOORD_1"] = ge.add(j, chunks, k["edge"].astype("<f4"), "VEC2", 5126, ge.ARRAY)
     a["COLOR_0"] = ge.add(j, chunks, np.round(k["color"] * 255).astype("u1"), "VEC4", 5121, ge.ARRAY, True)
     a["JOINTS_0"] = ge.add(j, chunks, k["joints"].astype("u1"), "VEC4", 5121, ge.ARRAY)
     w = np.round(k["weights"] * 65535)

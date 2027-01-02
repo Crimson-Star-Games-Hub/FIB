@@ -2,10 +2,11 @@ extends SceneTree
 ## Aparador de personatges: fulls de contacte amb llum de sala, per comparar cares,
 ## pentinats, barbes, roba i armadures abans i després d'un canvi.
 ##
-##   godot --path fib --resolution 1600x900 --script res://tools/character_showroom.gd -- \
+##   godot --path fib --fixed-fps 60 --resolution 1600x900 --script res://tools/character_showroom.gd -- \
 ##       --sortida=<carpeta> --fulls=cares,cabells,barbes,roba,armadures,barrets,gent
 ##
 ## `--cel=<fitxer.json>` en fa un de lliure: llista de {opcions de setup, "pla": "cara"}.
+## `--escala=2` fa les captures el doble de grans.
 
 ## Pla: posició de la càmera, punt on mira i angle de visió. L'alçada és relativa
 ## al cim del cap, perquè homes i dones quedin igual d'enquadrats.
@@ -23,13 +24,21 @@ const SHOTS := {
 const HEAD_TOP := {&"home": 1.80, &"dona": 1.62}
 const CELL := Vector2i(400, 450)
 const BODY_CELL := Vector2i(300, 560)
-const SETTLE_FRAMES := 7
+const SETTLE_FRAMES := 20
+const DRAWN_FRAMES := 2
 
 var _out := "user://"
 var _sheets: PackedStringArray = ["cares", "cabells", "gent"]
 var _custom := ""
 var _view: SubViewport
 var _camera: Camera3D
+## Mida de cada captura respecte de la normal (`--escala=2`).
+var _scale := 1.0
+## Es carreguen en marxa: abans d'iniciar-se l'arbre els autoloads encara no existeixen.
+var _styles: GDScript
+var _gear: GDScript
+var _items: GDScript
+var _character: GDScript
 
 
 func _initialize() -> void:
@@ -40,10 +49,16 @@ func _initialize() -> void:
 			_sheets = arg.trim_prefix("--fulls=").split(",")
 		elif arg.begins_with("--cel="):
 			_custom = arg.trim_prefix("--cel=")
+		elif arg.begins_with("--escala="):
+			_scale = float(arg.trim_prefix("--escala="))
 	_run.call_deferred()
 
 
 func _run() -> void:
+	_styles = load("res://scripts/character_style_library.gd")
+	_gear = load("res://scripts/gear_library.gd")
+	_items = load("res://scripts/item_db.gd")
+	_character = load("res://scripts/modular_character.gd")
 	var settings := root.get_node("GameSettings")
 	settings.auto_save = false
 	settings.retro_filter = false
@@ -71,44 +86,44 @@ func _cells_for(sheet: String) -> Array:
 	match sheet:
 		"cares":
 			for gender in ["home", "dona"]:
-				for face in CharacterStyleLibrary.FACE_SHAPES.size():
+				for face in _styles.FACE_SHAPES.size():
 					out.append({"gender": gender, "face_shape": face, "skin_tone": face % 3, "hair_style": 2 if gender == "home" else 12,
 						"hair_tone": 1, "pla": "tres_quarts"})
 		"cabells":
 			for gender in ["home", "dona"]:
-				for style in CharacterStyleLibrary.allowed_hair_styles(StringName(gender)):
+				for style in _styles.allowed_hair_styles(StringName(gender)):
 					out.append({"gender": gender, "hair_style": style, "hair_tone": 1 + style % 4,
 						"face_shape": style, "skin_tone": style % 4, "face_traits": style, "pla": "tres_quarts"})
 		"nuques":
 			for gender in ["home", "dona"]:
-				for style in CharacterStyleLibrary.allowed_hair_styles(StringName(gender)):
+				for style in _styles.allowed_hair_styles(StringName(gender)):
 					out.append({"gender": gender, "hair_style": style, "hair_tone": 1 + style % 4, "pla": "nuca"})
 		"barbes":
-			for beard in CharacterStyleLibrary.BEARD_NAMES.size():
+			for beard in _styles.BEARD_NAMES.size():
 				out.append({"gender": "home", "beard_style": beard, "hair_tone": 1 + beard % 5, "face_shape": beard, "pla": "cara"})
 		"roba":
 			for gender in ["home", "dona"]:
-				var tops := _items_for("top_")
-				var bottoms := _items_for("bottom_")
+				var tops: Array[StringName] = _items_for("top_")
+				var bottoms: Array[StringName] = _items_for("bottom_")
 				for i in tops.size():
 					out.append({"gender": gender, "top": tops[i], "bottom": bottoms[i % bottoms.size()], "face_shape": i,
 						"hair_style": i, "hair_tone": 1 + i % 4, "skin_tone": i % 5, "pla": "cos"})
 		"armadures":
 			for gender in ["home", "dona"]:
-				var armors := GearLibrary.ids_for_slot(GearLibrary.SLOT_ARMOR)
-				var heads := GearLibrary.ids_for_slot(GearLibrary.SLOT_HEAD)
+				var armors: Array[StringName] = _gear.ids_for_slot(_gear.SLOT_ARMOR)
+				var heads: Array[StringName] = _gear.ids_for_slot(_gear.SLOT_HEAD)
 				for i in armors.size():
 					out.append({"gender": gender, "armor": armors[i], "head": heads[i], "top": &"jersei_brut" if i % 2 else &"camisa_rustica",
 						"bottom": &"pantalons_feina", "face_shape": i, "face_traits": i + 3, "hair_style": i, "hair_tone": 2, "skin_tone": i % 4, "pla": "cos"})
 		"barrets":
 			for gender in ["home", "dona"]:
-				for id in GearLibrary.ids_for_slot(GearLibrary.SLOT_HEAD) + GearLibrary.ids_for_slot(GearLibrary.SLOT_FACE):
-					out.append({"gender": gender, String(GearLibrary.ITEMS[id]["slot"]): id, "top": &"camisa_rustica", "face_shape": out.size(),
+				for id in _gear.ids_for_slot(_gear.SLOT_HEAD) + _gear.ids_for_slot(_gear.SLOT_FACE):
+					out.append({"gender": gender, String(_gear.ITEMS[id]["slot"]): id, "top": &"camisa_rustica", "face_shape": out.size(),
 						"face_traits": out.size() + 5, "hair_style": 0 if gender == "home" else 5, "hair_tone": 1 + out.size() % 3,
 						"skin_tone": out.size() % 4, "pla": "tres_quarts"})
 		"gent":
 			for i in 24:
-				var profile := CharacterStyleLibrary.habitant_profile(i * 7 + 3)
+				var profile: Dictionary = _styles.habitant_profile(i * 7 + 3)
 				profile["pla"] = "cos"
 				out.append(profile)
 	return out
@@ -118,7 +133,7 @@ func _sheet(sheet_name: String, cells: Array, columns: int) -> void:
 	if cells.is_empty():
 		return
 	var body: bool = String(cells[0].get("pla", "cara")) in ["cos", "esquena"]
-	var size := BODY_CELL if body else CELL
+	var size := Vector2i(Vector2(BODY_CELL if body else CELL) * _scale)
 	if body:
 		columns += 2
 	_view.size = size
@@ -127,9 +142,9 @@ func _sheet(sheet_name: String, cells: Array, columns: int) -> void:
 	for i in cells.size():
 		var opts: Dictionary = (cells[i] as Dictionary).duplicate()
 		var shot: Array = SHOTS[String(opts.get("pla", "cara"))]
-		opts["hair_style"] = CharacterStyleLibrary.sanitize_hair_style(
+		opts["hair_style"] = _styles.sanitize_hair_style(
 			int(opts.get("hair_style", 0)), StringName(opts.get("gender", "home")))
-		var character := ModularCharacter.new()
+		var character: Node3D = _character.new()
 		_view.add_child(character)
 		character.setup(opts)
 		# La postura del joc, no la del clip pelat. Es carrega aquí perquè necessita els autoloads.
@@ -137,7 +152,13 @@ func _sheet(sheet_name: String, cells: Array, columns: int) -> void:
 		var top := Vector3(0.0, HEAD_TOP[character.gender], 0.0)
 		_camera.fov = shot[2]
 		_camera.look_at_from_position(top + shot[0], top + shot[1])
+		# Mentre s'assenta la postura no cal dibuixar: sense targeta gràfica, tot el
+		# temps se n'hi anava. Demana `--fixed-fps 60` perquè els passos durin el mateix.
+		RenderingServer.render_loop_enabled = false
 		for f in SETTLE_FRAMES:
+			await process_frame
+		RenderingServer.render_loop_enabled = true
+		for f in DRAWN_FRAMES:
 			await process_frame
 		await RenderingServer.frame_post_draw
 		var image := _view.get_texture().get_image()
@@ -149,7 +170,7 @@ func _sheet(sheet_name: String, cells: Array, columns: int) -> void:
 
 func _items_for(prefix: String) -> Array[StringName]:
 	var out: Array[StringName] = []
-	for def in ItemDB.all():
+	for def in _items.all():
 		if String(def.outfit_mesh).begins_with(prefix):
 			out.append(def.id)
 	return out

@@ -336,7 +336,8 @@ func test_modular_asset_files_and_skeleton() -> void:
 						assert_true(mi.skin != null, "La roba s'ha de deformar amb l'esquelet")
 						var mat := mi.mesh.surface_get_material(0)
 						assert_true(mat is BaseMaterial3D, "La roba ha de tenir material PBR del GLB")
-						if mat is BaseMaterial3D:
+						# Les peces de patró propi (`FAB_*`) prenen la textura de CharacterFabrics.
+						if mat is BaseMaterial3D and not CharacterFabrics.is_fabric(mat):
 							assert_true((mat as BaseMaterial3D).albedo_texture != null,
 								"La roba %s ha de portar textura de teixit incrustada" % path)
 							assert_true((mat as BaseMaterial3D).normal_texture != null,
@@ -919,8 +920,9 @@ func test_character_glbs_are_self_contained_and_compact() -> void:
 			assert_true(false, "Fitxer generat no desitjat dins characters: %s" % path)
 	assert_true(arm_bytes < 5 * 1024 * 1024, "Els braços en primera persona han de fer menys de 5 MB")
 	assert_eq(glb_count, 104, "Hi ha d'haver 2 bases, 2 braços en primera persona, 60 peces de roba i 40 d'equipament")
-	assert_true(total_bytes < 115 * 1024 * 1024,
-		"Els GLB de personatges han de ser compactes (<115 MB); fan %.1f MB" % (total_bytes / 1048576.0))
+	# 5 MB més des que les armadures porten cantells, reblons i corretges modelats.
+	assert_true(total_bytes < 120 * 1024 * 1024,
+		"Els GLB de personatges han de ser compactes (<120 MB); fan %.1f MB" % (total_bytes / 1048576.0))
 
 
 func test_idle_and_walk_animations_move_skeleton_and_clothes_follow() -> void:
@@ -1117,8 +1119,8 @@ func test_new_clothing_items_materials_and_inner_shirts() -> void:
 			if StringName(outfit["top"]) == id or StringName(outfit["bottom"]) == id:
 				restricted = true
 		assert_false(restricted, "La peça reservada %s no ha de sortir a l'atzar" % id)
-	# El cuir ha de ser més brillant que el teixit i el cuir blau ha de ser compacte.
-	var leather_pack := load("res://assets/models/characters/garments/male/top_leather.glb") as PackedScene
+	# L'acabat de cuir ha de ser més brillant que el de teixit sobre la mateixa peça.
+	var leather_pack := load("res://assets/models/characters/garments/male/top_coat_worn.glb") as PackedScene
 	assert_true(leather_pack != null)
 	if leather_pack != null:
 		var inst := leather_pack.instantiate()

@@ -87,7 +87,7 @@ blender -b --factory-startup --python add_face_expressions.py
 blender -b --factory-startup --python cloth/simulate.py -- male top_shirt <carpeta>/male_top_shirt.npz
 blender -b --factory-startup --python cloth/build_cloth.py -- male top_shirt <carpeta>
 
-# 12) Les 7 peces noves per gènere (top_tank, top_vest, top_hoodie, top_trench,
+# 12) Les 8 peces noves per gènere (top_leather, top_tank, top_vest, top_hoodie, top_trench,
 #     bottom_skirt, bottom_overalls, bottom_tucked) i la seva cobertura al cos
 blender -b --factory-startup --python cloth/new_garments.py -- male top_vest <carpeta>
 blender -b --factory-startup --python cloth/cover_shapes.py
@@ -95,6 +95,9 @@ blender -b --factory-startup --python cloth/cover_shapes.py
 # 12b) Suavitzar la forma i els pesos de l'entrecuix (sempre després d'11 i 12)
 python cloth/join_weights.py
 python cloth/skirt_weights.py
+
+# 12c) Relleu fi de cuir, metall, goma i plàstic (numpy, scipy i Pillow; només si es canvia)
+python gear/gear_detail.py
 
 # 13) Armadures, cascos, barrets i màscares (20 peces per gènere)
 blender -b --factory-startup --python gear/build_gear.py -- male
@@ -105,6 +108,16 @@ godot --path ../../.. --script res://tools/render_item_icons.gd
 # 15) Importar a Godot (les textures van incrustades en Basis Universal)
 godot --headless --path ../../.. --import
 ```
+
+**Equipament (`gear/`):** `gear_kit.py` té els marcs del cos i les peces bàsiques
+(`sheet` amb cantell, `hem`, `rivets`, `bolts`, `blocks`, `buckle`, `tube`),
+`fittings.py` les parts comunes (corretges, cinturó, espatlleres), `armors.py` les
+sis armadures i `pieces.py` els cascos, barrets i màscares. Dues coses eviten
+l'aspecte de cera: cada làmina desa a la segona UV la distància a les seves vores
+(1 a la vora, 0 a 10 cm), d'on `character_gear.gdshader` treu costures, cantells
+pelats i rovell, i `gear_detail.py` fa el relleu fi de cada família (RG normal, B
+clot, A ratllades; obra pròpia, a `assets/materials/gear/`). La placa del darrere
+passa recta per la ronyonada i als malucs deixa lloc al jersei (`_bridge_back`, `SHIRT_TAIL`).
 
 `generate_skin_tones.py` parteix de les sis textures MakeHuman originals
 (còpia a `original_skins/{male,female}/`) i els reassigna sis tons en escala
@@ -122,7 +135,7 @@ per als sis tons.
 - `../characters/garments/{male,female}/<peça>.glb` (**30 per gènere = 60 GLB**: les 23 de sota, amb els plecs refets, i les 7 de `cloth/new_garments.py`, 0,49–3,35 MB cadascun):
   - **Dalt (14):** `top_tshirt`, `top_shirt`, `top_jacket`, `top_turtleneck`, `top_tshirt_torn`, `top_shirt_torn`, `top_militar`, `top_leather`, `top_doctor_coat`, `top_coat_worn`, `top_sweater` (jersei de trenes masculí / jersei gastat femení), `top_boho` (túnica rústica / brusa de cordons), `top_suit` (jaqueta de vestit retallada a l'alçada del maluc) i `top_fisherman` (jersei de pescador unisex).
   - **Baix (9):** `bottom_trousers`, `bottom_jeans`, `bottom_workpants`, `bottom_militar`, `bottom_jeans_torn`, `bottom_shorts`, `bottom_trousers_alt`, `bottom_jeans_alt` i `bottom_shorts_jeans`.
-  - Textures optimitzades incrustades (difusa + mapa de normals amb trama de teixit). Les peces de teixit porten difusa neutral grisa amb brutícia/sutge i trama pintats (per tintar a Godot); les peces de rol porten difusa a tot color: camuflatge militar de taques fines (`top_militar`, `bottom_militar`), cuir blau fosc amb desgast (`top_leather`), bata blanca amb taques irregulars (`top_doctor_coat`) i abric desgastat (`top_coat_worn`). Els dos abrics inclouen una segona malla `InnerShirt` (samarreta interior a tot color) dins el mateix GLB. Les peces amb model diferent per gènere tenen textura pròpia (`top_sweater_male/female`, `top_boho_male/female`, `top_suit_male/female`, `bottom_trousers_alt_male/female`, `bottom_jeans_alt_male/female`).
+  - Textures optimitzades incrustades (difusa + mapa de normals amb trama de teixit). Les peces de teixit porten difusa neutral grisa amb brutícia/sutge i trama pintats (per tintar a Godot); les peces de rol porten difusa a tot color: camuflatge militar de taques fines (`top_militar`, `bottom_militar`), bata blanca amb taques irregulars (`top_doctor_coat`) i abric desgastat (`top_coat_worn`). Els dos abrics inclouen una segona malla `InnerShirt` (samarreta interior a tot color) dins el mateix GLB. `top_leather` ja no porta textura: surt del patró `top_biker` amb el material `FAB_leather_navy` i la cremallera modelada. Les peces amb model diferent per gènere tenen textura pròpia (`top_sweater_male/female`, `top_boho_male/female`, `top_suit_male/female`, `bottom_trousers_alt_male/female`, `bottom_jeans_alt_male/female`).
 - `../characters/skins/male/m_0..5.jpg` i `../characters/skins/female/f_0..5.jpg` (2048×2048) + `_0..5_n.jpg` (1024×1024): 6 tons de pell per gènere, de **molt clara** (0) a **molt fosca** (5), generats per `generate_skin_tones.py` a partir dels sis rostres MakeHuman originals guardats a `characters_source/original_skins/`.
 - `../characters/skins/{male,female}/{m,f}_{0..5}_old.jpg` i `_old_n.jpg` (12 parells, ~8 MB): variants envellides generades per `generate_aging_textures.py` amb arrugues (front, potes de gall, sota els ulls, solc nasogenià, boca) i taques d'edat per als sis tons. Les variants `_old` s'activen quan `age >= 2`.
 - `../characters/skins/{male,female}/scar_{cheek,brow,chin}.png` i `_n.png` (12 fitxers, ~96 KB): capes RGBA transparents amb cicatrius a la galta, la cella i la barbeta, en espai UV de cada gènere, amb el seu mapa de normals per al shader `shaders/character_skin.gdshader`.

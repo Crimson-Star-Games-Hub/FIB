@@ -57,6 +57,20 @@ def merge(parts):
     return np.concatenate(pos), np.concatenate(uv), np.concatenate(tris), np.concatenate(w)
 
 
+def normals(parts, pos, tris):
+    """Normals suaus, menys a les peces de cantell viu (`flat`), una per cara."""
+    out, base = ge.vertex_normals(pos, tris), 0
+    for p in parts:
+        if p.get("flat"):
+            n = np.zeros_like(p["pos"])
+            a, b, c = (p["pos"][p["tris"][:, k]] for k in range(3))
+            for k in range(3):
+                np.add.at(n, p["tris"][:, k], np.cross(b - a, c - a))
+            out[base:base + len(n)] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+        base += len(p["pos"])
+    return out
+
+
 def finish(gear, rays=32, body=None, standing=False):
     """Ajunta per material i hi cou ombra, desgast i alçada. Amb `standing`,
     l'ombra es calcula dempeus: en repòs, els genolls de la roba ampla queden
@@ -67,17 +81,19 @@ def finish(gear, rays=32, body=None, standing=False):
     solids = [d.tree(stand(every[0], every[3]), every[2]), d.tree(skin, body.tris)]
     out = {}
     for mat in dict.fromkeys(p["mat"] for p in gear.parts):
-        pos, uv, tris, w = merge([p for p in gear.parts if p["mat"] == mat])
+        parts = [p for p in gear.parts if p["mat"] == mat]
+        pos, uv, tris, w = merge(parts)
         area = np.linalg.norm(np.cross(pos[tris[:, 1]] - pos[tris[:, 0]], pos[tris[:, 2]] - pos[tris[:, 0]]), axis=1)
         tris = tris[area > 1e-10]
-        normal = ge.vertex_normals(pos, tris)
+        normal = normals(parts, pos, tris)
         joints, weights = d.top_four(w)
         up = stand(pos, w)
         ao = f.occlusion(up, ge.vertex_normals(up, tris) if standing else normal, solids, rays=rays, offset=0.0015)
         rim = 1.0 - f.rim_distance(pos, tris) / 0.10 if mat in SOFT else np.zeros(len(pos))
         low = 1.0 - d.smooth(0.05, 0.75, pos[:, 1])
         color = np.stack([np.clip(ao, 0, 1), f.convexity(pos, tris), rim, low], axis=1)
-        out[mat] = {"pos": pos, "normal": normal, "uv": uv, "tris": tris, "joints": joints, "weights": weights, "color": color}
+        out[mat] = {"pos": pos, "normal": normal, "uv": uv, "tris": tris, "joints": joints, "weights": weights, "color": color,
+                    "edge": np.concatenate([p["edge"] if "edge" in p else np.zeros((len(p["pos"]), 2)) for p in parts])}
     return out
 
 

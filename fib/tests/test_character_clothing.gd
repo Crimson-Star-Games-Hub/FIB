@@ -258,7 +258,7 @@ func test_modular_character_wears_new_clothes_with_coverage_for_both_genders() -
 # ============================================================================
 
 func test_cloth_and_leather_materials_have_richer_finish() -> void:
-	var pack := load("%s/garments/male/top_leather.glb" % CHARS_DIR) as PackedScene
+	var pack := load("%s/garments/male/top_jacket.glb" % CHARS_DIR) as PackedScene
 	assert_true(pack != null)
 	if pack == null:
 		return
