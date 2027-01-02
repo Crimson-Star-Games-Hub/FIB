@@ -76,6 +76,15 @@ func _build_ui() -> void:
 	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint_label.custom_minimum_size = Vector2(420, 34)
 	right.add_child(_hint_label)
+
+	var reset_btn := Button.new()
+	reset_btn.name = "ReiniciarAspecte"
+	reset_btn.text = "REINICIAR ASPECTE"
+	reset_btn.tooltip_text = "Torna l'aspecte físic als valors per defecte del gènere triat."
+	reset_btn.custom_minimum_size = Vector2(0, 32)
+	MenuStyle.style_button(reset_btn, 14)
+	reset_btn.pressed.connect(reset_appearance)
+	right.add_child(reset_btn)
 	_built = true
 
 
@@ -173,10 +182,16 @@ func preview() -> CharacterPreview:
 	return _preview
 
 
+## Reinicia l'aspecte físic als valors per defecte del gènere actual.
+func reset_appearance() -> void:
+	_apply_defaults(_gender)
+	_refresh(true)
+
+
 ## Reinicia les tries als valors per defecte del gènere indicat.
 func reset_for_gender(gender: StringName) -> void:
-	_apply_defaults(CharacterStyleLibrary.normalize_gender(String(gender)))
-	_refresh(false)
+	_gender = CharacterStyleLibrary.normalize_gender(String(gender))
+	reset_appearance()
 
 
 func set_gender(gender: StringName) -> void:

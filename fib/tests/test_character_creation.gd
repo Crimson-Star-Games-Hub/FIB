@@ -84,6 +84,74 @@ func test_attribute_cap_and_point_limit() -> void:
 	assert_eq(screen.attribute_value(Attribute.PLOM), before, "Sense punts no s'assigna res")
 
 
+func test_reset_attributes_button_restores_base_values() -> void:
+	var screen := _make_screen()
+	screen.open()
+	screen.set_character_name("Vera")
+	_spend_all_points(screen)
+	assert_eq(screen.points_left(), 0, "Tots els punts s'han d'haver repartit")
+	var reset_btn := _find_button(screen, "ReiniciarAtributs")
+	assert_true(reset_btn != null, "Hi ha d'haver un botó per reiniciar els atributs")
+	if reset_btn == null:
+		return
+	assert_false(reset_btn.disabled, "El botó de reiniciar atributs ha d'estar actiu")
+	reset_btn.pressed.emit()
+	assert_eq(screen.points_left(), CharacterStats.CREATION_POINTS,
+		"Reiniciar els atributs ha de recuperar tots els punts")
+	for attr in Attribute.ALL:
+		assert_eq(screen.attribute_value(attr), CharacterStats.CREATION_BASE,
+			"%s ha de tornar al valor base" % Attribute.display_name(attr))
+	assert_eq(screen._name_edit.text, "Vera", "Reiniciar els atributs no ha d'esborrar el nom")
+	assert_true(screen._continue_btn.disabled,
+		"Amb punts per repartir no s'ha de poder continuar")
+
+
+func test_reset_appearance_button_restores_defaults_and_keeps_gender() -> void:
+	var screen := _make_screen()
+	screen.open()
+	screen.set_character_name("Vera")
+	screen.set_gender(GameState.GENDER_FEMALE)
+	_spend_all_points(screen)
+	screen._go_to_appearance_step()
+	var panel := screen.appearance_panel()
+	var female_styles := CharacterStyleLibrary.allowed_hair_styles(CharacterStyleLibrary.GENDER_FEMALE)
+	panel.set_hair_style(female_styles[female_styles.size() - 1])
+	panel.set_hair_tone(4)
+	panel.set_beard_tone(2)
+	panel.set_skin_tone(4)
+	panel.set_face_shape(4)
+	panel.set_age(CharacterStyleLibrary.AGE_OLD)
+	panel.set_scar(CharacterStyleLibrary.SCAR_CHEEK)
+	panel.set_face_traits(5)
+	panel.set_build(3)
+	var changed: Array = []
+	panel.appearance_changed.connect(func(look: Dictionary) -> void: changed.append(look))
+	var reset_btn := _find_button(screen, "ReiniciarAspecte")
+	assert_true(reset_btn != null, "Hi ha d'haver un botó per reiniciar l'aspecte físic")
+	if reset_btn == null:
+		return
+	assert_true(reset_btn.is_visible_in_tree(), "El botó de reiniciar aspecte ha de ser visible")
+	reset_btn.pressed.emit()
+	var expected := CharacterStyleLibrary.default_appearance(GameState.GENDER_FEMALE)
+	var got := panel.appearance()
+	for key in expected.keys():
+		assert_eq(got[key], expected[key],
+			"Reiniciar l'aspecte ha de restaurar %s" % String(key))
+	assert_eq(StringName(got["gender"]), GameState.GENDER_FEMALE,
+		"Reiniciar l'aspecte no ha de canviar el gènere triat")
+	assert_eq(changed.size(), 1, "Reiniciar l'aspecte ha d'emetre appearance_changed una vegada")
+	var preview_char := panel.preview().preview_character()
+	assert_true(preview_char != null, "El retrat del personatge ha d'existir")
+	if preview_char != null:
+		assert_eq(preview_char.gender, GameState.GENDER_FEMALE,
+			"El retrat ha de conservar el gènere triat")
+		assert_eq(preview_char.skin_tone, 0, "El retrat ha de tornar al to de pell per defecte")
+		assert_eq(preview_char.age, CharacterStyleLibrary.AGE_ADULT,
+			"El retrat ha de tornar a l'edat per defecte")
+		assert_eq(preview_char.scar, CharacterStyleLibrary.SCAR_NONE,
+			"El retrat ha de treure la cicatriu en reiniciar")
+
+
 func test_confirm_requires_name_points_and_origin() -> void:
 	var screen := _make_screen()
 	screen.open()
