@@ -30,7 +30,7 @@ python3 fib/tools/dialogue_editor.py --self-test
   altre agent (OpenCode/DeepSeek). Cada petició té autoria, destí, títol,
   prompt, context opcional i estat (`pendent/en curs/fet/descartat`), i el
   botó «Copia el prompt» genera el text llest amb el recordatori del protocol.
-- **Feedback** — les notes escrites dins del joc amb **[F8]** i les manuals.
+- **Feedback** — les notes escrites dins del joc amb **[F8]/[F9]** i les manuals.
   Cada nota té tipus (bug, poliment, idea, text/lore, altre), context
   automàtic (escena, posició, hora) i estat (`nou/revisat/fet/descartat`).
   «Copia el prompt» genera el text perquè un agent investigui i arregli.
@@ -46,9 +46,13 @@ python3 fib/tools/dialogue_editor.py todo-add --titol "…" --detall "…"
 python3 fib/tools/dialogue_editor.py llista     # resum sense servidor
 ```
 
-## Feedback dins del joc [F8]
+## Feedback dins del joc [F8]/[F9]
 
-Acció `toggle_feedback` (`project.godot`) → `scripts/feedback_screen.gd`,
+Acció `toggle_feedback` (`project.godot`) → `scripts/feedback_screen.gd`.
+**F9 és la tecla per jugar des de l'editor:** F8 és la drecera «Stop Scene»
+de Godot i, jugant des de l'editor, atura el joc abans que el joc la vegi
+(semblava un crash en prémer F8). Fora de l'editor (export/standalone) F8
+també funciona.
 oberta des del HUD com un modal més. En prémer «Envia al hub» fa un POST a
 `http://127.0.0.1:8765/api/feedback`. Si el hub no és obert (o no respon), la
 nota s'afegeix a `tools/hub_feedback_inbox.jsonl` (una línia JSON per nota,
@@ -60,5 +64,5 @@ safata» força aquest camí. La pantalla no toca cap estat del joc.
 
 - `python3 fib/tools/dialogue_editor.py --self-test` (substitució de literals
   intacta + parseig/marcatge del TO DO + validacions del hub).
-- `tests/test_hub_feedback.gd`: acció `toggle_feedback` = F8, `build_entry`
+- `tests/test_hub_feedback.gd`: acció `toggle_feedback` = F8+F9, `build_entry`
   vàlid per al hub i roundtrip de la safata.

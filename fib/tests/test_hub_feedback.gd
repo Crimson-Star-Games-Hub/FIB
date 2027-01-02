@@ -1,6 +1,6 @@
 @tool
 extends McpTestSuite
-## Hub local (tools/dialogue_editor.py) i feedback in-game [F8]: l'acció
+## Hub local (tools/dialogue_editor.py) i feedback in-game [F8]/[F9]: l'acció
 ## existeix a l'InputMap, la pantalla construeix entrades vàlides per al hub
 ## i la safata local es pot escriure i rellegir. El contracte HTTP (POST
 ## /api/feedback) el cobreix el `--self-test` i la prova manual del hub.
@@ -14,13 +14,19 @@ func suite_name() -> String:
 	return "hub_feedback"
 
 
-func test_toggle_feedback_action_is_f8() -> void:
+func test_toggle_feedback_action_is_f8_and_f9() -> void:
 	assert_true(InputMap.has_action("toggle_feedback"), "Falta l'acció toggle_feedback a project.godot")
-	var found := false
+	# F8: fora de l'editor. F9: dins de l'editor, perquè F8 és la drecera
+	# «Stop Scene» de Godot i atura el joc abans que l'arribi a veure.
+	var found_f8 := false
+	var found_f9 := false
 	for event in InputMap.action_get_events("toggle_feedback"):
 		if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_F8:
-			found = true
-	assert_true(found, "toggle_feedback ha de ser la tecla F8")
+			found_f8 = true
+		if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_F9:
+			found_f9 = true
+	assert_true(found_f8, "toggle_feedback ha de ser la tecla F8 (joc exportat/standalone)")
+	assert_true(found_f9, "toggle_feedback ha de ser també la tecla F9 (jugant des de l'editor: F8 atura l'escena)")
 
 
 func test_build_entry_is_valid_for_the_hub() -> void:
