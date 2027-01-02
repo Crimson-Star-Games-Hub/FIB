@@ -33,7 +33,7 @@ const STORY_PREFIXES: Array[String] = ["alcalde_", "carlos_sap_alcalde", "salma_
 const SUCCESSION_PREFIXES: Array[String] = ["successio_", "govern_raso", "assalt_", "anarquia_raso", "camp_", "javier",
 	"vandal_", "ajuntament_", "sargento_", "carlos_mort"]
 ## Morts, ferits i botins que es tornen a posar com al principi.
-const ACTOR_PREFIXES: Array[String] = ["alcalde_bosc", "venta_contador_", "guardia_peca", "guardia_enviat", "cauce_", "dique_", "montjuic_",
+const ACTOR_PREFIXES: Array[String] = ["alcalde_bosc", "raso_traginer_port", "venta_contador_", "guardia_peca", "guardia_enviat", "cauce_", "dique_", "montjuic_",
 	"puerto_gesta", "asamblea_", "arena_os", "mzero_", "escaramussa_", "presa_", "hospital_universitari_"]
 const STORY_QUESTS: Array[StringName] = [&"rastre_alcalde", &"estela_peca", &"gesta_puerto", &"gesta_barcelona", &"gesta_terra",
 	&"gesta_horda", &"penitencia_horda", &"preparacio_cde", &"marxa_ebre", &"batalla_presa"]
@@ -108,6 +108,10 @@ static var EVENTS: Array[Dictionary] = [
 		"flags": READY_HORDA + MARCHED + ["batalla_presa_resolta", "batalla_presa_guanyada", "batalla_horda_guanyada"],
 		"fetes": DONE_HORDA + [&"marxa_ebre"], "missio": &"batalla_presa"},
 	# --- La peça -------------------------------------------------------------
+	{"id": "noticia", "grup": GROUP_PIECE, "nom": "La notícia arriba a El Raso",
+		"text": "L'Alcalde ja és mort i ningú no t'ho ha dit. Surts de l'Ajuntament: a la plaça hi ha un traginer que et crida.",
+		"lloc": "raso", "arribada": &"raso_from_ajuntament", "flags": ["alcalde_marxat", "alcalde_emboscat"],
+		"fetes": [&"despertar"]},
 	{"id": "venta", "grup": GROUP_PIECE, "nom": "El cos de l'Alcalde a la Venta del Contador",
 		"text": "El setge ja ha passat. Arribes per la carretera: l'Alcalde és a la porta, amb l'itinerari a sobre.",
 		"lloc": "venta_contador", "arribada": &"fast_travel_venta_contador", "flags": MAYOR,

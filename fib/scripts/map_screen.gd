@@ -997,6 +997,7 @@ func _refresh_provincial() -> void:
 		_prov_selected = current if ProvincialMapDataScript.has_location(current) \
 			else ProvincialMapDataScript.STARTING_LOCATION
 	_provincial_map.set("by_road", VehicleCatalog.has(_mode) or (current != &"" and Caravan.goes(current, _prov_selected, _mode)))
+	_provincial_map.objectives = QuestWaypoints.locations_for(QuestManager.get_active_quest())
 	_provincial_map.call("set_state", current, discovered, _prov_selected, _view_mode == "global")
 	_update_provincial_info(current)
 

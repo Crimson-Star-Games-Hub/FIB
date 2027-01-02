@@ -1,0 +1,77 @@
+{
+  "_review": {"state": "pending", "zone": "raso", "origin_author": "", "origin_since": "", "by": "", "date": "", "notes": ""},
+  "npc_id": "traginer_port",
+  "display_name": "Traginer",
+  "start_node": "encarrec",
+  "condition_start": [
+    {
+      "condition": {
+        "flag": "alcalde_noticia"
+      },
+      "node": "dit"
+    }
+  ],
+  "nodes": {
+    "encarrec": {
+      "speaker": "Traginer",
+      "text": "La ventera del port m'ha fet prometre que ho diria a algú d'El Raso. Ja t'ho dic a tu.\n\nUn dels vostres va fer nit a la Venta del Contador. Vestit de ciutat, amb sabates bones. Al matí seia a la porta, i encara hi seu.\n\nVol que algú el pugi a buscar.",
+      "effects": [
+        {
+          "flag": "alcalde_noticia"
+        }
+      ],
+      "choices": [
+        {
+          "label": "És l'Alcalde?",
+          "next": "qui"
+        },
+        {
+          "label": "On és, aquesta venta?",
+          "next": "on"
+        },
+        {
+          "label": "Hi pujaré.",
+          "next": null
+        }
+      ]
+    },
+    "qui": {
+      "speaker": "Traginer",
+      "text": "Ella en diu «el d'El Raso» i abaixa la veu. Jo no vaig preguntar res més.\n\nA l'era hi havia tres màquines estripades. Un home que fa això té nom, i prefereixo no saber-lo.",
+      "choices": [
+        {
+          "label": "On és, aquesta venta?",
+          "next": "on"
+        },
+        {
+          "label": "Hi pujaré.",
+          "next": null
+        }
+      ]
+    },
+    "on": {
+      "speaker": "Traginer",
+      "text": "Al port, a mig camí de Granada. La caravana de Ciudad Caos hi para, si l'hi demanes. Nosaltres ja no hi fem nit.\n\nLa coneixeràs pel nom, pintat en vermell. I per qui hi ha a la porta.",
+      "choices": [
+        {
+          "label": "És l'Alcalde?",
+          "next": "qui"
+        },
+        {
+          "label": "Hi pujaré.",
+          "next": null
+        }
+      ]
+    },
+    "dit": {
+      "speaker": "Traginer",
+      "text": "Ja he dit el que havia de dir. Quan les mules hagin begut, me'n vaig.",
+      "choices": [
+        {
+          "label": "Adéu.",
+          "next": null
+        }
+      ]
+    }
+  }
+}

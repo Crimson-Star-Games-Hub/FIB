@@ -379,6 +379,16 @@ static func markers_for_map(quest_id: StringName, map_id: String, floor: int, qm
 	return out
 
 
+## Llocs del mapa provincial on la missió té objectius pendents.
+static func locations_for(quest_id: StringName, qm = null) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for wp in pending_for(quest_id, qm):
+		var place := ProvincialMapData.location_for_map_id(String(wp.get("map", "")))
+		if place != &"" and not place in out:
+			out.append(place)
+	return out
+
+
 ## Distància (en metres del món) i adreça relativa cap al waypoint.
 ## `yaw` és `rotation.y` del jugador; l'angle retornat és 0 endavant, positiu
 ## cap a la dreta; `arrow` és una de les vuit fletxes de `ARROWS`.

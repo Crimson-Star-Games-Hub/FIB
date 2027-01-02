@@ -1024,6 +1024,11 @@ func set_flag(flag: String, value: Variant = true) -> void:
 	if alias != "":
 		flags[alias] = value
 		flag_changed.emit(alias, value)
+	# Qui sap la notícia sap on ha passat, l'hi digui qui l'hi digui.
+	if flag == MAYOR_NEWS_FLAG and bool(value):
+		var gs := _game_state()
+		if gs != null and gs.has_method("discover_provincial_location"):
+			gs.call("discover_provincial_location", MAYOR_INN)
 	if flag == MAYOR_LEAVING_FLAG:
 		if bool(value):
 			_ensure_mayor_departure_deadline()

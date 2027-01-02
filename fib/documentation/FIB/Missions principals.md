@@ -18,10 +18,14 @@ El transport al *CSCL Europa* era l'intent del Tecnat d'aconseguir la peça en s
 2. **La marxa**: complert el termini d'un dia, l'Alcalde deixa El Raso sol cap al sud (`alcalde_marxat`). La Successió comença llavors, sense saber ningú que no arribarà enlloc.
 3. **L'última nit** (fet): trenta hores després de marxar, quatre androides de la Guàrdia l'atrapen a la [[Venta del Contador]], al port, a mig camí de Granada. Treu la gent de la casa, els aguanta tota la nit i en tomba tres. El quart se'n va cap a la costa amb la peça, arrossegant un costat. Ell surt pel seu peu, s'asseu a la porta de cara a la carretera i es corda l'americana. Els diners hi són tots: només falta la peça.
 4. **La notícia** (fet): quan mor **no comença cap missió**. `rastre_alcalde` s'activa amb `alcalde_noticia`, que arriba per qualsevol d'aquests camins:
-   - **El traginer** de qualsevol capital, si li preguntes pel camí de Granada.
-   - **En Carlos**, que esperava un paper des de la venta amb la primera caravana. La caravana baixa; el paper, no.
+   - **El traginer del port**, a la Plaça Major d'El Raso: és la via principal. Hi és des que l'Alcalde mor fins que el jugador se n'assabenta, i crida qui passa a prop (`raso_port_carter.gd`). No depèn de qui mana ni de qui és viu.
+   - **El traginer** de qualsevol capital ho diu d'entrada, sense que l'hi preguntin.
+   - **Qui guanya la Successió** ho diu en donar la recompensa i, si l'Alcalde mor més tard, el primer cop que s'hi torna a parlar.
+   - **En Carlos**, si se li pregunta mentre dura la Successió: esperava un paper des de la venta i el paper no ha baixat.
    - **Passant-hi**: de Ciudad Caos a Granada, amb vehicle o caravana, sempre es veu la casa, les tres màquines i l'home de la porta (`travel_events/venta_del_port.json`). Es pot parar allà mateix.
-   - **Arribant-hi** pel teu compte. El lloc surt al mapa si l'Alcalde te'n va parlar en acomiadar-se, o si se sent a dir pel carrer d'El Raso que la caravana ja no hi para.
+   - **Arribant-hi** pel teu compte.
+
+   Rebre la notícia sempre posa la venta al mapa. Una conversa del carrer també la descobreix i envia cap al traginer, però no comença la missió.
 
    La missió té dos objectius: trobar el cos (`trobar_cos`, àrea `venta_alcalde`) i agafar l'**`itinerari_alcalde`**. El cos el crea `venta_contador_spawner`, persistent, amb l'Arc Voltage a la falda, que només surt d'aquí.
 5. **A Granada, mai no hi és**: `granada_spawner` ja no crea l'Alcalde viu un cop mort (només la trampa del menú F1 el força). El 4.112 de la cua queda orfe: la registradora pot confirmar que mai es va presentar. La missió `torn_granada` i el diàleg `granada_alcalde.json` queden com a contingut de la trampa; la seva refosa com a investigació és pendent (vegeu el TO DO).
@@ -31,7 +35,7 @@ El transport al *CSCL Europa* era l'intent del Tecnat d'aconseguir la peça en s
    - **A la Guàrdia** (final ocult i terminal): contacte només pel Cambista (prova: haver destruït l'Inhibidor o Mercat negre alt), trobada al Dique de Puerto Hundido. Ells creuen que els canons són de precisió; la plataforma, degradada, marca tot senyal irradiat = tothom. **La península crema i el joc s'acaba**: no hi ha batalla de la Presa; en tancar la crònica es torna al menú i aquell moment no es desa.
    - **Destruir-la/amagar-la**: Electrònica alta o la Salma; a la bodega del naufragi. Ni un ni altre dispara mai; el Tecnat et retira la paraula.
 
-Variant de seguretat: si el jugador mata l'Alcalde a El Raso abans que marxi (`alcalde_mort`), no hi ha setge ni cos a la venta. L'itinerari és al seu cadàver (`ajuntament_spawner`) i la trama continua des d'allà.
+Variant de seguretat: si el jugador mata l'Alcalde a El Raso abans que marxi (`alcalde_mort`), no hi ha setge ni cos a la venta. L'itinerari és al seu cadàver (`ajuntament_spawner`) i la trama continua des d'allà. Si no l'agafa, en Carlos, el Rector i el guàrdia de l'Ajuntament comenten que duia papers a sobre.
 
 **El que es pot mirar** a la venta amb [E]: una màquina de l'era (`venta_maquina`), la sala on es va fer fort (`venta_dins`) i la porta (`alcalde_rastre`), que posa `alcalde_vist`. Aleshores es pot explicar a en Carlos, que vol que no se sàpiga, i demanar a la ventera que l'enterri (`alcalde_enterrat`).
 

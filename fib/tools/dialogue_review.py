@@ -96,7 +96,7 @@ ZONE_BY_ID = {
     "guarda_ajuntament": "raso", "capella": "raso", "feligres": "raso",
     "habitant_raso": "raso", "doctor_garcia": "raso", "pilar": "raso",
     "raso_guarda": "raso", "raso_govern": "raso", "paco": "raso",
-    "vandal_lider": "raso", "vandal_guarda": "raso",
+    "vandal_lider": "raso", "vandal_guarda": "raso", "traginer_port": "raso",
     "acte_public_andres": "raso", "converses_npc": "ambientals",
     "llit": "ambientals", "casa_intrusio": "raso",
     "casa_intrusio_reincident": "raso", "casa_intrusio_suborn_25": "raso",

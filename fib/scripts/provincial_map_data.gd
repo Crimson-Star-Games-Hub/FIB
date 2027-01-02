@@ -59,7 +59,8 @@ const PROVINCES := {
 }
 
 ## Camps opcionals d'un lloc que queda lluny de la seva capital:
-##   - `global`: on és al mapa global. També hi surt com a node, i les distàncies es mesuren des d'allà.
+##   - `global`: on és de debò, en coordenades del mapa global. Les distàncies es mesuren des d'allà. Al mapa global
+##     no hi surt: només hi ha les capitals, i els altres llocs es trien al mapa de la seva província.
 ##   - `stop`: cert si hi para la caravana, com a les capitals.
 const LOCATIONS := {
 	LOCATION_VENTA: {
@@ -289,9 +290,9 @@ static func global_point(location_id: StringName) -> Vector2:
 	return location(location_id).get("global", Vector2(data.get("x", 0.5), data.get("y", 0.5)))
 
 
-## Node que representa un lloc al mapa global: ell mateix si hi surt, o la capital de la seva província.
+## Node que representa un lloc al mapa global: la capital de la seva província.
 static func global_node(location_id: StringName) -> StringName:
-	return location_id if is_far(location_id) else capital_of(province_of(location_id))
+	return capital_of(province_of(location_id))
 
 
 ## Distància en línia recta al mapa global, comptant on és cada lloc dins de la seva província.
@@ -340,13 +341,6 @@ static func capital_of(province_id: StringName) -> StringName:
 ## Llocs d'una província, en l'ordre del mapa.
 static func locations_in(province_id: StringName) -> Array[StringName]:
 	return ORDER.filter(func(id: StringName) -> bool: return province_of(id) == province_id)
-
-
-## Nodes del mapa global: les capitals i els llocs amb posició pròpia.
-static func global_nodes() -> Array[StringName]:
-	var out := capitals()
-	out.append_array(ORDER.filter(is_far))
-	return out
 
 
 ## Capital de cada província.

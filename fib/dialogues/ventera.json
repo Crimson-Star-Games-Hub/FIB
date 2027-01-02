@@ -71,8 +71,16 @@
       "speaker": "Ventera",
       "text": "Sota els xiprers hi ha terra bona. El que dugui a sobre, agafa-ho tu abans. Jo no registro els morts, que després una no dorm.",
       "choices": [
-        {"label": "Ja ho tinc. Feu-ho.", "effects": [{"flag": "alcalde_enterrat"}], "next": "enterrat"},
+        {"label": "Ja ho tinc. Feu-ho.", "condition": {"any": [{"item": "itinerari_alcalde"}, {"flag": "salma_estela_fet"}]}, "effects": [{"flag": "alcalde_enterrat"}], "next": "enterrat"},
+        {"label": "No vull res seu. Feu-ho.", "condition": {"all": [{"lacks_item": "itinerari_alcalde"}, {"flag": "salma_estela_fet", "value": false}]}, "effects": [{"item": "itinerari_alcalde"}, {"flag": "alcalde_enterrat"}], "next": "enterrat_paper"},
         {"label": "Encara no.", "next": null}
+      ]
+    },
+    "enterrat_paper": {
+      "speaker": "Ventera",
+      "text": "Doncs almenys endú-te això, que li sortia de l'americana. És un paper amb lletra seva i jo no en vull saber res.\n\nL'enterraré quan refresqui.",
+      "choices": [
+        {"label": "Gràcies.", "next": null}
       ]
     },
     "enterrat": {
