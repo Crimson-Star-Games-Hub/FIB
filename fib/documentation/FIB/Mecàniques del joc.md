@@ -863,7 +863,7 @@ Definit a `scripts/map_screen.gd` (`MapScreen`, Control modal + interfície), co
 - **Tecla Esc:** obre el menú de pausa (vegeu *Menú de pausa*).
 - **Tecla F1:** obre/tanca el menú de trampes, només en builds de desenvolupament (vegeu *Menú de trampes*).
 - **Assignació de punts:** a la pestanya **PERSONATGE** de la pantalla del personatge, cada clic a **[+]** assigna +1 punt d'atribut; a la pestanya **TALENTS**, cada clic a **APRENDRE** gasta els punts de talent del talent triat. Els punts d'atribut s'obtenen pujant de nivell i els de talent, en els nivells primers.
-- **Tecles de demostració:** F7 = pack d'objectes + 250 Vaines, F9 = +120 XP, F10 = 30 de mal de Plom, F11 = cura de 40 PV. Només existeixen en builds de desenvolupament i no surten al recordatori de release.
+- **Tecles de demostració:** F6 = +120 XP, F7 = pack d'objectes + 250 Vaines, F10 = 30 de mal de Plom, F11 = cura de 40 PV. Només existeixen en builds de desenvolupament i no surten al recordatori de release.
 
 ## Pantalla de càrrega i transicions
 

@@ -4,7 +4,7 @@ extends CanvasLayer
 ## Mostra nivell, barres de PV i XP, i punts disponibles. Amb la tecla C
 ## s'obre la pantalla del personatge, on es poden assignar els punts als
 ## atributs amb el ratolí i consultar la relació amb les faccions.
-## Tecles de demostració: F9 guanya XP, F10 rep mal de Plom, F11 cura.
+## Tecles de demostració: F6 guanya XP, F10 rep mal de Plom, F11 cura.
 
 ## Alçada dels avisos emergents, en fracció de la pantalla.
 const FEEDBACK_Y := 0.27
@@ -411,7 +411,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Tecles de prova: només existeixen en builds de desenvolupament.
 	if event is InputEventKey:
 		match (event as InputEventKey).keycode:
-			KEY_F9:
+			KEY_F6:
 				if not _debug_keys_enabled():
 					return
 				GameState.gain_xp(120)
@@ -431,7 +431,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_give_starter_kit()
 
 
-## Les tecles de prova (F1, F7, F9, F10 i F11) només existeixen en builds de
+## Les tecles de prova (F1, F6, F7, F10 i F11) només existeixen en builds de
 ## desenvolupament. En release no s'han de poder descobrir per accident.
 func _debug_keys_enabled() -> bool:
 	return OS.is_debug_build()
@@ -1227,7 +1227,7 @@ func _refresh_hint_label() -> void:
 		return
 	var text := HINT_GAMEPAD if ControlBindings.is_gamepad() else HINT_KEYBOARD
 	if _debug_keys_enabled():
-		text += " · F1: trampes · F9: XP · F10: mal · F11: cura"
+		text += " · F1: trampes · F6: XP · F10: mal · F11: cura"
 	# Línies de tantes tecles com `HINT_PER_LINE`: el salt no parteix cap parella.
 	var keys := text.split(" · ")
 	var lines: Array[String] = []
