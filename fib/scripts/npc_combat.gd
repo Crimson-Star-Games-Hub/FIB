@@ -153,10 +153,14 @@ func _spawn_muzzle_flash(pos: Vector3) -> void:
 
 
 func _spawn_tracer(from: Vector3, to: Vector3) -> void:
+	tracer(_npc.get_parent(), from, to)
+
+
+## Traça d'un tret, en coordenades del món. També la fan servir les armes fixes (`WarEmplacement`).
+static func tracer(parent: Node, from: Vector3, to: Vector3) -> void:
 	var length := from.distance_to(to)
 	if length < 0.05:
 		return
-	var parent := _npc.get_parent()
 	if parent == null:
 		return
 	var mesh := MeshInstance3D.new()

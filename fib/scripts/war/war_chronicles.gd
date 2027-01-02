@@ -38,14 +38,14 @@ const BODIES := {
 
 ## Paràgrafs afegits. `ids`: en quines cròniques; `si`: flags i valor que calen; `no`: flags que l'impedeixen.
 const EXTRAS: Array[Dictionary] = [
-	{"ids": [&"presa_cde", &"presa_horda", &"presa_comuna", &"presa_trencada", &"presa_purga"], "si": {"orbital_objectiu": "horda"},
+	{"ids": [&"presa_cde", &"presa_horda", &"presa_comuna", &"presa_trencada", &"presa_purga"], "si": {"orbital_objectiu": "horda", "orbital_tret_fet": true},
 		"text": "Del tret de Morón en queda un cercle de sorra fosa on hi havia la rereguarda, i la meitat eren carros amb criatures. A Granada van estar tres setmanes sense dessalar. Hi van morir trenta-una persones grans, i al registre hi consta «calor»."},
-	{"ids": [&"presa_cde", &"presa_comuna"], "si": {"orbital_tret_fet": true},
+	{"ids": [&"presa_cde", &"presa_comuna"], "si": {"orbital_tret_fet": true, "marxa_costat_cde": true},
 		"text": "El tret el vas cridar tu, des del quadre de la sala, amb la gent de la Horda encara a mig riu. Ho van sentir a dotze pobles. A Granada ho van apuntar com una decisió a instància de part."},
 	{"ids": [&"presa_cde", &"presa_horda", &"presa_comuna", &"presa_trencada", &"presa_purga"], "si": {"presa_comporta_oberta": true},
 		"text": "Les comportes es van obrir a mitja batalla i l'aigua va baixar per damunt de tot el que hi havia al riu. Qui hi era, en va sortir com va poder; qui no hi arribarà mai més és al llibre de baixes. Des d'aleshores, ningú no obre una comporta sense mirar abans qui hi ha davant."},
-	{"ids": [&"presa_cde", &"presa_horda", &"presa_comuna", &"presa_purga"], "si": {"presa_turbines_rebentades": true},
-		"text": "Les turbines no van girar mai més. La pressa d'obrir les comportes va salvar la presa a costa del que la feia una presa i no un mur: ara és un mur, i el riu hi passa per damunt quan vol."},
+	{"ids": [&"presa_horda"], "si": {"presa_turbines_rebentades": true},
+		"text": "Les turbines no van girar mai més. Vas obrir les comportes per no perdre la presa i es va perdre igualment. La Horda s'hi va trobar un mur, i el riu hi passa per damunt quan vol."},
 	{"ids": [&"presa_cde", &"presa_horda", &"presa_comuna", &"presa_trencada", &"presa_purga"], "si": {"orbital_objectiu": "zem005"},
 		"text": "Al port expliquen que una nit, cap a ponent, el mar es va fer de dia. Des d'aleshores no s'ha vist cap dron. Granada va passar tres setmanes a mig got, i el Consell va fer saber que havia valgut la pena. No va dir a qui."},
 	{"ids": [&"presa_cde", &"presa_horda", &"presa_comuna", &"presa_trencada", &"presa_purga"], "si": {"peca_destruida": true},

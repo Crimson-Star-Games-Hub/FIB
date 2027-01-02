@@ -1126,6 +1126,12 @@ func march(points: Array, engage := 15.0, leash := 0.0) -> void:
 	_march.order(points, engage, leash)
 
 
+## Es replega: fa tot el camí sense aturar-se a lluitar i, un cop hi és, guarda el lloc com amb `march()`.
+func fall_back(points: Array, engage := 15.0, leash := 0.0) -> void:
+	_march.order(points, engage, leash)
+	_march.withdrawing = true
+
+
 ## Cert si ja és al final del camí que se li ha manat.
 func has_marched() -> bool:
 	return _march.has_arrived()

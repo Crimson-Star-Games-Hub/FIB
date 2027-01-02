@@ -54,8 +54,6 @@ var _remanned := 0
 var _dash_left := DASH_EVERY
 var _under_fire := false
 var _mortar_left := 10.0
-var _gates_left := -1.0
-var _orbital_mirrored := false
 
 
 func _begin() -> void:
@@ -138,7 +136,6 @@ func _tick(step: float) -> void:
 		_warned = true
 		_tell("LA COLUMNA DE L'ALJAFERÍA JA SURT DE LA CIUTAT", "damage")
 		_sound(SIREN, "Toc d'alarma de l'Aljafería", Vector3(20.0, 12.0, 60.0))
-	_tick_gates(step)
 	_send_column(step)
 	_relay(step)
 	_tick_gun(step)
@@ -195,9 +192,8 @@ func _capture(post: StringName) -> void:
 	_tell("HEU PRES: %s" % PresaGround.post_name(post).to_upper(), "quest")
 	_sound(HORN, "Crits de victòria de la Horda", PresaGround.centre(post))
 	# Amb dos llocs presos, el cel és de l'altre bàndol: el Tecnat crema la teva rereguarda.
-	if not _orbital_mirrored and orbital_ready() and _remaining().size() <= 1:
-		_orbital_mirrored = true
-		call_orbital(true)
+	if _remaining().size() <= 1:
+		commands.call_orbital(true)
 	for i in EMBOLDENED:
 		reserve.append({"kind": &"matador" if i % 5 == 0 else &"horda", "nom": "Colles que creuen el riu"})
 	_clear_tower(post)
@@ -326,10 +322,8 @@ func _last_stand(post: StringName) -> void:
 		return
 	captain.march(route.slice(1) + [PresaGround.LAST_STAND[post]], ENGAGE, CAPTAIN_LEASH)
 	champion = WarChampion.lead(self, captain, &"gascon")
-	# Es replega per fases: l'últim lloc, la sala i, al final, el quadre general.
-	champion.stages = [PresaGround.LAST_STAND[post],
-		PresaGround.centre(post).lerp(PresaGround.centre(PresaForces.POST_HALL), 0.6),
-		PresaGround.stand(PresaForces.POST_HALL, 0)]
+	# Es replega per fases: l'últim lloc, mig passeig i, al final, davant de la sala de turbines.
+	champion.stages = PresaGround.captain_stages(post)
 	champion.called.connect(func(phase: int) -> void:
 		_guard(post, route)
 		if phase >= 2:
@@ -352,35 +346,23 @@ func _guard(post: StringName, route: Array) -> void:
 
 ## «Obriu-ho tot!» de debò: compte enrere i, si ningú no l'atura, baixa l'aigua.
 func _arm_gates() -> void:
-	if _gates_left >= 0.0 or bool(_flags.get("presa_comporta_oberta", false)):
-		return
-	_gates_left = GATES_SECONDS
-	_sound(SIREN, "Les comportes s'obren", PresaGround.centre(PresaForces.POST_GATES) + Vector3.UP * 6.0)
-	_tell("LA CAPITANA OBRIRÀ LES COMPORTES. ATURA-LA!", "damage")
+	commands.arm_gates(GATES_SECONDS)
+	if commands.gates_left >= 0.0:
+		_tell("LA CAPITANA OBRIRÀ LES COMPORTES. ATURA-LA!", "damage")
 
 
-func _tick_gates(step: float) -> void:
-	if _gates_left < 0.0:
-		return
-	_gates_left -= step
-	if _gates_left > 0.0:
-		return
-	_gates_left = -1.0
-	_save("presa_comporta_oberta", true)
-	var swept := _flood(true, true)
-	_spray_gates()
-	_sound(SIREN, "Les comportes s'obren", PresaGround.centre(PresaForces.POST_GATES) + Vector3.UP * 6.0)
+func _on_flooded(swept: int) -> void:
 	_tell("L'AIGUA HA BAIXAT PER LA PRESA. %d DELS TEUS NO HAN POGUT SORTIR-NE." % swept, "damage")
 	for row in friends:
 		var npc := row["npc"] as NPC
-		if _alive(npc) and npc._march.is_active():
-			_redirect(row, PresaForces.POST_HALL, [])
+		if _alive(npc) and npc._march.is_active() and not npc.station.is_valid():
+			_redirect(row, PresaForces.POST_HALL, PresaGround.between(row["post"], PresaForces.POST_HALL))
 
 
 ## Vençuda, no morta: la guàrdia deixa les armes i el que se'n fa és cosa del jugador.
 ## Dos segons de silenci abans que ningú no parli.
 func _on_captain_beaten(npc: NPC) -> void:
-	_gates_left = -1.0
+	commands.disarm_gates()
 	_last_words("Capitana Gascón", String(champion.sheet.get("last", "")))
 	_silence_then(func() -> void: _captain_settled(npc))
 
@@ -408,6 +390,6 @@ func _held_posts() -> Array:
 
 
 func _headline() -> String:
-	if _gates_left >= 0.0:
-		return "Les comportes s'obren en %d s" % ceili(maxf(0.0, _gates_left))
+	if commands.gates_left >= 0.0:
+		return "Les comportes s'obren en %d s" % ceili(commands.gates_left)
 	return "La columna de l'Aljafería arriba en %d:%02d" % [int(_time_left) / 60, int(_time_left) % 60]

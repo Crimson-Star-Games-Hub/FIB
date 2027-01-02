@@ -91,6 +91,12 @@ const OFFICER_HORDA_ROAD := Vector3(50.6, 5.1, -131.0)
 const GATE_PANELS: Array[Vector3] = [Vector3(-46.7, 5.1, -4.2), Vector3(-46.7, 5.1, -25.9)]
 ## Quadre general, dins de la sala de turbines, a la paret de la porta.
 const MAIN_PANEL := Vector3(-35.6, 5.1, -1.35)
+## El designador del tret orbital, al costat del quadre general, i la palanca que obre les comportes, al quadre de la
+## passera més proper a la ciutat.
+const DESIGNATOR := MAIN_PANEL + Vector3(2.2, 0.0, -0.4)
+const GATE_LEVER := Vector3(-44.9, 5.1, -2.6)
+## On es replega la Capitana a la segona fase, pel passeig, segons l'últim lloc que defensava.
+const RETREAT := {&"pont": Vector3(4.0, 5.1, 9.0), &"comportes": Vector3(-37.5, 5.1, 5.0), &"sala": Vector3(-28.2, 5.1, 3.4)}
 ## Al sud d'aquí ja són els carrers de la ciutat.
 const CITY_EDGE_Z := 17.0
 ## L'entrada del pont des de la riba nord, i fins on el camí que hi baixa és recte.
@@ -171,6 +177,16 @@ static func march_through(post: StringName, target: StringName) -> Array:
 
 static func between(from: StringName, to: StringName) -> Array:
 	return [] if from == to else LEAVE[from] + REACH[to]
+
+
+## Camins de la Capitana, un per fase: l'últim lloc, mig passeig i davant de la sala. Tots surten de l'últim lloc; els
+## punts que ja s'han passat, `NpcMarch` se'ls salta.
+static func captain_stages(post: StringName) -> Array[Array]:
+	var last: Vector3 = LAST_STAND[post]
+	if post == &"sala":
+		return [[last], [last], [last]]
+	var back: Array = LEAVE[post] + [RETREAT[post]]
+	return [[last], back, back + REACH[&"sala"] + [stand(&"sala", 0)]]
 
 
 ## Un punt a recer dels sacs del pont, a la banda del riu. El primer parapet, a tocar de la metralladora, no compta.

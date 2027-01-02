@@ -25,6 +25,8 @@ const MECHANIC_TIPS: Array[String] = [
 	"LA PRESA · Un lloc només cau si hi ha atacants i ningú que el defensi. Mentre hi siguis tu, aguanta.",
 	"LA PRESA · Per un lloc perdut hi entra més gent. Per recuperar-lo, fes-ne fora tothom i queda-t'hi uns segons.",
 	"ARMES FIXES · Una metralladora muntada no pot mirar enrere. Avança de sacs en sacs, aprofita quan canvia la cinta o busca-li l'esquena: també s'hi pot arribar nedant.",
+	"LA PRESA · A mig combat pots manar: demana reforços a l'oficial amb [E] i, defensant, crida el tret del Tecnat des de la sala o obre les comportes quan ja s'hagin perdut dos llocs.",
+	"ARMES FIXES · Si una metralladora és lliure, seu-hi amb [E]: mira on vols tirar, dispara amb l'atac i baixa amb [E]. Vigila l'esquena.",
 	"FRANCTIRADORS · Si veus lluir una mira, posa't a cobert abans del tret o corre de costat. Amb una arma que hi arribi, el pots fer caure de la torre.",
 	"LA PRESA · Abans de la batalla, el combustible reforça les comportes i les farmacioles curen els teus. L'oficial accepta qualsevol de les dues coses.",
 	"CONSTRUCCIÓ · A l'habitació 6 del Motel pots construir (l'Elías en té la clau): prem [B], tria una peça amb [Q], gira-la amb la roda i posa-la amb el clic.",

@@ -134,7 +134,10 @@ func test_the_tecnat_shot_has_one_target_and_a_price() -> void:
 	assert_true(_say(&"granada_registradora", ["Com va el meu torn", "Sobre la clau", "A la rereguarda"]))
 	assert_eq(_flag("orbital_objectiu"), "horda")
 	assert_false(_say(&"granada_registradora", ["Com va el meu torn", "Sobre la clau"]), "N'hi ha un, de tret")
-	assert_true("tres setmanes" in "\n".join(PackedStringArray(WarChronicles.extras(&"presa_cde", DialogueManager.flags))))
+	var chronicle := func() -> String: return "\n".join(PackedStringArray(WarChronicles.extras(&"presa_cde", DialogueManager.flags)))
+	assert_false("tres setmanes" in chronicle.call(), "Triar l'objectiu encara no costa res")
+	DialogueManager.set_flag("orbital_tret_fet", true)
+	assert_true("tres setmanes" in chronicle.call(), "El preu es paga quan es dispara")
 
 
 func test_the_officer_wants_the_bridge_and_supplies_first() -> void:

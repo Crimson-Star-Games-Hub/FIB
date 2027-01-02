@@ -13,7 +13,7 @@ const POST_HALL := &"sala"
 const POSTS: Array[StringName] = [POST_BRIDGE, POST_GATES, POST_HALL]
 
 ## Part de la rereguarda que el tret orbital esmena quan el jugador el crida a mig combat
-## (`PresaBattle.call_orbital`): abans era un retall passiu de les onades, ara és un sol tret, el teu.
+## (`PresaCommands.call_orbital`): abans era un retall passiu de les onades, ara és un sol tret, el teu.
 const ORBITAL_CUT := 0.25
 ## Part de la guarnició que és a Terrassa escorcollant l'hospital.
 const TERRASSA_CUT := 0.33
@@ -192,7 +192,7 @@ static func enemy_extra(flags: Dictionary, enemy: String) -> Array[StringName]:
 
 
 ## Onades que la presa ha d'aguantar: `{lloc: [tipus, ...]}` per onada. El tret orbital ja no
-## retalla res d'entrada: el que esmena ho esmena a mig combat, quan el crides (`PresaBattle`).
+## retalla res d'entrada: el que esmena ho esmena a mig combat, quan el crides (`PresaCommands`).
 static func waves(flags: Dictionary) -> Array[Dictionary]:
 	var extra := enemy_extra(flags, SIDE_HORDA)
 	var out: Array[Dictionary] = []

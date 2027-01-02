@@ -1,28 +1,24 @@
 class_name OrbitalFlash
 extends OmniLight3D
-## Els canons del Tecnat: una llum que baixa de molt amunt i una columna que crema
-## el que toca. `burn` és el tret llunyà, a l'altra banda de l'horitzó; `strike` és
-## el tret cridat a mig combat a la batalla de la Presa (`PresaBattle.call_orbital`),
-## amb la columna i el cercle de sorra fosa que queda a terra.
+## Els canons del Tecnat: una llum que baixa de molt amunt, una columna que crema el que toca i la taca que queda a
+## terra. És el tret que es crida a mig combat a la batalla de la Presa (`PresaCommands.call_orbital`).
 
-const WHERE := Vector3(10.0, 60.0, -190.0)
-const POWER := 14.0
+const POWER := 22.0
 const BEAM_HEIGHT := 70.0
 const SCORCH_RADIUS := 7.0
-
-
-static func burn(parent: Node3D) -> void:
-	_flare(parent, WHERE, POWER, 3.0)
+## Fins on es projecta la taca, amunt i avall: no ha d'arribar a la llera del riu.
+const SCORCH_DEPTH := 2.0
+const SCORCH_TINT := Color(0.22, 0.19, 0.17)
 
 
 ## El tret que cau damunt `at`: flaix, columna i terra cremada persistent.
 static func strike(parent: Node3D, at: Vector3) -> void:
-	_flare(parent, at + Vector3.UP * BEAM_HEIGHT, POWER * 1.6, 0.0)
+	_flare(parent, at + Vector3.UP * BEAM_HEIGHT)
 	_beam(parent, at)
 	_scorch(parent, at)
 
 
-static func _flare(parent: Node3D, at: Vector3, power: float, delay: float) -> void:
+static func _flare(parent: Node3D, at: Vector3) -> void:
 	var light := OrbitalFlash.new()
 	light.position = at
 	light.omni_range = 260.0
@@ -30,8 +26,7 @@ static func _flare(parent: Node3D, at: Vector3, power: float, delay: float) -> v
 	light.light_energy = 0.0
 	parent.add_child(light)
 	var tween := light.create_tween()
-	tween.tween_interval(delay)
-	tween.tween_property(light, "light_energy", power, 0.12)
+	tween.tween_property(light, "light_energy", POWER, 0.12)
 	tween.tween_property(light, "light_energy", 0.0, 2.6)
 	tween.tween_callback(light.queue_free)
 
@@ -61,20 +56,15 @@ static func _beam(parent: Node3D, at: Vector3) -> void:
 	tween.tween_callback(beam.queue_free)
 
 
+## Taca de sutge projectada: agafa el relleu i la textura del que hi ha a sota, i on s'acaba el tauler del pont no en
+## queda cap tros penjant a l'aire.
 static func _scorch(parent: Node3D, at: Vector3) -> void:
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = SCORCH_RADIUS
-	mesh.bottom_radius = SCORCH_RADIUS * 1.08
-	mesh.height = 0.03
-	mesh.radial_segments = 20
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.05, 0.045, 0.04, 0.72)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 1.0
-	mesh.material = mat
-	var disc := MeshInstance3D.new()
-	disc.name = "TerraCremadaOrbital"
-	disc.mesh = mesh
-	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	disc.position = at + Vector3(0.0, 0.04, 0.0)
-	parent.add_child(disc)
+	var stain := Decal.new()
+	stain.name = "TerraCremadaOrbital"
+	stain.texture_albedo = DecalLibrary.texture("oil_stain")
+	stain.modulate = SCORCH_TINT
+	stain.size = Vector3(SCORCH_RADIUS * 2.0, SCORCH_DEPTH, SCORCH_RADIUS * 2.0)
+	stain.cull_mask = 0xFFFFF & ~WeaponViewmodel.VIEWMODEL_LAYER_BIT
+	stain.normal_fade = 0.35
+	stain.position = at
+	parent.add_child(stain)

@@ -35,11 +35,14 @@ const FASTER := 0.78
 const HARDER := 1.18
 const CHARGE_RANGE := 32.0
 const LINE_TIME := 4.5
+## Quan s'ha replegat: des d'on torna a lluitar i quant es pot allunyar del lloc nou.
+const RETREAT_ENGAGE := 15.0
+const RETREAT_LEASH := 9.0
 
 var npc: NPC
 var sheet: Dictionary
-## On es planta en cada fase, si la batalla n'hi posa: el replegament amb escenari.
-var stages: Array[Vector3] = []
+## Camí que fa en cada fase, si la batalla n'hi posa: el replegament amb escenari.
+var stages: Array[Array] = []
 var phase := 0
 var _charge_left := 6.0
 var _bar: ChampionBar
@@ -107,7 +110,7 @@ func _on_hp_changed(current: float, maximum: float) -> void:
 		npc.attack_damage *= HARDER
 		_shout(sheet["lines"][phase])
 		if not stages.is_empty():
-			npc.march([stages[mini(phase, stages.size() - 1)]], 15.0, 9.0)
+			npc.fall_back(stages[mini(phase, stages.size() - 1)], RETREAT_ENGAGE, RETREAT_LEASH)
 		called.emit(phase)
 
 

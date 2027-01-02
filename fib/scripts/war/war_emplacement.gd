@@ -159,8 +159,8 @@ func _hurt(who: Node, amount: float) -> void:
 func _fire(from: Vector3, direction: Vector3, reach: float, damage: float, power: float) -> bool:
 	var hit := _trace(from, from + direction * reach)
 	var end: Vector3 = hit.get("position", from + direction * reach)
-	if is_instance_valid(gunner):
-		gunner._npc_combat._spawn_tracer(from, end)
+	NpcCombat.tracer(get_parent(), from, end)
+	if not player_manned and is_instance_valid(gunner):
 		gunner._npc_combat._spawn_muzzle_flash(from)
 	var fx := ImpactEffects.of(self)
 	if fx != null:

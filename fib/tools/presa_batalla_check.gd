@@ -78,12 +78,12 @@ func _run() -> void:
 		if hero and t % HERO_SECONDS == 0:
 			_hero_kill(player, side)
 		if epica:
-			# Def custom: the player calls it. At custom, el mirall el dispara sol en prendre el segon lloc.
-			if t == 40 and side == "cde" and battle.has_method("orbital_ready") and battle.orbital_ready():
-				battle.call_orbital()
+			# Defensant el crida el jugador; atacant, el dispara el Tecnat en caure el segon lloc.
+			if t == 40 and side == "cde" and battle.commands.orbital_ready():
+				battle.commands.call_orbital()
 				print("   EPICA: tret orbital cridat a t=%d" % t)
-			if battle.has_method("gates_ready") and battle.gates_ready():
-				battle.open_gates()
+			if battle.commands.gates_ready():
+				battle.commands.open_gates()
 				print("   EPICA: comportes obertes a t=%d" % t)
 		hurt += maxf(0.0, HP - state.health.current_hp())
 		state.health.set_current_hp(HP)

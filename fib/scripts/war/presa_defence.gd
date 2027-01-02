@@ -70,7 +70,7 @@ func _begin() -> void:
 	add_child(raids)
 	raids.done.connect(_on_raid_done)
 	_brief()
-	if orbital_ready() and wave_index == 0:
+	if commands.orbital_ready() and wave_index == 0:
 		_tell("EL TECNAT US HA DEIXAT UN TRET. EL DESIGNADOR ÉS AL QUADRE DE LA SALA: CRIDA-LO TU.")
 
 
@@ -346,7 +346,13 @@ func _medics() -> void:
 		else "LES FARMACIOLES ARRIBEN A LA PRIMERA LÍNIA")
 
 
+func _on_flooded(_swept: int) -> void:
+	_tell("LES COMPORTES S'HAN OBERT. LES TURBINES HAN PETAT.", "damage")
+
+
 func _headline() -> String:
+	if commands.gates_left >= 0.0:
+		return "L'aigua baixa en %d s" % ceili(commands.gates_left)
 	if foes_left() > 0:
 		return "Onada %d de %d" % [wave_index, _waves.size()]
 	return "Onada %d de %d en %d s" % [wave_index + 1, _waves.size(), ceili(maxf(0.0, _countdown))]
