@@ -54,6 +54,30 @@ func test_player_builds_and_toggles_flashlight() -> void:
 	assert_contains(text, "camera.add_child", "El focus ha de penjar de la càmera per apuntar on mira el jugador")
 
 
+## El focus ha de tenir prou abast i energia per llegir un interior fosc a
+## distància: amb 24 m / energia 4 el feix es moria abans d'arribar al fons.
+func test_flashlight_is_strong_enough() -> void:
+	var text := _read_text(PLAYER_SCRIPT)
+	for constant in ["FLASHLIGHT_RANGE", "FLASHLIGHT_ANGLE", "FLASHLIGHT_ATTENUATION", "FLASHLIGHT_ENERGY"]:
+		assert_contains(text, "const %s :=" % constant, "Falta la constant %s" % constant)
+	assert_true(_const_value(text, "FLASHLIGHT_RANGE") >= 30.0,
+		"La llanterna ha d'arribar com a mínim a 30 m")
+	assert_true(_const_value(text, "FLASHLIGHT_ANGLE") >= 40.0,
+		"El feix ha de cobrir com a mínim 40°")
+	assert_true(_const_value(text, "FLASHLIGHT_ATTENUATION") <= 0.8,
+		"L'atenuació no s'ha de menjar el feix a mitja distància")
+	assert_true(_const_value(text, "FLASHLIGHT_ENERGY") >= 8.0,
+		"L'energia ha de ser com a mínim el doble de l'antiga (4.0)")
+
+
+func _const_value(text: String, constant: String) -> float:
+	var marker := "const " + constant + " :="
+	var at := text.find(marker)
+	if at < 0:
+		return 0.0
+	return text.substr(at + marker.length(), 12).strip_edges(true, false).to_float()
+
+
 ## L'estat viu a GameState (sobreviu al canvi d'escena) i emet el senyal.
 func test_game_state_tracks_flashlight() -> void:
 	var text := _read_text(GAME_STATE_SCRIPT)
