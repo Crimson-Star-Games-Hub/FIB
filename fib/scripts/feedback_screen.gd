@@ -121,10 +121,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open() -> void:
+	# Sense _ready (la UI encara no existeix) no hi ha res a obrir: sense la
+	# guarda, tocar _context_label/_text nul faria saltar un error de script
+	# just després que el HUD hagi apilat el modal, i el joc quedaria encallat.
+	if _text == null:
+		return
 	visible = true
 	_context_label.text = "Context automàtic: " + str(context_summary(context_now()))
 	_status.text = ""
-	get_viewport().gui_release_focus()
+	if get_viewport() != null:
+		get_viewport().gui_release_focus()
 	_text.grab_focus()
 
 
@@ -151,10 +157,15 @@ static func build_entry(text: String, kind: String, context: Dictionary) -> Dict
 ## Context del moment: escena actual i posició del jugador, si es troba.
 func context_now() -> Dictionary:
 	var ctx: Dictionary = {"hora": Time.get_datetime_string_from_system(false, true)}
-	var scene := get_tree().current_scene
+	# Fora de l'arbre (pantalla encara no creada) no hi ha escena ni jugador:
+	# sense la guarda, get_tree() nul faria saltar un error en construir l'entrada.
+	if not is_inside_tree():
+		return ctx
+	var tree := get_tree()
+	var scene := tree.current_scene
 	if scene != null:
 		ctx["escena"] = scene.name
-	var player := get_tree().get_first_node_in_group("player")
+	var player := tree.get_first_node_in_group("player")
 	if player == null and scene != null:
 		player = scene.find_child("Player", true, false)
 	if player != null and player is Node3D:
@@ -185,26 +196,37 @@ static func append_inbox(entry: Dictionary, path := INBOX_PATH) -> bool:
 
 func _current_entry() -> Dictionary:
 	var kind := String(KINDS[_kind.selected]) if _kind != null else "altre"
-	return build_entry(_text.text, kind, context_now())
+	var text := _text.text if _text != null else ""
+	return build_entry(text, kind, context_now())
 
 
 func _on_send_pressed() -> void:
-	if _text.text.strip_edges() == "":
-		_status.text = "Escriu primer el feedback."
+	if _text == null or _text.text.strip_edges() == "":
+		if _status != null:
+			_status.text = "Escriu primer el feedback."
+		return
+	if _http == null:
+		_pending_entry = _current_entry()
+		_save_to_inbox("Hub no accessible: desat a la safata (s'hi fusionarà en obrir-lo).")
 		return
 	_pending_entry = _current_entry()
 	var headers := PackedStringArray(["Content-Type: application/json"])
 	var err := _http.request(HUB_URL, headers, HTTPClient.METHOD_POST,
 		JSON.stringify(_pending_entry))
-	if err != OK:
+	if err == ERR_BUSY:
+		# Ja hi ha un enviament en curs: no desar a la safata una segona
+		# vegada (duplicaria la nota i buidaria l'entrada pendent).
+		_status.text = "Ja s'està enviant…"
+	elif err != OK:
 		_save_to_inbox("Hub no accessible: desat a la safata (s'hi fusionarà en obrir-lo).")
 	else:
 		_status.text = "Enviant al hub…"
 
 
 func _on_inbox_pressed() -> void:
-	if _text.text.strip_edges() == "":
-		_status.text = "Escriu primer el feedback."
+	if _text == null or _text.text.strip_edges() == "":
+		if _status != null:
+			_status.text = "Escriu primer el feedback."
 		return
 	_pending_entry = _current_entry()
 	_save_to_inbox("Desat a la safata del hub.")
@@ -221,6 +243,13 @@ func _on_http_completed(result: int, code: int, _headers: PackedStringArray,
 
 
 func _save_to_inbox(message: String) -> void:
+	# Sense entrada pendent (p. ex. si la resposta del hub arriba després
+	# d'haver desat ja a la safata) no s'escriu res: una línia «{}» a la
+	# safata es fusionaria al hub com una nota buida.
+	if _pending_entry.is_empty():
+		if _status != null:
+			_status.text = "No s'ha pogut desar ni enviar. Deixa el hub obert i torna-ho a provar."
+		return
 	if append_inbox(_pending_entry):
 		_status.text = message
 		_text.text = ""
