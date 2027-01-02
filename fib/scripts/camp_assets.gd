@@ -1,5 +1,6 @@
 class_name CampAssets
 extends RefCounted
+const AMBIENT_FX := preload("res://scripts/ambient_fx.gd")
 ## Carregador únic del kit del **Camp dels Vàndalos**
 ## (`assets/models/camp_vandals/`, models fets a Blender).
 ##
@@ -104,6 +105,9 @@ static func spawn(parent: Node, asset: String, pos: Vector3, yaw_deg: float = 0.
 		var aabb := MansionAssets.local_aabb(inst)
 		if aabb.size.length_squared() > 0.0001:
 			PropCollision.add_for_prop(wrapper, aabb, display_name)
+	# Teles sense l'oneig de SWAY_CLOTH (matalassos, mantes...); el foc el
+	# posen a mà els mòduls del camp, que ja criden CampFire.
+	AMBIENT_FX.attach_piece(wrapper, display_name, false)
 	return wrapper
 
 

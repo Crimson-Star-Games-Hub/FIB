@@ -1,5 +1,6 @@
 class_name BuildPiece
 extends Node3D
+const AMBIENT_FX := preload("res://scripts/ambient_fx.gd")
 ## Una peça construïda: el model del catàleg i el que fa (llum, llit, banc,
 ## armari). Els armaris que posa el jugador comencen buits i li fan de magatzem;
 ## els que ja hi eren conserven el seu botí.
@@ -48,8 +49,14 @@ func _build(original: bool) -> void:
 	if _model == null:
 		return
 	var light: Dictionary = info["light"]
-	if not light.is_empty():
+	var is_fire := String(id) in ["fire_pit", "campfire", "hearth", "torch_post", "drug_still"]
+	if is_fire:
+		# Foc viu: flama, partícules i llum pampallugant en lloc d'una bombeta fixa.
+		var hint: Vector3 = light.get("pos", Vector3(0.0, 0.4, 0.0)) if not light.is_empty() else Vector3(0.0, 0.4, 0.0)
+		AMBIENT_FX.attach_piece(self, String(id), true, hint - Vector3(0.0, 0.25, 0.0) if String(id) != "torch_post" else hint - Vector3(0.0, 0.22, 0.0))
+	elif not light.is_empty():
 		_add_light(light)
+	AMBIENT_FX.attach_piece(self, String(id), false)
 	if info["function"] == &"bed":
 		add_child(RestBed.new())
 	_setup_loot(original)

@@ -17,6 +17,8 @@ const PIECES: Array = [
 	# Entrada: la porta de banyes i l'estacada que dona al camí
 	["HOR_PuertaCuernos", 39.0, -111.0, 90.0], ["HOR_TotemCascos", 36.0, -104.6, 90.0],
 	["HOR_Empalizada", 39.0, -103.6, 90.0], ["HOR_Empalizada", 39.0, -99.6, 90.0], ["HOR_Empalizada", 39.0, -95.6, 90.0],
+	# Els dos trams del sud s'encavalquen perquè la palissada tanqui fins al mur de la CdE (z = -87).
+	["HOR_Empalizada", 39.0, -92.4, 90.0], ["HOR_Empalizada", 39.0, -89.1, 90.0],
 	["HOR_Empalizada", 39.0, -119.0, 90.0], ["HOR_Empalizada", 39.0, -123.0, 90.0], ["HOR_Empalizada", 39.0, -127.0, 90.0],
 	["HOR_Empalizada", 39.0, -131.0, 90.0], ["HOR_Empalizada", 39.0, -135.0, 90.0], ["HOR_Empalizada", 39.0, -139.0, 90.0],
 	# Carrer de davant
