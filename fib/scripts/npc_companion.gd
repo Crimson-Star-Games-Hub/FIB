@@ -19,6 +19,9 @@ const POST_ARRIVE := 0.6
 ## Segons entre cerques d'enemic: cada una llança un raig per candidat.
 const SCAN_INTERVAL := 0.35
 const SIGHT_CHECKS := 6
+## Segons que un antic acompanyant és immune als trets del jugador en deixar
+## de ser aliat: evita els trets accidentals just en acabar una missió.
+const END_IMMUNITY_SECONDS := 5.0
 
 var npc: NPC
 ## Estat intern del seguiment d'acompanyant.
@@ -40,6 +43,10 @@ func make_companion(team: StringName = &"player", essential: bool = false) -> vo
 	if npc._dead or npc.is_companion:
 		return
 	npc._routine.wake_for_event()
+	npc.clear_player_immunity()
+	if npc._hostility.in_faction_combat():
+		npc._tactics.disengage()
+		npc._hostility.clear_faction_combat()
 	npc.is_companion = true
 	npc.combat_team = team
 	npc.essential_companion = essential
@@ -74,6 +81,7 @@ func end_companion() -> void:
 	npc.essential_companion = false
 	npc.companion_post = null
 	npc.remove_from_group("companions")
+	npc.grant_player_immunity(END_IMMUNITY_SECONDS)
 	# Un acompanyant no pot quedar-se amb un estat de fugida o pànic heretat del
 	# combat: en deixar de ser-ho ha de poder parlar amb el jugador a l'instant.
 	npc._fear.drop_fear()
@@ -117,7 +125,8 @@ func companion_tick(delta: float) -> void:
 ## L'enemic que té triat; en busca un altre cada tant, o de seguida si aquest ja no hi és.
 func _watched_foe(delta: float) -> NPC:
 	_scan_left -= delta
-	var gone: bool = _foe != null and (not is_instance_valid(_foe) or _foe.is_dead() or not _foe.is_hostile())
+	var gone: bool = _foe != null and (not is_instance_valid(_foe) or _foe.is_dead() \
+		or not (_foe.is_hostile() or _foe.is_natural_enemy_of(npc)))
 	if gone:
 		_foe = null
 	if gone or _scan_left <= 0.0:
@@ -134,7 +143,7 @@ func _nearest_hostile_npc() -> NPC:
 		var other := node as NPC
 		if other == null or other == npc or other.is_dead() or other.is_companion:
 			continue
-		if other.is_away() or not other.is_hostile():
+		if other.is_away() or not (other.is_hostile() or other.is_natural_enemy_of(npc)):
 			continue
 		if absf(other.global_position.y - npc.global_position.y) > NPC.COMPANION_CATCHUP_HEIGHT:
 			continue

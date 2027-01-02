@@ -99,6 +99,16 @@ const DEFAULT_RELATIONS := {
 	GUARDIA_ATLANTICA: -100,
 }
 
+## Bàndols enfrontats a la guerra de l'Ebre: la CdE i la Segona Gran Horda
+## són enemigues naturals. Accepta tant l'id de facció com l'equip de combat
+## de les batalles (`cde`/`horda`).
+const WAR_SIDES := {
+	CONFEDERACIO_EBRE: &"cde",
+	SEGONA_GRAN_HORDA: &"horda",
+	&"cde": &"cde",
+	&"horda": &"horda",
+}
+
 ## Llindars dels estats de relació, de més alta a més baixa.
 const RELATION_THRESHOLDS := [
 	{"min": 80, "label": "ALIAT"},
@@ -129,6 +139,19 @@ static func default_relation(faction: StringName) -> int:
 ## Normalitza un identificador desconegut a &"" per seguretat.
 static func sanitize(faction: StringName) -> StringName:
 	return faction if faction in ALL else &""
+
+
+## Bàndol de guerra (`cde` o `horda`) d'una facció o d'un equip de combat.
+## Buit si l'identificador no pertany a cap dels dos bàndols.
+static func war_side(id: StringName) -> StringName:
+	return StringName(WAR_SIDES.get(id, &""))
+
+
+## Cert si dos faccions o equips de guerra són enemics naturals entre ells.
+static func are_natural_enemies(a: StringName, b: StringName) -> bool:
+	var side_a := war_side(a)
+	var side_b := war_side(b)
+	return side_a != &"" and side_b != &"" and side_a != side_b
 
 
 ## Cert si la facció no vol tractes amb el jugador: hi està enemistada o el busca.

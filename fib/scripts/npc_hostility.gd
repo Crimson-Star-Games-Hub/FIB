@@ -22,6 +22,10 @@ const NAV_BODY_HEIGHT := 1.8
 const NAV_BODY_RADIUS := 0.35
 ## Radi de cerca del blanc hostil del jugador o dels acompanyants.
 const HOSTILE_TARGET_SCAN_INTERVAL := 0.45
+## Cada quant un guarda o soldat busca un enemic natural de l'altre bàndol.
+const FACTION_ENEMY_SCAN_INTERVAL := 0.45
+## Distància a què deixa de perseguir un enemic natural que s'ha allunyat.
+const FACTION_ENEMY_DROP_RANGE := 45.0
 ## Grup de les coses que el jugador defensa (el camió d'una caravana): qui porta arma de foc hi dispara. Són
 ## cossos amb `is_dead()` i `take_damage_from()`.
 const DEFENDED_GROUP := &"defended"
@@ -33,6 +37,11 @@ var npc_attack_timer := 0.0
 ## Blanc actual d'un NPC hostil (el jugador o un acompanyant proper).
 var combat_target: Node3D = null
 var _combat_target_timer := 0.0
+## Combat natural entre guardes/soldats de bàndols contraris (CdE i SGH):
+## és independent de si l'NPC és hostil al jugador.
+var _faction_target: NPC = null
+var _faction_combat := false
+var _faction_scan_left := 0.0
 ## Ruta de patrulla guardada en tornar-se hostil per poder-la restaurar.
 var patrol_route_saved: Array = []
 
@@ -51,6 +60,12 @@ func make_hostile(unaware := false) -> void:
 		npc._hostile_when_back = true
 		return
 	npc._hostile_when_back = false
+	# Si estava en un combat natural entre faccions, ara el prioritza el
+	# combat contra el jugador i els seus acompanyants.
+	if _faction_combat or _faction_target != null:
+		npc._tactics.disengage()
+		clear_faction_combat()
+	npc.clear_player_immunity()
 	npc._routine.wake_for_event()
 	# Un NPC que es defensa deixa de fugir: el pànic és només per als qui no
 	# planten cara.
@@ -110,7 +125,7 @@ func set_combat_weapon(weapon_id: StringName) -> void:
 func sync_combat_equipment() -> void:
 	if npc._animator == null or npc._npc_combat == null:
 		return
-	var armed := (npc._hostile or npc.is_companion) and not npc._dead
+	var armed := (npc._hostile or npc.is_companion or _faction_combat) and not npc._dead
 	npc._npc_combat.equip(npc.combat_weapon, armed)
 	npc._animator.set_combat_ready(armed)
 	npc._animator.set_aiming(armed and npc._npc_combat.is_ranged(npc.combat_weapon))
@@ -280,6 +295,206 @@ func focus(who: Node3D, seconds: float) -> void:
 		_combat_target_timer = seconds
 
 
+## Cert si l'NPC és un guarda o soldat d'un dels dos bàndols naturals (CdE o
+## SGH). Els civils, els personatges sense facció de guerra i els qui no
+## poden atacar no hi entren.
+func is_faction_soldier() -> bool:
+	if npc._dead or npc._away or npc._sleeping or npc.attack_damage <= 0.0:
+		return false
+	if npc.war_side() == &"":
+		return false
+	return npc.faction_guard or npc.troop or Faction.war_side(npc.combat_team) != &""
+
+
+## Cert mentre l'NPC lluita contra un enemic natural de l'altre bàndol.
+func in_faction_combat() -> bool:
+	return _faction_combat
+
+
+## Blanc natural actual (per a proves i diagnòstic).
+func faction_target() -> NPC:
+	return _faction_target
+
+
+## Atura el combat natural sense tocar la rutina (en morir o passar a aliat).
+func clear_faction_combat() -> void:
+	_faction_target = null
+	_faction_combat = false
+	_faction_scan_left = 0.0
+
+
+## Cert si un atac amb `attacker_team` ve d'un enemic natural del bàndol.
+func is_natural_enemy_attack(attacker_team: StringName) -> bool:
+	var mine := npc.war_side()
+	var theirs := Faction.war_side(attacker_team)
+	return mine != &"" and theirs != &"" and mine != theirs
+
+
+## Un membre del bàndol contrari li ha fet mal: respon contra ell (o contra
+## el soldat enemic proper) sense tornar-se hostil al jugador.
+func respond_to_faction_attack(attacker: Node3D, attacker_team: StringName) -> void:
+	if npc._dead or npc.is_companion or npc._hostile:
+		return
+	var foe := attacker as NPC
+	if foe == null or not foe.is_faction_soldier() or foe.war_side() == npc.war_side():
+		if Faction.war_side(attacker_team) != &"":
+			foe = _nearest_faction_enemy_of_side(Faction.war_side(attacker_team))
+		else:
+			foe = null
+	if foe == null:
+		return
+	if _faction_combat and _faction_target == foe:
+		return
+	if _faction_combat:
+		npc._tactics.disengage()
+	_faction_target = foe
+	_begin_faction_combat()
+
+
+## Tria un blanc enemic natural de l'altre bàndol, encara que no sigui hostil
+## al jugador.
+func force_faction_target(target: NPC) -> void:
+	if npc._dead or npc._hostile or npc.is_companion:
+		return
+	if target == null or not target.is_faction_soldier() or target.war_side() == npc.war_side():
+		return
+	if _faction_combat and _faction_target != target:
+		npc._tactics.disengage()
+	_faction_target = target
+	_begin_faction_combat()
+
+
+## Un tic del combat natural entre CdE i SGH. Retorna cert si s'ha encarregat
+## del moviment i dels atacs de l'NPC.
+func faction_combat_tick(delta: float) -> bool:
+	if not is_faction_soldier() or npc._hostile or npc.is_companion:
+		_leave_faction_combat()
+		return false
+	if npc._modal_open():
+		if _faction_combat:
+			npc.velocity.x = 0.0
+			npc.velocity.z = 0.0
+			return true
+		return false
+	npc_attack_timer = maxf(0.0, npc_attack_timer - delta)
+	if _faction_target != null and not _faction_target_valid():
+		npc._tactics.disengage()
+		_faction_target = null
+	_faction_scan_left = maxf(0.0, _faction_scan_left - delta)
+	if _faction_target == null or _faction_scan_left <= 0.0:
+		_faction_scan_left = FACTION_ENEMY_SCAN_INTERVAL
+		var found := _nearest_faction_enemy()
+		if found != null and found != _faction_target:
+			if _faction_combat:
+				npc._tactics.disengage()
+			_faction_target = found
+			_begin_faction_combat()
+	if _faction_target == null:
+		_leave_faction_combat()
+		return false
+	if not _faction_combat:
+		_begin_faction_combat()
+	npc._tactics.fight(_faction_target, delta)
+	return true
+
+
+func _begin_faction_combat() -> void:
+	if _faction_combat or _faction_target == null:
+		return
+	_faction_combat = true
+	npc._routine.wake_for_event()
+	npc._fear.drop_fear()
+	npc._nav.reset()
+	npc_attack_timer = 0.0
+	npc.reset_intimidation()
+	if npc._prompt != null:
+		npc._prompt.visible = false
+	sync_combat_equipment()
+
+
+func _leave_faction_combat() -> void:
+	if not _faction_combat and _faction_target == null:
+		return
+	clear_faction_combat()
+	npc._tactics.disengage()
+	npc_attack_timer = 0.0
+	npc.velocity.x = 0.0
+	npc.velocity.z = 0.0
+	npc._nav.reset()
+	sync_combat_equipment()
+	if npc._prompt != null:
+		npc._prompt.visible = (npc._player_nearby and not npc._away and not npc._going_home
+			and npc.has_interaction() and not npc.is_talking() and not npc._hostile
+			and not npc.is_companion and not npc._gather_active and not npc._chaos_active
+			and not npc._fleeing)
+	if npc.is_inside_tree():
+		npc._routine.resume()
+
+
+func _faction_target_valid() -> bool:
+	if _faction_target == null or not is_instance_valid(_faction_target):
+		return false
+	if _faction_target.is_dead() or _faction_target.is_away():
+		return false
+	if not _faction_target.is_faction_soldier():
+		return false
+	if _faction_target.war_side() == npc.war_side():
+		return false
+	if absf(_faction_target.global_position.y - npc.global_position.y) > TARGET_FLOOR_TOLERANCE:
+		return false
+	return npc.global_position.distance_to(_faction_target.global_position) <= FACTION_ENEMY_DROP_RANGE
+
+
+## Soldat enemic natural viu, a prop, al mateix pis i amb el raig lliure.
+func _nearest_faction_enemy() -> NPC:
+	if not npc.is_inside_tree():
+		return null
+	var side := npc.war_side()
+	if side == &"":
+		return null
+	var best: NPC = null
+	var best_dist := INF
+	for node in npc.get_tree().get_nodes_in_group("npcs"):
+		var other := node as NPC
+		if other == null or other == npc or other.is_dead() or other.is_away():
+			continue
+		if not other.is_faction_soldier() or other.war_side() == side:
+			continue
+		if absf(other.global_position.y - npc.global_position.y) > TARGET_FLOOR_TOLERANCE:
+			continue
+		var d := npc.global_position.distance_to(other.global_position)
+		if d > NPC.FACTION_SIGHT_RANGE or d >= best_dist:
+			continue
+		if not has_clear_shot_to(other):
+			continue
+		best = other
+		best_dist = d
+	return best
+
+
+func _nearest_faction_enemy_of_side(side: StringName) -> NPC:
+	if side == &"" or not npc.is_inside_tree():
+		return null
+	var best: NPC = null
+	var best_dist := INF
+	for node in npc.get_tree().get_nodes_in_group("npcs"):
+		var other := node as NPC
+		if other == null or other == npc or other.is_dead() or other.is_away():
+			continue
+		if not other.is_faction_soldier() or other.war_side() != side:
+			continue
+		if absf(other.global_position.y - npc.global_position.y) > TARGET_FLOOR_TOLERANCE:
+			continue
+		var d := npc.global_position.distance_to(other.global_position)
+		if d > NPC.FACTION_SIGHT_RANGE or d >= best_dist:
+			continue
+		if not has_clear_shot_to(other):
+			continue
+		best = other
+		best_dist = d
+	return best
+
+
 ## Tria el blanc hostil: el jugador o l'acompanyant viu més proper del mateix
 ## pis. Es recalcula periòdicament per repartir els atacs quan hi ha aliats.
 func _select_hostile_target(delta: float) -> void:
@@ -312,6 +527,23 @@ func _select_hostile_target(delta: float) -> void:
 				if d < best_dist and not _target_is_dead(node):
 					best_dist = d
 					best = node
+		# Un soldat hostil al jugador també és enemic natural dels soldats de
+		# l'altre bàndol: si en veu un, també el pot triar.
+		if npc.war_side() != &"":
+			for node in npc.get_tree().get_nodes_in_group("npcs"):
+				var foe := node as NPC
+				if foe == null or foe == npc or foe.is_dead() or foe.is_away():
+					continue
+				if not foe.is_faction_soldier() or foe.war_side() == npc.war_side():
+					continue
+				if absf(foe.global_position.y - npc.global_position.y) > TARGET_FLOOR_TOLERANCE:
+					continue
+				if not has_clear_shot_to(foe):
+					continue
+				var d := npc.global_position.distance_to(foe.global_position)
+				if d < best_dist:
+					best_dist = d
+					best = foe
 	combat_target = best
 
 
@@ -395,7 +627,14 @@ func _deal_damage_to_npc_target(target: Node3D) -> void:
 	var attacker_team := npc.combat_team
 	if attacker_team == &"":
 		attacker_team = npc.faction if npc.faction != &"" else &"enemy"
-	target.call("take_damage_from", dtype, npc.attack_damage, attacker_team)
+	# Un aliat amb equip `player` que en realitat és de la CdE o de la SGH no
+	# ha de fer passar el seu atac per un crim del jugador.
+	if attacker_team == &"player" and npc.is_companion and npc.war_side() != &"":
+		attacker_team = npc.war_side()
+	if target is NPC:
+		target.call("take_damage_from", dtype, npc.attack_damage, attacker_team, npc)
+	else:
+		target.call("take_damage_from", dtype, npc.attack_damage, attacker_team)
 
 
 ## Cert si el raig des dels ulls de l'NPC fins al pit del blanc no queda tallat

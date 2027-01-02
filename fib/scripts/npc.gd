@@ -322,6 +322,9 @@ var champion := false
 var brother_in_arms := false
 ## Moment (ms) del primer tret perdut que ha perdonat; 0, cap.
 var pardoned_at := 0
+## Fins quan (ms) el jugador no li pot fer mal després que hagi deixat de ser
+## el seu acompanyant: evita el foc amic accidental en acabar una missió.
+var _player_immune_until := 0
 ## Qui serveix una arma fixa (`WarEmplacement`) no camina ni tria blanc: el mou aquesta funció.
 var station: Callable = Callable()
 ## Si no és buit, atacar aquest NPC activa aquest flag persistent de
@@ -555,6 +558,47 @@ func is_active_companion() -> bool:
 	return is_companion and not _dead
 
 
+## Bàndol de guerra (`cde` o `horda`) de l'NPC, segons la seva facció o el
+## seu equip de combat. Buit si no pertany a cap dels dos bàndols.
+func war_side() -> StringName:
+	var side := Faction.war_side(faction)
+	return side if side != &"" else Faction.war_side(combat_team)
+
+
+## Cert si és un guarda o soldat de la CdE o de la SGH.
+func is_faction_soldier() -> bool:
+	return _hostility.is_faction_soldier()
+
+
+## Cert si l'altre NPC és un enemic natural seu (soldats de bàndols contraris).
+func is_natural_enemy_of(other: NPC) -> bool:
+	return other != null and other != self and is_faction_soldier() \
+		and other.is_faction_soldier() and war_side() != other.war_side()
+
+
+## Fa immune l'NPC als atacs del jugador durant `seconds` (o ho allarga si ja
+## ho era fins més enllà).
+func grant_player_immunity(seconds: float) -> void:
+	if seconds <= 0.0:
+		clear_player_immunity()
+		return
+	var until := Time.get_ticks_msec() + int(ceil(seconds * 1000.0))
+	if until > _player_immune_until:
+		_player_immune_until = until
+	add_to_group("former_companions")
+
+
+func clear_player_immunity() -> void:
+	_player_immune_until = 0
+	if is_in_group("former_companions"):
+		remove_from_group("former_companions")
+
+
+## Cert si encara és dins del període d'immunitat després de deixar de ser aliat.
+func is_immune_to_player() -> bool:
+	return not _dead and Time.get_ticks_msec() < _player_immune_until
+
+
 ## Protecció que aporta el que porta posat l'NPC (roba, armadura, casc i
 ## màscara), amb la mateixa taula i límit del 40 % que el jugador.
 func armor_protection_percent(damage_type: StringName) -> int:
@@ -572,24 +616,28 @@ func take_damage(damage_type: StringName, base_amount: float) -> float:
 ## reben foc amic; els NPCs atacats per un acompanyant es tornen hostils sense
 ## activar els flags d'agressió del jugador (per exemple `alcalde_atacat`).
 func take_damage_from(damage_type: StringName, base_amount: float,
-		attacker_team: StringName = &"player") -> float:
+		attacker_team: StringName = &"player", attacker: Node3D = null) -> float:
 	if _dead or health == null:
 		return 0.0
 	if is_companion:
 		if attacker_team == &"player" or attacker_team == combat_team:
 			return 0.0
-	else:
-		if attacker_team == &"player" and CrimeWatch.pardons(self):
+	elif attacker_team == &"player":
+		if is_immune_to_player() or CrimeWatch.pardons(self):
 			return 0.0
-		if attacker_team == &"player":
-			_hostility.set_attack_flag()
-			if not _hostile:
-				CrimeWatch.report_assault(self)
+		_hostility.set_attack_flag()
+		if not _hostile:
+			CrimeWatch.report_assault(self)
 		if not _hostile:
 			_hostile_by_faction = faction != &""
 			make_hostile()
-		if attacker_team == &"player":
-			_hostility.provoke_faction_alert()
+		_hostility.provoke_faction_alert()
+	elif _hostility.is_natural_enemy_attack(attacker_team):
+		_hostility.respond_to_faction_attack(attacker, attacker_team)
+	else:
+		if not _hostile:
+			_hostile_by_faction = faction != &""
+			make_hostile()
 	var reduction := float(armor_protection_percent(damage_type)) / 100.0
 	var amount := maxf(0.0, base_amount) * (1.0 - reduction)
 	_last_hit_by_player = attacker_team == &"player"
@@ -658,8 +706,9 @@ func is_hostile() -> bool:
 func needs_full_rate() -> bool:
 	if troop and not _dead and not is_talking():
 		return false
-	return _dead or _hostile or _fleeing or is_companion or _gather_active \
-		or _chaos_active or _awareness.investigating or _speaking or _player_nearby or is_talking()
+	return _dead or _hostile or _fleeing or is_companion or _hostility.in_faction_combat() \
+		or _gather_active or _chaos_active or _awareness.investigating or _speaking \
+		or _player_nearby or is_talking()
 
 
 func _physics_process(delta: float) -> void:
@@ -745,6 +794,10 @@ func _patrol_tick(delta: float) -> void:
 	# Combat: té prioritat absoluta sobre patrulla, converses i concentracions.
 	if _hostile:
 		_hostility.hostile_tick(delta)
+		return
+	# Guardes i soldats de la CdE i de la SGH són enemics naturals i es
+	# busquen i ataquen entre ells encara que no siguin hostils al jugador.
+	if _hostility.is_faction_soldier() and _hostility.faction_combat_tick(delta):
 		return
 	# Pànic per una agressió: fugir del jugador i amagar-se fins que marxi.
 	if _fleeing:

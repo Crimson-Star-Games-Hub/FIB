@@ -107,6 +107,7 @@ func _prepare_corpse_state() -> void:
 	if npc._body != null and npc._body.has_method("_show_model"):
 		npc._body.call("_show_model")
 	npc.reset_intimidation()
+	npc._hostility.clear_faction_combat()
 	npc._tactics.disengage()
 	if npc._character != null:
 		# La caiguda es veu sencera encara que l'NPC mori lluny.
