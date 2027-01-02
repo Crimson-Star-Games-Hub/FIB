@@ -237,6 +237,13 @@ func build_floor() -> void:
 	var slab := Vector3(FLOOR_SIZE.x - 0.44, 0.4, FLOOR_SIZE.y - 0.44)
 	mesh_box(slab, Vector3(0, -0.2, 0), _concrete_dark_mat, Vector3.ZERO, body)
 	add_collision(body, Vector3(FLOOR_SIZE.x, 0.4, FLOOR_SIZE.y), Vector3(0, -0.2, 0))
+	# Llindar d'acer a l'obertura de sortida cap a El Raso: tapa la franja entre
+	# la vora de la solera (z = 27,78) i la cara exterior del mur (z = 28,21),
+	# que quedava al descobert perquè la solera s'atura dins dels murs. Sobresurt
+	# 3 mm de les rajoles i s'encasta dins els brancals per no fer z-fighting.
+	var exit_threshold := mesh_box(Vector3(2.28, 0.08, 0.56),
+		Vector3(EXIT_DOOR_X, 0.005, HALF_Z), _metal_mat, Vector3.ZERO, body)
+	exit_threshold.name = "LlindarSortida"
 
 
 func build_tiles() -> void:

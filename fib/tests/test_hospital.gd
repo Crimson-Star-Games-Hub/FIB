@@ -576,6 +576,42 @@ func test_iron_bar_is_at_the_hospital_exit() -> void:
 		"La barra de ferro ha de ser a la sortida de l'hospital")
 
 
+func test_exit_door_has_a_threshold_that_covers_the_floor_gap() -> void:
+	# La solera i les rajoles s'aturen 1 cm dins la cara interior del mur sud
+	# (z = 27,78), però a l'obertura de sortida no hi ha mur: la franja fins a
+	# la cara exterior (z = 28,21) quedava sense terra i es veia el buit.
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or not tree.root.is_inside_tree():
+		skip("No hi ha SceneTree disponible")
+		return
+	var ps := load(GAME_SCENE) as PackedScene
+	assert_true(ps != null, "No es pot carregar game.tscn")
+	if ps == null:
+		return
+	var inst := ps.instantiate()
+	tree.root.add_child(inst)
+	track(inst)
+	var threshold := inst.get_node_or_null("World/Terra/LlindarSortida") as MeshInstance3D
+	assert_true(threshold != null,
+		"La porta de sortida ha de tenir un llindar que tapi el forat del terra")
+	if threshold == null:
+		return
+	var box := threshold.global_transform * threshold.get_aabb()
+	var clear_x0: float = HospitalShell.EXIT_GAP.x + 0.10
+	var clear_x1: float = HospitalShell.EXIT_GAP.y - 0.10
+	assert_true(box.position.x <= clear_x0 and box.end.x >= clear_x1,
+		"El llindar ha de cobrir tota l'obertura entre brancals (x %.2f..%.2f)" % [
+			box.position.x, box.end.x])
+	var floor_edge := HospitalShell.FLOOR_SIZE.y * 0.5 - 0.22
+	assert_true(box.position.z <= floor_edge and box.end.z >= HospitalShell.HALF_Z + HospitalShell.WALL_T * 0.5,
+		"El llindar ha d'anar de la vora del terra (z %.2f) fins passada la cara exterior del mur (z %.2f)" % [
+			floor_edge, HospitalShell.HALF_Z + HospitalShell.WALL_T * 0.5])
+	assert_true(box.end.y >= HospitalFinishes.FLOOR_Y - 0.005,
+		"La cara superior del llindar ha de quedar enrasada amb les rajoles (y %.3f)" % box.end.y)
+	assert_true(box.position.y < 0.0,
+		"El llindar ha de baixar fins a la solera perquè no quedi buit a sota")
+
+
 func test_equipped_weapons_have_a_first_person_viewmodel() -> void:
 	assert_true(ResourceLoader.exists("res://scripts/weapon_viewmodel.gd"),
 		"Ha d'existir el model d'arma en primera persona")
