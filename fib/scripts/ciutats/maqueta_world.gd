@@ -219,10 +219,10 @@ func _posa(nom: String, pos: Vector3, gir: float, opcions: Dictionary) -> void:
 		CityKit.paint(node, opcions["pinta"])
 	if opcions.has("colors"):
 		CityKit.vary(node, opcions["colors"])
-	if fusiona and not nom.begins_with("RV_"):
+	if fusiona:
 		FlagWind.animate(node)
 	posades.append({"nom": nom, "node": node, "fons": fons, "clavada": opcions.get("clavada", false), "puja": lift})
-	if not fons and not nom.begins_with("RV_"):
+	if not fons:
 		_llum(node, nom)
 
 
@@ -288,6 +288,9 @@ func _descobreix(lloc: StringName) -> void:
 
 ## Una llum de nit sense ombra al primer punt de llum de la peça.
 func _llum(node: Node3D, nom: String) -> void:
+	# Els focs ja porten la seva llum pampallugant (AmbientFx en néixer la peça).
+	if node.find_child("LlumFlama", true, false) != null:
+		return
 	var punts := CityKit.anchors(nom, "light")
 	if punts.is_empty():
 		return

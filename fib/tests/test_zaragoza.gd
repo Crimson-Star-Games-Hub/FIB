@@ -109,3 +109,27 @@ func test_sounds_exist() -> void:
 			assert_true(Library.POSITIONAL_LOOPS.has(row[0]), "%s: so desconegut %s" % [id, row[0]])
 		for row: Array in sounds["calls"]:
 			assert_true(Library.CALLS.has(row[0]), "%s: so desconegut %s" % [id, row[0]])
+
+
+## La palissada de l'Horda arriba fins al mur de la CdE pel costat del campament:
+## sense els dos trams del sud quedava un forat de més de sis metres.
+func test_camp_palisade_reaches_the_city_wall() -> void:
+	var spans: Array[Vector2] = []
+	for row: Array in HordaCamp.PIECES:
+		if row[0] != "HOR_Empalizada" or float(row[2]) < -106.0:
+			continue
+		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(float(row[3]))),
+			Vector3(float(row[1]), 5.0, float(row[2])))
+		var box := xf * CityKit.bounds("HOR_Empalizada")
+		spans.append(Vector2(box.position.z, box.end.z))
+	spans.sort()
+	assert_gt(spans.size(), 4, "Falten trams de palissada al costat sud del campament")
+	for i in range(1, spans.size()):
+		assert_true(spans[i].x <= spans[i - 1].y + 0.01,
+			"Forat entre dos trams de palissada a z = %.2f" % spans[i].x)
+	var wall_xf := Transform3D(Basis(Vector3.UP, PI), Vector3(0.0, 5.0, NorthWall.LINES[0]))
+	var wall := wall_xf * CityKit.bounds("CDE_Mur")
+	assert_true(spans[-1].y >= wall.position.z - 0.01,
+		"La palissada s'acaba a z = %.2f i el mur comença a z = %.2f" % [spans[-1].y, wall.position.z])
+	assert_true(spans[-1].y <= wall.end.z,
+		"La palissada travessa el mur fins a z = %.2f" % spans[-1].y)

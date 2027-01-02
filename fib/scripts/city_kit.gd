@@ -1,5 +1,6 @@
 class_name CityKit
 extends RefCounted
+const AMBIENT_FX := preload("res://scripts/ambient_fx.gd")
 ## Carregador del **Kit Ciudad** (`assets/models/ciudad_kit/`): edificis, ruïnes,
 ## mòduls, mobiliari urbà, vehicles i infraestructura d'exterior.
 ##
@@ -138,6 +139,11 @@ static func spawn(parent: Node, asset: String, pos: Vector3, yaw_deg := 0.0,
 	wrapper.set_meta(&"fib_asset", true)
 	if collide:
 		add_solids(wrapper, asset)
+	var llum := anchors(asset, "light")
+	var fum := anchors(asset, "smoke")
+	AMBIENT_FX.attach_piece(wrapper, asset, true, Vector3.INF,
+		llum[0]["position"] if not llum.is_empty() else Vector3.INF,
+		fum[0]["position"] if not fum.is_empty() else Vector3.INF)
 	return wrapper
 
 
@@ -161,13 +167,32 @@ static func add_solids(node: Node3D, asset: String) -> StaticBody3D:
 
 
 ## Canvia materials pel nom que porten al model: {"MAT_KcWall": "MAT_KcStuccoRose"}.
+## Si la superfície ja onejava (l'ha animada `AmbientFx` en néixer), el drap
+## nou hereta el mateix vent: pintar una bandera no la pot deixar quieta.
 static func paint(node: Node, swaps: Dictionary) -> void:
 	for raw in node.find_children("*", "MeshInstance3D", true, false):
 		var mi := raw as MeshInstance3D
 		for i in range(mi.mesh.get_surface_count()):
 			var src := mi.mesh.surface_get_material(i)
 			if src != null and swaps.has(src.resource_name):
-				mi.set_surface_override_material(i, CityMaterialLibrary.get_material(String(swaps[src.resource_name])))
+				var fresh := CityMaterialLibrary.get_material(String(swaps[src.resource_name]))
+				mi.set_surface_override_material(i, _keep_sway(mi.get_active_material(i), fresh))
+
+
+static func _keep_sway(worn: Material, fresh: Material) -> Material:
+	if not (worn is ShaderMaterial and fresh is ShaderMaterial):
+		return fresh
+	var w := worn as ShaderMaterial
+	var strength = w.get_shader_parameter("sway_strength")
+	if strength == null or float(strength) <= 0.0001:
+		return fresh
+	return PbrShaderMaterial.variant(fresh as ShaderMaterial, {
+		"sway_mode": w.get_shader_parameter("sway_mode"),
+		"sway_strength": w.get_shader_parameter("sway_strength"),
+		"sway_speed": w.get_shader_parameter("sway_speed"),
+		"sway_length": w.get_shader_parameter("sway_length"),
+		"sway_flutter": w.get_shader_parameter("sway_flutter"),
+		"sway_anchor_y": w.get_shader_parameter("sway_anchor_y")})
 
 
 ## Pinta la peça amb una de les combinacions de `PALETTES`.

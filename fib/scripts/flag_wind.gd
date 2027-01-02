@@ -12,9 +12,15 @@ extends RefCounted
 
 const KEEP_META := preload("res://scripts/static_batcher.gd").KEEP_META
 ## Principi del nom dels materials de tela que poden fer de bandera.
-const CLOTH: Array[String] = ["Cloth", "Capote", "CdeBanner", "TecBanner", "ScoStripe"]
+const CLOTH: Array[String] = ["Cloth", "Capote", "CdeBanner", "TecBanner", "ScoStripe", "Velvet", "TexCloth"]
+## Teles que no pengen d'una vora (tendes, tendals, lones, cortines): s'inflen
+## suaument amb sway_mode 3, sense separar-les de la peça.
+const BILLOW: Array[String] = ["Tarp", "Canvas", "SackCloth", "Hide", "Parasol", "Awning", "Canopy", "Cloth", "Ticking", "Blanket", "Linen", "Burlap", "CaosTela"]
+const BILLOW_STRENGTH := 0.05
+const BILLOW_SPEED := 1.42
+const DONE_META := &"flagwind_done"
 ## Materials dels emblemes cosits o pintats a la tela.
-const INK: Array[String] = ["CdeWhite", "Brass", "GlazeTurquoise", "ScoGreen", "CapoteRed", "ClothWhite", "HordeBlood", "PaintWhite"]
+const INK: Array[String] = ["CdeWhite", "Brass", "GlazeTurquoise", "ScoGreen", "CapoteRed", "ClothWhite", "HordeBlood", "HordeRed", "PaintWhite"]
 const MIN_WIDTH := 0.35
 const MIN_HEIGHT := 0.45
 ## Gruix màxim del drap amb els plecs, respecte de l'amplada.
@@ -41,9 +47,41 @@ static func animate(node: Node3D) -> int:
 	var found := 0
 	for raw in node.find_children("*", "MeshInstance3D", true, false):
 		var mi := raw as MeshInstance3D
-		if mi.mesh is ArrayMesh and not mi.has_meta(KEEP_META):
+		if mi.mesh is ArrayMesh and not mi.has_meta(KEEP_META) and not mi.has_meta(DONE_META):
 			found += _animate_mesh(mi)
+			_billow(mi)
+			mi.set_meta(DONE_META, true)
 	return found
+
+
+## Oneja suaument les teles que no han passat la prova de drap penjat
+## (carcasses de tenda, tendals horitzontals...): només canvia el material.
+static func _billow(mi: MeshInstance3D) -> void:
+	for i in mi.mesh.get_surface_count():
+		var mat := mi.get_active_material(i) as ShaderMaterial
+		if mat == null:
+			continue
+		var path := String(mat.shader.resource_path)
+		if not ("hero_pbr" in path or "caos_tela" in path):
+			continue
+		var mode = mat.get_shader_parameter("sway_mode")
+		if mode != null and int(mode) == 3:
+			continue
+		var worn := String(mat.resource_name)
+		if not BILLOW.any(func(w: String) -> bool: return w in worn):
+			continue
+		mi.set_surface_override_material(i, _billow_material(mat))
+
+
+static var _billow_cache: Dictionary = {}
+
+
+static func _billow_material(mat: ShaderMaterial) -> Material:
+	var key := mat.get_instance_id()
+	if not _billow_cache.has(key):
+		_billow_cache[key] = PbrShaderMaterial.variant(mat, {
+			"sway_mode": 3, "sway_strength": BILLOW_STRENGTH, "sway_speed": BILLOW_SPEED})
+	return _billow_cache[key]
 
 
 static func _animate_mesh(mi: MeshInstance3D) -> int:
@@ -90,7 +128,12 @@ static func _moving(mat: Material, flag: Dictionary) -> Material:
 
 static func _name(mesh: ArrayMesh, surface: int) -> String:
 	var mat := mesh.surface_get_material(surface)
-	return mat.resource_name.trim_prefix(CityMaterialLibrary.PREFIX) if mat != null else ""
+	if mat == null:
+		return ""
+	var text := mat.resource_name
+	for prefix: String in [CityMaterialLibrary.PREFIX, "MAT_Rv", "MAT_"]:
+		text = text.trim_prefix(prefix)
+	return text
 
 
 static func _is(list: Array[String], text: String) -> bool:

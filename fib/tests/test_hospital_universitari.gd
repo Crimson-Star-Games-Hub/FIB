@@ -200,7 +200,8 @@ func test_terra_lliure_flag_waves_like_the_others() -> void:
 	for asset: String in ["HUT_Bandera", "HUT_BanderaTerrat"]:
 		var root := Node3D.new()
 		track(root)
-		var node := CityKit.spawn(root, asset, Vector3.ZERO, 0.0, false)
+		var node := CityKit.make(asset)
+		root.add_child(node)
 		assert_eq(FlagWind.animate(node), 1, "%s ha de tenir un drap que es mou" % asset)
 		var cloth := node.find_child("Drap", true, false) as MeshInstance3D
 		assert_true(cloth != null, "%s no té drap" % asset)

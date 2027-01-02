@@ -1,5 +1,6 @@
 class_name HeroExtraAssets
 extends RefCounted
+const AMBIENT_FX := preload("res://scripts/ambient_fx.gd")
 ## Carregador dels assets HERO (`assets/models/hero_extra/`): armes cos a mà,
 ## terminal de l'Inhibidor, llar Art Deco, teles amb plecs, males herbes,
 ## papers, cables, planxa repenjada, portes (fusta, gran, metàl·lica i
@@ -129,4 +130,7 @@ static func spawn(parent: Node, asset: String, pos: Vector3, yaw_deg: float = 0.
 		var aabb := MansionAssets.local_aabb(inst)
 		if aabb.size.length_squared() > 0.0001:
 			PropCollision.add_for_prop(wrapper, aabb, display)
+	# Teles (HE_TarpFold...) i llars onejen/cremen com la resta de kits; el
+	# foc de la llar el gestiona AmbientLife, que hi afegeix brases a mà.
+	AMBIENT_FX.attach_piece(wrapper, display, asset != "hearth")
 	return wrapper

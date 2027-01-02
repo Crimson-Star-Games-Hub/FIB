@@ -1,5 +1,6 @@
 class_name MansionAssets
 extends RefCounted
+const AMBIENT_FX := preload("res://scripts/ambient_fx.gd")
 ## Carregador únic dels assets hero fets a Blender. Originalment només cobria
 ## la mansió Art Deco (`assets/models/mansion_hero/`); ara també carrega els kits
 ## Brutalista/Racionalista de l'Hospital (`hospital_brutalist/`), l'Ajuntament
@@ -432,6 +433,7 @@ static func _spawn_from(parent: Node, path: String, display_name: String, pos: V
 			PropCollision.add_for_prop(wrapper, aabb, display_name)
 	if kit != &"":
 		LootPropCatalog.attach(wrapper, kit, asset)
+	AMBIENT_FX.attach_piece(wrapper, display_name)
 	return wrapper
 
 

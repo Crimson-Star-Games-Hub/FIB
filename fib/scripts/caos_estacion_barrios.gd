@@ -7,6 +7,7 @@ const MATERIALS := preload("res://scripts/caos_facade_materials.gd")
 const MESH := preload("res://scripts/caos_facade_mesh.gd")
 const STONE := preload("res://scripts/caos_stonework.gd")
 const SCRAP := preload("res://scripts/caos_scrap.gd")
+const CAMP_FIRE := preload("res://scripts/camp_fire.gd")
 
 const NAVES := preload("res://scripts/caos_estacion_naves.gd")
 
@@ -162,7 +163,9 @@ func _corrales(root: Node3D) -> void:
 	_b.raso("barrel", Vector3(-15.2, 0.0, 40.8), 0.0, 1.0, true, "BarrilCorral", node)
 	_b.raso("rubble", Vector3(-41.6, 0.0, 32.4), 15.0, 0.9, false, "RunaCorral", node)
 	_b.camp("fire_pit", Vector3(-27.0, 0.0, 31.3), 15.0, 0.9, false, "BraserCorral", node)
-	_light(node, "LlumBraserCorral", Vector3(-27.0, 1.1, 31.3), Color(1.0, 0.5, 0.22), 2.1, 9.0)
+	CAMP_FIRE.add_light(node, Vector3(-27.0, 1.1, 31.3), Color(1.0, 0.5, 0.22), 2.1, 9.0, false, false, 4.2, "LlumBraserCorral")
+	CAMP_FIRE.add_flame(node, Vector3(-27.0, 0.35, 31.3), 0.9, 4.2, "FlamaBraserCorral")
+	CAMP_FIRE.add_particles(node, Vector3(-27.0, 0.35, 31.3), 1.0, true)
 	await _b.respira()
 
 

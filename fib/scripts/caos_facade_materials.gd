@@ -138,7 +138,7 @@ static func pieces() -> Dictionary:
 		&"formigo": _tinted(&"concrete", "MAT_CaosFormigo", 0.90),
 		&"metall": _tinted(&"paint_white", "MAT_CaosMetall", 0.45),
 		&"xapa": _tinted(&"paint_white", "MAT_CaosXapa", 0.42),
-		&"tela": _tinted(&"fabric", "MAT_CaosTela", 0.95),
+		&"tela": _tela(),
 		&"llauto": _deco(&"gold", "MAT_CaosLlauto", Color(0.86, 0.64, 0.27), 0.28),
 		&"granit": _deco(&"marble", "MAT_CaosGranit", Color(0.10, 0.10, 0.12), 0.22),
 		&"vidre": GlassMaterial.window(Color(0.10, 0.13, 0.13), 0.55),
@@ -150,11 +150,23 @@ static func pieces() -> Dictionary:
 	out[&"menut"] = out[&"obra"]
 	for key: StringName in [&"metall", &"xapa"]:
 		(out[key] as StandardMaterial3D).normal_scale = METAL_RELIEF
-	(out[&"tela"] as StandardMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
 	(out[&"vidre"] as Material).resource_name = "MAT_CaosVidre"
 	(out[&"llum"] as Material).resource_name = "MAT_CaosLlum"
 	_shared[&"pieces"] = out
 	return out
+
+
+## La tela oneja amb el vent (shaders/caos_tela.gdshader): sense això els
+## tendals, faldons i roba estesa de Caos eren papers enganxats.
+static func _tela() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/caos_tela.gdshader")
+	var path := "res://assets/materials/ambientcg/fabric019/fabric019_color.jpg"
+	if ResourceLoader.exists(path):
+		mat.set_shader_parameter("albedo_tex", load(path))
+	mat.set_shader_parameter("texture_scale", 1.2)
+	mat.resource_name = "MAT_CaosTela"
+	return mat
 
 
 static func _tinted(id: StringName, mat_name: String, roughness: float) -> StandardMaterial3D:

@@ -99,7 +99,7 @@ func _posa(nom: String, pos: Vector3, gir: float, opcions: Dictionary) -> void:
 		CityKit.paint(node, opcions["pinta"])
 	if opcions.has("colors"):
 		CityKit.vary(node, opcions["colors"])
-	if depth < FLAG_BAND and not nom.begins_with("RV_"):
+	if depth < FLAG_BAND:
 		FlagWind.animate(node)
 	for raw in node.find_children("*", "GeometryInstance3D", true, false):
 		var mi := raw as GeometryInstance3D

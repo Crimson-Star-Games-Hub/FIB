@@ -1,5 +1,6 @@
 class_name ReservaAssets
 extends RefCounted
+const AMBIENT_FX := preload("res://scripts/ambient_fx.gd")
 ## Carregador del kit de reserva (`assets/models/reserva/`): peces fetes per
 ## avançat que encara no són a cap escena. El catàleg surt de les fitxes que
 ## escriu `reserva_source/build_reserva.py`. Guia: «Assets de reserva.md».
@@ -76,6 +77,7 @@ static func spawn(parent: Node, id: String, pos: Vector3, yaw_deg: float = 0.0,
 	wrapper.set_meta(&"fib_asset", true)
 	if collide:
 		PropCollision.add_for_prop(wrapper, MansionAssets.local_aabb(inst), id)
+	AMBIENT_FX.attach_piece(wrapper, id)
 	return wrapper
 
 
