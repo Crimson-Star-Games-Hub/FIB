@@ -1,3 +1,5 @@
+# ATENCIÓ: generador antic del kit. Els models refets surten de build_raso_pilot.py
+# i dels altres pilot_*.py; no executis aquest sencer per sobreescriure'ls.
 """Kit Brutalista/Racionalista d'El Raso, la gasolinera i el Motel.
 
 Genera tots els assets amb Blender (script procedimental, sense Tripo3D) cap a

@@ -1,3 +1,5 @@
+# ATENCIÓ: generador antic. Només és vàlid per als danys de paret i la runa de
+# guix; no s'ha de tornar a executar per a la resta (vegeu furniture_source/README.md).
 """Kit Brutalista/Racionalista per a les cases dels veïns d'El Raso.
 
 Reutilitza `mansion_builder_lib` (bisells dirigits, torns, barres, màscares de

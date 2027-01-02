@@ -1,3 +1,5 @@
+# ATENCIÓ: generador antic. No s'ha de tornar a executar: el kit actual surt de
+# furniture_source/ i raso_brutalist_source/pilot_*.py.
 """Kit d'assets hero de l'Esglesia de El Raso (Brutalista / Racionalista).
 
 Reutilitza `mansion_builder_lib` (bisells dirigits, torns, barres, mascares de

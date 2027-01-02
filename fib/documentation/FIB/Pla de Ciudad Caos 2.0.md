@@ -20,7 +20,7 @@ Que qualsevol que conegui Múrcia la reconegui, i que qui no la conegui hi vegi 
 
 ### Relació amb el pla gràfic
 
-El *Pla gràfic realista i optimitzat* (branca `claude/game-graphics-upgrade-447728`) només preveu Ciudad Caos com a **última zona de la Fase 7**: millorar-ne materials, llum, geometria i vestit. No en canvia l'arquitectura. Aquest pla ocupa el lloc d'aquella línia i n'aprofita les eines: façanes modulars, terres barrejats, materials calibrats i pressupostos.
+Els plans gràfics anteriors (branca `claude/game-graphics-upgrade-447728`) només preveien Ciudad Caos com a **última zona de la Fase 7**: millorar-ne materials, llum, geometria i vestit. No en canvien l'arquitectura. Aquest pla ocupa el lloc d'aquella línia i n'aprofita les eines: façanes modulars, terres barrejats, materials calibrats i pressupostos.
 
 ## 2. Què falla avui
 

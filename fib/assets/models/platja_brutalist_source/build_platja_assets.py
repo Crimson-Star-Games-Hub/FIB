@@ -1,3 +1,5 @@
+# ATENCIÓ: generador antic. No s'ha de tornar a executar per als models refets;
+# només en queden els pins, el matoll, la foguera, la runa i les dunes A/B.
 """Kit d'assets hero de la Platja del Naufragi (Brutalista / Racionalista).
 
 Reutilitza `mansion_builder_lib` (bisells dirigits, torns, barres, mascares de

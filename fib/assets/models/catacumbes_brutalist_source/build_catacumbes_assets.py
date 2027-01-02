@@ -1,3 +1,5 @@
+# ATENCIÓ: generador antic. No s'ha de tornar a executar: el kit actual surt de
+# furniture_source/ i raso_brutalist_source/pilot_*.py.
 """Kit Brutalista/Racionalista de les Catacumbes de l'Esglesia de El Raso.
 
 Reutilitza `mansion_builder_lib` (bisells, torns, barres, mascares de vertex i

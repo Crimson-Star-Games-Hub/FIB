@@ -23,5 +23,9 @@ blender --background --python build_furniture.py -- CB_Bed BH_Stool
 
 Els materials `MAT_Fn*` són a `scripts/furniture_material_library.gd`.
 
-Els generadors antics (`casa_brutalist_source/`, `hospital_brutalist_source/`) només són vàlids
-per als danys de paret, la runa de guix i `BH_StripWindow`: no s'han de tornar a executar per a la resta.
+## Obra, sales i generadors antics
+
+- **Obra i sales dels kits:** es generen amb `../raso_brutalist_source/pilot_*.py` (cases, teulades, fàbriques, ajuntament, portes, església, catacumbes, clavegueram, búnquer, platja, vaixell, motel, mercat, interiors de la mansió i del motel, etc.). El punt d'entrada d'El Raso és `../raso_brutalist_source/build_raso_pilot.py -- <peça>`.
+- **Mansió Art Deco:** `furn_deco.py`, `furn_deco_home.py`, `../raso_brutalist_source/pilot_mansion_inside.py` i `pilot_deco_kit.py`.
+- **No s'han de tornar a executar sencers els generadors antics:** `ajuntament_brutalist_source/`, `bunker_brutalist_source/`, `casa_brutalist_source/`, `catacumbes_brutalist_source/`, `church_brutalist_source/`, `clavegueram_brutalist_source/`, `factories_brutalist_source/`, `hospital_brutalist_source/`, `mansion_hero_source/`, `platja_brutalist_source/` i `raso_brutalist_source/build_raso_assets.py`; sobreescriurien els models refets.
+- **Excepcions que encara surten de generadors antics:** `CB_WallPeel`, `CB_WallMold`, `CB_WallBrickPatch`, `CB_WallCrack` i `CB_PlasterRubble` (cases); `BH_StripWindow` (hospital); `BK_ControlTerminal` (búnquer; l'àlies `terminal` fa servir `HE_ControlTerminal`); i de `platja_brutalist_source/build_platja_assets.py` els pins, el matoll, la foguera, la runa i les dunes A/B (l'escena no els fa servir).
