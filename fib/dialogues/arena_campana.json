@@ -1,0 +1,26 @@
+{
+  "_review": {"state": "pending", "zone": "altres", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "arena_campana",
+  "display_name": "Campana de l'arena",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "narrador",
+      "text": "Una campana d'escola penjada d'un ferro. La corda és negra de tantes mans. A l'altra banda de la barrera, alguna cosa respira a poc a poc.",
+      "text_variants": [
+        {"condition": {"flag": "arena_guanyada", "value": true}, "text": "La corda s'ha quedat immòbil. Algú ha començat a cobrar per veure on va caure l'ós."}
+      ],
+      "choices": [
+        {"label": "Tocar la campana.", "condition": {"all": [{"flag": "gesta_horda_iniciada", "value": true}, {"flag": "arena_oberta", "value": false}]}, "effects": [{"flag": "arena_oberta"}], "next": "toca"},
+        {"label": "No tocar-la.", "next": null}
+      ]
+    },
+    "toca": {
+      "speaker": "narrador",
+      "text": "La gent deixa la cua de l'aigua i corre cap a la barrera. Per primera vegada en tot el dia, ningú no mira el bidó.",
+      "choices": [
+        {"label": "Entrar-hi.", "next": null}
+      ]
+    }
+  }
+}

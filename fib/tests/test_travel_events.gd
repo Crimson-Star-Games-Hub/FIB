@@ -57,6 +57,13 @@ func _fake(from: StringName, to: StringName, mode: StringName) -> Journey:
 	return out
 
 
+func _stops(journey: Journey) -> Array[String]:
+	var out: Array[String] = []
+	for stop: Dictionary in TravelEvents.draw(journey):
+		out.append(stop["id"])
+	return out
+
+
 func _effects_of(event: Dictionary) -> Array:
 	var out: Array = []
 	for node: Dictionary in event["nodes"].values():
@@ -64,6 +71,29 @@ func _effects_of(event: Dictionary) -> Array:
 		for choice: Dictionary in node.get("choices", []):
 			out.append_array(choice.get("effects", []))
 	return out
+
+
+## Pel port sempre es passa per davant de la venta; un cop ho saps, ja no hi ha avís.
+func test_the_road_to_granada_always_passes_the_inn() -> void:
+	const ID := "venta_del_port"
+	var journey := _fake(&"ciudad_caos", &"granada", Journey.CARAVAN)
+	assert_false(_stops(journey).has(ID), "Abans del setge, la casa és una casa més")
+	DialogueManager.set_flag(DialogueManager.MAYOR_AMBUSH_FLAG, true)
+	assert_eq(_stops(journey), [ID] as Array[String], "Hi és sempre, i sola")
+	assert_eq(_stops(_fake(&"granada", &"ciudad_caos", Journey.CARAVAN)), [ID] as Array[String], "De tornada també")
+	assert_false(_stops(_fake(&"ciudad_caos", &"zaragoza", Journey.CARAVAN)).has(ID), "Cap a un altre lloc no s'hi passa")
+	DialogueManager.set_flag(DialogueManager.MAYOR_NEWS_FLAG, true)
+	assert_false(_stops(journey).has(ID))
+
+
+func test_stopping_halfway_leaves_you_and_the_car_there() -> void:
+	DialogueManager.set_flag(DialogueManager.MAYOR_AMBUSH_FLAG, true)
+	var journey := _drive()
+	assert_true(journey != null)
+	journey.divert(PDATA.LOCATION_VENTA)
+	assert_eq(journey.to, PDATA.LOCATION_VENTA)
+	assert_eq(GameState.vehicles.place(CAR), "venta_contador", "El cotxe es queda a l'era")
+	assert_gt(GameState.vehicles.litres(CAR), 0.0, "La meitat del combustible no s'ha gastat")
 
 
 # --- Els textos ------------------------------------------------------------------
@@ -78,6 +108,14 @@ func test_every_event_is_well_formed() -> void:
 			assert_true(mode in MODES, "%s: el mitjà «%s» no existeix" % [id, mode])
 		for province: String in event.get("provinces", []):
 			assert_true(PDATA.PROVINCES.has(StringName(province)), "%s: la província «%s» no existeix" % [id, province])
+		for province: String in event.get("between", []):
+			assert_true(PDATA.PROVINCES.has(StringName(province)), "%s: la província «%s» no existeix" % [id, province])
+		for node: Dictionary in event["nodes"].values():
+			for choice: Dictionary in node.get("choices", []):
+				if choice.has("divert"):
+					var place := StringName(String(choice["divert"]))
+					assert_true(PDATA.is_far(place), "%s: només es pot parar en un lloc de la carretera" % id)
+					assert_false(Journey.WALK in event["modes"], "%s: a peu no s'hi desvia ningú" % id)
 		for effect: Dictionary in _effects_of(event):
 			for key: String in effect:
 				assert_true(key in EFFECTS, "%s: l'efecte «%s» no existeix" % [id, key])

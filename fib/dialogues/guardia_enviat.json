@@ -1,0 +1,75 @@
+{
+  "_review": {"state": "pending", "zone": "puerto", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "guardia_enviat",
+  "display_name": "Oficial de les illes",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Oficial de les illes",
+      "text": "El Cambista ha dit que vindries sol. Queda't a tres metres, si us plau. No és per tu. És per les dosis.",
+      "text_variants": [
+        {"condition": {"flag": "peca_entregada_guarda", "value": true}, "text": "Ja no cal que et quedis a tres metres."}
+      ],
+      "choices": [
+        {"label": "Aquí tens la clau.", "condition": {"all": [{"item": "clau_orbital", "min": 1}, {"flag": "peca_entregada_guarda", "value": false}]}, "next": "segur"},
+        {"label": "Què en fareu?", "condition": {"flag": "peca_entregada_guarda", "value": false}, "next": "que_fareu"},
+        {"label": "Qui va matar l'Alcalde?", "condition": {"all": [{"flag": "alcalde_emboscat", "value": true}, {"flag": "peca_entregada_guarda", "value": false}]}, "next": "alcalde"},
+        {"label": "Me'n vaig.", "next": null}
+      ]
+    },
+    "que_fareu": {
+      "speaker": "Oficial de les illes",
+      "text": "Netejar. Els mutants havien de durar trenta anys i en fa cent cinquanta. Els meus avis van néixer en un passadís, esperant. Els meus fills també.\n\nEls canons són de precisió. Ho diu el manual, i el manual l'hem llegit molts cops.",
+      "choices": [
+        {"label": "I el relé de Morón? Sense relé, qui corregeix el tret?", "condition": {"any": [{"flag": "peca_entregada_tecnat", "value": true}, {"flag": "salma_estela_fet", "value": true}]}, "next": "rele"},
+        {"label": "I la gent que viu entre els mutants?", "next": "gent"},
+        {"label": "Tornem enrere.", "next": "greeting"}
+      ]
+    },
+    "rele": {
+      "speaker": "Oficial de les illes",
+      "text": "...\n\nEl manual no parla de cap relé.",
+      "choices": [
+        {"label": "Potser hauríeu de mirar-ho.", "next": "greeting"},
+        {"label": "Me'n vaig.", "next": null}
+      ]
+    },
+    "gent": {
+      "speaker": "Oficial de les illes",
+      "text": "A les illes ens van ensenyar que no en quedava.\n\nFa tres dies que soc en aquest moll. Una dona m'ha portat peix.",
+      "choices": [
+        {"label": "I així i tot?", "next": "aixi"},
+        {"label": "Me'n vaig.", "next": null}
+      ]
+    },
+    "aixi": {
+      "speaker": "Oficial de les illes",
+      "text": "I així i tot tinc una ordre, i quaranta mil persones sota terra que es mengen el que fan créixer sota un llum. Els trets són de precisió.",
+      "choices": [
+        {"label": "Tornem enrere.", "next": "greeting"}
+      ]
+    },
+    "alcalde": {
+      "speaker": "Oficial de les illes",
+      "text": "Un desertor. Va sortir de les illes amb tres codis al cap i una llista de noms. La màquina que el va trobar no sap odiar: li van dir que recuperés un objecte i que no deixés testimoni.\n\nJo el coneixia de vista. Feia trampes a cartes.",
+      "choices": [
+        {"label": "Tornem enrere.", "next": "greeting"}
+      ]
+    },
+    "segur": {
+      "speaker": "Oficial de les illes",
+      "text": "Quan te l'agafi, ja no es podrà aturar. T'ho he de dir: és al protocol. Si tens ningú al continent, digues-li que apagui els llums.",
+      "choices": [
+        {"label": "Agafa-la.", "condition": {"item": "clau_orbital", "min": 1}, "effects": [{"take_item": "clau_orbital", "count": 1}, {"flag": "peca_entregada_guarda"}, {"flag": "final_guarda_actiu"}, {"faction_relation": {"faction": "tecnat_al_andalus", "delta": -100}}, {"faction_relation": {"faction": "guardia_atlantica", "delta": 100, "cap": 100}}], "next": "lliurament"},
+        {"label": "No. Me la quedo.", "next": null}
+      ]
+    },
+    "lliurament": {
+      "speaker": "Oficial de les illes",
+      "text": "Rebuda. Hora local, les que siguin.\n\nAra mira cap amunt, si vols. Jo no ho faré: diuen que fa mal als ulls.",
+      "choices": [
+        {"label": "Mirar el cel.", "action": "epilogue", "epilogue": "final_guarda"}
+      ]
+    }
+  }
+}

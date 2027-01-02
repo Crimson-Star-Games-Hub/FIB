@@ -64,6 +64,8 @@ const EPILOGUES := {
 
 
 static func epilogue_title(id: StringName) -> String:
+	if WarChronicles.has(id):
+		return WarChronicles.title(id)
 	var entry: Variant = EPILOGUES.get(id, null)
 	if entry is Dictionary:
 		return String((entry as Dictionary).get("title", ""))
@@ -71,6 +73,8 @@ static func epilogue_title(id: StringName) -> String:
 
 
 static func epilogue_body(id: StringName) -> String:
+	if WarChronicles.has(id):
+		return WarChronicles.body(id)
 	var entry: Variant = EPILOGUES.get(id, null)
 	if entry is Dictionary:
 		return String((entry as Dictionary).get("body", ""))
@@ -177,6 +181,9 @@ static func epilogue_bonus_paragraphs(id: StringName, flags: Dictionary) -> Arra
 
 
 static func epilogue_full_body(id: StringName, flags: Dictionary, away := false) -> String:
+	if WarChronicles.has(id):
+		# La guerra no és cap notícia d'El Raso: s'hi és, o la porta el riu.
+		return "\n\n".join(PackedStringArray([WarChronicles.body(id, flags)] + WarChronicles.extras(id, flags)))
 	var body := epilogue_body(id)
 	if body.is_empty():
 		return ""

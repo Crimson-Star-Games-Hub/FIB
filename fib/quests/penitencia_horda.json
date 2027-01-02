@@ -1,0 +1,13 @@
+{
+  "id": "penitencia_horda",
+  "name": "Vuit hores de vidre",
+  "description": "El predicador només porta davant del Vicari qui ha passat vuit hores de genolls al pla de vidre de Zona Cero. Sense beure.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "baixar_zona_cero", "xp": 300, "description": "Compleix la penitència al pla de vidre de Zona Cero, a M-Zero", "type": "flag", "target": "penitencia_feta", "value": true}
+  ],
+  "rewards": {"xp": 100, "vaines": 0},
+  "start_on_flag": "penitencia_iniciada",
+  "reward_giver": "mzero_predicador",
+  "reward_giver_name": "Predicador del Purgatorio, a la Monumental"
+}

@@ -1,0 +1,33 @@
+{
+  "_review": {"state": "pending", "zone": "carretera", "origin_author": "", "origin_since": "2027-01-02", "by": "", "date": "", "notes": ""},
+  "npc_id": "alcalde_rastre",
+  "display_name": "La porta de la venta",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "narrador",
+      "text": "Té set forats a la camisa. Tots per davant.\n\nS'ha cordat l'americana. L'arma li descansa a la falda, i el canó és blau d'haver estat roent massa estona.",
+      "choices": [
+        {"label": "Mirar la bossa.", "next": "bossa"},
+        {"label": "Mirar cap on mira ell.", "next": "vista"},
+        {"label": "Deixar-lo.", "effects": [{"flag": "alcalde_vist"}], "next": null}
+      ]
+    },
+    "vista": {
+      "speaker": "narrador",
+      "text": "La carretera, sencera, d'un cap a l'altre del port. Ningú no hauria pogut acostar-s'hi sense que ell el veiés.\n\nEl rellotge de la butxaca encara va.",
+      "choices": [
+        {"label": "Mirar la bossa.", "next": "bossa"},
+        {"label": "Deixar-lo.", "effects": [{"flag": "alcalde_vist"}], "next": null}
+      ]
+    },
+    "bossa": {
+      "speaker": "narrador",
+      "text": "Un sol tall net, pel costat. Les monedes hi són totes. El menjar també. A dins hi ha un buit de la mida d'un puny, amb la forma ben marcada a la roba, d'haver-hi portat una cosa pesant molts dies.\n\nAl folre hi ha enganxat un tros de precinte: «ZEM-056».",
+      "choices": [
+        {"label": "Mirar cap on mira ell.", "next": "vista"},
+        {"label": "Deixar-lo.", "effects": [{"flag": "alcalde_vist"}], "next": null}
+      ]
+    }
+  }
+}

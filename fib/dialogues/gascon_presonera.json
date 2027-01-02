@@ -1,0 +1,26 @@
+{
+  "_review": {"state": "pending", "zone": "zaragoza", "origin_author": "", "origin_since": "2027-01-02", "by": "", "date": "", "notes": ""},
+  "npc_id": "gascon_presonera",
+  "display_name": "Capitana Gascón",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Capitana Gascón",
+      "text": "Ahir van voler engreixar la segona pala amb llard. Amb llard.\n\nM'han deixat sortir de la cambra perquè els ho impedís. Així que ja ho veus: aquí mano una mica.",
+      "text_variants": [
+        {"condition": {"flag": "presa_decisio", "value": "purga"}, "text": "Han parat les tres. Diuen que el silenci és sagrat.\n\nJo només hi sento els coixinets, que es rovellen."}
+      ],
+      "choices": [
+        {"label": "Et tracten bé?", "next": "tracte"},
+        {"label": "He de marxar.", "next": null}
+      ]
+    },
+    "tracte": {
+      "speaker": "Capitana Gascón",
+      "text": "Em donen aigua. Molta. La miren mentre me la bec, com si els ensenyés alguna cosa.\n\nEl meu fill encara fa el torn de nit. No li parlen, però tampoc no li peguen.",
+      "choices": [
+        {"label": "Cuida't.", "next": null}
+      ]
+    }
+  }
+}

@@ -3,9 +3,14 @@
   "npc_id": "carlos",
   "drone_topic": "evasiu",
   "display_name": "Carlos",
-  "other_topic": {"label": "Qui ets, de veritat?", "condition": {"flag": "alcalde_marxat", "value": true}, "next": "passat"},
+  "other_topic": [
+	{"label": "Qui ets, de veritat?", "condition": {"flag": "alcalde_marxat", "value": true}, "next": "passat"},
+	{"label": "Has sabut res de l'Alcalde?", "condition": {"all": [{"flag": "alcalde_marxat", "value": true}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_emboscat", "value": false}]}, "next": "alcalde_espera"},
+	{"label": "Has sabut res de l'Alcalde?", "condition": {"all": [{"flag": "alcalde_emboscat", "value": true}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_vist", "value": false}, {"flag": "carlos_sap_alcalde", "value": false}]}, "next": "alcalde_paper"}
+  ],
   "start_node": "esperant",
   "condition_start": [
+	{"condition": {"all": [{"flag": "alcalde_emboscat", "value": true}, {"flag": "alcalde_vist", "value": true}, {"flag": "carlos_sap_alcalde", "value": false}, {"flag": "alcalde_mort", "value": false}]}, "node": "alcalde_trobat"},
 	{"condition": {"flag": "successio_resolta", "value": true}, "node": "successio_post"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "carlos"}, {"flag": "assalt_camp_guanyat", "value": true}]}, "node": "successio_carlos_victoria"},
 	{"condition": {"all": [{"flag": "successio_candidat", "value": "carlos"}, {"flag": "successio_carlos_sargento", "value": true}]}, "node": "successio_carlos_ordre"},
@@ -37,6 +42,12 @@
 	{"condition": {"flag": "alcalde_atacat", "value": true}, "node": "ressentiment"}
   ],
   "nodes": {
+	"alcalde_trobat": {"no_drone_topic": true, "speaker": "Carlos", "text": "Fas cara de venir del port.", "choices": [{"label": "És mort. A la Venta del Contador.", "effects": [{"flag": "carlos_sap_alcalde"}, {"xp": 80}], "next": "alcalde_com"}, {"label": "No, res.", "next": "alcalde_res"}]},
+	"alcalde_res": {"no_drone_topic": true, "speaker": "Carlos", "text": "Ja.\n\nQuan vulguis dir-m'ho, digues-m'ho de pressa.", "choices": [{"label": "Adéu.", "next": null}]},
+	"alcalde_com": {"no_drone_topic": true, "speaker": "Carlos", "text": "...\n\nQuants eren?", "choices": [{"label": "Quatre màquines. En va tombar tres. I no li van robar els diners.", "next": "alcalde_ells"}, {"label": "No ho sé.", "next": "alcalde_ells"}]},
+	"alcalde_espera": {"no_drone_topic": true, "speaker": "Carlos", "text": "Encara no. Fa nit a la Venta del Contador, al port. D'allà m'ha d'enviar un paper amb la primera caravana que baixi.\n\nNo és home de perdre papers.", "effects": [{"discover_location": "venta_contador"}], "choices": [{"label": "Ja m'ho diràs.", "next": null}]},
+	"alcalde_paper": {"no_drone_topic": true, "speaker": "Carlos", "text": "La caravana ha baixat. El paper, no.\n\nL'havia d'enviar des de la Venta del Contador, al port. I el traginer no m'ha mirat a la cara quan li ho he demanat.\n\nJo no em puc moure d'aquí. Tu sí.", "effects": [{"discover_location": "venta_contador"}, {"flag": "alcalde_noticia"}], "choices": [{"label": "Hi pujaré.", "next": null}]},
+	"alcalde_ells": {"no_drone_topic": true, "speaker": "Carlos", "text": "Tres. Encara tenia bon pols.\n\nDeu anys mirant al cel cada cop que sortíem a pixar. Jo li deia que ja no vindrien. Ell em deia que dormís amb les botes posades.\n\nHi enviaré dos homes amb una manta. Ningú més no n'ha de saber res, entesos? Si la gent sap que no tornarà, demà tindré quatre alcaldes.", "choices": [{"label": "Entesos.", "next": null}]},
 	"esperant": {
 	  "speaker": "Carlos",
 	  "text": "L'Alcalde t'està esperant.\n\nPassa, però no el facis esperar. I no toquis res.",

@@ -31,6 +31,7 @@ func _init() -> void:
 		_sala("Barrio de la Corrala", [42.5, 57.0, 14.6, 55.0], "La Corrala", "street", "Cases on viuen els de la Horda."),
 	], MAP_BLOCKS)
 	default_arrival = &"m_zero_monumental_from_m_zero"
+	people = "res://scripts/m_zero_spawner.gd"
 	arrivals = {
 		"m_zero_monumental_from_m_zero": {"position": Vector3(0.0, 0.2, 57.0), "yaw": 0.0},
 		"m_zero_monumental_from_metro": {"position": Vector3(24.0, 0.2, 53.4), "yaw": PI},

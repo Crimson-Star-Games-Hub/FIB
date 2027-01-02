@@ -13,8 +13,10 @@ extends "res://scripts/ciutats/maqueta_world.gd"
 ##   VAQUES := [[x, z, gir], ...]       vaca morta, que topa
 ##   TAQUES := [[mena de `DecalLibrary`, x, z, ample, llarg, gir], ...]   taques a terra
 ##   RETOLS := [[text de `CaosSigns`, x, y, z, gir, ample], ...]          rètols de planxa
+##   PINTATS := [[text, x, y, z, gir, alçada de la lletra], ...]          lletres pintades a la paret
 ##   SOLIDS := [[x, y, z, ample, alt, fons], ...]    topalls invisibles dels models que no en porten
 ##   RECTA  := true                     sense corba: x i z són les del món (cal si hi ha un edifici)
+##   TREPITJAT := [[x0, x1, z0, z1]]    on no surt herba perquè hi passa gent
 ##   ESPLANADA := [x0, x1, z0, z1]      tros pla al costat de la carretera; només amb `RECTA`. El que la
 ##                                      base posa a tot arreu (murs, mates...) no hi entra
 
@@ -45,6 +47,8 @@ const FIRE_RANGE := 13.0
 const FIRE_ENERGY := 3.0
 const COW_BOX := Vector3(1.3, 0.75, 2.3)
 const STAIN_LIFT := 0.05
+const PAINT_PIXELS := 96
+const PAINT_COLOR := Color(0.36, 0.13, 0.08, 0.82)
 ## Sang vella, gairebé negra, i la que xopa el ventre obert de la vaca.
 const DRY_BLOOD := Color(0.30, 0.10, 0.08)
 const WOUND := Color(0.62, 0.02, 0.02)
@@ -71,6 +75,8 @@ func _ready() -> void:
 		SIGNS.place(self, signs, row[0], RoadTerrain.at(row[1], row[3], row[2]),
 			Basis(Vector3.UP, deg_to_rad(float(row[4]) + RoadTerrain.yaw_at(row[3]))), row[5])
 	signs.commit()
+	for row: Array in taula("PINTATS", []):
+		_pintat(row[0], RoadTerrain.at(row[1], row[3], row[2]), float(row[4]) + RoadTerrain.yaw_at(row[3]), row[5])
 	for row: Array in taula("SOLIDS", []):
 		_b.add_collision_box(self, Vector3(row[3], row[4], row[5]), RoadTerrain.at(row[0], row[2], row[1]))
 	_natura()
@@ -166,6 +172,23 @@ func _foc(pos: Vector3, mida: float) -> void:
 	CAMP_FIRE.add_flame(self, pos, mida, 3.0, "Flama")
 
 
+## Almagra sobre la calç, gastada per la pluja.
+func _pintat(text: String, pos: Vector3, gir: float, mida: float) -> void:
+	var label := Label3D.new()
+	label.name = "Pintat"
+	label.text = text
+	label.font_size = PAINT_PIXELS
+	label.pixel_size = mida / PAINT_PIXELS
+	label.outline_size = 0
+	label.modulate = PAINT_COLOR
+	label.shaded = true
+	label.double_sided = false
+	label.position = pos
+	label.rotation_degrees.y = gir
+	label.set_meta(&"sign_text", text)
+	add_child(label)
+
+
 func _vaca(pos: Vector3, gir: float) -> void:
 	var cow := RanchCowModel.new()
 	cow.name = "VacaMorta"
@@ -233,7 +256,7 @@ func _herba(root: Node3D, rng: RandomNumberGenerator) -> void:
 	var patches := FastNoiseLite.new()
 	patches.seed = 77
 	patches.frequency = 0.09
-	_paved = taula("TERRES", [])
+	_paved = (taula("TERRES", []) as Array) + (taula("TREPITJAT", []) as Array)
 	var entries: Array = []
 	for i in GRASS:
 		var side := -1.0 if rng.randf() < 0.5 else 1.0

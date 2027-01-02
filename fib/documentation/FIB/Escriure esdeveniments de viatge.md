@@ -39,6 +39,8 @@ Un esdeveniment del camí és **un fitxer JSON** a `fib/travel_events/`. El nom 
 | `hours` | Opcional. `[de, fins]`, per exemple `[20, 5]` per a la nit |
 | `condition` | Opcional. Qualsevol condició dels diàlegs (flag, relació, objecte...). Per a la nit fes servir `hours`, no `night` |
 | `escort` | Opcional. `true`: només surt anant d'escorta amb la caravana, i sempre primer |
+| `always` | Opcional. `true`: no va per sort. Mentre es compleixi la condició, surt sempre a mig camí, i sol |
+| `between` | Opcional. `[província, província]`: només en viatges entre aquestes dues, en qualsevol sentit |
 | `nodes` | Els textos. Sempre es comença per `inici` |
 
 ## El node
@@ -57,6 +59,7 @@ Un esdeveniment del camí és **un fitxer JSON** a `fib/travel_events/`. El nom 
 | `check` | Control d'atribut: si se supera va a `next`; si no, a `next_fail` |
 | `chance` | De 0 a 1. Com un control, però decideix la sort. El botó hi posa «arriscat» |
 | `next` | On porta. `null` és seguir el camí |
+| `divert` | Lloc on el viatge s'acaba abans d'hora (ha de tenir `global` a `LOCATIONS`). Amb vehicle, s'hi aparca i torna el combustible que faltava per gastar. Exemple: `venta_del_port` |
 
 ## Portar a una escena de carretera
 

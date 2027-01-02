@@ -191,12 +191,16 @@ def list_dialogues() -> list[dict]:
         "date": row["review"].get("date", ""),
         "count": row["count"],
         "kind": row["kind"],
+        "changed_count": len(row.get("changed") or {}),
+        "changed": sorted((row.get("changed") or {}).keys()),
     } for row in rows]
 
 
 def project(stem: str) -> dict:
     dlg = dr.load(dialogue_path(stem))
     rev = dr.review_of(dlg)
+    # Línies editades o noves des que es van revisar (buit si no està revisat).
+    changed = dr.changed_for(stem, dlg)
     names = display_names()
     base = {
         "id": stem,
@@ -219,8 +223,11 @@ def project(stem: str) -> dict:
                 "b_name": names.get(conv.get("b", ""), conv.get("b", "")),
                 "place": conv.get("place", ""),
                 "condition": conv.get("condition"),
-                "lines": [{"speaker": ln.get("speaker", ""), "text": ln.get("text", "")}
-                          for ln in conv.get("lines", []) if isinstance(ln, dict)],
+                "lines": [{"speaker": ln.get("speaker", ""), "text": ln.get("text", ""),
+                           "key": f"{conv.get('id', '?')}#{i}",
+                           "changed": f"{conv.get('id', '?')}#{i}" in changed}
+                          for i, ln in enumerate(conv.get("lines", []))
+                          if isinstance(ln, dict)],
             })
         return base
 
@@ -243,10 +250,13 @@ def project(stem: str) -> dict:
             "has_speaker": "speaker" in node,
             "text": node.get("text", ""),
             "has_text": "text" in node,
+            "text_changed": node_id in changed,
             "paragraph_speakers": node.get("paragraph_speakers"),
             "variants": [{"condition": v.get("condition"),
-                          "text": v.get("text", "")}
-                         for v in node.get("text_variants", []) or []
+                          "text": v.get("text", ""),
+                          "key": f"{node_id}#v{i}",
+                          "changed": f"{node_id}#v{i}" in changed}
+                         for i, v in enumerate(node.get("text_variants", []) or [])
                          if isinstance(v, dict)],
             "choices": choices,
             "structure": {k: v for k, v in node.items()
@@ -289,11 +299,26 @@ def edits_from_payload(payload: dict, dlg: dict) -> dict[tuple, str]:
     return edits
 
 
+def edited_line_keys(dlg: dict, edits: dict[tuple, str]) -> list[str]:
+    """Claus de línia (`dialogue_review.paragraph_lines`) dels camps editats."""
+    keys: list[str] = []
+    for path in edits:
+        if len(path) >= 3 and path[0] == "nodes" and path[2] == "text":
+            keys.append(str(path[1]))
+        elif len(path) >= 5 and path[0] == "nodes" and path[2] == "text_variants":
+            keys.append(f"{path[1]}#v{path[3]}")
+        elif len(path) >= 5 and path[0] == "conversations" and path[2] == "lines":
+            conv = (dlg.get("conversations") or [])[path[1]]
+            keys.append(f"{conv.get('id', '?')}#{path[3]}")
+    return keys
+
+
 def save_dialogue(stem: str, payload: dict) -> dict:
     path = dialogue_path(stem)
     raw = path.read_text(encoding="utf-8")
     dlg = json.loads(raw)
-    new_raw = apply_text_edits(raw, edits_from_payload(payload, dlg))
+    edits = edits_from_payload(payload, dlg)
+    new_raw = apply_text_edits(raw, edits)
     fd, tmp_name = tempfile.mkstemp(dir=path.parent, suffix=".tmp.json")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
@@ -303,8 +328,22 @@ def save_dialogue(stem: str, payload: dict) -> dict:
         if os.path.exists(tmp_name):
             os.unlink(tmp_name)
         raise
+    # Qui edita una línia des d'aquí l'ha revisada: la línia base s'actualitza
+    # només per a les línies desades (si el diàleg era revisat). Les edicions
+    # fetes fora de l'editor continuen sortint com a «per revisar».
+    if dr.review_of(json.loads(new_raw)).get("state") in ("reviewed", "locked"):
+        dr.accept_lines(stem, json.loads(new_raw), edited_line_keys(dlg, edits))
     errors, warnings = dr.validate(path)
     return {"ok": True, "errors": errors, "warnings": warnings}
+
+
+def accept_line(stem: str, key: str) -> dict:
+    """Marca una sola línia com a revisada (botó «✓ Línia revisada»)."""
+    path = dialogue_path(stem)
+    dlg = dr.load(path)
+    dr.accept_lines(stem, dlg, [key])
+    return {"ok": True, "key": key,
+            "changed": sorted(dr.changed_for(stem, dlg).keys())}
 
 
 def mark_dialogue(stem: str, state: str, by: str) -> dict:
@@ -312,8 +351,12 @@ def mark_dialogue(stem: str, state: str, by: str) -> dict:
     if state == "reviewed":
         dr._set_review_fields(path, state="reviewed", date=date.today().isoformat(),
                               **({"by": by} if by else {}))
+        dr.refresh_baseline(stem, dr.load(path))
     elif state == "pending":
         dr._set_review_fields(path, state="pending", date="", by="")
+        baseline = dr.load_baseline()
+        baseline.pop(stem, None)
+        dr.save_baseline(baseline)
     else:
         raise ValueError(f"estat no admès: {state}")
     dr.REGISTRY.write_text(dr.render_registry(), encoding="utf-8")
@@ -567,6 +610,9 @@ button:hover{border-color:var(--gold)}
 .item .nm{color:var(--gold)} .item .sub{font-size:12.5px;color:var(--dim)}
 .tag{font-size:11.5px;border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--dim)}
 .tag.reviewed{color:#9fc46a;border-color:#55663a}.tag.draft{color:#d8b45e}
+.tag.changed{color:#f2b8a0;border-color:#a04a3a;background:#3a1414}
+textarea.warnfield{border-color:#c05a3a;background:#241008}
+.lineok{font-size:12.5px;padding:4px 10px;margin-top:5px}
 #main{flex:1;min-width:0;padding:16px 36px 48px 22px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:13px 15px;margin-bottom:14px}
 .card h3{margin:0 0 8px;color:var(--gold);font-size:16px}
@@ -677,20 +723,38 @@ function renderList(){
     const item=el('div','item'+(current&&current.id===d.id?' sel':''));
     const nm=el('div','nm',d.name); const sub=el('div','sub',d.id+' · '+d.zone_label+' · '+d.count+' '+(d.kind==='conversations'?'converses':'nodes'));
     const tag=el('span','tag '+d.state,d.state);
-    nm.append(' ',tag); item.append(nm,sub);
+    nm.append(' ',tag);
+    if(d.changed_count)nm.append(' ',el('span','tag changed','⚠ '+d.changed_count+' per revisar'));
+    item.append(nm,sub);
     item.onclick=()=>openDlg(d.id);
     list.append(item);
   }
   $('#count').textContent=shown+' / '+all.length+' diàlegs';
 }
 function structText(obj){const ks=Object.keys(obj||{});return ks.length?('🔒 Estructura (no editable): '+ks.map(k=>k==='next'?('→ '+obj[k]):(k+'='+JSON.stringify(obj[k]))).join(' · ')):''}
-function addField(card,label,value,attrs,rows){
-  card.append(el('label','',label));
+function addField(card,label,value,attrs,rows,changedKey){
+  card.append(el('label','',(changedKey?'⚠ PER REVISAR (editada des de la revisió) · ':'')+label));
   const ta=el('textarea'); ta.value=value||''; if(rows)ta.rows=rows;
+  if(changedKey)ta.classList.add('warnfield');
   for(const k in attrs)ta.dataset[k]=attrs[k];
   ta.addEventListener('input',()=>dirty=true);
-  card.append(ta); return ta;
+  card.append(ta);
+  if(changedKey){
+    const b=el('button','lineok','✓ Línia revisada'); b.dataset.accept=changedKey;
+    card.append(b);
+  }
+  return ta;
 }
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-accept]');
+  if(!b||!current)return;
+  fetch('/api/line-reviewed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:current.id,key:b.dataset.accept})})
+  .then(r=>r.json()).then(d=>{
+    if(d.error){toast(d.error,true);return}
+    toast('✓ Línia «'+d.key+'» marcada com a revisada');
+    fetch('/api/dialogues').then(r=>r.json()).then(x=>{all=x.dialogues;renderList();openDlgSoft(current.id)});
+  });
+});
 function openDlg(id){
   if(dirty && !confirm('Tens canvis sense desar. Vols canviar de diàleg igualment?'))return;
   fetch('/api/dialogue?id='+encodeURIComponent(id)).then(r=>r.json()).then(d=>{
@@ -705,7 +769,7 @@ function openDlg(id){
         const card=el('div','card');
         card.append(el('h3','',c.id+' — '+c.a_name+' × '+c.b_name+(c.place?(' · '+c.place):'')));
         c.lines.forEach((ln,i)=>{
-          addField(card,(ln.speaker==='a'?c.a_name:ln.speaker==='b'?c.b_name:ln.speaker),ln.text,{kind:'convline',conv:c.id,line:i});
+          addField(card,(ln.speaker==='a'?c.a_name:ln.speaker==='b'?c.b_name:ln.speaker),ln.text,{kind:'convline',conv:c.id,line:i},0,ln.changed?ln.key:null);
         });
         if(c.condition)card.append(el('div','struct','🔒 Condició: '+JSON.stringify(c.condition)));
         m.append(card);
@@ -716,9 +780,9 @@ function openDlg(id){
         const head=el('h3','','node «'+n.id+'»');
         card.append(head);
         if(n.has_speaker)addField(card,'Parlant',n.speaker,{kind:'speaker',node:n.id},1);
-        if(n.has_text)addField(card,'Text',n.text,{kind:'text',node:n.id},Math.min(10,Math.max(3,n.text.split('\n').length)));
+        if(n.has_text)addField(card,'Text',n.text,{kind:'text',node:n.id},Math.min(10,Math.max(3,n.text.split('\n').length)),n.text_changed?n.id:null);
         n.variants.forEach((v,i)=>{
-          addField(card,'Variant si '+JSON.stringify(v.condition),v.text,{kind:'variant',node:n.id,var:i},3);
+          addField(card,'Variant si '+JSON.stringify(v.condition),v.text,{kind:'variant',node:n.id,var:i},3,v.changed?v.key:null);
         });
         n.choices.forEach((ch,i)=>{
           const box=el('div','choice');
@@ -951,6 +1015,13 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 self._json(200, mark_dialogue(stem, str(body.get("state", "")),
                                               str(body.get("by", ""))))
+            elif parsed.path == "/api/line-reviewed":
+                body = self._body()
+                stem = str(body.get("id", ""))
+                if not ID_RE.match(stem) or not dialogue_path(stem).exists():
+                    self._json(404, {"error": "diàleg no trobat"})
+                    return
+                self._json(200, accept_line(stem, str(body.get("key", ""))))
             elif parsed.path == "/api/todo":
                 body = self._body()
                 if body.get("action") == "add":
@@ -1020,6 +1091,20 @@ def self_test() -> int:
     out2 = apply_text_edits(raw, edits)
     assert json.loads(out2)["nodes"]["fi"]["text"] == "Fins aviat."
     assert "speaker" not in json.loads(out2)["nodes"]["fi"]
+    # Revisió per línia: editar un text d'un diàleg revisat marca només
+    # aquella línia; acceptar-la torna a deixar el fitxer net.
+    sample = {"nodes": {"a": {"text": "Hola.", "text_variants": [{"text": "Ei."}]},
+                        "b": {"text": "Adéu."}}}
+    base = dr.hashes_of(sample)
+    assert dr.compute_changed(sample, base) == {}
+    sample["nodes"]["a"]["text"] = "Hola, món."
+    assert dr.compute_changed(sample, base) == {"a": "editada"}
+    sample["nodes"]["b"]["text_variants"] = [{"text": "Adeu."}]
+    changed = dr.compute_changed(sample, base)
+    assert changed.get("b#v0") == "nova" and changed.get("a") == "editada"
+    assert edited_line_keys(sample, {("nodes", "a", "text"): "x",
+                                     ("nodes", "a", "text_variants", 0, "text"): "y"}
+                            ) == ["a", "a#v0"]
     # Hub: el parseig del TO DO i el canvi de casella no toquen la resta.
     todo_lines = ["## Pendents", "", "- [ ] **Fer X** — detall", "- [x] Fet Y", "text pla"]
     entries = parse_todo_lines(todo_lines)

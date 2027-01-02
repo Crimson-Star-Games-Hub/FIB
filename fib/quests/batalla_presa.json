@@ -1,0 +1,19 @@
+{
+  "id": "batalla_presa",
+  "name": "La batalla de la Presa",
+  "description": "Tres llocs decideixen la presa: el pont, les comportes i la sala de turbines. Un lloc sense ningú que el defensi acaba caient. Qui al final tingui la sala de turbines decideix què se'n fa.",
+  "variants": [
+    {"if": {"flag": "marxa_costat_cde", "value": true}, "description": "La Horda ve a prendre la presa. Aguanta el pont, les comportes i la sala de turbines fins que es trenqui. Un lloc sense ningú que el defensi acaba caient, i per la bretxa n'entraran més; però un lloc perdut es pot recuperar."},
+    {"if": {"flag": "marxa_costat_horda", "value": true}, "description": "La Confederació s'ha tancat a la presa. Pren el pont, les comportes i la sala de turbines abans que arribi la columna de l'Aljafería. La metralladora del pont no pot mirar enrere, i la Capitana Gascón no s'apartarà."}
+  ],
+  "auto_start": false,
+  "start_on_flag": "batalla_presa_armada",
+  "objectives": [
+    {"id": "vencer", "xp": 500, "description": "Lluita per la presa fins que un dels dos bàndols se la quedi", "variants": [
+      {"if": {"flag": "marxa_costat_cde", "value": true}, "description": "Defensa la presa fins que la Horda es retiri"},
+      {"if": {"flag": "marxa_costat_horda", "value": true}, "description": "Pren els tres llocs de la presa i venç la Capitana Gascón"}
+    ], "type": "flag", "target": "batalla_presa_resolta", "value": true},
+    {"id": "decidir", "xp": 300, "description": "Decideix què se'n fa de la presa, al quadre de la sala de turbines", "type": "flag", "target": "presa_decisio_feta", "value": true}
+  ],
+  "rewards": {"xp": 0, "vaines": 0}
+}

@@ -356,6 +356,57 @@ const ROLE_PROFILES := {
 		"beard_style": BEARD_NONE, "top": &"camisa_grisa", "bottom": &"pantalons_grisos",
 		"age": AGE_YOUNG, "face_shape": 4, "scar": SCAR_NONE,
 	},
+	# La guerra de l'Ebre: caps i oficials de tots dos bàndols, i l'enviat de la Guàrdia.
+	"president_cde": {
+		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 2, "hair_tone": 0,
+		"beard_style": BEARD_MOUSTACHE, "top": &"jaqueta_vestir", "bottom": &"pantalons_negres",
+		"age": AGE_OLD, "face_shape": 1, "scar": SCAR_NONE,
+	},
+	"capitana_presa": {
+		"gender": GENDER_FEMALE, "skin_tone": 2, "hair_style": 12, "hair_tone": 2,
+		"beard_style": BEARD_NONE, "top": &"jaqueta_militar", "bottom": &"pantalons_militars",
+		"age": AGE_ADULT, "face_shape": 3, "scar": SCAR_BROW,
+	},
+	"doctora_vila": {
+		"gender": GENDER_FEMALE, "skin_tone": 1, "hair_style": 27, "hair_tone": 5,
+		"beard_style": BEARD_NONE, "top": &"bata_metge", "bottom": &"pantalons_grisos",
+		"age": AGE_OLD, "face_shape": 2, "scar": SCAR_NONE,
+	},
+	"oficial_illes": {
+		"gender": GENDER_MALE, "skin_tone": 0, "hair_style": 2, "hair_tone": 0,
+		"beard_style": BEARD_NONE, "top": &"gavardina_negra", "bottom": &"pantalons_botes_negres",
+		"age": AGE_ADULT, "face_shape": 2, "scar": SCAR_NONE,
+	},
+	"cacique_horda": {
+		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 19, "hair_tone": 2,
+		"beard_style": BEARD_MUTTON, "top": &"camiseta_estripada", "bottom": &"pantalons_bruts",
+		"age": AGE_ADULT, "face_shape": 4, "scar": SCAR_CHEEK,
+	},
+	"capatas_horda": {
+		"gender": GENDER_MALE, "skin_tone": 3, "hair_style": 0, "hair_tone": 2,
+		"beard_style": BEARD_SCRUFFY, "top": &"abric_desgastat", "bottom": &"pantalons_botes",
+		"age": AGE_ADULT, "face_shape": 5, "scar": SCAR_BROW,
+	},
+	"general_matador": {
+		"gender": GENDER_MALE, "skin_tone": 1, "hair_style": 0, "hair_tone": 5,
+		"beard_style": BEARD_MOUSTACHE, "top": &"casaca_tintorer", "bottom": &"pantalons_botes_negres",
+		"age": AGE_OLD, "face_shape": 4, "scar": SCAR_CHEEK,
+	},
+	"gran_matador": {
+		"gender": GENDER_MALE, "skin_tone": 2, "hair_style": 23, "hair_tone": 2,
+		"beard_style": BEARD_MUTTON, "top": &"casaca_tintorer", "bottom": &"pantalons_botes_negres",
+		"age": AGE_ADULT, "face_shape": 3, "scar": SCAR_CHEEK,
+	},
+	"penitent_horda": {
+		"gender": GENDER_MALE, "skin_tone": 0, "hair_style": 0, "hair_tone": 2,
+		"beard_style": BEARD_SCRUFFY, "top": &"abric_desgastat", "bottom": &"pantalons_bruts",
+		"age": AGE_ADULT, "face_shape": 5, "scar": SCAR_NONE,
+	},
+	"vicari_purgatorio": {
+		"gender": GENDER_MALE, "skin_tone": 0, "hair_style": 0, "hair_tone": 5,
+		"beard_style": BEARD_NONE, "top": &"gavardina_negra", "bottom": &"pantalons_negres",
+		"age": AGE_OLD, "face_shape": 5, "scar": SCAR_NONE,
+	},
 	# Puerto Hundido.
 	"puerto_salaonera": {
 		"gender": GENDER_FEMALE, "skin_tone": 2, "hair_style": 8, "hair_tone": 1,

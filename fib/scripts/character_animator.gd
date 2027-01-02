@@ -106,6 +106,7 @@ var _limp := false
 var _death_t := 0.0
 var _death_dur := DEATH_DURATION
 var _death_variant := 0
+var _dead_seated := false
 var _convulse_pending := false
 var _convulse_left := 0.0
 
@@ -438,8 +439,9 @@ func play_death(convulse: bool = false, variant: int = 0) -> void:
 
 
 ## Fixa directament la pose final de cadàver (per reconstruir cossos persistents).
-func set_dead_pose(variant: int = 0) -> void:
+func set_dead_pose(variant: int = 0, seated := false) -> void:
 	_start_dead(variant)
+	_dead_seated = seated
 	_death_t = _death_dur
 
 
@@ -577,8 +579,11 @@ func apply_to(skel: Skeleton3D) -> void:
 	var curls: Dictionary = {}
 	if _dead:
 		var fallen: Dictionary = {}
-		BodyPoses.death(fallen, death_progress(), -1.0 if _death_variant == 1 else 1.0,
-			_convulse_left, _time)
+		if _dead_seated:
+			BodyPoses.dead_seated(fallen)
+		else:
+			BodyPoses.death(fallen, death_progress(), -1.0 if _death_variant == 1 else 1.0,
+				_convulse_left, _time)
 		_write_pose(skel, fallen, {}, {}, curls)
 		_update_weapon_transform()
 		return

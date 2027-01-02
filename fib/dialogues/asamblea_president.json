@@ -1,0 +1,44 @@
+{
+  "_review": {"state": "pending", "zone": "zaragoza", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "asamblea_president",
+  "display_name": "President Carles Soler i Puig",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "President Carles Soler i Puig",
+      "text": "Acosta't. Aquesta sala fa ressò i no vull haver de repetir el que digui.\n\nLa Delegada no demana favors. T'ha fet passar, o sigui que has fet alguna cosa que no sabíem fer nosaltres.",
+      "text_variants": [
+        {"condition": {"flag": "batalla_horda_guanyada", "value": true}, "text": "Encara soc president d'una sala molt bonica."},
+        {"condition": {"flag": "batalla_cde_guanyada", "value": true}, "text": "M'han demanat que faci un discurs. N'he llençat tres.\n\nSeu, si vols."},
+        {"condition": {"flag": "cde_audiencia_feta", "value": true}, "text": "Encara ets aquí? Jo també. No en diguis res."}
+      ],
+      "choices": [
+        {"label": "Terra Lliure signarà si hi ha línia per a l'hospital.", "condition": {"all": [{"flag": "terra_lliure_treva", "value": true}, {"flag": "president_treva_parlada", "value": false}]}, "effects": [{"flag": "president_treva_parlada"}], "next": "treva"},
+        {"label": "Què necessiteu?", "condition": {"flag": "cde_audiencia_feta", "value": false}, "effects": [{"flag": "cde_audiencia_feta"}, {"start_quest": "preparacio_cde"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 20, "cap": 70}}, {"xp": 100}], "next": "encarrec"},
+        {"label": "Què passa si la presa cau?", "next": "cau"},
+        {"label": "Adéu, President.", "next": null}
+      ]
+    },
+    "encarrec": {
+      "speaker": "President Carles Soler i Puig",
+      "text": "Que algú que no ens hagi de votar ens digui la veritat. La Horda baixa cap al riu i en aquesta sala em diuen que la presa aguantarà perquè sempre ha aguantat.\n\nVes-hi, obre els armaris i mira els coixinets. Després explica-ho a la Clara. Si tens raó, els faré enfadar jo.",
+      "choices": [
+        {"label": "Hi vaig.", "next": null}
+      ]
+    },
+    "cau": {
+      "speaker": "President Carles Soler i Puig",
+      "text": "Que al tercer dia els pobles riu amunt ja no ens necessiten, i al cinquè, els de riu avall no ens poden pagar. La Confederació és això: una aixeta i un acord sobre qui l'obre.\n\nEl meu besavi en deia destí. Era comptable.",
+      "choices": [
+        {"label": "Entesos.", "next": "greeting"}
+      ]
+    },
+    "treva": {
+      "speaker": "President Carles Soler i Puig",
+      "text": "La Clara m'ho ha dit. Hi ha gent en aquesta sala amb germans morts per aquella gent, i allà n'hi ha amb germans morts per nosaltres.\n\nSignaré abans no m'ho pensi. Quan vinguin els de M-Zero, prefereixo discutir amb un metge que no pas enterrar-lo.",
+      "choices": [
+        {"label": "És un començament.", "next": "greeting"}
+      ]
+    }
+  }
+}

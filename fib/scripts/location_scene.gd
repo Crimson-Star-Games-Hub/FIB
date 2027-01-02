@@ -11,6 +11,9 @@ const SceneTransitionsScript := preload("res://scripts/scene_transitions.gd")
 const LocationRegistryScript := preload("res://scripts/locations/location_registry.gd")
 const NpcFactoryScript := preload("res://scripts/npc_factory.gd")
 const ConversationDirector := preload("res://scripts/npc_conversation_director.gd")
+## Metres que camina el traginer abans de desaparèixer, i de pressa.
+const CARAVAN_LEAVES := 26.0
+const CARAVAN_SPEED := 3.4
 
 
 func _enter_tree() -> void:
@@ -68,6 +71,10 @@ func _build_caravan() -> void:
 	var def := LocationRegistryScript.by_scene(scene_file_path)
 	if def == null or def.caravan.is_empty():
 		return
+	if def.caravan.has("away") and not DialogueManager.flag_changed.is_connected(_on_caravan_flag):
+		DialogueManager.flag_changed.connect(_on_caravan_flag)
+	if _caravan_is_away(def.caravan) or has_node("Traginer"):
+		return
 	var world := get_node_or_null("World")
 	var spot: Vector3 = def.caravan["position"]
 	NpcFactoryScript.spawn(self, {
@@ -76,6 +83,26 @@ func _build_caravan() -> void:
 		"dialogue_id": &"caravana", "sleeps_at_night": false, "detection_radius": 4.2,
 		"position": world.call("puja", spot) if world != null and world.has_method("puja") else spot, "yaw": def.caravan["yaw"],
 	})
+
+
+## Ningú no carrega mules on hi ha trets: `away` són parells `[flag que el fa marxar, flag que el torna]`.
+static func _caravan_is_away(caravan: Dictionary) -> bool:
+	return (caravan.get("away", []) as Array).any(func(pair: Array) -> bool:
+		return bool(DialogueManager.get_flag(pair[0], false)) and not bool(DialogueManager.get_flag(pair[1], false)))
+
+
+func _on_caravan_flag(flag: String, _value: Variant) -> void:
+	var caravan: Dictionary = LocationRegistryScript.by_scene(scene_file_path).caravan
+	if not (caravan["away"] as Array).any(func(pair: Array) -> bool: return pair.has(flag)):
+		return
+	var driver := get_node_or_null("Traginer") as NPC
+	if driver == null:
+		_build_caravan.call_deferred()
+	elif _caravan_is_away(caravan) and not driver.is_dead():
+		# Se'n va a peu, d'esquena al riu, i desapareix quan ja és lluny.
+		driver.name = "TraginerQueMarxa"
+		driver.gather_at(driver.global_position + Vector3(0.0, 0.0, signf(driver.global_position.z) * CARAVAN_LEAVES), [], CARAVAN_SPEED)
+		get_tree().create_timer(CARAVAN_LEAVES / CARAVAN_SPEED).timeout.connect(driver.queue_free)
 
 
 ## El tren, si aquí hi ha parada.

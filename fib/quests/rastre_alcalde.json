@@ -1,0 +1,12 @@
+{
+  "id": "rastre_alcalde",
+  "name": "El rastre de l'Alcalde",
+  "description": "L'Alcalde havia de fer nit a la Venta del Contador, al port, a mig camí de Granada. D'allà dalt no en baixa cap notícia bona. Puja-hi i esbrina què ha passat.",
+  "auto_start": false,
+  "start_on_flag": "alcalde_noticia",
+  "objectives": [
+    {"id": "trobar_cos", "xp": 200, "description": "Puja a la Venta del Contador i esbrina què li ha passat a l'Alcalde", "type": "area", "target": "venta_alcalde"},
+    {"id": "agafar_itinerari", "xp": 200, "description": "Registra el cos i agafa l'itinerari que duia a sobre", "type": "item", "target": "itinerari_alcalde"}
+  ],
+  "rewards": {"xp": 0, "vaines": 0}
+}

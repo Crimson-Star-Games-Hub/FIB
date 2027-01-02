@@ -85,12 +85,15 @@ func _process(delta: float) -> void:
 # --- Consultes -----------------------------------------------------------------
 
 ## Cert si es pot guardar ara mateix: hi ha personatge, no és la introducció i
-## no està mort ni a mig viatge.
+## no està mort ni a mig viatge. El final de la Guàrdia tampoc no es desa: es
+## pot tornar a la partida d'abans de lliurar la clau. Un esdeveniment de prova (F1), tampoc.
 func can_save() -> bool:
 	return not GameState.character_name.is_empty() \
 		and not GameState.first_mission \
 		and GameState.woke_up \
+		and GameState.cheat_event == &"" \
 		and not GameState.road.travelling \
+		and not bool(DialogueManager.get_flag("final_guarda_actiu", false)) \
 		and not GameState.is_dead()
 
 

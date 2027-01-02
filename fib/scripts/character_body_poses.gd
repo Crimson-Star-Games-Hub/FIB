@@ -230,6 +230,38 @@ static func hit(d: Dictionary, kind: StringName, t: float, s: float, lateral: fl
 		_turn(d, "hand_l", X_AXIS, -0.45 * curve)
 
 
+## Mort assegut a terra, amb l'esquena contra una paret: cames estirades i obertes, cap vençut sobre el pit, una
+## mà a la falda i l'altra a terra.
+static func dead_seated(d: Dictionary) -> void:
+	_turn(d, "spine_01", X_AXIS, -0.16)
+	_turn(d, "spine_02", X_AXIS, 0.10)
+	_turn(d, "spine_02", Z_AXIS, -0.07)
+	_turn(d, "neck_01", X_AXIS, 0.52)
+	_turn(d, "head", X_AXIS, 0.78)
+	_turn(d, "head", Z_AXIS, -0.16)
+	_turn(d, "thigh_l", X_AXIS, -1.50)
+	_turn(d, "thigh_l", Y_AXIS, 0.24)
+	_turn(d, "calf_l", X_AXIS, -1.46)
+	_turn(d, "calf_l", Y_AXIS, 0.20)
+	_turn(d, "foot_l", X_AXIS, -1.25)
+	_turn(d, "foot_l", Y_AXIS, 0.50)
+	_turn(d, "thigh_r", X_AXIS, -1.86)
+	_turn(d, "thigh_r", Y_AXIS, -0.20)
+	_turn(d, "calf_r", X_AXIS, -0.98)
+	_turn(d, "calf_r", Y_AXIS, -0.16)
+	_turn(d, "foot_r", X_AXIS, -0.95)
+	_turn(d, "upperarm_r", X_AXIS, -0.34)
+	_turn(d, "lowerarm_r", X_AXIS, -1.12)
+	_turn(d, "lowerarm_r", Y_AXIS, 0.42)
+	_turn(d, "hand_r", X_AXIS, -1.12)
+	_turn(d, "hand_r", Y_AXIS, 0.42)
+	_turn(d, "upperarm_l", X_AXIS, -0.10)
+	_turn(d, "upperarm_l", Z_AXIS, 0.20)
+	_turn(d, "lowerarm_l", X_AXIS, -0.24)
+	_turn(d, "lowerarm_l", Z_AXIS, 0.14)
+	_turn(d, "hand_l", X_AXIS, -0.50)
+
+
 ## Caiguda endavant: els genolls cedeixen i el cos s'estira de bocaterrosa. Qui
 ## gira tot el cos fins a terra és `npc_corpse.gd`; aquí, ajagut, els membres
 ## només s'obren de costat, perquè cap no quedi alçat ni travessi el terra.

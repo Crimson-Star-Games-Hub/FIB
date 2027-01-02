@@ -1,0 +1,14 @@
+{
+  "id": "gesta_barcelona",
+  "name": "Tres camions de tres",
+  "description": "El blat ha de pujar del port per Montjuïc, i fa un mes que uns assaltants tenen el control de la pujada i la torre del telefèric. Treu-los de tots dos llocs abans que el port plegui.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "ocupar_control", "xp": 250, "description": "Recupera el control de la pujada de Montjuïc, a Barcelona", "type": "flag", "target": "montjuic_control_net", "value": true},
+    {"id": "ocupar_torre", "xp": 250, "description": "Recupera la torre del telefèric del port", "type": "flag", "target": "montjuic_torre_neta", "value": true}
+  ],
+  "rewards": {"xp": 0, "vaines": 200},
+  "reward_giver": "asamblea_clara",
+  "reward_giver_name": "Delegada Clara, a l'Assemblea de Zaragoza",
+  "start_on_flag": "gesta_barcelona_iniciada"
+}

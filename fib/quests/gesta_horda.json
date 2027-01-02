@@ -1,0 +1,14 @@
+{
+  "id": "gesta_horda",
+  "name": "L'ós de la Monumental",
+  "description": "El Cacic Brama no escolta desconeguts. Toca la campana, surt viu de l'arena i porta-li dos nuclis de sentinella per a la bomba del pou.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "entrar_arena", "xp": 300, "description": "Toca la campana de la Monumental i venç l'ós", "type": "flag", "target": "arena_guanyada", "value": true},
+    {"id": "portar_nuclis", "xp": 200, "description": "Aconsegueix dos nuclis de sentinella per al Cacic Brama", "type": "item", "target": "nucli_sentinella", "count": 2}
+  ],
+  "rewards": {"xp": 0, "vaines": 150},
+  "start_on_flag": "gesta_horda_iniciada",
+  "reward_giver": "mzero_cacique",
+  "reward_giver_name": "Cacic Brama, a l'Explanada de la Monumental"
+}

@@ -1,0 +1,60 @@
+{
+  "_review": {"state": "pending", "zone": "altres", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "vicari_purgatorio",
+  "display_name": "El Vicari del Purgatorio",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "El Vicari del Purgatorio",
+      "text": "Baixa la veu. Ell no hi sent gaire bé quan crida, i crida sempre.\n\nEt fan mal els genolls? Dues setmanes. Després ja no te'n recordes, i això és pitjor.",
+      "text_variants": [
+        {"condition": {"flag": "matador_domina_vicari", "value": true}, "text": "M'han pres la llista. Ara la porta un home que no sap escriure. Aquesta setmana ja han mort quatre vells: no sabia que els havia d'apuntar."},
+        {"condition": {"flag": "presa_decisio", "value": "purga"}, "text": "Ho hem fet. Ningú no beurà més que ningú.\n\nDigues-me que ho hem fet bé. No cal que sigui veritat."},
+        {"condition": {"flag": "vicari_domina_matador", "value": true}, "text": "Ell seu al tron i jo porto els comptes. Com sempre, però ara ho sap."},
+        {"condition": {"all": [{"flag": "penitencia_fingida", "value": true}, {"flag": "audiencia_vicari", "value": false}]}, "text": "Baixa la veu. I no coixegis: el predicador ja m'ha dit que els genolls els portes nets.\n\nTant li fa. Un que menteix i ve m'és més útil que un que creu i es queda a casa."}
+      ],
+      "choices": [
+        {"label": "M'heu fet venir.", "condition": {"flag": "audiencia_vicari", "value": false}, "effects": [{"flag": "audiencia_vicari"}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10, "cap": 70}}, {"xp": 100}], "next": "encarrec"},
+        {"label": "La llista de l'aigua la porteu vós. Per què obeïu qui només té un garrot?", "condition": {"all": [{"flag": "audiencia_vicari", "value": true}, {"flag": "audiencia_gran_matador", "value": true}, {"flag": "vicari_domina_matador", "value": false}, {"flag": "matador_domina_vicari", "value": false}]}, "next": "domina"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "encarrec": {
+      "speaker": "El Vicari del Purgatorio",
+      "text": "Porto els comptes de l'aigua. Onze mil boques, quatre mil gots. Cada matí trio, i dic que tria Déu, perquè si triés jo ja m'haurien penjat.\n\nSi preneu la presa, la gent beurà i ja no li caldrà cap Vicari. Si no la preneu, no li caldrà res. M'agradaria ser-hi quan es decideixi. Hi enviaré gent.",
+      "choices": [
+        {"label": "I vós què en faríeu, de la presa?", "next": "presa"},
+        {"label": "Entesos.", "next": null}
+      ]
+    },
+    "presa": {
+      "speaker": "El Vicari del Purgatorio",
+      "text": "Tancar-la. Tota.\n\nL'aigua és d'ells des de fa cent anys i mira què n'han fet: una sala per votar qui en té. Si no en té ningú, no es podrà vendre. Ja sé com sona. Jo bec un got al dia i encara penso amb claredat.",
+      "choices": [
+        {"label": "Me'n vaig.", "next": null}
+      ]
+    },
+    "domina": {
+      "speaker": "El Vicari del Purgatorio",
+      "text": "Perquè el garrot arriba abans que la fam.\n\nPerò tens raó en una cosa: demà puc esborrar tots els seus homes de la llista i no hi haurà ningú que sàpiga què ha passat fins passat demà. Mai no he gosat escriure-ho.",
+      "choices": [
+        {"label": "Escriviu-ho.", "effects": [{"flag": "vicari_domina_matador"}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10}}], "next": "domina_si"},
+        {"label": "No ho feu. Us matarien a tots dos.", "next": "domina_no"}
+      ]
+    },
+    "domina_si": {
+      "speaker": "El Vicari del Purgatorio",
+      "text": "...Ja està. Mira, em tremola la mà i la lletra ha sortit bonica.\n\nA la presa, els meus aniran al davant. I quan hi arribeu, recorda qui et va rebre de genolls.",
+      "choices": [
+        {"label": "Ho recordaré.", "next": null}
+      ]
+    },
+    "domina_no": {
+      "speaker": "El Vicari del Purgatorio",
+      "text": "Probablement. Gràcies per no dir-me que Déu no ho voldria.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    }
+  }
+}

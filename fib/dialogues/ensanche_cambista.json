@@ -11,6 +11,8 @@
       "choices": [
         {"label": "Vull obrir un compte. De cinc mil.", "condition": {"reward_pending": "origen_mercader"}, "next": "compte"},
         {"label": "Tinc un contracte per cobrar. GA 01502.", "condition": {"reward_pending": "contracte_ga"}, "next": "contracte"},
+        {"label": "Del GA 01502, ja en vaig fer la feina. Ja saps per a qui era, oi?", "condition": {"all": [{"item": "clau_orbital", "min": 1}, {"flag": "inhibidor_destruit", "value": true}, {"flag": "cambista_cita_guarda", "value": false}]}, "effects": [{"flag": "cambista_cita_guarda", "value": true}], "next": "cita"},
+        {"label": "[ Mercat negre 30 ] Tinc una peça per a les illes. Sense nom, com el contracte.", "condition": {"all": [{"item": "clau_orbital", "min": 1}, {"flag": "inhibidor_destruit", "value": false}, {"flag": "cambista_cita_guarda", "value": false}, {"flag": "cambista_provat", "value": false}]}, "check": {"attr": "mercat_negre", "min": 30}, "effects": [{"flag": "cambista_provat", "value": true}], "fail_effects": [{"flag": "cambista_provat", "value": true}], "next": "cita", "next_fail": "cita_refus"},
         {"label": "Què veneu?", "next": "comerc"},
         {"label": "Vull obrir un compte [100 Vaines de dipòsit]", "condition": {"all": [{"vaines": 100}, {"flag": "barons_compte", "value": false}]}, "effects": [{"spend_vaines": 100}, {"flag": "barons_compte", "value": true}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 10, "cap": 50}}], "next": "compte_obert"},
         {"label": "Fer un dipòsit gros al compte [250 Vaines]", "condition": {"all": [{"vaines": 250}, {"flag": "barons_compte", "value": true}, {"flag": "barons_compte_gran", "value": false}]}, "effects": [{"spend_vaines": 250}, {"flag": "barons_compte_gran", "value": true}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 10, "cap": 50}}], "next": "compte_gran"},
@@ -75,6 +77,20 @@
       "effects": [{"claim_quest_reward": "origen_mercader"}, {"faction_relation": {"faction": "barons_de_jerez", "delta": 10}}],
       "choices": [
         {"label": "Un plaer.", "next": null}
+      ]
+    },
+    "cita": {
+      "speaker": "El Cambista",
+      "text": "Els de les illes paguen bé i no regategen, que ja hauria de fer por.\n\nDic de Puerto Hundido, al costat del vaixell encallat. Hi haurà un oficial. Jo no t'he dit res i tu no m'has vist, i si surt bé tampoc.",
+      "choices": [
+        {"label": "Entès.", "next": null}
+      ]
+    },
+    "cita_refus": {
+      "speaker": "El Cambista",
+      "text": "No sé de qui em parles. I si ho sabés, tampoc no sabria qui ets tu.\n\nFes una feina per a mi abans, o aprèn a demanar les coses sense fer cara de demanar-les.",
+      "choices": [
+        {"label": "Ja ho sé.", "next": null}
       ]
     },
     "contracte": {

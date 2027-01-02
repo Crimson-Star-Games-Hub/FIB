@@ -1,0 +1,72 @@
+{
+  "_review": {"state": "pending", "zone": "zaragoza", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "presa_comportes",
+  "display_name": "Quadre de comportes",
+  "start_node": "quadre",
+  "nodes": {
+    "quadre": {
+      "speaker": "narrador",
+      "text": "Un armari d'acer amb un volant, dos manòmetres i un cabrestant que fa pudor de greix. L'aigua empeny des de sota la passera i tot tremola una mica.",
+      "choices": [
+        {"label": "Provar el volant i mirar els coixinets.", "condition": {"all": [{"flag": "cde_preparacio_parlada", "value": true}, {"flag": "presa_vist_comportes", "value": false}]}, "effects": [{"flag": "presa_vist_comportes"}, {"xp": 40}], "next": "inspeccio"},
+        {"label": "Col·locar-hi tres bosses de pólvora. [3]", "condition": {"all": [{"flag": "marxa_costat_fet", "value": true}, {"flag": "batalla_presa_armada", "value": false}, {"flag": "comporta_sabotejada", "value": false}, {"item": "polvora", "min": 3}]}, "next": "avis"},
+        {"label": "[ Mecànica 40 ] Afluixar el fre perquè no aguanti.", "condition": {"all": [{"flag": "marxa_costat_fet", "value": true}, {"flag": "batalla_presa_armada", "value": false}, {"flag": "comporta_sabotejada", "value": false}, {"flag": "presa_sabotatge_provat", "value": false}]}, "check": {"attr": "mecanica", "min": 40}, "effects": [{"flag": "presa_sabotatge_provat"}], "fail_effects": [{"flag": "presa_sabotatge_provat"}], "next": "avis_eina", "next_fail": "eina_no"},
+        {"label": "Desfer el que hi vas fer.", "condition": {"all": [{"flag": "comporta_sabotejada", "value": true}, {"flag": "batalla_presa_armada", "value": false}]}, "effects": [{"flag": "comporta_sabotejada", "value": false}], "next": "desfet"},
+        {"label": "Mirar riu avall.", "next": "avall"},
+        {"label": "Deixar-ho estar.", "next": null}
+      ]
+    },
+    "inspeccio": {
+      "speaker": "narrador",
+      "text": "El volant gira, però a batzegades. Un dels coixinets està refet amb plom de bateria. Amb el motor en marxa aguantaria una bona empenta; a mà, caldrien tres persones que no estiguessin fent res més.",
+      "choices": [
+        {"label": "Apuntar-ho.", "next": null}
+      ]
+    },
+    "avall": {
+      "speaker": "narrador",
+      "text": "Riu avall hi ha horts arran d'aigua, estesos de roba i fum de cuina. Dues-centes cases, potser més. Si l'assut s'obrís de cop, els arribaria abans el riu que la notícia.",
+      "choices": [
+        {"label": "Tornar al quadre.", "next": "quadre"},
+        {"label": "Marxar.", "next": null}
+      ]
+    },
+    "avis": {
+      "speaker": "narrador",
+      "text": "Si això peta, la presa no serà de ningú: ni dels uns, ni dels altres, ni dels horts de sota.",
+      "choices": [
+        {"label": "Col·locar-la igualment.", "effects": [{"take_item": "polvora", "count": 3}, {"flag": "comporta_sabotejada"}], "next": "posat"},
+        {"label": "Guardar la pólvora.", "next": null}
+      ]
+    },
+    "avis_eina": {
+      "speaker": "narrador",
+      "text": "El fre cedeix com un queixal. Queda prou bé per enganyar qui hi passi pel costat, però el primer cop que algú vulgui moure la comporta de debò, se l'endurà l'aigua. I tot el que hi ha a sota.",
+      "choices": [
+        {"label": "Deixar-ho així.", "effects": [{"flag": "comporta_sabotejada"}], "next": "posat"},
+        {"label": "Tornar a collar-lo.", "next": null}
+      ]
+    },
+    "eina_no": {
+      "speaker": "narrador",
+      "text": "La clau rellisca i un cargol cau al riu. El fre continua al seu lloc, tan tossut com abans. No t'hi deixaran furgar dues vegades sense preguntar.",
+      "choices": [
+        {"label": "Marxar.", "next": null}
+      ]
+    },
+    "posat": {
+      "speaker": "narrador",
+      "text": "Ja hi és. Des de fora no es veu res.\n\nMentre ningú no doni el senyal, encara hi ets a temps.",
+      "choices": [
+        {"label": "Marxar.", "next": null}
+      ]
+    },
+    "desfet": {
+      "speaker": "narrador",
+      "text": "Ho treus tot i hi passes un drap. Les mans et tremolen més ara que quan ho vas posar.",
+      "choices": [
+        {"label": "Marxar.", "next": null}
+      ]
+    }
+  }
+}

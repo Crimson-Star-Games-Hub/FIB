@@ -6,6 +6,9 @@ const HumanRagdoll := preload("res://scripts/human_ragdoll.gd")
 
 ## Alçada (metres) a què queda l'eix del cos ajagut: mig gruix del pit.
 const LYING_HEIGHT := 0.15
+## Quant s'abaixa el cos perquè, assegut, les natges toquin a terra.
+const SEATED_DROP := 0.86
+const SEATED := &"assegut"
 ## Caiguda animada: quant baixa el cos quan cedeixen els genolls, i segons que
 ## triguen a cedir i a tocar a terra (van amb `CharacterBodyPoses.death`).
 const BUCKLE_DROP := 0.27
@@ -149,13 +152,17 @@ func become_corpse() -> void:
 	npc._dead = true
 	npc._hostile = false
 	_prepare_corpse_state()
-	npc.position.y += LYING_HEIGHT
-	npc.rotation.x = deg_to_rad(-90.0)
+	var seated := npc.corpse_pose == SEATED
+	if seated:
+		npc.position.y -= SEATED_DROP
+	else:
+		npc.position.y += LYING_HEIGHT
+		npc.rotation.x = deg_to_rad(-90.0)
 	_rest_pos = npc.position
 	_rest_rot = npc.rotation
 	_settled = true
 	if npc._animator != null:
-		npc._animator.set_dead_pose(_death_variant_for_pos())
+		npc._animator.set_dead_pose(_death_variant_for_pos(), seated)
 	if npc._character != null:
 		npc._character.refresh_pose_now()
 	npc._spawn_corpse_loot()
@@ -245,7 +252,7 @@ func spawn_corpse_loot() -> void:
 	loot.configure(title, entries, state_id, persist)
 	loot.top_level = true
 	npc.add_child(loot)
-	loot.global_position = npc.global_position + Vector3(0.0, 0.05, 0.0)
+	loot.global_position = npc.global_position + Vector3(0.0, SEATED_DROP if npc.corpse_pose == SEATED else 0.05, 0.0)
 	loot.item_taken.connect(_on_corpse_item_taken)
 	loot.item_put.connect(_on_corpse_item_put)
 	corpse_loot = loot

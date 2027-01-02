@@ -74,6 +74,22 @@ const MAYOR_LEAVING_FLAG := "alcalde_sortida_pendent"
 const MAYOR_LEFT_FLAG := "alcalde_marxat"
 const MAYOR_DEPARTURE_DEADLINE_FLAG := "alcalde_sortida_objectiu_h"
 const MAYOR_DEPARTURE_HOURS := 24.0
+## L'emboscada de la Venta del Contador, a mig camí de Granada: l'Alcalde hi arriba a peu al cap d'un dia i
+## s'hi fa fort tota una nit contra quatre androides de la Guàrdia Atlàntica. En tomba tres; el quart el mata i
+## s'endú només la peça. Vegeu [[Missions principals]].
+const MAYOR_AMBUSH_FLAG := "alcalde_emboscat"
+const MAYOR_AMBUSH_DEADLINE_FLAG := "alcalde_emboscada_objectiu_h"
+## Vint-i-dues hores de camí (110 km) i una nit de setge.
+const MAYOR_AMBUSH_HOURS := 30.0
+## El jugador ja sap que a la venta ha passat alguna cosa: algú l'hi ha dit o ho ha vist. Comença `rastre_alcalde`.
+const MAYOR_NEWS_FLAG := "alcalde_noticia"
+const MAYOR_SEEN_FLAG := "alcalde_vist"
+const MAYOR_INN := &"venta_contador"
+## Cadàver persistent: assegut contra la paret de la venta, de cara a la carretera. El crea
+## `venta_contador_spawner.gd`.
+const MAYOR_CORPSE_ID := &"alcalde_bosc"
+const MAYOR_CORPSE_POS := Vector3(17.55, 0.06, 3.9)
+const MAYOR_CORPSE_YAW := PI * 0.5
 
 ## Mòdul del tema compartit dels drons. Es carrega per ruta perquè funcioni
 ## també en execucions headless sense la caché de classes globals de l'editor.
@@ -112,10 +128,14 @@ func _process(_delta: float) -> void:
 	if bool(flags.get(MAYOR_LEAVING_FLAG, false)) \
 			and not bool(flags.get(MAYOR_LEFT_FLAG, false)):
 		resolve_mayor_departure()
+	if bool(flags.get(MAYOR_LEFT_FLAG, false)) \
+			and not bool(flags.get(MAYOR_AMBUSH_FLAG, false)):
+		resolve_mayor_ambush()
 
 
 func _on_day_night_hour_changed(_hour: int, _day: int) -> void:
 	resolve_mayor_departure()
+	resolve_mayor_ambush()
 
 
 # --- Càrrega -----------------------------------------------------------------
@@ -147,6 +167,7 @@ func start_dialogue(npc_id: StringName, npc_name: String = "") -> bool:
 	# abans de resoldre el node inicial. El simple fet de ser fora de
 	# l'Ajuntament no l'avança.
 	resolve_mayor_departure()
+	resolve_mayor_ambush()
 	var dlg := load_dialogue(npc_id)
 	if dlg.is_empty():
 		return false
@@ -168,6 +189,7 @@ func start_dialogue_at(npc_id: StringName, npc_name: String, node_id: String) ->
 ## sense obrir cap diàleg ni modificar l'estat actual.
 func peek_start_node(npc_id: StringName) -> String:
 	resolve_mayor_departure()
+	resolve_mayor_ambush()
 	var dlg := load_dialogue(npc_id)
 	if dlg.is_empty():
 		return ""
@@ -582,8 +604,8 @@ func _eval_condition(cond: Variant, ignore_attr := false) -> bool:
 			return false
 	if c.has("can_rest") and Rest.is_safe(get_tree()) != bool(c["can_rest"]):
 		return false
-	# Ubicació on es parla (id de la fitxa de `LocationRegistry`).
-	if c.has("scene") and _current_location() != StringName(String(c["scene"])):
+	# Ubicació on es parla (id de la fitxa de `LocationRegistry`; `value: false`, a qualsevol altre lloc).
+	if c.has("scene") and (_current_location() == StringName(String(c["scene"]))) != bool(c.get("value", true)):
 		return false
 	# Lloc del mapa que el jugador ja coneix (`value: false`, que encara no).
 	if c.has("knows"):
@@ -625,16 +647,20 @@ func _current_location() -> StringName:
 	return location.id if location != null else &""
 
 
-## Afegeix al node inicial l'opció `other_topic` del diàleg: qui està ficat en
-## una missió no perd les converses de sempre.
+## Afegeix al node inicial l'opció `other_topic` del diàleg (una o una llista): qui està ficat en una missió no
+## perd les converses de sempre.
 func _merge_other_topic() -> void:
-	var topic: Dictionary = current_dialogue.get("other_topic", {})
+	var raw: Variant = current_dialogue.get("other_topic", [])
+	var topics: Array = raw if raw is Array else [raw]
 	var start: Dictionary = (current_dialogue.get("nodes", {}) as Dictionary) \
 		.get(current_node_id, {})
-	if topic.is_empty() or start.is_empty() or current_node_id == String(topic.get("next", "")):
+	if start.is_empty():
 		return
-	var choices: Array = start.get_or_add("choices", [])
-	choices.insert(maxi(0, choices.size() - 1), topic.duplicate(true))
+	for topic: Dictionary in topics:
+		if topic.is_empty() or current_node_id == String(topic.get("next", "")):
+			continue
+		var choices: Array = start.get_or_add("choices", [])
+		choices.insert(maxi(0, choices.size() - 1), topic.duplicate(true))
 
 
 ## Facció de la persona amb qui s'està parlant (buit si no en té).
@@ -717,6 +743,8 @@ func _apply_effects(effects: Variant) -> void:
 				clock.skip_hours(clock.hours_until(float(eff["set_time"])))
 		if eff.has("rest"):
 			Rest.sleep_until(get_tree(), float(eff["rest"]))
+		if eff.has("ordeal") and gs != null:
+			Rest.endure(get_tree(), float(eff["ordeal"]["hours"]), float(eff["ordeal"]["hp"]))
 		if eff.has("unequip_weapon") and gs != null:
 			# El guàrdia obliga a deixar l'arma abans d'entrar: la desem
 			# (l'objecte continua a l'inventari, però no es pot fer servir).
@@ -913,8 +941,65 @@ func resolve_mayor_departure() -> bool:
 	var now := float(clock.call("total_hours"))
 	if now >= float(raw_deadline) - 0.0001:
 		set_flag(MAYOR_LEFT_FLAG, true)
+		# L'emboscada ve després, enmig del trajecte: si s'arma ara perquè no
+		# depengui que cap codi posterior recordi quan va marxar.
+		if not flags.has(MAYOR_AMBUSH_DEADLINE_FLAG):
+			set_flag(MAYOR_AMBUSH_DEADLINE_FLAG,
+				float(raw_deadline) + MAYOR_AMBUSH_HOURS)
 		return true
 	return false
+
+
+## Comprova si ha arribat l'hora de l'emboscada. Sempre és la mateixa: els androides de la Guàrdia, immunes a
+## l'Inhibidor, el maten a la Venta del Contador i s'enduen només la peça; el cos es queda on ha caigut. Ningú no
+## n'avisa el jugador: la notícia baixa amb la gent del camí (`MAYOR_NEWS_FLAG`). Si l'Alcalde ha mort abans a
+## El Raso (`alcalde_mort`), a la venta no hi passa res.
+func resolve_mayor_ambush() -> bool:
+	if bool(get_flag(MAYOR_AMBUSH_FLAG, false)):
+		_move_old_corpse()
+		return true
+	if not bool(get_flag(MAYOR_LEFT_FLAG, false)):
+		return false
+	if bool(get_flag("alcalde_mort", false)):
+		return false
+	var clock := _day_night()
+	if clock == null or not clock.has_method("total_hours"):
+		return false
+	var now := float(clock.call("total_hours"))
+	# Partides desades d'abans d'aquesta mecànica: ja havia marxat però el
+	# termini de l'emboscada no es va armar mai. Se li'n dona un de curt.
+	if not flags.has(MAYOR_AMBUSH_DEADLINE_FLAG):
+		set_flag(MAYOR_AMBUSH_DEADLINE_FLAG, now + MAYOR_AMBUSH_HOURS)
+		return false
+	if now < float(flags[MAYOR_AMBUSH_DEADLINE_FLAG]) - 0.0001:
+		return false
+	# Davant del jugador no pot aparèixer un setge ja acabat: passarà quan se'n vagi.
+	if _current_location() == MAYOR_INN:
+		return false
+	set_flag(MAYOR_AMBUSH_FLAG, true)
+	_leave_mayor_corpse()
+	return true
+
+
+func _leave_mayor_corpse() -> void:
+	var gs := _game_state()
+	if gs != null and gs.has_method("mark_enemy_dead"):
+		gs.call("mark_enemy_dead", MAYOR_CORPSE_ID, MAYOR_CORPSE_POS, MAYOR_CORPSE_YAW,
+			SceneTransitions.scene_path(String(MAYOR_INN)))
+
+
+## Partides desades quan l'Alcalde moria a la sortida d'El Raso: el cos passa a la venta i, si encara el buscaven,
+## ja saben on és.
+func _move_old_corpse() -> void:
+	var gs := _game_state()
+	if gs == null or not gs.has_method("get_dead_enemy"):
+		return
+	var record: Dictionary = gs.call("get_dead_enemy", MAYOR_CORPSE_ID)
+	if String(record.get("scene", "")) != SceneTransitions.scene_path("raso"):
+		return
+	_leave_mayor_corpse()
+	gs.call("discover_provincial_location", MAYOR_INN)
+	set_flag(MAYOR_NEWS_FLAG, true)
 
 
 ## Reinicia el compte enrere de sortida de l'Alcalde (personatge nou o neteja).
@@ -922,6 +1007,8 @@ func reset_mayor_departure() -> void:
 	flags.erase(MAYOR_LEAVING_FLAG)
 	flags.erase(MAYOR_LEFT_FLAG)
 	flags.erase(MAYOR_DEPARTURE_DEADLINE_FLAG)
+	flags.erase(MAYOR_AMBUSH_FLAG)
+	flags.erase(MAYOR_AMBUSH_DEADLINE_FLAG)
 
 
 ## Defineix un flag de missió.

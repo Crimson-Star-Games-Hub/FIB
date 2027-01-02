@@ -13,6 +13,8 @@
         {"label": "Et porto dos nuclis de sentinella.", "condition": {"all": [{"flag": "salma_nuclis", "value": true}, {"flag": "salma_nuclis_entregats", "value": false}, {"item": "nucli_sentinella", "min": 2}]}, "effects": [{"take_item": "nucli_sentinella", "count": 2}, {"flag": "salma_nuclis_entregats", "value": true}], "next": "nuclis_fet"},
         {"label": "Munta'm la ràdio d'alt rang amb aquests nuclis.", "condition": {"all": [{"flag": "salma_nuclis_entregats", "value": true}, {"flag": "salma_radio_muntada", "value": false}]}, "effects": [{"item": "radio_alt_rang", "count": 1}, {"flag": "salma_radio_muntada", "value": true}, {"xp": 10}], "next": "radio"},
         {"label": "Prova-ho. Contacta amb el Tecnat.", "condition": {"all": [{"flag": "salma_radio_muntada", "value": true}, {"flag": "salma_contacte_fet", "value": false}]}, "effects": [{"flag": "salma_contacte_fet", "value": true}, {"discover_location": "granada"}], "next": "contacte"},
+        {"label": "Mira el que duia l'Alcalde a sobre. Una cosa hi fa pessigolles a la torre.", "condition": {"all": [{"item": "itinerari_alcalde", "min": 1}, {"flag": "salma_estela_fet", "value": false}]}, "effects": [{"flag": "salma_estela_fet", "value": true}], "next": "estela"},
+        {"label": "[ Electrònica 40 ] Desmunta-la i crema-la. Que no serveixi mai més, per a ningú.", "condition": {"all": [{"item": "clau_orbital", "min": 1}, {"flag": "peca_destruida", "value": false}, {"flag": "salma_peca_provada", "value": false}]}, "check": {"attr": "electronica", "min": 40}, "effects": [{"flag": "salma_peca_provada", "value": true}], "fail_effects": [{"flag": "salma_peca_provada", "value": true}], "next": "peca_feta_trossos", "next_fail": "peca_no"},
         {"label": "La ràdio és per parlar amb Portinatx.", "condition": {"reward_pending": "origen_cientific"}, "next": "origen"},
         {"label": "Ja tinc la ràdio.", "condition": {"flag": "salma_radio_muntada", "value": true}, "next": "radio_ja"},
         {"label": "Què veneu?", "next": "comerc"},
@@ -49,6 +51,35 @@
       "text": "Escolta... escolta! «...Granada...» És ells. És el Tecnat, que respon.\n\nDiu que les ràdios com aquesta no s'hi arriben per casualitat, i que si volem parlar de debò, anem a Granada i preguntem per la registradora que té la llista del Consell. Que ella ens hi farà entrar quan jo em presenti. M'has sentit? Ens han respost.",
       "choices": [
         {"label": "Et crec. Anirem a Granada.", "next": null}
+      ]
+    },
+    "estela": {
+      "speaker": "Ingeniera Salma",
+      "text": "Espera. No el moguis.\n\nSents el xiulet? A sota n'hi ha un altre de més fi. És una balisa: la cosa que duia aquest paper crida perquè la vinguin a buscar. I ve de la Platja del Naufragi, de la vora de l'aigua, a ponent del buc. No es mou.\n\nVol dir que qui l'hagi pres s'està esperant. Si hi veus una màquina amb l'ull vermell, posa alguna cosa gruixuda entre tu i l'ull quan s'il·lumini. Jo ho vaig aprendre tard.",
+      "choices": [
+        {"label": "Aniré a la platja.", "next": null}
+      ]
+    },
+    "peca_feta_trossos": {
+      "speaker": "Ingeniera Salma",
+      "text": "Aguanta el llum. Més amunt.\n\n...Ja està. Això d'aquí era el que cridava, i ara és un tros de coure. N'hi ha que t'haurien pagat una ciutat per aquest tros de coure.\n\nEm quedo els cargols. Són bons.",
+      "effects": [{"take_item": "clau_orbital", "count": 1}, {"flag": "peca_destruida", "value": true}],
+      "choices": [
+        {"label": "Que quedi així.", "next": null}
+      ]
+    },
+    "peca_no": {
+      "speaker": "Ingeniera Salma",
+      "text": "No. Mira, aquest fil torna sobre ell mateix. Si el talles malament, crida més fort, i el que ve a buscar-la no truca a la porta.\n\nEmporta-te-la. Algú que en sàpiga més que tu i que jo, o enlloc.",
+      "choices": [
+        {"label": "Tens raó. Ho deixo.", "next": "peca_no_sortida"}
+      ]
+    },
+    "peca_no_sortida": {
+      "speaker": "Ingeniera Salma",
+      "text": "I no te la quedis a la butxaca gaires dies. Crida, recorda-ho.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
       ]
     },
     "radio_ja": {

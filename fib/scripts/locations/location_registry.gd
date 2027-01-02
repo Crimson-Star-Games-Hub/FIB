@@ -35,6 +35,7 @@ const LOCATION_SCRIPTS: Array = [
 	preload("res://scripts/locations/caos_ensanche.gd"),
 	preload("res://scripts/locations/caos_estacion.gd"),
 	preload("res://scripts/locations/caos_almacen.gd"),
+	preload("res://scripts/locations/venta_contador.gd"),
 	preload("res://scripts/locations/granada.gd"),
 	preload("res://scripts/locations/granada_vega.gd"),
 	preload("res://scripts/locations/granada_sacromonte.gd"),

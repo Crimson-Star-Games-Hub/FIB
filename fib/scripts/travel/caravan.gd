@@ -1,10 +1,10 @@
 class_name Caravan
 extends RefCounted
-## Caravana: porta de capital a capital, a qualsevol que ja es conegui. Es paga amb Vaines i amb hores.
+## Caravana: porta de capital a capital i a les parades del camí (camp `stop`), a qualsevol que ja es conegui. Es paga amb Vaines i amb hores.
 ## Qui no pot pagar hi va d'escorta: no costa diners, però pel camí ataquen el camió (`carretera_escorta.gd`).
 ## Així ningú no es queda atrapat en una ciutat, perquè d'una província a una altra no s'hi va a peu.
 ##
-## Cada capital té la seva parada al camp `caravan` de la fitxa, i la porta un traginer amb el diàleg
+## Cada lloc té la seva parada al camp `caravan` de la fitxa, i la porta un traginer amb el diàleg
 ## `caravana.json`. L'acció `open_caravan` obre el mapa global en mode caravana.
 
 const PDATA := preload("res://scripts/provincial_map_data.gd")
@@ -58,7 +58,14 @@ static func pay(from_id: StringName, trip: Dictionary) -> void:
 
 
 static func is_stop(location_id: StringName) -> bool:
-	return location_id != &"" and location_id in PDATA.capitals()
+	return location_id != &"" and (location_id in PDATA.capitals() or bool(PDATA.location(location_id).get("stop", false)))
+
+
+## Cert si aquest viatge es fa amb la caravana: entre províncies sempre i, dins d'una, només si el mapa l'ha obert
+## un traginer i hi ha parada a les dues puntes.
+static func goes(from_id: StringName, to_id: StringName, mode: StringName) -> bool:
+	return not PDATA.same_province(from_id, to_id) \
+		or (mode == TravelInfo.CARAVAN and is_stop(from_id) and is_stop(to_id))
 
 
 ## Noms de les missions que venceran si passen `hours` hores.

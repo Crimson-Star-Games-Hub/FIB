@@ -16,6 +16,7 @@ const LOCATION_RASO := &"raso"
 const LOCATION_NAUFRAGI := &"naufragi"
 const LOCATION_CAMP := &"camp_vandals"
 const LOCATION_CAOS := &"ciudad_caos"
+const LOCATION_VENTA := &"venta_contador"
 const LOCATION_GRANADA := &"granada"
 const LOCATION_ZARAGOZA := &"zaragoza"
 const LOCATION_PUERTO_HUNDIDO := &"puerto_hundido"
@@ -25,6 +26,7 @@ const LOCATION_HOSPITAL_UNIVERSITARI := &"hospital_universitari"
 
 ## Ordre geogràfic d'oest a est (nord a dalt, est a la dreta).
 const ORDER: Array[StringName] = [
+	LOCATION_VENTA,
 	LOCATION_CAMP,
 	LOCATION_RASO,
 	LOCATION_CAOS,
@@ -56,7 +58,25 @@ const PROVINCES := {
 	&"barcelona": {"name": "Província de Barcelona", "subtitle": "Costa que ningú no governa", "capital": LOCATION_BARCELONA, "x": 0.880, "y": 0.300, "coast": true},
 }
 
+## Camps opcionals d'un lloc que queda lluny de la seva capital:
+##   - `global`: on és al mapa global. També hi surt com a node, i les distàncies es mesuren des d'allà.
+##   - `stop`: cert si hi para la caravana, com a les capitals.
 const LOCATIONS := {
+	LOCATION_VENTA: {
+		"province": &"ciudad_caos",
+		"name": "Venta del Contador",
+		"full_name": "Venta del Contador",
+		"travel_title": "VENTA DEL CONTADOR",
+		"subtitle": "El port, a mig camí de Granada",
+		"description": "Una casa de parets blanques al capdamunt del port. Qui va de Ciudad Caos a Granada hi fa nit.",
+		"discover_hint": "Pregunta per on passa qui va de Ciudad Caos a Granada.",
+		"scene_id": "venta_contador",
+		"map_id": "venta_contador",
+		"x": 0.12,
+		"y": 0.84,
+		"global": Vector2(0.553, 0.7975),
+		"stop": true,
+	},
 	LOCATION_NAUFRAGI: {
 		"province": &"ciudad_caos",
 		"name": "Naufragi",
@@ -197,9 +217,12 @@ const LOCAL_STRETCH := 1.6
 ## Quilòmetres per unitat del mapa global (alçada de la península = 1) i del d'una província.
 const KM_GLOBAL := 870.0
 const KM_LOCAL := 60.0
+## Quilòmetres que es fan amb una ració, per als llocs amb posició global pròpia.
+const KM_PER_RATION := 20.0
 
 ## Arribada de cada destinació, vingui d'on vingui. Totes són punts segurs fora dels passos.
 const ARRIVALS := {
+	LOCATION_VENTA: &"fast_travel_venta_contador",
 	LOCATION_NAUFRAGI: &"fast_travel_naufragi",
 	LOCATION_RASO: &"raso_from_ciudad_caos",
 	LOCATION_CAMP: &"camp_vandals_from_raso",
@@ -236,11 +259,15 @@ static func travel_cost(from_id: StringName, to_id: StringName) -> int:
 		return -1
 	if from_id == to_id:
 		return 0
+	if is_far(from_id) or is_far(to_id):
+		return maxi(1, roundi(_global_km(from_id, to_id) / KM_PER_RATION))
 	return maxi(1, roundi(_local_distance(from_id, to_id) * LOCAL_RATE))
 
 
 ## Quilòmetres entre dos llocs. Entre províncies s'hi sumen els trams de cada lloc fins a la seva capital.
 static func distance_km(from_id: StringName, to_id: StringName) -> int:
+	if from_id != to_id and (is_far(from_id) or is_far(to_id)):
+		return roundi(_global_km(from_id, to_id))
 	if same_province(from_id, to_id):
 		return roundi(_local_distance(from_id, to_id) * KM_LOCAL)
 	var from_province := province_of(from_id)
@@ -249,6 +276,35 @@ static func distance_km(from_id: StringName, to_id: StringName) -> int:
 	var legs := _local_distance(from_id, capital_of(from_province)) \
 		+ _local_distance(to_id, capital_of(to_province))
 	return roundi(road * KM_GLOBAL + legs * KM_LOCAL)
+
+
+## Cert si el lloc té posició pròpia al mapa global.
+static func is_far(location_id: StringName) -> bool:
+	return location(location_id).has("global")
+
+
+## Posició al mapa global, de 0 a 1, del node que representa un lloc.
+static func global_point(location_id: StringName) -> Vector2:
+	var data: Dictionary = PROVINCES.get(province_of(location_id), {})
+	return location(location_id).get("global", Vector2(data.get("x", 0.5), data.get("y", 0.5)))
+
+
+## Node que representa un lloc al mapa global: ell mateix si hi surt, o la capital de la seva província.
+static func global_node(location_id: StringName) -> StringName:
+	return location_id if is_far(location_id) else capital_of(province_of(location_id))
+
+
+## Distància en línia recta al mapa global, comptant on és cada lloc dins de la seva província.
+static func _global_km(from_id: StringName, to_id: StringName) -> float:
+	return _global_km_position(from_id).distance_to(_global_km_position(to_id))
+
+
+static func _global_km_position(location_id: StringName) -> Vector2:
+	var at := global_point(location_id)
+	var out := Vector2(at.x * BACKDROP.PENINSULA_RATIO, at.y) * KM_GLOBAL
+	if is_far(location_id):
+		return out
+	return out + (_local_position(location_id) - _local_position(capital_of(province_of(location_id)))) * KM_LOCAL
 
 
 static func same_province(from_id: StringName, to_id: StringName) -> bool:
@@ -286,7 +342,14 @@ static func locations_in(province_id: StringName) -> Array[StringName]:
 	return ORDER.filter(func(id: StringName) -> bool: return province_of(id) == province_id)
 
 
-## Nodes del mapa global: la capital de cada província.
+## Nodes del mapa global: les capitals i els llocs amb posició pròpia.
+static func global_nodes() -> Array[StringName]:
+	var out := capitals()
+	out.append_array(ORDER.filter(is_far))
+	return out
+
+
+## Capital de cada província.
 static func capitals() -> Array[StringName]:
 	var out: Array[StringName] = []
 	for province_id: StringName in PROVINCES:

@@ -1,0 +1,29 @@
+{
+  "title": "La casa del port",
+  "modes": ["vehicle", "caravana"],
+  "always": true,
+  "between": ["ciudad_caos", "granada"],
+  "condition": {"all": [{"flag": "alcalde_emboscat"}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_noticia", "value": false}]},
+  "nodes": {
+    "inici": {
+      "texts": {
+        "vehicle": "Al capdamunt del port hi ha una casa de parets blanques. En unes lletres vermelles, gastades, s'hi llegeix «Venta del Contador».\n\nA l'era hi ha tres màquines a terra. A la porta, un home assegut que no es gira a mirar-te.",
+        "caravana": "El camió puja el port en primera. A dalt hi ha una casa de parets blanques i el traginer, que sempre hi para, avui no frena.\n\nA l'era hi ha tres màquines a terra. A la porta, un home assegut que no es gira a mirar-vos."
+      },
+      "effects": [{"discover_location": "venta_contador"}],
+      "choices": [
+        {"label": "Quedar-te aquí.", "effects": [{"flag": "alcalde_noticia"}], "divert": "venta_contador", "next": null},
+        {"label": "Fixar-te en l'home.", "next": "home"},
+        {"label": "Passar de llarg.", "next": null}
+      ]
+    },
+    "home": {
+      "text": "Va vestit de ciutat, amb sabates bones, i s'ha cordat l'americana. Té una arma grossa a la falda.\n\nEl coneixes. És l'Alcalde d'El Raso, i fa estona que no respira.",
+      "effects": [{"flag": "alcalde_noticia"}],
+      "choices": [
+        {"label": "Quedar-te aquí.", "divert": "venta_contador", "next": null},
+        {"label": "Seguir el camí.", "next": null}
+      ]
+    }
+  }
+}

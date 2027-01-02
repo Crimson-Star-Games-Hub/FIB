@@ -1,0 +1,101 @@
+{
+  "_review": {"state": "pending", "zone": "zaragoza", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "presa_quadre",
+  "display_name": "Quadre general",
+  "start_node": "quadre",
+  "condition_start": [
+    {"condition": {"flag": "presa_decisio_feta", "value": true}, "node": "fet"},
+    {"condition": {"all": [{"flag": "batalla_presa_guanyada", "value": true}, {"flag": "batalla_cde_guanyada", "value": true}]}, "node": "decidir_cde"},
+    {"condition": {"all": [{"flag": "batalla_presa_guanyada", "value": true}, {"flag": "batalla_horda_guanyada", "value": true}]}, "node": "decidir_horda"}
+  ],
+  "nodes": {
+    "quadre": {
+      "speaker": "narrador",
+      "text": "Darrere de la porta hi ha tres línies pintades a mà: CIUDAD, RIBERA, LEVANTE. A sota, amb una altra lletra, algú hi ha afegit TERRASSA (HOSPITAL).\n\nEls interruptors són antics. Les etiquetes, no.",
+      "choices": [
+        {"label": "Seguir els cables i fer recompte.", "condition": {"all": [{"flag": "cde_preparacio_parlada", "value": true}, {"flag": "presa_vist_sala", "value": false}]}, "effects": [{"flag": "presa_vist_sala"}, {"xp": 40}], "next": "inspeccio"},
+        {"label": "Tancar l'armari.", "next": null}
+      ]
+    },
+    "inspeccio": {
+      "speaker": "narrador",
+      "text": "Dues turbines de tres. Una porta una pala soldada i la tercera fa de recanvi. Si es perden, no n'hi ha més: ningú no en sap fer.\n\nLa sala té una sola porta. És bo per defensar-la i dolent per sortir-ne.",
+      "choices": [
+        {"label": "Apuntar-ho.", "next": null}
+      ]
+    },
+    "decidir_cde": {
+      "speaker": "narrador",
+      "text": "La sala fa olor de pólvora i de greix. Les turbines no s'han aturat en cap moment.\n\nLa capitana espera a fora i fa veure que no mira. Per uns minuts, qui decideix on va l'aigua ets tu.",
+      "choices": [
+        {"label": "Deixar-ho com estava. Que ho reparteixi l'Assemblea.", "effects": [{"flag": "presa_decisio", "value": "assemblea"}, {"flag": "presa_decisio_feta"}, {"xp": 300}, {"faction_relation": {"faction": "confederacio_ebre", "delta": 15}}], "action": "epilogue", "epilogue": "presa_cde", "next": null},
+        {"label": "Fer-ne tres claus: una per a l'Assemblea, una per als pobles del riu i una per a Terrassa.", "condition": {"flag": "terra_lliure_treva", "value": true}, "next": "comuna"},
+        {"label": "Obrir-ho tot i trencar els volants.", "next": "trencar"},
+        {"label": "Pensar-s'ho una mica més.", "next": null}
+      ]
+    },
+    "comuna": {
+      "speaker": "narrador",
+      "text": "A l'armari hi ha tres passadors i un sol cadenat. Amb tres cadenats, ningú no podria tancar l'aixeta a ningú sense mirar-lo a la cara.\n\nA l'Assemblea no els agradarà. Als qui avui han vingut de Terrassa amb una pistola feta a casa, els semblarà el mínim.",
+      "choices": [
+        {"label": "Fer cridar els altres dos.", "effects": [{"flag": "presa_decisio", "value": "comuna"}, {"flag": "presa_decisio_feta"}, {"xp": 300}, {"flag": "presa_comuna"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": -10}}, {"faction_relation": {"faction": "terra_lliure", "delta": 40}}], "action": "epilogue", "epilogue": "presa_comuna", "next": null},
+        {"label": "Tornar a mirar el quadre.", "next": "decidir_cde"}
+      ]
+    },
+    "decidir_horda": {
+      "speaker": "narrador",
+      "text": "A fora omplen bidons, càntirs, cascos. Algú plora i els altres fan veure que no ho veuen.\n\nEls interruptors de la ciutat encara són oberts. Quan arribi el General, el primer que preguntarà és com es tanquen.",
+      "choices": [
+        {"label": "Deixar el quadre al General. Qui vulgui aigua, que la pagui.", "effects": [{"flag": "presa_decisio", "value": "tribut"}, {"flag": "presa_decisio_feta"}, {"xp": 300}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 15}}], "action": "epilogue", "epilogue": "presa_horda", "next": null},
+        {"label": "Donar-lo als penitents. Que apaguin la ciutat.", "condition": {"flag": "vicari_domina_matador", "value": true}, "next": "purga"},
+        {"label": "[ Autoritat 35 ] Cridar el Rejón: aigua per als de les gàbies, i els de les gàbies per a l'aigua.", "condition": {"all": [{"flag": "matador_domina_vicari", "value": true}, {"flag": "presa_gabies_provat", "value": false}]}, "check": {"attr": "autoritat", "min": 35}, "effects": [{"flag": "presa_gabies_provat"}, {"flag": "presa_presos_lliures"}], "fail_effects": [{"flag": "presa_gabies_provat"}], "next": "gabies", "next_fail": "gabies_no"},
+        {"label": "Obrir-ho tot i trencar els volants.", "next": "trencar"},
+        {"label": "Pensar-s'ho una mica més.", "next": null}
+      ]
+    },
+    "gabies": {
+      "speaker": "Capatàs Rejón",
+      "text": "Els de les gàbies? N'hi ha quaranta, a la Monumental, i es moren abans de servir per a res. Aquí farien falta mans per a la sèquia.\n\nLi diré al General que és idea seva. És com funcionen les bones idees.",
+      "choices": [
+        {"label": "Tornar al quadre.", "next": "decidir_horda"}
+      ]
+    },
+    "gabies_no": {
+      "speaker": "Capatàs Rejón",
+      "text": "I què li dic, al General? Que un foraster li buida les gàbies el mateix dia que guanya? No. Jo també vull tornar a casa.",
+      "choices": [
+        {"label": "Tornar al quadre.", "next": "decidir_horda"}
+      ]
+    },
+    "purga": {
+      "speaker": "narrador",
+      "text": "Dos penitents s'han quedat a la porta. No demanen aigua. Un té els llavis oberts de set i mira les turbines com si li devien diners.\n\nA la ciutat hi ha pous per a uns quants. Per a uns quants.",
+      "choices": [
+        {"label": "Fer-los passar.", "effects": [{"flag": "presa_decisio", "value": "purga"}, {"flag": "presa_decisio_feta"}, {"xp": 300}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10}}, {"faction_relation": {"faction": "confederacio_ebre", "delta": -30}}], "action": "epilogue", "epilogue": "presa_purga", "next": null},
+        {"label": "Tornar a mirar el quadre.", "next": "decidir_horda"}
+      ]
+    },
+    "trencar": {
+      "speaker": "narrador",
+      "text": "Amb les dues comportes obertes i els volants trencats, no hi haurà res per defensar. Tampoc no hi haurà llum a les cuines, ni a l'hospital, ni aigua per a ningú que no pugui baixar fins al riu a buscar-la.\n\nI hi ha els horts, riu avall.",
+      "choices": [
+        {"label": "Enviar algú a avisar els dels horts i trencar-ho.", "effects": [{"flag": "presa_decisio", "value": "trencada"}, {"flag": "presa_decisio_feta"}, {"xp": 300}, {"flag": "presa_avisats"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": -40}}, {"faction_relation": {"faction": "segona_gran_horda", "delta": -40}}], "action": "epilogue", "epilogue": "presa_trencada", "next": null},
+        {"label": "Trencar-ho ara, abans que entri ningú.", "effects": [{"flag": "presa_decisio", "value": "trencada"}, {"flag": "presa_decisio_feta"}, {"xp": 300}, {"faction_relation": {"faction": "confederacio_ebre", "delta": -40}}, {"faction_relation": {"faction": "segona_gran_horda", "delta": -40}}], "action": "epilogue", "epilogue": "presa_trencada", "next": null},
+        {"label": "No. Deixar els volants.", "next": null}
+      ]
+    },
+    "fet": {
+      "speaker": "narrador",
+      "text": "L'armari és tancat. Les turbines giren.",
+      "text_variants": [
+        {"condition": {"flag": "presa_decisio", "value": "trencada"}, "text": "L'armari és obert i els interruptors no fan res. A sota només se sent el riu."},
+        {"condition": {"flag": "presa_decisio", "value": "comuna"}, "text": "Tres cadenats, cadascun d'un país diferent. Un porta un esparadrap amb una creu vermella."},
+        {"condition": {"flag": "presa_decisio", "value": "purga"}, "text": "Els interruptors són tots avall i algú els ha lligat amb filferro. Al terra hi ha un ciri."},
+        {"condition": {"flag": "presa_decisio", "value": "tribut"}, "text": "A la porta hi ha una llista de preus clavada amb un ganivet."}
+      ],
+      "choices": [
+        {"label": "Marxar.", "next": null}
+      ]
+    }
+  }
+}

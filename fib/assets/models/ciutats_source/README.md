@@ -40,6 +40,7 @@ godot --headless --path . --script res://tests/audit_city_kit.gd -- 0/1 TEC_    
 
 ## Ajudants
 
+- `cde_guerra.py`: metralladora de trípode amb escut, en dues peces perquè l'arma giri sobre el peu (`CDE_Metralladora`, `CDE_MetralladoraPeu`).
 - `ciutats_parts.py`: arcs de sis menes (`arch_panel`, `arch_band`), columnetes, estels i gelosies (`star_*`), merlets, cúpules, banyes i cranis, foc, banderes, emblemes de facció (`emblem_cde`, `emblem_tec`, `emblem_sco`; el de la Horda és `bull_skull`), plaques d'inventari, crosta de musclos i fullatge (`leafage`, amb silueta de plàtan o parra, o ovalada).
 - `casco_parts.py`, `city_parts.py` i `kit_lib.py` (`../ciudad_kit_source/`): parets amb forats, finestres, balcons, motllures, cornises, portes, persianes, columnes, frontons, teulades, escales, runa, bastides i lletres.
 - `coplanar.py` (`../ciudad_kit_source/`): el crida el generador a cada peça, i separa 4 mm les cares de materials diferents que cauen al mateix pla. No cal fer res, però és millor modelar-les ja separades.

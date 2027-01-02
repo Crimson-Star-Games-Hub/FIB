@@ -4,7 +4,7 @@ extends Control
 ## (descobert, actual, seleccionat o per descobrir) i **un sol camí**: el que va d'on és el jugador
 ## al lloc assenyalat o triat. Així el mapa queda net per moltes províncies que hi hagi.
 ## El provincial mostra la província del lloc seleccionat; el global, la península amb la
-## capital de cada província. El dibuix de fons és a `map_backdrop.gd`.
+## capital de cada província i els llocs de mig camí. El dibuix de fons és a `map_backdrop.gd`.
 ##
 ## Només s'encarrega del dibuix i de la selecció amb ratolí. L'estat persistent
 ## viu a `GameState` i el viatge el resol `MapScreen` amb `ProvincialMapData`.
@@ -92,7 +92,7 @@ func shown_province() -> StringName:
 
 
 func shown_locations() -> Array[StringName]:
-	return ProvincialMapDataScript.capitals() if _global else ProvincialMapDataScript.locations_in(shown_province())
+	return ProvincialMapDataScript.global_nodes() if _global else ProvincialMapDataScript.locations_in(shown_province())
 
 
 func _on_mouse_exited() -> void:
@@ -134,8 +134,7 @@ func location_screen_pos(location_id: StringName) -> Vector2:
 	if data.is_empty():
 		return Vector2.ZERO
 	if _global:
-		var province: Dictionary = ProvincialMapDataScript.PROVINCES[ProvincialMapDataScript.province_of(location_id)]
-		return Backdrop.global_point(size, Vector2(province["x"], province["y"]))
+		return Backdrop.global_point(size, ProvincialMapDataScript.global_point(location_id))
 	var area := _map_area()
 	return area.position + Vector2(
 		float(data.get("x", 0.5)) * area.size.x,
@@ -164,9 +163,9 @@ func node_radius() -> float:
 	return NODE_RADIUS if extra <= 0 else maxf(NODE_RADIUS_SMALL, NODE_RADIUS - float(extra))
 
 
-## Node que representa un lloc en aquesta vista: al mapa global, la capital de la seva província.
+## Node que representa un lloc en aquesta vista (`ProvincialMapData.global_node()` al mapa global).
 func _node_of(location_id: StringName) -> StringName:
-	return ProvincialMapDataScript.capital_of(ProvincialMapDataScript.province_of(location_id)) if _global else location_id
+	return ProvincialMapDataScript.global_node(location_id) if _global else location_id
 
 
 ## Camí que es dibuixa: `{from, to, label}`, o buit si no n'hi ha cap. Mana el lloc que s'assenyala.

@@ -28,6 +28,8 @@ const LOOT_BATTERIES := 2
 
 const SHOT_SOUND := "res://assets/Sounds/Guns/electro_sniper.mp3"
 const ARC_COLOR := Color(0.45, 0.78, 1.0)
+## Marge de l'abast mentre carrega: fer un pas enrere no en salva.
+const SHOT_SLACK := 1.1
 const EYE_HEIGHT := 1.62
 const ARC_TIME := 0.16
 const ARC_SEGMENTS := 7
@@ -148,7 +150,7 @@ func _height_in_reach(_rise: float, _dist: float, _delta: float) -> bool:
 func _deal_damage_to_player() -> void:
 	_charge = 0.0
 	AudioDirector.play_3d(SHOT_SOUND, global_position, -20.0, 1.7, 7.0)
-	SoundCues.notify(self, "La Sentinella carrega", global_position)
+	SoundCues.notify(self, "%s carrega" % display_name, global_position)
 
 
 ## Només toca si en acabar la càrrega encara et té a tir.
@@ -157,7 +159,7 @@ func _discharge() -> void:
 	_attack_timer = attack_cooldown
 	var target := _player.global_position + Vector3(0.0, 1.0, 0.0)
 	AudioDirector.play_3d(SHOT_SOUND, global_position, -7.0, 1.0, 10.0)
-	if global_position.distance_to(_player.global_position) <= SHOT_RANGE * 1.1 \
+	if global_position.distance_to(_player.global_position) <= attack_range * SHOT_SLACK \
 			and has_line_of_sight_to_player():
 		_show_arc(target)
 		super._deal_damage_to_player()
@@ -200,9 +202,9 @@ func _show_arc(target: Vector3) -> void:
 	var from := global_position - global_basis.z * 0.3 + Vector3(0.0, EYE_HEIGHT, 0.0)
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = ARC_COLOR
+	mat.albedo_color = _eye_normal_color
 	mat.emission_enabled = true
-	mat.emission = ARC_COLOR
+	mat.emission = _eye_normal_color
 	mat.emission_energy_multiplier = minf(4.0 * HdrEmissives.scale, HdrEmissives.MAX_HDR_ENERGY)
 	var arc := Node3D.new()
 	arc.name = "Descarrega"

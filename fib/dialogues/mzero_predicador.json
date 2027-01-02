@@ -1,0 +1,47 @@
+{
+  "_review": {"state": "pending", "zone": "altres", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "mzero_predicador",
+  "display_name": "Predicador del Purgatorio",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Predicador del Purgatorio",
+      "text": "Tens llavis de persona que ha begut avui. No et jutjo. Ho veig i prou.",
+      "text_variants": [
+        {"condition": {"flag": "presa_decisio", "value": "purga"}, "text": "Han apagat la ciutat. Aquesta nit es veien totes les estrelles i m'han fet por. No ho diguis al Vicari."}
+      ],
+      "choices": [
+        {"label": "Vull veure el Vicari.", "condition": {"flag": "penitencia_iniciada", "value": false}, "next": "penitencia"},
+        {"label": "Ja he estat a Zona Cero.", "condition": {"reward_pending": "penitencia_horda"}, "next": "fet"},
+        {"label": "Per què us voleu morir de set?", "next": "set"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "set": {
+      "speaker": "Predicador del Purgatorio",
+      "text": "Ningú no es vol morir. Som onze mil i l'aigua arriba per a quatre. Algú ha de beure menys, i si li dius pecat, la gent deixa la cua sense que calgui pegar-li.\n\nJo m'ho crec. Però sé per què funciona.",
+      "choices": [
+        {"label": "Ja ho veig.", "next": "greeting"}
+      ]
+    },
+    "penitencia": {
+      "speaker": "Predicador del Purgatorio",
+      "text": "Al cor de Zona Cero hi ha un pla de vidre. T'hi agenolles i t'hi quedes vuit hores. Sense beure. Alguns hi troben Déu i alguns hi troben la pols, que també fa mal.\n\nSi en tornes, et rebrà.",
+      "choices": [
+        {"label": "Hi aniré.", "effects": [{"flag": "penitencia_iniciada"}, {"start_quest": "penitencia_horda"}], "next": null},
+        {"label": "Avui no.", "next": null}
+      ]
+    },
+    "fet": {
+      "speaker": "Predicador del Purgatorio",
+      "text": "Ensenya'm els genolls.\n\nEs veu. Passa. El Vicari és a la Sala del Trono, a prop de la porta: diu que així vigila qui entra a veure l'altre.",
+      "text_variants": [
+        {"condition": {"flag": "penitencia_fingida", "value": true}, "text": "Ensenya'm els genolls.\n\n...Hi ha pols. Pols de camí.\n\nPassa igualment. Jo també ho vaig fer, el primer cop. El Vicari és a la Sala del Trono, a prop de la porta."}
+      ],
+      "effects": [{"claim_quest_reward": "penitencia_horda"}, {"flag": "sgh_vicari_convocada"}, {"faction_relation": {"faction": "segona_gran_horda", "delta": 10}}],
+      "choices": [
+        {"label": "Hi vaig.", "next": null}
+      ]
+    }
+  }
+}

@@ -130,6 +130,8 @@ El bucle per NPC: triar el següent pendent al registre → reescriure només te
 
 Amb un diàleg nou cal `seed` + `register` perquè el registre no quedi antiquat; la prova `test_dialogue_review.gd` falla si el registre no conté el seu id, i el `check` falla si el registre escrit no és el que es generaria ara. Si un fitxer nou no cau en cap zona automàtica, afegeix-lo a `ZONE_BY_ID` o `ZONE_PREFIX` de l'eina.
 
+**Revisió per línia.** Quan un diàleg es marca `reviewed`, l'eina guarda a `fib/tools/review_baseline.json` el hash de cada línia tal com s'ha revisat (`baseline` ho fa per a tots els revisats; `mark-reviewed` i el botó ✓ de l'editor ho fan per fitxer). Si després un agent edita o afegeix una línia d'un diàleg revisat, `check` ho avisa per aquella línia (`changed` les llista totes) i l'editor local marca només aquell camp amb «⚠ PER REVISAR» i un botó «✓ Línia revisada»: només cal repassar la línia nova o editada, no tot el diàleg. Desar una edició des de l'editor actualitza la línia base d'aquella línia (l'ha escrita un humà). Els clau de línia són l'id del node (`text`), `node#v0…` per a les variants i `conversa#índex` per a les converses ambientals.
+
 #### Editor local de textos
 
 Per reescriure sense editar JSON cru:

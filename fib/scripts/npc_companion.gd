@@ -13,12 +13,20 @@ const COMPANION_WALK_SPEED := 2.6
 const COMPANION_CATCHUP_DISTANCE := 13.0
 ## Distància màxima perquè un acompanyant triï un hostil com a blanc.
 const COMPANION_ENGAGE_RANGE := 38.0
+## Qui guarda un lloc no el deixa per perseguir ningú més lluny d'això.
+const POST_LEASH := 15.0
+const POST_ARRIVE := 0.6
+## Segons entre cerques d'enemic: cada una llança un raig per candidat.
+const SCAN_INTERVAL := 0.35
+const SIGHT_CHECKS := 6
 
 var npc: NPC
 ## Estat intern del seguiment d'acompanyant.
 var _companion_follow_speed := 5.0
 var _companion_catchup_timer := 0.0
 var _companion_nav_target: Node3D = null
+var _foe: NPC = null
+var _scan_left := 0.0
 
 
 func _init(owner_npc: NPC) -> void:
@@ -64,6 +72,7 @@ func end_companion() -> void:
 		return
 	npc.is_companion = false
 	npc.essential_companion = false
+	npc.companion_post = null
 	npc.remove_from_group("companions")
 	# Un acompanyant no pot quedar-se amb un estat de fugida o pànic heretat del
 	# combat: en deixar de ser-ho ha de poder parlar amb el jugador a l'instant.
@@ -92,19 +101,35 @@ func companion_tick(delta: float) -> void:
 		return
 	npc._hostility.npc_attack_timer = maxf(0.0, npc._hostility.npc_attack_timer - delta)
 	_companion_catchup_timer = maxf(0.0, _companion_catchup_timer - delta)
-	var target := _nearest_hostile_npc()
+	var target := _watched_foe(delta)
+	if npc._march.tick(delta, target):
+		return
 	if target != null:
 		_companion_combat_tick(target, delta)
 		return
 	npc._tactics.disengage()
+	if npc.companion_post != null:
+		npc._step_towards(npc.companion_post, _companion_follow_speed, POST_ARRIVE, delta)
+		return
 	_companion_follow_tick(delta)
+
+
+## L'enemic que té triat; en busca un altre cada tant, o de seguida si aquest ja no hi és.
+func _watched_foe(delta: float) -> NPC:
+	_scan_left -= delta
+	var gone: bool = _foe != null and (not is_instance_valid(_foe) or _foe.is_dead() or not _foe.is_hostile())
+	if gone:
+		_foe = null
+	if gone or _scan_left <= 0.0:
+		_scan_left = SCAN_INTERVAL
+		_foe = _nearest_hostile_npc()
+	return _foe
 
 
 func _nearest_hostile_npc() -> NPC:
 	if not npc.is_inside_tree():
 		return null
-	var best: NPC = null
-	var best_dist := COMPANION_ENGAGE_RANGE
+	var near: Array[Array] = []
 	for node in npc.get_tree().get_nodes_in_group("npcs"):
 		var other := node as NPC
 		if other == null or other == npc or other.is_dead() or other.is_companion:
@@ -114,10 +139,16 @@ func _nearest_hostile_npc() -> NPC:
 		if absf(other.global_position.y - npc.global_position.y) > NPC.COMPANION_CATCHUP_HEIGHT:
 			continue
 		var d := npc.global_position.distance_to(other.global_position)
-		if d < best_dist and npc._hostility.has_clear_shot_to(other):
-			best_dist = d
-			best = other
-	return best
+		if npc.companion_post != null and other.global_position.distance_to(npc.companion_post) > POST_LEASH:
+			continue
+		if d < COMPANION_ENGAGE_RANGE:
+			near.append([d, other])
+	# En una batalla n'hi ha desenes: només es mira si es veuen els més propers.
+	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for row in near.slice(0, SIGHT_CHECKS):
+		if npc._hostility.has_clear_shot_to(row[1]):
+			return row[1]
+	return null
 
 
 func _companion_combat_tick(target: NPC, delta: float) -> void:

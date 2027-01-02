@@ -62,6 +62,8 @@ static func arrival(arrival_id: StringName) -> Dictionary:
 	var key := String(arrival_id)
 	if key.begins_with("raso_from_casa_"):
 		return HouseRegistry.raso_exit(StringName(key.trim_prefix("raso_from_casa_")))
+	if key.begins_with(StoryEvents.ARRIVAL_PREFIX):
+		return StoryEvents.arrival(key)
 	return ARRIVALS.get(key, {})
 
 

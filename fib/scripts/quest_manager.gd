@@ -556,7 +556,9 @@ func restore_from_save_data(data: Dictionary) -> bool:
 		var def = quests[key]
 		if def is Dictionary:
 			register_quest(def)
-	_status.clear()
+	_register_current_quests()
+	for qid in _quests:
+		_status[qid] = Status.AVAILABLE
 	var status: Dictionary = data.get("status", {})
 	for key in status.keys():
 		var qid := StringName(String(key))
@@ -604,6 +606,14 @@ func restore_from_save_data(data: Dictionary) -> bool:
 	_follow_next_quest()
 	quest_log_changed.emit()
 	return true
+
+
+## Les missions generals es llegeixen sempre del joc i no de la partida: si no, una partida desada amb una versió
+## anterior no tindria les missions noves ni els canvis de les que ja hi havia.
+func _register_current_quests() -> void:
+	for file in DirAccess.get_files_at(QUEST_DIR):
+		if file.ends_with(".json"):
+			_load_quest(StringName(file.get_basename()), QUEST_DIR)
 
 
 ## Partides desades quan seguir una missió aturava les altres: les que ja tenien
@@ -731,7 +741,16 @@ func quest_name(quest_id: StringName) -> String:
 
 ## Descripció d'una missió.
 func quest_description(quest_id: StringName) -> String:
-	return String(get_quest(quest_id).get("description", ""))
+	return String(_as_told(get_quest(quest_id)).get("description", ""))
+
+
+## Una missió pot dir una cosa o una altra segons el bàndol triat: `variants` és una llista de
+## `{"if": condició, ...camps que canvien}`, i val la primera que es compleix.
+func _as_told(row: Dictionary) -> Dictionary:
+	for variant: Dictionary in row.get("variants", []):
+		if _condition_met(variant["if"]):
+			return row.merged(variant, true)
+	return row
 
 
 ## Flags que poden desencadenar l'inici automàtic d'una missió
@@ -815,7 +834,7 @@ func get_objectives(quest_id: StringName) -> Array:
 	var out: Array = []
 	for obj in raw:
 		if obj is Dictionary:
-			out.append(obj)
+			out.append(_as_told(obj))
 	return out
 
 
@@ -1417,9 +1436,9 @@ func _emit_succession_objective_notice(objective_id: String) -> void:
 
 
 func _objective_description(quest_id: StringName, objective_id: String) -> String:
-	for obj in _objectives(quest_id):
-		if String((obj as Dictionary).get("id", "")) == objective_id:
-			return String((obj as Dictionary).get("description", ""))
+	for obj: Dictionary in get_objectives(quest_id):
+		if String(obj.get("id", "")) == objective_id:
+			return String(obj.get("description", ""))
 	return objective_id
 
 

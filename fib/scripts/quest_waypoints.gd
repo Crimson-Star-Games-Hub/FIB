@@ -47,6 +47,51 @@ const WAYPOINTS := {
 	"contracte_ga": {
 		"destruir": {"map": "bunker", "floor": 0, "x": 0.0, "z": -24.0, "label": "Inhibidor"},
 	},
+	"marxa_ebre": {
+		"triar_costat": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
+		"escaramussa": {"map": "zaragoza", "floor": 0, "x": 46.0, "z": -26.0, "label": "Puente de Piedra"},
+		"subministrar": {"map": "zaragoza", "floor": 0, "x": -36.0, "z": 4.5, "label": "Capitana Gascón",
+			"variants": {"marxa_costat_horda": {"x": 50.0, "z": -70.0, "label": "Capatàs Rejón"}}},
+	},
+	"batalla_presa": {
+		"vencer": {"map": "zaragoza", "floor": 0, "x": -28.2, "z": 2.0, "label": "Sala de turbines"},
+		"decidir": {"map": "zaragoza", "floor": 0, "x": -35.6, "z": -1.3, "label": "Quadre general"},
+	},
+	"gesta_puerto": {
+		"netejar_cauce": {"map": "puerto_hundido_cauce", "floor": 0, "x": 0.0, "z": 10.0, "label": "Pas del Cauce"},
+		"assegurar_dique": {"map": "puerto_hundido_dique", "floor": 0, "x": 6.0, "z": -39.0, "label": "Control del Dique"},
+	},
+	"gesta_barcelona": {
+		"ocupar_control": {"map": "barcelona_montjuic", "floor": 0, "x": 0.0, "z": 43.0, "label": "Control de Montjuïc"},
+		"ocupar_torre": {"map": "barcelona_montjuic", "floor": 0, "x": 38.0, "z": 48.0, "label": "Torre del Telefèric"},
+	},
+	"gesta_terra": {
+		"proves_campus": {"map": "hospital_universitari", "floor": 0, "x": -38.6, "z": 15.6, "label": "Armari del transformador"},
+		"proves_magatzem": {"map": "hospital_universitari", "floor": 0, "x": -29.0, "z": -9.1, "label": "Magatzem de servei"},
+		"decidir": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
+	},
+	"preparacio_cde": {
+		"parlar_clara": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
+		"mirar_comportes": {"map": "zaragoza", "floor": 0, "x": -46.7, "z": -4.2, "label": "Quadre de les comportes"},
+		"mirar_sala": {"map": "zaragoza", "floor": 0, "x": -35.6, "z": -1.3, "label": "Quadre general"},
+		"informar": {"map": "zaragoza_asamblea", "floor": 0, "x": 1.4, "z": 0.2, "label": "Delegada Clara"},
+	},
+	"gesta_horda": {
+		"entrar_arena": {"map": "m_zero_monumental", "floor": 0, "x": 0.0, "z": -24.0, "label": "La Arena"},
+		"portar_nuclis": {"map": "m_zero_monumental", "floor": 0, "x": -8.0, "z": 30.0, "label": "Cacic Brama"},
+	},
+	"penitencia_horda": {
+		"baixar_zona_cero": {"map": "m_zero", "floor": 0, "x": 0.0, "z": -37.5, "label": "Zona Cero"},
+	},
+	"estela_peca": {
+		"parlar_salma": {"map": "caos_ensanche", "floor": 0, "x": 30.0, "z": -19.6, "label": "Ingeniera Salma"},
+		"detectar_estela": {"map": "platja_naufragi", "floor": 0, "x": -9.0, "z": -9.0, "label": "Punt de recollida"},
+		"recuperar_peca": {"map": "platja_naufragi", "floor": 0, "x": -9.0, "z": -9.0, "label": "Punt de recollida"},
+	},
+	"rastre_alcalde": {
+		"trobar_cos": {"map": "venta_contador", "floor": 0, "x": 17.5, "z": 3.9, "label": "Porta de la venta"},
+		"agafar_itinerari": {"map": "venta_contador", "floor": 0, "x": 17.5, "z": 3.9, "label": "Porta de la venta"},
+	},
 	"financament_empresa": {
 		"puja_segona_planta": {"map": "mansion", "floor": 1, "x": 0.0, "z": -6.5, "label": "Galeria nord"},
 		"convencer_guarda": {"map": "mansion", "floor": 1, "x": -17.5, "z": -20.5, "label": "Despatx VIP"},
@@ -272,6 +317,12 @@ static func for_objective(quest_id: StringName, objective_id: String) -> Diction
 		return {}
 	var entry: Dictionary = objectives[objective_id]
 	var out := entry.duplicate(true)
+	# El mateix objectiu pot ser en un altre lloc segons el bàndol: `variants` va per flag.
+	out.erase("variants")
+	var variants: Dictionary = entry.get("variants", {})
+	for flag: String in variants:
+		if _flag_is_on(flag):
+			out.merge(variants[flag], true)
 	out["quest_id"] = quest_id
 	out["objective_id"] = objective_id
 	return out
@@ -378,3 +429,9 @@ static func _default_manager() -> Node:
 	if tree == null:
 		return null
 	return tree.root.get_node_or_null("QuestManager")
+
+
+static func _flag_is_on(flag: String) -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var dialogue := tree.root.get_node_or_null("DialogueManager") if tree != null else null
+	return dialogue != null and bool(dialogue.call("get_flag", flag, false))

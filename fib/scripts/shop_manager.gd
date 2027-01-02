@@ -273,6 +273,11 @@ const VENDORS := {
 			"kit_reparacio": 1,
 		},
 	},
+	# La casa del port, a mig camí de Granada.
+	"ventera": {
+		"display_name": "Venta del Contador",
+		"catalog": {"racio": 5, "cervesa": 6, "formatge": 3, "ous": 4, "banda_medicinal": 2},
+	},
 	# Gent del camí (`carretera_supermercat.gd` i `carretera_gasolinera.gd`).
 	"carretera_amparo": {
 		"display_name": "Amparo · Alimentación 24 horas",

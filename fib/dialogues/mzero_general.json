@@ -1,0 +1,60 @@
+{
+  "_review": {"state": "pending", "zone": "altres", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "mzero_general",
+  "display_name": "General Farruco",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "General Farruco",
+      "text": "No em parlis per l'esquerra, que no hi sento. D'un altaveu, no d'una batalla.\n\nQuè vols?",
+      "text_variants": [
+        {"condition": {"all": [{"flag": "marxa_costat_cde", "value": true}, {"flag": "marxa_iniciada", "value": true}]}, "text": "Un de la Confederació a la meva porta. Tens cinc minuts perquè m'agrada com entres als llocs."},
+        {"condition": {"flag": "batalla_horda_guanyada", "value": true}, "text": "La plaça més gran de totes, i l'hem omplert nosaltres. Parla per la dreta."},
+        {"condition": {"flag": "batalla_cde_guanyada", "value": true}, "text": "Vam baixar tres-cents. Compta els que veus."}
+      ],
+      "choices": [
+        {"label": "El Brama diu que l'ós s'ha acabat.", "condition": {"all": [{"flag": "gesta_horda_feta", "value": true}, {"flag": "sgh_matador_convocada", "value": false}]}, "effects": [{"flag": "sgh_matador_convocada"}], "next": "convocatoria"},
+        {"label": "Vull anar a la presa amb vosaltres.", "condition": {"all": [{"flag": "gesta_horda_feta", "value": true}, {"flag": "marxa_iniciada", "value": false}]}, "next": "marxa_horda"},
+        {"label": "Per què la presa?", "next": "per_que"},
+        {"label": "Res.", "next": null}
+      ]
+    },
+    "per_que": {
+      "speaker": "General Farruco",
+      "text": "Perquè som onze mil i tenim pous per a quatre. Al Gran Matador li agrada dir-ho amb banderes, però és això.\n\nEls de dalt ens van oferir aigua fa dos anys. A canvi de les armes. Hi ha ofertes que es fan perquè diguis que no.",
+      "choices": [
+        {"label": "Entesos.", "next": "greeting"}
+      ]
+    },
+    "marxa_horda": {
+      "speaker": "General Farruco",
+      "text": "Aquí no hi ha actes. Quan la gent et vegi al riu amb nosaltres, ja ho sabrà tothom, també a Zaragoza.\n\nEstàs segur?",
+      "choices": [
+        {"label": "Sí. Amb vosaltres.", "effects": [{"flag": "marxa_iniciada"}, {"flag": "marxa_costat_horda"}, {"flag": "marxa_costat_fet"}, {"flag": "escaramussa_armada"}, {"start_quest": "marxa_ebre"}, {"faction_relation": {"faction": "confederacio_ebre", "delta": -30}}], "next": "marxa_horda_si"},
+        {"label": "Deixa-m'ho pensar.", "next": null}
+      ]
+    },
+    "marxa_horda_si": {
+      "speaker": "General Farruco",
+      "text": "El Rejón ja és a Zaragoza, a la riba de dalt, amb els carros. Hi ha guàrdies al Puente de Piedra: treu-los. I porta-li combustible o benes, que d'aquí surten amb el que duen posat.",
+      "choices": [
+        {"label": "Hi vaig.", "next": null}
+      ]
+    },
+    "convocatoria": {
+      "speaker": "General Farruco",
+      "text": "Aquell ós me'l va portar un home que ja no té braços. Bé.\n\nEl Gran Matador vol veure qui ha estat. És a la Sala del Trono. Parla poc i no li miris la cama.",
+      "choices": [
+        {"label": "Què té, a la cama?", "next": "cama"},
+        {"label": "Hi vaig.", "next": null}
+      ]
+    },
+    "cama": {
+      "speaker": "General Farruco",
+      "text": "Res. Per això no l'has de mirar.",
+      "choices": [
+        {"label": "Hi vaig.", "next": null}
+      ]
+    }
+  }
+}

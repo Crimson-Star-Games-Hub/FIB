@@ -1,0 +1,14 @@
+{
+  "id": "preparacio_cde",
+  "name": "Plom a la tercera comporta",
+  "description": "El President vol que algú que no l'hagi de votar li digui com està la presa. Parla amb la Delegada Clara i obre els armaris.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "parlar_clara", "xp": 100, "description": "Parla amb la Delegada Clara de la presa", "type": "flag", "target": "cde_preparacio_parlada", "value": true},
+    {"id": "mirar_comportes", "xp": 150, "description": "Mira els quadres de maniobra de les comportes, a la passera de l'assut", "type": "flag", "target": "presa_vist_comportes", "value": true},
+    {"id": "mirar_sala", "xp": 150, "description": "Mira el quadre general de la sala de turbines", "type": "flag", "target": "presa_vist_sala", "value": true},
+    {"id": "informar", "xp": 100, "description": "Explica a la Delegada Clara què has vist", "type": "flag", "target": "cde_preparacio_informada", "value": true}
+  ],
+  "rewards": {"xp": 0, "vaines": 0},
+  "start_on_flag": "cde_audiencia_feta"
+}

@@ -233,6 +233,9 @@ var cheat_free_travel := false
 ## amb un requisit d'atribut apareixen encara que el personatge no arribi al
 ## mínim. No afecta condicions de flag, objecte ni Vaines.
 var cheat_pass_speech_checks := false
+## Esdeveniment de prova que s'està jugant (`StoryEvents`), o buit. Mentre n'hi hagi un, la partida no es desa: la
+## història que hi ha a sota és inventada. Carregar una partida el treu.
+var cheat_event: StringName = &""
 ## Cert quan el jugador ja ha passat pel despertar de l'Hospital Central. Evita
 ## repetir el diàleg del Doctor Garcia i reiniciar missions en tornar de El Raso.
 var woke_up := false
@@ -337,6 +340,7 @@ func _reset_character_state(clear_dynamic_defs: bool = true) -> void:
 	cheat_free_build = false
 	cheat_free_travel = false
 	cheat_pass_speech_checks = false
+	cheat_event = &""
 	_reset_character_appearance()
 	# Les variants d'objectes modificades pertanyen a la partida anterior. En
 	# carregar una partida es reconstrueixen abans i no s'han d'esborrar.
@@ -758,6 +762,11 @@ func evaluate_fast_travel(from_id: StringName, to_id: StringName) -> Dictionary:
 ## desa l'arribada pendent a `SceneTransitions` i retorna les dades perquè la
 ## interfície carregui l'escena. `from_id` buit usa l'escena actual.
 func try_fast_travel(to_id: StringName, from_id: StringName = &"") -> Dictionary:
+	# Final ocult de la Guàrdia: amb la península en flames no hi ha viatge.
+	if DialogueManager != null \
+			and bool(DialogueManager.get_flag("final_guarda_actiu", false)):
+		return {"ok": false,
+			"reason": "El cel és en flames. No hi ha cap camí que porti enlloc."}
 	var origin := from_id
 	if origin == &"":
 		origin = current_provincial_location()

@@ -1,0 +1,13 @@
+{
+  "id": "estela_peca",
+  "name": "L'estela de la peça",
+  "description": "La clau orbital emet una estela que la Salma pot sentir amb la torre. Porta-li l'itinerari de l'Alcalde, segueix l'estela fins a la Platja del Naufragi i recupera la peça de l'escorta android.",
+  "auto_start": false,
+  "start_on_item": "itinerari_alcalde",
+  "objectives": [
+    {"id": "parlar_salma", "xp": 150, "description": "Porta l'itinerari a la Ingeniera Salma, a la torre de l'Ensanche, perquè senti l'estela", "type": "flag", "target": "salma_estela_fet", "value": true},
+    {"id": "detectar_estela", "xp": 200, "description": "Segueix l'estela fins al punt de recollida: a la vora de l'aigua, a ponent del buc, a la Platja del Naufragi", "type": "area", "target": "recollida_peca"},
+    {"id": "recuperar_peca", "xp": 300, "description": "Fes front a l'escorta de la Guàrdia i recupera la clau de designació orbital del seu xassís", "type": "item", "target": "clau_orbital"}
+  ],
+  "rewards": {"xp": 0, "vaines": 0}
+}

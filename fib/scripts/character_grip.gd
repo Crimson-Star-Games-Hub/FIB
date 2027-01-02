@@ -6,7 +6,8 @@ extends RefCounted
 const LimbIk := preload("res://scripts/limb_ik.gd")
 
 ## Armes que s'encaren a l'espatlla; la resta s'agafen com una pistola.
-const LONG_WEAPONS: Array[StringName] = [&"escopeta_rovell", &"arc_voltage"]
+const LONG_WEAPONS: Array[StringName] = [&"escopeta_rovell", &"arc_voltage",
+	&"mauser_m43", &"cetme_c", &"dragunov_svd"]
 ## Lloc de la mà dreta respecte de la base del coll, mirant endavant (+Z).
 const HOLD_LONG := Vector3(-0.115, -0.06, 0.27)
 const HOLD_PISTOL := Vector3(-0.035, -0.075, 0.49)

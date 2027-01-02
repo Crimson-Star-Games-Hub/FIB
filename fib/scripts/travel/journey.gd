@@ -50,6 +50,13 @@ static func start(from_id: StringName, to_id: StringName, travel_mode: StringNam
 	out.from = from_id
 	out.to = to_id
 	out.mode = travel_mode
+	# Final ocult de la Guàrdia: amb la península en flames no hi ha viatge.
+	var dm: Node = Engine.get_main_loop().root.get_node_or_null("DialogueManager") \
+		if Engine.get_main_loop() != null else null
+	if dm != null and bool(dm.call("get_flag", "final_guarda_actiu", false)):
+		out.result = {"ok": false,
+			"reason": "El cel és en flames. No hi ha cap camí que porti enlloc."}
+		return out
 	var eaten := GameState.inventory.count_of(PDATA.RATION_ID)
 	out.result = TravelInfo.trip(from_id, to_id, travel_mode)
 	if not out.result["ok"]:
@@ -76,7 +83,7 @@ func kind() -> String:
 		return VEHICLE
 	if mode == TravelInfo.TRAIN:
 		return TRAIN
-	return WALK if PDATA.same_province(from, to) else CARAVAN
+	return CARAVAN if Caravan.goes(from, to, mode) else WALK
 
 
 ## Província on s'és en un punt del camí.
@@ -112,6 +119,31 @@ func leave_road(exit: String) -> Dictionary:
 	road = {}
 	GameState.set_pending_arrival(result["arrival"])
 	return out
+
+
+## Deixa el viatge a mig camí i es queda en un lloc per on es passa. El vehicle hi aparca, i els litres i les
+## racions que faltaven per gastar tornen; el passatge de la caravana, no.
+func divert(place: StringName) -> void:
+	var left := 1.0 - at
+	var data := PDATA.location(place)
+	if kind() == VEHICLE:
+		GameState.vehicles.add_litres(mode, litres * left)
+		var spot := RoadTrip.free_spot(String(data["scene_id"]), mode)
+		GameState.vehicles.park(mode, String(data["scene_id"]), spot["position"], spot["yaw"])
+	var back := floori(rations * left)
+	if back > 0:
+		GameState.add_item(ItemDB.racio(), back)
+	GameState.discover_provincial_location(place)
+	result = {"ok": true, "arrival": PDATA.travel_arrival(from, place),
+		"scene_path": SceneTransitions.scene_path(String(data["scene_id"])), "title": String(data["travel_title"])}
+	GameState.set_pending_arrival(result["arrival"])
+	to = place
+	km = roundi(km * at)
+	hours *= at
+	litres *= at
+	rations -= back
+	stops = stops.slice(0, next_stop)
+	at = 1.0
 
 
 # --- El que es veu en un punt del camí (de 0 a 1) --------------------------------------

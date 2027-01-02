@@ -1,0 +1,162 @@
+{
+  "_review": {"state": "pending", "zone": "zaragoza", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "npc_id": "presa_oficial",
+  "display_name": "Capitana Gascón",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "Capitana Gascón",
+      "text": "Para aquí i mira avall. Tres metres d'aigua a una banda, set a l'altra. D'aquesta diferència menja tota la ciutat.\n\nSoc la capitana Gascón. Abans de manar ningú engreixava aquestes turbines.",
+      "text_variants": [
+        {"condition": {"flag": "presa_decisio", "value": "trencada"}, "text": "No em parlis. Fa dues hores que compto cases, riu avall, i encara no he acabat.\n\nAquell quadre l'engreixava jo."},
+        {"condition": {"flag": "presa_decisio", "value": "comuna"}, "text": "Tres claus i tres panys. Per obrir una comporta he de despertar un metge i un pagès.\n\nÉs un desastre. Però ningú no ha vingut a robar-nos res, aquesta setmana."},
+        {"condition": {"flag": "batalla_cde_guanyada", "value": true}, "text": "Encara gira. Ho sents? Aquest brunzit vol dir que a les cuines hi ha llum.\n\nHe enviat algú a buscar lliteres. També per als seus."},
+        {"condition": {"all": [{"flag": "escaramussa_guanyada", "value": true}, {"flag": "marxa_subministrament_fet", "value": true}]}, "text": "El pont és net i el magatzem, ple. Han encès focs a l'altra riba: són més que ahir.\n\nNo els faré esperar jo. Digues-me tu quan."},
+        {"condition": {"flag": "escaramussa_guanyada", "value": true}, "text": "He vist com els fèieu fora del pont. Els vells de la porta encara ho expliquen, i cada vegada n'eren més.\n\nAra em falta el que no s'explica: combustible i benes."}
+      ],
+      "choices": [
+        {"label": "Què falta per estar a punt?", "condition": {"flag": "batalla_presa_armada", "value": false}, "next": "falta"},
+        {"label": "Porto vint litres de combustible. [20 L]", "condition": {"all": [{"flag": "marxa_combustible", "value": false}, {"flag": "batalla_presa_armada", "value": false}, {"item": "combustible", "min": 20}]}, "effects": [{"take_item": "combustible", "count": 20}, {"flag": "marxa_combustible"}, {"flag": "marxa_subministrament_fet"}, {"xp": 60}], "next": "fuel"},
+        {"label": "Porto quatre kits de primers auxilis. [4]", "condition": {"all": [{"flag": "marxa_farmacioles", "value": false}, {"flag": "batalla_presa_armada", "value": false}, {"item": "kit_primers_auxilis", "min": 4}]}, "effects": [{"take_item": "kit_primers_auxilis", "count": 4}, {"flag": "marxa_farmacioles"}, {"flag": "marxa_subministrament_fet"}, {"xp": 60}], "next": "meds"},
+        {"label": "Amb qui comptem?", "condition": {"flag": "batalla_presa_resolta", "value": false}, "next": "forces"},
+        {"label": "Poseu els reforços on us diré.", "condition": {"all": [{"flag": "escaramussa_guanyada", "value": true}, {"flag": "batalla_presa_armada", "value": false}]}, "next": "reforc"},
+        {"label": "Estem a punt. Que baixin.", "condition": {"all": [{"flag": "escaramussa_guanyada", "value": true}, {"flag": "marxa_subministrament_fet", "value": true}, {"flag": "batalla_presa_armada", "value": false}]}, "next": "segur"},
+        {"label": "I ara, què se'n fa, de la presa?", "condition": {"all": [{"flag": "batalla_cde_guanyada", "value": true}, {"flag": "presa_decisio_feta", "value": false}]}, "next": "ara"},
+        {"label": "He de marxar.", "next": null}
+      ]
+    },
+    "falta": {
+      "speaker": "Capitana Gascón",
+      "text": "Dues coses. Que al Puente de Piedra no hi hagi raiders, perquè per allà ens entraran. I el magatzem: amb vint litres faig anar els cabrestants i les comportes aguanten més; amb quatre farmacioles, qui aguanta més és la gent.\n\nAmb una ja em conformo. Amb totes dues dormiria.",
+      "text_variants": [
+        {"condition": {"all": [{"flag": "escaramussa_guanyada", "value": true}, {"flag": "marxa_subministrament_fet", "value": true}]}, "text": "Ja no gaire. El que no tinguem ara, no ho tindrem. Decideix on vols la gent i dona el senyal."}
+      ],
+      "choices": [
+        {"label": "I si el pont cau?", "next": "cau"},
+        {"label": "Entesos.", "next": null}
+      ]
+    },
+    "cau": {
+      "speaker": "Capitana Gascón",
+      "text": "Per on hagin entrat uns, n'entraran més, i vindran pel passeig fins aquí, a la sala de turbines. El mateix amb les comportes. Si fas fora tots els que hi ha i t'hi quedes una estona, tornarà a ser nostre.\n\nPodem perdre el pont. Podem perdre la passera. La sala, no: qui té el quadre, té l'aixeta.",
+      "choices": [
+        {"label": "Ho tindré present.", "next": null}
+      ]
+    },
+    "fuel": {
+      "speaker": "Capitana Gascón",
+      "text": "Olora a net. D'on l'has tret no t'ho pregunto.\n\nAmb això els cabrestants van a motor. Si han de forçar les comportes, suaran.",
+      "choices": [
+        {"label": "Alguna cosa més?", "next": "greeting"},
+        {"label": "Fins ara.", "next": null}
+      ]
+    },
+    "meds": {
+      "speaker": "Capitana Gascón",
+      "text": "Benes de veritat. L'última vegada vam fer servir cortines.\n\nLes reparteixo ara. Qui se'n senti una a la butxaca s'aixecarà una estona abans.",
+      "choices": [
+        {"label": "Alguna cosa més?", "next": "greeting"},
+        {"label": "Fins ara.", "next": null}
+      ]
+    },
+    "forces": {
+      "speaker": "Capitana Gascón",
+      "text": "Amb els de la guarnició, que viuen aquí a sobre. La resta depèn de qui hi tingui alguna cosa a perdre.",
+      "choices": [
+        {"label": "El Raso?", "next": "f_raso"},
+        {"label": "I Terra Lliure?", "next": "f_terra"},
+        {"label": "Granada dirà alguna cosa?", "next": "f_granada"},
+        {"label": "I els ports?", "next": "f_ports"},
+        {"label": "Ja en tinc prou.", "next": null}
+      ]
+    },
+    "f_raso": {
+      "speaker": "Capitana Gascón",
+      "text": "D'El Raso no n'ha vingut ningú. Deuen tenir prou feina.",
+      "text_variants": [
+        {"condition": {"flag": "govern_raso", "value": "carlos"}, "text": "En Carlos ha enviat homes, ben armats i ben callats. Vol una línia elèctrica fins al poble i ho diu sense vergonya.\n\nM'agrada la gent que diu el preu abans."},
+        {"condition": {"flag": "govern_raso", "value": "garcia"}, "text": "El doctor Garcia no ha enviat cap fusell. Ha enviat lliteres i dos nois que no es maregen.\n\nEntre onada i onada, valen més que una escopeta."},
+        {"condition": {"flag": "govern_raso", "value": "vandalo"}, "text": "En Javier té homes al riu, sí. A l'altra riba."},
+        {"condition": {"flag": "govern_raso", "value": "andres"}, "text": "El rector ha enviat una carta. Molt ben escrita."}
+      ],
+      "choices": [
+        {"label": "I els altres?", "next": "forces"}
+      ]
+    },
+    "f_terra": {
+      "speaker": "Capitana Gascón",
+      "text": "No en sé res. Tenim un quiròfan a Terrassa que va amb el nostre corrent i gent que fingeix que no ho sap.",
+      "text_variants": [
+        {"condition": {"flag": "terra_lliure_treva", "value": true}, "text": "Han vingut. Hi ha un cirurgià amb una pistola feta a casa que no sap per quin costat agafar-la, però ha vingut.\n\nFa un mes me'ls haurien fet detenir."},
+        {"condition": {"flag": "terra_lliure_exposada", "value": true}, "text": "Un terç dels meus és a Terrassa, regirant matalassos en un hospital. Amb els teus papers a la mà.\n\nNo dic que no fos veritat. Dic que avui em falten."}
+      ],
+      "choices": [
+        {"label": "I els altres?", "next": "forces"}
+      ]
+    },
+    "f_granada": {
+      "speaker": "Capitana Gascón",
+      "text": "Granada no diu mai res. Compra blat, paga i calla.",
+      "text_variants": [
+        {"condition": {"flag": "orbital_objectiu", "value": "horda"}, "text": "Granada ja ha parlat. Ho vam veure des d'aquí: una ratlla blanca, i a l'altra riba menys focs que la nit abans.\n\nNo ho vaig celebrar. No sabia si en vindria una altra."},
+        {"condition": {"flag": "peca_destruida", "value": true}, "text": "Ens han tornat les cartes sense obrir. Diuen que has llençat una cosa seva."},
+        {"condition": {"flag": "tecnat_audiencia_feta", "value": true}, "text": "Una escorta. Un home sol, amb una armadura que val més que aquesta passera. Diu que protegeix el blat."}
+      ],
+      "choices": [
+        {"label": "I els altres?", "next": "forces"}
+      ]
+    },
+    "f_ports": {
+      "speaker": "Capitana Gascón",
+      "text": "Sense ports, el que gastem no torna.",
+      "text_variants": [
+        {"condition": {"all": [{"flag": "gesta_puerto_feta", "value": true}, {"flag": "gesta_barcelona_feta", "value": true}]}, "text": "Dels dos. Barquers de Puerto Hundido i estibadors de Barcelona. Entre ells no s'entenen, però carreguen igual."},
+        {"condition": {"flag": "gesta_puerto_feta", "value": true}, "text": "Han pujat barquers de Puerto Hundido. Des que no els roben, tenen barques. I ganes."},
+        {"condition": {"flag": "gesta_barcelona_feta", "value": true}, "text": "N'ha arribat un comboi de Barcelona, amb estibadors a sobre. Abans aquell comboi no arribava."}
+      ],
+      "choices": [
+        {"label": "I els altres?", "next": "forces"}
+      ]
+    },
+    "reforc": {
+      "speaker": "Capitana Gascón",
+      "text": "Una colla a cada lloc, i la metralladora al cap del pont. Els que sobrin, tots junts o no serveixen. On els vols?",
+      "choices": [
+        {"label": "Al Puente de Piedra.", "effects": [{"flag": "presa_reforc", "value": "pont"}], "next": "reforc_ok"},
+        {"label": "A les comportes.", "effects": [{"flag": "presa_reforc", "value": "comportes"}], "next": "reforc_ok"},
+        {"label": "A la sala de turbines.", "effects": [{"flag": "presa_reforc", "value": "sala"}], "next": "reforc_ok"},
+        {"label": "Encara no ho sé.", "next": null}
+      ]
+    },
+    "reforc_ok": {
+      "speaker": "Capitana Gascón",
+      "text": "Fet. Tu hauràs de córrer cap on no siguin.",
+      "choices": [
+        {"label": "Alguna cosa més?", "next": "greeting"},
+        {"label": "Fins ara.", "next": null}
+      ]
+    },
+    "segur": {
+      "speaker": "Capitana Gascón",
+      "text": "Quan toqui la sirena no hi ha volta enrere. Si has de menjar, curar-te o anar a buscar algú, ara.",
+      "choices": [
+        {"label": "Toca la sirena.", "effects": [{"flag": "batalla_presa_armada"}], "next": "comenca"},
+        {"label": "Dona'm una estona.", "next": null}
+      ]
+    },
+    "comenca": {
+      "speaker": "Capitana Gascón",
+      "text": "Tothom al seu lloc! Ningú no dispara fins que els vegi la cara.\n\nTu, no et quedis mai quiet.",
+      "choices": [
+        {"label": "Som-hi.", "next": null}
+      ]
+    },
+    "ara": {
+      "speaker": "Capitana Gascón",
+      "text": "Jo obeeixo el quadre, i el quadre obeeix qui hi posa la mà. Avui ets tu. Demà serà una votació.\n\nEl tens aquí mateix, a la paret de la sala.",
+      "choices": [
+        {"label": "Hi vaig.", "next": null}
+      ]
+    }
+  }
+}

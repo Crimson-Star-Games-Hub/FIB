@@ -1,0 +1,15 @@
+{
+  "id": "gesta_terra",
+  "name": "Sota les benes",
+  "description": "Algú vola transformadors de la línia de Terrassa, sempre sense morts. La Delegada Clara creu que surten de l'Hospital Universitari. Mira el campus i el magatzem de servei, i decideix què n'expliques.",
+  "auto_start": false,
+  "objectives": [
+    {"id": "proves_campus", "xp": 200, "description": "Mira l'armari del transformador, a l'Hospital Universitari de Terrassa", "type": "flag", "target": "terra_proves_campus", "value": true},
+    {"id": "proves_magatzem", "xp": 200, "description": "Mira el magatzem de servei del campus", "type": "flag", "target": "terra_proves_magatzem", "value": true},
+    {"id": "decidir", "xp": 150, "description": "Digues a la Delegada Clara què has trobat", "type": "flag", "target": "gesta_terra_decidida", "value": true}
+  ],
+  "rewards": {"xp": 0, "vaines": 200},
+  "reward_giver": "asamblea_clara",
+  "reward_giver_name": "Delegada Clara, a l'Assemblea de Zaragoza",
+  "start_on_flag": "gesta_terra_iniciada"
+}

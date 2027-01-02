@@ -1,0 +1,23 @@
+{
+  "_review": {"state": "pending", "zone": "carretera", "origin_author": "", "origin_since": "2027-01-02", "by": "", "date": "", "notes": ""},
+  "npc_id": "venta_maquina",
+  "display_name": "Una màquina a terra",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "narrador",
+      "text": "La xapa és més gruixuda que la de cap Sentinella de Ciudad Caos. Té onze impactes al mateix pam de pit, l'un sobre l'altre, i només l'últim ha passat.\n\nAlgú va disparar onze vegades al mateix lloc mentre això se li acostava.",
+      "choices": [
+        {"label": "Mirar el terra.", "next": "terra"},
+        {"label": "Deixar-ho.", "next": null}
+      ]
+    },
+    "terra": {
+      "speaker": "narrador",
+      "text": "Quatre rastres rodons pugen de la carretera fins a l'era. Tres s'acaben aquí.\n\nEl quart se'n torna cap a llevant, i un costat fa solc.",
+      "choices": [
+        {"label": "Deixar-ho.", "next": null}
+      ]
+    }
+  }
+}
