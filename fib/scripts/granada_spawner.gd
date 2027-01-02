@@ -3,8 +3,9 @@ extends "res://scripts/npc_roster_spawner.gd"
 ## Generalife; a dalt, la cua del Consell del Tecnat, on seu l'Alcalde quan ja ha marxat d'El Raso.
 ## El que hi passa és a `quests/torn_granada.json` i `quests/llavors_taronger.json`.
 
-## L'Alcalde hi arriba unes hores després de deixar El Raso: les que hi triga la caravana.
-const MAYOR_TRAVEL_HOURS := 10.0
+## Dos dies a peu des d'El Raso, amb una nit a la Venta del Contador. No hi arriba mai: hi mor abans
+## (`DialogueManager.resolve_mayor_ambush()`), i aquí només surt amb la trampa del menú F1.
+const MAYOR_TRAVEL_HOURS := 48.0
 const MAYOR_DEATH_FLAG := &"granada_alcalde_mort"
 ## Trampa del menú F1: l'Alcalde hi és encara que no hagi marxat d'El Raso.
 const FORCED_FLAG := "granada_alcalde_trampa"
@@ -87,7 +88,7 @@ static func curro(at: Vector3, yaw: float) -> Dictionary:
 
 ## Cert si l'Alcalde ja ha tingut temps d'arribar-hi i és viu. Amb
 ## l'emboscada del camí del sud no hi arriba mai: el seu cadàver és a El Raso
-## (vegeu `raso_npc_spawner`). La trampa del menú F1 el força igualment.
+## (vegeu `venta_contador_spawner`). La trampa del menú F1 el força igualment.
 static func mayor_is_here() -> bool:
 	if _flag("alcalde_mort"):
 		return false

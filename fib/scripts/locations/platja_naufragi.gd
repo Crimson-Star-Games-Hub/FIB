@@ -29,7 +29,7 @@ func _init() -> void:
 	default_arrival = &"platja_naufragi_from_raso"
 	people = "res://scripts/platja_peca_spawner.gd"
 	# El punt de recollida de la peça orbital (missió `estela_peca`).
-	quest_areas = [[&"recollida_peca", Vector3(16.0, 0.5, -16.0), 7.0]]
+	quest_areas = [[&"recollida_peca", Vector3(-9.0, 0.5, -9.0), 9.0]]
 
 	map = {
 		"name": "Platja del Naufragi",

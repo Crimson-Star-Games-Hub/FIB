@@ -362,6 +362,15 @@
 	  "text": "Això és tot el que sé. Jo he de preparar el meu viatge cap a Granada.\n\nA reveure. Els nostres camins es separaran un altre cop, però alguna cosa em diu que no serà l'últim cop que ens veurem.",
 	  "effects": [{"discover_location": "granada"}, {"flag": "alcalde_sortida_pendent", "value": true}],
 	  "choices": [
+		{"label": "Per on hi aniràs?", "next": "comiat_cami"},
+		{"label": "Adéu.", "next": null}
+	  ]
+	},
+	"comiat_cami": {
+	  "speaker": "Alcalde",
+	  "text": "Pel port, a peu. Un camió fa pols i la pols es veu de lluny.\n\nFaré nit a la Venta del Contador, a mig camí. Té les parets de tres pams i una sola porta. Sempre he dormit bé en llocs així.",
+	  "effects": [{"discover_location": "venta_contador"}],
+	  "choices": [
 		{"label": "Adéu.", "next": null}
 	  ]
 	},

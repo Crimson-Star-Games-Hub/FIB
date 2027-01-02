@@ -55,7 +55,7 @@
     },
     "estela": {
       "speaker": "Ingeniera Salma",
-      "text": "Espera. No el moguis.\n\nSents el xiulet? A sota n'hi ha un altre de més fi. És una balisa: la cosa que duia aquest paper crida perquè la vinguin a buscar. I ve de la Platja del Naufragi, del costat del buc, i no es mou.\n\nVol dir que qui l'hagi pres s'està esperant. Si hi veus una màquina amb l'ull vermell, posa alguna cosa gruixuda entre tu i l'ull quan s'il·lumini. Jo ho vaig aprendre tard.",
+      "text": "Espera. No el moguis.\n\nSents el xiulet? A sota n'hi ha un altre de més fi. És una balisa: la cosa que duia aquest paper crida perquè la vinguin a buscar. I ve de la Platja del Naufragi, de la vora de l'aigua, a ponent del buc. No es mou.\n\nVol dir que qui l'hagi pres s'està esperant. Si hi veus una màquina amb l'ull vermell, posa alguna cosa gruixuda entre tu i l'ull quan s'il·lumini. Jo ho vaig aprendre tard.",
       "choices": [
         {"label": "Aniré a la platja.", "next": null}
       ]

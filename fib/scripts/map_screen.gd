@@ -309,7 +309,7 @@ func _set_view_mode(mode: String) -> void:
 			_prov_selected = current if ProvincialMapDataScript.has_location(current) \
 				else ProvincialMapDataScript.STARTING_LOCATION
 		if mode == "global":
-			_prov_selected = ProvincialMapDataScript.capital_of(ProvincialMapDataScript.province_of(_prov_selected))
+			_prov_selected = ProvincialMapDataScript.global_node(_prov_selected)
 	_refresh()
 
 
@@ -996,7 +996,7 @@ func _refresh_provincial() -> void:
 	if not ProvincialMapDataScript.has_location(_prov_selected):
 		_prov_selected = current if ProvincialMapDataScript.has_location(current) \
 			else ProvincialMapDataScript.STARTING_LOCATION
-	_provincial_map.set("by_road", VehicleCatalog.has(_mode))
+	_provincial_map.set("by_road", VehicleCatalog.has(_mode) or (current != &"" and Caravan.goes(current, _prov_selected, _mode)))
 	_provincial_map.call("set_state", current, discovered, _prov_selected, _view_mode == "global")
 	_update_provincial_info(current)
 

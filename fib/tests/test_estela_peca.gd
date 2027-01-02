@@ -109,8 +109,20 @@ func test_the_escort_only_waits_once_the_beacon_is_heard() -> void:
 	assert_eq(spawner.get_child_count(), 0)
 	DialogueManager.set_flag("salma_estela_fet", true)
 	spawner._ready()
-	assert_eq(spawner.get_child_count(), 1, "Amb l'estela, l'escorta hi és")
+	assert_eq(spawner.get_child_count(), 2, "Amb l'estela, l'escorta i la balisa hi són")
 	var android: Node = spawner.get_child(0)
 	assert_true(android != null and android.get("persistent_id") == Spawner.ANDROID_ID)
 	assert_eq((android as Node3D).position, Spawner.PICKUP_POS)
+	assert_true(spawner.get_child(1).is_on(), "La balisa crida mentre algú la guarda")
 	spawner.free()
+
+
+## El jugador no l'havia de buscar darrere del buc: es veu des d'on s'arriba.
+func test_the_escort_waits_in_sight_of_the_arrival() -> void:
+	var fitxa = load("res://scripts/locations/location_registry.gd").by_id("platja_naufragi")
+	var from: Vector3 = fitxa.arrivals["fast_travel_naufragi"]["position"]
+	assert_true(from.distance_to(Spawner.PICKUP_POS) < 30.0, "Massa lluny de l'arribada")
+	for point: Vector3 in Spawner.PATROL + [Spawner.BEACON_POS]:
+		assert_true(point.x < 2.0, "El buc comença a x = 4: %s en queda tapat" % point)
+	var area: Array = fitxa.quest_areas[0]
+	assert_true((area[1] as Vector3).distance_to(Spawner.PICKUP_POS) < float(area[2]))

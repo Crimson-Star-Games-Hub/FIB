@@ -1,32 +1,32 @@
 {
-  "_review": {"state": "pending", "zone": "raso", "origin_author": "", "origin_since": "2027-01-01", "by": "", "date": "", "notes": ""},
+  "_review": {"state": "pending", "zone": "carretera", "origin_author": "", "origin_since": "2027-01-02", "by": "", "date": "", "notes": ""},
   "npc_id": "alcalde_rastre",
-  "display_name": "Clar del camí del sud",
+  "display_name": "La porta de la venta",
   "start_node": "greeting",
   "nodes": {
     "greeting": {
       "speaker": "narrador",
-      "text": "Les branques de dalt estan tallades a la mateixa alçada, en fila, i la punta és negra i llisa. Cap destral no talla així. Cap foc tampoc.",
+      "text": "Té set forats a la camisa. Tots per davant.\n\nS'ha cordat l'americana. L'arma li descansa a la falda, i el canó és blau d'haver estat roent massa estona.",
       "choices": [
-        {"label": "Mirar a terra.", "next": "terra"},
         {"label": "Mirar la bossa.", "next": "bossa"},
-        {"label": "Deixar-ho.", "effects": [{"flag": "alcalde_vist"}], "next": null}
+        {"label": "Mirar cap on mira ell.", "next": "vista"},
+        {"label": "Deixar-lo.", "effects": [{"flag": "alcalde_vist"}], "next": null}
       ]
     },
-    "terra": {
+    "vista": {
       "speaker": "narrador",
-      "text": "Hi ha les petjades d'ell, llargues, de córrer. Després, curtes: es va aturar i es va girar.\n\nNo n'hi ha cap més. Només tres marques rodones i fondes, sempre a la mateixa distància.",
+      "text": "La carretera, sencera, d'un cap a l'altre del port. Ningú no hauria pogut acostar-s'hi sense que ell el veiés.\n\nEl rellotge de la butxaca encara va.",
       "choices": [
         {"label": "Mirar la bossa.", "next": "bossa"},
-        {"label": "Marxar.", "effects": [{"flag": "alcalde_vist"}], "next": null}
+        {"label": "Deixar-lo.", "effects": [{"flag": "alcalde_vist"}], "next": null}
       ]
     },
     "bossa": {
       "speaker": "narrador",
       "text": "Un sol tall net, pel costat. Les monedes hi són totes. El menjar també. A dins hi ha un buit de la mida d'un puny, amb la forma ben marcada a la roba, d'haver-hi portat una cosa pesant molts dies.\n\nAl folre hi ha enganxat un tros de precinte: «ZEM-056».",
       "choices": [
-        {"label": "Mirar a terra.", "next": "terra"},
-        {"label": "Marxar.", "effects": [{"flag": "alcalde_vist"}], "next": null}
+        {"label": "Mirar cap on mira ell.", "next": "vista"},
+        {"label": "Deixar-lo.", "effects": [{"flag": "alcalde_vist"}], "next": null}
       ]
     }
   }

@@ -31,7 +31,7 @@ static func describe(from_id: StringName, to_id: StringName, mode := WALK) -> Di
 		_describe_road(out, mode, to_id)
 	elif mode == TRAIN:
 		_describe_train(out, from_id, to_id)
-	elif from_id != &"" and not PDATA.same_province(from_id, to_id):
+	elif from_id != &"" and Caravan.goes(from_id, to_id, mode):
 		if mode == CARAVAN:
 			_describe_caravan(out, from_id, to_id)
 		else:
@@ -49,7 +49,7 @@ static func trip(from_id: StringName, to_id: StringName, mode := WALK) -> Dictio
 		return FreeTravel.to_place(from_id, to_id)
 	if mode == TRAIN:
 		return TrainLine.depart(from_id, to_id)
-	if PDATA.same_province(from_id, to_id):
+	if not Caravan.goes(from_id, to_id, mode):
 		return GameState.try_fast_travel(to_id, from_id)
 	return Caravan.depart(from_id, to_id)
 
@@ -77,7 +77,7 @@ static func _describe_walk(out: Dictionary, from_id: StringName, to_id: StringNa
 
 
 static func _describe_too_far(out: Dictionary, from_id: StringName, to_id: StringName) -> void:
-	var stop := PDATA.capital_of(PDATA.province_of(from_id))
+	var stop := from_id if Caravan.is_stop(from_id) else PDATA.capital_of(PDATA.province_of(from_id))
 	_say(out, "És a %d km: a peu no s'hi arriba. Cal un vehicle, o la caravana que para a l'entrada de %s." % [
 		PDATA.distance_km(from_id, to_id), PDATA.display_name(stop)], "MASSA LLUNY A PEU")
 

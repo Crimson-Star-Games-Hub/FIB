@@ -47,7 +47,7 @@ var arrivals: Dictionary = {}
 var default_arrival: StringName = &""
 ## Portals que uneixen aquest lloc (costat `b`) amb un d'anterior (costat `a`).
 var portals: Array = []
-## Parada de la caravana (`Caravan`), només a les capitals: `position` i `yaw` del traginer i `look`, la
+## Parada de la caravana (`Caravan`), a les capitals i als llocs amb `stop` a `ProvincialMapData`: `position` i `yaw` del traginer i `look`, la
 ## llavor del seu aspecte. Opcional, `away`: parells `[flag que el fa marxar, flag que el torna]`. El camió és una peça del món.
 var caravan: Dictionary = {}
 ## Spawner amb la gent del lloc (hereta de `npc_roster_spawner.gd`), a les ciutats que es munten amb una

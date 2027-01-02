@@ -575,7 +575,7 @@ static func itinerari_alcalde() -> ItemDef:
 	return _as_note(ItemDef.create(
 		&"itinerari_alcalde", "Itinerari de l'Alcalde", ItemDef.Category.MISC,
 		0.0, 0, 1, &"", 0.0, 0.0,
-		"Un full doblegat en quatre, gastat de tant obrir-lo.\n\nHi ha un camí dibuixat a mà que surt cap a ponent, amb tres pous marcats i un de ratllat. Al final, subratllat dues vegades: «Granada».",
+		"Un full doblegat en quatre, gastat de tant obrir-lo.\n\nHi ha un camí dibuixat a mà que surt cap a ponent, amb tres pous marcats i un de ratllat. A mig camí, una casa amb una creu al costat: «parets bones». Al final, subratllat dues vegades: «Granada».",
 		ItemModel.icon(&"itinerari_alcalde")
 	), &"granada")
 

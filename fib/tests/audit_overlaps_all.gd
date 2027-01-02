@@ -20,6 +20,7 @@ extends SceneTree
 
 const SCENES := [
 	["Carretera", "res://scenes/carretera.tscn"],
+	["Venta del Contador", "res://scenes/venta_contador.tscn"],
 	["mansió", "res://scenes/main.tscn"],
 	["hospital", "res://scenes/game.tscn"],
 	["El Raso", "res://scenes/raso.tscn"],
@@ -81,6 +82,8 @@ const GROUND_WORDS := ["Terra", "Terreny", "Vora", "Vorera", "Vores", "Grava", "
 const GROUND_SINK := 0.6
 ## Parelles fetes per anar juntes: [tros de nom del prop, tros de nom de l'altre].
 const INTENDED_PAIRS := [
+	# Els mòduls de casa (`KC_Mod*`) encaixen els uns dins dels altres: cantonades, carener i teulada.
+	["KC_Mod", "KC_Mod"],
 	["Window", "Estructura"], ["Window", "PlantaAlta"], ["Window", "HospitalGeneral"],
 	["HouseBlock", "Hinge"], ["Casc", "Hinge"], ["HouseBlock", "CoronacioTrencada"],
 	["AD_Column", "Plaza"], ["RubblePile", "Enderroc"], ["RubblePile", "Runes"],

@@ -40,7 +40,7 @@
           "condition": {
             "all": [
               {
-                "flag": "alcalde_emboscat",
+                "flag": "alcalde_noticia",
                 "value": true
               },
               {

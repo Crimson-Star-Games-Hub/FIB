@@ -16,6 +16,9 @@ const PLATING_ANDROID := {Attribute.PLOM: 18, Attribute.VIOLENCIA: 12, Attribute
 const EYE_RED := Color(1.0, 0.16, 0.10)
 const BODY_DARK := Color(0.13, 0.14, 0.17)
 
+## Només la que va tornar de la venta porta la peça: les que hi van quedar, no.
+var porta_clau := true
+
 
 func _init() -> void:
 	super()
@@ -48,6 +51,9 @@ func _build_visuals() -> void:
 
 
 func corpse_sure_loot() -> Array:
+	if not porta_clau:
+		# La càrrega que els quedava la van gastar tirant.
+		return [{"id": &"bateria", "count": 1}]
 	return [{"id": &"bateria", "count": 3},
 		{"id": &"nucli_sentinella", "count": 1},
 		{"id": &"clau_orbital", "count": 1}]

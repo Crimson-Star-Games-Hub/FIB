@@ -1,0 +1,23 @@
+{
+  "_review": {"state": "pending", "zone": "carretera", "origin_author": "", "origin_since": "2027-01-02", "by": "", "date": "", "notes": ""},
+  "npc_id": "venta_dins",
+  "display_name": "La sala de la venta",
+  "start_node": "greeting",
+  "nodes": {
+    "greeting": {
+      "speaker": "narrador",
+      "text": "Els mobles són apilats contra el forat de la paret, del més gros al més petit, sense deixar cap buit. No ho va fer de pressa.\n\nA cada finestra hi ha un got d'aigua i un cendrer. Anava d'una a l'altra.",
+      "choices": [
+        {"label": "Mirar darrere dels mobles.", "next": "darrere"},
+        {"label": "Deixar-ho.", "next": null}
+      ]
+    },
+    "darrere": {
+      "speaker": "narrador",
+      "text": "La pila és cremada pel mig, d'un sol cop, amb la forma d'un cercle. Una de les màquines va arribar a entrar. És la que hi ha a terra.\n\nLa sang comença aquí i surt per la porta, a passos llargs.",
+      "choices": [
+        {"label": "Deixar-ho.", "next": null}
+      ]
+    }
+  }
+}

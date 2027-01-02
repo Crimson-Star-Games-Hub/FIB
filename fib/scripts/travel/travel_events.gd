@@ -14,6 +14,8 @@ const SHORT_CHANCE := 0.35
 const SECOND_CHANCE := 0.40
 ## Part del camí on pot passar alguna cosa, segons quantes n'hi ha.
 const ONE_STOP := [Vector2(0.35, 0.70)]
+## On surten els que no van per sort: a mig camí.
+const ALWAYS_AT := 0.5
 const TWO_STOPS := [Vector2(0.22, 0.42), Vector2(0.60, 0.80)]
 
 ## Menes d'esdeveniment (camp `type`; sense, és de text) i què pesa cadascuna al sorteig.
@@ -62,13 +64,28 @@ static func draw(journey: Journey) -> Array[Dictionary]:
 	# Qui va d'escorta no se n'escapa: la primera parada és sempre l'atac al camió.
 	if journey.escort and spans.is_empty():
 		spans = ONE_STOP
+	var sure := _always(journey)
+	if sure != "" and not journey.escort and road.forced == "":
+		spans = []
 	for i in spans.size():
 		var at := dice.randf_range(spans[i].x, spans[i].y)
 		var id := road.forced if i == 0 and road.forced != "" else _pick(journey, at, dice, out, journey.escort and i == 0)
 		if id != "":
 			out.append({"at": at, "id": id})
+	if sure != "" and not out.any(func(stop: Dictionary) -> bool: return stop["id"] == sure):
+		out.append({"at": ALWAYS_AT, "id": sure})
+		out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["at"] < b["at"])
 	road.close_draw(out.map(func(stop: Dictionary) -> String: return stop["id"]))
 	return out
+
+
+## Esdeveniment que no surt per sort, sinó perquè és al mig del camí (`"always": true`): mentre se'n compleixi
+## la condició, tothom que hi passi se'l troba. Buit si no n'hi ha cap.
+static func _always(journey: Journey) -> String:
+	for id: String in all():
+		if bool(all()[id].get("always", false)) and fits(all()[id], journey, ALWAYS_AT):
+			return id
+	return ""
 
 
 static func _spans(journey: Journey, dice: RandomNumberGenerator) -> Array:
@@ -83,7 +100,7 @@ static func _spans(journey: Journey, dice: RandomNumberGenerator) -> Array:
 static func _pick(journey: Journey, at: float, dice: RandomNumberGenerator, taken: Array[Dictionary], escort := false) -> String:
 	var fought := taken.any(func(stop: Dictionary) -> bool: return type_of(stop["id"]) == FIGHT)
 	var fitting := all().keys().filter(func(id: String) -> bool:
-		return bool(all()[id].get("escort", false)) == escort and not (fought and type_of(id) == FIGHT) and fits(all()[id], journey, at) and not taken.any(func(stop: Dictionary) -> bool: return stop["id"] == id))
+		return bool(all()[id].get("escort", false)) == escort and not all()[id].get("always", false) and not (fought and type_of(id) == FIGHT) and fits(all()[id], journey, at) and not taken.any(func(stop: Dictionary) -> bool: return stop["id"] == id))
 	var fresh := fitting.filter(func(id: String) -> bool: return not GameState.road.is_seen(id))
 	if fresh.is_empty():
 		# Només queden lluites per veure i en aquest viatge ja n'hi ha hagut una: no es repeteix res.
@@ -119,12 +136,20 @@ static func fits(event: Dictionary, journey: Journey, at: float) -> bool:
 		return false
 	if event.has("provinces") and not String(journey.province_at(at)) in event["provinces"]:
 		return false
+	if event.has("between") and not (_ends(journey) == event["between"] or _ends(journey) == [event["between"][1], event["between"][0]]):
+		return false
 	if event.has("hours"):
 		var from := float(event["hours"][0])
 		var length := fposmod(float(event["hours"][1]) - from, 24.0)
 		if fposmod(journey.clock_at(at) - from, 24.0) > length:
 			return false
 	return DialogueManager.check_condition(event.get("condition", null))
+
+
+## Províncies d'on surt i on va el viatge. Una punta a mig camí no compta: qui en surt ja hi ha estat.
+static func _ends(journey: Journey) -> Array:
+	return [journey.from, journey.to].map(func(id: StringName) -> String:
+		return "" if PDATA.is_far(id) else String(PDATA.province_of(id)))
 
 
 # --- Respostes -----------------------------------------------------------------

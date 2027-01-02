@@ -1,22 +1,23 @@
 extends Node3D
 ## L'escorta android de la recollida de la peça a la Platja del Naufragi.
 ##
-## Només apareix un cop la Salma ha detectat l'estela (`salma_estela_fet`):
-## l'android espera el transport cap a ZEM-005 rondant la sorra davant del
-## buc, amb la clau orbital al xassís. Si ja és mort, el cadàver queda on va
-## caure. El punt de recollida és el mateix de l'àrea de missió
-## `recollida_peca` i del waypoint de `estela_peca`. Vegeu [[Missions principals]].
+## Només apareix un cop la Salma ha detectat l'estela (`salma_estela_fet`): l'android espera el transport cap a
+## ZEM-005 rondant la balisa, a la sorra oberta de ponent del buc, i es veu de cara tan bon punt s'arriba a la
+## cala. Porta la clau orbital al xassís. Si ja és mort, el cadàver queda on va caure i la balisa calla. El punt de
+## recollida és el mateix de l'àrea de missió `recollida_peca` i del waypoint de `estela_peca`. Vegeu
+## [[Missions principals]].
 
 var a_poc_a_poc := false
 var terreny: Node
 
 const ANDROID_ID := &"guardia_peca"
-const PICKUP_POS := Vector3(16.0, 0.25, -16.0)
+const PICKUP_POS := Vector3(-9.0, 0.25, -9.0)
 const PATROL := [
-	Vector3(16.0, 0.25, -16.0),
-	Vector3(25.0, 0.25, -19.0),
-	Vector3(9.0, 0.25, -20.0),
+	Vector3(-9.0, 0.25, -9.0),
+	Vector3(-14.5, 0.25, -10.0),
+	Vector3(-5.0, 0.25, -11.5),
 ]
+const BEACON_POS := Vector3(-10.5, 0.0, -12.6)
 
 
 func _ready() -> void:
@@ -38,3 +39,8 @@ func _ready() -> void:
 	add_child(android)
 	if terreny != null and terreny.has_method("assenta_un"):
 		terreny.call("assenta_un", android)
+	var beacon: Node3D = load("res://scripts/guardia_beacon.gd").new()
+	beacon.name = "Balisa"
+	beacon.position = BEACON_POS
+	beacon.guard = android
+	add_child(beacon)

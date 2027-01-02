@@ -61,9 +61,11 @@ func _give_key() -> void:
 
 func test_the_missing_number_is_investigated_with_subh() -> void:
 	assert_false(_say(&"granada_registradora", ["El 4.112 era l'Alcalde"]),
-		"Sense l'emboscada, el número no és cap misteri")
+		"Mentre és viu, el número no és cap misteri")
 	_restart()
 	DialogueManager.set_flag(DialogueManager.MAYOR_AMBUSH_FLAG, true)
+	assert_false(_say(&"granada_registradora", ["El 4.112 era l'Alcalde"]), "I tu encara no en saps res")
+	DialogueManager.set_flag(DialogueManager.MAYOR_NEWS_FLAG, true)
 	assert_true(_say(&"granada_registradora", ["El 4.112 era l'Alcalde"]))
 	assert_true(_flag("granada_4112_conegut"))
 	assert_eq(QuestManager.get_status(&"torn_granada"), QuestManager.Status.COMPLETED)

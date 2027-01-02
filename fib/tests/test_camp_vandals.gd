@@ -1271,7 +1271,7 @@ func test_zone_registries_include_camp_vandals() -> void:
 	assert_eq(pal.size(), 6, "La paleta del camp ha de tenir 6 colors")
 	assert_true((pal["accent"] as Color).r > (pal["accent"] as Color).g,
 		"L'accent del camp ha de ser vermell sang")
-	assert_eq(ZonePalette.zone_names().size(), 43, "Hi ha d'haver 43 paletes de zona")
+	assert_eq(ZonePalette.zone_names().size(), 44, "Hi ha d'haver 44 paletes de zona")
 	var decal_script = load("res://scripts/decal_pass.gd")
 	var decal_cfg: Dictionary = decal_script.get("ZONE_CONFIG") if decal_script != null else {}
 	assert_true(decal_cfg.has("camp_vandals"), "DecalPass.ZONE_CONFIG ha de tenir camp_vandals")

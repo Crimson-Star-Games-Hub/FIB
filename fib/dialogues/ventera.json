@@ -1,0 +1,86 @@
+{
+  "_review": {"state": "pending", "zone": "carretera", "origin_author": "", "origin_since": "2027-01-02", "by": "", "date": "", "notes": ""},
+  "npc_id": "ventera",
+  "display_name": "Ventera",
+  "start_node": "inici",
+  "condition_start": [
+    {"condition": {"all": [{"flag": "alcalde_emboscat", "value": true}, {"flag": "alcalde_mort", "value": false}]}, "node": "despres"}
+  ],
+  "nodes": {
+    "inici": {
+      "speaker": "Ventera",
+      "text": "Hi ha vi, hi ha sopa i hi ha llit. El vi és d'aquí, la sopa és d'ahir i el llit és de qui el paga.",
+      "choices": [
+        {"label": "Què tens?", "action": "open_shop", "vendor": "ventera"},
+        {"label": "Ha passat un home de ciutat, a peu?", "condition": {"all": [{"flag": "alcalde_marxat", "value": true}, {"flag": "alcalde_mort", "value": false}, {"flag": "alcalde_emboscat", "value": false}]}, "next": "espera"},
+        {"label": "Per què se'n diu «del Contador»?", "next": "nom"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "espera": {
+      "speaker": "Ventera",
+      "text": "A peu, de ciutat? Aquí n'arriben amb mules, amb camió o amb els peus per davant.\n\nSi en ve un, li guardaré sopa.",
+      "choices": [
+        {"label": "Gràcies.", "next": null}
+      ]
+    },
+    "nom": {
+      "speaker": "Ventera",
+      "text": "Per un que s'asseia a la porta i apuntava tot el que pujava. Carros, mules, gent. Ningú no sap per a qui ho feia.\n\nEl meu avi encara en guardava les llibretes. Van anar bé per encendre la llar.",
+      "choices": [
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "despres": {
+      "speaker": "Ventera",
+      "text": "Compte amb els vidres. I si véns per ell, no l'he tocat.",
+      "text_variants": [
+        {"condition": {"flag": "alcalde_enterrat", "value": true}, "text": "És al darrere, sota els xiprers. No sabia quin nom posar-hi i hi he posat el dia."}
+      ],
+      "choices": [
+        {"label": "Què va passar?", "effects": [{"flag": "alcalde_noticia"}], "next": "setge"},
+        {"label": "Enterreu-lo, si us plau.", "condition": {"all": [{"flag": "alcalde_vist", "value": true}, {"flag": "alcalde_enterrat", "value": false}]}, "next": "enterrar"},
+        {"label": "Què tens?", "action": "open_shop", "vendor": "ventera"},
+        {"label": "Adéu.", "next": null}
+      ]
+    },
+    "setge": {
+      "speaker": "Ventera",
+      "text": "Va arribar a peu, de nit, i va pagar l'habitació. Va mirar una estona per la finestra i em va dir que tragués tothom pel corral.\n\nDesprés em va pagar la teulada. Li vaig dir que la meitat ja hi faltava. «Doncs la que quedi», va dir.",
+      "choices": [
+        {"label": "Qui venia?", "next": "quatre"},
+        {"label": "Ja n'hi ha prou.", "next": null}
+      ]
+    },
+    "quatre": {
+      "speaker": "Ventera",
+      "text": "Quatre coses amb faldilles de ferro. No caminaven: rellissaven. Ens vam ficar al barranc amb les mules i els llamps no van parar fins que clarejava.\n\nQuan vaig pujar n'hi havia tres a terra i ell era assegut a la porta. L'altra se n'anava cap a la mar, arrossegant un costat.",
+      "choices": [
+        {"label": "Va dir res?", "next": "ultim"},
+        {"label": "Gràcies.", "next": null}
+      ]
+    },
+    "ultim": {
+      "speaker": "Ventera",
+      "text": "Ja no. Però va sortir a fora pel seu peu, que el llum de dins el vaig trobar apagat.\n\nQuaranta anys de posada i és el primer que m'apaga el llum.",
+      "choices": [
+        {"label": "Gràcies.", "next": null}
+      ]
+    },
+    "enterrar": {
+      "speaker": "Ventera",
+      "text": "Sota els xiprers hi ha terra bona. El que dugui a sobre, agafa-ho tu abans. Jo no registro els morts, que després una no dorm.",
+      "choices": [
+        {"label": "Ja ho tinc. Feu-ho.", "effects": [{"flag": "alcalde_enterrat"}], "next": "enterrat"},
+        {"label": "Encara no.", "next": null}
+      ]
+    },
+    "enterrat": {
+      "speaker": "Ventera",
+      "text": "Quan refresqui. I no em deguis res: la teulada era cara.",
+      "choices": [
+        {"label": "Gràcies.", "next": null}
+      ]
+    }
+  }
+}

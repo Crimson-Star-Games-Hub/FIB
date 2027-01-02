@@ -344,6 +344,9 @@ var persistent_id: StringName = &""
 ## Si és cert, l'NPC s'instancia com a cadàver persistent (sense IA ni diàleg)
 ## en el lloc on va morir.
 var spawn_as_corpse := false
+## Com ha quedat un cadàver col·locat: buit, estirat; `assegut`, a terra amb l'esquena contra una paret (la té
+## just darrere) i mirant cap a `yaw`.
+var corpse_pose: StringName = &""
 var vaines_drop := -1
 ## El cadàver també deixa l'arma amb què lluitava (armes úniques).
 var drops_weapon := false

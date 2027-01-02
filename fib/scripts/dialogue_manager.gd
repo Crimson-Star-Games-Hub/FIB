@@ -74,16 +74,22 @@ const MAYOR_LEAVING_FLAG := "alcalde_sortida_pendent"
 const MAYOR_LEFT_FLAG := "alcalde_marxat"
 const MAYOR_DEPARTURE_DEADLINE_FLAG := "alcalde_sortida_objectiu_h"
 const MAYOR_DEPARTURE_HOURS := 24.0
-## L'emboscada del camí del sud: unes hores després de deixar El Raso (i abans
-## que cap viatge no arribi a Granada), els androides de la Guàrdia Atlàntica
-## el maten i s'enduen només la peça. Vegeu [[Missions principals]].
+## L'emboscada de la Venta del Contador, a mig camí de Granada: l'Alcalde hi arriba a peu al cap d'un dia i
+## s'hi fa fort tota una nit contra quatre androides de la Guàrdia Atlàntica. En tomba tres; el quart el mata i
+## s'endú només la peça. Vegeu [[Missions principals]].
 const MAYOR_AMBUSH_FLAG := "alcalde_emboscat"
 const MAYOR_AMBUSH_DEADLINE_FLAG := "alcalde_emboscada_objectiu_h"
-const MAYOR_AMBUSH_HOURS := 6.0
-## Raça del cadàver persistent i on cau: la clara del camí de les fàbriques,
-## a la sortida sud del poble. El mateix punt el fa servir `raso_npc_spawner`.
+## Vint-i-dues hores de camí (110 km) i una nit de setge.
+const MAYOR_AMBUSH_HOURS := 30.0
+## El jugador ja sap que a la venta ha passat alguna cosa: algú l'hi ha dit o ho ha vist. Comença `rastre_alcalde`.
+const MAYOR_NEWS_FLAG := "alcalde_noticia"
+const MAYOR_SEEN_FLAG := "alcalde_vist"
+const MAYOR_INN := &"venta_contador"
+## Cadàver persistent: assegut contra la paret de la venta, de cara a la carretera. El crea
+## `venta_contador_spawner.gd`.
 const MAYOR_CORPSE_ID := &"alcalde_bosc"
-const MAYOR_CORPSE_POS := Vector3(24.0, 0.5, 99.0)
+const MAYOR_CORPSE_POS := Vector3(17.55, 0.06, 3.9)
+const MAYOR_CORPSE_YAW := PI * 0.5
 
 ## Mòdul del tema compartit dels drons. Es carrega per ruta perquè funcioni
 ## també en execucions headless sense la caché de classes globals de l'editor.
@@ -598,8 +604,8 @@ func _eval_condition(cond: Variant, ignore_attr := false) -> bool:
 			return false
 	if c.has("can_rest") and Rest.is_safe(get_tree()) != bool(c["can_rest"]):
 		return false
-	# Ubicació on es parla (id de la fitxa de `LocationRegistry`).
-	if c.has("scene") and _current_location() != StringName(String(c["scene"])):
+	# Ubicació on es parla (id de la fitxa de `LocationRegistry`; `value: false`, a qualsevol altre lloc).
+	if c.has("scene") and (_current_location() == StringName(String(c["scene"]))) != bool(c.get("value", true)):
 		return false
 	# Lloc del mapa que el jugador ja coneix (`value: false`, que encara no).
 	if c.has("knows"):
@@ -641,16 +647,20 @@ func _current_location() -> StringName:
 	return location.id if location != null else &""
 
 
-## Afegeix al node inicial l'opció `other_topic` del diàleg: qui està ficat en
-## una missió no perd les converses de sempre.
+## Afegeix al node inicial l'opció `other_topic` del diàleg (una o una llista): qui està ficat en una missió no
+## perd les converses de sempre.
 func _merge_other_topic() -> void:
-	var topic: Dictionary = current_dialogue.get("other_topic", {})
+	var raw: Variant = current_dialogue.get("other_topic", [])
+	var topics: Array = raw if raw is Array else [raw]
 	var start: Dictionary = (current_dialogue.get("nodes", {}) as Dictionary) \
 		.get(current_node_id, {})
-	if topic.is_empty() or start.is_empty() or current_node_id == String(topic.get("next", "")):
+	if start.is_empty():
 		return
-	var choices: Array = start.get_or_add("choices", [])
-	choices.insert(maxi(0, choices.size() - 1), topic.duplicate(true))
+	for topic: Dictionary in topics:
+		if topic.is_empty() or current_node_id == String(topic.get("next", "")):
+			continue
+		var choices: Array = start.get_or_add("choices", [])
+		choices.insert(maxi(0, choices.size() - 1), topic.duplicate(true))
 
 
 ## Facció de la persona amb qui s'està parlant (buit si no en té).
@@ -940,12 +950,13 @@ func resolve_mayor_departure() -> bool:
 	return false
 
 
-## Comprova si ha arribat l'hora de l'emboscada. Sempre és la mateixa: els
-## androides de la Guàrdia, immunes a l'Inhibidor, el maten al camí del sud i
-## s'enduen només la peça; el cos queda intacte on ha caigut. Si l'Alcalde ha
-## mort abans a El Raso (`alcalde_mort`), no hi ha emboscada al bosc.
+## Comprova si ha arribat l'hora de l'emboscada. Sempre és la mateixa: els androides de la Guàrdia, immunes a
+## l'Inhibidor, el maten a la Venta del Contador i s'enduen només la peça; el cos es queda on ha caigut. Ningú no
+## n'avisa el jugador: la notícia baixa amb la gent del camí (`MAYOR_NEWS_FLAG`). Si l'Alcalde ha mort abans a
+## El Raso (`alcalde_mort`), a la venta no hi passa res.
 func resolve_mayor_ambush() -> bool:
 	if bool(get_flag(MAYOR_AMBUSH_FLAG, false)):
+		_move_old_corpse()
 		return true
 	if not bool(get_flag(MAYOR_LEFT_FLAG, false)):
 		return false
@@ -962,14 +973,33 @@ func resolve_mayor_ambush() -> bool:
 		return false
 	if now < float(flags[MAYOR_AMBUSH_DEADLINE_FLAG]) - 0.0001:
 		return false
+	# Davant del jugador no pot aparèixer un setge ja acabat: passarà quan se'n vagi.
+	if _current_location() == MAYOR_INN:
+		return false
 	set_flag(MAYOR_AMBUSH_FLAG, true)
-	# El cadàver persistent a la clara: `raso_npc_spawner` el crea com a
-	# cadàver saquejable (amb l'itinerari a sobre) quan aquest flag és actiu.
+	_leave_mayor_corpse()
+	return true
+
+
+func _leave_mayor_corpse() -> void:
 	var gs := _game_state()
 	if gs != null and gs.has_method("mark_enemy_dead"):
-		gs.call("mark_enemy_dead", MAYOR_CORPSE_ID, MAYOR_CORPSE_POS, 2.6,
-			SceneTransitions.scene_path("raso"))
-	return true
+		gs.call("mark_enemy_dead", MAYOR_CORPSE_ID, MAYOR_CORPSE_POS, MAYOR_CORPSE_YAW,
+			SceneTransitions.scene_path(String(MAYOR_INN)))
+
+
+## Partides desades quan l'Alcalde moria a la sortida d'El Raso: el cos passa a la venta i, si encara el buscaven,
+## ja saben on és.
+func _move_old_corpse() -> void:
+	var gs := _game_state()
+	if gs == null or not gs.has_method("get_dead_enemy"):
+		return
+	var record: Dictionary = gs.call("get_dead_enemy", MAYOR_CORPSE_ID)
+	if String(record.get("scene", "")) != SceneTransitions.scene_path("raso"):
+		return
+	_leave_mayor_corpse()
+	gs.call("discover_provincial_location", MAYOR_INN)
+	set_flag(MAYOR_NEWS_FLAG, true)
 
 
 ## Reinicia el compte enrere de sortida de l'Alcalde (personatge nou o neteja).

@@ -49,7 +49,7 @@ func open_for(journey: Journey) -> void:
 	_panel.visible = false
 	GameState.road.travelling = true
 	set_process(true)
-	var local := PDATA.same_province(journey.from, journey.to)
+	var local := PDATA.same_province(journey.from, journey.to) and not PDATA.is_far(journey.from) and not PDATA.is_far(journey.to)
 	_map.by_road = journey.kind() != Journey.WALK
 	var known := {}
 	for id: StringName in [journey.from, journey.to, PDATA.capital_of(PDATA.province_of(journey.from))]:
@@ -145,6 +145,10 @@ func _choose(choice: Dictionary) -> void:
 		_journey.enter_road(_event_id, choice)
 		set_process(false)
 		road_entered.emit(_journey)
+	elif choice.has("divert"):
+		_journey.divert(StringName(choice["divert"]))
+		_panel.visible = false
+		_finish()
 	elif outcome["next"] != "":
 		_show_node(outcome["next"], outcome["lines"])
 	else:

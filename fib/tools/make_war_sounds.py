@@ -5,6 +5,7 @@ Síntesi pura, sense llicència ni cap altre programa: PCM mono de 16 bits a 22.
   guerra_banya    banya de la Horda: dos tocs llargs, ronca i desafinada
   guerra_sirena   sirena de mà de la presa: puja, s'aguanta i cau
   guerra_xiulet   projectil de morter que baixa
+  guardia_balisa  balisa de recollida de la Guàrdia: dos xiulets curts
 
 Ús (des de `fib/`): python3 tools/make_war_sounds.py      i després `godot --import`.
 """
@@ -85,8 +86,19 @@ def whistle():
     return out
 
 
+def beacon():
+    """Balisa de la Guàrdia: dos xiulets curts i un de més fi a sota."""
+    out = []
+    for i in range(int(0.9 * RATE)):
+        t = i / RATE
+        gate = sum(max(0.0, min(1.0, (t - a) * 90.0, (b - t) * 60.0)) for a, b in ((0.0, 0.11), (0.19, 0.42)))
+        out.append(gate * (math.sin(tau(1870.0, t)) + 0.35 * math.sin(tau(2805.0, t))))
+    return echo(out, 0.21, 0.22, 0.6)
+
+
 if __name__ == "__main__":
     save("guerra_banya", horn())
     save("guerra_sirena", siren(), 0.7)
+    save("guardia_balisa", beacon(), 0.6)
     save("guerra_xiulet", whistle(), 0.7)
     print("Fet:", OUT)

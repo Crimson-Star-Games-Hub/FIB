@@ -37,8 +37,8 @@ func _instantiate_map() -> MapScreen:
 
 
 func test_locations_and_names() -> void:
-	assert_eq(ProvincialMapDataScript.LOCATIONS.size(), 10, "Hi ha d'haver 10 ubicacions")
-	assert_eq(ProvincialMapDataScript.ORDER.size(), 10, "L'ordre del mapa ha de llistar les 10 ubicacions")
+	assert_eq(ProvincialMapDataScript.LOCATIONS.size(), 11, "Hi ha d'haver 11 ubicacions")
+	assert_eq(ProvincialMapDataScript.ORDER.size(), 11, "L'ordre del mapa ha de llistar les 11 ubicacions")
 	var names: Array = []
 	for location_id in ProvincialMapDataScript.ORDER:
 		var data := ProvincialMapDataScript.location(location_id)
@@ -51,7 +51,7 @@ func test_locations_and_names() -> void:
 			"El mapa local ha de correspondre a la ubicació provincial")
 		assert_eq(ProvincialMapDataScript.location_for_scene_path(scene_path), location_id,
 			"L'escena ha de correspondre a la ubicació provincial")
-	for expected in ["Naufragi", "El Raso", "Campament Vándalo", "Ciudad Caos", "Granada", "Zaragoza", "Puerto Hundido", "M-Zero", "Barcelona", "Hospital Universitari"]:
+	for expected in ["Naufragi", "El Raso", "Campament Vándalo", "Ciudad Caos", "Granada", "Zaragoza", "Puerto Hundido", "M-Zero", "Barcelona", "Hospital Universitari", "Venta del Contador"]:
 		assert_true(names.has(expected), "El mapa provincial ha de mostrar '%s'" % expected)
 
 
@@ -238,29 +238,46 @@ func test_canvas_nodes_are_clickable() -> void:
 		assert_eq(panel.shown_province(), province_id)
 		_check_nodes(panel, view)
 	panel.set_state(&"raso", {"raso": true}, &"ciudad_caos", true)
-	assert_eq(panel.shown_locations().size(), ProvincialMapDataScript.PROVINCES.size(), "Un node per província")
+	assert_eq(panel.shown_locations().size(), ProvincialMapDataScript.PROVINCES.size() + 1,
+		"Un node per província i la venta, que és a mig camí de dues")
 	_check_nodes(panel, view)
 
 
 func _check_nodes(panel: Control, view: Vector2) -> void:
-	var positions: Array = []
+	var seen := {}
 	for location_id: StringName in panel.shown_locations():
 		var p: Vector2 = panel.location_screen_pos(location_id)
 		assert_true(Rect2(Vector2.ZERO, view).has_point(p), "El node '%s' ha de quedar dins del plànol" % location_id)
 		assert_eq(panel.location_at(p), location_id, "El clic sobre '%s' ha de seleccionar-lo" % location_id)
-		for other: Vector2 in positions:
-			assert_true(p.distance_to(other) > 60.0, "Els nodes no poden quedar encavalcats")
-		positions.append(p)
+		for other: StringName in seen:
+			# Una parada de la carretera queda per força entre dues capitals: n'hi ha prou que no es toquin.
+			var on_road := ProvincialMapDataScript.is_far(location_id) or ProvincialMapDataScript.is_far(other)
+			var gap: float = 2.0 * ProvincialMapScript.NODE_RADIUS + 4.0 if on_road else 60.0
+			assert_gt(p.distance_to(seen[other]), gap, "%s i %s queden encavalcats" % [location_id, other])
+		seen[location_id] = p
 
 
 func test_every_city_is_the_centre_of_its_province() -> void:
 	for province_id: StringName in ProvincialMapDataScript.PROVINCES:
 		var capital := ProvincialMapDataScript.capital_of(province_id)
 		assert_eq(ProvincialMapDataScript.province_of(capital), province_id, "La capital ha de ser de la seva província")
-	assert_eq(ProvincialMapDataScript.locations_in(&"ciudad_caos").size(), 4)
+	assert_eq(ProvincialMapDataScript.locations_in(&"ciudad_caos").size(), 5)
 	assert_false(ProvincialMapDataScript.locations_in(&"ciudad_caos").has(&"granada"), "Granada no és de la província de Ciudad Caos")
 	for location_id in ProvincialMapDataScript.ORDER:
 		assert_true(ProvincialMapDataScript.PROVINCES.has(ProvincialMapDataScript.province_of(location_id)), "'%s' no té província" % location_id)
+
+
+func test_the_inn_is_halfway_to_granada() -> void:
+	var venta := ProvincialMapDataScript.LOCATION_VENTA
+	assert_eq(ProvincialMapDataScript.province_of(venta), &"ciudad_caos")
+	var whole := ProvincialMapDataScript.distance_km(&"ciudad_caos", &"granada")
+	var first := ProvincialMapDataScript.distance_km(&"ciudad_caos", venta)
+	var second := ProvincialMapDataScript.distance_km(venta, &"granada")
+	assert_true(absf(first - second) < whole * 0.15, "A mig camí: %.0f i %.0f km" % [first, second])
+	assert_true(absf(first + second - whole) < whole * 0.1, "I sense fer volta")
+	assert_eq(ProvincialMapDataScript.distance_km(venta, &"raso"), ProvincialMapDataScript.distance_km(&"raso", venta))
+	assert_true(Caravan.goes(&"ciudad_caos", venta, Journey.CARAVAN), "La caravana hi para")
+	assert_true(Caravan.goes(venta, &"granada", Journey.CARAVAN), "I en torna a sortir")
 
 
 func test_map_screen_global_tab() -> void:

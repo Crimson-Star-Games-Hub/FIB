@@ -18,6 +18,7 @@ extends SceneTree
 
 const SCENES := [
 	["Carretera", "res://scenes/carretera.tscn"],
+	["Venta del Contador", "res://scenes/venta_contador.tscn"],
 	["mansion", "res://scenes/main.tscn"],
 	["hospital", "res://scenes/game.tscn"],
 	["El Raso", "res://scenes/raso.tscn"],

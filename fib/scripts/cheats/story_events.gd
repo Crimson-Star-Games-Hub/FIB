@@ -33,7 +33,7 @@ const STORY_PREFIXES: Array[String] = ["alcalde_", "carlos_sap_alcalde", "salma_
 const SUCCESSION_PREFIXES: Array[String] = ["successio_", "govern_raso", "assalt_", "anarquia_raso", "camp_", "javier",
 	"vandal_", "ajuntament_", "sargento_", "carlos_mort"]
 ## Morts, ferits i botins que es tornen a posar com al principi.
-const ACTOR_PREFIXES: Array[String] = ["alcalde_bosc", "guardia_peca", "guardia_enviat", "cauce_", "dique_", "montjuic_",
+const ACTOR_PREFIXES: Array[String] = ["alcalde_bosc", "venta_contador_", "guardia_peca", "guardia_enviat", "cauce_", "dique_", "montjuic_",
 	"puerto_gesta", "asamblea_", "arena_os", "mzero_", "escaramussa_", "presa_", "hospital_universitari_"]
 const STORY_QUESTS: Array[StringName] = [&"rastre_alcalde", &"estela_peca", &"gesta_puerto", &"gesta_barcelona", &"gesta_terra",
 	&"gesta_horda", &"penitencia_horda", &"preparacio_cde", &"marxa_ebre", &"batalla_presa"]
@@ -42,8 +42,9 @@ const STORY_ITEMS: Array[StringName] = [&"clau_orbital", &"itinerari_alcalde"]
 # --- El que se suposa que ja ha passat ---------------------------------------
 # Les llistes que en sumen d'altres són `static var` perquè GDScript no suma llistes dins d'una constant.
 const AWAKE: Array[String] = ["parlar_amb_alcalde", "talked_president", "tt_inhib_dialeg", "tt_inhib_ja_parlat"]
-const MAYOR: Array[String] = ["alcalde_marxat", "alcalde_emboscat"]
-const MAYOR_FOUND: Array[String] = ["alcalde_marxat", "alcalde_emboscat", "alcalde_vist", "carlos_sap_alcalde"]
+const MAYOR: Array[String] = ["alcalde_marxat", "alcalde_emboscat", "alcalde_noticia"]
+const MAYOR_FOUND: Array[String] = ["alcalde_marxat", "alcalde_emboscat", "alcalde_noticia", "alcalde_vist",
+	"carlos_sap_alcalde"]
 static var PIECE: Array = MAYOR_FOUND + ["salma_estela_fet"]
 static var DEED_CDE: Array = MAYOR_FOUND + ["gesta_puerto_iniciada", "cauce_puerto_net", "dique_control_net",
 	"gesta_puerto_feta", "gesta_cde", "cde_audiencia_convocada"]
@@ -107,12 +108,12 @@ static var EVENTS: Array[Dictionary] = [
 		"flags": READY_HORDA + MARCHED + ["batalla_presa_resolta", "batalla_presa_guanyada", "batalla_horda_guanyada"],
 		"fetes": DONE_HORDA + [&"marxa_ebre"], "missio": &"batalla_presa"},
 	# --- La peça -------------------------------------------------------------
-	{"id": "clar", "grup": GROUP_PIECE, "nom": "El cos de l'Alcalde al clar",
-		"text": "L'emboscada ja ha passat. El cos és a la clara del camí del sud d'El Raso, amb l'itinerari a sobre.",
-		"lloc": "raso", "at": Vector3(24.0, 0.3, 91.0), "yaw": PI, "flags": MAYOR,
+	{"id": "venta", "grup": GROUP_PIECE, "nom": "El cos de l'Alcalde a la Venta del Contador",
+		"text": "El setge ja ha passat. Arribes per la carretera: l'Alcalde és a la porta, amb l'itinerari a sobre.",
+		"lloc": "venta_contador", "arribada": &"fast_travel_venta_contador", "flags": MAYOR,
 		"fetes": [&"despertar"], "missio": &"rastre_alcalde"},
 	{"id": "android", "grup": GROUP_PIECE, "nom": "L'android de la Guàrdia, a la platja",
-		"text": "L'escorta espera la recollida davant del buc, amb la clau orbital al xassís.",
+		"text": "L'escorta espera la recollida a la vora de l'aigua, a ponent del buc, amb la clau orbital al xassís.",
 		"lloc": "platja_naufragi", "arribada": &"fast_travel_naufragi", "flags": PIECE, "fetes": DONE_MAYOR,
 		"missio": &"estela_peca", "objectes": {&"itinerari_alcalde": 1}},
 	{"id": "clau_salma", "grup": GROUP_PIECE, "nom": "La clau orbital · destruir-la amb la Salma",
