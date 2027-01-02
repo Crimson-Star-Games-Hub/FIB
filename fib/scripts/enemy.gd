@@ -233,8 +233,7 @@ func setup(
 	xp_reward = p_xp
 	vaines_reward = p_vaines
 	_ensure_health()
-	for attr in resistances:
-		health.get_stats().set_attribute(attr, int(resistances[attr]))
+	health.set_resistances(resistances)
 	health.set_max_hp(max_hp)
 	_refresh_bar()
 
