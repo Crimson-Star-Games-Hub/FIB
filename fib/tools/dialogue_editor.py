@@ -22,8 +22,9 @@ Pestanyes:
   renderitzat Markdown, wikilinks, backlinks, auditoria i «Obre a Obsidian»
   (`hub_docs.py`).
 - **Git i PRs**: estat de branques, PRs obertes, detecció de branques sense
-  PR i publicació/creació de PR (`hub_git.py`). Els endpoints que fan push o
-  creen PRs exigeixen `X-Hub-Action: 1` i comproven `Origin`.
+  PR, marcatge local de branques integrades i publicació/creació de PR
+  (`hub_git.py`). Els endpoints que fan push o creen PRs exigeixen
+  `X-Hub-Action: 1` i comproven `Origin`.
 
 `llista` imprimeix el resum sense servidor. Les peticions i el feedback
 viuen a `tools/hub_store.json` (un sol fitxer, fàcil de commitar/revisar).
@@ -706,6 +707,7 @@ pre.prompt{background:#0d0b07;border:1px solid var(--line);border-radius:4px;pad
 .commitrow code{color:var(--gold);white-space:nowrap}
 .gitbranch{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:5px;margin-bottom:8px;background:#14110a}
 .gitbranch.cur{border-color:var(--gold-dim)}
+.gitbranch.integrated{opacity:.65}
 .gitbranch .grow{flex:1;min-width:260px}
 .gitbranch .gname{color:var(--gold);font-weight:bold}
 .gitbranch .gsub{color:var(--dim);font-size:13px;margin-top:3px;word-break:break-word}
@@ -797,6 +799,7 @@ python3 fib/tools/dialogue_editor.py llista
 <div class="row"><button id="gitRefresh">⟳ Refresca</button><button id="gitFetch">⇩ Fetch origin</button><span id="gitRepo" class="doc-meta"></span></div>
 <div id="gitCurrent" style="margin-top:12px"></div>
 <h3>Branques amb commits fora de main</h3>
+<div class="row" style="margin-bottom:8px"><button id="gitShowIntegrated" style="display:none">Mostra integrades</button><span id="gitIntegratedInfo" class="doc-meta"></span></div>
 <div id="gitBranches"></div>
 <h3>Pull requests obertes</h3>
 <div id="gitPrs"></div>
@@ -955,7 +958,7 @@ fetch('/api/dialogues').then(r=>r.json()).then(x=>{
 // ---------------------------------------------------------- hub
 let activeTab='panel', todoEntries=[], reqs=[], fbs=[];
 let docsPages=[], docsAudit=null, docsVault='FIB', docsCurrent=null, docsSearchResults=null, docsSearchTimer=null, docsPending=null;
-let gitData=null, gitDraft=null;
+let gitData=null, gitDraft=null, showIntegrated=false;
 const REQ_ST=['pendent','en curs','fet','descartat'], FB_ST=['nou','revisat','fet','descartat'];
 function postJSON(url,obj){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)}).then(r=>r.json())}
 function postAction(url,obj){
@@ -1266,10 +1269,15 @@ function renderGit(){
   card.append(act);cur.append(card);
 
   const bl=$('#gitBranches');bl.textContent='';
-  const listBranches=(g.branches||[]).filter(b=>(b.ahead||0)>0);
-  if(!listBranches.length)bl.append(el('p','doc-meta','Cap branca amb commits per davant de '+g.base+'.'));
+  const allBranches=(g.branches||[]).filter(b=>(b.ahead||0)>0);
+  const integratedCount=allBranches.filter(b=>b.integrated).length;
+  $('#gitShowIntegrated').style.display=integratedCount?'':'none';
+  $('#gitShowIntegrated').textContent=(showIntegrated?'Amaga':'Mostra')+' integrades ('+integratedCount+')';
+  $('#gitIntegratedInfo').textContent=integratedCount?(showIntegrated?'les integrades també surten a la llista':'amagades del recompte de sense PR'):'';
+  const listBranches=allBranches.filter(b=>showIntegrated||!b.integrated);
+  if(!listBranches.length)bl.append(el('p','doc-meta',integratedCount?'Cap branca pendent; hi ha '+integratedCount+' marcada(es) com a integrada(es).':'Cap branca amb commits per davant de '+g.base+'.'));
   for(const b of listBranches){
-    const row=el('div','gitbranch'+(b.is_current?' cur':''));
+    const row=el('div','gitbranch'+(b.is_current?' cur':'')+(b.integrated?' integrated':''));
     const left=el('div','grow');
     const nm=el('div','gname',b.name+(b.is_current?' (actual)':''));
     let sub=(b.ahead+' per davant · '+(b.behind||0)+' per darrere')+' · '+(b.local?'local':'només remot')+(b.remote?' · remota':' · sense publicar')+(b.unpushed?' · '+b.unpushed+' sense pujar':'');
@@ -1277,14 +1285,17 @@ function renderGit(){
     const subEl=el('div','gsub',sub);subEl.style.whiteSpace='pre-wrap';
     left.append(nm,subEl);
     const chips=el('div','');
+    if(b.integrated){chips.append(el('span','chip ok','Integrada'))}
     if(b.pr){chips.append(el('span','chip ok','PR #'+b.pr.number))}
     else if(b.pr_unknown){chips.append(el('span','chip warn','PR per consultar'))}
-    else{chips.append(el('span','chip bad','Sense PR'))}
+    else if(!b.integrated){chips.append(el('span','chip bad','Sense PR'))}
     if(b.pr&&b.pr.ci){const cls=b.pr.ci==='success'?' ok':b.pr.ci==='failure'?' bad':b.pr.ci==='pending'?' warn':'';chips.append(el('span','chip'+cls,'CI: '+b.pr.ci))}
     left.append(chips);
     const acts=el('div','row');
     if(b.pr&&b.pr.url){const a=el('a','','Obre la PR #'+b.pr.number);a.href=b.pr.url;a.target='_blank';a.rel='noopener';a.style.color='var(--gold)';acts.append(a)}
     const pb=el('button','','Prepara PR');pb.onclick=()=>openPrEditor(b.name);acts.append(pb);
+    const ib=el('button','',b.integrated?'Desmarca integrada':'Marcar com a integrada');
+    ib.onclick=()=>setBranchIntegrated(b.name,!b.integrated);acts.append(ib);
     row.append(left,acts);bl.append(row);
   }
 
@@ -1305,6 +1316,13 @@ function renderGit(){
     }
   }
   setBadge('#badgeGit',g.without_pr||0);
+}
+function setBranchIntegrated(branch,integrated){
+  postAction('/api/git/integrated',{branch:branch,integrated:integrated}).then(d=>{
+    if(!d.ok){toast(d.error||'No s\'ha pogut desar',true);return}
+    toast(integrated?'Branca marcada com a integrada.':'Branca desmarcada.');
+    loadGit(false);loadSummary();
+  }).catch(()=>toast('No s\'ha pogut desar l\'estat de la branca',true));
 }
 function openPrEditor(branch){
   fetch('/api/git/pr-draft?branch='+encodeURIComponent(branch)).then(r=>r.json()).then(d=>{
@@ -1363,6 +1381,7 @@ $('#prSubmit').onclick=()=>{
   }).catch(()=>{btn.disabled=false;toast('Error de connexió',true)});
 };
 $('#gitRefresh').onclick=()=>loadGit(true);
+$('#gitShowIntegrated').onclick=()=>{showIntegrated=!showIntegrated;renderGit()};
 $('#gitFetch').onclick=()=>{
   const b=$('#gitFetch');b.disabled=true;
   postAction('/api/git/fetch',{}).then(d=>{
@@ -1521,6 +1540,13 @@ class Handler(BaseHTTPRequestHandler):
             elif parsed.path == "/api/git/fetch":
                 self._guard_action()
                 self._json(200, hub_git.fetch_origin())
+            elif parsed.path == "/api/git/integrated":
+                self._guard_action()
+                body = self._body()
+                self._json(200, hub_git.mark_integrated(
+                    str(body.get("branch", "")),
+                    bool(body.get("integrated", True)),
+                ))
             elif parsed.path == "/api/git/pr":
                 self._guard_action()
                 self._json(200, hub_git.create_pr(self._body()))
@@ -1637,6 +1663,22 @@ def self_test() -> int:
     except ValueError:
         raised = True
     assert raised
+    old_integrated_file = hub_git.INTEGRATED_FILE
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            hub_git.INTEGRATED_FILE = Path(tmp) / "integrated_branches.json"
+            res = hub_git.mark_integrated("codi/prova", True)
+            assert res["ok"] and hub_git._read_integrated() == {"codi/prova"}
+            hub_git.mark_integrated("codi/prova", False)
+            assert not hub_git._read_integrated()
+            raised = False
+            try:
+                hub_git.mark_integrated("main", True)
+            except ValueError:
+                raised = True
+            assert raised
+    finally:
+        hub_git.INTEGRATED_FILE = old_integrated_file
     print("self-test OK: només canvien els literals demanats; l'estructura queda intacta.")
     return 0
 

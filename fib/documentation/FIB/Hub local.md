@@ -51,11 +51,15 @@ python3 fib/tools/dialogue_editor.py --self-test
   commits fora de `main` i si tenen PR oberta, llista de PRs obertes amb estat
   de CI, i botó **«Prepara PR»**: genera títol i descripció a partir dels
   commits i, en prémer «Publica i crea PR», fa `git push -u origin <branca>` i
-  obre (o crea) la PR. També té «Fetch origin». La lògica viu a
-  `fib/tools/hub_git.py`. Mai no fa merge, no canvia de branca i no toca el
-  checkout; els endpoints que fan push o creen PRs exigeixen la capçalera
-  `X-Hub-Action: 1` i comproven `Origin` per evitar POST encreuats des d'una
-  web.
+  obre (o crea) la PR. També té «Fetch origin». Cada branca es pot **marcar
+  com a integrada** perquè deixi de sortir com a «sense PR» (i «Desmarca-la»
+  per recuperar-la); el marcatge es desa localment a
+  `~/.config/fib-hub/integrated_branches.json`, fora del repo, i les
+  integrades s'amaguen de la llista tret que es premi «Mostra integrades». La
+  lògica viu a `fib/tools/hub_git.py`. Mai no fa merge, no canvia de branca i
+  no toca el checkout; els endpoints que fan push o creen PRs exigeixen la
+  capçalera `X-Hub-Action: 1` i comproven `Origin` per evitar POST encreuats
+  des d'una web.
 
 ## Crear PRs des del hub
 

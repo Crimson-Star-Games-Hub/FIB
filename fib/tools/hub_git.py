@@ -25,6 +25,9 @@ PR_ERROR_TTL = 60
 GITHUB_REPO_FALLBACK = "Crimson-Star-Games-Hub/FIB"
 PROTECTED_BRANCHES = ("main", "master")
 TOKEN_FILE = Path.home() / ".config" / "fib-hub" / "github_token"
+# Branques que l'usuari ha marcat com a integrades (ja no surten com a
+# «sense PR»). És estat local de la màquina, fora del repo.
+INTEGRATED_FILE = Path.home() / ".config" / "fib-hub" / "integrated_branches.json"
 CONFLICT_CODES = {"UU", "AA", "DD", "AU", "UA", "DU", "UD"}
 
 _PR_CACHE: dict = {"key": None, "ts": 0.0, "value": None}
@@ -169,6 +172,47 @@ def github_token() -> str:
     return ""
 
 
+# ------------------------------------------------- branques integrades (local)
+def _read_integrated() -> set[str]:
+    try:
+        data = json.loads(INTEGRATED_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return set()
+    if isinstance(data, dict):
+        data = data.get("integrated", [])
+    if not isinstance(data, list):
+        return set()
+    return {str(name).strip() for name in data if str(name).strip()}
+
+
+def _write_integrated(names: set[str]) -> None:
+    INTEGRATED_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = INTEGRATED_FILE.with_suffix(".tmp")
+    tmp.write_text(
+        json.dumps({"integrated": sorted(names)}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    tmp.replace(INTEGRATED_FILE)
+
+
+def mark_integrated(branch: str, integrated: bool = True) -> dict:
+    """Marca o desmarca una branca com a integrada (deixa de comptar com a sense PR)."""
+    branch = str(branch or "").strip()
+    _valid_branch_name(branch)
+    names = _read_integrated()
+    if integrated:
+        names.add(branch)
+    else:
+        names.discard(branch)
+    _write_integrated(names)
+    return {
+        "ok": True,
+        "branch": branch,
+        "integrated": bool(integrated),
+        "integrated_branches": sorted(names),
+    }
+
+
 def _api_json(path_or_url: str, method: str = "GET",
               payload: dict | None = None, timeout: int = 6):
     url = path_or_url if path_or_url.startswith("http") else "https://api.github.com" + path_or_url
@@ -291,6 +335,7 @@ def overview(with_prs: bool = True, refresh: bool = False) -> dict:
     locals_ = _parse_refs("refs/heads")
     remotes_ = _parse_refs("refs/remotes/origin")
     names = set(locals_) | set(remotes_)
+    integrated = _read_integrated()
     branches: list[dict] = []
     for name in sorted(names):
         if name in PROTECTED_BRANCHES or name.startswith("backup/") or name == "HEAD":
@@ -315,6 +360,7 @@ def overview(with_prs: bool = True, refresh: bool = False) -> dict:
             unpushed = 0
         pr = pr_by_branch.get(name) if prs_ok else None
         rec = local or remote or {}
+        is_integrated = name in integrated
         branches.append({
             "name": name,
             "head": (local or remote or {}).get("head") or _branch_head(ref),
@@ -327,12 +373,16 @@ def overview(with_prs: bool = True, refresh: bool = False) -> dict:
             "last_subject": rec.get("subject") or "",
             "last_date": rec.get("date") or "",
             "pr": pr,
-            "without_pr": bool(prs_ok and (b_ahead or 0) > 0 and pr is None),
-            "pr_unknown": bool((not prs_ok) and (b_ahead or 0) > 0),
+            "integrated": is_integrated,
+            "without_pr": bool(prs_ok and (b_ahead or 0) > 0 and pr is None
+                               and not is_integrated),
+            "pr_unknown": bool((not prs_ok) and (b_ahead or 0) > 0
+                               and not is_integrated),
         })
     branches.sort(key=lambda b: (
         0 if b["is_current"] else 1,
         0 if (b["without_pr"] or b["pr_unknown"]) else 1,
+        1 if b["integrated"] else 0,
         -(b["ahead"] or 0),
         b["name"].lower(),
     ))
@@ -350,6 +400,7 @@ def overview(with_prs: bool = True, refresh: bool = False) -> dict:
         "branches": branches,
         "without_pr": sum(1 for b in branches if b["without_pr"]),
         "pr_unknown": sum(1 for b in branches if b["pr_unknown"]),
+        "integrated": sum(1 for b in branches if b["integrated"]),
         "open_prs": pr_info.get("prs") or [],
         "prs_ok": prs_ok,
         "prs_error": pr_info.get("error") or "",
